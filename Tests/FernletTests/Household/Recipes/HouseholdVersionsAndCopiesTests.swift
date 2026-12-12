@@ -97,6 +97,8 @@ import Testing
 
         await kitchen.save("mike", key.item.uuid) { $0.servings = 9 }
         await kitchen.refresh()
+        #expect(desk.offer(ofBook: id)?.changes == [HouseholdOriginalChange(kind: .servings(was: 4, now: 9), comesAlong: true, yours: nil)],
+                "the steps she kept hers over are not offered again")
         let taken = try #require(desk.originalForVersion(id))
         #expect(taken.recipe.id == id)
         #expect(taken.recipe.notes == "for Sunday")
@@ -108,12 +110,159 @@ import Testing
         await desk.settled()
         await kitchen.refresh()
         #expect(desk.offer(ofBook: id) == nil)
-        #expect(kitchen.name("rae", id) == "Pasta")
+        #expect(kitchen.name("rae", id) == "Rae's pasta", "what she changed herself stays")
         #expect(kitchen.desk("mike").shelf.recipes.values.filter { $0.content.recipe.servings == 9 }.count == (versionIsShared ? 2 : 1))
         // Over a restart the link is still there.
         await kitchen.open("rae")
         await kitchen.refresh()
         #expect(kitchen.desk("rae").link(ofBook: id)?.original == key)
+    }
+
+    // MARK: - What the original changed (spec section 16)
+
+    /// The drawn case: cumin doubled, a lime added, and the beans the person replaced.
+    @Test func theChangeIsSaidLineByLineAndWhatThePersonChangedStays() async throws {
+        let turkey = KitchenFixtures.food("Ground turkey"), kidney = KitchenFixtures.food("Kidney beans"), cumin = KitchenFixtures.food("Cumin")
+        let black = KitchenFixtures.food("Black beans"), lime = KitchenFixtures.food("Lime")
+        let kitchen = try await SimKitchen.make()
+        var chili = KitchenFixtures.recipe("Turkey chili", [turkey, kidney, cumin])
+        chili.ingredients[1] = RecipeIngredient(foodItemId: kidney.id, quantity: 1, unit: "can")
+        chili.ingredients[2] = RecipeIngredient(foodItemId: cumin.id, quantity: 2, unit: "g", householdMeasure: RecipeHouseholdMeasure(label: "tsp", gramsPerUnit: 2))
+        await kitchen.make("mike", chili, foods: [turkey, kidney, cumin])
+        await kitchen.refresh()
+        let key = try #require(kitchen.row(chili.id, "rae")).key
+        let desk = kitchen.desk("rae")
+        let version = try #require(desk.version(of: key))
+        kitchen.book("rae").add(version.copy)
+        kitchen.book("rae").write(food: black)
+        let id = version.copy.recipe.id
+        desk.recipeCreated(id, shares: true, link: version.link)
+        await kitchen.save("rae", id) { recipe in
+            recipe.name = "Turkey chili, milder"
+            recipe.ingredients[1] = RecipeIngredient(foodItemId: black.id, quantity: 1, unit: "can")
+        }
+        await kitchen.refresh()
+        let link = try #require(desk.link(ofBook: id))
+        let marks = desk.lineMarks(try #require(kitchen.book("rae").content(of: id, sharedRecipes: [])), link: link)
+        #expect(marks == [.same, .insteadOf("Kidney beans"), .same])
+        #expect(kitchen.row(id)?.body.kept?.lines.map(\.name) == ["Ground turkey", "Kidney beans", "Cumin"], "kept in the row")
+
+        kitchen.book("mike").write(food: lime)
+        await kitchen.save("mike", chili.id) { recipe in
+            recipe.ingredients[2] = RecipeIngredient(foodItemId: cumin.id, quantity: 4, unit: "g", householdMeasure: RecipeHouseholdMeasure(label: "tsp", gramsPerUnit: 2))
+            recipe.ingredients[1].quantity = 2
+            recipe.ingredients.append(RecipeIngredient(foodItemId: lime.id, quantity: 1, unit: "each"))
+        }
+        await kitchen.refresh()
+        let changes = try #require(desk.offer(ofBook: id)).changes
+        #expect(changes.count == 3)
+        guard case .amount(let wasBeans, let nowBeans) = changes[0].kind, case .amount(let was, let now) = changes[1].kind,
+              case .added(let added) = changes[2].kind else { Issue.record("not the three drawn"); return }
+        #expect((wasBeans.quantity, nowBeans.quantity) == (1, 2))
+        #expect(!changes[0].comesAlong && changes[0].yours == "Black beans", "you use black beans, so yours stays")
+        #expect((was.name, was.quantity, was.unit, now.quantity, now.unit) == ("Cumin", 1, "tsp", 2, "tsp"))
+        #expect(changes[1].comesAlong)
+        #expect((added.name, added.quantity) == ("Lime", 1) && changes[2].comesAlong)
+
+        let taken = try #require(desk.originalForVersion(id))
+        kitchen.book("rae").add(HouseholdBookCopy(recipe: taken.recipe, children: taken.children, foods: taken.foods))
+        kitchen.book("rae").write(taken.recipe)
+        desk.tookOriginal(id)
+        await desk.settled()
+        await kitchen.refresh()
+        let mine = try #require(kitchen.row(id))
+        #expect(HouseholdKeptOriginal.lines(of: mine.content).map(\.name) == ["Ground turkey", "Black beans", "Cumin", "Lime"])
+        #expect(mine.content.recipe.ingredients[2].quantity == 4)
+        #expect(mine.content.recipe.name == "Turkey chili, milder")
+        #expect(!kitchen.book("rae").foodItems.contains { $0.id == lime.id }, "the lime is a food of her own")
+        #expect(desk.offer(ofBook: id) == nil)
+        #expect(mine.body.kept?.lines.map(\.quantity) == [200, 2, 2, 1], "the kept lines moved with the digest")
+    }
+
+    @Test func comparingIsExactAboutEachKindOfChange() {
+        let foods = (0 ..< 3).map { KitchenFixtures.food("Food \($0)") }
+        let base = HouseholdRecipeContent(recipe: KitchenFixtures.recipe("Base", foods), foods: foods)
+        func kinds(_ change: (inout HouseholdRecipeContent) -> Void) -> [HouseholdOriginalChange.Kind] {
+            var now = base
+            change(&now)
+            return HouseholdOriginalComparison(kept: HouseholdKeptOriginal(base), now: HouseholdKeptOriginal(now), yours: HouseholdKeptOriginal(base))
+                .changes.map(\.kind)
+        }
+        let lines = HouseholdKeptOriginal(base).lines
+        #expect(kinds { _ in }.isEmpty)
+        #expect(kinds { $0.recipe.ingredients.remove(at: 1) } == [.removed(lines[1])])
+        #expect(kinds { $0.recipe.steps = [RecipeStep(text: "Fry.")] } == [.steps])
+        #expect(kinds { $0.recipe.name = "Other" } == [.name(was: "Base", now: "Other")])
+        #expect(kinds { $0.recipe.makes = nil } == [.makes])
+        #expect(kinds { $0.recipe.ingredients.swapAt(0, 2) }.isEmpty, "another order is no change")
+        let corrected = kinds { $0.foods[0].macros = Macros(protein: 9, carbs: 9, fat: 9) }
+        guard case .numbers(let line)? = corrected.first else { Issue.record("a corrected food is said"); return }
+        #expect(line.name == "Food 0" && corrected.count == 1)
+        // The same food twice: two lines, told apart.
+        var twice = base
+        twice.recipe.ingredients.append(RecipeIngredient(foodItemId: foods[0].id, quantity: 5, unit: "g"))
+        let pairs = HouseholdOriginalComparison(kept: HouseholdKeptOriginal(twice), now: HouseholdKeptOriginal(base), yours: HouseholdKeptOriginal(twice))
+        #expect(pairs.changes.count == 1)
+    }
+
+    /// What both changed stays the person's: an amount, a line they dropped, the steps, the servings. The rest comes along.
+    @Test func useItHereTooNeverTakesOverWhatThePersonChanged() {
+        let foods = (0 ..< 4).map { KitchenFixtures.food("Food \($0)") }
+        let base = HouseholdRecipeContent(recipe: KitchenFixtures.recipe("Base", foods), foods: foods)
+        var now = base, mine = base
+        for index in now.recipe.ingredients.indices { now.recipe.ingredients[index].quantity = 900 }
+        now.recipe.steps = [RecipeStep(text: "Theirs.")]
+        now.recipe.servings = 9
+        (now.recipe.name, mine.recipe.name) = ("Theirs", "Mine")
+        mine.recipe.ingredients[0].quantity = 33
+        mine.recipe.ingredients.remove(at: 1)
+        mine.recipe.steps = [RecipeStep(text: "Mine.")]
+        let kept = HouseholdKeptOriginal(base)
+        let changes = HouseholdOriginalComparison(kept: kept, now: HouseholdKeptOriginal(now), yours: HouseholdKeptOriginal(mine)).changes
+        #expect(changes.map(\.comesAlong) == [false, false, true, true, false, false, true])
+        let merged = HouseholdOriginalComparison.merged(now, into: mine, kept: kept)
+        #expect(merged.recipe.ingredients.map(\.quantity) == [33, 900, 900])
+        #expect(merged.recipe.ingredients.map(\.foodItemId) == [foods[0].id, foods[2].id, foods[3].id])
+        #expect(merged.recipe.steps?.map(\.text) == ["Mine."])
+        #expect(merged.recipe.servings == 9)
+        #expect(merged.recipe.name == "Mine")
+    }
+
+    /// A web recipe's lines are read into amounts by the app, for the editor and for the comparison.
+    @Test func aWebRecipesVersionOpensWithItsLinesAsAmounts() async throws {
+        let kitchen = try await SimKitchen.make()
+        let curry = KitchenFixtures.webRecipe("Thai green curry")
+        kitchen.book("mike").saved = [curry]
+        kitchen.desk("mike").recipeCreated(curry.id, shares: true)
+        await kitchen.desk("mike").settled()
+        await kitchen.refresh()
+        let desk = kitchen.desk("rae")
+        desk.readPage = { content in
+            var out = content
+            let lines = content.recipe.webImport?.ingredientLines ?? []
+            out.foods = lines.map { line in KitchenFixtures.food(line.split(separator: " ").dropFirst().joined(separator: " ")) }
+            out.recipe.ingredients = zip(lines, out.foods).map { line, food in
+                RecipeIngredient(foodItemId: food.id, quantity: Double(line.split(separator: " ").first ?? "") ?? 0, unit: "each")
+            }
+            out.recipe.webImport = nil
+            return out
+        }
+        let key = try #require(kitchen.row(curry.id, "rae")).key
+        let readable = try #require(desk.readable(key))
+        #expect(readable.recipe.ingredients.map(\.quantity) == [1, 2])
+        let link = try #require(desk.newLink(to: key))
+        #expect(link.kept?.lines.map(\.name) == ["leek", "potatoes"])
+        // The person saves their version from the editor: an ordinary recipe, then linked.
+        let mine = KitchenFixtures.recipe("My curry", [flour])
+        await kitchen.make("rae", mine, foods: [flour])
+        desk.versionSaved(mine.id, link: link)
+        await desk.settled()
+        await kitchen.refresh()
+        #expect(kitchen.row(mine.id)?.body.original == key)
+        await kitchen.save("mike", curry.id) { $0.webImport?.ingredientLines = ["3 leek", "2 potatoes"] }
+        await kitchen.refresh()
+        guard case .amount(let was, let now)? = desk.offer(ofBook: mine.id)?.changes.first?.kind else { Issue.record("no amount"); return }
+        #expect((was.quantity, now.quantity) == (1, 3))
     }
 
     @Test func anOriginalThatWasRemovedOffersNothing() async throws {
@@ -159,7 +308,7 @@ import Testing
         #expect(copies.returned.map(\.recipe.id) == [bread.id], "her own one comes back as itself")
         #expect(Set(copies.tags.values) == [key.author])
         for copy in copies.copies + copies.returned { kitchen.book("rae").add(copy) }
-        kitchen.desk("rae").copiesWereMade(copies, isLeaving: true)
+        kitchen.desk("rae").leavingCopiesWereMade()
         let pasta = try #require(kitchen.book("rae").recipes.first { $0.name == "Pasta" })
         let sauce = try #require(kitchen.book("rae").recipes.first { $0.name == "Sauce" })
         #expect(kitchen.book("rae").recipes.count == 3, "the sauce once, not once more inside the pasta")
@@ -227,7 +376,6 @@ import Testing
         let copies = await kitchen.desk("rae").othersCopies()
         #expect(copies.copies.count == 2)
         for copy in copies.copies { kitchen.book("rae").add(copy) }
-        kitchen.desk("rae").copiesWereMade(copies, isLeaving: false)
         #expect(await kitchen.desk("rae").othersCopies().copies.isEmpty, "a second tap makes none twice")
         #expect(kitchen.householdNames("rae") == ["Pasta", "Sauce"], "and the household's stay")
         #expect(kitchen.desk("rae").shelf.recipes.values.allSatisfy { $0.authorHasLeft })
@@ -298,6 +446,21 @@ import Testing
         #expect(listing.own[bread.id]?.isShared == true)
         #expect(listing.own[tea.id] == nil)
         #expect(listing.own[version.copy.recipe.id]?.versionOf?.addedBy.name == "Mike")
+        #expect((listing.recipesPutIn, listing.versionsPutIn) == (1, 1))
+        #expect(listing.newest.count == 3)
+        #expect(Set(listing.newest.map(\.name)).isSuperset(of: ["Soup"]), "everyone's among the newest")
+        // The same recipe from two people is two entries, each with its own tag.
+        #expect(Set(listing.entries.filter { $0.name == "Soup" }.map(\.addedBy.member)) == [mike, rae])
+        // Offline: Mike's stay to read, and hers says it waits and why.
+        kitchen.desk("rae").cameToFront()
+        await kitchen.save("rae", bread.id) { $0.servings = 9 }
+        let offline = kitchen.desk("rae").listing(names: [:], wait: .offline)
+        #expect(offline.own[bread.id]?.waits == .offline)
+        #expect(offline.own[version.copy.recipe.id]?.waits == nil, "only what waits")
+        #expect(offline.entries.count == 3)
+        #expect(kitchen.desk("rae").resolver?.recipe(soup.id)?.recipe.steps?.count == 2, "to read and cook")
+        await kitchen.refresh()
+        #expect(kitchen.desk("rae").listing(names: [:], wait: .offline).own[bread.id]?.isWaiting == false)
         // Mike leaves: his recipe stays, with his name; anyone may remove it, nobody may change it.
         try await kitchen.house.phone("mike").session.leave(now: kitchen.now)
         await kitchen.house.refresh(["mike"])

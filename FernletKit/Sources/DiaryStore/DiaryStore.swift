@@ -123,6 +123,25 @@ public final class DiaryStore {
     /// The user's recipe book, newest-first; mutated only through the add/update/insert/delete
     /// recipe methods, each of which the app calls for an act of the person's or as background work.
     public private(set) var recipes: [RecipeDefinition]
+    /// Which foods a recipe save must not rewrite when a row is typed under their name: those the person's other recipes
+    /// in a household use (`CustomIngredientUpsert.recipeIngredients`). Asked with the recipe being edited, `nil` for a
+    /// new one; none without a household. The app sets it.
+    @ObservationIgnored public var foodsKeptApart: (UUID?) -> Set<UUID> = { _ in [] }
+    /// The names of the recipes these ids mean in a household the person is in, for the lines of a recipe being saved
+    /// (``RecipeIngredient/householdRecipeName``); none without a household. The app sets it.
+    @ObservationIgnored public var householdRecipeNames: (Set<UUID>) -> [UUID: String] = { _ in [:] }
+
+    /// `lines` with the name of each household recipe they use, and no other.
+    private func namingHouseholdRecipes(_ lines: [RecipeIngredient]) -> [RecipeIngredient] {
+        let names = householdRecipeNames(Set(lines.map(\.foodItemId)))
+        guard !names.isEmpty else { return lines }
+        return lines.map { line in
+            var line = line
+            line.householdRecipeName = names[line.foodItemId]
+            return line
+        }
+    }
+
     /// The persisted per-day score history; ``dailyHealthScore(for:day:)`` prefers a stored
     /// row over recomputing. Its day summaries are this device's own: the persisted copy never
     /// carries them, and ``attachDaySummaryStore(_:)`` puts them back.
@@ -1303,8 +1322,9 @@ public final class DiaryStore {
     /// the legacy `plannedRecipeIDs` id in parallel — the id is appended only when absent, so a
     /// slot update never duplicates it and an un-updated device's planner keeps rendering the
     /// plan. `mealType: nil` records a slotless entry (logging then falls back to the by-time
-    /// "Auto" classification).
-    public func planRecipe(_ recipeID: UUID, mealType: MealType? = nil, date: String) {
+    /// "Auto" classification). `householdRecipeName` is set only for a household recipe that is not the
+    /// person's own (``PlannedMealEntry/householdRecipeName``).
+    public func planRecipe(_ recipeID: UUID, mealType: MealType? = nil, date: String, householdRecipeName: String? = nil) {
         assert(!date.isEmpty, "planned recipe date required")
         let written = mutateDay(date: date) { day in
             if !day.plannedRecipeIDs.contains(recipeID) {
@@ -1312,7 +1332,7 @@ public final class DiaryStore {
             }
             var entries = day.plannedMeals ?? []
             entries.removeAll { $0.recipeID == recipeID }
-            entries.append(PlannedMealEntry(recipeID: recipeID, mealType: mealType))
+            entries.append(PlannedMealEntry(recipeID: recipeID, mealType: mealType, householdRecipeName: householdRecipeName))
             day.plannedMeals = entries
         }
         noteDayWrite(written, operation: "planRecipe", date: date)
@@ -1748,12 +1768,13 @@ public final class DiaryStore {
                 from: inputIngredients,
                 selectionCatalog: selectionCatalog,
                 in: &foodItems,
-                verifiedAt: now
+                verifiedAt: now,
+                keepingApart: foodsKeptApart(nil)
             )
             let recipe = RecipeDefinition(
                 name: trimmedName,
                 servings: max(servings, 1),
-                ingredients: recipeIngredients,
+                ingredients: namingHouseholdRecipes(recipeIngredients),
                 notes: notes.trimmingCharacters(in: .whitespacesAndNewlines),
                 source: "manual",
                 createdAt: now,
@@ -1783,12 +1804,13 @@ public final class DiaryStore {
                 from: inputIngredients,
                 selectionCatalog: selectionCatalog,
                 in: &foodItems,
-                verifiedAt: Date()
+                verifiedAt: Date(),
+                keepingApart: foodsKeptApart(recipe.id)
             )
             assert(!recipeIngredients.isEmpty, "recipe ingredients required")
             recipes[index].name = trimmedName
             recipes[index].servings = max(servings, 1)
-            recipes[index].ingredients = recipeIngredients
+            recipes[index].ingredients = namingHouseholdRecipes(recipeIngredients)
             recipes[index].notes = notes.trimmingCharacters(in: .whitespacesAndNewlines)
             recipes[index].steps = RecipeStepSanitizer.sanitized(steps)
             // A one-part save: any parts the recipe had are gone (their ids name rows this save replaced).
@@ -1808,11 +1830,11 @@ public final class DiaryStore {
         assert(!trimmedName.isEmpty, "recipe name required")
         let now = Date()
         return batchSnapshotPersistence {
-            let assembled = assembleRecipeParts(parts, verifiedAt: now)
+            let assembled = assembleRecipeParts(parts, verifiedAt: now, editing: nil)
             let recipe = RecipeDefinition(
                 name: trimmedName,
                 servings: max(servings, 1),
-                ingredients: assembled.ingredients,
+                ingredients: namingHouseholdRecipes(assembled.ingredients),
                 notes: notes.trimmingCharacters(in: .whitespacesAndNewlines),
                 source: "manual",
                 createdAt: now,
@@ -1833,11 +1855,11 @@ public final class DiaryStore {
         assert(!trimmedName.isEmpty, "recipe name required")
         guard let index = recipes.firstIndex(where: { $0.id == recipe.id }) else { return }
         batchSnapshotPersistence {
-            let assembled = assembleRecipeParts(parts, verifiedAt: Date())
+            let assembled = assembleRecipeParts(parts, verifiedAt: Date(), editing: recipe.id)
             assert(!assembled.ingredients.isEmpty, "recipe ingredients required")
             recipes[index].name = trimmedName
             recipes[index].servings = max(servings, 1)
-            recipes[index].ingredients = assembled.ingredients
+            recipes[index].ingredients = namingHouseholdRecipes(assembled.ingredients)
             recipes[index].notes = notes.trimmingCharacters(in: .whitespacesAndNewlines)
             recipes[index].steps = assembled.steps
             recipes[index].components = assembled.components
@@ -1847,13 +1869,14 @@ public final class DiaryStore {
 
     /// Resolves the editor's parts into rows + partition against the live catalog, minting custom
     /// ingredient foods into `foodItems` exactly as the one-part path does.
-    private func assembleRecipeParts(_ parts: [RecipeComponentInput], verifiedAt: Date) -> RecipeComponentAssembly.Result {
+    private func assembleRecipeParts(_ parts: [RecipeComponentInput], verifiedAt: Date, editing: UUID?) -> RecipeComponentAssembly.Result {
         let selectedIDs = parts.flatMap(\.ingredients).compactMap(\.selectedFoodItemId)
         return RecipeComponentAssembly.assemble(
             parts,
             selectionCatalog: foodCatalog.items(ids: selectedIDs),
             in: &foodItems,
-            verifiedAt: verifiedAt
+            verifiedAt: verifiedAt,
+            keepingApart: foodsKeptApart(editing)
         )
     }
 

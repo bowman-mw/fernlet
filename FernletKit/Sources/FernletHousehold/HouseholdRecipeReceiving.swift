@@ -26,7 +26,7 @@ nonisolated enum HouseholdRecipeSending {
 
     private static func outgoing(_ recipe: RecipeDefinition, at: Date) -> RecipeDefinition {
         var recipe = recipe
-        if !HouseholdRecipePolicy.carriesNotes { recipe.notes = "" }
+        recipe.notes = ""
         recipe.parentRecipeID = nil
         recipe.createdAt = Date(timeIntervalSince1970: max(0, recipe.createdAt.timeIntervalSince1970.rounded(.down)))
         recipe.updatedAt = Date(timeIntervalSince1970: max(0, at.timeIntervalSince1970.rounded(.down)))

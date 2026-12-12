@@ -49,7 +49,6 @@ import Testing
         var bar = KitchenFixtures.food("Oat bar")
         bar.tags = ["web-import", "web-query:low sugar bars for diabetics"]
         let sent = try text(try body(HouseholdRecipeContent(recipe: recipe, foods: [bar])))
-        #expect(!HouseholdRecipePolicy.carriesNotes, "the owner's question: one switch")
         for secret in ["hates leeks", "soup.jpg", "web-query", "diabetics", "webImageSuppressed", "parentRecipeID", "1799999999"] {
             #expect(!sent.contains(secret), "\(secret)")
         }
@@ -152,6 +151,7 @@ import Testing
         recipe.parentRecipeID = UUID()
         recipe.components = [RecipeComponent(name: "a")]
         recipe.ingredients[0].householdMeasure = RecipeHouseholdMeasure(label: "cup", gramsPerUnit: 120)
+        recipe.ingredients[0].householdRecipeName = "Mike's sauce"
         recipe.steps = [RecipeStep(text: "Bake.", durationSeconds: 60, durationUpToSeconds: 120, method: .bake, heat: RecipeStepHeat(celsius: 200))]
         let food = FoodItem(name: "f", brandSource: "b", servingSize: 1, servingUnit: "g", macros: Macros(protein: 3, carbs: 0, fat: 0),
                             micronutrients: Micronutrients(fiber: 1), category: "c", source: .manual, sourceURL: URL(string: "https://example.com"),
@@ -263,21 +263,23 @@ import Testing
         var body = HouseholdRecipeBody()
         let content = HouseholdRecipeContent(recipe: recipe, foods: [food])
         try body.take(content, at: Self.at)
-        body.setVersion(original: HouseholdRecipeKey(author: HouseholdMemberID(unchecked: Data(repeating: 7, count: 16)),
-                                                     item: HouseholdItemID(uuid: id)), basedOn: HouseholdTextDigest(full: content))
+        try body.setVersion(original: HouseholdRecipeKey(author: HouseholdMemberID(unchecked: Data(repeating: 7, count: 16)),
+                                                     item: HouseholdItemID(uuid: id)), basedOn: HouseholdTextDigest(full: content),
+                            kept: HouseholdKeptOriginal(content))
         body.setBookID(id)
         body.setPhotoAt(Self.at)
         #expect(try text(body) == Self.frozenBody)
         #expect(HouseholdTextDigest(text: content).hex == Self.frozenText)
         #expect(HouseholdTextDigest(full: content).hex == Self.frozenFull)
         #expect(Set(HouseholdRecipeBody.Key.allCases.map(\.rawValue))
-            == ["recipe", "foods", "blocks", "at", "photoAt", "earlier", "original", "basedOn", "bookID"])
+            == ["recipe", "foods", "blocks", "at", "photoAt", "earlier", "original", "basedOn", "kept", "bookID"])
         #expect(HouseholdRecipeOlderBuilds.droppedFields.count == 17)
     }
 
     static let frozenBody = #"""
         {"at":1800000000,"basedOn":"396546afd65b3052","bookID":"11111111-2222-3333-4444-555555555555",\#
         "foods":[{"category":"c","dataType":"srLegacy","id":"AAAAAAAA-BBBB-CCCC-DDDD-EEEEEEEEEEEE","macros":{"carbs":70,"fat":1,"protein":10},"micronutrients":{},"name":"Flour","portions":[],"servingSize":100,"servingUnit":"g","source":"manual","tags":[],"verificationPolicyDays":180}],\#
+        "kept":{"l":[{"f":"52c6019245332c72","n":"Flour","q":500,"u":"g"}],"m":"c2c28f0f86cbcb60","n":"Bread","s":4,"t":"2f06fe062cf43aa8"},\#
         "original":{"by":"07070707070707070707070707070707","item":"11111111222233334444555555555555"},"photoAt":1800000000,\#
         "recipe":{"createdAt":1799000000,"id":"11111111-2222-3333-4444-555555555555","ingredients":[{"foodItemId":"AAAAAAAA-BBBB-CCCC-DDDD-EEEEEEEEEEEE","id":"11111111-2222-3333-4444-555555555555","quantity":500,"unit":"g"}],"name":"Bread","notes":"","servings":4,"source":"manual","steps":[{"id":"11111111-2222-3333-4444-555555555555","text":"Bake."}],"updatedAt":1800000000}}
         """#

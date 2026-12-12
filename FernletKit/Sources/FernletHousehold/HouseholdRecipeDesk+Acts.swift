@@ -76,6 +76,20 @@ extension HouseholdRecipeDesk {
         }
     }
 
+    /// The same for one that came in without the editor: a web page, a picture, the Share sheet, a friend. It starts as
+    /// the household's setting says, and its "added" line says which until it is read (``arrivalWasRead(_:)``).
+    public func recipeCameIn(_ id: UUID) {
+        guard shelf.isIn else { return }
+        ledger.noteCameIn(id)
+        recipeCreated(id)
+    }
+
+    /// The "added" line of a recipe that came in was read, or its Keep it just mine was tapped.
+    public func arrivalWasRead(_ id: UUID) {
+        ledger.cameIn.removeAll { $0 == id.uuidString }
+        save()
+    }
+
     /// The person saved a recipe of theirs in an editor, set what it makes, or read its page again. Also an act on
     /// every shared recipe that holds a copy of it.
     public func recipeSaved(_ id: UUID) {
@@ -97,13 +111,15 @@ extension HouseholdRecipeDesk {
         noted()
     }
 
-    /// The person deleted a recipe on this device: it goes for everyone (the screen said so first). `rewritten` are
-    /// the recipes of the book its deletion changed: each got its steps.
+    /// The person deleted a recipe on this device: it goes for everyone (the screen said so first). With recipes off
+    /// here it goes from the book only, and the household keeps it: nothing is removed there, now or later, and the
+    /// person is asked once on a device where recipes are on (rule 8). `rewritten` are the recipes of the book its
+    /// deletion changed: each got its steps.
     public func recipeDeleted(_ id: UUID, rewritten: [UUID]) {
         guard shelf.isIn else { return }
         let item = shelf.item(ofBook: id)
         ledger.setLink(nil, ofBook: id)
-        if isSharedOrOnItsWay(item) {
+        if isSharedOrOnItsWay(item), shelf.isOn {
             let at = now()
             let startedFrom = shelf.own[item]?.rowDigest
             ledger.note(item) { $0.noteSharing(false, at: at, startedFrom: startedFrom) }

@@ -34,9 +34,11 @@ import Testing
         "apply": "what a sync brought",
         "resetAll": "a wipe",
         "deleteAllData": "a wipe",
+        "deletePhotoCorpora": "a wipe's photos",
         "writeOwnRecipe": "the household's own words put into the book, as part of a save that notes itself",
         "writeHouseholdCopy": "a copy from the household; whoever asked for it notes what it was",
         "addRecipesFromHousehold": "a piece of the two above",
+        "adoptingHouseholdFoods": "a food the household supplied becomes the person's own, as part of a save that notes itself",
         "setBookForTesting": "tests"
     ]
 

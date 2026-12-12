@@ -206,6 +206,8 @@ nonisolated struct HouseholdScreenModel: Equatable, Sendable {
     var showsDateLine = false
     /// The notices that are true now, most pressing first; the page shows ``notice``.
     var notices: [HouseholdNotice] = []
+    /// Why this person's things wait now, for the line of a recipe's own switch (step 2d); `nil` when nothing holds them.
+    var recipeWait: HouseholdRecipeWait?
     /// The numbers.
     var counts = HouseholdCounts()
     /// What this device is.

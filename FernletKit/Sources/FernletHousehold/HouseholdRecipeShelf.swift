@@ -48,6 +48,8 @@ public nonisolated struct HouseholdOwnRecipeRow: Equatable, Sendable {
     public let rowDigest: Data
     /// Whether it is in the household now, as far as this device knows.
     public let isLive: Bool
+    /// Whether this person's shelf holds exactly this, as far as this device knows: `false` while it waits to go up.
+    public let isOnTheShelf: Bool
     /// The recipe, when live and readable; the last live form when it was taken out.
     public let recipe: HouseholdSharedRecipe?
 }
@@ -102,7 +104,7 @@ public nonisolated struct HouseholdRecipeShelf: Equatable, Sendable {
             let isLive = row.header.state == .live
             let shown = isLive ? row : replica.lastLiveOwnRow(.recipe, item: row.header.item)
             own[row.header.item] = HouseholdOwnRecipeRow(
-                rowDigest: row.digest, isLive: isLive,
+                rowDigest: row.digest, isLive: isLive, isOnTheShelf: replica.holdings[replica.me]?[name]?.digest == row.digest,
                 recipe: shown.flatMap { Self.recipe($0, name: name, left: false, me: replica.me, known: known) })
         }
     }

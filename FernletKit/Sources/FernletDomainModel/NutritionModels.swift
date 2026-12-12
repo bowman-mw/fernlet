@@ -2364,16 +2364,21 @@ public nonisolated struct RecipeIngredient: Identifiable, Codable, Equatable, Se
     public var unit: String
     /// The household amount this grams line was chosen as, or nil (``RecipeHouseholdMeasure``).
     public var householdMeasure: RecipeHouseholdMeasure?
+    /// For a line that uses a recipe of a household the person is in (household step 2d): that recipe's name. Its
+    /// food is supplied while the household is read, and never stored, so a device outside it has only this to show.
+    /// Additive and omitted when nil, like ``householdMeasure``.
+    public var householdRecipeName: String?
 
     public init(
         id: UUID = UUID(), foodItemId: UUID, quantity: Double, unit: String,
-        householdMeasure: RecipeHouseholdMeasure? = nil
+        householdMeasure: RecipeHouseholdMeasure? = nil, householdRecipeName: String? = nil
     ) {
         self.id = id
         self.foodItemId = foodItemId
         self.quantity = quantity
         self.unit = unit
         self.householdMeasure = householdMeasure
+        self.householdRecipeName = householdRecipeName
     }
 
     public init(from decoder: Decoder) throws {
@@ -2383,6 +2388,8 @@ public nonisolated struct RecipeIngredient: Identifiable, Codable, Equatable, Se
         quantity = try container.decode(Double.self, forKey: .quantity)
         unit = try container.decode(String.self, forKey: .unit)
         householdMeasure = try container.decodeIfPresent(RecipeHouseholdMeasure.self, forKey: .householdMeasure)
+        let name = (try? container.decodeIfPresent(String.self, forKey: .householdRecipeName)) ?? nil
+        householdRecipeName = name.map { String($0.prefix(SharedRecipeLimits.maxNameCharacters)) }
     }
 }
 

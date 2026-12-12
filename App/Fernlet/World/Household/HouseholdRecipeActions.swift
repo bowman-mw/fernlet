@@ -21,12 +21,18 @@ struct HouseholdRecipeActions {
     var setShared: @MainActor (_ recipe: UUID, _ isShared: Bool) -> Void
     /// The put-in screen's "Put in": the recipes ticked.
     var putIn: @MainActor (_ recipes: [UUID]) -> Void
-    /// My version of somebody else's recipe: makes it in the person's book and answers with its id, to open the
-    /// editor on. `shares` is the switch; `nil` follows the household's setting.
-    var makeVersion: @MainActor (_ of: HouseholdRecipeKey, _ shares: Bool?) -> UUID?
+    /// My version of somebody else's recipe: what the full editor opens with, its lines as amounts. Nothing is made yet.
+    var versionDraft: @MainActor (_ of: HouseholdRecipeKey) -> HouseholdVersionDraft?
+    /// The person saved their version in the editor: gives it its link to the original, and the photo.
+    var versionSaved: @MainActor (RecipeDefinition, HouseholdVersionDraft) -> Void
+    /// The "added" line of a recipe that came in was read.
+    var arrivalWasRead: @MainActor (_ recipe: UUID) -> Void
+    /// Its "Keep it just mine".
+    var keepJustMine: @MainActor (_ recipe: UUID) -> Void
     /// Keep mine: this state of the original is not offered again.
     var keepMine: @MainActor (_ version: UUID) -> Void
-    /// Use it here too: the version takes the original's words and keeps its own notes and photo.
+    /// Use it here too: the version takes what the original changed; what the person changed themself stays, with the notes
+    /// and the photo.
     var useItHereToo: @MainActor (_ version: UUID) -> Bool
     /// Edit an own recipe the book does not hold, or "Put it back in my book": writes it there and answers with the id
     /// it has in the book.
@@ -48,7 +54,7 @@ struct HouseholdRecipeActions {
     static var inert: HouseholdRecipeActions {
         HouseholdRecipeActions(
             listing: { HouseholdRecipeListing() }, recipe: { _ in nil }, photo: { _ in nil }, setShared: { _, _ in }, putIn: { _ in },
-            makeVersion: { _, _ in nil }, keepMine: { _ in }, useItHereToo: { _ in false }, putBack: { _ in nil }, shareChange: { _ in },
+            versionDraft: { _ in nil }, versionSaved: { _, _ in }, arrivalWasRead: { _ in }, keepJustMine: { _ in }, keepMine: { _ in }, useItHereToo: { _ in false }, putBack: { _ in nil }, shareChange: { _ in },
             leaveChange: { _ in }, keepSharing: { _ in }, removeForEveryone: { _ in }, removeDeparted: { _ in false },
             copyOthers: { 0 })
     }
@@ -76,7 +82,13 @@ extension FernletStore {
     }
 
     private func wireHouseholdVersionActions(_ actions: inout HouseholdRecipeActions) {
-        actions.makeVersion = { [weak self] key, shares in self?.makeHouseholdVersion(of: key, shares: shares) }
+        actions.versionDraft = { [weak self] key in self?.householdVersionDraft(of: key) }
+        actions.versionSaved = { [weak self] recipe, draft in self?.householdVersionSaved(recipe, from: draft) }
+        actions.arrivalWasRead = { [weak self] id in self?.householdRecipes?.arrivalWasRead(id) }
+        actions.keepJustMine = { [weak self] id in
+            self?.householdRecipes?.stopSharing(id)
+            self?.householdRecipes?.arrivalWasRead(id)
+        }
         actions.keepMine = { [weak self] id in self?.householdRecipes?.keepMine(id) }
         actions.useItHereToo = { [weak self] id in self?.takeHouseholdOriginal(id) ?? false }
         actions.putBack = { [weak self] item in await self?.putHouseholdRecipeBack(item) }
@@ -89,17 +101,7 @@ extension FernletStore {
         actions.removeForEveryone = { [weak self] question in self?.householdRecipes?.removeForEveryone(question) }
     }
 
-    /// My version: a recipe of the person's own, the way a fork is, linked to the first recipe in its household row.
-    func makeHouseholdVersion(of key: HouseholdRecipeKey, shares: Bool? = nil) -> UUID? {
-        guard let desk = householdRecipes, let version = desk.version(of: key) else { return nil }
-        writeHouseholdCopy(version.copy)
-        let id = version.copy.recipe.id
-        guard recipeShown(id) != nil else { return nil }
-        desk.recipeCreated(id, shares: shares, link: version.link)
-        return id
-    }
-
-    /// Use it here too: the original's words over the version, as the person's own new edit.
+    /// Use it here too: what the original changed, brought into the version as the person's own new edit.
     func takeHouseholdOriginal(_ id: UUID) -> Bool {
         guard let desk = householdRecipes, let copy = desk.originalForVersion(id) else { return false }
         writeOwnRecipe(HouseholdRecipeContent(recipe: copy.recipe, foods: copy.foods, blocks: copy.children))

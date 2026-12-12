@@ -38,10 +38,16 @@ public nonisolated struct HouseholdRecipeLedger: Codable, Equatable, Sendable {
     var missingSince: [String: Date] = [:]
     /// The link of each version that has no row yet, by the recipe's id in the book.
     var links: [String: HouseholdVersionLink] = [:]
-    /// Whose each copy made when the person went out was, by the copy's id: the tag stays on this device.
-    public internal(set) var copiedFrom: [String: String] = [:]
     /// When the copies were made, once they were.
     public internal(set) var copiesMadeAt: Date?
+    /// When a refresh last finished and the book was looked at: the questions stand from then until answered, also
+    /// when Fernlet is opened again offline.
+    var lookedAt: Date?
+    /// Recipes that came in without the editor (a web page, a picture, the Share sheet, a friend), newest first, until
+    /// their "added" line was read: it says whether each started shared, and offers Keep it just mine.
+    public internal(set) var cameIn: [String] = []
+    /// The most of them kept: an older line nobody read is let go.
+    static let maxCameIn = 20
 
     /// Nothing remembered.
     public init() {}
@@ -125,10 +131,12 @@ public nonisolated struct HouseholdRecipeLedger: Codable, Equatable, Sendable {
 
     // MARK: - Copies made when the person went out
 
-    /// Notes whose each copy was and, for those made because the person is out, that they were made.
-    mutating func noteCopies(_ tags: [UUID: HouseholdMemberID], at now: Date?) {
-        if let now { copiesMadeAt = now }
-        for (id, member) in tags { copiedFrom[id.uuidString] = member.hex }
+    /// Notes that the copies were made because the person is out: once.
+    mutating func noteCopies(at now: Date) { copiesMadeAt = now }
+
+    /// Notes a recipe that came in without the editor.
+    mutating func noteCameIn(_ id: UUID) {
+        cameIn = Array(([id.uuidString] + cameIn.filter { $0 != id.uuidString }).prefix(Self.maxCameIn))
     }
 
     /// Forgets what was kept for recipes that are no longer on the shelf or waiting.

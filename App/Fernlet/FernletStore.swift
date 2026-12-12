@@ -3583,7 +3583,7 @@ final class FernletStore {
         }
         savedRecipeService.add(recipe)
         syncRecipeFoods()
-        noteBookAct(.created([recipe.id]))
+        noteBookAct(.cameIn(recipe.id))
     }
 
     /// The saved recipe already imported from `url`, matched under `RecipeSourceURLMatcher`
@@ -3774,6 +3774,7 @@ final class FernletStore {
         // Prune the device-local web-image attempt bookkeeping too — a deleted recipe's id must
         // not linger in the sidecar forever.
         RecipeWebImageAttemptMemory.clearAttempt(for: recipe.id, defaults: webImageAttemptDefaults)
+        RecipeWebImageAttemptMemory.notePhoto(recipe.id, isPicked: nil, defaults: webImageAttemptDefaults)
     }
 
     func addWorkout(_ workout: Workout) {
@@ -3868,7 +3869,7 @@ final class FernletStore {
     // MARK: - Planned recipes (F3 weekly shopping-list planner)
 
     func planRecipe(_ recipeID: UUID, date: String) {
-        diary.planRecipe(recipeID, date: date)
+        diary.planRecipe(recipeID, date: date, householdRecipeName: householdNameForPlan(recipeID))
     }
 
     func unplanRecipe(_ recipeID: UUID, date: String) {
@@ -6443,6 +6444,7 @@ final class FernletStore {
     // so an editor the person cancels teaches nothing.
     // `startsShared` is the editor's switch, in a household (step 2d); `nil` follows the household's setting.
     @discardableResult func addRecipe(name: String, servings: Int, notes: String = "", ingredients inputIngredients: [ManualRecipeIngredientInput], steps: [RecipeStep]? = nil, startsShared: Bool? = nil) -> RecipeDefinition {
+        let inputIngredients = adoptingHouseholdFoods(inputIngredients)
         rememberRecipeSave(inputIngredients)
         ensureRecipeFoods(for: inputIngredients)
         let saved = notingCorrectedFoods {
@@ -6457,6 +6459,7 @@ final class FernletStore {
     // overwritten unconditionally, so a defaulted-nil would silently erase them.
     func updateRecipe(_ recipe: RecipeDefinition, name: String, servings: Int, notes: String = "", ingredients inputIngredients: [ManualRecipeIngredientInput], steps: [RecipeStep]?) {
         takeHouseholdWords(recipe.id)
+        let inputIngredients = adoptingHouseholdFoods(inputIngredients)
         rememberRecipeSave(inputIngredients)
         ensureRecipeFoods(for: inputIngredients)
         notingCorrectedFoods {
@@ -6469,6 +6472,7 @@ final class FernletStore {
     /// Multipart twins of the two above (a dressing made first, then the salad): see
     /// `DiaryStore.addRecipe(name:servings:notes:parts:)`.
     @discardableResult func addRecipe(name: String, servings: Int, notes: String = "", parts: [RecipeComponentInput], startsShared: Bool? = nil) -> RecipeDefinition {
+        let parts = adoptingHouseholdFoods(parts)
         rememberRecipeSave(parts.flatMap(\.ingredients))
         ensureRecipeFoods(for: parts.flatMap(\.ingredients))
         let saved = notingCorrectedFoods { diary.addRecipe(name: name, servings: servings, notes: notes, parts: parts) }
@@ -6479,6 +6483,7 @@ final class FernletStore {
 
     func updateRecipe(_ recipe: RecipeDefinition, name: String, servings: Int, notes: String = "", parts: [RecipeComponentInput]) {
         takeHouseholdWords(recipe.id)
+        let parts = adoptingHouseholdFoods(parts)
         rememberRecipeSave(parts.flatMap(\.ingredients))
         ensureRecipeFoods(for: parts.flatMap(\.ingredients))
         notingCorrectedFoods { diary.updateRecipe(recipe, name: name, servings: servings, notes: notes, parts: parts) }
@@ -6795,6 +6800,7 @@ final class FernletStore {
     /// (a no-op for recipes with no `webImport`).
     func deleteRecipePhoto(for recipeID: UUID) {
         recipePhotoStore.delete(id: recipeID)
+        RecipeWebImageAttemptMemory.notePhoto(recipeID, isPicked: nil, defaults: webImageAttemptDefaults)
         markRecipeWebImageSuppressed(recipeID)
         noteBookAct(.photo(recipeID))
     }
@@ -6813,14 +6819,23 @@ final class FernletStore {
     /// a giant bitmap just to be re-encoded. Fail-closed (false on non-image bytes or no key).
     func saveRecipePhoto(data: Data, for recipeID: UUID) -> Bool {
         guard recipePhotoStore.save(data, forID: recipeID) else { return false }
+        RecipeWebImageAttemptMemory.notePhoto(recipeID, isPicked: true, defaults: webImageAttemptDefaults)
         noteBookAct(.photo(recipeID))
         return true
     }
 
-    /// Seals a picture nobody picked: one fetched from the recipe's page, or the one that came with a copy from the
-    /// household. Not an act: a fetched picture never replaces a photo in the household (step 2d, rule 5).
+    /// Seals a picture nobody here took or picked: one fetched from the recipe's page, or the one that came with a
+    /// recipe from a friend or the household. Not an act, and it never goes to a household (step 2d, rule 5).
     func keepFetchedRecipePhoto(data: Data, for recipeID: UUID) -> Bool {
-        recipePhotoStore.save(data, forID: recipeID)
+        guard recipePhotoStore.save(data, forID: recipeID) else { return false }
+        RecipeWebImageAttemptMemory.notePhoto(recipeID, isPicked: false, defaults: webImageAttemptDefaults)
+        return true
+    }
+
+    /// The photo of a recipe that the person took or picked on this device; `nil` for a fetched one, or none.
+    func pickedRecipePhoto(for recipe: RecipeDefinition) -> Data? {
+        guard RecipeWebImageAttemptMemory.photoIsPicked(recipe, defaults: webImageAttemptDefaults) else { return nil }
+        return recipePhotoData(for: recipe.id)
     }
 
     /// Downloads a web-imported recipe's page picture and seals it as the recipe's default photo —
@@ -7093,7 +7108,7 @@ final class FernletStore {
         if let imageData = payload.imageJPEGData,
            imageData.count <= ProximityRecipeSharePayload.maxImageBytes,
            recipePhotoData(for: importedRecipeID) == nil,
-           !saveRecipePhoto(data: imageData, for: importedRecipeID) {
+           !keepFetchedRecipePhoto(data: imageData, for: importedRecipeID) {
             FernletAuditLog.log("recipe.proximityShare.imageSealFailed")
         }
         // Accepting a friend's shared recipe feeds the closeness "share accepted" signal (day-capped).
@@ -7232,7 +7247,8 @@ final class FernletStore {
         // The recipe foods its sub-recipe lines need. A multipart share stays in parts until the next
         // launch or sync converts it (`migrateRecipePartsAndSync`), like a recipe saved in parts.
         syncRecipeFoods()
-        noteBookAct(.created(created + [imported.id]))
+        noteBookAct(.created(created))
+        noteBookAct(.cameIn(imported.id))
         return imported
     }
 

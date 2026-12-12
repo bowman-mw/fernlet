@@ -24,6 +24,7 @@ extension FernletStore {
     func wireHouseholdActions() {
         household.actions = makeHouseholdActions()
         household.recipeActions = makeHouseholdRecipeActions()
+        wireHouseholdFoods()
     }
 
     /// The screens' actions over this store.

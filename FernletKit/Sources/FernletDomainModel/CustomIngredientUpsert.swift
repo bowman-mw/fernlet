@@ -55,7 +55,8 @@ public nonisolated struct CustomIngredientUpsert {
     public static func resolve(
         ingredient: ManualRecipeIngredientInput,
         in foodItems: inout [FoodItem],
-        verifiedAt: Date
+        verifiedAt: Date,
+        keepingApart sharedFoods: Set<UUID> = []
     ) -> FoodItem {
         let servingUnit = ingredient.unit.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? RecipeUnit.serving.rawValue : ingredient.unit
         let foodItem = FoodItem(
@@ -75,9 +76,16 @@ public nonisolated struct CustomIngredientUpsert {
             preciseMacros: ingredient.preciseMacros
         )
         let normalizedName = FoodItemSearch.normalized(foodItem.name)
-        if let existingIndex = foodItems.firstIndex(where: { existing in
-            existing.source == .manual && FoodItemSearch.normalized(existing.name) == normalizedName
-        }) {
+        let named = foodItems.indices.filter { index in
+            foodItems[index].source == .manual && FoodItemSearch.normalized(foodItems[index].name) == normalizedName
+        }
+        if !sharedFoods.isEmpty, let same = named.first(where: { hasSameNumbers(foodItems[$0], foodItem) }),
+           sharedFoods.contains(foodItems[same].id) {
+            return foodItems[same]
+        }
+        let existing = sharedFoods.isEmpty ? named.first
+            : named.first { hasSameNumbers(foodItems[$0], foodItem) } ?? named.first { !sharedFoods.contains(foodItems[$0].id) }
+        if let existingIndex = existing {
             var updatedFoodItem = foodItem
             updatedFoodItem.id = foodItems[existingIndex].id
             // Preserve existing micronutrients when no fresh label scan was provided.
@@ -100,11 +108,28 @@ public nonisolated struct CustomIngredientUpsert {
         return foodItem
     }
 
+    /// Whether two foods carry the same numbers for the same amount: typed again for 300 g what was saved for 200 g,
+    /// it is the same food, to the whole gram either was rounded to.
+    static func hasSameNumbers(_ saved: FoodItem, _ typed: FoodItem) -> Bool {
+        guard (RecipeUnit.normalized(saved.servingUnit)?.rawValue ?? saved.servingUnit)
+                == (RecipeUnit.normalized(typed.servingUnit)?.rawValue ?? typed.servingUnit),
+              saved.servingSize > 0, typed.servingSize > 0 else { return false }
+        let scale = typed.servingSize / saved.servingSize
+        let slack = max(1, scale)
+        return zip([saved.macros.protein, saved.macros.carbs, saved.macros.fat], [typed.macros.protein, typed.macros.carbs, typed.macros.fat])
+            .allSatisfy { abs(Double($0) * scale - Double($1)) <= slack }
+    }
+
+    /// - Parameter sharedFoods: Foods that recipes shared with a household use (household step 2d, owner 2026-12-11:
+    ///   "Other numbers under a shared food's name make a food of your own"). Typed under the name of one with other
+    ///   numbers, a row becomes a food beside it and the shared one stays as it is; typed with the same numbers, it is
+    ///   that food. Empty without a household: the row rewrites the food of its name, as always.
     public static func recipeIngredients(
         from inputs: [ManualRecipeIngredientInput],
         selectionCatalog: [FoodItem]? = nil,
         in foodItems: inout [FoodItem],
-        verifiedAt: Date
+        verifiedAt: Date,
+        keepingApart sharedFoods: Set<UUID> = []
     ) -> [RecipeIngredient] {
         // R5: this is USER input (an editor form whose rows may all be blank), not a programmer
         // invariant, so it gets a guard with an explicit recovery rather than a debug-only assert:
@@ -123,7 +148,8 @@ public nonisolated struct CustomIngredientUpsert {
             let foodItem = bound ?? resolve(
                 ingredient: row,
                 in: &foodItems,
-                verifiedAt: verifiedAt
+                verifiedAt: verifiedAt,
+                keepingApart: sharedFoods
             )
             // A household choice ("1 each" of a banana) is saved as the grams it converts to, with the
             // choice kept as display metadata, so every build totals it (F4a; see RecipeHouseholdMeasure).

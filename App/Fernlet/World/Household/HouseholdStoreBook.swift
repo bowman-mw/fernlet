@@ -62,7 +62,8 @@ final class HouseholdStoreBook: HouseholdRecipeBookReading {
     }
 
     func photoToShare(of id: UUID) -> Data? {
-        store?.recipePhotoData(for: id).flatMap(HouseholdPhotoFitting.jpeg)
+        guard let store, let recipe = ownRecipe(id) else { return nil }
+        return store.pickedRecipePhoto(for: recipe).flatMap(HouseholdPhotoFitting.jpeg)
     }
 
     func readSavedRecipesAgain() {

@@ -15,8 +15,9 @@ public nonisolated struct HouseholdVersionOffer: Equatable, Sendable {
     public let bookID: UUID
     /// The original.
     public let original: HouseholdRecipeKey
-    /// The original as it is now.
-    public let content: HouseholdRecipeContent
+    /// What changed, lines first, in the original's order. Empty when what changed is nothing a line says (a version
+    /// from before its lines were kept): the card then says only that it changed.
+    public let changes: [HouseholdOriginalChange]
 }
 
 extension HouseholdRecipeDesk {
@@ -39,14 +40,40 @@ extension HouseholdRecipeDesk {
     // MARK: - Versions
 
     /// "My version" of somebody else's recipe: a recipe of the person's own, the way a fork is, with its own id and
-    /// everything copied, and the link to the first recipe. Versions of versions point at the same first one.
+    /// everything copied, and the link to the first recipe. Versions of versions point at the same first one. A web
+    /// recipe's lines come as amounts where they can be read (``readPage``).
     public func version(of key: HouseholdRecipeKey) -> (copy: HouseholdBookCopy, link: HouseholdVersionLink)? {
-        guard let shared = shelf.recipes[key], let resolved = resolver?.recipe(key) else { return nil }
+        guard let shared = shelf.recipes[key], let content = readable(key), let link = newLink(to: key) else { return nil }
+        return (HouseholdRecipeCopies.copy(content, ids: .fresh(content), photoDigest: shared.photoDigest, now: now()), link)
+    }
+
+    /// What the version editor opens with: somebody else's recipe with its foods, its lines as amounts. Nothing is made
+    /// yet: ``newLink(to:)`` is the link for the recipe the person then saves.
+    public func readable(_ key: HouseholdRecipeKey) -> HouseholdRecipeContent? {
+        guard let content = resolver?.recipe(key)?.content else { return nil }
+        guard content.recipe.ingredients.isEmpty, content.recipe.isWebImport, let readPage else { return content }
+        return readPage(content)
+    }
+
+    /// The link of a version made now from `key`: to the first recipe, with its text and lines as they are.
+    public func newLink(to key: HouseholdRecipeKey) -> HouseholdVersionLink? {
+        guard let shared = shelf.recipes[key] else { return nil }
         let original = shared.body.original ?? key
-        // Based on the first recipe as it is now; not known while this device can't read it.
-        let link = HouseholdVersionLink(original: original, basedOn: shelf.recipes[original]?.fullText)
-        return (HouseholdRecipeCopies.copy(resolved.content, ids: .fresh(resolved.content), photoDigest: shared.photoDigest,
-                                           now: now()), link)
+        // Not known while this device can't read the first recipe.
+        return HouseholdVersionLink(original: original, basedOn: shelf.recipes[original]?.fullText,
+                                    kept: readable(original).map(HouseholdKeptOriginal.init))
+    }
+
+    /// The person saved a version they made in the editor: `link` is what ``newLink(to:)`` gave when it opened, so a
+    /// change the original made meanwhile is still offered.
+    public func versionSaved(_ id: UUID, link: HouseholdVersionLink) {
+        guard shelf.isIn else { return }
+        if isShared(id) {
+            ledger.note(shelf.item(ofBook: id)) { $0.link = link }
+        } else {
+            ledger.setLink(link, ofBook: id)
+        }
+        noted()
     }
 
     /// The link of a version, from its row, from what waits, or from this device while it is just yours.
@@ -54,17 +81,27 @@ extension HouseholdRecipeDesk {
         let item = shelf.item(ofBook: id)
         if let waiting = ledger.waiting(for: item)?.link { return waiting }
         if let body = shelf.own[item]?.recipe?.body, let original = body.original {
-            return HouseholdVersionLink(original: original, basedOn: body.basedOn)
+            return HouseholdVersionLink(original: original, basedOn: body.basedOn, kept: body.kept)
         }
         return ledger.link(ofBook: id)
     }
 
-    /// The offer on a version: shown while the original's text is not the one it was based on. Keep mine and Use it
-    /// here too each end it.
+    /// The offer on a version: shown while the original's text is not the one it was based on, with what changed. Keep
+    /// mine and Use it here too each end it.
     public func offer(ofBook id: UUID) -> HouseholdVersionOffer? {
         guard let link = link(ofBook: id), let key = link.original, let original = shelf.recipes[key],
-              let basedOn = link.basedOn, basedOn != original.fullText, let resolved = resolver?.recipe(key) else { return nil }
-        return HouseholdVersionOffer(bookID: id, original: key, content: resolved.content)
+              let basedOn = link.basedOn, basedOn != original.fullText, let now = readable(key) else { return nil }
+        var changes: [HouseholdOriginalChange] = []
+        if let kept = link.kept, let mine = resolver?.shownContent(ofBook: id) {
+            changes = HouseholdOriginalComparison(kept: kept, now: HouseholdKeptOriginal(now), yours: HouseholdKeptOriginal(mine)).changes
+        }
+        return HouseholdVersionOffer(bookID: id, original: key, changes: changes)
+    }
+
+    /// What each line of a version is beside the original it was made from ("Was kidney beans", "New in yours"), in the
+    /// order of `lines`; empty when the original's lines are not kept.
+    public func lineMarks(_ lines: HouseholdRecipeContent, link: HouseholdVersionLink) -> [HouseholdVersionLineMark] {
+        link.kept.map { HouseholdOriginalComparison.marks(HouseholdKeptOriginal.lines(of: lines), beside: $0) } ?? []
     }
 
     /// "Keep mine": the version stays as it is, and this state of the original is not offered again.
@@ -73,30 +110,27 @@ extension HouseholdRecipeDesk {
         noted()
     }
 
-    /// "Use it here too": the original's words as this version would hold them, for the store to save over it. The
-    /// version keeps its id, its photo and the person's notes. Call ``tookOriginal(_:)`` once it is saved.
+    /// "Use it here too": the version with what the original changed brought in, for the store to save. What the person
+    /// changed themself stays, and so do its id, its photo and the notes. Call ``tookOriginal(_:)`` once it is saved.
     public func originalForVersion(_ id: UUID) -> HouseholdBookCopy? {
-        guard let offer = offer(ofBook: id), let held = book?.ownRecipe(id) else { return nil }
-        var ids = HouseholdCopyIDs.fresh(offer.content)
-        let top = offer.content.recipe.id
-        let fresh = ids.recipe
-        ids.recipe = { $0 == top ? id : fresh($0) }
-        var copy = HouseholdRecipeCopies.copy(offer.content, ids: ids, photoDigest: nil, now: now())
-        copy.recipe.notes = held.notes
-        copy.recipe.createdAt = held.createdAt
-        copy.recipe.parentRecipeID = held.parentRecipeID
-        return copy
+        guard let link = link(ofBook: id), let key = link.original, offer(ofBook: id) != nil,
+              let original = readable(key), let mine = resolver?.shownContent(ofBook: id) else { return nil }
+        // Without the lines as they were, nothing says what is the person's own: the original's words, whole.
+        let kept = link.kept ?? HouseholdKeptOriginal(mine)
+        let merged = HouseholdOriginalComparison.merged(original, into: mine, kept: kept)
+        return HouseholdRecipeCopies.bringingNew(merged, held: mine)
     }
 
-    /// The store saved the original's words over the version: a new edit by the version's author.
+    /// The store saved the original's changes into the version: a new edit by the version's author.
     public func tookOriginal(_ id: UUID) {
         moveBasedOn(id)
         recipeSaved(id)
     }
 
+    /// Both answers move the digest and the kept lines, together.
     private func moveBasedOn(_ id: UUID) {
-        guard let link = link(ofBook: id), let key = link.original, let original = shelf.recipes[key] else { return }
-        let moved = HouseholdVersionLink(original: key, basedOn: original.fullText)
+        guard let held = link(ofBook: id), let key = held.original, let original = shelf.recipes[key] else { return }
+        let moved = HouseholdVersionLink(original: key, basedOn: original.fullText, kept: readable(key).map(HouseholdKeptOriginal.init))
         if isShared(id) {
             ledger.note(shelf.item(ofBook: id)) { $0.link = moved }
         } else {
@@ -195,9 +229,10 @@ extension HouseholdRecipeDesk {
         await othersCopies(in: await session.replica)
     }
 
-    /// Notes that the copies were written, and whose each was: the tag stays on this device.
-    public func copiesWereMade(_ copies: HouseholdLeavingCopies, isLeaving: Bool) {
-        ledger.noteCopies(copies.tags, at: isLeaving ? now() : nil)
+    /// Notes that the copies made because the person is out were written. Whose each was is kept by the app, beside the
+    /// book: the household's own folder goes.
+    public func leavingCopiesWereMade() {
+        ledger.noteCopies(at: now())
         save()
     }
 

@@ -114,7 +114,7 @@ extension HouseholdRecipeStep {
                 photo = parts.photo.map(HouseholdPhotoEdit.set) ?? .none
                 body.setPhotoAt(act.at)
             }
-            if let link = acts.link { body.setVersion(original: link.original, basedOn: link.basedOn) }
+            if let link = acts.link { try body.setVersion(original: link.original, basedOn: link.basedOn, kept: link.kept) }
             if let bookID = acts.bookID { body.setBookID(bookID) }
             guard body.hasRecipe else { return HouseholdRecipeStep(write: .nothing, outcome: .lost) }
             guard !isLive || body != before || photo != .keep else { return HouseholdRecipeStep(write: .nothing, outcome: outcome) }

@@ -39,6 +39,7 @@ extension FernletStore {
         guard force || household.appliedGate != inputs else { return }
         if inputs.decoy { household.forget() }
         household.appliedGate = inputs
+        publishHouseholdFoods()
         householdAccountSwitch.set(inputs.accountSwitchIsOn(anotherAccount: household.carrierSaysAnotherAccount))
         guard let runtime = householdRuntime else { return }
         if let reason = inputs.stopReason {
@@ -123,7 +124,10 @@ extension FernletStore {
     func installHouseholdRuntime(_ runtime: HouseholdRuntime) {
         householdRuntime = runtime
         runtime.openRecipes(of: self, syncIsOn: StoragePreferencesStore.currentPreferences().iCloudSyncEnabled)
-        runtime.recipes?.onChanged = { [weak self] in self?.refreshHouseholdSnapshot() }
+        runtime.recipes?.onChanged = { [weak self] in
+            self?.refreshHouseholdSnapshot()
+            self?.publishHouseholdFoods()
+        }
         runtime.refresher.onRefreshed = { [weak self] report in
             self?.refreshHouseholdSnapshot()
             self?.refreshHouseholdBlocks()
@@ -191,6 +195,7 @@ extension FernletStore {
         householdAccountSwitch.set(false)
         guard let runtime = householdRuntime else { return true }
         householdRuntime = nil
+        publishHouseholdFoods()
         return await runtime.stopForWipe(accountSwitch: householdAccountSwitch)
     }
 

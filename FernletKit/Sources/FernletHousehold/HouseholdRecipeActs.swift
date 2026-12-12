@@ -56,12 +56,15 @@ public nonisolated struct HouseholdVersionLink: Codable, Equatable, Sendable {
     /// The full digest of the first recipe when this version was made, or when the person last answered Keep mine
     /// or Use it here too; `nil` when the first recipe could not be read then.
     public var basedOn: HouseholdTextDigest?
+    /// The first recipe's lines as they were then. They move with ``basedOn``, always together.
+    public var kept: HouseholdKeptOriginal?
 
     /// Makes a link to `original`.
-    public init(original: HouseholdRecipeKey, basedOn: HouseholdTextDigest?) {
+    public init(original: HouseholdRecipeKey, basedOn: HouseholdTextDigest?, kept: HouseholdKeptOriginal? = nil) {
         author = original.author.hex
         item = original.item.hex
         self.basedOn = basedOn
+        self.kept = kept
     }
 
     /// The first recipe.

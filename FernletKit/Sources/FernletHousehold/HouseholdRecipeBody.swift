@@ -13,20 +13,19 @@
 //   earlier    text digests this recipe had before, newest first, at most sixteen
 //   original   for a version: {"by": member, "item": item} of the first recipe
 //   basedOn    for a version: the full digest of the original when it was made or last looked at
+//   kept       for a version: the original's lines, name and servings as they were then (HouseholdKeptOriginal)
 //   bookID     which recipe of its author's book this is, when that is not the item's own id
 //
 // NOT CARRIED: remote picture links (nobody's phone ever fetches a picture another member points at), anything
-// logged, what the person searched for when a food was looked up, and the private notes
-// (`HouseholdRecipePolicy.carriesNotes`). The photo is not here: it goes beside the row, sealed.
+// logged, what the person searched for when a food was looked up, and the private notes (owner, 2026-12-11: "Private
+// notes stay yours; the others never get them"). The photo is not here: it goes beside the row, sealed, and only one
+// the person took or picked.
 
 import FernletDomainModel
 import Foundation
 
 /// What a shared recipe does and does not carry, in one place.
 public nonisolated enum HouseholdRecipePolicy {
-    /// Whether a recipe's private notes travel with it. OPEN: for the owner's screen review of step 2d. This is
-    /// the one switch: the body's encoder is its only reader.
-    public static let carriesNotes = false
     /// The marks on a looked-up food that hold what the person typed to find it: never sent.
     static let privateFoodTagPrefix = "web-query:"
     /// How many earlier texts a body lists.
@@ -48,7 +47,7 @@ public nonisolated struct HouseholdRecipeBody: Equatable, Sendable {
 
     /// The top-level keys (see the head of this file).
     enum Key: String, CaseIterable {
-        case recipe, foods, blocks, at, photoAt, earlier, original, basedOn, bookID
+        case recipe, foods, blocks, at, photoAt, earlier, original, basedOn, kept, bookID
     }
 
     /// An empty body, for a recipe shared for the first time.
@@ -82,6 +81,9 @@ public nonisolated struct HouseholdRecipeBody: Equatable, Sendable {
     public var photoAt: Date? { date(.photoAt) }
     /// The digest of the full text of the original a version was made from or last looked at.
     public var basedOn: HouseholdTextDigest? { digest(raw[Key.basedOn.rawValue]) }
+
+    /// The original as it was when this version was made from it or last looked at.
+    public var kept: HouseholdKeptOriginal? { value(.kept) }
 
     /// The texts this recipe had before, newest first.
     public var earlierTexts: [HouseholdTextDigest] {
@@ -141,13 +143,15 @@ public nonisolated struct HouseholdRecipeBody: Equatable, Sendable {
     /// Notes when the photo act beside this row was made.
     mutating func setPhotoAt(_ at: Date) { raw[Key.photoAt.rawValue] = Self.seconds(at) }
 
-    /// Writes the link of a version, and the original's text as it was looked at. The first recipe is set once
-    /// and never changes.
-    mutating func setVersion(original: HouseholdRecipeKey?, basedOn: HouseholdTextDigest?) {
+    /// Writes the link of a version, and the original as it was looked at: its digest and its lines, together. The
+    /// first recipe is set once and never changes.
+    mutating func setVersion(original: HouseholdRecipeKey?, basedOn: HouseholdTextDigest?,
+                             kept: HouseholdKeptOriginal? = nil) throws(HouseholdRecipeBodyError) {
         if self.original == nil, let original {
             raw[Key.original.rawValue] = .object(["by": .string(original.author.hex), "item": .string(original.item.hex)])
         }
         if let basedOn { raw[Key.basedOn.rawValue] = .string(basedOn.hex) }
+        if let kept { raw[Key.kept.rawValue] = .object(try HouseholdRecipeCoding.object(kept)) }
     }
 
     /// Writes which recipe of the book this is; `nil` for the item's own id.

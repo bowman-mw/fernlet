@@ -262,10 +262,11 @@ import Testing
         #expect(shown.recipe.notes == "")
         #expect(shown.addedBy == (await kitchen.house.phone("mike").member))
         // As an ingredient: its stand-in food is supplied, the way a catalog row is.
-        let food = try #require(kitchen.desk("rae").resolver?.suppliedFoods([soup.id, UUID()]).first)
-        #expect(food.id == soup.id)
-        #expect(food.isRecipeFood)
-        #expect(kitchen.desk("rae").resolver?.suppliedFoods([soup.id]).count == 1)
+        let supplied = try #require(kitchen.desk("rae").resolver?.suppliedFoods())
+        #expect(supplied.first { $0.id == soup.id }?.isRecipeFood == true)
+        #expect(supplied.contains { $0.id == flour.id })
+        #expect(kitchen.desk("rae").resolver?.householdNames([soup.id, UUID()]) == [soup.id: "Mike's soup"])
+        #expect(kitchen.desk("mike").resolver?.suppliedFoods().isEmpty == true, "his own are his own")
     }
 
     /// Rae's act can't be made to write Mike's recipe, whatever it is asked: an own row under the same item is
@@ -336,20 +337,25 @@ import Testing
         kitchen.sync("rae", to: "out")
         let deleted = UUID()
         kitchen.book("out").deletedIDs = [deleted]
-        let plan = [PlannedMealEntry(recipeID: soup.id, mealType: .dinner), PlannedMealEntry(recipeID: bread.id, mealType: nil),
-                    PlannedMealEntry(recipeID: deleted, mealType: .lunch)]
+        let plan = [PlannedMealEntry(recipeID: soup.id, mealType: .dinner, householdRecipeName: "Mike's soup"),
+                    PlannedMealEntry(recipeID: bread.id, mealType: nil), PlannedMealEntry(recipeID: deleted, mealType: .lunch)]
         // In the household it is a recipe like any other.
-        let phone = PlannedDinners.dinners(plan, isHere: { kitchen.desk("rae").resolver?.recipe($0) != nil }, deletedIDs: [deleted])
-        #expect(phone.map(\.isOnThisDevice) == [true, true])
-        // Outside it: one plain row, counted; a deleted one is dropped as before.
+        let phone = PlannedDinners(isHere: { kitchen.desk("rae").resolver?.recipe($0) != nil }, deletedIDs: [deleted])
+        #expect(phone.dinners(plan).map(\.place) == [.here, .here])
+        // Outside it: one plain row with its name, counted; a deleted one is dropped as before.
         let book = kitchen.book("out")
-        let outside = PlannedDinners.dinners(plan, isHere: { book.ownRecipe($0) != nil }, deletedIDs: book.deletedIDs)
-        #expect(outside.map(\.id) == [soup.id, bread.id])
-        #expect(outside.map(\.isOnThisDevice) == [false, true])
-        let ids = plan.map(\.recipeID) + [soup.id]
-        #expect(PlannedDinners.missingCount(ids, isHere: { book.ownRecipe($0) != nil }, deletedIDs: book.deletedIDs) == 1)
-        // A device that keeps no marks can't tell: as before.
-        #expect(PlannedDinners.dinners(plan, isHere: { book.ownRecipe($0) != nil }, deletedIDs: nil).map(\.id) == [bread.id])
-        #expect(PlannedDinners.missingCount(ids, isHere: { book.ownRecipe($0) != nil }, deletedIDs: nil) == 0)
+        let outside = PlannedDinners(isHere: { book.ownRecipe($0) != nil }, deletedIDs: book.deletedIDs)
+        #expect(outside.dinners(plan).map(\.place) == [.householdElsewhere, .here])
+        #expect(outside.dinners(plan).first?.name == "Mike's soup")
+        #expect(outside.missingCount(plan + plan) == 1)
+        // A name an older build dropped: still one plain row. With no marks kept, nothing can be told.
+        let nameless = [PlannedMealEntry(recipeID: soup.id, mealType: .dinner)]
+        #expect(outside.dinners(nameless).map(\.name) == [nil])
+        #expect(PlannedDinners(isHere: { _ in false }, deletedIDs: nil).dinners(nameless).isEmpty)
+        // The entry's name is all of the recipe that is in the day, and a day without one is written as before.
+        let written = String(decoding: try JSONEncoder().encode(plan), as: UTF8.self)
+        #expect(written.components(separatedBy: "householdRecipeName").count == 2)
+        #expect(!written.contains("Flour"))
+        #expect(try JSONDecoder().decode([PlannedMealEntry].self, from: Data(written.utf8)) == plan)
     }
 }

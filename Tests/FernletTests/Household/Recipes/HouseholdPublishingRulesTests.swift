@@ -265,6 +265,7 @@ import Testing
         #expect(kitchen.desk("rae").questions.isEmpty)
         // Over a restart too.
         await kitchen.open("rae")
+        await kitchen.desk("rae").settled()
         await kitchen.refresh()
         #expect(kitchen.desk("rae").questions.isEmpty)
         #expect(kitchen.name("rae", id) == "Bread 20")
@@ -461,17 +462,55 @@ import Testing
         await kitchen.save("rae", id) { $0.name = "Changed while off" }
         await kitchen.refresh()
         #expect(kitchen.householdNames() == ["Bread"])
-        // Deleted here while off: nobody else loses it yet, and nothing is asked.
+        #expect(kitchen.desk("rae").ledger.waiting.count == 1, "it waits")
+        // On again: what was done goes.
+        try await kitchen.house.phone("rae").session.edit { $0.setPart(.recipes, on: true) }
+        await kitchen.refresh()
+        #expect(kitchen.householdNames() == ["Changed while off"])
+    }
+
+    /// "It goes from your book. Recipes are off on this iPhone, so it stays in Maple Street." (spec section 16): now and
+    /// when they are switched on again, when the person is asked instead.
+    @Test func rule10_deletedWhileRecipesAreOffItStaysInTheHousehold() async throws {
+        let (kitchen, id) = try await withBread()
+        try await kitchen.house.phone("rae").session.edit { $0.setPart(.recipes, on: false) }
+        kitchen.desk("rae").householdChanged()
+        await kitchen.desk("rae").settled()
         await kitchen.delete("rae", id)
         await kitchen.advance(5 * 86_400)
         await kitchen.refresh()
         #expect(kitchen.householdNames() == ["Bread"])
-        #expect(kitchen.desk("rae").questions.isEmpty)
-        #expect(kitchen.desk("rae").ledger.waiting(for: HouseholdItemID(uuid: id))?.sharing?.shares == false, "it waits")
-        // On again: what was done goes.
+        #expect(kitchen.desk("rae").questions.isEmpty, "nothing is asked where they are off")
         try await kitchen.house.phone("rae").session.edit { $0.setPart(.recipes, on: true) }
         await kitchen.refresh()
-        #expect(kitchen.householdNames().isEmpty)
+        #expect(kitchen.householdNames() == ["Bread"])
+        #expect(kitchen.desk("rae").questions.first?.kind == .goneFromTheBook(personDeletedIt: true))
+    }
+
+    /// Spec section 16: a recipe that came in without the editor follows the setting, and its line says which.
+    @Test func rule9_aRecipeThatCameInFollowsTheSettingAndCanBeKeptJustMine() async throws {
+        let (kitchen, _) = try await withBread()
+        kitchen.desk("rae").newRecipesStartShared = true
+        let oats = KitchenFixtures.recipe("Overnight oats", [flour])
+        kitchen.book("rae").write(oats)
+        kitchen.desk("rae").recipeCameIn(oats.id)
+        await kitchen.desk("rae").settled()
+        #expect(kitchen.desk("rae").listing(names: [:]).cameIn == [HouseholdCameIn(id: oats.id, name: "Overnight oats", isShared: true)])
+        // Keep it just mine.
+        kitchen.desk("rae").stopSharing(oats.id)
+        kitchen.desk("rae").arrivalWasRead(oats.id)
+        await kitchen.desk("rae").settled()
+        await kitchen.refresh()
+        #expect(kitchen.householdNames() == ["Bread"])
+        #expect(kitchen.desk("rae").listing(names: [:]).cameIn.isEmpty)
+        // With the basics it starts just hers, and the line says that.
+        kitchen.desk("rae").newRecipesStartShared = false
+        let tea = KitchenFixtures.recipe("Tea", [flour])
+        kitchen.book("rae").write(tea)
+        kitchen.desk("rae").recipeCameIn(tea.id)
+        #expect(kitchen.desk("rae").listing(names: [:]).cameIn.first?.isShared == false)
+        await kitchen.open("rae")
+        #expect(kitchen.desk("rae").listing(names: [:]).cameIn.count == 1, "until read, also after a restart")
     }
 
     @Test func rule10_shareAgainFromADeviceWithRecipesOffPutsNoneUp() async throws {

@@ -137,6 +137,34 @@ public nonisolated enum HouseholdRecipeCopies {
     }
 }
 
+extension HouseholdRecipeCopies {
+    /// A version after it took what its original changed, for the store to write: the foods and recipes that came along
+    /// get ids of the person's own, everything the version `held` keeps its own.
+    static func bringingNew(_ merged: HouseholdRecipeContent, held: HouseholdRecipeContent) -> HouseholdBookCopy {
+        let foodsHeld = Set(held.foods.map(\.id)), blocksHeld = Set(held.blocks.map(\.id)).union([held.recipe.id])
+        var ids: [UUID: UUID] = [:]
+        var foods: [FoodItem] = []
+        let blocks = merged.blocks.filter { !blocksHeld.contains($0.id) }
+        for block in blocks { ids[block.id] = UUID() }
+        // R2: bounded by the foods one content carries.
+        for food in merged.foods where !foodsHeld.contains(food.id) && ids[food.id] == nil && !food.source.isBundledReference {
+            var own = food.isRecipeFood ? RecipeFoodSync.frozen(food) : food
+            own.id = UUID()
+            ids[food.id] = own.id
+            foods.append(own)
+        }
+        func own(_ recipe: RecipeDefinition) -> RecipeDefinition {
+            var copy = recipe
+            copy.id = ids[recipe.id] ?? recipe.id
+            for index in copy.ingredients.indices {
+                copy.ingredients[index].foodItemId = ids[copy.ingredients[index].foodItemId] ?? copy.ingredients[index].foodItemId
+            }
+            return copy
+        }
+        return HouseholdBookCopy(recipe: own(merged.recipe), children: blocks.map(own), foods: foods, photoDigest: nil)
+    }
+}
+
 // MARK: - When the person goes out
 
 /// What to do about the copies, on one device, at one moment.

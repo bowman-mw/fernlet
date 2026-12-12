@@ -1,3 +1,4 @@
+import FernletDomainModel
 import Foundation
 
 /// Device-local memory of which saved recipes' ONE automatic web-image download THIS device has
@@ -59,6 +60,41 @@ enum RecipeWebImageAttemptMemory {
     /// ledgers rather than surviving a "Delete all data".
     static func clearAll(defaults: UserDefaults = .standard) {
         defaults.removeObject(forKey: defaultsKey)
+        defaults.removeObject(forKey: pickedKey)
+        defaults.removeObject(forKey: notPickedKey)
+    }
+
+    // MARK: - Whose picture it is
+
+    /// The recipes whose photo on this device the person took or picked, and those whose photo nobody here did: one
+    /// fetched from the recipe's page, or one that came with a recipe from somebody else (household step 2d; owner,
+    /// 2026-12-11: "A picture Fernlet itself fetched from a web page doesn't go up"). Device-local, like the photos.
+    static let pickedKey = "fernlet.recipePhotosPicked.v1", notPickedKey = "fernlet.recipePhotosNotPicked.v1"
+    /// The most of each remembered, oldest out first.
+    static let maxRememberedPhotos = 2_000
+
+    /// Notes whose picture a recipe's photo on this device is, or that it has none any more.
+    static func notePhoto(_ recipeID: UUID, isPicked: Bool?, defaults: UserDefaults = .standard) {
+        let picked = remembering(recipeID, isPicked == true, in: defaults.stringArray(forKey: pickedKey))
+        let notPicked = remembering(recipeID, isPicked == false, in: defaults.stringArray(forKey: notPickedKey))
+        defaults.set(picked, forKey: pickedKey)
+        defaults.set(notPicked, forKey: notPickedKey)
+    }
+
+    /// `held` with `recipeID` among it or not, newest last and bounded.
+    private static func remembering(_ recipeID: UUID, _ holds: Bool, in held: [String]?) -> [String] {
+        let others = (held ?? []).filter { $0 != recipeID.uuidString }
+        return Array((holds ? others + [recipeID.uuidString] : others).suffix(maxRememberedPhotos))
+    }
+
+    /// Whether the person took or picked the photo this device has of `recipe`. A photo from before this was noted:
+    /// a web recipe whose one download was made here, and whose web picture was never turned down, has the page's.
+    static func photoIsPicked(_ recipe: RecipeDefinition, defaults: UserDefaults = .standard) -> Bool {
+        let id = recipe.id.uuidString
+        if defaults.stringArray(forKey: pickedKey)?.contains(id) == true { return true }
+        if defaults.stringArray(forKey: notPickedKey)?.contains(id) == true { return false }
+        guard let page = recipe.webImport, page.imageURLString != nil, page.webImageSuppressed != true else { return true }
+        return !hasAttempted(recipe.id, defaults: defaults)
     }
 
     /// The raw stored id-string list (empty when nothing has been recorded).

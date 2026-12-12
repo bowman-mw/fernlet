@@ -108,6 +108,7 @@ extension HouseholdRecipeLedger {
             noteArrival(HouseholdTextDigest(text: held), of: recipe, now: now)
         }
         forget(itemsOtherThan: Set(live.map(\.key.item)))
+        lookedAt = now
     }
 
     private mutating func noteArrival(_ text: HouseholdTextDigest, of recipe: HouseholdSharedRecipe, now: Date) {

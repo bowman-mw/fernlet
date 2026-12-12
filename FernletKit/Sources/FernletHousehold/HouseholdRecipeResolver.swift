@@ -191,13 +191,32 @@ public struct HouseholdRecipeResolver {
 
     // MARK: - The household's recipes inside one's own
 
-    /// The stand-in foods of the household's recipes with these ids, for a line that uses one: supplied to whoever
-    /// adds numbers up, the way catalog rows are, and never stored (rule 11). An id that is the person's own, or
-    /// that this device can't read, has none here.
-    public func suppliedFoods(_ ids: Set<UUID>) -> [FoodItem] {
-        ids.sorted { $0.uuidString < $1.uuidString }.compactMap { id in
-            guard book.ownRecipe(id) == nil, let shared = shelf.recipe(withID: id) else { return nil }
-            return RecipeFood.make(for: shared.content.recipe, foodItems: shared.content.foods)
+    /// The foods the household's recipes bring, for whoever looks one up by id: each recipe's own foods, and its
+    /// stand-in food for a line that uses it. Supplied the way catalog rows are, and never stored (rule 11). Nothing
+    /// that the person has themself, or that the catalog serves.
+    public func suppliedFoods() -> [FoodItem] {
+        let own = book.ownRecipeIDs
+        var out: [UUID: FoodItem] = [:]
+        // R2: bounded by the rows one phone holds.
+        for shared in shelf.recipes.values.sorted(by: { $0.key < $1.key }) where !(shared.isMine && own.contains(shared.bookID)) {
+            let content = household(shared).content
+            for food in content.foods where !food.source.isBundledReference && !food.isRecipeFood && out[food.id] == nil { out[food.id] = food }
+            if let stand = RecipeFood.make(for: content.recipe, foodItems: content.foods), !own.contains(stand.id) { out[stand.id] = stand }
         }
+        return out.values.sorted { $0.id.uuidString < $1.id.uuidString }
+    }
+
+    /// The names of the household's recipes among `ids` that are not the person's own.
+    public func householdNames(_ ids: Set<UUID>) -> [UUID: String] {
+        let named = ids.compactMap { id in
+            book.ownRecipe(id) == nil ? shelf.recipe(withID: id).map { (id, $0.content.recipe.name) } : nil
+        }
+        return Dictionary(named, uniquingKeysWith: { first, _ in first })
+    }
+
+    /// The foods that this person's recipes in the household use, except the one being edited (`editing`): typing other
+    /// numbers under the name of one makes a food of its own instead of changing it for everyone.
+    public func foodsInSharedRecipes(except editing: UUID?) -> Set<UUID> {
+        shelf.ownLive.filter { $0.bookID != editing }.reduce(into: Set<UUID>()) { $0.formUnion($1.content.usedIDs) }
     }
 }

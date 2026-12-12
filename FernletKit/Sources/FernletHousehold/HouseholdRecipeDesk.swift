@@ -39,13 +39,18 @@ public final class HouseholdRecipeDesk {
     let filing: any HouseholdRecipeFiling
     let drawer: HouseholdDrawerSession?
     let now: @MainActor () -> Date
+    /// Reads a web recipe's lines into amounts and foods, when the app can: a page's lines are compared, and taken into
+    /// a version, as amounts. `nil` leaves them words.
+    public var readPage: (@MainActor (HouseholdRecipeContent) -> HouseholdRecipeContent)?
+    /// Everyone's name as they last wrote it, for everyone who was ever in: read off the replica with ``readNames``.
+    public private(set) var memberNames: [HouseholdMemberID: String] = [:]
+    /// Reads the members' names off a replica (the app's own rows).
+    public var readNames: (@Sendable (HouseholdReplica) -> [HouseholdMemberID: String])?
     /// Reads off a replica whether new recipes start shared; `nil` leaves ``newRecipesStartShared`` as it is set.
     private let startsShared: (@Sendable (HouseholdReplica) -> Bool)?
     private var answers: [HouseholdItemID: HouseholdRecipeAnswer] = [:]
     /// Whether a refresh has finished since Fernlet came to the front.
     private var hasRefreshed = false
-    /// When the last refresh finished.
-    private var refreshedAt: Date?
     private var workTask: Task<Void, Never>?
     private var workIsWanted = false
     private var refreshIsNoted = false
@@ -64,6 +69,8 @@ public final class HouseholdRecipeDesk {
         newRecipesStartShared = startsShared?(replica) ?? false
         ledger = .of(replica.household, filing: filing)
         shelf = HouseholdRecipeShelf(replica, now: now())
+        // What was to be asked when Fernlet was last open is still to be asked: offline, too.
+        work()
     }
 
     isolated deinit {
@@ -87,7 +94,6 @@ public final class HouseholdRecipeDesk {
     public func refreshFinished() {
         hasRefreshed = true
         refreshIsNoted = true
-        refreshedAt = now()
         work()
     }
 
@@ -145,8 +151,8 @@ public final class HouseholdRecipeDesk {
             ledger.look(at: shelf, book: book, now: now())
             await tidyAnswers()
         }
-        if let refreshedAt {
-            questions = ledger.questions(shelf: shelf, deleted: book.deletedIDs, answers: answers, at: refreshedAt)
+        if let lookedAt = ledger.lookedAt {
+            questions = ledger.questions(shelf: shelf, deleted: book.deletedIDs, answers: answers, at: lookedAt)
         }
         save()
         onChanged?()
@@ -155,6 +161,7 @@ public final class HouseholdRecipeDesk {
     private func readShelf() async {
         let replica = await session.replica
         if let startsShared { newRecipesStartShared = startsShared(replica) }
+        if let readNames { memberNames = readNames(replica) }
         let previous = shelf
         let at = now()
         shelf = await Task.detached(priority: .utility) {

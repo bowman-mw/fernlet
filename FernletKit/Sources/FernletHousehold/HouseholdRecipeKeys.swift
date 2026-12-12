@@ -35,7 +35,7 @@ nonisolated enum HouseholdRecipeKeys {
         "verificationPolicyDays", "lastVerified", "tags", "portions", "barcode", "preciseMacros"
     ]
     /// `RecipeIngredient`: a new one raises the body's format (see the head of this file).
-    static let line: Set<String> = ["id", "foodItemId", "quantity", "unit", "householdMeasure"]
+    static let line: Set<String> = ["id", "foodItemId", "quantity", "unit", "householdMeasure", "householdRecipeName"]
     /// `RecipeStep`: the same.
     static let step: Set<String> = ["id", "text", "durationSeconds", "durationUpToSeconds", "method", "heat"]
 

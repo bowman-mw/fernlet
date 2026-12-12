@@ -2,6 +2,7 @@ import CloudKitSync
 import DiaryStore
 import FernletDomainModel
 import FernletPersistence
+import FoodCatalog
 import Foundation
 import StoreCore
 import Testing
@@ -181,7 +182,8 @@ struct HouseholdStoreRecipesTests {
         #expect(app.cookingSteps(for: shown).count == 2)
         let today = app.todayKey
         app.planRecipe(porridge.id, date: today)
-        #expect(app.plannedDinners(on: today).map(\.isOnThisDevice) == [true])
+        #expect(app.plannedDinners(on: today).map(\.place) == [.here])
+        #expect(app.plannedDinners(on: today).first?.name == "Mike's porridge", "the plan keeps the name, for a device outside")
         #expect(app.groceryListText(for: app.grocerySelections(forPlannedRecipeIDs: [porridge.id])).contains("Mike's oats"))
         let meal = try #require(app.logHouseholdRecipe(shown))
         #expect(meal.macros.carbs > 0)
@@ -191,6 +193,9 @@ struct HouseholdStoreRecipesTests {
         app.duressSessionActive = true
         #expect(app.householdRecipeListing() == HouseholdRecipeListing())
         #expect(app.recipeShown(porridge.id) == nil)
+        #expect(app.foodCatalog.items(ids: [oats.id, porridge.id]).isEmpty, "nor what it supplied")
+        let dinner = try #require(app.plannedDinners(on: today).first)
+        #expect(dinner.name == "Mike's porridge" && dinner.place == .unsaid, "a planned dinner has its name and nothing else")
         app.addRecipe(name: "Made in a decoy", servings: 1, ingredients: [flour])
         app.duressSessionActive = false
         await kitchen.turn()
@@ -230,15 +235,38 @@ struct HouseholdStoreRecipesTests {
         await kitchen.house.refresh(["mike"])
         await kitchen.turn()
         let key = HouseholdRecipeKey(author: await kitchen.house.phone("mike").member, item: HouseholdItemID(uuid: porridge.id))
-        let version = try #require(app.household.recipeActions.makeVersion(key, nil))
-        #expect(app.recipes.contains { $0.id == version && $0.parentRecipeID == nil })
+        let draft = try #require(app.household.recipeActions.versionDraft(key))
+        #expect(app.recipes.isEmpty, "opening the editor makes nothing")
+        #expect(draft.seed.ingredients.map(\.name) == ["Mike's oats"] && draft.seed.notes.isEmpty && !draft.isReadFromAPage)
+        #expect(draft.seed.steps.map(\.method) == [.mix, .mix])
+        let saved = app.addRecipe(name: "My porridge", servings: 2, ingredients: draft.seed.ingredients, steps: draft.seed.steps)
+        app.household.recipeActions.versionSaved(saved, draft)
         await kitchen.turn()
-        #expect(await kitchen.mikes().first { $0.recipeID == version }?.body.original == key)
+        let row = try #require(await kitchen.mikes().first { $0.recipeID == saved.id })
+        #expect(row.body.original == key)
+        #expect(row.body.kept?.lines.map(\.name) == ["Mike's oats"])
+        #expect(!app.foodItems.contains { $0.id == oats.id }, "the oats are a food of her own")
+
+        // My version of a web recipe: the page's lines as amounts, in the full editor.
+        let page = HouseholdRecipeKey(author: key.author, item: HouseholdItemID(uuid: web.id))
+        let read = try #require(app.household.recipeActions.versionDraft(page))
+        #expect(read.isReadFromAPage)
+        #expect(read.seed.ingredients.map(\.quantity) == [1, 2])
+        #expect(read.link.kept?.lines.count == 2 && read.link.kept?.lines.first?.quantity != nil)
+        // No connection is warmed up to a page somebody else added; her own still is.
+        let shown = try #require(app.recipeShown(web.id))
+        #expect(SourceLinkPrewarmModifier.prewarmURL(for: shown.recipe.webImport) == nil)
+        #expect(SourceLinkPrewarmModifier.prewarmURL(for: hers.webImport) != nil)
 
         #expect(await app.makeHouseholdCopiesIfOut() == false, "not while she is in")
         #expect(app.recipes.count == 1)
+        _ = HouseholdCopyGroups.standard?.remove()
+        defer { _ = HouseholdCopyGroups.standard?.remove() }
         #expect(await app.leaveHousehold())
-        #expect(app.recipes.map(\.name).sorted() == ["Porridge", "Porridge"], "her version and the copy")
+        #expect(app.recipes.map(\.name).sorted() == ["My porridge", "Porridge"], "her version and the copy")
+        let group = try #require(HouseholdCopyGroups.standard?.load().first)
+        #expect(group.copies.count == 2 && group.copies.allSatisfy { copy in app.allRecipesForNesting.contains { $0.id == copy.id } })
+        #expect(app.recipes.allSatisfy { app.recipeShown($0.id)?.mayEdit == true }, "all hers to change")
         #expect(app.savedRecipes.map(\.name).sorted() == ["Leek soup", "My leek soup"])
         #expect(app.savedRecipes.first { $0.name == "Leek soup" }?.webImport?.sourceIsPeerSupplied == true)
         #expect(app.savedRecipes.first { $0.name == "Leek soup" }?.webImport?.imageURLString == nil)
@@ -249,17 +277,135 @@ struct HouseholdStoreRecipesTests {
 
     // MARK: - Planned dinners (rule 13)
 
-    @Test func aDinnerPlannedElsewhereIsCountedOnlyWhereDeletionsAreKnown() {
+    @Test func aDinnerPlannedElsewhereIsCountedOnlyWhereItCanBeTold() {
         let app = makeTestStore()
         let bread = app.addRecipe(name: "Bread", servings: 4, ingredients: [flour])
-        let elsewhere = UUID()
+        let elsewhere = UUID(), named = UUID()
         app.planRecipe(bread.id, date: app.todayKey)
         app.planRecipe(elsewhere, date: app.todayKey)
+        app.diary.planRecipe(named, date: app.todayKey, householdRecipeName: "Rae's soup")
         let marks = app.diary.repository.deletedRecipeAndFoodIDs
         let dinners = app.plannedDinners(on: app.todayKey)
-        #expect(dinners.contains { $0.id == bread.id && $0.isOnThisDevice })
+        #expect(dinners.first { $0.id == bread.id }?.place == .here)
+        #expect(dinners.first { $0.id == bread.id }?.name == nil, "one's own recipe's name is not in the plan")
         #expect(dinners.contains { $0.id == elsewhere } == (marks != nil))
-        #expect(app.missingDinnerCount([bread.id, elsewhere, elsewhere]) == (marks == nil ? 0 : 1))
+        #expect(dinners.first { $0.id == named }?.place == .householdElsewhere)
+        #expect(dinners.first { $0.id == named }?.name == "Rae's soup")
+        #expect(app.missingDinnerCount(on: [app.todayKey, app.todayKey]) == (marks == nil ? 1 : 2))
+    }
+
+    // MARK: - Spec section 16's settled points
+
+    /// "Other numbers under a shared food's name make a food of your own."
+    @Test func typingOtherNumbersUnderASharedFoodsNameMakesAFoodOfOnesOwn() async throws {
+        let kitchen = try await kitchen()
+        let app = kitchen.app
+        app.addRecipe(name: "Bread", servings: 4, ingredients: [flour])
+        await kitchen.turn()
+        let before = await kitchen.mikes().first?.rowDigest
+        var other = flour
+        other.id = UUID()
+        other.carbs = 100
+        let cake = app.addRecipe(name: "Cake", servings: 4, ingredients: [other], startsShared: false)
+        #expect(app.foodItems.filter { $0.name == "Flour" }.count == 2)
+        await kitchen.turn()
+        #expect(await kitchen.mikes().map(\.rowDigest) == [before], "the bread is what it was, for everyone")
+        // The same numbers for another amount are the same food; and her own food goes on being changed in place.
+        var more = flour
+        more.quantity = 400
+        (more.protein, more.carbs, more.fat) = (40, 280, 4)
+        app.addRecipe(name: "Two loaves", servings: 8, ingredients: [more], startsShared: false)
+        #expect(app.foodItems.filter { $0.name == "Flour" }.count == 2)
+        other.carbs = 90
+        app.updateRecipe(try #require(app.recipes.first { $0.id == cake.id }), name: "Cake", servings: 4, ingredients: [other], steps: nil)
+        #expect(app.foodItems.filter { $0.name == "Flour" }.count == 2)
+        #expect(app.macroTotals(for: try #require(app.recipes.first { $0.name == "Bread" })).carbs == 140)
+        #expect(app.macroTotals(for: try #require(app.recipes.first { $0.id == cake.id })).carbs == 90)
+    }
+
+    @Test func withoutAHouseholdAFoodTypedAgainIsRewrittenAsAlways() {
+        let app = makeTestStore()
+        app.addRecipe(name: "Bread", servings: 4, ingredients: [flour])
+        var other = flour
+        other.carbs = 100
+        app.addRecipe(name: "Cake", servings: 4, ingredients: [other])
+        #expect(app.foodItems.filter { $0.name == "Flour" }.map(\.macros.carbs) == [100])
+    }
+
+    @Test func aRecipeThatCameInWithoutTheEditorSaysWhetherItStartedShared() async throws {
+        let kitchen = try await kitchen()
+        let app = kitchen.app
+        var page = KitchenFixtures.webRecipe("Overnight oats")
+        page.id = UUID()
+        app.addSavedRecipe(page)
+        #expect(app.householdRecipeListing().cameIn == [HouseholdCameIn(id: page.id, name: "Overnight oats", isShared: true)])
+        app.household.recipeActions.keepJustMine(page.id)
+        await kitchen.turn()
+        #expect(await kitchen.mikesNames().isEmpty)
+        #expect(app.householdRecipeListing().cameIn.isEmpty)
+        #expect(app.savedRecipes.contains { $0.id == page.id })
+    }
+
+    @Test func aPictureFernletFetchedNeverGoesUpHoweverTheRecipeIsShared() async throws {
+        let kitchen = try await kitchen(.basics)
+        let app = kitchen.app
+        var page = KitchenFixtures.webRecipe("Soup")
+        page.id = UUID()
+        app.addSavedRecipe(page)
+        #expect(app.keepFetchedRecipePhoto(data: try picture(.red), for: page.id))
+        app.household.recipeActions.setShared(page.id, true)
+        await kitchen.turn()
+        #expect(await kitchen.mikesNames() == ["Soup"])
+        #expect(await kitchen.mikes().first?.photoDigest == nil)
+        // One from before this was noted: the one download was made here and never turned down.
+        RecipeWebImageAttemptMemory.notePhoto(page.id, isPicked: nil, defaults: app.webImageAttemptDefaults)
+        #expect(app.pickedRecipePhoto(for: page) != nil, "never fetched here: hers")
+        RecipeWebImageAttemptMemory.recordAttempt(page.id, defaults: app.webImageAttemptDefaults)
+        #expect(app.pickedRecipePhoto(for: page) == nil)
+        // Hers goes up, over it.
+        #expect(app.saveRecipePhoto(data: try picture(.blue), for: page.id))
+        await kitchen.turn()
+        #expect(await kitchen.mikes().first?.photoDigest != nil)
+    }
+
+    @Test func aHouseholdRecipeUsedAsAnIngredientAddsUpHereAndKeepsItsName() async throws {
+        let kitchen = try await kitchen()
+        let app = kitchen.app
+        let oil = KitchenFixtures.food("Mike's oil", protein: 0, carbs: 0, fat: 50)
+        let sauce = KitchenFixtures.recipe("Mike's sauce", [oil])
+        var body = HouseholdRecipeBody()
+        try body.take(HouseholdRecipeContent(recipe: sauce, foods: [oil]), at: Date())
+        try await kitchen.house.phone("mike").session.put(.recipe, item: HouseholdItemID(uuid: sauce.id), body: try body.encoded(), now: Date())
+        await kitchen.house.refresh(["mike"])
+        await kitchen.turn()
+        let row = ManualRecipeIngredientInput(name: "Mike's sauce", selectedFoodItemId: sauce.id, quantity: 4, unit: "serving")
+        let pasta = app.addRecipe(name: "Pasta", servings: 2, ingredients: [row])
+        #expect(pasta.ingredients.map(\.foodItemId) == [sauce.id])
+        #expect(pasta.ingredients.first?.householdRecipeName == "Mike's sauce")
+        #expect(app.macroTotals(for: pasta).fat == 100)
+        #expect(!app.foodItems.contains { $0.id == sauce.id || $0.id == oil.id }, "supplied, never stored")
+        #expect(app.foodCatalog.results(for: "Mike's sauce", limit: 5, context: .userTyped).allSatisfy { $0.id != sauce.id }, "nor found by searching")
+    }
+
+    @Test func whilePausedOthersRecipesStayAndOnesOwnSayTheyWait() async throws {
+        let kitchen = try await kitchen()
+        let app = kitchen.app
+        let porridge = KitchenFixtures.recipe("Mike's porridge", [KitchenFixtures.food("Oats")])
+        var body = HouseholdRecipeBody()
+        try body.take(HouseholdRecipeContent(recipe: porridge, foods: [KitchenFixtures.food("Oats")]), at: Date())
+        try await kitchen.house.phone("mike").session.put(.recipe, item: HouseholdItemID(uuid: porridge.id), body: try body.encoded(), now: Date())
+        await kitchen.house.refresh(["mike"])
+        await kitchen.turn()
+        app.ageAssurance.applyDetermination(lowerBound: nil, upperBound: nil, provenance: nil, hasCommunicationLimits: true)
+        app.applyHouseholdGate()
+        await HouseholdAppRig.wait { app.household.model.recipeWait == .paused }
+        let bread = app.addRecipe(name: "Bread", servings: 4, ingredients: [flour], startsShared: true)
+        await kitchen.runtime.recipes?.settled()
+        let listing = app.householdRecipeListing()
+        #expect(listing.entries.map(\.name) == ["Mike's porridge"])
+        #expect(app.recipeShown(porridge.id).map { app.cookingSteps(for: $0).count } == 2)
+        #expect(listing.own[bread.id]?.waits == .paused)
+        #expect(await kitchen.mikesNames() == ["Mike's porridge"])
     }
 
     // MARK: - On disk

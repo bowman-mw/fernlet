@@ -179,6 +179,11 @@ public enum SharedRecipePageReader {
         }
     }
 
+    /// A saved web recipe's lines read as a shared page's are: amount, unit and food, in code.
+    nonisolated public static func ingredientLines(_ lines: [String]) -> [PastedIngredientLine] {
+        lines.prefix(RecipeWebImporter.maxImportedIngredients).map { ingredientLine($0) }
+    }
+
     /// One page ingredient line split into amount, unit and food by the web importer's parser; a line
     /// with no amount ("salt to taste") keeps its food words and binds nothing until a food is picked.
     nonisolated static func ingredientLine(_ text: String, languages: InputLanguages = .current) -> PastedIngredientLine {
