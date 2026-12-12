@@ -31,13 +31,46 @@ public nonisolated struct HouseholdSealedRecord: Equatable, Sendable {
     /// so that two devices of one person cannot silently overwrite each other. `nil` for a record
     /// that has never been saved. Opaque to the core.
     public var changeTag: String?
+    /// `true` for the two kinds of record that say who is in and how to go on reading (a roster
+    /// statement, a key wrap) and hold nothing anybody put in. A carrier that had to move a shelf to
+    /// a new zone (``HouseholdTransportPlan/rotationIsDue``) writes these to the zone it left as
+    /// well, so a device that was shut meanwhile finds its way. The core sets it on what it saves; a
+    /// carrier reports `false`.
+    public var showsTheWay: Bool
 
     /// Makes a record.
-    public init(name: String, payload: Data, photo: Data? = nil, changeTag: String? = nil) {
+    public init(name: String, payload: Data, photo: Data? = nil, changeTag: String? = nil, showsTheWay: Bool = false) {
         self.name = name
         self.payload = payload
         self.photo = photo
         self.changeTag = changeTag
+        self.showsTheWay = showsTheWay
+    }
+}
+
+/// The names of a person's own zones, which every device of theirs works out alike from the
+/// household's name key (the household plan, section 18), so two devices make or find the same ones.
+///
+/// Each is a two-letter prefix, a hyphen and 32 lower-case hex digits of an HMAC. A carrier checks the
+/// form and reads nothing else into it.
+public nonisolated struct HouseholdOwnZoneNames: Equatable, Sendable {
+    /// The shelf: what this person shares with the household.
+    public var shelf: String
+    /// The shelf's later names, one for each going the roster shows, oldest first. Empty until
+    /// somebody goes, and used only by a carrier that lets people in by an open link and so has to
+    /// move a shelf to take somebody off it: the last one is where it belongs now.
+    public var movedShelves: [String]
+    /// The drawer: private household things that follow the person, never shared.
+    public var drawer: String
+    /// Who this person has blocked, never shared.
+    public var blocks: String
+
+    /// Makes a set of names.
+    public init(shelf: String, movedShelves: [String] = [], drawer: String, blocks: String) {
+        self.shelf = shelf
+        self.movedShelves = movedShelves
+        self.drawer = drawer
+        self.blocks = blocks
     }
 }
 
@@ -86,16 +119,21 @@ public nonisolated struct HouseholdShelfChanges: Equatable, Sendable {
     /// `true` when the carrier knows it has not handed over everything that changed yet (a long
     /// list comes in parts). A reading with more to come is never taken as a shelf's last reading.
     public var moreComing: Bool
+    /// The names this same whole reading already handed over in earlier parts. Only a complete
+    /// report carries any: together with ``changed`` they are everything on the shelf.
+    public var namesInEarlierParts: [String]
 
     /// Makes a report.
     public init(member: Data, state: HouseholdShelfState, isComplete: Bool = false,
-                changed: [HouseholdSealedRecord] = [], removedNames: [String] = [], moreComing: Bool = false) {
+                changed: [HouseholdSealedRecord] = [], removedNames: [String] = [], moreComing: Bool = false,
+                namesInEarlierParts: [String] = []) {
         self.member = member
         self.state = state
         self.isComplete = isComplete
         self.changed = changed
         self.removedNames = removedNames
         self.moreComing = moreComing
+        self.namesInEarlierParts = namesInEarlierParts
     }
 }
 
@@ -107,6 +145,9 @@ public nonisolated struct HouseholdTransportPlan: Equatable, Sendable {
     /// The people who may read this person's shelf. Anyone not listed is to be taken off it. Acted
     /// on by ``HouseholdTransporting/arrange(_:)`` only: a reading never changes who may read.
     public var readers: [HouseholdShelfPeer]
+    /// People who may not read this person's shelf whatever else is said: the ones they blocked. An
+    /// account one of their ways in names is not let in by anybody else's either.
+    public var barred: [HouseholdShelfPeer]
     /// The other shelves to read.
     public var shelves: [HouseholdShelfPeer]
     /// `true` once the person has chosen to share again after their own shelf went away. A carrier
@@ -119,15 +160,34 @@ public nonisolated struct HouseholdTransportPlan: Equatable, Sendable {
     /// it was shut for a day or more and another device of the person may have written meanwhile.
     public var needsOwnShelfWhole: Bool
     /// `true` once this person's own shelf is due to be deleted: 30 days after they left or were
-    /// taken out. The carrier deletes it and keeps trying until it is gone, unless anything was
-    /// written to the shelf after this device last wrote to it: then another device of the person
-    /// is using it (they came back, or stayed in on it), and the carrier drops the deletion.
+    /// taken out. The carrier deletes it and keeps trying until it is gone, unless a record on it
+    /// carries a later date than the newest there when this person went (as this device found them
+    /// then, and once more at its next opening within a day, since another device may still have
+    /// been sending): then another device of the person is using it (they came back, or stayed in on
+    /// it), and the carrier drops the deletion for good. The dates are the carrier's own, never a
+    /// device's clock, and who may read the shelf being changed is not a record being written.
     public var deleteOwnShelf: Bool
+    /// The names of this person's own zones. `nil` only in a plan made without a name key (tests of
+    /// the seam itself); a carrier that needs names then reaches nothing.
+    public var ownZones: HouseholdOwnZoneNames?
+    /// How the roster says this person's own shelf is reached, when it says so at all. A carrier
+    /// compares the account in it with the one signed in (a device that later signs in to another
+    /// account is not this person's carrier any more), and never makes a first shelf where the
+    /// roster says there was one.
+    public var ownAccess: Data?
+    /// `true` when someone who could read this shelf has gone and their day of reading on is over.
+    /// Only a carrier that lets people in by an open link does anything with it: it moves the shelf
+    /// to the last of ``HouseholdOwnZoneNames/movedShelves``, because such a link cannot be taken back from one
+    /// person.
+    public var rotationIsDue: Bool
+    /// `true` when this device is out: a carrier makes no first shelf for it.
+    public var isOut: Bool
 
     /// Makes a plan.
     public init(ownMember: Data, readers: [HouseholdShelfPeer], shelves: [HouseholdShelfPeer],
                 recreateOwnShelf: Bool = false, needsEverything: Bool = false, deleteOwnShelf: Bool = false,
-                needsOwnShelfWhole: Bool = false) {
+                needsOwnShelfWhole: Bool = false, ownZones: HouseholdOwnZoneNames? = nil, ownAccess: Data? = nil,
+                rotationIsDue: Bool = false, barred: [HouseholdShelfPeer] = [], isOut: Bool = false) {
         self.ownMember = ownMember
         self.readers = readers
         self.shelves = shelves
@@ -135,6 +195,11 @@ public nonisolated struct HouseholdTransportPlan: Equatable, Sendable {
         self.needsEverything = needsEverything
         self.deleteOwnShelf = deleteOwnShelf
         self.needsOwnShelfWhole = needsOwnShelfWhole
+        self.ownZones = ownZones
+        self.ownAccess = ownAccess
+        self.rotationIsDue = rotationIsDue
+        self.barred = barred
+        self.isOut = isOut
     }
 }
 
@@ -201,11 +266,21 @@ public protocol HouseholdTransporting: Sendable {
     /// Reads this person's shelf and the shelves asked for, after making or deleting the person's
     /// own shelf when the plan says so. It does not change who may read the shelf.
     func fetch(_ plan: HouseholdTransportPlan) async -> HouseholdFetchResult
+    /// Says that everything the last ``fetch(_:)`` handed over has been written down on this device.
+    /// Until then a carrier keeps its reading positions where they were, so a device that is shut
+    /// between the reading and the writing is handed the same things again.
+    func settle() async
     /// Arranges who may read this person's shelf: exactly ``HouseholdTransportPlan/readers``. The
     /// core calls it after a reading, with the roster as that reading left it, and only from a
-    /// device that may (one that is in, or whose person is out on every device).
-    func arrange(_ plan: HouseholdTransportPlan) async
+    /// device that may (one that is in). Returns whether nobody can read the shelf now who is not
+    /// listed: somebody who was blocked is then off it, and what waited for that may go up.
+    func arrange(_ plan: HouseholdTransportPlan) async -> Bool
     /// Writes records to this person's own shelf, each only if the shelf's copy is the one its
     /// ``HouseholdSealedRecord/changeTag`` names, and takes the named records off it.
     func save(_ records: [HouseholdSealedRecord], removing names: [String]) async -> HouseholdSaveOutcome
+}
+
+extension HouseholdTransporting {
+    /// A carrier that keeps no reading positions has nothing to settle.
+    public func settle() async {}
 }

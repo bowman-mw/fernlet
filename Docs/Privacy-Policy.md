@@ -305,6 +305,13 @@
      `TranslationSession`). It runs only while Fernlet's AI is on and only for languages already on the iPhone.
      Nothing is sent to us or to a new address; no promise is weakened under §13, and the effective date stays
      December 2, 2026.
+     2026-12-11 (rowing distance; the owner approved the sentence word for word on 2026-12-11): §3 says that
+     Apple Health asks once about a kind of workout data a later version adds. "At most once" was not exact for
+     someone who already shares workouts: Apple Health's sheet appears again for a type they were never asked
+     about (the effort ratings since 2026-12-01, rowing distance now). A row's meters are written to and read
+     from Health's own rowing distance type instead of walking and running distance, part of the workouts §3
+     already names. A clarification: nothing new leaves the device, no promise is weakened under §13, and the
+     effective date stays December 2, 2026.
      2026-12-11 (tapping on Friends nearby; approved by the owner as written the same day): the tap
      rendezvous listens on the Album panel's Friends nearby page as it does on Home, with the same random codes, the
      same rotation and the same switch, so §6's four mentions of Home name both pages. Listening happens on one more
@@ -426,7 +433,8 @@ separately granted — Apple asks per category, and declining any one of them si
 off — and only while Fernlet's own **Share with Health** switch is on and that kind of data is
 shared in Settings → Health. With either off, Fernlet writes nothing to Apple Health. Fernlet asks
 about workouts at most once, the first time you log or start one, and never again once you decline
-or turn Health off in Settings; you can share workouts in Settings → Health at any time:
+or turn Health off in Settings. If a later version adds a new kind of workout data, Apple Health asks
+you about that kind once. You can share workouts in Settings → Health at any time:
 
 - **Workouts** you log, so they count toward your Apple activity rings.
 - **Cycle data**, if you use cycle tracking: menstrual flow, basal body temperature,

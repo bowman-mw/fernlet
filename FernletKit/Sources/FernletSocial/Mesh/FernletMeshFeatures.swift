@@ -33,7 +33,7 @@ import ProximityKit
 /// then the session photos, whose wall, pending corpus and reconcile load as they are built), then
 /// the installations on the mesh — the
 /// capability provider, the vouch-list exchange, the clothing shop's two payload handlers, the
-/// moderation report's, the friend state's, the road trip's, the activity manager's five and its two mesh seams, the
+/// moderation report's, the friend state's, the road trip's, the household's, the activity manager's five and its two mesh seams, the
 /// chat's projection handler, the photos' projection handler, the hearts' ledger judge and, last, the
 /// session observer — all before the initializer returns. The mesh is reachable by no other code until
 /// then.
@@ -41,7 +41,7 @@ import ProximityKit
 /// **Ownership.** This object holds the mesh and every feature strongly, and the session observer, a
 /// private adapter that holds this object `unowned`. The mesh retains only what it calls: the capability
 /// provider's closure, which captures ``capabilities`` alone, the vouch-list exchange, a private adapter
-/// that holds ``vouchList``, the ten payload handlers, which hold their features weakly (the activity
+/// that holds ``vouchList``, the eleven payload handlers, which hold their features weakly (the activity
 /// manager's hold the features' host holder too), the chat's and the photos' projection handlers,
 /// private adapters that hold ``chat`` and ``photos``, and the hearts' ledger judge, a private adapter
 /// that holds ``hearts``; it holds the session observer weakly, so the adapter lives exactly as long as
@@ -83,6 +83,12 @@ public final class FernletMeshFeatures {
     /// catch-up swap with a committed kept friend, over the direct feature send. The app wires its gate, its
     /// catch-up provider and its three sinks; its commit leg runs last at every slot commit.
     public let roadTrip: RoadTripExchange
+
+    /// Households (household step 2c): joining in person over a committed, verified, direct link — the ask, the
+    /// answer, the bounded hand-over, the consent and the signed statement — both as the host and as the person
+    /// asked. The app wires its gate, the household a yes goes to, the shelf a newcomer makes and its sinks; every
+    /// open ask ends when a session ends.
+    public let household: HouseholdJoiningExchange
 
     /// Phase 6 (Group Activities): the state + host-authoritative roster/token brain. Rides this friend
     /// mesh (no new radio); constructed first among the features and attached to the mesh in `init`.
@@ -187,6 +193,7 @@ public final class FernletMeshFeatures {
         let clothingShop = MeshClothingShop()
         let friendState = FriendStateExchange(mesh: mesh, meshHost: meshHost)
         let roadTrip = RoadTripExchange(mesh: mesh, meshHost: meshHost)
+        let household = HouseholdJoiningExchange(mesh: mesh, meshHost: meshHost, identity: identity)
         let chat = MeshSessionChat(mesh: mesh, meshHost: meshHost, textToken: routedRows.text.token)
         let hearts = MeshSessionHearts(mesh: mesh, meshHost: meshHost, heartToken: routedRows.heart.token)
         self.identity = identity
@@ -197,6 +204,7 @@ public final class FernletMeshFeatures {
         self.moderation = ModerationReportExchange(mesh: mesh, meshHost: meshHost, identity: identity)
         self.friendState = friendState
         self.roadTrip = roadTrip
+        self.household = household
         self.activities = activities
         self.chat = chat
         self.hearts = hearts
@@ -211,7 +219,7 @@ public final class FernletMeshFeatures {
     /// Installs every engine role a feature plays on the mesh, before the initializer returns: the
     /// capability provider, in a closure that captures the capability list alone, the vouch-list
     /// exchange, the payload handlers (the clothing shop's two, then the moderation report's, the
-    /// friend state's, the road trip's and the activity manager's five),
+    /// friend state's, the road trip's, the household's and the activity manager's five),
     /// the activity manager's two mesh seams, the chat's projection handler under the text row's token
     /// (plan step A0.5.9), the photos' projection handler under the photo row's token (plan step
     /// A0.5.11), the hearts' ledger judge under the heart row's token (plan step A0.5.10) and, last, the
@@ -225,6 +233,7 @@ public final class FernletMeshFeatures {
         moderation.registerHandler(on: mesh)
         friendState.registerHandler(on: mesh)
         roadTrip.registerHandler(on: mesh)
+        household.registerHandler(on: mesh)
         activities.attach(to: mesh, meshHost: meshHost)
         registerProjector(chat.makeProjector(), forToken: routedRows.text.token)
         registerProjector(photos.makeProjector(), forToken: routedRows.photo.token)
@@ -334,7 +343,8 @@ public final class FernletMeshFeatures {
         /// pending review and the session's unreviewed photos move in with it — then the shop's one-hour
         /// browse window opens over the catalogs it holds, then the chat transcript is dropped (messages
         /// vanish), then the in-session heart's feedback and its in-flight claims go, and, last, the road
-        /// trip's reply clock is forgotten, so the next stop's swap is answered at once; the mesh
+        /// trip's reply clock is forgotten, so the next stop's swap is answered at once, and every household ask
+        /// open on either side ends (the links are gone); the mesh
         /// drained its roster, ended the formed-session epoch and advanced its session-content
         /// generation just before this call, none of which the promotion reads.
         ///
@@ -345,6 +355,7 @@ public final class FernletMeshFeatures {
             features.chat.clearTranscript()
             features.hearts.resetSessionHeartState()
             features.roadTrip.forgetReplies()
+            features.household.endAll()
         }
 
         /// A privacy wipe began: the chat transcript is dropped. The mesh raised its projection

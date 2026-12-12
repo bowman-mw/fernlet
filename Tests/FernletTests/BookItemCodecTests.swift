@@ -495,6 +495,7 @@ struct BookItemCodecTests {
             "workoutSessionLength": try other(WorkoutSessionLength.noLimit), "unknownWorkoutSessionLengthToken": .string("futureLength"),
             "workoutWarmUp": try other(WorkoutWarmUpMode.full), "unknownWorkoutWarmUpToken": .string("futureWarmUp"),
             "workoutCoolDown": try other(WorkoutCoolDownMode.full), "unknownWorkoutCoolDownToken": .string("futureCoolDown"),
+            "workoutPoolLength": try other(PoolLength.defaultLength), "unknownWorkoutPoolLengthToken": .string("futurePool"),
             "coachExchangeEnabled": .bool(true), "trainerExportIncludesGoal": .bool(true),
             "trainerExportIncludesHydration": .bool(true), "trainerExportIncludesSleep": .bool(true),
             "trainerExportIncludesSickness": .bool(true), "trainerExportIncludesWellbeing": .bool(true),

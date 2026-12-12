@@ -31,6 +31,7 @@ import Security
 import Testing
 import UIKit
 import FernletFoundation
+import FernletHousehold
 import LocalPersistence
 @testable import Fernlet
 @testable import FernletLock
@@ -430,6 +431,14 @@ struct DuressWipeMediaKeyTests {
     @Test func theRestatedMediaServiceNameMatchesTheMediaStore() {
         #expect(FernletLockService.privateMediaKeychainService == KeychainPrivateMediaKeyProvider.service)
         #expect(KeychainPrivateMediaKeyProvider.ownAccount.hasPrefix(KeychainPrivateMediaKeyProvider.service))
+    }
+
+    /// The same for a household's keys (household step 2b): the silent wipe sweeps them with the media
+    /// keys, and `FernletLock` has no edge to the module that keeps them.
+    @Test func theSilentWipeSweepsTheHouseholdsKeysUnderTheirOwnSpelling() {
+        #expect(FernletLockService.householdKeychainService == HouseholdLocalStore.keychainService)
+        #expect(FernletLockService.silentWipeKeychainServices
+            == [FernletLockService.privateMediaKeychainService, FernletLockService.householdKeychainService])
     }
 }
 

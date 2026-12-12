@@ -43,6 +43,7 @@ extension HouseholdReplica {
         noteOwnShelfUse(result.own, now: now)
         guard status.isIn || status == .leaving || isReadingOn(now: now) else { return report }
         wasShutBeforeThisReading = lastReadAt.map { now.timeIntervalSince($0) >= HouseholdBounds.allGoneSeconds } ?? false
+        wasStaleBeforeThisReading = ownShelfIsStale
         noteOwnShelfFreshness(result.own)
         skipped = []
         if isBackFromAbsence(now: now) { needsEverything = true }
@@ -63,8 +64,11 @@ extension HouseholdReplica {
         settleStanding(after: result, alreadyFinal: alreadyFinal, now: now)
         settleFormerPhones(after: result, now: now)
         settleTurnedAway(result, before: turnedAwayBefore, now: now)
+        // Said whenever it differs from what THIS device last said, not from what the roster shows: a
+        // statement that a wrong clock dated later must not make a device say the same thing at every
+        // reading, and each device's word has to be on record when another of the person's is lost.
         if let access = result.ownAccess, !access.isEmpty, access.count <= HouseholdBounds.maxAccessBytes,
-           access != roster.view.access(for: me) {
+           access != accessThisDeviceSaid {
             accessToAnnounce = access
         } else {
             accessToAnnounce = nil
@@ -124,6 +128,8 @@ extension HouseholdReplica {
         var opened: [Opened] = []
         let waiting = unopened
         unopened = [:]
+        // Every waiting record is looked at again now, so what is held for its time is told afresh.
+        heldForTime = [:]
         for (shelf, records) in waiting {
             for record in records.values {
                 open(record, shelf: shelf, into: &opened, report: &report)
@@ -146,13 +152,16 @@ extension HouseholdReplica {
             shelves[shelf] = .readable
             if shelf == me, status == .ownShelfGone {
                 status = .active
-                if recreateOwnShelf { sharedAgainAt = now }
+                // Made again here, or by the person's other device, which may have left every share
+                // when it deleted everything: what was noted about the others being gone says nothing.
+                sharedAgainAt = now
+                if !recreateOwnShelf { dropGoneNotes() }
                 recreateOwnShelf = false
             }
         }
         var absent = changes.removedNames
         if changes.isComplete {
-            let present = Set(changes.changed.map(\.name))
+            let present = Set(changes.changed.map(\.name)).union(changes.namesInEarlierParts)
             absent += (holdings[shelf] ?? [:]).keys.filter { !present.contains($0) }
         }
         for name in absent {
@@ -188,6 +197,7 @@ extension HouseholdReplica {
             return
         }
         var holding = HouseholdHolding(digest: nil, stamp: nil, keyID: keyID, changeTag: record.changeTag)
+        heldForTime[shelf]?.remove(record.name)
         guard let key = ring.keys[keyID] else {
             if remember(holding, name: record.name, shelf: shelf), wait(record, shelf: shelf) {
                 report.recordsWaiting += 1
@@ -261,24 +271,40 @@ extension HouseholdReplica {
     }
 
     /// Notes, on this phone's own clock, when it learned that each person had gone. Someone who
-    /// went may read every shelf for a day more, counted from then. One exception: a device that
-    /// had not read for a day or longer, of a person who has another device in, gives nobody that
-    /// day. The other device, which shares this shelf, was there to give it, and this one would
-    /// only put back, weeks later, someone the other took off long ago.
+    /// went may read every shelf for a day more, counted from then. A device that had not read for a
+    /// day or longer, of a person who has another device in, gives nobody that day: the other device,
+    /// which shares this shelf, was there to give it, and this one would only put back, weeks later,
+    /// someone the other took off long ago. A device that has never read its person's shelf whole
+    /// (added by code or in a hangout, or begun again from its kept secrets) dates each going by the
+    /// statements that ended the person, held to the last day: everyone who ever went is new to it,
+    /// so the day it learned proves nothing, but a going an hour old keeps what is left of its day,
+    /// as the person's other device gives it, and one from long ago gets none. Otherwise the two
+    /// devices of one person would put the same person on and off their shared shelf in turn.
     private mutating func noteWhoHasGone(now: Date) {
         let view = roster.view
         let hasAnotherDevice = view.memberships.contains { $0.member == me && $0.endedAt == nil && $0.keys.signing != device.signing }
         // Asked of the whole refresh, not of this moment: a going sealed under a key this device got
         // a moment ago opens after the reading has already been noted.
         let wasShut = wasShutBeforeThisReading
+        let isFirstReading = wasStaleBeforeThisReading
         let learned = hasAnotherDevice && wasShut ? now.addingTimeInterval(-HouseholdBounds.allGoneSeconds) : now
+        // R2: bounded by everyone the roster ever put in (HouseholdBounds.maxRosterStatements).
         for member in view.everMembers {
             if view.isCurrent(member) {
                 learnedGone[member] = nil
             } else if learnedGone[member] == nil {
-                learnedGone[member] = learned
+                learnedGone[member] = isFirstReading ? Self.wentAt(member, in: view, now: now) : learned
             }
         }
+    }
+
+    /// When `member`, who is out, went, by the statements that ended them: the last of their devices'
+    /// endings, held between a day ago and now (a stamp is the signer's clock). A day ago when no
+    /// ending is dated.
+    static func wentAt(_ member: HouseholdMemberID, in view: HouseholdRosterView, now: Date) -> Date {
+        let dayAgo = now.addingTimeInterval(-HouseholdBounds.allGoneSeconds)
+        let ended = view.memberships.filter { $0.member == member }.compactMap { $0.endedAt?.date }.max() ?? dayAgo
+        return min(now, max(dayAgo, ended))
     }
 
     /// Takes one opened row if it may be taken and beats what is held; lets it wait if its time or
@@ -288,6 +314,8 @@ extension HouseholdReplica {
         // A part switched off: the row was opened far enough to see its kind, and is dropped. This is
         // never a removal: the shelf still holds it, and switching the part on reads it again.
         guard isOn(header.kind) else { return }
+        // Somebody else's devices are nothing to this phone: only its own person's are taken.
+        if header.kind.known == .device, item.row.author != me { return }
         if header.kind.known?.mergeRule == .dayFlag {
             guard header.stamp.isDayFlag, header.stamp.date.timeIntervalSince(now) <= HouseholdBounds.stampHoldSeconds else {
                 report.recordsRefused += 1
@@ -296,7 +324,10 @@ extension HouseholdReplica {
         } else if header.stamp.isHeld(at: now), header.kind.known != .roster, header.kind.known != .keyWrap {
             // Held: its stamp would win a merge it has not earned yet. Roster statements and key
             // wraps are not merged by stamp, and a slow clock must not keep them from this phone.
-            if wait(item.record, shelf: item.shelf) { report.rowsHeld += 1 }
+            if wait(item.record, shelf: item.shelf) {
+                report.rowsHeld += 1
+                heldForTime[item.shelf, default: []].insert(item.record.name)
+            }
             return
         }
         if header.kind.known == .roster {
@@ -346,6 +377,13 @@ extension HouseholdReplica {
             if shelf == me, !isByASettledFormerPhone(row) {
                 if firstSightOnOwnShelf.contains(name), let held = rows[name], held.bytes != row.bytes,
                    case .authored(let copy) = held, copy.device != device.signing {
+                    return replace(name, with: row)
+                }
+                // A present phone's signature over what a phone that is out signed takes its place, as it
+                // does on every other device (and as `commit` does for this device's own): otherwise two
+                // equal copies would be told apart by their bytes alone, differently on each device.
+                if let held = rows[name], held.bytes != row.bytes, isByAPhoneThatIsOut(held), !isByAPhoneThatIsOut(row),
+                   held.header.stamp <= row.header.stamp {
                     return replace(name, with: row)
                 }
                 return store(row, name: name)

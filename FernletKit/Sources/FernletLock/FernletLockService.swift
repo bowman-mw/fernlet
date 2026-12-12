@@ -1211,6 +1211,9 @@ public final class FernletLockService: @MainActor FernletLockServicing {
     /// wipe's claim false until the asynchronous delete funnel caught up — and false forever if the
     /// process was killed first.
     ///
+    /// A household's name key and key ring go with them (household plan, section 11, "Keys"): they open
+    /// the sealed rows a phone holds for the people who live together, and are nobody's lock's.
+    ///
     /// Deliberately NOT swept by ``reset()``: resetting the app lock is not a delete, and the photo
     /// corpus is not the lock's to erase. Injected (like ``keychainService``) so a test's duress
     /// wipe cannot destroy the simulator's or the developer's real media keys.
@@ -1300,7 +1303,7 @@ public final class FernletLockService: @MainActor FernletLockServicing {
     public convenience init(
         keychainService: String = KeychainItem.productionService,
         sealedContentKeyServices: [String] = [KeychainItem.journalService],
-        mediaKeychainServices: [String] = [FernletLockService.privateMediaKeychainService],
+        mediaKeychainServices: [String] = FernletLockService.silentWipeKeychainServices,
         narrativeBufferScope: PendingNarrativeStorageScope = .production,
         dateProvider: FernletDateProviding? = nil,
         uptimeProvider: FernletUptimeProviding? = nil,
@@ -1341,7 +1344,7 @@ public final class FernletLockService: @MainActor FernletLockServicing {
     init(
         keychainService: String = KeychainItem.productionService,
         sealedContentKeyServices: [String] = [KeychainItem.journalService],
-        mediaKeychainServices: [String] = [FernletLockService.privateMediaKeychainService],
+        mediaKeychainServices: [String] = FernletLockService.silentWipeKeychainServices,
         narrativeBufferScope: PendingNarrativeStorageScope = .production,
         dateProvider: FernletDateProviding? = nil,
         uptimeProvider: FernletUptimeProviding? = nil,
@@ -2661,6 +2664,11 @@ public final class FernletLockService: @MainActor FernletLockServicing {
     /// test suite pins that the two strings agree, exactly as it does for
     /// `recoveryCustodianPublicKeyByteCount`.
     public static let privateMediaKeychainService = "com.fernlet.private-media"
+    /// The keychain service of a household's name key and key ring (`HouseholdLocalStore.keychainService`,
+    /// which this module cannot see; `DuressHardeningTests` holds the two spellings together).
+    public static let householdKeychainService = "com.fernlet.household"
+    /// Every keychain service the silent wipe sweeps whole, beside the lock's own.
+    public static let silentWipeKeychainServices = [privateMediaKeychainService, householdKeychainService]
 
     /// The rejection copy shown when a duress-sensitive action is attempted while a duress session
     /// is in force. Deliberately generic: it names no duress feature, because the one place it can

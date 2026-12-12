@@ -334,7 +334,7 @@ public final class WorkoutHealthKitSync {
             : 0
         let kcal = sample.sumQuantity(for: HKQuantityType(.activeEnergyBurned))?.doubleValue(for: .kilocalorie())
         let distanceMiles: Double? = {
-            let types: [HKQuantityTypeIdentifier] = [.distanceWalkingRunning, .distanceCycling, .distanceSwimming]
+            let types: [HKQuantityTypeIdentifier] = [.distanceWalkingRunning, .distanceCycling, .distanceSwimming, .distanceRowing]
             for typeID in types {
                 if let quantity = sample.sumQuantity(for: HKQuantityType(typeID))?.doubleValue(for: .mile()), quantity > 0 {
                     return quantity
@@ -436,8 +436,9 @@ public final class WorkoutHealthKitSync {
     static let maximumLevelSamples = 2_000
     static let maximumLevelPasses = 2
 
-    /// Shows Apple Health's sheet when the "Workouts & activity" kind has gained read types this
-    /// person was never asked about (the workout effort ratings, added 2026-12-01). Only for someone
+    /// Shows Apple Health's sheet when the "Workouts & activity" kind has gained types this
+    /// person was never asked about (the workout effort ratings, read only, added 2026-12-01; rowing
+    /// distance, read and written, added 2026-12-11). Only for someone
     /// who already shares workouts with Fernlet, and only when HealthKit itself says a sheet would
     /// appear; the sheet then lists just the new rows. A conformer that cannot tell answers
     /// `.unknown`, which never asks.
@@ -447,8 +448,8 @@ public final class WorkoutHealthKitSync {
         guard service.isCapabilityRequestedAndEnabled(.workoutLogging) else { return false }
         guard await service.authorizationRequestStatus(for: .workoutLogging) == .shouldRequest else { return false }
         do {
-            // The outcome lists write statuses only; nothing here is written, and HealthKit never
-            // says whether a read was granted.
+            // Nothing is written here, and HealthKit never says whether a read was granted. A declined
+            // rowing distance is handled where a workout is saved.
             _ = try await service.requestAuthorization(for: .workoutLogging)
             return true
         } catch {

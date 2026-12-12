@@ -93,6 +93,27 @@ import Testing
         #expect(offenders.isEmpty, "\(Self.banned) in \(offenders)")
     }
 
+    @Test func noFileOfTheCarrierTheAccountsSeamOrTheLiveUpdatesNamesATodayRow() throws {
+        // Step 2b's own files, named one by one where a rename would otherwise make the glob above miss
+        // one without a word: the account's seam, and the household half of CloudKitSync.
+        let account = try #require(HouseholdUnitRepoRoot.source("FernletKit/Sources/FernletDomainModel/HouseholdAccount.swift"))
+        #expect(account.contains("public protocol HouseholdDrawerCarrying"))
+        #expect(!account.contains(Self.banned))
+        let carrier = HouseholdUnitRepoRoot.swiftSources(under: "FernletKit/Sources/CloudKitSync")
+            .filter { URL(fileURLWithPath: $0.key).lastPathComponent.hasPrefix("Household") }
+        #expect(carrier.count >= 12, "scanned \(carrier.count) household files under CloudKitSync")
+        #expect(carrier.values.contains { $0.contains("HouseholdTransporting") }, "the shelf's carrier is among them")
+        #expect(carrier.filter { $0.value.contains(Self.banned) }.isEmpty)
+        // What drives the session, and the drawer, which is never the household's either.
+        let core = HouseholdUnitRepoRoot.swiftSources(under: "FernletKit/Sources/FernletHousehold")
+        let live = core.filter {
+            let name = URL(fileURLWithPath: $0.key).lastPathComponent
+            return name.hasPrefix("HouseholdRefresher") || name.hasPrefix("HouseholdDrawer")
+        }
+        #expect(live.count >= 6, "scanned \(live.count) files of the refresher and the drawer")
+        #expect(live.filter { $0.value.contains(Self.banned) }.isEmpty)
+    }
+
     @Test func theScannerFindsTheBannedWordWhenItIsThere() {
         // The wall's own negative test: the extraction and the search do find a planted symbol.
         let planted = """

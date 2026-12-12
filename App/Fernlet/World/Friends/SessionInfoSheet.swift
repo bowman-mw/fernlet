@@ -31,6 +31,11 @@ struct SessionInfoSheet: View {
     /// The session member a "Block …?" confirmation is about — the in-session menu used to block
     /// instantly while the roster's Block asked first.
     @State private var participantToBlock: MeshSessionParticipant?
+    /// Someone in the hangout who lives with you, whom Block is asking about (household spec section 15,
+    /// `bl1`): the household's Block prompt, with Block and leave, in place of today's.
+    @State private var housemateToBlock: HouseholdBlockAsk<MeshSessionParticipant>?
+    /// Who lives with you, for the household's Block words (nobody until the host says).
+    @Environment(\.householdSafety) private var householdSafety
 
     private var manager: MeshNetworkManager { store.meshNetworkManager }
     /// Fernlet's mesh features: the vouch list's labels, the in-session hearts and the session photos.
@@ -76,7 +81,12 @@ struct SessionInfoSheet: View {
             // hangout of two at once and otherwise waits for someone else to agree — never an instant drop.
             Text("Blocking \(shownName(participant)) hides their content from you and yours from them. With just the two of you, the hangout ends; otherwise they stay until someone else agrees.")
         }
-        .modifier(HangoutBlockNoticeAlert(store: store, isActive: participantToBlock == nil && !renamingMesh))
+        .householdBlockPrompt($housemateToBlock, block: { manager.block($0) }, blockAndLeave: { participant in
+            manager.block(participant)
+            householdSafety.leave()
+        })
+        .modifier(HangoutBlockNoticeAlert(store: store,
+                                          isActive: participantToBlock == nil && housemateToBlock == nil && !renamingMesh))
         .fernletSheet()
         .accessibilityIdentifier("sessionInfo.sheet")
     }
@@ -192,8 +202,14 @@ struct SessionInfoSheet: View {
             FernletMenuSection {
                 FernletMenuButton("Block", role: .destructive) {
                     // Same action, same person, same safety net as Friends & Blocks: blocking here also
-                    // drops them from the shared photo and chat flow, so it asks first.
-                    participantToBlock = participant
+                    // drops them from the shared photo and chat flow, so it asks first. Someone you live with
+                    // gets the household's prompt (`bl1`).
+                    if let household = householdSafety.householdName(participant.fingerprint) {
+                        housemateToBlock = HouseholdBlockAsk(subject: participant, name: shownName(participant),
+                                                             household: household)
+                    } else {
+                        participantToBlock = participant
+                    }
                 } icon: {
                     WorldSpriteView(sprite: WorldSprites.hand, scale: 2, tint: Color.terracottaInk)
                 }

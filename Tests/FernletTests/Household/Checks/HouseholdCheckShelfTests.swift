@@ -219,7 +219,7 @@ import Testing
         try await house.putJoint("a", .grocery, .random(), "milk")
         await house.refresh(["a", "b"], rounds: 3)
         let before = await house.cloud.recordNames(on: a.member.bytes)
-        #expect(before.count == 9, "the founding, b's joining, two wraps... and six rows: nine records")
+        #expect(before.count == 10, "the founding, b's joining, two wraps... and six rows, and a's own device row: ten records")
 
         // The shelf goes between a reading and a save: the save is what finds it gone.
         await house.cloud.deleteShelf(a.member.bytes)
@@ -239,7 +239,7 @@ import Testing
         await house.refresh(["a"], rounds: 4)
         #expect(await a.replica.status == .active)
         let after = await house.cloud.recordNames(on: a.member.bytes)
-        #expect(before.isSubset(of: after), "all nine of nine are up again, not one")
+        #expect(before.isSubset(of: after), "all ten of ten are up again, not one")
         #expect(after.contains(await house.name(.recipe, unsent, by: a.member, asSeenBy: "a")))
     }
 

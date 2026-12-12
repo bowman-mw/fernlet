@@ -419,7 +419,8 @@ public struct HealthAuthorizationPresentation {
                 HKQuantityTypeIdentifier.activeEnergyBurned.rawValue,
                 HKQuantityTypeIdentifier.distanceWalkingRunning.rawValue,
                 HKQuantityTypeIdentifier.distanceCycling.rawValue,
-                HKQuantityTypeIdentifier.distanceSwimming.rawValue
+                HKQuantityTypeIdentifier.distanceSwimming.rawValue,
+                HKQuantityTypeIdentifier.distanceRowing.rawValue
             ]
         case .mindfulness:
             [HKCategoryTypeIdentifier.mindfulSession.rawValue]
@@ -1673,9 +1674,23 @@ public final class HealthKitService: HealthKitServicing {
             configuration: Self.makeConfiguration(for: workout),
             start: startDate,
             end: endDate,
-            samples: Self.workoutSamples(for: workout, start: startDate, end: endDate),
+            samples: withoutUngrantedRowingDistance(Self.workoutSamples(for: workout, start: startDate, end: endDate)),
             metadata: Self.makeMetadata(for: workout)
         )
+    }
+
+    /// `samples` without a rowing distance Apple Health has not granted Fernlet (owner's yes 2026-12-11
+    /// to Health's own rowing type, which people who shared workouts before then were never asked about).
+    ///
+    /// HealthKit refuses the WHOLE workout over one ungranted sample, and an edit deletes the old copy
+    /// before saving the new one, so passing it through would take the row out of Health. The workout is
+    /// saved without its meters instead; they never fall back to walking and running distance.
+    private func withoutUngrantedRowingDistance(_ samples: [HKSample]) -> [HKSample] {
+        let rowing = HKQuantityType(.distanceRowing)
+        guard samples.contains(where: { $0.sampleType == rowing }),
+              storeController.authorizationStatus(for: rowing) != .sharingAuthorized else { return samples }
+        FernletAuditLog.log("healthkit.workout.rowingDistanceNotShared")
+        return samples.filter { $0.sampleType != rowing }
     }
 
     /// The energy and distance samples a workout save attaches — one each when the workout carries a
@@ -2507,6 +2522,8 @@ public final class HealthKitService: HealthKitServicing {
             .distanceCycling
         case .swimmingPool, .swimmingOpenWater:
             .distanceSwimming
+        case .rowing:
+            .distanceRowing
         default:
             .distanceWalkingRunning
         }
@@ -2566,7 +2583,8 @@ public final class HealthKitService: HealthKitServicing {
             HKQuantityType(.activeEnergyBurned),
             HKQuantityType(.distanceWalkingRunning),
             HKQuantityType(.distanceCycling),
-            HKQuantityType(.distanceSwimming)
+            HKQuantityType(.distanceSwimming),
+            HKQuantityType(.distanceRowing)
         ]
     }
 

@@ -31,7 +31,7 @@ import Testing
 /// the tree, no outbound network destination outside the reviewed allowlist, and privacy manifests
 /// that keep declaring zero tracking.
 ///
-/// Eleven enforcement tests plus six pure-matcher fixtures:
+/// Sixteen enforcement tests plus seven pure-matcher fixtures:
 /// - ``noAdvertisingOrTrackingSDKIsReferencedAnywhere()`` — banned frameworks/symbols in any Swift file.
 /// - ``packageDependenciesAreExactlyTheAllowedPackages()`` — the SPM/pbxproj dependency sets.
 /// - ``hardcodedNetworkDestinationsAreExactlyTheAllowlist()`` — every hardcoded host in shipping code.
@@ -40,7 +40,14 @@ import Testing
 ///   peer-to-peer surface may exist at all. A SECOND marker family with its OWN permit set, because
 ///   TN3213's renamed API (`NetworkConnection`/`NetworkListener`/`NetworkBrowser`) passed through a
 ///   list that only knew `NWConnection`/`NWBrowser`.
+/// - ``appleMapsPlaceLookupsAreExactlyTheReviewedOnes()`` — how many place lookups exist, and where.
 /// - ``theTwoNetworkPermitSetsAreDisjoint()`` — no file holds both network permissions.
+/// - ``sharedICloudAndItsPushesAreEachSpokenInOneFile()`` — CloudKit's sharing, subscription and
+///   account-id calls (households) and the reading of a CloudKit push, one file each.
+/// - ``noOtherWayToShareIdentifyOrBeNotifiedExists()`` — every other spelling of the same things, the
+///   system's sharing screens, looking people up by who they are, and the app's push registration.
+/// - ``aSubscriptionOfOursIsSilentAndCarriesNothing()`` — what a subscription may set on its push.
+/// - ``householdFilesReadNobodysNameOrAddress()`` — of the people on a share, the record id alone.
 /// - ``everyOutboundFetchUsesTheEphemeralPrivateTabSession()`` — HOW those clients fetch: no shared
 ///   cookie jar, cache, or credential store.
 /// - ``noPersistentWebViewExistsAndInAppBrowsersArePinned()`` — the WebKit/Safari surface.
@@ -802,6 +809,188 @@ struct NoTrackingBoundaryTests {
         }
     }
 
+    // MARK: - Shared iCloud, subscriptions and pushes (households)
+
+    /// The one file that speaks CloudKit for households: sharing a zone, joining one, hearing of changes,
+    /// and the account's own record id (Docs/No-Tracking-Wall.md §4a, the shared-database row).
+    private static let householdCloudFile = "HouseholdCloudKitDatabase.swift"
+
+    /// The one file that reads a CloudKit push, and only to tell whether it is the household's.
+    private static let householdPushFile = "HouseholdPush.swift"
+
+    /// Spellings that appear in exactly one shipping file each: the file, and what the spelling reaches.
+    /// Matched as plain substrings of code (so `CKShare` also sees `CKShareMetadata`), pinned in BOTH
+    /// directions like the rest of this wall. iCloud has no host in our source, so the destination
+    /// allowlist cannot see a share or a subscription; this does.
+    private static let spellingsInOneFile: [String: (file: String, reaches: String)] = [
+        "sharedCloudDatabase": (householdCloudFile, "what other accounts share with this one"),
+        "CKShare": (householdCloudFile, "letting another account read a zone of one's own"),
+        "shareMetadata(for": (householdCloudFile, "where a share's link leads, looked at before it is joined"),
+        "container.accept(": (householdCloudFile, "joining somebody else's share"),
+        "shareParticipants(for": (householdCloudFile, "finding a person by the record id Apple made for them in this app"),
+        "userRecordID": (householdCloudFile, "the record id of this account, or of somebody on a share"),
+        "CKDatabaseSubscription": (householdCloudFile, "hearing that something shared changed"),
+        "CKRecordZoneSubscription": (householdCloudFile, "hearing that a zone of one's own changed"),
+        "modifySubscriptions(": (householdCloudFile, "saving and removing subscriptions"),
+        "NotificationInfo": (householdCloudFile, "what a subscription's push may say"),
+        "CKNotification": (householdPushFile, "reading a push as CloudKit's"),
+        "CKDatabaseNotification": (householdPushFile, "reading which database changed"),
+        "CKRecordZoneNotification": (householdPushFile, "reading which zone changed")
+    ]
+
+    /// Spellings no shipping file may hold, with why. The first group is the same reach by another name;
+    /// the rest is reach nobody has reviewed.
+    private static let spellingsNowhere: [String: String] = [
+        // Other ways to say what the one file says.
+        "CKFetchShareMetadataOperation": "a second way to open a share's link",
+        "CKAcceptSharesOperation": "a second way to join a share",
+        "CKFetchShareParticipantsOperation": "a second way to look people up",
+        "fetchShareParticipant": "a second way to look people up",
+        "fetchShareMetadata": "a second way to open a share's link",
+        "CKModifySubscriptionsOperation": "a second way to save a subscription",
+        "CKQuerySubscription": "a subscription whose push may carry record fields",
+        "CKQueryNotification": "reading record fields from a push",
+        "fetchUserRecordID": "a second way to this account's record id",
+        "CKSyncEngine": "an engine that subscribes and fetches by itself",
+        // The system's own sharing screens and links: they show and send who somebody is.
+        "UICloudSharingController": "Apple's sharing screen",
+        "CKSystemSharingUIObserver": "Apple's sharing screen",
+        "userDidAcceptCloudKitShare": "a share link handed over by the system, outside a hangout",
+        "SystemFieldKey": "a title, picture or type on a share, which everyone on it would see",
+        "allowsAccessRequests": "requests to be let in, which show the asker's account",
+        "oneTimeURL": "one-time links, which need an entitlement that shows owner details",
+        // Finding people by who they are.
+        "isDiscoverable": "whether other people can find this account",
+        "userDiscoverability": "whether other people can find this account",
+        "requestApplicationPermission": "asking to be found by other people",
+        "discoverUserIdentity": "finding an account by address, number or id",
+        "discoverAllIdentities": "finding the accounts of everyone in Contacts",
+        "CKDiscover": "finding accounts by address, number, id or in Contacts",
+        "lookupInfo": "the address or number an account was found by",
+        // Pushes. CloudKit's are APNs', and the device token is never ours to read. The last two wait for
+        // household step 2e, which brings the app delegate's method with a wall of its own: until then iOS
+        // must not hand Fernlet the mirror's pushes (a method that exists is called for every one).
+        "didRegisterForRemoteNotificationsWithDeviceToken": "the device token",
+        "didFailToRegisterForRemoteNotifications": "registering for pushes",
+        "unregisterForRemoteNotifications": "ending the pushes the mirror relies on",
+        "registerForRemoteNotifications": "registering for pushes (not before household step 2e)",
+        "didReceiveRemoteNotification": "being handed pushes (not before household step 2e)"
+    ]
+
+    /// Everything a subscription may put on the push CloudKit writes for it. All of it but
+    /// `shouldSendContentAvailable` makes the push visible, loud, or a carrier of record fields.
+    private static let notificationProperties: Set<String> = [
+        "alertBody", "alertLocalizationKey", "alertLocalizationArgs", "title", "titleLocalizationKey",
+        "titleLocalizationArgs", "subtitle", "subtitleLocalizationKey", "subtitleLocalizationArgs",
+        "alertActionLocalizationKey", "alertLaunchImage", "soundName", "desiredKeys", "shouldBadge",
+        "shouldSendContentAvailable", "shouldSendMutableContent", "category", "collapseIDKey"
+    ]
+
+    /// What CloudKit can tell about a person besides the record id Apple made for them in this app. Matched
+    /// without regard to case, in the household's own files only.
+    private static let identitySpellings = [
+        "lookupInfo", "nameComponents", "emailAddress", "phoneNumber", "contactIdentifier",
+        "hasiCloudAccount", "PersonNameComponents"
+    ]
+
+    /// Where the household's files are; each is named `Household…`.
+    private static let householdRoots = [
+        "FernletKit/Sources/CloudKitSync", "FernletKit/Sources/FernletHousehold", "FernletKit/Sources/FernletDomainModel"
+    ]
+
+    /// Floor for the household-file scan (46 at the time of writing).
+    private static let minimumHouseholdFilesScanned = 35
+
+    /// Each of CloudKit's sharing, subscription and account-id calls, and the reading of a CloudKit push,
+    /// lives in exactly one shipping file.
+    ///
+    /// Why it is pinned: a share is the first thing in this app that lets another iCloud account read a zone
+    /// of the person's own, and a subscription is the first push the app asks for itself. Neither names a
+    /// host, so no other rule of this wall sees them. With one file each, what Apple is told and what is read
+    /// off somebody's account can be read in one place.
+    @Test func sharedICloudAndItsPushesAreEachSpokenInOneFile() throws {
+        let repoRoot = Self.repoRoot()
+        var found: [String: Set<String>] = [:]
+        var scanned = 0
+        for root in Self.shippingSwiftRoots {
+            for url in Self.swiftFiles(under: root, repoRoot: repoRoot) {
+                let source = try String(contentsOf: url, encoding: .utf8)
+                scanned += 1
+                for spelling in Self.spellings(Set(Self.spellingsInOneFile.keys), in: source) {
+                    found[spelling, default: []].insert(url.lastPathComponent)
+                }
+            }
+        }
+        #expect(scanned >= Self.minimumShippingFilesScanned, "Scanned only \(scanned) shipping Swift files (floor \(Self.minimumShippingFilesScanned)) — discovery is broken.")
+        for (spelling, entry) in Self.spellingsInOneFile.sorted(by: { $0.key < $1.key }) {
+            #expect(
+                found[spelling, default: []] == [entry.file],
+                "\(spelling) (\(entry.reaches)) is in \(found[spelling, default: []].sorted()), expected exactly \(entry.file). A second file is a new way to reach other people's iCloud, or to hear from it: it needs a line here AND in Docs/No-Tracking-Wall.md §4a, in the same commit. None at all means the spelling moved and this pin sees nothing."
+            )
+        }
+    }
+
+    /// No other door to the same things exists: another spelling of a sharing call, the system's sharing
+    /// screens, finding people by who they are, a push the app registers for or is handed.
+    @Test func noOtherWayToShareIdentifyOrBeNotifiedExists() throws {
+        let repoRoot = Self.repoRoot()
+        var offenders: [String] = []
+        var scanned = 0
+        for root in Self.shippingSwiftRoots {
+            for url in Self.swiftFiles(under: root, repoRoot: repoRoot) {
+                let source = try String(contentsOf: url, encoding: .utf8)
+                scanned += 1
+                offenders += Self.spellings(Set(Self.spellingsNowhere.keys), in: source)
+                    .map { "\(url.lastPathComponent): \($0) (\(Self.spellingsNowhere[$0] ?? ""))" }
+            }
+        }
+        #expect(scanned >= Self.minimumShippingFilesScanned, "Scanned only \(scanned) shipping Swift files (floor \(Self.minimumShippingFilesScanned)) — discovery is broken.")
+        #expect(
+            offenders.isEmpty,
+            "\(offenders.sorted()). Household step 2e moves the two push spellings here, with its own wall on the handler's file; the rest have no reviewed use. See Docs/No-Tracking-Wall.md §4a and §6."
+        )
+    }
+
+    /// A subscription of ours makes a silent push with nothing in it.
+    ///
+    /// With `shouldSendContentAvailable` alone CloudKit writes a push that shows nothing, plays nothing and
+    /// holds no field of any record: the container, the subscription's id, and which database or zone.
+    @Test func aSubscriptionOfOursIsSilentAndCarriesNothing() throws {
+        let repoRoot = Self.repoRoot()
+        var makers: [String] = []
+        for root in Self.shippingSwiftRoots {
+            for url in Self.swiftFiles(under: root, repoRoot: repoRoot) {
+                let source = try String(contentsOf: url, encoding: .utf8)
+                guard !Self.spellings(["NotificationInfo("], in: source).isEmpty else { continue }
+                makers.append(url.lastPathComponent)
+                #expect(Self.notificationPropertiesSet(in: source) == ["shouldSendContentAvailable"], "\(url.lastPathComponent) sets \(Self.notificationPropertiesSet(in: source).sorted()) on a subscription's push. Anything but shouldSendContentAvailable makes it visible, loud, or a carrier of record fields.")
+                #expect(!Self.makesANotificationWithContent(source), "\(url.lastPathComponent) makes a subscription's push with content in its initialiser")
+            }
+        }
+        #expect(makers == [Self.householdCloudFile], "\(makers) make(s) a subscription's push, expected exactly \(Self.householdCloudFile)")
+    }
+
+    /// Of the people on a share, the household's files read the record id Apple made for them in this app:
+    /// never a name, an address or a number.
+    @Test func householdFilesReadNobodysNameOrAddress() throws {
+        let repoRoot = Self.repoRoot()
+        var scanned = 0
+        for root in Self.householdRoots {
+            var scannedInRoot = 0
+            for url in Self.swiftFiles(under: root, repoRoot: repoRoot) where url.lastPathComponent.hasPrefix("Household") {
+                let source = try String(contentsOf: url, encoding: .utf8)
+                scanned += 1
+                scannedInRoot += 1
+                #expect(Self.identitiesRead(in: source).isEmpty, "\(url.lastPathComponent) reads \(Self.identitiesRead(in: source)) of somebody. Only `userRecordID` may be read of a person on a share.")
+            }
+            #expect(scannedInRoot > 0, "Scanned no household file under '\(root)' — the identity rule is silently narrower.")
+        }
+        #expect(scanned >= Self.minimumHouseholdFilesScanned, "Scanned only \(scanned) household files (floor \(Self.minimumHouseholdFilesScanned)) — discovery is broken.")
+        // The rule sees the one file that has identities in its hands.
+        let cloud = try RepoRoot.source("FernletKit/Sources/CloudKitSync/\(Self.householdCloudFile)")
+        #expect(Self.identityMembers(in: cloud) == ["userRecordID"], "the scan no longer sees what is read off a person on a share")
+    }
+
     /// The two network permit sets share no file, and the two marker families share no marker.
     ///
     /// The invariant that makes two families worth having. If one file were on both lists it would
@@ -1394,6 +1583,46 @@ struct NoTrackingBoundaryTests {
         #expect(NoTrackingBoundaryTests.namesHTTPClientAPI(in: "let c = NWConnection(to: e, using: p)"))
     }
 
+    /// The household matchers catch what they were written for, see through other names for it, and leave
+    /// the one file's real code and everyone's prose alone.
+    @Test func householdCloudMatchersFlagPlantedViolationsOnly() {
+        typealias Wall = NoTrackingBoundaryTests
+        // A second door, in the spellings somebody would really write.
+        #expect(Wall.spellings(["CKShare"], in: "func scene(_ s: UIScene, with m: CKShareMetadata) {}") == ["CKShare"])
+        #expect(Wall.spellings(["sharedCloudDatabase"], in: "let db = CKContainer.default().sharedCloudDatabase") == ["sharedCloudDatabase"])
+        #expect(Wall.spellings(["registerForRemoteNotifications"], in: "UIApplication.shared.registerForRemoteNotifications()").count == 1)
+        #expect(Wall.spellings(["CKDiscover"], in: "let op = CKDiscoverAllUserIdentitiesOperation()") == ["CKDiscover"])
+        // Prose about a call is not the call; an ordinary `accept` is not CloudKit's.
+        #expect(Wall.spellings(["CKShare", "didReceiveRemoteNotification"], in: """
+            /// `didReceiveRemoteNotification` waits for step 2e.
+            // A CKShare is made elsewhere.
+            """).isEmpty)
+        #expect(Wall.spellings(["container.accept("], in: "guard replica.accept(key) else { return }").isEmpty)
+        #expect(Wall.spellings(["container.accept("], in: "let r = try await container.accept([metadata])").count == 1)
+
+        // A push that says something.
+        let silent = """
+            let info = CKSubscription.NotificationInfo()
+            info.shouldSendContentAvailable = true
+            made.notificationInfo = info
+            """
+        #expect(Wall.notificationPropertiesSet(in: silent) == ["shouldSendContentAvailable"])
+        #expect(!Wall.makesANotificationWithContent(silent))
+        #expect(Wall.notificationPropertiesSet(in: silent + "\ninfo.alertBody = \"Something changed\"").contains("alertBody"))
+        #expect(Wall.notificationPropertiesSet(in: "info.desiredKeys = [\"payload\"]") == ["desiredKeys"])
+        #expect(Wall.notificationPropertiesSet(in: "if info.shouldBadge == true { }").isEmpty, "a comparison sets nothing")
+        #expect(Wall.notificationPropertiesSet(in: "desiredKeys: namesOnly ? [] : keys,").isEmpty, "an argument's label sets nothing")
+        #expect(Wall.makesANotificationWithContent("let info = CKSubscription.NotificationInfo(alertBody: text)"))
+        #expect(Wall.makesANotificationWithContent("let info = CKSubscription.NotificationInfo(\n    shouldBadge: true)"))
+
+        // Somebody's name or address.
+        #expect(Wall.identitiesRead(in: "let id = participant.userIdentity.userRecordID?.recordName").isEmpty)
+        #expect(Wall.identitiesRead(in: "let n = participant.userIdentity.nameComponents?.givenName").contains("nameComponents"))
+        #expect(Wall.identitiesRead(in: "let a = metadata.ownerIdentity.lookupInfo").contains("lookupInfo"))
+        #expect(Wall.identitiesRead(in: "let p = try await c.shareParticipants(forEmailAddresses: [a])").contains("emailAddress"))
+        #expect(Wall.identitiesRead(in: "/// Never a name, an emailAddress or a phoneNumber.").isEmpty)
+    }
+
     // MARK: - Pure matchers
 
     /// The banned SDK modules `source` actually IMPORTS — as an `import` declaration or a
@@ -1548,6 +1777,44 @@ struct NoTrackingBoundaryTests {
     static func namesLocalLinkAPI(in source: String) -> Bool {
         let code = codeOnly(source)
         return localLinkMarkers.contains { namesSymbol(code, $0) }
+    }
+
+    /// Which of `needles` appear in the CODE of `source`, as plain substrings. Pure + testable.
+    static func spellings(_ needles: Set<String>, in source: String) -> [String] {
+        // The raw bytes first: comment lines can only take hits away, most files have none, and a byte
+        // search is a hundredth of `String.contains` in a debug build.
+        let bytes = Data(source.utf8)
+        let candidates = needles.filter { bytes.range(of: Data($0.utf8)) != nil }
+        guard !candidates.isEmpty else { return [] }
+        let code = codeOnly(source)
+        return candidates.filter { code.contains($0) }.sorted()
+    }
+
+    /// The properties of a CloudKit push `source` assigns, by name, whatever the value is called. Only
+    /// meaningful for a file that makes one. Pure + testable.
+    static func notificationPropertiesSet(in source: String) -> Set<String> {
+        let assigned = codeOnly(source).matches(of: /\.([A-Za-z]+)\s*=[^=]/).map { String($0.1) }
+        return notificationProperties.intersection(assigned)
+    }
+
+    /// Whether `source` makes a CloudKit push with anything between its parentheses. Pure + testable.
+    static func makesANotificationWithContent(_ source: String) -> Bool {
+        codeOnly(source).components(separatedBy: "NotificationInfo(").dropFirst().contains { rest in
+            rest.first(where: { !$0.isWhitespace }) != ")"
+        }
+    }
+
+    /// What `source` reads off a person's CloudKit identity, by member name. Pure + testable.
+    static func identityMembers(in source: String) -> Set<String> {
+        Set(codeOnly(source).matches(of: /(?:userIdentity|ownerIdentity)\??\.([A-Za-z]+)/).map { String($0.1) })
+    }
+
+    /// The identity spellings in the code of `source`, and any member read off an identity besides
+    /// `userRecordID`. Pure + testable.
+    static func identitiesRead(in source: String) -> [String] {
+        let code = codeOnly(source).lowercased()
+        let named = identitySpellings.filter { code.contains($0.lowercased()) }
+        return (named + identityMembers(in: source).subtracting(["userRecordID"])).sorted()
     }
 
     /// The package repository URLs declared in a manifest — SwiftPM's `.package(url: "…")` and the

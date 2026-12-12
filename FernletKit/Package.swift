@@ -521,7 +521,10 @@ let package = Package(
         // (`KeychainItem`, `MonotonicClock` and `FernletAuditLog`, for the ban store and the heart
         // dead-drop, `FernletAuditLog` for presence and the mesh features too, and `FernletDate`, for a
         // presence or session heart's day key) + PrivateMediaStore (the session photos' friend wall and
-        // sealed pending corpus, their keychain key providers and the capture's resize). No CloudKit edge
+        // sealed pending corpus, their keychain key providers and the capture's resize) + FernletHousehold
+        // (household step 2c: `HouseholdDeviceIdentity`, which the identity adapter conforms ProximityKit's
+        // identity to, and the replica, session and hand-over the joining exchange drives; the edge runs
+        // FernletSocial → FernletHousehold, never the reverse: the core reaches no radio). No CloudKit edge
         // and no UI module edge (the dead-drop's CloudKit transport is injected by the app; the photo
         // capture's resize reads UIKit's `UIImage`, a system framework). Its one string catalog holds
         // the camera's hold-failure line, resolved through FernletSocialCopy with `bundle: .module`.
@@ -533,34 +536,37 @@ let package = Package(
         // storage scope, the format census, the heart-drop tag statics and the presence tag length).
         .target(
             name: "FernletSocial",
-            dependencies: [.product(name: "ProximityKit", package: "proximitykit"), "FernletConnections", "FernletCrypto", "FernletDomainModel", "FernletFoundation", "PrivateMediaStore"],
+            dependencies: [.product(name: "ProximityKit", package: "proximitykit"), "FernletConnections", "FernletCrypto", "FernletDomainModel", "FernletFoundation", "PrivateMediaStore", "FernletHousehold"],
             swiftSettings: [
                 .defaultIsolation(MainActor.self),
             ]
         ),
-        // Household step 2a: the household core, with no screen, no CloudKit, no radio and no entry
-        // point. It holds the sealed rows (a person's own signed rows and the joint ones, with their
+        // Household steps 2a and 2b: the household core, with no screen, no CloudKit, no radio and no
+        // entry point. It holds the sealed rows (a person's own signed rows and the joint ones, with their
         // merge rules), the roster and the rule for which statements count, the key ring and its
         // wraps, the record names and the padded seal, one phone's state machine (`HouseholdReplica`),
         // the session that drives it (`HouseholdSession`) and the local store that keeps it
-        // (`HouseholdLocalStore`). Nothing in the app uses it yet: the entry point arrives in a later
-        // step.
+        // (`HouseholdLocalStore`), and since 2b the names of a person's own zones
+        // (`HouseholdZoneNames.swift`), the drawer (a person's private household things, sealed under a
+        // key of its own) and the refresher that drives a session. The refresher exists and nothing in
+        // the app makes one: the entry point arrives in a later step.
         // Deps, as the household plan's section 11 lists them: FernletDomainModel
         // (`HouseholdTransporting` and the sealed-record values it carries, the carrier seam the core
         // talks to) + FernletFoundation (the keychain helpers the name key and the key ring are kept
-        // through) + FernletCrypto (`FernletCryptoPurpose`: the fourteen `fernlet.household.*` labels
+        // through) + FernletCrypto (`FernletCryptoPurpose`: the eighteen `fernlet.household.*` labels
         // its signatures, digests, record names and seals are bound to) + FernletConnections (declared
         // for the joining step, which reads a kept friend's device keys there; no file imports it yet).
         // It reaches ProximityKit through no edge of its own: the phone's identity comes in behind the
         // `HouseholdDeviceIdentity` protocol.
         // It must NEVER import CloudKit: the carrier is injected through `HouseholdTransporting`, as
-        // the heart dead-drop's is, so iCloud only ever holds sealed records under opaque names
+        // the heart dead-drop's is, so iCloud only ever holds sealed records under opaque names; the one
+        // carrier that speaks CloudKit is in `CloudKitSync` (`HouseholdCloudTransport`, step 2b)
         // (S3BoundaryTests holds the import, since CloudKit is an SDK framework and needs no edge).
         // `CloudKitSync` and `AIProviders` have no dependency edge to this target, so the strict build
         // (Scripts/spm-wall-check.sh) fails either of them that imports it: the two walled modules
         // never see a household row or key.
-        // NO defaultIsolation(MainActor.self): pure value types, one actor and one Core Data store,
-        // like PrivateStoreCore, never called from a view.
+        // NO defaultIsolation(MainActor.self): pure value types, two actors and one Core Data store,
+        // like PrivateStoreCore, never called from a view. The refresher alone is the main actor's.
         .target(
             name: "FernletHousehold",
             dependencies: ["FernletDomainModel", "FernletFoundation", "FernletCrypto", "FernletConnections"]

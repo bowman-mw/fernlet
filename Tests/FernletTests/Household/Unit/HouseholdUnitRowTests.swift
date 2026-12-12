@@ -249,7 +249,9 @@ import Testing
                 let row = try HouseholdJointRow(header: header(kind), body: Data("x".utf8))
                 #expect(try HouseholdLastingRow.decode(row.bytes).header.kind.known == kind)
             case .authored:
-                let row = try person.row(HouseholdRowKind(kind), household: household, item: item, stamp: stamp, body: Data("x".utf8))
+                // A device's own row is its signer's: its item is a digest of the signing key.
+                let own = kind == .device ? HouseholdDeviceRow.item(for: person.device) : item
+                let row = try person.row(HouseholdRowKind(kind), household: household, item: own, stamp: stamp, body: Data("x".utf8))
                 #expect(try HouseholdLastingRow.decode(row.bytes).header.kind.known == kind)
             }
         }

@@ -488,6 +488,12 @@ struct PersistedSurfaceWipeBoundaryTests {
         "fernlet.milestoneLedger.pendingResetBoundaries": .kept(
             reason: "The milestone ledger's durable reset boundary: the wipe's own marker (a day and an instant, no content), written by the wipe before it deletes the rows and retired by the ledger once the synced marker lands. Clearing it would let a process death undo the wipe."
         ),
+        // What a Delete Everything still owes the household zones of an iCloud account (household step 2b,
+        // 2026-12-03, `HouseholdCloudPending.swift`). Written BY the wipe, like the ledgers' boundaries
+        // above; nothing writes it while `HouseholdBuild.isSwitchedOn` is false.
+        "fernlet.household.pendingAccountWipe": .kept(
+            reason: "What Delete Everything still owes the account's household zones: when it was tapped and a one-way mark of the Apple Account, nothing else. It must outlive the wipe until iCloud has carried it out, or a wipe done offline would leave the household in iCloud; it is removed when done."
+        ),
         "fernlet.healthkit.workoutBackfillCompleted": .kept(
             reason: "The one-time workout backfill latch. Clearing it makes the next launch re-import the trailing 30 days of Health workouts straight back into the just-emptied day store, and re-upload them when sync is on."
         ),

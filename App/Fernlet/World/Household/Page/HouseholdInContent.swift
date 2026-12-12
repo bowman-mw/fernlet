@@ -1,0 +1,162 @@
+// HouseholdInContent.swift
+// Fernlet
+//
+// The household page while this device is in one (household spec section 15, `page`, `news`, `noic`, `notes`,
+// `acct`, `acct2`, `age1`, `age2`, `alone`, `bl2`): the house with everyone inside, the lines and the one notice
+// at the top, Who lives here, The household, Shared on this device, Your devices, Add someone and Leave.
+//
+// Drawn here, built later: Put in more (2d) is hidden until 2d brings it; Catch up in person (3a) is not drawn.
+
+import FernletDomainModel
+import FernletHousehold
+import FernletUI
+import SwiftUI
+
+/// Where a tap on the household page goes; the page decides how it opens.
+nonisolated enum HouseholdPageTarget: Hashable {
+    /// One person's page.
+    case person(HouseholdMemberID)
+    /// Your devices.
+    case devices
+    /// The household's name.
+    case name
+    /// Leave household.
+    case leave
+    /// Add someone.
+    case addSomeone
+}
+
+/// The household page's column while this device is in a household.
+struct HouseholdInContent: View {
+    /// The household as the screens read it.
+    let model: HouseholdScreenModel
+    /// Now, for "Last caught up".
+    let now: Date
+    /// The host's actions.
+    let handlers: HouseholdPageHandlers
+    /// Opens a person, Your devices, the name, Leave or Add someone.
+    let open: (HouseholdPageTarget) -> Void
+
+    var body: some View {
+        HouseholdPageColumn {
+            HouseholdHouseScene(looks: model.people.map(\.look))
+            HouseholdTopNotices(model: model, handlers: handlers, open: open)
+            whoSection
+            switch model.standing {
+            case .pausedByAge:
+                leaveButton
+            case .anotherAccount:
+                EmptyView()
+            default:
+                householdSection
+                if !model.isAlone {
+                    partsSection
+                    devicesSection
+                }
+                endButtons
+            }
+        }
+        .accessibilityIdentifier("household.page")
+    }
+
+    // MARK: - Who lives here
+
+    private var whoSection: some View {
+        FernletFramedSection(header: Text(HouseholdPageCopy.whoLivesHere), footer: blockedNote) {
+            ForEach(model.people) { person in
+                if person.isMe {
+                    HouseholdStillRow(label: HouseholdRowLabel(icon: .face(person.look), title: Text(HouseholdPageCopy.you)))
+                } else {
+                    HouseholdButtonRow(label: HouseholdRowLabel(icon: .face(person.look),
+                                                                title: Text(verbatim: HouseholdPageFormat.name(person)),
+                                                                detail: HouseholdPageFormat.detail(person, now: now).map { Text($0) })) {
+                        open(.person(person.member))
+                    }
+                    .accessibilityIdentifier("household.person.\(person.id)")
+                }
+            }
+        }
+    }
+
+    /// "Unblock Sam in Friends & Blocks." under the list, for each person blocked (`bl2`).
+    private var blockedNote: Text? {
+        let lines = model.others.filter(\.isBlocked).map { AddressedCopy.plain(HouseholdPageCopy.unblockIn(HouseholdPageFormat.name($0))) }
+        return lines.isEmpty ? nil : Text(verbatim: lines.joined(separator: " "))
+    }
+
+    // MARK: - The household
+
+    private var householdSection: some View {
+        FernletFramedSection(header: Text(HouseholdPageCopy.theHousehold)) {
+            HouseholdButtonRow(label: HouseholdRowLabel(icon: .sprite(YourSpacesSprites.house), title: Text(HouseholdPageCopy.name),
+                                                        value: model.title.label)) { open(.name) }
+                .accessibilityIdentifier("household.name")
+            HouseholdButtonRow(label: HouseholdRowLabel(icon: .sprite(WorldSprites.bowlInk),
+                                                        title: Text(model.sharing == .mostMeals ? HouseholdPageCopy.sharesMostMeals
+                                                                                                : HouseholdPageCopy.sharesBasics)),
+                               action: handlers.openSharing)
+                .accessibilityIdentifier("household.sharing")
+            // Put in more (`putmore`) comes with step 2d, which brings recipes into the household: hidden until then.
+        }
+    }
+
+    // MARK: - Shared on this device
+
+    private var partsSection: some View {
+        FernletFramedSection(header: Text(HouseholdPageCopy.sharedHere), footer: Text(HouseholdPageCopy.partsNote)) {
+            ForEach(model.parts) { part in
+                Toggle(isOn: Binding(get: { part.isOn }, set: { handlers.setPart(part.part, $0) })) {
+                    HouseholdRowLabel(icon: .sprite(HouseholdPageSprites.part(part.part)), title: Text(Self.partName(part.part)))
+                }
+                .accessibilityIdentifier("household.part.\(part.part.rawValue)")
+            }
+        }
+    }
+
+    /// One part's switch, by name.
+    static func partName(_ part: HouseholdPart) -> LocalizedStringResource {
+        switch part {
+        case .recipes: HouseholdPageCopy.partRecipes
+        case .products: HouseholdPageCopy.partProducts
+        case .groceries: HouseholdPageCopy.partGroceries
+        case .homeGym: HouseholdPageCopy.partHomeGym
+        case .house: HouseholdPageCopy.partHouse
+        }
+    }
+
+    // MARK: - Your devices
+
+    private var devicesSection: some View {
+        FernletFramedSection(header: Text(HouseholdPageCopy.yourDevices)) {
+            ForEach(model.myDevices) { device in
+                if device.isThisDevice {
+                    HouseholdStillRow(label: HouseholdRowLabel(icon: .sprite(HouseholdPageSprites.device(device.kind)),
+                                                               title: Text(HouseholdPageCopy.thisDevice(model.thisWord))))
+                } else {
+                    HouseholdButtonRow(label: HouseholdRowLabel(
+                        icon: .sprite(HouseholdPageSprites.device(device.kind)),
+                        title: Text(verbatim: HouseholdPageFormat.deviceName(device, among: model.myDevices)),
+                        detail: device.hasOpened == false ? Text(HouseholdPageCopy.notOpenedYet) : nil)) { open(.devices) }
+                }
+            }
+            HouseholdButtonRow(label: HouseholdRowLabel(icon: .sprite(WorldSprites.plus), title: Text(HouseholdPageCopy.addAnotherDevice)),
+                               action: handlers.addDevice)
+                .accessibilityIdentifier("household.addDevice")
+        }
+    }
+
+    // MARK: - The end
+
+    private var endButtons: some View {
+        VStack(spacing: 10) {
+            HouseholdPageButton(title: Text(HouseholdPageCopy.addSomeone), sprite: WorldSprites.plus) { open(.addSomeone) }
+                .accessibilityIdentifier("household.addSomeone")
+            leaveButton
+        }
+    }
+
+    private var leaveButton: some View {
+        HouseholdPageButton(title: Text(HouseholdPageCopy.leaveHousehold), kind: .destructive) { open(.leave) }
+            .accessibilityIdentifier("household.leave")
+    }
+}

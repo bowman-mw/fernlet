@@ -39,7 +39,10 @@ extension HouseholdReplica {
                                        photo: Data? = nil, state: HouseholdRowState = .live,
                                        now: Date) throws(HouseholdEditError) -> HouseholdAuthoredDraft {
         guard mayEdit else { throw .notIn }
-        guard kind.rowClass == .authored, kind != .roster, kind != .keyWrap, state != .cleared else { throw .notAllowed }
+        // A device's own row has a door of its own (`draftDeviceRow`): its item is its signer's.
+        guard kind.rowClass == .authored, kind != .roster, kind != .keyWrap, kind != .device, state != .cleared else {
+            throw .notAllowed
+        }
         // Removing one's own item is always allowed; changing a row a newer Fernlet wrote is not.
         let held = rows[namer.name(kind: HouseholdRowKind(kind), author: me, item: item)]
         if state != .removed, let held, HouseholdReplica.isFromANewerFernlet(held) { throw .newerFormat }
@@ -66,7 +69,8 @@ extension HouseholdReplica {
             roster.insert([statement])
             resumeIfFewRemain()
         }
-        clock.observe(row.header.stamp)
+        // A statement is never merged by its stamp, and a `link` may be dated past this clock on purpose.
+        if row.header.kind.known != .roster { clock.observe(row.header.stamp) }
         let name = namer.name(for: .authored(row))
         if let held = rows[name], held.bytes != row.bytes, isByAPhoneThatIsOut(held), held.header.stamp <= row.header.stamp {
             // This phone's own signature over what a former phone signed: it takes its place.
@@ -74,7 +78,7 @@ extension HouseholdReplica {
         } else {
             store(.authored(row), name: name)
         }
-        if accessToAnnounce == roster.view.access(for: me) { accessToAnnounce = nil }
+        if accessToAnnounce == accessThisDeviceSaid { accessToAnnounce = nil }
         isDirty = true
     }
 
@@ -186,7 +190,8 @@ extension HouseholdReplica {
     /// Starts adding a phone: checks the seats and hands back what the newcomer's phone consents to.
     ///
     /// A new person's id is ``HouseholdMemberID/init(firstPhone:)`` of the phone they join with. A
-    /// further phone of someone who is in is added by one of that person's own phones. Someone who
+    /// further phone of someone who is in is added by one of that person's own phones, with the way to
+    /// their shelf they have now (`access` `nil` means that one; another is refused). Someone who
     /// has gone (left, taken out, a lost phone taken out first) is added again under their old id by
     /// anyone; the statement names the endings of their earlier phones.
     public mutating func makeAddRequest(member: HouseholdMemberID, keys: HouseholdDeviceKeys, access: Data?,
@@ -194,16 +199,21 @@ extension HouseholdReplica {
         try checkMaySign()
         guard (access?.count ?? 0) <= HouseholdBounds.maxAccessBytes else { throw .tooLarge }
         let view = roster.view
-        if !view.isCurrent(member) {
-            guard view.currentMembers.count < HouseholdBounds.maxMembers else { throw .householdFull }
-        }
-        guard view.currentDevices(of: member).count < HouseholdBounds.maxDevicesPerMember else { throw .tooManyDevices }
+        try checkSeats(member: member, keys: keys, in: view)
         guard !view.isCurrent(device: keys.signing) else { throw .notAllowed }
         var after: [HouseholdItemID] = []
+        var access = access
         if member == me {
             // This person's own further phone: name the `added` this phone is in by.
             after = roster.openMemberships(of: me).filter { $0.keys.signing == device.signing }.map(\.addID)
             guard !after.isEmpty else { throw .notIn }
+            // It writes to the person's own shelf, in their own account, so it is put in with the way
+            // to that shelf the person has now, never another (plan section 18, J3): a device under
+            // another account would otherwise point everyone at a shelf in that account. None given is
+            // the person's current one, so that every device has it on record (K2).
+            let current = view.access(for: me)
+            if let access, access != current { throw .notAllowed }
+            access = current
         } else {
             let earlier = view.memberships.filter { $0.member == member }
             if earlier.isEmpty {
@@ -216,10 +226,37 @@ extension HouseholdReplica {
                                    access: access, stamp: clock.tick(now: now), after: after)
     }
 
-    /// Drafts the `added` statement for a request the newcomer's phone has consented to.
+    /// Drafts the `added` statement for a request the newcomer's phone has consented to. The seats are
+    /// checked again, as the roster stands now: two requests made at once (two runs of the codes, two
+    /// yeses in a hangout) each passed ``makeAddRequest(member:keys:access:now:)``, and only the first
+    /// to finish may take the last of eight seats or a person's third device.
     public func draftAdd(_ request: HouseholdAddRequest, consent: Data) throws(HouseholdEditError) -> HouseholdAuthoredDraft {
+        try draftAdd(request, consent: consent, ending: [])
+    }
+
+    /// The same, counting none of the person's phones whose `added` is in `ending` (held take-outs that
+    /// are kept together with this statement: ``HouseholdReplacingAdd``).
+    func draftAdd(_ request: HouseholdAddRequest, consent: Data,
+                  ending: Set<HouseholdItemID>) throws(HouseholdEditError) -> HouseholdAuthoredDraft {
         guard request.household == household, request.host == device.signing else { throw .invalid }
+        try checkSeats(member: request.member, keys: request.keys, in: roster.view, ending: ending)
         return try statementDraft(HouseholdStatementBody.added(request, consent: consent), stamp: request.stamp)
+    }
+
+    /// Whether `member` may have the phone with `keys` put in, as `view` stands: a person who is not in
+    /// needs a free seat of eight, and a person has three phones in at most. The phone itself is not
+    /// counted, so the same request finished twice asks nothing more the second time; phones whose
+    /// `added` is in `ending` are about to be taken out and are not counted either.
+    func checkSeats(member: HouseholdMemberID, keys: HouseholdDeviceKeys, in view: HouseholdRosterView,
+                    ending: Set<HouseholdItemID> = []) throws(HouseholdEditError) {
+        if !view.isCurrent(member) {
+            guard view.currentMembers.count < HouseholdBounds.maxMembers else { throw .householdFull }
+        }
+        let others = view.memberships.filter { membership in
+            membership.member == member && membership.endedAt == nil && membership.keys.signing != keys.signing
+                && !ending.contains(membership.addID)
+        }
+        guard others.count < HouseholdBounds.maxDevicesPerMember else { throw .tooManyDevices }
     }
 
     /// Drafts this person's leaving: one `left` for each of their phones that is in, this phone's
@@ -252,7 +289,9 @@ extension HouseholdReplica {
         try checkMaySign()
         let open = roster.openMemberships(of: me)
         guard let own = open.first(where: { $0.keys.signing == device.signing }) else { throw .notIn }
-        guard open.count > 1 else { throw .notAllowed }
+        // And only once another device of theirs has opened the shelf (its own row is there): one that
+        // was added and never opened it has no keys, and would be the only one left (plan section 18).
+        guard open.count > 1, anotherDeviceHasOpened else { throw .notAllowed }
         return try endingDraft(own, takenOut: false, alsoHonoring: [], now: now)
     }
 
@@ -342,8 +381,10 @@ extension HouseholdReplica {
         let mine = holdings[me] ?? [:]
         var drafts: [HouseholdAuthoredDraft] = []
         for name in mine.keys.sorted() {
+            // A device's own row is that device's alone: never signed again by another.
             guard drafts.count < HouseholdReplica.resignBatch, let row = rows[name], case .authored(let authored) = row,
                   authored.author == me, row.header.kind.known != .roster, row.header.kind.known != .keyWrap,
+                  row.header.kind.known != .device,
                   row.header.isReadable, !HouseholdReplica.isFromANewerFernlet(row),
                   isByAPhoneThatIsOut(row), mine[name]?.digest == row.digest else { continue }
             let header = HouseholdRowHeader(household: household, kind: row.header.kind, item: row.header.item,
@@ -358,7 +399,7 @@ extension HouseholdReplica {
     public mutating func draftLink(access: Data, now: Date) throws(HouseholdEditError) -> HouseholdAuthoredDraft {
         try checkMaySign()
         guard access.count <= HouseholdBounds.maxAccessBytes else { throw .tooLarge }
-        return try statementDraft(HouseholdStatementBody.link(access: access), stamp: clock.tick(now: now))
+        return try statementDraft(HouseholdStatementBody.link(access: access), stamp: linkStamp(now: now))
     }
 
     private mutating func endingDraft(_ membership: HouseholdMembership, takenOut: Bool,
@@ -381,7 +422,7 @@ extension HouseholdReplica {
     /// A phone may sign roster statements while it is in and has room left for its own leaving. A
     /// phone that is waiting because every share is gone may still sign: taking the vanished people
     /// out is how one person carries a household on.
-    private func checkMaySign(allowingGoneShelf: Bool = false) throws(HouseholdEditError) {
+    func checkMaySign(allowingGoneShelf: Bool = false) throws(HouseholdEditError) {
         switch status {
         case .active, .suspended, .askingToLeave: break
         case .ownShelfGone:
@@ -496,6 +537,16 @@ extension HouseholdReplica {
         return drafts
     }
 
+    /// Whether ``draftMissingWraps(now:)`` would draft anything.
+    var hasMissingWraps: Bool {
+        guard status == .active, roster.view.isCurrent(device: device.signing, of: me) else { return false }
+        let covered = coveredWraps()
+        let recipients = roster.view.currentDevices.map(\.signing).filter { $0 != device.signing }
+        return keysInUse().contains { key in
+            recipients.contains { !covered.contains(HouseholdKeyWrap.item(key: key.certificate.id, recipient: $0)) }
+        }
+    }
+
     /// The ids of the keys that seal something on a shelf, and of the key that seals new rows.
     func keyIDsInUse() -> Set<HouseholdKeyID> {
         var ids = Set<HouseholdKeyID>()
@@ -531,7 +582,13 @@ extension HouseholdReplica {
     /// Blocks or unblocks someone: a blocked person is taken off this person's own shelf at the next
     /// reading, so nothing new of theirs reaches them. What that person already holds stays.
     public mutating func setBlocked(_ member: HouseholdMemberID, _ isBlocked: Bool) {
-        if isBlocked { blocked.insert(member) } else { blocked.remove(member) }
+        if isBlocked {
+            blocked.insert(member)
+            // Nothing more goes up until the shelf's readers have been arranged without them.
+            readersAreOwed = true
+        } else {
+            blocked.remove(member)
+        }
         isDirty = true
     }
 
@@ -544,9 +601,54 @@ extension HouseholdReplica {
     }
 
     /// The person chose to share again after their shelf went away. The next reading makes a new one.
+    ///
+    /// What this phone noted about the other shelves being gone is dropped for good: their other
+    /// device may have left every one of those shares when it deleted everything, and each comes back
+    /// only when its owner's phone lets this account in again (plan section 18, D1). Until then this
+    /// phone has never read them, as far as it knows: nothing is asked, nothing is kept for them, and
+    /// what is this person's goes up. A shelf that is really gone is noted again when the carrier says
+    /// so.
     public mutating func shareAgain() {
         guard status == .ownShelfGone else { return }
         recreateOwnShelf = true
+        dropGoneNotes()
         isDirty = true
+    }
+
+    /// Forgets that other shelves were gone: they may come back as their owners let this person in again.
+    mutating func dropGoneNotes() {
+        for (member, standing) in shelves where member != me {
+            if case .gone = standing { shelves[member] = nil }
+        }
+        isDirty = true
+    }
+
+    /// How this device itself last said its person's shelf is reached: in the `added` it consented to,
+    /// or in a `link` it signed since. `nil` when it never said.
+    var accessThisDeviceSaid: Data? {
+        var said: (stamp: HouseholdStamp, access: Data)?
+        for membership in roster.view.memberships where membership.keys.signing == device.signing {
+            guard let access = membership.access else { continue }
+            if said.map({ $0.stamp < membership.addedAt }) ?? true { said = (membership.addedAt, access) }
+        }
+        for statement in roster.statements.values where statement.signer == device.signing {
+            guard case .link(let access) = statement.content else { continue }
+            if said.map({ $0.stamp < statement.stamp }) ?? true { said = (statement.stamp, access) }
+        }
+        return said?.access
+    }
+
+    /// A stamp for a new `link`: above every `added` of this person's and every `link` of theirs, so the
+    /// newest way in is the one everybody reads even when a host's clock was ahead at the joining. Not
+    /// taken into the clock: one wrong clock must not date everything this device writes after it.
+    mutating func linkStamp(now: Date) -> HouseholdStamp {
+        let ticked = clock.tick(now: now)
+        var newest = ticked
+        for membership in roster.view.memberships where membership.member == me { newest = max(newest, membership.addedAt) }
+        for statement in roster.statements.values where statement.signerMember == me {
+            if case .link = statement.content { newest = max(newest, statement.stamp) }
+        }
+        guard newest > ticked else { return ticked }
+        return HouseholdStamp(milliseconds: newest.milliseconds, counter: newest.counter &+ 1, tieBreak: HouseholdRandom.word())
     }
 }

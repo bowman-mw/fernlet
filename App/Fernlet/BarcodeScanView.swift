@@ -347,6 +347,11 @@ struct BarcodeScanView: View {
 /// still-photo fallback. The symbology list is injectable — the QR verify ceremony reuses this exact
 /// viewfinder with `[.qr]`.
 ///
+/// **Continuous mode** (`continuous: true`, the household's codes, household step 2c): it never stops at a
+/// code. Every payload a recognized code shows is handed to `onPayload` once, and again whenever that code
+/// shows another (a moving code's next piece), and `onInView` hears whether any code is in view, so VoiceOver
+/// can say so. The single-delivery latch is not used. Today's users leave it off and see no change.
+///
 /// The hosted view opts out of Smart Invert (`accessibilityIgnoresInvertColors`, T2-10) — an
 /// inverted live preview does not decode — so every call site inherits that without repeating it.
 struct BarcodeDataScannerView: UIViewControllerRepresentable {
@@ -357,8 +362,12 @@ struct BarcodeDataScannerView: UIViewControllerRepresentable {
     /// Defaults to the food-barcode set; the QR verify ceremony (bitchat adoptions Increment 4)
     /// reuses this exact viewfinder with `[.qr]` instead of duplicating VisionKit plumbing.
     var symbologies: [VNBarcodeSymbology] = BarcodeScanner.symbologies
+    /// Keeps scanning and hands over every new payload instead of the first one only (household codes).
+    var continuous: Bool = false
     var onPayload: (String) -> Void
     var onUnavailable: () -> Void
+    /// Continuous mode only: told whether any code is in view, each time that changes.
+    var onInView: ((Bool) -> Void)? = nil
 
     func makeUIViewController(context: Context) -> DataScannerViewController {
         let scanner = DataScannerViewController(
@@ -377,6 +386,11 @@ struct BarcodeDataScannerView: UIViewControllerRepresentable {
     }
 
     func updateUIViewController(_ scanner: DataScannerViewController, context: Context) {
+        if continuous {
+            // The parent's closures may close over newer state than the ones the coordinator was made with.
+            context.coordinator.onPayload = onPayload
+            context.coordinator.onInView = onInView
+        }
         if paused {
             // A code has been handed off — stop recognizing so nothing fires behind the pushed screen.
             if scanner.isScanning { scanner.stopScanning() }
@@ -387,6 +401,7 @@ struct BarcodeDataScannerView: UIViewControllerRepresentable {
         // throws (e.g. permission just denied), surface it so the parent drops to the still-photo
         // fallback rather than leaving a frozen viewfinder.
         context.coordinator.delivered = false
+        context.coordinator.forgetSeenPayloads()
         do {
             try scanner.startScanning()
         } catch {
@@ -398,23 +413,44 @@ struct BarcodeDataScannerView: UIViewControllerRepresentable {
         scanner.stopScanning()
     }
 
-    func makeCoordinator() -> Coordinator { Coordinator(onPayload: onPayload, onUnavailable: onUnavailable) }
+    func makeCoordinator() -> Coordinator {
+        Coordinator(onPayload: onPayload, onUnavailable: onUnavailable, continuous: continuous, onInView: onInView)
+    }
 
     /// The `DataScannerViewControllerDelegate` for the live viewfinder: delivers the first recognized
     /// barcode payload exactly once per arming and reports scanner unavailability exactly once.
     ///
     /// `delivered` is reset by `updateUIViewController` on re-arm (pop back into the scanner), which
     /// is why the cross-push single-delivery latch lives up in ``BarcodeScanView`` instead.
+    ///
+    /// In continuous mode it remembers, for each code in view, the payload it last handed over, so a code that
+    /// stays in view is handed over once and every new piece of a moving code is handed over as it appears.
     @MainActor
     final class Coordinator: NSObject, DataScannerViewControllerDelegate {
-        let onPayload: (String) -> Void
+        var onPayload: (String) -> Void
         let onUnavailable: () -> Void
+        /// Keeps scanning and hands over every new payload (``BarcodeDataScannerView/continuous``).
+        let continuous: Bool
+        /// Continuous mode: told whether any code is in view.
+        var onInView: ((Bool) -> Void)?
         var delivered = false
         private var reportedUnavailable = false
+        /// Continuous mode: the payload last handed over for each code in view, by VisionKit's id for it.
+        private var lastPayloads: [UUID: String] = [:]
+        /// Continuous mode: whether a code was in view when last told.
+        private var codesInView = false
 
-        init(onPayload: @escaping (String) -> Void, onUnavailable: @escaping () -> Void) {
+        init(onPayload: @escaping (String) -> Void, onUnavailable: @escaping () -> Void, continuous: Bool = false,
+             onInView: ((Bool) -> Void)? = nil) {
             self.onPayload = onPayload
             self.onUnavailable = onUnavailable
+            self.continuous = continuous
+            self.onInView = onInView
+        }
+
+        /// Continuous mode, on re-arming: every code in view is handed over again.
+        func forgetSeenPayloads() {
+            lastPayloads.removeAll()
         }
 
         func reportUnavailable() {
@@ -430,6 +466,7 @@ struct BarcodeDataScannerView: UIViewControllerRepresentable {
         }
 
         func dataScanner(_ dataScanner: DataScannerViewController, didAdd addedItems: [RecognizedItem], allItems: [RecognizedItem]) {
+            if continuous { return handOver(addedItems, allItems: allItems) }
             guard !delivered else { return }
             for item in addedItems {
                 if case .barcode(let barcode) = item, let payload = barcode.payloadStringValue {
@@ -439,6 +476,34 @@ struct BarcodeDataScannerView: UIViewControllerRepresentable {
                     return
                 }
             }
+        }
+
+        // Continuous mode: a code whose payload changed in place (a moving code's next piece) comes here.
+        func dataScanner(_ dataScanner: DataScannerViewController, didUpdate updatedItems: [RecognizedItem], allItems: [RecognizedItem]) {
+            guard continuous else { return }
+            handOver(updatedItems, allItems: allItems)
+        }
+
+        func dataScanner(_ dataScanner: DataScannerViewController, didRemove removedItems: [RecognizedItem], allItems: [RecognizedItem]) {
+            guard continuous else { return }
+            handOver([], allItems: allItems)
+        }
+
+        /// Continuous mode: hands over each payload not handed over for its code yet, forgets codes no longer in
+        /// view, and says whether any code is in view.
+        private func handOver(_ items: [RecognizedItem], allItems: [RecognizedItem]) {
+            for item in items {
+                guard case .barcode(let barcode) = item, let payload = barcode.payloadStringValue,
+                      lastPayloads[item.id] != payload else { continue }
+                lastPayloads[item.id] = payload
+                onPayload(payload)
+            }
+            let inView = Set(allItems.map(\.id))
+            lastPayloads = lastPayloads.filter { inView.contains($0.key) }
+            let anyInView = !allItems.isEmpty
+            guard anyInView != codesInView else { return }
+            codesInView = anyInView
+            onInView?(anyInView)
         }
     }
 }

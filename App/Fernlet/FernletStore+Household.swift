@@ -1,0 +1,191 @@
+// FernletStore+Household.swift
+// Fernlet
+//
+// The household's lifecycle on this device (household step 2c, with 2b's API: the shared note
+// household-cloudkit-2b.md, "For 2c"). Nothing runs unless a household store already exists on this device,
+// and nothing here makes one: before step 2e no screen can, and the DEBUG test scenes stage a screen model
+// only (`HouseholdTestScenes`). `HouseholdBuild.isSwitchedOn` stays false.
+//
+// - ONE GATE. `HouseholdRunGate` is closed by Delete Everything while it runs, the duress decoy, and the age
+//   pause (`ProximityRunPolicy.belowMinimumAge`, as the radios), through `HouseholdRefresher.stop(_:)`, which
+//   closes the gate first and cancels second; `resume()` opens it again. The account's switch
+//   (`HouseholdCloud.accountSwitch`) is off for the same three and while the carrier finds another Apple
+//   Account signed in.
+// - THE FRONT. Coming to the front opens the store (once) and tells the refresher; leaving it sends what may
+//   still go. Screens report opening, closing, edits and pulling down (``householdScreenOpened()`` …).
+// - THE SCREENS read `household.model`, rebuilt after every refresh and edit, never waiting on the session.
+// - DELETE EVERYTHING stops the refresher for good, turns the account's switch off and empties the open store
+//   before `HouseholdWipe.run` removes the household's places (``closeHouseholdForWipe()``).
+
+import CloudKitSync
+import FernletDomainModel
+import FernletFoundation
+import FernletHousehold
+import Foundation
+
+extension FernletStore {
+    // MARK: - The gate
+
+    /// What stops the household now.
+    var householdGateInputs: HouseholdGateInputs {
+        HouseholdGateInputs(deletingEverything: deleteAllInProgress, decoy: duressSessionActive,
+                            agePause: HouseholdAgePause(ageAssurance.record))
+    }
+
+    /// Follows the gate's inputs: stops or resumes the household, sets the account's switch, and in a decoy
+    /// forgets what the screens held. Does nothing when the inputs are what they were, unless `force`.
+    func applyHouseholdGate(force: Bool = false) {
+        let inputs = householdGateInputs
+        guard force || household.appliedGate != inputs else { return }
+        if inputs.decoy { household.forget() }
+        household.appliedGate = inputs
+        householdAccountSwitch.set(inputs.accountSwitchIsOn(anotherAccount: household.carrierSaysAnotherAccount))
+        guard let runtime = householdRuntime else { return }
+        if let reason = inputs.stopReason {
+            runtime.refresher.stop(reason)
+        } else {
+            runtime.refresher.resume()
+        }
+        if !inputs.decoy, !inputs.deletingEverything { refreshHouseholdSnapshot() }
+    }
+
+    // MARK: - The front
+
+    /// Fernlet came to the front (and at launch, with it in front): opens a household store that exists here,
+    /// once, and tells the refresher. In a decoy, nothing.
+    func householdCameToFront() {
+        #if DEBUG
+        if stageHouseholdTestScene() { return }
+        #endif
+        guard !duressSessionActive else { return }
+        if householdRuntime == nil { openHouseholdIfPresent() }
+        applyHouseholdGate()
+        guard let runtime = householdRuntime else {
+            let kind = HouseholdDeviceKind.current
+            if household.model.standing != .needsKeys {
+                household.showNone(device: kind, canMeetPeople: householdCanMeetPeople)
+            }
+            return
+        }
+        runtime.refresher.cameToFront()
+    }
+
+    /// Fernlet left the front: what may still go is sent, then the household stops until it is back.
+    func householdLeftFront() {
+        householdRuntime?.leftFront()
+    }
+
+    /// Opens the household store in its ordinary place, if one exists (or, once households are switched on,
+    /// the keychain still holds the household's item: Fernlet deleted and put back) and this device's identity
+    /// can be made. A store that holds nothing begins again from the kept secrets; with none it can use, the
+    /// screens show "This device needs the household's keys" (`o_keys`). Returns whether a household is open now.
+    @discardableResult
+    func openHouseholdIfPresent() -> Bool {
+        guard householdRuntime == nil else { return true }
+        guard !duressSessionActive, !deleteAllInProgress, let place = HouseholdPlace.standard,
+              place.storeExists || household.keychainMayHoldKeys(probe: HouseholdBuild.isSwitchedOn),
+              let identity = householdIdentityFactory?() else { return false }
+        do {
+            switch try HouseholdRuntime.opening(identity: identity, place: place) {
+            case .opened(let runtime):
+                installHouseholdRuntime(runtime)
+                return true
+            case .needsKeys:
+                let kind = HouseholdDeviceKind.current
+                household.showNeedsKeys(device: kind, canMeetPeople: householdCanMeetPeople)
+                return false
+            case .nothing:
+                return false
+            }
+        } catch {
+            FernletAuditLog.log("household.open.failed", context: ["errorType": "\(type(of: error))"])
+            return false
+        }
+    }
+
+    /// Makes `runtime` this device's household: its refreshes rebuild the screens' model, and the gate
+    /// follows what stops the household now.
+    func installHouseholdRuntime(_ runtime: HouseholdRuntime) {
+        householdRuntime = runtime
+        runtime.refresher.onRefreshed = { [weak self] _ in
+            self?.refreshHouseholdSnapshot()
+            self?.refreshHouseholdBlocks()
+        }
+        applyHouseholdGate(force: true)
+    }
+
+    // MARK: - Screens
+
+    /// A household screen opened: one refresh.
+    func householdScreenOpened() {
+        householdRuntime?.refresher.screenOpened()
+    }
+
+    /// A household screen closed: waiting edits go up at once.
+    func householdScreenClosed() {
+        householdRuntime?.refresher.screenClosed()
+    }
+
+    /// The person changed something in the household on this device, and it is written down.
+    func householdDidEdit() {
+        householdRuntime?.refresher.didEdit()
+        refreshHouseholdSnapshot()
+    }
+
+    /// The network came back. NOT FED YET: the app has no network monitor (a later step adds one).
+    func householdNetworkCameBack() {
+        householdRuntime?.refresher.networkCameBack()
+    }
+
+    /// The person pulled down on a household screen. Returns when the refresh that answers it is over.
+    func householdPulledDown() async {
+        await householdRuntime?.refresher.pulledDown()
+    }
+
+    /// Rebuilds the screens' model from the open household. Not in a decoy, not over a test scene.
+    func refreshHouseholdSnapshot() {
+        guard let runtime = householdRuntime, !duressSessionActive else { return }
+        household.rebuild(from: runtime, local: householdLocalFacts()) { [weak self] health in
+            guard let self else { return }
+            let anotherAccount = health.waiting == .anotherAccount
+            self.householdAccountSwitch.set(self.householdGateInputs.accountSwitchIsOn(anotherAccount: anotherAccount))
+        }
+    }
+
+    /// What this device knows that the replica does not, read now.
+    func householdLocalFacts() -> HouseholdLocalFacts {
+        let kind = HouseholdDeviceKind.current
+        return HouseholdLocalFacts(deviceKind: kind, canMeetPeople: householdCanMeetPeople,
+                                   agePause: householdGateInputs.agePause,
+                                   iCloudSyncIsOn: StoragePreferencesStore.currentPreferences().iCloudSyncEnabled)
+    }
+
+    // MARK: - Delete Everything
+
+    /// Delete Everything's first household step, before `HouseholdWipe.run` (2b's note: that removes the
+    /// household's places and assumes no store is open). The screens forget, the refresher stops for good (the
+    /// gate closes first), the account's switch goes off, and the open store, the carrier's memory and the
+    /// line marks are emptied; the household is no longer open here. The silent wipe comes through the same
+    /// `deleteAllData`. Returns whether everything of the open household is gone; `true` with none open.
+    func closeHouseholdForWipe() async -> Bool {
+        household.forget()
+        householdAccountSwitch.set(false)
+        guard let runtime = householdRuntime else { return true }
+        householdRuntime = nil
+        return await runtime.stopForWipe(accountSwitch: householdAccountSwitch)
+    }
+
+    // MARK: - Test scenes
+
+    #if DEBUG
+    /// Stages the DEBUG test scene `FERNLET_UI_TEST_HOUSEHOLD` asks for (``HouseholdTestScenes``), once. Never
+    /// in a decoy. Returns whether a scene is on the screens.
+    func stageHouseholdTestScene() -> Bool {
+        guard !duressSessionActive, let name = HouseholdTestScenes.requested else { return false }
+        if household.isStaged { return true }
+        guard let fixture = HouseholdTestScenes.fixture(named: name) else { return false }
+        household.stage(fixture)
+        return true
+    }
+    #endif
+}

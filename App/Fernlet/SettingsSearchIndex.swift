@@ -63,6 +63,9 @@ nonisolated enum SettingsRoute: Hashable, CaseIterable {
     /// Friends & Blocks (`b4-mem-settings-friends`): the friend list and the name you appear as, moved
     /// here from the Friends tab's header.
     case friendsBlocks
+    /// Household (household step 2c): DEBUG only until step 2e switches households on. Its tile is
+    /// compiled out of release builds and its search entry withheld there (``SettingsSearchIndex/results(for:languages:)``).
+    case household
     case periodSensitive
 }
 
@@ -192,7 +195,9 @@ nonisolated enum SettingsSearchIndex {
             // hub restructure (SETT-28) the Connection log pages ride the same DEBUG-only "Advanced"
             // section, so their entries are withheld from release search too.
             #if !DEBUG
-            if entry.route == .debug || entry.route == .connectionInspector || entry.route == .connectionHistory {
+            // Households stay unreachable until step 2e switches them on: no tile, no search entry.
+            if entry.route == .debug || entry.route == .connectionInspector || entry.route == .connectionHistory
+                || entry.route == .household {
                 return false
             }
             #endif
@@ -1209,6 +1214,18 @@ nonisolated enum SettingsSearchIndex {
             route: .friendsBlocks
         ),
 
+        // Household (household step 2c, the Friends group's own wide tile): DEBUG only until step 2e.
+        SettingsSearchEntry(
+            title: "Household",
+            display: LocalizedStringResource(
+                "settings.search.title.household", defaultValue: "Household",
+                comment: "Settings search result: the Household page (people who live together share recipes, groceries and a house). Spanish: Hogar."),
+            keywords: ["household", "home", "live together", "living together", "roommates", "housemates", "family",
+                       "partner", "house", "shared recipes", "groceries"],
+            breadcrumb: .household,
+            route: .household
+        ),
+
         // Period & sensitive content (the visibility gates as a first-class hub page, SETT-14)
         SettingsSearchEntry(
             title: "Period tracking",
@@ -1477,6 +1494,11 @@ nonisolated extension SettingsSearchBreadcrumb {
         token: "Friends & Blocks",
         display: LocalizedStringResource(
             "settings.search.breadcrumb.friendsBlocks", defaultValue: "Friends & Blocks",
+            comment: "Settings search: the context line under a result, naming where the setting lives. '›' separates a page from the card on it; keep it."))
+    static let household = SettingsSearchBreadcrumb(
+        token: "Household",
+        display: LocalizedStringResource(
+            "settings.search.breadcrumb.household", defaultValue: "Household",
             comment: "Settings search: the context line under a result, naming where the setting lives. '›' separates a page from the card on it; keep it."))
     static let periodSensitiveContent = SettingsSearchBreadcrumb(
         token: "Period & sensitive content",

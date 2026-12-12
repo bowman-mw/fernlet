@@ -40,6 +40,9 @@ public final class FernletPlateNavigation {
         public let id: UUID
         /// The page's title on the plate, already in the reader's language.
         public var title: String
+        /// What Back reads on a page pushed above this one, when it is not ``title`` (a household's page
+        /// is titled with its name, and Back above it reads "Household"); nil reads the title.
+        public var backTitle: String?
         /// Pops this page off its stack (its `dismiss`).
         let pop: @MainActor () -> Void
         /// When the page last disappeared; nil while it is on screen.
@@ -84,20 +87,22 @@ public final class FernletPlateNavigation {
     /// Where Back on the page showing goes: the page recorded under it, or the panel.
     public var topBackTitle: String {
         guard let index = topIndex, index > 0 else { return rootTitle }
-        return pages[index - 1].title
+        return pages[index - 1].backTitle ?? pages[index - 1].title
     }
 
     /// A page appeared: record it, or mark it showing again and drop the popped pages hidden above it.
-    public func show(id: UUID, title: String, pop: @escaping @MainActor () -> Void) {
+    /// `backTitle` is what Back reads on a page pushed above it, when that is not its title.
+    public func show(id: UUID, title: String, backTitle: String? = nil, pop: @escaping @MainActor () -> Void) {
         if let index = pages.firstIndex(where: { $0.id == id }) {
             pages[index].hiddenSince = nil
             pages[index].title = title
+            pages[index].backTitle = backTitle
             let above = pages[(index + 1)...].filter { $0.hiddenSince == nil }
             pages = Array(pages[...index]) + above
             return
         }
         dropStale()
-        pages.append(Page(id: id, title: title, pop: pop, hiddenSince: nil))
+        pages.append(Page(id: id, title: title, backTitle: backTitle, pop: pop, hiddenSince: nil))
         if pages.count > Self.capacity { pages.removeFirst(pages.count - Self.capacity) }
     }
 
@@ -164,12 +169,19 @@ public extension View {
     /// .navigationDestination(for: Route.self) { route in page(route).fernletPushedPage(route.title) }
     /// ```
     func fernletPushedPage(_ title: LocalizedStringResource) -> some View {
-        modifier(FernletPushedPageModifier(title: AddressedCopy.plain(title)))
+        modifier(FernletPushedPageModifier(title: AddressedCopy.plain(title), backTitle: nil))
     }
 
     /// ``fernletPushedPage(_:)`` for a title that is runtime data (a recipe's name).
     func fernletPushedPage(verbatim title: String) -> some View {
-        modifier(FernletPushedPageModifier(title: title))
+        modifier(FernletPushedPageModifier(title: title, backTitle: nil))
+    }
+
+    /// ``fernletPushedPage(verbatim:)`` for a page whose sub-pages go Back to another word than its title: a
+    /// household's page is titled with the household's name, which can be long, and Back on the pages
+    /// pushed above it reads "Household".
+    func fernletPushedPage(verbatim title: String, backTitle: LocalizedStringResource) -> some View {
+        modifier(FernletPushedPageModifier(title: title, backTitle: AddressedCopy.plain(backTitle)))
     }
 
     /// Keeps the edge swipe going back on a page that hides its navigation bar and draws its own Back:
@@ -186,6 +198,8 @@ public extension View {
 /// works out pushes, pops and covers from their order (``FernletPlateNavigation``).
 struct FernletPushedPageModifier: ViewModifier {
     let title: String
+    /// What Back reads on the pages pushed above this one; nil reads ``title``.
+    let backTitle: String?
     @Environment(\.fernletPlateNavigation) private var plate
     @Environment(\.dismiss) private var dismiss
     @State private var id = UUID()
@@ -198,7 +212,7 @@ struct FernletPushedPageModifier: ViewModifier {
                 // UIKit refuses the edge swipe while the bar is hidden; this gives it back.
                 .fernletEdgeSwipeBack()
                 .environment(\.fernletPageTitleOnPlate, true)
-                .onAppear { plate.show(id: id, title: title, pop: { [dismiss] in dismiss() }) }
+                .onAppear { plate.show(id: id, title: title, backTitle: backTitle, pop: { [dismiss] in dismiss() }) }
                 .onDisappear { plate.hide(id: id) }
         } else {
             content.navigationTitle(Text(verbatim: title))

@@ -102,6 +102,13 @@ struct PrivacyWipeCoverageTests {
         // destroyed. The second token pins the wiring through the ContentView half of the scan.
         "mainStoreRebuildHook",
         "compactStoreAfterWipe",
+        // The household (step 2b, 2026-12-03): its store, photos, keys and carrier files on this phone,
+        // and the record of what the iCloud account still owes. The second token pins the wiring.
+        "householdWipeHook",
+        "HouseholdWipe.run",
+        // A household OPEN on this phone (step 2c, 2026-12-04): its refresher stops for good, the account's
+        // switch goes off and its open store is emptied BEFORE `HouseholdWipe.run` removes the folder.
+        "closeHouseholdForWipe",
         // The opt-in HealthKit leg. The token is the HOOK's spelling, not the
         // `includingHealthKitSamples` parameter name — the parameter appears on the funnel's own
         // signature line (which the bounded scan includes by construction), so a parameter-named
@@ -212,6 +219,8 @@ struct PrivacyWipeCoverageTests {
         "AmbientReminderMemory.clearAll",
         // The daily check-in's repeat history (2026-12-11): which line went to which day.
         "DailyCheckInPlanner.clearHistory",
+        // The check-ins already scheduled, worded from the deleted logs (owner, 2026-12-11).
+        "NotificationService.cancelDailyCheckIn",
         // Game feel item 10 (2026-12-02): the coin count last shown.
         "CoinArrivalMemory.clearAll",
         // Instagram / TikTok post reading (2026-11-30): each site's daily tally and rest.

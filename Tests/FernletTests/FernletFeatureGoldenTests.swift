@@ -1266,7 +1266,7 @@ struct FernletFeatureGoldenTests {
     /// A state's id is five characters, `1` for on, in the order the function reads the switches: the
     /// away-hearts consent, clothing-shop sharing, the 13+ chat gate, the friend-state opt-in and the
     /// hearts opt-in. `photos` and the host's `wire2` lead; each switched token keeps its place around
-    /// `moderation` and `activities`; `hearts` follows, and `roadTrip` closes every state.
+    /// `moderation` and `activities`; `hearts` follows, then `roadTrip`, and `household` closes every state.
     ///
     /// The ORDER is a signed wire byte: the coordinator carries the array verbatim into the introduction
     /// and its acknowledgement. `.fernlet`'s declared capability order would reorder every state.
@@ -1276,45 +1276,49 @@ struct FernletFeatureGoldenTests {
     /// token that was in a state's array keeps its place; each array below gained `"roadTrip"` at its end,
     /// written by hand from that rule. A device on an older build keeps a newer peer's list up to its own
     /// receive bound and ignores a token it does not know.
+    ///
+    /// **2026-12-04, household step 2c: a wire decision, not a re-pin.** The `household` capability is advertised
+    /// unconditionally and APPENDED LAST, after `roadTrip`, by the same rule; each array gained `"household"` at its
+    /// end, and no state moved a token. Still 32 states: it reads no switch.
     static let advertisedCapabilityArrays: [(state: String, array: [String])] = [
-        ("00000", ["photos", "wire2", "moderation", "activities", "roadTrip"]),
-        ("00001", ["photos", "wire2", "moderation", "activities", "hearts", "roadTrip"]),
-        ("00010", ["photos", "wire2", "moderation", "friendState", "activities", "roadTrip"]),
-        ("00011", ["photos", "wire2", "moderation", "friendState", "activities", "hearts", "roadTrip"]),
-        ("00100", ["photos", "wire2", "messages", "moderation", "activities", "roadTrip"]),
-        ("00101", ["photos", "wire2", "messages", "moderation", "activities", "hearts", "roadTrip"]),
-        ("00110", ["photos", "wire2", "messages", "moderation", "friendState", "activities", "roadTrip"]),
-        ("00111", ["photos", "wire2", "messages", "moderation", "friendState", "activities", "hearts", "roadTrip"]),
-        ("01000", ["photos", "wire2", "shop", "moderation", "activities", "roadTrip"]),
-        ("01001", ["photos", "wire2", "shop", "moderation", "activities", "hearts", "roadTrip"]),
-        ("01010", ["photos", "wire2", "shop", "moderation", "friendState", "activities", "roadTrip"]),
-        ("01011", ["photos", "wire2", "shop", "moderation", "friendState", "activities", "hearts", "roadTrip"]),
-        ("01100", ["photos", "wire2", "shop", "messages", "moderation", "activities", "roadTrip"]),
-        ("01101", ["photos", "wire2", "shop", "messages", "moderation", "activities", "hearts", "roadTrip"]),
-        ("01110", ["photos", "wire2", "shop", "messages", "moderation", "friendState", "activities", "roadTrip"]),
+        ("00000", ["photos", "wire2", "moderation", "activities", "roadTrip", "household"]),
+        ("00001", ["photos", "wire2", "moderation", "activities", "hearts", "roadTrip", "household"]),
+        ("00010", ["photos", "wire2", "moderation", "friendState", "activities", "roadTrip", "household"]),
+        ("00011", ["photos", "wire2", "moderation", "friendState", "activities", "hearts", "roadTrip", "household"]),
+        ("00100", ["photos", "wire2", "messages", "moderation", "activities", "roadTrip", "household"]),
+        ("00101", ["photos", "wire2", "messages", "moderation", "activities", "hearts", "roadTrip", "household"]),
+        ("00110", ["photos", "wire2", "messages", "moderation", "friendState", "activities", "roadTrip", "household"]),
+        ("00111", ["photos", "wire2", "messages", "moderation", "friendState", "activities", "hearts", "roadTrip", "household"]),
+        ("01000", ["photos", "wire2", "shop", "moderation", "activities", "roadTrip", "household"]),
+        ("01001", ["photos", "wire2", "shop", "moderation", "activities", "hearts", "roadTrip", "household"]),
+        ("01010", ["photos", "wire2", "shop", "moderation", "friendState", "activities", "roadTrip", "household"]),
+        ("01011", ["photos", "wire2", "shop", "moderation", "friendState", "activities", "hearts", "roadTrip", "household"]),
+        ("01100", ["photos", "wire2", "shop", "messages", "moderation", "activities", "roadTrip", "household"]),
+        ("01101", ["photos", "wire2", "shop", "messages", "moderation", "activities", "hearts", "roadTrip", "household"]),
+        ("01110", ["photos", "wire2", "shop", "messages", "moderation", "friendState", "activities", "roadTrip", "household"]),
         ("01111", ["photos", "wire2", "shop", "messages", "moderation", "friendState", "activities", "hearts",
-                   "roadTrip"]),
-        ("10000", ["photos", "wire2", "heartsAway", "moderation", "activities", "roadTrip"]),
-        ("10001", ["photos", "wire2", "heartsAway", "moderation", "activities", "hearts", "roadTrip"]),
-        ("10010", ["photos", "wire2", "heartsAway", "moderation", "friendState", "activities", "roadTrip"]),
-        ("10011", ["photos", "wire2", "heartsAway", "moderation", "friendState", "activities", "hearts", "roadTrip"]),
-        ("10100", ["photos", "wire2", "heartsAway", "messages", "moderation", "activities", "roadTrip"]),
-        ("10101", ["photos", "wire2", "heartsAway", "messages", "moderation", "activities", "hearts", "roadTrip"]),
-        ("10110", ["photos", "wire2", "heartsAway", "messages", "moderation", "friendState", "activities", "roadTrip"]),
+                   "roadTrip", "household"]),
+        ("10000", ["photos", "wire2", "heartsAway", "moderation", "activities", "roadTrip", "household"]),
+        ("10001", ["photos", "wire2", "heartsAway", "moderation", "activities", "hearts", "roadTrip", "household"]),
+        ("10010", ["photos", "wire2", "heartsAway", "moderation", "friendState", "activities", "roadTrip", "household"]),
+        ("10011", ["photos", "wire2", "heartsAway", "moderation", "friendState", "activities", "hearts", "roadTrip", "household"]),
+        ("10100", ["photos", "wire2", "heartsAway", "messages", "moderation", "activities", "roadTrip", "household"]),
+        ("10101", ["photos", "wire2", "heartsAway", "messages", "moderation", "activities", "hearts", "roadTrip", "household"]),
+        ("10110", ["photos", "wire2", "heartsAway", "messages", "moderation", "friendState", "activities", "roadTrip", "household"]),
         ("10111", ["photos", "wire2", "heartsAway", "messages", "moderation", "friendState", "activities",
-                   "hearts", "roadTrip"]),
-        ("11000", ["photos", "wire2", "heartsAway", "shop", "moderation", "activities", "roadTrip"]),
-        ("11001", ["photos", "wire2", "heartsAway", "shop", "moderation", "activities", "hearts", "roadTrip"]),
-        ("11010", ["photos", "wire2", "heartsAway", "shop", "moderation", "friendState", "activities", "roadTrip"]),
+                   "hearts", "roadTrip", "household"]),
+        ("11000", ["photos", "wire2", "heartsAway", "shop", "moderation", "activities", "roadTrip", "household"]),
+        ("11001", ["photos", "wire2", "heartsAway", "shop", "moderation", "activities", "hearts", "roadTrip", "household"]),
+        ("11010", ["photos", "wire2", "heartsAway", "shop", "moderation", "friendState", "activities", "roadTrip", "household"]),
         ("11011", ["photos", "wire2", "heartsAway", "shop", "moderation", "friendState", "activities", "hearts",
-                   "roadTrip"]),
-        ("11100", ["photos", "wire2", "heartsAway", "shop", "messages", "moderation", "activities", "roadTrip"]),
+                   "roadTrip", "household"]),
+        ("11100", ["photos", "wire2", "heartsAway", "shop", "messages", "moderation", "activities", "roadTrip", "household"]),
         ("11101", ["photos", "wire2", "heartsAway", "shop", "messages", "moderation", "activities", "hearts",
-                   "roadTrip"]),
+                   "roadTrip", "household"]),
         ("11110", ["photos", "wire2", "heartsAway", "shop", "messages", "moderation", "friendState",
-                   "activities", "roadTrip"]),
+                   "activities", "roadTrip", "household"]),
         ("11111", ["photos", "wire2", "heartsAway", "shop", "messages", "moderation", "friendState",
-                   "activities", "hearts", "roadTrip"])
+                   "activities", "hearts", "roadTrip", "household"])
     ]
 
     /// Each of the 32 states advertises exactly its frozen array, in order. The states are driven on one

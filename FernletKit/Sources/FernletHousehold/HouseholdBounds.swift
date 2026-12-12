@@ -37,6 +37,9 @@ public nonisolated enum HouseholdBounds {
     public static let maxKeys = 256
     /// The longest kind token, in bytes.
     public static let maxKindBytes = 40
+    /// How many of a moved shelf's latest names a carrier is told (a device that was shut through
+    /// more goings than that finds the shelf again by reading on).
+    public static let maxMovedShelves = 32
     /// The longest access token a roster statement may carry, in bytes.
     public static let maxAccessBytes = 1024
     /// Rows handed over in person that wait for their time to come (stamped more than a day ahead).

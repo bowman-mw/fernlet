@@ -273,6 +273,24 @@ enum UITestSupport {
     /// Move panel opens (with `FERNLET_UI_TEST_WORLD_PANEL=move`). Consumed by `MoveView`.
     static var initialMovePage: String? { env["FERNLET_UI_TEST_MOVE_PAGE"] }
 
+    /// `FERNLET_UI_TEST_HOUSEHOLD=<scene>` — the household (step 2c, before step 2e switches it on). A page fixture
+    /// (`HouseholdTestScenes.names`: `nohh`, `page`, `o_keys` …) is staged as the household's model, drawn by Settings ›
+    /// Household (with `FERNLET_UI_TEST_OPEN_SHEET=settings`, which then opens on it); `join` stages nothing and turns
+    /// joining on, so two phones can found, join and add by code; a code screen (`HouseholdCodeTestScenes.names`:
+    /// `c1a` … `f_many`) is drawn on its own with no store load. Consumed by `FernletStore.stageHouseholdTestScene()`,
+    /// `HouseholdTestScenes.joiningIsOn`, `SettingsSheet` and `FernletApp`.
+    static var householdScene: String? { env["FERNLET_UI_TEST_HOUSEHOLD"] }
+
+    /// `FERNLET_UI_TEST_HOUSEHOLD_JOIN=<scene>` — one joining screen (`menu1` … `ipadadd`) drawn over a stand-in for
+    /// the map, presented as the real one is, with no store load (`HouseholdJoinTestSceneHost`). Consumed by
+    /// `FernletApp`.
+    static var householdJoinScene: String? { env["FERNLET_UI_TEST_HOUSEHOLD_JOIN"] }
+
+    /// `FERNLET_UI_TEST_HOUSEHOLD_PAGE=<scene>` — with `FERNLET_UI_TEST_OPEN_SHEET=settings`, Settings opens on
+    /// Household and draws that page fixture with its sub-page, sheet or prompt open (`HouseholdPageTestScenes`).
+    /// Consumed by `SettingsSheet` and `HouseholdPageHost`.
+    static var householdPageScene: String? { env["FERNLET_UI_TEST_HOUSEHOLD_PAGE"] }
+
     /// Holds ``seededHeldSessionPhotoCount`` generated JPEGs through the session photos' own capture door
     /// with no session live — so each is held AWAITING in the sealed pending corpus exactly as a
     /// real ended session's photo is, never on the wall — unless a review is already outstanding
@@ -349,6 +367,9 @@ enum UITestSupport {
     static var uiTestGoal: GoalType? { nil }
     static var bodybuildingScenario: String? { nil }
     static var initialMovePage: String? { nil }
+    static var householdScene: String? { nil }
+    static var householdJoinScene: String? { nil }
+    static var householdPageScene: String? { nil }
     static func seedHeldSessionPhotosIfRequested(on photos: MeshSessionPhotos) {}
     static var isTestHarnessActive: Bool { false }
     #endif

@@ -102,6 +102,13 @@ extension HouseholdReplica {
                                                agreement: try reader.readFixed(HouseholdDeviceKeys.keyByteCount)) else {
             throw .malformed
         }
+        // Secrets written since step 2c say whose they are: they must be this replica's, this device's.
+        if secrets.remaining > 0 {
+            guard try secrets.readFixed(HouseholdID.byteCount) == household.bytes,
+                  try secrets.readFixed(HouseholdMemberID.byteCount) == me.bytes,
+                  try secrets.readFixed(HouseholdDeviceKeys.keyByteCount) == device.signing else { throw .malformed }
+            try secrets.finish()
+        }
         self.init(household: household, me: me, device: device, namer: namer)
         ring = try HouseholdKeyRing(decoding: ringBytes)
         try readMeta(&reader)
@@ -135,6 +142,13 @@ extension HouseholdReplica {
         var writer = HouseholdByteWriter()
         writer.appendFixed(namer.nameKey)
         writer.appendData(ring.encoded())
+        // Step 2c, appended: whose they are (the household, the person and this device's signing key),
+        // so that a device whose store is gone while the keychain kept these (Fernlet deleted and put
+        // back) can begin again from its person's shelf, on this device only (`HouseholdKeptSecrets`).
+        // Reading a whole replica back checks them.
+        writer.appendFixed(household.bytes)
+        writer.appendFixed(me.bytes)
+        writer.appendFixed(device.signing)
         return writer.bytes
     }
 
@@ -178,6 +192,11 @@ extension HouseholdReplica {
             HouseholdMetaCoding.write(formerPhonesNoticed[device] ?? Date(timeIntervalSince1970: 0), to: &writer)
         }
         HouseholdMetaCoding.write(ownShelfCheckedAt ?? Date(timeIntervalSince1970: 0), to: &writer)
+        HouseholdMetaCoding.write(echoDue, to: &writer)
+        writer.appendByte(readersAreOwed ? 1 : 0)
+        // Step 2c, appended: what each device this one added by code said it was.
+        let kinds = addedDeviceKinds.keys.sorted { $0.lexicographicallyPrecedes($1) }
+        HouseholdMetaCoding.write(kinds.map { $0 + Data([addedDeviceKinds[$0]?.rawValue ?? 0]) }, to: &writer)
         return writer.bytes
     }
 
@@ -227,6 +246,14 @@ extension HouseholdReplica {
         }
         let checked = try HouseholdMetaCoding.readDate(&reader)
         ownShelfCheckedAt = checked.timeIntervalSince1970 > 0 ? checked : nil
+        echoDue = try HouseholdMetaCoding.readDates(&reader)
+        readersAreOwed = try reader.readByte() != 0
+        // Written by step 2c and later; a state written down before has none.
+        if reader.remaining > 0 {
+            for entry in try HouseholdMetaCoding.readList(&reader) where entry.count == HouseholdDeviceKeys.keyByteCount + 1 {
+                addedDeviceKinds[Data(entry.prefix(HouseholdDeviceKeys.keyByteCount))] = HouseholdDeviceKind(byte: entry[entry.endIndex - 1])
+            }
+        }
         try reader.finish()
     }
 }

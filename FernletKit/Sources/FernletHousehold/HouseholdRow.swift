@@ -303,6 +303,11 @@ nonisolated enum HouseholdRowLayout {
         let photoDigest = try readPhotoDigest(&reader)
         let body = try reader.readData(limit: HouseholdBounds.maxBodyBytes)
         if let known = kind.known, known.rowClass != rowClass { throw .malformed }
+        // A device's own row is its signer's and nobody else's: its item is a digest of the signing key.
+        if kind.known == .device {
+            guard let device, HouseholdDeviceRow.isWellFormed(item: item, device: device, photoDigest: photoDigest,
+                                                              body: body) else { throw .malformed }
+        }
         let header = HouseholdRowHeader(format: format, minReader: minReader, household: household,
                                         kind: kind, item: item, stamp: stamp, state: state,
                                         photoDigest: photoDigest)

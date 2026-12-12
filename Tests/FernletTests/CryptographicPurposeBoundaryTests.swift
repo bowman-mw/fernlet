@@ -480,7 +480,7 @@ struct CryptographicPurposeBoundaryTests {
         #expect(stale.isEmpty, "no longer declared: \(stale.sorted().joined(separator: ", "))")
     }
 
-    /// Floor for the source scan (31 signature purposes since the household core's three, 2026-12-03).
+    /// Floor for the source scan (31 signature purposes since the household core's three, 2026-12-03; 32 since step 2c's code signature, 2026-12-04).
     static let minimumSignaturePurposes = 20
 
     /// The spellings whose transcripts this file asserts a framing for.
@@ -533,7 +533,9 @@ struct CryptographicPurposeBoundaryTests {
         "fernlet.household.roster.v1":
             "length-prefixed consent transcript (`HouseholdAddRequest.consentTranscript`, FernletHousehold); held by the household suites, where a newcomer joins only if the consent signs and verifies through `signingBytes` (HouseholdCoreSmokeTests)",
         "fernlet.household.key-certificate.v1":
-            "length-prefixed certificate transcript (`HouseholdKeyDraft.transcript`, FernletHousehold); held by the household suites, where a household's first key is signed and checked through `signingBytes` (HouseholdCoreSmokeTests)"
+            "length-prefixed certificate transcript (`HouseholdKeyDraft.transcript`, FernletHousehold); held by the household suites, where a household's first key is signed and checked through `signingBytes` (HouseholdCoreSmokeTests)",
+        "fernlet.household.device-code.v1":
+            "length-prefixed code transcript (`HouseholdDeviceCode.transcript`, FernletHousehold, step 2c); held by the household suites, where a device is added by code only if each code signs and verifies through `signingBytes` (HouseholdDeviceCodeTests)"
     ]
 
     /// Every `CryptographicPurpose("…")` spelling declared inside the registry's `enum Signature`

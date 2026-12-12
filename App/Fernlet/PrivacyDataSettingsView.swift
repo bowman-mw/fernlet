@@ -227,7 +227,8 @@ struct PrivacyDataSettingsView: View {
                         everRequestedWritableCapability: nil
                     ),
                     hasICloudDayCopy: storagePreferencesStore.preferences.hasICloudDayCopy,
-                    hasSealedBackup: storagePreferencesStore.preferences.hasSealedBackup
+                    hasSealedBackup: storagePreferencesStore.preferences.hasSealedBackup,
+                    household: store?.householdDeleteStays
                 ) { includeHealth in
                     guard let store else { return }
                     deleteFlow.runWipe(store: store, includingHealthSamples: includeHealth) {

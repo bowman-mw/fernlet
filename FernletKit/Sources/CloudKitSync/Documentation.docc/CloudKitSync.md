@@ -194,10 +194,28 @@ dead-drop ferry for heart drops with per-chunk fetch budgeting so one hostile wr
 other friends' tags. Finally, ``CloudKitSchemaDeploy`` is the launch-argument seam for the
 DEBUG-only, developer-run CloudKit schema push.
 
+**A household over iCloud (household step 2b, 2026-12-03). Built, and not switched on: nothing in the app
+makes a household yet.** People who live together each have one shelf of sealed records. This module
+carries them and never opens one: it may not import `FernletHousehold` or `FernletCrypto`
+(`S3BoundaryTests`), and sees opaque names, sealed bytes, 16-byte member ids and how a shelf is reached.
+``HouseholdCloudTransport`` conforms to `HouseholdTransporting` and `HouseholdDrawerCarrying`, the seam in
+`FernletDomainModel`: one zone a person in their own private database, shared whole and read-only with the
+others, who read it in the shared database; and two more zones nobody else reads, the drawer and the
+blocks. ``HouseholdCloudAccountKeeper`` does what is done once for a whole account and never for one
+device: subscriptions, leaving, deleting the shelf 30 days after a person went, and Delete Everything. It
+writes down what it owes before it tries, and tells an old zone from a new one under the same name by
+iCloud's own date on the zone's birth record. ``HouseholdCloudWayIn`` is how a shelf is reached, in the
+frozen bytes signed statements carry. What nobody has yet proved about shared zones is behind
+``HouseholdCloudDatabase`` or is one of the two settings in ``HouseholdCloudSettings``; every decision is
+tested against a fake iCloud, and ``HouseholdCloudKitDatabase`` is the one file that speaks CloudKit for
+it. ``HouseholdPush`` tells the household's silent pushes from the mirror's; the app's method that is handed
+a push waits for step 2e. `Docs/Household-CloudKit-Transport.md` tells the whole of it.
+
 Concurrency: the target compiles with `defaultIsolation(MainActor.self)`, so nearly everything here
 is MainActor-isolated and all Core Data work runs on the view context; the deliberate exceptions
-are `nonisolated` statics/value types and ``HeartDropCloudTransport`` (`@unchecked Sendable` over
-two immutable, documented-thread-safe CloudKit references). Remote CloudKit pushes flow from
+are `nonisolated` statics/value types, ``HeartDropCloudTransport`` (`@unchecked Sendable` over
+two immutable, documented-thread-safe CloudKit references) and the household's two actors,
+``HouseholdCloudTransport`` and ``HouseholdCloudAccountKeeper``. Remote CloudKit pushes flow from
 ``PersistenceController``'s remote-change publisher through ``CoreDataFernletRepository``'s cache
 invalidation up to the store layer.
 
@@ -281,6 +299,45 @@ sweeps include the type.
 ### Heart drops (public database)
 
 - ``HeartDropCloudTransport``
+
+### Households over iCloud (step 2b)
+
+One record type, `HouseholdRow`, in three kinds of zone of the owner's private database: `hh-` (the
+shelf, shared read-only), `ho-` (the drawer) and `hb-` (who is blocked). Of the people on a share, only
+the record id Apple made for them in this app is ever read.
+
+- ``HouseholdCloud``
+- ``HouseholdCloudTransport``
+- ``HouseholdCloudHealth``
+- ``HouseholdCloudWait``
+- ``HouseholdCloudAccountKeeper``
+- ``HouseholdWipeOutcome``
+- ``HouseholdWipeRecord``
+- ``HouseholdCloudWayIn``
+- ``HouseholdPush``
+
+### What the household's carrier asks of iCloud
+
+- ``HouseholdCloudDatabase``
+- ``HouseholdCloudKitDatabase``
+- ``HouseholdCloudSettings``
+- ``HouseholdShelfShape``
+- ``HouseholdWayInKind``
+- ``HouseholdCloudLimits``
+- ``HouseholdCloudError``
+- ``HouseholdCloudErrors``
+- ``HouseholdCloudLoss``
+- ``HouseholdCloudAccount``
+- ``HouseholdCloudZone``
+- ``HouseholdCloudRecord``
+- ``HouseholdCloudSave``
+- ``HouseholdCloudSaveResult``
+- ``HouseholdCloudPage``
+- ``HouseholdCloudZoneChanges``
+- ``HouseholdCloudShare``
+- ``HouseholdCloudShareChange``
+- ``HouseholdCloudShareResult``
+- ``HouseholdCloudSubscription``
 
 ### Developer tooling
 

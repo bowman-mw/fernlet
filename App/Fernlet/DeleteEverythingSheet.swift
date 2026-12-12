@@ -50,6 +50,9 @@ struct DeleteEverythingSheet: View {
     let hasICloudDayCopy: Bool
     /// Whether any sealed encrypted backups exist in iCloud. Independent of `hasICloudDayCopy`.
     let hasSealedBackup: Bool
+    /// What stays with the household this device is in (household spec section 15, `del1`): its own card
+    /// between "This deletes" and "Kept on purpose". Nil, and no card, while this device is in none.
+    var household: HouseholdDeleteStays? = nil
     /// Runs the wipe. The Bool is "also delete Fernlet-authored Apple Health samples".
     let onConfirm: (Bool) -> Void
 
@@ -80,6 +83,7 @@ struct DeleteEverythingSheet: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
                     deletesSection
+                    if let household { HouseholdDeleteStaysCard(stays: household) }
                     keptSection
                     healthSection
                     typedGate
