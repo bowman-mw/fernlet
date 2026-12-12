@@ -104,8 +104,6 @@ public nonisolated enum HouseholdRecipeMerge {
     public static func shown(_ shared: HouseholdSharedRecipe, book: HouseholdRecipeContent?,
                              ledger: HouseholdRecipeLedger) -> HouseholdShownCopy {
         guard let book else { return .row }
-        // What the person did here and has not gone up is what they see.
-        if ledger.waiting(for: shared.key.item)?.text != nil { return .book }
         return isKnown(HouseholdTextDigest(text: book), to: shared, ledger: ledger) ? .row : .book
     }
 
@@ -121,12 +119,16 @@ public struct HouseholdRecipeResolver {
     private let shelf: HouseholdRecipeShelf
     private let ledger: HouseholdRecipeLedger
     private let book: any HouseholdRecipeBookReading
+    /// The words of an act that has not gone up, by the name they are kept under.
+    private let words: @MainActor (String) -> HouseholdRecipeContent?
 
     /// Makes a resolver over what the device holds now.
-    public init(shelf: HouseholdRecipeShelf, ledger: HouseholdRecipeLedger, book: any HouseholdRecipeBookReading) {
+    public init(shelf: HouseholdRecipeShelf, ledger: HouseholdRecipeLedger, book: any HouseholdRecipeBookReading,
+                words: @escaping @MainActor (String) -> HouseholdRecipeContent? = { _ in nil }) {
         self.shelf = shelf
         self.ledger = ledger
         self.book = book
+        self.words = words
     }
 
     /// The recipe `id` means here, or `nil` when no one's does.
@@ -151,14 +153,49 @@ public struct HouseholdRecipeResolver {
         return row.recipe
     }
 
-    /// The content of an own recipe as its screen shows it: the row's put together with the book's, or the
-    /// book's.
+    /// The content of an own recipe as its screen shows it, and as every act on it starts (rule 2): the words of an act
+    /// made here that has not gone up, else the row's put together with the book's, else the book's. The same with
+    /// recipes switched off here: whoever's the household's are, the person's own are theirs, as they last left them.
     func shownContent(ofBook id: UUID) -> HouseholdRecipeContent? {
         guard let recipe = book.ownRecipe(id) else { return nil }
+        if let mine = waitingWords(shelf.item(ofBook: id)) { return HouseholdRecipeMerge.merged(mine, into: recipe) }
         let held = book.content(of: id, sharedRecipes: sharedBookIDs)
-        guard shelf.isOn, let shared = shared(ofBook: id),
-              HouseholdRecipeMerge.shown(shared, book: held, ledger: ledger) == .row else { return held }
+        guard let shared = shared(ofBook: id), HouseholdRecipeMerge.shown(shared, book: held, ledger: ledger) == .row else { return held }
         return HouseholdRecipeMerge.merged(shared.content, into: recipe)
+    }
+
+    /// The words waiting to go up for `item`; none once it was taken out here.
+    private func waitingWords(_ item: HouseholdItemID) -> HouseholdRecipeContent? {
+        guard let acts = ledger.waiting(for: item), acts.sharing?.shares != false else { return nil }
+        return acts.text.flatMap { words($0.words) }
+    }
+
+    /// What a save, a deletion or a sharing of the book's recipe `id` publishes: the book's words, which the store brought
+    /// up to what the person saw before it saved, with two things the book alone can't know. A recipe inside this one is
+    /// the household's copy of it, not this book's, which may be old: what the person does to it here is written into
+    /// that copy by its own act. And a recipe that is shared again while the book holds a text it had before comes back
+    /// as it last was.
+    func contentToPublish(ofBook id: UUID) -> HouseholdRecipeContent? {
+        guard let recipe = book.ownRecipe(id), let held = book.content(of: id, sharedRecipes: sharedBookIDs.subtracting([id])) else { return nil }
+        let item = shelf.item(ofBook: id)
+        if let mine = waitingWords(item) { return held.takingBlocks(of: mine) }
+        guard let row = shelf.own[item], let last = row.recipe else { return held }
+        if row.isLive { return held.takingBlocks(of: last.content) }
+        let text = HouseholdTextDigest(text: held)
+        guard text != last.text, HouseholdRecipeMerge.isKnown(text, to: last, ledger: ledger) else { return held }
+        return HouseholdRecipeMerge.merged(last.content, into: recipe).leavingOut(sharedBookIDs)
+    }
+
+    /// The person's recipes the household has or is about to have: every one an act may have to be written for.
+    var ownToWatch: [(item: HouseholdItemID, bookID: UUID)] {
+        let live = shelf.ownLive.map { (item: $0.key.item, bookID: $0.bookID) }
+        let known = Set(live.map(\.item))
+        let waiting = ledger.waiting.compactMap { hex, acts -> (item: HouseholdItemID, bookID: UUID)? in
+            guard acts.sharing?.shares == true, let item = HouseholdHex.bytes(hex).flatMap({ HouseholdItemID($0) }),
+                  !known.contains(item) else { return nil }
+            return (item, acts.bookID ?? shelf.own[item]?.recipe?.bookID ?? item.uuid)
+        }
+        return live + waiting.sorted { $0.item < $1.item }
     }
 
     /// The book's ids of the recipes of this person that are in the household.

@@ -6,7 +6,7 @@
 // THREE DOORS, and nothing else:
 //   - ``noteBookAct(_:)`` is called by every save path of the person's, after the save: only an act publishes. Each
 //     writer of the book is named as an act or as background work in `HouseholdActsOnlyWallTests`.
-//   - ``takeHouseholdWords(_:)`` is called by a save path before it saves: the book takes the household's copy of an
+//   - ``takeHouseholdWords()`` is called by every save path before it saves: the book takes the household's copy of an
 //     own recipe then, and never at a refresh.
 //   - the writers at the end put copies from the household into the book, when the person said so or once they are
 //     out of the household on every device.
@@ -72,6 +72,7 @@ extension FernletStore {
     @discardableResult
     func notingCorrectedFoods<T>(_ save: () -> T) -> T {
         guard householdRecipes != nil else { return save() }
+        takeHouseholdWords()
         let before = Dictionary(foodItems.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         let result = save()
         // Typed again with the same numbers, only the day it was last looked at moved: nothing was corrected.
@@ -84,12 +85,18 @@ extension FernletStore {
         return result
     }
 
-    /// Puts the household's copy of an own recipe into the book, where that is what the person sees, as the first
-    /// part of their save: a save of one field would otherwise bring an old text back. Nothing when the book is as
-    /// it is shown, and with no household.
-    func takeHouseholdWords(_ id: UUID) {
-        guard let shown = householdRecipes?.bookBeforeSaving(id) else { return }
-        writeOwnRecipe(shown)
+    /// Puts the household's copy of each own recipe into the book, where that is what the person sees, as the first part
+    /// of ANY save of theirs: a save of one field would otherwise bring an old text back, and so would a corrected food, a
+    /// recipe saved or deleted inside another, and a switch turned off, each of which is an act on recipes nobody opened.
+    /// Nothing, as a rule: the book is then as it is shown. Nothing with no household.
+    func takeHouseholdWords() {
+        for shown in householdRecipes?.bookBeforeAnySave() ?? [] { writeOwnRecipe(shown) }
+    }
+
+    /// Takes a recipe of the person's out of the household, for everyone. The screen said so first.
+    func stopSharingRecipe(_ id: UUID) {
+        takeHouseholdWords()
+        householdRecipes?.stopSharing(id)
     }
 
     // MARK: - Reading

@@ -140,7 +140,7 @@ final class SimKitchen {
     /// An editor's save: what the person sees is in the book first, then the change, then the act.
     func save(_ label: String, _ id: UUID, _ change: (inout RecipeDefinition) -> Void) async {
         let book = book(label)
-        if let shown = desks[label]?.bookBeforeSaving(id) { book.bring(shown) }
+        takeWords(label)
         guard var recipe = book.ownRecipe(id) else { return }
         change(&recipe)
         recipe.updatedAt = now
@@ -150,9 +150,31 @@ final class SimKitchen {
         await desks[label]?.settled()
     }
 
+    /// What the app's store does before any save of the person's (`takeHouseholdWords`).
+    func takeWords(_ label: String) {
+        for shown in desks[label]?.bookBeforeAnySave() ?? [] { book(label).bring(shown) }
+    }
+
+    /// A food corrected on a device: typed again, scanned or looked up.
+    func correct(_ label: String, _ food: FoodItem) async {
+        takeWords(label)
+        book(label).write(food: food)
+        book(label).syncRecipeFoods()
+        desks[label]?.foodsCorrected([food.id])
+        await desks[label]?.settled()
+    }
+
+    /// The switch turned off on a device.
+    func stopSharing(_ label: String, _ id: UUID) async {
+        takeWords(label)
+        desks[label]?.stopSharing(id)
+        await desks[label]?.settled()
+    }
+
     /// A recipe made on a device, with the foods it needs.
     @discardableResult
     func make(_ label: String, _ recipe: RecipeDefinition, foods: [FoodItem] = [], shares: Bool? = true) async -> UUID {
+        takeWords(label)
         let book = book(label)
         for food in foods { book.write(food: food) }
         book.write(recipe)
@@ -164,11 +186,19 @@ final class SimKitchen {
 
     /// The person deletes a recipe on a device: a mark stays.
     func delete(_ label: String, _ id: UUID) async {
+        takeWords(label)
         let book = book(label)
+        // As `DiaryStore.deleteRecipe`: each recipe that uses it gets its steps.
+        let gone = book.ownRecipe(id)
+        let parents = book.recipes.filter { $0.ingredients.contains { $0.foodItemId == id } }
+        for parent in parents {
+            if let gone { book.write(RecipeFoodSync.parent(parent, afterDeleting: gone, allRecipes: book.recipes, maxSteps: SharedRecipeLimits.maxSteps)) }
+        }
         book.recipes.removeAll { $0.id == id }
         book.saved.removeAll { $0.id == id }
         book.deletedIDs.insert(id)
-        desks[label]?.recipeDeleted(id, rewritten: [])
+        book.syncRecipeFoods()
+        desks[label]?.recipeDeleted(id, rewritten: parents.map(\.id))
         await desks[label]?.settled()
     }
 

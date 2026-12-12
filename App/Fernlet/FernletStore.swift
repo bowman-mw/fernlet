@@ -3179,6 +3179,7 @@ final class FernletStore {
         // on an older build does not total the recipe at zero (fix round 1, finding u2-C-U2-3).
         let mintedFoods = resolution.createdRecipes.isEmpty ? [] : foodCatalog.items(forRecipes: resolution.createdRecipes)
         // `insertRecipe` schedules the save itself, so a resolution with created recipes but no meals keeps them.
+        if !resolution.createdRecipes.isEmpty { takeHouseholdWords() }
         for newRecipe in resolution.createdRecipes {
             diary.insertRecipe(newRecipe.savingHouseholdAsGrams(using: mintedFoods))
         }
@@ -3581,6 +3582,7 @@ final class FernletStore {
                 recipePhotoStore.delete(id: superseded.id)
             }
         }
+        takeHouseholdWords()
         savedRecipeService.add(recipe)
         syncRecipeFoods()
         noteBookAct(.cameIn(recipe.id))
@@ -3766,6 +3768,7 @@ final class FernletStore {
 
     /// Deletes a saved recipe. One that is in the household goes for everyone: the screen says so first.
     func deleteSavedRecipe(_ recipe: RecipeDefinition) {
+        takeHouseholdWords()
         savedRecipeService.delete(recipe)
         syncRecipeFoods()
         noteBookAct(.deleted(recipe.id, rewritten: []))
@@ -6458,7 +6461,7 @@ final class FernletStore {
     // `steps` is REQUIRED (no default) — see the note on `DiaryStore.updateRecipe`: the stored steps are
     // overwritten unconditionally, so a defaulted-nil would silently erase them.
     func updateRecipe(_ recipe: RecipeDefinition, name: String, servings: Int, notes: String = "", ingredients inputIngredients: [ManualRecipeIngredientInput], steps: [RecipeStep]?) {
-        takeHouseholdWords(recipe.id)
+        takeHouseholdWords()
         let inputIngredients = adoptingHouseholdFoods(inputIngredients)
         rememberRecipeSave(inputIngredients)
         ensureRecipeFoods(for: inputIngredients)
@@ -6482,7 +6485,7 @@ final class FernletStore {
     }
 
     func updateRecipe(_ recipe: RecipeDefinition, name: String, servings: Int, notes: String = "", parts: [RecipeComponentInput]) {
-        takeHouseholdWords(recipe.id)
+        takeHouseholdWords()
         let parts = adoptingHouseholdFoods(parts)
         rememberRecipeSave(parts.flatMap(\.ingredients))
         ensureRecipeFoods(for: parts.flatMap(\.ingredients))
@@ -6606,7 +6609,7 @@ final class FernletStore {
     /// recipe through `DiaryStore.setRecipeMakes`, a saved or web one merged into its live row (the amount
     /// sheet asks what a web recipe weighs too; owner, 2026-12-03).
     func setRecipeMakes(_ makes: RecipeYield?, forRecipeID recipeID: UUID) {
-        takeHouseholdWords(recipeID)
+        takeHouseholdWords()
         guard let held = allRecipesForNesting.first(where: { $0.id == recipeID }), held.makes != makes?.validated else { return }
         if var live = savedRecipeService.savedRecipes.first(where: { $0.id == recipeID }) {
             live.makes = makes?.validated
@@ -6671,6 +6674,7 @@ final class FernletStore {
     /// so the fork does too. The source recipe is untouched; the fork carries `parentRecipeID`. Called
     /// only on explicit user save from the substitution preview.
     func addForkedRecipe(_ recipe: RecipeDefinition) {
+        takeHouseholdWords()
         diary.insertRecipe(recipe)
         noteBookAct(.created([recipe.id]))
     }
@@ -6685,6 +6689,7 @@ final class FernletStore {
     /// and this path never runs in production. It stays as ready plumbing for the first structured
     /// (payloadData) saved-recipe feature; that feature is the one to add saved-fork persistence coverage.
     func addForkedSavedRecipe(_ recipe: RecipeDefinition) {
+        takeHouseholdWords()
         savedRecipeService.add(recipe)
         noteBookAct(.created([recipe.id]))
     }
@@ -6780,6 +6785,7 @@ final class FernletStore {
 
     /// Deletes a recipe of the book. One that is in the household goes for everyone: the screen says so first.
     func deleteRecipe(_ recipe: RecipeDefinition) {
+        takeHouseholdWords()
         let users = recipesUsing(recipe).map(\.id)
         diary.deleteRecipe(recipe)
         syncRecipeFoods()
@@ -6958,7 +6964,7 @@ final class FernletStore {
     /// - Returns: The refreshed definition, or `nil` when the recipe no longer exists (deleted
     ///   mid-flight) — nothing is persisted then, so the caller must not report success.
     func applyReimportedRecipe(_ imported: ImportedRecipe, to existing: RecipeDefinition) -> RecipeDefinition? {
-        takeHouseholdWords(existing.id)
+        takeHouseholdWords()
         guard let live = savedRecipeService.savedRecipes.first(where: { $0.id == existing.id }) else {
             return nil
         }
@@ -7232,6 +7238,7 @@ final class FernletStore {
         // recipe of its own, or reuses the same recipe already here, so the lines naming it bind.
         var subRecipeIDs: [UUID] = []
         var created: [UUID] = []
+        takeHouseholdWords()
         for sub in payload.subRecipes ?? [] {
             if let existing = matchingRecipe(for: sub) {
                 subRecipeIDs.append(existing.id)

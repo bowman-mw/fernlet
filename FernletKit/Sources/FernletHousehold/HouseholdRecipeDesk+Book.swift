@@ -28,13 +28,44 @@ extension HouseholdRecipeDesk {
     /// as a merge"). `nil` when the book already holds what they see. The store writes it as part of the save, so
     /// that a save of one field (Makes) can't bring an old text back.
     public func bookBeforeSaving(_ id: UUID) -> HouseholdRecipeContent? {
-        guard let book, let resolver, let held = book.ownRecipe(id), let shown = resolver.shownContent(ofBook: id),
-              let shared = resolver.shared(ofBook: id), shelf.isOn,
-              HouseholdRecipeMerge.shown(shared, book: book.content(of: id, sharedRecipes: resolver.sharedBookIDs),
-                                         ledger: ledger) == .row else { return nil }
+        guard let book, let resolver, let held = book.ownRecipe(id), resolver.ownToWatch.contains(where: { $0.bookID == id }),
+              let shown = resolver.shownContent(ofBook: id) else { return nil }
         var same = shown.recipe
         same.updatedAt = held.updatedAt
-        return same == held ? nil : shown
+        return same == held && !foodsDiffer(shown) ? nil : keepingOwnMarks(shown)
+    }
+
+    /// `content` with what never travels put back on each food the book holds: when its label was last looked at, and what
+    /// was searched for.
+    private func keepingOwnMarks(_ content: HouseholdRecipeContent) -> HouseholdRecipeContent {
+        let held = book?.foods(Set(content.foods.map(\.id))) ?? [:]
+        var out = content
+        for index in out.foods.indices {
+            guard let mine = held[out.foods[index].id] else { continue }
+            out.foods[index].lastVerified = mine.lastVerified
+            out.foods[index].tags = mine.tags
+        }
+        return out
+    }
+
+    /// The same for every recipe of the person's that is in the household or on its way: what the store writes before
+    /// ANY save of theirs. A corrected food, a recipe saved or deleted inside another, and a switch turned off are acts on
+    /// recipes the person did not open, and each must start from what they would have seen (rule 2). None, as a rule.
+    public func bookBeforeAnySave() -> [HouseholdRecipeContent] {
+        // R2: bounded by this person's own rows.
+        (resolver?.ownToWatch ?? []).compactMap { bookBeforeSaving($0.bookID) }
+    }
+
+    /// Whether the book holds one of `content`'s foods of the person's own with other numbers or words.
+    private func foodsDiffer(_ content: HouseholdRecipeContent) -> Bool {
+        let own = content.foods.filter { !$0.source.isBundledReference && !$0.isRecipeFood }
+        let held = book?.foods(Set(own.map(\.id))) ?? [:]
+        return own.contains { food in
+            guard var mine = held[food.id] else { return true }
+            mine.lastVerified = food.lastVerified
+            mine.tags = food.tags
+            return mine != food
+        }
     }
 
     // MARK: - Versions

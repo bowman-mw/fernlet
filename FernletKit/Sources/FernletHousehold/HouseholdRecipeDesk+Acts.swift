@@ -18,11 +18,12 @@ extension HouseholdRecipeDesk {
     /// Puts recipes of the person's book in the household: the switch on one, the put-in screen's list, or a new
     /// one that starts shared. Sharing again what was taken out brings back its photo and what its body carried.
     public func share(_ ids: [UUID]) {
-        guard shelf.isIn, let book else { return }
-        let shared = (resolver?.sharedBookIDs ?? []).union(ids)
+        guard shelf.isIn, let book, let resolver else { return }
+        let together = Set(ids)
         // R2: bounded by the rows one shelf holds (the ledger refuses more).
         for id in ids {
-            guard let content = book.content(of: id, sharedRecipes: shared), let words = keepWords(content) else { continue }
+            guard let content = resolver.contentToPublish(ofBook: id)?.leavingOut(together.subtracting([id])),
+                  let words = keepWords(content) else { continue }
             let item = shelf.item(ofBook: id)
             let row = shelf.own[item]
             let photo = row?.recipe?.photoDigest == nil ? book.photoToShare(of: id).flatMap(keepPhoto) : nil
@@ -95,7 +96,7 @@ extension HouseholdRecipeDesk {
     public func recipeSaved(_ id: UUID) {
         guard shelf.isIn else { return }
         let item = shelf.item(ofBook: id)
-        if isSharedOrOnItsWay(item), let content = book?.content(of: id, sharedRecipes: resolver?.sharedBookIDs ?? []) {
+        if isSharedOrOnItsWay(item), let content = resolver?.contentToPublish(ofBook: id) {
             noteText(content, item: item)
         } else {
             noteRecipes(using: [id])
@@ -124,11 +125,8 @@ extension HouseholdRecipeDesk {
             let startedFrom = shelf.own[item]?.rowDigest
             ledger.note(item) { $0.noteSharing(false, at: at, startedFrom: startedFrom) }
         }
-        let shared = resolver?.sharedBookIDs ?? []
         for parent in rewritten where isShared(parent) {
-            if let content = book?.content(of: parent, sharedRecipes: shared.subtracting([id])) {
-                noteText(content, item: shelf.item(ofBook: parent))
-            }
+            if let content = resolver?.contentToPublish(ofBook: parent) { noteText(content, item: shelf.item(ofBook: parent)) }
         }
         noted()
     }
@@ -160,7 +158,7 @@ extension HouseholdRecipeDesk {
         }
     }
 
-    /// Writes an act down for each shared recipe whose lines, or whose copied recipes' lines, point at one of
+    /// Writes an act down for each recipe that is shared, or waits to be, whose lines, or whose copied recipes' lines, point at one of
     /// `ids`, with what changed put into the copy the person sees. A recipe that is shared as its own item is not
     /// copied, so a change of it touches no other. `noLongerShared` is one that was, and is copied from now on.
     func noteRecipes(using ids: Set<UUID>, noLongerShared: UUID? = nil) {
@@ -169,9 +167,9 @@ extension HouseholdRecipeDesk {
         let recipes = Dictionary(ids.compactMap { id in book.ownRecipe(id).map { (id, $0) } }, uniquingKeysWith: { first, _ in first })
         let foods = book.foods(ids)
         // R2: bounded by this person's own rows.
-        for recipe in shelf.ownLive where recipe.bookID != noLongerShared {
-            var content = resolver.shownContent(ofBook: recipe.bookID) ?? recipe.content
-            guard !content.usedIDs.isDisjoint(with: ids) else { continue }
+        for recipe in resolver.ownToWatch where recipe.bookID != noLongerShared {
+            guard var content = resolver.shownContent(ofBook: recipe.bookID) ?? shelf.own[recipe.item]?.recipe?.content,
+                  !content.usedIDs.isDisjoint(with: ids) else { continue }
             if noLongerShared != nil, let fuller = book.content(of: recipe.bookID, sharedRecipes: shared) {
                 content = content.addingBlocks(of: fuller)
             }
@@ -179,7 +177,7 @@ extension HouseholdRecipeDesk {
             let changesSomething = !foods.filter { !$0.value.isRecipeFood }.isEmpty
                 || content.blocks.contains { ids.contains($0.id) }
             guard changesSomething else { continue }
-            noteText(content.replacing(recipes: recipes, foods: foods), item: recipe.key.item)
+            noteText(content.replacing(recipes: recipes, foods: foods), item: recipe.item)
         }
     }
 

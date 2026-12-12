@@ -117,18 +117,31 @@ import Testing
         #expect(noted == Self.acts, "an act that is not noted: \(Self.acts.subtracting(noted).sorted())")
     }
 
-    /// The saves that write over a recipe start from what the person sees.
-    @Test func everySaveOverARecipeTakesTheHouseholdsWordsFirst() throws {
-        let store = try RepoRoot.source("App/Fernlet/FernletStore.swift")
-        let functions = Self.functions(in: store, file: "FernletStore.swift")
-        for name in ["updateRecipe", "setRecipeMakes", "applyReimportedRecipe"] {
-            let bodies = functions.filter { $0.name == name }
-            #expect(!bodies.isEmpty)
-            for body in bodies { #expect(body.body.contains("takeHouseholdWords("), "\(name)") }
+    /// EVERY save of the person's starts from what they see (rule 2), not only a save over the recipe they opened: a
+    /// corrected food, a recipe deleted inside another and a switch turned off are acts on recipes nobody opened. So each
+    /// act that writes a recipe or a food takes the household's words before its first write, directly or through
+    /// `notingCorrectedFoods`. A photo is an act on the photo alone.
+    @Test func everySaveOfThePersonsTakesTheHouseholdsWordsFirst() throws {
+        let photos: Set<String> = ["saveRecipePhoto", "deleteRecipePhoto"]
+        let takes = [#"takeHouseholdWords\(\)"#, #"notingCorrectedFoods[ (\{]"#]
+        var proven: Set<String> = []
+        for source in try Self.appSources() {
+            for function in Self.functions(in: source.text, file: source.path) where Self.acts.contains(function.name) && !photos.contains(function.name) {
+                let lines = function.body.split(separator: "\n").map(String.init)
+                guard let write = lines.firstIndex(where: { Self.matches(Self.writes, in: $0) }) else { continue }
+                let take = lines.firstIndex { Self.matches(takes, in: $0) }
+                #expect(take.map { $0 <= write } == true, "\(function.file): \(function.name) saves before it takes the household's words")
+                proven.insert(function.name)
+            }
         }
+        #expect(proven == Self.acts.subtracting(photos), "not looked at: \(Self.acts.subtracting(photos).subtracting(proven).sorted())")
+        // The switch turned off, and Use it here too, are acts with no save of their own.
         let callers = try Self.appSources().flatMap { Self.functions(in: $0.text, file: $0.path) }
-            .filter { $0.body.contains("takeHouseholdWords(") }.map(\.name)
-        #expect(Set(callers) == ["updateRecipe", "setRecipeMakes", "applyReimportedRecipe", "takeHouseholdWords"], "and nothing else does")
+            .filter { $0.body.contains("takeHouseholdWords()") }.map(\.name)
+        #expect(Set(callers).isSuperset(of: ["stopSharingRecipe", "takeHouseholdOriginal", "notingCorrectedFoods"]))
+        let stops = try Self.appSources().flatMap { Self.functions(in: $0.text, file: $0.path) }
+            .filter { $0.body.contains("householdRecipes?.stopSharing(") }.map(\.name)
+        #expect(stops == ["stopSharingRecipe"])
     }
 
     /// A `recipe` row is written in `HouseholdRecipePublishing.swift` and nowhere else.

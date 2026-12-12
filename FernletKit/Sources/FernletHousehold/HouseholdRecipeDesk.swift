@@ -51,6 +51,8 @@ public final class HouseholdRecipeDesk {
     private var answers: [HouseholdItemID: HouseholdRecipeAnswer] = [:]
     /// Whether a refresh has finished since Fernlet came to the front.
     private var hasRefreshed = false
+    /// The words of waiting acts that were read, by name; those of acts that went are dropped with their files.
+    private var wordsRead: [String: HouseholdRecipeContent] = [:]
     private var workTask: Task<Void, Never>?
     private var workIsWanted = false
     private var refreshIsNoted = false
@@ -79,7 +81,15 @@ public final class HouseholdRecipeDesk {
 
     /// Resolves ids over what is held now; `nil` once the book is gone.
     public var resolver: HouseholdRecipeResolver? {
-        book.map { HouseholdRecipeResolver(shelf: shelf, ledger: ledger, book: $0) }
+        book.map { HouseholdRecipeResolver(shelf: shelf, ledger: ledger, book: $0, words: { [weak self] in self?.words(named: $0) }) }
+    }
+
+    /// The words of a waiting act, read once: a name is never used for other words.
+    private func words(named name: String) -> HouseholdRecipeContent? {
+        if let kept = wordsRead[name] { return kept }
+        guard let read = filing.part(named: name).flatMap(HouseholdActWords.read) else { return nil }
+        wordsRead[name] = read
+        return read
     }
 
     // MARK: - When
@@ -243,7 +253,9 @@ public final class HouseholdRecipeDesk {
             FernletAuditLog.log("household.recipes.ledgerNotSaved")
             return
         }
-        filing.removeParts(except: ledger.filesInUse)
+        let inUse = ledger.filesInUse
+        filing.removeParts(except: inUse)
+        wordsRead = wordsRead.filter { inUse.contains($0.key) }
     }
 
     /// Notes an act that was just written into the ledger: it goes up at once when a refresh has finished in this

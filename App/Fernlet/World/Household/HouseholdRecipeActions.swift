@@ -71,7 +71,7 @@ extension FernletStore {
             return await self.householdRuntime?.session.photo(digest: digest)
         }
         actions.setShared = { [weak self] id, isShared in
-            if isShared { self?.householdRecipes?.share([id]) } else { self?.householdRecipes?.stopSharing(id) }
+            if isShared { self?.householdRecipes?.share([id]) } else { self?.stopSharingRecipe(id) }
         }
         actions.putIn = { [weak self] ids in self?.householdRecipes?.share(ids) }
         actions.removeDeparted = { [weak self] key in await self?.removeDepartedRecipe(key) ?? false }
@@ -86,7 +86,7 @@ extension FernletStore {
         actions.versionSaved = { [weak self] recipe, draft in self?.householdVersionSaved(recipe, from: draft) }
         actions.arrivalWasRead = { [weak self] id in self?.householdRecipes?.arrivalWasRead(id) }
         actions.keepJustMine = { [weak self] id in
-            self?.householdRecipes?.stopSharing(id)
+            self?.stopSharingRecipe(id)
             self?.householdRecipes?.arrivalWasRead(id)
         }
         actions.keepMine = { [weak self] id in self?.householdRecipes?.keepMine(id) }
@@ -103,6 +103,7 @@ extension FernletStore {
 
     /// Use it here too: what the original changed, brought into the version as the person's own new edit.
     func takeHouseholdOriginal(_ id: UUID) -> Bool {
+        takeHouseholdWords()
         guard let desk = householdRecipes, let copy = desk.originalForVersion(id) else { return false }
         writeOwnRecipe(HouseholdRecipeContent(recipe: copy.recipe, foods: copy.foods, blocks: copy.children))
         desk.tookOriginal(id)
