@@ -148,6 +148,26 @@ public final class CoreDataFernletRepository: FernletRepository, @MainActor Remo
         var readable: Bool
     }
     private var servedBook = ServedBook(items: [:], slices: nil, unreadable: [], readable: false)
+    /// The keys with a deletion mark, as the last read of the rows found them and this process added to them;
+    /// `nil` while the rows can't be read.
+    private var deletedBookItems: Set<String>?
+
+    /// The recipes and foods the person's household is putting in the book, by key, as they are put there, until the save that
+    /// writes them (``itemsAreBrought(recipes:foods:)``).
+    private var broughtItems: [String: Data] = [:]
+
+    /// When the person's own sync last finished bringing changes down, in this launch.
+    public var lastImportFinishedAt: Date? { controller.lastImportFinishedAt }
+
+    /// The recipes and foods the person deleted on any device (``FernletRepository/deletedRecipeAndFoodIDs``).
+    public var deletedRecipeAndFoodIDs: Set<UUID>? {
+        deletedBookItems.map { keys in
+            Set(keys.compactMap { key in
+                guard let kind = BookItemCodec.kind(of: key), kind == .recipe || kind == .food else { return nil }
+                return BookItemCodec.id(in: key).flatMap(UUID.init(uuidString:))
+            })
+        }
+    }
     /// The stamp of the last record whose items were adopted, so one record is adopted once.
     private var adoptedRecordStamp: Date?
     /// Decoded day-row history, memoized so the two full-history reads on every launch/foreground/remote
@@ -266,9 +286,11 @@ public final class CoreDataFernletRepository: FernletRepository, @MainActor Remo
     /// fallback.
     private func withBookItems(_ database: LocalFernletDatabase) -> LocalFernletDatabase {
         servedBook = ServedBook(items: [:], slices: nil, unreadable: [], readable: false)
+        deletedBookItems = nil
         guard !isPersistenceBlocked, adoptRecordItemsIfNeeded(database), let read = bookItems.loadIfReadable() else {
             return database
         }
+        deletedBookItems = read.tombstoned
         let applied = BookItemCodec.applying(read.rows.mapValues(\.payload), to: database)
         if !applied.unreadable.isEmpty {
             FernletAuditLog.log("bookItems.unreadable", context: ["count": "\(applied.unreadable.count)"])
@@ -341,7 +363,9 @@ public final class CoreDataFernletRepository: FernletRepository, @MainActor Remo
         }
         guard bookItems.write(writes), bookItems.tombstone(deletions, at: now) else { return false }
         for (key, write) in writes { knownBookItems[key] = (write.payload, write.at) }
+        broughtItems = [:]
         for key in deletions { knownBookItems[key] = nil }
+        deletedBookItems?.formUnion(deletions)
         knownBookSlices = held
         return true
     }
@@ -360,12 +384,29 @@ public final class CoreDataFernletRepository: FernletRepository, @MainActor Remo
         return changed
     }
 
+    /// Notes that the book is about to take these from the person's household: nobody types them here, so their rows go over no
+    /// edit of another device, not even one this device has not seen. One that is changed again before the save is the
+    /// person's.
+    public func itemsAreBrought(recipes: [RecipeDefinition], foods: [FoodItem]) {
+        let encoder = RowPayloadCoders.makeEncoder()
+        do {
+            // R2: both loops are bounded by the person's own shared recipes.
+            for recipe in recipes { broughtItems[BookItemCodec.key(.recipe, recipe.id.uuidString)] = try BookItemCodec.payload(recipe, encoder: encoder) }
+            for food in foods { broughtItems[BookItemCodec.key(.food, food.id.uuidString)] = try BookItemCodec.payload(food, encoder: encoder) }
+        } catch {
+            PersistenceFailureAudit.record("bookItems.encode.failed", error: error)
+        }
+    }
+
     /// A row's date: now for a person's change; just after the known row's for a change no person made (a
-    /// recipe whose own date did not move, a recipe food), so background rewriting never beats an edit made
-    /// on the other device. Always later than this device's own last row for the key.
+    /// recipe whose own date did not move, a recipe food, what a household brought), so background rewriting never
+    /// beats an edit made on the other device. Always later than this device's own last row for the key. What a
+    /// household brought that has no row here gets the oldest date: another device may hold it, with what a household
+    /// never carries (the private notes).
     private func bookItemDate(_ key: String, old: (data: Data, at: Date)?, new: Data, now: Date) -> Date {
         let after = (old?.at ?? .distantPast).addingTimeInterval(0.001)
         if let old, BookItemCodec.isBackgroundChange(key: key, old: old.data, new: new) { return after }
+        if broughtItems[key] == new { return old == nil ? Date(timeIntervalSince1970: 0) : after }
         return max(now, after)
     }
 
@@ -1240,6 +1281,7 @@ public final class CoreDataFernletRepository: FernletRepository, @MainActor Remo
         if !memoryRepository.deleteAll() { succeeded = false }
         // Steps 2 and 3: every book item row and deletion mark go too.
         if !bookItems.deleteAll() { succeeded = false }
+        deletedBookItems = nil
         knownBookItems = [:]
         knownBookSlices = nil
         bookItemsReadable = false

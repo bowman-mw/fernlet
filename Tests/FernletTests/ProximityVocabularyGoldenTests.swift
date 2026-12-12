@@ -16,9 +16,9 @@
 //
 // Fifteen groups:
 //
-// 1. **Payload tokens.** All 57 `PayloadType` tokens, and a table that is exactly the type's cases.
-// 2. **The sealing rule, by behaviour.** The 19 tokens an envelope must carry sealed; every one of
-//    the 57 signed unsealed under a real identity is refused exactly when it is one of them, and a
+// 1. **Payload tokens.** All 58 `PayloadType` tokens, and a table that is exactly the type's cases.
+// 2. **The sealing rule, by behaviour.** The 20 tokens an envelope must carry sealed; every one of
+//    the 58 signed unsealed under a real identity is refused exactly when it is one of them, and a
 //    token no build knows verifies unsealed, parked and empty; and the envelope seals and parks by
 //    the payload rules of its identity's namespace.
 // 3. **Capabilities.** The 11 tokens; the coordinator's receive bounds (22 kept, each cut to 32
@@ -180,14 +180,14 @@ struct ProximityVocabularyGoldenTests {
             + moderationNumbers
     }
 
-    /// The tables hold every value once, in the shape the design counts: 57 payload tokens, 11
+    /// The tables hold every value once, in the shape the design counts: 58 payload tokens, 11
     /// capabilities, 9 session-enum values, 4 record kinds, 4 routed types, 7 presentation strings,
     /// the trainer format and the name floor, and ten numbers.
     @Test func theTablesHoldEveryValueOnce() {
         let counts = [Self.payloadRows.count, Self.capabilityRows.count, Self.sessionEnumRows.count,
                       Self.recordKindRows.count, Self.routedTypeRows.count, Self.presentationRows.count,
                       Self.trainerExportRows.count, Self.moderationRows.count]
-        #expect(counts == [57, 11, 9, 4, 4, 7, 1, 1], "the tables hold \(counts) rows")
+        #expect(counts == [58, 11, 9, 4, 4, 7, 1, 1], "the tables hold \(counts) rows")
         #expect(Self.allNumbers.count == 10, "the number tables hold \(Self.allNumbers.count) rows")
         let fields = Self.allRows.map(\.field) + Self.allNumbers.map(\.field)
         #expect(Set(fields).count == fields.count, "a field appears twice")
@@ -195,7 +195,7 @@ struct ProximityVocabularyGoldenTests {
 
     // MARK: Group 1 — the payload tokens
 
-    /// All 57 `PayloadType` tokens, in declaration order. Pieces of this table also have literal pins
+    /// All 58 `PayloadType` tokens, in declaration order. Pieces of this table also have literal pins
     /// elsewhere — the fifteen spelled like a signature label in ProximityNamespaceGoldenTests group 3,
     /// the activity tokens in `ActivityTests`, the parked tokens in `MeshNetworkManagerTests` and
     /// `MeshRoutedDrainWallTests` — but this is the one place every token meets its case. The mesh
@@ -203,7 +203,7 @@ struct ProximityVocabularyGoldenTests {
     /// holds to these rows; the features' are still read off their cases.
     static var payloadRows: [VocabularyGoldenRow] {
         handshakeAndTrainerRows + featureRows + meshControlRows + membershipRows + routedAndRotationRows
-            + roadTripRows + householdRows
+            + roadTripRows + householdRows + workoutShareRows
     }
 
     /// The handshake, verify ceremony, trainer and session tokens.
@@ -310,17 +310,25 @@ struct ProximityVocabularyGoldenTests {
         ]
     }
 
+    /// A workout shared with someone nearby (2026-12-12), declared after the household's token. Added as a
+    /// NEW row with its own hand-written literal; no earlier row moved.
+    private static var workoutShareRows: [VocabularyGoldenRow] {
+        [
+            payload(.workoutShare, "fernlet.workout.share.v1")
+        ]
+    }
+
     /// A payload row: the field names the case, today's accessor is the case's `rawValue`.
     private static func payload(_ type: PayloadType, _ frozen: String) -> VocabularyGoldenRow {
         VocabularyGoldenRow(field: "payloadType.\(type)", frozen: frozen, today: type.rawValue)
     }
 
-    /// The table is exactly `PayloadType`'s cases: 57 rows, 57 cases, one set. A new payload type
+    /// The table is exactly `PayloadType`'s cases: 58 rows, 58 cases, one set. A new payload type
     /// fails here until it gets a row.
     @Test func thePayloadTableIsExactlyTheTypesCases() {
         let rows = Self.payloadRows
-        #expect(rows.count == 57, "the payload table has \(rows.count) rows")
-        #expect(PayloadType.allCases.count == 57, "PayloadType has \(PayloadType.allCases.count) cases")
+        #expect(rows.count == 58, "the payload table has \(rows.count) rows")
+        #expect(PayloadType.allCases.count == 58, "PayloadType has \(PayloadType.allCases.count) cases")
         let frozen = Set(rows.map(\.frozen))
         #expect(frozen.count == rows.count, "two payload rows share a token")
         let shipped = Set(PayloadType.allCases.map(\.rawValue))
@@ -333,8 +341,8 @@ struct ProximityVocabularyGoldenTests {
     /// Every token, byte for byte, both ways: today's accessor spells the literal, and the literal
     /// decodes to the case whose row it is — what a receiver does with an envelope's `payloadType`.
     @Test func everyPayloadTokenIsItsFrozenSpelling() {
-        #expect(Self.expectFrozen(Self.payloadRows) == 57)
-        // R2: bounded by the 57 rows.
+        #expect(Self.expectFrozen(Self.payloadRows) == 58)
+        // R2: bounded by the 58 rows.
         for row in Self.payloadRows {
             let decoded = PayloadType(rawValue: row.frozen).map { "payloadType.\($0)" }
             #expect(decoded == row.field, "\(row.frozen) decodes to \(decoded ?? "no case"), not \(row.field)")
@@ -343,8 +351,9 @@ struct ProximityVocabularyGoldenTests {
 
     // MARK: Group 2 — the sealing rule, by behaviour
 
-    /// The 19 tokens an envelope must carry sealed (the road trip's, 2026-11-10, the eighteenth, and a
-    /// household's joining token, household step 2c, the nineteenth, each as a NEW literal). The envelope's `verify` reads its sealing set off its identity's namespace, `.fernlet`'s
+    /// The 20 tokens an envelope must carry sealed (the road trip's, 2026-11-10, the eighteenth, and a
+    /// household's joining token, household step 2c, the nineteenth, and a shared
+    /// workout's, 2026-12-12, the twentieth, each as a NEW literal). The envelope's `verify` reads its sealing set off its identity's namespace, `.fernlet`'s
     /// `family.vocabulary.payloads.sealingRequired`, which group 13 holds equal to this set whole; this group
     /// holds the set to what `verify` does with each token (and `SealedPayloadFramingTests` and
     /// `MeshRoutedDrainWallTests` read the same set for their own walls).
@@ -357,21 +366,22 @@ struct ProximityVocabularyGoldenTests {
         "fernlet.friend.state.v1", "fernlet.activity.offer.v1", "fernlet.activity.join.grant.v1",
         "fernlet.activity.roster.v1", "fernlet.activity.sync.v1",
         "fernlet.road-trip.v1",
-        "fernlet.household.join.v1"
+        "fernlet.household.join.v1",
+        "fernlet.workout.share.v1"
     ]
 
     /// A token no build has ever spelled.
     static let unknownToken = "example.unknown.v1"
 
-    /// The set is nineteen of the table's tokens.
-    @Test func theSealingSetIsNineteenOfTheTablesTokens() {
-        #expect(Self.sealingRequiredTokens.count == 19)
+    /// The set is twenty of the table's tokens.
+    @Test func theSealingSetIsTwentyOfTheTablesTokens() {
+        #expect(Self.sealingRequiredTokens.count == 20)
         let table = Set(Self.payloadRows.map(\.frozen))
         #expect(Self.sealingRequiredTokens.isSubset(of: table),
                 "sealing tokens the table does not hold: \(Self.sealingRequiredTokens.subtracting(table).sorted())")
     }
 
-    /// For every one of the 57 tokens, an envelope signed UNSEALED under a real identity is refused
+    /// For every one of the 58 tokens, an envelope signed UNSEALED under a real identity is refused
     /// with `.sealingRequired` exactly when its token is in the set, and otherwise verifies and hands
     /// back its payload: the rule's members and the point that enforces it, pinned together.
     @Test func anUnsealedEnvelopeIsRefusedExactlyWhenItsTokenRequiresSealing() throws {
@@ -381,7 +391,7 @@ struct ProximityVocabularyGoldenTests {
         try identity.ensureProvisioned()
         let cache = ReplayCache()
         var refused: Set<String> = []
-        // R2: bounded by the 57 rows.
+        // R2: bounded by the 58 rows.
         for row in Self.payloadRows {
             let type = try #require(PayloadType(rawValue: row.frozen), "\(row.field) decodes to no case")
             let payload = Data(row.field.utf8)
@@ -2299,19 +2309,19 @@ struct ProximityVocabularyGoldenTests {
         }
     }
 
-    /// `.fernlet`'s token sets and lists are the frozen tables whole: `known` is the 57 payload tokens,
-    /// exactly `PayloadType`'s cases; the sealing set is the 19; the capabilities are the eleven in
+    /// `.fernlet`'s token sets and lists are the frozen tables whole: `known` is the 58 payload tokens,
+    /// exactly `PayloadType`'s cases; the sealing set is the 20; the capabilities are the eleven in
     /// declaration order, photos alone assumed for a legacy peer; and twice their count is the
     /// coordinator's receive bound.
     @Test func fernletsTokenSetsAndListsAreTheFrozenTablesWhole() {
         let vocabulary = ProximityNamespace.fernlet.family.vocabulary
         let payloads = Set(Self.payloadRows.map(\.frozen))
-        #expect(payloads.count == 57, "the frozen payload table holds \(payloads.count) tokens")
+        #expect(payloads.count == 58, "the frozen payload table holds \(payloads.count) tokens")
         #expect(vocabulary.payloads.known == payloads,
                 "known and the frozen table differ by \(vocabulary.payloads.known.symmetricDifference(payloads).sorted())")
         #expect(vocabulary.payloads.known == Set(PayloadType.allCases.map(\.rawValue)), "known is not PayloadType's cases")
         #expect(vocabulary.payloads.sealingRequired == Self.sealingRequiredTokens, """
-            the sealing set and the frozen 19 differ by \
+            the sealing set and the frozen 20 differ by \
             \(vocabulary.payloads.sealingRequired.symmetricDifference(Self.sealingRequiredTokens).sorted())
             """)
         let capabilities = Self.capabilityRows.map(\.frozen)

@@ -204,6 +204,44 @@ struct TwoDeviceLossTests {
         }
     }
 
+    /// The phone corrects a food and writes a recipe with a private note. The iPad, which has not heard, takes both from the
+    /// person's household afterwards, as they were or without the note: nobody typed that, so it goes over neither.
+    @Test func whatAHouseholdBringsGoesOverNoEdit() throws {
+        let pair = try Pair(.theLastToSyncWins, today: today)
+        var flour = food("Flour"), sauce = recipe("Sauce")
+        pair.edit(pair.phone) { $0.foodItems.append(flour) }
+        try pair.meet()
+        sauce.notes = "Only hers"
+        flour.macros.protein = 9
+        pair.edit(pair.phone) {
+            $0.foodItems = $0.foodItems.map { $0.id == flour.id ? flour : $0 }
+            $0.recipes.append(sauce)
+        }
+        sauce.notes = ""
+        sauce.updatedAt = Date()
+        flour.macros.protein = 7
+        pair.ipad.repository.itemsAreBrought(recipes: [sauce], foods: [flour])
+        pair.edit(pair.ipad) {
+            $0.foodItems = $0.foodItems.map { $0.id == flour.id ? flour : $0 }
+            $0.recipes.append(sauce)
+        }
+        try pair.meet()
+        for device in [pair.phone, pair.ipad] {
+            let seen = device.relaunch(todayKey: today)
+            #expect(seen.foodItems.first { $0.id == flour.id }?.macros.protein == 9)
+            #expect(seen.recipes.first { $0.id == sauce.id }?.notes == "Only hers")
+        }
+        // Changed by the person before the save that writes it: an edit like any other.
+        pair.ipad.repository.itemsAreBrought(recipes: [], foods: [flour])
+        pair.edit(pair.ipad) {
+            for index in $0.foodItems.indices where $0.foodItems[index].id == flour.id { $0.foodItems[index].macros.protein = 5 }
+        }
+        try pair.meet()
+        for device in [pair.phone, pair.ipad] {
+            #expect(device.relaunch(todayKey: today).foodItems.first { $0.id == flour.id }?.macros.protein == 5)
+        }
+    }
+
     /// One recipe edited on both before they meet: the later edit, whole, on both.
     @Test func theLaterEditOfOneRecipeWinsWhole() throws {
         let pair = try Pair(.theFirstToSyncWins, today: today)

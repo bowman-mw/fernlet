@@ -163,6 +163,7 @@ struct RecipeTileHoldCard: View {
                     .foregroundStyle(look?.text ?? WorldPalette.bark)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityAddTraits(.isHeader)
+                if let tag = hold.model.tag { RecipeTileTagView(tag: tag) }
                 detail
                     .font(FernletFramedFont.rowDetail)
                     .foregroundStyle(look?.dim ?? WorldPalette.dim)

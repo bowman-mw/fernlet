@@ -17,6 +17,7 @@
 import SwiftUI
 import FernletDomainModel
 import FernletFoundation
+import FernletHousehold
 import FernletUI
 
 // MARK: - Phase A — select, aggregate, share
@@ -35,6 +36,9 @@ struct ShoppingListBuilderView: View {
     /// Recipe ids to pre-select — the week's plan when launched from the planner (Phase B), empty for
     /// a one-off list. Dangling ids simply don't match a recipe and are ignored.
     var initialSelection: [UUID] = []
+    /// How many planned dinners the list leaves out because their recipe is a household's and not on this device (step 2d):
+    /// the page and the shared text say so.
+    var missingDinners = 0
 
     @State private var selectedIDs: Set<UUID> = []
     @State private var yieldByID: [UUID: Int] = [:]
@@ -46,8 +50,7 @@ struct ShoppingListBuilderView: View {
 
     /// Both recipe stores unioned, exactly as the recipe-book UI does (manual/peer + web-import).
     private var allRecipes: [RecipeDefinition] {
-        (store.recipes + store.savedRecipes)
-            .sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
+        store.recipesToPlan
     }
 
     private var filteredRecipes: [RecipeDefinition] {
@@ -58,10 +61,17 @@ struct ShoppingListBuilderView: View {
     private var selections: [FernletStore.GrocerySelection] {
         allRecipes
             .filter { selectedIDs.contains($0.id) }
-            .map { FernletStore.GrocerySelection(recipe: $0, yieldOverride: yieldByID[$0.id]) }
+            .map { FernletStore.GrocerySelection(recipe: $0, yieldOverride: yieldByID[$0.id], foods: store.household.recipes.foods(of: $0.id)) }
     }
 
-    private var listText: String { store.groceryListText(for: selections) }
+    /// The line that says what is left out, when anything is.
+    private var missingLine: String? {
+        missingDinners > 0 ? AddressedCopy.plain(HouseholdRecipeCopy.dinnersNotCounted(missingDinners, device: store.household.model.thisWord)) : nil
+    }
+
+    private var listText: String {
+        [store.groceryListText(for: selections), missingLine].compactMap { $0 }.joined(separator: "\n\n")
+    }
 
     /// World build (`b2-shopping`, approved 2026-10-23): pushed under the wooden plate, the line, the
     /// search field, the recipes with framed checkboxes, then the preview and Share once any is picked.
@@ -75,6 +85,8 @@ struct ShoppingListBuilderView: View {
                     .fernletWrappingText()
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .accessibilityIdentifier("screen.shoppingList")
+
+                if let missingLine { HouseholdNote(text: Text(verbatim: missingLine)).accessibilityIdentifier("shoppingList.missing") }
 
                 if allRecipes.isEmpty {
                     EmptyState(text: "No recipes yet. Create one in the recipe book first.")
@@ -237,6 +249,8 @@ struct WeeklyMealPlannerView: View {
 
     @State private var weekOffset = 0
     @State private var plannedByDay: [String: [PlannedMealEntry]] = [:]
+    /// The planned dinners this device has no recipe for, by day, kept with ``plannedByDay`` (household step 2d).
+    @State private var elsewhereByDay: [String: [PlannedDinner]] = [:]
     @State private var pickingForDay: DayPick?
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
@@ -251,7 +265,7 @@ struct WeeklyMealPlannerView: View {
     }
 
     private var recipeByID: [UUID: RecipeDefinition] {
-        Dictionary((store.recipes + store.savedRecipes).map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        Dictionary(store.recipesToPlan.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
     }
 
     private var plannedIDsThisWeek: [UUID] {
@@ -282,7 +296,7 @@ struct WeeklyMealPlannerView: View {
                 }
 
                 NavigationLink {
-                    ShoppingListBuilderView(store: store, initialSelection: plannedIDsThisWeek)
+                    ShoppingListBuilderView(store: store, initialSelection: plannedIDsThisWeek, missingDinners: missingDinners)
                 } label: {
                     HStack(spacing: 8) {
                         WorldSpriteView(sprite: WorldSprites.box, scale: 2, tint: WorldPalette.onAccent)
@@ -346,6 +360,7 @@ struct WeeklyMealPlannerView: View {
     @ViewBuilder
     private func dayCard(_ key: String) -> some View {
         let entries = plannedByDay[key] ?? []
+        let elsewhere = elsewhereByDay[key] ?? []
         let isToday = key == todayKey
         FernletCard {
             VStack(alignment: .leading, spacing: 8) {
@@ -360,6 +375,10 @@ struct WeeklyMealPlannerView: View {
                         if let recipe = recipeByID[entry.recipeID] {
                             FernletDottedRule()
                             plannedEntryRow(entry, recipe: recipe, dayKey: key, isToday: isToday)
+                        } else if let dinner = elsewhere.first(where: { $0.id == entry.recipeID }) {
+                            // A household's recipe this device has not (step 2d): one plain row, with its name.
+                            FernletDottedRule()
+                            elsewhereRow(dinner, dayKey: key)
                         }
                     }
                 }
@@ -419,7 +438,15 @@ struct WeeklyMealPlannerView: View {
                                  font: FernletFramedFont.bodyBold,
                                  beside: Self.plannedThumbSize + Self.plannedThumbGap)
             if isToday { logPill(entry, recipe: recipe) }
-            removeButton(entry, recipe: recipe, dayKey: dayKey)
+            removeButton(entry, named: recipe.name, dayKey: dayKey)
+        }
+    }
+
+    /// A planned dinner whose recipe is not on this device, with the way to take it off the plan.
+    private func elsewhereRow(_ dinner: PlannedDinner, dayKey: String) -> some View {
+        HStack(spacing: 8) {
+            HouseholdPlannedElsewhereRow(dinner: dinner, device: store.household.model.thisWord)
+            removeButton(dinner.entry, named: dinner.name ?? AddressedCopy.plain(HouseholdRecipeCopy.plannedNoName), dayKey: dayKey)
         }
     }
 
@@ -431,7 +458,7 @@ struct WeeklyMealPlannerView: View {
     /// a legacy slotless entry), as `b2-planner` draft 2 draws a planned meal.
     private func plannedEntrySummary(_ entry: PlannedMealEntry, recipe: RecipeDefinition) -> some View {
         HStack(spacing: Self.plannedThumbGap) {
-            RecipePhotoThumb(recipeID: recipe.id, load: { store.recipePhotoData(for: recipe.id) },
+            RecipePhotoThumb(recipeID: recipe.id, load: { await store.recipePhotoOnScreen(recipe.id) },
                              size: Self.plannedThumbSize)
             VStack(alignment: .leading, spacing: 2) {
                 Text(recipe.name)
@@ -459,11 +486,11 @@ struct WeeklyMealPlannerView: View {
 
     /// Whether a planned recipe is from the saved half of the book.
     private func isSaved(_ recipe: RecipeDefinition) -> Bool {
-        store.savedRecipes.contains { $0.id == recipe.id }
+        store.isSavedKind(recipe)
     }
 
     /// The remove control, the framed look's pixel ✕ (`b2-planner` draft 2).
-    private func removeButton(_ entry: PlannedMealEntry, recipe: RecipeDefinition, dayKey: String) -> some View {
+    private func removeButton(_ entry: PlannedMealEntry, named name: String, dayKey: String) -> some View {
         Button {
             store.unplanRecipe(entry.recipeID, date: dayKey)
             reload()
@@ -473,7 +500,7 @@ struct WeeklyMealPlannerView: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .fernletIconButton("Remove \(recipe.name) from \(dayHeading(dayKey))")
+        .fernletIconButton("Remove \(name) from \(dayHeading(dayKey))")
     }
 
     /// Logs a planned recipe to today through the store half that owns it, then reports the meal to
@@ -516,7 +543,11 @@ struct WeeklyMealPlannerView: View {
             next[key] = store.loadDay(for: key).plannedMealEntries
         }
         plannedByDay = next
+        elsewhereByDay = next.mapValues(store.plannedElsewhere(in:))
     }
+
+    /// How many different dinners of the week the shopping list leaves out.
+    private var missingDinners: Int { Set(elsewhereByDay.values.flatMap { $0 }.map(\.id)).count }
 }
 
 // MARK: - Recipe picker (assign to a day)
@@ -537,8 +568,7 @@ private struct RecipePickerSheet: View {
     @State private var pendingRecipe: RecipeDefinition?
 
     private var recipes: [RecipeDefinition] {
-        let all = (store.recipes + store.savedRecipes)
-            .sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
+        let all = store.recipesToPlan
         guard !searchText.isEmpty else { return all }
         return all.filter { $0.name.localizedCaseInsensitiveContains(searchText) }
     }

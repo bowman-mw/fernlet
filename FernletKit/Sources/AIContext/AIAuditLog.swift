@@ -2,10 +2,6 @@ import Foundation
 import os
 import FernletDomainModel
 
-#if canImport(FoundationModels)
-import FoundationModels
-#endif
-
 // MARK: - Outcome
 
 /// How an AI call turned out (Ladder §7.2).
@@ -32,23 +28,21 @@ public enum AIAuditOutcome: String, Codable, Sendable, CaseIterable {
     /// safety refusal maps to `.refused` — the one outcome the seam is otherwise unable to produce, so
     /// without this mapping a live content refusal (a reachable case TODAY on the on-device model) is
     /// silently misfiled as `.schemaFailed`. A cancelled task, or a call that ran past its
-    /// ``AIModelDeadline`` budget (``AIModelTimedOut``), threw nothing usable and the caller falls
-    /// back, so both map to `.fellBack`; everything else (schema non-conformance, decode, plausibility)
-    /// is `.schemaFailed`.
+    /// ``AIModelDeadline`` budget (``AIModelTimedOut``) or that the system itself timed out, threw
+    /// nothing usable and the caller falls back, so each maps to `.fellBack`; everything else (schema
+    /// non-conformance, decode, plausibility) is `.schemaFailed`.
     ///
     /// Lives here — not duplicated at each call site — so the on-device catch blocks in both
-    /// `AIProviders` and the app target share one classifier. The `FoundationModels` reference is a
-    /// system-framework `canImport` guard: it adds no SwiftPM dependency edge and does not touch the
-    /// wall. When the future PCC / BYOK adapters land, extend this mapper (or a per-rung sibling) so a
-    /// vendor refusal reason also lands as `.refused` rather than a step-down-triggering schema failure.
+    /// `AIProviders` and the app target share one classifier. The system's own error types are read in
+    /// ``AIModelFailure``, the one place that names them. When the future PCC / BYOK adapters land,
+    /// extend this mapper (or a per-rung sibling) so a vendor refusal reason also lands as `.refused` rather than a step-down-triggering schema failure.
     public static func fromModelError(_ error: Error) -> AIAuditOutcome {
         if error is CancellationError || error is AIModelTimedOut { return .fellBack }
-        #if canImport(FoundationModels)
-        if #available(iOS 26.0, *), let generation = error as? LanguageModelSession.GenerationError {
-            if case .guardrailViolation = generation { return .refused }
+        switch AIModelFailure.reason(for: error) {
+        case .refused: return .refused
+        case .timedOut: return .fellBack
+        case .contextOverflow, nil: return .schemaFailed
         }
-        #endif
-        return .schemaFailed
     }
 }
 

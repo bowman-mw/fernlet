@@ -10,13 +10,19 @@ import UIKit
 /// What one tile draws: the name, the kind (for the corner mark and the spoken label), the dish icon,
 /// which macro squares are lit, and the recipe whose photo may fill the picture. Display only.
 nonisolated struct RecipeTileModel: Equatable, Sendable {
-    let name: String
+    var name: String
     let kind: RecipeBookKind
     let icon: DishArt.Icon
     /// The lit squares; nil when there are no macros (a web recipe whose page had none): three empty squares.
     let lead: DishMacroLead?
     /// The recipe whose sealed photo fills the picture when it has one; nil for a product.
     let photoRecipeID: UUID?
+    /// Whose it is, in a household (step 2d); nil draws today's tile.
+    var tag: RecipeTileTag?
+    /// What makes the photo another one, or looked for again: a household's photo by its digest and the refreshes so far.
+    var photoVersion: String?
+    /// One a newer Fernlet saved, which this one can't read (step 2d): an info mark on cream, and no macro squares.
+    var isUnreadable = false
 }
 
 nonisolated extension RecipeTileModel {
@@ -74,7 +80,8 @@ nonisolated extension RecipeTileModel {
     /// The tile's spoken label: "Overnight oats, your recipe, mostly carbs" (no "mostly…" when no
     /// square is lit).
     var spokenLabel: String {
-        let kindWords = Self.spokenKind(kind)
+        // A shared recipe says whose it is in place of "your recipe"; one from the web says both.
+        let kindWords = tag.map { kind == .yours ? $0.spokenLine : $0.spokenLine + ", " + Self.spokenKind(kind) } ?? Self.spokenKind(kind)
         guard let lead, let leads = Self.leadPhrase(lead) else {
             return String(localized: "recipeTile.label", defaultValue: "\(name), \(kindWords)",
                           comment: "Recipe tile, spoken: the recipe's name, then what kind it is (\"your recipe\").")
@@ -130,7 +137,7 @@ nonisolated extension RecipeTileModel {
 struct RecipeTile: View {
     let model: RecipeTileModel
     /// Reads the recipe's sealed photo; nil draws the dish icon.
-    var loadPhoto: (() -> Data?)?
+    var loadPhoto: (() async -> Data?)?
     /// Whether this tile's hold card is up (the release after a hold is swallowed until it closes).
     var isHeld = false
     var identifier = "recipeBook.recipe"
@@ -179,7 +186,7 @@ struct RecipeTile: View {
 /// text size above the standard one) and the three macro squares.
 struct RecipeTileFace: View {
     let model: RecipeTileModel
-    var loadPhoto: (() -> Data?)?
+    var loadPhoto: (() async -> Data?)?
     @Environment(\.fernletFramedLook) private var look
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
@@ -192,7 +199,8 @@ struct RecipeTileFace: View {
                 .multilineTextAlignment(.leading)
                 .lineLimit(dynamicTypeSize > .large ? nil : 3)
                 .fixedSize(horizontal: false, vertical: true)
-            RecipeTileMacroSquares(lead: model.lead)
+            if let tag = model.tag { RecipeTileTagView(tag: tag) }
+            if !model.isUnreadable { RecipeTileMacroSquares(lead: model.lead) }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .contentShape(Rectangle())
@@ -210,7 +218,7 @@ nonisolated enum RecipeTileType {
 /// product (barcode). Decorative: the tile carries the words.
 struct RecipeTilePicture: View {
     let model: RecipeTileModel
-    var loadPhoto: (() -> Data?)?
+    var loadPhoto: (() async -> Data?)?
     /// Points per sprite pixel for the dish icon.
     var iconScale: CGFloat = 4
     /// Whether to draw the corner mark (the hold card's small picture leaves it off).
@@ -229,7 +237,7 @@ struct RecipeTilePicture: View {
             .background { shape.fill(look?.shadow ?? WorldPalette.ink).offset(y: 2) }
             .overlay(alignment: .topLeading) { if showsMark { mark } }
             .accessibilityHidden(true)
-            .task(id: model.photoRecipeID) { await loadImage() }
+            .task(id: [model.photoRecipeID?.uuidString, model.photoVersion]) { await loadImage() }
     }
 
     @ViewBuilder private var picture: some View {
@@ -239,9 +247,9 @@ struct RecipeTilePicture: View {
                 .scaledToFill()
                 .accessibilityIgnoresInvertColors()
         } else {
-            let tint = colorScheme == .dark ? model.icon.tint.dark : model.icon.tint.light
-            WorldPalette.rgb(tint)
-                .overlay { WorldSpriteView(sprite: model.icon.sprite, scale: iconScale) }
+            let tint = model.isUnreadable ? DishArt.Tint.cream : model.icon.tint
+            WorldPalette.rgb(colorScheme == .dark ? tint.dark : tint.light)
+                .overlay { WorldSpriteView(sprite: model.isUnreadable ? FoodSprites.info : model.icon.sprite, scale: iconScale) }
         }
     }
 
@@ -264,7 +272,7 @@ struct RecipeTilePicture: View {
 
     /// Loads the recipe's photo once as a thumbnail, never the full image, so a long book stays light.
     private func loadImage() async {
-        guard let loadPhoto, model.photoRecipeID != nil, let data = loadPhoto() else {
+        guard let loadPhoto, model.photoRecipeID != nil, let data = await loadPhoto() else {
             image = nil
             return
         }
@@ -343,7 +351,7 @@ struct FoodRecipeTileRow: View {
     }
 
     let items: [Item]
-    let loadPhoto: (UUID) -> Data?
+    let loadPhoto: (UUID) async -> Data?
     let onOpen: (RecipeDefinition, Bool) -> Void
     /// The amount sheet's questions, and where a weighed dish is kept.
     var store: FernletStore
@@ -357,7 +365,7 @@ struct FoodRecipeTileRow: View {
     var body: some View {
         RecipeTileGrid {
             ForEach(items) { item in
-                RecipeTile(model: item.model, loadPhoto: { loadPhoto(item.recipe.id) }, isHeld: held?.id == item.id,
+                RecipeTile(model: item.model, loadPhoto: { await loadPhoto(item.recipe.id) }, isHeld: held?.id == item.id,
                            identifier: "food.recipeTile",
                            onOpen: { onOpen(item.recipe, item.isSaved) },
                            onHold: { present(RecipeTileHold(id: item.id, model: item.model,

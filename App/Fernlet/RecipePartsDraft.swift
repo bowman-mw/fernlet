@@ -163,27 +163,76 @@ enum RecipeEditorInputs {
     /// A household choice saved as grams re-opens as the choice (`RecipePortionPicker/reopened(_:foodItem:choices:)`):
     /// "118 g" saved from "1 each" of a banana as "1 each" (F4a), "150 g" saved from "cup, sliced" as
     /// one "cup, sliced (150 g)", a typical size as that size (F4b).
-    static func inputs(for ingredients: [RecipeIngredient], foodItems: [FoodItem]) -> [ManualRecipeIngredientInput] {
-        ingredients.compactMap { recipeIngredient -> ManualRecipeIngredientInput? in
-            guard let foodItem = foodItems.first(where: { $0.id == recipeIngredient.foodItemId }) else { return nil }
-            let isCustom = foodItem.source == .manual
-            let amount = isCustom
-                ? RecipePortionPicker.Reopened(quantity: recipeIngredient.quantity, unit: recipeIngredient.unit, portion: nil)
-                : RecipePortionPicker.reopened(recipeIngredient, foodItem: foodItem,
-                                               choices: RecipePortionPicker.choices(for: foodItem))
-            let grams = foodItem.exactMacros
-            return ManualRecipeIngredientInput(
-                name: foodItem.name,
-                selectedFoodItemId: isCustom ? nil : foodItem.id,
-                quantity: amount.quantity,
-                unit: amount.unit,
-                protein: grams.protein,
-                carbs: grams.carbs,
-                fat: grams.fat,
-                scannedMicronutrients: isCustom && foodItem.micronutrients.hasAnyValue ? foodItem.micronutrients : nil,
-                portion: amount.portion,
-                alcohol: isCustom ? grams.alcohol : 0
-            )
+    ///
+    /// A line that is a recipe of a household this device can't read stays a row with its name
+    /// (`ManualRecipeIngredientInput/keptLine`), and a save writes it back as it was. In a household every line that can't be
+    /// resolved does (`keepsAll`): its food may only not have arrived yet, and what is saved here goes to the others.
+    ///
+    /// `scalesTyped` gives a hand-typed row the numbers of its own amount, where its food is saved for another: one a shared
+    /// recipe brought may be (household step 2d).
+    static func inputs(for ingredients: [RecipeIngredient], foodItems: [FoodItem], keepsAll: Bool = false,
+                       scalesTyped: Bool = false) -> [ManualRecipeIngredientInput] {
+        ingredients.compactMap { line -> ManualRecipeIngredientInput? in
+            guard let foodItem = foodItems.first(where: { $0.id == line.foodItemId }) else {
+                return keepsAll || line.householdRecipeName != nil ? kept(line) : nil
+            }
+            return foodItem.source == .manual ? typed(line, foodItem, scales: scalesTyped) : bound(line, foodItem)
         }
+    }
+
+    /// A row for a line nothing here answers to.
+    private static func kept(_ line: RecipeIngredient) -> ManualRecipeIngredientInput {
+        var row = ManualRecipeIngredientInput(name: line.householdRecipeName ?? "", quantity: line.quantity, unit: line.unit)
+        row.keptLine = line
+        return row
+    }
+
+    private static func typed(_ line: RecipeIngredient, _ food: FoodItem, scales: Bool) -> ManualRecipeIngredientInput {
+        let grams = food.exactMacros, isSameUnit = line.unit == food.servingUnit && food.servingSize > 0
+        let factor = scales && isSameUnit ? line.quantity / food.servingSize : 1
+        func scaled(_ value: Double) -> Double { factor == 1 ? value : (value * factor * 10).rounded() / 10 }
+        return ManualRecipeIngredientInput(
+            name: food.name, quantity: line.quantity, unit: line.unit, protein: scaled(grams.protein), carbs: scaled(grams.carbs),
+            fat: scaled(grams.fat), scannedMicronutrients: factor == 1 && food.micronutrients.hasAnyValue ? food.micronutrients : nil,
+            alcohol: scaled(grams.alcohol))
+    }
+
+    private static func bound(_ line: RecipeIngredient, _ food: FoodItem) -> ManualRecipeIngredientInput {
+        let amount = RecipePortionPicker.reopened(line, foodItem: food, choices: RecipePortionPicker.choices(for: food))
+        let grams = food.exactMacros
+        return ManualRecipeIngredientInput(
+            name: food.name, selectedFoodItemId: food.id, quantity: amount.quantity, unit: amount.unit,
+            protein: grams.protein, carbs: grams.carbs, fat: grams.fat, portion: amount.portion)
+    }
+}
+
+/// What the one-part editor holds of a recipe, for telling what the person changed from what they left (household step 2d).
+struct RecipeEditorValues {
+    var name: String
+    var servings: Int
+    var ingredients: [ManualRecipeIngredientInput]
+    var steps: [RecipeStep]
+    var makes: RecipeYield?
+
+    /// These values with each one the person left as it was `opened` as it is `now`. The lines are one thing: changed at all,
+    /// they are the person's, but a row they did not touch has its food's numbers of now.
+    func leaving(_ opened: RecipeEditorValues, as now: RecipeEditorValues) -> RecipeEditorValues {
+        var out = self
+        if name == opened.name { out.name = now.name }
+        if servings == opened.servings { out.servings = now.servings }
+        if steps == opened.steps { out.steps = now.steps }
+        if makes == opened.makes { out.makes = now.makes }
+        if ingredients == opened.ingredients {
+            out.ingredients = now.ingredients
+        } else {
+            let before = Dictionary(opened.ingredients.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+            out.ingredients = ingredients.map { row in
+                guard before[row.id] == row, let fresh = now.ingredients.first(where: {
+                    $0.name == row.name && $0.quantity == row.quantity && $0.unit == row.unit && $0.selectedFoodItemId == row.selectedFoodItemId
+                }) else { return row }
+                return fresh
+            }
+        }
+        return out
     }
 }

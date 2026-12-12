@@ -25,6 +25,8 @@ import Observation
 final class HouseholdState {
     /// The model the screens draw.
     private(set) var model = HouseholdScreenModel.notInOne(device: .unknown, canMeetPeople: true)
+    /// What the recipe screens read (step 2d).
+    private(set) var recipes = HouseholdRecipeBoard()
     /// Whether ``model`` is a DEBUG test scene's fixture, which nothing real replaces.
     @ObservationIgnored private(set) var isStaged = false
     /// Whether the carrier last found another Apple Account signed in: the account's switch stays off then.
@@ -53,6 +55,8 @@ final class HouseholdState {
     @ObservationIgnored private(set) var deviceOwners: [Data: HouseholdMemberID] = [:]
     /// What the screens can do. The store sets it once (`FernletStore+HouseholdActions.swift`).
     @ObservationIgnored var actions = HouseholdActions.inert
+    /// What the recipe screens can do with the household (step 2d). The store sets it once.
+    @ObservationIgnored var recipeActions = HouseholdRecipeActions.inert
     /// The flows in progress: founding, joining and the device codes.
     @ObservationIgnored let flows = HouseholdFlows()
 
@@ -65,9 +69,23 @@ final class HouseholdState {
     /// The household this phone just joined, by name, for "You're in Maple Street" (`joined`), until read.
     private(set) var justJoined: String?
 
+    /// Whether this device knows of a household the person is or was in, once it was looked up.
+    @ObservationIgnored private var knowsOfOne: Bool?
+
     isolated deinit {
         buildTask?.cancel()
     }
+
+    /// Whether this device knows of a household, as `look` says: asked once, until ``mayKnowOfAnother()``.
+    func knowsOfOne(_ look: () -> Bool) -> Bool {
+        if let knowsOfOne { return knowsOfOne }
+        let found = look()
+        knowsOfOne = found
+        return found
+    }
+
+    /// A household opened, went or left copies here: it is looked up again.
+    func mayKnowOfAnother() { knowsOfOne = nil }
 
     // MARK: - Building
 
@@ -236,10 +254,28 @@ final class HouseholdState {
     // MARK: - Test scenes and forgetting
 
     /// Shows a DEBUG test scene's fixture, which nothing real replaces until ``forget()``.
-    func stage(_ fixture: HouseholdScreenModel) {
+    func stage(_ fixture: HouseholdScreenModel, recipes: HouseholdRecipeBoard = HouseholdRecipeBoard()) {
         buildTask?.cancel()
         isStaged = true
         model = fixture
+        self.recipes = recipes
+    }
+
+    /// Puts the recipes' board on the screens; one like the last changes nothing.
+    func showRecipes(_ board: HouseholdRecipeBoard) {
+        if recipes != board { recipes = board }
+    }
+
+    /// Something opened over the page of the recipe `id` (the editor of a version, the cooking cover, a report): the page, and
+    /// what it needs to finish, stay until ``letGoOfRecipe(_:)``, though the recipe may be taken out meanwhile. One at a time.
+    func holdRecipe(_ id: UUID) {
+        guard let recipe = recipes.shown[id], recipe.place == .household else { return }
+        recipes.held = HouseholdHeldRecipe(id: id, recipe: recipe)
+    }
+
+    /// What was open over the page of `id` is closed.
+    func letGoOfRecipe(_ id: UUID) {
+        if recipes.held?.id == id { recipes.held = nil }
     }
 
     /// Forgets everything: a decoy opened, or the household was wiped. The model goes back to no household,
@@ -261,6 +297,7 @@ final class HouseholdState {
         refusal = nil
         justJoined = nil
         flows.forget()
+        recipes = HouseholdRecipeBoard()
         model = .notInOne(device: model.thisDevice, canMeetPeople: model.canMeetPeople)
     }
 }

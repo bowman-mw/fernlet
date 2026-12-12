@@ -92,9 +92,9 @@ struct NearbyFriendsSettingsView: View {
             )
             heartRows
             consentRow(
-                "Recipe shares",
+                "Recipe and workout shares",
                 sprite: WorldSprites.bowlInk,
-                footnote: "Hand a recipe over in person.",
+                footnote: "Hand a recipe or a finished workout over in person.",
                 isOn: Binding(
                     get: { store.settings.allowNearbyRecipeShares },
                     set: { store.setAllowNearbyRecipeShares($0) }
@@ -104,7 +104,7 @@ struct NearbyFriendsSettingsView: View {
             consentRow(
                 "Show my name to everyone",
                 sprite: FriendsSprites.people,
-                footnote: "When it's off, only your friends see your name before you share a recipe in person.",
+                footnote: "When it's off, only your friends see your name before you share a recipe or a workout in person.",
                 isOn: Binding(
                     get: { store.settings.advertiseNameToEveryoneNearby },
                     set: { store.setAdvertiseNameToEveryoneNearby($0) }

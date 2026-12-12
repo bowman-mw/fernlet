@@ -21,4 +21,11 @@ public protocol SavedRecipeRepositoring {
     func delete(ids: [UUID]) -> Bool
     /// Removes every row (used only by a full account reset).
     func deleteAll() -> Bool
+    /// The ids the person deleted, on any of their devices: never used again (``upsert(_:)`` skips them).
+    func deletedIDs() -> Set<UUID>
+}
+
+public extension SavedRecipeRepositoring {
+    /// No marks: right for a store that keeps none.
+    func deletedIDs() -> Set<UUID> { [] }
 }

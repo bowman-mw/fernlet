@@ -133,7 +133,9 @@ and the `recipe.quic.*` tokens are `pair.quic.*`. **2026-12-01:** Fernlet pins `
 0.2.1 phones meet): `MeshNetworkManager.sessionSearchGaveUp` is public, `endedSessionState` says how a session
 ended (`MeshNetworkManager.leaveHangout()` leaves an ended one quietly), join requests expire in the package
 (`admissionRequestLifetime`), and `removeLocally(_:)` plus `barredSigningPublicKeys` drop a blocked member from
-this phone. So "that tag" is `0.2.1`.
+this phone. **2026-12-12:** Fernlet pins `0.2.2` (no API or wire change): two phones whose tap-rendezvous link
+dropped find each other again after about 5 seconds, and a peer the pair radio lost for a moment is announced when
+it returns. So "that tag" is `0.2.2`.
 
 > **Dangling reference, do not go looking:** twenty source files and test suites in this subsystem
 > cite `Docs/Proximity-Mesh-Redesign-2026-07-10.md` for the phase numbering ("Phase 2 friend
@@ -570,10 +572,11 @@ each coordinator audit in it, converted into a `TrainerAuditEvent`.
 | Function | What It Does |
 | --- | --- |
 | `ProximityPairProfile.recipeShare(in:)` | Fernlet's recipe profile under a namespace: its recipe-share radio row (`_fernlet-recipe2._udp` / `fernlet-recipe-v1` under `.fernlet`), the TXT mode `recipe` and the audit area `recipeShare`, read off the host's own namespace. `FernletFeatureGoldenTests` 31f pins it. |
+| `ProximityPairProfile.workoutShare(in:)` / `ProximityNamespace.forWorkoutShares()` | The workout lane's profile (2026-12-12): TXT mode `workout`, audit area `workoutShare`, on a row of its own (`_fernlet-workout._udp` / `fernlet-workout-v1`), and the namespace that holds that row, Fernlet's in everything else. |
 
 ### Tap to connect (World Friends, 2026-10-31)
 
-Meeting someone new by tapping phones on Home. The privacy half is ProximityKit's (`Sources/ProximityKit/TapRendezvous/`):
+Meeting someone new by tapping phones, on Home and (since 2026-12-11) on Friends nearby. The privacy half is ProximityKit's (`Sources/ProximityKit/TapRendezvous/`):
 `ProximityTapRendezvous` (start / stop / `answer(_:)` / `withdraw()`, rotation <= 900 s, one link at a time on the pair
 radio), `TapRendezvousLink` (the order: ephemeral hello, sealed range, reveal after the local 15 cm dwell, answer, card
 after both yes) and `TapRendezvousWire` (frames, caps, the sealing channel). The mesh half is
@@ -584,11 +587,15 @@ accepts the dialer (`NetworkMeshSession.openHellos`).
   `fernlet.tap.card.v1` / `fernlet.tap.seal.v1`.
 - `TapToConnectController` / `TapToConnectPresentation` (`App/Fernlet/World/Friends/TapToConnect.swift`): the run seams'
   `apply(_:)`, the mesh door keys (kept friends + tap matches), the hand-off window, Low Power Mode, who was met by tapping.
-- `FernletStore+TapToConnect.swift`: builds the rendezvous on the store, `setHomeFrontmost(_:)`, the hand-off loop that
-  commits the matched slot (`commitManualProximity(slotID:)`).
-- `ProximityRunPolicy`'s `tapRendezvous` row and the Home discovery exception for a pending hand-off; the seams'
+- `FernletStore+TapToConnect.swift`: builds the rendezvous on the store, `setHomeFrontmost(_:)` and
+  `setFriendsNearbyFrontmost(_:)`, the hand-off loop that commits the matched slot (`commitManualProximity(slotID:)`).
+- `TapToConnectController.owesFreshSearch(in:)`: a match starts the mesh search over (`.stopJoin`, `.startJoin`). Friends
+  nearby's search is already up with its doors shut to the matched person, and the mesh radio re-offers a browsed phone
+  only a few times per search, so without this the pair might never be dialed again.
+- `ProximityRunPolicy`'s `tapRendezvous` row and the discovery exception for a pending hand-off on Home and Friends; the seams'
   `.tapRendezvous` action.
-- Home UI: `TapToConnectHome.swift` (gate, ring maths, cue, layer) and `TapToConnectViews.swift` (rings, plate,
+- UI: `TapToConnectHome.swift` (gate, ring maths, cue, the layer both pages carry), `FriendsNearbyTap` (a kept friend's
+  phone being tapped is the mesh's to link, so the plate and the question step back) and `TapToConnectViews.swift` (rings, plate,
   question sheet).
 
 ### `FernletConnections/ProximityIdentityEnvelope+PayloadType.swift`
@@ -1439,6 +1446,15 @@ run. Its own state is the diagnostics ring and the inbound queue.
 | `recordDiagnostic(_:)` | Appends a capped diagnostic line: a rendered event, or one of the receive handler's four lines. |
 | `sendState` | The public status line the share sheet shows: the session's typed `status` rendered by `sendState(for:)`. |
 | `sendState(for:)` / `statusMessage(for:)` / `diagnostic(for:)` | The renderer, at the foot of the file: where the pair session's typed status and events become English (the status line and the diagnostics the session's events add; the receive handler's four diagnostics are its own literals), the frozen sentences the share sheet renders as written. Exhaustive switches with no `default`, so a new `ProximityPairSession.Status.Failure` or `Event` case is a build error until it has its sentence. `FernletFeatureGoldenTests` 31e renders every case with distinct arguments against its frozen sentence and finds none of the forty templates in ProximityKit; 31b and 31d read them in order on each path. |
+
+### `FernletSocial/RecipeSharing/ProximityShareLane.swift`
+
+| Function | What It Does |
+| --- | --- |
+| `init(workoutsFor:makeIdentity:acceptsWorkoutPacket:)` (in the manager's file) | The manager on the workout lane, over a `WorkoutShareLaneHost` it keeps alive. |
+| `sendWorkoutShare(_:title:exerciseCount:to:)` | Hands the session `fernlet.workout.share.v1`, the signed summary `Workout share` over the exercise count, and the payload. Nothing on the recipe lane. |
+| `receiveWorkout(_:plaintext:from:)` | The workout lane's inbound rules: size gate, format, version, the app's packet check, then `admitSender(of:from:waiting:)`, which both lanes share. |
+| `sendState(for:lane:)` / `diagnostic(for:lane:)` | The renderer with the workout's own sentences where the recipe's name a recipe. |
 
 ### `FernletSocial/Wire/RecipeSharePayloads.swift`
 

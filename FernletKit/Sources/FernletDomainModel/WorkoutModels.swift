@@ -561,6 +561,9 @@ public nonisolated struct PlannedWorkout: Identifiable, Codable, Equatable {
 public nonisolated enum WorkoutPlanSource: String, Codable, CaseIterable, Identifiable {
     case user
     case coach
+    /// A workout a friend shared (2026-12-12). A build from before then parks the token and draws the
+    /// row as the person's own plan.
+    case friend
 
     public var id: String { rawValue }
 
@@ -572,6 +575,8 @@ public nonisolated enum WorkoutPlanSource: String, Codable, CaseIterable, Identi
                            comment: "Tag on a planned workout the person planned themselves")
         case .coach: String(localized: "workoutPlanSource.coach", defaultValue: "Coach", bundle: .module,
                             comment: "Tag on a planned workout that came from a coach's plan")
+        case .friend: String(localized: "workoutPlanSource.friend", defaultValue: "From a friend", bundle: .module,
+                             comment: "Tag on a planned workout a friend shared with the person")
         }
     }
 
@@ -582,6 +587,7 @@ public nonisolated enum WorkoutPlanSource: String, Codable, CaseIterable, Identi
         switch self {
         case .user: "Completed from user plan."
         case .coach: "Completed from coach plan."
+        case .friend: "Completed from a friend's workout."
         }
     }
 
@@ -592,6 +598,8 @@ public nonisolated enum WorkoutPlanSource: String, Codable, CaseIterable, Identi
                            bundle: .module, comment: "Note on a logged workout that was completed from the person's own plan")
         case .coach: String(localized: "workoutPlanSource.coach.completionNote", defaultValue: "Completed from coach plan.",
                             bundle: .module, comment: "Note on a logged workout that was completed from a coach's plan")
+        case .friend: String(localized: "workoutPlanSource.friend.completionNote", defaultValue: "Completed from a friend's workout.",
+                             bundle: .module, comment: "Note on a logged workout that was completed from one a friend shared")
         }
     }
 }

@@ -50,7 +50,7 @@ struct MealRecipeOfferTests {
     @Test func theOfferIsTheRecipeSaveWouldRead() throws {
         let kitchen = try Self.kitchen()
         #expect(kitchen.store.namedRecipePick(for: "chicken noodle soup") == nil, "no recipe saved, nothing offered")
-        kitchen.store.recipes = [kitchen.recipe("Chicken noodle soup"), kitchen.recipe("Chili")]
+        kitchen.store.setBookForTesting(recipes: [kitchen.recipe("Chicken noodle soup"), kitchen.recipe("Chili")])
 
         #expect(kitchen.store.namedRecipePick(for: "chicken noodle soup")?.recipe.name == "Chicken noodle soup")
         #expect(kitchen.store.namedRecipePick(for: "Chicken Noodle Soup ")?.recipe.name == "Chicken noodle soup")
@@ -66,7 +66,7 @@ struct MealRecipeOfferTests {
     /// meal the typed words resolve to.
     @Test func aPickedRowResolvesToItsRecipe() async throws {
         let kitchen = try Self.kitchen()
-        kitchen.store.recipes = [kitchen.recipe("Chicken and waffles")]
+        kitchen.store.setBookForTesting(recipes: [kitchen.recipe("Chicken and waffles")])
         let pick = try #require(kitchen.store.namedRecipePick(for: "2 chicken and waffles"))
 
         let picked = try #require(kitchen.store.recipeResolution(for: pick))
@@ -84,10 +84,10 @@ struct MealRecipeOfferTests {
     /// the review naming the recipe, as typing the name does.
     @Test func aTiedPickStillOpensTheReview() throws {
         let kitchen = try Self.kitchen()
-        kitchen.store.recipes = [
+        kitchen.store.setBookForTesting(recipes: [
             kitchen.recipe("Chicken and waffles", edited: 10),
             kitchen.recipe("Chicken and waffles", chickenGrams: 200, edited: 20)
-        ]
+        ])
         let pick = try #require(kitchen.store.namedRecipePick(for: "chicken and waffles"))
         #expect(pick.isTied)
         let picked = try #require(kitchen.store.recipeResolution(for: pick))

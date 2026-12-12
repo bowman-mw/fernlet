@@ -143,7 +143,7 @@ struct SavedRecipeMatchTests {
     /// food logs both.
     @Test func theRecipeNameLogsOneServing() async throws {
         let kitchen = try Self.kitchen()
-        kitchen.store.recipes = [kitchen.chickenAndWaffles()]
+        kitchen.store.setBookForTesting(recipes: [kitchen.chickenAndWaffles()])
         let serving = "\(kitchen.chicken.name) × 150 g + \(kitchen.waffles.name) × 100 g"
 
         let one = await kitchen.store.resolveMeals(from: "chicken and waffles")
@@ -165,7 +165,7 @@ struct SavedRecipeMatchTests {
     /// the person's toast, where a plain "toast" is otherwise rewritten to toasted white bread.
     @Test func aRecipeNameIsReadBeforeTheTextIsRewritten() async throws {
         let kitchen = try Self.kitchen()
-        kitchen.store.recipes = [kitchen.chickenAndWaffles("Toast")]
+        kitchen.store.setBookForTesting(recipes: [kitchen.chickenAndWaffles("Toast")])
         let toast = await kitchen.store.resolveMeals(from: "toast")
         #expect(toast.meals.first?.mealSource == .recipe)
         #expect(toast.meals.first?.name == "Toast")
@@ -178,9 +178,9 @@ struct SavedRecipeMatchTests {
     @Test(arguments: ["chicken and rice", "chicken", "waffles", "spicy chicken and waffles"])
     func oneWordOfTheNameLogsNoRecipe(typed: String) async throws {
         let kitchen = try Self.kitchen()
-        kitchen.store.recipes = [kitchen.chickenAndWaffles()]
+        kitchen.store.setBookForTesting(recipes: [kitchen.chickenAndWaffles()])
         let withRecipe = await Self.answer(typed, store: kitchen.store)
-        kitchen.store.recipes = []
+        kitchen.store.setBookForTesting(recipes: [])
         let without = await Self.answer(typed, store: kitchen.store)
         #expect(withRecipe == without, "\(typed) => \(withRecipe), and with no recipe saved => \(without)")
     }
@@ -235,18 +235,18 @@ struct SavedRecipeMatchTests {
     /// recipe with one more word in its name is another recipe and makes no tie.
     @Test func aTieOpensTheReviewNamingTheRecipe() async throws {
         let kitchen = try Self.kitchen()
-        kitchen.store.recipes = [
+        kitchen.store.setBookForTesting(recipes: [
             kitchen.chickenAndWaffles(edited: 10), kitchen.chickenAndWaffles(chickenGrams: 200, edited: 20)
-        ]
+        ])
         let tied = await kitchen.store.resolveMeals(from: "chicken and waffles")
         #expect(tied.needsReview)
         #expect(tied.confidence == .high, "the recipe is the person's own; only the choice between two is open")
         #expect(tied.tiedRecipeNames == ["Chicken and waffles"])
         #expect(tied.meals.first?.componentSnapshots.first?.quantity == 200)
 
-        kitchen.store.recipes = [
+        kitchen.store.setBookForTesting(recipes: [
             kitchen.chickenAndWaffles(edited: 10), kitchen.chickenAndWaffles("Spicy chicken and waffles", chickenGrams: 200, edited: 20)
-        ]
+        ])
         let plain = await kitchen.store.resolveMeals(from: "chicken and waffles")
         #expect(plain.needsReview == false)
         #expect(plain.tiedRecipeNames.isEmpty)

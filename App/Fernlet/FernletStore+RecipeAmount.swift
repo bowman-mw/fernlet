@@ -15,7 +15,7 @@ extension FernletStore {
         for recipe: RecipeDefinition, initial: ChosenAmount = .oneServing, mealType: MealType? = nil,
         cookedServings: Int? = nil, asksWeight: Bool = true
     ) -> HowMuchQuestion {
-        let foods = recipe.isWebImport ? [] : foodCatalog.items(forRecipe: recipe)
+        let foods = recipe.isWebImport ? [] : foods(of: recipe)
         let subject = amountSubject(of: recipe, cookedServings: cookedServings)
         return HowMuchQuestion(
             name: recipe.name,

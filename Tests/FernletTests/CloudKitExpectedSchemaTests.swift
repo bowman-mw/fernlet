@@ -41,8 +41,12 @@ struct CloudKitExpectedSchemaTests {
         let legacyRecordTypes: Legacy
     }
 
-    private static func expected() throws -> Expected {
-        let data = try Data(contentsOf: RepoRoot.url("Docs/CloudKit-Expected-Schema.json"))
+    /// The households' container's expected schema.
+    private static let householdFile = "Docs/CloudKit-Expected-Schema-Household.json"
+
+    /// Fernlet's own container's file, or the households'.
+    private static func expected(_ file: String = "Docs/CloudKit-Expected-Schema.json") throws -> Expected {
+        let data = try Data(contentsOf: RepoRoot.url(file))
         return try JSONDecoder().decode(Expected.self, from: data)
     }
 
@@ -96,10 +100,9 @@ struct CloudKitExpectedSchemaTests {
             derived[String(type.1), default: []].formUnion(chunk.matches(of: keyPattern).map { String($0.1) })
         }
         derived[HeartDropCloudTransport.recordType] = [HeartDropCloudTransport.tagField, HeartDropCloudTransport.payloadField]
-        derived[HouseholdCloudLimits.recordType] = [HouseholdCloudLimits.payloadField, HouseholdCloudLimits.photoField]
 
         let listed = expected.recordTypes.filter { $0.value.source == "handBuilt" }.mapValues { Set($0.fields.keys) }
-        #expect(derived.count == 5, "found \(derived.keys.sorted()); a new hand-built type needs a deploy")
+        #expect(derived.count == 4, "found \(derived.keys.sorted()); a new hand-built type needs a deploy")
         #expect(derived == listed, "Docs/CloudKit-Expected-Schema.json and the hand-built records disagree")
         // No other shipping file builds a record: one that did would escape the scan above.
         let builders = try Self.shippingFilesContaining("CKRecord(recordType")
@@ -113,7 +116,10 @@ struct CloudKitExpectedSchemaTests {
     /// its photo is the asset. It is read by zone changes and its zones are deleted whole, so it needs
     /// no index and the delete sweep does not name it.
     @Test func theHouseholdsRecordHasTwoFieldsAndNoIndex() throws {
-        let row = try #require(try Self.expected().recordTypes["HouseholdRow"])
+        let household = try Self.expected(Self.householdFile)
+        #expect(Set(household.recordTypes.keys) == [HouseholdCloudLimits.recordType], "its container holds households only")
+        #expect(try Self.expected().recordTypes[HouseholdCloudLimits.recordType] == nil, "never in Fernlet's own schema")
+        let row = try #require(household.recordTypes["HouseholdRow"])
         #expect(HouseholdCloudLimits.recordType == "HouseholdRow")
         #expect(row.fields.mapValues(\.type) == ["payload": "BYTES", "photo": "ASSET"])
         #expect(row.fields.values.allSatisfy { $0.indexes == nil })
@@ -154,12 +160,15 @@ struct CloudKitExpectedSchemaTests {
     }
 
     @Test func theFileNamesTheContainerAndTeamTheAppIsSignedFor() throws {
-        let expected = try Self.expected()
-        #expect(expected.container == CloudKitDataService.containerIdentifier)
+        let files = [(try Self.expected(), CloudKitDataService.containerIdentifier),
+                     (try Self.expected(Self.householdFile), HouseholdCloudKitDatabase.containerIdentifier)]
         let entitlements = try RepoRoot.source("App/Fernlet/Fernlet.entitlements")
-        #expect(entitlements.contains("<string>\(expected.container)</string>"))
         let project = try RepoRoot.source("App/Fernlet.xcodeproj/project.pbxproj")
-        #expect(project.contains("DEVELOPMENT_TEAM = \(expected.teamID);"))
+        for (expected, container) in files {
+            #expect(expected.container == container)
+            #expect(entitlements.contains("<string>\(expected.container)</string>"))
+            #expect(project.contains("DEVELOPMENT_TEAM = \(expected.teamID);"))
+        }
     }
 
     /// The names of the shipping Swift files whose text contains `needle`.

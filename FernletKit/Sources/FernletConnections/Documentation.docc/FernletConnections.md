@@ -6,7 +6,7 @@ Fernlet's connection rules on top of ProximityKit's mechanisms. Today it holds `
 
 `FernletConnections` is where Fernlet's side of the ProximityKit split lives. ProximityKit is
 a drop-in package any app can use (its own repository's since plan step A1.3, which Fernlet pins at
-exactly 0.2.1), with nothing Fernlet-specific in its API
+exactly 0.2.2), with nothing Fernlet-specific in its API
 (`Docs/Plan-FernletCoach-ProximityKit-2026-10-01.md` §3.2); owner decision O3 puts Fernlet's own
 connection types and rules in FernletKit instead, on top of ProximityKit's mechanisms. This module
 is that place.
@@ -128,10 +128,10 @@ wire tokens and the rules that hang on them, each part `.fernlet`:
   ("Hello"), its acknowledgement ("Identity acknowledged") and the session heartbeat ("Heartbeat",
   answered by "Heartbeat ack"), each with its `PayloadType` token. A title is signed into its
   envelope, so it is a wire token like the payload type: frozen English, never localized.
-- `PayloadRules.fernlet`, every `PayloadType` token (the 57 the host dispatches; any other token
-  authenticates but is parked) and the nineteen whose payload must arrive sealed (the road trip's,
+- `PayloadRules.fernlet`, every `PayloadType` token (the 58 the host dispatches; any other token
+  authenticates but is parked) and the twenty whose payload must arrive sealed (the road trip's,
   2026-11-10, the eighteenth: it carries where the car went; a household's joining messages, household
-  step 2c, the nineteenth: its hand-over carries the household's keys).
+  step 2c, the nineteenth: its hand-over carries the household's keys; a shared workout's, the twentieth).
 - `Capabilities.fernlet`, every `ProximityCapability` token in declaration order, `wire2` as the
   wire2 framing's token, and photos alone for a peer whose introduction lists no capabilities.
 - `MembershipRecordKinds.fernlet`, the four record kinds the inventory digest hashes, each the
@@ -328,6 +328,9 @@ recipe-share manager builds its pair session over it; the session checks a profi
 namespace and refuses one that is not of it, so no host's profile runs a radio on a row soundness
 never vetted. `FernletFeatureGoldenTests` 31f pins the profile, and the test target's restored
 recipe-share seam initializer builds it, as `init(store:)` does, on its host's own namespace.
+`ProximityPairProfile.workoutShare(in:)` (2026-12-12) is the workout lane's: the mode `workout` and the
+area `workoutShare` on the row `_fernlet-workout._udp` / `fernlet-workout-v1`, which only
+`ProximityNamespace.forWorkoutShares()`, the namespace with that one row changed, holds.
 
 **The envelope's typed view.** ProximityKit's `ProximityIdentityEnvelope` carries its payload token
 raw (`payloadTypeToken`, the `payloadType` key on the wire): `verify` parks a token outside its

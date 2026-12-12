@@ -531,9 +531,10 @@ struct NoTrackingBoundaryTests {
         "NSPrivacyCollectedDataTypePurposeAnalytics"
     ]
 
-    /// The one iCloud container the app may use — the user's own private Apple container. A different
-    /// identifier would mean sync had been repointed at somebody else's CloudKit container.
-    private static let allowedICloudContainers: Set<String> = ["iCloud.MBO.Fernlet"]
+    /// The two iCloud containers the app may use, both in the user's own Apple Account: Fernlet's, and the
+    /// households' (2026-12-11). A different identifier would mean sync had been repointed at somebody
+    /// else's CloudKit container.
+    private static let allowedICloudContainers: Set<String> = ["iCloud.MBO.Fernlet", "iCloud.MBO.Fernlet.Household"]
 
     // MARK: - Enforcement
 
@@ -1281,7 +1282,7 @@ struct NoTrackingBoundaryTests {
     }
 
     /// The Bonjour service types of radios that no longer exist are gone from the app's plist, and
-    /// the three live QUIC ones are still declared.
+    /// the four live QUIC ones are still declared.
     ///
     /// `NSBonjourServices` is a **public claim about what this app does on the local network** — it
     /// is what the OS shows behind the Local Network prompt and what §4c's table is written
@@ -1297,7 +1298,8 @@ struct NoTrackingBoundaryTests {
     /// F1; a DEBUG bisect launch still browsed them) and moved to ``retiredBonjourServiceTypes`` in
     /// the deletion round (2026-09-22), in the same commit that removed `MeshMultipeerSession.swift`
     /// and the plist entries — the rule this docstring had carried since the cutover, kept to the
-    /// letter. The live set is now the three QUIC types and nothing else; deleting one of those is
+    /// letter. The live set is now the QUIC types and nothing else (a fourth, `_fernlet-workout._udp`, since
+    /// finished workouts nearby, 2026-12-12); deleting one of those is
     /// exactly the silent death this cell's presence half exists to catch — no log, no observable
     /// state, no other test.
     ///
@@ -1349,13 +1351,14 @@ struct NoTrackingBoundaryTests {
         "_fernlet-friend._udp"
     ]
 
-    /// The service types that must stay declared: the three QUIC radios (mesh, presence, recipe
-    /// share), and nothing else since the deletion round. Frozen automation tokens, never display
+    /// The service types that must stay declared: the four QUIC radios (mesh, presence, recipe
+    /// share, workout share), and nothing else since the deletion round. Frozen automation tokens, never display
     /// strings.
     private static let liveBonjourServiceTypes: Set<String> = [
         "_fernlet-mesh2._udp",
         "_fernlet-near2._udp",
-        "_fernlet-recipe2._udp"
+        "_fernlet-recipe2._udp",
+        "_fernlet-workout._udp"
     ]
 
     /// Declared, but backed by no radio in this app: the coach channel's pair (plan §18 decision 4,

@@ -184,8 +184,8 @@ Three coordinated files in the `group.MBO.Fernlet` container, all written atomic
 `.completeFileProtection` and read through `NSFileCoordinator`, because two processes touch them:
 
 - ``FernletMessagesCatalogFileStore`` — `FernletMessages/MessagesCatalog.json`, the bounded,
-  privacy-filtered ``FernletMessagesCatalog`` (at most 100 recipes and 100 one-day workout plans,
-  1 MiB) that **the app publishes** after a durable save and **the extension only reads**. It is the
+  privacy-filtered ``FernletMessagesCatalog`` (at most 100 recipes and 100 workouts, at most 30
+  of them finished ones from the last two weeks, 1 MiB) that **the app publishes** after a durable save and **the extension only reads**. It is the
   extension's whole view of the user's library: ``FernletMessagesRecipePicker`` and
   ``FernletMessagesWorkoutPicker`` search and order it, and nothing here can widen access to a
   repository. Because it is the whole view, the app's publisher leaves out an item these types
@@ -262,6 +262,7 @@ coordination, not from an actor — the other writer is a different process.
 - ``FernletMessagesCatalogLimits``
 - ``FernletMessagesRecipePicker``
 - ``FernletMessagesWorkoutPicker``
+- ``FernletMessagesWorkoutDay``
 
 ### The review inboxes and hand-off link
 

@@ -195,7 +195,8 @@ other friends' tags. Finally, ``CloudKitSchemaDeploy`` is the launch-argument se
 DEBUG-only, developer-run CloudKit schema push.
 
 **A household over iCloud (household step 2b, 2026-12-03). Built, and not switched on: nothing in the app
-makes a household yet.** People who live together each have one shelf of sealed records. This module
+makes a household yet.** People who live together each have one shelf of sealed records, in a container
+of the households' own (``HouseholdCloudKitDatabase/containerIdentifier``). This module
 carries them and never opens one: it may not import `FernletHousehold` or `FernletCrypto`
 (`S3BoundaryTests`), and sees opaque names, sealed bytes, 16-byte member ids and how a shelf is reached.
 ``HouseholdCloudTransport`` conforms to `HouseholdTransporting` and `HouseholdDrawerCarrying`, the seam in

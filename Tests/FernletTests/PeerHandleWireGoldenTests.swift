@@ -18,6 +18,7 @@ import Testing
 /// input, pinned hex, failure message re-printing the actual so a *deliberate* format bump can be
 /// re-pinned by copy-paste. If one of these fails and the change was not a deliberate wire-format
 /// change, the change has left P1's scope.
+@MainActor
 @Suite(.serialized)
 struct PeerHandleWireGoldenTests {
 

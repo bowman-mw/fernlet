@@ -389,7 +389,7 @@ struct AlcoholHandMadeAndImportTests {
         let wine = AlcoholCaloriesTests.wine()
         let toast = FoodItem(name: "Toast", servingSize: 1, servingUnit: "slice", macros: Macros(protein: 3, carbs: 15, fat: 1),
                              micronutrients: Micronutrients(), category: "Test", source: .manual, tags: [])
-        store.foodItems = [wine, toast]
+        store.setBookForTesting(foodItems: [wine, toast])
         let glass = store.logBarcodeScannedFoodItem(wine, mealType: .dinner, servings: 1.48)
         let slice = store.logBarcodeScannedFoodItem(toast, mealType: .breakfast, servings: 1)
         #expect(glass.macros == Macros(protein: 0, carbs: 4, fat: 0, alcohol: 15))

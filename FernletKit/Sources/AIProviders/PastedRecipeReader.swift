@@ -135,6 +135,16 @@ public nonisolated struct PastedIngredientRow: Equatable {
     /// The line was translated before it was read, so the review quotes it under the row even when
     /// the match is confident (owner pick 3, 2026-12-02).
     public var isTranslated = false
+
+    /// Makes a row: the reader's, or one from a recipe whose foods are already known.
+    public init(input: ManualRecipeIngredientInput, match: PastedIngredientMatch, original: String,
+                isEstimatedAmount: Bool = false, isTranslated: Bool = false) {
+        self.input = input
+        self.match = match
+        self.original = original
+        self.isEstimatedAmount = isEstimatedAmount
+        self.isTranslated = isTranslated
+    }
 }
 
 /// Reads pasted recipe text and binds its ingredients. See the file header.

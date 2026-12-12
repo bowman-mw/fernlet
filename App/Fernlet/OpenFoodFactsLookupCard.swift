@@ -1,5 +1,6 @@
 import Foundation
 import AIContext
+import DiaryStore
 import FernletDomainModel
 import FernletFoundation
 
@@ -100,8 +101,7 @@ extension FernletStore {
         ) else { return nil }
         var items = foodItems
         let stored = OpenFoodFactsImport.upsert(item, into: &items)
-        foodItems = items
-        scheduleSnapshotSave()
+        notingCorrectedFoods { diary.storeFoods([stored]) }
         return stored
     }
 }

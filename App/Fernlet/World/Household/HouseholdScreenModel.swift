@@ -173,16 +173,17 @@ nonisolated enum HouseholdNotice: Equatable, Sendable {
 nonisolated struct HouseholdCounts: Equatable, Sendable {
     /// "Recipes you put in · 9": this person's recipes in the household.
     var recipesPutIn = 0
-    /// "Versions and products · 17": this person's products and hand-made foods. Recipe versions are
-    /// counted from step 2d, which brings them.
+    /// "Versions and products · 17": this person's recipe versions, products and hand-made foods.
     var productsPutIn = 0
+    /// The versions among them.
+    var versionsPutIn = 0
     /// "A copy of every recipe here · 24": every recipe in the household.
     var recipesHere = 0
     /// Changes of this person's still to go up ("3 changes are waiting").
     var changesWaiting = 0
 
     /// "Copy 15 recipes to my book": the recipes others put in.
-    var othersRecipes: Int { max(0, recipesHere - recipesPutIn) }
+    var othersRecipes: Int { max(0, recipesHere - recipesPutIn - versionsPutIn) }
 }
 
 /// Everything the approved household screens show, for one device at one moment. Built by
@@ -206,6 +207,8 @@ nonisolated struct HouseholdScreenModel: Equatable, Sendable {
     var showsDateLine = false
     /// The notices that are true now, most pressing first; the page shows ``notice``.
     var notices: [HouseholdNotice] = []
+    /// Why this person's things wait now, for the line of a recipe's own switch (step 2d); `nil` when nothing holds them.
+    var recipeWait: HouseholdRecipeWait?
     /// The numbers.
     var counts = HouseholdCounts()
     /// What this device is.
@@ -226,6 +229,12 @@ nonisolated struct HouseholdScreenModel: Equatable, Sendable {
 
     /// The one notice the page shows now.
     var notice: HouseholdNotice? { notices.first }
+
+    /// Whether the others' recipes can't be copied from this device: recipes are off on it, and it holds none, since they were
+    /// off when those arrived. What it does hold is copied whatever the switch says.
+    var othersRecipesAreNotHere: Bool {
+        parts.first { $0.part == .recipes }?.isOn == false && counts.othersRecipes == 0 && !isAlone
+    }
 
     /// Whether this person is the only one left (`alone`).
     var isAlone: Bool { standing.isIn && people.count == 1 }

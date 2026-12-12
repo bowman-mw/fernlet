@@ -33,6 +33,8 @@ enum HouseholdWipe {
         let isNoted = wantsNote ? keeper?.noteWipeAtOnce(now: tapped, knownAccount: knownAccount) ?? false : false
         let filesGone = HouseholdCloud.wipeFiles()
         let storeGone = HouseholdLocalStore.wipeOrdinaryPlaces()
+        // The copies' tags name people and the household, and outlive it on purpose: not Delete Everything.
+        let groupsGone = HouseholdCopyGroups.standard?.remove() ?? true
         if let keeper {
             Task {
                 // Asked of iCloud only where it could not be told here (no tag, no carrier). With no account
@@ -42,7 +44,7 @@ enum HouseholdWipe {
             }
         }
         FernletAuditLog.log("household.wipe.noted", context: ["atOnce": isNoted ? "true" : "false"])
-        return filesGone && storeGone
+        return filesGone && storeGone && groupsGone
     }
 
     /// Tries again what an earlier Delete Everything still owes the account. Asks iCloud nothing when

@@ -4,7 +4,7 @@
 // Settings › Household (household spec section 15): the page, titled with the household's name (or Household
 // while there is none), its sub-pages (one person, Your devices) whose Back reads Household, its two sheets (the
 // name, Leave) and its dialogs (taken out, left, removed; the keys; things gone; nobody found; a device that
-// can't meet people). DEBUG only until step 2e switches households on.
+// can't meet people). Settings lists it where `HouseholdBuild.isInSettings` says so.
 //
 // It takes the screen model and the host's closures as values and never reaches the store. It is Equatable on
 // its data so a pushed page with inline closures and its own navigation destinations never loops the stack.
@@ -68,6 +68,8 @@ struct HouseholdPage: View, Equatable {
     let companion: CompanionAppearance
     /// Whether this device needs the household's keys (`o_keys`): Fernlet was deleted and put back.
     var needsKeys = false
+    /// Whether Put in more shows: recipes are shared on this device (step 2d).
+    var putsRecipesIn = false
     /// What the buttons do.
     var handlers = HouseholdPageHandlers()
     /// What opens with the page (DEBUG test scenes).
@@ -85,7 +87,8 @@ struct HouseholdPage: View, Equatable {
 
     /// Equal on what it draws; the closures are the host's and do not count.
     static func == (lhs: HouseholdPage, rhs: HouseholdPage) -> Bool {
-        lhs.model == rhs.model && lhs.companion == rhs.companion && lhs.needsKeys == rhs.needsKeys && lhs.opening == rhs.opening
+        lhs.model == rhs.model && lhs.companion == rhs.companion && lhs.needsKeys == rhs.needsKeys
+            && lhs.putsRecipesIn == rhs.putsRecipesIn && lhs.opening == rhs.opening
     }
 
     var body: some View {
@@ -114,7 +117,7 @@ struct HouseholdPage: View, Equatable {
     @ViewBuilder
     private var content: some View {
         if model.standing.isIn {
-            HouseholdInContent(model: model, now: Date(), handlers: handlers, open: open)
+            HouseholdInContent(model: model, now: Date(), putsRecipesIn: putsRecipesIn, handlers: handlers, open: open)
         } else {
             HouseholdNoneContent(model: model, companion: companion, addThisDevice: handlers.addThisDevice)
         }

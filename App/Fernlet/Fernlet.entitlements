@@ -19,9 +19,11 @@
 	<string>NSFileProtectionCompleteUntilFirstUserAuthentication</string>
 	<key>com.apple.developer.healthkit</key>
 	<true/>
+	<!-- The second container is the households' alone (HouseholdCloudKitDatabase.containerIdentifier). -->
 	<key>com.apple.developer.icloud-container-identifiers</key>
 	<array>
 		<string>iCloud.MBO.Fernlet</string>
+		<string>iCloud.MBO.Fernlet.Household</string>
 	</array>
 	<!-- CloudDocuments and the ubiquity container below stay although the app opens no document
 	     container: the iCloud-availability check reads FileManager.ubiquityIdentityToken

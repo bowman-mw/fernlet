@@ -7,7 +7,7 @@ import Testing
 
 /// What one device's carrier and keeper remember, in memory, so a test can end the process and begin it
 /// again, or look.
-final class HouseholdMemoryCloudFiles: HouseholdCloudStateKeeping, HouseholdGoingRecordKeeping {
+nonisolated final class HouseholdMemoryCloudFiles: HouseholdCloudStateKeeping, HouseholdGoingRecordKeeping {
     private struct Held {
         var state: HouseholdCloudState?
         var going: HouseholdGoingRecord?
@@ -40,7 +40,7 @@ final class HouseholdMemoryCloudFiles: HouseholdCloudStateKeeping, HouseholdGoin
 }
 
 /// The Delete Everything records of one device, in memory.
-final class HouseholdMemoryWipes: HouseholdWipeRecordKeeping {
+nonisolated final class HouseholdMemoryWipes: HouseholdWipeRecordKeeping {
     private let held = Mutex<[HouseholdWipeRecord]>([])
 
     func load() -> [HouseholdWipeRecord] { held.withLock { $0 } }

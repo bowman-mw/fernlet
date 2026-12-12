@@ -178,10 +178,10 @@ for entry in "${TARGETS[@]}"; do
     # catalog. Requiring `<target>.build/Objects-normal/` selects the compile outputs
     # of that target and nothing else.
     #
-    # One exception, by file: the recipe card's builder and copy
+    # One exception, by file: the recipe and workout cards' builder and copy
     # (App/FernletMessagesExtension/FernletMessagesCard*.swift) are compiled into the app
-    # as well as the Messages extension, for the recipe Share screen's "Send in Messages",
-    # so the app's build emits their .stringsdata too. But the app reads that copy from the
+    # as well as the Messages extension, for "Send in Messages" on the recipe Share screen
+    # and Move's workout sheet, so the app's build emits their .stringsdata too. But the app reads that copy from the
     # EMBEDDED extension's catalog (`FernletMessagesCardCopy.catalog`), so its keys belong
     # to the extension catalog alone; harvested into the app catalog they would be dead
     # entries that a translator still translates. `-not -name` keeps them out of the app's
@@ -193,7 +193,8 @@ for entry in "${TARGETS[@]}"; do
     stringsdata=()
     while IFS= read -r line; do
         [[ -n "$line" ]] && stringsdata+=("$line")
-    done < <(find "$INTERMEDIATES" -path "*/${target}.build/Objects-normal/*" \
+    done < <(find "$INTERMEDIATES" \( -path "*/${target}.build/Objects-normal/*" \
+        -o -path "*/${target}-t.build/Objects-normal/*" \) \
         -name '*.stringsdata' -not -name "$excluded" -print 2>/dev/null | sort -u)
 
     if [[ ${#stringsdata[@]} -eq 0 ]]; then

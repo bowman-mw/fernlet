@@ -107,6 +107,10 @@ nonisolated enum ProximityRunAction: Equatable, Sendable {
     /// `ProximityRecipeShareManager.apply(_:)` with the recipe-share verdict.
     case recipeShare(ProximityRunState)
 
+    /// `ProximityRecipeShareManager.apply(_:)` on the workout-share manager, with the
+    /// recipe-share verdict: one switch and one rule for both radios.
+    case workoutShare(ProximityRunState)
+
     /// Apply the tap rendezvous's state (World Friends §1.4): `start()` or `stop()` on the rendezvous.
     case tapRendezvous(ProximityRunState)
 }
@@ -135,6 +139,9 @@ nonisolated enum ProximityRunTransition {
         /// `ProximityRecipeShareManager.isListening` — the recipe listener is up, by its own account.
         let recipeShareListening: Bool
 
+        /// The workout-share manager's `isListening`: its radio is up, by its own account.
+        let workoutShareListening: Bool
+
         /// Builds the facts.
         ///
         /// - Parameters:
@@ -143,24 +150,32 @@ nonisolated enum ProximityRunTransition {
         ///   - hasCommittedPeer: Whether a slot holds a committed fingerprint now.
         ///   - presenceListening: Whether the presence radio is up now.
         ///   - recipeShareListening: Whether the recipe listener is up now.
+        ///   - workoutShareListening: Whether the workout listener is up now.
         /// `TapToConnectController.isListening` — whether the tap rendezvous's radio is up.
         let tapRendezvousListening: Bool
 
+        /// `TapToConnectController.owesFreshSearch(in:)`: a tap just matched, and its hand-off still needs a
+        /// search that starts over.
+        let handOffOwesFreshSearch: Bool
+
         init(
             isSearching: Bool, isInSession: Bool, hasCommittedPeer: Bool,
-            presenceListening: Bool, recipeShareListening: Bool, tapRendezvousListening: Bool = false
+            presenceListening: Bool, recipeShareListening: Bool, workoutShareListening: Bool, tapRendezvousListening: Bool = false,
+            handOffOwesFreshSearch: Bool = false
         ) {
             self.isSearching = isSearching
             self.isInSession = isInSession
             self.hasCommittedPeer = hasCommittedPeer
             self.presenceListening = presenceListening
             self.recipeShareListening = recipeShareListening
+            self.workoutShareListening = workoutShareListening
             self.tapRendezvousListening = tapRendezvousListening
+            self.handOffOwesFreshSearch = handOffOwesFreshSearch
         }
     }
 
     /// The actions, in the order the executor runs them: the mesh radios first, then presence,
-    /// then recipe share. A mesh radio whose verdict did not move asks for nothing; a listener
+    /// then recipe share and workout share. A mesh radio whose verdict did not move asks for nothing; a listener
     /// asks for nothing while its own account matches its verdict, and is re-applied when it does
     /// not (``listenerNeedsReconciling(_:listening:)``).
     ///
@@ -182,6 +197,12 @@ nonisolated enum ProximityRunTransition {
         if previous?.recipeShare != verdict.recipeShare
             || listenerNeedsReconciling(verdict.recipeShare, listening: mesh.recipeShareListening) {
             actions.append(.recipeShare(verdict.recipeShare))
+        }
+        // The same verdict as recipes, reconciled on the workout radio's own account: one of the two can
+        // be down while the other is up.
+        if previous?.recipeShare != verdict.recipeShare
+            || listenerNeedsReconciling(verdict.recipeShare, listening: mesh.workoutShareListening) {
+            actions.append(.workoutShare(verdict.recipeShare))
         }
         if previous?.tapRendezvous != verdict.tapRendezvous
             || listenerNeedsReconciling(verdict.tapRendezvous, listening: mesh.tapRendezvousListening) {
@@ -222,6 +243,9 @@ nonisolated enum ProximityRunTransition {
         case .run, .foregroundOnly, .hold:
             break
         }
+        if mesh.handOffOwesFreshSearch, verdict.discovery == .foregroundOnly, !mesh.isInSession {
+            return handOffSearch(mesh)
+        }
         guard discoveryMoved else { return [] }
         switch verdict.discovery {
         case .foregroundOnly:
@@ -236,6 +260,15 @@ nonisolated enum ProximityRunTransition {
             // Never emitted for discovery (invariant 5); answered rather than trapped.
             return []
         }
+    }
+
+    /// A tap's hand-off: a search that starts over, even where one is already up (Friends nearby's own).
+    ///
+    /// That search had its doors shut to the matched person until both said yes, and ProximityKit offers a
+    /// browsed phone again only a few times per search, so a pair that stood on the page together first would
+    /// never be dialed again. Starting over gives both phones the same clean start a tap on Home has.
+    private static func handOffSearch(_ mesh: MeshFacts) -> [ProximityRunAction] {
+        (mesh.isSearching ? [.stopJoin] : []) + [.startJoin, .armDiscoveryTimeout]
     }
 
     /// A discovery edge INTO `foregroundOnly`: the three-way, guarded on `isSearching` exactly as
@@ -324,6 +357,8 @@ extension FernletStore {
                 presenceManager.apply(state)
             case .recipeShare(let state):
                 recipeShareManager.apply(state)
+            case .workoutShare(let state):
+                workoutShareManager.apply(state)
             case .tapRendezvous(let state):
                 tapToConnect.apply(state)
             }
@@ -389,9 +424,9 @@ extension PresenceManager {
 
 extension ProximityRecipeShareManager {
 
-    /// The recipe-share listener's one seam, on the same terms as ``PresenceManager/apply(_:)``.
+    /// The recipe-share and workout-share listeners' one seam, on the same terms as ``PresenceManager/apply(_:)``.
     ///
-    /// - Parameter state: The recipe-share listener's verdict.
+    /// - Parameter state: The recipe-share verdict, which both listeners run on.
     func apply(_ state: ProximityRunState) {
         switch state {
         case .run, .foregroundOnly: start()

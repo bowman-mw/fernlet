@@ -2385,23 +2385,28 @@ public nonisolated enum FoodSelectionCandidateBuilder {
 /// reads "1 medium". An additive optional key, decoded with `decodeIfPresent` and omitted when nil, so
 /// every line without it encodes byte-identically to earlier builds; an older build ignores the key
 /// and totals the grams. Nutrition never reads it.
-public nonisolated struct RecipeIngredient: Identifiable, Codable, Equatable {
+public nonisolated struct RecipeIngredient: Identifiable, Codable, Equatable, Sendable {
     public var id = UUID()
     public var foodItemId: UUID
     public var quantity: Double
     public var unit: String
     /// The household amount this grams line was chosen as, or nil (``RecipeHouseholdMeasure``).
     public var householdMeasure: RecipeHouseholdMeasure?
+    /// For a line that uses a recipe of a household the person is in (household step 2d): that recipe's name. Its
+    /// food is supplied while the household is read, and never stored, so a device outside it has only this to show.
+    /// Additive and omitted when nil, like ``householdMeasure``.
+    public var householdRecipeName: String?
 
     public init(
         id: UUID = UUID(), foodItemId: UUID, quantity: Double, unit: String,
-        householdMeasure: RecipeHouseholdMeasure? = nil
+        householdMeasure: RecipeHouseholdMeasure? = nil, householdRecipeName: String? = nil
     ) {
         self.id = id
         self.foodItemId = foodItemId
         self.quantity = quantity
         self.unit = unit
         self.householdMeasure = householdMeasure
+        self.householdRecipeName = householdRecipeName
     }
 
     public init(from decoder: Decoder) throws {
@@ -2411,6 +2416,8 @@ public nonisolated struct RecipeIngredient: Identifiable, Codable, Equatable {
         quantity = try container.decode(Double.self, forKey: .quantity)
         unit = try container.decode(String.self, forKey: .unit)
         householdMeasure = try container.decodeIfPresent(RecipeHouseholdMeasure.self, forKey: .householdMeasure)
+        let name = (try? container.decodeIfPresent(String.self, forKey: .householdRecipeName)) ?? nil
+        householdRecipeName = name.map { String($0.prefix(SharedRecipeLimits.maxNameCharacters)) }
     }
 }
 
@@ -2995,7 +3002,7 @@ extension RecipeIngredient {
 /// precomputed nutrition extracted at import time, because those ingredients can't be resolved to
 /// `foodItemId`s without ambiguity. Bundling them here keeps `RecipeDefinition` the single recipe
 /// model while preserving the original imported data losslessly.
-public nonisolated struct RecipeWebImport: Codable, Equatable {
+public nonisolated struct RecipeWebImport: Codable, Equatable, Sendable {
     public var sourceURLString: String
     public var ingredientLines: [String]
     public var macros: Macros
@@ -3102,7 +3109,7 @@ public nonisolated struct RecipeWebImport: Codable, Equatable {
 /// recipes) are additive tolerant-decoded fields with documented blob-strip landmines: an un-updated
 /// paired device re-encoding the synced blob strips them, so correctness must never depend on any of
 /// them surviving a round-trip (see the field docs below).
-public nonisolated struct RecipeDefinition: Identifiable, Codable, Equatable {
+public nonisolated struct RecipeDefinition: Identifiable, Codable, Equatable, Sendable {
     public var id = UUID()
     public var name: String
     public var servings: Int
@@ -3673,6 +3680,20 @@ public nonisolated struct ManualRecipeIngredientInput: Identifiable, Equatable {
     /// other way — the list's first row, a barcode, a loaded, pasted or imported recipe, a custom food.
     /// Not an init parameter: only the editor's pick sets it.
     public var pickedForSearch: String?
+
+    /// The saved line this row stands for, when nothing on this device answers to what it points at: a recipe of a household
+    /// the device is not in, or a food that has not arrived (household step 2d). It has no numbers to show and none to change.
+    public var keptLine: RecipeIngredient?
+
+    /// ``keptLine`` as a save writes it, with the row's amount: as long as the person put nothing else in the row. Picking a
+    /// food, typing numbers or another name makes it an ordinary row.
+    public var keptLineToSave: RecipeIngredient? {
+        guard var line = keptLine, selectedFoodItemId == nil, trimmedName == (line.householdRecipeName ?? ""),
+              protein == 0, carbs == 0, fat == 0, alcohol == 0, scannedMicronutrients == nil, barcode == nil else { return nil }
+        line.quantity = max(quantity, 0.01)
+        if !unit.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { line.unit = unit }
+        return line
+    }
 
     /// The typed grams, whole-gram rounded (``PreciseMacros/rounded``).
     public var macros: Macros {

@@ -54,7 +54,7 @@ final class ExchangeIntentService: @unchecked Sendable {
         let store = try await storeAccess.load()
         guard let recipe = recipe(in: store, id: entity.id) else { throw ExchangeIntentServiceError.notFound }
         let packet = try RecipeExchangePacket(recipe: store.sharingDefinition(for: recipe),
-                                              foodItems: store.foodCatalog.items(forRecipe: recipe),
+                                              foodItems: store.foods(of: recipe),
                                                includesNotes: includesNotes)
         let data = try packet.encodedData()
         return IntentFile(data: data, filename: ExchangeMessageFile.filename(for: recipe.name, pathExtension: ExchangeMessageFile.recipeFilenameExtension), type: .fernletRecipe)
@@ -118,7 +118,7 @@ final class ExchangeIntentService: @unchecked Sendable {
     ) async throws -> WorkoutPlanImportPreview {
         let store = try await storeAccess.load()
         let startDayKey = resolvedStartDayKey(for: packet.plan, requestedStartDate: startDate)
-        let review = store.reviewCoachPlan(packet.plan, startingOn: startDayKey)
+        let review = store.reviewCoachPlan(packet.planWithoutLineWeights, startingOn: startDayKey)
         guard review.isImportable else { throw ExchangeIntentServiceError.invalidPacket }
         let revision = calendarRevision(store: store, review: review, startDayKey: startDayKey)
         return WorkoutPlanImportPreview(packet: packet, review: review, startDayKey: startDayKey,

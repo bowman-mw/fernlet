@@ -89,8 +89,10 @@ struct RecipePartsReviewModel {
 
     /// The picture the dish keeps as its photo once it is saved.
     enum DishPhoto: Equatable {
-        /// The picture the person picked on the parts screen.
+        /// The picture the person picked on the parts screen, out of pictures of their own (no link came with them).
         case picked(Data)
+        /// A picture of a shared post or page they chose: it is the post's, so it stays on this device (step 2d).
+        case fromThePost(Data)
         /// The shared page's own picture, downloaded after the save; only when nothing was picked.
         case page(URL)
         /// No photo.
@@ -359,7 +361,9 @@ struct RecipePartsReviewModel {
 
     /// The photo the dish keeps: the person's pick, else the shared page's own picture.
     var dishPhoto: DishPhoto {
-        if let photoIndex, photoCandidates.contains(photoIndex) { return .picked(pictures[photoIndex]) }
+        if let photoIndex, photoCandidates.contains(photoIndex) {
+            return source?.url == nil ? .picked(pictures[photoIndex]) : .fromThePost(pictures[photoIndex])
+        }
         if let url = source?.imageURL { return .page(url) }
         return .noPhoto
     }
@@ -437,6 +441,10 @@ extension FernletStore {
         switch photo {
         case .picked(let data):
             if !saveRecipePhoto(data: data, for: recipeID) {
+                FernletAuditLog.log("recipe.partsReview.photoNotSaved", context: [:])
+            }
+        case .fromThePost(let data):
+            if !keepFetchedRecipePhoto(data: data, for: recipeID) {
                 FernletAuditLog.log("recipe.partsReview.photoNotSaved", context: [:])
             }
         case .page(let url):
