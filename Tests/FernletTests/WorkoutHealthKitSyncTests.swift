@@ -458,7 +458,17 @@ struct WorkoutHealthKitSyncTests {
         #expect(context.levelWrites.count == 1)
     }
 
-    /// Apple Health's sheet for the new read types shows only when HealthKit says one would appear,
+    /// A row Apple Health holds with rowing distance keeps its meters when it is imported or rebuilt.
+    @Test func aRowsDistanceIsReadFromHealthsRowingType() throws {
+        let (sync, context, _) = Self.levelSync()
+        sync.reconcileWorkouts([FakeHealthWorkoutSample(workoutActivityType: .rowing, rowingMeters: 2_000)])
+        let row = try #require(context.upsertedWorkouts.first?.workout)
+        let miles = try #require(row.distanceMiles)
+        #expect(row.activityType == .rowing)
+        #expect(abs(miles * 1_609.344 - 2_000) < 0.01)
+    }
+
+    /// Apple Health's sheet for the new types shows only when HealthKit says one would appear,
     /// and only for someone who already shares workouts.
     @Test func theNewReadTypesAreAskedForOnlyWhenHealthKitSaysASheetWouldShow() async {
         let (sync, _, service) = Self.levelSync()
@@ -491,6 +501,8 @@ private struct FakeHealthWorkoutSample: HealthWorkoutSample {
     let sourceBundleID: String?
     /// The sample's active energy, when the test gives it one.
     let activeEnergyKilocalories: Double?
+    /// The sample's rowing distance in meters, when the test gives it one.
+    let rowingMeters: Double?
 
     init(
         uuid: UUID = UUID(),
@@ -499,7 +511,8 @@ private struct FakeHealthWorkoutSample: HealthWorkoutSample {
         endDate: Date = Date(timeIntervalSince1970: 1_779_667_500),
         metadata: [String: Any]? = nil,
         sourceBundleID: String? = ownBundleIDForTests,
-        activeEnergyKilocalories: Double? = nil
+        activeEnergyKilocalories: Double? = nil,
+        rowingMeters: Double? = nil
     ) {
         self.uuid = uuid
         self.workoutActivityType = workoutActivityType
@@ -508,9 +521,13 @@ private struct FakeHealthWorkoutSample: HealthWorkoutSample {
         self.metadata = metadata
         self.sourceBundleID = sourceBundleID
         self.activeEnergyKilocalories = activeEnergyKilocalories
+        self.rowingMeters = rowingMeters
     }
 
     func sumQuantity(for type: HKQuantityType) -> HKQuantity? {
+        if type == HKQuantityType(.distanceRowing), let rowingMeters {
+            return HKQuantity(unit: .meter(), doubleValue: rowingMeters)
+        }
         guard type == HKQuantityType(.activeEnergyBurned), let activeEnergyKilocalories else { return nil }
         return HKQuantity(unit: .kilocalorie(), doubleValue: activeEnergyKilocalories)
     }

@@ -581,7 +581,26 @@
       }
     },
     "%@ grams" : {
-
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ gramos"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ gramos"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ gramos"
+          }
+        }
+      }
     },
     "%@ has begun." : {
       "comment" : "Banner line under a new silly stats stamp; the value is the silly stat's title, which just appeared for the first time",
@@ -2004,6 +2023,24 @@
             "state" : "new",
             "value" : "%1$@ · P%2$@g C%3$@g F%4$@g"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · P%2$@g C%3$@g G%4$@g"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · P%2$@g C%3$@g G%4$@g"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · P%2$@g C%3$@g G%4$@g"
+          }
         }
       }
     },
@@ -3423,6 +3460,24 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "%1$@, protein %2$@ grams, carbs %3$@ grams, fat %4$@ grams"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, proteína %2$@ gramos, carbohidratos %3$@ gramos, grasa %4$@ gramos"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, proteína %2$@ gramos, carbohidratos %3$@ gramos, grasa %4$@ gramos"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, proteína %2$@ gramos, carbohidratos %3$@ gramos, grasa %4$@ gramos"
           }
         }
       }
@@ -9355,7 +9410,26 @@
       }
     },
     "%lld× a day" : {
-
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld× al día"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld× al día"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld× al día"
+          }
+        }
+      }
     },
     "+%lld" : {
 
@@ -10342,10 +10416,48 @@
       }
     },
     "A few sips count. Log one if you like." : {
-
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unos sorbos también cuentan. Regístralos si te apetece."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unos sorbos también cuentan. Regístralos si quieres."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unos sorbos también cuentan. Regístralos si quieres."
+          }
+        }
+      }
     },
     "A few words in your journal can make a day easier to remember." : {
-
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unas palabras en tu diario pueden hacer que un día sea más fácil de recordar."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unas palabras en tu diario pueden hacer que un día sea más fácil de recordar."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unas palabras en tu diario pueden hacer que un día sea más fácil de recordar."
+          }
+        }
+      }
     },
     "A flexible mix of meals and snacks." : {
       "localizations" : {
@@ -10392,7 +10504,26 @@
       }
     },
     "A gentle check-in" : {
-
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un momento para ti"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un momento para ti"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un momento para ti"
+          }
+        }
+      }
     },
     "A gentle daily check-in reminder, only if you want one." : {
       "localizations" : {
@@ -10417,7 +10548,26 @@
       }
     },
     "A gentle night is worth looking after too." : {
-
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una noche tranquila también merece cuidado."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una noche tranquila también merece cuidado."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una noche tranquila también merece cuidado."
+          }
+        }
+      }
     },
     "A gentle note" : {
       "localizations" : {
@@ -10486,10 +10636,48 @@
       }
     },
     "A glass of water is a small, kind thing to do for yourself." : {
-
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un vaso de agua es un pequeño gesto de cariño contigo."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un vaso de agua es un pequeño gesto de cariño contigo."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un vaso de agua es un pequeño gesto de cariño contigo."
+          }
+        }
+      }
     },
     "A good rhythm" : {
-
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un buen ritmo"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un buen ritmo"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un buen ritmo"
+          }
+        }
+      }
     },
     "A grand tour has begun. A small one, so far." : {
       "comment" : "Companion line when the Wheels and Waves stamp is earned (first stretch of swimming or cycling)",
@@ -10537,7 +10725,26 @@
       }
     },
     "A line for today?" : {
-
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Una línea para hoy?"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Una línea para hoy?"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Una línea para hoy?"
+          }
+        }
+      }
     },
     "A line, not a goal: it's there to read, never to beat." : {
       "comment" : "Day calendar weight line: the weight is shown to read, never as a target to beat",
@@ -10608,10 +10815,48 @@
       }
     },
     "A minute with Fernlet, whenever suits you." : {
-
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un minuto con Fernlet, cuando te venga bien."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un minuto con Fernlet, cuando te quede bien."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un minuto con Fernlet, cuando te quede bien."
+          }
+        }
+      }
     },
     "A moment for you" : {
-
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un respiro para ti"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un respiro para ti"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un respiro para ti"
+          }
+        }
+      }
     },
     "A mood, never a number." : {
       "localizations" : {
@@ -10844,7 +11089,26 @@
       }
     },
     "A quiet hello" : {
-
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un hola tranquilo"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un hola tranquilo"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un hola tranquilo"
+          }
+        }
+      }
     },
     "A quiet minute or three with a slowly swelling circle." : {
       "localizations" : {
@@ -11055,7 +11319,26 @@
       }
     },
     "A sip, maybe?" : {
-
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Un sorbito?"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Un sorbito?"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Un sorbito?"
+          }
+        }
+      }
     },
     "A small daily care companion built around privacy, local control, and enoughness." : {
       "localizations" : {
@@ -11080,7 +11363,26 @@
       }
     },
     "A small pause" : {
-
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una pequeña pausa"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una pequeña pausa"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una pequeña pausa"
+          }
+        }
+      }
     },
     "A small record of being." : {
       "extractionState" : "stale",
@@ -11106,7 +11408,26 @@
       }
     },
     "A soft reminder" : {
-
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un recordatorio con cariño"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un recordatorio con cariño"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un recordatorio con cariño"
+          }
+        }
+      }
     },
     "A soft tap when a log lands, and a firmer one for results and timers." : {
       "localizations" : {
@@ -11340,7 +11661,26 @@
       }
     },
     "A word, a meal, a glass of water — whatever you log is enough." : {
-
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una palabra, una comida, un vaso de agua — lo que registres es suficiente."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una palabra, una comida, un vaso de agua — lo que registres es suficiente."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una palabra, una comida, un vaso de agua — lo que registres es suficiente."
+          }
+        }
+      }
     },
     "AESAN macros" : {
       "localizations" : {
@@ -14349,7 +14689,26 @@
       }
     },
     "After moving recently, a gentle evening is well earned." : {
-
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Después de moverte estos días, una noche tranquila está bien merecida."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Después de moverte estos días, una noche tranquila está bien merecida."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Después de moverte estos días, una noche tranquila está bien merecida."
+          }
+        }
+      }
     },
     "Age" : {
       "localizations" : {
@@ -14887,10 +15246,48 @@
       }
     },
     "All those meals you've logged make a gentle picture of your week." : {
-
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las comidas que has registrado van dibujando tu semana."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las comidas que registraste van dibujando tu semana."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las comidas que registraste van dibujando tu semana."
+          }
+        }
+      }
     },
     "All those small care moments add up." : {
-
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todos esos pequeños momentos de cuidado van sumando."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todos esos pequeños momentos de cuidado van sumando."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todos esos pequeños momentos de cuidado van sumando."
+          }
+        }
+      }
     },
     "All-out — nothing left in the tank." : {
       "localizations" : {
@@ -15115,7 +15512,26 @@
       }
     },
     "Already on it" : {
-
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ya lo tienes"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ya lo tienes"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ya lo tienes"
+          }
+        }
+      }
     },
     "Already sending %@ some warmth — one moment." : {
       "localizations" : {
@@ -15793,7 +16209,26 @@
       }
     },
     "Anything on your mind?" : {
-
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Algo te ronda la cabeza?"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Algo en mente?"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Algo en mente?"
+          }
+        }
+      }
     },
     "Anything to remember on the day (pace, warm-up, how you felt)" : {
       "localizations" : {
@@ -15818,7 +16253,26 @@
       }
     },
     "Anything you noticed about today is worth keeping." : {
-
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cualquier cosa que hayas notado hoy merece guardarse."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cualquier cosa que hayas notado hoy merece guardarse."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cualquier cosa que hayas notado hoy merece guardarse."
+          }
+        }
+      }
     },
     "App colors" : {
       "comment" : "App colors page title (Customize and Appearance): paper, wood and accent",
@@ -17951,7 +18405,26 @@
       }
     },
     "Body says thanks" : {
-
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu cuerpo te da las gracias"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu cuerpo te da las gracias"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu cuerpo te da las gracias"
+          }
+        }
+      }
     },
     "Body signals" : {
       "localizations" : {
@@ -18395,7 +18868,26 @@
       }
     },
     "Busy day or quiet one, a tiny check-in is plenty." : {
-
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Haya sido un día ajetreado o tranquilo, con un ratito basta."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Haya sido un día ajetreado o tranquilo, con un ratito basta."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Haya sido un día ajetreado o tranquilo, con un ratito basta."
+          }
+        }
+      }
     },
     "Buttons, switches and selected chips." : {
       "localizations" : {
@@ -20163,7 +20655,26 @@
       }
     },
     "Checking in" : {
-
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Qué tal todo?"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Cómo va todo?"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Cómo va todo?"
+          }
+        }
+      }
     },
     "Checking your workout calendar…" : {
       "localizations" : {
@@ -21249,7 +21760,26 @@
       }
     },
     "Come say hello when you have a minute." : {
-
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pásate a saludar cuando tengas un minuto."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pasa a saludar cuando tengas un minuto."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pasa a saludar cuando tengas un minuto."
+          }
+        }
+      }
     },
     "Comfortable — could hold a conversation." : {
       "localizations" : {
@@ -23881,7 +24411,26 @@
       }
     },
     "Counter" : {
-
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contador"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contador"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contador"
+          }
+        }
+      }
     },
     "Counting every sealed surface…" : {
       "localizations" : {
@@ -28124,7 +28673,26 @@
       }
     },
     "Easy does it" : {
-
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con calma"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con calma"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con calma"
+          }
+        }
+      }
     },
     "Easy for %@. Round %lld of %lld." : {
       "comment" : "VoiceOver, guided cardio: spoken as an interval's easy (recovery) part begins. %1$@ is its length in words; then the round and the rounds in all.",
@@ -31088,7 +31656,27 @@
       }
     },
     "Face" : {
-      "comment" : "Customize: the card on the Accessory page for what the companion wears on its face (glasses…), apart from the head piece"
+      "comment" : "Customize: the card on the Accessory page for what the companion wears on its face (glasses…), apart from the head piece",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cara"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cara"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cara"
+          }
+        }
+      }
     },
     "Face ID" : {
       "comment" : "Settings game feel (item 3): Settings tile value under App lock: the lock opens with Face ID. Apple's name.",
@@ -31136,7 +31724,26 @@
       }
     },
     "Face accessory color" : {
-
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Color del accesorio de la cara"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Color del accesorio de la cara"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Color del accesorio de la cara"
+          }
+        }
+      }
     },
     "Faint is fine — the air itself has a scent, if you let it." : {
       "localizations" : {
@@ -38873,13 +39480,70 @@
       }
     },
     "Hello again" : {
-
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hola de nuevo"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hola de nuevo"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hola de nuevo"
+          }
+        }
+      }
     },
     "Hello from Fernlet" : {
-
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hola de parte de Fernlet"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hola de parte de Fernlet"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hola de parte de Fernlet"
+          }
+        }
+      }
     },
     "Here when you are" : {
-
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aquí, cuando quieras"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aquí, cuando quieras"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aquí, cuando quieras"
+          }
+        }
+      }
     },
     "Hi, I'm %@. %@." : {
       "comment" : "Onboarding step 1 heading, said by the companion. Arguments: the companion's name, then the line 'Welcome to Fernlet' (its own key).",
@@ -39439,7 +40103,26 @@
       }
     },
     "How are you, really? The map is here whenever you want it." : {
-
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De verdad, ¿cómo estás? El mapa está aquí siempre que lo quieras."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De verdad, ¿cómo estás? El mapa está aquí siempre que lo quieras."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De verdad, ¿cómo estás? El mapa está aquí siempre que lo quieras."
+          }
+        }
+      }
     },
     "How did it feel?" : {
       "comment" : "Set editor: asks, after the fact, how an exercise felt; the answers are Easy, Good and Tough (optional).",
@@ -39471,7 +40154,26 @@
       }
     },
     "How did you sleep?" : {
-
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Qué tal has dormido?"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Cómo dormiste?"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Cómo dormiste?"
+          }
+        }
+      }
     },
     "How do you like to eat?" : {
       "comment" : "Onboarding step 7 (eating pattern) heading, said by the companion under its name tag.",
@@ -39519,7 +40221,26 @@
       }
     },
     "How it's logged" : {
-
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cómo se registra"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cómo se registra"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cómo se registra"
+          }
+        }
+      }
     },
     "How long have you lifted regularly?" : {
       "comment" : "Workout setup: the question that sets the person's training age, which paces how often their lifts move on. Answered with one of three durations.",
@@ -39974,7 +40695,26 @@
       }
     },
     "However today went, a small note of care still counts." : {
-
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Como haya ido el día, una pequeña nota de cuidado también cuenta."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Como haya ido el día, una pequeña nota de cuidado también cuenta."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Como haya ido el día, una pequeña nota de cuidado también cuenta."
+          }
+        }
+      }
     },
     "Hunger and thirst cues" : {
       "localizations" : {
@@ -40737,7 +41477,26 @@
       }
     },
     "If there's a glass nearby, now's a gentle time for it." : {
-
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si tienes un vaso cerca, ahora es buen momento, sin prisa."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si tienes un vaso cerca, ahora es buen momento, sin prisa."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si tienes un vaso cerca, ahora es buen momento, sin prisa."
+          }
+        }
+      }
     },
     "If things feel heavy" : {
       "localizations" : {
@@ -40806,7 +41565,26 @@
       }
     },
     "If today was a lot, a glass of water and a breath count too." : {
-
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si el día ha sido intenso, un vaso de agua y una respiración también cuentan."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si el día fue intenso, un vaso de agua y una respiración también cuentan."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si el día fue intenso, un vaso de agua y una respiración también cuentan."
+          }
+        }
+      }
     },
     "If workouts collide" : {
       "localizations" : {
@@ -40854,7 +41632,26 @@
       }
     },
     "If you remember last night, a quick sleep note helps the picture." : {
-
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si te acuerdas de anoche, una nota rápida sobre el sueño ayuda a completar la imagen."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si te acuerdas de anoche, una nota rápida sobre el sueño ayuda a completar la imagen."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si te acuerdas de anoche, una nota rápida sobre el sueño ayuda a completar la imagen."
+          }
+        }
+      }
     },
     "If you use Fernlet on another device, this reaches it the next time that device syncs — and a device you're using right then may re-add its most recent days and any custom clothing designs it still has." : {
       "localizations" : {
@@ -42279,7 +43076,26 @@
       }
     },
     "It's been a quiet few days. No catching up — just start from today." : {
-
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Han sido unos días tranquilos. No hay que ponerse al día — empieza por hoy, sin más."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fueron unos días tranquilos. No hay que ponerse al día — empieza por hoy, sin más."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fueron unos días tranquilos. No hay que ponerse al día — empieza por hoy, sin más."
+          }
+        }
+      }
     },
     "It's in Settings → Period & sensitive content whenever you want to change it." : {
       "localizations" : {
@@ -42802,7 +43618,26 @@
       }
     },
     "Just a wave" : {
-
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo un saludo"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo un saludo"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo un saludo"
+          }
+        }
+      }
     },
     "Just on this device" : {
       "localizations" : {
@@ -43709,7 +44544,26 @@
       }
     },
     "Kind to yourself" : {
-
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con cariño hacia ti"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con cariño hacia ti"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con cariño hacia ti"
+          }
+        }
+      }
     },
     "Koala Days" : {
       "comment" : "Silly stat title: sleep measured in koala days",
@@ -44924,7 +45778,26 @@
       }
     },
     "Little rituals" : {
-
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pequeños rituales"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pequeños rituales"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pequeños rituales"
+          }
+        }
+      }
     },
     "Little sounds for taps, stamps and coins. They follow your ring/silent switch." : {
       "localizations" : {
@@ -44949,7 +45822,26 @@
       }
     },
     "Little things count" : {
-
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo pequeño también cuenta"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo pequeño también cuenta"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo pequeño también cuenta"
+          }
+        }
+      }
     },
     "Live planes" : {
       "localizations" : {
@@ -46470,10 +47362,48 @@
       }
     },
     "Logging isn't a test. A rough note is still a note." : {
-
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registrar no es un examen. Una nota a medias también es una nota."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registrar no es un examen. Una nota a medias también es una nota."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registrar no es un examen. Una nota a medias también es una nota."
+          }
+        }
+      }
     },
     "Logging sleep now and then shows how your days and nights connect." : {
-
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registrar el sueño de vez en cuando muestra cómo se conectan tus días y tus noches."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registrar el sueño de vez en cuando muestra cómo se conectan tus días y tus noches."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registrar el sueño de vez en cuando muestra cómo se conectan tus días y tus noches."
+          }
+        }
+      }
     },
     "Logs a post-workout meal" : {
       "localizations" : {
@@ -48463,7 +49393,26 @@
       }
     },
     "Meals most days this week. However tonight goes is fine." : {
-
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comidas casi todos los días esta semana. Vaya como vaya esta noche, está bien."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comidas casi todos los días esta semana. Vaya como vaya esta noche, está bien."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comidas casi todos los días esta semana. Vaya como vaya esta noche, está bien."
+          }
+        }
+      }
     },
     "Meals, workouts, journal, friends" : {
       "localizations" : {
@@ -51150,10 +52099,48 @@
       }
     },
     "Nice to see you today" : {
-
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qué bien verte hoy"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qué gusto verte hoy"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qué gusto verte hoy"
+          }
+        }
+      }
     },
     "Nice work lately. Rest counts as much as the effort." : {
-
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buen trabajo estos días. El descanso cuenta tanto como el esfuerzo."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buen trabajo estos días. El descanso cuenta tanto como el esfuerzo."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buen trabajo estos días. El descanso cuenta tanto como el esfuerzo."
+          }
+        }
+      }
     },
     "Nicely cooked. Want to log %@ as a meal?" : {
       "localizations" : {
@@ -51200,7 +52187,26 @@
       }
     },
     "Nicely nourished" : {
-
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con buen alimento"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con buen alimento"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con buen alimento"
+          }
+        }
+      }
     },
     "Night" : {
       "comment" : "App colors: the default dark paper",
@@ -51988,7 +52994,26 @@
       }
     },
     "No need to be exact — a rough guess at last night's sleep is fine." : {
-
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hace falta que sea exacto — basta una idea aproximada de cuánto dormiste anoche."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hace falta que sea exacto — basta una idea aproximada de cuánto dormiste anoche."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hace falta que sea exacto — basta una idea aproximada de cuánto dormiste anoche."
+          }
+        }
+      }
     },
     "No notes" : {
       "localizations" : {
@@ -52169,7 +53194,26 @@
       }
     },
     "No pressure" : {
-
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin presión"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin presión"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin presión"
+          }
+        }
+      }
     },
     "No protection" : {
       "localizations" : {
@@ -52550,7 +53594,26 @@
       }
     },
     "No to-do list here. Just a soft spot to land." : {
-
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aquí no hay lista de tareas. Solo un lugar tranquilo donde parar un rato."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aquí no hay lista de tareas. Solo un lugar tranquilo donde parar un rato."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aquí no hay lista de tareas. Solo un lugar tranquilo donde parar un rato."
+          }
+        }
+      }
     },
     "No usable answer — Fernlet used its own logic" : {
       "localizations" : {
@@ -53566,7 +54629,26 @@
       }
     },
     "Notes to self" : {
-
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notas para ti"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notas para ti"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notas para ti"
+          }
+        }
+      }
     },
     "Nothing" : {
       "comment" : "Airports: the import skipped no rows",
@@ -53904,7 +54986,26 @@
       }
     },
     "Nothing to prove" : {
-
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nada que demostrar"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nada que demostrar"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nada que demostrar"
+          }
+        }
+      }
     },
     "Nothing to read here" : {
       "localizations" : {
@@ -53951,7 +55052,26 @@
       }
     },
     "Nothing was missed. Today is a fresh page." : {
-
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No te has perdido nada. Hoy es una página en blanco."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No te perdiste de nada. Hoy es una página en blanco."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No te perdiste de nada. Hoy es una página en blanco."
+          }
+        }
+      }
     },
     "Nothing yet. Describe a meal when you are ready." : {
       "localizations" : {
@@ -54924,7 +56044,26 @@
       }
     },
     "One line about today is a lovely thing to look back on." : {
-
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una línea sobre hoy es algo bonito que releer más adelante."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una línea sobre hoy es algo bonito para releer después."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una línea sobre hoy es algo bonito para releer después."
+          }
+        }
+      }
     },
     "One of the ingredients in “%@” is missing. Open that recipe, check its ingredients, then pick it again." : {
       "localizations" : {
@@ -55015,7 +56154,26 @@
       }
     },
     "One sentence" : {
-
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una frase"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una frase"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una frase"
+          }
+        }
+      }
     },
     "One serving: %@" : {
       "localizations" : {
@@ -55107,7 +56265,26 @@
       }
     },
     "One small thing" : {
-
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una cosa pequeña"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una cosa pequeña"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una cosa pequeña"
+          }
+        }
+      }
     },
     "One space saved." : {
       "localizations" : {
@@ -55841,7 +57018,26 @@
       }
     },
     "Open up when you like — there's no wrong time." : {
-
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre la app cuando te apetezca — no hay mal momento."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre la app cuando gustes — no hay mal momento."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre la app cuando gustes — no hay mal momento."
+          }
+        }
+      }
     },
     "Opening Night" : {
       "comment" : "Silly stats stamp name, earned when Dream Cinema (dream sleep) first appears",
@@ -58899,7 +60095,26 @@
       }
     },
     "Pick one easy thing to log, or just open the app and look around." : {
-
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige algo fácil para registrar, o simplemente abre la app y echa un vistazo."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige algo fácil para registrar, o simplemente abre la app y echa un vistazo."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige algo fácil para registrar, o simplemente abre la app y echa un vistazo."
+          }
+        }
+      }
     },
     "Pick recipes, then share the combined list to Notes." : {
       "localizations" : {
@@ -61331,7 +62546,26 @@
       }
     },
     "Quiet days happen. Your companion's just glad you're around." : {
-
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hay días tranquilos, y no pasa nada. Tu compañero se alegra de que estés por aquí."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hay días tranquilos, y no pasa nada. Tu compañero se alegra de que estés por aquí."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hay días tranquilos, y no pasa nada. Tu compañero se alegra de que estés por aquí."
+          }
+        }
+      }
     },
     "REM sleep from Apple Health, in two-hour films." : {
       "comment" : "Silly stat: how dream films are counted",
@@ -65887,10 +67121,48 @@
       }
     },
     "Rest is part of it" : {
-
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Descansar también es parte"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Descansar también es parte"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Descansar también es parte"
+          }
+        }
+      }
     },
     "Rest matters" : {
-
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El descanso importa"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El descanso importa"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El descanso importa"
+          }
+        }
+      }
     },
     "Rest next" : {
       "localizations" : {
@@ -66704,7 +67976,26 @@
       }
     },
     "Room for a note?" : {
-
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Un hueco para una nota?"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Espacio para una nota?"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Espacio para una nota?"
+          }
+        }
+      }
     },
     "Rough estimate" : {
       "localizations" : {
@@ -66838,7 +68129,26 @@
       }
     },
     "Routine, gently" : {
-
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La rutina, con calma"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La rutina, con calma"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La rutina, con calma"
+          }
+        }
+      }
     },
     "Row" : {
       "localizations" : {
@@ -72323,7 +73633,26 @@
       }
     },
     "Sleep, softly" : {
-
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El sueño, con calma"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El sueño, con calma"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El sueño, con calma"
+          }
+        }
+      }
     },
     "Sleepy" : {
       "localizations" : {
@@ -72957,7 +74286,26 @@
       }
     },
     "Something to drink" : {
-
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Algo de beber"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Algo para beber"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Algo para beber"
+          }
+        }
+      }
     },
     "Something went wrong on this iPhone, so nothing was changed. Try again." : {
       "localizations" : {
@@ -74375,7 +75723,26 @@
       }
     },
     "Steady and kind" : {
-
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con calma y cariño"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con calma y cariño"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con calma y cariño"
+          }
+        }
+      }
     },
     "Steady pace for %@." : {
       "comment" : "VoiceOver, guided cardio: spoken as a steady-state segment begins. %@ is its length in words.",
@@ -74630,7 +75997,26 @@
       }
     },
     "Still here for you" : {
-
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seguimos aquí para ti"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seguimos aquí para ti"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seguimos aquí para ti"
+          }
+        }
+      }
     },
     "Still to come" : {
       "comment" : "Day calendar week list: a day that has not happened yet",
@@ -75911,7 +77297,26 @@
       }
     },
     "Take a breath. If you'd like, jot down one thing from today." : {
-
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Respira. Si te apetece, anota algo de hoy."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Respira. Si quieres, anota algo de hoy."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Respira. Si quieres, anota algo de hoy."
+          }
+        }
+      }
     },
     "Take a photo" : {
       "localizations" : {
@@ -76053,7 +77458,26 @@
       }
     },
     "Taking care of you" : {
-
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuidando de ti"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuidando de ti"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuidando de ti"
+          }
+        }
+      }
     },
     "Tap a day for its details. Hold a day to mark its week as a deload week." : {
       "comment" : "Day calendar: how to open a day and how to mark a deload week (a planned lighter training week)",
@@ -76569,13 +77993,70 @@
       }
     },
     "Thanks for looking after your meals lately." : {
-
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gracias por cuidar tus comidas estos días."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gracias por cuidar tus comidas estos días."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gracias por cuidar tus comidas estos días."
+          }
+        }
+      }
     },
     "Thanks for looking after yourself this week." : {
-
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gracias por cuidarte esta semana."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gracias por cuidarte esta semana."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gracias por cuidarte esta semana."
+          }
+        }
+      }
     },
     "Thanks for today" : {
-
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gracias por hoy"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gracias por hoy"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gracias por hoy"
+          }
+        }
+      }
     },
     "Thanks — Fernlet will adjust from here." : {
       "localizations" : {
@@ -79956,7 +81437,26 @@
       }
     },
     "Thirsty day?" : {
-
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Día de sed?"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Día de sed?"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Día de sed?"
+          }
+        }
+      }
     },
     "This came from Health — manage it in the Health app." : {
       "localizations" : {
@@ -81960,7 +83460,26 @@
       }
     },
     "Time for you" : {
-
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tiempo para ti"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tiempo para ti"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tiempo para ti"
+          }
+        }
+      }
     },
     "Time of day" : {
       "localizations" : {
@@ -82104,7 +83623,26 @@
       }
     },
     "Times a day" : {
-
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veces al día"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veces al día"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veces al día"
+          }
+        }
+      }
     },
     "Times and counts only. No place is ever written here." : {
       "localizations" : {
@@ -82603,7 +84141,26 @@
       }
     },
     "Today, gently" : {
-
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoy, con calma"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoy, con calma"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoy, con calma"
+          }
+        }
+      }
     },
     "Together, and just you." : {
       "localizations" : {
@@ -82651,7 +84208,26 @@
       }
     },
     "Toggle" : {
-
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Casilla"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Casilla"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Casilla"
+          }
+        }
+      }
     },
     "Tonight" : {
       "localizations" : {
@@ -86432,7 +88008,26 @@
       }
     },
     "Water break" : {
-
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pausa para el agua"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pausa para el agua"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pausa para el agua"
+          }
+        }
+      }
     },
     "Water today" : {
       "localizations" : {
@@ -86503,10 +88098,48 @@
       }
     },
     "Water, rest, a kind moment — any of them is worth a tap." : {
-
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agua, descanso, un gesto amable — cualquiera merece un toque."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agua, descanso, un gesto amable — cualquiera merece un toque."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agua, descanso, un gesto amable — cualquiera merece un toque."
+          }
+        }
+      }
     },
     "Water, tea, whatever suits — a little goes a long way." : {
-
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agua, té, lo que te apetezca — un poco ya ayuda mucho."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agua, té, lo que se te antoje — un poco ya ayuda mucho."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agua, té, lo que se te antoje — un poco ya ayuda mucho."
+          }
+        }
+      }
     },
     "We found the backup key from your other device. To keep your encrypted backups in sync across devices, this device can switch to it. Backups made only on this device may need to be re-uploaded." : {
       "localizations" : {
@@ -86553,7 +88186,26 @@
       }
     },
     "We kept your spot" : {
-
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Te hemos guardado el sitio"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Te guardamos el lugar"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Te guardamos el lugar"
+          }
+        }
+      }
     },
     "We'll walk through it together — one set at a time, with a gentle rest timer between. Go at a pace that feels good." : {
       "localizations" : {
@@ -86981,7 +88633,26 @@
       }
     },
     "Welcome back, anytime" : {
-
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vuelve cuando quieras"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vuelve cuando quieras"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vuelve cuando quieras"
+          }
+        }
+      }
     },
     "Welcome to Fernlet" : {
       "localizations" : {
@@ -87452,7 +89123,26 @@
       }
     },
     "What was one small moment from today?" : {
-
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Qué pequeño momento te llevas de hoy?"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Qué pequeño momento te llevas de hoy?"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Qué pequeño momento te llevas de hoy?"
+          }
+        }
+      }
     },
     "What was said" : {
       "localizations" : {
@@ -87565,10 +89255,48 @@
       }
     },
     "Whatever today asked of you, you can set it down for a minute." : {
-
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todo lo que te ha pedido el día puede esperar un minuto."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todo lo que te pidió el día puede esperar un minuto."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todo lo que te pidió el día puede esperar un minuto."
+          }
+        }
+      }
     },
     "Whatever you added today is safely kept." : {
-
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo que has añadido hoy está bien guardado."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo que agregaste hoy está bien guardado."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo que agregaste hoy está bien guardado."
+          }
+        }
+      }
     },
     "Wheels and Waves" : {
       "comment" : "Silly stats stamp name, earned when Grand Tours (swims and rides) first appears",
@@ -87860,7 +89588,26 @@
       }
     },
     "Whenever you're ready, one small thing is a fine place to start." : {
-
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuando quieras, una cosa pequeña es un buen comienzo."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuando quieras, una cosa pequeña es un buen comienzo."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuando quieras, una cosa pequeña es un buen comienzo."
+          }
+        }
+      }
     },
     "Where this recipe came from" : {
       "localizations" : {
@@ -88172,7 +89919,26 @@
       }
     },
     "Winding down soon?" : {
-
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Bajando el ritmo?"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Bajando el ritmo?"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Bajando el ritmo?"
+          }
+        }
+      }
     },
     "Window: %@ → %@" : {
       "localizations" : {
@@ -89714,7 +91480,26 @@
       }
     },
     "You don't have to catch anything up. Today is enough." : {
-
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No tienes que ponerte al día con nada. Con hoy basta."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No tienes que ponerte al día con nada. Con hoy basta."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No tienes que ponerte al día con nada. Con hoy basta."
+          }
+        }
+      }
     },
     "You don't need to verify to delete what Fernlet has stored. This works for the entries Fernlet keeps encrypted too." : {
       "localizations" : {
@@ -89901,7 +91686,26 @@
       }
     },
     "You logged something today. That's plenty; rest easy." : {
-
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoy has registrado algo. Con eso basta; descansa."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoy registraste algo. Con eso basta; descansa."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoy registraste algo. Con eso basta; descansa."
+          }
+        }
+      }
     },
     "You marked yourself unwell — this can wait for another day. Rest counts too." : {
       "localizations" : {
@@ -89970,7 +91774,26 @@
       }
     },
     "You moved this week. A stretch or some water would be lovely." : {
-
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta semana te has movido. Un estiramiento o un poco de agua te vendrían genial."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta semana te moviste. Un estiramiento o un poco de agua te caerían muy bien."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta semana te moviste. Un estiramiento o un poco de agua te caerían muy bien."
+          }
+        }
+      }
     },
     "You saved %lld of %lld recipes. Keep what's saved, or remove it?" : {
       "localizations" : {
@@ -90551,16 +92374,92 @@
       }
     },
     "You've already checked in — this is just a hello." : {
-
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ya has pasado por aquí — esto es solo un saludo."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ya pasaste por aquí — esto es solo un saludo."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ya pasaste por aquí — esto es solo un saludo."
+          }
+        }
+      }
     },
     "You've been here today. Nothing more needed." : {
-
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoy ya has estado aquí. No hace falta nada más."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoy ya estuviste aquí. No hace falta nada más."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoy ya estuviste aquí. No hace falta nada más."
+          }
+        }
+      }
     },
     "You've been keeping up your care routine — that matters." : {
-
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Has mantenido tu rutina de cuidado — y eso importa."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Has mantenido tu rutina de cuidado — y eso importa."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Has mantenido tu rutina de cuidado — y eso importa."
+          }
+        }
+      }
     },
     "You've been moving" : {
-
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Te has estado moviendo"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Te has estado moviendo"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Te has estado moviendo"
+          }
+        }
+      }
     },
     "You've brushed your teeth for %@. Window seat, I hope." : {
       "comment" : "Companion line about brushing teeth",
@@ -90746,7 +92645,26 @@
       }
     },
     "You've kept a lovely rhythm with meals this week." : {
-
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta semana has llevado un ritmo muy bonito con las comidas."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta semana llevaste un ritmo muy bonito con las comidas."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta semana llevaste un ritmo muy bonito con las comidas."
+          }
+        }
+      }
     },
     "You've moved %@ so far. Gently, I hope." : {
       "comment" : "Companion line about weight lifted",
@@ -91150,10 +93068,48 @@
       }
     },
     "Your body's been busy. Let today be as easy as it needs." : {
-
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu cuerpo ha trabajado mucho. Deja que hoy sea tan ligero como necesite."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu cuerpo ha trabajado mucho. Deja que hoy sea tan ligero como necesite."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu cuerpo ha trabajado mucho. Deja que hoy sea tan ligero como necesite."
+          }
+        }
+      }
     },
     "Your care tasks have been ticking along nicely." : {
-
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus tareas de cuidado van muy bien."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus tareas de cuidado van muy bien."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus tareas de cuidado van muy bien."
+          }
+        }
+      }
     },
     "Your closet is empty" : {
       "localizations" : {
@@ -91291,7 +93247,26 @@
       }
     },
     "Your companion kept your spot warm." : {
-
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu compañero te ha guardado el sitio calentito."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu compañero te guardó el lugar calientito."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu compañero te guardó el lugar calientito."
+          }
+        }
+      }
     },
     "Your companion shows how it feels — sleepy at bedtime, happy on a bright day, sad with you on a hard one." : {
       "comment" : "Settings game feel (item 3): Settings › Appearance: the short line before More (the first sentence of the full text).",
@@ -91339,7 +93314,26 @@
       }
     },
     "Your companion's waving" : {
-
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu compañero te saluda"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu compañero te saluda"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu compañero te saluda"
+          }
+        }
+      }
     },
     "Your companion, wardrobe and coins" : {
       "extractionState" : "stale",
@@ -92395,7 +94389,26 @@
       }
     },
     "Your journal is open if you'd like somewhere to put it." : {
-
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu diario está abierto si quieres un sitio donde dejarlo."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu diario está abierto si quieres un lugar donde dejarlo."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu diario está abierto si quieres un lugar donde dejarlo."
+          }
+        }
+      }
     },
     "Your journal is too large for Sealed backup." : {
       "comment" : "Privacy & Data: the journal Sealed backup is over its size bound.",
@@ -92421,7 +94434,26 @@
       }
     },
     "Your journal's been quiet. It's there if a thought wants out." : {
-
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu diario lleva unos días tranquilo. Está ahí si algún pensamiento quiere salir."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu diario lleva unos días tranquilo. Está ahí si algún pensamiento quiere salir."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu diario lleva unos días tranquilo. Está ahí si algún pensamiento quiere salir."
+          }
+        }
+      }
     },
     "Your keepsake shelf" : {
       "extractionState" : "stale",
@@ -92627,7 +94659,26 @@
       }
     },
     "Your little corner" : {
-
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu rinconcito"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu rinconcito"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu rinconcito"
+          }
+        }
+      }
     },
     "Your local data will upload to iCloud and sync to your other Fernlet devices." : {
       "localizations" : {
@@ -92696,7 +94747,26 @@
       }
     },
     "Your meals are adding up" : {
-
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus comidas van sumando"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus comidas van sumando"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus comidas van sumando"
+          }
+        }
+      }
     },
     "Your most-logged homemade recipe." : {
       "comment" : "Silly stat: how the signature dish is picked",
@@ -96930,6 +99000,24 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Not set"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin definir"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin definir"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin definir"
           }
         }
       }
@@ -123912,7 +126000,26 @@
       }
     },
     "iPhone is still downloading the Apple Intelligence model. This can take a while and usually needs Wi‑Fi, power and some free storage — check Settings › Apple Intelligence & Siri. This row changes to Ready by itself." : {
-
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El iPhone todavía está descargando el modelo de Apple Intelligence. Puede tardar un rato y suele necesitar Wi‑Fi, corriente y algo de espacio libre — compruébalo en Ajustes › Apple Intelligence y Siri. Esta fila cambiará a “Listo” por sí sola."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El iPhone todavía está descargando el modelo de Apple Intelligence. Puede tardar un rato y suele necesitar Wi‑Fi, corriente y algo de espacio libre — revísalo en Configuración › Apple Intelligence y Siri. Esta fila cambiará a “Listo” por sí sola."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El iPhone todavía está descargando el modelo de Apple Intelligence. Puede tardar un rato y suele necesitar Wi‑Fi, corriente y algo de espacio libre — revísalo en Configuración › Apple Intelligence y Siri. Esta fila cambiará a “Listo” por sí sola."
+          }
+        }
+      }
     },
     "imported" : {
       "comment" : "VoiceOver: said after an imported flight's stub",
@@ -147137,6 +149244,24 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Reminders"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recordatorios"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recordatorios"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recordatorios"
           }
         }
       }
