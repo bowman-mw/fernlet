@@ -160,6 +160,24 @@
             "state" : "new",
             "value" : "A word, a meal, a glass of water — whatever you log is enough."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Una palabra, una comida, un vaso de agua — lo que registres es suficiente."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Una palabra, una comida, un vaso de agua — lo que registres es suficiente."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Una palabra, una comida, un vaso de agua — lo que registres es suficiente."
+          }
         }
       }
     },
@@ -171,6 +189,24 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Come say hello when you have a minute. No catching up needed."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Pásate a saludar cuando tengas un minuto. No hace falta ponerse al día."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Pasa a saludar cuando tengas un minuto. No hace falta ponerse al día."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Pasa a saludar cuando tengas un minuto. No hace falta ponerse al día."
           }
         }
       }
@@ -184,6 +220,24 @@
             "state" : "new",
             "value" : "Take a breath. If you'd like, jot down one thing from today."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Respira. Si te apetece, anota algo de hoy."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Respira. Si quieres, anota algo de hoy."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Respira. Si quieres, anota algo de hoy."
+          }
         }
       }
     },
@@ -195,6 +249,24 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Busy day or quiet one, a tiny check-in is plenty."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Haya sido un día ajetreado o tranquilo, con un ratito basta."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Haya sido un día ajetreado o tranquilo, con un ratito basta."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Haya sido un día ajetreado o tranquilo, con un ratito basta."
           }
         }
       }
@@ -208,6 +280,24 @@
             "state" : "new",
             "value" : "One line about today is a lovely thing to look back on."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Una línea sobre hoy es algo bonito que releer más adelante."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Una línea sobre hoy es algo bonito para releer después."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Una línea sobre hoy es algo bonito para releer después."
+          }
         }
       }
     },
@@ -219,6 +309,24 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Water, rest, a kind moment — any of them is worth a tap."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Agua, descanso, un gesto amable — cualquiera merece un toque."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Agua, descanso, un gesto amable — cualquiera merece un toque."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Agua, descanso, un gesto amable — cualquiera merece un toque."
           }
         }
       }
@@ -262,6 +370,24 @@
             "state" : "new",
             "value" : "How's today feeling?"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "¿Cómo te sientes hoy?"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "¿Cómo te sientes hoy?"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "¿Cómo te sientes hoy?"
+          }
         }
       }
     },
@@ -273,6 +399,24 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Your companion's waving"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tu compañero te saluda"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tu compañero te saluda"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tu compañero te saluda"
           }
         }
       }
@@ -286,6 +430,24 @@
             "state" : "new",
             "value" : "A small pause"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Una pequeña pausa"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Una pequeña pausa"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Una pequeña pausa"
+          }
         }
       }
     },
@@ -297,6 +459,24 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Still here for you"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Seguimos aquí para ti"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Seguimos aquí para ti"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Seguimos aquí para ti"
           }
         }
       }
@@ -310,6 +490,24 @@
             "state" : "new",
             "value" : "Room for a note?"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "¿Un hueco para una nota?"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "¿Espacio para una nota?"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "¿Espacio para una nota?"
+          }
         }
       }
     },
@@ -321,6 +519,24 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Little things count"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Lo pequeño también cuenta"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Lo pequeño también cuenta"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Lo pequeño también cuenta"
           }
         }
       }
