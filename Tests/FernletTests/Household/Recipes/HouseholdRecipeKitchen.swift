@@ -102,6 +102,7 @@ final class SimKitchen {
         let desk = HouseholdRecipeDesk(session: session, replica: await session.replica, book: book, filing: filing,
                                        drawer: drawer, now: { [weak self] in self?.now ?? .distantPast })
         desks[label] = desk
+        await desk.settled()
     }
 
     func desk(_ label: String) -> HouseholdRecipeDesk {

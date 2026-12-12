@@ -56,6 +56,11 @@ public nonisolated struct HouseholdOwnRecipeRow: Equatable, Sendable {
 
 /// The household's recipes, as this device reads them.
 public nonisolated struct HouseholdRecipeShelf: Equatable, Sendable {
+    /// Whether the rows were read. A shelf of headers only (``init(headersOf:now:)``) says who is in and which of the
+    /// person's own recipes are there, and shows none: nothing may be taken for missing until it was read.
+    public var isRead = false
+    /// How many rows' words were read to make this shelf, those known from the last one left out: what a refresh costs.
+    private(set) var rowsRead = 0
     /// Whether this device takes part now. Everything else is empty when it does not.
     public var isIn = false
     /// Whether recipes are on for this device: off, none are shown, published, removed or asked about here.
@@ -81,18 +86,17 @@ public nonisolated struct HouseholdRecipeShelf: Equatable, Sendable {
 
     /// Reads the recipes out of `replica`. `previous` is the last shelf made: a row whose bytes did not change
     /// is not read again.
+    ///
+    /// Reading a body is work, and what is in somebody else's is theirs to choose: call it off the main actor.
     public init(_ replica: HouseholdReplica, previous: HouseholdRecipeShelf? = nil, now: Date) {
+        self.init(standingOf: replica, now: now)
+        isRead = true
         guard replica.status.isIn || replica.personIsOut else { return }
-        isIn = replica.status.isIn
-        isOn = replica.isOn(HouseholdRowKind(.recipe))
-        me = replica.me
-        currentMembers = Set(replica.roster.view.currentMembers)
-        hasAnotherOwnDevice = replica.roster.view.currentDevices(of: replica.me).count > 1
-        isSettled = replica.status == .active && !replica.wasJustSharedAgain(now: now)
         let known = Self.byDigest(previous)
         for visible in replica.visibleRows(of: .recipe) {
             // Somebody this person blocked: what they put in is not shown here, on any of the person's devices.
             if let author = visible.row.author, author != replica.me, replica.blocked.contains(author) { continue }
+            if known[visible.row.digest] == nil { rowsRead += 1 }
             guard visible.isReadable, let recipe = Self.recipe(visible.row, name: visible.name, left: visible.authorHasLeft,
                                                                me: replica.me, known: known) else {
                 unreadableCount += 1
@@ -100,6 +104,32 @@ public nonisolated struct HouseholdRecipeShelf: Equatable, Sendable {
             }
             recipes[recipe.key] = recipe
         }
+        readOwn(replica, known: known)
+    }
+
+    /// Who is in, and which of this person's own recipes are there, with no word of any recipe read: what a desk opens with.
+    init(headersOf replica: HouseholdReplica, now: Date) {
+        self.init(standingOf: replica, now: now)
+        guard replica.status.isIn || replica.personIsOut else { return }
+        for (name, row) in replica.ownRows(of: .recipe) {
+            own[row.header.item] = HouseholdOwnRecipeRow(
+                rowDigest: row.digest, isLive: row.header.state == .live,
+                isOnTheShelf: replica.holdings[replica.me]?[name]?.digest == row.digest, recipe: nil)
+        }
+    }
+
+    private init(standingOf replica: HouseholdReplica, now: Date) {
+        guard replica.status.isIn || replica.personIsOut else { return }
+        isIn = replica.status.isIn
+        isOn = replica.isOn(HouseholdRowKind(.recipe))
+        me = replica.me
+        currentMembers = Set(replica.roster.view.currentMembers)
+        hasAnotherOwnDevice = replica.roster.view.currentDevices(of: replica.me).count > 1
+        isSettled = replica.status == .active && !replica.wasJustSharedAgain(now: now)
+    }
+
+    /// Reads this person's own rows, and nobody else's: for an act made before the shelf was read.
+    mutating func readOwn(_ replica: HouseholdReplica, known: [Data: HouseholdSharedRecipe] = [:]) {
         for (name, row) in replica.ownRows(of: .recipe) {
             let isLive = row.header.state == .live
             let shown = isLive ? row : replica.lastLiveOwnRow(.recipe, item: row.header.item)
@@ -118,9 +148,19 @@ public nonisolated struct HouseholdRecipeShelf: Equatable, Sendable {
     private static func recipe(_ row: HouseholdLastingRow, name: String, left: Bool, me: HouseholdMemberID,
                                known: [Data: HouseholdSharedRecipe]) -> HouseholdSharedRecipe? {
         guard let author = row.author, row.header.isReadable else { return nil }
-        let held = known[row.digest]
-        guard let body = held?.body ?? (try? HouseholdRecipeBody(decoding: row.body)),
-              let content = held?.content ?? (try? body.content(item: row.header.item, isOwn: author == me)) else { return nil }
+        let item = row.header.item
+        let read: (body: HouseholdRecipeBody, content: HouseholdRecipeContent)
+        if let held = known[row.digest] {
+            read = (held.body, held.content)
+        } else if author == me {
+            guard let body = try? HouseholdRecipeBody(decoding: row.body), let content = try? body.content(item: item, isOwn: true) else { return nil }
+            read = (body, content)
+        } else {
+            // What this build knows, and nothing else of it: nobody changes somebody else's row, so nothing is stripped.
+            guard let theirs = HouseholdRecipeBody.readingTheirs(row.body, item: item) else { return nil }
+            read = theirs
+        }
+        let (body, content) = read
         return HouseholdSharedRecipe(
             key: HouseholdRecipeKey(author: author, item: row.header.item), recordName: name, rowDigest: row.digest,
             body: body, content: content, photoDigest: row.header.photoDigest, isMine: author == me, authorHasLeft: left,

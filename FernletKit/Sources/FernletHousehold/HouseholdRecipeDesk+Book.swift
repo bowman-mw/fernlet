@@ -52,8 +52,9 @@ extension HouseholdRecipeDesk {
     /// ANY save of theirs. A corrected food, a recipe saved or deleted inside another, and a switch turned off are acts on
     /// recipes the person did not open, and each must start from what they would have seen (rule 2). None, as a rule.
     public func bookBeforeAnySave() -> [HouseholdRecipeContent] {
+        readOwnIfNeeded()
         // R2: bounded by this person's own rows.
-        (resolver?.ownToWatch ?? []).compactMap { bookBeforeSaving($0.bookID) }
+        return (resolver?.ownToWatch ?? []).compactMap { bookBeforeSaving($0.bookID) }
     }
 
     /// Whether the book holds one of `content`'s foods of the person's own with other numbers or words.
@@ -229,7 +230,7 @@ extension HouseholdRecipeDesk {
         let replica = await session.replica
         guard let book else { return .nothing }
         let standing = replica.outStanding
-        let ids = Set(HouseholdRecipeShelf(replica, previous: shelf, now: now()).recipes.values.filter { !$0.isMine }
+        let ids = Set(await reading(replica).recipes.values.filter { !$0.isMine }
             .map { HouseholdRecipeCopies.copyID(household: replica.household, recordName: $0.recordName) })
         return HouseholdCopiesInputs(
             personIsOut: replica.personIsOut, leftHere: standing.leftHere, hadAnotherDevice: standing.hadAnotherDevice,
@@ -243,7 +244,7 @@ extension HouseholdRecipeDesk {
     public func leavingCopies() async -> HouseholdLeavingCopies {
         let replica = await session.replica
         guard replica.personIsOut else { return HouseholdLeavingCopies() }
-        shelf = HouseholdRecipeShelf(replica, previous: shelf, now: now())
+        shelf = await reading(replica)
         var out = await othersCopies(in: replica)
         for shared in shelf.ownLive {
             if let back = recipeToPutBack(shared.key.item) {

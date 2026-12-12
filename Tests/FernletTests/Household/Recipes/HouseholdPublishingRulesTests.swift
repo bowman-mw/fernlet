@@ -253,7 +253,7 @@ import Testing
         }
         // Twenty texts on, the first one is no longer among the row's sixteen; the phone, which saw it there,
         // remembers.
-        #expect(kitchen.row(id)?.body.earlierTexts.count == 16)
+        #expect(kitchen.row(id, "rae")?.body.earlierTexts.count == 16)
         kitchen.book("out").recipes[0].notes = "a note makes it look new"
         kitchen.sync("out", to: "rae")
         for _ in 0 ..< 3 {

@@ -18,6 +18,7 @@ extension HouseholdRecipeDesk {
     /// Puts recipes of the person's book in the household: the switch on one, the put-in screen's list, or a new
     /// one that starts shared. Sharing again what was taken out brings back its photo and what its body carried.
     public func share(_ ids: [UUID]) {
+        readOwnIfNeeded()
         guard shelf.isIn, let book, let resolver else { return }
         let together = Set(ids)
         // R2: bounded by the rows one shelf holds (the ledger refuses more).
@@ -42,11 +43,13 @@ extension HouseholdRecipeDesk {
 
     /// Takes a recipe out of the household, for everyone. The recipe in the book stays.
     public func stopSharing(_ id: UUID) {
+        readOwnIfNeeded()
         stopSharing(item: shelf.item(ofBook: id), bookID: id)
     }
 
     /// The same, by the item: for one the book no longer holds.
     func stopSharing(item: HouseholdItemID, bookID: UUID) {
+        readOwnIfNeeded()
         guard shelf.isIn, isSharedOrOnItsWay(item) else { return }
         let at = now()
         let startedFrom = shelf.own[item]?.rowDigest
@@ -96,6 +99,7 @@ extension HouseholdRecipeDesk {
     /// The person saved a recipe of theirs in an editor, set what it makes, or read its page again. Also an act on
     /// every shared recipe that holds a copy of it.
     public func recipeSaved(_ id: UUID) {
+        readOwnIfNeeded()
         guard shelf.isIn else { return }
         let item = shelf.item(ofBook: id)
         if isSharedOrOnItsWay(item), let content = resolver?.contentToPublish(ofBook: id) {
@@ -109,6 +113,7 @@ extension HouseholdRecipeDesk {
     /// The person corrected foods (a label scanned, a custom ingredient typed again): an act on every shared recipe
     /// that uses one of them, and on nothing else of those recipes.
     public func foodsCorrected(_ ids: Set<UUID>) {
+        readOwnIfNeeded()
         guard shelf.isIn, !ids.isEmpty else { return }
         noteRecipes(using: ids)
         noted()
@@ -119,6 +124,7 @@ extension HouseholdRecipeDesk {
     /// person is asked once on a device where recipes are on (rule 8). One that only waited to go up never does. `rewritten` are the recipes of the book its
     /// deletion changed: each got its steps.
     public func recipeDeleted(_ id: UUID, rewritten: [UUID]) {
+        readOwnIfNeeded()
         guard shelf.isIn else { return }
         let item = shelf.item(ofBook: id)
         ledger.setLink(nil, ofBook: id)
@@ -140,6 +146,7 @@ extension HouseholdRecipeDesk {
     /// this: it never replaces a photo in the household (rule 5). Noted for one that was taken out too, so that
     /// sharing it again brings the right photo.
     public func photoChanged(_ id: UUID) {
+        readOwnIfNeeded()
         let item = shelf.item(ofBook: id)
         guard shelf.isIn, shelf.own[item] != nil || ledger.waiting(for: item)?.sharing?.shares == true else { return }
         let bytes = book?.photoToShare(of: id)

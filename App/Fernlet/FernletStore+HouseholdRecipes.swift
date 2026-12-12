@@ -156,11 +156,14 @@ extension FernletStore {
     /// plain row with its name, and is counted; a dinner whose recipe was deleted is dropped. In a decoy only its name is
     /// there, and nothing says where the recipe is.
     func plannedDinners(on dateKey: String) -> [PlannedDinner] {
+        // While the household's recipes are still being read, nothing is said to be missing.
+        if let shelf = householdRecipes?.shelf, !shelf.isRead { return planReading.dinners(loadDay(for: dateKey).plannedMealEntries).filter(\.isOnThisDevice) }
         planReading.dinners(loadDay(for: dateKey).plannedMealEntries)
     }
 
     /// How many dinners planned on these days are not on this device: the shopping list says they aren't counted.
     func missingDinnerCount(on dateKeys: [String]) -> Int {
+        if let shelf = householdRecipes?.shelf, !shelf.isRead { return 0 }
         planReading.missingCount(dateKeys.flatMap { loadDay(for: $0).plannedMealEntries })
     }
 

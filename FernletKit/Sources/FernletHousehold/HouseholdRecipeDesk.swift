@@ -51,6 +51,8 @@ public final class HouseholdRecipeDesk {
     private var answers: [HouseholdItemID: HouseholdRecipeAnswer] = [:]
     /// Whether a refresh has finished since Fernlet came to the front.
     private var hasRefreshed = false
+    /// The replica the desk opened with, until its rows were read.
+    private var unread: HouseholdReplica?
     /// The words of waiting acts that were read, by name; those of acts that went are dropped with their files.
     private var wordsRead: [String: HouseholdRecipeContent] = [:]
     private var workTask: Task<Void, Never>?
@@ -70,7 +72,10 @@ public final class HouseholdRecipeDesk {
         self.startsShared = startsShared
         newRecipesStartShared = startsShared?(replica) ?? false
         ledger = .of(replica.household, filing: filing)
-        shelf = HouseholdRecipeShelf(replica, now: now())
+        // Headers only: no recipe's words are read on the main actor. The rows are read off it at once (`work`), and until
+        // then nothing shows, nothing is asked and nothing is taken for missing.
+        shelf = HouseholdRecipeShelf(headersOf: replica, now: now())
+        unread = replica
         // What was to be asked when Fernlet was last open is still to be asked: offline, too.
         work()
     }
@@ -90,6 +95,14 @@ public final class HouseholdRecipeDesk {
         guard let read = filing.part(named: name).flatMap(HouseholdActWords.read) else { return nil }
         wordsRead[name] = read
         return read
+    }
+
+    /// Reads the person's own rows now, when an act of theirs comes before the shelf was read: the act has to start from what
+    /// the household holds. Their own only, and only then.
+    func readOwnIfNeeded() {
+        guard let replica = unread else { return }
+        unread = nil
+        shelf.readOwn(replica)
     }
 
     // MARK: - When
@@ -161,7 +174,7 @@ public final class HouseholdRecipeDesk {
             ledger.look(at: shelf, book: book, now: now())
             await tidyAnswers()
         }
-        if let lookedAt = ledger.lookedAt {
+        if shelf.isRead, let lookedAt = ledger.lookedAt {
             questions = ledger.questions(shelf: shelf, deleted: book.deletedIDs, answers: answers, at: lookedAt)
         }
         save()
@@ -172,11 +185,14 @@ public final class HouseholdRecipeDesk {
         let replica = await session.replica
         if let startsShared { newRecipesStartShared = startsShared(replica) }
         if let readNames { memberNames = readNames(replica) }
-        let previous = shelf
-        let at = now()
-        shelf = await Task.detached(priority: .utility) {
-            HouseholdRecipeShelf(replica, previous: previous, now: at)
-        }.value
+        shelf = await reading(replica)
+        unread = nil
+    }
+
+    /// Reads a shelf out of `replica`, off the main actor; a row that did not change is not read again.
+    func reading(_ replica: HouseholdReplica) async -> HouseholdRecipeShelf {
+        let previous = shelf, at = now()
+        return await Task.detached(priority: .utility) { HouseholdRecipeShelf(replica, previous: previous, now: at) }.value
     }
 
     // MARK: - Carrying acts out

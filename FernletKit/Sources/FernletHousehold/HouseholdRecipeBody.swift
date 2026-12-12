@@ -47,7 +47,7 @@ public nonisolated struct HouseholdRecipeBody: Equatable, Sendable {
     private(set) var raw: [String: JSONValue]
 
     /// The top-level keys (see the head of this file).
-    enum Key: String, CaseIterable {
+    enum Key: String, CaseIterable, CodingKey {
         case recipe, foods, blocks, at, photoAt, sharedAt, earlier, original, basedOn, kept, bookID
     }
 
@@ -238,6 +238,78 @@ public nonisolated struct HouseholdRecipeBody: Equatable, Sendable {
     private func list<Value: Decodable>(_ key: Key, max: Int) -> [Value] {
         guard case .array(let entries)? = raw[key.rawValue] else { return [] }
         return entries.prefix(max).compactMap { HouseholdRecipeCoding.value($0) }
+    }
+}
+
+extension HouseholdRecipeBody {
+    /// Somebody else's body, read straight into what this build knows and bounded as it is read. A member's app can be
+    /// changed, and a row may be 64 KB of anything: what is unknown is passed over and never made into values, a list is read
+    /// no further than a recipe may go, and one entry that is no food or recipe is left out. The row itself keeps every byte.
+    static func readingTheirs(_ bytes: Data, item: HouseholdItemID) -> (body: HouseholdRecipeBody, content: HouseholdRecipeContent)? {
+        guard bytes.count <= HouseholdBounds.maxBodyBytes,
+              let read = try? HouseholdRecipeCoding.decoder().decode(HouseholdTheirRecipe.self, from: bytes) else { return nil }
+        var content = HouseholdRecipeContent(recipe: read.recipe, foods: read.foods, blocks: read.blocks)
+        content.recipe.id = item.uuid
+        guard let checked = try? HouseholdRecipeReceiving.checked(content) else { return nil }
+        var body = HouseholdRecipeBody()
+        body.raw = read.links
+        return (body, checked)
+    }
+}
+
+/// What is read of somebody else's body.
+private nonisolated struct HouseholdTheirRecipe: Decodable {
+    let recipe: RecipeDefinition
+    let foods: [FoodItem]
+    let blocks: [RecipeDefinition]
+    /// The small keys that say what it is a version of, when it was made and which recipe of their book it is.
+    let links: [String: JSONValue]
+
+    /// The original a version keeps: only its name is shown of somebody else's.
+    private struct Kept: Decodable {
+        let n: String
+    }
+
+    /// The link of a version.
+    private struct Link: Decodable {
+        let by: String
+        let item: String
+    }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: Key.self)
+        recipe = try container.decode(RecipeDefinition.self, forKey: .recipe)
+        foods = Self.list(container, .foods, max: HouseholdRecipeContent.maxFoods)
+        blocks = Self.list(container, .blocks, max: SharedRecipeLimits.maxSubRecipes)
+        var links: [String: JSONValue] = [:]
+        for key in [Key.at, .photoAt, .sharedAt] {
+            if let seconds = try? container.decodeIfPresent(Int64.self, forKey: key) { links[key.rawValue] = .integer(seconds) }
+        }
+        if let link = try? container.decodeIfPresent(Link.self, forKey: .original), link.by.utf8.count <= 64, link.item.utf8.count <= 64 {
+            links[Key.original.rawValue] = .object(["by": .string(link.by), "item": .string(link.item)])
+        }
+        if let text = try? container.decodeIfPresent(String.self, forKey: .bookID), text.utf8.count <= 64 {
+            links[Key.bookID.rawValue] = .string(text)
+        }
+        if let kept = try? container.decodeIfPresent(Kept.self, forKey: .kept) {
+            let name = String(kept.n.prefix(SharedRecipeLimits.maxNameCharacters))
+            links[Key.kept.rawValue] = .object(["n": .string(name), "s": .integer(1), "l": .array([]), "t": .string(""), "m": .string("")])
+        }
+        self.links = links
+    }
+
+    private typealias Key = HouseholdRecipeBody.Key
+
+    /// At most `max` entries of a list, each that reads.
+    private static func list<Value: Decodable>(_ container: KeyedDecodingContainer<Key>, _ key: Key, max: Int) -> [Value] {
+        guard var entries = try? container.nestedUnkeyedContainer(forKey: key) else { return [] }
+        var out: [Value] = []
+        // R2: bounded by `max`, whatever the list holds.
+        for _ in 0 ..< max {
+            guard !entries.isAtEnd, let entry = try? entries.superDecoder() else { break }
+            if let value = try? Value(from: entry) { out.append(value) }
+        }
+        return out
     }
 }
 

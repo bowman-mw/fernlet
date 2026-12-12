@@ -201,6 +201,109 @@ import Testing
         #expect(!kitchen.desk("rae").isShared(mine.id) && !kitchen.desk("rae").isShared(page.id))
     }
 
+    // MARK: - 3. What reading costs, and where
+
+    /// Forty recipes of Mike's, each padded with twenty thousand empty objects under a key nobody knows.
+    private func withPaddedRows(_ count: Int) async throws -> SimKitchen {
+        let kitchen = try await SimKitchen.make(pad: false)
+        let mike = await kitchen.house.phone("mike"), now = kitchen.now
+        for index in 0 ..< count {
+            let recipe = KitchenFixtures.recipe("Padded \(index)", [flour])
+            try await mike.session.put(.recipe, item: HouseholdItemID(uuid: recipe.id), body: try padded(recipe), photo: HouseholdPhotoEdit.none, now: now)
+        }
+        await kitchen.house.refreshAll(rounds: 3)
+        return kitchen
+    }
+
+    private func padded(_ recipe: RecipeDefinition) throws -> Data {
+        var body = HouseholdRecipeBody()
+        try body.take(HouseholdRecipeContent(recipe: recipe, foods: [flour]), at: KitchenFixtures.date)
+        var text = String(decoding: try body.encoded(), as: UTF8.self)
+        text.removeLast()
+        return Data((text + ",\"zz\":[" + Array(repeating: "{}", count: 19_000).joined(separator: ",") + "]}").utf8)
+    }
+
+    @Test func aDeskOpensWithoutReadingAnyonesRecipe() async throws {
+        let kitchen = try await withPaddedRows(6)
+        let mine = KitchenFixtures.recipe("Mine", [flour])
+        await kitchen.make("rae", mine, foods: [flour])
+        await kitchen.refresh()
+        let session = await kitchen.house.phone("rae").session, replica = await session.replica
+        let filing = HouseholdRecipeMemoryFiling()
+        let desk = HouseholdRecipeDesk(session: session, replica: replica, book: kitchen.book("rae"), filing: filing)
+        // Right after it was made, on the main actor: who is in and what is the person's, and not a word read.
+        #expect(!desk.shelf.isRead && desk.shelf.isIn && desk.shelf.rowsRead == 0)
+        #expect(desk.shelf.recipes.isEmpty && desk.shelf.own.values.allSatisfy { $0.recipe == nil })
+        #expect(desk.isShared(mine.id))
+        #expect(!desk.listing(names: [:]).isOn, "nothing of the household shows yet, and nothing is missing from it")
+        #expect(desk.questions.isEmpty)
+        await desk.settled()
+        #expect(desk.shelf.isRead && desk.shelf.recipes.count == 7)
+        // Nothing changed: nothing is read again.
+        #expect(desk.shelf.rowsRead == 7)
+        desk.householdChanged()
+        await desk.settled()
+        #expect(desk.shelf.rowsRead == 0)
+    }
+
+    /// An act made in that moment is not lost, and reads the person's own rows only.
+    @Test func anActMadeBeforeTheShelfWasReadStartsFromTheHousehold() async throws {
+        let (kitchen, id) = try await stalePad()
+        let session = await kitchen.house.phone("pad").session, replica = await session.replica
+        let filing = HouseholdRecipeMemoryFiling()
+        let desk = HouseholdRecipeDesk(session: session, replica: replica, book: kitchen.book("pad"), filing: filing, now: { kitchen.now })
+        for shown in desk.bookBeforeAnySave() { kitchen.book("pad").bring(shown) }
+        #expect(!desk.shelf.isRead && desk.shelf.recipes.isEmpty, "only the person's own were read")
+        kitchen.book("pad").write(food: correctedFlour)
+        desk.foodsCorrected([flour.id])
+        #expect(desk.ledger.waiting.count == 1)
+        desk.refreshFinished()
+        await desk.settled()
+        await kitchen.refresh(["pad"], rounds: 0)
+        _ = await session.send(now: kitchen.now)
+        await kitchen.refresh(["mike"])
+        #expect(kitchen.householdNames() == ["Better bread"])
+        #expect(kitchen.row(id)?.content.foods.first?.macros.protein == 12)
+    }
+
+    /// The work of reading a body is bounded by what a recipe may hold, whatever the bytes are.
+    @Test func whatIsUnknownInSomebodyElsesBodyIsNeverMadeIntoValues() async throws {
+        let recipe = KitchenFixtures.recipe("Padded", [flour]), item = HouseholdItemID(uuid: recipe.id)
+        let bytes = try padded(recipe)
+        let read = try #require(HouseholdRecipeBody.readingTheirs(bytes, item: item))
+        #expect(read.content.recipe.name == "Padded" && read.content.foods.map(\.name) == ["Flour"])
+        #expect(Set(read.body.raw.keys).isSubset(of: ["at", "photoAt", "sharedAt", "original", "bookID", "kept"]), "\(read.body.raw.keys)")
+        // A list is read no further than a recipe may go.
+        let many = Array(repeating: #"{"id":1}"#, count: 7_000).joined(separator: ",")
+        let food = String(decoding: try HouseholdRecipeCoding.encoder().encode(flour), as: UTF8.self)
+        let words = String(decoding: try HouseholdRecipeCoding.encoder().encode(recipe), as: UTF8.self)
+        let long = Data(#"{"recipe":\#(words),"foods":[\#(many),\#(food)]}"#.utf8)
+        #expect(long.count <= HouseholdBounds.maxBodyBytes)
+        #expect(HouseholdRecipeBody.readingTheirs(long, item: item)?.content.foods.isEmpty == true, "the food past the bound is not reached")
+        // The row keeps every byte: what a later Fernlet can read is still there.
+        let kitchen = try await withPaddedRows(1)
+        let row = try #require(await kitchen.house.phone("rae").session.replica.visibleRows(of: .recipe).first)
+        #expect(String(decoding: row.row.body, as: UTF8.self).contains("\"zz\""))
+    }
+
+    /// Both ways of reading a body say the same of it.
+    @Test func readingSomebodyElsesBodySaysWhatReadingItWholeSays() throws {
+        var recipe = KitchenFixtures.webRecipe("Soup")
+        recipe.steps = [RecipeStep(text: "Boil.", durationSeconds: 60, method: .boil)]
+        let key = HouseholdRecipeKey(author: HouseholdMemberID(firstPhone: Data(repeating: 1, count: 32)), item: HouseholdItemID(uuid: UUID()))
+        var body = HouseholdRecipeBody()
+        let content = HouseholdRecipeContent(recipe: recipe, foods: [flour], blocks: [KitchenFixtures.recipe("Stock", [flour])])
+        try body.take(content, at: KitchenFixtures.date)
+        try body.setVersion(original: key, basedOn: HouseholdTextDigest(full: content), kept: HouseholdKeptOriginal(content))
+        body.setBookID(recipe.id)
+        let item = HouseholdItemID(uuid: recipe.id)
+        let read = try #require(HouseholdRecipeBody.readingTheirs(try body.encoded(), item: item))
+        #expect(read.content == (try body.content(item: item, isOwn: false)))
+        #expect(read.body.original == key && read.body.bookID == recipe.id && read.body.actAt == body.actAt)
+        #expect(read.body.kept?.name == "Soup")
+        #expect(HouseholdRecipeBody.readingTheirs(Data("{}".utf8), item: item) == nil)
+    }
+
     // MARK: - 8. Taken out, and put in again later
 
     @Test func anOldRemovalGivesWayToALaterSharing() async throws {

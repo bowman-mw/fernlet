@@ -145,7 +145,7 @@ import Testing
         let link = try #require(desk.link(ofBook: id))
         let marks = desk.lineMarks(try #require(kitchen.book("rae").content(of: id, sharedRecipes: [])), link: link)
         #expect(marks == [.same, .insteadOf("Kidney beans"), .same])
-        #expect(kitchen.row(id)?.body.kept?.lines.map(\.name) == ["Ground turkey", "Kidney beans", "Cumin"], "kept in the row")
+        #expect(kitchen.row(id, "rae")?.body.kept?.lines.map(\.name) == ["Ground turkey", "Kidney beans", "Cumin"], "kept in the row")
 
         kitchen.book("mike").write(food: lime)
         await kitchen.save("mike", chili.id) { recipe in
@@ -170,7 +170,7 @@ import Testing
         desk.tookOriginal(id)
         await desk.settled()
         await kitchen.refresh()
-        let mine = try #require(kitchen.row(id))
+        let mine = try #require(kitchen.row(id, "rae"))
         #expect(HouseholdKeptOriginal.lines(of: mine.content).map(\.name) == ["Ground turkey", "Black beans", "Cumin", "Lime"])
         #expect(mine.content.recipe.ingredients[2].quantity == 4)
         #expect(mine.content.recipe.name == "Turkey chili, milder")

@@ -209,7 +209,7 @@ extension HouseholdRecipeDesk {
     /// person's things wait now, if they do. Everything already here stays to read and cook whatever `wait` says.
     public func listing(names: [HouseholdMemberID: String], wait: HouseholdRecipeWait? = nil) -> HouseholdRecipeListing {
         var out = HouseholdRecipeListing()
-        guard shelf.isIn, let book, let resolver else { return out }
+        guard shelf.isIn, shelf.isRead, let book, let resolver else { return out }
         out.isOn = shelf.isOn
         out.isSwitchedOffHere = !shelf.isOn
         out.newRecipesStartShared = shelf.isOn && newRecipesStartShared
