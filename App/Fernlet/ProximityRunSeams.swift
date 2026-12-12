@@ -107,8 +107,8 @@ nonisolated enum ProximityRunAction: Equatable, Sendable {
     /// `ProximityRecipeShareManager.apply(_:)` with the recipe-share verdict.
     case recipeShare(ProximityRunState)
 
-    /// `ProximityRecipeShareManager.apply(_:)` on the workout-share manager, with the
-    /// recipe-share verdict: one switch and one rule for both radios.
+    /// `ProximityRecipeShareManager.apply(_:)` on the workout-share manager, with the workout-share
+    /// verdict.
     case workoutShare(ProximityRunState)
 
     /// Apply the tap rendezvous's state (World Friends §1.4): `start()` or `stop()` on the rendezvous.
@@ -198,11 +198,9 @@ nonisolated enum ProximityRunTransition {
             || listenerNeedsReconciling(verdict.recipeShare, listening: mesh.recipeShareListening) {
             actions.append(.recipeShare(verdict.recipeShare))
         }
-        // The same verdict as recipes, reconciled on the workout radio's own account: one of the two can
-        // be down while the other is up.
-        if previous?.recipeShare != verdict.recipeShare
-            || listenerNeedsReconciling(verdict.recipeShare, listening: mesh.workoutShareListening) {
-            actions.append(.workoutShare(verdict.recipeShare))
+        if previous?.workoutShare != verdict.workoutShare
+            || listenerNeedsReconciling(verdict.workoutShare, listening: mesh.workoutShareListening) {
+            actions.append(.workoutShare(verdict.workoutShare))
         }
         if previous?.tapRendezvous != verdict.tapRendezvous
             || listenerNeedsReconciling(verdict.tapRendezvous, listening: mesh.tapRendezvousListening) {
@@ -404,6 +402,47 @@ extension FernletStore {
     }
 }
 
+// MARK: - The share sheets
+
+extension FernletStore {
+
+    /// A nearby share sheet came up on `lane`: the policy runs the lane's radio for it, unless a hard
+    /// stop (a decoy session, the age ruling, a delete-all) is in force.
+    ///
+    /// - Parameters:
+    ///   - lane: What the sheet shares.
+    ///   - earlier: The claim the same sheet took before, if it is appearing again.
+    /// - Returns: The sheet's claim on the radio, for ``nearbyShareSheetClosed(_:on:keepingRadio:)``.
+    func nearbyShareSheetOpened(on lane: ProximityShareLane, replacing earlier: UUID?) -> UUID {
+        let claim = UUID()
+        if let earlier { nearbyShareSheets[earlier] = nil }
+        nearbyShareSheets[claim] = lane
+        reapplyProximityRunPolicy()
+        return claim
+    }
+
+    /// A share sheet is done with its radio: it closed, or its sent share has had time to drain. The
+    /// radio is stopped, which ends the pairing, and the policy decides whether it comes back: for
+    /// another sheet open on the lane, or for listening. Without that second half one share left the phone
+    /// undiscoverable until the next tab or scene change (the go-dark-after-share fix).
+    ///
+    /// - Parameters:
+    ///   - claim: The claim ``nearbyShareSheetOpened(on:replacing:)`` gave; nil only for a sheet that
+    ///     never appeared.
+    ///   - lane: What the sheet shares.
+    ///   - keepingRadio: Leaves the radio to the policy alone, because a newer share is using it.
+    func nearbyShareSheetClosed(_ claim: UUID?, on lane: ProximityShareLane, keepingRadio: Bool = false) {
+        if let claim { nearbyShareSheets[claim] = nil }
+        if !keepingRadio {
+            switch lane {
+            case .recipe: executeProximityRunActions([.recipeShare(.stop)])
+            case .workout: executeProximityRunActions([.workoutShare(.stop)])
+            }
+        }
+        reapplyProximityRunPolicy()
+    }
+}
+
 // MARK: - The listeners' seams
 
 extension PresenceManager {
@@ -426,7 +465,7 @@ extension ProximityRecipeShareManager {
 
     /// The recipe-share and workout-share listeners' one seam, on the same terms as ``PresenceManager/apply(_:)``.
     ///
-    /// - Parameter state: The recipe-share verdict, which both listeners run on.
+    /// - Parameter state: The lane's verdict.
     func apply(_ state: ProximityRunState) {
         switch state {
         case .run, .foregroundOnly: start()

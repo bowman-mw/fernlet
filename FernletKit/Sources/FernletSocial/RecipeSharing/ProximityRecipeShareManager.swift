@@ -297,8 +297,9 @@ public final class ProximityRecipeShareManager: ProximityPayloadHandling {
     /// Delete-all seam (Docs/PrivacyWipeCoverage.md): the pair session's, which drops the last
     /// share's outcome and the live share's context, then clears its in-memory identity key cache;
     /// keychain rows are shared with the mesh/presence instances (idempotent).
-    /// Workouts waiting for review go too.
+    /// The recipes and workouts waiting for review go too, first, so a wipe that throws keeps neither.
     public func wipeIdentityForDeleteAll() throws {
+        pendingRecipeShares.removeAll()
         pendingWorkoutShares.removeAll()
         try pairSession.wipeIdentityForDeleteAll()
     }

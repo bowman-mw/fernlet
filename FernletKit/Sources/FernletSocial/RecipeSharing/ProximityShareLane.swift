@@ -12,7 +12,7 @@ import ProximityKit
 
 /// What one ``ProximityRecipeShareManager`` shares. A recipe manager never reads a workout and a workout
 /// manager never reads a recipe.
-public nonisolated enum ProximityShareLane: Equatable, Sendable {
+public nonisolated enum ProximityShareLane: Hashable, Sendable {
     /// Recipes: the payload `fernlet.recipe.share.v1`.
     case recipe
     /// Workouts: the payload `fernlet.workout.share.v1`, on a radio of its own.
