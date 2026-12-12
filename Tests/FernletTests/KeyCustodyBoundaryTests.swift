@@ -65,6 +65,7 @@ struct KeyCustodyBoundaryTests {
 
     // MARK: Proves every lock credential/content-key row is written WhenUnlockedThisDeviceOnly,
     // never synchronizable — through the REAL LockKeychainKey store path.
+    @MainActor
     @Test func lockKeychainRowsAreWhenUnlockedThisDeviceOnly() {
         let service = "com.fernlet.lock.test.custody.\(UUID().uuidString)"
         defer { KeychainItem.deleteAll(service: service) }

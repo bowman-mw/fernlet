@@ -65,6 +65,7 @@ struct SecureEnclaveWrapTests {
 
     /// Whether the scrypt-wrapped legacy item still exists — the discriminator of the custody
     /// state machine, read exactly the way the service reads it.
+    @MainActor
     private func scryptItemExists(service: String) -> Bool {
         KeychainItem.load(for: .wrappedContentKey, service: service) != nil
     }
