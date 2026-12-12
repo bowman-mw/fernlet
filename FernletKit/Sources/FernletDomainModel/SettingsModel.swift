@@ -216,6 +216,9 @@ public nonisolated struct FernletSettings: Codable {
     /// Whether a recipe shared nearby carries its picture, when it has one (the only route that can).
     /// Settings › Sharing, beside ``recipeShareIncludesNotes``; on by default, as before.
     public var recipeShareIncludesPicture: Bool = true
+    /// Whether sharing a finished workout includes the weights lifted: the share sheet's switch, which
+    /// stays how the person left it (owner, 2026-12-12). Off until first turned on.
+    public var workoutShareIncludesWeights: Bool = false
     /// Opt-in: broadcast/browse clothing shops with nearby friends in person (Increment 3). Default on.
     public var allowNearbyClothingShares: Bool = true
     /// Whether two phones held together on Home connect: Privacy & data's first switch, "Connect by tapping
@@ -647,6 +650,7 @@ public nonisolated struct FernletSettings: Codable {
         proximityDisplayName = try container.decodeIfPresent(String.self, forKey: .proximityDisplayName) ?? ""
         showProximityDebugTools = try container.decodeIfPresent(Bool.self, forKey: .showProximityDebugTools) ?? false
         allowNearbyRecipeShares = try container.decodeIfPresent(Bool.self, forKey: .allowNearbyRecipeShares) ?? true
+        workoutShareIncludesWeights = try container.decodeIfPresent(Bool.self, forKey: .workoutShareIncludesWeights) ?? false
         recipeShareIncludesNotes = try container.decodeIfPresent(Bool.self, forKey: .recipeShareIncludesNotes) ?? true
         recipeShareIncludesPicture = try container.decodeIfPresent(Bool.self, forKey: .recipeShareIncludesPicture) ?? true
         allowNearbyClothingShares = try container.decodeIfPresent(Bool.self, forKey: .allowNearbyClothingShares) ?? true
@@ -848,7 +852,7 @@ public nonisolated struct FernletSettings: Codable {
         case workoutPoolLength, unknownWorkoutPoolLengthToken
         case workoutFoodAware
         case bodyProfileSaved
-        case recipeShareIncludesNotes, recipeShareIncludesPicture
+        case recipeShareIncludesNotes, recipeShareIncludesPicture, workoutShareIncludesWeights
         case bodybuildingCalendar
         case allowConnectByTapping
         case memoryExtractionEnabled, tierTwoLearnFrom
@@ -955,6 +959,7 @@ public nonisolated struct FernletSettings: Codable {
         try container.encode(showProximityDebugTools, forKey: .showProximityDebugTools)
         try container.encode(allowNearbyRecipeShares, forKey: .allowNearbyRecipeShares)
         try container.encode(recipeShareIncludesNotes, forKey: .recipeShareIncludesNotes)
+        try container.encode(workoutShareIncludesWeights, forKey: .workoutShareIncludesWeights)
         try container.encode(recipeShareIncludesPicture, forKey: .recipeShareIncludesPicture)
         try container.encode(allowNearbyClothingShares, forKey: .allowNearbyClothingShares)
         try container.encode(allowConnectByTapping, forKey: .allowConnectByTapping)

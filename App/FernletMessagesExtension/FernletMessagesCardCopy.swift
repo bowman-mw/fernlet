@@ -4,7 +4,8 @@
 //
 //  The copy a sent recipe card CARRIES — its captions, its wordmark, its summary line and its three
 //  counts — split out of `FernletMessagesCopy` on 2026-09-30, when the app's recipe Share screen
-//  started composing the same card the iMessage app inserts ("Send in Messages").
+//  started composing the same card the iMessage app inserts ("Send in Messages"). The workout card's
+//  copy joined it on 2026-12-12, when Move's share sheet started composing that card too.
 //
 //  WHY A SECOND VAULT. The card is built by `FernletMessagesCard`, which both targets compile, so
 //  every string it reads must compile in both. `FernletMessagesCopy` is the extension's whole
@@ -42,8 +43,8 @@
 
 import Foundation
 
-/// The sentences and counts a Fernlet recipe card carries, shared by the iMessage app and the app's
-/// "Send in Messages" row so both mint byte-identical cards.
+/// The sentences and counts a Fernlet recipe or workout card carries, shared by the iMessage app and the
+/// app's "Send in Messages" rows so both mint byte-identical cards.
 enum FernletMessagesCardCopy {
 
     // MARK: - The one catalog
@@ -84,6 +85,34 @@ enum FernletMessagesCardCopy {
                comment: "Step count in a recipe card's subtitle, e.g. '6 steps'. Needs a plural variation per language; English also needs the one-step form.")
     }
 
+    static func workoutCount(_ count: Int) -> String {
+        String(localized: "messages.workout.sessionCount", defaultValue: "\(count) workouts", bundle: catalog,
+               comment: "Number of sessions in a shared workout plan, e.g. '3 workouts'. Needs a plural variation per language; English also needs the one-workout form.")
+    }
+
+    /// The exercises in a shared workout.
+    static func exerciseCount(_ count: Int) -> String {
+        String(localized: "messages.workout.exerciseCount", defaultValue: "\(count) exercises", bundle: catalog,
+               comment: "Number of exercises in a shared workout, e.g. '5 exercises', on the sent card, in the list and on a received card. Needs a plural variation per language; English also needs the one-exercise form.")
+    }
+
+    // MARK: - What travels with a workout
+
+    /// The workout's composer row and preview when its notes travel with it (tracker §2.6, 2026-10-18),
+    /// since World Review Batch 4 (`b4-msg-bubbles`, owner, 2026-10-24) the sent card's subcaption too,
+    /// as the recipe card already says so, and since round 6b (form answer 41) the received plan's
+    /// framed card. Never the note text itself.
+    static func workoutSubtitleWithNotes(summary: String) -> String {
+        String(localized: "messages.workout.subtitleWithNotes", defaultValue: "\(summary) · Notes included", bundle: catalog,
+               comment: "Composer subtitle, preview line and sent card subcaption for a planned workout whose own written notes travel with it, so the sender and the recipient know. %@ is the date and workout count, e.g. '2026-10-18 · 1 workout'.")
+    }
+
+    /// A finished workout's line when the sender included the weights they lifted.
+    static func workoutSubtitleWithWeights(summary: String) -> String {
+        String(localized: "messages.workout.subtitleWithWeights", defaultValue: "\(summary) · Weights included", bundle: catalog,
+               comment: "Sent card subcaption and received card line for a finished workout whose sender included the weights they lifted. %@ is the exercise count, e.g. '5 exercises'.")
+    }
+
     // MARK: - The card
 
     static func messageSummary(title: String) -> String {
@@ -121,5 +150,17 @@ enum FernletMessagesCardCopy {
     static var recipeTag: String {
         String(localized: "messages.card.tag.recipe", defaultValue: "Fernlet recipe", bundle: catalog,
                comment: "Tag DRAWN INTO the card artwork the recipient sees in the conversation, in a small framed label top left beside the pixel fern. It has room for about 30 characters; a longer translation is cut off. 'Fernlet' is the product name and must not be translated.")
+    }
+
+    /// The workout card's trailing caption when the packet names no sender.
+    static var cardPlan: String {
+        String(localized: "messages.card.plan", defaultValue: "Fernlet plan", bundle: catalog,
+               comment: "Trailing caption on a sent workout card when the sender set no display name of their own. Keep it short — Messages truncates this corner hard.")
+    }
+
+    /// The tag drawn into the workout card's pixel artwork, beside the recipe card's (``recipeTag``).
+    static var workoutTag: String {
+        String(localized: "messages.card.tag.workout", defaultValue: "Fernlet workout", bundle: catalog,
+               comment: "Workout counterpart of messages.card.tag.recipe: drawn into the card artwork in a small framed label beside the pixel fern, room for about 30 characters, and the same untranslated product name.")
     }
 }

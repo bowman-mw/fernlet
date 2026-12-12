@@ -929,6 +929,8 @@ struct PrivacyWipeCoverageTests {
                 "the key caches drop after presence's identity wipe: a throwing presence wipe now skips them")
         #expect(identity.contains("recipeShareManager.wipeIdentityForDeleteAll()"),
                 "the recipe-share identity wipe left the identity `do`: the pair session's identity cache outlives delete-all")
+        #expect(identity.contains("workoutShareManager.wipeIdentityForDeleteAll()"),
+                "the workout-share identity wipe left the identity `do`: its identity cache and waiting workouts outlive delete-all")
     }
 
     /// The rebuild hook is nil-tolerant in the funnel (an unwired TEST store must not report a

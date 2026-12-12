@@ -24,6 +24,43 @@ nonisolated extension ProximityPairProfile {
         ProximityPairProfile(auditArea: "recipeShare", radio: namespace.family.radios.pair,
                              advertisementMode: "recipe")
     }
+
+    /// Fernlet's workout-share profile (2026-12-12): the workout lane's own radio row, the TXT mode
+    /// `workout` and the audit area `workoutShare`. A pair session runs it only over a host whose
+    /// namespace is `ProximityNamespace.forWorkoutShares()`; over any other it is refused
+    /// and starts no radio. Every value is a frozen token, never localized.
+    ///
+    /// - Parameter namespace: The host's namespace, the lane's own or the one it derives from.
+    /// - Returns: The workout profile.
+    public static func workoutShare(in namespace: ProximityNamespace) -> ProximityPairProfile {
+        ProximityPairProfile(auditArea: "workoutShare", radio: namespace.forWorkoutShares().family.radios.pair,
+                             advertisementMode: "workout")
+    }
+}
+
+nonisolated extension ProximityNamespace {
+
+    /// This namespace with its pair radio moved to the workout lane's row (`_fernlet-workout._udp`,
+    /// `fernlet-workout-v1`) and everything else the same: labels, vocabulary, keychain rows, storage
+    /// names and the peer-name policy, so the lane signs, seals and is wiped as the same device.
+    ///
+    /// Workouts don't share the recipe radio's row because a pair session lists every record on its row,
+    /// whatever its TXT mode: each phone would see its own second radio, and every Fernlet from before
+    /// workouts would show a nearby phone twice in its recipe picker, the second row dead.
+    public func forWorkoutShares() -> ProximityNamespace {
+        let radios = family.radios
+        return ProximityNamespace(
+            family: ProximityNamespace.Family(
+                purposes: family.purposes,
+                radios: ProximityNamespace.Radios(
+                    mesh: radios.mesh, presence: radios.presence,
+                    pair: ProximityNamespace.Radio(serviceType: "_fernlet-workout._udp", alpn: "fernlet-workout-v1"),
+                    meshHeartbeat: radios.meshHeartbeat, meshInstanceNamePrefix: radios.meshInstanceNamePrefix,
+                    presenceInstanceNamePrefix: radios.presenceInstanceNamePrefix, tlsCommonName: radios.tlsCommonName),
+                verifyQR: family.verifyQR,
+                vocabulary: family.vocabulary),
+            installation: installation)
+    }
 }
 
 nonisolated extension ProximityTapRendezvousProfile {

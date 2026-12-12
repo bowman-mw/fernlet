@@ -338,6 +338,12 @@ public nonisolated enum PayloadType: String, Codable, CaseIterable, Sendable {
     /// captured-slot feature send, never as a routed row. Appended last, after the road trip's: a new case never
     /// reorders the frozen ones. Additive-safe (older clients park it).
     case householdJoin         = "fernlet.household.join.v1"
+
+    // Sharing a workout with someone nearby (2026-12-12)
+    /// One workout, as its exchange packet, to a nearby Fernlet (`ProximityWorkoutSharePayload` in
+    /// FernletSocial). Always sealed; sent only over the workout lane's own radio, which a Fernlet from
+    /// before it never advertises, so one is never sent it. Appended last.
+    case workoutShare          = "fernlet.workout.share.v1"
 }
 
 /// Feature capabilities a device advertises in the identity handshake (Proximity Mesh Redesign

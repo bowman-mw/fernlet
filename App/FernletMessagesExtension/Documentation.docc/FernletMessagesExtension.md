@@ -16,8 +16,11 @@ Messages hosts, and a store opened here would be a second persistence stack in t
 
 The composer's whole view of the user's library is the bounded catalog the containing app
 publishes into the App Group after each durable save (`FernletMessagesCatalogFileStore`: at most
-100 recipes and 100 one-day workout plans). It never reads the app's stores. The compact
-presentation shows up to four cards — the card picked in this session pinned first — and the
+100 recipes and 100 workouts). It never reads the app's stores. Workouts are in two lists (owner,
+2026-12-12): **Finished**, from the last two weeks, and **Planned**; none goes with weights, and a
+finished one's day is in the list only, never in its card. The compact
+presentation shows up to four cards — the recipe picked in this session pinned first, or some
+workouts of each list with the picked one among them — and the
 expanded one adds search over the whole catalog. **Share** builds an `ExchangeMessageEnvelope`,
 wraps it in an `MSMessage` with a template layout, and *inserts* it into the conversation's input
 field; the person still presses Messages' own send button. Since 2026-09-24 the envelope is version
@@ -40,11 +43,13 @@ both the composer's preview and the received card put a "Parts: …" line, with 
 above the note.
 
 A planned workout's own notes travel inside its card too, and the recipient's Fernlet imports them.
-So when a workout carries notes (`WorkoutPlanExchangePacket.includesNotes`), its composer row and the
-composer's preview read "2026-10-18 · 1 workout · Notes included" (2026-10-18, the owner's pick after
-the 2026-09-23 review found the notes went unannounced). Since World Review Batch 4 (`b4-msg-bubbles`,
+So when a workout carries notes (`WorkoutPlanExchangePacket.includesNotes`), its composer row says so,
+"Tomorrow · 5 exercises · Notes included" (2026-10-18, the owner's pick after the 2026-09-23 review
+found the notes went unannounced); the preview line says what stays behind ("Goes without weights."). Since World Review Batch 4 (`b4-msg-bubbles`,
 owner, 2026-10-24) the card face's subcaption says it too — "2026-10-26 · 3 workouts · Notes
-included" — as the recipe card's trailing caption always has; the card never shows the note text.
+included" — as the recipe card's trailing caption always has; the card never shows the note text. A
+finished workout's card reads "5 exercises", or "5 exercises · Weights included" when it was shared
+from Move with the weights on.
 
 The card artwork is drawn locally — since 2026-10-24 the World pixel scene: cream paper, the pixel
 bowl or dumbbell, a grass strip under an ink line, and a framed "Fernlet recipe" / "Fernlet workout"
@@ -72,14 +77,14 @@ sprites are digit-keyed rows (``FernletMessagesSprite``), so the target's litera
 it lives in the app's defaults, and the extension reads only the App Group catalog — so the panel
 keeps the default Oak and Moss. What the panel reads and writes did not change.
 
-**One card builder, shared with the app (2026-09-30).** The recipe card — envelope URL, template
+**One card builder, shared with the app (2026-09-30; the workout card since 2026-12-12).** A card — envelope URL, template
 layout, artwork, summary line — is built by ``FernletMessagesCard`` with the copy in
 ``FernletMessagesCardCopy`` and the colours in ``FernletMessagesPalette``. Those two files are ALSO
 members of the Fernlet app target, through a membership exception on this synchronized folder (the
 precedent the widget files set), because the app's recipe Share screen composes the same card for
 "Send in Messages" with `MFMessageComposeViewController`. The composer here inserts
-`FernletMessagesCard.recipeMessage(for:)`; the workout card keeps its layout here and reaches the
-builder only for the shared message wrapper and artwork. A card composed in the app belongs to this
+`FernletMessagesCard.recipeMessage(for:)` and `workoutMessage(for:scheduledStartDayKey:)`, which Move's
+share sheet sends too. A card composed in the app belongs to this
 extension (the app embeds it), so it opens here exactly like one inserted from the composer. The
 builder reads the recipe's name and counts off the envelope's validated card rather than the
 packet's payload, so the shared files need no import beyond this target's four, even under the app

@@ -1,4 +1,5 @@
 import FernletConnections
+import FernletSocial
 import FernletUI
 import ProximityKit
 import SwiftUI
@@ -64,13 +65,14 @@ struct RecipeShareConfirmation: Equatable, Identifiable {
         }
     }
 
-    /// The confirmation for `outcome`.
-    init(_ outcome: ProximityPairSendOutcome) {
+    /// The confirmation for `outcome` on `lane`. Two causes name what is shared, so a workout has its own
+    /// sentences for them; every other sentence reads right for both.
+    init(_ outcome: ProximityPairSendOutcome, lane: ProximityShareLane = .recipe) {
         switch outcome.result {
         case .sent:
             self = Self.sent(outcome)
         case .notSent(let failure):
-            self = Self.notSent(outcome, failure: failure)
+            self = Self.notSent(outcome, failure: failure, lane: lane)
         }
     }
 
@@ -118,7 +120,8 @@ struct RecipeShareConfirmation: Equatable, Identifiable {
     /// A failure panel: a heading naming the recipe and one sentence for the cause.
     private static func notSent(
         _ outcome: ProximityPairSendOutcome,
-        failure: ProximityPairSendFailure
+        failure: ProximityPairSendFailure,
+        lane: ProximityShareLane
     ) -> RecipeShareConfirmation {
         let name = shownName(outcome)
         let title = outcome.subject
@@ -129,7 +132,7 @@ struct RecipeShareConfirmation: Equatable, Identifiable {
                 headline: LocalizedStringResource(
                     "Sending didn't finish",
                     comment: "Recipe share heading when the connection dropped partway through sending, so the other person may or may not have the recipe."),
-                detail: detail(for: failure, outcome: outcome),
+                detail: detail(for: failure, outcome: outcome, lane: lane),
                 announcement: LocalizedStringResource(
                     "Sending “\(title)” to \(name) didn't finish.",
                     comment: "Spoken by VoiceOver when a recipe share was cut off partway. The first %@ is the recipe's name, the second is the person's name.")
@@ -141,7 +144,7 @@ struct RecipeShareConfirmation: Equatable, Identifiable {
             headline: LocalizedStringResource(
                 "“\(title)” wasn't sent",
                 comment: "Recipe share heading when nothing was sent. %@ is the recipe's name."),
-            detail: detail(for: failure, outcome: outcome),
+            detail: detail(for: failure, outcome: outcome, lane: lane),
             announcement: LocalizedStringResource(
                 "“\(title)” wasn't sent to \(name).",
                 comment: "Spoken by VoiceOver when a recipe share did not go out. The first %@ is the recipe's name, the second is the person's name.")
@@ -151,13 +154,19 @@ struct RecipeShareConfirmation: Equatable, Identifiable {
     /// The one sentence that says why, per cause. Exhaustive on purpose.
     private static func detail(
         for failure: ProximityPairSendFailure,
-        outcome: ProximityPairSendOutcome
+        outcome: ProximityPairSendOutcome,
+        lane: ProximityShareLane
     ) -> LocalizedStringResource {
         let name = shownName(outcome)
         switch failure {
         case .pairedWithAnother:
-            return pairedWithAnotherDetail(outcome)
+            return lane == .workout ? workoutPairedWithAnotherDetail(outcome) : pairedWithAnotherDetail(outcome)
         case .connectingToAnother:
+            guard lane == .recipe else {
+                return LocalizedStringResource(
+                    "Fernlet was still connecting to another Fernlet. Sharing links two Fernlets at a time, so nothing went to \(name).",
+                    comment: "Why a workout share did not go out: another connection attempt was already in progress. %@ is the person's name.")
+            }
             return LocalizedStringResource(
                 "Fernlet was still connecting to another Fernlet. Recipe sharing links two Fernlets at a time, so nothing went to \(name).",
                 comment: "Why a recipe share did not go out: another connection attempt was already in progress. %@ is the person's name.")
@@ -193,7 +202,20 @@ struct RecipeShareConfirmation: Equatable, Identifiable {
         PeerNameDisplay.shown(outcome.recipientName, fingerprint: nil, in: .fernlet)
     }
 
-    /// The cap refusal's sentence, naming the Fernlet that holds the link when it is known.
+    /// The cap refusal's sentence for a workout.
+    private static func workoutPairedWithAnotherDetail(_ outcome: ProximityPairSendOutcome) -> LocalizedStringResource {
+        let name = shownName(outcome)
+        guard let other = outcome.otherPeerName.flatMap({ PeerNameDisplay.personName($0, fingerprint: nil, in: .fernlet) }) else {
+            return LocalizedStringResource(
+                "Fernlet is still connected to another Fernlet. Sharing links two Fernlets at a time, so nothing went to \(name).",
+                comment: "Why a workout share did not go out: this phone is already connected to someone else. %@ is the name of the person the user tried to share with.")
+        }
+        return LocalizedStringResource(
+            "Fernlet is still connected to \(other). Sharing links two Fernlets at a time, so nothing went to \(name).",
+            comment: "Why a workout share did not go out: this phone is already connected to someone else. The first %@ is who it is connected to, the second is who the user tried to share with.")
+    }
+
+    /// The cap refusal's sentence for a recipe, naming the Fernlet that holds the link when it is known.
     private static func pairedWithAnotherDetail(_ outcome: ProximityPairSendOutcome) -> LocalizedStringResource {
         let name = shownName(outcome)
         guard let other = outcome.otherPeerName.flatMap({ PeerNameDisplay.personName($0, fingerprint: nil, in: .fernlet) }) else {
@@ -222,6 +244,9 @@ struct RecipeShareConfirmation: Equatable, Identifiable {
 /// Pure value, no view, no clock, so every rule is a unit-test cell.
 struct RecipeShareOutcomeLatch: Equatable {
 
+    /// What the sheet shares, which the confirmation's words follow.
+    var lane: ProximityShareLane = .recipe
+
     /// The row a share was begun for and whose outcome has not arrived yet.
     private(set) var awaitingRecipientID: UUID?
 
@@ -240,7 +265,7 @@ struct RecipeShareOutcomeLatch: Equatable {
         guard confirmation == nil,
               let awaited = awaitingRecipientID,
               awaited == outcome.recipientID else { return nil }
-        let made = RecipeShareConfirmation(outcome)
+        let made = RecipeShareConfirmation(outcome, lane: lane)
         awaitingRecipientID = nil
         confirmation = made
         return made

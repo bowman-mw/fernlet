@@ -958,7 +958,7 @@ extension FernletStore {
 
         return PlannedWorkout(
             name: session.title.isEmpty ? day.title : session.title,
-            split: Self.split(for: session, muscles: muscles),
+            split: Self.importedSplit(kind: session.resolvedKind, muscles: muscles),
             source: .coach,
             mode: session.resolvedKind == .cardio ? .activity : .strengthTraining,
             exercises: exerciseText,
@@ -968,8 +968,8 @@ extension FernletStore {
     }
 
     /// Picks the ``WorkoutSplit`` label for an imported session from its kind, then its muscle mix.
-    private static func split(for session: CoachSession, muscles: Set<MuscleGroup>) -> WorkoutSplit {
-        switch session.resolvedKind {
+    static func importedSplit(kind: SessionKind, muscles: Set<MuscleGroup>) -> WorkoutSplit {
+        switch kind {
         case .cardio: return .cardio
         case .mobility: return .recovery
         case .strength, .fullBody, .sport: break

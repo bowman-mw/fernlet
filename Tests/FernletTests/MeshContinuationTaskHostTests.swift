@@ -740,7 +740,7 @@ struct MeshContinuationTaskHostWallTests {
             "applyRoutedAccessGate(", "MeshRoutedAccessGate(",          // W8: the gate has one writer
             ".startJoin(", ".stopJoin(", ".resumeSearchingForPartitionedMesh(",
             ".holdCommittedLinks(", ".leaveSession()", ".endSessionAfterDiscoveryTimeout(",
-            "presenceManager.", "recipeShareManager.",                  // the retirement wall's listeners
+            "presenceManager.", "recipeShareManager.", "workoutShareManager.", // the retirement wall's listeners
             "beginBackgroundContinuation", "endBackgroundContinuation", // item 5's pair, driver-only
             "applySessionEvent(",                                       // and its internal spelling
             "Timer", "DispatchQueue",                                   // nothing spins (ML1/ML4, R2)

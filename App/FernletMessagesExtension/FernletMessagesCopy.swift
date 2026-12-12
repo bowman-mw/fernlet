@@ -37,15 +37,16 @@
 //  locale — a stored `static let` would freeze whatever language the extension process launched
 //  in, and a Messages extension outlives many foregroundings.
 //
-//  COUNTS carry plural rules. `workoutCount` here, and the recipe card's `servingCount`,
-//  `ingredientCount` and `stepCount` in `FernletMessagesCardCopy`, are hand-authored in the catalog
-//  with `one`/`other` variations; `LocalizationBoundaryTests.countBearingKeysCarryPluralVariations()`
-//  pins all four, because `xcstringstool sync` preserves a plural block but will never invent one.
+//  COUNTS carry plural rules. The cards' `servingCount`, `ingredientCount`, `stepCount`, `workoutCount`
+//  and `exerciseCount`, all in `FernletMessagesCardCopy`, are hand-authored in the catalog with
+//  `one`/`other` variations; `LocalizationBoundaryTests.countBearingKeysCarryPluralVariations()`
+//  pins them, because `xcstringstool sync` preserves a plural block but will never invent one.
 //
 //  THE CARD'S OWN COPY LIVES NEXT DOOR (2026-09-30). What a sent recipe card carries — its captions,
 //  wordmark, summary line and counts — moved to `FernletMessagesCardCopy`, keys unchanged, because
 //  the card builder (`FernletMessagesCard`) is now compiled into the app too, for the recipe Share
-//  screen's "Send in Messages". This vault stays extension-only.
+//  screen's "Send in Messages". The workout card's copy followed on 2026-12-12, when Move's share
+//  sheet started sending one. This vault stays extension-only.
 //
 
 import Foundation
@@ -176,20 +177,6 @@ enum FernletMessagesCopy {
                comment: "VoiceOver value spoken for the currently chosen catalog card. Spoken after the card's name, as a state — not a button label.")
     }
 
-    static func workoutCount(_ count: Int) -> String {
-        String(localized: "messages.workout.sessionCount", defaultValue: "\(count) workouts",
-               comment: "Number of sessions in a shared workout plan, e.g. '3 workouts'. Needs a plural variation per language; English also needs the one-workout form.")
-    }
-
-    /// The workout's composer row and preview when its notes travel with it (tracker §2.6, 2026-10-18),
-    /// since World Review Batch 4 (`b4-msg-bubbles`, owner, 2026-10-24) the sent card's subcaption too,
-    /// as the recipe card already says so, and since round 6b (form answer 41) the received plan's
-    /// framed card. Never the note text itself.
-    static func workoutSubtitleWithNotes(summary: String) -> String {
-        String(localized: "messages.workout.subtitleWithNotes", defaultValue: "\(summary) · Notes included",
-               comment: "Composer subtitle, preview line and sent card subcaption for a planned workout whose own written notes travel with it, so the sender and the recipient know. %@ is the date and workout count, e.g. '2026-10-18 · 1 workout'.")
-    }
-
     static func recipeSubtitleWithNote(summary: String) -> String {
         String(localized: "messages.recipe.subtitleWithNote", defaultValue: "\(summary) · Note included",
                comment: "Recipe card subtitle when the sender's own note travels with the recipe. %@ is the servings/ingredients/steps summary.")
@@ -208,6 +195,33 @@ enum FernletMessagesCopy {
     static func recipePartsPreview(parts: String, detail: String) -> String {
         String(localized: "messages.recipe.partsPreview", defaultValue: "Parts: \(parts)\n\(detail)",
                comment: "Two-line preview for a recipe made in parts — a salad and its homemade dressing, say. The first %@ is the part names the sender chose, joined by ' · ' and shown verbatim; 'Parts' is the word Fernlet's recipe editor uses for them. The second %@, on its own line, is the recipe's note or its servings/ingredients/steps summary — keep the line break. Deliberately a list, not a count, so no plural form is needed.")
+    }
+
+    // MARK: - The workout list
+
+    /// The heading over the finished workouts of the last two weeks.
+    static var sectionFinished: String {
+        String(localized: "messages.workouts.finished", defaultValue: "Finished",
+               comment: "Heading over the list of workouts the person finished in the last two weeks. Plural: it describes workouts.")
+    }
+
+    /// The heading over the planned workouts.
+    static var sectionPlanned: String {
+        String(localized: "messages.workouts.planned", defaultValue: "Planned",
+               comment: "Heading over the list of workouts the person has planned. Plural: it describes workouts.")
+    }
+
+    /// What a picked finished workout leaves behind.
+    static var finishedGoesWithout: String {
+        String(localized: "messages.workouts.finishedGoesWithout",
+               defaultValue: "Goes without weights or notes. To include your weights, share it from Move.",
+               comment: "Shown when a finished workout is picked in the list. 'Move' is Fernlet's Move tab, with the name it has in this language.")
+    }
+
+    /// What a picked planned workout leaves behind. Its notes go, and its row says so.
+    static var plannedGoesWithout: String {
+        String(localized: "messages.workouts.plannedGoesWithout", defaultValue: "Goes without weights.",
+               comment: "Shown when a planned workout is picked in the list: any weight written in it is not sent.")
     }
 
     // MARK: - Inserting
@@ -248,20 +262,6 @@ enum FernletMessagesCopy {
     static var insertFailed: String {
         String(localized: "messages.status.insertFailed", defaultValue: "Fernlet couldn't insert this item.",
                comment: "Shown when the card could not be prepared for a reason other than its size, or Messages itself refused it. Nothing was added to the conversation.")
-    }
-
-    // MARK: - Message card captions (the workout card's; the recipe card's are in FernletMessagesCardCopy)
-
-    static var cardPlan: String {
-        String(localized: "messages.card.plan", defaultValue: "Fernlet plan",
-               comment: "Trailing caption on a sent workout card when the sender set no display name of their own. Keep it short — Messages truncates this corner hard.")
-    }
-
-    /// The tag drawn into the workout card's pixel artwork, beside the recipe card's
-    /// (`FernletMessagesCardCopy.recipeTag`).
-    static var workoutTag: String {
-        String(localized: "messages.card.tag.workout", defaultValue: "Fernlet workout",
-               comment: "Workout counterpart of messages.card.tag.recipe: drawn into the card artwork in a small framed label beside the pixel fern, room for about 30 characters, and the same untranslated product name.")
     }
 
     // MARK: - Received items

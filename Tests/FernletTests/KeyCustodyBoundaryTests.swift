@@ -28,7 +28,7 @@ import FernletFoundation
 ///   `SealedBackupEscrowKey.swift`, which carries the escrow key. ProximityKit builds none, which the
 ///   same package suite holds over its code (since plan step A1.1.17): its host door,
 ///   `ProximityHost.makeProximityIdentity()`, has no default, so the app's store must
-///   answer it, and a behavioural cell holds what it answers, the store's three managers each holding
+///   answer it, and a behavioural cell holds what it answers, the store's four managers each holding
 ///   an identity that carries the escrow key. Between them no shipping path provisions an identity
 ///   that could mint over a previous build's key-agreement row without first promoting it into the
 ///   escrow. Exact-set in both directions, with planted-violation fixtures and a scan floor, so the
@@ -815,12 +815,12 @@ struct KeyCustodyBoundaryTests {
         }
     }
 
-    // MARK: Behaviour: the app's store hands its three managers Fernlet's custody. The construction
+    // MARK: Behaviour: the app's store hands its four managers Fernlet's custody. The construction
     // wall above holds every shipping construction to the app's factory, and ProximityKit's host door
     // has no default, so the store must answer it; this cell holds what the managers hold at run time.
 
-    /// The app's own store (`makeTestStore()`, the real `FernletStore`) hands its mesh, recipe-share and
-    /// presence managers an identity whose provisioning participant is a `SealedBackupEscrowKey`, one
+    /// The app's own store (`makeTestStore()`, the real `FernletStore`) hands its mesh, recipe-share, workout-share
+    /// and presence managers an identity whose provisioning participant is a `SealedBackupEscrowKey`, one
     /// of its own per identity — the recipe-share and presence managers are built with none and ask
     /// the host door, the mesh is handed the one FernletSocial's mesh composition asked that door
     /// for — and its host door, asked through the protocol as the managers ask it, answers the same.
@@ -828,7 +828,7 @@ struct KeyCustodyBoundaryTests {
     /// mint over the synced key-agreement row
     /// without promoting it into the escrow, destroying the user's backup key. Each manager keeps its
     /// identity private, so it is read by reflection: the mesh's and presence's in their own stored
-    /// `identity`, and the recipe-share manager's in its pair session's (its stored `pairSession`, then
+    /// `identity`, and the recipe-share and workout-share managers' in their pair sessions' (its stored `pairSession`, then
     /// that session's `identity`, two hops); a manager that stops keeping one under that path fails
     /// here by name.
     @MainActor
@@ -840,10 +840,11 @@ struct KeyCustodyBoundaryTests {
         let managers: [(name: String, manager: AnyObject, path: [String])] = [
             ("mesh", store.meshNetworkManager, ["identity"]),
             ("recipe-share", store.recipeShareManager, ["pairSession", "identity"]),
+            ("workout-share", store.workoutShareManager, ["pairSession", "identity"]),
             ("presence", store.presenceManager, ["identity"])
         ]
         var participants: Set<ObjectIdentifier> = []
-        // R2: bounded by the three managers.
+        // R2: bounded by the four managers.
         for (name, manager, path) in managers {
             let identity = try #require(Self.heldIdentity(of: manager, through: path),
                                         "the \(name) manager keeps no `\(path.joined(separator: "."))`")

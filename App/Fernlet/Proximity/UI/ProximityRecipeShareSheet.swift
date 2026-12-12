@@ -1,5 +1,7 @@
 import ProximityKit
 import FernletConnections
+import FernletExchange
+import FernletFoundation
 import FernletSocial
 import SwiftUI
 import FernletDomainModel
@@ -19,8 +21,35 @@ struct ProximityRecipeShareDraft: Identifiable, Equatable {
     var payload: ProximityRecipeSharePayload
 }
 
-/// The "share this recipe with a nearby Fernlet" sheet: discovers recipients over the recipe
-/// radio and sends the drafted payload to the tapped one.
+/// A finished workout on its way to someone nearby: what ``WorkoutNearbyShareSheet`` hands the shared
+/// sheet.
+struct ProximityWorkoutShareDraft {
+    /// The workout's name as this phone shows it.
+    let title: String
+    /// What is sent, built once so "Try again" sends the same share; nil when the workout is more than
+    /// another phone would take.
+    let payload: ProximityWorkoutSharePayload?
+    /// How many exercises it has.
+    let exerciseCount: Int
+
+    /// The draft for `packet`, held to the very check the other phone runs.
+    @MainActor init(title: String, packet: WorkoutPlanExchangePacket) {
+        self.title = title
+        exerciseCount = packet.sharedWorkout?.lines.count ?? 0
+        do {
+            let data = try packet.encodedData()
+            payload = FernletStore.isSharedWorkoutPacket(data) ? ProximityWorkoutSharePayload(packetData: data) : nil
+        } catch {
+            FernletAuditLog.log("workoutShare.packet.notEncoded", context: ["error": String(describing: error)])
+            payload = nil
+        }
+    }
+}
+
+/// The "share this with a nearby Fernlet" sheet: discovers recipients over the recipe radio and sends
+/// the drafted payload to the tapped one. Since 2026-12-12 it shares a finished workout too, over the
+/// workout lane's manager (``WorkoutNearbyShareSheet``): the same radio handling, rows and confirmation,
+/// without the recipe's other ways to share, which a workout's own share sheet has.
 ///
 /// Runs `ProximityRecipeShareManager` for its whole presentation (`start()` on appear, `stop()`
 /// on disappear) and renders its observable state: the recipient list (with the hard 2-device cap
@@ -54,7 +83,15 @@ struct ProximityRecipeShareDraft: Identifiable, Equatable {
 /// or a swipe-down inside the window closes the sheet without stopping the radio early: a text
 /// recipe's frame may still be draining.
 struct ProximityRecipeShareSheet: View {
-    var draft: ProximityRecipeShareDraft
+    /// What the sheet shares.
+    enum Item {
+        /// A recipe, over the recipe lane.
+        case recipe(ProximityRecipeShareDraft)
+        /// A finished workout, over the workout lane.
+        case workout(ProximityWorkoutShareDraft)
+    }
+
+    var item: Item
     var manager: ProximityRecipeShareManager
     var store: FernletStore
 
@@ -63,10 +100,26 @@ struct ProximityRecipeShareSheet: View {
     @State private var hasFinishedInitialSearch = false
     @State private var searchDelayTask: Task<Void, Never>?
     /// Which share's outcome this sheet is waiting for, and the confirmation on screen.
-    @State private var latch = RecipeShareOutcomeLatch()
+    @State private var latch: RecipeShareOutcomeLatch
     /// Who stops the recipe radio when the sheet is done: the sheet from appear until a successful
     /// send, then the post-send hand back (see `startRadioHandBack(after:)`).
     @State private var custody = RecipeShareRadioCustody.sheet
+
+    /// The recipe sheet.
+    init(draft: ProximityRecipeShareDraft, manager: ProximityRecipeShareManager, store: FernletStore) {
+        item = .recipe(draft)
+        self.manager = manager
+        self.store = store
+        _latch = State(initialValue: RecipeShareOutcomeLatch())
+    }
+
+    /// The workout sheet, over the store's workout manager.
+    init(workout draft: ProximityWorkoutShareDraft, store: FernletStore) {
+        item = .workout(draft)
+        manager = store.workoutShareManager
+        self.store = store
+        _latch = State(initialValue: RecipeShareOutcomeLatch(lane: .workout))
+    }
 
     var body: some View {
         NavigationStack {
@@ -117,6 +170,11 @@ struct ProximityRecipeShareSheet: View {
             VStack(alignment: .leading, spacing: 14) {
                 if let steps = stepOverflow {
                     RecipeShareStepLimitNotice(steps: steps)
+                } else if isWorkoutTooLong {
+                    FernletNotice(text: Text("This workout is too long to send to a nearby Fernlet. Send fewer exercises.")) {
+                        WorldSpriteView(sprite: WorldSprites.pen, scale: 2)
+                    }
+                    .accessibilityIdentifier("workoutShare.nearby.tooLong")
                 } else {
                     recipientCard
                 }
@@ -134,20 +192,36 @@ struct ProximityRecipeShareSheet: View {
                     diagnosticDetailsCard
                 }
 
-                RecipeShareElsewhereCard(recipe: draft.recipe, includesNotes: includeNotes, store: store)
+                if case .recipe(let draft) = item {
+                    RecipeShareElsewhereCard(recipe: draft.recipe, includesNotes: includeNotes, store: store)
 
-                Text("Notes and the picture go along as set in Settings › Sharing.")
-                    .font(FernletFramedFont.body)
-                    .foregroundStyle(WorldPalette.dim)
-                    .fernletWrappingText()
+                    Text("Notes and the picture go along as set in Settings › Sharing.")
+                        .font(FernletFramedFont.body)
+                        .foregroundStyle(WorldPalette.dim)
+                        .fernletWrappingText()
+                }
             }
             .padding(.horizontal, 18)
             .padding(.top, 6)
             .padding(.bottom, 24)
         }
-        // The user's own recipe name — `Text(verbatim:)` so it is never treated as a catalog key.
-        .fernletSheetToolbar(title: Text(verbatim: draft.title), subtitle: Text("Share with a nearby Fernlet."),
+        // The user's own name for it — `Text(verbatim:)` so it is never treated as a catalog key.
+        .fernletSheetToolbar(title: Text(verbatim: title), subtitle: Text("Share with a nearby Fernlet."),
                              onDone: { dismiss() })
+    }
+
+    /// The name in the sheet's header.
+    private var title: String {
+        switch item {
+        case .recipe(let draft): return draft.title
+        case .workout(let draft): return draft.title
+        }
+    }
+
+    /// Whether this is a workout another phone would refuse for its size.
+    private var isWorkoutTooLong: Bool {
+        guard case .workout(let draft) = item else { return false }
+        return draft.payload == nil
     }
 
     /// Whether the sender's notes (and, for a recipe they made, their steps) ride every route the
@@ -158,7 +232,8 @@ struct ProximityRecipeShareSheet: View {
     /// (notes on), it and its sub-recipes' steps together. Nil when it fits, or when notes are off and
     /// no steps are sent. While set, the nearby card gives way to ``RecipeShareStepLimitNotice``.
     private var stepOverflow: Int? {
-        includeNotes ? store.shareStepOverflow(for: draft.recipe) : nil
+        guard case .recipe(let draft) = item, includeNotes else { return nil }
+        return store.shareStepOverflow(for: draft.recipe)
     }
 
     /// Whether the nearby send carries the recipe's picture: Settings › Sharing's choice. The picture
@@ -283,7 +358,14 @@ struct ProximityRecipeShareSheet: View {
     /// Begins a share to `recipient`, telling the latch first so its outcome becomes a panel.
     private func send(to recipient: ProximityPairPeer) {
         latch.beganShare(to: recipient.id)
-        manager.sendRecipeShare(outgoingPayload, to: recipient)
+        switch item {
+        case .recipe(let draft):
+            manager.sendRecipeShare(outgoingPayload(of: draft), to: recipient)
+        case .workout(let draft):
+            // The rows are hidden while there is no payload, so a tap always has one.
+            guard let payload = draft.payload else { return }
+            manager.sendWorkoutShare(payload, title: draft.title, exerciseCount: draft.exerciseCount, to: recipient)
+        }
     }
 
     /// A share ended: latch it (only if this sheet began it), cross-fade to the panel, speak it,
@@ -369,6 +451,12 @@ struct ProximityRecipeShareSheet: View {
                 .font(FernletFramedFont.note)
                 .foregroundStyle(WorldPalette.dim)
                 .fernletWrappingText()
+            if case .workout = item {
+                Text("An older Fernlet can't take a workout, so it isn't listed here.")
+                    .font(FernletFramedFont.note)
+                    .foregroundStyle(WorldPalette.dim)
+                    .fernletWrappingText()
+            }
             Button {
                 hasFinishedInitialSearch = false
                 manager.refreshDiscovery()
@@ -429,7 +517,7 @@ struct ProximityRecipeShareSheet: View {
         }
     }
 
-    private var outgoingPayload: ProximityRecipeSharePayload {
+    private func outgoingPayload(of draft: ProximityRecipeShareDraft) -> ProximityRecipeSharePayload {
         var payload = includeNotes ? draft.payload : draft.payload.omittingShareNotes()
         if !includePhoto { payload = payload.omittingImage() }
         return payload

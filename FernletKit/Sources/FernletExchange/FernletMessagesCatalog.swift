@@ -1,3 +1,4 @@
+import FernletDomainModel
 import Foundation
 
 /// Limits for the deliberately small, privacy-filtered catalog the containing app publishes for
@@ -6,6 +7,10 @@ public nonisolated enum FernletMessagesCatalogLimits {
     public static let maxRecipes = 100
     public static let maxWorkouts = 100
     public static let maxWorkoutDays = 90
+    /// Finished workouts at most, so the planned ones keep their room in ``maxWorkouts``.
+    public static let maxFinishedWorkouts = 30
+    /// Days of finished workouts, today included (owner, 2026-12-12: the last two weeks).
+    public static let finishedWorkoutDays = 14
     public static let maxCatalogBytes = 1_024 * 1_024
 }
 
@@ -49,8 +54,29 @@ public nonisolated enum FernletMessagesRecipePicker {
 public nonisolated enum FernletMessagesWorkoutPicker {
     public static let compactWorkoutLimit = 4
 
-    public static func compactEntries(in catalog: FernletMessagesCatalog) -> [FernletMessagesWorkoutCatalogEntry] {
-        Array(catalog.workouts.prefix(compactWorkoutLimit))
+    /// The compact panel's workouts, ``compactWorkoutLimit`` in all: finished ones first, then planned
+    /// ones, some of each when there are both. `selected` stays on screen, in place of the last of its
+    /// own kind when it would not have been shown.
+    public static func compactEntries(
+        in catalog: FernletMessagesCatalog,
+        selected: FernletMessagesWorkoutCatalogEntry.Selection? = nil
+    ) -> [FernletMessagesWorkoutCatalogEntry] {
+        let finished = catalog.workouts.filter(\.isFinished)
+        let planned = catalog.workouts.filter { !$0.isFinished }
+        let finishedCount = min(finished.count, max(compactWorkoutLimit / 2, compactWorkoutLimit - planned.count))
+        return shown(finished, count: finishedCount, selected: selected)
+            + shown(planned, count: min(planned.count, compactWorkoutLimit - finishedCount), selected: selected)
+    }
+
+    /// The first `count` of `entries`, the last of them giving way to the selected one if it is further on.
+    private static func shown(
+        _ entries: [FernletMessagesWorkoutCatalogEntry], count: Int,
+        selected: FernletMessagesWorkoutCatalogEntry.Selection?
+    ) -> [FernletMessagesWorkoutCatalogEntry] {
+        let first = Array(entries.prefix(count))
+        guard let selected, !first.contains(where: { $0.selection == selected }),
+              let picked = entries.first(where: { $0.selection == selected }) else { return first }
+        return Array(first.dropLast()) + [picked]
     }
 
     public static func entries(
@@ -112,7 +138,8 @@ public nonisolated struct FernletMessagesCatalog: Codable, Equatable, Sendable {
     private func validate() throws {
         guard format == Self.format, formatVersion == Self.formatVersion,
               recipes.count <= FernletMessagesCatalogLimits.maxRecipes,
-              workouts.count <= FernletMessagesCatalogLimits.maxWorkouts else {
+              workouts.count <= FernletMessagesCatalogLimits.maxWorkouts,
+              workouts.filter(\.isFinished).count <= FernletMessagesCatalogLimits.maxFinishedWorkouts else {
             throw ExchangePacketError.unsupportedFormat
         }
         try recipes.forEach { try $0.validate() }
@@ -141,27 +168,89 @@ public nonisolated struct FernletMessagesRecipeCatalogEntry: Codable, Equatable,
     }
 }
 
-/// A one-day planned-workout packet the Messages extension may display and insert.
+/// A workout the Messages extension may display and insert: a planned one for its day, or one the
+/// person finished in the last two weeks.
+///
+/// **No entry carries weights** (owner, 2026-12-12). A finished one also has no notes and no date on
+/// anything that is sent: ``dayKey`` is when it was done, for the list on this phone only, and neither
+/// the packet nor the card has it. An entry that breaks this is refused, on write and on read.
 public nonisolated struct FernletMessagesWorkoutCatalogEntry: Codable, Equatable, Sendable {
+    /// The day it is planned for, or the local day it was finished. A finished one's never leaves the phone.
     public var dayKey: String
+    /// The packet the card is made from.
     public var packet: WorkoutPlanExchangePacket
+    /// The card's checked title, sender and counts.
     public var card: ExchangeCardMetadata
+    /// True for a finished workout; no key for a planned one, so an older catalog reads as it did.
+    private var finished: Bool?
 
-    public init(dayKey: String, packet: WorkoutPlanExchangePacket) throws {
+    /// Which entry is picked: the workout, with its kind and day, so two entries that somehow shared an
+    /// id would still be two.
+    public struct Selection: Hashable, Sendable {
+        let originContentID: UUID
+        let isFinished: Bool
+        let dayKey: String
+    }
+
+    /// Whether it is a finished workout rather than a planned one.
+    public var isFinished: Bool { finished == true }
+    /// The day the card suggests: a planned workout's own, none for a finished one.
+    public var scheduledStartDayKey: String? { isFinished ? nil : dayKey }
+    /// What the composer remembers when it is picked.
+    public var selection: Selection {
+        Selection(originContentID: packet.originContentID, isFinished: isFinished, dayKey: dayKey)
+    }
+
+    /// The entry for `packet`, planned for `dayKey` or finished on it.
+    ///
+    /// - Throws: ``ExchangePacketError/invalidPayload`` for a packet with weights, or a finished one with
+    ///   notes or a day; the packet's or card's own validation error otherwise.
+    public init(dayKey: String, packet: WorkoutPlanExchangePacket, isFinished: Bool = false) throws {
         self.dayKey = dayKey
         self.packet = packet
-        card = try ExchangeCardMetadata.workoutPlan(from: packet, scheduledStartDayKey: dayKey)
+        finished = isFinished ? true : nil
+        card = try ExchangeCardMetadata.workoutPlan(from: packet, scheduledStartDayKey: isFinished ? nil : dayKey)
         try validate()
     }
 
     fileprivate func validate() throws {
         let decoded = try WorkoutPlanExchangePacket.decode(packet.encodedData())
-        let expectedCard = try ExchangeCardMetadata.workoutPlan(from: decoded, scheduledStartDayKey: dayKey)
+        let expectedCard = try ExchangeCardMetadata.workoutPlan(from: decoded, scheduledStartDayKey: scheduledStartDayKey)
         let legacyCard = try ExchangeCardMetadata.workoutPlan(from: decoded)
-        guard dayKey.count == 10, dayKey.allSatisfy({ $0.isNumber || $0 == "-" }),
-              card == expectedCard || card == legacyCard else {
+        guard dayKey.count == 10, dayKey.allSatisfy({ $0.isNumber || $0 == "-" }), !decoded.includesWeights,
+              card == expectedCard || card == legacyCard, !isFinished || Self.isDatelessAndNoteless(decoded) else {
             throw ExchangePacketError.invalidPayload
         }
+    }
+
+    /// Whether `packet` is one shared workout with no notes and no day of its own.
+    private static func isDatelessAndNoteless(_ packet: WorkoutPlanExchangePacket) -> Bool {
+        packet.sharedWorkout != nil && !packet.includesNotes && packet.plan.startPolicy == .onAccept
+    }
+}
+
+/// How the composer says a workout's day: "Yesterday", "Today", "Tomorrow", or "Dec 8".
+public nonisolated enum FernletMessagesWorkoutDay {
+    /// `dayKey` in words, in `locale`, as seen at `now`. A key that isn't a date is returned as it is.
+    public static func label(
+        for dayKey: String, now: Date = Date(), timeZone: TimeZone = .current, locale: Locale = .current
+    ) -> String {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = timeZone
+        let parts = dayKey.split(separator: "-").compactMap { Int($0) }
+        guard parts.count == 3,
+              let date = calendar.date(from: DateComponents(year: parts[0], month: parts[1], day: parts[2])),
+              let offset = calendar.dateComponents([.day], from: calendar.startOfDay(for: now),
+                                                   to: calendar.startOfDay(for: date)).day else { return dayKey }
+        guard abs(offset) <= 1 else {
+            return date.formatted(Date.FormatStyle(locale: locale, calendar: calendar, timeZone: timeZone)
+                .month(.abbreviated).day())
+        }
+        let formatter = RelativeDateTimeFormatter()
+        formatter.locale = locale
+        formatter.dateTimeStyle = .named
+        formatter.formattingContext = .beginningOfSentence
+        return formatter.localizedString(from: DateComponents(day: offset))
     }
 }
 
