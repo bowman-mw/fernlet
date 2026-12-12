@@ -204,13 +204,16 @@ extension View {
     ///     whatever prompted it.
     ///   - onLeaveHousehold: Leave on the note after reporting someone you live with (`rp3`); nil
     ///     offers no Leave.
+    ///   - onUp: Hears when the flow comes up, and when its last note is closed: for a host that the
+    ///     report itself would take away.
     /// - Returns: The view, with the flow's two alerts attached.
     func peerReportFlow(
         _ subject: Binding<PeerReportSubject?>,
         onReport: @escaping (PeerReportSubject, ReportReason) -> Void,
-        onLeaveHousehold: (() -> Void)? = nil
+        onLeaveHousehold: (() -> Void)? = nil,
+        onUp: @escaping (Bool) -> Void = { _ in }
     ) -> some View {
-        modifier(PeerReportFlowModifier(subject: subject, onReport: onReport, onLeaveHousehold: onLeaveHousehold))
+        modifier(PeerReportFlowModifier(subject: subject, onReport: onReport, onLeaveHousehold: onLeaveHousehold, onUp: onUp))
     }
 }
 
@@ -226,6 +229,8 @@ private struct PeerReportFlowModifier: ViewModifier {
     let onReport: (PeerReportSubject, ReportReason) -> Void
     /// Leave on the note after reporting someone you live with; nil offers none.
     let onLeaveHousehold: (() -> Void)?
+    /// Hears when the flow comes up and when it is over.
+    let onUp: (Bool) -> Void
     /// The subject whose report just landed, while the "Reported" note is up.
     @State private var reported: PeerReportSubject?
     @Environment(\.openURL) private var openURL
@@ -245,6 +250,7 @@ private struct PeerReportFlowModifier: ViewModifier {
                 shown.explanationText
             }
             .background { reportedNote }
+            .onChange(of: subject != nil || reported != nil) { _, isUp in onUp(isUp) }
     }
 
     /// The "Reported" note: who is now blocked, the developer contact route, and, after reporting someone

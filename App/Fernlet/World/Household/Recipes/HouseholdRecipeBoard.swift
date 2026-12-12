@@ -15,10 +15,17 @@ import SwiftUI
 /// The household's recipes as the screens read them.
 nonisolated struct HouseholdRecipeBoard: Equatable, Sendable {
     /// Whose each recipe is, where one's own stand, what to ask, and the copies kept from a household.
-    var listing = HouseholdRecipeListing()
+    var listing = HouseholdRecipeListing() { didSet { index = HouseholdRecipeIndex(listing) } }
     /// Every recipe of the household as this device shows it, by the id tiles, plans and lines hold; with recipes switched off
     /// here, the person's own ones that are in it.
-    var shown: [UUID: HouseholdResolvedRecipe] = [:]
+    var shown: [UUID: HouseholdResolvedRecipe] = [:] {
+        didSet {
+            suppliedFoods = Dictionary(shown.values.flatMap { $0.content.foods.map { ($0.id, $0) } }, uniquingKeysWith: { first, _ in first })
+        }
+    }
+    /// The recipe whose page has something open over it (the editor of a version, the cooking cover, a report), as it was when
+    /// that opened: taken out meanwhile, its page and its foods stay until that is closed.
+    var held: HouseholdHeldRecipe?
     /// The household's name as a sentence says it.
     var household = ""
     /// This device's word in a sentence ("iPhone").
@@ -30,15 +37,27 @@ nonisolated struct HouseholdRecipeBoard: Equatable, Sendable {
     /// How many refreshes there were: a photo that had not arrived is looked for again.
     var refreshes = 0
 
+    /// The foods of every recipe in ``shown``, by id: the book names a line by them, worked out once.
+    private(set) var suppliedFoods: [UUID: FoodItem] = [:]
+    /// The listing by key, worked out once: tiles ask for every recipe while the person types a search.
+    private var index = HouseholdRecipeIndex()
+
     /// Whether tags, the switch and other people's recipes show at all.
     var isOn: Bool { listing.isOn }
 
     /// The recipes nobody but the household has here: other people's, and an own one the book does not hold.
     var fromOthers: [HouseholdRecipeEntry] { listing.entries.filter { !$0.isInTheBook } }
 
+    /// The ids whose pages stay open though the book has no such recipe: the household's, and one that went while something is
+    /// open over its page, which is finished first.
+    var withAPage: Set<UUID> { Set(fromOthers.map(\.recipeID) + [held?.id].compactMap { $0 }) }
+
     /// The foods of a recipe that is in the household, as it is shown: somebody else's brings its own, and of the person's own
     /// the book may hold an older one. Nil for every other, whose foods are in the book.
-    func foods(of id: UUID) -> [FoodItem]? { shown[id]?.content.foods }
+    func foods(of id: UUID) -> [FoodItem]? { resolved(id)?.content.foods }
+
+    /// The household's recipe `id`: as it is now, or as it was when its page got something open over it.
+    func resolved(_ id: UUID) -> HouseholdResolvedRecipe? { shown[id] ?? (held?.id == id ? held?.recipe : nil) }
 
     /// What changes when the household's photo of a recipe does, or may have arrived since; nil for one without.
     func photoVersion(_ id: UUID) -> String? {
@@ -48,13 +67,19 @@ nonisolated struct HouseholdRecipeBoard: Equatable, Sendable {
 
     /// The entry of the recipe a tile or a page holds by `id`.
     func entry(_ id: UUID) -> HouseholdRecipeEntry? {
-        guard let key = shown[id]?.key else { return nil }
-        return listing.entries.first { $0.key == key }
+        shown[id]?.key.flatMap { index.entries[$0] }
     }
 
-    /// Where the person's own recipe `id` stands; the standing of one that is just theirs for any other.
+    /// Where the person's own recipe `id` stands; the standing of one that is just theirs for any other. One of theirs that
+    /// only the household has ("Keep it in Maple Street only", or not answered yet) is shared.
     func standing(_ id: UUID) -> HouseholdOwnRecipeStanding {
-        listing.own[id] ?? HouseholdOwnRecipeStanding()
+        if let own = listing.own[id] { return own }
+        var out = HouseholdOwnRecipeStanding()
+        guard let entry = entry(id), entry.addedBy.isMe, !entry.isInTheBook else { return out }
+        out.isShared = true
+        out.needsUpdate = !entry.mayEdit
+        out.versionOf = entry.versionOf
+        return out
     }
 
     /// Whose tag the recipe `id` carries: everyone's for what is shared, `nil` for one that is just the person's.
@@ -68,16 +93,12 @@ nonisolated struct HouseholdRecipeBoard: Equatable, Sendable {
 
     /// The versions people shared of the recipe `key`, by name.
     func versions(of key: HouseholdRecipeKey?) -> [HouseholdRecipeEntry] {
-        guard let key else { return [] }
-        return listing.entries.filter { $0.versionOf?.key == key }
+        key.flatMap { index.versions[$0] } ?? []
     }
 
     /// The group of copies `id` is in, with who added it there.
     func copy(_ id: UUID) -> (group: Int, addedBy: String?)? {
-        for (index, group) in listing.copyGroups.enumerated() {
-            if let copy = group.copies.first(where: { $0.id == id }) { return (index, copy.addedBy) }
-        }
-        return nil
+        index.copies[id].map { ($0.group, $0.addedBy) }
     }
 
     /// A person's name as a tag or a sentence says it: as they wrote it, or "Someone" until it has arrived.
@@ -89,6 +110,57 @@ nonisolated struct HouseholdRecipeBoard: Equatable, Sendable {
     /// hidden.
     static func name(_ entry: HouseholdRecipeEntry) -> String {
         entry.nameIsScreened ? AddressedCopy.plain(HouseholdRecipeCopy.hiddenName) : entry.name
+    }
+}
+
+/// The listing's recipes and copies, by what the screens look them up with.
+nonisolated struct HouseholdRecipeIndex: Equatable, Sendable {
+    /// Where a copy kept from a household is.
+    struct Copy: Equatable, Sendable {
+        /// Its group, newest household first.
+        let group: Int
+        /// Who added the recipe there.
+        let addedBy: String?
+    }
+
+    /// Every recipe of the household.
+    private(set) var entries: [HouseholdRecipeKey: HouseholdRecipeEntry] = [:]
+    /// The versions shared of a recipe, by name.
+    private(set) var versions: [HouseholdRecipeKey: [HouseholdRecipeEntry]] = [:]
+    /// The copies, by their ids in the book.
+    private(set) var copies: [UUID: Copy] = [:]
+
+    /// Of no listing.
+    init() {}
+
+    /// Works it out from `listing`.
+    init(_ listing: HouseholdRecipeListing) {
+        // R2: bounded by the rows one phone holds, and by the copies kept.
+        for entry in listing.entries {
+            entries[entry.key] = entry
+            if let original = entry.versionOf?.key { versions[original, default: []].append(entry) }
+        }
+        for (group, kept) in listing.copyGroups.enumerated() {
+            for copy in kept.copies where copies[copy.id] == nil { copies[copy.id] = Copy(group: group, addedBy: copy.addedBy) }
+        }
+    }
+}
+
+/// A recipe of the household that stays on this device's screen while something is open over its page.
+nonisolated struct HouseholdHeldRecipe: Equatable, Sendable {
+    /// The id its page holds.
+    let id: UUID
+    /// The recipe as it was.
+    let recipe: HouseholdResolvedRecipe
+}
+
+nonisolated extension HouseholdResolvedRecipe {
+    /// The same under another name: in place of one Fernlet doesn't show, wherever the recipe goes from here.
+    func named(_ name: String) -> HouseholdResolvedRecipe {
+        var content = content
+        content.recipe.name = name
+        return HouseholdResolvedRecipe(place: place, content: content, key: key, addedBy: addedBy, mayEdit: mayEdit,
+                                       isPeerSupplied: isPeerSupplied, photo: photo)
     }
 }
 
@@ -138,9 +210,15 @@ extension FernletStore {
         board.isPaused = model.recipeWait == .paused
         if let resolver = householdRecipes?.resolver {
             // R2: bounded by the rows one phone holds, and by the person's own recipes that are shared.
-            for entry in board.listing.entries where !entry.isInTheBook { board.shown[entry.recipeID] = resolver.recipe(entry.recipeID) }
-            for id in resolver.ownInTheHousehold { board.shown[id] = resolver.recipe(id) }
+            var shown: [UUID: HouseholdResolvedRecipe] = [:]
+            for entry in board.listing.entries where !entry.isInTheBook {
+                let recipe = resolver.recipe(entry.recipeID)
+                shown[entry.recipeID] = entry.nameIsScreened ? recipe?.named(HouseholdRecipeBoard.name(entry)) : recipe
+            }
+            for id in resolver.ownInTheHousehold { shown[id] = resolver.recipe(id) }
+            board.shown = shown
         }
+        board.held = household.recipes.held
         for person in model.people {
             board.looks[person.member] = person.isMe ? settings.companionAppearance : person.look
         }

@@ -33,6 +33,10 @@ nonisolated struct HouseholdRecipePage: Equatable, Sendable {
     /// The companions known here.
     let looks: [HouseholdMemberID: CompanionAppearance]
 
+    /// Whether the person's book holds it. One of theirs that only the household has shows like this too: read, cooked, and
+    /// changed by Edit, which puts it back in the book first; notes, a photo and the switch are there once it is.
+    var isInTheBook = true
+
     /// Whether somebody else shared it: nothing on it can be changed here.
     var isOthers: Bool { standing == nil }
     /// Whether the person may open Edit.
@@ -53,6 +57,7 @@ nonisolated struct HouseholdRecipePage: Equatable, Sendable {
     /// "Only Rae can change this recipe.", or that nobody can once Rae has gone; nil on the person's own.
     var whoChangesIt: LocalizedStringResource? {
         guard isOthers, let tag else { return nil }
+        if !tag.hasLeft, tag.name == nil { return HouseholdRecipeCopy.onlyTheSharer }
         return tag.hasLeft ? HouseholdRecipeCopy.nobodyCanChange : HouseholdRecipeCopy.onlyCanChange(HouseholdRecipeBoard.name(tag))
     }
 }
@@ -63,11 +68,11 @@ nonisolated extension HouseholdRecipeBoard {
         guard isOn else { return nil }
         let entry = entry(id)
         let isOthers = entry.map { !$0.addedBy.isMe } ?? false
-        guard isOwn || isOthers else { return nil }
+        guard isOwn || entry != nil else { return nil }
         let standing = isOthers ? nil : standing(id)
         return HouseholdRecipePage(household: household, device: device, isPaused: isPaused, entry: entry, standing: standing,
                                    tag: tag(id), versionOf: isOthers ? entry?.versionOf : standing?.versionOf,
-                                   versions: versions(of: entry?.key), me: listing.me, looks: looks)
+                                   versions: versions(of: entry?.key), me: listing.me, looks: looks, isInTheBook: isOwn && !isOthers)
     }
 }
 
@@ -142,7 +147,8 @@ struct HouseholdVersionsCard: View {
 }
 
 /// "Rae changed the original" (`chg1`, `chg2`): what changed, in words, with Keep mine and Use it here too. With more than
-/// one thing, the buttons stack and See what changed opens the list.
+/// one thing, the buttons stack and See what changed opens the list. Where the person changed each of those things themself,
+/// nothing would come along, and Keep mine is the one answer.
 struct HouseholdOriginalChangedCard: View {
     let offer: HouseholdVersionOffer
     let original: HouseholdOriginal
@@ -161,8 +167,10 @@ struct HouseholdOriginalChangedCard: View {
                 }
                 HouseholdSmallButton(title: Text(HouseholdRecipeCopy.keepMine), action: keepMine)
                     .accessibilityIdentifier("recipe.household.keepMine")
-                HouseholdSmallButton(title: Text(HouseholdRecipeCopy.useItHereToo), action: useIt)
-                    .accessibilityIdentifier("recipe.household.useIt")
+                if HouseholdRecipeWording.bringsAnything(offer.changes) {
+                    HouseholdSmallButton(title: Text(HouseholdRecipeCopy.useItHereToo), action: useIt)
+                        .accessibilityIdentifier("recipe.household.useIt")
+                }
             }
         })
         .accessibilityIdentifier("recipe.household.originalChanged")
@@ -198,9 +206,11 @@ struct HouseholdChangesSheet: View {
                     keepMine()
                     dismiss()
                 }
-                HouseholdJoinWideButton(title: Text(HouseholdRecipeCopy.useItHereToo), identifier: "recipe.household.changes.use") {
-                    useIt()
-                    dismiss()
+                if HouseholdRecipeWording.bringsAnything(offer.changes) {
+                    HouseholdJoinWideButton(title: Text(HouseholdRecipeCopy.useItHereToo), identifier: "recipe.household.changes.use") {
+                        useIt()
+                        dismiss()
+                    }
                 }
             }
         }
@@ -243,7 +253,7 @@ struct HouseholdOwnRecipeCards: View {
             })
         }
         if let standing = page.standing, standing.needsUpdate, standing.isWaiting {
-            HouseholdNoticeCard(sprite: WorldSprites.diary, title: Text(HouseholdRecipeCopy.onlyInBook),
+            HouseholdNoticeCard(sprite: FriendsSprites.info, title: Text(HouseholdRecipeCopy.onlyInBook),
                                 detail: Text(HouseholdRecipeCopy.onlyInBookLine(page.household)))
         }
     }
@@ -272,6 +282,9 @@ struct HouseholdRecipePhotoSlot: View {
         .frame(width: 110, height: 110)
         .clipShape(shape)
         .overlay(shape.strokeBorder(look?.ink ?? WorldPalette.ink, lineWidth: 2))
-        .accessibilityHidden(true)
+        .accessibilityElement()
+        .accessibilityLabel(Text(HouseholdRecipeCopy.photoOfRecipe))
+        .accessibilityAddTraits(.isImage)
+        .accessibilityHidden(photo == nil)
     }
 }

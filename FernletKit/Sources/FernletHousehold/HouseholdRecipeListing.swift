@@ -75,15 +75,18 @@ public nonisolated struct HouseholdOriginal: Equatable, Sendable {
     public let key: HouseholdRecipeKey
     /// Its name: as it is now, else as it was when the version was made or last looked at.
     public let name: String?
+    /// The name holds a word Fernlet does not show in names it did not write: the screen leaves it out.
+    public let nameIsScreened: Bool
     /// Who put it in.
     public let addedBy: HouseholdAddedBy
     /// Whether it is still in the household: "The original isn't shared anymore" otherwise.
     public let isThere: Bool
 
     /// Makes one from its parts.
-    public init(key: HouseholdRecipeKey, name: String? = nil, addedBy: HouseholdAddedBy, isThere: Bool) {
+    public init(key: HouseholdRecipeKey, name: String? = nil, nameIsScreened: Bool = false, addedBy: HouseholdAddedBy, isThere: Bool) {
         self.key = key
         self.name = name
+        self.nameIsScreened = nameIsScreened
         self.addedBy = addedBy
         self.isThere = isThere
     }
@@ -98,6 +101,8 @@ public nonisolated struct HouseholdOwnRecipeStanding: Equatable, Sendable {
     public var waits: HouseholdRecipeWait?
     /// Whether something waits, whatever the reason: also the moment before a refresh.
     public var isWaiting = false
+    /// Whether it was taken out here and the others still have it: the taking-out has not gone up yet.
+    public var isStillOutThere = false
     /// "Update Fernlet to change this": a newer Fernlet wrote what the household has. A save stays in the book, and
     /// goes up once Fernlet is updated here.
     public var needsUpdate = false
@@ -324,6 +329,7 @@ extension HouseholdRecipeDesk {
         out.isShared = isShared(id)
         out.isWaiting = ledger.waiting(for: item).map { !$0.isEmpty } ?? false || shelf.own[item].map { !$0.isOnTheShelf } ?? false
         out.waits = out.isWaiting ? wait : nil
+        out.isStillOutThere = !out.isShared && shelf.own[item].map { $0.isOutThere && ($0.isLive || !$0.isOnTheShelf) } ?? false
         out.needsUpdate = outcomes[item] == .needsUpdate || (out.isShared && shelf.own[item]?.recipe?.isFromANewerFernlet == true)
         out.isTooLarge = outcomes[item] == .tooLarge
         out.originalChanged = offer(ofBook: id)
@@ -357,7 +363,7 @@ extension HouseholdRecipeDesk {
                        book: any HouseholdRecipeBookReading) -> HouseholdRecipeEntry {
         HouseholdRecipeEntry(
             key: shared.key, recipeID: shared.recipeID, name: shared.content.recipe.name,
-            nameIsScreened: !shared.isMine && ItemNameModeration.containsBlockedTerm(shared.content.recipe.name),
+            nameIsScreened: shared.nameIsScreened,
             addedBy: addedBy(shared.key.author, names: names), versionOf: shared.body.original.flatMap { original($0, kept: shared.body.kept, names: names) },
             mayEdit: shared.isMine && !shared.isFromANewerFernlet,
             isInTheBook: shared.isMine && book.ownRecipe(shared.bookID) != nil, mayRemoveForEveryone: shared.authorHasLeft)
@@ -367,7 +373,8 @@ extension HouseholdRecipeDesk {
                           names: [HouseholdMemberID: String]) -> HouseholdOriginal? {
         guard !shelf.blocked.contains(key.author) else { return nil }
         let now = shelf.recipes[key]?.content.recipe.name
-        return HouseholdOriginal(key: key, name: now ?? kept?.name, addedBy: addedBy(key.author, names: names), isThere: now != nil)
+        let name = now ?? kept?.name
+        return HouseholdOriginal(key: key, name: name, nameIsScreened: key.author != shelf.me && name.map(ItemNameModeration.containsBlockedTerm) == true, addedBy: addedBy(key.author, names: names), isThere: now != nil)
     }
 
     private func addedBy(_ member: HouseholdMemberID, names: [HouseholdMemberID: String]) -> HouseholdAddedBy {

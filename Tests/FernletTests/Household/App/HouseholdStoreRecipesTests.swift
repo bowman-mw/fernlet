@@ -128,6 +128,31 @@ struct HouseholdStoreRecipesTests {
         #expect(app.recipes.contains { $0.id == bread.id }, "the book keeps it")
     }
 
+    /// Screens M3 of the second review: "Only you can see it." is for when it is so.
+    @Test func switchedOffOfflineTheOthersStillHaveItAndTheSwitchSaysSo() async throws {
+        let kitchen = try await kitchen(), app = kitchen.app
+        let bread = app.addRecipe(name: "Bread", servings: 4, ingredients: [flour])
+        await kitchen.turn()
+        #expect(app.household.recipes.standing(bread.id).isShared && !app.household.recipes.standing(bread.id).isStillOutThere)
+        await kitchen.house.cloud.setOffline("rae-app", true)
+        app.household.recipeActions.setShared(bread.id, false)
+        for _ in 0 ..< 2 {
+            let standing = app.household.recipes.standing(bread.id)
+            #expect(!standing.isShared && standing.isWaiting && standing.isStillOutThere)
+            await kitchen.turn()
+        }
+        #expect(await kitchen.mikesNames() == ["Bread"], "Mike still has it")
+        // One that never went up is nobody's but hers.
+        let cake = app.addRecipe(name: "Cake", servings: 4, ingredients: [flour])
+        await kitchen.turn()
+        app.household.recipeActions.setShared(cake.id, false)
+        await kitchen.turn()
+        #expect(!app.household.recipes.standing(cake.id).isStillOutThere)
+        await kitchen.house.cloud.setOffline("rae-app", false)
+        await kitchen.turn(3)
+        #expect(await kitchen.mikesNames().isEmpty && !app.household.recipes.standing(bread.id).isStillOutThere)
+    }
+
     @Test func correctingAFoodReachesEveryRecipeThatUsesIt() async throws {
         let kitchen = try await kitchen()
         let app = kitchen.app

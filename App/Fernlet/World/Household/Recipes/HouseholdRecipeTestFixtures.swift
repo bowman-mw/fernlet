@@ -175,6 +175,16 @@ enum HouseholdRecipeFixtures {
     }
 }
 
+extension HouseholdState {
+    /// The recipe `key` goes from a staged household, as after its person took it out, or was blocked.
+    func takeOutForTesting(_ key: HouseholdRecipeKey) {
+        var board = recipes
+        board.listing.entries.removeAll { $0.key == key }
+        board.shown = board.shown.filter { $0.value.key != key }
+        showRecipes(board)
+    }
+}
+
 /// A store in memory with a scene's recipes, and the household staged over it.
 enum HouseholdRecipeSceneStore {
     static func make(_ scene: HouseholdRecipeScene) -> FernletStore {
@@ -199,8 +209,9 @@ enum HouseholdRecipeSceneStore {
         }
         store.household.stage(scene.model, recipes: scene.board)
         var actions = HouseholdRecipeActions.inert
-        let board = scene.board
-        actions.recipe = { [weak store] id in board.shown[id] ?? store?.recipeShown(id) }
+        actions.recipe = { [weak store] id in store?.household.recipes.shown[id] ?? store?.recipeShown(id) }
+        // As the household does once its person is blocked: the recipe goes.
+        actions.report = { [weak store] key, _ in store?.household.takeOutForTesting(key) }
         actions.photo = { digest in digest == HouseholdRecipeFixtures.photoDigest ? HouseholdRecipeFixtures.photo() : nil }
         actions.versionDraft = { _ in HouseholdRecipeFixtures.draft(isPage: false) }
         store.household.recipeActions = actions

@@ -177794,6 +177794,126 @@
         }
       }
     },
+    "household.recipes.share.out.online" : {
+      "comment" : "Under 'Share with Maple Street' just switched off, while the others still see the recipe: there is no connection. The argument is 'iPhone' or 'iPad'",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "The others see it until this %@ is online."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Los demás la ven hasta que este %@ tenga conexión."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Los demás la ven hasta que este %@ tenga conexión."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Los demás la ven hasta que este %@ tenga conexión."
+          }
+        }
+      }
+    },
+    "household.recipes.share.out.signIn" : {
+      "comment" : "Under 'Share with Maple Street' just switched off, while the others still see the recipe: nobody is signed in to iCloud",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "The others see it until you sign in to iCloud."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Los demás la ven hasta que inicies sesión en iCloud."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Los demás la ven hasta que inicies sesión en iCloud."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Los demás la ven hasta que inicies sesión en iCloud."
+          }
+        }
+      }
+    },
+    "household.recipes.share.out.paused" : {
+      "comment" : "Under 'Share with Maple Street' just switched off, while the others still see the recipe: the household is paused on this device",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "The others see it until %@ isn't paused."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Los demás la ven hasta que %@ deje de estar en pausa."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Los demás la ven hasta que %@ deje de estar en pausa."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Los demás la ven hasta que %@ deje de estar en pausa."
+          }
+        }
+      }
+    },
+    "household.recipes.share.out.later" : {
+      "comment" : "Under 'Share with Maple Street' just switched off, while the others still see the recipe: any other reason",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "The others can still see it for now."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Por ahora, los demás todavía pueden verla."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Por ahora, los demás todavía pueden verla."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Por ahora, los demás todavía pueden verla."
+          }
+        }
+      }
+    },
     "household.recipes.share.off" : {
       "comment" : "Under 'Share with Maple Street' while the switch is off",
       "extractionState" : "extracted_with_value",
@@ -177867,19 +177987,19 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Se comparte cuando este %@ tenga conexión."
+            "value" : "Se compartirá cuando este %@ tenga conexión."
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Se comparte cuando este %@ tenga conexión."
+            "value" : "Se compartirá cuando este %@ tenga conexión."
           }
         },
         "es-MX" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Se comparte cuando este %@ tenga conexión."
+            "value" : "Se compartirá cuando este %@ tenga conexión."
           }
         }
       }
@@ -177897,19 +178017,19 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Se comparte cuando inicies sesión en iCloud."
+            "value" : "Se compartirá cuando inicies sesión en iCloud."
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Se comparte cuando inicies sesión en iCloud."
+            "value" : "Se compartirá cuando inicies sesión en iCloud."
           }
         },
         "es-MX" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Se comparte cuando inicies sesión en iCloud."
+            "value" : "Se compartirá cuando inicies sesión en iCloud."
           }
         }
       }
@@ -177987,19 +178107,19 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Se comparte cuando %@ deje de estar en pausa."
+            "value" : "Se compartirá cuando %@ deje de estar en pausa."
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Se comparte cuando %@ deje de estar en pausa."
+            "value" : "Se compartirá cuando %@ deje de estar en pausa."
           }
         },
         "es-MX" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Se comparte cuando %@ deje de estar en pausa."
+            "value" : "Se compartirá cuando %@ deje de estar en pausa."
           }
         }
       }
@@ -178064,6 +178184,36 @@
         }
       }
     },
+    "household.recipes.share.tooLarge.now" : {
+      "comment" : "Under 'Share with Maple Street': a shared recipe grew larger than a household can hold",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Too big to share now. The others still have the one from before."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ahora es demasiado grande para compartirla. Los demás siguen teniendo la de antes."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ahora es demasiado grande para compartirla. Los demás siguen teniendo la de antes."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ahora es demasiado grande para compartirla. Los demás siguen teniendo la de antes."
+          }
+        }
+      }
+    },
     "household.recipes.page.onlyThey" : {
       "comment" : "Recipe page of somebody else's recipe in a household",
       "extractionState" : "extracted_with_value",
@@ -178090,6 +178240,36 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Solo %@ puede cambiar esta receta."
+          }
+        }
+      }
+    },
+    "household.recipes.page.onlySharer" : {
+      "comment" : "Recipe page of somebody else's recipe in a household, until that person's name has arrived",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Only the person who shared it can change this recipe."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Solo puede cambiar esta receta quien la compartió."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Solo puede cambiar esta receta quien la compartió."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Solo puede cambiar esta receta quien la compartió."
           }
         }
       }
@@ -178274,6 +178454,36 @@
         }
       }
     },
+    "household.recipes.page.photo" : {
+      "comment" : "VoiceOver: the photo on the page of somebody else's recipe in a household",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "The recipe's photo"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La foto de la receta"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La foto de la receta"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La foto de la receta"
+          }
+        }
+      }
+    },
     "household.recipes.newer.change" : {
       "comment" : "Prompt at Edit: a newer Fernlet saved the recipe",
       "extractionState" : "extracted_with_value",
@@ -178317,19 +178527,19 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Esta receta se guardó con un Fernlet más nuevo. Puedes seguir cocinándola y registrándola."
+            "value" : "Esta receta se guardó con una versión más nueva de Fernlet. Puedes seguir cocinándola y registrándola."
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Esta receta se guardó con un Fernlet más nuevo. Puedes seguir cocinándola y registrándola."
+            "value" : "Esta receta se guardó con una versión más nueva de Fernlet. Puedes seguir cocinándola y registrándola."
           }
         },
         "es-MX" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Esta receta se guardó con un Fernlet más nuevo. Puedes seguir cocinándola y registrándola."
+            "value" : "Esta receta se guardó con una versión más nueva de Fernlet. Puedes seguir cocinándola y registrándola."
           }
         }
       }
@@ -178694,19 +178904,49 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Del %2$@ de %1$@"
+            "value" : "De la receta de %1$@: %2$@"
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Del %2$@ de %1$@"
+            "value" : "De la receta de %1$@: %2$@"
           }
         },
         "es-MX" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Del %2$@ de %1$@"
+            "value" : "De la receta de %1$@: %2$@"
+          }
+        }
+      }
+    },
+    "household.recipes.versions.from.noName" : {
+      "comment" : "Which recipe a version came from, when the recipe's name isn't known or isn't shown: the person",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "From %@'s recipe"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "De la receta de %@"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "De la receta de %@"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "De la receta de %@"
           }
         }
       }
@@ -178741,6 +178981,36 @@
         }
       }
     },
+    "household.recipes.versions.fromYours.noName" : {
+      "comment" : "Which recipe a version came from, when it is the person's own and its name isn't known",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "From your recipe"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "De tu receta"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "De tu receta"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "De tu receta"
+          }
+        }
+      }
+    },
     "household.recipes.versions.original.theirs" : {
       "comment" : "The original a version came from, by name: the person, then the recipe",
       "extractionState" : "extracted_with_value",
@@ -178767,6 +179037,36 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "%2$@ de %1$@"
+          }
+        }
+      }
+    },
+    "household.recipes.versions.original.theirs.noName" : {
+      "comment" : "The original a version came from, when the recipe's name isn't known or isn't shown: the person",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%@'s recipe"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La receta de %@"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La receta de %@"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La receta de %@"
           }
         }
       }
@@ -178844,19 +179144,19 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Antes, %@"
+            "value" : "Antes: %@"
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Antes, %@"
+            "value" : "Antes: %@"
           }
         },
         "es-MX" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Antes, %@"
+            "value" : "Antes: %@"
           }
         }
       }
@@ -179281,19 +179581,19 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%1$@ ha pasado de %2$@ a %3$@."
+            "value" : "%1$@: antes %2$@, ahora %3$@."
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%1$@ pasó de %2$@ a %3$@."
+            "value" : "%1$@: antes %2$@, ahora %3$@."
           }
         },
         "es-MX" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%1$@ pasó de %2$@ a %3$@."
+            "value" : "%1$@: antes %2$@, ahora %3$@."
           }
         }
       }
@@ -179305,25 +179605,25 @@
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "%@ was added."
+            "value" : "Added: %@."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Se ha añadido %@."
+            "value" : "Añadido: %@."
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Se agregó %@."
+            "value" : "Agregado: %@."
           }
         },
         "es-MX" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Se agregó %@."
+            "value" : "Agregado: %@."
           }
         }
       }
@@ -179335,25 +179635,25 @@
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "%@ was taken out."
+            "value" : "Taken out: %@."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Se ha quitado %@."
+            "value" : "Quitado: %@."
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Se quitó %@."
+            "value" : "Quitado: %@."
           }
         },
         "es-MX" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Se quitó %@."
+            "value" : "Quitado: %@."
           }
         }
       }
@@ -180941,13 +181241,13 @@
         "es-419" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Te uniste a %@. Todavía no se comparte nada."
+            "value" : "Te uniste a %@. Todavía no se ha compartido nada."
           }
         },
         "es-MX" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Te uniste a %@. Todavía no se comparte nada."
+            "value" : "Te uniste a %@. Todavía no se ha compartido nada."
           }
         }
       }

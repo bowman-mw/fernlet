@@ -36,6 +36,15 @@ nonisolated enum RecipeBookAddedBy: Equatable, Sendable {
         }
     }
 
+    /// Whether what `person` shared is shown: for a recipe this Fernlet can't read, which is no entry.
+    func shows(_ person: HouseholdAddedBy) -> Bool {
+        switch self {
+        case .anyone: true
+        case .justMe: false
+        case .people(let people): people.contains(.member(person.member))
+        }
+    }
+
     /// The choice after `author`'s chip was tapped: added, taken off, and Anyone once nobody is left.
     func toggling(_ author: RecipeBookAuthor) -> RecipeBookAddedBy {
         guard case .people(var people) = self else { return .people([author]) }
@@ -78,6 +87,13 @@ nonisolated extension HouseholdRecipeBoard {
         let copied = Set(listing.copyGroups.flatMap(\.copies).compactMap(\.addedBy)).subtracting(known).sorted()
         out += copied.map { RecipeBookAuthorChoice(author: .copied($0), name: $0) }
         return out
+    }
+
+    /// Who wrote the recipes "Update Fernlet to see this" stands for, under `filter`: among the recipes, and never in a search,
+    /// which they have no words for.
+    func unreadable(under filter: RecipeBookFilter, query: String) -> [HouseholdAddedBy] {
+        guard query.isEmpty, filter.show == .all || filter.show == .yours else { return [] }
+        return listing.unreadable.filter(filter.addedBy.shows)
     }
 
     /// Whose the recipe `id` is, for the filter; `nil` for one nobody else can see.

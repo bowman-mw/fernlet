@@ -55,7 +55,7 @@ struct HouseholdRecipePageMiddle: View {
     @State var asksToTakeOut = false
 
     var body: some View {
-        if let standing = page.standing {
+        if let standing = page.standing, page.isInTheBook {
             HouseholdShareRow(household: page.household,
                               line: HouseholdRecipeWording.switchLine(standing, isOn: standing.isShared, isAVersion: page.versionOf != nil,
                                                                       household: page.household, device: page.device),
@@ -72,17 +72,17 @@ struct HouseholdRecipePageMiddle: View {
     }
 }
 
-/// The last line of somebody else's recipe: Report this recipe, and its question.
+/// The last line of somebody else's recipe: Report this recipe. The page presents its question, and the note after it: the
+/// recipe is gone by then, and this link with it.
 struct HouseholdRecipeReportLink: View {
     let page: HouseholdRecipePage
-    let actions: HouseholdRecipeActions
-    /// The report under way.
-    @State var subject: PeerReportSubject?
+    /// Raises the question.
+    let report: (PeerReportSubject) -> Void
 
     var body: some View {
         if let entry = page.entry {
             Button {
-                subject = Self.subject(entry, household: page.household)
+                report(Self.subject(entry, household: page.household))
             } label: {
                 Text(HouseholdRecipeCopy.report)
                     .font(FernletFramedFont.buttonSmall)
@@ -92,7 +92,6 @@ struct HouseholdRecipeReportLink: View {
             }
             .buttonStyle(.plain)
             .accessibilityIdentifier("recipe.household.report")
-            .peerReportFlow($subject, onReport: { _, reason in actions.report(entry.key, reason) })
         }
     }
 

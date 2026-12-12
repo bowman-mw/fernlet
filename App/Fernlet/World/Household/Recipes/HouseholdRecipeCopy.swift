@@ -114,6 +114,30 @@ nonisolated enum HouseholdRecipeCopy {
     static let waitsShareAgain = LocalizedStringResource(
         "household.recipes.share.waits.shareAgain", defaultValue: "Waits until you share again on the household page.",
         comment: "Under 'Share with Maple Street': the person's own things are gone from iCloud; the household page has a Share again button")
+    /// "The others see it until this device is online." NOT YET APPROVED.
+    static func outUntilOnline(_ device: String) -> LocalizedStringResource {
+        LocalizedStringResource(
+            "household.recipes.share.out.online", defaultValue: "The others see it until this \(device) is online.",
+            comment: "Under 'Share with Maple Street' just switched off, while the others still see the recipe: there is no connection. The argument is 'iPhone' or 'iPad'")
+    }
+    /// "The others see it until you sign in to iCloud." NOT YET APPROVED.
+    static let outUntilSignIn = LocalizedStringResource(
+        "household.recipes.share.out.signIn", defaultValue: "The others see it until you sign in to iCloud.",
+        comment: "Under 'Share with Maple Street' just switched off, while the others still see the recipe: nobody is signed in to iCloud")
+    /// "The others see it until household isn't paused." NOT YET APPROVED.
+    static func outWhilePaused(_ household: String) -> LocalizedStringResource {
+        LocalizedStringResource(
+            "household.recipes.share.out.paused", defaultValue: "The others see it until \(household) isn't paused.",
+            comment: "Under 'Share with Maple Street' just switched off, while the others still see the recipe: the household is paused on this device")
+    }
+    /// "The others can still see it for now." NOT YET APPROVED.
+    static let outLater = LocalizedStringResource(
+        "household.recipes.share.out.later", defaultValue: "The others can still see it for now.",
+        comment: "Under 'Share with Maple Street' just switched off, while the others still see the recipe: any other reason")
+    /// "Too big to share now. The others still have the one from before." NOT YET APPROVED.
+    static let tooLargeNow = LocalizedStringResource(
+        "household.recipes.share.tooLarge.now", defaultValue: "Too big to share now. The others still have the one from before.",
+        comment: "Under 'Share with Maple Street': a shared recipe grew larger than a household can hold")
     /// "Too big to share, so it's only in your book." NOT YET APPROVED.
     static let tooLarge = LocalizedStringResource(
         "household.recipes.share.tooLarge", defaultValue: "Too big to share, so it's only in your book.",
@@ -124,6 +148,14 @@ nonisolated enum HouseholdRecipeCopy {
             "household.recipes.page.onlyThey", defaultValue: "Only \(name) can change this recipe.",
             comment: "Recipe page of somebody else's recipe in a household")
     }
+    /// "Only the person who shared it can change this recipe." NOT YET APPROVED.
+    static let onlyTheSharer = LocalizedStringResource(
+        "household.recipes.page.onlySharer", defaultValue: "Only the person who shared it can change this recipe.",
+        comment: "Recipe page of somebody else's recipe in a household, until that person's name has arrived")
+    /// "The recipe's photo" NOT YET APPROVED.
+    static let photoOfRecipe = LocalizedStringResource(
+        "household.recipes.page.photo", defaultValue: "The recipe's photo",
+        comment: "VoiceOver: the photo on the page of somebody else's recipe in a household")
     /// "Nobody can change this recipe now. You can make your own version."
     static let nobodyCanChange = LocalizedStringResource(
         "household.recipes.page.nobody", defaultValue: "Nobody can change this recipe now. You can make your own version.",

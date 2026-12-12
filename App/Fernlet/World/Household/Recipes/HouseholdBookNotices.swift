@@ -23,7 +23,8 @@ struct HouseholdBookNotices: View {
 
     var body: some View {
         Group {
-            ForEach(arrivals) { arrivalCard($0) }
+            // Taken out on its page meanwhile, it is not shared any more, and the line would say it is.
+            ForEach(arrivals.filter { board.standing($0.id).isShared }) { arrivalCard($0) }
             goneCard
             copiesCard
         }

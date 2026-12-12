@@ -147,15 +147,17 @@ extension FernletStore {
     /// What a recipe's steps and gaps are read against: the person's own recipes, or, for somebody else's, the recipes that
     /// came with it. The household's never join ``allRecipesForNesting`` (rule 11).
     func recipesForNesting(of recipe: RecipeDefinition) -> [RecipeDefinition] {
-        guard let resolved = household.recipes.shown[recipe.id], resolved.place == .household else { return allRecipesForNesting }
+        guard let resolved = household.recipes.resolved(recipe.id), resolved.place == .household else { return allRecipesForNesting }
         return resolved.content.blocks + [recipe]
     }
 
-    /// The photo of a recipe a tile or a page shows: this device's own of it, else the household's once it has arrived.
+    /// The photo of a recipe a tile or a page shows: the household's where that is the one to show (the person's other device may
+    /// have put a newer one in), else this device's own of it, also until the household's has arrived.
     func recipePhotoOnScreen(_ id: UUID) async -> Data? {
-        if let own = recipePhotoData(for: id) { return own }
-        guard case .household(let digest)? = household.recipes.shown[id]?.photo else { return nil }
-        return await household.recipeActions.photo(digest)
+        if case .household(let digest)? = household.recipes.resolved(id)?.photo, let photo = await household.recipeActions.photo(digest) {
+            return photo
+        }
+        return recipePhotoData(for: id)
     }
 
     /// The steps to cook a household recipe from, the recipes it uses first.

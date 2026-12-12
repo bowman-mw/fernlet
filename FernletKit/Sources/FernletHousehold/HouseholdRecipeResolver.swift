@@ -326,7 +326,7 @@ public struct HouseholdRecipeResolver {
     /// The names of the household's recipes among `ids` that are not the person's own.
     public func householdNames(_ ids: Set<UUID>) -> [UUID: String] {
         let named = ids.compactMap { id in
-            book.ownRecipe(id) == nil ? shelf.recipe(withID: id).map { (id, $0.content.recipe.name) } : nil
+            book.ownRecipe(id) == nil ? shelf.recipe(withID: id).flatMap { $0.nameIsScreened ? nil : (id, $0.content.recipe.name) } : nil
         }
         return Dictionary(named, uniquingKeysWith: { first, _ in first })
     }

@@ -41,6 +41,8 @@ public nonisolated struct HouseholdSharedRecipe: Equatable, Sendable, Identifiab
     public var recipeID: UUID { key.item.uuid }
     /// Which recipe of its author's book it is.
     public var bookID: UUID { body.bookID ?? key.item.uuid }
+    /// Whether somebody else named it with a word Fernlet does not show in names it did not write.
+    var nameIsScreened: Bool { !isMine && ItemNameModeration.containsBlockedTerm(content.recipe.name) }
     /// The digest versions compare: the words, the steps and what it makes.
     public var fullText: HouseholdTextDigest { HouseholdTextDigest(full: content) }
 }
@@ -57,6 +59,8 @@ public nonisolated struct HouseholdOwnRecipeRow: Equatable, Sendable {
     public let recipe: HouseholdSharedRecipe?
     /// The row of the person's other device that this one stands over, where both were written at once.
     var under: HouseholdSharedRecipe?
+    /// Whether this person's shelf holds the recipe in any form: the others may read it, whatever was done here since.
+    var isOutThere = false
 }
 
 /// The household's recipes, as this device reads them.
@@ -140,7 +144,8 @@ public nonisolated struct HouseholdRecipeShelf: Equatable, Sendable {
         for (name, row) in replica.ownRows(of: .recipe) {
             rows[row.header.item] = HouseholdOwnRecipeRow(
                 rowDigest: row.digest, isLive: row.header.state == .live,
-                isOnTheShelf: replica.holdings[replica.me]?[name]?.digest == row.digest, recipe: nil)
+                isOnTheShelf: replica.holdings[replica.me]?[name]?.digest == row.digest, recipe: nil,
+                isOutThere: replica.holdings[replica.me]?[name] != nil)
         }
         setOwn(rows)
     }
@@ -165,7 +170,8 @@ public nonisolated struct HouseholdRecipeShelf: Equatable, Sendable {
             rows[row.header.item] = HouseholdOwnRecipeRow(
                 rowDigest: row.digest, isLive: isLive, isOnTheShelf: replica.holdings[replica.me]?[name]?.digest == row.digest,
                 recipe: shown.flatMap { Self.recipe($0, name: name, left: false, me: replica.me, known: known) },
-                under: isLive ? replica.rowsUnder[name].flatMap { Self.recipe($0, name: name, left: false, me: replica.me, known: known) } : nil)
+                under: isLive ? replica.rowsUnder[name].flatMap { Self.recipe($0, name: name, left: false, me: replica.me, known: known) } : nil,
+                isOutThere: replica.holdings[replica.me]?[name] != nil)
         }
         setOwn(rows)
     }

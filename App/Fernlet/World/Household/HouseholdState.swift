@@ -266,6 +266,18 @@ final class HouseholdState {
         if recipes != board { recipes = board }
     }
 
+    /// Something opened over the page of the recipe `id` (the editor of a version, the cooking cover, a report): the page, and
+    /// what it needs to finish, stay until ``letGoOfRecipe(_:)``, though the recipe may be taken out meanwhile. One at a time.
+    func holdRecipe(_ id: UUID) {
+        guard let recipe = recipes.shown[id], recipe.place == .household else { return }
+        recipes.held = HouseholdHeldRecipe(id: id, recipe: recipe)
+    }
+
+    /// What was open over the page of `id` is closed.
+    func letGoOfRecipe(_ id: UUID) {
+        if recipes.held?.id == id { recipes.held = nil }
+    }
+
     /// Forgets everything: a decoy opened, or the household was wiped. The model goes back to no household,
     /// the marks are dropped from memory (the file stays with the household), and a rebuild under way stops.
     func forget() {

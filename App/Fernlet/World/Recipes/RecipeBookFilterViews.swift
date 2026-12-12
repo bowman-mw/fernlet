@@ -132,7 +132,8 @@ extension View {
 private struct RecipeBookPanelBox<Content: View>: View {
     let room: CGFloat
     @ViewBuilder let content: () -> Content
-    @State private var height: CGFloat = .infinity
+    /// How tall the rows are; nil until they were measured, when the panel would be as tall as the page.
+    @State private var height: CGFloat?
     @Environment(\.fernletFramedLook) private var look
 
     var body: some View {
@@ -141,11 +142,12 @@ private struct RecipeBookPanelBox<Content: View>: View {
             content().onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height = $0 }
         }
         .scrollBounceBehavior(.basedOnSize)
-        .frame(height: max(min(height, room), 120))
+        .frame(height: max(min(height ?? room, room), 120))
         .background(look?.paper ?? WorldPalette.paper, in: shape)
         .clipShape(shape)
         .overlay(shape.strokeBorder(look?.ink ?? WorldPalette.ink, lineWidth: FernletFramedLook.frameWidth))
         .background { shape.fill(look?.shadow ?? WorldPalette.ink).offset(y: 3) }
+        .opacity(height == nil ? 0 : 1)
     }
 }
 

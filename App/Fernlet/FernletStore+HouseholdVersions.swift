@@ -38,7 +38,9 @@ extension FernletStore {
               let link = desk.newLink(to: key) else { return nil }
         let recipe = content.recipe
         let isPage = recipe.ingredients.isEmpty && recipe.isWebImport
-        var draft = PastedRecipeDraft(name: recipe.name, servings: recipe.servings, ingredients: [],
+        // A name Fernlet doesn't show is not handed on: the person names their version.
+        let name = ItemNameModeration.containsBlockedTerm(recipe.name) ? "" : recipe.name
+        var draft = PastedRecipeDraft(name: name, servings: recipe.servings, ingredients: [],
                                       steps: (recipe.steps ?? []).map(\.text), reader: .pageData)
         let rows: [PastedIngredientRow]
         if isPage {
@@ -59,7 +61,8 @@ extension FernletStore {
         let board = household.recipes
         let entry = board.listing.entries.first { $0.key == key }
         let person = entry?.addedBy ?? board.listing.entries.first { $0.versionOf?.key == key }?.versionOf?.addedBy
-        return HouseholdOriginal(key: key, name: entry.map(HouseholdRecipeBoard.name) ?? fallback,
+        let name = entry?.name ?? fallback
+        return HouseholdOriginal(key: key, name: name, nameIsScreened: person?.isMe != true && ItemNameModeration.containsBlockedTerm(name),
                                  addedBy: person ?? HouseholdAddedBy(member: key.author, name: nil, isMe: false, hasLeft: false),
                                  isThere: entry != nil)
     }

@@ -43,6 +43,22 @@ nonisolated extension HouseholdRecipeCopy {
             "household.recipes.versions.original.theirs", defaultValue: "\(name)'s \(recipe)",
             comment: "The original a version came from, by name: the person, then the recipe")
     }
+    /// "From name's recipe" NOT YET APPROVED.
+    static func fromTheirRecipe(_ name: String) -> LocalizedStringResource {
+        LocalizedStringResource(
+            "household.recipes.versions.from.noName", defaultValue: "From \(name)'s recipe",
+            comment: "Which recipe a version came from, when the recipe's name isn't known or isn't shown: the person")
+    }
+    /// "From your recipe" NOT YET APPROVED.
+    static let fromYourRecipe = LocalizedStringResource(
+        "household.recipes.versions.fromYours.noName", defaultValue: "From your recipe",
+        comment: "Which recipe a version came from, when it is the person's own and its name isn't known")
+    /// "name's recipe" NOT YET APPROVED.
+    static func theirRecipe(_ name: String) -> LocalizedStringResource {
+        LocalizedStringResource(
+            "household.recipes.versions.original.theirs.noName", defaultValue: "\(name)'s recipe",
+            comment: "The original a version came from, when the recipe's name isn't known or isn't shown: the person")
+    }
     /// "The original"
     static let theOriginal = LocalizedStringResource(
         "household.recipes.versions.original", defaultValue: "The original",
@@ -119,16 +135,16 @@ nonisolated extension HouseholdRecipeCopy {
             "household.recipes.change.one.amount", defaultValue: "\(food) went from \(was) to \(now).",
             comment: "The one thing that changed in the original: an ingredient's amount, e.g. 'Cumin went from 1 tsp to 2 tsp.'")
     }
-    /// "food was added." NOT YET APPROVED.
+    /// "Added: food." NOT YET APPROVED.
     static func addedSentence(_ food: String) -> LocalizedStringResource {
         LocalizedStringResource(
-            "household.recipes.change.one.added", defaultValue: "\(food) was added.",
+            "household.recipes.change.one.added", defaultValue: "Added: \(food).",
             comment: "The one thing that changed in the original: an ingredient it did not have")
     }
-    /// "food was taken out." NOT YET APPROVED.
+    /// "Taken out: food." NOT YET APPROVED.
     static func removedSentence(_ food: String) -> LocalizedStringResource {
         LocalizedStringResource(
-            "household.recipes.change.one.removed", defaultValue: "\(food) was taken out.",
+            "household.recipes.change.one.removed", defaultValue: "Taken out: \(food).",
             comment: "The one thing that changed in the original: an ingredient that is gone")
     }
     /// "The nutrition of food was corrected." NOT YET APPROVED.

@@ -204,8 +204,7 @@ nonisolated struct RecipeBookCatalog {
          household: HouseholdRecipeBoard = HouseholdRecipeBoard()) {
         self.household = household
         let others = household.fromOthers.compactMap { household.shown[$0.recipeID] }
-        let supplied = household.isOn ? household.shown.values.flatMap(\.content.foods) : []
-        let foods = RecipeTileModel.foodIndex(foodItems + supplied)
+        let foods = RecipeTileModel.foodIndex(foodItems).merging(household.suppliedFoods) { own, _ in own }
         self.foods = foods
         // The person's own as they last left it on any of their devices, and everybody else's beside them.
         let recipes = recipes.map { household.shown[$0.id]?.recipe ?? $0 } + others.map(\.recipe).filter { !$0.isWebImport }
@@ -253,4 +252,12 @@ nonisolated struct RecipeBookCatalog {
 nonisolated struct RecipeBookOpenTarget: Hashable, Sendable {
     let id: UUID
     let isSaved: Bool
+    /// Whether only the household had it when it was opened (step 2d): its page then closes once it is gone, for whatever reason.
+    var isHouseholds = false
+
+    /// Whether the page closes: its recipe is gone from the household (taken out, its person blocked, recipes switched off here,
+    /// or after the duress code), and nothing is open over it. One of the book's own keeps its page without a household, as ever.
+    func closes(isThere: Bool, on board: HouseholdRecipeBoard) -> Bool {
+        !isThere && (board.isOn || isHouseholds) && board.held?.id != id
+    }
 }
