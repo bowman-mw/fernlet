@@ -6120,6 +6120,30 @@
         }
       }
     },
+    "companionFaceAccessory.glasses" : {
+      "comment" : "Wardrobe: face accessory, a pair of glasses",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Glasses"
+          }
+        }
+      }
+    },
+    "companionFaceAccessory.none" : {
+      "comment" : "Wardrobe: no face accessory on the companion",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "None"
+          }
+        }
+      }
+    },
     "companionHair.bun" : {
       "comment" : "Customize › Hair: hair tied up in a bun on top",
       "extractionState" : "extracted_with_value",
