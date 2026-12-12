@@ -4,7 +4,7 @@ import Foundation
 /// `b4-mem-blue-friend`, `b4-mem-blue-join`, approved 2026-10-24): a kept friend ("Start a hangout with
 /// Sam"), someone in an open hangout ("Join Sam's hangout"), or a phone that isn't a friend's.
 ///
-/// Someone new is met only by tapping phones on Home (World Friends spec §1.1, owner 2026-10-31), so
+/// Someone new is met only by tapping phones (World Friends spec §1.1, owner 2026-10-31), so
 /// the "Make a friend" card (`b4-mem-blue-new`) is retired: a phone that isn't a friend's has no
 /// someone-new wording and reads as "Someone nearby", as it does before the phones say who they are.
 ///
@@ -44,7 +44,7 @@ nonisolated enum FriendsNearbyKind: Equatable, Sendable {
 /// approved blue-button cards' copy (`b4-mem-blue-*`).
 nonisolated enum FriendsNearbyCopy {
     /// The card's heading: "Sam is nearby", or the "Someone nearby" placeholder for a phone that isn't a
-    /// friend's (no someone-new wording: someone new is met by tapping phones on Home).
+    /// friend's (no someone-new wording: someone new is met by tapping phones).
     static func heading(_ kind: FriendsNearbyKind, someoneNearby: String) -> String {
         switch kind {
         case .unknown, .hangout(.none, _, _):

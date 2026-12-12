@@ -246,9 +246,13 @@ nonisolated enum ProximityRunPolicy {
         /// other tab over it. The tap rendezvous listens only then (§1.4).
         let homeIsFrontmost: Bool
 
+        /// Friends nearby is the front page of the Album panel, with nothing over it: the second page the tap
+        /// rendezvous listens on (owner, 2026-12-11). The album's own grid never counts.
+        let friendsNearbyIsFrontmost: Bool
+
         /// Two people tapped and both said yes, or a road trip's one-tap catch-up asked for a short hangout with a
         /// kept friend (World-RoadTrip-Spec PR 2), and the hangout mesh has not linked them yet
-        /// (``TapToConnectController/isHangoutPending``): discovery runs on Home for the hand-off.
+        /// (``TapToConnectController/isHangoutPending``): discovery runs for the hand-off, on Home and on Friends.
         let tapHangoutPending: Bool
 
         /// This session's search was stood down for the background by `holdCommittedLinks()` and the
@@ -264,7 +268,7 @@ nonisolated enum ProximityRunPolicy {
         /// verdict says what the radios are doing and "Look again" is a real edge back into a search.
         let nearbySearchGaveUp: Bool
 
-        /// Builds an input from the eleven facts, the four tap-to-connect facts, the hold fact and the
+        /// Builds an input from the eleven facts, the five tap-to-connect facts, the hold fact and the
         /// give-up fact (each defaulting to the value that changes nothing, so a caller that predates them
         /// decides as it did).
         ///
@@ -283,6 +287,7 @@ nonisolated enum ProximityRunPolicy {
         ///   - allowConnectByTapping: The Connect by tapping phones switch.
         ///   - lowPowerMode: Whether Low Power Mode is on.
         ///   - homeIsFrontmost: Whether Home is the front page.
+        ///   - friendsNearbyIsFrontmost: Whether Friends nearby is the front page.
         ///   - tapHangoutPending: Whether a tap hand-off is waiting for the mesh.
         ///   - searchOwedAfterBackgroundHold: Whether a background hold left this session's search down.
         ///   - nearbySearchGaveUp: Whether the Friends search gave up and nobody asked to look again.
@@ -301,6 +306,7 @@ nonisolated enum ProximityRunPolicy {
             allowConnectByTapping: Bool = false,
             lowPowerMode: Bool = false,
             homeIsFrontmost: Bool = false,
+            friendsNearbyIsFrontmost: Bool = false,
             tapHangoutPending: Bool = false,
             searchOwedAfterBackgroundHold: Bool = false,
             nearbySearchGaveUp: Bool = false
@@ -319,6 +325,7 @@ nonisolated enum ProximityRunPolicy {
             self.allowConnectByTapping = allowConnectByTapping
             self.lowPowerMode = lowPowerMode
             self.homeIsFrontmost = homeIsFrontmost
+            self.friendsNearbyIsFrontmost = friendsNearbyIsFrontmost
             self.tapHangoutPending = tapHangoutPending
             self.searchOwedAfterBackgroundHold = searchOwedAfterBackgroundHold
             self.nearbySearchGaveUp = nearbySearchGaveUp
@@ -354,8 +361,8 @@ nonisolated enum ProximityRunPolicy {
         /// tab, age, wipe or continuation fact — the policy decides radios, never plaintext.
         let routedAccessGate: MeshRoutedAccessGate
 
-        /// The tap rendezvous (World Friends §1.4): `.foregroundOnly` while Home is in front and the
-        /// switch is on, `.stop` everywhere else. Never `.run` or `.hold`: it has nothing to keep.
+        /// The tap rendezvous (World Friends §1.4): `.foregroundOnly` while Home or Friends nearby is in
+        /// front and the switch is on, `.stop` everywhere else. Never `.run` or `.hold`: it has nothing to keep.
         let tapRendezvous: ProximityRunState
 
         /// Builds a verdict.
@@ -506,7 +513,7 @@ nonisolated enum ProximityRunPolicy {
     /// row, and every row off the Friends tab, is already held or stopped.
     ///
     /// One row passes the block (state map `tap-to-connect#0`, owner 2026-12-01: "let the tap
-    /// through"): a hand-off on Home with no mesh held — a tap both people said yes to, or a road
+    /// through"): a hand-off on Home or Friends with no mesh held — a tap both people said yes to, or a road
     /// trip's one-tap catch-up. It forms a new hangout with someone who just agreed to one, so it
     /// resumes nothing; before this row the question was asked, answered, and then quietly expired.
     /// The photos stay waiting.
@@ -519,7 +526,7 @@ nonisolated enum ProximityRunPolicy {
     /// Whether this row is the tap hand-off's search into a phone holding no mesh — the one search the
     /// session-photo review's block lets through.
     private static func isHandOffIntoNoMesh(_ input: Input) -> Bool {
-        input.selectedTab == .home && input.tapHangoutPending && input.session == .absent
+        (input.selectedTab == .home || input.selectedTab == .social) && input.tapHangoutPending && input.session == .absent
     }
 
     /// ``discoveryState(_:foreground:hardStop:)`` before the session-photo review's block.
@@ -527,6 +534,8 @@ nonisolated enum ProximityRunPolicy {
         if hardStop { return .stop }
         if foreground {
             switch input.selectedTab {
+            // A tap both people said yes to on Friends nearby searches even after the page's own search gave up.
+            case .social where input.tapHangoutPending: return .foregroundOnly
             // The Friends search that gave up stays down until "Look again" (state map `discovery-radio#0`).
             case .social: return input.nearbySearchGaveUp ? heldForACommittedPeer(input.session) : .foregroundOnly
             // World Friends: a tap both people said yes to hands off to the hangout search, on Home.
@@ -598,13 +607,23 @@ nonisolated enum ProximityRunPolicy {
         }
     }
 
-    /// The tap rendezvous (World Friends §1.4, screen 4): only with Home in front of a foreground app, the
-    /// switch on, no Low Power Mode, no hangout up or being handed off — and never in the background or a
+    /// The tap rendezvous (World Friends §1.4, screen 4): only with Home or Friends nearby in front of a foreground
+    /// app, the switch on, no Low Power Mode, no hangout up or being handed off — and never in the background or a
     /// decoy session (the hard stop). Stops within one policy run of any other tab, sheet or workout,
-    /// because each of those clears ``Input/homeIsFrontmost`` or moves ``Input/selectedTab``.
+    /// because each of those clears the page's own fact or moves ``Input/selectedTab``. On Friends nearby it runs
+    /// beside the mesh search: the two are separate radios on separate services.
     private static func tapRendezvousState(_ input: Input, foreground: Bool, hardStop: Bool) -> ProximityRunState {
-        guard !hardStop, foreground, input.allowConnectByTapping, !input.lowPowerMode, input.homeIsFrontmost,
-              input.selectedTab == .home, input.session == .absent, !input.tapHangoutPending else { return .stop }
+        guard !hardStop, foreground, input.allowConnectByTapping, !input.lowPowerMode, aTapPageIsFrontmost(input),
+              input.session == .absent, !input.tapHangoutPending else { return .stop }
         return .foregroundOnly
+    }
+
+    /// Whether one of the two pages that meet by tapping is in front, on its own tab.
+    private static func aTapPageIsFrontmost(_ input: Input) -> Bool {
+        switch input.selectedTab {
+        case .home: return input.homeIsFrontmost
+        case .social: return input.friendsNearbyIsFrontmost
+        case .food, .move, .personal: return false
+        }
     }
 }

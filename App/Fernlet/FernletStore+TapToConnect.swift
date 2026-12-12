@@ -4,7 +4,7 @@ import Foundation
 import ProximityKit
 
 /// The store's half of meeting someone new by tapping phones (World Friends §1): it builds the tap
-/// rendezvous on itself as the host, tells the run policy when Home comes to the front or leaves it,
+/// rendezvous on itself as the host, tells the run policy when Home or Friends nearby comes to the front or leaves it,
 /// and runs the hand-off that commits the matched person's hangout slot without a second tap.
 extension FernletStore {
 
@@ -31,6 +31,14 @@ extension FernletStore {
         _ = reapplyProximityRunPolicy()
     }
 
+    /// Friends nearby came to the front of the Album panel, or left it (owner, 2026-12-11: phones tapped there
+    /// meet too).
+    func setFriendsNearbyFrontmost(_ frontmost: Bool) {
+        guard frontmost != friendsNearbyIsFrontmost else { return }
+        friendsNearbyIsFrontmost = frontmost
+        _ = reapplyProximityRunPolicy()
+    }
+
     /// A match or the hand-off's end moved a run-policy input: re-run it, and while a hand-off is
     /// pending, run its check loop.
     func tapToConnectInputsChanged() {
@@ -40,7 +48,7 @@ extension FernletStore {
     }
 
     /// Four times a second for the hand-off window: commit the matched person's slot once its identity
-    /// introduction arrives, and end the hand-off once a peer committed or the window ran out.
+    /// introduction arrives, start the search over when the hand-off still owes one, and end the hand-off once a peer committed or the window ran out.
     func runTapHandOff() {
         tapHandOffTask?.cancel()
         tapHandOffTask = Task { @MainActor [weak self] in
@@ -54,6 +62,7 @@ extension FernletStore {
                 guard let self else { return }
                 if meshNetworkManager.hasCommittedPeer { break }
                 tapToConnect.commitPendingSlot(in: meshNetworkManager)
+                if tapToConnect.isFreshSearchOwed { _ = reapplyProximityRunPolicy() }
             }
             guard let self else { return }
             tapToConnect.endHandOff(linked: meshNetworkManager.hasCommittedPeer)

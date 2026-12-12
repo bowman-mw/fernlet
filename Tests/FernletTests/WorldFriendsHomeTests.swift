@@ -43,7 +43,7 @@ struct WorldFriendsHomeTests {
         #expect(tap.lowerBound < photo.lowerBound, "Connect by tapping phones is the page's first control")
         let section = try #require(MeshRoutedSourceScan.bracedBody(after: "private var connectByTappingSection: some View", in: page))
         #expect(section.contains("FernletRowLabel(\"Connect by tapping phones\""))
-        #expect(section.contains("detail: \"Listens only while Home is on screen, and only for a phone a few centimetres away. Sends no name and nothing that follows you.\""))
+        #expect(section.contains("detail: \"Listens only while Home or Friends nearby is on screen, and only for a phone a few centimetres away. Sends no name and nothing that follows you.\""))
         #expect(section.contains("store.setAllowConnectByTapping($0)"))
         #expect(section.contains(".accessibilityIdentifier(\"privacy.connectByTapping\")"))
     }
@@ -51,9 +51,9 @@ struct WorldFriendsHomeTests {
     /// The switch's words carry the Spanish the spec gives.
     @Test func theSwitchSpeaksSpanish() throws {
         #expect(try Self.spanish("Connect by tapping phones", in: Self.appCatalog) == "Conectar juntando los móviles")
-        #expect(try Self.spanish("Listens only while Home is on screen, and only for a phone a few centimetres away. Sends no name and nothing that follows you.",
+        #expect(try Self.spanish("Listens only while Home or Friends nearby is on screen, and only for a phone a few centimetres away. Sends no name and nothing that follows you.",
                                  in: Self.appCatalog)
-                == "Solo escucha con el Inicio en pantalla, y solo un móvil a pocos centímetros. No envía tu nombre ni nada que te siga.")
+                == "Solo escucha con el Inicio o Amigos cerca en pantalla, y solo un móvil a pocos centímetros. No envía tu nombre ni nada que te siga.")
     }
 
     // MARK: A closed hangout (fr-home-closed draft 2: "never broadcast")
