@@ -340,18 +340,18 @@ import Testing
         let plan = [PlannedMealEntry(recipeID: soup.id, mealType: .dinner, householdRecipeName: "Mike's soup"),
                     PlannedMealEntry(recipeID: bread.id, mealType: nil), PlannedMealEntry(recipeID: deleted, mealType: .lunch)]
         // In the household it is a recipe like any other.
-        let phone = PlannedDinners(isHere: { kitchen.desk("rae").resolver?.recipe($0) != nil }, deletedIDs: [deleted])
+        let phone = PlannedDinners(isHere: { kitchen.desk("rae").resolver?.recipe($0) != nil }, deletedIDs: [deleted], knowsAHousehold: true)
         #expect(phone.dinners(plan).map(\.place) == [.here, .here])
         // Outside it: one plain row with its name, counted; a deleted one is dropped as before.
         let book = kitchen.book("out")
-        let outside = PlannedDinners(isHere: { book.ownRecipe($0) != nil }, deletedIDs: book.deletedIDs)
+        let outside = PlannedDinners(isHere: { book.ownRecipe($0) != nil }, deletedIDs: book.deletedIDs, knowsAHousehold: true)
         #expect(outside.dinners(plan).map(\.place) == [.householdElsewhere, .here])
         #expect(outside.dinners(plan).first?.name == "Mike's soup")
         #expect(outside.missingCount(plan + plan) == 1)
         // A name an older build dropped: still one plain row. With no marks kept, nothing can be told.
         let nameless = [PlannedMealEntry(recipeID: soup.id, mealType: .dinner)]
         #expect(outside.dinners(nameless).map(\.name) == [nil])
-        #expect(PlannedDinners(isHere: { _ in false }, deletedIDs: nil).dinners(nameless).isEmpty)
+        #expect(PlannedDinners(isHere: { _ in false }, deletedIDs: nil, knowsAHousehold: true).dinners(nameless).isEmpty)
         // The entry's name is all of the recipe that is in the day, and a day without one is written as before.
         let written = String(decoding: try JSONEncoder().encode(plan), as: UTF8.self)
         #expect(written.components(separatedBy: "householdRecipeName").count == 2)

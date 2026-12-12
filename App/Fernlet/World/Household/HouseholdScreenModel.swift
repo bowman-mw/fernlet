@@ -229,6 +229,9 @@ nonisolated struct HouseholdScreenModel: Equatable, Sendable {
     /// The one notice the page shows now.
     var notice: HouseholdNotice? { notices.first }
 
+    /// Whether the household's recipes are on for this device: off, the others' can't be copied here.
+    var recipesAreOn: Bool { parts.first { $0.part == .recipes }?.isOn ?? true }
+
     /// Whether this person is the only one left (`alone`).
     var isAlone: Bool { standing.isIn && people.count == 1 }
 

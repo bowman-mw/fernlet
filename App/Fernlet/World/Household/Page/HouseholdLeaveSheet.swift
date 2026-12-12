@@ -23,6 +23,10 @@ struct HouseholdLeaveSheet: View {
         VStack(spacing: 0) {
             ScrollView {
                 VStack(alignment: .leading, spacing: FernletFrameRule.sectionSpacing) {
+                    if !model.recipesAreOn {
+                        HouseholdNoticeCard(sprite: WorldSprites.diary, title: Text(HouseholdPageCopy.leaveRecipesOff(model.thisWord)), warn: true)
+                            .accessibilityIdentifier("household.leave.recipesOff")
+                    }
                     HouseholdBody(text: Text(verbatim: introLine))
                     FernletFramedSection(header: Text(HouseholdPageCopy.staysWithHousehold)) {
                         thing(WorldSprites.diary, HouseholdPageCopy.recipesPutIn(model.counts.recipesPutIn),
@@ -30,9 +34,11 @@ struct HouseholdLeaveSheet: View {
                         thing(WorldSprites.doc, HouseholdPageCopy.productsPutIn(model.counts.productsPutIn), detail: nil)
                         thing(YourSpacesSprites.house, HouseholdPageCopy.housePlantsPets, detail: nil)
                     }
-                    FernletFramedSection(header: Text(HouseholdPageCopy.goesWithYou)) {
-                        thing(WorldSprites.diary, HouseholdPageCopy.copyOfEvery(model.counts.recipesHere), detail: HouseholdPageCopy.tagsStay)
-                        // "Your Just you list · Copy it as text before you go" comes with step 3c.
+                    if model.recipesAreOn {
+                        FernletFramedSection(header: Text(HouseholdPageCopy.goesWithYou)) {
+                            thing(WorldSprites.diary, HouseholdPageCopy.copyOfEvery(model.counts.recipesHere), detail: HouseholdPageCopy.tagsStay)
+                            // "Your Just you list · Copy it as text before you go" comes with step 3c.
+                        }
                     }
                 }
                 .padding(.horizontal, 18)

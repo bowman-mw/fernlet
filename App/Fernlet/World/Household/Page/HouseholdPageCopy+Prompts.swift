@@ -29,6 +29,15 @@ nonisolated extension HouseholdPageCopy {
         "household.page.leave.stays", defaultValue: "Stays with the household",
         comment: "Household, Leave: the heading of what stays in the household")
 
+    /// Said first where the household's recipes are off on this device: they can't be copied from here. NOT YET APPROVED
+    /// (review finding 11).
+    static func leaveRecipesOff(_ device: String) -> LocalizedStringResource {
+        LocalizedStringResource(
+            "household.page.leave.recipesOff",
+            defaultValue: "Recipes are off on this \(device), so the others' recipes aren't copied. To keep them, turn on Recipes first.",
+            comment: "Household, Leave: shown first while the household's recipes are switched off on this device. 'iPhone' or 'iPad'. 'Recipes' is the switch on the household page")
+    }
+
     /// "Recipes you put in · 9".
     static func recipesPutIn(_ count: Int) -> LocalizedStringResource {
         LocalizedStringResource("household.page.leave.recipes", defaultValue: "Recipes you put in · \(count)",

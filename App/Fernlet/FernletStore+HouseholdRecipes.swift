@@ -158,20 +158,28 @@ extension FernletStore {
     func plannedDinners(on dateKey: String) -> [PlannedDinner] {
         // While the household's recipes are still being read, nothing is said to be missing.
         if let shelf = householdRecipes?.shelf, !shelf.isRead { return planReading.dinners(loadDay(for: dateKey).plannedMealEntries).filter(\.isOnThisDevice) }
-        planReading.dinners(loadDay(for: dateKey).plannedMealEntries)
+        return planReading.dinners(loadDay(for: dateKey).plannedMealEntries)
     }
 
     /// How many dinners planned on these days are not on this device: the shopping list says they aren't counted.
     func missingDinnerCount(on dateKeys: [String]) -> Int {
         if let shelf = householdRecipes?.shelf, !shelf.isRead { return 0 }
-        planReading.missingCount(dateKeys.flatMap { loadDay(for: $0).plannedMealEntries })
+        return planReading.missingCount(dateKeys.flatMap { loadDay(for: $0).plannedMealEntries })
     }
 
     private var planReading: PlannedDinners {
         let marks = diary.repository.deletedRecipeAndFoodIDs.map { $0.union(savedRecipeService.deletedIDs) }
         let elsewhere: PlannedDinner.Place = duressSessionActive ? .unsaid
             : householdRecipes?.shelf.isOn == true ? .notSharedAnymore : .householdElsewhere
-        return PlannedDinners(isHere: { self.recipeShown($0) != nil }, deletedIDs: marks, elsewhere: elsewhere)
+        return PlannedDinners(isHere: { self.recipeShown($0) != nil }, deletedIDs: marks, elsewhere: elsewhere,
+                              knowsAHousehold: knowsAHousehold)
+    }
+
+    /// Whether this device knows of a household the person is or was in: it is open here, its folder is, or copies from one
+    /// are in the book. Never said in a decoy.
+    private var knowsAHousehold: Bool {
+        guard !duressSessionActive else { return false }
+        return householdRuntime != nil || HouseholdPlace.standard?.storeExists == true || HouseholdCopyGroups.standard?.load().isEmpty == false
     }
 
     /// The name a plan keeps of a household recipe that is not the person's own; `nil` for every other.

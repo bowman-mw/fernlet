@@ -418,6 +418,18 @@ import Testing
         }
     }
 
+    // MARK: - 10. Nobody is told of a household they never had
+
+    @Test func anOldPlanEntryIsAHouseholdsOnlyForSomebodyWhoHadOne() {
+        let nameless = [PlannedMealEntry(recipeID: UUID(), mealType: nil)]
+        let named = [PlannedMealEntry(recipeID: UUID(), mealType: nil, householdRecipeName: "Soup")]
+        let never = PlannedDinners(isHere: { _ in false }, deletedIDs: [], knowsAHousehold: false)
+        #expect(never.dinners(nameless).isEmpty && never.missingCount(nameless) == 0)
+        #expect(never.dinners(named).map(\.name) == ["Soup"], "the name says it on a device outside")
+        let once = PlannedDinners(isHere: { _ in false }, deletedIDs: [], knowsAHousehold: true)
+        #expect(once.dinners(nameless).count == 1 && once.missingCount(nameless) == 1)
+    }
+
     // MARK: - 13, and what else never travels
 
     @Test func whenAFoodWasScannedAndAnotherHouseholdsNamesStayHere() async throws {
