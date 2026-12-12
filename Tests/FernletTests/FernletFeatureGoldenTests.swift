@@ -931,13 +931,15 @@ struct FernletFeatureGoldenTests {
     }
 
     /// A friend-state cache as the cache writes one: bob's "okay" state and a pear-bodied companion
-    /// with glasses, captured 780 000 000 s after the reference date.
+    /// with glasses, captured 780 000 000 s after the reference date. Its glasses are in the accessory
+    /// field, where every build before 2026-12-11 wrote them; frozen so an older file keeps loading.
     static let frozenFriendStateJSON = [
         #"{"version":1,"states":[{"fingerprint":"b4cb4b93c4027ce3","fuzzyState":2,"#,
         #""appearance":{"bodyStyle":"pear","accessory":"glasses"},"capturedAt":780000000}]}"#
     ].joined()
 
-    /// A cache over the frozen file, an hour after the capture, holds bob's state exactly and shows it.
+    /// A cache over the frozen file, an hour after the capture, holds bob's state and shows it, the
+    /// glasses moved to the face and the head bare.
     @Test func aFrozenFriendStateCacheLoadsIntoItsState() throws {
         let root = Self.scratchDirectory()
         defer { Self.removeDirectory(root) }
@@ -946,7 +948,7 @@ struct FernletFeatureGoldenTests {
         let cache = FriendStateCache(fileURL: url, now: { Date(timeIntervalSinceReferenceDate: 780_003_600) })
         let expected = CachedFriendState(
             fingerprint: Self.bobFingerprint, fuzzyState: .okay,
-            appearance: CompanionAppearance(bodyStyle: .pear, accessory: .glasses),
+            appearance: CompanionAppearance(bodyStyle: .pear, accessory: .none, faceAccessory: .glasses),
             capturedAt: Date(timeIntervalSinceReferenceDate: 780_000_000))
         #expect(cache.states == [Self.bobFingerprint: expected], "the cache loaded \(cache.states)")
         #expect(cache.state(for: Self.bobFingerprint) == expected, "bob's fresh state is not shown")
@@ -6362,7 +6364,8 @@ extension FernletFeatureGoldenTests {
     /// The friend state alice's commit hands bob: "okay", and group 10's pear-bodied companion with
     /// glasses, under a fixed id so bob's decode compares whole.
     static var friendStateFixture: FriendStatePayload {
-        FriendStatePayload(state: .okay, appearance: CompanionAppearance(bodyStyle: .pear, accessory: .glasses),
+        FriendStatePayload(state: .okay, appearance: CompanionAppearance(
+                               bodyStyle: .pear, accessory: .none, faceAccessory: .glasses),
                            id: uuid("5717E000-4841-4E44-8000-000000000001"))
     }
 

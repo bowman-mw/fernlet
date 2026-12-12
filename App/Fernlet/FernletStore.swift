@@ -8535,6 +8535,9 @@ final class FernletStore {
         // G8: the gentle reminders' record — breathing and grounding finish dates and which cards
         // showed or were put off when.
         AmbientReminderMemory.clearAll()
+        // The daily check-in's repeat history (2026-12-11): which line went to which day, and a line can say
+        // what the logs looked like.
+        DailyCheckInPlanner.clearHistory()
         // Game feel item 10 (2026-12-02): the coin count last shown, so the next one counts up.
         CoinArrivalMemory.clearAll()
         // Instagram / TikTok post reading (2026-11-30): each site's daily tally of posts asked for

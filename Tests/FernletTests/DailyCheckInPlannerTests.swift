@@ -30,7 +30,11 @@ struct DailyCheckInPlannerTests {
         let history = Dictionary(uniqueKeysWithValues: days.prefix(10).enumerated().map { ($1, "g\(String(format: "%02d", $0 + 1))") })
         let picks = DailyCheckInPlanner.plan(dayKeys: Array(days.suffix(10)), conditions: { _ in [] }, history: history,
                                              lines: DailyCheckInCatalog.lines)
-        #expect(!picks.contains { history.values.contains($0.line.id) }, "a line from the last two weeks came back")
+        // The gap is two weeks, so a line may return once it is over: day 16 may use day 1's line again.
+        for (index, pick) in picks.enumerated() {
+            let recent = days[max(0, index + 10 - DailyCheckInPlanner.repeatGapDays)..<10].compactMap { history[$0] }
+            #expect(!recent.contains(pick.line.id), "\(pick.line.id) from the last two weeks came back on \(pick.dayKey)")
+        }
     }
 
     @Test func whatWasLoggedShapesTheWords() {

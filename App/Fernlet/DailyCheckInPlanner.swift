@@ -196,6 +196,12 @@ nonisolated enum DailyCheckInPlanner {
         for pick in picks { kept[pick.dayKey] = pick.line.id }
         defaults.set(kept, forKey: historyKey)
     }
+
+    /// Removes the history — the "Delete everything" funnel's call: a line's id says what that day's logs
+    /// looked like (water low, meals steady). A plain `UserDefaults` removal has no failure signal.
+    static func clearHistory(_ defaults: UserDefaults = .standard) {
+        defaults.removeObject(forKey: historyKey)
+    }
 }
 
 /// Every check-in line. General lines alone outnumber ``DailyCheckInPlanner/repeatGapDays``, so a day always
@@ -207,7 +213,7 @@ nonisolated enum DailyCheckInCatalog {
     /// string catalog for translation, as it does for every resource-typed argument.
     private static func line(_ id: String, _ condition: DailyCheckInLine.Condition?, _ title: LocalizedStringResource,
                              _ body: LocalizedStringResource) -> DailyCheckInLine {
-        DailyCheckInLine(id: id, condition: condition, title: String(localized: title), body: String(localized: body))
+        DailyCheckInLine(id: id, condition: condition, title: AddressedCopy.plain(title), body: AddressedCopy.plain(body))
     }
 
     static var general: [DailyCheckInLine] {

@@ -86,6 +86,7 @@ public nonisolated enum WorkoutSessionNames {
         case "Easy cardio": String(localized: "workoutSession.easyCardio", defaultValue: "Easy cardio", bundle: .module, comment: "Workout session name: a gentle cardio session")
         case "Intervals": String(localized: "workoutSession.intervals", defaultValue: "Intervals", bundle: .module, comment: "Workout session name: interval cardio, hard and easy in turns")
         case "Steady cardio": String(localized: "workoutSession.steadyCardio", defaultValue: "Steady cardio", bundle: .module, comment: "Workout session name: a longer cardio session at an even pace")
+        case PoolSwimPlanner.sessionTitle: String(localized: "workoutSession.poolSwim", defaultValue: "Pool swim", bundle: .module, comment: "Workout session name: a swim in a pool (warm-up, drills, main set, cool-down)")
         case "Mobility": String(localized: "workoutSession.mobility", defaultValue: "Mobility", bundle: .module, comment: "Workout session name: mobility and stretching")
         case "Move": String(localized: "workoutSession.move", defaultValue: "Move", bundle: .module, comment: "Workout session name of the fallback day: just move")
         case "Easy full body": String(localized: "workoutSession.easyFullBody", defaultValue: "Easy full body", bundle: .module, comment: "Workout session name: the fallback full-body circuit offered when nothing else could be planned")

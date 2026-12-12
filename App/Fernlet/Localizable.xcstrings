@@ -260,6 +260,29 @@
         }
       }
     },
+    "%@ /⁠500 m" : {
+      "comment" : "A rowing split: the time per 500 meters, as an erg monitor writes it (1:53.1 /⁠500 m).",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ /⁠500 m"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ /⁠500 m"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ /⁠500 m"
+          }
+        }
+      }
+    },
     "%@ CPD" : {
       "comment" : "Silly stat headline: cookies per day",
       "localizations" : {
@@ -556,6 +579,9 @@
           }
         }
       }
+    },
+    "%@ grams" : {
+
     },
     "%@ has begun." : {
       "comment" : "Banner line under a new silly stats stamp; the value is the silly stat's title, which just appeared for the first time",
@@ -1971,6 +1997,16 @@
         }
       }
     },
+    "%@ · P%@g C%@g F%@g" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ · P%2$@g C%3$@g F%4$@g"
+          }
+        }
+      }
+    },
     "%@ · Private" : {
       "localizations" : {
         "es" : {
@@ -3377,6 +3413,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@, precio"
+          }
+        }
+      }
+    },
+    "%@, protein %@ grams, carbs %@ grams, fat %@ grams" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@, protein %2$@ grams, carbs %3$@ grams, fat %4$@ grams"
           }
         }
       }
@@ -5807,6 +5853,58 @@
         }
       }
     },
+    "%lld m" : {
+      "comment" : "A rowing distance in meters (2,000 m).",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld m"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld m"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld m"
+          }
+        }
+      }
+    },
+    "%lld m · %@ · %@ /⁠500 m" : {
+      "comment" : "Summary of a single rowing piece: meters, time, split per 500 m.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld m · %2$@ · %3$@ /⁠500 m"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld m · %@ · %@ /⁠500 m"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld m · %@ · %@ /⁠500 m"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld m · %@ · %@ /⁠500 m"
+          }
+        }
+      }
+    },
     "%lld meal logs, %lld journal entries, %lld workouts" : {
       "localizations" : {
         "en" : {
@@ -7304,6 +7402,35 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "%lld pieces · %lld m · %@ rowing · %@ /⁠500 m average" : {
+      "comment" : "Summary of an interval row: number of pieces, total meters, time spent rowing (rests left out), average split per 500 m.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld pieces · %2$lld m · %3$@ rowing · %4$@ /⁠500 m average"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld tramos · %lld m · %@ remando · %@ /⁠500 m de media"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld tramos · %lld m · %@ remando · %@ /⁠500 m en promedio"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld tramos · %lld m · %@ remando · %@ /⁠500 m en promedio"
           }
         }
       }
@@ -8940,6 +9067,35 @@
         }
       }
     },
+    "%lld · %lld m · %@ · %@ /⁠500 m" : {
+      "comment" : "One rowing interval piece: its number, meters, time, split per 500 m.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld · %2$lld m · %3$@ · %4$@ /⁠500 m"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld · %lld m · %@ · %@ /⁠500 m"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld · %lld m · %@ · %@ /⁠500 m"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld · %lld m · %@ · %@ /⁠500 m"
+          }
+        }
+      }
+    },
     "%lld · page %lld" : {
       "comment" : "Sprout's passport index: the Flights row, how many flights then the Flights page's number (Spanish: 5 · página 7)",
       "localizations" : {
@@ -9198,6 +9354,9 @@
         }
       }
     },
+    "%lld× a day" : {
+
+    },
     "+%lld" : {
 
     },
@@ -9316,6 +9475,34 @@
         }
       }
     },
+    "1 %@ (%@ g), USDA typical size, estimate" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "1 %1$@ (%2$@ g), USDA typical size, estimate"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 %1$@ (%2$@ g), tamaño típico del USDA, estimado"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 %1$@ (%2$@ g), tamaño típico del USDA, estimado"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 %1$@ (%2$@ g), tamaño típico del USDA, estimado"
+          }
+        }
+      }
+    },
     "1 %@ (%@ g), rough estimate" : {
       "comment" : "VoiceOver: a recipe ingredient counted by a weight that is an estimate: the portion's name, its grams",
       "localizations" : {
@@ -9341,34 +9528,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "1 %1$@ (%2$@ g), estimación aproximada"
-          }
-        }
-      }
-    },
-    "1 %@ (%@ g), USDA typical size, estimate" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "1 %1$@ (%2$@ g), USDA typical size, estimate"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "1 %1$@ (%2$@ g), tamaño típico del USDA, estimado"
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "1 %1$@ (%2$@ g), tamaño típico del USDA, estimado"
-          }
-        },
-        "es-MX" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "1 %1$@ (%2$@ g), tamaño típico del USDA, estimado"
           }
         }
       }
@@ -9654,6 +9813,9 @@
     "20" : {
 
     },
+    "2000" : {
+
+    },
     "20–30 min" : {
       "localizations" : {
         "es" : {
@@ -9677,6 +9839,9 @@
       }
     },
     "250" : {
+
+    },
+    "2:00" : {
 
     },
     "3" : {
@@ -9894,6 +10059,9 @@
 
     },
     "7.5" : {
+
+    },
+    "7:32.4" : {
 
     },
     "8" : {
@@ -10173,6 +10341,12 @@
         }
       }
     },
+    "A few sips count. Log one if you like." : {
+
+    },
+    "A few words in your journal can make a day easier to remember." : {
+
+    },
     "A flexible mix of meals and snacks." : {
       "localizations" : {
         "es" : {
@@ -10217,6 +10391,9 @@
         }
       }
     },
+    "A gentle check-in" : {
+
+    },
     "A gentle daily check-in reminder, only if you want one." : {
       "localizations" : {
         "es" : {
@@ -10238,6 +10415,9 @@
           }
         }
       }
+    },
+    "A gentle night is worth looking after too." : {
+
     },
     "A gentle note" : {
       "localizations" : {
@@ -10305,6 +10485,12 @@
         }
       }
     },
+    "A glass of water is a small, kind thing to do for yourself." : {
+
+    },
+    "A good rhythm" : {
+
+    },
     "A grand tour has begun. A small one, so far." : {
       "comment" : "Companion line when the Wheels and Waves stamp is earned (first stretch of swimming or cycling)",
       "localizations" : {
@@ -10349,6 +10535,9 @@
           }
         }
       }
+    },
+    "A line for today?" : {
+
     },
     "A line, not a goal: it's there to read, never to beat." : {
       "comment" : "Day calendar weight line: the weight is shown to read, never as a target to beat",
@@ -10417,6 +10606,12 @@
           }
         }
       }
+    },
+    "A minute with Fernlet, whenever suits you." : {
+
+    },
+    "A moment for you" : {
+
     },
     "A mood, never a number." : {
       "localizations" : {
@@ -10648,6 +10843,9 @@
         }
       }
     },
+    "A quiet hello" : {
+
+    },
     "A quiet minute or three with a slowly swelling circle." : {
       "localizations" : {
         "es" : {
@@ -10856,6 +11054,9 @@
         }
       }
     },
+    "A sip, maybe?" : {
+
+    },
     "A small daily care companion built around privacy, local control, and enoughness." : {
       "localizations" : {
         "es" : {
@@ -10877,6 +11078,9 @@
           }
         }
       }
+    },
+    "A small pause" : {
+
     },
     "A small record of being." : {
       "extractionState" : "stale",
@@ -10900,6 +11104,9 @@
           }
         }
       }
+    },
+    "A soft reminder" : {
+
     },
     "A soft tap when a log lands, and a firmer one for results and timers." : {
       "localizations" : {
@@ -11131,6 +11338,9 @@
           }
         }
       }
+    },
+    "A word, a meal, a glass of water — whatever you log is enough." : {
+
     },
     "AESAN macros" : {
       "localizations" : {
@@ -12354,6 +12564,28 @@
         }
       }
     },
+    "Add both a time and meters to each piece to save." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Pon un tiempo y unos metros en cada tramo para guardar."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Agrega un tiempo y metros a cada tramo para guardar."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Agrega un tiempo y metros a cada tramo para guardar."
+          }
+        }
+      }
+    },
     "Add bottle" : {
       "localizations" : {
         "es" : {
@@ -12572,6 +12804,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Agregar comida %@"
+          }
+        }
+      }
+    },
+    "Add meters and split" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Añadir metros y ritmo"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Agregar metros y ritmo"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Agregar metros y ritmo"
           }
         }
       }
@@ -14094,6 +14348,9 @@
         }
       }
     },
+    "After moving recently, a gentle evening is well earned." : {
+
+    },
     "Age" : {
       "localizations" : {
         "es" : {
@@ -14629,6 +14886,12 @@
         }
       }
     },
+    "All those meals you've logged make a gentle picture of your week." : {
+
+    },
+    "All those small care moments add up." : {
+
+    },
     "All-out — nothing left in the tank." : {
       "localizations" : {
         "es" : {
@@ -14850,6 +15113,9 @@
           }
         }
       }
+    },
+    "Already on it" : {
+
     },
     "Already sending %@ some warmth — one moment." : {
       "localizations" : {
@@ -15526,6 +15792,9 @@
         }
       }
     },
+    "Anything on your mind?" : {
+
+    },
     "Anything to remember on the day (pace, warm-up, how you felt)" : {
       "localizations" : {
         "es" : {
@@ -15547,6 +15816,9 @@
           }
         }
       }
+    },
+    "Anything you noticed about today is worth keeping." : {
+
     },
     "App colors" : {
       "comment" : "App colors page title (Customize and Appearance): paper, wood and accent",
@@ -17678,6 +17950,9 @@
         }
       }
     },
+    "Body says thanks" : {
+
+    },
     "Body signals" : {
       "localizations" : {
         "es" : {
@@ -18118,6 +18393,9 @@
           }
         }
       }
+    },
+    "Busy day or quiet one, a tiny check-in is plenty." : {
+
     },
     "Buttons, switches and selected chips." : {
       "localizations" : {
@@ -19142,6 +19420,28 @@
         }
       }
     },
+    "Change meters and split" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cambiar metros y ritmo"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cambiar metros y ritmo"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cambiar metros y ritmo"
+          }
+        }
+      }
+    },
     "Change name" : {
       "localizations" : {
         "es" : {
@@ -19861,6 +20161,9 @@
           }
         }
       }
+    },
+    "Checking in" : {
+
     },
     "Checking your workout calendar…" : {
       "localizations" : {
@@ -20944,6 +21247,9 @@
           }
         }
       }
+    },
+    "Come say hello when you have a minute." : {
+
     },
     "Comfortable — could hold a conversation." : {
       "localizations" : {
@@ -23573,6 +23879,9 @@
           }
         }
       }
+    },
+    "Counter" : {
+
     },
     "Counting every sealed surface…" : {
       "localizations" : {
@@ -27565,6 +27874,28 @@
         }
       }
     },
+    "Each piece is set by" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cada tramo se marca por"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cada tramo se marca por"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cada tramo se marca por"
+          }
+        }
+      }
+    },
     "Each serving gives" : {
       "localizations" : {
         "es" : {
@@ -27791,6 +28122,9 @@
           }
         }
       }
+    },
+    "Easy does it" : {
+
     },
     "Easy for %@. Round %lld of %lld." : {
       "comment" : "VoiceOver, guided cardio: spoken as an interval's easy (recovery) part begins. %1$@ is its length in words; then the round and the rounds in all.",
@@ -30753,6 +31087,9 @@
         }
       }
     },
+    "Face" : {
+      "comment" : "Customize: the card on the Accessory page for what the companion wears on its face (glasses…), apart from the head piece"
+    },
     "Face ID" : {
       "comment" : "Settings game feel (item 3): Settings tile value under App lock: the lock opens with Face ID. Apple's name.",
       "localizations" : {
@@ -30797,6 +31134,9 @@
           }
         }
       }
+    },
+    "Face accessory color" : {
+
     },
     "Faint is fine — the air itself has a scent, if you let it." : {
       "localizations" : {
@@ -38532,6 +38872,15 @@
         }
       }
     },
+    "Hello again" : {
+
+    },
+    "Hello from Fernlet" : {
+
+    },
+    "Here when you are" : {
+
+    },
     "Hi, I'm %@. %@." : {
       "comment" : "Onboarding step 1 heading, said by the companion. Arguments: the companion's name, then the line 'Welcome to Fernlet' (its own key).",
       "localizations" : {
@@ -39089,6 +39438,9 @@
         }
       }
     },
+    "How are you, really? The map is here whenever you want it." : {
+
+    },
     "How did it feel?" : {
       "comment" : "Set editor: asks, after the fact, how an exercise felt; the answers are Easy, Good and Tough (optional).",
       "localizations" : {
@@ -39117,6 +39469,9 @@
           }
         }
       }
+    },
+    "How did you sleep?" : {
+
     },
     "How do you like to eat?" : {
       "comment" : "Onboarding step 7 (eating pattern) heading, said by the companion under its name tag.",
@@ -39162,6 +39517,9 @@
           }
         }
       }
+    },
+    "How it's logged" : {
+
     },
     "How long have you lifted regularly?" : {
       "comment" : "Workout setup: the question that sets the person's training age, which paces how often their lifts move on. Answered with one of three durations.",
@@ -39614,6 +39972,9 @@
           }
         }
       }
+    },
+    "However today went, a small note of care still counts." : {
+
     },
     "Hunger and thirst cues" : {
       "localizations" : {
@@ -40375,6 +40736,9 @@
         }
       }
     },
+    "If there's a glass nearby, now's a gentle time for it." : {
+
+    },
     "If things feel heavy" : {
       "localizations" : {
         "es" : {
@@ -40441,6 +40805,9 @@
         }
       }
     },
+    "If today was a lot, a glass of water and a breath count too." : {
+
+    },
     "If workouts collide" : {
       "localizations" : {
         "es" : {
@@ -40485,6 +40852,9 @@
           }
         }
       }
+    },
+    "If you remember last night, a quick sleep note helps the picture." : {
+
     },
     "If you use Fernlet on another device, this reaches it the next time that device syncs — and a device you're using right then may re-add its most recent days and any custom clothing designs it still has." : {
       "localizations" : {
@@ -41458,6 +41828,28 @@
         }
       }
     },
+    "Intervals" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Intervalos"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Intervalos"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Intervalos"
+          }
+        }
+      }
+    },
     "Intimacy" : {
       "localizations" : {
         "es" : {
@@ -41885,6 +42277,9 @@
           }
         }
       }
+    },
+    "It's been a quiet few days. No catching up — just start from today." : {
+
     },
     "It's in Settings → Period & sensitive content whenever you want to change it." : {
       "localizations" : {
@@ -42405,6 +42800,9 @@
           }
         }
       }
+    },
+    "Just a wave" : {
+
     },
     "Just on this device" : {
       "localizations" : {
@@ -43309,6 +43707,9 @@
           }
         }
       }
+    },
+    "Kind to yourself" : {
+
     },
     "Koala Days" : {
       "comment" : "Silly stat title: sleep measured in koala days",
@@ -44522,6 +44923,9 @@
         }
       }
     },
+    "Little rituals" : {
+
+    },
     "Little sounds for taps, stamps and coins. They follow your ring/silent switch." : {
       "localizations" : {
         "es" : {
@@ -44543,6 +44947,9 @@
           }
         }
       }
+    },
+    "Little things count" : {
+
     },
     "Live planes" : {
       "localizations" : {
@@ -45811,6 +46218,29 @@
         }
       }
     },
+    "Log this swim" : {
+      "comment" : "Pool swim card: opens the activity log filled in with this swim's distance and time, to edit and save",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Registrar este nado"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Registrar este nado"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Registrar este nado"
+          }
+        }
+      }
+    },
     "Log training or movement." : {
       "localizations" : {
         "es" : {
@@ -45895,6 +46325,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Registrar entrenamiento"
+          }
+        }
+      }
+    },
+    "Logged" : {
+      "comment" : "Pool swim card: shown in place of 'Log this swim' once the swim is in today's log",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Registrado"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Registrado"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Registrado"
           }
         }
       }
@@ -46015,6 +46468,12 @@
           }
         }
       }
+    },
+    "Logging isn't a test. A rough note is still a note." : {
+
+    },
+    "Logging sleep now and then shows how your days and nights connect." : {
+
     },
     "Logs a post-workout meal" : {
       "localizations" : {
@@ -48003,6 +48462,9 @@
         }
       }
     },
+    "Meals most days this week. However tonight goes is fine." : {
+
+    },
     "Meals, workouts, journal, friends" : {
       "localizations" : {
         "es" : {
@@ -48430,6 +48892,28 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Mensajes, información de la sesión y salir"
+          }
+        }
+      }
+    },
+    "Meters" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Metros"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Metros"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Metros"
           }
         }
       }
@@ -50665,6 +51149,12 @@
         }
       }
     },
+    "Nice to see you today" : {
+
+    },
+    "Nice work lately. Rest counts as much as the effort." : {
+
+    },
     "Nicely cooked. Want to log %@ as a meal?" : {
       "localizations" : {
         "es" : {
@@ -50708,6 +51198,9 @@
           }
         }
       }
+    },
+    "Nicely nourished" : {
+
     },
     "Night" : {
       "comment" : "App colors: the default dark paper",
@@ -51494,6 +51987,9 @@
         }
       }
     },
+    "No need to be exact — a rough guess at last night's sleep is fine." : {
+
+    },
     "No notes" : {
       "localizations" : {
         "es" : {
@@ -51671,6 +52167,9 @@
           }
         }
       }
+    },
+    "No pressure" : {
+
     },
     "No protection" : {
       "localizations" : {
@@ -52049,6 +52548,9 @@
           }
         }
       }
+    },
+    "No to-do list here. Just a soft spot to land." : {
+
     },
     "No usable answer — Fernlet used its own logic" : {
       "localizations" : {
@@ -53063,6 +53565,9 @@
         }
       }
     },
+    "Notes to self" : {
+
+    },
     "Nothing" : {
       "comment" : "Airports: the import skipped no rows",
       "localizations" : {
@@ -53398,6 +53903,9 @@
         }
       }
     },
+    "Nothing to prove" : {
+
+    },
     "Nothing to read here" : {
       "localizations" : {
         "es" : {
@@ -53441,6 +53949,9 @@
           }
         }
       }
+    },
+    "Nothing was missed. Today is a fresh page." : {
+
     },
     "Nothing yet. Describe a meal when you are ready." : {
       "localizations" : {
@@ -54412,6 +54923,9 @@
         }
       }
     },
+    "One line about today is a lovely thing to look back on." : {
+
+    },
     "One of the ingredients in “%@” is missing. Open that recipe, check its ingredients, then pick it again." : {
       "localizations" : {
         "es" : {
@@ -54456,6 +54970,28 @@
         }
       }
     },
+    "One piece" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Un tramo"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Un tramo"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Un tramo"
+          }
+        }
+      }
+    },
     "One recipe" : {
       "localizations" : {
         "es" : {
@@ -54477,6 +55013,9 @@
           }
         }
       }
+    },
+    "One sentence" : {
+
     },
     "One serving: %@" : {
       "localizations" : {
@@ -54566,6 +55105,9 @@
           }
         }
       }
+    },
+    "One small thing" : {
+
     },
     "One space saved." : {
       "localizations" : {
@@ -55297,6 +55839,9 @@
           }
         }
       }
+    },
+    "Open up when you like — there's no wrong time." : {
+
     },
     "Opening Night" : {
       "comment" : "Silly stats stamp name, earned when Dream Cinema (dream sleep) first appears",
@@ -58353,6 +58898,9 @@
         }
       }
     },
+    "Pick one easy thing to log, or just open the app and look around." : {
+
+    },
     "Pick recipes, then share the combined list to Notes." : {
       "localizations" : {
         "es" : {
@@ -58526,6 +59074,50 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Imagen %lld"
+          }
+        }
+      }
+    },
+    "Piece %lld" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tramo %lld"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tramo %lld"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tramo %lld"
+          }
+        }
+      }
+    },
+    "Pieces" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tramos"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tramos"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tramos"
           }
         }
       }
@@ -59314,6 +59906,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Apunta la cámara al código de barras del producto."
+          }
+        }
+      }
+    },
+    "Pool length" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Largo de la piscina"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Largo de la alberca"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Largo de la alberca"
           }
         }
       }
@@ -60715,6 +61329,9 @@
           }
         }
       }
+    },
+    "Quiet days happen. Your companion's just glad you're around." : {
+
     },
     "REM sleep from Apple Health, in two-hour films." : {
       "comment" : "Silly stat: how dream films are counted",
@@ -64960,6 +65577,29 @@
         }
       }
     },
+    "Rest %@ between pieces" : {
+      "comment" : "The rest between rowing interval pieces, as minutes:seconds.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Descanso de %@ entre tramos"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Descanso de %@ entre tramos"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Descanso de %@ entre tramos"
+          }
+        }
+      }
+    },
     "Rest %lld s next" : {
       "localizations" : {
         "es" : {
@@ -65022,6 +65662,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Descansa lo que necesites — el temporizador solo es un recordatorio."
+          }
+        }
+      }
+    },
+    "Rest between (m:ss)" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Descanso entre tramos (m:ss)"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Descanso entre tramos (m:ss)"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Descanso entre tramos (m:ss)"
           }
         }
       }
@@ -65223,6 +65885,12 @@
           }
         }
       }
+    },
+    "Rest is part of it" : {
+
+    },
+    "Rest matters" : {
+
     },
     "Rest next" : {
       "localizations" : {
@@ -66035,6 +66703,9 @@
         }
       }
     },
+    "Room for a note?" : {
+
+    },
     "Rough estimate" : {
       "localizations" : {
         "es" : {
@@ -66162,6 +66833,53 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rutas guardadas en este iPhone"
+          }
+        }
+      }
+    },
+    "Routine, gently" : {
+
+    },
+    "Row" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Remada"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Remada"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Remada"
+          }
+        }
+      }
+    },
+    "Rowing machine" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Máquina de remo"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Máquina de remo"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Máquina de remo"
           }
         }
       }
@@ -71604,6 +72322,9 @@
         }
       }
     },
+    "Sleep, softly" : {
+
+    },
     "Sleepy" : {
       "localizations" : {
         "es" : {
@@ -72235,6 +72956,9 @@
         }
       }
     },
+    "Something to drink" : {
+
+    },
     "Something went wrong on this iPhone, so nothing was changed. Try again." : {
       "localizations" : {
         "es" : {
@@ -72609,6 +73333,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dividir en partes"
+          }
+        }
+      }
+    },
+    "Split · %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ritmo · %@"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ritmo · %@"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ritmo · %@"
           }
         }
       }
@@ -73628,6 +74374,9 @@
         }
       }
     },
+    "Steady and kind" : {
+
+    },
     "Steady pace for %@." : {
       "comment" : "VoiceOver, guided cardio: spoken as a steady-state segment begins. %@ is its length in words.",
       "localizations" : {
@@ -73879,6 +74628,9 @@
           }
         }
       }
+    },
+    "Still here for you" : {
+
     },
     "Still to come" : {
       "comment" : "Day calendar week list: a day that has not happened yet",
@@ -75158,6 +75910,9 @@
         }
       }
     },
+    "Take a breath. If you'd like, jot down one thing from today." : {
+
+    },
     "Take a photo" : {
       "localizations" : {
         "es" : {
@@ -75296,6 +76051,9 @@
           }
         }
       }
+    },
+    "Taking care of you" : {
+
     },
     "Tap a day for its details. Hold a day to mark its week as a deload week." : {
       "comment" : "Day calendar: how to open a day and how to mark a deload week (a planned lighter training week)",
@@ -75809,6 +76567,15 @@
           }
         }
       }
+    },
+    "Thanks for looking after your meals lately." : {
+
+    },
+    "Thanks for looking after yourself this week." : {
+
+    },
+    "Thanks for today" : {
+
     },
     "Thanks — Fernlet will adjust from here." : {
       "localizations" : {
@@ -77798,6 +78565,29 @@
         }
       }
     },
+    "The pool swims Fernlet suggests are written in this pool's lengths." : {
+      "comment" : "Workout setup: what the pool length choice is for",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Las sesiones de natación que sugiere Fernlet se escriben en largos de esta piscina."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Las sesiones de natación que sugiere Fernlet se escriben en largos de esta alberca."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Las sesiones de natación que sugiere Fernlet se escriben en largos de esta alberca."
+          }
+        }
+      }
+    },
     "The quiet helper can't read in this language yet." : {
       "localizations" : {
         "es" : {
@@ -78151,6 +78941,28 @@
         }
       }
     },
+    "The session isn't in your log any more, so there's nothing to add these to." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La sesión ya no está en tu registro, así que no hay dónde añadirlos."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La sesión ya no está en tu registro, así que no hay dónde agregarlos."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La sesión ya no está en tu registro, así que no hay dónde agregarlos."
+          }
+        }
+      }
+    },
     "The share stopped before anything went out, so nothing was sent to %@." : {
       "comment" : "Why a recipe share did not go out: sharing was stopped (for example the app was locked or left) before sending began. %@ is the person's name.",
       "localizations" : {
@@ -78237,6 +79049,28 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "El estante se va llenando"
+          }
+        }
+      }
+    },
+    "The split shows once the time and meters are in." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "El ritmo aparece en cuanto pongas el tiempo y los metros."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "El ritmo aparece en cuanto pongas el tiempo y los metros."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "El ritmo aparece en cuanto pongas el tiempo y los metros."
           }
         }
       }
@@ -79121,6 +79955,9 @@
         }
       }
     },
+    "Thirsty day?" : {
+
+    },
     "This came from Health — manage it in the Health app." : {
       "localizations" : {
         "es" : {
@@ -79891,6 +80728,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Este nombre no se puede usar en tu tienda. Tu artículo está guardado — cámbiale el nombre e intenta ponerlo a la venta otra vez. (Los artículos privados pueden llamarse como quieras.)"
+          }
+        }
+      }
+    },
+    "This one couldn't be saved" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "No se ha podido guardar"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "No se pudo guardar"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "No se pudo guardar"
           }
         }
       }
@@ -81033,6 +81892,50 @@
         }
       }
     },
+    "Time (m:ss.t)" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tiempo (m:ss.d)"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tiempo (m:ss.d)"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tiempo (m:ss.d)"
+          }
+        }
+      }
+    },
+    "Time and meters as the monitor shows them. The split works itself out." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tiempo y metros tal como los muestra el monitor. El ritmo se calcula solo."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tiempo y metros tal como los muestra el monitor. El ritmo se calcula solo."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tiempo y metros tal como los muestra el monitor. El ritmo se calcula solo."
+          }
+        }
+      }
+    },
     "Time for a lighter week?" : {
       "comment" : "Day calendar: the deload suggestion card's title, shown after six hard training weeks in a row",
       "localizations" : {
@@ -81055,6 +81958,9 @@
           }
         }
       }
+    },
+    "Time for you" : {
+
     },
     "Time of day" : {
       "localizations" : {
@@ -81196,6 +82102,9 @@
           }
         }
       }
+    },
+    "Times a day" : {
+
     },
     "Times and counts only. No place is ever written here." : {
       "localizations" : {
@@ -81693,6 +82602,9 @@
         }
       }
     },
+    "Today, gently" : {
+
+    },
     "Together, and just you." : {
       "localizations" : {
         "es" : {
@@ -81737,6 +82649,9 @@
           }
         }
       }
+    },
+    "Toggle" : {
+
     },
     "Tonight" : {
       "localizations" : {
@@ -81970,6 +82885,50 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Total de hoy"
+          }
+        }
+      }
+    },
+    "Total · %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Total · %@"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Total · %@"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Total · %@"
+          }
+        }
+      }
+    },
+    "Totals add up as the pieces are filled in." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Los totales se suman a medida que rellenas los tramos."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Los totales se suman conforme llenas los tramos."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Los totales se suman conforme llenas los tramos."
           }
         }
       }
@@ -85472,6 +86431,9 @@
         }
       }
     },
+    "Water break" : {
+
+    },
     "Water today" : {
       "localizations" : {
         "es" : {
@@ -85540,6 +86502,12 @@
         }
       }
     },
+    "Water, rest, a kind moment — any of them is worth a tap." : {
+
+    },
+    "Water, tea, whatever suits — a little goes a long way." : {
+
+    },
     "We found the backup key from your other device. To keep your encrypted backups in sync across devices, this device can switch to it. Backups made only on this device may need to be re-uploaded." : {
       "localizations" : {
         "es" : {
@@ -85583,6 +86551,9 @@
           }
         }
       }
+    },
+    "We kept your spot" : {
+
     },
     "We'll walk through it together — one set at a time, with a gentle rest timer between. Go at a pace that feels good." : {
       "localizations" : {
@@ -86008,6 +86979,9 @@
           }
         }
       }
+    },
+    "Welcome back, anytime" : {
+
     },
     "Welcome to Fernlet" : {
       "localizations" : {
@@ -86477,6 +87451,9 @@
         }
       }
     },
+    "What was one small moment from today?" : {
+
+    },
     "What was said" : {
       "localizations" : {
         "es" : {
@@ -86586,6 +87563,12 @@
           }
         }
       }
+    },
+    "Whatever today asked of you, you can set it down for a minute." : {
+
+    },
+    "Whatever you added today is safely kept." : {
+
     },
     "Wheels and Waves" : {
       "comment" : "Silly stats stamp name, earned when Grand Tours (swims and rides) first appears",
@@ -86875,6 +87858,9 @@
           }
         }
       }
+    },
+    "Whenever you're ready, one small thing is a fine place to start." : {
+
     },
     "Where this recipe came from" : {
       "localizations" : {
@@ -87184,6 +88170,9 @@
           }
         }
       }
+    },
+    "Winding down soon?" : {
+
     },
     "Window: %@ → %@" : {
       "localizations" : {
@@ -88724,6 +89713,9 @@
         }
       }
     },
+    "You don't have to catch anything up. Today is enough." : {
+
+    },
     "You don't need to verify to delete what Fernlet has stored. This works for the entries Fernlet keeps encrypted too." : {
       "localizations" : {
         "es" : {
@@ -88908,6 +89900,9 @@
         }
       }
     },
+    "You logged something today. That's plenty; rest easy." : {
+
+    },
     "You marked yourself unwell — this can wait for another day. Rest counts too." : {
       "localizations" : {
         "es" : {
@@ -88973,6 +89968,9 @@
           }
         }
       }
+    },
+    "You moved this week. A stretch or some water would be lovely." : {
+
     },
     "You saved %lld of %lld recipes. Keep what's saved, or remove it?" : {
       "localizations" : {
@@ -89552,6 +90550,18 @@
         }
       }
     },
+    "You've already checked in — this is just a hello." : {
+
+    },
+    "You've been here today. Nothing more needed." : {
+
+    },
+    "You've been keeping up your care routine — that matters." : {
+
+    },
+    "You've been moving" : {
+
+    },
     "You've brushed your teeth for %@. Window seat, I hope." : {
       "comment" : "Companion line about brushing teeth",
       "localizations" : {
@@ -89734,6 +90744,9 @@
           }
         }
       }
+    },
+    "You've kept a lovely rhythm with meals this week." : {
+
     },
     "You've moved %@ so far. Gently, I hope." : {
       "comment" : "Companion line about weight lifted",
@@ -90136,6 +91149,12 @@
         }
       }
     },
+    "Your body's been busy. Let today be as easy as it needs." : {
+
+    },
+    "Your care tasks have been ticking along nicely." : {
+
+    },
     "Your closet is empty" : {
       "localizations" : {
         "es" : {
@@ -90271,6 +91290,9 @@
         }
       }
     },
+    "Your companion kept your spot warm." : {
+
+    },
     "Your companion shows how it feels — sleepy at bedtime, happy on a bright day, sad with you on a hard one." : {
       "comment" : "Settings game feel (item 3): Settings › Appearance: the short line before More (the first sentence of the full text).",
       "localizations" : {
@@ -90315,6 +91337,9 @@
           }
         }
       }
+    },
+    "Your companion's waving" : {
+
     },
     "Your companion, wardrobe and coins" : {
       "extractionState" : "stale",
@@ -91369,6 +92394,9 @@
         }
       }
     },
+    "Your journal is open if you'd like somewhere to put it." : {
+
+    },
     "Your journal is too large for Sealed backup." : {
       "comment" : "Privacy & Data: the journal Sealed backup is over its size bound.",
       "localizations" : {
@@ -91391,6 +92419,9 @@
           }
         }
       }
+    },
+    "Your journal's been quiet. It's there if a thought wants out." : {
+
     },
     "Your keepsake shelf" : {
       "extractionState" : "stale",
@@ -91595,6 +92626,9 @@
         }
       }
     },
+    "Your little corner" : {
+
+    },
     "Your local data will upload to iCloud and sync to your other Fernlet devices." : {
       "localizations" : {
         "es" : {
@@ -91660,6 +92694,9 @@
           }
         }
       }
+    },
+    "Your meals are adding up" : {
+
     },
     "Your most-logged homemade recipe." : {
       "comment" : "Silly stat: how the signature dish is picked",
@@ -93990,28 +95027,6 @@
         }
       }
     },
-    "^[%lld ingredient](inflect: true) not counted in this estimate" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "^[%lld ingrediente](inflect: true) fuera de esta estimación"
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "^[%lld ingrediente](inflect: true) fuera de esta estimación"
-          }
-        },
-        "es-MX" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "^[%lld ingrediente](inflect: true) fuera de esta estimación"
-          }
-        }
-      }
-    },
     "^[%lld ingredient](inflect: true) counted by an estimated amount" : {
       "localizations" : {
         "es" : {
@@ -94030,6 +95045,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "^[%lld ingrediente contado](inflect: true) con una cantidad estimada"
+          }
+        }
+      }
+    },
+    "^[%lld ingredient](inflect: true) not counted in this estimate" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "^[%lld ingrediente](inflect: true) fuera de esta estimación"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "^[%lld ingrediente](inflect: true) fuera de esta estimación"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "^[%lld ingrediente](inflect: true) fuera de esta estimación"
           }
         }
       }
@@ -95881,6 +96918,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "tazones de frijoles negros"
+          }
+        }
+      }
+    },
+    "bodyProfile.notSet" : {
+      "comment" : "Body profile: a weight, height or sex the person has not entered",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Not set"
           }
         }
       }
@@ -122862,6 +123911,9 @@
         }
       }
     },
+    "iPhone is still downloading the Apple Intelligence model. This can take a while and usually needs Wi‑Fi, power and some free storage — check Settings › Apple Intelligence & Siri. This row changes to Ready by itself." : {
+
+    },
     "imported" : {
       "comment" : "VoiceOver: said after an imported flight's stub",
       "localizations" : {
@@ -129816,6 +130868,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hoy toca movimiento suave — no hay series guiadas, pero todo lo que hagas cuenta."
+          }
+        }
+      }
+    },
+    "move.guided.noneToGuide.poolSwim" : {
+      "comment" : "Move tab, today's workout card on a day whose plan is a pool swim, read from its card rather than guided",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Today's a pool swim — your sets are on its card in today's plan."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hoy toca natación en piscina: tus series están en su tarjeta del plan de hoy."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hoy toca natación en alberca: tus series están en su tarjeta del plan de hoy."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hoy toca natación en alberca: tus series están en su tarjeta del plan de hoy."
           }
         }
       }
@@ -143946,6 +145028,36 @@
         }
       }
     },
+    "rowing.pieceKind.time" : {
+      "comment" : "Rowing intervals: each piece lasts a set time (8 × 2:00), as opposed to a set distance.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Time"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tiempo"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tiempo"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tiempo"
+          }
+        }
+      }
+    },
     "scan.itemName.default" : {
       "comment" : "Pre-filled name of a food or recipe read from a nutrition label. The person can edit it.",
       "extractionState" : "extracted_with_value",
@@ -145509,7 +146621,7 @@
     },
     "settings.search.breadcrumb.goalNutritionReminders" : {
       "comment" : "Settings search: the context line under a result, naming where the setting lives. '›' separates a page from the card on it; keep it.",
-      "extractionState" : "extracted_with_value",
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -146013,6 +147125,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Registro rápido"
+          }
+        }
+      }
+    },
+    "settings.search.breadcrumb.reminders" : {
+      "comment" : "Settings search: the context line under a result, naming where the setting lives: the Reminders page.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Reminders"
           }
         }
       }
@@ -147025,7 +148149,7 @@
       }
     },
     "settings.search.title.dailyCheckInReminder" : {
-      "comment" : "Settings search result: the name of a setting a search can find, on the Goal & nutrition › Reminders page. Short, sentence case, like the row it leads to.",
+      "comment" : "Settings search result: the name of a setting a search can find, on the Reminders page. Short, sentence case, like the row it leads to.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
         "en" : {
@@ -147535,7 +148659,7 @@
       }
     },
     "settings.search.title.gentleReminders" : {
-      "comment" : "Settings search result: the name of a setting a search can find, on the Goal & nutrition › Reminders page. Short, sentence case, like the row it leads to.",
+      "comment" : "Settings search result: the name of a setting a search can find, on the Reminders page. Short, sentence case, like the row it leads to.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
         "en" : {
@@ -148195,7 +149319,7 @@
       }
     },
     "settings.search.title.notifications" : {
-      "comment" : "Settings search result: the name of a setting a search can find, on the Goal & nutrition › Reminders page. Short, sentence case, like the row it leads to.",
+      "comment" : "Settings search result: the name of a setting a search can find, on the Reminders page. Short, sentence case, like the row it leads to.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
         "en" : {
@@ -148555,7 +149679,7 @@
       }
     },
     "settings.search.title.reminderTime" : {
-      "comment" : "Settings search result: the name of a setting a search can find, on the Goal & nutrition › Reminders page. Short, sentence case, like the row it leads to.",
+      "comment" : "Settings search result: the name of a setting a search can find, on the Reminders page. Short, sentence case, like the row it leads to.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
         "en" : {

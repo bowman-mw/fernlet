@@ -636,6 +636,13 @@ no step names counts in full, and a drink logged on its own is never cooked.
 
 ### Workout logging
 
+A row on a rowing machine is logged the way the monitor shows it: ``RowingLog`` holds one piece or a
+set of pieces (at most 30) with the rest between them, each a time to the tenth of a second and
+meters; the /500 m split is always worked out from the two (``RowingClock``), never stored or typed.
+It rides on ``Workout/rowingLog`` as an additive optional, and ``Workout/applyRowingLog(_:)`` fills a
+whole row's minutes and miles from its totals, so scoring, weekly totals and Apple Health read what
+they always read.
+
 - ``Workout``
 - ``PlannedWorkout``
 - ``WorkoutType``
@@ -648,6 +655,10 @@ no step names counts in full, and a drink logged on its own is never cooked.
 - ``HealthWorkoutLevelSource``
 - ``MeasuredHealthWorkoutLevel``
 - ``WorkoutActivityType``
+- ``RowingLog``
+- ``RowingPiece``
+- ``RowingPieceKind``
+- ``RowingClock``
 - ``MuscleGroup``
 - ``BodyRegion``
 - ``MovementPattern``
@@ -662,6 +673,14 @@ no step names counts in full, and a drink logged on its own is never cooked.
 - ``ExerciseHowTo``
 - ``ExerciseHowToCatalog``
 - ``WorkoutSuggestion``
+- ``PoolLength``
+- ``PoolSwimPlanner``
+- ``PoolSwimWorkout``
+- ``PoolSwimSet``
+- ``PoolSwimPart``
+- ``PoolSwimDrill``
+- ``PoolSwimStroke``
+- ``PoolSwimCopy``
 
 ### Workout programming
 
@@ -709,6 +728,20 @@ waits, and tomorrow still offers the planned day. The 48-hour guard never moves 
 takes its usual set off the lifts whose muscles are still tired, and the note says so in one gentle
 line (``WorkoutKindChoice/tiredLine(for:)``, "Your legs worked hard yesterday — keeping it lighter.")
 in place of its own "one set fewer on …".
+
+A pool swim (``PoolSwimPlanner``, the owner's picks of 2026-12-11) is the one session the app draws as a
+card to read rather than rows to run. In the plan it is a cardio session titled "Pool swim" whose one
+frozen line, "Pool swim - 30 min", is sized to the session length (45 minutes with no limit) and is never
+timed by the runner (`WorkoutTimedSessions` leaves a "pool" line untimed) — it logs as
+``WorkoutActivityType/swimmingPool``. It comes from "What kind?" (``WorkoutKindChoice/poolSwim``, an
+off-plan one-off like the rest) or, for a swimmer — the sport-prep goal with swimming the sport Workout
+setup names — from one pool day added to each round of the split after its first half
+(``PoolSwimPlanner/plannedSplit(_:profile:goal:)``), every gym day kept. The card's sets are built on the
+fly by ``PoolSwimPlanner/workout(minutes:poolLength:intensity:dayKey:)``: an easy warm-up, one drill set,
+a steady main set with rest in seconds, an easy cool-down, fitted into the minutes at an easy
+recreational pace and varied by date; every distance is a multiple of 50 in the pool's unit, so a whole
+number of lengths in the 25 yd, 25 m or 50 m pool Workout setup names (``PoolLength``, synced as
+`workoutPoolLength`, 25 yd when unset). ``PoolSwimCopy`` holds the card's words.
 
 A lifting session runs in ``SessionBlock`` order — the owner's layout (2026-10-19): the warm-up
 stretch flow (``WorkoutSessionBlocks/warmUpFlow``, 20–30 s holds), activation (the template's core

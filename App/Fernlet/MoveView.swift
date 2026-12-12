@@ -739,6 +739,12 @@ enum GuidedWorkoutCardState: Equatable {
         let guidable = plan.sessions.filter(GuidedWorkoutAvailability.isGuidable)
         guard !guidable.isEmpty else {
             let hasMovement = plan.sessions.contains { !$0.exercises.isEmpty }
+            if plan.sessions.contains(where: PoolSwimPlanner.isPoolSwim) {
+                return .noneToGuide(reason: String(
+                    localized: "move.guided.noneToGuide.poolSwim",
+                    defaultValue: "Today's a pool swim — your sets are on its card in today's plan.",
+                    comment: "Move tab, today's workout card on a day whose plan is a pool swim, read from its card rather than guided"))
+            }
             return .noneToGuide(reason: hasMovement
                 ? String(localized: "move.guided.noneToGuide.easyMovement",
                          defaultValue: "Today's about easy movement — no guided sets, but anything you do still counts.",
@@ -1128,6 +1134,8 @@ struct WorkoutSheet: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     var store: FernletStore
     var dateKey: String?
+    /// A pool swim card's "Log this swim": opens as a Pool Swim filled in from the swim (``PoolSwimLogPrefill``).
+    var swimLog: PoolSwimLogPrefill? = nil
     @State private var name = ""
     @State private var exerciseRows: [WorkoutExerciseEntry] = []
     /// The in-progress exercise row (see ``WorkoutExerciseDraft``) — shared with ``WorkoutPlanSheet``.
@@ -1140,6 +1148,8 @@ struct WorkoutSheet: View {
     @State private var notes = ""
     @State private var selectedActivityType: WorkoutActivityType?
     @State private var logMode: WorkoutMode = .strengthTraining
+    /// A Rowing activity's monitor numbers (``RowingLogEditor``), in place of Duration and Distance.
+    @State private var rowingDraft = RowingLogDraft()
     /// The last five distinct exercises with their last sets×reps×weight, behind the Recent chips
     /// (MOVE-08). Fetched ONCE per presentation via `exerciseHistoryEntries()` — each per-name
     /// lookup would re-roll the whole history.
@@ -1359,6 +1369,19 @@ struct WorkoutSheet: View {
         }
     }
 
+    /// Fills the sheet from a pool swim card's "Log this swim", once: a Pool Swim under the plan
+    /// session's name, with the swim's estimated minutes and its distance, for the person to edit.
+    private func prefillSwim() {
+        guard let swimLog, prefilledFrom == nil, selectedActivityType == nil else { return }
+        logMode = .activity
+        prefilledFrom = swimLog.template
+        name = swimLog.template.displayedName
+        duration = String(swimLog.minutes)
+        distance = swimLog.distanceText
+        effort = "5"
+        selectedActivityType = .swimmingPool
+    }
+
     /// Copies the Log-again workout into the sheet's fields: name and prescription, never
     /// per-outing measures (distance stays blank; energy is calorie-opt-in territory).
     private func prefill(from recent: RecentLoggedWorkout) {
@@ -1371,6 +1394,8 @@ struct WorkoutSheet: View {
         } else {
             selectedActivityType = workout.activityType
             if let effortValue = workout.effort { effort = String(effortValue) }
+            // A row repeats its setup (one piece or 4 × 1000 m with 2:00 rest), never its times.
+            rowingDraft = RowingLogDraft(repeating: workout.rowingLog)
         }
         if let minutes = workout.duration { duration = String(minutes) }
     }
@@ -1689,7 +1714,8 @@ struct WorkoutSheet: View {
                             distance: $distance,
                             energyKcal: $energyKcal,
                             effort: $effort,
-                            showsEnergyField: store.settings.showCalories
+                            showsEnergyField: store.settings.showCalories,
+                            rowing: $rowingDraft
                         )
                         workoutNameField
                     }
@@ -1715,7 +1741,10 @@ struct WorkoutSheet: View {
         // The 2026-08-21 template chrome in one line: the pinned SheetHeader (Cancel + title),
         // blocked swipe-dismiss while dirty, and the discard prompt on Cancel.
         .fernletDraftGuard(isDirty: isDirty, title: logSheetTitle) { dismiss() }
-        .onAppear { refreshRecall() }
+        .onAppear {
+            refreshRecall()
+            prefillSwim()
+        }
         .onChange(of: logMode) { _, _ in
             draft.clear()
             lastLogged = store.mostRecentLoggedWorkout(mode: logMode)
@@ -1754,8 +1783,20 @@ struct WorkoutSheet: View {
             intensity: intensity,
             exerciseResults: structured.isEmpty ? nil : Array(structured.prefix(Workout.maxExerciseResults))
         )
+        if logsRow {
+            // The row's own time alone gives the minutes: the Duration field is hidden for a row, so
+            // what it still holds (a "Log it again" prefill, minutes typed for another activity)
+            // never reaches the log. A time typed without meters still keeps its minutes.
+            workout.duration = rowingDraft.loggedMinutes
+            workout.distanceMiles = nil
+            workout.applyRowingLog(rowingDraft.log)
+        }
         workout.completedAt = completedAtDate
         workout.loggedAt = completedAtDate
+        if let swimLog, swimLog.applies(activityType: selectedActivityType, prefilledFrom: prefilledFrom) {
+            swimLog.apply(to: &workout, typedDistance: distance)
+            store.markGuidedSessionCompleted(swimLog.sessionID)
+        }
         store.addWorkout(workout, date: targetDateKey)
         dismiss()
         // The sheet closes in silence otherwise: nothing on the screen it returns to changes under
@@ -1772,7 +1813,11 @@ struct WorkoutSheet: View {
             || !rpe.isEmpty || !duration.isEmpty || !distance.isEmpty
             || !energyKcal.isEmpty || !effort.isEmpty || !notes.isEmpty
             || selectedActivityType != nil
+            || rowingDraft.hasInput
     }
+
+    /// Whether this log is a row entered the way the monitor shows it (``RowingLogEditor``).
+    private var logsRow: Bool { logMode == .activity && selectedActivityType == .rowing }
 
     private var workoutName: String {
         if !typedName.isEmpty { return typedName }
@@ -1788,7 +1833,9 @@ struct WorkoutSheet: View {
     }
 
     private var saveDisabled: Bool {
-        WorkoutSheetRules.saveDisabled(
+        // A row saves on its own readable time, with nothing half-filled (``RowingLogDraft/isReadyToLog``).
+        if logsRow { return !rowingDraft.isReadyToLog }
+        return WorkoutSheetRules.saveDisabled(
             mode: logMode,
             workoutName: workoutName,
             exerciseRows: exerciseRows,
@@ -2138,6 +2185,8 @@ struct WorkoutSuggestionSheet: View {
     @State private var editingSession: WorkoutProgram.SessionSuggestion?
     // Set when the user taps a plan row's info button; presents that exercise's how-to. nil = closed.
     @State private var howTo: ExerciseHowToRequest?
+    // Set when the user taps a pool swim card's "Log this swim"; presents the prefilled log. nil = closed.
+    @State private var swimLog: PoolSwimLogPrefill?
 
     // Today's plan and the set of already-logged sessions live on the store, shared with the Move-root
     // "Start today's workout" card. Reading them here (instead of a private @State) is what lets a
@@ -2357,7 +2406,7 @@ struct WorkoutSuggestionSheet: View {
     /// The Move trail review (approved 2026-12-02): Start now is the blue Start, and Save reads
     /// "Save for later" while there is a session to start; with none left it keeps today's word.
     private func framedPlanActionBar(_ dayPlan: WorkoutProgram.DayPlan) -> some View {
-        let editTarget = guidableSession(in: dayPlan) ?? dayPlan.sessions.first
+        let editTarget = guidableSession(in: dayPlan) ?? dayPlan.sessions.first { !PoolSwimPlanner.isPoolSwim($0) }
         let savesForLater = guidableSession(in: dayPlan) != nil
         return VStack(spacing: 10) {
             gentleStretchButton(in: dayPlan)
@@ -2392,7 +2441,7 @@ struct WorkoutSuggestionSheet: View {
 
     /// Today's committed-plan bar.
     @ViewBuilder private func plainPlanActionBar(_ dayPlan: WorkoutProgram.DayPlan) -> some View {
-        let editTarget = guidableSession(in: dayPlan) ?? dayPlan.sessions.first
+        let editTarget = guidableSession(in: dayPlan) ?? dayPlan.sessions.first { !PoolSwimPlanner.isPoolSwim($0) }
         // Sessions not yet logged (guided runner, card, a prior log, or — after a relaunch — a matching
         // tagged workout already in the day record), so "Log as already done" never double-logs.
         let remainingSessions = dayPlan.sessions.filter {
@@ -2629,9 +2678,26 @@ struct WorkoutSuggestionSheet: View {
         }
     }
 
+    /// One session card in the committed plan: a pool swim as its card to read (``PoolSwimCard``),
+    /// any other session as ``regularSessionCard(_:)``.
+    @ViewBuilder private func sessionCard(_ session: WorkoutProgram.SessionSuggestion) -> some View {
+        if let swim = store.poolSwim(for: session) {
+            let logged = GuidedWorkoutAvailability.isAlreadyLogged(
+                session, completed: guidedCompletedSessionIDs, loggedGuidedWorkoutNames: store.loggedGuidedWorkoutNamesToday)
+            PoolSwimCard(title: Text(session.displayedName), swim: swim, isLogged: logged) {
+                swimLog = PoolSwimLogPrefill(session: session, swim: swim, intensity: store.poolSwimIntensity)
+            }
+            .padding(16)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .modifier(MoveInsetCardFrame(cornerRadius: suggestLook == nil ? 14 : 12))
+        } else {
+            regularSessionCard(session)
+        }
+    }
+
     /// One session card in the committed plan (1d): name, "5 exercises · ~45 min", one prescription
     /// row per exercise, and the session note.
-    private func sessionCard(_ session: WorkoutProgram.SessionSuggestion) -> some View {
+    private func regularSessionCard(_ session: WorkoutProgram.SessionSuggestion) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             Text(session.displayedName)
                 .font(suggestLook == nil ? .fernlet(.headerMedium) : FernletFramedFont.cardTitle)
@@ -3317,6 +3383,11 @@ struct WorkoutSuggestionSheet: View {
             GuidedWorkoutEditorSheet(store: store, session: session)
                 .fernletSheet()
         }
+        .sheet(item: $swimLog) { prefill in
+            WorkoutSheet(store: store, swimLog: prefill)
+                .fernletSheet()
+                .keyboardDoneToolbar()
+        }
         .exerciseHowToUITestPresenter(sex: store.effectiveUserProfile.sex)
     }
 
@@ -3471,7 +3542,11 @@ struct WorkoutRow: View {
         HStack(spacing: look == nil ? 12 : 6) {
             Text(verbatim: category.displayName)
             if let duration = workout.duration { metaDot; Text("\(duration) min") }
-            if let miles = workout.distanceMiles, miles > 0 {
+            if workout.isWholeRow, let row = workout.rowingLog {
+                // A row reads in meters, as the monitor showed it, whatever the mi/km setting.
+                metaDot
+                RowingWords.meters(row.totalMeters)
+            } else if let miles = workout.distanceMiles, miles > 0 {
                 metaDot
                 Text(verbatim: WorkoutMeasurementEntry.distanceText(miles: miles))
             }
@@ -3490,8 +3565,11 @@ struct WorkoutRow: View {
         if look != nil { Text(verbatim: "·").accessibilityHidden(true) }
     }
 
-    /// The logged exercise lines, the target summary, and any note.
+    /// The logged exercise lines, the row's monitor numbers, the target summary, and any note.
     @ViewBuilder private var detailLines: some View {
+        if let row = workout.rowingLog {
+            RowingLogSummary(log: row)
+        }
         if !workout.displayedExerciseLines.isEmpty {
             VStack(spacing: 8) {
                 ForEach(Array(workout.displayedExerciseLines.enumerated()), id: \.offset) { _, exercise in
@@ -3628,6 +3706,10 @@ struct EditWorkoutSheet: View {
     /// Exercises added on this visit that carry no sets (a treadmill walk, a timed row): their
     /// readable lines, appended to the log on save. Added lifts join ``setDrafts`` instead.
     @State private var addedLines: [String] = []
+    /// The row's monitor numbers (``RowingLogEditor``) on a workout that has a row
+    /// (``Workout/offersRowingLog``), and what they were when the sheet opened.
+    @State private var rowingDraft: RowingLogDraft
+    private let originalRowingDraft: RowingLogDraft
     @Environment(\.fernletFramedLook) private var look
 
     init(store: FernletStore, workout: Workout, date: String, onSaved: @escaping () -> Void = {}) {
@@ -3647,6 +3729,9 @@ struct EditWorkoutSheet: View {
             for: workout, defaultUnit: WorkoutLoadContextBuilder.defaultUnit(for: .current))
         _setDrafts = State(initialValue: drafts)
         originalSetDrafts = drafts
+        let rowing = RowingLogDraft(log: workout.rowingLog)
+        _rowingDraft = State(initialValue: rowing)
+        originalRowingDraft = rowing
     }
 
     /// The RPE as the field shows it — "7", not "7.0" — and empty when the row carries none.
@@ -3669,6 +3754,27 @@ struct EditWorkoutSheet: View {
             || rpe != Self.rpeText(workout.rpe)
             || notes != workout.notes
             || activity != workout.activityType
+            || rowingChanged || (rowingDraft.hasInput && rowingDraft.isIncomplete(allowingTimeOnly: false))
+    }
+
+    /// Whether the row's numbers differ from what was saved: the logs compared, not the typed
+    /// fields, so switching One piece / Intervals and back is no change.
+    private var rowingChanged: Bool { rowingDraft.log != originalRowingDraft.log }
+
+    /// A half-filled piece holds Save, so nothing typed is quietly left out.
+    private var rowingIncomplete: Bool { workout.offersRowingLog && rowingDraft.isIncomplete(allowingTimeOnly: false) }
+
+    /// The row's monitor numbers, under their own heading: one piece or intervals, the split worked out.
+    private var rowingSection: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            SectionLabel("Rowing machine").padding(.horizontal, 4)
+            Text("Time and meters as the monitor shows them. The split works itself out.")
+                .font(look == nil ? .fernlet(.bodySmall) : FernletFramedFont.body)
+                .foregroundStyle(look?.dim ?? Color.slate)
+                .fernletWrappingText()
+                .padding(.horizontal, 4)
+            RowingLogEditor(draft: $rowingDraft, identifier: "workout.edit.rowing")
+        }
     }
 
     /// The activities a walk-or-run row can be switched between.
@@ -3849,7 +3955,7 @@ struct EditWorkoutSheet: View {
     /// Consumes the store's refusal Bool: on a refusal (a genuine Health import) keep the sheet open
     /// and explain, rather than dismissing as if the edit saved.
     private func saveEdits() {
-        guard !trimmedName.isEmpty else { return }
+        guard !trimmedName.isEmpty, !rowingIncomplete else { return }
         // Corrected sets first: each changed lift's record and its line, rewritten together.
         var updated = WorkoutSetEditing.applying(setDrafts, original: originalSetDrafts, to: workout)
         // Then exercises added without sets, after every lift, in the order they were added.
@@ -3863,6 +3969,8 @@ struct EditWorkoutSheet: View {
         // Blank clears the RPE rather than pinning the old one — the field is how you correct it.
         updated.rpe = LocaleTolerantNumber.double(from: rpe)
         updated.notes = notes
+        // Only a changed row is written back, so its numbers never override a Duration typed here alone.
+        if rowingChanged { updated.applyRowingLog(rowingDraft.log) }
         guard store.updateWorkout(updated, date: date) else {
             showHealthRefusalAlert = true
             return
@@ -3920,6 +4028,10 @@ struct EditWorkoutSheet: View {
                         setsSection
                     }
 
+                    if workout.offersRowingLog {
+                        rowingSection
+                    }
+
                     SheetField("Workout notes") {
                         SheetTextEditor(
                             text: $notes,
@@ -3932,7 +4044,7 @@ struct EditWorkoutSheet: View {
                 .padding(.bottom, 10)
             }
 
-            SheetSaveBar(disabled: trimmedName.isEmpty) { saveTapped() }
+            SheetSaveBar(disabled: trimmedName.isEmpty || rowingIncomplete) { saveTapped() }
         }
         .background((look?.paper ?? Color.parchment).ignoresSafeArea())
         .safeAreaInset(edge: .top, spacing: 0) {

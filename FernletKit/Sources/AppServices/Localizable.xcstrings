@@ -151,6 +151,78 @@
         }
       }
     },
+    "notification.dailyCheckIn.body.2" : {
+      "comment" : "Body of the once-a-day reminder notification (one of seven). Unconditional: anything counts.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "A word, a meal, a glass of water — whatever you log is enough."
+          }
+        }
+      }
+    },
+    "notification.dailyCheckIn.body.3" : {
+      "comment" : "Body of the once-a-day reminder notification (one of seven). Explicitly no catching up on missed days.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Come say hello when you have a minute. No catching up needed."
+          }
+        }
+      }
+    },
+    "notification.dailyCheckIn.body.4" : {
+      "comment" : "Body of the once-a-day reminder notification (one of seven). Optional, never an instruction.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Take a breath. If you'd like, jot down one thing from today."
+          }
+        }
+      }
+    },
+    "notification.dailyCheckIn.body.5" : {
+      "comment" : "Body of the once-a-day reminder notification (one of seven). Unconditional.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Busy day or quiet one, a tiny check-in is plenty."
+          }
+        }
+      }
+    },
+    "notification.dailyCheckIn.body.6" : {
+      "comment" : "Body of the once-a-day reminder notification (one of seven). Warm, no pressure.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "One line about today is a lovely thing to look back on."
+          }
+        }
+      }
+    },
+    "notification.dailyCheckIn.body.7" : {
+      "comment" : "Body of the once-a-day reminder notification (one of seven). Anything counts.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Water, rest, a kind moment — any of them is worth a tap."
+          }
+        }
+      }
+    },
     "notification.dailyCheckIn.title" : {
       "comment" : "Title of the once-a-day reminder notification. An invitation, never a streak warning or a nag.",
       "extractionState" : "extracted_with_value",
@@ -177,6 +249,78 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Un momento para ti"
+          }
+        }
+      }
+    },
+    "notification.dailyCheckIn.title.2" : {
+      "comment" : "Title of the once-a-day reminder notification (one of seven, a different one each weekday). An invitation, never a streak warning or a nag.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "How's today feeling?"
+          }
+        }
+      }
+    },
+    "notification.dailyCheckIn.title.3" : {
+      "comment" : "Title of the once-a-day reminder notification (one of seven): the person's pixel companion says hello. Never guilt.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Your companion's waving"
+          }
+        }
+      }
+    },
+    "notification.dailyCheckIn.title.4" : {
+      "comment" : "Title of the once-a-day reminder notification (one of seven). Calm, an invitation.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "A small pause"
+          }
+        }
+      }
+    },
+    "notification.dailyCheckIn.title.5" : {
+      "comment" : "Title of the once-a-day reminder notification (one of seven). Warm, never a nag.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Still here for you"
+          }
+        }
+      }
+    },
+    "notification.dailyCheckIn.title.6" : {
+      "comment" : "Title of the once-a-day reminder notification (one of seven). A gentle question.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Room for a note?"
+          }
+        }
+      }
+    },
+    "notification.dailyCheckIn.title.7" : {
+      "comment" : "Title of the once-a-day reminder notification (one of seven). Encouraging, never a streak.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Little things count"
           }
         }
       }

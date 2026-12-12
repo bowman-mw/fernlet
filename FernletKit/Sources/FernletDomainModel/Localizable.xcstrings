@@ -6120,6 +6120,30 @@
         }
       }
     },
+    "companionFaceAccessory.glasses" : {
+      "comment" : "Wardrobe: face accessory, a pair of glasses",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Glasses"
+          }
+        }
+      }
+    },
+    "companionFaceAccessory.none" : {
+      "comment" : "Wardrobe: no face accessory on the companion",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "None"
+          }
+        }
+      }
+    },
     "companionHair.bun" : {
       "comment" : "Customize › Hair: hair tied up in a bun on top",
       "extractionState" : "extracted_with_value",
@@ -80640,6 +80664,756 @@
         }
       }
     },
+    "poolLength.m25" : {
+      "comment" : "Pool length choice in Workout setup: a 25-metre pool",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "25 m"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "25 m"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "25 m"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "25 m"
+          }
+        }
+      }
+    },
+    "poolLength.m50" : {
+      "comment" : "Pool length choice in Workout setup: a 50-metre (Olympic) pool",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "50 m"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "50 m"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "50 m"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "50 m"
+          }
+        }
+      }
+    },
+    "poolLength.yd25" : {
+      "comment" : "Pool length choice in Workout setup: a 25-yard pool",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "25 yd"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "25 yd"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "25 yd"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "25 yd"
+          }
+        }
+      }
+    },
+    "poolSwim.detail.coolDown" : {
+      "comment" : "Pool swim card: the cool-down, one easy swim. The argument is the distance, in the pool's unit.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%lld easy"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld suave"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld suave"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld suave"
+          }
+        }
+      }
+    },
+    "poolSwim.detail.drills" : {
+      "comment" : "Pool swim card: the drill set. Arguments: repeats, the distance of each, the drill's name, then rest seconds between repeats.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld × %2$lld %3$@, %4$lld s rest"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$lld × %2$lld %3$@, %4$lld s de descanso"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$lld × %2$lld %3$@, %4$lld s de descanso"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$lld × %2$lld %3$@, %4$lld s de descanso"
+          }
+        }
+      }
+    },
+    "poolSwim.detail.main" : {
+      "comment" : "Pool swim card: the main set. Arguments: repeats, the distance of each, the stroke (free or choice), the effort (relaxed, steady or strong), then rest seconds between repeats.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld × %2$lld %3$@, %4$@, %5$lld s rest"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$lld × %2$lld %3$@, %4$@, %5$lld s de descanso"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$lld × %2$lld %3$@, %4$@, %5$lld s de descanso"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$lld × %2$lld %3$@, %4$@, %5$lld s de descanso"
+          }
+        }
+      }
+    },
+    "poolSwim.detail.warmUp" : {
+      "comment" : "Pool swim card: the warm-up, one easy swim. The argument is the distance, in the pool's unit (no unit written, as swimmers write sets).",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%lld easy, any stroke"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld suave, cualquier estilo"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld suave, cualquier estilo"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld suave, cualquier estilo"
+          }
+        }
+      }
+    },
+    "poolSwim.drill.catchUp" : {
+      "comment" : "Pool swim drill, lower case mid-sentence: freestyle where one hand waits in front until the other reaches it",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "catch-up"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "alcance"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "alcance"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "alcance"
+          }
+        }
+      }
+    },
+    "poolSwim.drill.fingertipDrag" : {
+      "comment" : "Pool swim drill, lower case mid-sentence: freestyle with the fingertips trailing along the water as the arm comes forward",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "fingertip drag"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "arrastre de dedos"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "arrastre de dedos"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "arrastre de dedos"
+          }
+        }
+      }
+    },
+    "poolSwim.drill.kick" : {
+      "comment" : "Pool swim drill, lower case mid-sentence: kicking while holding a kickboard",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "kick with a board"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "patada con tabla"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "patada con tabla"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "patada con tabla"
+          }
+        }
+      }
+    },
+    "poolSwim.drill.sideKick" : {
+      "comment" : "Pool swim drill, lower case mid-sentence: kicking on one side with one arm stretched forward",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "side kick"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "patada de lado"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "patada de lado"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "patada de lado"
+          }
+        }
+      }
+    },
+    "poolSwim.drill.singleArm" : {
+      "comment" : "Pool swim drill, lower case mid-sentence: freestyle with one arm while the other rests forward",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "single-arm free"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "crol a un brazo"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "crol a un brazo"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "crol a un brazo"
+          }
+        }
+      }
+    },
+    "poolSwim.effort.hard" : {
+      "comment" : "Pool swim card, lower case mid-sentence: the main set's effort on a high-energy day — strong, not all-out",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "strong"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "fuerte"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "fuerte"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "fuerte"
+          }
+        }
+      }
+    },
+    "poolSwim.effort.light" : {
+      "comment" : "Pool swim card, lower case mid-sentence: the main set's effort on a light day",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "relaxed"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "relajado"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "relajado"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "relajado"
+          }
+        }
+      }
+    },
+    "poolSwim.effort.moderate" : {
+      "comment" : "Pool swim card, lower case mid-sentence: the main set's effort on an ordinary day, an even pace",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "steady"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "constante"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "constante"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "constante"
+          }
+        }
+      }
+    },
+    "poolSwim.gentleLine" : {
+      "comment" : "Pool swim card: one gentle line under the sets",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Swim at a pace you could chat at, and rest longer whenever you like."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nada a un ritmo que te deje charlar y descansa más siempre que quieras."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nada a un ritmo que te deje platicar y descansa más siempre que quieras."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nada a un ritmo que te deje platicar y descansa más siempre que quieras."
+          }
+        }
+      }
+    },
+    "poolSwim.part.coolDown" : {
+      "comment" : "Pool swim card: label of the easy swim that ends the workout",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Cool-down"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Vuelta a la calma"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Enfriamiento"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Enfriamiento"
+          }
+        }
+      }
+    },
+    "poolSwim.part.drills" : {
+      "comment" : "Pool swim card: label of the technique drill set",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Drills"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Técnica"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Técnica"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Técnica"
+          }
+        }
+      }
+    },
+    "poolSwim.part.main" : {
+      "comment" : "Pool swim card: label of the main set of repeats",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Main set"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Serie principal"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Serie principal"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Serie principal"
+          }
+        }
+      }
+    },
+    "poolSwim.part.warmUp" : {
+      "comment" : "Pool swim card: label of the easy swim that starts the workout",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Warm-up"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Calentamiento"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Calentamiento"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Calentamiento"
+          }
+        }
+      }
+    },
+    "poolSwim.poolLine" : {
+      "comment" : "Pool swim card: which pool the distances are written for. The argument is the pool length, e.g. '25 yd'.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "For a %@ pool"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Para una piscina de %@"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Para una alberca de %@"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Para una alberca de %@"
+          }
+        }
+      }
+    },
+    "poolSwim.stroke.choice" : {
+      "comment" : "Pool swim card, lower case mid-sentence: any stroke the swimmer likes, as swimmers write it in a set ('4 × 100 choice')",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "choice"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "a elegir"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "a elegir"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "a elegir"
+          }
+        }
+      }
+    },
+    "poolSwim.stroke.free" : {
+      "comment" : "Pool swim card, lower case mid-sentence: freestyle, as swimmers write it in a set ('6 × 100 free')",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "free"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "libre"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "libre"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "libre"
+          }
+        }
+      }
+    },
+    "poolSwim.total.metres" : {
+      "comment" : "Pool swim card: the whole distance in metres and the estimated minutes",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Total %1$lld m · about %2$lld min"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Total %1$lld m · unos %2$lld min"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Total %1$lld m · unos %2$lld min"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Total %1$lld m · unos %2$lld min"
+          }
+        }
+      }
+    },
+    "poolSwim.total.yards" : {
+      "comment" : "Pool swim card: the whole distance in yards and the estimated minutes",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Total %1$lld yd · about %2$lld min"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Total %1$lld yd · unos %2$lld min"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Total %1$lld yd · unos %2$lld min"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Total %1$lld yd · unos %2$lld min"
+          }
+        }
+      }
+    },
     "quickLog.bathroom" : {
       "comment" : "Log panel tile and the quick-log editor, Bodybuilding goal only: a count of today's bathroom visits",
       "extractionState" : "extracted_with_value",
@@ -84647,6 +85421,36 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Lo siguiente en mi plan"
+          }
+        }
+      }
+    },
+    "workoutKind.poolSwim" : {
+      "comment" : "What kind of workout to suggest: a swim in a pool (warm-up, drills, main set, cool-down)",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Pool swim"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Natación en piscina"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Natación en alberca"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Natación en alberca"
           }
         }
       }
@@ -89254,6 +90058,36 @@
         }
       }
     },
+    "workoutPlanLine.poolSwim" : {
+      "comment" : "A line of a workout plan: a swim in a pool, read from its own card. The argument is minutes.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Pool swim - %lld min"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Natación en piscina - %lld min"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Natación en alberca - %lld min"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Natación en alberca - %lld min"
+          }
+        }
+      }
+    },
     "workoutPlanLine.restDayMovement" : {
       "comment" : "A line of a workout plan on a day the person marked themselves unwell. The argument is minutes.",
       "extractionState" : "extracted_with_value",
@@ -90000,6 +90834,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "A moverse"
+          }
+        }
+      }
+    },
+    "workoutSession.poolSwim" : {
+      "comment" : "Workout session name: a swim in a pool (warm-up, drills, main set, cool-down)",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Pool swim"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Natación en piscina"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Natación en alberca"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Natación en alberca"
           }
         }
       }

@@ -95,6 +95,13 @@ public nonisolated struct Workout: Identifiable, Codable, Equatable {
     /// every row written before it existed, on hand-logged rows, and on plain "Mark done"
     /// completions (whose ``exercises`` already are the plan's lines). Encoded only when set.
     public var plannedExercises: String?
+    /// The row on a rowing machine, as the monitor showed it (``RowingLog``: time to the tenth,
+    /// meters, one piece or several with rest between). On a rowing activity it is the whole
+    /// workout; on a gym session it is that session's "Rowing machine" line. Additive optional: nil
+    /// on every row written before it existed and on every workout without a row. Encoded only when
+    /// set, so other rows stay byte-identical. A build that predates it drops it on a re-save and
+    /// keeps the minutes and distance filled from its totals (``applyRowingLog(_:)``).
+    public var rowingLog: RowingLog?
 
     /// Results a decoded row may carry at most (R3: the field arrives from synced storage).
     public static let maxExerciseResults = 64
@@ -234,7 +241,8 @@ public nonisolated struct Workout: Identifiable, Codable, Equatable {
         exerciseResults: [ExerciseResult]? = nil,
         plannedExercises: String? = nil,
         healthLevelSource: HealthWorkoutLevelSource? = nil,
-        offPlan: Bool? = nil
+        offPlan: Bool? = nil,
+        rowingLog: RowingLog? = nil
     ) {
         self.id = id
         self.name = name
@@ -260,6 +268,7 @@ public nonisolated struct Workout: Identifiable, Codable, Equatable {
         self.plannedExercises = plannedExercises
         self.healthLevelSource = healthLevelSource
         self.offPlan = offPlan
+        self.rowingLog = rowingLog.flatMap { $0.isEmpty ? nil : $0 }
     }
 
     public init(from decoder: Decoder) throws {
@@ -307,6 +316,8 @@ public nonisolated struct Workout: Identifiable, Codable, Equatable {
         healthLevelSource = try container.decodeIfPresent(String.self, forKey: .healthLevelSource)
             .flatMap(HealthWorkoutLevelSource.init(rawValue:))
         offPlan = try container.decodeIfPresent(Bool.self, forKey: .offPlan)
+        // An empty log (every piece dropped as invalid) reads as none.
+        rowingLog = try container.decodeIfPresent(RowingLog.self, forKey: .rowingLog).flatMap { $0.isEmpty ? nil : $0 }
     }
 
     public func encode(to encoder: Encoder) throws {
@@ -346,17 +357,19 @@ public nonisolated struct Workout: Identifiable, Codable, Equatable {
         try container.encodeIfPresent(healthLevelSource, forKey: .healthLevelSource)
         // Encoded only when set (never written `false`), so every on-plan row stays byte-identical.
         try container.encodeIfPresent(offPlan, forKey: .offPlan)
+        // Encoded only when set, so every row without a row on the erg stays byte-identical.
+        try container.encodeIfPresent(rowingLog, forKey: .rowingLog)
     }
 
     /// Persisted JSON keys for a logged ``Workout``'s wire format.
     ///
     /// Renaming a case is a data-format break; the optional tag keys (`healthKitAuthored`,
     /// `loggedFromGuidedSession`, `exerciseResults`, `plannedExercises`, `healthLevelSource`,
-    /// `offPlan`) are encoded only when set so untagged rows stay byte-identical.
+    /// `offPlan`, `rowingLog`) are encoded only when set so untagged rows stay byte-identical.
     private enum CodingKeys: String, CodingKey {
         case id, name, type, mode, activityType, exercises, rpe, notes, duration
         case distanceMiles, activeEnergyKcal, effort, muscleGroups, healthKitUUID, healthKitAuthored, plannedWorkoutID
-        case loggedFromGuidedSession, exerciseResults, plannedExercises, healthLevelSource, offPlan
+        case loggedFromGuidedSession, exerciseResults, plannedExercises, healthLevelSource, offPlan, rowingLog
         case intensity, completedAt, loggedAt
         case unknownTypeToken, unknownModeToken, unknownActivityTypeToken
         case unknownMuscleGroupTokens, unknownIntensityToken
