@@ -134,6 +134,65 @@ struct LongPageModelTextTests {
     }
 }
 
+#if canImport(FoundationModels)
+/// The system's model errors mean the same to Fernlet on iOS 26 (`GenerationError`) and on iOS 27
+/// (`LanguageModelError`).
+@MainActor
+struct AIModelFailureTests {
+    @Test func theIOS26ErrorsAreRecognized() {
+        let context = LanguageModelSession.GenerationError.Context(debugDescription: "test")
+        let guardrail = LanguageModelSession.GenerationError.guardrailViolation(context)
+        let refusal = LanguageModelSession.GenerationError.refusal(.init(transcriptEntries: []), context)
+        #expect(AIModelFailure.reason(for: LanguageModelSession.GenerationError.exceededContextWindowSize(context))
+            == .contextOverflow)
+        #expect(AIModelFailure.reason(for: guardrail) == .refused)
+        #expect(AIModelFailure.reason(for: refusal) == .refused)
+        #expect(AIAuditOutcome.fromModelError(guardrail) == .refused)
+        #expect(AIAuditOutcome.fromModelError(refusal) == .refused)
+    }
+
+    /// A model error with no reason of its own, and an error that is not the model's, are neither.
+    @Test func otherErrorsHaveNoReason() {
+        let decoding = LanguageModelSession.GenerationError.decodingFailure(.init(debugDescription: "test"))
+        #expect(AIModelFailure.reason(for: decoding) == nil)
+        #expect(AIModelFailure.reason(for: CancellationError()) == nil)
+        #expect(AIAuditOutcome.fromModelError(decoding) == .schemaFailed)
+    }
+}
+#endif
+
+#if canImport(FoundationModels) && compiler(>=6.4)
+/// The iOS 27 half of ``AIModelFailureTests``: compiled with the iOS 27 SDK, run on iOS 27.
+@MainActor
+struct AIModelFailureIOS27Tests {
+    @available(iOS 27.0, *)
+    @Test func anOverflowReadsAsTooLong() {
+        let overflow = LanguageModelError.contextSizeExceeded(
+            .init(contextSize: 4096, tokenCount: 5000, debugDescription: "test", metadata: [:])
+        )
+        #expect((RecipeWebImportError.forModelError(overflow) as? RecipeWebImportError) == .pageTooLong)
+        #expect((FoodProductWebImportError.forModelError(overflow) as? FoodProductWebImportError) == .pageTooLong)
+        #expect(AIAuditOutcome.fromModelError(overflow) == .schemaFailed)
+    }
+
+    @available(iOS 27.0, *)
+    @Test func aRefusalIsFiledAsRefused() {
+        let guardrail = LanguageModelError.guardrailViolation(.init(debugDescription: "test", metadata: [:]))
+        let refusal = LanguageModelError.refusal(.init(explanation: "No", debugDescription: "test", metadata: [:]))
+        #expect(AIAuditOutcome.fromModelError(guardrail) == .refused)
+        #expect(AIAuditOutcome.fromModelError(refusal) == .refused)
+    }
+
+    @available(iOS 27.0, *)
+    @Test func aSystemTimeoutReadsAsTookTooLong() {
+        let timeout = LanguageModelError.timeout(.init(debugDescription: "test", metadata: [:]))
+        #expect((RecipeWebImportError.forModelError(timeout) as? RecipeWebImportError) == .timedOut)
+        #expect((FoodProductWebImportError.forModelError(timeout) as? FoodProductWebImportError) == .timedOut)
+        #expect(AIAuditOutcome.fromModelError(timeout) == .fellBack)
+    }
+}
+#endif
+
 /// `shared-recipe-queue#0`: a deferred recipe link waits, without spending a try, whenever AI cannot
 /// run today; it spends a try only for the page's own failures and an iPhone that never can.
 @MainActor
