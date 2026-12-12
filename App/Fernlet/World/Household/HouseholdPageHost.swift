@@ -5,7 +5,7 @@
 // its handlers; this host makes every handler from `HouseholdActions` and shows what the page asks for that lives
 // outside it: How you share food, Add someone and a new device for someone who lives here, the four codes ("I'm in
 // one on another device", "Add another device", "Show the code", "Scan the code"), and Apple's age question
-// ("Check my age with Apple"). DEBUG only until step 2e switches households on; in a decoy Settings never shows it.
+// ("Check my age with Apple"). Settings lists it where `HouseholdBuild.isInSettings` says so; in a decoy Settings never shows it.
 //
 // A page test scene (`FERNLET_UI_TEST_HOUSEHOLD_PAGE`) draws its fixture in place of the model; its buttons then do
 // nothing real (the fixture is no household), and the codes are not offered.

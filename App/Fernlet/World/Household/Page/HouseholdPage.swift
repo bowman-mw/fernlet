@@ -4,7 +4,7 @@
 // Settings › Household (household spec section 15): the page, titled with the household's name (or Household
 // while there is none), its sub-pages (one person, Your devices) whose Back reads Household, its two sheets (the
 // name, Leave) and its dialogs (taken out, left, removed; the keys; things gone; nobody found; a device that
-// can't meet people). DEBUG only until step 2e switches households on.
+// can't meet people). Settings lists it where `HouseholdBuild.isInSettings` says so.
 //
 // It takes the screen model and the host's closures as values and never reaches the store. It is Equatable on
 // its data so a pushed page with inline closures and its own navigation destinations never loops the stack.
