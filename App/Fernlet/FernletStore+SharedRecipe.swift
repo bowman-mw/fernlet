@@ -82,21 +82,9 @@ struct SharedRecipeSource: Equatable {
         return host.hasPrefix("www.") ? String(host.dropFirst(4)) : host
     }
 
-    /// Query parameters that only identify who shared a link, dropped before the link is kept.
-    static let trackingParameters: Set<String> = [
-        "igsh", "igshid", "_r", "_t", "fbclid", "gclid", "is_from_webapp", "sender_device", "share_id"
-    ]
-
     /// `url` without its share-tracking parameters (`igsh`, `_r`, `_t`, `utm_…`) and without a fragment.
     static func cleaned(_ url: URL) -> URL {
-        guard var parts = URLComponents(url: url, resolvingAgainstBaseURL: false) else { return url }
-        parts.fragment = nil
-        let kept = (parts.queryItems ?? []).filter {
-            let name = $0.name.lowercased()
-            return !trackingParameters.contains(name) && !name.hasPrefix("utm_")
-        }
-        parts.queryItems = kept.isEmpty ? nil : kept
-        return parts.url ?? url
+        SharedLinkCleaning.cleaned(url)
     }
 }
 

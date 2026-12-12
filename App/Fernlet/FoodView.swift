@@ -1635,8 +1635,8 @@ struct RecipeSheet: View {
     private var onCancelRequested: (() -> Void)?
     /// What the editor holds when it makes the person's own version of somebody else's recipe (household step 2d).
     private var version: HouseholdVersionDraft?
-    /// The switch Share with Maple Street, under the name; nothing goes up until the save.
-    @State private var sharesIt = false
+    /// The switch Share with Maple Street, under the name. Nothing goes up until the save.
+    @State private var householdSwitch = HouseholdEditorSwitch()
     /// "Take Turkey chili out of Maple Street?", asked when the switch of a shared recipe is turned off.
     @State private var asksToTakeOut = false
 
@@ -1673,17 +1673,15 @@ struct RecipeSheet: View {
         self.startsWithScanner = startsWithScanner
         self.onSaved = onSaved
         self.onMealsLogged = onMealsLogged
-        let board = store.household.recipes
-        _sharesIt = State(initialValue: recipe.map { board.standing($0.id).isShared } ?? board.listing.newRecipesStartShared)
         let openingMakes = Self.openingMakes(recipe: recipe, pasted: pasted, newRecipe: newRecipe)
         _makesQuantity = State(initialValue: openingMakes?.quantity)
         _makesUnit = State(initialValue: openingMakes?.unit ?? RecipeUnit.cup.rawValue)
         _proposedMakes = State(initialValue: pasted?.makesIsProposed == true ? openingMakes : nil)
         if let recipe {
-            let recipeFoods = store.foodCatalog.items(forRecipe: recipe)
+            let recipeFoods = store.foods(of: recipe)
             let loadedParts = RecipePartsDraft.parts(for: recipe, foodItems: recipeFoods)
             // A multipart recipe opens into its parts; its flat lists stay empty (the parts hold every row).
-            let loadedIngredients = loadedParts.isEmpty ? Self.inputs(for: recipe, foodItems: recipeFoods) : []
+            let loadedIngredients = loadedParts.isEmpty ? store.editorRows(for: recipe, foods: recipeFoods) : []
             let loadedSteps = loadedParts.isEmpty ? (recipe.steps ?? []) : []
             // The notes field shows a stored default note in the person's language; the save hands the
             // stored English back while the field is left as drawn (``StoredFoodNote``).
@@ -1754,12 +1752,11 @@ struct RecipeSheet: View {
         ) || switchWasMoved
     }
 
-    /// Whether the household's switch of the recipe being edited says something else than where it stands (step 2d).
-    private var switchWasMoved: Bool {
-        let board = store.household.recipes
-        guard board.isOn, let editingRecipe else { return false }
-        return board.standing(editingRecipe.id).isShared != sharesIt
-    }
+    /// What the household's switch says: where the person put it, else where it stands now.
+    private var sharesIt: Bool { householdSwitch.isOn(for: editingRecipe?.id, on: store.household.recipes) }
+
+    /// Whether the person moved the switch of the recipe being edited from where it stands (step 2d).
+    private var switchWasMoved: Bool { editingRecipe.map { householdSwitch.change(of: $0.id, on: store.household.recipes) != nil } ?? false }
 
     /// Recipes as building blocks: the optional "Makes" amount, and, on a recipe others use, the
     /// "Used in" note (owner picks P02a, P05a).
@@ -1940,10 +1937,10 @@ struct RecipeSheet: View {
                                                                       isAVersion: version != nil || standing.versionOf != nil,
                                                                       household: board.household, device: board.device),
                               isOn: Binding(get: { sharesIt }, set: { isOn in
-                                  if !isOn, standing.isShared { asksToTakeOut = true } else { sharesIt = isOn }
+                                  if !isOn, standing.isShared { asksToTakeOut = true } else { householdSwitch.moved = isOn }
                               }))
                 .householdTakeOutPrompt($asksToTakeOut, recipe: name, household: board.household,
-                                        isUsedByAnother: editingRecipe.map { store.sharedRecipeUses($0.id) } ?? false) { sharesIt = false }
+                                        isUsedByAnother: editingRecipe.map { store.sharedRecipeUses($0.id) } ?? false) { householdSwitch.moved = false }
         }
         if version?.isReadFromAPage == true {
             HouseholdNoticeCard(sprite: WorldSprites.globe, title: Text(HouseholdRecipeCopy.readFromPage))
@@ -1955,11 +1952,10 @@ struct RecipeSheet: View {
         version?.link.kept ?? editingRecipe.flatMap { store.householdRecipes?.link(ofBook: $0.id)?.kept }
     }
 
-    /// Puts what the switch says into effect once the recipe is saved.
+    /// Puts what the switch says into effect once the recipe is saved, when the person moved it.
     private func shareAsSwitched(_ id: UUID) {
-        let board = store.household.recipes
-        guard board.isOn, board.standing(id).isShared != sharesIt else { return }
-        store.household.recipeActions.setShared(id, sharesIt)
+        guard let isShared = householdSwitch.change(of: id, on: store.household.recipes) else { return }
+        store.household.recipeActions.setShared(id, isShared)
     }
 
     private var ingredientsSection: some View {
@@ -2190,15 +2186,7 @@ struct RecipeSheet: View {
         }
         if let editingRecipe {
             SheetSaveBar(disabled: block != nil) {
-                let savedNotes = StoredFoodNote.savedRecipeNotes(editing: notes, stored: editingRecipe.notes)
-                if partsDraft.isMultipart {
-                    store.updateRecipe(editingRecipe, name: name, servings: servings, notes: savedNotes, parts: partsDraft.parts)
-                } else {
-                    store.updateRecipe(editingRecipe, name: name, servings: servings, notes: savedNotes,
-                                       ingredients: ingredients, steps: steps)
-                }
-                store.setRecipeMakes(draftMakes, forRecipeID: editingRecipe.id)
-                shareAsSwitched(editingRecipe.id)
+                saveEdits(of: editingRecipe)
                 finishAfterSave(named: name)
             }
         } else if let version {
@@ -2206,6 +2194,27 @@ struct RecipeSheet: View {
         } else {
             createButtons(canSave: block == nil)
         }
+    }
+
+    /// Saves the edits. What the person left as it was when the editor opened is saved as it is now: their other device may have
+    /// changed it meanwhile (``RecipeEditorValues/leaving(_:as:)``).
+    private func saveEdits(of recipe: RecipeDefinition) {
+        let savedNotes = StoredFoodNote.savedRecipeNotes(editing: notes, stored: recipe.notes)
+        let id: UUID
+        var makes = draftMakes
+        if partsDraft.isMultipart {
+            id = store.updateRecipe(recipe, name: name, servings: servings, notes: savedNotes, parts: partsDraft.parts)
+        } else {
+            let opened = RecipeEditorValues(name: originalDraft.name, servings: originalDraft.servings, ingredients: originalDraft.ingredients,
+                                            steps: originalDraft.steps, makes: originalDraft.makes)
+            let typed = RecipeEditorValues(name: name, servings: servings, ingredients: ingredients, steps: steps, makes: draftMakes)
+            let values = store.editorValuesNow(of: recipe, opened: opened).map { typed.leaving(opened, as: $0) } ?? typed
+            makes = values.makes
+            id = store.updateRecipe(recipe, name: values.name, servings: values.servings, notes: savedNotes,
+                                    ingredients: values.ingredients, steps: values.steps)
+        }
+        store.setRecipeMakes(makes, forRecipeID: id)
+        shareAsSwitched(id)
     }
 
     /// Creates the recipe from whichever form the editor is in: one list, or parts. Discardable because
@@ -2453,10 +2462,6 @@ struct RecipeSheet: View {
         ScannedItemName.prefill(servingSize: result.servingSize)
     }
 
-    private static func inputs(for recipe: RecipeDefinition, foodItems: [FoodItem]) -> [ManualRecipeIngredientInput] {
-        let inputs = RecipeEditorInputs.inputs(for: recipe.ingredients, foodItems: foodItems)
-        return inputs.isEmpty ? [ManualRecipeIngredientInput()] : inputs
-    }
 }
 
 /// The alcohol question a label scan in the recipe editor leaves: the row the label filled and the

@@ -3364,7 +3364,7 @@ struct LocalizationBoundaryTests {
             ("App/Fernlet/FoodView.swift", "StoredFoodNote.savedRecipeNotes(editing: typed, stored: recipe.notes)", 1,
              "...and the notes it saves"),
             ("App/Fernlet/FoodView.swift", "let drawnNotes = StoredFoodNote.displayedRecipeNotes(recipe.notes)", 1, "the recipe editor's notes field"),
-            ("App/Fernlet/FoodView.swift", "StoredFoodNote.savedRecipeNotes(editing: notes, stored: editingRecipe.notes)", 1,
+            ("App/Fernlet/FoodView.swift", "StoredFoodNote.savedRecipeNotes(editing: notes, stored: recipe.notes)", 1,
              "...and the notes it saves"),
             ("App/Fernlet/RecipeShareText.swift", "StoredFoodNote.displayedRecipeNotes(notes)", 1, "a recipe shared as text"),
         ]

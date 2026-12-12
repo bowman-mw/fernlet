@@ -54,7 +54,7 @@ final class ExchangeIntentService: @unchecked Sendable {
         let store = try await storeAccess.load()
         guard let recipe = recipe(in: store, id: entity.id) else { throw ExchangeIntentServiceError.notFound }
         let packet = try RecipeExchangePacket(recipe: store.sharingDefinition(for: recipe),
-                                              foodItems: store.foodCatalog.items(forRecipe: recipe),
+                                              foodItems: store.foods(of: recipe),
                                                includesNotes: includesNotes)
         let data = try packet.encodedData()
         return IntentFile(data: data, filename: ExchangeMessageFile.filename(for: recipe.name, pathExtension: ExchangeMessageFile.recipeFilenameExtension), type: .fernletRecipe)

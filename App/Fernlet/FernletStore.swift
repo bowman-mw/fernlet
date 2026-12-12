@@ -6463,15 +6463,18 @@ final class FernletStore {
     private func markingTheirWords(_ isTheirs: Bool, _ recipe: RecipeDefinition) -> RecipeDefinition {
         guard isTheirs, !recipe.isPeerSupplied else { return recipe }
         var marked = recipe
-        marked.markPeerSupplied()
+        marked.markFromAHousehold()
         diary.rewriteRecipes([marked])
         return marked
     }
 
     // `steps` is REQUIRED (no default) — see the note on `DiaryStore.updateRecipe`: the stored steps are
     // overwritten unconditionally, so a defaulted-nil would silently erase them.
-    func updateRecipe(_ recipe: RecipeDefinition, name: String, servings: Int, notes: String = "", ingredients inputIngredients: [ManualRecipeIngredientInput], steps: [RecipeStep]?) {
+    // Answers with the id the recipe has in the book: one only the household had is put back first, under another id where
+    // its own was deleted.
+    @discardableResult func updateRecipe(_ recipe: RecipeDefinition, name: String, servings: Int, notes: String = "", ingredients inputIngredients: [ManualRecipeIngredientInput], steps: [RecipeStep]?) -> UUID {
         takeHouseholdWords()
+        let recipe = puttingBackBeforeAnEdit(recipe)
         let inputIngredients = adoptingHouseholdFoods(inputIngredients)
         rememberRecipeSave(inputIngredients)
         ensureRecipeFoods(for: inputIngredients)
@@ -6480,6 +6483,7 @@ final class FernletStore {
         }
         syncRecipeFoods()
         noteBookAct(.saved(recipe.id))
+        return recipe.id
     }
 
     /// Multipart twins of the two above (a dressing made first, then the salad): see
@@ -6496,14 +6500,16 @@ final class FernletStore {
         return saved
     }
 
-    func updateRecipe(_ recipe: RecipeDefinition, name: String, servings: Int, notes: String = "", parts: [RecipeComponentInput]) {
+    @discardableResult func updateRecipe(_ recipe: RecipeDefinition, name: String, servings: Int, notes: String = "", parts: [RecipeComponentInput]) -> UUID {
         takeHouseholdWords()
+        let recipe = puttingBackBeforeAnEdit(recipe)
         let parts = adoptingHouseholdFoods(parts)
         rememberRecipeSave(parts.flatMap(\.ingredients))
         ensureRecipeFoods(for: parts.flatMap(\.ingredients))
         notingCorrectedFoods { diary.updateRecipe(recipe, name: name, servings: servings, notes: notes, parts: parts) }
         syncRecipeFoods()
         noteBookAct(.saved(recipe.id))
+        return recipe.id
     }
 
     // MARK: - Recipes as building blocks (Docs/Recipes-As-Building-Blocks-Design-2026-11-15.md)
@@ -6682,12 +6688,12 @@ final class FernletStore {
         )) ?? nil
     }
 
-    /// What the model is told of a swap in `recipe`: its name and the ingredient's. Words somebody else wrote (a friend's
-    /// recipe, a household's, a copy or a version of one) are theirs to have chosen, and a name can hold an instruction: of
-    /// such a recipe only an ingredient out of Fernlet's own catalog goes, by the catalog's name. Nil asks nothing, and the
+    /// What the model is told of a swap in `recipe`: its name and the ingredient's. Words somebody else in a household wrote
+    /// (theirs, a copy or a version of one) are theirs to have chosen, and a name can hold an instruction: of such a recipe
+    /// only an ingredient out of Fernlet's own catalog goes, by the catalog's name. Nil asks nothing, and the
     /// catalog's own list is there as always.
     static func substitutionNames(in recipe: RecipeDefinition, replacing food: FoodItem) -> (recipe: String, ingredient: String)? {
-        guard recipe.isPeerSupplied else { return (recipe.name, food.name) }
+        guard recipe.isFromAHousehold else { return (recipe.name, food.name) }
         return food.source.isBundledReference ? ("not given", food.name) : nil
     }
 
@@ -6699,7 +6705,7 @@ final class FernletStore {
         // A swap made in somebody else's recipe (step 2d): the foods only the household supplies become the person's own,
         // and the words stay marked as somebody else's.
         var recipe = adoptingHouseholdFoods(in: recipe)
-        if recipe.parentRecipeID.flatMap({ recipeShown($0) })?.isPeerSupplied == true { recipe.markPeerSupplied() }
+        if recipe.parentRecipeID.flatMap({ recipeShown($0) })?.isPeerSupplied == true { recipe.markFromAHousehold() }
         diary.insertRecipe(recipe)
         noteBookAct(.created([recipe.id]))
     }
@@ -6815,6 +6821,7 @@ final class FernletStore {
         diary.deleteRecipe(recipe)
         syncRecipeFoods()
         noteBookAct(.deleted(recipe.id, rewritten: users))
+        RecipeWebImageAttemptMemory.notePhoto(recipe.id, isPicked: nil, defaults: webImageAttemptDefaults)
         // The recipe's own photo is keyed by the recipe id, so it's cleaned up here rather than stranded.
         recipePhotoStore.delete(id: recipe.id)
     }
@@ -6865,7 +6872,7 @@ final class FernletStore {
 
     /// The photo of a recipe that the person took or picked on this device; `nil` for a fetched one, or none.
     func pickedRecipePhoto(for recipe: RecipeDefinition) -> Data? {
-        guard RecipeWebImageAttemptMemory.photoIsPicked(recipe, defaults: webImageAttemptDefaults) else { return nil }
+        guard RecipeWebImageAttemptMemory.photoIsPicked(recipe.id, defaults: webImageAttemptDefaults) else { return nil }
         return recipePhotoData(for: recipe.id)
     }
 
@@ -9343,6 +9350,7 @@ final class FernletStore {
         // Recipe foods follow whatever recipes the sync brought in (recipes as building blocks), and a
         // multipart recipe from an older device becomes separate recipes.
         migrateRecipePartsAndSync()
+        householdBookWasSynced()
         // Credit any newly active synced day (and reconcile milestones over the synced-in history).
         // Idempotent — re-running never double-grants.
         reconcileCoinLedger()

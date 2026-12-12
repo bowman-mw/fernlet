@@ -59,6 +59,33 @@ import UIKit
             == "It stops showing on your devices, and Rae is blocked, in Maple Street too. The report stays on your device.")
     }
 
+    // MARK: - The editor's switch
+
+    /// Screens H1 of the second review: an untouched switch does nothing at a save, whatever happened while the editor was open.
+    @Test func onlyASwitchThePersonMovedDoesAnything() {
+        let notReadYet = HouseholdRecipeBoard(), board = Fix.board(), shared = Fix.rice.id, justHers = Fix.oats.id
+        #expect(board.standing(shared).isShared && !board.standing(justHers).isShared)
+        var control = HouseholdEditorSwitch()
+        // Opened before the household was read, saved after: it shows off, then on, and the recipe is not taken out.
+        #expect(!control.isOn(for: shared, on: notReadYet) && control.isOn(for: shared, on: board))
+        #expect(control.change(of: shared, on: board) == nil && control.change(of: justHers, on: board) == nil)
+        // Her other device took it out, or put it in, meanwhile: it stays so.
+        var takenOut = board
+        takenOut.listing.own[shared]?.isShared = false
+        #expect(control.change(of: shared, on: takenOut) == nil && !control.isOn(for: shared, on: takenOut))
+        // Moved: what she said, and nothing where it stands so already, or where recipes are off here.
+        control.moved = false
+        #expect(control.change(of: shared, on: board) == false && control.change(of: justHers, on: board) == nil)
+        #expect(control.change(of: shared, on: takenOut) == nil && control.change(of: shared, on: notReadYet) == nil)
+        control.moved = true
+        #expect(control.change(of: justHers, on: board) == true && control.isOn(for: justHers, on: board))
+        // A new one starts as the household's setting says until she moves it.
+        var setting = board
+        setting.listing.newRecipesStartShared = true
+        #expect(HouseholdEditorSwitch().isOn(for: nil, on: setting))
+        #expect(!HouseholdEditorSwitch(moved: false).isOn(for: nil, on: setting))
+    }
+
     // MARK: - Tags and the book
 
     @Test func onlyWhatOthersSeeHasATag() {
@@ -196,7 +223,7 @@ import UIKit
         let inside = HouseholdRecipeSceneStore.make(try #require(HouseholdRecipeTestScenes.scene(named: "book1")))
         #expect(inside.recipesToPlan.contains { $0.id == Fix.garlic.id }, "in the household, everyone's can be planned")
         let list = inside.groceryListText(for: [FernletStore.GrocerySelection(recipe: Fix.chili, yieldOverride: nil,
-                                                                             foods: inside.household.recipes.ownFoods(of: Fix.chili.id))])
+                                                                             foods: inside.household.recipes.foods(of: Fix.chili.id))])
         #expect(list.localizedCaseInsensitiveContains("kidney beans"), "and bought for, from the foods it came with")
     }
 
@@ -216,7 +243,7 @@ import UIKit
 
     @Test func leavingWithRecipesOffSaysSoFirst() throws {
         let off = try #require(HouseholdRecipeTestScenes.scene(named: "leaveoff")), on = try #require(HouseholdRecipeTestScenes.scene(named: "leave"))
-        #expect(!off.model.recipesAreOn && on.model.recipesAreOn)
+        #expect(off.model.othersRecipesAreNotHere && !on.model.othersRecipesAreNotHere)
         #expect(said(HouseholdPageCopy.leaveRecipesOff("iPhone"))
             == "Recipes are off on this iPhone, so the others' recipes aren't copied. To keep them, turn on Recipes first.")
     }

@@ -69,9 +69,23 @@ final class HouseholdState {
     /// The household this phone just joined, by name, for "You're in Maple Street" (`joined`), until read.
     private(set) var justJoined: String?
 
+    /// Whether this device knows of a household the person is or was in, once it was looked up.
+    @ObservationIgnored private var knowsOfOne: Bool?
+
     isolated deinit {
         buildTask?.cancel()
     }
+
+    /// Whether this device knows of a household, as `look` says: asked once, until ``mayKnowOfAnother()``.
+    func knowsOfOne(_ look: () -> Bool) -> Bool {
+        if let knowsOfOne { return knowsOfOne }
+        let found = look()
+        knowsOfOne = found
+        return found
+    }
+
+    /// A household opened, went or left copies here: it is looked up again.
+    func mayKnowOfAnother() { knowsOfOne = nil }
 
     // MARK: - Building
 

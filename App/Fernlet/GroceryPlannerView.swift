@@ -61,7 +61,7 @@ struct ShoppingListBuilderView: View {
     private var selections: [FernletStore.GrocerySelection] {
         allRecipes
             .filter { selectedIDs.contains($0.id) }
-            .map { FernletStore.GrocerySelection(recipe: $0, yieldOverride: yieldByID[$0.id], foods: store.household.recipes.ownFoods(of: $0.id)) }
+            .map { FernletStore.GrocerySelection(recipe: $0, yieldOverride: yieldByID[$0.id], foods: store.household.recipes.foods(of: $0.id)) }
     }
 
     /// The line that says what is left out, when anything is.
@@ -249,6 +249,8 @@ struct WeeklyMealPlannerView: View {
 
     @State private var weekOffset = 0
     @State private var plannedByDay: [String: [PlannedMealEntry]] = [:]
+    /// The planned dinners this device has no recipe for, by day, kept with ``plannedByDay`` (household step 2d).
+    @State private var elsewhereByDay: [String: [PlannedDinner]] = [:]
     @State private var pickingForDay: DayPick?
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
@@ -294,7 +296,7 @@ struct WeeklyMealPlannerView: View {
                 }
 
                 NavigationLink {
-                    ShoppingListBuilderView(store: store, initialSelection: plannedIDsThisWeek, missingDinners: store.missingDinnerCount(on: weekDayKeys))
+                    ShoppingListBuilderView(store: store, initialSelection: plannedIDsThisWeek, missingDinners: missingDinners)
                 } label: {
                     HStack(spacing: 8) {
                         WorldSpriteView(sprite: WorldSprites.box, scale: 2, tint: WorldPalette.onAccent)
@@ -358,7 +360,7 @@ struct WeeklyMealPlannerView: View {
     @ViewBuilder
     private func dayCard(_ key: String) -> some View {
         let entries = plannedByDay[key] ?? []
-        let elsewhere = store.plannedElsewhere(on: key)
+        let elsewhere = elsewhereByDay[key] ?? []
         let isToday = key == todayKey
         FernletCard {
             VStack(alignment: .leading, spacing: 8) {
@@ -541,7 +543,11 @@ struct WeeklyMealPlannerView: View {
             next[key] = store.loadDay(for: key).plannedMealEntries
         }
         plannedByDay = next
+        elsewhereByDay = next.mapValues(store.plannedElsewhere(in:))
     }
+
+    /// How many different dinners of the week the shopping list leaves out.
+    private var missingDinners: Int { Set(elsewhereByDay.values.flatMap { $0 }.map(\.id)).count }
 }
 
 // MARK: - Recipe picker (assign to a day)

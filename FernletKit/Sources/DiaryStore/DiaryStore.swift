@@ -126,7 +126,7 @@ public final class DiaryStore {
     /// Which foods a recipe save must not rewrite when a row is typed under their name: those the person's other recipes
     /// in a household use (`CustomIngredientUpsert.recipeIngredients`). Asked with the recipe being edited, `nil` for a
     /// new one; none without a household. The app sets it.
-    @ObservationIgnored public var foodsKeptApart: (UUID?) -> Set<UUID> = { _ in [] }
+    @ObservationIgnored public var foodsKeptApart: (UUID?) -> HouseholdSharedFoods = { _ in .none }
     /// The names of the recipes these ids mean in a household the person is in, for the lines of a recipe being saved
     /// (``RecipeIngredient/householdRecipeName``); none without a household. The app sets it.
     @ObservationIgnored public var householdRecipeNames: (Set<UUID>) -> [UUID: String] = { _ in [:] }
@@ -137,7 +137,7 @@ public final class DiaryStore {
         guard !names.isEmpty else { return lines }
         return lines.map { line in
             var line = line
-            line.householdRecipeName = names[line.foodItemId]
+            line.householdRecipeName = names[line.foodItemId] ?? line.householdRecipeName
             return line
         }
     }
@@ -1968,7 +1968,8 @@ public final class DiaryStore {
             CustomIngredientUpsert.resolve(
                 ingredient: ingredient,
                 in: &foodItems,
-                verifiedAt: Date()
+                verifiedAt: Date(),
+                keepingApart: foodsKeptApart(nil)
             )
         }
     }

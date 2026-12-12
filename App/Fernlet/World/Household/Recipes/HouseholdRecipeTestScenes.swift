@@ -125,7 +125,7 @@ enum HouseholdRecipeTestScenes {
         case "own":
             own.isWaiting = false
             own.question = HouseholdRecipeQuestion(item: HouseholdItemID(uuid: Fix.rice.id), bookID: Fix.rice.id, name: Fix.rice.name,
-                                                   kind: .changedOnAnotherDevice(HouseholdTextDigest(text: HouseholdRecipeContent(recipe: Fix.rice))))
+                                                   kind: .changedOnAnotherDevice(HouseholdTextDigest(full: HouseholdRecipeContent(recipe: Fix.rice))))
         default: return nil
         }
         return own
@@ -144,6 +144,7 @@ enum HouseholdRecipeTestScenes {
         case "leaveoff":
             var model = model
             model.parts = HouseholdPart.allCases.map { HouseholdPartSwitch(part: $0, isOn: $0 != .recipes) }
+            model.counts.recipesHere = model.counts.recipesPutIn + model.counts.versionsPutIn
             return make(.leave, model, HouseholdRecipeBoard())
         default: return nil
         }

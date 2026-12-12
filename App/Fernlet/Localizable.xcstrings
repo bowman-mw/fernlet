@@ -181420,7 +181420,7 @@
       }
     },
     "household.page.leave.recipesOff" : {
-      "comment" : "Household, Leave: shown first while the household's recipes are switched off on this device. 'iPhone' or 'iPad'. 'Recipes' is the switch on the household page",
+      "comment" : "Household, Leave: shown first while this device has none of the others' recipes because recipes are switched off on it. 'iPhone' or 'iPad'. 'Recipes' is the switch on the household page",
       "extractionState" : "extracted_with_value",
       "localizations" : {
         "en" : {

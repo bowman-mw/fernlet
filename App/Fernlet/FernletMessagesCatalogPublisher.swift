@@ -73,7 +73,7 @@ struct FernletMessagesCatalogPublisher {
             guard entries.count < FernletMessagesCatalogLimits.maxRecipes else { break }
             guard recipeIDs.insert(recipe.id).inserted else { continue }
             do {
-                let foods = store.foodCatalog.items(forRecipe: recipe)
+                let foods = store.foods(of: recipe)
                 let packet = try RecipeExchangePacket(recipe: store.sharingDefinition(for: recipe), foodItems: foods,
                                                       includesNotes: true)
                 entries.append(try FernletMessagesRecipeCatalogEntry(packet: packet))

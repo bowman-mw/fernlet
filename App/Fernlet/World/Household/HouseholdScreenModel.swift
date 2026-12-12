@@ -230,8 +230,11 @@ nonisolated struct HouseholdScreenModel: Equatable, Sendable {
     /// The one notice the page shows now.
     var notice: HouseholdNotice? { notices.first }
 
-    /// Whether the household's recipes are on for this device: off, the others' can't be copied here.
-    var recipesAreOn: Bool { parts.first { $0.part == .recipes }?.isOn ?? true }
+    /// Whether the others' recipes can't be copied from this device: recipes are off on it, and it holds none, since they were
+    /// off when those arrived. What it does hold is copied whatever the switch says.
+    var othersRecipesAreNotHere: Bool {
+        parts.first { $0.part == .recipes }?.isOn == false && counts.othersRecipes == 0 && !isAlone
+    }
 
     /// Whether this person is the only one left (`alone`).
     var isAlone: Bool { standing.isIn && people.count == 1 }

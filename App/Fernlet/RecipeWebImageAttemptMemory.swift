@@ -87,15 +87,11 @@ enum RecipeWebImageAttemptMemory {
         return Array((holds ? others + [recipeID.uuidString] : others).suffix(maxRememberedPhotos))
     }
 
-    /// Whether the person took or picked the photo this device has of `recipe`, as far as it is known: only such a photo goes
-    /// to a household. IN DOUBT IT IS NOT. A photo from before this was noted is the person's only on a recipe they made
-    /// here: a web recipe may have its page's, whatever happened to the link or the download since, and a recipe somebody
-    /// sent may have theirs.
-    static func photoIsPicked(_ recipe: RecipeDefinition, defaults: UserDefaults = .standard) -> Bool {
-        let id = recipe.id.uuidString
-        if defaults.stringArray(forKey: pickedKey)?.contains(id) == true { return true }
-        if defaults.stringArray(forKey: notPickedKey)?.contains(id) == true { return false }
-        return recipe.webImport == nil && !recipe.isPeerSupplied
+    /// Whether the person took or picked the photo this device has of the recipe `recipeID`: only such a photo goes to a
+    /// household. ONE WITH NOTHING NOTED IS NOT: it is from before this was noted, when a picture fetched from a web page or a
+    /// post was kept the same way as one the person took.
+    static func photoIsPicked(_ recipeID: UUID, defaults: UserDefaults = .standard) -> Bool {
+        defaults.stringArray(forKey: pickedKey)?.contains(recipeID.uuidString) == true
     }
 
     /// The raw stored id-string list (empty when nothing has been recorded).

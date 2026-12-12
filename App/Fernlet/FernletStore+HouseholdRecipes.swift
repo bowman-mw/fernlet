@@ -91,7 +91,15 @@ extension FernletStore {
     /// recipe saved or deleted inside another, and a switch turned off, each of which is an act on recipes nobody opened.
     /// Nothing, as a rule: the book is then as it is shown. Nothing with no household.
     func takeHouseholdWords() {
-        for shown in householdRecipes?.bookBeforeAnySave() ?? [] { writeOwnRecipe(shown) }
+        for shown in householdRecipes?.bookBeforeAnySave() ?? [] { bringHouseholdWords(shown) }
+    }
+
+    /// Writes the household's words of an own recipe into the book. Nobody typed them here, so the person's own sync takes them
+    /// for no edit: one made on another device of theirs, that has not come here yet, stands over them.
+    private func bringHouseholdWords(_ content: HouseholdRecipeContent) {
+        (diary.repository as? CoreDataFernletRepository)?
+            .itemsAreBrought(recipes: content.blocks + [content.recipe], foods: content.foods)
+        writeOwnRecipe(content)
     }
 
     /// Takes a recipe of the person's out of the household, for everyone. The screen said so first.
@@ -170,31 +178,47 @@ extension FernletStore {
     /// A day's dinners as this device can show them. One planned from a household recipe this device can't read is one
     /// plain row with its name, and is counted; a dinner whose recipe was deleted is dropped. In a decoy only its name is
     /// there, and nothing says where the recipe is.
-    func plannedDinners(on dateKey: String) -> [PlannedDinner] {
+    func plannedDinners(on dateKey: String) -> [PlannedDinner] { plannedDinners(loadDay(for: dateKey).plannedMealEntries) }
+
+    /// The same of a day's plan already read.
+    func plannedDinners(_ entries: [PlannedMealEntry]) -> [PlannedDinner] {
+        let dinners = planReading.dinners(entries)
         // While the household's recipes are still being read, nothing is said to be missing.
-        if let shelf = householdRecipes?.shelf, !shelf.isRead { return planReading.dinners(loadDay(for: dateKey).plannedMealEntries).filter(\.isOnThisDevice) }
-        return planReading.dinners(loadDay(for: dateKey).plannedMealEntries)
+        return householdIsBeingRead ? dinners.filter(\.isOnThisDevice) : dinners
     }
 
     /// How many dinners planned on these days are not on this device: the shopping list says they aren't counted.
     func missingDinnerCount(on dateKeys: [String]) -> Int {
-        if let shelf = householdRecipes?.shelf, !shelf.isRead { return 0 }
-        return planReading.missingCount(dateKeys.flatMap { loadDay(for: $0).plannedMealEntries })
+        householdIsBeingRead ? 0 : planReading.missingCount(dateKeys.flatMap { loadDay(for: $0).plannedMealEntries })
     }
 
+    private var householdIsBeingRead: Bool { householdRecipes.map { !$0.shelf.isRead } ?? false }
+
+    /// Reads a plan. A dinner in the two lists of the book costs nothing more; the deletion marks, and whether there ever was a
+    /// household here, are looked up only for one that nothing answers to.
     private var planReading: PlannedDinners {
-        let marks = diary.repository.deletedRecipeAndFoodIDs.map { $0.union(savedRecipeService.deletedIDs) }
         let elsewhere: PlannedDinner.Place = duressSessionActive ? .unsaid
             : householdRecipes?.shelf.isOn == true ? .notSharedAnymore : .householdElsewhere
-        return PlannedDinners(isHere: { self.recipeShown($0) != nil }, deletedIDs: marks, elsewhere: elsewhere,
-                              knowsAHousehold: knowsAHousehold)
+        return PlannedDinners(isHere: { self.planHasRecipe($0) }, deletedIDs: self.deletionMarks, elsewhere: elsewhere,
+                              knowsAHousehold: self.knowsAHousehold)
+    }
+
+    private func planHasRecipe(_ id: UUID) -> Bool {
+        recipes.contains { $0.id == id } || savedRecipes.contains { $0.id == id } || householdRecipes?.resolver?.recipe(id) != nil
+    }
+
+    private var deletionMarks: Set<UUID>? {
+        diary.repository.deletedRecipeAndFoodIDs.map { $0.union(savedRecipeService.deletedIDs) }
     }
 
     /// Whether this device knows of a household the person is or was in: it is open here, its folder is, or copies from one
-    /// are in the book. Never said in a decoy.
+    /// are in the book. Never said in a decoy. Looked up on disk once, until something about a household changes.
     private var knowsAHousehold: Bool {
         guard !duressSessionActive else { return false }
-        return householdRuntime != nil || HouseholdPlace.standard?.storeExists == true || HouseholdCopyGroups.standard?.load().isEmpty == false
+        if householdRuntime != nil { return true }
+        return household.knowsOfOne {
+            HouseholdPlace.standard?.storeExists == true || HouseholdCopyGroups.standard?.load().isEmpty == false
+        }
     }
 
     /// The name a plan keeps of a household recipe that is not the person's own; `nil` for every other.
@@ -212,7 +236,7 @@ extension FernletStore {
 
     /// Says which foods a recipe save must not rewrite, and which lines use a household recipe. Once, at wiring.
     func wireHouseholdFoods() {
-        diary.foodsKeptApart = { [weak self] editing in self?.householdRecipes?.resolver?.foodsInSharedRecipes(except: editing) ?? [] }
+        diary.foodsKeptApart = { [weak self] editing in self?.householdRecipes?.resolver?.foodsInSharedRecipes(except: editing) ?? .none }
         diary.householdRecipeNames = { [weak self] ids in self?.householdRecipes?.resolver?.householdNames(ids) ?? [:] }
     }
 
@@ -260,11 +284,56 @@ extension FernletStore {
 
     // MARK: - Writing the book, when the person said so
 
+    /// The recipe the editor was opened on, as it is in the book: one of the person's that only the household has ("Keep it in
+    /// Maple Street only", or a question not answered yet) is put back there first, or what they typed would go nowhere.
+    func puttingBackBeforeAnEdit(_ recipe: RecipeDefinition) -> RecipeDefinition {
+        guard let desk = householdRecipes, !allRecipesForNesting.contains(where: { $0.id == recipe.id }),
+              let key = desk.resolver?.recipe(recipe.id)?.key, let copy = desk.recipeToPutBack(key.item) else { return recipe }
+        writeHouseholdCopy(copy)
+        desk.putBackIsWritten(key.item, as: copy.recipe.id)
+        var held = recipe
+        held.id = copy.recipe.id
+        return held
+    }
+
+    /// The rows the editor opens `recipe` with, one blank one for none. `foods` are ``foods(of:)`` of it.
+    func editorRows(for recipe: RecipeDefinition, foods: [FoodItem]) -> [ManualRecipeIngredientInput] {
+        let isInTheHousehold = household.recipes.shown[recipe.id] != nil
+        let rows = RecipeEditorInputs.inputs(for: recipe.ingredients, foodItems: foods, keepsAll: isInTheHousehold, scalesTyped: isInTheHousehold)
+        return rows.isEmpty ? [ManualRecipeIngredientInput()] : rows
+    }
+
+    /// What the editor would open `recipe` with now: the household may have changed it since it was `opened`. `nil` with no
+    /// household, and for one that is not in it.
+    func editorValuesNow(of recipe: RecipeDefinition, opened: RecipeEditorValues) -> RecipeEditorValues? {
+        guard household.recipes.shown[recipe.id] != nil, let now = recipeShown(recipe.id)?.recipe else { return nil }
+        var rows = editorRows(for: now, foods: foods(of: now))
+        // The rows that say the same are the same rows.
+        for index in rows.indices {
+            guard let same = opened.ingredients.first(where: { before in
+                var row = rows[index]
+                row.id = before.id
+                return row == before
+            }) else { continue }
+            rows[index].id = same.id
+        }
+        return RecipeEditorValues(name: now.name, servings: now.servings, ingredients: rows, steps: now.steps ?? [], makes: now.makes?.validated)
+    }
+
+    /// The person's own sync brought recipes or foods into the book: what the screens hold of the household is worked out
+    /// again. No act, and nothing is written.
+    func householdBookWasSynced() {
+        guard householdRecipes != nil else { return }
+        refreshHouseholdRecipeBoard()
+    }
+
     /// Writes an own recipe over the one in the book or the saved recipes, with the foods it needs and the recipes it
     /// uses that are not there.
     func writeOwnRecipe(_ content: HouseholdRecipeContent) {
         let held = Set(allRecipesForNesting.map(\.id))
         addRecipesFromHousehold(content.blocks.filter { !held.contains($0.id) })
+        // A recipe inside that the book holds an older text of (`HouseholdRecipeDesk.bookBeforeSaving`).
+        for block in content.blocks where held.contains(block.id) { diary.replaceRecipe(block, foods: []) }
         if savedRecipes.contains(where: { $0.id == content.recipe.id }) {
             diary.storeFoods(content.foods)
             savedRecipeService.update(content.recipe)
@@ -284,11 +353,15 @@ extension FernletStore {
         keepHouseholdPhoto(copy.photoDigest, for: copy.recipe.id)
     }
 
-    /// Keeps the household's photo for a recipe of the person's own that has none.
-    func keepHouseholdPhoto(_ digest: Data?, for id: UUID) {
-        guard let digest, let session = householdRuntime?.session, recipePhotoData(for: id) == nil else { return }
-        Task { [weak self] in
-            guard let photo = await session.photo(digest: digest), let self, self.recipePhotoData(for: id) == nil else { return }
+    /// Keeps the household's photo for a recipe of the person's own that has none, once it was read. The answer is that work,
+    /// for whoever has to wait for it.
+    @discardableResult
+    func keepHouseholdPhoto(_ digest: Data?, for id: UUID) -> Task<Void, Never>? {
+        guard let digest, let session = householdRuntime?.session, recipePhotoData(for: id) == nil else { return nil }
+        return Task { [weak self] in
+            // The recipe may have been deleted meanwhile, or everything be about to be.
+            guard let photo = await session.photo(digest: digest), let self, !self.deleteAllInProgress,
+                  self.allRecipesForNesting.contains(where: { $0.id == id }), self.recipePhotoData(for: id) == nil else { return }
             if !self.keepFetchedRecipePhoto(data: photo, for: id) { FernletAuditLog.log("household.recipes.photoNotKept") }
         }
     }
@@ -344,7 +417,7 @@ extension FernletStore {
     private func write(_ copies: HouseholdLeavingCopies) {
         // R2: bounded by the rows one phone holds.
         for copy in copies.copies + copies.returned { writeHouseholdCopy(copy) }
-        for recipe in copies.brought { writeOwnRecipe(recipe) }
+        for recipe in copies.brought { bringHouseholdWords(recipe) }
         // What of the person's own pointed at the household's recipes points at the copies, in the same save.
         let used = Set(recipes.flatMap { $0.ingredients.map(\.foodItemId) })
         diary.storeFoods(copies.standIns.filter { used.contains($0.key) }.map(\.value))

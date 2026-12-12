@@ -42,19 +42,21 @@ public nonisolated struct PlannedDinner: Equatable, Sendable, Identifiable {
 /// Reads a plan whose recipes may not all be here.
 public nonisolated struct PlannedDinners {
     /// Whether a recipe answers to an id on this device.
-    public let isHere: (UUID) -> Bool
+    private let isHere: (UUID) -> Bool
     /// The recipe ids this device knows were deleted: their dinners are dropped, as before. `nil` when this device keeps
     /// no marks (its storage syncs with nothing): an id nothing answers to is then dropped unless its entry has a name.
-    public let deletedIDs: Set<UUID>?
+    /// Asked only about an entry with no name that nothing answers to, as ``knowsAHousehold`` is: most plans have none, and
+    /// to answer takes a look in the store.
+    private let deletedIDs: () -> Set<UUID>?
     /// What to say of a dinner that is not here.
-    public let elsewhere: PlannedDinner.Place
+    private let elsewhere: PlannedDinner.Place
     /// Whether this device knows that the person is, or was, in a household. Only then may an entry with no name be one of a
     /// household's recipes: most people never had one, and an id nothing answers to is then an old deletion.
-    public let knowsAHousehold: Bool
+    private let knowsAHousehold: () -> Bool
 
     /// Makes a reading.
-    public init(isHere: @escaping (UUID) -> Bool, deletedIDs: Set<UUID>?, elsewhere: PlannedDinner.Place = .householdElsewhere,
-                knowsAHousehold: Bool) {
+    public init(isHere: @escaping (UUID) -> Bool, deletedIDs: @escaping @autoclosure () -> Set<UUID>?, elsewhere: PlannedDinner.Place = .householdElsewhere,
+                knowsAHousehold: @escaping @autoclosure () -> Bool) {
         self.knowsAHousehold = knowsAHousehold
         self.isHere = isHere
         self.deletedIDs = deletedIDs
@@ -76,7 +78,7 @@ public nonisolated struct PlannedDinners {
 
     private func isMissing(_ entry: PlannedMealEntry) -> Bool {
         if entry.householdRecipeName != nil { return true }
-        guard knowsAHousehold, let deletedIDs else { return false }
+        guard knowsAHousehold(), let deletedIDs = deletedIDs() else { return false }
         return !deletedIDs.contains(entry.recipeID)
     }
 }
