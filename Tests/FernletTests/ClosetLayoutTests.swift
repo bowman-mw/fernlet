@@ -94,10 +94,10 @@ struct ClosetLayoutTests {
         look.accessory = .none
         let leafOn = ClosetStarter.sproutLeaf.worn(in: look)
         #expect(ClosetStarter.sproutLeaf.isWorn(in: leafOn))
-        // Glasses share the accessory field with the leaf, as today: putting them on takes the leaf off.
+        // Glasses have their own field on the face (2026-12-11): they go on with the leaf and come off alone.
         let glassesOn = ClosetStarter.glasses.worn(in: leafOn)
-        #expect(!ClosetStarter.sproutLeaf.isWorn(in: glassesOn))
-        #expect(ClosetStarter.glasses.takenOff(from: glassesOn).accessory == CompanionAccessory.none)
+        #expect(ClosetStarter.sproutLeaf.isWorn(in: glassesOn) && ClosetStarter.glasses.isWorn(in: glassesOn))
+        #expect(ClosetStarter.glasses.takenOff(from: glassesOn) == leafOn)
         // Taking off a piece that isn't on changes nothing.
         #expect(ClosetStarter.mug.takenOff(from: glassesOn) == glassesOn)
     }

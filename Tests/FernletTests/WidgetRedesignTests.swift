@@ -89,7 +89,7 @@ struct WidgetRedesignTests {
     @Test func theWidgetWearsTheGlassesAsTheMapDoes() throws {
         let widget = try RepoRoot.source(Self.figurePath)
         let app = try RepoRoot.source(Self.appPainterPath)
-        let glasses = "if look.topper == .glasses && !closesEyes(state: state, pose: pose) {"
+        let glasses = "if (look.topper == .glasses || look.faceWear == .glasses) && !closesEyes(state: state, pose: pose) {"
         #expect(widget.contains(glasses) && app.contains(glasses))
         #expect(widget.contains("pose: WidgetCompanionPose(asleep: asleep)"), "the widget's pose is asleep or awake")
         #expect(widget.contains("case .silhouette(let hex): return grid.takesOneColour(frameX: x, y: y) ? hex : nil"))
