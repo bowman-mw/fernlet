@@ -4164,6 +4164,7 @@ struct MealSheet: View {
             // Naming a photo, Return only puts the keyboard away: the next step is "Identify from photo", and
             // logging the bare words there would skip the read the name was typed for.
             guard !namesPhoto else {
+                description = trimmedDescription
                 lowerKeyboard()
                 return
             }
@@ -4824,6 +4825,8 @@ struct MealSheet: View {
         )
         isIdentifyingPhoto = true
         notice = nil
+        // A growing field keeps the line break Return types; a name has none.
+        if description != trimmedDescription { description = trimmedDescription }
         lowerKeyboard()
         photoRead = Task {
             let outcome = await MealPhotoRecognizer(reader: store.mealPhotoReader).readMeal(request, host: store)

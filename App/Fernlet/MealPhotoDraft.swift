@@ -34,26 +34,28 @@ nonisolated struct MealPhotoDraft: Identifiable {
     var items: [Item]
     /// Foods the reader named that Fernlet's list does not have, shown under "Couldn't find".
     let unmatchedItems: [String]
-    /// What the name field opened with, when it was made of the foods' names; nil for a name the person
-    /// typed or the dish's own.
-    private let foodsTitle: (drawn: String, stored: String)?
 
-    /// A draft named by `title`, or by its ticked foods when there is none (the first three, or every
-    /// food when nothing is ticked).
+    /// A draft named by `title`, or by its ticked foods when there is none (``foodsTitle(_:)``).
     init(title: String?, mealType: MealType, items: [Item], unmatchedItems: [String] = []) {
         self.mealType = mealType
         self.items = items
         self.unmatchedItems = unmatchedItems
-        if let title, !title.isEmpty {
-            name = title
-            foodsTitle = nil
-        } else {
-            let ticked = items.filter(\.isTicked)
-            let foods = (ticked.isEmpty ? items : ticked).map(\.component.name)
-            let stored = foods.prefix(3).joined(separator: ", ")
-            name = FoodNames.shownTitle(stored, components: foods)
-            foodsTitle = (name, stored)
+        let ticked = items.filter(\.isTicked)
+        name = title.flatMap { $0.isEmpty ? nil : $0 }
+            ?? Self.foodsTitle((ticked.isEmpty ? items : ticked).map { FoodNames.shown($0.component.name) })
+    }
+
+    /// A meal's title made of its first three foods in the app's language, "Fideos, carne y huevo": each
+    /// name up to its first comma or bracket, so the catalog's "cocinados" and "sin especificar" stay out.
+    static func foodsTitle(_ shownNames: [String]) -> String {
+        var short: [String] = []
+        for name in shownNames where short.count < 3 {
+            let plain = name.prefix { $0 != "," && $0 != "(" }.trimmingCharacters(in: .whitespaces)
+            let word = short.isEmpty ? plain : plain.prefix(1).lowercased() + plain.dropFirst()
+            guard !word.isEmpty, !short.contains(where: { $0.caseInsensitiveCompare(word) == .orderedSame }) else { continue }
+            short.append(word)
         }
+        return short.formatted(.list(type: .and))
     }
 
     /// The foods that count.
@@ -89,15 +91,11 @@ nonisolated struct MealPhotoDraft: Identifiable {
         )
     }
 
-    /// The name to store. A title made of the foods is stored as their English names while it still names
-    /// the meal's first three foods, so a screen can draw it in the app's language (``Meal/shownName``);
-    /// once a tick has changed them, the words on screen are kept.
+    /// The name to store: the words in the field, or the foods' frozen English names when it was emptied,
+    /// the title a screen can draw in the app's language (``Meal/shownName``).
     private func storedName(for snapshots: [MealComponentSnapshot]) -> String {
         let typed = name.trimmingCharacters(in: .whitespacesAndNewlines)
-        let foods = snapshots.prefix(3).map(\.name).joined(separator: ", ")
-        guard !typed.isEmpty else { return foods }
-        guard let foodsTitle, typed == foodsTitle.drawn, foodsTitle.stored == foods else { return typed }
-        return foodsTitle.stored
+        return typed.isEmpty ? snapshots.prefix(3).map(\.name).joined(separator: ", ") : typed
     }
 }
 

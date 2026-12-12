@@ -238,8 +238,16 @@ struct MealPhotoReadingTests {
         #expect(try #require(try draft(answer, named: "Grandma's stew")).name == "Grandma's stew")
         #expect(try #require(try draft(answer)).name == "Beef stew")
         let foods = try #require(try draft(answer, namesDish: false))
-        #expect(foods.name == foods.items.map(\.component.name).joined(separator: ", "))
+        #expect(foods.name == "Beef and mushrooms")
         #expect(try #require(foods.meal).name == foods.name)
+    }
+
+    /// Outside English a meal is named by its foods, shortly; the same food twice is said once.
+    @Test func theFoodsTitleIsShort() {
+        #expect(MealPhotoDraft.foodsTitle(["Noodles, cooked", "Meat, NFS", "Egg, whole, raw, fresh", "Corn, raw"])
+            == ["Noodles", "meat", "egg"].formatted(.list(type: .and)), "the list's comma is the region's")
+        #expect(MealPhotoDraft.foodsTitle(["Pasta (macaroni, spaghetti), enriched", "Cheese, feta", "Cheese, NFS"]) == "Pasta and cheese")
+        #expect(MealPhotoDraft.foodsTitle([]) == "")
     }
 
     // MARK: - Which reader answers
