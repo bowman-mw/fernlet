@@ -29,6 +29,11 @@ public final class HouseholdRecipeDesk {
     /// Whether a new recipe made on this device starts in the household: what the household's setting says, and
     /// only once it has arrived (rule 9). The app keeps it current.
     public var newRecipesStartShared = false
+    /// What stands in for a name somebody else wrote that holds a word Fernlet doesn't show, as the app says it. Set before the
+    /// first reading.
+    public var hiddenName = ""
+    /// The foods the app's catalog was last given of the household's recipes.
+    private var supplied: [FoodItem] = []
     /// Called after the shelf, the ledger or the questions changed.
     public var onChanged: (@MainActor () -> Void)?
     /// Called after acts were carried out: the refresher sends them with the person's edits.
@@ -102,6 +107,14 @@ public final class HouseholdRecipeDesk {
         guard let read = filing.part(named: name).flatMap(HouseholdActWords.read) else { return nil }
         wordsRead[name] = read
         return read
+    }
+
+    /// The app's catalog was given `foods` of the household's recipes. A recipe of the person's own that uses one of them was worked
+    /// out with the numbers it had before: that is forgotten.
+    public func foodsWereSupplied(_ foods: [FoodItem]) {
+        guard foods != supplied else { return }
+        supplied = foods
+        shown.forget()
     }
 
     /// Reads the person's own rows now, when an act of theirs comes before the shelf was read: the act has to start from what
@@ -241,9 +254,9 @@ public final class HouseholdRecipeDesk {
 
     /// Reads a shelf out of `replica`, off the main actor; a row that did not change is not read again.
     func reading(_ replica: HouseholdReplica, evenIfOff: Bool = false) async -> HouseholdRecipeShelf {
-        let previous = shelf, at = now()
+        let previous = shelf, at = now(), hiddenName = hiddenName
         return await Task.detached(priority: .utility) {
-            HouseholdRecipeShelf(replica, previous: previous, now: at, evenIfOff: evenIfOff)
+            HouseholdRecipeShelf(replica, previous: previous, now: at, evenIfOff: evenIfOff, hiddenName: hiddenName)
         }.value
     }
 

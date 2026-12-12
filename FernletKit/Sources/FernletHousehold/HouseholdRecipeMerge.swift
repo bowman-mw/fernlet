@@ -47,6 +47,9 @@ public nonisolated enum HouseholdRecipeMerge {
         var old: [HouseholdPartKey: [HouseholdPartDigest]] = [:]
         /// The parts whose list in the row is full: a text may have fallen off it.
         var isFull: Set<HouseholdPartKey> = []
+        /// The parts as the book held them when the recipe was taken out: one that moved since was changed while it was the person's
+        /// alone, and stands when it is shared again. None for a recipe that is in the household.
+        var whenTakenOut = HouseholdRecipeParts()
 
         /// What is known of a part that was `agreed`, by what the household's side lists (`listed`) and this device remembers.
         init(agreed: HouseholdRecipeParts = HouseholdRecipeParts(), listed: [HouseholdPartEntry] = [], remembered: [HouseholdPartEntry] = []) {
@@ -78,6 +81,7 @@ public nonisolated enum HouseholdRecipeMerge {
         guard let said = theirs[key] else { return .mine }
         if held.full == said.full { return .same }
         if mine.says(key, said) { return .theirs }
+        if let out = known.whenTakenOut[key], !mine.says(key, out) { return .mine }
         if known.isFull.contains(key), let agreed = known.agreed[key], mine.says(key, agreed) { return .theirs }
         if known.old[key]?.contains(where: { mine.says(key, $0) }) == true { return .theirs }
         return known.agreed[key]?.full == said.full ? .mine : .both

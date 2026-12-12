@@ -303,10 +303,10 @@ extension HouseholdRecipeDesk {
         }
         // R2: bounded by the person's own recipes.
         for id in book.ownRecipeIDs {
-            let standing = standing(ofBook: id, names: names, wait: wait)
+            let standing = standing(ofBook: id, names: names, wait: wait, resolver: resolver)
             if standing != HouseholdOwnRecipeStanding() { out.own[id] = standing }
             if !standing.isShared, let recipe = book.ownRecipe(id) {
-                out.putIn.append(HouseholdPutInCandidate(id: id, name: resolver.recipe(id)?.recipe.name ?? recipe.name,
+                out.putIn.append(HouseholdPutInCandidate(id: id, name: recipe.name,
                                                          isSavedWebRecipe: book.isSavedWebRecipe(id)))
             }
         }
@@ -314,7 +314,7 @@ extension HouseholdRecipeDesk {
             guard let id = UUID(uuidString: hex), let recipe = book.ownRecipe(id) else { return nil }
             return HouseholdCameIn(id: id, name: recipe.name, isShared: isShared(id))
         }
-        out.newest = newest(names: names, book: book)
+        out.newest = newest(names: names, book: book, resolver: resolver)
         out.versionsPutIn = shelf.ownLive.filter { $0.body.original != nil }.count
         out.recipesPutIn = shelf.ownLive.count - out.versionsPutIn
         out.putIn.sort { Self.precedes(($0.name, $0.id.uuidString), ($1.name, $1.id.uuidString)) }
@@ -324,9 +324,15 @@ extension HouseholdRecipeDesk {
     /// Where one own recipe stands.
     public func standing(ofBook id: UUID, names: [HouseholdMemberID: String],
                          wait: HouseholdRecipeWait? = nil) -> HouseholdOwnRecipeStanding {
+        standing(ofBook: id, names: names, wait: wait, resolver: resolver)
+    }
+
+    /// The same with the resolver at hand: making one looks at the whole book, and a listing asks for each recipe of it.
+    private func standing(ofBook id: UUID, names: [HouseholdMemberID: String], wait: HouseholdRecipeWait?,
+                          resolver: HouseholdRecipeResolver?) -> HouseholdOwnRecipeStanding {
         var out = HouseholdOwnRecipeStanding()
         let item = shelf.item(ofBook: id)
-        out.isShared = isShared(id)
+        out.isShared = resolver?.isIn(item) ?? false
         out.isWaiting = ledger.waiting(for: item).map { !$0.isEmpty } ?? false || shelf.own[item].map { !$0.isOnTheShelf } ?? false
         out.waits = out.isWaiting ? wait : nil
         out.isStillOutThere = !out.isShared && shelf.own[item].map { $0.isOutThere && ($0.isLive || !$0.isOnTheShelf) } ?? false
@@ -342,11 +348,12 @@ extension HouseholdRecipeDesk {
     static let newestCount = 3
 
     /// The newest of everyone's and the person's own, each once: an own recipe that is in the household has its tag.
-    private func newest(names: [HouseholdMemberID: String], book: any HouseholdRecipeBookReading) -> [HouseholdNewestRecipe] {
+    private func newest(names: [HouseholdMemberID: String], book: any HouseholdRecipeBookReading,
+                        resolver: HouseholdRecipeResolver) -> [HouseholdNewestRecipe] {
         let mine = book.ownRecipeIDs.compactMap { id in
             book.ownRecipe(id).map { recipe in
                 let isIn = shelf.own[shelf.item(ofBook: id)]?.isLive == true
-                return HouseholdNewestRecipe(id: id, name: (isIn ? resolver?.shownContent(ofBook: id)?.recipe.name : nil) ?? recipe.name, addedBy: isIn ? shelf.me.map { addedBy($0, names: names) } : nil,
+                return HouseholdNewestRecipe(id: id, name: (isIn ? resolver.shownContent(ofBook: id)?.recipe.name : nil) ?? recipe.name, addedBy: isIn ? shelf.me.map { addedBy($0, names: names) } : nil,
                                              madeAt: recipe.createdAt)
             }
         }

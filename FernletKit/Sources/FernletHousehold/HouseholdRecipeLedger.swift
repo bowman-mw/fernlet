@@ -44,6 +44,9 @@ public nonisolated struct HouseholdRecipeLedger: Codable, Equatable, Sendable {
     /// What the book and the household last both said, part by part, by item: an old text too, once the household's
     /// moved on, where the row's list of those has no more room.
     var agreed: [String: HouseholdRecipeParts] = [:]
+    /// What the book said of each recipe when this device took it out of the household, by item, until it is there again: what
+    /// differs from it since was changed while the recipe was the person's alone.
+    var takenOutAs: [String: HouseholdRecipeParts] = [:]
     /// What parts were once, as found here, by item, newest first (``HouseholdPartEntry/token``): they stay old here.
     var oldTexts: [String: [String]] = [:]
     /// What arrived by sync and is not on the shelf, by item.
@@ -72,7 +75,7 @@ public nonisolated struct HouseholdRecipeLedger: Codable, Equatable, Sendable {
 
     /// The keys it is written with (`HouseholdRecipeLedger+Reading.swift` reads it back).
     enum CodingKeys: String, CodingKey {
-        case household, waiting, carried, agreed, oldTexts, arrived, onceHeld, missingSince, links, firstAuthors
+        case household, waiting, carried, agreed, takenOutAs, oldTexts, arrived, onceHeld, missingSince, links, firstAuthors
         case copiesBegunAt, copiesMadeAt, lookedAt, cameIn
     }
 
@@ -225,6 +228,17 @@ public nonisolated struct HouseholdRecipeLedger: Codable, Equatable, Sendable {
         var held = agreed[item.hex] ?? HouseholdRecipeParts()
         for (key, digest) in row.digests where book[key]?.full == digest.full { held[key] = digest }
         if agreed[item.hex] != held { agreed[item.hex] = held }
+        // Not while the taking out itself still waits: the row is there until it went.
+        if waiting[item.hex]?.sharing?.shares != false { takenOutAs[item.hex] = nil }
+    }
+
+    /// The parts a book is held against when `item`, which is out of the household, is shared again: as this device took it out,
+    /// else those both last said where that is still what the household had (`theirs`).
+    func whenTakenOut(_ item: HouseholdItemID, theirs: HouseholdRecipeParts) -> HouseholdRecipeParts {
+        if let kept = takenOutAs[item.hex] { return kept }
+        var out = HouseholdRecipeParts()
+        for (key, digest) in agreed[item.hex]?.digests ?? [:] where theirs[key]?.full == digest.full { out[key] = digest }
+        return out
     }
 
     // MARK: - Versions that are just yours
@@ -261,6 +275,7 @@ public nonisolated struct HouseholdRecipeLedger: Codable, Equatable, Sendable {
         let kept = Set(known.map(\.hex)).union(waiting.keys)
         agreed = agreed.filter { kept.contains($0.key) }
         oldTexts = oldTexts.filter { kept.contains($0.key) }
+        takenOutAs = takenOutAs.filter { kept.contains($0.key) }
     }
 }
 

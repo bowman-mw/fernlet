@@ -215,6 +215,7 @@ final class HouseholdRuntime {
         let filing: any HouseholdRecipeFiling = place.map { HouseholdRecipeFiles(place: $0) } ?? HouseholdRecipeMemoryFiling()
         let desk = HouseholdRecipeDesk(session: session, replica: startingReplica, book: book, filing: filing, drawer: drawer,
                                        startsShared: { HouseholdRowReading.sharing(in: $0)?.setting == .mostMeals })
+        desk.hiddenName = AddressedCopy.plain(HouseholdRecipeCopy.hiddenName)
         desk.readNames = { HouseholdRowReading.memberNames(in: $0) }
         desk.readPage = { [weak appStore] content in appStore?.readingPageLines(of: content) ?? content }
         desk.onCarriedOut = { [weak self] in self?.refresher.didEdit() }

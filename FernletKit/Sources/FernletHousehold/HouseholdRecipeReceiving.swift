@@ -31,6 +31,8 @@ nonisolated enum HouseholdRecipeSending {
         var recipe = recipe
         recipe.notes = ""
         recipe.parentRecipeID = nil
+        // As this build reads them: a later one may read a step's words otherwise, and the row says what was meant.
+        recipe.steps = recipe.steps.map(RecipeStepReader.filled)
         recipe.createdAt = Date(timeIntervalSince1970: max(0, recipe.createdAt.timeIntervalSince1970.rounded(.down)))
         recipe.updatedAt = Date(timeIntervalSince1970: max(0, at.timeIntervalSince1970.rounded(.down)))
         recipe.webImport?.imageURLString = nil

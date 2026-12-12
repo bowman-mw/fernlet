@@ -168,13 +168,14 @@ public struct HouseholdRecipeResolver {
         guard let recipe = book.ownRecipe(id), let mine = bookSide(recipe) else { return nil }
         let item = shelf.item(ofBook: id)
         guard isIn(item) || evenIfTakenOut else { return HouseholdMergedRecipe(content: mine.content) }
-        guard !evenIfTakenOut, let cache, isAlone(recipe, item) else { return putTogether(mine, item) }
-        return cache.shown(id, key: cacheKey(recipe, item)) { putTogether(mine, item) }
+        guard !evenIfTakenOut, let cache, isAlone(recipe, item) else { return putTogether(mine, item, isOut: !isIn(item)) }
+        return cache.shown(id, key: cacheKey(recipe, item)) { putTogether(mine, item, isOut: false) }
     }
 
-    private func putTogether(_ mine: HouseholdBookSide, _ item: HouseholdItemID) -> HouseholdMergedRecipe {
+    private func putTogether(_ mine: HouseholdBookSide, _ item: HouseholdItemID, isOut: Bool) -> HouseholdMergedRecipe {
         guard let theirs = theirSide(item) else { return HouseholdMergedRecipe(content: mine.content) }
-        let known = HouseholdRecipeMerge.Known(agreed: ledger.agreed[item.hex] ?? HouseholdRecipeParts(), listed: theirs.old, remembered: ledger.old(item))
+        var known = HouseholdRecipeMerge.Known(agreed: ledger.agreed[item.hex] ?? HouseholdRecipeParts(), listed: theirs.old, remembered: ledger.old(item))
+        if isOut { known.whenTakenOut = ledger.whenTakenOut(item, theirs: theirs.parts) }
         return HouseholdRecipeMerge.book(mine.content, parts: mine.parts, with: theirs.content.leavingOut(sharedBookIDs), theirParts: theirs.parts, known: known)
     }
 
@@ -289,8 +290,14 @@ public struct HouseholdRecipeResolver {
     /// The row's photo, except while a photo chosen here has not gone up: rule 5, the newest own row carries it.
     private func photo(ofBook id: UUID, shared: HouseholdSharedRecipe?) -> HouseholdRecipePhoto {
         guard let shared, ledger.waiting(for: shared.key.item)?.photo == nil, ledger.carried[shared.key.item.hex]?.acts.photo == nil,
-              let digest = shared.photoDigest else { return .own(id) }
+              let digest = shared.photoDigest else { return isPhotoTakenOff(shared) ? .none : .own(id) }
         return .household(digest)
+    }
+
+    /// Whether the person took the photo off, on whichever of their devices: this one's own picture of it is then an old one.
+    private func isPhotoTakenOff(_ shared: HouseholdSharedRecipe?) -> Bool {
+        guard let shared, shared.photoDigest == nil, shared.body.photoAt != nil else { return false }
+        return ledger.waiting(for: shared.key.item)?.photo == nil && ledger.carried[shared.key.item.hex]?.acts.photo == nil
     }
 
     private func household(_ shared: HouseholdSharedRecipe) -> HouseholdResolvedRecipe {

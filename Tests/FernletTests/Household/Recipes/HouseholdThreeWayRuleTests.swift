@@ -57,6 +57,37 @@ import Testing
         return HouseholdRecipeContent(recipe: bread, foods: [flour, oil], blocks: [sauce]).replacing(recipes: [:], foods: [:])
     }()
 
+    /// A row and a ledger hold digests a build made whose step reader found other tags in the same words. A copy nobody tagged by
+    /// hand is still known by them; one with a time set by hand is not.
+    @Test func anotherBuildsReadingOfTheStepsChangesNothing() throws {
+        let text = "Simmer for 20 minutes."
+        var untouched = Self.plain, otherwise = Self.plain, byHand = Self.plain
+        untouched.recipe.steps = [RecipeStep(text: text)]
+        untouched.blocks[0].steps = [RecipeStep(text: text)]
+        otherwise.recipe.steps = [RecipeStep(text: text, durationSeconds: 60, method: .mix)]
+        otherwise.blocks[0].steps = [RecipeStep(text: text, durationSeconds: 60, method: .mix)]
+        byHand.recipe.steps = [RecipeStep(text: text, durationSeconds: 5 * 60)]
+        byHand.blocks[0].steps = [RecipeStep(text: text, durationSeconds: 5 * 60)]
+        let older = HouseholdRecipeParts(otherwise)
+        for key in [HouseholdPartKey.steps, .block(Self.plain.blocks[0].id)] {
+            // As it is written down and read back.
+            let digest = try #require(older[key].flatMap { HouseholdPartDigest(token: $0.token) })
+            #expect(digest == older[key])
+            #expect(HouseholdRecipeParts(untouched)[key]?.full != digest.full)
+            #expect(HouseholdRecipeParts(untouched).says(key, digest))
+            #expect(!HouseholdRecipeParts(byHand).says(key, digest))
+        }
+    }
+
+    /// Whoever reads a row later reads its steps as they were read when it was written.
+    @Test func aRowCarriesItsStepsAsTheyWereRead() throws {
+        var content = Self.plain
+        content.recipe.steps = [RecipeStep(text: "Simmer for 20 minutes.")]
+        let sent = HouseholdRecipeSending.outgoing(content, at: Date())
+        #expect(sent.recipe.steps?.first?.durationSeconds == 20 * 60)
+        #expect(HouseholdRecipeParts(sent)[.steps] == HouseholdRecipeParts(content)[.steps])
+    }
+
     /// One row of the table.
     struct Case {
         /// Whether what both last said is known here; which of the older texts the household's row lists; whether its list has no

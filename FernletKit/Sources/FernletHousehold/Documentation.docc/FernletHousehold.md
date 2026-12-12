@@ -124,9 +124,14 @@ What is looked at: **the book** on this device; **the household**, which is the 
 | An older Fernlet's copy of either, with nothing left of what that one drops | Any | The household's | The household's | No |
 | Anything else | Still what both last said | The book's | Nothing | After a day |
 | Anything else | Moved on too, or nothing is known of what both said | The book's | Nothing | After a day |
+| Changed since the recipe was taken out, in one that is out and is shared again | Any | The book's | Nothing | No |
 | None: the food or the recipe inside never arrived | Any | The household's | The household's | No |
 
 "Asked" is the card "You changed this on another device", with Share the change and Leave it as it is. Nothing in the book is written over but a text the household is known to have had.
+
+**Taken out and shared again.** A recipe that is out is the person's alone, and its page shows the book. So a part that moved since stands, also back to a text the row lists: this device keeps what the book said when it took the recipe out (`takenOutAs`); where the other device did, what both last said is taken, if that is still what the household had. A part that did not move follows the table, since the book may never have taken what the other device typed last.
+
+**Step tags are read, and a later build may read them otherwise.** A row carries its steps' tags as they were read when it was written. A copy whose steps hold no tag but what their words read as is held against older digests by the words alone, so a better reading makes no recipe look changed.
 
 **What is written into the book is no edit.** Nobody typed it there, so a recipe keeps the book's own date, and its row of the person's own sync, like that of a food or a recipe inside, is dated just after the one before (`CoreDataFernletRepository.itemsAreBrought(recipes:foods:)`). Dated as an edit it would go over what the person typed on a device outside the household, or a private note, that has not come here yet, and nobody would be asked.
 
@@ -144,7 +149,7 @@ Both of the person's devices may write a row before either hears of the other: o
 
 `HouseholdOwnDevicesOrderTests` plays all of this in seeded orders on two devices, one outside the household and another member's, beside the same books with no household at all: what the person's own sync would leave of what was typed has to be there, and asked about.
 
-Accepted limits. A saved web recipe has one row for all of the person's devices, so what is written into it is told apart by iCloud alone. A part changed *back*, on a device where no household is shown, to words the household once had is taken for an old copy: dates can't tell, since a private note moves them too. Steps cleared on such a device come back when nothing else that an older Fernlet drops is left in the recipe, since that is what an older Fernlet's copy looks like. The lines are one part: changed on two devices at once, the later list stands whole.
+Accepted limits. A saved web recipe has one row for all of the person's devices, so what is written into it is told apart by iCloud alone. A part changed *back*, on a device where no household is shown, to words the household once had is taken for an old copy: dates can't tell, since a private note moves them too. Steps cleared on such a device come back when nothing else that an older Fernlet drops is left in the recipe, since that is what an older Fernlet's copy looks like. The lines are one part: changed on two devices at once, the later list stands whole. A step's time, method or heat set by hand and then set to just what its words say, on a device where no household is shown, counts as not touched.
 
 ### Its place on the walls
 

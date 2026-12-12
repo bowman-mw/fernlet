@@ -109,13 +109,13 @@ public nonisolated struct HouseholdRecipeShelf: Equatable, Sendable {
     public init() {}
 
     /// Reads the recipes out of `replica`. `previous` is the last shelf made: a row whose bytes did not change
-    /// is not read again.
+    /// is not read again. `hiddenName` stands in for a name somebody else wrote that Fernlet doesn't show.
     ///
     /// Reading a body is work, and what is in somebody else's is theirs to choose: call it off the main actor.
     ///
     /// `evenIfOff` reads the rows this device still holds though recipes are switched off on it: for the copies of a person
     /// who is out, and nothing else.
-    public init(_ replica: HouseholdReplica, previous: HouseholdRecipeShelf? = nil, now: Date, evenIfOff: Bool = false) {
+    public init(_ replica: HouseholdReplica, previous: HouseholdRecipeShelf? = nil, now: Date, evenIfOff: Bool = false, hiddenName: String = "") {
         self.init(standingOf: replica, now: now)
         isRead = true
         guard replica.status.isIn || replica.personIsOut else { return }
@@ -133,7 +133,7 @@ public nonisolated struct HouseholdRecipeShelf: Equatable, Sendable {
             recipes[recipe.key] = recipe
         }
         readOwn(replica, known: known)
-        others = HouseholdOthersRecipes(of: self, previous: previous)
+        others = HouseholdOthersRecipes(of: self, previous: previous, hiddenName: hiddenName)
     }
 
     /// Who is in, and which of this person's own recipes are there, with no word of any recipe read: what a desk opens with.

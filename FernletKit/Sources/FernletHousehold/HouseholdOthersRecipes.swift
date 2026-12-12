@@ -8,6 +8,19 @@
 import FernletDomainModel
 import Foundation
 
+nonisolated extension HouseholdRecipeContent {
+    /// This content with `hiddenName` in place of every name that holds a word Fernlet doesn't show: the recipe's, those of the
+    /// recipes inside, and its foods'.
+    func hidingNames(_ hiddenName: String) -> HouseholdRecipeContent {
+        func shown(_ name: String) -> String { ItemNameModeration.containsBlockedTerm(name) ? hiddenName : name }
+        var out = self
+        out.recipe.name = shown(recipe.name)
+        for index in out.blocks.indices { out.blocks[index].name = shown(out.blocks[index].name) }
+        for index in out.foods.indices where !out.foods[index].source.isBundledReference { out.foods[index].name = shown(out.foods[index].name) }
+        return out
+    }
+}
+
 /// Everybody else's recipes, ready to show.
 nonisolated struct HouseholdOthersRecipes: Equatable, Sendable {
     /// The rows this was made of.
@@ -24,7 +37,8 @@ nonisolated struct HouseholdOthersRecipes: Equatable, Sendable {
     init() {}
 
     /// Works them out of `shelf`; what `previous` holds is taken when none of the rows changed.
-    init(of shelf: HouseholdRecipeShelf, previous: HouseholdRecipeShelf?) {
+    /// A name that holds a word Fernlet doesn't show is `hiddenName` in all of it: an ingredient, a section, a copy kept.
+    init(of shelf: HouseholdRecipeShelf, previous: HouseholdRecipeShelf?, hiddenName: String) {
         let shared = shelf.recipes.values.filter { !$0.isMine }.sorted { $0.key < $1.key }
         rows = Dictionary(shared.map { ($0.key, $0.rowDigest) }, uniquingKeysWith: { first, _ in first })
         if let before = previous?.others, before.rows == rows {
@@ -34,7 +48,7 @@ nonisolated struct HouseholdOthersRecipes: Equatable, Sendable {
         var owners: [UUID: HouseholdMemberID] = [:], disputed: Set<UUID> = []
         // R2: bounded by the rows one phone holds.
         for recipe in shared {
-            let whole = HouseholdRecipeCopies.standingAlone(recipe, in: shelf).replacing(recipes: [:], foods: [:])
+            let whole = HouseholdRecipeCopies.standingAlone(recipe, in: shelf).hidingNames(hiddenName).replacing(recipes: [:], foods: [:])
             content[recipe.key] = whole
             standIns[recipe.key] = RecipeFood.make(for: whole.recipe, foodItems: whole.foods)
             for food in whole.foods where !food.source.isBundledReference && !food.isRecipeFood {

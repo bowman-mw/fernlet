@@ -322,7 +322,7 @@ import Testing
         "foods":[{"category":"c","dataType":"srLegacy","id":"AAAAAAAA-BBBB-CCCC-DDDD-EEEEEEEEEEEE","macros":{"carbs":70,"fat":1,"protein":10},"micronutrients":{},"name":"Flour","portions":[],"servingSize":100,"servingUnit":"g","source":"manual","tags":[],"verificationPolicyDays":180}],\#
         "kept":{"l":[{"f":"52c6019245332c72","n":"Flour","q":500,"u":"g"}],"m":"c2c28f0f86cbcb60","n":"Bread","s":4,"t":"2f06fe062cf43aa8"},\#
         "original":{"by":"07070707070707070707070707070707","item":"11111111222233334444555555555555"},"photoAt":1800000000,\#
-        "recipe":{"createdAt":1799000000,"id":"11111111-2222-3333-4444-555555555555","ingredients":[{"foodItemId":"AAAAAAAA-BBBB-CCCC-DDDD-EEEEEEEEEEEE","id":"11111111-2222-3333-4444-555555555555","quantity":500,"unit":"g"}],"name":"Bread","notes":"","servings":4,"source":"manual","steps":[{"id":"11111111-2222-3333-4444-555555555555","text":"Bake."}],"updatedAt":1800000000}}
+        "recipe":{"createdAt":1799000000,"id":"11111111-2222-3333-4444-555555555555","ingredients":[{"foodItemId":"AAAAAAAA-BBBB-CCCC-DDDD-EEEEEEEEEEEE","id":"11111111-2222-3333-4444-555555555555","quantity":500,"unit":"g"}],"name":"Bread","notes":"","servings":4,"source":"manual","steps":[{"id":"11111111-2222-3333-4444-555555555555","method":"bake","text":"Bake."}],"updatedAt":1800000000}}
         """#
     static let frozenParts = [
         "f/aaaaaaaabbbbccccddddeeeeeeeeeeee:fb5012e1d8c5de90~0cc5d918b16e6bc7", "lines:7bc6413520642fab", "makes:2fa11c645073dfee",

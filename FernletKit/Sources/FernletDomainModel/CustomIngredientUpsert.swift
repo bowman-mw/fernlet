@@ -139,13 +139,14 @@ public nonisolated struct CustomIngredientUpsert {
     }
 
     /// Whether two foods carry the same numbers for the same amount: typed again for 300 g what was saved for 200 g,
-    /// it is the same food, to the whole gram either was rounded to. For the same amount any other number is another number.
+    /// it is the same food, to the whole gram either was rounded to, and never to more than one: a number corrected on a large
+    /// row is a correction. For the same amount any other number is another number.
     static func hasSameNumbers(_ saved: FoodItem, _ typed: FoodItem) -> Bool {
         guard (RecipeUnit.normalized(saved.servingUnit)?.rawValue ?? saved.servingUnit)
                 == (RecipeUnit.normalized(typed.servingUnit)?.rawValue ?? typed.servingUnit),
               saved.servingSize > 0, typed.servingSize > 0 else { return false }
         let scale = typed.servingSize / saved.servingSize
-        let slack = scale == 1 ? 0.05 : 0.5 * (scale + 1), held = saved.exactMacros, now = typed.exactMacros
+        let slack = scale == 1 ? 0.05 : min(0.5 * (scale + 1), 1), held = saved.exactMacros, now = typed.exactMacros
         return zip([held.protein, held.carbs, held.fat, held.alcohol], [now.protein, now.carbs, now.fat, now.alcohol])
             .allSatisfy { abs($0 * scale - $1) <= slack }
     }

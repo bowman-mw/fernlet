@@ -573,6 +573,11 @@ struct FoodView: View {
             }
             #if canImport(UIKit)
             // The finished cook's meal reaches the toast from `onDismiss`, once the cover is gone.
+            // Taken out of the household while it is cooked here, its foods stay until the cover has gone.
+            .onChange(of: cookingResume?.id) { before, now in
+                if let before { store.household.letGoOfRecipe(before) }
+                if let now { store.household.holdRecipe(now) }
+            }
             .fullScreenCover(item: $cookingResume, onDismiss: { cookedMeal.release(to: onMealsLogged) }) { target in
                 CookingModeView(
                     store: store,
@@ -7322,7 +7327,8 @@ struct RecipeDetailView: View {
         } else if household?.isInTheBook == false {
             // Nothing is ever fetched for a recipe the book doesn't hold: the dish's picture stands in.
             if !isHouseholds { photo = nil }
-        } else if wasHouseholds {
+        } else if wasHouseholds || store.household.recipes.resolved(recipe.id)?.photo == HouseholdRecipePhoto.none {
+            // Taken off there, on whichever of the person's devices: not fetched again either.
             photo = nil
         } else if let fetched = await store.fetchRecipeWebImageIfNeeded(for: recipe) {
             // Lazy web-image path (owner decision 2026-08-09): a share-extension-imported

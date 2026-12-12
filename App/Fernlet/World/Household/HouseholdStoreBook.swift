@@ -21,6 +21,8 @@ import UIKit
 @MainActor
 final class HouseholdStoreBook: HouseholdRecipeBookReading {
     private weak var store: FernletStore?
+    /// Where each recipe was last found in its list: every refresh asks for all of them. Checked at each use, since the lists move.
+    private var places: (recipes: [UUID: Int], saved: [UUID: Int]) = ([:], [:])
 
     /// A view of `store`'s recipes.
     init(_ store: FernletStore) {
@@ -28,12 +30,22 @@ final class HouseholdStoreBook: HouseholdRecipeBookReading {
     }
 
     func ownRecipe(_ id: UUID) -> RecipeDefinition? {
-        store?.recipes.first { $0.id == id } ?? store?.savedRecipes.first { $0.id == id }
+        guard let store else { return nil }
+        return Self.find(id, in: store.recipes, &places.recipes) ?? Self.find(id, in: store.savedRecipes, &places.saved)
+    }
+
+    /// The recipe `id` of `list`, where it was the last time, or looked for anew.
+    private static func find(_ id: UUID, in list: [RecipeDefinition], _ places: inout [UUID: Int]) -> RecipeDefinition? {
+        if let place = places[id], list.indices.contains(place), list[place].id == id { return list[place] }
+        // One that is in no list is looked for each time: the household's, and those of the other list.
+        guard let place = list.firstIndex(where: { $0.id == id }) else { return nil }
+        places = Dictionary(list.enumerated().map { ($1.id, $0) }, uniquingKeysWith: { first, _ in first })
+        return list[place]
     }
 
     func isSavedWebRecipe(_ id: UUID) -> Bool {
-        guard let store, !store.recipes.contains(where: { $0.id == id }) else { return false }
-        return store.savedRecipes.contains { $0.id == id }
+        guard let store, Self.find(id, in: store.recipes, &places.recipes) == nil else { return false }
+        return Self.find(id, in: store.savedRecipes, &places.saved) != nil
     }
 
     var ownFoods: [FoodItem] { store?.foodItems ?? [] }

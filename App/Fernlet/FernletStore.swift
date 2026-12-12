@@ -6705,7 +6705,9 @@ final class FernletStore {
         // A swap made in somebody else's recipe (step 2d): the foods only the household supplies become the person's own,
         // and the words stay marked as somebody else's.
         var recipe = adoptingHouseholdFoods(in: recipe)
-        if recipe.parentRecipeID.flatMap({ recipeShown($0) })?.isPeerSupplied == true { recipe.markFromAHousehold() }
+        // As it was when the swap was opened, though it may be gone since. A recipe a friend sent keeps its own mark.
+        if let parent = recipe.parentRecipeID.flatMap({ household.recipes.resolved($0) ?? recipeShown($0) }),
+           parent.place == .household ? parent.isPeerSupplied : parent.recipe.isFromAHousehold { recipe.markFromAHousehold() }
         diary.insertRecipe(recipe)
         noteBookAct(.created([recipe.id]))
     }

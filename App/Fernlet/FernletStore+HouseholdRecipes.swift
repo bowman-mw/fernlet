@@ -55,6 +55,9 @@ extension FernletStore {
     /// Writes down something the person did, for the household. Called after a save, by save paths only.
     func noteBookAct(_ act: HouseholdBookAct) {
         guard let desk = householdRecipes else { return }
+        // A recipe saved in parts waits in the book for the next launch. The household has it in one piece at once, and its page and
+        // its editor read it there: the book follows now, or the next save would leave a part behind.
+        if recipes.contains(where: { $0.components != nil }) { migrateRecipePartsAndSync() }
         switch act {
         case .created(let ids, let shares):
             // R2: bounded by what one import or one meal makes.
@@ -154,10 +157,10 @@ extension FernletStore {
     /// The photo of a recipe a tile or a page shows: the household's where that is the one to show (the person's other device may
     /// have put a newer one in), else this device's own of it, also until the household's has arrived.
     func recipePhotoOnScreen(_ id: UUID) async -> Data? {
-        if case .household(let digest)? = household.recipes.resolved(id)?.photo, let photo = await household.recipeActions.photo(digest) {
-            return photo
-        }
-        return recipePhotoData(for: id)
+        let shown = household.recipes.resolved(id)?.photo
+        if case .household(let digest)? = shown, let photo = await household.recipeActions.photo(digest) { return photo }
+        // Taken off on the person's other device: the picture this one still has is the old one.
+        return shown == HouseholdRecipePhoto.none ? nil : recipePhotoData(for: id)
     }
 
     /// The steps to cook a household recipe from, the recipes it uses first.
@@ -233,7 +236,15 @@ extension FernletStore {
     /// Hands the food catalog what the household's recipes bring, so a line that uses one adds up here like a catalog
     /// row; takes it all away with no household, and in a decoy. Found by id only: never searched, never stored.
     func publishHouseholdFoods() {
-        foodCatalog.setSuppliedItems(householdRecipes?.resolver?.suppliedFoods() ?? [])
+        let desk = householdRecipes
+        var foods = desk?.resolver?.suppliedFoods() ?? []
+        if desk != nil, let held = household.recipes.held?.recipe.content.foods {
+            // A recipe taken out, or changed, while something is open over its page: what is saved or logged from it needs its foods.
+            let here = Set(foods.map(\.id))
+            foods += held.filter { !$0.source.isBundledReference && !here.contains($0.id) }
+        }
+        foodCatalog.setSuppliedItems(foods)
+        desk?.foodsWereSupplied(foods)
     }
 
     /// Says which foods a recipe save must not rewrite, and which lines use a household recipe. Once, at wiring.
@@ -289,8 +300,14 @@ extension FernletStore {
     /// The recipe the editor was opened on, as it is in the book: one of the person's that only the household has ("Keep it in
     /// Maple Street only", or a question not answered yet) is put back there first, or what they typed would go nowhere.
     func puttingBackBeforeAnEdit(_ recipe: RecipeDefinition) -> RecipeDefinition {
-        guard let desk = householdRecipes, !allRecipesForNesting.contains(where: { $0.id == recipe.id }),
-              let key = desk.resolver?.recipe(recipe.id)?.key, let copy = desk.recipeToPutBack(key.item) else { return recipe }
+        guard let desk = householdRecipes, !allRecipesForNesting.contains(where: { $0.id == recipe.id }) else { return recipe }
+        guard let key = desk.resolver?.recipe(recipe.id)?.key, let copy = desk.recipeToPutBack(key.item) else {
+            // Removed on another device while it was open here: what was typed is a new recipe of the person's own.
+            var held = recipe
+            held.id = UUID()
+            diary.insertRecipe(held)
+            return held
+        }
         writeHouseholdCopy(copy)
         desk.putBackIsWritten(key.item, as: copy.recipe.id)
         var held = recipe

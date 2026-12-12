@@ -52,6 +52,8 @@ extension HouseholdRecipeDesk {
         guard shelf.isIn, isSharedOrOnItsWay(item) else { return }
         let at = now()
         let startedFrom = shelf.own[item]?.rowDigest
+        // The book was brought up to what the household says just before (`bookBeforeAnySave()`).
+        if let recipe = book?.ownRecipe(bookID), let held = resolver?.bookSide(recipe) { ledger.takenOutAs[item.hex] = held.parts }
         ledger.note(item) { $0.noteSharing(false, at: at, startedFrom: startedFrom) }
         // The recipes that use it no longer find it on the shelf: a copy goes into each.
         noteRecipes(using: [bookID], noLongerShared: bookID)

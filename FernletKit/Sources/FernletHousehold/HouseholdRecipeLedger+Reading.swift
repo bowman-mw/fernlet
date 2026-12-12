@@ -42,6 +42,7 @@ extension HouseholdRecipeLedger {
         waiting = container.entries(.waiting)
         carried = container.entries(.carried)
         agreed = container.entries(.agreed)
+        takenOutAs = container.entries(.takenOutAs)
         oldTexts = container.entries(.oldTexts)
         arrived = container.entries(.arrived)
         onceHeld = container.value(.onceHeld, or: [])

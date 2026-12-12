@@ -6,7 +6,9 @@
 //
 // EVERY field a row carries is in the digest of some part; what never travels (the private notes, a picture's link, when a
 // label was scanned) is in none. Ids of lines and steps are left out: they are made anew at each save. Step tags are read
-// from the words where a step has none, as the app's own background reading does, so that it changes no digest.
+// from the words where a step has none, as the app's own background reading does, so that it changes no digest. A LATER BUILD MAY READ THEM
+// OTHERWISE: a row carries its steps' tags as they were read when it was written, and a copy whose steps nobody tagged by hand is
+// held against an older digest by its words alone (`words`).
 //
 // FROZEN: digests travel inside rows (`earlier`, `times`), so a changed byte makes every book look changed to every device.
 
@@ -73,21 +75,28 @@ public nonisolated struct HouseholdPartDigest: Hashable, Sendable {
     let full: String
     /// The same without what an older Fernlet drops.
     let loose: String
+    /// The same with the words of its steps and not their tags, which a later build may read otherwise.
+    let words: String
 
-    /// The digest as a row and the ledger write it (frozen).
-    var token: String { full == loose ? full : full + "~" + loose }
+    /// The digest as a row and the ledger write it (frozen): one, two or all three, where they differ.
+    var token: String {
+        if words != loose { return [full, loose, words].joined(separator: "~") }
+        return full == loose ? full : full + "~" + loose
+    }
 
-    init(full: String, loose: String) {
+    init(full: String, loose: String, words: String? = nil) {
         self.full = full
         self.loose = loose
+        self.words = words ?? loose
     }
 
     /// Reads a digest back.
     init?(token: some StringProtocol) {
         let pieces = token.split(separator: "~", omittingEmptySubsequences: false)
-        guard let first = pieces.first, pieces.count <= 2, pieces.allSatisfy({ HouseholdTextDigest(hex: String($0)) != nil }) else { return nil }
+        guard let first = pieces.first, pieces.count <= 3, pieces.allSatisfy({ HouseholdTextDigest(hex: String($0)) != nil }) else { return nil }
         full = String(first)
-        loose = String(pieces.last ?? first)
+        loose = String(pieces.count > 1 ? pieces[1] : first)
+        words = String(pieces.last ?? first)
     }
 }
 
@@ -124,6 +133,8 @@ public nonisolated struct HouseholdRecipeParts: Equatable, Sendable {
         case bare
         /// Nothing at all is left of the part: it was dropped whole.
         case dropped
+        /// Its steps hold no tag but what their words read as: another build may read them otherwise, so the words alone are compared.
+        case read
     }
 
     /// The digests.
@@ -142,6 +153,8 @@ public nonisolated struct HouseholdRecipeParts: Equatable, Sendable {
                    .page: Self.page(recipe.webImport)]
         if isBare {
             bareness = [.lines: .bare, .page: .bare, .steps: recipe.steps?.isEmpty == false ? .bare : .dropped, .makes: .dropped]
+        } else if Self.isOnlyRead(recipe.steps) {
+            bareness[.steps] = .read
         }
         for food in content.foods where !food.source.isBundledReference && !food.isRecipeFood {
             digests[.food(food.id)] = Self.food(food)
@@ -149,7 +162,7 @@ public nonisolated struct HouseholdRecipeParts: Equatable, Sendable {
         }
         for block in content.blocks {
             digests[.block(block.id)] = Self.block(block)
-            if HouseholdRecipeOlderBuilds.isBare(block) { bareness[.block(block.id)] = .bare }
+            if HouseholdRecipeOlderBuilds.isBare(block) { bareness[.block(block.id)] = .bare } else if Self.isOnlyRead(block.steps) { bareness[.block(block.id)] = .read }
         }
     }
 
@@ -169,6 +182,7 @@ public nonisolated struct HouseholdRecipeParts: Equatable, Sendable {
         case .kept: return mine.full == known.full
         case .bare: return mine.full == known.full || mine.loose == known.loose
         case .dropped: return true
+        case .read: return mine.full == known.full || mine.words == known.words
         }
     }
 
@@ -200,8 +214,8 @@ extension HouseholdPartDigest {
     /// A part an older Fernlet keeps whole.
     static func plain(_ bytes: Data) -> HouseholdPartDigest { HouseholdPartDigest(whole: bytes, withoutDropped: bytes) }
 
-    init(whole: Data, withoutDropped: Data) {
-        self.init(full: Self.hex(whole), loose: Self.hex(withoutDropped))
+    init(whole: Data, withoutDropped: Data, withoutTags: Data? = nil) {
+        self.init(full: Self.hex(whole), loose: Self.hex(withoutDropped), words: withoutTags.map(Self.hex))
     }
 
     private static func hex(_ bytes: Data) -> String {
@@ -215,7 +229,20 @@ extension HouseholdRecipeParts {
                       steps(recipe.steps), makes(recipe.makes), page(recipe.webImport)]
         // Without the steps and what it makes: an older Fernlet drops both.
         let kept = [pieces[0], pieces[1], pieces[2], pieces[5]]
-        return HouseholdPartDigest(whole: Data(pieces.map(\.full).joined().utf8), withoutDropped: Data(kept.map(\.loose).joined().utf8))
+        // With the steps' words: their tags are read again where they have none.
+        let words = [pieces[0].full, pieces[1].full, pieces[2].full, pieces[3].loose, pieces[4].full, pieces[5].full]
+        return HouseholdPartDigest(whole: Data(pieces.map(\.full).joined().utf8), withoutDropped: Data(kept.map(\.loose).joined().utf8),
+                                   withoutTags: Data(words.joined().utf8))
+    }
+
+    /// Whether these steps say nothing but what their words read as here: nobody set a time, a method or a heat of their own.
+    private static func isOnlyRead(_ steps: [RecipeStep]?) -> Bool {
+        guard let steps, !steps.isEmpty else { return false }
+        let read = RecipeStepReader.filled(steps.map { RecipeStep(id: $0.id, text: $0.text) })
+        return zip(steps, read).allSatisfy { step, read in
+            (step.durationSeconds == nil || (step.durationSeconds == read.durationSeconds && step.durationUpToSeconds == read.durationUpToSeconds))
+                && (step.method == nil || step.method == read.method) && (step.heat == nil || step.heat == read.heat)
+        }
     }
 
     private static func lines(_ lines: [RecipeIngredient]) -> HouseholdPartDigest {
