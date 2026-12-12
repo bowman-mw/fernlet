@@ -327,7 +327,7 @@ public nonisolated enum PayloadType: String, Codable, CaseIterable, Sendable {
     /// row. Appended last, after the diagnostic echo: a new case never reorders the frozen ones.
     /// Additive-safe (older clients park it).
     case roadTrip              = "fernlet.road-trip.v1"
-    // Households (household step 2c, joining in a hangout; Docs/Handoff/Household-Spec-2026-12-03.md section 15)
+    // Households (household step 2c, joining in a hangout)
     /// A household's joining message, phone to phone in a hangout (`HouseholdJoinPayload` in FernletSocial):
     /// the ask (the household's name, who lives there and how it shares food, never a key, a row or a link), the
     /// yes or not yet, the hand-over (the household's keys, its roster and its newest text rows, bounded), the
