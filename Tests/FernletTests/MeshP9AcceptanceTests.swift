@@ -112,9 +112,10 @@ enum MeshP9Acceptance {
         "_fernlet-friend._tcp", "_fernlet-friend._udp"
     ]
 
-    /// The three a shipping radio advertises or browses: the three QUIC radios, and nothing else.
+    /// The four a shipping radio advertises or browses: the mesh, presence, recipe and (2026-12-12)
+    /// workout QUIC radios, and nothing else.
     static let liveBonjour: Set<String> = [
-        "_fernlet-mesh2._udp", "_fernlet-near2._udp", "_fernlet-recipe2._udp"
+        "_fernlet-mesh2._udp", "_fernlet-near2._udp", "_fernlet-recipe2._udp", "_fernlet-workout._udp"
     ]
 
     /// Declared, backed by no radio, plan §18 decision 4 still the owner's: pinned in neither
@@ -889,7 +890,7 @@ struct MeshP9McRetirementAcceptanceTests {
         }
     }
 
-    /// **The six retired Bonjour strings are gone and the three QUIC ones are still declared.**
+    /// **The six retired Bonjour strings are gone and the four QUIC ones are still declared.**
     ///
     /// Pinned in BOTH directions, because the failure mode that actually ships is a deleted line,
     /// not a surviving one: a missing service type kills discovery silently on device — no log, no
@@ -905,7 +906,7 @@ struct MeshP9McRetirementAcceptanceTests {
     /// `.liveBonjour` / `.heldBonjour`); only the plist READER is shared with
     /// `NoTrackingBoundaryTests`, which is the right seam to share — parsing is mechanics, the
     /// partition is the claim.
-    @Test func theSixRetiredBonjourStringsAreGoneAndTheThreeQUICOnesAreDeclared() throws {
+    @Test func theSixRetiredBonjourStringsAreGoneAndTheFourQUICOnesAreDeclared() throws {
         let declared = try NoTrackingBoundaryTests.declaredBonjourServiceTypes()
         #expect(!declared.isEmpty, "the plist declared no NSBonjourServices — the reader is broken, not the plist clean")
 
@@ -932,7 +933,7 @@ struct MeshP9McRetirementAcceptanceTests {
             radio nobody reviewed, or a spelling that drifted
             """)
         #expect(declared.count == MeshP9Acceptance.liveBonjour.count + MeshP9Acceptance.heldBonjour.count,
-                "the plist declares exactly the live three and the held two: \(declared.sorted())")
+                "the plist declares exactly the live four and the held two: \(declared.sorted())")
     }
 
     /// **The cutover was the owner's decision, and the record of it — question AND answer — is

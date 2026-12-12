@@ -315,9 +315,16 @@
      2026-12-11 (tapping on Friends nearby; approved by the owner as written the same day): the tap
      rendezvous listens on the Album panel's Friends nearby page as it does on Home, with the same random codes, the
      same rotation and the same switch, so §6's four mentions of Home name both pages. Listening happens on one more
-     page, so the effective date moves to December 11, 2026; nothing new is sent, kept or shared. -->
+     page, so the effective date moves to December 11, 2026; nothing new is sent, kept or shared.
+     2026-12-12 (sharing a finished workout; the owner approved all the wording on 2026-12-12, "Yes to all"): §6's
+     Messages list also holds workouts finished in the last two weeks; a workout card carries sets and reps, a
+     planned one's day and notes, and the weights lifted only when the person includes them; a finished one's
+     notes, effort, calories, heart rate and date never go. In person, a finished workout can be handed over as a
+     recipe can, to the same people under the same switch. Nothing goes to us and nothing is sent without the
+     person's own send. §1's line and §6's heading say "a recipe or a workout in Messages", since a finished one can
+     go too. Something new can be shared, so the effective date moves to December 12, 2026, the owner's call. -->
 
-**Effective date:** December 11, 2026
+**Effective date:** December 12, 2026
 **Developer:** Michael Bowman Olay
 **Contact:** fernletapp@gmail.com
 
@@ -346,7 +353,7 @@ Fernlet has no backend that we operate. Your data lives in three places, all und
 3. **Directly between phones, in person** — for the optional friend features, which work over a
    short-range peer-to-peer connection when two people are physically near each other.
 
-When you choose to send a recipe or a planned workout in Messages, that copy goes to the people you
+When you choose to send a recipe or a workout in Messages, that copy goes to the people you
 send it to (Section 6).
 
 We, Michael Bowman Olay, do not receive, store, or have access to your health information,
@@ -608,12 +615,12 @@ later connection. When another Fernlet on one of those pages is within about 3 m
 can tell you use Fernlet. Only when you hold the phones together does each phone see the other's name and companion, and your public key is shared only after
 you both tap **Start hangout**. Turn the switch off and phones coming together do nothing.
 
-**Sharing a recipe in person.** Before you share, nearby phones see your name only if they belong to friends you added, which recognize yours by rotating codes only the two of you can work out; anyone else sees no name. Turn on **Show my name to everyone** (Nearby friends, off by default) to let every nearby Fernlet see it.
+**Sharing a recipe or a workout in person.** Before you share, nearby phones see your name only if they belong to friends you added, which recognize yours by rotating codes only the two of you can work out; anyone else sees no name. Turn on **Show my name to everyone** (Nearby friends, off by default) to let every nearby Fernlet see it.
 
 When you add a friend in person, your devices exchange your display names, public keys, avatar
 appearances, and a **fuzzy** wellbeing vibe (e.g. "thriving," "okay," "struggling"). Friends **never**
 see your numeric score, your goals, your cycle information, or any raw health data. You can send
-"hearts," share recipes, and share custom companion clothing with nearby friends. All of this stays
+"hearts," share recipes and finished workouts, and share custom companion clothing with nearby friends. All of this stays
 device-to-device.
 Fernlet keeps a few records of your time with friends: the hearts you've sent and received, each friend's vibe and look from when you last met, how often you see each of them, the group activities you've hosted or joined, the reports you and your friends have made, hangout photos waiting for your review, and who was at your last hangout. These stay on this iPhone, apart from the reports passed on to friends you meet (Section 9): they are never synced or put in a backup, and Delete Everything erases them. Your friends list, your connection log and the names of friends who designed clothes you own are different: they sync to your own iCloud if you turn on iCloud sync (Section 4). Photos friends shared with you stay on your photo wall, and in your device backup, until you delete them, even after Delete Everything.
 
@@ -623,16 +630,15 @@ and left in a shared iCloud drop-off area under a rotating, meaningless tag, so 
 it up later. Only sealed hearts go there — never your own data, and nothing that names either of you.
 We cannot read them. Turning the setting off deletes the ones still waiting.
 
-**Separately from the friend features: sharing a recipe or a planned workout in Messages.** Fernlet
-includes an iMessage app. When you open it in a Messages conversation, it lists the recipes and
-upcoming planned workouts the Fernlet app has prepared for it — a list Fernlet keeps in storage on
+**Separately from the friend features: sharing a recipe or a workout in Messages.** Fernlet
+includes an iMessage app. When you open it in a Messages conversation, it lists the recipes, upcoming planned workouts and workouts you finished in the last two weeks that the Fernlet app has prepared for it — a list Fernlet keeps in storage on
 your phone that only Fernlet and its extensions can read, and which never contains your journal,
 cycle or intimate data, health readings, photos, friends, or location. When you pick one and send
 the message, the card carries that item to everyone in the conversation
 through Apple's Messages service, under Apple's privacy terms and not through any server of ours:
 for a recipe, its name, servings, ingredients with their amounts and macros, steps, any notes you
 wrote on it, and — if you made it in parts, like a salad and its homemade dressing — the name of
-each part; for a workout, its name, planned day, exercises, and notes. Anyone in the
+each part; for a workout, its name, exercises, sets and reps, its day and any notes you wrote on it if it's a planned one, and the weights you lifted only if you chose to include them. Your notes on a finished workout, its effort, calories, heart rate and the day you did it aren't included. Anyone in the
 conversation, and anyone they forward it to, can read what the card carries; we never see it, and
 Fernlet cannot take it back once sent. A card you receive is only a suggestion: nothing is saved
 until you open it in Fernlet, review it, and confirm.

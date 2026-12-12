@@ -354,7 +354,8 @@ nonisolated enum ProximityRunPolicy {
         /// `PresenceManager` — the nearby-friends presence radio.
         let presence: ProximityRunState
 
-        /// `RecipeShareManager` — the nearby recipe-share listener.
+        /// `RecipeShareManager` — the nearby recipe-share listener, and since 2026-12-12 the
+        /// workout-share one, which runs on the same verdict.
         let recipeShare: ProximityRunState
 
         /// The three plaintext facts, exactly as the app assembles them today. The gate reads no

@@ -90364,6 +90364,66 @@
         }
       }
     },
+    "workoutPlanSource.friend" : {
+      "comment" : "Tag on a planned workout a friend shared with the person",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "From a friend"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "De una amistad"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "De una amistad"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "De una amistad"
+          }
+        }
+      }
+    },
+    "workoutPlanSource.friend.completionNote" : {
+      "comment" : "Note on a logged workout that was completed from one a friend shared",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Completed from a friend's workout."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Completado a partir del entrenamiento de una amistad."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Completado a partir del entrenamiento de una amistad."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Completado a partir del entrenamiento de una amistad."
+          }
+        }
+      }
+    },
     "workoutPlanSource.user" : {
       "comment" : "Tag on a planned workout the person planned themselves",
       "extractionState" : "extracted_with_value",

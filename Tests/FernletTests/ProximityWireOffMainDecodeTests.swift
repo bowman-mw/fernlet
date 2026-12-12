@@ -63,6 +63,7 @@ struct ProximityWireOffMainDecodeTests {
         assertSendable(MeshKeyRotationPayload.self)
         assertSendable(MeshEncryptedMetadataPayload.self)
         assertSendable(ProximityRecipeSharePayload.self)
+        assertSendable(ProximityWorkoutSharePayload.self)
         assertSendable(ProximitySharedRecipe.self)
         assertSendable(SharedSavedRecipePayload.self)
         assertSendable(SharedRecipePayload.self)

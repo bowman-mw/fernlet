@@ -60,7 +60,7 @@ final class FernletMessagesViewController: MSMessagesAppViewController, UITextFi
     private let reviewButton = FernletMessagesButton(kind: .primary)
     private var catalog: FernletMessagesCatalog?
     private var selectedRecipeID: UUID?
-    private var selectedWorkoutID: UUID?
+    private var selectedWorkout: FernletMessagesWorkoutCatalogEntry.Selection?
     private var receivedRecipe: RecipeExchangePacket?
     private var receivedWorkout: FernletMessagesWorkoutInboxRecord?
     private var panelState = PanelState.opening
@@ -375,7 +375,10 @@ final class FernletMessagesViewController: MSMessagesAppViewController, UITextFi
         titleLabel.text = FernletMessagesCopy.shareWorkoutTitle
         setPreviewText(workoutPreviewText(for: selectedWorkoutEntry()))
         insertButton.isEnabled = selectedWorkoutEntry() != nil
-        renderButtons(entries.map(workoutButton(for:)))
+        renderSections([
+            (FernletMessagesCopy.sectionFinished, entries.filter(\.isFinished).map(workoutButton(for:))),
+            (FernletMessagesCopy.sectionPlanned, entries.filter { !$0.isFinished }.map(workoutButton(for:)))
+        ])
         explainIfEmpty(catalog.workouts.isEmpty)
     }
 
@@ -402,19 +405,37 @@ final class FernletMessagesViewController: MSMessagesAppViewController, UITextFi
             : FernletMessagesCopy.shareFernletWorkoutTitle
     }
 
-    /// The cards, two to a row — one at accessibility text sizes, so a title never squeezes to a word
-    /// a line.
+    /// One list of cards with no heading.
     private func renderButtons(_ cards: [FernletMessagesItemCard]) {
-        for view in itemStack.arrangedSubviews.prefix(FernletMessagesCatalogLimits.maxRecipes) {
+        renderSections([(nil, cards)])
+    }
+
+    /// Each list of cards under its heading, an empty one left out: two cards to a row — one at
+    /// accessibility text sizes, so a title never squeezes to a word a line.
+    private func renderSections(_ sections: [(heading: String?, cards: [FernletMessagesItemCard])]) {
+        // At most a row per card and a heading per section, and neither kind lists more than its own limit.
+        let bound = FernletMessagesCatalogLimits.maxRecipes + FernletMessagesCatalogLimits.maxWorkouts
+        for view in itemStack.arrangedSubviews.prefix(bound) {
             itemStack.removeArrangedSubview(view)
             view.removeFromSuperview()
         }
-        let shown = Array(cards.prefix(FernletMessagesCatalogLimits.maxRecipes))
         let perRow = traitCollection.preferredContentSizeCategory.isAccessibilityCategory ? 1 : 2
-        for index in stride(from: 0, to: shown.count, by: perRow) {
-            let second = perRow == 2 ? card(at: index + 1, in: shown) : nil
-            itemStack.addArrangedSubview(cardRow(first: shown[index], second: second, columns: perRow))
+        for section in sections where !section.cards.isEmpty {
+            if let heading = section.heading { itemStack.addArrangedSubview(sectionHeading(heading)) }
+            let shown = Array(section.cards.prefix(FernletMessagesCatalogLimits.maxRecipes))
+            for index in stride(from: 0, to: shown.count, by: perRow) {
+                let second = perRow == 2 ? card(at: index + 1, in: shown) : nil
+                itemStack.addArrangedSubview(cardRow(first: shown[index], second: second, columns: perRow))
+            }
         }
+    }
+
+    /// "Finished" or "Planned" over its cards, a heading for VoiceOver.
+    private func sectionHeading(_ text: String) -> UILabel {
+        let label = FernletMessagesLayout.label(font: FernletMessagesLook.cardTitle, colour: FernletMessagesLook.dim)
+        label.text = text
+        label.accessibilityTraits = .header
+        return label
     }
 
     private func cardRow(first: UIView, second: UIView?, columns: Int) -> UIStackView {
@@ -453,7 +474,7 @@ final class FernletMessagesViewController: MSMessagesAppViewController, UITextFi
         if presentationStyle == .expanded {
             return FernletMessagesWorkoutPicker.entries(matching: searchField.textField.text ?? "", in: catalog)
         }
-        return FernletMessagesWorkoutPicker.compactEntries(in: catalog)
+        return FernletMessagesWorkoutPicker.compactEntries(in: catalog, selected: selectedWorkout)
     }
 
     private func recipeButton(for entry: FernletMessagesRecipeCatalogEntry) -> FernletMessagesItemCard {
@@ -469,10 +490,10 @@ final class FernletMessagesViewController: MSMessagesAppViewController, UITextFi
     }
 
     private func workoutButton(for entry: FernletMessagesWorkoutCatalogEntry) -> FernletMessagesItemCard {
-        let isSelected = entry.packet.originContentID == selectedWorkoutID
+        let isSelected = entry.selection == selectedWorkout
         let card = FernletMessagesItemCard(title: entry.card.title, subtitle: workoutComposerSummary(for: entry),
                                            sprite: .dumbbell, isPicked: isSelected)
-        card.addAction(UIAction { [weak self] _ in self?.selectWorkout(entry.packet.originContentID) }, for: .touchUpInside)
+        card.addAction(UIAction { [weak self] _ in self?.selectWorkout(entry.selection) }, for: .touchUpInside)
         return card
     }
 
@@ -482,9 +503,9 @@ final class FernletMessagesViewController: MSMessagesAppViewController, UITextFi
         renderComposer()
     }
 
-    private func selectWorkout(_ id: UUID) {
-        if selectedWorkoutID != id { FernletMessagesHaptic.picked.play() }
-        selectedWorkoutID = id
+    private func selectWorkout(_ selection: FernletMessagesWorkoutCatalogEntry.Selection) {
+        if selectedWorkout != selection { FernletMessagesHaptic.picked.play() }
+        selectedWorkout = selection
         renderComposer()
     }
 
@@ -494,8 +515,8 @@ final class FernletMessagesViewController: MSMessagesAppViewController, UITextFi
     }
 
     private func selectedWorkoutEntry() -> FernletMessagesWorkoutCatalogEntry? {
-        guard let selectedWorkoutID, let catalog else { return nil }
-        return catalog.workouts.first(where: { $0.packet.originContentID == selectedWorkoutID })
+        guard let selectedWorkout, let catalog else { return nil }
+        return catalog.workouts.first(where: { $0.selection == selectedWorkout })
     }
 
     private func recipePreviewText(for entry: FernletMessagesRecipeCatalogEntry?) -> String {
@@ -524,9 +545,12 @@ final class FernletMessagesViewController: MSMessagesAppViewController, UITextFi
                                                       detail: text)
     }
 
+    /// What the picked workout leaves behind. A planned one with notes says nothing here: its row says
+    /// "Notes included", and the notes go as written, weights in them and all (the owner's pick, 2026-12-12).
     private func workoutPreviewText(for entry: FernletMessagesWorkoutCatalogEntry?) -> String {
         guard let entry else { return "" }
-        return workoutComposerSummary(for: entry)
+        guard entry.isFinished else { return entry.packet.includesNotes ? "" : FernletMessagesCopy.plannedGoesWithout }
+        return entry.leavesLinesOut ? FernletMessagesCopy.finishedLeavesLinesOut : FernletMessagesCopy.finishedGoesWithout
     }
 
     private func setPreviewText(_ text: String) {
@@ -542,21 +566,14 @@ final class FernletMessagesViewController: MSMessagesAppViewController, UITextFi
                                           steps: packet.recipe.steps?.count ?? 0)
     }
 
-    /// The date and the session count: the line for a workout that carries no notes. Never the notes
-    /// themselves.
-    private func workoutSummary(for entry: FernletMessagesWorkoutCatalogEntry) -> String {
-        "\(entry.dayKey) · \(FernletMessagesCopy.workoutCount(entry.packet.plan.sessionCount))"
-    }
-
-    /// The composer's row and preview line, and the sent card's subcaption: ``workoutSummary(for:)``,
-    /// plus "Notes included" when the workout's own notes travel inside the card — in the composer
-    /// since tracker §2.6 (2026-10-18), so the sender knows before sending, and on the card face since
-    /// World Review Batch 4 (`b4-msg-bubbles`, owner, 2026-10-24), as the recipe card already says. The
-    /// note text is never shown, here or on the card.
+    /// A workout's line in the list: its day and its exercises ("Yesterday · 5 exercises"), plus "Notes
+    /// included" when a planned one's own notes travel inside the card, so the sender knows before sending
+    /// (tracker §2.6, 2026-10-18). Never the note text, and a finished one's day is only ever here.
     private func workoutComposerSummary(for entry: FernletMessagesWorkoutCatalogEntry) -> String {
-        let summary = workoutSummary(for: entry)
+        let day = FernletMessagesWorkoutDay.label(for: entry.dayKey)
+        let summary = "\(day) · \(FernletMessagesCard.workoutContents(of: entry.packet, card: entry.card))"
         guard entry.packet.includesNotes else { return summary }
-        return FernletMessagesCopy.workoutSubtitleWithNotes(summary: summary)
+        return FernletMessagesCardCopy.workoutSubtitleWithNotes(summary: summary)
     }
 
     private func insertSelectedRecipe() {
@@ -583,8 +600,9 @@ final class FernletMessagesViewController: MSMessagesAppViewController, UITextFi
             return
         }
         do {
-            let envelope = try ExchangeMessageEnvelope(workoutPlan: entry.packet, scheduledStartDayKey: entry.dayKey)
-            insert(message: try FernletMessagesCard.message(for: envelope, layout: workoutLayout(for: entry)),
+            // The one card builder, shared with Move's "Send in Messages". A finished workout has no day here.
+            insert(message: try FernletMessagesCard.workoutMessage(for: entry.packet,
+                                                                   scheduledStartDayKey: entry.scheduledStartDayKey),
                    into: conversation, success: FernletMessagesCopy.workoutInserted)
         } catch ExchangePacketError.tooLarge, ExchangePacketError.invalidMessageURL {
             insertFile(ExchangeMessageFile.init(workoutPlan:), entry.packet, into: conversation,
@@ -656,22 +674,6 @@ final class FernletMessagesViewController: MSMessagesAppViewController, UITextFi
         FernletMessagesHaptic.failed.play()
     }
 
-    /// The workout card's artwork, the pixel dumbbell in the shared builder's scene, like the recipe
-    /// card's bowl.
-    private func workoutPlaceholderImage() -> UIImage {
-        FernletMessagesCard.placeholderImage(sprite: .dumbbell, tag: FernletMessagesCopy.workoutTag)
-    }
-
-    private func workoutLayout(for entry: FernletMessagesWorkoutCatalogEntry) -> MSMessageTemplateLayout {
-        let layout = MSMessageTemplateLayout()
-        layout.image = workoutPlaceholderImage()
-        layout.caption = entry.card.title
-        layout.subcaption = workoutComposerSummary(for: entry)
-        layout.trailingCaption = entry.card.senderLabel ?? FernletMessagesCopy.cardPlan
-        layout.trailingSubcaption = FernletMessagesCardCopy.cardOpensInFernlet
-        return layout
-    }
-
     /// A thin switch: which screen the card gets is `FernletMessagesReceivedItem.resolve`'s decision,
     /// which `MessagesReceivedItemTests` pins, and every outcome draws a title and a status line.
     private func showReceivedItem(from message: MSMessage) {
@@ -702,22 +704,23 @@ final class FernletMessagesViewController: MSMessagesAppViewController, UITextFi
         return FernletMessagesCopy.recipeNotePreview(note: String(note.prefix(120)))
     }
 
-    /// A workout plan someone sent: the sender in the status line, the proposed day and the count in
-    /// the framed card, and "Notes included" there too when the sender's notes travel with it, as its
-    /// bubble says (owner's form answer 41, 2026-10-25). The note text is never shown here.
+    /// A workout plan someone sent: the sender in the status line, the proposed day and what is inside
+    /// in the framed card (a shared workout's exercises, with "Weights included" when they are; a
+    /// trainer's plan's workouts), and "Notes included" there too when the sender's notes travel with it,
+    /// as its bubble says (owner's form answer 41, 2026-10-25). The note text is never shown here.
     private func showReceivedWorkout(_ record: FernletMessagesWorkoutInboxRecord, card: ExchangeCardMetadata) {
         let schedule = record.suggestedStartDayKey.map { FernletMessagesCopy.scheduled(dayKey: $0) }
             ?? FernletMessagesCopy.chooseDateInFernlet
         let status = card.senderLabel.map { FernletMessagesCopy.receivedWorkoutPlan(from: $0) }
             ?? FernletMessagesCopy.receivedWorkoutPlan
-        let counts = "\(schedule) · \(FernletMessagesCopy.workoutCount(record.packet.plan.sessionCount))"
+        let counts = "\(schedule) · \(FernletMessagesCard.workoutContents(of: record.packet, card: card))"
         receivedRecipe = nil
         receivedWorkout = record
         showReceived(
             title: card.title,
             status: status,
             preview: "",
-            details: record.packet.includesNotes ? FernletMessagesCopy.workoutSubtitleWithNotes(summary: counts) : counts
+            details: record.packet.includesNotes ? FernletMessagesCardCopy.workoutSubtitleWithNotes(summary: counts) : counts
         )
     }
 

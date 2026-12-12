@@ -1168,7 +1168,7 @@ nonisolated enum SettingsSearchIndex {
             display: LocalizedStringResource(
                 "settings.search.title.nearbyRecipeShares", defaultValue: "Nearby recipe shares",
                 comment: "Settings search result: the name of a setting a search can find, on the Nearby friends page. Short, sentence case, like the row it leads to."),
-            keywords: ["recipe share", "share recipes", "nearby recipes", "recipes", "friends"],
+            keywords: ["recipe share", "share recipes", "nearby recipes", "recipes", "workout share", "share workouts", "friends"],
             breadcrumb: .nearbyFriends,
             route: .nearbyFriends
         ),

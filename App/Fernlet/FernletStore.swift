@@ -35,7 +35,7 @@ import AIContext
 /// Composition: the portable diary slice lives in `DiaryStore` (`diary`), with settable
 /// forwarders here so call sites keep working; this facade owns everything app-only — the
 /// per-row ledger services (saved recipes, custom items, coins, milestones), the proximity
-/// subsystem (`meshNetworkManager`, `presenceManager`, `recipeShareManager`, trust vault, heart
+/// subsystem (`meshNetworkManager`, `presenceManager`, `recipeShareManager`, `workoutShareManager`, trust vault, heart
 /// ledger/`heartDropService`, moderation), the coordinators extracted from it
 /// (`SnapshotSaveCoordinator`, `JournalSealingCoordinator`, `SealedBackupCoordinator`,
 /// ``HealthSyncCoordinator``, workout planning / meal resolution), the sealed photo stores, the
@@ -446,6 +446,9 @@ final class FernletStore {
         manager.nameDisclosureInputs = { [weak self] in self?.recipeNameDisclosureInputs() }
         return manager
     }()
+    /// Finished workouts to and from someone nearby: the recipe manager's twin on a radio of its own
+    /// (`FernletStore+WorkoutShare.swift`). Same switch, same run-policy verdict, same wipe.
+    @ObservationIgnored private(set) lazy var workoutShareManager: ProximityRecipeShareManager = makeWorkoutShareManager()
     /// Meeting someone new by tapping phones (World Friends §1): the tap rendezvous, what Home and Friends
     /// nearby draw for it, and the hand-off to the hangout mesh (`FernletStore+TapToConnect.swift`).
     @ObservationIgnored private(set) lazy var tapToConnect: TapToConnectController = makeTapToConnect()
@@ -2177,7 +2180,7 @@ final class FernletStore {
     /// save. Off (the default), only kept friends see the name, through rotating friend tags.
     func setAdvertiseNameToEveryoneNearby(_ value: Bool) {
         settings.advertiseNameToEveryoneNearby = value
-        recipeShareManager.refreshNameDisclosure()
+        refreshShareNameDisclosure()
         snapshotSaveCoordinator.schedule()
     }
 
@@ -2686,6 +2689,7 @@ final class FernletStore {
             hasCommittedPeer: meshNetworkManager.hasCommittedPeer,
             presenceListening: presenceManager.isListening,
             recipeShareListening: recipeShareManager.isListening,
+            workoutShareListening: workoutShareManager.isListening,
             tapRendezvousListening: tapToConnect.isListening,
             handOffOwesFreshSearch: tapToConnect.owesFreshSearch(in: meshNetworkManager)
         )
@@ -2846,7 +2850,7 @@ final class FernletStore {
         // The presence roster derives from the vault — pick up the new friend immediately
         // (no-op while the presence radio isn't running).
         presenceManager.refreshRoster()
-        recipeShareManager.refreshNameDisclosure()   // SEC-L29: the friend tags follow the vault too
+        refreshShareNameDisclosure()   // SEC-L29: the friend tags follow the vault too
         // ONE-TIME enable prompt at the first kept friend (owner decision: presence defaults
         // off, prompted once). `hasPromptedForPresence` flips the moment the prompt is
         // requested, so it can never fire twice — even if the alert is dismissed by a
@@ -2873,7 +2877,7 @@ final class FernletStore {
         proximityTrustVault.revoke(signingPublicKey: signingPublicKey)
         forgetProximityFriendCaches(signingPublicKey: signingPublicKey)
         presenceManager.refreshRoster()
-        recipeShareManager.refreshNameDisclosure()   // SEC-L29: the friend tags follow the vault too
+        refreshShareNameDisclosure()   // SEC-L29: the friend tags follow the vault too
     }
 
     func isRevokedProximitySigningKey(_ publicKey: Data) -> Bool {
@@ -2899,7 +2903,7 @@ final class FernletStore {
         // Pairwise-DH tags mean a blocked friend's tag disappears from our broadcast (and their
         // ads stop matching) at the next roster rebuild — do that rebuild NOW.
         presenceManager.refreshRoster()
-        recipeShareManager.refreshNameDisclosure()   // SEC-L29: the friend tags follow the vault too
+        refreshShareNameDisclosure()   // SEC-L29: the friend tags follow the vault too
         snapshotSaveCoordinator.schedule()
         askHangoutToRemoveBlockedPerson(signingPublicKey: signingPublicKey)
         // Someone you live with is blocked in the household too, on all of their devices (step 2c).
@@ -2909,7 +2913,7 @@ final class FernletStore {
     func unblockProximityPeer(signingPublicKey: Data) {
         proximityTrustVault.unblock(signingPublicKey: signingPublicKey)
         presenceManager.refreshRoster()
-        recipeShareManager.refreshNameDisclosure()   // SEC-L29: the friend tags follow the vault too
+        refreshShareNameDisclosure()   // SEC-L29: the friend tags follow the vault too
         snapshotSaveCoordinator.schedule()
         // The household follows: unblocked there once none of their devices is blocked here.
         householdPeerBlockChanged(signingPublicKey: signingPublicKey)
@@ -2927,7 +2931,7 @@ final class FernletStore {
         proximityTrustVault.report(signingPublicKey: signingPublicKey, reason: reason.rawValue, blockAlso: true)
         forgetProximityFriendCaches(signingPublicKey: signingPublicKey)
         presenceManager.refreshRoster()
-        recipeShareManager.refreshNameDisclosure()   // SEC-L29: the friend tags follow the vault too
+        refreshShareNameDisclosure()   // SEC-L29: the friend tags follow the vault too
         snapshotSaveCoordinator.schedule()
         askHangoutToRemoveBlockedPerson(signingPublicKey: signingPublicKey)
         // A report blocks: in the household too ("Reporting Sam blocks them, in Maple Street too").
@@ -2971,7 +2975,7 @@ final class FernletStore {
             proximityTrustVault.report(signingPublicKey: sellerKey, reason: reason.rawValue, blockAlso: true)
             forgetProximityFriendCaches(signingPublicKey: sellerKey)
             presenceManager.refreshRoster()
-            recipeShareManager.refreshNameDisclosure()   // SEC-L29: the friend tags follow the vault too
+            refreshShareNameDisclosure()   // SEC-L29: the friend tags follow the vault too
         }
         reconcileModerationBans()
         snapshotSaveCoordinator.schedule()
@@ -4041,7 +4045,7 @@ final class FernletStore {
     /// reads its text back in `exercises`, not `notes`. Left as-is rather than guessed at.
     static func reconstructPlannedWorkout(from workout: Workout, plannedID: UUID) -> PlannedWorkout {
         let source: WorkoutPlanSource =
-            workout.notes == WorkoutPlanSource.coach.completionNote ? .coach : .user
+            WorkoutPlanSource.allCases.first { $0.completionNote == workout.notes } ?? .user
         return PlannedWorkout(
             id: plannedID,
             name: workout.name,
@@ -8287,7 +8291,7 @@ final class FernletStore {
         // friend's trust vault. Wiping deliberately breaks every trust relationship (friends
         // re-friend in person; same semantics as bitchat's panic wipe) and takes the backup-escrow
         // rows under the same keychain service with it — their sealed backups were already deleted
-        // in step 2, so the keys are orphans. All three live IdentityService caches are wiped so RAM
+        // in step 2, so the keys are orphans. All four live IdentityService caches are wiped so RAM
         // matches the keychain until relaunch. The recipe radio's friend tags derive under the
         // presence manager's instance (`recipeNameDisclosureInputs()`), so its wipe covers them too.
         do {
@@ -8300,6 +8304,14 @@ final class FernletStore {
             try recipeShareManager.wipeIdentityForDeleteAll()
         } catch {
             outcome.incompleteStores.append("your nearby-friends identity")
+        }
+        // On its own: it also drops the workouts waiting for review, which a failure above must not keep.
+        do {
+            try workoutShareManager.wipeIdentityForDeleteAll()
+        } catch {
+            if !outcome.incompleteStores.contains("your nearby-friends identity") {
+                outcome.incompleteStores.append("your nearby-friends identity")
+            }
         }
         // The identity this wipe just rotated is the SENDER key a duress recovery blob is sealed
         // under (`FernletLockService` keeps `com.fernlet.lock` through a delete-all by design, so the

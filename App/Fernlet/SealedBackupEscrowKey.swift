@@ -608,8 +608,9 @@ final class SealedBackupEscrowKey: IdentityProvisioningParticipant {
 
 extension IdentityService {
 
-    /// Fernlet's device identity: `ProximityNamespace.fernlet`'s, on `keychainService` (`nil`, every
-    /// shipping path, for `.fernlet`'s identity service, `com.fernlet.identity`), carrying a fresh
+    /// Fernlet's device identity: `namespace`'s, `ProximityNamespace.fernlet` on every path but the
+    /// workout lane's, on `keychainService` (`nil`, every shipping path, for the namespace's identity
+    /// service, `com.fernlet.identity` in both), carrying a fresh
     /// ``SealedBackupEscrowKey`` as its provisioning participant.
     ///
     /// The one factory every identity the app builds goes through (`FernletStore`'s
@@ -621,10 +622,15 @@ extension IdentityService {
     /// `ProximitySourceWallTests.proximityKitBuildsNoIdentityOfItsOwn` holds its code to none: its host
     /// door, with no default of its own, leaves the app to answer.
     ///
-    /// - Parameter keychainService: The service holding the identity's rows, or `nil` for Fernlet's.
+    /// - Parameters:
+    ///   - namespace: Fernlet's, or the workout lane's copy of it (`forWorkoutShares()`), which has the
+    ///     same keychain rows, so both are this device's one identity.
+    ///   - keychainService: The service holding the identity's rows, or `nil` for Fernlet's.
     /// - Returns: An identity that reads and writes nothing until it is provisioned.
-    static func fernletApp(keychainService: String? = nil) -> IdentityService {
-        IdentityService(namespace: .fernlet, keychainService: keychainService,
+    static func fernletApp(
+        namespace: ProximityNamespace = .fernlet, keychainService: String? = nil
+    ) -> IdentityService {
+        IdentityService(namespace: namespace, keychainService: keychainService,
                         provisioningParticipant: SealedBackupEscrowKey())
     }
 

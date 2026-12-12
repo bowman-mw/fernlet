@@ -179,7 +179,7 @@ extension SettingsSearchSynonyms {
         "Nearby hearts": ["corazones con amigos cerca", "corazones", "corazón", "enviar corazón", "amigos"],
         "Deliver hearts when apart": ["entregar corazones después", "corazones", "lejos", "separados", "entregar",
                                       "después"],
-        "Nearby recipe shares": ["compartir recetas en persona", "compartir recetas", "recetas", "recetas cerca",
+        "Nearby recipe shares": ["compartir entrenamientos", "compartir recetas en persona", "compartir recetas", "recetas", "recetas cerca",
                                  "amigos"],
         "Show my name to everyone": ["mostrar mi nombre a todos", "nombre", "mi nombre", "mostrar nombre", "todos",
                                      "desconocidos", "privacidad"],

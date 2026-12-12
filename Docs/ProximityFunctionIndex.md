@@ -572,6 +572,7 @@ each coordinator audit in it, converted into a `TrainerAuditEvent`.
 | Function | What It Does |
 | --- | --- |
 | `ProximityPairProfile.recipeShare(in:)` | Fernlet's recipe profile under a namespace: its recipe-share radio row (`_fernlet-recipe2._udp` / `fernlet-recipe-v1` under `.fernlet`), the TXT mode `recipe` and the audit area `recipeShare`, read off the host's own namespace. `FernletFeatureGoldenTests` 31f pins it. |
+| `ProximityPairProfile.workoutShare(in:)` / `ProximityNamespace.forWorkoutShares()` | The workout lane's profile (2026-12-12): TXT mode `workout`, audit area `workoutShare`, on a row of its own (`_fernlet-workout._udp` / `fernlet-workout-v1`), and the namespace that holds that row, Fernlet's in everything else. |
 
 ### Tap to connect (World Friends, 2026-10-31)
 
@@ -1445,6 +1446,15 @@ run. Its own state is the diagnostics ring and the inbound queue.
 | `recordDiagnostic(_:)` | Appends a capped diagnostic line: a rendered event, or one of the receive handler's four lines. |
 | `sendState` | The public status line the share sheet shows: the session's typed `status` rendered by `sendState(for:)`. |
 | `sendState(for:)` / `statusMessage(for:)` / `diagnostic(for:)` | The renderer, at the foot of the file: where the pair session's typed status and events become English (the status line and the diagnostics the session's events add; the receive handler's four diagnostics are its own literals), the frozen sentences the share sheet renders as written. Exhaustive switches with no `default`, so a new `ProximityPairSession.Status.Failure` or `Event` case is a build error until it has its sentence. `FernletFeatureGoldenTests` 31e renders every case with distinct arguments against its frozen sentence and finds none of the forty templates in ProximityKit; 31b and 31d read them in order on each path. |
+
+### `FernletSocial/RecipeSharing/ProximityShareLane.swift`
+
+| Function | What It Does |
+| --- | --- |
+| `init(workoutsFor:makeIdentity:acceptsWorkoutPacket:)` (in the manager's file) | The manager on the workout lane, over a `WorkoutShareLaneHost` it keeps alive. |
+| `sendWorkoutShare(_:title:exerciseCount:to:)` | Hands the session `fernlet.workout.share.v1`, the signed summary `Workout share` over the exercise count, and the payload. Nothing on the recipe lane. |
+| `receiveWorkout(_:plaintext:from:)` | The workout lane's inbound rules: size gate, format, version, the app's packet check, then `admitSender(of:from:waiting:)`, which both lanes share. |
+| `sendState(for:lane:)` / `diagnostic(for:lane:)` | The renderer with the workout's own sentences where the recipe's name a recipe. |
 
 ### `FernletSocial/Wire/RecipeSharePayloads.swift`
 

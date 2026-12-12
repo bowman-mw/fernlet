@@ -138,6 +138,8 @@ struct ContentView: View {
     /// 2026-11-30). The review ends at the person's decision (``endSharedRecipeReview(_:)``), and no
     /// other root sheet takes its place while it is open.
     @State private var sharedRecipeReview: SharedRecipeInboxRecord?
+    /// The nearby workout whose review is on screen (``WorkoutShareReviewHost``).
+    @State private var shownWorkoutShareID: UUID?
     /// The id of the share in review, kept past the sheet's close (which clears the item above) so the
     /// close can still end a review nothing else ended.
     @State private var reviewedSharedRecipeID: UUID?
@@ -329,7 +331,7 @@ struct ContentView: View {
                     .presentationBackgroundInteraction(.enabled)
                     .worldDesignLanguage()
             }
-            .sheet(item: pendingRecipeShareBinding, onDismiss: presentWaitingSharedRecipe) { share in
+            .sheet(item: pendingRecipeShareBinding, onDismiss: presentWhatWaitedBehindAReview) { share in
                 ProximityRecipeShareReviewSheet(
                     share: share,
                     store: store,
@@ -338,6 +340,10 @@ struct ContentView: View {
                 .fernletSheet()
                 .worldDesignLanguage()
             }
+            .modifier(WorkoutShareReviewHost(
+                store: store, isHeldBack: isWorkoutShareHeldBack,
+                shownShareID: $shownWorkoutShareID, onDismiss: presentWhatWaitedBehindAReview
+            ))
             // FLOW-15: the toast's "Adjust" action — the same correction sheet the meal row's
             // Adjust opens, presented from the root because the toast outlives the logging sheet.
             .sheet(item: $adjustingLoggedMeal, onDismiss: presentWaitingSharedRecipe) { meal in
@@ -356,10 +362,8 @@ struct ContentView: View {
                 onDismiss: handleSharedRecipeReviewDismiss)
             .task(id: shareWaitsForCover) { await recheckSharedRecipeWhileCovered() }
             .sheet(item: $messagesWorkoutPlanImport, onDismiss: handleMessagesRecipeImportDismiss) { record in
-                MessagesWorkoutPlanImportReviewSheet(record: record, inbox: messagesImportGateway) {
-                    messagesWorkoutPlanImport = nil
-                }
-                .fernletSheetChrome(anchor: "sheet.messagesWorkoutPlanImport", detents: [.medium, .large])
+                messagesWorkoutReview(record)
+                    .fernletSheetChrome(anchor: "sheet.messagesWorkoutPlanImport", detents: [.medium, .large])
             }
             .fernletPrompt("Couldn't open Messages item", isPresented: messagesRecipeImportErrorBinding, tone: .problem) {
                 FernletPromptButton("OK", role: .cancel) { messagesRecipeImportError = nil }
@@ -398,6 +402,20 @@ struct ContentView: View {
     /// nothing for a review opened from a file.
     private var messagesImportGateway: FernletMessagesRecipeInboxCoordinator {
         messagesImportIsOpenedFile ? .openedFile : messagesRecipeInbox
+    }
+
+    /// The review for a workout card or an opened `.fernletplan`: the friend's for a workout someone
+    /// shared, the plan's for a trainer's.
+    @ViewBuilder private func messagesWorkoutReview(_ record: FernletMessagesWorkoutInboxRecord) -> some View {
+        let inbox = messagesImportGateway
+        if record.packet.sharedWorkout != nil {
+            FriendWorkoutReviewSheet(
+                packet: record.packet, suggestedDayKey: record.suggestedStartDayKey, senderName: nil, store: store,
+                onAdded: { inbox.consumeWorkout(id: record.id) }, onClosed: { messagesWorkoutPlanImport = nil }
+            )
+        } else {
+            MessagesWorkoutPlanImportReviewSheet(record: record, inbox: inbox) { messagesWorkoutPlanImport = nil }
+        }
     }
 
     private var messagesRecipeImportErrorBinding: Binding<Bool> {
@@ -839,9 +857,10 @@ struct ContentView: View {
         // dropped; `handleActiveSheetDismiss` re-consumes it once the covering sheet closes. An open
         // shared-recipe review counts (2026-12-03): a widget link, a notification tap or Siri used to
         // put its sheet in the review's place, and the draft went without a question. Its own close
-        // re-consumes the request (`handleSharedRecipeReviewDismiss`).
+        // re-consumes the request (`handleSharedRecipeReviewDismiss`). A nearby workout's review holds
+        // edits too (2026-12-12), and its close re-consumes it the same way.
         guard activeSheet == nil, messagesRecipeImport == nil, messagesWorkoutPlanImport == nil,
-              sharedRecipeReview == nil else { return }
+              sharedRecipeReview == nil, shownWorkoutShareID == nil else { return }
         // A foreground App Intent (#6, e.g. "Log a meal in Fernlet") records which sheet it wants; honor
         // it before the notification path so a Siri/Shortcuts open lands on the right screen.
         if let target = PendingIntentSheet.consume() {
@@ -933,12 +952,27 @@ struct ContentView: View {
         )
     }
 
+    /// Whether a nearby recipe waits for a review that could lose a draft to it: the shared recipe's,
+    /// or a Messages card's or opened file's (2026-12-12, when a workout's became editable).
+    private var isRecipeShareHeldBack: Bool {
+        activeSheet != nil || sharedRecipeReview != nil || messagesRecipeImport != nil || messagesWorkoutPlanImport != nil
+    }
+
+    /// Whether a nearby workout waits. One already on screen yields only to what a recipe yields to;
+    /// one that is not waits for the meal correction and the inspector too.
+    private var isWorkoutShareHeldBack: Bool {
+        if isRecipeShareHeldBack { return true }
+        return shownWorkoutShareID == nil && (adjustingLoggedMeal != nil || store.showConnectionInspector)
+    }
+
     private var pendingRecipeShareBinding: Binding<PendingProximityRecipeShare?> {
         Binding(
             // Held back while a shared-recipe review is open too (2026-12-03): a nearby share arriving
             // then took the review's place, and its draft went without a question.
+            // And while a nearby workout's review is open, for the same reason.
             get: {
-                activeSheet == nil && sharedRecipeReview == nil ? store.recipeShareManager.pendingRecipeShares.first : nil
+                guard shownWorkoutShareID == nil else { return nil }
+                return isRecipeShareHeldBack ? nil : store.recipeShareManager.pendingRecipeShares.first
             },
             set: { newValue in
                 // Only a genuine user dismissal discards the incoming share. SwiftUI ALSO writes nil
@@ -948,19 +982,23 @@ struct ContentView: View {
                 // any other sheet happened to open; the share sheet then re-opened to nothing. Gating
                 // on `activeSheet == nil` keeps the share queued through the suppression and lets it
                 // re-present once the other sheet closes.
-                guard newValue == nil, activeSheet == nil, sharedRecipeReview == nil,
+                guard newValue == nil, !isRecipeShareHeldBack, shownWorkoutShareID == nil,
                       let first = store.recipeShareManager.pendingRecipeShares.first else { return }
                 store.recipeShareManager.dismissRecipeShare(first)
             }
         )
     }
 
-    /// The connection inspector's sheet, held back while a shared-recipe review is open (2026-12-03):
-    /// presented then, it took the review's place and the draft went without a question. The request
+    /// The connection inspector's sheet, held back while a shared-recipe review is open (2026-12-03), or
+    /// a workout's (2026-12-12): presented then, it took the review's place and the draft went without a
+    /// question. The request
     /// stays set, so the inspector opens once the review has closed.
     private var connectionInspectorBinding: Binding<Bool> {
         Binding(
-            get: { store.showConnectionInspector && sharedRecipeReview == nil },
+            get: {
+                store.showConnectionInspector && sharedRecipeReview == nil
+                    && shownWorkoutShareID == nil && messagesWorkoutPlanImport == nil
+            },
             set: { store.showConnectionInspector = $0 }
         )
     }
@@ -1090,7 +1128,7 @@ struct ContentView: View {
 
     /// True while any ROOT-presented sheet is covering the tab pages: the `activeSheet` router
     /// (Settings, Trends, First Aid, the logging sheets, …), the connection inspector, an
-    /// incoming recipe-share review, the toast's meal-correction slot, or the session-end keep-as-friends
+    /// incoming recipe-share or workout-share review, the toast's meal-correction slot, or the session-end keep-as-friends
     /// prompt (``KeepFriendsPromptHost``). Composed into the
     /// Private hub's capture-friction `isFrontmost` — the hub stays alive beneath a root sheet,
     /// so a screenshot taken while an unprotected sheet covers the Personal tab must not spend
@@ -1108,6 +1146,7 @@ struct ContentView: View {
         activeSheet != nil
             || store.showConnectionInspector
             || store.recipeShareManager.pendingRecipeShares.first != nil
+            || store.workoutShareManager.pendingWorkoutShares.first != nil
             || adjustingLoggedMeal != nil
             || messagesRecipeImport != nil
             || messagesWorkoutPlanImport != nil
@@ -2495,6 +2534,12 @@ struct ContentView: View {
                 endSharedRecipeReview(finished)
             }
         }
+        presentWhatWaitedBehindAReview()
+    }
+
+    /// Asks for whatever a review kept waiting: a widget, Siri or notification request, a Messages card
+    /// or opened file, then the next shared recipe.
+    private func presentWhatWaitedBehindAReview() {
         consumePendingNotificationSheet()
         consumePendingMessagesRecipeImport()
         presentWaitingSharedRecipe()

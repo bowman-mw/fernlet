@@ -110,8 +110,8 @@ struct MeshP10ImportWallAcceptanceTests {
         let appDeclared = spellings.filter(\.isAppDeclaration)
         #expect(appDeclared.count >= BackgroundRefreshBoundaryTests.measuredAppDeclarationCount,
                 "and the app-declared needles, each of which is proved to still name a declaration")
-        #expect(BackgroundRefreshBoundaryTests.measuredRadioVerbCount == 10,
-                "the ten radio verbs copied from the retirement wall, as a value")
+        #expect(BackgroundRefreshBoundaryTests.measuredRadioVerbCount == 12,
+                "the twelve radio verbs copied from the retirement wall, as a value")
 
         let tokens = Set(spellings.map(\.token))
         // R2: bounded by the five prohibitions §17.2 names.
