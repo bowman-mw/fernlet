@@ -18,6 +18,13 @@ public nonisolated struct HouseholdVersionOffer: Equatable, Sendable {
     /// What changed, lines first, in the original's order. Empty when what changed is nothing a line says (a version
     /// from before its lines were kept): the card then says only that it changed.
     public let changes: [HouseholdOriginalChange]
+
+    /// Makes one from its parts.
+    public init(bookID: UUID, original: HouseholdRecipeKey, changes: [HouseholdOriginalChange]) {
+        self.bookID = bookID
+        self.original = original
+        self.changes = changes
+    }
 }
 
 extension HouseholdRecipeDesk {
@@ -72,11 +79,11 @@ extension HouseholdRecipeDesk {
     // MARK: - Versions
 
     /// "My version" of somebody else's recipe: a recipe of the person's own, the way a fork is, with its own id and
-    /// everything copied, and the link to the first recipe. Versions of versions point at the same first one. A web
+    /// everything copied but the photo, and the link to the first recipe. Versions of versions point at the same first one. A web
     /// recipe's lines come as amounts where they can be read (``readPage``).
     public func version(of key: HouseholdRecipeKey) -> (copy: HouseholdBookCopy, link: HouseholdVersionLink)? {
         guard let shared = shelf.recipes[key], let content = readable(key), let link = newLink(to: key) else { return nil }
-        return (HouseholdRecipeCopies.copy(content, ids: .fresh(content), photoDigest: shared.photoDigest, isTheirs: !shared.isMine, now: now()), link)
+        return (HouseholdRecipeCopies.copy(content, ids: .fresh(content), photoDigest: nil, isTheirs: !shared.isMine, now: now()), link)
     }
 
     /// What the version editor opens with: somebody else's recipe with its foods, its lines as amounts. Nothing is made

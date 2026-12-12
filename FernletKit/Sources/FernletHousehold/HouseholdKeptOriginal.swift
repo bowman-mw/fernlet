@@ -28,6 +28,18 @@ public nonisolated struct HouseholdKeptLine: Codable, Equatable, Sendable {
         case name = "n", quantity = "q", unit = "u", food = "f"
     }
 
+    /// A line as an editor holds it, to compare with a kept one.
+    public init(name: String, quantity: Double? = nil, unit: String? = nil) {
+        self.init(name: name, quantity: quantity, unit: unit, food: nil)
+    }
+
+    init(name: String, quantity: Double?, unit: String?, food: String?) {
+        self.name = name
+        self.quantity = quantity
+        self.unit = unit
+        self.food = food
+    }
+
     /// What makes two lines the same ingredient: the words, whatever the case.
     var sameAs: String { name.trimmingCharacters(in: .whitespacesAndNewlines).lowercased().precomposedStringWithCanonicalMapping }
 
@@ -99,6 +111,13 @@ public nonisolated struct HouseholdKeptOriginal: Codable, Equatable, Sendable {
     }
 }
 
+extension HouseholdKeptOriginal {
+    /// What each of `lines`, a version being edited, is beside this ("Was kidney beans", "New in yours").
+    public func marks(_ lines: [HouseholdKeptLine]) -> [HouseholdVersionLineMark] {
+        HouseholdOriginalComparison.marks(lines, beside: self)
+    }
+}
+
 // MARK: - What changed
 
 /// One thing the original changed since the version was made from it or last looked at.
@@ -130,6 +149,13 @@ public nonisolated struct HouseholdOriginalChange: Equatable, Sendable {
     public let comesAlong: Bool
     /// For a line the person replaced: what the version has in its place ("You use black beans, so yours stays").
     public let yours: String?
+
+    /// Makes one from its parts.
+    public init(kind: Kind, comesAlong: Bool, yours: String? = nil) {
+        self.kind = kind
+        self.comesAlong = comesAlong
+        self.yours = yours
+    }
 }
 
 /// What a line of a version is, beside the original's ("Was kidney beans", "New in yours").

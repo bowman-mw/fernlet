@@ -37,6 +37,14 @@ public nonisolated struct HouseholdRecipeQuestion: Equatable, Sendable, Identifi
 
     /// Which answer answers it: the same on each of the person's devices.
     public var id: HouseholdItemID { HouseholdRecipeAnswer.item(for: self) }
+
+    /// Makes one from its parts.
+    public init(item: HouseholdItemID, bookID: UUID, name: String, kind: Kind) {
+        self.item = item
+        self.bookID = bookID
+        self.name = name
+        self.kind = kind
+    }
 }
 
 /// What the person answered.

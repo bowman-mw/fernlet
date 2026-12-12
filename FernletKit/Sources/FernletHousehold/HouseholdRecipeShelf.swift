@@ -80,8 +80,13 @@ public nonisolated struct HouseholdRecipeShelf: Equatable, Sendable {
     public var firstAuthors: [HouseholdItemID: HouseholdMemberID] = [:]
     /// This person's own rows, the removed ones among them.
     public var own: [HouseholdItemID: HouseholdOwnRecipeRow] = [:]
-    /// How many recipes a newer Fernlet wrote that this one keeps and can't show ("Update Fernlet to see this").
-    public var unreadableCount = 0
+    /// Who wrote each recipe a newer Fernlet saved, which this one keeps and can't show ("Update Fernlet to see this"),
+    /// in row order.
+    public var unreadable: [HouseholdMemberID] = []
+    /// How many there are.
+    public var unreadableCount: Int { unreadable.count }
+    /// Whom the person blocked: nothing of theirs shows, and a version made from one of theirs shows no link.
+    public var blocked: Set<HouseholdMemberID> = []
 
     /// No household.
     public init() {}
@@ -101,7 +106,7 @@ public nonisolated struct HouseholdRecipeShelf: Equatable, Sendable {
             if known[visible.row.digest] == nil { rowsRead += 1 }
             guard visible.isReadable, let recipe = Self.recipe(visible.row, name: visible.name, left: visible.authorHasLeft,
                                                                me: replica.me, known: known) else {
-                unreadableCount += 1
+                if let author = visible.row.author { unreadable.append(author) }
                 continue
             }
             recipes[recipe.key] = recipe
@@ -128,6 +133,7 @@ public nonisolated struct HouseholdRecipeShelf: Equatable, Sendable {
         currentMembers = Set(replica.roster.view.currentMembers)
         hasAnotherOwnDevice = replica.roster.view.currentDevices(of: replica.me).count > 1
         isSettled = replica.status == .active && !replica.wasJustSharedAgain(now: now)
+        blocked = replica.blocked
     }
 
     /// Reads this person's own rows, and nobody else's: for an act made before the shelf was read.

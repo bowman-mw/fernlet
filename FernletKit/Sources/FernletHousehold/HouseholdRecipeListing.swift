@@ -19,6 +19,14 @@ public nonisolated struct HouseholdAddedBy: Hashable, Sendable {
     public let isMe: Bool
     /// Whether they no longer live there: the recipe stays, with their name.
     public let hasLeft: Bool
+
+    /// Makes one from its parts.
+    public init(member: HouseholdMemberID, name: String? = nil, isMe: Bool, hasLeft: Bool) {
+        self.member = member
+        self.name = name
+        self.isMe = isMe
+        self.hasLeft = hasLeft
+    }
 }
 
 /// A recipe of the household, for a tile or the recipe page.
@@ -35,8 +43,8 @@ public nonisolated struct HouseholdRecipeEntry: Equatable, Sendable, Identifiabl
     public let nameIsScreened: Bool
     /// The tag.
     public let addedBy: HouseholdAddedBy
-    /// "Version of": the first recipe's name and whose it is; `nil` for a recipe that is no version, and the name
-    /// `nil` when the first one is no longer there.
+    /// "Version of": the first recipe's name and whose it is; `nil` for a recipe that is no version, and for one made from
+    /// a recipe of somebody the person blocked.
     public let versionOf: HouseholdOriginal?
     /// Whether Edit is offered. For everyone else Edit becomes My version.
     public let mayEdit: Bool
@@ -44,16 +52,41 @@ public nonisolated struct HouseholdRecipeEntry: Equatable, Sendable, Identifiabl
     public let isInTheBook: Bool
     /// Whether anyone here may remove it for everyone: only once its author has gone.
     public let mayRemoveForEveryone: Bool
+
+    /// Makes one from its parts.
+    public init(key: HouseholdRecipeKey, recipeID: UUID, name: String, nameIsScreened: Bool, addedBy:
+                HouseholdAddedBy, versionOf: HouseholdOriginal? = nil, mayEdit: Bool, isInTheBook: Bool,
+                mayRemoveForEveryone: Bool) {
+        self.key = key
+        self.recipeID = recipeID
+        self.name = name
+        self.nameIsScreened = nameIsScreened
+        self.addedBy = addedBy
+        self.versionOf = versionOf
+        self.mayEdit = mayEdit
+        self.isInTheBook = isInTheBook
+        self.mayRemoveForEveryone = mayRemoveForEveryone
+    }
 }
 
 /// The first recipe a version came from.
 public nonisolated struct HouseholdOriginal: Equatable, Sendable {
     /// Whose, and which.
     public let key: HouseholdRecipeKey
-    /// Its name, while it is there.
+    /// Its name: as it is now, else as it was when the version was made or last looked at.
     public let name: String?
     /// Who put it in.
     public let addedBy: HouseholdAddedBy
+    /// Whether it is still in the household: "The original isn't shared anymore" otherwise.
+    public let isThere: Bool
+
+    /// Makes one from its parts.
+    public init(key: HouseholdRecipeKey, name: String? = nil, addedBy: HouseholdAddedBy, isThere: Bool) {
+        self.key = key
+        self.name = name
+        self.addedBy = addedBy
+        self.isThere = isThere
+    }
 }
 
 /// Where one of the person's own recipes stands in the household.
@@ -76,6 +109,9 @@ public nonisolated struct HouseholdOwnRecipeStanding: Equatable, Sendable {
     public var versionOf: HouseholdOriginal?
     /// What to ask on its page.
     public var question: HouseholdRecipeQuestion?
+
+    /// One that is just the person's.
+    public init() {}
 }
 
 /// Why what is this person's waits on this device.
@@ -102,6 +138,13 @@ public nonisolated struct HouseholdCameIn: Equatable, Sendable, Identifiable {
     public let name: String
     /// Whether it started in the household: the line then says so, with Keep it just mine.
     public let isShared: Bool
+
+    /// Makes one from its parts.
+    public init(id: UUID, name: String, isShared: Bool) {
+        self.id = id
+        self.name = name
+        self.isShared = isShared
+    }
 }
 
 /// A recipe of the book or of the household, for the Food panel's three newest.
@@ -114,6 +157,14 @@ public nonisolated struct HouseholdNewestRecipe: Equatable, Sendable, Identifiab
     public let addedBy: HouseholdAddedBy?
     /// When it was made.
     public let madeAt: Date
+
+    /// Makes one from its parts.
+    public init(id: UUID, name: String, addedBy: HouseholdAddedBy? = nil, madeAt: Date) {
+        self.id = id
+        self.name = name
+        self.addedBy = addedBy
+        self.madeAt = madeAt
+    }
 }
 
 /// The copies made from one household, as one group of the book ("From Maple Street"): on the device that made them, each
@@ -139,6 +190,8 @@ public nonisolated struct HouseholdCopyGroup: Codable, Equatable, Sendable {
     public var madeAt: Date
     /// The copies.
     public var copies: [Copy]
+    /// Whether the line that says they are in the book was closed.
+    public var isRead: Bool?
 
     /// Makes a group.
     public init(household: String?, madeAt: Date, copies: [Copy]) {
@@ -156,6 +209,13 @@ public nonisolated struct HouseholdPutInCandidate: Equatable, Sendable, Identifi
     public let name: String
     /// Whether it is a saved web recipe.
     public let isSavedWebRecipe: Bool
+
+    /// Makes one from its parts.
+    public init(id: UUID, name: String, isSavedWebRecipe: Bool) {
+        self.id = id
+        self.name = name
+        self.isSavedWebRecipe = isSavedWebRecipe
+    }
 }
 
 /// Everything the recipe screens read of the household.
@@ -186,8 +246,13 @@ public nonisolated struct HouseholdRecipeListing: Equatable, Sendable {
     public var recipesPutIn = 0, versionsPutIn = 0
     /// The copies kept from households, newest first. The app fills it: they outlive the household.
     public var copyGroups: [HouseholdCopyGroup] = []
-    /// How many recipes need a newer Fernlet to be seen.
-    public var unreadableCount = 0
+    /// The person holding this device, as their own tag says them; `nil` with no household.
+    public var me: HouseholdAddedBy?
+    /// Who wrote each recipe that needs a newer Fernlet to be seen.
+    public var unreadable: [HouseholdAddedBy] = []
+    /// With recipes switched off here: the own recipes the household holds, by their ids in the book. Deleting one here
+    /// leaves it there, and the question says so.
+    public var sharedWhileOff: Set<UUID> = []
 
     /// No household.
     public init() {}
@@ -202,6 +267,12 @@ public nonisolated struct HouseholdRecipePerson: Equatable, Sendable, Identifiab
 
     /// The person's id.
     public var id: HouseholdMemberID { addedBy.member }
+
+    /// Makes one from its parts.
+    public init(addedBy: HouseholdAddedBy, count: Int) {
+        self.addedBy = addedBy
+        self.count = count
+    }
 }
 
 extension HouseholdRecipeDesk {
@@ -211,12 +282,16 @@ extension HouseholdRecipeDesk {
         var out = HouseholdRecipeListing()
         guard shelf.isIn, shelf.isRead, let book, let resolver else { return out }
         out.isOn = shelf.isOn
+        out.me = shelf.me.map { addedBy($0, names: names) }
         out.isSwitchedOffHere = !shelf.isOn
         out.newRecipesStartShared = shelf.isOn && newRecipesStartShared
-        guard shelf.isOn else { return out }
+        guard shelf.isOn else {
+            out.sharedWhileOff = Set(shelf.ownLive.map(\.bookID).filter { book.ownRecipe($0) != nil })
+            return out
+        }
         out.entries = shelf.recipes.values.map { entry($0, names: names, book: book) }.sorted(by: Self.byName)
         out.people = people(names: names)
-        out.unreadableCount = shelf.unreadableCount
+        out.unreadable = shelf.unreadable.map { addedBy($0, names: names) }
         out.goneFromTheBook = questions.filter { question in
             if case .goneFromTheBook = question.kind { return true }
             return false
@@ -252,7 +327,7 @@ extension HouseholdRecipeDesk {
         out.needsUpdate = outcomes[item] == .needsUpdate || (out.isShared && shelf.own[item]?.recipe?.isFromANewerFernlet == true)
         out.isTooLarge = outcomes[item] == .tooLarge
         out.originalChanged = offer(ofBook: id)
-        out.versionOf = link(ofBook: id)?.original.map { original($0, names: names) }
+        out.versionOf = link(ofBook: id).flatMap { link in link.original.flatMap { original($0, kept: link.kept, names: names) } }
         out.question = questions.first { $0.bookID == id }
         return out
     }
@@ -283,13 +358,16 @@ extension HouseholdRecipeDesk {
         HouseholdRecipeEntry(
             key: shared.key, recipeID: shared.recipeID, name: shared.content.recipe.name,
             nameIsScreened: !shared.isMine && ItemNameModeration.containsBlockedTerm(shared.content.recipe.name),
-            addedBy: addedBy(shared.key.author, names: names), versionOf: shared.body.original.map { original($0, names: names) },
+            addedBy: addedBy(shared.key.author, names: names), versionOf: shared.body.original.flatMap { original($0, kept: shared.body.kept, names: names) },
             mayEdit: shared.isMine && !shared.isFromANewerFernlet,
             isInTheBook: shared.isMine && book.ownRecipe(shared.bookID) != nil, mayRemoveForEveryone: shared.authorHasLeft)
     }
 
-    private func original(_ key: HouseholdRecipeKey, names: [HouseholdMemberID: String]) -> HouseholdOriginal {
-        HouseholdOriginal(key: key, name: shelf.recipes[key]?.content.recipe.name, addedBy: addedBy(key.author, names: names))
+    private func original(_ key: HouseholdRecipeKey, kept: HouseholdKeptOriginal?,
+                          names: [HouseholdMemberID: String]) -> HouseholdOriginal? {
+        guard !shelf.blocked.contains(key.author) else { return nil }
+        let now = shelf.recipes[key]?.content.recipe.name
+        return HouseholdOriginal(key: key, name: now ?? kept?.name, addedBy: addedBy(key.author, names: names), isThere: now != nil)
     }
 
     private func addedBy(_ member: HouseholdMemberID, names: [HouseholdMemberID: String]) -> HouseholdAddedBy {

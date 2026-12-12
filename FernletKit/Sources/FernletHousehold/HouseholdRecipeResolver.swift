@@ -73,6 +73,18 @@ public nonisolated struct HouseholdResolvedRecipe: Equatable, Sendable {
 
     /// The recipe.
     public var recipe: RecipeDefinition { content.recipe }
+
+    /// Makes one from its parts.
+    public init(place: HouseholdRecipePlace, content: HouseholdRecipeContent, key: HouseholdRecipeKey? = nil,
+                addedBy: HouseholdMemberID? = nil, mayEdit: Bool, isPeerSupplied: Bool, photo: HouseholdRecipePhoto) {
+        self.place = place
+        self.content = content
+        self.key = key
+        self.addedBy = addedBy
+        self.mayEdit = mayEdit
+        self.isPeerSupplied = isPeerSupplied
+        self.photo = photo
+    }
 }
 
 /// Which of an own shared recipe's two copies this device shows.

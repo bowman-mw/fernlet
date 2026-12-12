@@ -36,7 +36,7 @@ import Testing
         let version = try #require(desk.version(of: key))
         #expect(version.copy.recipe.id != key.item.uuid)
         #expect(version.copy.children.map(\.name) == ["Sauce"], "the sauce comes along, as a recipe of her own")
-        #expect(version.copy.photoDigest == HouseholdSealer.photoDigest(Data("pasta".utf8)))
+        #expect(version.copy.photoDigest == nil, "the photo isn't copied")
         kitchen.book("rae").add(version.copy)
         let held = try #require(kitchen.book("rae").ownRecipe(version.copy.recipe.id))
         #expect(macros(held, kitchen.book("rae").foodItems) == macros(try #require(kitchen.book("mike").ownRecipe(key.item.uuid)), kitchen.book("mike").foodItems),
