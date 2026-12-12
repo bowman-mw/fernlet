@@ -15,16 +15,38 @@ import FernletDomainModel
 // MARK: - Photowall seed
 
 /// One prepared tile for the Home photowall strip: caption, polaroid rotation, a themed color
-/// index, and (optionally) a friend-photo id to render.
+/// index, and (optionally) the photo to render.
 ///
-/// Built once per launch by ``LaunchPreparationService`` and stored on `FernletStore.photowallSeeds`;
-/// `HomeView` maps these into `PhotowallTile`s.
+/// Built at launch by ``LaunchPreparationService`` and stored on `FernletStore.photowallSeeds`; a print
+/// with no photo is filled as soon as one arrives (`FernletStore.fillEmptyHomePrints`).
 struct PhotowallSeed: Identifiable {
     let id = UUID()
     let caption: String
     let rotation: Double
     let colorIndex: Int  // 0–3, mapped to themed colors in the view
-    let photoID: UUID?
+    var photo: PhotowallCandidate?
+    var photoID: UUID? { photo?.id }
+
+    /// `seeds` without the photos `isStillThere` no longer finds.
+    static func emptying(_ seeds: [PhotowallSeed], unless isStillThere: (PhotowallCandidate) -> Bool) -> [PhotowallSeed] {
+        seeds.map { seed in
+            guard let photo = seed.photo, !isStillThere(photo) else { return seed }
+            var emptied = seed
+            emptied.photo = nil
+            return emptied
+        }
+    }
+
+    /// `seeds` with `photos` put, in order, where a seed has none.
+    static func filling(_ seeds: [PhotowallSeed], with photos: [PhotowallCandidate]) -> [PhotowallSeed] {
+        var waiting = photos[...]
+        return seeds.map { seed in
+            guard seed.photo == nil, let next = waiting.popFirst() else { return seed }
+            var filled = seed
+            filled.photo = next
+            return filled
+        }
+    }
 }
 
 /// The inputs a ``PhotowallPhotoRanking`` may weigh when ordering candidate friend photos:
@@ -60,10 +82,10 @@ struct PhotowallSelectionContext {
 /// ``FavoriteWeightedPhotowallPhotoRanking`` (the production default, hearted photos weighted up).
 /// ``PhotowallPhotoSelector`` consumes the ranking and layers the freshness/history rules on top.
 protocol PhotowallPhotoRanking {
-    func rankedCandidates(
-        from photos: [FriendPhotoPayload],
+    func rankedCandidates<Photo: Identifiable>(
+        from photos: [Photo],
         context: PhotowallSelectionContext
-    ) -> [FriendPhotoPayload]
+    ) -> [Photo] where Photo.ID == UUID
 }
 
 /// The simplest ``PhotowallPhotoRanking``: a uniform shuffle that ignores the context.
@@ -71,10 +93,10 @@ protocol PhotowallPhotoRanking {
 /// Kept as an injectable baseline for tests and as the behavior favorites-weighting degrades to
 /// when no photo is hearted.
 struct RandomPhotowallPhotoRanking: PhotowallPhotoRanking {
-    func rankedCandidates(
-        from photos: [FriendPhotoPayload],
+    func rankedCandidates<Photo: Identifiable>(
+        from photos: [Photo],
         context: PhotowallSelectionContext
-    ) -> [FriendPhotoPayload] {
+    ) -> [Photo] where Photo.ID == UUID {
         _ = context
         return photos.shuffled()
     }
@@ -133,10 +155,10 @@ struct FavoriteWeightedPhotowallPhotoRanking: PhotowallPhotoRanking {
     /// tester decision: favorites appear meaningfully more, others still show up.
     var favoriteWeight: Double = 3
 
-    func rankedCandidates(
-        from photos: [FriendPhotoPayload],
+    func rankedCandidates<Photo: Identifiable>(
+        from photos: [Photo],
         context: PhotowallSelectionContext
-    ) -> [FriendPhotoPayload] {
+    ) -> [Photo] where Photo.ID == UUID {
         var generator = SystemRandomNumberGenerator()
         let order = WeightedPhotowallOrdering.weightedOrder(
             ids: photos.map(\.id),
@@ -170,14 +192,26 @@ struct PhotowallPhotoSelector {
         self.ranking = ranking
     }
 
-    func selectPhotoIDs(
-        from photos: [FriendPhotoPayload],
+    /// The ids ``selectPhotos(from:count:context:keeping:)`` picks.
+    func selectPhotoIDs<Photo: Identifiable>(
+        from photos: [Photo],
         count: Int,
         context: PhotowallSelectionContext
-    ) -> [UUID] {
+    ) -> [UUID] where Photo.ID == UUID {
+        selectPhotos(from: photos, count: count, context: context).map(\.id)
+    }
+
+    /// Picks up to `count` of `photos`. `keeping` is what the wall already shows, remembered with the new
+    /// picks as this launch's set.
+    func selectPhotos<Photo: Identifiable>(
+        from photos: [Photo],
+        count: Int,
+        context: PhotowallSelectionContext,
+        keeping: [UUID] = []
+    ) -> [Photo] where Photo.ID == UUID {
         guard count > 0 else { return [] }
         let previousIDs = previousPhotoIDs()
-        let uniquePhotos = photos.reduce(into: [FriendPhotoPayload]()) { result, photo in
+        let uniquePhotos = photos.reduce(into: [Photo]()) { result, photo in
             if !result.contains(where: { $0.id == photo.id }) {
                 result.append(photo)
             }
@@ -185,8 +219,8 @@ struct PhotowallPhotoSelector {
         let ranked = ranking.rankedCandidates(from: uniquePhotos, context: context)
         let fresh = ranked.filter { !previousIDs.contains($0.id) }
         let previous = ranked.filter { previousIDs.contains($0.id) }
-        let selected = Array((fresh + previous).prefix(count).map(\.id))
-        defaults.set(selected.map(\.uuidString), forKey: historyKey)
+        let selected = Array((fresh + previous).prefix(count))
+        defaults.set((keeping + selected.map(\.id)).map(\.uuidString), forKey: historyKey)
         return selected
     }
 
@@ -350,24 +384,18 @@ final class LaunchPreparationService {
                    comment: "Home photo wall: a polaroid's handwritten caption when no memory names it. Lower-case, like a scribbled label."),
         ]
         let captions = Array((categories + defaults).prefix(4))
-        let selectedPhotoIDs = photowallPhotoSelector.selectPhotoIDs(
-            from: store.meshFeatures.photos.meshPhotos,
-            count: 4,
-            context: PhotowallSelectionContext(
-                selectedAt: Date(),
-                derivedSignals: store.derivedSignals,
-                recentActivityNames: store.day.workouts.map(\.name),
-                favoriteIDs: store.meshFeatures.photos.allFavoritePhotoIDs
-            )
-        )
+        let candidates = store.photowallCandidates()
+        let selected = photowallPhotoSelector.selectPhotos(
+            from: candidates, count: FernletStore.homePrintCount,
+            context: store.photowallContext(favorites: candidates))
 
         let rotations: [Double] = [-3, 2, -1, 3]
-        return (0..<4).map { i in
+        return (0..<FernletStore.homePrintCount).map { i in
             PhotowallSeed(
                 caption: i < captions.count ? captions[i] : defaults[i % defaults.count],
                 rotation: rotations[i],
                 colorIndex: i,
-                photoID: selectedPhotoIDs.indices.contains(i) ? selectedPhotoIDs[i] : nil
+                photo: selected.indices.contains(i) ? selected[i] : nil
             )
         }
     }

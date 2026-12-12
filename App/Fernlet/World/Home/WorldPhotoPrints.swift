@@ -13,9 +13,10 @@ import UIKit
 /// button that opens the Album, as before. VoiceOver: each print its own button ("Photo from Picnic,
 /// October 12", "Opens it.") inside a group named "Photo wall".
 ///
-/// The prints are today's photo wall (`FernletStore.photowallSeeds`, chosen once per launch from the
-/// friend photos). A print with no photo yet is an empty paper print with a small pixel sprite, as the
-/// approved first-launch design draws it. Friends' photos stay in this strip and never go on the map,
+/// The prints are today's photo wall (`FernletStore.photowallSeeds`): chosen at launch from friends' hangout
+/// photos, this person's own "Just you" photos and road trips (owner, 2026-12-11), and a print with none
+/// takes the first photo to arrive. A print with no photo yet is an empty paper print with a small pixel sprite, as the
+/// approved first-launch design draws it. Wall photos stay in this strip and never go on the map,
 /// with one exception (World-RoadTrip-Spec §1, owner-approved 2026-11-10): a road trip's photos, which
 /// anyone on the trip took and which never come from this wall, sit on each member's map where they were
 /// taken, as their own prints with a car stamp (`RoadTripPhotoMarkerView`). A wall or hangout photo still
@@ -39,6 +40,7 @@ struct WorldPhotoPrints: View {
         case row(compact: Bool)
     }
 
+    @Environment(\.scenePhase) private var scenePhase
     var store: FernletStore
     var arrangement: Arrangement = .grid
     /// Opens a print: its photo in the Album's carousel (a ``FriendsRoute/wallPhoto(_:)``), or the Album
@@ -62,6 +64,8 @@ struct WorldPhotoPrints: View {
 
     var body: some View {
         wall
+            .onAppear { refreshPrints() }
+            .onChange(of: fillKey) { _, _ in refreshPrints() }
             .task(id: LoadKey(photoIDs: seedPhotoIDs, generation: unlockGeneration)) { await loadImages() }
             .onReceive(NotificationCenter.default.publisher(for: UIApplication.protectedDataDidBecomeAvailableNotification)) { _ in
                 if Self.idsToRead(wanted: seedPhotoIDs, cached: Set(images.keys)).isEmpty == false { unlockGeneration &+= 1 }
@@ -106,12 +110,12 @@ struct WorldPhotoPrints: View {
     /// One print as its own button: its photo in the Album's carousel, or the Album for an empty print.
     @ViewBuilder
     private func printButton(at index: Int) -> some View {
-        let photo = payload(at: index)
+        let photo = shownPhoto(at: index)
         Button { onOpen(photo.map { FriendsRoute.wallPhoto($0.id) }) } label: { printTile(at: index) }
             .buttonStyle(.plain)
-            .accessibilityLabel(photo.map { Text(verbatim: Self.spokenTitle(of: $0)) } ?? Text(Self.emptyLabel))
+            .accessibilityLabel(photo.map { Text(verbatim: Self.spokenTitle(name: name(of: $0), on: $0.takenAt)) } ?? Text(Self.emptyLabel))
             .accessibilityHint(Text(photo == nil ? Self.hint : Self.photoHint))
-            .accessibilityInputLabels(photo.map { [Text(verbatim: Self.name(of: $0))] } ?? [Text(Self.shortName)])
+            .accessibilityInputLabels(photo.map { [Text(verbatim: name(of: $0))] } ?? [Text(Self.shortName)])
             .accessibilityIdentifier("world.photoWall.print\(index)")
     }
 
@@ -170,15 +174,43 @@ struct WorldPhotoPrints: View {
 
     /// The four prints' photo ids, in order (nil for a print with no photo).
     private var seedPhotoIDs: [UUID?] {
-        let seeds = store.photowallSeeds
-        return (0..<Self.layout.count).map { seeds.indices.contains($0) ? seeds[$0].photoID : nil }
+        (0..<Self.layout.count).map { store.homePrint(at: $0)?.id }
+    }
+
+    /// Fills the empty prints and drops the photos that are gone, while the photos can be read.
+    private func refreshPrints() {
+        guard UIApplication.shared.isProtectedDataAvailable else { return }
+        store.fillEmptyHomePrints()
+    }
+
+    /// What, when it moves, may bring an empty print a photo or take one away: the friends' wall, the road
+    /// trips' roll, the decoy, an unlock, the app coming back (a "Just you" photo shows after its night), and
+    /// Home coming back from the Album, where one may have been deleted.
+    private var fillKey: [Int] {
+        [store.meshFeatures.photos.meshPhotos.count, store.roadTripPhotos.revision,
+         store.duressSessionActive ? 1 : 0, unlockGeneration, scenePhase == .active ? 1 : 0,
+         store.selectedTab == .home ? 1 : 0]
     }
 
     /// Print `index`'s photo, while the wall still holds it (a deleted or reported photo leaves the
     /// print empty, and it opens the Album).
-    private func payload(at index: Int) -> FriendPhotoPayload? {
-        guard let id = photoID(at: index) else { return nil }
-        return store.meshFeatures.photos.meshPhotos.first { $0.id == id }
+    private func shownPhoto(at index: Int) -> PhotowallCandidate? {
+        guard let photo = store.homePrint(at: index) else { return nil }
+        return photo.source != .friend || payload(of: photo) != nil ? photo : nil
+    }
+
+    /// The friend photo behind a print.
+    private func payload(of photo: PhotowallCandidate) -> FriendPhotoPayload? {
+        store.meshFeatures.photos.meshPhotos.first { $0.id == photo.id }
+    }
+
+    /// The name a print goes by: a friend photo's hangout or sender, "Just you", or "Road trip".
+    private func name(of photo: PhotowallCandidate) -> String {
+        switch photo.source {
+        case .friend: payload(of: photo).map { Self.name(of: $0) } ?? ""
+        case .justYou: String(localized: "Just you", comment: "The name of a set of photos taken with the camera on your own")
+        case .roadTrip: AddressedCopy.plain(RoadTripCopy.title)
+        }
     }
 
     /// Print `index`'s photo id, if it has one.
@@ -196,7 +228,9 @@ struct WorldPhotoPrints: View {
         for id in Self.idsToRead(wanted: seedPhotoIDs, cached: Set(next.keys)) {
             guard !Task.isCancelled else { return }
             // Read and opened on the store's actor (its key provider is confined there).
-            guard let data = store.meshFeatures.photos.thumbnailData(forPhotoID: id) else { continue }
+            guard let photo = store.photowallSeeds.first(where: { $0.photoID == id })?.photo,
+                  let data = photo.source == .friend ? store.meshFeatures.photos.thumbnailData(forPhotoID: id)
+                    : store.ownPrintThumbnail(for: photo) else { continue }
             // Decoded into a bitmap off the main actor.
             if let image = await UIImage(data: data)?.byPreparingForDisplay() { next[id] = image }
         }
@@ -231,8 +265,13 @@ struct WorldPhotoPrints: View {
 
     /// What VoiceOver calls a photo print: "Photo from Picnic, October 12".
     static func spokenTitle(of photo: FriendPhotoPayload) -> String {
-        let day = photo.addedAt.formatted(.dateTime.month(.wide).day())
-        return String(localized: "worldPhotos.print.label", defaultValue: "Photo from \(name(of: photo)), \(day)",
+        spokenTitle(name: name(of: photo), on: photo.addedAt)
+    }
+
+    /// ``spokenTitle(of:)`` for any print, by its name and day.
+    static func spokenTitle(name: String, on date: Date) -> String {
+        let day = date.formatted(.dateTime.month(.wide).day())
+        return String(localized: "worldPhotos.print.label", defaultValue: "Photo from \(name), \(day)",
                       comment: "World Home, VoiceOver: one print on the photo wall. The hangout's name (or the friend's), then the day, e.g. Photo from Picnic, October 12")
     }
 
