@@ -9,6 +9,7 @@
 // no model, no network and no contact with the page's site.
 
 import AIProviders
+import DiaryStore
 import FernletDomainModel
 import FernletHousehold
 import FoodCatalog

@@ -3569,6 +3569,7 @@ final class FernletStore {
     }
 
     func addSavedRecipe(_ recipe: RecipeDefinition) {
+        takeHouseholdWords()
         // A web re-import replaces any prior recipe from the same source URL under a NEW id (see
         // SavedRecipeService.add). The sealed photo is keyed by the recipe id and the photo store
         // lives HERE, not in StoreCore — so delete the superseded rows' photos before they become
@@ -3582,7 +3583,6 @@ final class FernletStore {
                 recipePhotoStore.delete(id: superseded.id)
             }
         }
-        takeHouseholdWords()
         savedRecipeService.add(recipe)
         syncRecipeFoods()
         noteBookAct(.cameIn(recipe.id))
@@ -6668,6 +6668,15 @@ final class FernletStore {
             gate: aiGate,
             resolve: { catalog.candidates(for: $0, limit: 3, ranking: .ingredientIdentity) }
         )) ?? nil
+    }
+
+    /// What the model is told of a swap in `recipe`: its name and the ingredient's. Words somebody else wrote (a friend's
+    /// recipe, a household's, a copy or a version of one) are theirs to have chosen, and a name can hold an instruction: of
+    /// such a recipe only an ingredient out of Fernlet's own catalog goes, by the catalog's name. Nil asks nothing, and the
+    /// catalog's own list is there as always.
+    static func substitutionNames(in recipe: RecipeDefinition, replacing food: FoodItem) -> (recipe: String, ingredient: String)? {
+        guard recipe.isPeerSupplied else { return (recipe.name, food.name) }
+        return food.source.isBundledReference ? ("not given", food.name) : nil
     }
 
     /// Persists an F4 substitution FORK for a BLOB (manual) recipe — the source lives in `diary.recipes`,

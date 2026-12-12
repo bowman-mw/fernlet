@@ -125,12 +125,13 @@ import Testing
     /// `notingCorrectedFoods`. A photo is an act on the photo alone.
     @Test func everySaveOfThePersonsTakesTheHouseholdsWordsFirst() throws {
         let photos: Set<String> = ["saveRecipePhoto", "deleteRecipePhoto"]
+        let writes = Self.writes + [#"(?<!func )updateSavedRecipe\("#]
         let takes = [#"takeHouseholdWords\(\)"#, #"notingCorrectedFoods[ (\{]"#]
         var proven: Set<String> = []
         for source in try Self.appSources() {
             for function in Self.functions(in: source.text, file: source.path) where Self.acts.contains(function.name) && !photos.contains(function.name) {
                 let lines = function.body.split(separator: "\n").map(String.init)
-                guard let write = lines.firstIndex(where: { Self.matches(Self.writes, in: $0) }) else { continue }
+                guard let write = lines.firstIndex(where: { Self.matches(writes, in: $0) }) else { continue }
                 let take = lines.firstIndex { Self.matches(takes, in: $0) }
                 #expect(take.map { $0 <= write } == true, "\(function.file): \(function.name) saves before it takes the household's words")
                 proven.insert(function.name)
