@@ -563,7 +563,9 @@ public nonisolated struct FernletSettings: Codable {
     /// The nutrition profile, preferences, the three pinned macro-target overrides, and the Weight
     /// Management deficit choice.
     private mutating func decodeNutrition(from container: KeyedDecodingContainer<CodingKeys>) throws {
-        userProfile = try container.decodeIfPresent(UserNutritionProfile.self, forKey: .userProfile) ?? UserNutritionProfile()
+        // Settings saved without a profile are an older person's, so they keep the earlier starting level.
+        userProfile = try container.decodeIfPresent(UserNutritionProfile.self, forKey: .userProfile)
+            ?? UserNutritionProfile(activityLevel: UserNutritionProfile.earlierStartingActivityLevel)
         nutritionPreferences = try container.decodeIfPresent(UserNutritionPreferences.self, forKey: .nutritionPreferences) ?? UserNutritionPreferences()
         // Absent key ⇒ nil ⇒ derive (correct for every settings blob written before overrides existed).
         // R5: a present value is only meaningful when positive — the editor can only write positive

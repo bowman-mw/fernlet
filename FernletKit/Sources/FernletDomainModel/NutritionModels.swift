@@ -25,7 +25,7 @@ public nonisolated struct UserNutritionProfile: Codable, Equatable {
     /// (``standInWeightPounds``, ``standInHeightInches``, and the midpoint of the two sex terms) and the
     /// editors show "Not set" instead of a value the person never entered (TestFlight review, 2026-12).
     public init(age: Int = 30, weightPounds: Double? = nil, heightInches: Double? = nil, sex: BiologicalSex? = nil,
-                activityLevel: ActivityLevel = .moderate) {
+                activityLevel: ActivityLevel = Self.startingActivityLevel) {
         self.age = min(max(age, Self.ageRange.lowerBound), Self.ageRange.upperBound)
         self.weightPounds = Self.clamped(weightPounds ?? Self.standInWeightPounds, to: Self.weightPoundsRange,
                                          default: Self.standInWeightPounds)
@@ -37,6 +37,14 @@ public nonisolated struct UserNutritionProfile: Codable, Equatable {
         isHeightGiven = heightInches != nil
         isSexGiven = sex != nil
     }
+
+    /// The activity level a new profile starts at (owner, 2026-12-12). It was Moderate, whose ×1.55 suits
+    /// exercise most days, so a person who never opened the picker got a high calorie target. A saved
+    /// profile keeps the level it was saved with.
+    public static let startingActivityLevel: ActivityLevel = .light
+    /// The starting level until 2026-12-12: still what an untouched older profile holds, and what one that
+    /// cannot be read falls back to, so nobody's saved target moves.
+    public static let earlierStartingActivityLevel: ActivityLevel = .moderate
 
     /// The weight and height the target math uses while the person has not given theirs.
     public static let standInWeightPounds: Double = 170
@@ -88,7 +96,7 @@ public nonisolated struct UserNutritionProfile: Codable, Equatable {
     /// The height in inches the person gave, or nil.
     public var givenHeightInches: Double? { isHeightGiven ? heightInches : nil }
     public var unknownSexToken: String? = nil
-    public var activityLevel: ActivityLevel = .moderate {
+    public var activityLevel: ActivityLevel = Self.startingActivityLevel {
         didSet { unknownActivityLevelToken = nil }
     }
     public var unknownActivityLevelToken: String? = nil
@@ -111,7 +119,8 @@ public nonisolated struct UserNutritionProfile: Codable, Equatable {
         sex = sexSplit.value
         unknownSexToken = sexSplit.parkedToken
         let activitySplit = try c.decodeTolerantRequiredEnum(
-            ActivityLevel.self, forKey: .activityLevel, parkedTokenKey: .unknownActivityLevelToken, default: .moderate)
+            ActivityLevel.self, forKey: .activityLevel, parkedTokenKey: .unknownActivityLevelToken,
+            default: Self.earlierStartingActivityLevel)
         activityLevel = activitySplit.value
         unknownActivityLevelToken = activitySplit.parkedToken
         isWeightGiven = try c.decodeIfPresent(Bool.self, forKey: .isWeightGiven) ?? true
@@ -119,13 +128,14 @@ public nonisolated struct UserNutritionProfile: Codable, Equatable {
         isSexGiven = try c.decodeIfPresent(Bool.self, forKey: .isSexGiven) ?? true
     }
 
-    /// Whether the values are the fresh profile's (30 years, the stand-ins, moderate activity), whatever
-    /// the given flags say: a profile saved before the flags existed decodes them true, and still at these
+    /// Whether the values are the fresh profile's (30 years, the stand-ins, the starting activity
+    /// level of this build or of the earlier ones), whatever the given flags say: a profile saved before the flags existed decodes them true, and still at these
     /// values it is the same untouched default it always was.
     public var holdsTheDefaultValues: Bool {
         let fresh = UserNutritionProfile()
         return age == fresh.age && weightPounds == fresh.weightPounds && heightInches == fresh.heightInches
-            && sex == fresh.sex && activityLevel == fresh.activityLevel
+            && sex == fresh.sex
+            && (activityLevel == fresh.activityLevel || activityLevel == Self.earlierStartingActivityLevel)
     }
 
     public var weightKilograms: Double { weightPounds / 2.20462 }
@@ -192,7 +202,7 @@ public nonisolated enum BiologicalSex: String, Codable, CaseIterable, Identifiab
 /// Self-reported activity level; `multiplier` scales resting metabolic rate into a calorie target.
 ///
 /// Also feeds the workout split recommender's specificity and session-tolerance scoring.
-public nonisolated enum ActivityLevel: String, Codable, CaseIterable, Identifiable {
+public nonisolated enum ActivityLevel: String, Codable, CaseIterable, Identifiable, Sendable {
     case sedentary
     case light
     case moderate
@@ -216,6 +226,24 @@ public nonisolated enum ActivityLevel: String, Codable, CaseIterable, Identifiab
                              bundle: .module, comment: "Daily activity level: hard exercise most days")
         case .veryActive: String(localized: "activityLevel.veryActive", defaultValue: "Very active",
                                  bundle: .module, comment: "Daily activity level: hard daily exercise or a physical job")
+        }
+    }
+
+    /// What the level means in a person's week, shown with it in the activity pickers (owner, 2026-12-12).
+    /// Display only, like ``label``.
+    public var detail: String {
+        switch self {
+        case .sedentary: String(localized: "activityLevel.sedentary.detail", defaultValue: "Mostly sitting, little exercise",
+                                bundle: .module, comment: "What the activity level Sedentary means, under its name in the picker")
+        case .light: String(localized: "activityLevel.light.detail", defaultValue: "Light exercise a few days a week",
+                            bundle: .module, comment: "What the activity level Light means, under its name in the picker")
+        case .moderate: String(localized: "activityLevel.moderate.detail", defaultValue: "Moderate exercise most days",
+                               bundle: .module, comment: "What the activity level Moderate means, under its name in the picker")
+        case .active: String(localized: "activityLevel.active.detail", defaultValue: "Hard exercise most days",
+                             bundle: .module, comment: "What the activity level Active means, under its name in the picker")
+        case .veryActive: String(localized: "activityLevel.veryActive.detail",
+                                 defaultValue: "Hard exercise every day, or a physical job",
+                                 bundle: .module, comment: "What the activity level Very active means, under its name in the picker")
         }
     }
 

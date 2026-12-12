@@ -31,6 +31,7 @@ public struct FernletDropdown<Value: Hashable>: View {
     var fullWidth: Bool
     let title: (Value) -> Text
     var icon: ((Value) -> AnyView)?
+    var detail: ((Value) -> Text)?
     @Environment(\.fernletFramedLook) private var look
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
@@ -80,6 +81,13 @@ public struct FernletDropdown<Value: Hashable>: View {
         return copy
     }
 
+    /// The dropdown with a quieter line under each option in its menu, saying what the option means.
+    public func optionDetail(_ detail: @escaping (Value) -> Text) -> FernletDropdown {
+        var copy = self
+        copy.detail = detail
+        return copy
+    }
+
     /// The options as the paper menu's rows, the chosen one checked.
     @FernletMenuRows private var rows: [FernletMenuRow] {
         for option in options {
@@ -89,8 +97,10 @@ public struct FernletDropdown<Value: Hashable>: View {
                 } icon: {
                     icon(option)
                 }
+                .detail(detail?(option))
             } else {
                 FernletMenuButton(title(option), isSelected: option == selection) { ticking.wrappedValue = option }
+                    .detail(detail?(option))
             }
         }
     }
