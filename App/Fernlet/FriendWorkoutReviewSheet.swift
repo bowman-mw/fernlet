@@ -133,6 +133,7 @@ struct FriendWorkoutReviewSheet: View {
     @State private var errorMessage: String?
     @State private var landedLine: String?
     @State private var showsDiscard = false
+    @State private var keyboardOverlap: CGFloat = 0
 
     /// A review of `packet`. `suggestedDayKey` is the day the sender planned it for, used when it isn't past.
     init(
@@ -159,8 +160,11 @@ struct FriendWorkoutReviewSheet: View {
                         .padding(.top, 6)
                         .padding(.bottom, 24)
                 }
-                footer
+                // Out of the way while a weight is typed: the keyboard's own Done floats where the button is, and
+                // the two together hide the field.
+                if keyboardOverlap == 0 { footer }
             }
+            .fernletKeyboardOverlap($keyboardOverlap)
             .background(WorldPalette.paper)
             // The sender's own words: drawn verbatim, never as a catalog key.
             .fernletSheetToolbar(title: Text(verbatim: title), subtitle: senderName.map { name in
