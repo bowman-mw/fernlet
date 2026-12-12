@@ -130,7 +130,7 @@ public nonisolated enum HouseholdRecipeCopies {
                 line.householdRecipeName = nil
                 return line
             }
-            if isTheirs { copy.markPeerSupplied() }
+            if isTheirs { copy.markFromAHousehold() }
             copy.parentRecipeID = nil
             copy.createdAt = now
             copy.updatedAt = now
@@ -169,9 +169,11 @@ public nonisolated enum HouseholdRecipeCopies {
         return false
     }
 
-    /// `copies` with the loops among all of them dropped.
-    static func withoutLoops(_ copies: [HouseholdBookCopy]) -> [HouseholdBookCopy] {
+    /// `copies` with the loops among all of them dropped, and those through `own`, the person's recipes: of such a one a copy's
+    /// line goes, never a line of theirs.
+    static func withoutLoops(_ copies: [HouseholdBookCopy], besides own: [RecipeDefinition] = []) -> [HouseholdBookCopy] {
         var all: [UUID: RecipeDefinition] = [:], order: [UUID] = []
+        for recipe in own where all.updateValue(recipe, forKey: recipe.id) == nil { order.append(recipe.id) }
         for recipe in copies.flatMap({ $0.children + [$0.recipe] }) where all.updateValue(recipe, forKey: recipe.id) == nil { order.append(recipe.id) }
         let clean = Dictionary(withoutLoops(order.compactMap { all[$0] }).map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         return copies.map { copy in

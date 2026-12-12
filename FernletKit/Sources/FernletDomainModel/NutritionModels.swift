@@ -3653,6 +3653,20 @@ public nonisolated struct ManualRecipeIngredientInput: Identifiable, Equatable {
     /// Not an init parameter: only the editor's pick sets it.
     public var pickedForSearch: String?
 
+    /// The saved line this row stands for, when nothing on this device answers to what it points at: a recipe of a household
+    /// the device is not in, or a food that has not arrived (household step 2d). It has no numbers to show and none to change.
+    public var keptLine: RecipeIngredient?
+
+    /// ``keptLine`` as a save writes it, with the row's amount: as long as the person put nothing else in the row. Picking a
+    /// food, typing numbers or another name makes it an ordinary row.
+    public var keptLineToSave: RecipeIngredient? {
+        guard var line = keptLine, selectedFoodItemId == nil, trimmedName == (line.householdRecipeName ?? ""),
+              protein == 0, carbs == 0, fat == 0, alcohol == 0, scannedMicronutrients == nil, barcode == nil else { return nil }
+        line.quantity = max(quantity, 0.01)
+        if !unit.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { line.unit = unit }
+        return line
+    }
+
     /// The typed grams, whole-gram rounded (``PreciseMacros/rounded``).
     public var macros: Macros {
         preciseMacros.rounded

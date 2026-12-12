@@ -2,7 +2,8 @@
 // FernletHousehold
 //
 // What this device remembers about the person's recipes and the household (household step 2d; plan section 18): the
-// acts that have not gone up, which texts it knows to be old, what arrived by sync and when it was first noticed,
+// acts that have not gone up, the text last known to be in both the book and the household, which texts it knows to be
+// old, what arrived by sync and when it was first noticed,
 // which shared recipes its book once held and since when one is missing, and the link of a version that is still
 // just yours. This device only: it never syncs, and it goes with the household's folder.
 
@@ -17,10 +18,20 @@ public nonisolated struct HouseholdArrivedText: Codable, Equatable, Sendable {
     public var since: Date
 }
 
+/// Acts that were carried out here, until the row that says them is on the person's shelf. Until then they are what this
+/// device shows, and if their other device's row took the place of that one meanwhile, they are done again.
+nonisolated struct HouseholdCarriedActs: Codable, Equatable, Sendable {
+    /// The acts.
+    var acts: HouseholdWaitingActs
+    /// The digest of the row that says them.
+    var row: Data
+}
+
 /// This device's small state about recipes. A plain value; ``HouseholdRecipeFiling`` writes it down.
 public nonisolated struct HouseholdRecipeLedger: Codable, Equatable, Sendable {
-    /// The most old texts kept for one recipe: a body lists sixteen, and this device remembers longer.
-    static let maxOldTexts = 64
+    /// The most old texts kept of one part, and of one recipe: a body lists sixteen of a part, and this device remembers
+    /// longer.
+    static let maxOldTexts = 64, maxOldTextsInAll = 512
     /// The most links kept for versions that are just yours.
     static let maxLinks = 1_000
 
@@ -28,8 +39,13 @@ public nonisolated struct HouseholdRecipeLedger: Codable, Equatable, Sendable {
     var household = ""
     /// Acts that have not gone up, by item (hex).
     public internal(set) var waiting: [String: HouseholdWaitingActs] = [:]
-    /// Texts once found old here, by item, newest first: they stay old here.
-    var oldTexts: [String: [HouseholdTextDigest]] = [:]
+    /// Acts carried out here that are not on the shelf yet, by item.
+    var carried: [String: HouseholdCarriedActs] = [:]
+    /// What the book and the household last both said, part by part, by item: an old text too, once the household's
+    /// moved on, where the row's list of those has no more room.
+    var agreed: [String: HouseholdRecipeParts] = [:]
+    /// What parts were once, as found here, by item, newest first (``HouseholdPartEntry/token``): they stay old here.
+    var oldTexts: [String: [String]] = [:]
     /// What arrived by sync and is not on the shelf, by item.
     var arrived: [String: HouseholdArrivedText] = [:]
     /// The shared recipes this device's book has held.
@@ -53,6 +69,12 @@ public nonisolated struct HouseholdRecipeLedger: Codable, Equatable, Sendable {
     public internal(set) var cameIn: [String] = []
     /// The most of them kept: an older line nobody read is let go.
     static let maxCameIn = 20
+
+    /// The keys it is written with (`HouseholdRecipeLedger+Reading.swift` reads it back).
+    enum CodingKeys: String, CodingKey {
+        case household, waiting, carried, agreed, oldTexts, arrived, onceHeld, missingSince, links, firstAuthors
+        case copiesBegunAt, copiesMadeAt, lookedAt, cameIn
+    }
 
     /// Nothing remembered.
     public init() {}
@@ -85,17 +107,22 @@ public nonisolated struct HouseholdRecipeLedger: Codable, Equatable, Sendable {
         return true
     }
 
-    /// Forgets every act waiting for `item`: the recipe is gone and the household never had it.
-    mutating func drop(_ item: HouseholdItemID) { waiting[item.hex] = nil }
+    /// Forgets the acts waiting for `item`: the recipe is gone from the book. A "stop sharing" among them still stands with
+    /// `exceptAStop`.
+    mutating func drop(_ item: HouseholdItemID, exceptAStop: Bool) {
+        var left = HouseholdWaitingActs()
+        if exceptAStop, let sharing = waiting[item.hex]?.sharing, !sharing.shares { left.sharing = sharing }
+        waiting[item.hex] = left.isEmpty ? nil : left
+    }
 
     /// Takes the acts `done` off `item`, as `outcome` says. Acts that wait, stay.
     mutating func settle(_ item: HouseholdItemID, done: HouseholdWaitingActs, outcome: HouseholdActOutcome) {
         var done = done
         switch outcome {
         case .waits, .needsUpdate: return
-        case .overtaken(let text): noteOld([text], item: item)
+        case .overtaken(let lost): noteOld(lost, item: item)
         case .gaveWay: done.photo = nil
-        case .done, .tooLarge, .lost: if done.sharing?.shares == false { done.photo = nil }
+        case .done, .unsure, .tooLarge, .lost: if done.sharing?.shares == false { done.photo = nil }
         }
         // A photo chosen for a recipe that is not shared now waits until it is.
         take(done, off: item)
@@ -107,9 +134,45 @@ public nonisolated struct HouseholdRecipeLedger: Codable, Equatable, Sendable {
         waiting[item.hex] = left.isEmpty ? nil : left
     }
 
-    /// The files the waiting acts need; everything else may go.
+    /// The files the acts need, those carried out but not on the shelf yet among them; everything else may go.
     var filesInUse: Set<String> {
-        Set(waiting.values.flatMap { [$0.text?.words, $0.photo?.photo].compactMap { $0 } })
+        Set((waiting.values + carried.values.map(\.acts)).flatMap { [$0.text?.words, $0.photo?.photo].compactMap { $0 } })
+    }
+
+    /// Keeps the acts a row was written for until that row is on the shelf. Acts of the same recipe carried out before
+    /// them and not there yet stay under them.
+    mutating func noteCarried(_ acts: HouseholdWaitingActs, row: Data, item: HouseholdItemID) {
+        var all = carried[item.hex]?.acts ?? HouseholdWaitingActs(), acts = acts
+        if let older = all.text { acts.text?.alsoSays(older) }
+        all.take(acts)
+        carried[item.hex] = HouseholdCarriedActs(acts: all, row: row)
+    }
+
+    /// Looks at the shelf after it was read again: acts whose row is there are done with. Where another row stands in its
+    /// place that does not know of them (both of the person's devices wrote at once), they wait again, from what they
+    /// started from. Returns whether any do.
+    mutating func settleCarried(on shelf: HouseholdRecipeShelf) -> Bool {
+        var again = false
+        for (hex, held) in carried {
+            guard let item = HouseholdHex.bytes(hex).flatMap({ HouseholdItemID($0) }), let row = shelf.own[item], row.isLive, let recipe = row.recipe else {
+                // Taken out since, here or on the other device: a removal stands.
+                carried[hex] = nil
+                continue
+            }
+            if row.rowDigest == held.row {
+                if row.isOnTheShelf { carried[hex] = nil }
+                continue
+            }
+            carried[hex] = nil
+            var left = held.acts.notSaid(by: recipe)
+            guard !left.isEmpty else { continue }
+            var later = waiting[hex] ?? HouseholdWaitingActs()
+            if let older = left.text { later.text?.alsoSays(older) }
+            left.take(later)
+            waiting[hex] = left
+            again = true
+        }
+        return again
     }
 
     // MARK: - Whose an id is
@@ -137,16 +200,31 @@ public nonisolated struct HouseholdRecipeLedger: Codable, Equatable, Sendable {
 
     // MARK: - Old texts
 
-    /// Whether `text` is known here to be one `item` had before.
-    func isOld(_ text: HouseholdTextDigest, item: HouseholdItemID) -> Bool {
-        oldTexts[item.hex]?.contains(text) == true
+    /// What the parts of `item` were, as this device remembers.
+    func old(_ item: HouseholdItemID) -> [HouseholdPartEntry] { (oldTexts[item.hex] ?? []).compactMap { HouseholdPartEntry(token: $0) } }
+
+    mutating func noteOld(_ entries: [HouseholdPartEntry], item: HouseholdItemID) {
+        let known = oldTexts[item.hex] ?? [], held = Set(known)
+        let new = entries.map(\.token).filter { !held.contains($0) }
+        guard !new.isEmpty else { return }
+        var count: [Substring: Int] = [:]
+        // R2: bounded by what one body lists and by what is kept here.
+        let kept = (new + known).filter { token in
+            let part = token.prefix { $0 != ":" }
+            count[part, default: 0] += 1
+            return count[part, default: 0] <= Self.maxOldTexts
+        }
+        oldTexts[item.hex] = Array(kept.prefix(Self.maxOldTextsInAll))
     }
 
-    mutating func noteOld(_ texts: [HouseholdTextDigest], item: HouseholdItemID) {
-        let known = oldTexts[item.hex] ?? []
-        let new = texts.filter { !known.contains($0) }
-        guard !new.isEmpty else { return }
-        oldTexts[item.hex] = Array((new + known).prefix(Self.maxOldTexts))
+    // MARK: - What both said last
+
+    /// Notes each part that the book and the household say alike now. The others keep what both said last: from it is told
+    /// which of the two moved.
+    mutating func noteAgreed(_ book: HouseholdRecipeParts, _ row: HouseholdRecipeParts, item: HouseholdItemID) {
+        var held = agreed[item.hex] ?? HouseholdRecipeParts()
+        for (key, digest) in row.digests where book[key]?.full == digest.full { held[key] = digest }
+        if agreed[item.hex] != held { agreed[item.hex] = held }
     }
 
     // MARK: - Versions that are just yours
@@ -176,6 +254,13 @@ public nonisolated struct HouseholdRecipeLedger: Codable, Equatable, Sendable {
         arrived = arrived.filter { kept.contains($0.key) }
         missingSince = missingSince.filter { kept.contains($0.key) }
         onceHeld = onceHeld.intersection(kept)
+    }
+
+    /// Forgets the texts of items with no row of this person's any more. One taken out keeps its: it may be shared again.
+    mutating func forgetTexts(itemsOtherThan known: Set<HouseholdItemID>) {
+        let kept = Set(known.map(\.hex)).union(waiting.keys)
+        agreed = agreed.filter { kept.contains($0.key) }
+        oldTexts = oldTexts.filter { kept.contains($0.key) }
     }
 }
 

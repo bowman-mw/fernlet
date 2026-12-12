@@ -30,57 +30,43 @@ public nonisolated struct HouseholdVersionOffer: Equatable, Sendable {
 extension HouseholdRecipeDesk {
     // MARK: - Before an own save
 
-    /// What the book should hold before the person edits their recipe `id` here: the household's copy put together
-    /// with the book's, when that is what they see (rule 6: "the book takes it at the person's next own save there,
-    /// as a merge"). `nil` when the book already holds what they see. The store writes it as part of the save, so
+    /// What to write into the book before the person edits their recipe `id` here: what the household says in each part where
+    /// the book certainly holds an older text (rule 6: "the book takes it at the person's next own save there, as a merge"),
+    /// with only the foods and the recipes inside that are to change. `nil` when there is none. A part the person changed is
+    /// never among them, nor one nobody can tell of: it stays, and they are asked. The store writes it as part of the save, so
     /// that a save of one field (Makes) can't bring an old text back.
+    ///
+    /// Each recipe keeps the date the book has for it: nobody typed this, and the person's own sync takes the later date. Dated
+    /// now, it would go over what they typed on a device outside the household that has not come here yet, with no question.
     public func bookBeforeSaving(_ id: UUID) -> HouseholdRecipeContent? {
         guard let resolver, resolver.ownToWatch.contains(where: { $0.bookID == id }) else { return nil }
         return bookBeforeSaving(id, resolver)
     }
 
     private func bookBeforeSaving(_ id: UUID, _ resolver: HouseholdRecipeResolver) -> HouseholdRecipeContent? {
-        guard let held = book?.ownRecipe(id), !resolver.bookIsAsShown(held), let shown = resolver.shownContent(ofBook: id) else { return nil }
-        var same = shown.recipe
-        same.updatedAt = held.updatedAt
-        guard same == held, !foodsDiffer(shown) else { return keepingOwnMarks(shown) }
-        resolver.noteBookIsAsShown(held)
-        return nil
-    }
-
-    /// `content` with what never travels put back on each food the book holds: when its label was last looked at, and what
-    /// was searched for.
-    private func keepingOwnMarks(_ content: HouseholdRecipeContent) -> HouseholdRecipeContent {
-        let held = book?.foods(Set(content.foods.map(\.id))) ?? [:]
-        var out = content
-        for index in out.foods.indices {
-            guard let mine = held[out.foods[index].id] else { continue }
-            out.foods[index].lastVerified = mine.lastVerified
-            out.foods[index].tags = mine.tags
-        }
+        guard let shown = resolver.shown(ofBook: id), !shown.taken.isEmpty else { return nil }
+        let held = resolver.ownRecipeIDs
+        var out = shown.content
+        out.foods = out.foods.filter { shown.taken.contains(.food($0.id)) }
+        out.blocks = out.blocks.filter { shown.taken.contains(.block($0.id)) || !held.contains($0.id) }
+        out.recipe.updatedAt = book?.ownRecipe(id)?.updatedAt ?? out.recipe.updatedAt
+        for index in out.blocks.indices { out.blocks[index].updatedAt = book?.ownRecipe(out.blocks[index].id)?.updatedAt ?? out.blocks[index].updatedAt }
         return out
     }
 
     /// The same for every recipe of the person's that is in the household or on its way: what the store writes before
     /// ANY save of theirs. A corrected food, a recipe saved or deleted inside another, and a switch turned off are acts on
-    /// recipes the person did not open, and each must start from what they would have seen (rule 2). None, as a rule.
+    /// recipes the person did not open, and each must start from what they would have seen (rule 2). None, as a rule. Those the
+    /// household heard of last come last: a food two of them hold differently is then the newer one's.
     public func bookBeforeAnySave() -> [HouseholdRecipeContent] {
         readOwnIfNeeded()
         guard let resolver else { return [] }
+        let watched = resolver.ownToWatch.map { (bookID: $0.bookID, at: shelf.own[$0.item]?.recipe?.body.actAt ?? .distantFuture, item: $0.item) }
         // R2: bounded by this person's own rows.
-        return resolver.ownToWatch.compactMap { bookBeforeSaving($0.bookID, resolver) }
-    }
-
-    /// Whether the book holds one of `content`'s foods of the person's own with other numbers or words.
-    private func foodsDiffer(_ content: HouseholdRecipeContent) -> Bool {
-        let own = content.foods.filter { !$0.source.isBundledReference && !$0.isRecipeFood }
-        let held = book?.foods(Set(own.map(\.id))) ?? [:]
-        return own.contains { food in
-            guard var mine = held[food.id] else { return true }
-            mine.lastVerified = food.lastVerified
-            mine.tags = food.tags
-            return mine != food
-        }
+        partsBeforeSave = Dictionary(watched.compactMap { one in
+            resolver.shown(ofBook: one.bookID).map { (one.bookID, HouseholdRecipeParts($0.content)) }
+        }, uniquingKeysWith: { first, _ in first })
+        return watched.sorted { $0.at != $1.at ? $0.at < $1.at : $0.item < $1.item }.compactMap { bookBeforeSaving($0.bookID, resolver) }
     }
 
     // MARK: - Versions
@@ -186,11 +172,11 @@ extension HouseholdRecipeDesk {
 
     // MARK: - Answers
 
-    /// "Share it": the change made on another device goes up, with what an older Fernlet drops taken from the row.
+    /// "Share it": the change made on another device goes up, over what the household has of everything else.
     public func shareChange(_ question: HouseholdRecipeQuestion) {
         guard case .changedOnAnotherDevice = question.kind,
-              let content = book?.content(of: question.bookID, sharedRecipes: resolver?.sharedBookIDs ?? []) else { return }
-        noteText(content, item: question.item, isAnArrivedCopy: true)
+              let content = resolver?.shownContent(ofBook: question.bookID) else { return }
+        noteText(content, item: question.item)
         noted()
     }
 
@@ -229,12 +215,27 @@ extension HouseholdRecipeDesk {
     /// The store wrote the recipe back as `id`. The item keeps its own id, so plans, versions, the tag and the
     /// photo hold; the row says which recipe of the book it is.
     public func wasPutBack(_ item: HouseholdItemID, as id: UUID) async {
-        guard let shared = shelf.own[item]?.recipe else { return }
+        guard let question = noteIsBack(item, as: id) else { return }
+        await answer(question, .putBack)
+    }
+
+    /// The same for an edit: the answer is written down behind it.
+    public func putBackIsWritten(_ item: HouseholdItemID, as id: UUID) {
+        guard let question = noteIsBack(item, as: id) else { return }
+        Task { [weak self] in await self?.answer(question, .putBack) }
+    }
+
+    private func noteIsBack(_ item: HouseholdItemID, as id: UUID) -> HouseholdRecipeQuestion? {
+        guard let shared = shelf.own[item]?.recipe else { return nil }
         let question = HouseholdRecipeQuestion(item: item, bookID: shared.bookID, name: shared.content.recipe.name,
                                                kind: .goneFromTheBook(personDeletedIt: book?.deletedIDs.contains(shared.bookID) == true))
-        if id != shared.bookID { ledger.note(item) { $0.bookID = id } }
+        if id != shared.bookID {
+            ledger.note(item) { $0.bookID = id }
+            // The foods and the recipes inside may have new ids too: the row says the same words with them.
+            if let content = book?.ownRecipe(id).flatMap({ resolver?.bookSide($0) })?.content { noteText(content, item: item) }
+        }
         noted()
-        await answer(question, .putBack)
+        return question
     }
 
     // MARK: - Copies
@@ -244,7 +245,7 @@ extension HouseholdRecipeDesk {
         let replica = await session.replica
         guard let book else { return .nothing }
         let standing = replica.outStanding
-        let ids = Set(await reading(replica).recipes.values.filter { !$0.isMine }
+        let ids = Set(await reading(replica, evenIfOff: true).recipes.values.filter { !$0.isMine }
             .map { HouseholdRecipeCopies.copyID(household: replica.household, recordName: $0.recordName) })
         return HouseholdCopiesInputs(
             personIsOut: replica.personIsOut, leftHere: standing.leftHere, hadAnotherDevice: standing.hadAnotherDevice,
@@ -259,9 +260,11 @@ extension HouseholdRecipeDesk {
     public func leavingCopies() async -> HouseholdLeavingCopies {
         let replica = await session.replica
         guard replica.personIsOut else { return HouseholdLeavingCopies() }
-        var read = await reading(replica)
+        // With recipes off here too, as far as this device still holds them: what the person keeps does not hang on a switch.
+        var read = await reading(replica, evenIfOff: true)
         ledger.noteAuthors(of: &read)
         shelf = read
+        defer { if !read.isOn { householdChanged() } }
         var out = await othersCopies(in: replica)
         for shared in shelf.ownLive {
             if let back = recipeToPutBack(shared.key.item) {
@@ -310,7 +313,10 @@ extension HouseholdRecipeDesk {
 
     /// Notes that the copies made because the person is out ARE SAVED: call it once the book says so, not before. Whose each was is kept by the app, beside the
     /// book: the household's own folder goes.
+    ///
+    /// Where this device held none of the others' because recipes are off on it, nothing was made, and nothing is noted.
     public func leavingCopiesWereMade() {
+        guard !shelf.holdsNone else { return }
         ledger.noteCopies(at: now())
         save()
     }
@@ -330,7 +336,7 @@ extension HouseholdRecipeDesk {
             out.copies.append(copy)
             out.tags[id] = shared.key.author
         }
-        out.copies = HouseholdRecipeCopies.withoutLoops(out.copies)
+        out.copies = HouseholdRecipeCopies.withoutLoops(out.copies, besides: ownRecipes(following: out, household: replica.household))
         return out
     }
 
@@ -345,16 +351,22 @@ extension HouseholdRecipeDesk {
         }, food: { HouseholdRecipeCopies.foodID(household: household, food: $0) })
     }
 
+    /// The person's own recipes as they will be once their lines point at `copies`: a changed app can have sent a recipe that
+    /// uses one of theirs, and nothing of theirs may come to use itself.
+    private func ownRecipes(following copies: HouseholdLeavingCopies, household: HouseholdID) -> [RecipeDefinition] {
+        var pointed = copies
+        let made = copies.copyIDs
+        for shared in shelf.recipes.values where !shared.isMine && shelf.answers(shared) {
+            let id = HouseholdRecipeCopies.copyID(household: household, recordName: shared.recordName)
+            if made.contains(id) { pointed.renames[shared.recipeID] = id }
+        }
+        return (book?.ownRecipeIDs ?? []).sorted { $0.uuidString < $1.uuidString }.compactMap { book?.ownRecipe($0) }.map(pointed.following)
+    }
+
     /// An own recipe the book holds an older text of, as the household had it: going out is the person's act, and
     /// the household's copy is gone after it.
     private func broughtUpToDate(_ shared: HouseholdSharedRecipe) -> HouseholdRecipeContent? {
-        guard let book, let held = book.ownRecipe(shared.bookID) else { return nil }
-        let content = book.content(of: shared.bookID, sharedRecipes: [])
-        guard HouseholdRecipeMerge.shown(shared, book: content, ledger: ledger) == .row else { return nil }
-        let merged = HouseholdRecipeMerge.merged(shared.content, into: held)
-        var same = merged.recipe
-        same.updatedAt = held.updatedAt
-        return same == held ? nil : merged
+        resolver.flatMap { bookBeforeSaving(shared.bookID, $0) }
     }
 }
 

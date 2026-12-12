@@ -101,13 +101,50 @@ The core talks to a carrier through `HouseholdTransporting`, declared in `Fernle
 The non-screen half of step 2d (plan section 7 and section 18, "What goes up, and when", whose thirteen rules are its specification; `HouseholdPublishingRulesTests` and `HouseholdShowingRulesTests` name each). Nothing in the app reaches it before step 2e.
 
 - **The body.** A ``HouseholdRecipeBody`` is a recipe with the foods its lines point at, and a copy of each recipe it uses that is not shared itself (``HouseholdRecipeContent``). It is one JSON object kept as it was read, so a key a later Fernlet added is carried through an edit made here; `HouseholdRecipeKeys` lists what this build knows, and a field added inside a line or a step has to raise ``HouseholdFormat``'s body instead. It also carries when its act was made, the digests of its last sixteen texts, a version's `original` and `basedOn` with the original's lines as they were (``HouseholdKeptOriginal``), and `bookID`. Not carried: picture links, anything logged, what was searched for, the private notes (owner, 2026-12-11), and a picture Fernlet fetched from a page. Somebody else's recipe is bounded again, marked as supplied by somebody else, and has no picture link.
-- **Only an act publishes.** What the person does on a device is written down as an act (``HouseholdWaitingActs``) with its time and the row they were looking at, and goes up after the opening's refresh, in the order read, put, send. `HouseholdSession.carryOut` is the one place a `recipe` row is written, and it is handed acts, never a book. An act made later wins over the person's other device's; a photo and a sharing act touch only their own part; a removal stands against an edit made without knowing, and gives way only to the recipe having been put in again later; a recipe made while recipes are switched off here starts just the person's; a text that loses is listed among the earlier ones. **A book that differs publishes nothing, ever**: it is old, or it arrived, or an older Fernlet stripped it (``HouseholdRecipeOlderBuilds``).
-- **Which copy is shown.** ``HouseholdRecipeResolver`` answers for an id: the person's own book, their saved web recipes, then the household, read only for everyone else's. For an own shared recipe it shows the row when the book's text (``HouseholdTextDigest``) is the row's or one the row had before, else the book's. What waits to go up is what is shown. **Every save starts from what the person sees**: before any save the store writes what `bookBeforeAnySave()` gives, so a corrected food or a recipe deleted inside another never sends an old text. A refresh never writes the book: ``HouseholdRecipeDesk`` hands the store values (``HouseholdBookCopy``) to write in an act of the person's.
+- **Only an act publishes.** What the person does on a device is written down as an act (``HouseholdWaitingActs``) with its time and the row they were looking at, and goes up after the opening's refresh, in the order read, put, send. `HouseholdSession.carryOut` is the one place a `recipe` row is written, and it is handed acts, never a book. An act made later wins over the person's other device's; a photo and a sharing act touch only their own part; a removal stands against an edit made without knowing, and gives way only to the recipe having been put in again later; a recipe made while recipes are switched off here starts just the person's; a text that loses is listed among the earlier ones. **A book that differs publishes nothing, ever**: it is old, or it arrived, or an older Fernlet stripped it (``HouseholdRecipeOlderBuilds``). Acts that were carried out are kept until the row that says them is on the person's shelf: until then they are what this device shows, and if the other device's row took its place meanwhile, they are done again.
+- **Which words stand.** ``HouseholdRecipeResolver`` answers for an id: the person's own book, their saved web recipes, then the household, read only for everyone else's. An own shared recipe can say one thing in the book and another in the household; "Which words stand" below is the one rule, and the page, the editor, the totals, a log, a save, what goes up and what is kept on leaving all ask it (``HouseholdRecipeMerge``).
 - **Asked, once, of the person.** ``HouseholdRecipeQuestion``: a change that arrived from a device outside the household, and a shared recipe that is gone from the book any other way than by deleting it here; each after a day and a finished refresh. The answers live in the drawer, so the other device does not ask too. A deleted id is never used again: what comes back has an id worked out from it, and the row's `bookID` says which recipe of the book it is.
 - **Versions and copies.** My version is a recipe of one's own linked to the first one; Keep mine and Use it here too move `basedOn` and the kept lines together. What the original changed is said line by line (``HouseholdOriginalChange``), and Use it here too brings in only what the person did not change themself. Copies are made when the person is out on every device, never when one device is, under ids both of their devices work out alike (``HouseholdCopiesInputs``).
 - **What somebody else wrote.** Rows are read off the main actor, each once, and somebody else's body straight into what this build knows, bounded as it is read; the row keeps every byte. Until the rows were read nothing shows, nothing is asked and nothing is taken for missing. An id that two people use is the first one's this device saw (``HouseholdRecipeShelf/firstAuthors``), for a page, a line and a plan alike. Their words stay marked (`RecipeDefinition.isPeerSupplied`) in a version and a copy.
 - **Leaving.** The copies, the person's own lines and planned dinners that pointed at what was copied, and a food with the numbers of what was not, are written in one save, and only a saved book ends it (``HouseholdLeavingCopies``).
-- **Asked of the core for it.** A put that keeps the row's photo (``HouseholdPhotoEdit``), the last live form of an own thing that was removed (`lastLiveOwnRow`, written down), and a removal against an edit made without knowing of it, told by what the own shelf held before and never by a stamp: the removal stands, in either order.
+- **Asked of the core for it.** A put that keeps the row's photo (``HouseholdPhotoEdit``), the last live form of an own thing that was removed (`lastLiveOwnRow`, written down), and a removal against an edit made without knowing of it, told by what the own shelf held before and never by a stamp: the removal stands, in either order. Not against the recipe having been put in again after it: of taking out and putting in, on whichever of the person's devices, the later stands, by when the person did each (`sharedAt` in the row, `at` in the body of a removal), and in the same second the removal.
+
+#### Which words stand
+
+A recipe is taken apart (``HouseholdRecipeParts``): its name, its servings, its lines, its steps, what it makes, its web page's part, each food of the person's own, and each recipe inside it. Every field a row carries is in the digest of one part, and what never travels is in none. Each part is decided by itself, so a food corrected on one device and a name changed on another are both kept.
+
+What is looked at: **the book** on this device; **the household**, which is the row with this device's own acts over it, those that wait and those carried out but not on the shelf yet; **what both last said**, kept part by part in this device's ledger and moved only when the book and a row that is on the shelf are found alike (one this device wrote and has not sent may never get there); and **what a part once said**, from the row (`earlier`, sixteen of a part) and from this device's ledger (sixty-four). `times` in the row says when a part last changed.
+
+| The book's part | The household's part | Shown, loaded by the editor, and kept on leaving | Written into the book before any save | Asked |
+| --- | --- | --- | --- | --- |
+| The same as the household's | Any | That | Nothing | No |
+| A text the row lists as an older one, or this device remembers as one | Any | The household's | The household's | No |
+| What both last said, not listed, where the row's list of that part is full | Moved on | The household's | The household's | No |
+| What both last said, not listed though there was room | Moved on, by a row made without knowing of it | The book's | Nothing | After a day |
+| An older Fernlet's copy of either, with nothing left of what that one drops | Any | The household's | The household's | No |
+| Anything else | Still what both last said | The book's | Nothing | After a day |
+| Anything else | Moved on too, or nothing is known of what both said | The book's | Nothing | After a day |
+| None: the food or the recipe inside never arrived | Any | The household's | The household's | No |
+
+"Asked" is the card "You changed this on another device", with Share the change and Leave it as it is. Nothing in the book is written over but a text the household is known to have had.
+
+**What is written into the book is no edit.** Nobody typed it there, so a recipe keeps the book's own date, and its row of the person's own sync, like that of a food or a recipe inside, is dated just after the one before (`CoreDataFernletRepository.itemsAreBrought(recipes:foods:)`). Dated as an edit it would go over what the person typed on a device outside the household, or a private note, that has not come here yet, and nobody would be asked.
+
+**What goes up** is an act, and only what that act changed: a save says the parts that differ from the book just before it, a corrected food itself, a deletion the lines and the steps of the recipes it rewrote; everything else is the household's. A change that came from outside, and that the person was not asked about yet or said to leave, never goes up with them. Where the row has moved since the act was made:
+
+| What the act says of a part | What the row says of it now | What goes up |
+| --- | --- | --- |
+| What it was when the act was made | Moved on | The row's |
+| Changed | What it was when the act was made | The act's |
+| Changed | Changed too | The later of the two by `times`; the act's at the same second. The other is listed in `earlier` |
+| Changed twice before it went up | Any | The second; the first is listed in `earlier` |
+| Any | The recipe was shared from the other device, and nothing is known in common | The row's; the book keeps its own and the person is asked |
+
+Both of the person's devices may write a row before either hears of the other: one stands on the shelf, and the other is kept (`HouseholdReplica.rowsUnder`) until what it says, and every older text it lists that the standing one does not, was said again. A text that is nowhere listed would count as typed outside wherever the person's own sync took it. The list has room for sixteen of a part; what fell off a full one is not said again.
+
+`HouseholdOwnDevicesOrderTests` plays all of this in seeded orders on two devices, one outside the household and another member's, beside the same books with no household at all: what the person's own sync would leave of what was typed has to be there, and asked about.
+
+Accepted limits. A saved web recipe has one row for all of the person's devices, so what is written into it is told apart by iCloud alone. A part changed *back*, on a device where no household is shown, to words the household once had is taken for an old copy: dates can't tell, since a private note moves them too. Steps cleared on such a device come back when nothing else that an older Fernlet drops is left in the recipe, since that is what an older Fernlet's copy looks like. The lines are one part: changed on two devices at once, the later list stands whole.
 
 ### Its place on the walls
 
@@ -279,7 +316,10 @@ Every cap is a named constant of ``HouseholdBounds``: 8 members, 3 phones a pers
 - ``HouseholdRecipePlace``
 - ``HouseholdRecipePhoto``
 - ``HouseholdRecipeMerge``
-- ``HouseholdShownCopy``
+- ``HouseholdRecipeParts``
+- ``HouseholdPartKey``
+- ``HouseholdPartDigest``
+- ``HouseholdPartEntry``
 - ``HouseholdRecipeQuestion``
 - ``HouseholdRecipeAnswer``
 - ``HouseholdVersionOffer``

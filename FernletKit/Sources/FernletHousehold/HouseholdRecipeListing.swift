@@ -340,13 +340,13 @@ extension HouseholdRecipeDesk {
         let mine = book.ownRecipeIDs.compactMap { id in
             book.ownRecipe(id).map { recipe in
                 let isIn = shelf.own[shelf.item(ofBook: id)]?.isLive == true
-                return HouseholdNewestRecipe(id: id, name: recipe.name, addedBy: isIn ? shelf.me.map { addedBy($0, names: names) } : nil,
+                return HouseholdNewestRecipe(id: id, name: (isIn ? resolver?.shownContent(ofBook: id)?.recipe.name : nil) ?? recipe.name, addedBy: isIn ? shelf.me.map { addedBy($0, names: names) } : nil,
                                              madeAt: recipe.createdAt)
             }
         }
         let others = shelf.recipes.values.filter { !$0.isMine || book.ownRecipe($0.bookID) == nil }.map { shared in
             HouseholdNewestRecipe(id: shared.recipeID, name: shared.content.recipe.name, addedBy: addedBy(shared.key.author, names: names),
-                                  madeAt: shared.content.recipe.createdAt)
+                                  madeAt: shared.madeAt)
         }
         return Array((mine + others).sorted { lhs, rhs in
             lhs.madeAt != rhs.madeAt ? lhs.madeAt > rhs.madeAt : lhs.id.uuidString < rhs.id.uuidString

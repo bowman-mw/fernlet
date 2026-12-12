@@ -21,6 +21,7 @@ nonisolated enum HouseholdRecipeSending {
             food.tags = food.tags.filter { !$0.hasPrefix(HouseholdRecipePolicy.privateFoodTagPrefix) }
             // To the second, when the person stood with it in their hand.
             food.lastVerified = nil
+            food.sourceURL = food.sourceURL.map { SharedLinkCleaning.cleaned($0) }
             return food
         }
         return out
@@ -34,6 +35,8 @@ nonisolated enum HouseholdRecipeSending {
         recipe.updatedAt = Date(timeIntervalSince1970: max(0, at.timeIntervalSince1970.rounded(.down)))
         recipe.webImport?.imageURLString = nil
         recipe.webImport?.webImageSuppressed = nil
+        // Who shared the link with them is not the household's.
+        if let link = recipe.webImport?.sourceURLString { recipe.webImport?.sourceURLString = SharedLinkCleaning.cleaned(link) }
         return recipe
     }
 }
@@ -76,6 +79,8 @@ nonisolated enum HouseholdRecipeReceiving {
         }
         out.steps = RecipeStepSanitizer.sanitized(recipe.steps)?.map(checked)
         out.webImport = recipe.webImport.map(checked)
+        // Read off the row's author, never off what they wrote here: their words, for AI and for screening.
+        out.markFromAHousehold()
         return out
     }
 

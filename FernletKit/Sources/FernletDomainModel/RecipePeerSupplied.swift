@@ -4,16 +4,22 @@ import Foundation
 // from a household, My version of somebody's. The mark says so for AI and for screening, and is never taken off by a copy.
 
 nonisolated extension RecipeDefinition {
-    /// The `source` of a recipe somebody else sent: FROZEN, it is stored and shared.
+    /// The `source` of a recipe a friend sent: FROZEN, it is stored and shared.
     public static let peerSuppliedSource = "imported"
+    /// The `source` of one of a household's that somebody else wrote, and of a copy or a version of it: FROZEN likewise.
+    public static let householdSource = "household"
 
     /// Whether somebody else wrote its words: one a friend sent or a household shared, or a web page whose link they chose.
     public var isPeerSupplied: Bool {
-        source == Self.peerSuppliedSource || webImport?.sourceIsPeerSupplied == true
+        source == Self.peerSuppliedSource || isFromAHousehold || webImport?.sourceIsPeerSupplied == true
     }
 
-    /// Marks its words as somebody else's. A web recipe keeps saying it came from the web, with the mark on its link.
-    public mutating func markPeerSupplied() {
-        if webImport == nil { source = Self.peerSuppliedSource } else { webImport?.sourceIsPeerSupplied = true }
+    /// Whether somebody of a household the person is or was in wrote its words.
+    public var isFromAHousehold: Bool { source == Self.householdSource }
+
+    /// Marks its words as those of somebody in a household, and a web recipe's link as theirs.
+    public mutating func markFromAHousehold() {
+        source = Self.householdSource
+        if webImport != nil { webImport?.sourceIsPeerSupplied = true }
     }
 }

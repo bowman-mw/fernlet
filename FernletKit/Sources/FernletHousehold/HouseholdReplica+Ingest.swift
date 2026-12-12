@@ -386,12 +386,13 @@ extension HouseholdReplica {
             if shelf == me, !isByASettledFormerPhone(row) {
                 // Removed on one device, changed on another that did not know: the removal stands.
                 switch removalAgainstEdit(row, name: name) {
-                case .removalArrived: return replace(name, with: row)
-                case .removalWaits: return false
+                case .removalArrived, .sharedAgain: return replace(name, with: row)
+                case .removalWaits, .sharedAgainHere: return false
                 case .neither: break
                 }
                 if firstSightOnOwnShelf.contains(name), let held = rows[name], held.bytes != row.bytes,
                    case .authored(let copy) = held, copy.device != device.signing {
+                    noteRowUnder(name, held)
                     return replace(name, with: row)
                 }
                 // A present phone's signature over what a phone that is out signed takes its place, as it
@@ -401,7 +402,9 @@ extension HouseholdReplica {
                    held.header.stamp <= row.header.stamp {
                     return replace(name, with: row)
                 }
-                return store(row, name: name)
+                let held = rows[name], isStored = store(row, name: name)
+                noteRowUnder(name, isStored ? held : row)
+                return isStored
             }
             return rows[name] == nil && store(row, name: name)
         }

@@ -250,7 +250,7 @@ public actor HouseholdSession {
             // time in which the phone that went can still answer it.
             await countersign(now: now)
             await signAgainWhatAFormerPhoneSigned(now: now)
-            await sayRemovalsAgain(now: now)
+            await sayDecisionsAgain(now: now)
             let editsNeedKey = replica.outbox(now: now, sending: .editsOnly).needsKey
             let keysAreDue = sending == .everything || (sending == .dueEchoes && replica.echoIsDue(HouseholdReplica.keysEcho, now: now))
             if keysAreDue || editsNeedKey { await makeKeyIfNeeded(now: now, forEdits: editsNeedKey) }
@@ -379,10 +379,10 @@ public actor HouseholdSession {
         persist()
     }
 
-    /// Removes a row this person owns, for everyone.
-    public func remove(_ kind: HouseholdKnownKind, item: HouseholdItemID, now: Date) async throws {
+    /// Removes a row this person owns, for everyone. `decidedAt` is when they did it, where that is not now.
+    public func remove(_ kind: HouseholdKnownKind, item: HouseholdItemID, now: Date, decidedAt: Date? = nil) async throws {
         guard mayRun() else { throw HouseholdEditError.notIn }
-        let draft = try replica.draftRemoval(kind, item: item, now: now)
+        let draft = try replica.draftRemoval(kind, item: item, now: now, decidedAt: decidedAt)
         try replica.commit(try await identity.sign(draft))
         persist()
     }

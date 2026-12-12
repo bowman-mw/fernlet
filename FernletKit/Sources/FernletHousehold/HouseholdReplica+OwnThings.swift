@@ -13,6 +13,26 @@
 import FernletCrypto
 import Foundation
 
+/// When the person took a recipe out of the household: the body of its removal. The row's stamp can't say it, since a stamp is
+/// always above everything its device has seen. Which of two decisions was the later hangs on it.
+///
+/// KEY (frozen; it is inside signed rows): `at`, whole seconds since 1970.
+nonisolated struct HouseholdRemovalNote: Codable {
+    /// When.
+    let at: Int64
+
+    /// The note of a removal decided at `date`.
+    static func body(_ date: Date) -> Data {
+        Data(#"{"at":\#(Int64(max(0, date.timeIntervalSince1970.rounded(.down))))}"#.utf8)
+    }
+
+    /// When the thing `removal` is of was taken out; the row's own date where it does not say.
+    static func date(of removal: HouseholdLastingRow) -> Date {
+        let said = try? JSONDecoder().decode(HouseholdRemovalNote.self, from: removal.body)
+        return said.map { Date(timeIntervalSince1970: Double($0.at)) } ?? HouseholdRecipeStep.floor(removal.header.stamp.date)
+    }
+}
+
 /// What a put does with the row's photo.
 public nonisolated enum HouseholdPhotoEdit: Equatable, Sendable {
     /// The photo stays what it was: that of the live row, or of the last live one when the row was removed.
@@ -31,8 +51,14 @@ extension HouseholdReplica {
         /// sent: the edit gives way.
         case removalArrived
         /// The shelf brings an edit this device had not seen, over a removal of this device's that was never
-        /// sent: the removal stays, and is said again above it (``draftRemovalsAgain(now:)``).
+        /// sent: the removal stays, and is said again above it (``draftDecisionsAgain(now:)``).
         case removalWaits
+        /// The shelf brings the thing shared again after this device's removal, which was never sent: that was the later of the
+        /// two decisions, and the removal gives way.
+        case sharedAgain
+        /// The same the other way round: this device shared it again after the removal the shelf brings, and that was never sent.
+        /// It stays, and is said again above the removal (``draftDecisionsAgain(now:)``).
+        case sharedAgainHere
         /// Neither: the ordinary rule.
         case neither
     }
@@ -98,26 +124,41 @@ extension HouseholdReplica {
               mine.device == device.signing, held.digest != before, row.digest != before, held.digest != row.digest,
               row.header.kind.known != .device else { return .neither }
         switch (held.header.state, row.header.state) {
-        case (.live, .removed): return .removalArrived
-        case (.removed, .live): return .removalWaits
+        case (.live, .removed): return wasSharedAgain(held, after: row) ? .sharedAgainHere : .removalArrived
+        case (.removed, .live): return wasSharedAgain(row, after: held) ? .sharedAgain : .removalWaits
         default: return .neither
         }
     }
 
-    /// Drafts again, with a stamp above everything seen, each removal of this device's that an edit on the own
-    /// shelf is dated after: the edit was made without knowing, and the removal has to win on every phone.
-    mutating func draftRemovalsAgain(now: Date) -> [HouseholdAuthoredDraft] {
+    /// Keeps the recipe row that gave way to the one held now under `name`, when both are live (``rowsUnder``).
+    mutating func noteRowUnder(_ name: String, _ row: HouseholdLastingRow?) {
+        guard let row, let held = rows[name], held.bytes != row.bytes, row.header.kind.known == .recipe,
+              row.header.state == .live, held.header.state == .live else { return }
+        rowsUnder[name] = row
+    }
+
+    /// Whether the person shared the thing that `row` is (again) after `removal`. Only a recipe's rows say when.
+    private func wasSharedAgain(_ row: HouseholdLastingRow, after removal: HouseholdLastingRow) -> Bool {
+        guard row.header.kind.known == .recipe, let body = try? HouseholdRecipeBody(decoding: row.body), let shared = body.sharedAt else { return false }
+        // A body carries whole seconds: in the same second the removal stands.
+        return shared > HouseholdRemovalNote.date(of: removal)
+    }
+
+    /// Drafts again, with a stamp above everything seen, what this device decided and its own shelf shows otherwise, dated after:
+    /// a removal over an edit made without knowing of it, and a recipe shared again over a removal made before that. Whichever
+    /// stands here has to win on every phone.
+    mutating func draftDecisionsAgain(now: Date) -> [HouseholdAuthoredDraft] {
         guard status == .active else { return [] }
         let mine = holdings[me] ?? [:]
         var drafts: [HouseholdAuthoredDraft] = []
         // R2: bounded by the own shelf's records, and by one batch.
         for name in mine.keys.sorted() where drafts.count < Self.resignBatch {
-            guard let held = rows[name], case .authored(let removal) = held, removal.author == me,
-                  removal.device == device.signing, held.header.state == .removed, let kind = held.header.kind.known,
+            guard let held = rows[name], case .authored(let decision) = held, decision.author == me,
+                  decision.device == device.signing, let kind = held.header.kind.known, held.header.state == .removed || kind == .recipe,
                   let shown = mine[name], shown.digest != held.digest, let stamp = shown.stamp,
                   stamp >= held.header.stamp,
-                  let draft = try? draftAuthored(kind, item: held.header.item, body: Data(), photoDigest: nil,
-                                                 state: .removed, now: now) else { continue }
+                  let draft = try? draftAuthored(kind, item: held.header.item, body: held.body, photoDigest: held.header.photoDigest,
+                                                 state: held.header.state, now: now) else { continue }
             drafts.append(draft)
         }
         return drafts
@@ -148,9 +189,9 @@ extension HouseholdSession {
         keepWhatChanged()
     }
 
-    /// Says again the removals an edit on the own shelf is dated after. They go up as the person's edits.
-    func sayRemovalsAgain(now: Date) async {
-        for draft in replica.draftRemovalsAgain(now: now) {
+    /// Says again what this device decided and the own shelf shows otherwise. It goes up as the person's edits.
+    func sayDecisionsAgain(now: Date) async {
+        for draft in replica.draftDecisionsAgain(now: now) {
             guard let row = try? await codeIdentity.sign(draft) else { continue }
             do { try replica.commit(row) } catch { continue }
         }

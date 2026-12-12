@@ -29,6 +29,11 @@ public nonisolated struct HouseholdSharedRecipe: Equatable, Sendable, Identifiab
     public let authorHasLeft: Bool
     /// Whether this Fernlet may change it, when it is this person's: a newer one wrote it otherwise.
     public let isFromANewerFernlet: Bool
+    /// The parts of an own one, for the three-way rule; none for somebody else's, which is only shown.
+    let parts: HouseholdRecipeParts
+    /// When it was made, for what lists the newest: what its author's app says, unless that is later than the row itself was
+    /// written, which can't be. Such a one counts as the oldest, or it would stand first for good.
+    let madeAt: Date
 
     /// Whose and which.
     public var id: HouseholdRecipeKey { key }
@@ -36,8 +41,6 @@ public nonisolated struct HouseholdSharedRecipe: Equatable, Sendable, Identifiab
     public var recipeID: UUID { key.item.uuid }
     /// Which recipe of its author's book it is.
     public var bookID: UUID { body.bookID ?? key.item.uuid }
-    /// The digest of its words.
-    public var text: HouseholdTextDigest { HouseholdTextDigest(text: content) }
     /// The digest versions compare: the words, the steps and what it makes.
     public var fullText: HouseholdTextDigest { HouseholdTextDigest(full: content) }
 }
@@ -52,6 +55,8 @@ public nonisolated struct HouseholdOwnRecipeRow: Equatable, Sendable {
     public let isOnTheShelf: Bool
     /// The recipe, when live and readable; the last live form when it was taken out.
     public let recipe: HouseholdSharedRecipe?
+    /// The row of the person's other device that this one stands over, where both were written at once.
+    var under: HouseholdSharedRecipe?
 }
 
 /// The household's recipes, as this device reads them.
@@ -89,6 +94,10 @@ public nonisolated struct HouseholdRecipeShelf: Equatable, Sendable {
     public var unreadable: [HouseholdMemberID] = []
     /// How many there are.
     public var unreadableCount: Int { unreadable.count }
+    /// What somebody else's recipes come to, each with the ones it uses, worked out when the rows were read.
+    private(set) var others = HouseholdOthersRecipes()
+    /// Whether this device holds no recipe of anybody else's because recipes are off here and were when those arrived.
+    public private(set) var holdsNone = false
     /// Whom the person blocked: nothing of theirs shows, and a version made from one of theirs shows no link.
     public var blocked: Set<HouseholdMemberID> = []
 
@@ -99,12 +108,16 @@ public nonisolated struct HouseholdRecipeShelf: Equatable, Sendable {
     /// is not read again.
     ///
     /// Reading a body is work, and what is in somebody else's is theirs to choose: call it off the main actor.
-    public init(_ replica: HouseholdReplica, previous: HouseholdRecipeShelf? = nil, now: Date) {
+    ///
+    /// `evenIfOff` reads the rows this device still holds though recipes are switched off on it: for the copies of a person
+    /// who is out, and nothing else.
+    public init(_ replica: HouseholdReplica, previous: HouseholdRecipeShelf? = nil, now: Date, evenIfOff: Bool = false) {
         self.init(standingOf: replica, now: now)
         isRead = true
         guard replica.status.isIn || replica.personIsOut else { return }
-        let known = Self.byDigest(previous)
-        for visible in replica.visibleRows(of: .recipe) {
+        let known = Self.byDigest(previous), rows = replica.visibleRows(of: .recipe, evenIfOff: evenIfOff)
+        holdsNone = !isOn && !replica.visibleRows(of: .recipe, evenIfOff: true).contains { $0.row.author != replica.me }
+        for visible in rows {
             // Somebody this person blocked: what they put in is not shown here, on any of the person's devices.
             if let author = visible.row.author, author != replica.me, replica.blocked.contains(author) { continue }
             if known[visible.row.digest] == nil { rowsRead += 1 }
@@ -116,6 +129,7 @@ public nonisolated struct HouseholdRecipeShelf: Equatable, Sendable {
             recipes[recipe.key] = recipe
         }
         readOwn(replica, known: known)
+        others = HouseholdOthersRecipes(of: self, previous: previous)
     }
 
     /// Who is in, and which of this person's own recipes are there, with no word of any recipe read: what a desk opens with.
@@ -150,7 +164,8 @@ public nonisolated struct HouseholdRecipeShelf: Equatable, Sendable {
             let shown = isLive ? row : replica.lastLiveOwnRow(.recipe, item: row.header.item)
             rows[row.header.item] = HouseholdOwnRecipeRow(
                 rowDigest: row.digest, isLive: isLive, isOnTheShelf: replica.holdings[replica.me]?[name]?.digest == row.digest,
-                recipe: shown.flatMap { Self.recipe($0, name: name, left: false, me: replica.me, known: known) })
+                recipe: shown.flatMap { Self.recipe($0, name: name, left: false, me: replica.me, known: known) },
+                under: isLive ? replica.rowsUnder[name].flatMap { Self.recipe($0, name: name, left: false, me: replica.me, known: known) } : nil)
         }
         setOwn(rows)
     }
@@ -166,7 +181,7 @@ public nonisolated struct HouseholdRecipeShelf: Equatable, Sendable {
 
     private static func byDigest(_ previous: HouseholdRecipeShelf?) -> [Data: HouseholdSharedRecipe] {
         guard let previous else { return [:] }
-        let all = Array(previous.recipes.values) + previous.own.values.compactMap(\.recipe)
+        let all = Array(previous.recipes.values) + previous.own.values.flatMap { [$0.recipe, $0.under].compactMap { $0 } }
         return Dictionary(all.map { ($0.rowDigest, $0) }, uniquingKeysWith: { first, _ in first })
     }
 
@@ -179,18 +194,24 @@ public nonisolated struct HouseholdRecipeShelf: Equatable, Sendable {
             read = (held.body, held.content)
         } else if author == me {
             guard let body = try? HouseholdRecipeBody(decoding: row.body), let content = try? body.content(item: item, isOwn: true) else { return nil }
-            read = (body, content)
+            read = (body, content.inOnePiece())
         } else {
             // What this build knows, and nothing else of it: nobody changes somebody else's row, so nothing is stripped.
             guard let theirs = HouseholdRecipeBody.readingTheirs(row.body, item: item) else { return nil }
             read = theirs
         }
         let (body, content) = read
+        let made = content.recipe.createdAt
         return HouseholdSharedRecipe(
             key: HouseholdRecipeKey(author: author, item: row.header.item), recordName: name, rowDigest: row.digest,
             body: body, content: content, photoDigest: row.header.photoDigest, isMine: author == me, authorHasLeft: left,
-            isFromANewerFernlet: HouseholdReplica.isFromANewerFernlet(row))
+            isFromANewerFernlet: HouseholdReplica.isFromANewerFernlet(row),
+            parts: known[row.digest]?.parts ?? (author == me ? HouseholdRecipeParts(content) : HouseholdRecipeParts()),
+            madeAt: made > row.header.stamp.date.addingTimeInterval(Self.clockSlack) ? .distantPast : made)
     }
+
+    /// How far two devices' clocks may be apart before a date is taken for impossible.
+    private static let clockSlack: TimeInterval = 24 * 60 * 60
 
     // MARK: - Looking things up
 

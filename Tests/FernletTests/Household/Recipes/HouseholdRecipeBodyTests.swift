@@ -138,8 +138,8 @@ import Testing
         for kept in ["\"mood\":\"cosy\"", "\"difficulty\":3", "\"allergens\":[\"gluten\"]", "Brown bread"] {
             #expect(after.contains(kept), "\(kept)")
         }
-        #expect(!after.contains("\"steps\""))
-        #expect(!after.contains("\"makes\""))
+        guard case .object(let now)? = held.raw["recipe"] else { Issue.record("no recipe"); return }
+        #expect(now["steps"] == nil && now["makes"] == nil)
     }
 
     /// A field added to a recipe, a web page's part, a food, a line or a step has to be put in `HouseholdRecipeKeys`
@@ -172,81 +172,122 @@ import Testing
 
     // MARK: - Earlier texts
 
-    @Test func theLastSixteenTextsAreListedNewestFirstAndTheCurrentOneNever() throws {
+    @Test func whatAPartWasIsListedNewestFirstSixteenOfEachAndWhatItIsNever() throws {
         var recipe = KitchenFixtures.recipe("Bread 0", [Self.flour])
         var held = HouseholdRecipeBody()
-        var digests: [HouseholdTextDigest] = []
+        var names: [HouseholdPartEntry] = []
+        func entry() throws -> HouseholdPartEntry {
+            HouseholdPartEntry(key: .name, digest: try #require(HouseholdRecipeParts(HouseholdRecipeContent(recipe: recipe, foods: [Self.flour]))[.name]))
+        }
         for round in 0 ..< 20 {
             recipe.name = "Bread \(round)"
-            let content = HouseholdRecipeContent(recipe: recipe, foods: [Self.flour])
-            digests.append(HouseholdTextDigest(text: content))
-            try held.take(content, at: Self.at.addingTimeInterval(Double(round)))
+            names.append(try entry())
+            try held.take(HouseholdRecipeContent(recipe: recipe, foods: [Self.flour]), at: Self.at.addingTimeInterval(Double(round)))
         }
-        #expect(held.earlierTexts == Array(digests.dropLast().suffix(16).reversed()))
-        // Back to an earlier text: it is the current one, and not an earlier one.
+        #expect(held.earlier == Array(names.dropLast().suffix(16).reversed()), "only the name ever changed")
+        #expect(held.changedAt(.name) == HouseholdRecipeStep.floor(Self.at.addingTimeInterval(19)))
+        // Back to an earlier name: it is the current one, and not an earlier one.
         recipe.name = "Bread 15"
         try held.take(HouseholdRecipeContent(recipe: recipe, foods: [Self.flour]), at: Self.at)
-        #expect(!held.earlierTexts.contains(digests[15]))
-        #expect(held.earlierTexts.first == digests[19])
-        held.noteLost(digests[15])
-        #expect(!held.earlierTexts.contains(digests[15]), "never the text in hand")
+        #expect(!held.earlier.contains(names[15]))
+        #expect(held.earlier.first == names[19])
+        held.noteEarlier([names[15]])
+        #expect(!held.earlier.contains(names[15]), "never what it says now")
+        // Other parts have places of their own.
+        recipe.steps = [RecipeStep(text: "Fry.")]
+        try held.take(HouseholdRecipeContent(recipe: recipe, foods: [Self.flour]), at: Self.at)
+        #expect(held.earlier.filter { $0.key == .name }.count == 16 && held.earlier.filter { $0.key == .steps }.count == 1)
     }
 
     // MARK: - Digests
 
-    @Test func theTextDigestLeavesOutWhatAnOlderFernletDropsAndWhatIsMadeAnew() {
+    private func parts(_ recipe: RecipeDefinition, _ foods: [FoodItem]) -> HouseholdRecipeParts {
+        HouseholdRecipeParts(HouseholdRecipeContent(recipe: recipe, foods: foods).inOnePiece())
+    }
+
+    /// Whether every part of `copy` says what `known` did.
+    private func says(_ copy: HouseholdRecipeParts, _ known: HouseholdRecipeParts) -> Bool {
+        known.entries.allSatisfy { copy.says($0.key, $0.digest) }
+    }
+
+    @Test func aCopyAnOlderFernletStrippedSaysTheSame() {
         let bar = KitchenFixtures.food("Oat bar", barcode: "00000000000017")
         var recipe = KitchenFixtures.recipe("Bars", [bar], notes: "mine")
         recipe.ingredients[0].householdMeasure = RecipeHouseholdMeasure(label: "bar", gramsPerUnit: 40)
-        let digest = HouseholdTextDigest(text: HouseholdRecipeContent(recipe: recipe, foods: [bar]))
+        let whole = parts(recipe, [bar])
         var older = SimKitchen.asAnOlderFernletWrites(recipe)
         older.notes = "something else"
         older.updatedAt = .now
         older.ingredients = older.ingredients.map { RecipeIngredient(foodItemId: $0.foodItemId, quantity: $0.quantity, unit: $0.unit) }
-        let stripped = FoodItem(id: bar.id, name: bar.name, servingSize: 100, servingUnit: "g", macros: bar.macros, micronutrients: Micronutrients(),
-                                category: "x", source: .manual, tags: [])
-        #expect(HouseholdTextDigest(text: HouseholdRecipeContent(recipe: older, foods: [stripped])) == digest)
+        let stripped = FoodItem(id: bar.id, name: bar.name, brandSource: bar.brandSource, servingSize: 100, servingUnit: "g", macros: bar.macros,
+                                micronutrients: Micronutrients(), category: "x", source: .manual, tags: [])
+        #expect(says(parts(older, [stripped]), whole))
+        // A copy with one of those fields left was written by a Fernlet that knows them: what it lacks was taken out.
+        var typed = recipe
+        typed.steps = nil
+        #expect(!parts(typed, [bar]).says(.steps, whole[.steps] ?? .plain(Data())))
     }
 
-    @Test func theTextDigestSeesEveryWordAndNumberThatMatters() {
-        let recipe = KitchenFixtures.recipe("Bread", [Self.flour])
-        let digest = HouseholdTextDigest(text: HouseholdRecipeContent(recipe: recipe, foods: [Self.flour]))
-        func changed(_ change: (inout RecipeDefinition, inout FoodItem) -> Void) -> HouseholdTextDigest {
+    /// Every field a row carries is in the digest of one part, and changing it changes that part and no other.
+    @Test func everySyncedFieldIsInAPartAndOnlyInThatOne() throws {
+        var recipe = KitchenFixtures.recipe("Bread", [Self.flour])
+        recipe.webImport = RecipeWebImport(sourceURLString: "https://example.com/a", ingredientLines: ["flour"], macros: Macros(protein: 1, carbs: 2, fat: 3))
+        let before = parts(recipe, [Self.flour]), flour = HouseholdPartKey.food(Self.flour.id)
+        func changed(_ change: (inout RecipeDefinition, inout FoodItem) -> Void) -> [HouseholdPartKey] {
             var copy = recipe, food = Self.flour
             change(&copy, &food)
-            return HouseholdTextDigest(text: HouseholdRecipeContent(recipe: copy, foods: [food]))
+            return parts(copy, [food]).differing(from: before).map(\.key)
         }
-        #expect(changed { recipe, _ in recipe.name = "Breads" } != digest)
-        #expect(changed { recipe, _ in recipe.servings = 5 } != digest)
-        #expect(changed { recipe, _ in recipe.ingredients[0].quantity = 201 } != digest)
-        #expect(changed { recipe, _ in recipe.ingredients[0].unit = "ml" } != digest)
-        #expect(changed { _, food in food.macros = Macros(protein: 4, carbs: 20, fat: 1) } != digest, "a corrected food")
-        #expect(changed { _, _ in } == digest)
-        // Steps are only in the full one, which versions compare.
-        var steps = recipe
-        steps.steps = [RecipeStep(text: "Fry.")]
-        let content = HouseholdRecipeContent(recipe: steps, foods: [Self.flour])
-        #expect(HouseholdTextDigest(text: content) == digest)
-        #expect(HouseholdTextDigest(full: content) != HouseholdTextDigest(full: HouseholdRecipeContent(recipe: recipe, foods: [Self.flour])))
+        #expect(changed { _, _ in } == [])
+        #expect(changed { recipe, _ in recipe.name = "Breads" } == [.name])
+        #expect(changed { recipe, _ in recipe.servings = 5 } == [.servings])
+        #expect(changed { recipe, _ in recipe.ingredients[0].quantity = 201 } == [.lines])
+        #expect(changed { recipe, _ in recipe.ingredients[0].unit = "ml" } == [.lines])
+        #expect(changed { recipe, _ in recipe.ingredients[0].householdMeasure = RecipeHouseholdMeasure(label: "cup", gramsPerUnit: 120) } == [.lines])
+        #expect(changed { recipe, _ in recipe.steps = [RecipeStep(text: "Fry.")] } == [.steps])
+        #expect(changed { recipe, _ in recipe.steps?[0].durationSeconds = 600 } == [.steps])
+        #expect(changed { recipe, _ in recipe.makes = RecipeYield(quantity: 9, unit: "cup") } == [.makes])
+        #expect(changed { recipe, _ in recipe.webImport?.ingredientLines = ["rye"] } == [.page])
+        #expect(changed { recipe, _ in recipe.webImport?.micronutrients = Micronutrients(sodium: 5) } == [.page])
+        #expect(changed { _, food in food.name = "Rye" } == [flour])
+        #expect(changed { _, food in food.macros = Macros(protein: 4, carbs: 20, fat: 1) } == [flour], "a corrected food")
+        #expect(changed { _, food in food.macros.alcohol = 1 } == [flour])
+        #expect(changed { _, food in food.micronutrients = Micronutrients(sodium: 5) } == [flour])
+        #expect(changed { _, food in food.barcode = "00000000000017" } == [flour])
+        #expect(changed { _, food in food.portions = [] } == [flour])
+        #expect(changed { _, food in food.servingDescription = "a slice" } == [flour])
+        #expect(changed { _, food in food.brandSource = "Mill" } == [flour])
+        // What never travels is in none.
+        let neverTravels = changed { recipe, food in
+            recipe.notes = "mine"; recipe.updatedAt = .now; recipe.createdAt = .now; recipe.webImport?.imageURLString = "https://example.com/p.jpg"
+            recipe.webImport?.sourceURLString = "https://example.com/a?utm_source=x&igsh=abc"
+            recipe.ingredients = recipe.ingredients.map { RecipeIngredient(foodItemId: $0.foodItemId, quantity: $0.quantity, unit: $0.unit) }
+            food.lastVerified = .now; food.tags = ["web-query:flour"]
+        }
+        #expect(neverTravels == [])
+        // Written down and read back, the same.
+        let read = try JSONDecoder().decode(HouseholdRecipeParts.self, from: JSONEncoder().encode(before))
+        #expect(read.digests == before.digests)
     }
 
-    /// The two background writers of the app (the parts migration and the step tags) change no digest, on any
-    /// device, in either order.
-    @Test func theBackgroundWritersChangeNoTextDigest() {
+    /// The two background writers of the app (the parts migration and the step tags) change no part, on any device, in either
+    /// order.
+    @Test func theBackgroundWritersChangeNoPart() {
         let oil = KitchenFixtures.food("Oil")
         var salad = KitchenFixtures.recipe("Salad", [oil, Self.flour], steps: ["Shake for 2 minutes.", "Toss."])
+        salad.steps = salad.steps?.map { RecipeStep(id: $0.id, text: $0.text) }
         salad.components = [
             RecipeComponent(name: "Dressing", ingredientIDs: [salad.ingredients[0].id], stepIDs: [salad.steps?[0].id ?? UUID()]),
             RecipeComponent(name: "Salad", ingredientIDs: [salad.ingredients[1].id], stepIDs: [salad.steps?[1].id ?? UUID()])
         ]
-        let digest = HouseholdTextDigest(text: HouseholdRecipeContent(recipe: salad, foods: [oil, Self.flour]))
+        let before = parts(salad, [oil, Self.flour])
         let migrated = RecipePartsMigration.migrated([salad]).recipes
         let foods = RecipeFoodSync.synced(foodItems: [oil, Self.flour], recipes: migrated)
         let after = HouseholdRecipeContent(gathering: migrated[0], recipes: migrated, foods: foods, sharedRecipes: [])
         #expect(after.blocks.map(\.name) == ["Dressing"])
-        #expect(HouseholdTextDigest(text: after) == digest)
+        #expect(HouseholdRecipeParts(after).digests == before.digests)
         let tagged = RecipeStepTagsMigration.migrated([salad]).recipes[0]
-        #expect(HouseholdTextDigest(text: HouseholdRecipeContent(recipe: tagged, foods: [oil, Self.flour])) == digest)
+        #expect(parts(tagged, [oil, Self.flour]).digests == before.digests)
     }
 
     // MARK: - Frozen
@@ -269,10 +310,10 @@ import Testing
         body.setBookID(id)
         body.setPhotoAt(Self.at)
         #expect(try text(body) == Self.frozenBody)
-        #expect(HouseholdTextDigest(text: content).hex == Self.frozenText)
+        #expect(HouseholdRecipeParts(content).entries.map(\.token).sorted() == Self.frozenParts)
         #expect(HouseholdTextDigest(full: content).hex == Self.frozenFull)
         #expect(Set(HouseholdRecipeBody.Key.allCases.map(\.rawValue))
-            == ["recipe", "foods", "blocks", "at", "photoAt", "sharedAt", "earlier", "original", "basedOn", "kept", "bookID"])
+            == ["recipe", "foods", "blocks", "at", "photoAt", "sharedAt", "earlier", "times", "original", "basedOn", "kept", "bookID"])
         #expect(HouseholdRecipeOlderBuilds.droppedFields.count == 17)
     }
 
@@ -283,6 +324,9 @@ import Testing
         "original":{"by":"07070707070707070707070707070707","item":"11111111222233334444555555555555"},"photoAt":1800000000,\#
         "recipe":{"createdAt":1799000000,"id":"11111111-2222-3333-4444-555555555555","ingredients":[{"foodItemId":"AAAAAAAA-BBBB-CCCC-DDDD-EEEEEEEEEEEE","id":"11111111-2222-3333-4444-555555555555","quantity":500,"unit":"g"}],"name":"Bread","notes":"","servings":4,"source":"manual","steps":[{"id":"11111111-2222-3333-4444-555555555555","text":"Bake."}],"updatedAt":1800000000}}
         """#
-    static let frozenText = "9bc37f6c42f059e2"
+    static let frozenParts = [
+        "f/aaaaaaaabbbbccccddddeeeeeeeeeeee:fb5012e1d8c5de90~0cc5d918b16e6bc7", "lines:7bc6413520642fab", "makes:2fa11c645073dfee",
+        "name:70d57f970038d674", "page:2fa11c645073dfee", "servings:cfd6e30ac809a15a", "steps:fb2023af27fad86e~6d4f0ec56f5ddbb7"
+    ]
     static let frozenFull = "396546afd65b3052"
 }

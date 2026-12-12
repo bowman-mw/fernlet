@@ -77,7 +77,7 @@ final class SimBook: HouseholdRecipeBookReading {
 
     /// Puts the household's copy of an own recipe over the book's.
     func bring(_ content: HouseholdRecipeContent) {
-        for block in content.blocks where ownRecipe(block.id) == nil { write(block) }
+        for block in content.blocks { write(block) }
         for food in content.foods where !food.isRecipeFood && !food.source.isBundledReference { write(food: food) }
         write(content.recipe)
         syncRecipeFoods()

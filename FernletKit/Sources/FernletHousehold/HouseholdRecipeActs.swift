@@ -22,9 +22,64 @@ public nonisolated struct HouseholdTextAct: Codable, Equatable, Sendable {
     public var startedFrom: Data?
     /// The file the words are kept in until they go up (``HouseholdRecipeFiling``).
     public var words: String
-    /// Whether the words came from another device by the person's own sync, and the person said to share them.
-    /// What an older Fernlet drops is then taken from the row (rule 4).
-    public var isAnArrivedCopy = false
+    /// What the household held when the words were made: an act that finds the row moved on changes only what it changed
+    /// itself. `nil` when there was no row to start from.
+    var base: HouseholdRecipeParts?
+    /// When each part was changed, for those the act changes.
+    var times: [String: Date] = [:]
+    /// What those parts say (``HouseholdPartEntry/token``).
+    var said: [String] = []
+    /// What the parts said in words noted here before these and never sent: the person's own sync may have taken them to
+    /// another device, which has to know them as old.
+    var between: [String] = []
+
+    /// The most of those kept.
+    static let maxBetween = 64
+
+    /// The keys it is written with.
+    enum CodingKeys: String, CodingKey { case at, startedFrom, words, base, times, said, between }
+
+    /// Makes an act whose changes are still to be noted.
+    init(at: Date, startedFrom: Data?, words: String, base: HouseholdRecipeParts?) {
+        self.at = at
+        self.startedFrom = startedFrom
+        self.words = words
+        self.base = base
+    }
+
+    /// Takes on the changes of `older`, which these words were made from and which went under: what it changed counts as changed
+    /// here, when it was, and what it said of a part these words changed again is one of the texts between.
+    mutating func alsoSays(_ older: HouseholdTextAct) {
+        let own = changed
+        for key in older.changed { base?[key] = older.base?[key] }
+        if older.base == nil { base = nil }
+        // Made from neither row as it stands: put together with whichever there is.
+        startedFrom = nil
+        times.merge(older.times) { now, _ in now }
+        let mine = Set(said), theirs = older.said.filter { !mine.contains($0) }
+        said += theirs.filter { token in HouseholdPartEntry(token: token).map { !own.contains($0.key) } ?? false }
+        saysBetween(theirs.filter { token in HouseholdPartEntry(token: token).map { own.contains($0.key) } ?? false } + older.between)
+    }
+
+    /// Notes texts that were said here before these words, each once.
+    mutating func saysBetween(_ tokens: [String]) {
+        let known = Set(between)
+        between = Array((between + tokens.filter { !known.contains($0) }).prefix(Self.maxBetween))
+    }
+
+    /// This act without its changes of `parts`.
+    func without(_ parts: Set<HouseholdPartKey>) -> HouseholdTextAct {
+        var left = self
+        left.said.removeAll { token in HouseholdPartEntry(token: token).map { parts.contains($0.key) } ?? true }
+        for key in parts { left.times[key.token] = nil }
+        return left
+    }
+
+    /// The parts the act changes.
+    var changed: Set<HouseholdPartKey> { Set(said.compactMap { HouseholdPartEntry(token: $0)?.key }) }
+
+    /// When `key` was changed.
+    func time(_ key: HouseholdPartKey) -> Date { times[key.token] ?? at }
 }
 
 /// A photo picked, replaced or deleted.
@@ -88,6 +143,9 @@ public nonisolated struct HouseholdWaitingActs: Codable, Equatable, Sendable {
     /// Which recipe of this person's book it is, when that is not the item's own id.
     public var bookID: UUID?
 
+    /// The keys it is written with.
+    enum CodingKeys: String, CodingKey { case text, photo, sharing, link, bookID }
+
     /// No acts.
     public init() {}
 
@@ -105,13 +163,45 @@ public nonisolated struct HouseholdWaitingActs: Codable, Equatable, Sendable {
         return left
     }
 
+    /// Takes `later` over these: a kind it has takes the place of the same here.
+    mutating func take(_ later: HouseholdWaitingActs) {
+        text = later.text ?? text
+        photo = later.photo ?? photo
+        sharing = later.sharing ?? sharing
+        link = later.link ?? link
+        bookID = later.bookID ?? bookID
+    }
+
+    /// Those of these acts that `row`, which was written without them, does not say: the words, those said before them too, that
+    /// are neither its own nor among its earlier ones, the photo when it is older, the link when it is another.
+    func notSaid(by row: HouseholdSharedRecipe) -> HouseholdWaitingActs {
+        var left = HouseholdWaitingActs()
+        if let text {
+            let known = Set(row.body.earlier), said = (text.said + text.between).compactMap { HouseholdPartEntry(token: $0) }
+            if !said.allSatisfy({ row.parts[$0.key]?.full == $0.digest.full || known.contains($0) }) { left.text = text }
+        }
+        if let photo, (row.body.photoAt ?? .distantPast) < HouseholdRecipeStep.floor(photo.at) { left.photo = photo }
+        if let link, row.body.original != link.original || row.body.basedOn != link.basedOn { left.link = link }
+        if let bookID, row.bookID != bookID { left.bookID = bookID }
+        return left
+    }
+
     // MARK: - Writing acts down
 
-    /// The person changed the words. The row noted is the one the first of several saves started from: the
-    /// later ones started from this device's own words.
-    mutating func noteText(words: String, at: Date, startedFrom: Data?, isAnArrivedCopy: Bool = false) {
-        text = HouseholdTextAct(at: at, startedFrom: text == nil ? startedFrom : text?.startedFrom, words: words,
-                                isAnArrivedCopy: isAnArrivedCopy)
+    /// The person changed the words: `parts` are what they say now, `before` what those waiting said, if any did. `base` is
+    /// what the household holds as this device last read it, which the words were made from.
+    mutating func noteText(words: String, parts: HouseholdRecipeParts, before: HouseholdRecipeParts?, at: Date, startedFrom: Data?,
+                           base: HouseholdRecipeParts?) {
+        var act = HouseholdTextAct(at: at, startedFrom: startedFrom, words: words, base: base)
+        let held = text
+        for entry in parts.differing(from: base ?? HouseholdRecipeParts()) {
+            // A part this act left as the one before it did was changed when that one was.
+            let isOlder = before?[entry.key]?.full == entry.digest.full
+            act.times[entry.key.token] = isOlder ? held?.time(entry.key) ?? at : at
+            act.said.append(entry.token)
+        }
+        act.between = Array(((before?.differing(from: parts) ?? []).map(\.token).sorted() + (held?.between ?? [])).prefix(HouseholdTextAct.maxBetween))
+        text = act
     }
 
     /// The person picked, replaced or deleted the photo.

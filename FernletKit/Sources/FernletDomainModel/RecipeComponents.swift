@@ -233,7 +233,7 @@ public nonisolated enum RecipeComponentAssembly {
         selectionCatalog: [FoodItem]? = nil,
         in foodItems: inout [FoodItem],
         verifiedAt: Date,
-        keepingApart sharedFoods: Set<UUID> = []
+        keepingApart sharedFoods: HouseholdSharedFoods = .none
     ) -> Result {
         var ingredients: [RecipeIngredient] = []
         var steps: [RecipeStep] = []

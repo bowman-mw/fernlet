@@ -72,21 +72,9 @@ public nonisolated struct HouseholdRecipeContent: Equatable, Sendable {
         return out
     }
 
-    /// This content with each recipe inside it that `other` holds too taken from there, with its foods.
-    func takingBlocks(of other: HouseholdRecipeContent) -> HouseholdRecipeContent {
-        let theirs = Dictionary(other.blocks.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
-        guard blocks.contains(where: { theirs[$0.id] != nil }) else { return self }
-        var out = self
-        out.blocks = blocks.map { block in
-            guard var taken = theirs[block.id] else { return block }
-            // What never travels is this book's.
-            taken.notes = block.notes
-            taken.parentRecipeID = block.parentRecipeID
-            return taken
-        }
-        let used = out.usedIDs, held = Set(out.foods.map(\.id))
-        out.foods += other.foods.filter { used.contains($0.id) && !held.contains($0.id) }
-        return out.replacing(recipes: [:], foods: [:])
+    /// This content with only the recipes inside that its lines come to, and the foods those use.
+    func onlyWhatIsUsed() -> HouseholdRecipeContent {
+        HouseholdRecipeContent(gathering: recipe, recipes: blocks, foods: foods, sharedRecipes: [])
     }
 
     /// This content without the copies of recipes that are in the household as items of their own.

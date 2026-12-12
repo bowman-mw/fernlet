@@ -11,7 +11,8 @@
 //   at         when the act that made this text was made, whole seconds since 1970
 //   photoAt    the same of the photo
 //   sharedAt   the same of the act that put the recipe in, or put it in again
-//   earlier    text digests this recipe had before, newest first, at most sixteen
+//   earlier    what its parts were before, newest first (HouseholdPartEntry): at most sixteen of a part
+//   times      when each part last changed, for those that did since the recipe was put in: {part: whole seconds}
 //   original   for a version: {"by": member, "item": item} of the first recipe
 //   basedOn    for a version: the full digest of the original when it was made or last looked at
 //   kept       for a version: the original's lines, name and servings as they were then (HouseholdKeptOriginal)
@@ -30,8 +31,10 @@ import Foundation
 public nonisolated enum HouseholdRecipePolicy {
     /// The marks on a looked-up food that hold what the person typed to find it: never sent.
     static let privateFoodTagPrefix = "web-query:"
-    /// How many earlier texts a body lists.
+    /// How many earlier texts of one part a body lists.
     public static let maxEarlierTexts = 16
+    /// How many a body lists in all, and how many parts' times.
+    static let maxEarlierInAll = 128
 }
 
 /// Why a recipe's body could not be made or read.
@@ -49,7 +52,7 @@ public nonisolated struct HouseholdRecipeBody: Equatable, Sendable {
 
     /// The top-level keys (see the head of this file).
     enum Key: String, CaseIterable, CodingKey {
-        case recipe, foods, blocks, at, photoAt, sharedAt, earlier, original, basedOn, kept, bookID
+        case recipe, foods, blocks, at, photoAt, sharedAt, earlier, times, original, basedOn, kept, bookID
     }
 
     /// An empty body, for a recipe shared for the first time.
@@ -89,10 +92,33 @@ public nonisolated struct HouseholdRecipeBody: Equatable, Sendable {
     /// The original as it was when this version was made from it or last looked at.
     public var kept: HouseholdKeptOriginal? { value(.kept) }
 
-    /// The texts this recipe had before, newest first.
-    public var earlierTexts: [HouseholdTextDigest] {
+    /// What its parts were before, newest first. One a later build wrote is passed over.
+    var earlier: [HouseholdPartEntry] {
         guard case .array(let list)? = raw[Key.earlier.rawValue] else { return [] }
-        return list.prefix(HouseholdRecipePolicy.maxEarlierTexts).compactMap(digest)
+        return list.prefix(HouseholdRecipePolicy.maxEarlierInAll).compactMap { value in
+            guard case .string(let token) = value else { return nil }
+            return HouseholdPartEntry(token: token)
+        }
+    }
+
+    /// Those of `entries`, newest first, that this body neither says nor lists, as far as it has room for them. A text that fell
+    /// off a full list is not missing: the person's two devices would go on listing it again for each other.
+    func missing(of entries: [HouseholdPartEntry]) -> [HouseholdPartEntry] {
+        let listed = earlier, now = parts
+        var seen = Set(listed), count = listed.reduce(into: [HouseholdPartKey: Int]()) { $0[$1.key, default: 0] += 1 }, out: [HouseholdPartEntry] = []
+        // R2: bounded by what one body lists.
+        for entry in entries where now?[entry.key]?.full != entry.digest.full && seen.insert(entry).inserted {
+            guard count[entry.key, default: 0] < HouseholdRecipePolicy.maxEarlierTexts, listed.count + out.count < HouseholdRecipePolicy.maxEarlierInAll else { continue }
+            count[entry.key, default: 0] += 1
+            out.append(entry)
+        }
+        return out
+    }
+
+    /// When a part last changed: when the text was made, for one that did not since the recipe was put in.
+    func changedAt(_ key: HouseholdPartKey) -> Date? {
+        guard case .object(let times)? = raw[Key.times.rawValue], case .integer(let seconds)? = times[key.token], seconds >= 0 else { return actAt }
+        return Date(timeIntervalSince1970: Double(seconds))
     }
 
     /// The first recipe, when this one is a version.
@@ -126,22 +152,42 @@ public nonisolated struct HouseholdRecipeBody: Equatable, Sendable {
 
     /// Takes a new text made by an act on this device (rule 4): every key this build knows is written or
     /// cleared, every key it does not know stays, in the body, in the recipe, in its web page's part and in each
-    /// food that was there before. The text it replaces joins the list of earlier ones.
-    mutating func take(_ content: HouseholdRecipeContent, at: Date) throws(HouseholdRecipeBodyError) {
-        let before = ownText
-        try write(HouseholdRecipeSending.outgoing(content, at: at))
+    /// food that was there before. What a part was joins the list of earlier ones. `times` says when a part was changed, where
+    /// that was not `at`.
+    mutating func take(_ content: HouseholdRecipeContent, at: Date, times: [HouseholdPartKey: Date] = [:]) throws(HouseholdRecipeBodyError) {
+        let before = parts
+        try write(HouseholdRecipeSending.outgoing(content.inOnePiece(), at: at))
         raw[Key.at.rawValue] = Self.seconds(at)
-        guard let now = ownText else { throw .malformed }
-        var earlier = earlierTexts.filter { $0 != now }
-        if let before, before != now { earlier = [before] + earlier.filter { $0 != before } }
-        setEarlier(earlier)
+        guard let now = parts else { throw .malformed }
+        guard let before else { return }
+        let changed = now.differing(from: before)
+        noteTimes(changed.map { ($0.key, times[$0.key] ?? at) })
+        noteEarlier(before.differing(from: now))
     }
 
-    /// Lists `digest` among the earlier texts: an edit that lost to one made later on the person's other
-    /// device (rule 2), whose text both books would otherwise go on showing. The current text is never listed.
-    mutating func noteLost(_ digest: HouseholdTextDigest) {
-        guard digest != ownText else { return }
-        setEarlier([digest] + earlierTexts.filter { $0 != digest })
+    /// Lists `entries` among what the parts were: an edit that lost to one made later on the person's other device (rule 2),
+    /// or words this device's own book held between two sendings. What a part says now is never listed.
+    mutating func noteEarlier(_ entries: [HouseholdPartEntry]) {
+        let now = parts
+        var count: [HouseholdPartKey: Int] = [:], seen: Set<HouseholdPartEntry> = [], out: [JSONValue] = []
+        // R2: bounded by the list a body may hold, and by what one act brings.
+        for entry in entries.sorted(by: { $0.token < $1.token }) + earlier where now?[entry.key]?.full != entry.digest.full && seen.insert(entry).inserted {
+            guard count[entry.key, default: 0] < HouseholdRecipePolicy.maxEarlierTexts, out.count < HouseholdRecipePolicy.maxEarlierInAll else { continue }
+            count[entry.key, default: 0] += 1
+            out.append(.string(entry.token))
+        }
+        raw[Key.earlier.rawValue] = out.isEmpty ? nil : .array(out)
+    }
+
+    private mutating func noteTimes(_ changed: [(HouseholdPartKey, Date)]) {
+        var times: [String: JSONValue] = [:]
+        if case .object(let held)? = raw[Key.times.rawValue] { times = held }
+        for (key, at) in changed { times[key.token] = Self.seconds(at) }
+        // A food or a recipe inside that is no longer used needs none.
+        let now = parts
+        times = times.filter { token, _ in HouseholdPartKey(token: token).map { now?[$0] != nil } ?? false }
+        guard times.count <= HouseholdRecipePolicy.maxEarlierInAll else { return raw[Key.times.rawValue] = nil }
+        raw[Key.times.rawValue] = times.isEmpty ? nil : .object(times)
     }
 
     /// Notes when the photo act beside this row was made.
@@ -164,16 +210,11 @@ public nonisolated struct HouseholdRecipeBody: Equatable, Sendable {
     /// Writes which recipe of the book this is; `nil` for the item's own id.
     mutating func setBookID(_ id: UUID?) { raw[Key.bookID.rawValue] = id.map { .string($0.uuidString) } }
 
-    /// The digest of the text in hand, or `nil` while there is none.
-    private var ownText: HouseholdTextDigest? {
-        guard raw[Key.recipe.rawValue] != nil, let recipe: RecipeDefinition = value(.recipe) else { return nil }
-        let foods: [FoodItem] = list(.foods, max: HouseholdRecipeContent.maxFoods)
-        return HouseholdTextDigest(text: HouseholdRecipeContent(recipe: recipe, foods: foods))
-    }
-
-    private mutating func setEarlier(_ digests: [HouseholdTextDigest]) {
-        let kept = digests.prefix(HouseholdRecipePolicy.maxEarlierTexts)
-        raw[Key.earlier.rawValue] = kept.isEmpty ? nil : .array(kept.map { .string($0.hex) })
+    /// The parts of the recipe in hand, or `nil` while there is none.
+    private var parts: HouseholdRecipeParts? {
+        guard let recipe: RecipeDefinition = value(.recipe) else { return nil }
+        return HouseholdRecipeParts(HouseholdRecipeContent(recipe: recipe, foods: list(.foods, max: HouseholdRecipeContent.maxFoods),
+                                                          blocks: list(.blocks, max: SharedRecipeLimits.maxSubRecipes)))
     }
 
     private mutating func write(_ content: HouseholdRecipeContent) throws(HouseholdRecipeBodyError) {

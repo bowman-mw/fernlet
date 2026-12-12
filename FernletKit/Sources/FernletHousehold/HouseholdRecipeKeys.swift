@@ -65,23 +65,36 @@ public nonisolated enum HouseholdRecipeOlderBuilds {
         "macros.alcohol", "food.preciseMacros", "food.barcode", "food.portions", "food.servingDescription"
     ]
 
-    /// `arrived`, with each of those fields it lacks taken from `row`. A field it has is its own: only what is
-    /// missing is put back. Step tags come back only where the step's id and words are unchanged. Steps that were
+    /// Whether nothing of what an older Fernlet drops is in `recipe`: it may have been dropped. One thing left says that
+    /// whoever wrote this copy knows those fields, and that what is missing was taken out on purpose.
+    static func isBare(_ recipe: RecipeDefinition) -> Bool {
+        (recipe.steps ?? []).allSatisfy { !$0.hasTags } && recipe.makes == nil && recipe.ingredients.allSatisfy { $0.householdMeasure == nil }
+            && recipe.webImport?.uncountedIngredientLines == nil && recipe.webImport?.estimatedIngredientLines == nil
+            && (recipe.webImport?.macros.alcohol ?? 0) == 0
+    }
+
+    /// The same for a food.
+    static func isBare(_ food: FoodItem) -> Bool {
+        food.macros.alcohol == 0 && food.preciseMacros == nil && food.barcode == nil && food.portions.isEmpty && food.servingDescription == nil
+    }
+
+    /// `arrived`, with each of those fields it lacks taken from `row`, where the copy has none of them (`isBare`): one
+    /// that has some was written by a Fernlet that knows them, and what it lacks was taken out. Step tags come back only where the step's id and words are unchanged. Steps that were
     /// cleared on such a device therefore stay in the household.
     public static func restored(_ arrived: HouseholdRecipeContent, from row: HouseholdRecipeContent) -> HouseholdRecipeContent {
         var out = arrived
-        out.recipe.makes = arrived.recipe.makes ?? row.recipe.makes
+        let before = Dictionary(row.foods.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        out.foods = arrived.foods.map { food in isBare(food) ? before[food.id].map { restored(food, from: $0) } ?? food : food }
+        guard isBare(arrived.recipe) else { return out }
+        out.recipe.makes = row.recipe.makes
         out.recipe.steps = steps(arrived.recipe.steps, from: row.recipe.steps)
         out.recipe.ingredients = lines(arrived.recipe.ingredients, from: row.recipe.ingredients)
         if var page = arrived.recipe.webImport, let before = row.recipe.webImport {
-            page.sourceIsPeerSupplied = page.sourceIsPeerSupplied ?? before.sourceIsPeerSupplied
             page.uncountedIngredientLines = page.uncountedIngredientLines ?? before.uncountedIngredientLines
             page.estimatedIngredientLines = page.estimatedIngredientLines ?? before.estimatedIngredientLines
             page.macros = macros(page.macros, from: before.macros)
             out.recipe.webImport = page
         }
-        let before = Dictionary(row.foods.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
-        out.foods = arrived.foods.map { food in before[food.id].map { restored(food, from: $0) } ?? food }
         return out
     }
 

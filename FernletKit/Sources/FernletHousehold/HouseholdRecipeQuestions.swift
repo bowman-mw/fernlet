@@ -96,35 +96,38 @@ extension HouseholdRecipeLedger {
 
     /// Looks at the book after a refresh has finished: what arrived, what went missing, which texts are old. Called
     /// at no other time, so no question is asked before a refresh has finished. Writes nothing but this ledger.
+    ///
+    /// `kept` gives the parts of a recipe of the book that stand though the household says something else
+    /// (``HouseholdRecipeMerge``): what the person is asked about. `nil` for one the book does not hold.
     @MainActor
-    mutating func look(at shelf: HouseholdRecipeShelf, book: any HouseholdRecipeBookReading, now: Date) {
+    mutating func look(at shelf: HouseholdRecipeShelf, now: Date, kept: (UUID) -> [HouseholdPartEntry]?) {
         // With recipes off here nothing is asked, and what the shelf last said is not to be trusted (rule 10).
         guard shelf.isIn, shelf.isOn else { return }
         let live = shelf.ownLive
-        let shared = Set(live.map(\.bookID))
         // R2: bounded by this person's own rows (HouseholdBounds.maxRowsPerShelf).
         for recipe in live {
             let item = recipe.key.item
-            noteOld(recipe.body.earlierTexts, item: item)
-            guard let held = book.content(of: recipe.bookID, sharedRecipes: shared) else {
+            noteOld(recipe.body.earlier, item: item)
+            guard let held = kept(recipe.bookID) else {
                 arrived[item.hex] = nil
                 if onceHeld.contains(item.hex), missingSince[item.hex] == nil { missingSince[item.hex] = now }
                 continue
             }
             onceHeld.insert(item.hex)
             missingSince[item.hex] = nil
-            noteArrival(HouseholdTextDigest(text: held), of: recipe, now: now)
+            noteArrival(held, of: item, now: now)
         }
         forget(itemsOtherThan: Set(live.map(\.key.item)))
+        forgetTexts(itemsOtherThan: Set(shelf.own.keys))
         lookedAt = now
     }
 
-    private mutating func noteArrival(_ text: HouseholdTextDigest, of recipe: HouseholdSharedRecipe, now: Date) {
-        let item = recipe.key.item
-        guard waiting(for: item)?.text == nil, !HouseholdRecipeMerge.isKnown(text, to: recipe, ledger: self) else {
+    private mutating func noteArrival(_ kept: [HouseholdPartEntry], of item: HouseholdItemID, now: Date) {
+        guard waiting(for: item)?.text == nil, !kept.isEmpty else {
             arrived[item.hex] = nil
             return
         }
+        let text = HouseholdTextDigest(change: kept)
         if arrived[item.hex]?.text != text { arrived[item.hex] = HouseholdArrivedText(text: text, since: now) }
     }
 

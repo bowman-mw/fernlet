@@ -1,17 +1,9 @@
 // HouseholdRecipeText.swift
 // FernletHousehold
 //
-// Short digests of a recipe's words (household step 2d; plan section 18, "What goes up, and when", 3).
-//
-// THE TEXT DIGEST answers one question only: is the recipe in this device's book the one on the shelf, or one
-// the shelf had before? It never decides what goes up. It leaves out everything an older Fernlet drops when it
-// writes the book back (`HouseholdRecipeOlderBuilds`), the ids of lines and steps, which are made anew at each
-// save, the private notes, dates, and where a picture is. It reads a recipe in parts as the parts migration
-// leaves it, so that the migration, which runs without an act, changes no digest. FROZEN: digests travel inside
-// rows, so a changed byte makes every book look changed to every device.
-//
-// THE FULL DIGEST is for versions (`basedOn`): it adds the steps' words, what the recipe makes and the recipes
-// copied into it. Rows are written by acts only, so nothing an older Fernlet dropped can reach one.
+// The digest of a recipe's whole text, for versions (`basedOn`): the words, the steps, what it makes and the recipes copied
+// into it. It answers one question only: is the original what it was when this version last looked at it? FROZEN: it travels
+// inside rows. Which copy of one's own recipe is shown is not decided by it (`HouseholdRecipeParts`).
 
 import FernletCrypto
 import FernletDomainModel
@@ -52,11 +44,12 @@ public nonisolated struct HouseholdTextDigest: Hashable, Sendable, Codable {
         self = digest
     }
 
-    // MARK: - The two digests
+    // MARK: - The digests
 
-    /// The text digest (see the head of this file).
-    public init(text content: HouseholdRecipeContent) {
-        self.init(HouseholdDigest.full(FernletCryptoPurpose.Hash.householdRecipeV1, [Data([0x01]), Self.text(content)]))
+    /// A digest of what `entries` say, in one order: which change it is that the person is asked about.
+    init(change entries: [HouseholdPartEntry]) {
+        let text = entries.map(\.token).sorted().joined(separator: "\n")
+        self.init(HouseholdDigest.full(FernletCryptoPurpose.Hash.householdRecipeV1, [Data([0x09]), Data(text.utf8)]))
     }
 
     /// The full digest (see the head of this file).

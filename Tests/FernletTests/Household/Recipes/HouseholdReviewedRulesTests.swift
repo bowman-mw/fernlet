@@ -430,6 +430,19 @@ import Testing
         #expect(once.dinners(nameless).count == 1 && once.missingCount(nameless) == 1)
     }
 
+    /// The deletion marks and the household's folder are looked up only for a dinner with no name that nothing answers to: for
+    /// everybody else a plan is read as it always was.
+    @Test func aPlanWithNothingMissingLooksNothingUp() {
+        var looks = 0
+        func marks() -> Set<UUID>? { looks += 1; return [] }
+        func everHadOne() -> Bool { looks += 1; return false }
+        let here = [PlannedMealEntry(recipeID: UUID(), mealType: nil), PlannedMealEntry(recipeID: UUID(), mealType: nil)]
+        let plan = PlannedDinners(isHere: { _ in true }, deletedIDs: marks(), knowsAHousehold: everHadOne())
+        #expect(plan.dinners(here).count == 2 && plan.missingCount(here) == 0 && looks == 0)
+        let gone = PlannedDinners(isHere: { _ in false }, deletedIDs: marks(), knowsAHousehold: everHadOne())
+        #expect(gone.dinners(Array(here.prefix(1))).isEmpty && looks == 1, "with no household, the marks are not read either")
+    }
+
     // MARK: - 13, and what else never travels
 
     @Test func whenAFoodWasScannedAndAnotherHouseholdsNamesStayHere() async throws {
@@ -456,9 +469,16 @@ import Testing
     @Test func aRowThatDoesNotSayItNeverTakesTheMarkOff() {
         var held = KitchenFixtures.recipe("Version", [flour])
         let row = HouseholdRecipeContent(recipe: held, foods: [flour])
-        #expect(!HouseholdRecipeMerge.merged(row, into: held).recipe.isPeerSupplied)
-        held.markPeerSupplied()
-        #expect(HouseholdRecipeMerge.merged(row, into: held).recipe.isPeerSupplied)
+        func puttingTheRowIn() -> RecipeDefinition {
+            var changed = row
+            changed.recipe.name = "Changed on the phone"
+            let mine = HouseholdRecipeContent(recipe: held, foods: [flour]), parts = HouseholdRecipeParts(mine)
+            return HouseholdRecipeMerge.book(mine, parts: parts, with: changed, theirParts: HouseholdRecipeParts(changed),
+                                             known: HouseholdRecipeMerge.Known(listed: parts.entries)).content.recipe
+        }
+        #expect(puttingTheRowIn().name == "Changed on the phone" && !puttingTheRowIn().isPeerSupplied)
+        held.markFromAHousehold()
+        #expect(puttingTheRowIn().name == "Changed on the phone" && puttingTheRowIn().isPeerSupplied)
     }
 
     @Test func somebodyElsesWordsStayMarkedInAVersionAndACopy() async throws {

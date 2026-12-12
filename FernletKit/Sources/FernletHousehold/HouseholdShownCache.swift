@@ -2,12 +2,20 @@
 // FernletHousehold
 //
 // What the person's own shared recipes look like, worked out once (household step 2d). Every save of theirs starts from it and
-// every screen reads it, for all of them; each takes the book's foods, two digests and a merge. Kept for a recipe as long as
-// nothing it was made of changed. ONLY a recipe that uses no other recipe is kept: what one that does looks like hangs on
-// those too.
+// every screen reads it, for all of them; each takes the book's foods, two sets of digests and a merge. Kept for a recipe as
+// long as nothing it was made of changed. ONLY a recipe that uses no other recipe is kept: what one that does looks like hangs
+// on those too.
 
 import FernletDomainModel
 import Foundation
+
+/// The book's copy of a recipe, taken apart.
+struct HouseholdBookSide {
+    /// The recipe with its foods, in one piece.
+    let content: HouseholdRecipeContent
+    /// Its parts.
+    let parts: HouseholdRecipeParts
+}
 
 /// The shown contents of the person's own recipes, each with all it was made of.
 @MainActor
@@ -18,17 +26,16 @@ final class HouseholdShownCache {
         let recipe: RecipeDefinition
         /// The household's row and whether it is live.
         let row: Data?, isLive: Bool
-        /// The waiting act's words, by the name they are kept under, and what the switch was last set to.
-        let words: String?, shares: Bool?
-        /// How many older texts this device knows.
-        let oldTexts: Int
+        /// The words of the acts that are not there yet, by the names they are kept under, and what the switch was last set to.
+        let words: [String], shares: Bool?
+        /// The older texts this device knows, and what both sides said last.
+        let oldTexts: [String], agreed: HouseholdRecipeParts?
     }
 
     private var foods: [FoodItem] = []
-    private var kept: [UUID: (key: Key, content: HouseholdRecipeContent)] = [:]
-    /// The recipes whose book was found to hold what is shown, by what they were made of then.
-    private var asShown: [UUID: Key] = [:]
-    /// How many contents were worked out: what a save costs.
+    private var books: [UUID: (recipe: RecipeDefinition, side: HouseholdBookSide)] = [:]
+    private var kept: [UUID: (key: Key, shown: HouseholdMergedRecipe)] = [:]
+    /// How many of the book's recipes were taken apart: what a save costs.
     private(set) var worked = 0
 
     /// Forgets everything once one of the person's foods changed. The same list twice costs nothing to compare.
@@ -40,22 +47,24 @@ final class HouseholdShownCache {
 
     /// Forgets everything: the foods of others' recipes changed.
     func forget() {
+        books = [:]
         kept = [:]
-        asShown = [:]
     }
 
-    /// The content of `id`, kept under `key` or made now.
-    func content(_ id: UUID, key: Key, make: () -> HouseholdRecipeContent?) -> HouseholdRecipeContent? {
-        if let held = kept[id], held.key == key { return held.content }
+    /// The book's copy of `recipe`, taken apart now or before.
+    func book(_ recipe: RecipeDefinition, make: () -> HouseholdBookSide?) -> HouseholdBookSide? {
+        if let held = books[recipe.id], held.recipe == recipe { return held.side }
         guard let made = make() else { return nil }
         worked += 1
-        kept[id] = (key, made)
+        books[recipe.id] = (recipe, made)
         return made
     }
 
-    /// Whether the book was found to hold what is shown of `id`, with nothing changed since.
-    func bookIsAsShown(_ id: UUID, key: Key) -> Bool { asShown[id] == key }
-
-    /// Notes that the book holds what is shown of `id`.
-    func noteBookIsAsShown(_ id: UUID, key: Key) { asShown[id] = key }
+    /// What is shown of `id`, kept under `key` or made now.
+    func shown(_ id: UUID, key: Key, make: () -> HouseholdMergedRecipe?) -> HouseholdMergedRecipe? {
+        if let held = kept[id], held.key == key { return held.shown }
+        guard let made = make() else { return nil }
+        kept[id] = (key, made)
+        return made
+    }
 }

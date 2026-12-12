@@ -49,6 +49,11 @@ public final class HouseholdRecipeDesk {
     /// Reads off a replica whether new recipes start shared; `nil` leaves ``newRecipesStartShared`` as it is set.
     private let startsShared: (@Sendable (HouseholdReplica) -> Bool)?
     private var answers: [HouseholdItemID: HouseholdRecipeAnswer] = [:]
+    /// What the book said of each watched recipe when the store last took the household's words before a save: from it is told
+    /// what that save changed. Used once.
+    var partsBeforeSave: [UUID: HouseholdRecipeParts] = [:]
+    /// The ledger as it was last written down.
+    private var saved: HouseholdRecipeLedger?
     /// Whether a refresh has finished since Fernlet came to the front.
     private var hasRefreshed = false
     /// The replica the desk opened with, until its rows were read.
@@ -92,7 +97,7 @@ public final class HouseholdRecipeDesk {
     }
 
     /// The words of a waiting act, read once: a name is never used for other words.
-    private func words(named name: String) -> HouseholdRecipeContent? {
+    func words(named name: String) -> HouseholdRecipeContent? {
         if let kept = wordsRead[name] { return kept }
         guard let read = filing.part(named: name).flatMap(HouseholdActWords.read) else { return nil }
         wordsRead[name] = read
@@ -105,6 +110,7 @@ public final class HouseholdRecipeDesk {
         guard let replica = unread else { return }
         unread = nil
         shelf.readOwn(replica)
+        noteAgreed()
     }
 
     // MARK: - When
@@ -171,9 +177,11 @@ public final class HouseholdRecipeDesk {
         await readShelf()
         if hasRefreshed { await carryOutWaiting() }
         await readAnswers()
-        guard !Task.isCancelled, let book else { return }
+        guard !Task.isCancelled, let book, let resolver else { return }
         if looks {
-            ledger.look(at: shelf, book: book, now: now())
+            // Only a line this device can read says that the book holds the recipe.
+            ledger.look(at: shelf, now: now()) { id in resolver.shown(ofBook: id)?.kept }
+            noteAgreed()
             await tidyAnswers()
         }
         if shelf.isRead, let lookedAt = ledger.lookedAt {
@@ -191,28 +199,69 @@ public final class HouseholdRecipeDesk {
         ledger.noteAuthors(of: &read)
         // A line of one's own may point at a food only somebody else's recipe brings.
         if read.recipes.filter({ !$0.value.isMine }).mapValues(\.rowDigest) != shelf.recipes.filter({ !$0.value.isMine }).mapValues(\.rowDigest) { shown.forget() }
+        let before = shelf.own
         shelf = read
         unread = nil
+        // What the two of the person's devices wrote at once, one over the other, is done again.
+        if ledger.settleCarried(on: shelf) { workIsWanted = true }
+        await bringBackWhatWentUnder(before)
+        noteAgreed()
+    }
+
+    /// Of two rows of one recipe that both of the person's devices wrote without hearing of each other, only one stands on the
+    /// shelf. What the other said and this one does not know is an act again, with the time it had.
+    private func bringBackWhatWentUnder(_ before: [HouseholdItemID: HouseholdOwnRecipeRow]) async {
+        // R2: bounded by this person's own rows.
+        for (item, row) in shelf.own where row.isLive && ledger.carried[item.hex] == nil {
+            guard let now = row.recipe, !now.isFromANewerFernlet else { continue }
+            let last = before[item].flatMap { $0.isLive ? $0.recipe : nil }
+            for under in [row.under, last].compactMap({ $0 }) where under.rowDigest != now.rowDigest {
+                if noteAgain(under, over: now) { workIsWanted = true }
+                guard let at = under.body.photoAt, at > (now.body.photoAt ?? .distantPast), ledger.waiting(for: item)?.photo == nil else { continue }
+                var bytes: Data?
+                if let digest = under.photoDigest { bytes = await session.photo(digest: digest) }
+                guard under.photoDigest == nil || bytes != nil else { continue }
+                notePhoto(bytes, item: item, at: at)
+                workIsWanted = true
+            }
+        }
+    }
+
+    /// Notes what the book and the household both say, for each of the person's recipes that is in it: from it is told later
+    /// which of the two moved. Not a row of this device's that is not on the shelf yet: it may never get there, and what was
+    /// typed into it would then count as an old text.
+    func noteAgreed() {
+        guard shelf.isRead || unread == nil, shelf.isIn, let resolver else { return }
+        // R2: bounded by this person's own rows.
+        for shared in shelf.ownLive where shelf.own[shared.key.item]?.isOnTheShelf == true {
+            guard let recipe = book?.ownRecipe(shared.bookID), let held = resolver.bookSide(recipe) else { continue }
+            ledger.noteAgreed(held.parts, shared.parts, item: shared.key.item)
+        }
     }
 
     /// Reads a shelf out of `replica`, off the main actor; a row that did not change is not read again.
-    func reading(_ replica: HouseholdReplica) async -> HouseholdRecipeShelf {
+    func reading(_ replica: HouseholdReplica, evenIfOff: Bool = false) async -> HouseholdRecipeShelf {
         let previous = shelf, at = now()
-        return await Task.detached(priority: .utility) { HouseholdRecipeShelf(replica, previous: previous, now: at) }.value
+        return await Task.detached(priority: .utility) {
+            HouseholdRecipeShelf(replica, previous: previous, now: at, evenIfOff: evenIfOff)
+        }.value
     }
 
     // MARK: - Carrying acts out
 
-    /// Carries out every waiting act, each once. What the person does meanwhile waits for the next run.
+    /// Carries out every waiting act, each once, as it is when its turn comes: the person may have changed it, or taken it
+    /// back, while the ones before it were signed. What they do during its own turn waits for the next run.
     private func carryOutWaiting() async {
         var wrote = false
         // R2: bounded by the rows one shelf holds.
-        for (hex, acts) in ledger.waiting.sorted(by: { $0.key < $1.key }) {
-            guard !Task.isCancelled, let item = HouseholdHex.bytes(hex).flatMap({ HouseholdItemID($0) }) else { continue }
-            let outcome = await session.carryOut(acts, parts: parts(of: acts), item: item, now: now())
+        for hex in ledger.waiting.keys.sorted() {
+            guard !Task.isCancelled, let acts = ledger.waiting[hex], let item = HouseholdHex.bytes(hex).flatMap({ HouseholdItemID($0) }) else { continue }
+            let carried = await session.carryOut(acts, parts: parts(of: acts), item: item, now: now())
+            let outcome = carried.outcome
             ledger.settle(item, done: acts, outcome: outcome)
+            if let row = carried.rowDigest { ledger.noteCarried(acts, row: row, item: item) }
             switch outcome {
-            case .done, .overtaken, .gaveWay, .waits: outcomes[item] = nil
+            case .done, .overtaken, .unsure, .gaveWay, .waits: outcomes[item] = nil
             case .needsUpdate, .tooLarge, .lost: outcomes[item] = outcome
             }
             if outcome != .waits, outcome != .needsUpdate { wrote = true }
@@ -271,10 +320,12 @@ public final class HouseholdRecipeDesk {
 
     /// Writes the ledger, and removes what no act needs any more.
     func save() {
+        guard ledger != saved else { return }
         guard filing.saveLedger(ledger) else {
             FernletAuditLog.log("household.recipes.ledgerNotSaved")
             return
         }
+        saved = ledger
         let inUse = ledger.filesInUse
         filing.removeParts(except: inUse)
         wordsRead = wordsRead.filter { inUse.contains($0.key) }

@@ -61,11 +61,11 @@ extension HouseholdReplica {
     }
 
     /// Drafts the removal of a row this person owns. It goes for everyone, and sharing the item again
-    /// later is a newer row.
-    public mutating func draftRemoval(_ kind: HouseholdKnownKind, item: HouseholdItemID,
-                                      now: Date) throws(HouseholdEditError) -> HouseholdAuthoredDraft {
+    /// later is a newer row. `decidedAt` is when the person did it, where that is not now (``HouseholdRemovalNote``).
+    public mutating func draftRemoval(_ kind: HouseholdKnownKind, item: HouseholdItemID, now: Date,
+                                      decidedAt: Date? = nil) throws(HouseholdEditError) -> HouseholdAuthoredDraft {
         guard ownRow(kind, item: item) != nil else { throw .notFound }
-        return try draftAuthored(kind, item: item, body: Data(), state: .removed, now: now)
+        return try draftAuthored(kind, item: item, body: decidedAt.map(HouseholdRemovalNote.body) ?? Data(), state: .removed, now: now)
     }
 
     /// Takes in a row this phone's identity has just signed: an own row, a roster statement or a wrap.
