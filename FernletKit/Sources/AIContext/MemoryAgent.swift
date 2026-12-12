@@ -10,8 +10,10 @@ import FernletDomainModel
 ///    records are dropped alongside).
 /// 3. Diagnostic-language post-classifier — records containing clinical or diagnostic terms are dropped.
 ///
-/// The app builds ``CompanionThoughtPayload/filteredMemorySummary`` exclusively through
-/// ``filteredContext(from:destinedFor:recencyDays:maxChars:)``, and the storage side reuses
+/// No prompt carries memory text today: ``CompanionThoughtPayload``, the only kind allowed any, lost its
+/// memory field on 2026-12-12 (its notes are written about the person, not to them). The gate stays so that
+/// a prompt that asks again goes through ``filteredContext(from:destinedFor:recencyDays:maxChars:)``; the
+/// storage side reuses
 /// `containsDiagnosticLanguage(_:)` to screen every proposed memory before it is
 /// persisted (spec §8). Deliberately placed in `AIContext`, NOT `PrivateMemoryStore`: it is pure,
 /// AI-facing control plane that every provider calls, and homing it in a sealed module would have

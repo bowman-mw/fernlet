@@ -265,10 +265,14 @@ public enum PastedRecipeReader {
 
     /// The model's instructions: read, never estimate. Food names stay English (code searches the
     /// English catalog); the name and steps stay in the language they were pasted in.
-    nonisolated static func instructions(for promptLanguage: AIPromptLanguage) -> String {
+    ///
+    /// `opening` says where the text comes from; a web page has its own (``RecipeWebImporter/pageInstructions(for:)``).
+    nonisolated static func instructions(
+        for promptLanguage: AIPromptLanguage, opening: String = "You read one cooking recipe that a person pasted as plain text."
+    ) -> String {
         AIPromptLanguage.joined(
             """
-            You read one cooking recipe that a person pasted as plain text.
+            \(opening)
             Give the recipe's name, how many servings it makes (1 when the text does not say), every \
             ingredient, and the cooking steps in order.
             For each ingredient give the line exactly as written, its amount as written (such as 2, \
@@ -333,7 +337,7 @@ extension PastedRecipeReader {
 }
 
 #if canImport(FoundationModels)
-/// The `@Generable` schema for pasted recipe text: words only — the model supplies no nutrition.
+/// The `@Generable` schema for recipe text, pasted or a web page's: words only — the model supplies no nutrition.
 @available(iOS 26.0, macOS 26.0, visionOS 26.0, *)
 @Generable
 struct PastedRecipeResponse {

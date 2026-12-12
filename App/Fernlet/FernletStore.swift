@@ -6672,13 +6672,14 @@ final class FernletStore {
     /// On-device AI substitution suggestions (standard tier, USER-INVOKED), routed through the shipped
     /// `aiGate`. The model proposes substitute food NAMES from world knowledge; each is rebound here
     /// through the local catalog (`foodCatalog.candidates(for:)`) — CODE supplies the real `FoodItem` +
-    /// its macros, the model never does. Returns `nil` when AI didn't run (off / resting / incapable) or
+    /// its macros, the model never does. A proposal that is `replaced` itself is dropped. Returns `nil` when AI didn't run (off / resting / incapable) or
     /// no proposed name resolved — the sheet then shows only its always-present manual catalog-search
     /// list (the deterministic path). `foodCatalog` is thread-safe (`@unchecked Sendable`), so the
     /// resolver is safe to invoke off the main actor from inside the model stage.
     func aiSubstitutionSuggestions(
         recipeName: String,
-        ingredientName: String
+        ingredientName: String,
+        replacing replaced: FoodItem
     ) async -> [IngredientSubstitutionSuggestion]? {
         let payload = IngredientSubstitutionPayload(
             recipeName: recipeName,
@@ -6688,6 +6689,7 @@ final class FernletStore {
         let catalog = foodCatalog
         return (try? await FoundationIngredientSubstitutionModel.suggest(
             payload,
+            replacing: replaced,
             gate: aiGate,
             resolve: { catalog.candidates(for: $0, limit: 3, ranking: .ingredientIdentity) }
         )) ?? nil
@@ -6696,10 +6698,12 @@ final class FernletStore {
     /// What the model is told of a swap in `recipe`: its name and the ingredient's. Words somebody else in a household wrote
     /// (theirs, a copy or a version of one) are theirs to have chosen, and a name can hold an instruction: of such a recipe
     /// only an ingredient out of Fernlet's own catalog goes, by the catalog's name. Nil asks nothing, and the
-    /// catalog's own list is there as always.
+    /// catalog's own list is there as always. The ingredient goes in plain words (`PlainFoodName`): "egg" and
+    /// not "Egg, whole, raw", which the model refuses.
     static func substitutionNames(in recipe: RecipeDefinition, replacing food: FoodItem) -> (recipe: String, ingredient: String)? {
-        guard recipe.isFromAHousehold else { return (recipe.name, food.name) }
-        return food.source.isBundledReference ? ("not given", food.name) : nil
+        let ingredient = PlainFoodName.plain(food)
+        guard recipe.isFromAHousehold else { return (recipe.name, ingredient) }
+        return food.source.isBundledReference ? ("not given", ingredient) : nil
     }
 
     /// Persists an F4 substitution FORK for a BLOB (manual) recipe — the source lives in `diary.recipes`,

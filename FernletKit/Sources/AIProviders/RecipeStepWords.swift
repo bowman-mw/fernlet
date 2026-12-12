@@ -17,12 +17,17 @@ public nonisolated enum RecipeStepWords {
     /// - Parameters:
     ///   - model: The model's steps.
     ///   - read: The line-by-line reader's steps of the same text.
-    public static func restored(_ model: [String], from read: [String]) -> [String] {
+    ///   - isPage: The text is a web page's, where what stands around the method ("Related: …") reads as steps
+    ///     too: only the steps from the model's first to its last are put back.
+    public static func restored(_ model: [String], from read: [String], isPage: Bool = false) -> [String] {
         guard !model.isEmpty, !read.isEmpty else { return model }
         var own: [String: String] = [:]
         for step in read.prefix(RecipeWebImporter.maxImportedSteps) where !key(step).isEmpty { own[key(step)] = own[key(step)] ?? step }
         let steps = model.prefix(RecipeWebImporter.maxImportedSteps)
         let isAll = steps.allSatisfy { own[key($0)] != nil }
+        let given = Set(steps.map(key))
+        let found = read.prefix(RecipeWebImporter.maxImportedSteps).indices.filter { given.contains(key(read[$0])) }
+        if isPage, isAll, let first = found.first, let last = found.last { return Array(read[first...last]) }
         return isAll ? Array(read.prefix(RecipeWebImporter.maxImportedSteps)) : steps.flatMap { step in own[key(step)].map { [$0] } ?? run(of: read, saying: step) ?? [step] }
     }
 

@@ -223,39 +223,40 @@ public struct AISignalSummary: Equatable, Sendable {
 
 /// Fields allowed for companion-thought generation.
 ///
-/// Built by the app's `LaunchPreparationService` for the ambient thought-bubble task — the only
-/// payload kind allowed any TierTwo behavioral context, and only after ``MemoryAgent`` filtering.
-/// Forbidden: journal text, period data, raw narratives, raw TierTwo records.
-/// `filteredMemorySummary` MUST be the output of ``MemoryAgent/filteredContext(from:destinedFor:recencyDays:maxChars:)``
-/// — never a raw `tierTwoContextSummary` call.
+/// Built by the app's `LaunchPreparationService` for the ambient thought-bubble task: the companion's own
+/// name, a few signals and today's mood word, which the app's `CompanionThoughtPrompt` puts into plain
+/// sentences. Forbidden: journal text, period data, raw narratives, and, since 2026-12-12, every TierTwo
+/// note: they are written about the person in the third person ("stated goals are not backed by sustained
+/// day-to-day engagement"), and a kind companion has no use for them.
 public struct CompanionThoughtPayload: AIContextPayload {
-    /// Frozen English token — **DO NOT LOCALIZE**. This is the ONE value in
-    /// `MemoryAgent.allowedPayloadKinds`, so it is the single string standing between the
-    /// user's TierTwo behavioral memory and the prompt. Translate it and the gate stops
-    /// matching, `filteredContext` returns "" forever, and nothing throws or logs.
-    /// See ``AIContextPayload/payloadKind``.
+    /// Frozen English token — **DO NOT LOCALIZE**. Audit-log key, and the ONE value in
+    /// `MemoryAgent.allowedPayloadKinds` (the payload itself has had no memory field since
+    /// 2026-12-12). See ``AIContextPayload/payloadKind``.
     public let payloadKind = "companion-thought"
+    /// The companion's name: the person's choice, or Sprout. Typed by the person, so ``init`` cleans and
+    /// caps it like every other name that reaches a prompt.
+    public let companionName: String
+    /// Signal tokens as `DerivedSignalFactory` states them; the prompt says them in words.
     public let signalSummaries: [AISignalSummary]
     /// Tag label only — never journal entry text.
     public let journalTagLabel: String?
-    /// Pre-filtered, character-capped context produced by MemoryAgent.
-    public let filteredMemorySummary: String
     /// The language the reply is written in and, for a gendered language, the person's term of
     /// address (``AIPromptLanguage``). English by default, which adds nothing to the prompt or the
     /// audit row.
     public let promptLanguage: AIPromptLanguage
 
     public var includedFieldNames: [String] {
-        ["signalSummaries", "journalTagLabel", "filteredMemorySummary"] + promptLanguage.includedFieldNames
+        ["companionName", "signalSummaries", "journalTagLabel"] + promptLanguage.includedFieldNames
     }
 
     public init(
-        signalSummaries: [AISignalSummary], journalTagLabel: String?, filteredMemorySummary: String,
+        companionName: String, signalSummaries: [AISignalSummary], journalTagLabel: String?,
         promptLanguage: AIPromptLanguage = .english
     ) {
+        self.companionName = ItemNameModeration.sanitizedName(
+            companionName, maxLength: AIPromptTextLimits.maxNameCharacters)
         self.signalSummaries = signalSummaries
         self.journalTagLabel = journalTagLabel
-        self.filteredMemorySummary = filteredMemorySummary
         self.promptLanguage = promptLanguage
     }
 }
@@ -470,19 +471,23 @@ public struct RecipeTranslationPayload: AIContextPayload {
 /// Fields allowed for on-device recipe extraction from a webpage.
 ///
 /// Built by `AIProviders`' `RecipeWebImporter` when the on-device model parses an already-fetched
-/// recipe page. Only the source host and approximate text length are recorded; page content is
-/// never logged.
+/// recipe page. Only the source host, the approximate text length and (outside English) the prompt
+/// language are recorded; page content is never logged.
 public struct RecipeExtractionPayload: AIContextPayload {
     /// Frozen English token — **DO NOT LOCALIZE**. Audit-log key and `MemoryAgent` gate input;
     /// never rendered. See ``AIContextPayload/payloadKind``.
     public let payloadKind = "recipe-extraction"
     public let sourceHost: String
     public let cleanedTextCharCount: Int
+    /// The language the page may be in, and the name and steps are kept in. English by default, which adds
+    /// nothing to the prompt or the audit row.
+    public let promptLanguage: AIPromptLanguage
 
-    public var includedFieldNames: [String] { ["sourceHost", "cleanedTextCharCount"] }
+    public var includedFieldNames: [String] { ["sourceHost", "cleanedTextCharCount"] + promptLanguage.includedFieldNames }
 
-    public init(sourceHost: String, cleanedTextCharCount: Int) {
+    public init(sourceHost: String, cleanedTextCharCount: Int, promptLanguage: AIPromptLanguage = .english) {
         self.sourceHost = sourceHost
         self.cleanedTextCharCount = cleanedTextCharCount
+        self.promptLanguage = promptLanguage
     }
 }
