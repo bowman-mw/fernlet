@@ -195,7 +195,10 @@ struct SettingsSheet: View {
                 hasICloudDayCopy: storagePreferencesStore.preferences.hasICloudDayCopy,
                 hasSealedBackup: storagePreferencesStore.preferences.hasSealedBackup
             ) { includeHealth in
-                deleteFlow.runWipe(store: store, includingHealthSamples: includeHealth)
+                deleteFlow.runWipe(store: store, includingHealthSamples: includeHealth) {
+                    // The wipe cancelled the scheduled check-ins, which are the setting itself.
+                    dailyCheckInEnabled = false
+                }
             }
         }
     }
