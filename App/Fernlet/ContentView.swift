@@ -818,7 +818,7 @@ struct ContentView: View {
         presentWaitingSharedRecipe()
         await stressService.refreshIfNeeded()
         configureHealthChangeObservation()
-        // Apple Health's sheet for the workout effort ratings, once, for someone who already shares
+        // Apple Health's sheet for the workout effort ratings and rowing distance, once, for someone who already shares
         // workouts. Here because the first screen is up: never from launch preparation, which also
         // runs when the app is woken in the background.
         if scenePhase != .background {

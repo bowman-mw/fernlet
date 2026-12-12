@@ -219,6 +219,7 @@ struct HealthKitDisableTests {
         let identifiers = HealthAuthorizationPresentation.writeTypeIdentifiers(for: .workoutLogging)
 
         #expect(identifiers.contains(HKQuantityTypeIdentifier.activeEnergyBurned.rawValue))
+        #expect(identifiers.contains(HKQuantityTypeIdentifier.distanceRowing.rawValue))
     }
 
     @Test func reEnableRestoresObservation() async throws {

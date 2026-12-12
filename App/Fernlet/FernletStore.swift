@@ -4019,8 +4019,8 @@ final class FernletStore {
         await healthSyncCoordinator.refreshWorkoutsFromHealth()
     }
 
-    /// Asks Apple Health about workout read types added since this person last answered (the workout
-    /// effort ratings). Call only with the app in front: it can show the system sheet.
+    /// Asks Apple Health about workout types added since this person last answered (the workout
+    /// effort ratings, rowing distance). Call only with the app in front: it can show the system sheet.
     func requestNewWorkoutReadsIfNeeded() async {
         await healthSyncCoordinator.requestNewWorkoutReadsIfNeeded()
     }

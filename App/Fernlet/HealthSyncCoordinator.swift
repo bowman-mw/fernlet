@@ -176,8 +176,8 @@ final class HealthSyncCoordinator {
         await workoutHealthKitSync.refreshFromHealth()
     }
 
-    /// Asks Apple Health about workout read types added since this person last answered (the workout
-    /// effort ratings, 2026-12-01), then re-reads the imported workouts' levels so a yes counts at
+    /// Asks Apple Health about workout types added since this person last answered (the workout
+    /// effort ratings, 2026-12-01; rowing distance, 2026-12-11), then re-reads the imported workouts' levels so a yes counts at
     /// once. Shows nothing for someone who does not share workouts, or who has already answered.
     func requestNewWorkoutReadsIfNeeded() async {
         guard await workoutHealthKitSync.requestNewWorkoutReadsIfNeeded() else { return }
