@@ -27,6 +27,11 @@ import FernletProximityUI
 /// other person in the hangout is a kept friend linked with this phone (one to four of them) and no trip is on; it
 /// opens the approved Start dialog. A friend's invite is asked here too, as the Join dialog, while the map is in front.
 ///
+/// A household (household spec section 15): the card gains **Start a household** or **Add to Maple Street** once
+/// households are switched on (step 2e; in DEBUG, the `join` test scene), never in a decoy, while paused by age or on
+/// a device that can't meet people. The ask, the yes and their prompts are asked here as the road trip's invite is
+/// (``HouseholdHangoutHost``); the two never show at once.
+///
 /// Layout: it fills the frame it is given and anchors the button to that frame's bottom-left corner;
 /// the shell lays it over the map so the button sits beside the item bar's left end, level with the
 /// blue button on the right (lane HOME's insertion).
@@ -34,6 +39,8 @@ struct WorldSessionButton: View {
     var store: FernletStore
     /// Whether the map is what the person sees (no panel, sheet or the blue button's camera over it).
     let isFrontmost: Bool
+    /// Opens the household's page (Settings, Household): "Open Maple Street" after the yes.
+    var onOpenHousehold: () -> Void = {}
 
     @State private var menuOpen = false
     @State private var showInfo = false
@@ -44,6 +51,8 @@ struct WorldSessionButton: View {
     @State private var activeRemovalProposal: MeshRemovalProposalPayload?
     /// The friends Start a road trip invites, while its dialog is up.
     @State private var roadTripStart: [RoadTripMember]?
+    /// The household's sheet up now (Start a household, Add to Maple Street, While they decide, the codes).
+    @State private var householdSheet: HouseholdJoinSheet?
     /// At most one in-flight session-message notification post (R3: the trigger is peer-driven).
     @State private var messageNotificationTask: Task<Void, Never>?
     @Environment(\.scenePhase) private var scenePhase
@@ -65,6 +74,7 @@ struct WorldSessionButton: View {
                 endAfterInfo = true
                 showInfo = false
             }, onDone: { showInfo = false })
+            .environment(\.householdSafety, store.householdSafetyContext)
         }
         .sheet(isPresented: $showChat) {
             SessionChatPanel(chat: features.chat, onReport: { store.reportSessionPeer($0, reason: $1) },
@@ -100,6 +110,7 @@ struct WorldSessionButton: View {
             guard newValue > oldValue else { return }
             handleUnreadMessageArrival()
         }
+        .modifier(HouseholdHangoutHost(store: store, mayShow: householdMayShow, sheet: $householdSheet, onOpenHousehold: onOpenHousehold))
         .onChange(of: manager.isInSession) { _, inSession in if !inSession { closeEverything() } }
         .task(id: manager.isInSession) { openDebugSurfaceIfAsked() }
     }
@@ -176,17 +187,38 @@ struct WorldSessionButton: View {
                 onClose: { menuOpen = false },
                 onRoadTrip: store.roadTripStartCandidates().map { members in
                     { menuOpen = false; roadTripStart = members }
-                }
+                },
+                household: householdMenuRow
             )
             .padding(.horizontal, 14)
             .padding(.bottom, 76)
         }
     }
 
-    /// A friend's road trip invite, asked while the map is in front and nothing else of the hangout's is up.
+    /// A friend's road trip invite, asked while the map is in front and nothing else of the hangout's is up (a
+    /// household's sheet, ask or yes included).
     private var joinAsked: RoadTripPendingInvite? {
-        guard isFrontmost, !showInfo, !showChat, !leaveConfirm, roadTripStart == nil, !store.duressSessionActive else { return nil }
+        guard isFrontmost, !showInfo, !showChat, !leaveConfirm, roadTripStart == nil, !store.duressSessionActive,
+              householdSheet == nil, store.household.incomingAsk == nil, store.household.justJoined == nil else { return nil }
         return store.roadTripMesh.invite
+    }
+
+    /// Whether the household's ask, yes and prompts may rise: the map in front, nothing else of the hangout's up (a
+    /// road trip's invite included), never in a decoy.
+    private var householdMayShow: Bool {
+        isFrontmost && !menuOpen && !showInfo && !showChat && !leaveConfirm && roadTripStart == nil
+            && store.roadTripMesh.invite == nil && !store.duressSessionActive
+    }
+
+    /// The menu's household row (`menu1`): Start a household, or Add to Maple Street; none until households are
+    /// switched on, in a decoy, while paused by age or on a device that can't meet people.
+    private var householdMenuRow: HouseholdMenuRow? {
+        store.householdMenuRowKind.map { kind in
+            HouseholdMenuRow(kind: kind) {
+                menuOpen = false
+                householdSheet = kind == .start ? .start : .add(.someoneNew)
+            }
+        }
     }
 
     /// "Picnic · 3 people", or the count alone before the session has a name.
@@ -217,6 +249,9 @@ struct WorldSessionButton: View {
         showChat = false
         leaveConfirm = false
         endAfterInfo = false
+        // The hangout ended: an ask this phone sent ends with it.
+        householdSheet = nil
+        store.household.actions.stopAsking()
     }
 
     private func presentNextRemovalProposalIfNeeded() {
@@ -281,6 +316,9 @@ struct SessionMenuCard: View {
     let onClose: () -> Void
     /// Start a road trip (World-RoadTrip-Spec PR 2); nil hides the row.
     var onRoadTrip: (() -> Void)?
+    /// Start a household, or Add to Maple Street (household spec section 15, `menu1`), under Start a road trip; nil
+    /// hides the row, as it is until step 2e switches households on (never in a decoy or while paused by age).
+    var household: HouseholdMenuRow? = nil
 
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: 14, style: .continuous)
@@ -330,6 +368,11 @@ struct SessionMenuCard: View {
                 menuRow(sprite: WorldSprites.rideCar, title: Text(RoadTripCopy.startRow), detail: nil,
                         highlighted: false, action: onRoadTrip)
                     .accessibilityIdentifier("world.session.roadTrip")
+            }
+            if let household {
+                menuRow(sprite: YourSpacesSprites.house, title: household.kind.title, detail: household.kind.detail,
+                        highlighted: false, action: household.action)
+                    .accessibilityIdentifier("world.session.household")
             }
             menuRow(sprite: FriendsSprites.prints, title: Text("Leave hangout"),
                     detail: Text("Asks first; your photos develop as they would"), highlighted: false, action: onLeave)

@@ -1,0 +1,61 @@
+// HouseholdDrawerWallTests.swift
+// A source wall. Plan section 18: "The shelf's carrier, the hand-over and the catch-ups don't accept it
+// (compile-time, plus a source wall), so 'never sent to the household' is true of the code."
+
+import Foundation
+import Testing
+
+@Suite struct HouseholdDrawerWallTests {
+    private static let row = "HouseholdDrawerRow"
+    private static let sealed = "HouseholdSealedDrawerRecord"
+
+    private func offenders(_ sources: [String: String], _ word: String, except: (String) -> Bool) -> [String] {
+        sources.filter { !except(URL(fileURLWithPath: $0.key).lastPathComponent) && $0.value.contains(word) }.keys.sorted()
+    }
+
+    @Test func noFileOfTheCoreButTheDrawersOwnNamesADrawerRow() {
+        let sources = HouseholdUnitRepoRoot.swiftSources(under: "FernletKit/Sources/FernletHousehold")
+        // A wall that scanned nothing proves nothing.
+        #expect(sources.count >= 20, "scanned \(sources.count) files")
+        let isDrawers: (String) -> Bool = { $0.hasPrefix("HouseholdDrawer") }
+        #expect(sources.keys.contains { isDrawers(URL(fileURLWithPath: $0).lastPathComponent) })
+        for word in [Self.row, Self.sealed] {
+            #expect(offenders(sources, word, except: isDrawers).isEmpty, "\(word)")
+        }
+    }
+
+    @Test func theShelfsSeamNamesNoDrawerRecordAndTheDrawersSeamNoRow() throws {
+        let shelf = try #require(HouseholdUnitRepoRoot.source("FernletKit/Sources/FernletDomainModel/HouseholdTransport.swift"))
+        #expect(shelf.contains("public protocol HouseholdTransporting"))
+        #expect(!shelf.contains(Self.row) && !shelf.contains(Self.sealed))
+        let drawer = try #require(HouseholdUnitRepoRoot.source("FernletKit/Sources/FernletDomainModel/HouseholdAccount.swift"))
+        #expect(drawer.contains("public protocol HouseholdDrawerCarrying"))
+        #expect(!drawer.contains(Self.row))
+        // The drawer's carrier is handed none of a shelf's records, and none of a shelf's plan.
+        #expect(!drawer.contains(": [HouseholdSealedRecord]") && !drawer.contains("plan: HouseholdTransportPlan"))
+    }
+
+    @Test func noOtherModuleNamesAnOpenDrawerRow() {
+        let sources = HouseholdUnitRepoRoot.swiftSources(under: "FernletKit/Sources")
+        #expect(sources.count >= 100, "scanned \(sources.count) files")
+        #expect(offenders(sources, Self.row) { $0.hasPrefix("HouseholdDrawer") }.isEmpty)
+        let carriers = HouseholdUnitRepoRoot.swiftSources(under: "FernletKit/Sources/CloudKitSync")
+        #expect(carriers.count >= 10)
+        #expect(offenders(carriers, Self.row) { _ in false }.isEmpty, "a carrier sees sealed bytes only")
+    }
+
+    @Test func theDrawersOwnFilesNameNoShelfRowNoHandOverAndNoShelfsCarrier() {
+        // The other direction: nothing of the drawer reaches for what carries a shelf.
+        let sources = HouseholdUnitRepoRoot.swiftSources(under: "FernletKit/Sources/FernletHousehold")
+            .filter { URL(fileURLWithPath: $0.key).lastPathComponent.hasPrefix("HouseholdDrawer") }
+        #expect(sources.count >= 7)
+        for word in ["HouseholdLastingRow", "HouseholdTransporting", "HouseholdSealedRecord", "HouseholdReplica", "HouseholdHandOver"] {
+            #expect(offenders(sources, word) { _ in false }.isEmpty, "\(word)")
+        }
+    }
+
+    @Test func theScannerFindsAPlantedName() {
+        let planted = ["/x/HouseholdReplica+Outbox.swift": "func seal(_ row: HouseholdDrawerRow) {}", "/x/HouseholdDrawer.swift": "HouseholdDrawerRow"]
+        #expect(offenders(planted, Self.row) { $0.hasPrefix("HouseholdDrawer") } == ["/x/HouseholdReplica+Outbox.swift"])
+    }
+}

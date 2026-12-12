@@ -180,9 +180,10 @@ actor HouseholdFakeCloud {
         }
     }
 
-    func arrange(_ plan: HouseholdTransportPlan, client: String) {
+    @discardableResult
+    func arrange(_ plan: HouseholdTransportPlan, client: String) -> Bool {
         let me = plan.ownMember
-        guard !offlineClients.contains(client), var shelf = shelves[me], shelf.exists else { return }
+        guard !offlineClients.contains(client), var shelf = shelves[me], shelf.exists else { return false }
         let wanted = Set(plan.readers.map(\.member))
         arrangements[client, default: []].append(wanted)
         shelf.formerReaders.formUnion(shelf.readers.subtracting(wanted))
@@ -193,6 +194,7 @@ actor HouseholdFakeCloud {
         if vanishesOnSecondReader, grewToTwo {
             deleteShelf(me)
         }
+        return true
     }
 
     private func read(shelf owner: Data, by reader: Data, client: String, everything: Bool,
@@ -294,7 +296,7 @@ struct HouseholdFakeTransport: HouseholdTransporting {
         await cloud.fetch(plan, client: client)
     }
 
-    func arrange(_ plan: HouseholdTransportPlan) async {
+    func arrange(_ plan: HouseholdTransportPlan) async -> Bool {
         await cloud.arrange(plan, client: client)
     }
 

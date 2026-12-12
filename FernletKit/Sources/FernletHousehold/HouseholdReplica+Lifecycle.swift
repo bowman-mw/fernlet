@@ -93,6 +93,9 @@ extension HouseholdReplica {
         // A device that has never read its person's shelf arranges no readers until it has read it
         // whole: what it was handed is the host's picture, not the shelf's.
         ownShelfIsStale = true
+        // Everything from the start: a phone that was in before may keep a carrier that remembers how far
+        // it had read, and what it read then is not in this new replica.
+        needsEverything = true
         take(handedOver: handover.rows, now: now)
     }
 
@@ -100,6 +103,8 @@ extension HouseholdReplica {
     /// at somebody's last reading; a row signed by a phone that is out never replaces a held row.
     mutating func takeHandedOver(_ row: HouseholdLastingRow, name: String) -> Bool {
         if row.header.kind.known == .roster { return store(row, name: name) }
+        // Somebody else's devices are nothing to this phone.
+        if row.header.kind.known == .device, row.author != me { return false }
         // This person's own row, in somebody else's copy: never over the copy this phone holds.
         if row.author == me, row.header.kind.known != .keyWrap {
             return rows[name] == nil && rank(row).standing == 2 && store(row, name: name)

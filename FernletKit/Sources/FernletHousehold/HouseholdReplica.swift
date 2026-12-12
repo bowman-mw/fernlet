@@ -146,8 +146,18 @@ public nonisolated struct HouseholdReplica: Sendable {
     var aheadSaved: Set<String> = []
     /// People this person has blocked: taken off this person's own shelf.
     public internal(set) var blocked: Set<HouseholdMemberID> = []
+    /// Set when somebody was blocked, until a carrier says the shelf's readers are arranged without them.
+    /// Nothing goes up meanwhile: what this person puts in must not reach them.
+    public internal(set) var readersAreOwed = false
     /// Rows handed over in person that are stamped more than a day ahead, waiting for their time.
     var handedAhead: [String: HouseholdLastingRow] = [:]
+    /// The records read from each shelf that wait because their rows are stamped more than a day ahead
+    /// of this device's clock, by shelf then record name. Worked out afresh at every reading, like the
+    /// records themselves; not written down. What a screen reads is ``heldAhead``.
+    var heldForTime: [HouseholdMemberID: Set<String>] = [:]
+    /// What each device this one added by code said it was (code 1), by its signing key: the list says
+    /// "iPad, Not opened yet" before the device has written its own row. Written down; this device only.
+    var addedDeviceKinds: [Data: HouseholdDeviceKind] = [:]
     /// When the person chose to leave, while the statement is still to be written to their shelf.
     var leavingSince: Date?
     /// The key this phone made because the person's own edits were waiting for one. Its wraps go up
@@ -175,6 +185,9 @@ public nonisolated struct HouseholdReplica: Sendable {
     var ownShelfIsStale = false
     /// Whether this device had not read for a day or more before the reading in hand. Not written down.
     var wasShutBeforeThisReading = false
+    /// Whether this device had not yet read its person's own shelf whole when the reading in hand began:
+    /// a device just added by code or in a hangout, or begun again from its kept secrets. Not written down.
+    var wasStaleBeforeThisReading = false
     /// When the person's shelf was made again after they chose to share again. Not written down.
     var sharedAgainAt: Date?
     /// Former phones of this person whose rows on the person's own shelf this phone has read to the
@@ -206,6 +219,11 @@ public nonisolated struct HouseholdReplica: Sendable {
     var wasIn = false
     /// When this phone last read its own shelf and every other shelf it asked for.
     var lastReadAt: Date?
+    /// When each thing this phone would write in answer to what it read (an echo) may go up: the time
+    /// it was first noticed plus a random wait, by record name, and two marks that are not record
+    /// names. Written down, so someone who opens Fernlet for ten seconds at a time sends it at their
+    /// next opening.
+    var echoDue: [String: Date] = [:]
     /// Rows that could not be sealed this time (a photo not held), left out until the next reading.
     var skipped: Set<String> = []
     /// Joint rows this phone wrote that are not on its shelf yet.

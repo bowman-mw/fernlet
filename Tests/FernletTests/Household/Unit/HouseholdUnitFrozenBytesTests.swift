@@ -253,6 +253,39 @@ import Testing
         #expect(hex(Data(SHA256.hash(data: message).prefix(16))) == Frozen.firstPhoneMemberID)
     }
 
+    /// A device's own row (step 2c): its item is a digest of the device's signing key, inner tag 03 under
+    /// the household id label, and its body is one byte saying what the device is.
+    @Test func theItemAndBodyOfADevicesOwnRow() {
+        let key = Data(repeating: 0x11, count: 32)
+        #expect(HouseholdDeviceRow.item(for: key).hex == "4e641e073b25d5f3cdc43ec620ee95e1")
+        var message = Data([0, 0, 0, 0, 0, 0, 0, 28]) + Data("fernlet.household.id.hash.v1".utf8)
+        message += Data([0, 0, 0, 1, 0x03]) + Data([0, 0, 0, 32]) + key
+        #expect(hex(Data(SHA256.hash(data: message).prefix(16))) == "4e641e073b25d5f3cdc43ec620ee95e1")
+        #expect(HouseholdDeviceKind.allCases.map(\.rawValue) == [0, 1, 2])
+        #expect(HouseholdDeviceRow.body(.iPad) == Data([2]))
+        #expect(HouseholdDeviceRow.kind(of: Data([9])) == .unknown)
+        #expect(HouseholdKnownKind.device.part == nil)
+    }
+
+    /// The codes that add one's own device (step 2c): their head, steps, life and the account digest. A
+    /// code is shown by one build and read by another (an iPad a release behind), so these are on the wire.
+    @Test func theDeviceCodesHeadStepsLifeAndAccountDigest() throws {
+        #expect(HouseholdDeviceCode.version == 1)
+        #expect([HouseholdDeviceCode.Step.offer, .request, .consent, .keys, .again].map(\.rawValue) == [1, 2, 3, 4, 5])
+        #expect(HouseholdDeviceCode.lifeSeconds == 300)
+        #expect(HouseholdDeviceCode.numberByteCount == 16)
+        #expect(HouseholdDeviceCodePieces.version == 1)
+        #expect(HouseholdDeviceCodePieces.pieceBytes == 700)
+        #expect(HouseholdDeviceCodePieces.headerBytes == 37)
+        let number = Data(repeating: 0x22, count: 16)
+        let keys = try #require(HouseholdDeviceKeys(signing: Data(repeating: 0x33, count: 32), agreement: Data(repeating: 0x44, count: 32)))
+        let offer = HouseholdDeviceCode.offerDigest(number: number, account: "_acc-sam", keys: keys)
+        #expect(hex(offer) == "b148612020cd51562621bb2eaae8c85f83c06e6dcb62608533c4444eae90b37d")
+        let request = HouseholdDeviceCode.requestDigest(number: number, account: "_acc-sam", newDevice: keys.signing)
+        #expect(hex(request) == "2ba526d4abada3ea2347a13c0cc80012ef32cf4bb0877da2cf1179ddfb51061a")
+        #expect(HouseholdDeviceCode.head(.keys, number: Data(repeating: 0x22, count: 16)) == Data([1, 4]) + Data(repeating: 0x22, count: 16))
+    }
+
     @Test func theHouseholdIdOfAFixedFoundingStatement() throws {
         let founder = try Fixed.signingKey().publicKey.rawRepresentation
         let agreement = try Fixed.agreementKey().publicKey.rawRepresentation
@@ -459,7 +492,7 @@ import Testing
 
     // MARK: - (g) Purposes
 
-    @Test func theFourteenPurposeSpellings() {
+    @Test func theHouseholdsPurposeSpellings() {
         #expect(FernletCryptoPurpose.Signature.householdRowV1.rawValue == "fernlet.household.row.v1")
         #expect(FernletCryptoPurpose.Signature.householdRosterV1.rawValue == "fernlet.household.roster.v1")
         #expect(FernletCryptoPurpose.Signature.householdKeyCertificateV1.rawValue == "fernlet.household.key-certificate.v1")
@@ -474,6 +507,11 @@ import Testing
         #expect(FernletCryptoPurpose.Hash.householdRowDigestV1.rawValue == "fernlet.household.row-digest.hash.v1")
         #expect(FernletCryptoPurpose.Hash.householdKeeperV1.rawValue == "fernlet.household.keeper.hash.v1")
         #expect(FernletCryptoPurpose.Hash.householdKeyCommitmentV1.rawValue == "fernlet.household.key-commitment.hash.v1")
+        // Step 2b: the names of a person's own zones, and the drawer.
+        #expect(FernletCryptoPurpose.KeyDerivation.householdDrawerKeyV1.rawValue == "fernlet.household.drawer-key.v1")
+        #expect(FernletCryptoPurpose.HMAC.householdZoneNameV1.rawValue == "fernlet.household.zone-name.v1")
+        #expect(FernletCryptoPurpose.HMAC.householdDrawerRecordNameV1.rawValue == "fernlet.household.drawer-record-name.v1")
+        #expect(FernletCryptoPurpose.AEAD.householdDrawerRowV1.rawValue == "fernlet.household.drawer-row.aead.v1")
     }
 
     @Test func noHouseholdPurposeIsAPrefixOfAnother() {
@@ -482,8 +520,10 @@ import Testing
                    "fernlet.household.row.aead.v1", "fernlet.household.photo.aead.v1", "fernlet.household.key-wrap.aead.v1",
                    "fernlet.household.id.hash.v1", "fernlet.household.statement-id.hash.v1",
                    "fernlet.household.row-digest.hash.v1", "fernlet.household.keeper.hash.v1",
-                   "fernlet.household.key-commitment.hash.v1"]
-        #expect(Set(all).count == 14)
+                   "fernlet.household.key-commitment.hash.v1", "fernlet.household.drawer-key.v1",
+                   "fernlet.household.zone-name.v1", "fernlet.household.drawer-record-name.v1",
+                   "fernlet.household.drawer-row.aead.v1"]
+        #expect(Set(all).count == 18)
         for one in all {
             for other in all where one != other {
                 #expect(!other.hasPrefix(one), "\(one) is a prefix of \(other)")
@@ -518,7 +558,7 @@ import Testing
     @Test func theKnownKindTokensAreFrozen() {
         #expect(HouseholdKnownKind.allCases.map(\.rawValue) == [
             "roster", "key-wrap", "member", "recipe", "product", "food", "household-name", "sharing-setting",
-            "grocery", "basic", "gym-item", "house-item", "plant", "plant-drink", "pet", "walk-line", "departed-removal",
+            "grocery", "basic", "gym-item", "house-item", "plant", "plant-drink", "pet", "walk-line", "departed-removal", "device",
         ])
         #expect(HouseholdKnownKind.allCases.allSatisfy { HouseholdRowKind(token: $0.rawValue)?.known == $0 })
     }
@@ -528,7 +568,7 @@ import Testing
     }
 
     @Test func theClassOfEveryKnownKindIsFrozen() {
-        let authored: Set<String> = ["roster", "key-wrap", "member", "recipe", "product", "food"]
+        let authored: Set<String> = ["roster", "key-wrap", "member", "recipe", "product", "food", "device"]
         for kind in HouseholdKnownKind.allCases {
             #expect((kind.rowClass == .authored) == authored.contains(kind.rawValue), "\(kind.rawValue)")
         }

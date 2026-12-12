@@ -1369,23 +1369,35 @@ role and ranging mode are ProximityKit's own.
 
 ### Household transport seam
 
-The seam between the household core (`FernletHousehold`, household step 2a) and whatever carries a
-household's sealed records between its members' phones. It lives here because both sides can see
+The seam between the household core (`FernletHousehold`, household steps 2a and 2b) and whatever carries
+a household's sealed records between its members' phones. It lives here because both sides can see
 this module and neither may see the other: `FernletHousehold` must never import CloudKit, and
 `CloudKitSync` must never import `FernletHousehold` (`S3BoundaryTests` holds both), the same shape as
 the heart dead-drop's ``HeartDropTransporting``. Everything on the seam is opaque: a record's name is
 an HMAC, its payload is padded and sealed before it gets here, and a member is 16 bytes, so no row,
-key, kind or name crosses it in the clear. ``HouseholdTransporting`` has three calls: a fetch, an
-arrange and a save. A fetch reads and never changes who may read; arrange, which the core calls after
+key, kind or name crosses it in the clear. ``HouseholdTransporting`` has four calls: a fetch, a
+settle, an arrange and a save. A fetch reads and never changes who may read; arrange, which the core calls after
 a reading and only from a device that may, sets the readers of this person's shelf to exactly the
-plan's list. A fetch takes a ``HouseholdTransportPlan`` (who may read this person's shelf, as
+plan's list, and says whether it could: after a block nothing goes up until it has. A fetch takes a ``HouseholdTransportPlan`` (who may read this person's shelf, as
 ``HouseholdShelfPeer`` values, and whose shelves to read) and answers with a ``HouseholdFetchResult``:
 one ``HouseholdShelfChanges`` per shelf, each with a ``HouseholdShelfState`` (readable, unreachable,
 or gone) and its ``HouseholdSealedRecord`` values. A save writes records to the person's own shelf
 and answers with a ``HouseholdSaveOutcome``: what was saved, what the shelf refused because it held
 another version, and a ``HouseholdSaveFailure`` when it stopped early. The core never assumes a
-delivery is complete, ordered, single or prompt, and never reads an absence as a removal. No
-carrier exists yet (the CloudKit one is step 2b), and nothing in the app calls the seam.
+delivery is complete, ordered, single or prompt, and never reads an absence as a removal. A settle says
+that what a fetch handed over is written down on this device; until then a carrier keeps its reading
+positions where they were. The plan also carries the names of the person's own zones
+(``HouseholdOwnZoneNames``), which every device of theirs works out alike.
+
+Two more things cross here since step 2b, both the person's own rather than the household's. The
+**drawer**, private household things that follow a person between their own devices and never go through
+the household, has a carrier protocol (``HouseholdDrawerCarrying``) and a record type of its own
+(``HouseholdSealedDrawerRecord``), so nothing that carries a shelf can be given one. The **account**
+(``HouseholdAccountKeeping``) is what is done once for a whole account and never for one device: what it
+listens for (``HouseholdListening``), and what a person who is out on every device leaves behind
+(``HouseholdGoing``). The carrier and the keeper are `CloudKitSync`'s (`HouseholdCloudTransport`,
+`HouseholdCloudAccountKeeper`). ``HouseholdBuild`` says whether this build has households at all: it does
+not until step 2e, and nothing in the app makes one.
 
 - ``HouseholdTransporting``
 - ``HouseholdSealedRecord``
@@ -1396,6 +1408,21 @@ carrier exists yet (the CloudKit one is step 2b), and nothing in the app calls t
 - ``HouseholdShelfPeer``
 - ``HouseholdShelfState``
 - ``HouseholdSaveFailure``
+- ``HouseholdOwnZoneNames``
+- ``HouseholdBuild``
+
+### Household drawer and account
+
+- ``HouseholdDrawerCarrying``
+- ``HouseholdDrawerZone``
+- ``HouseholdSealedDrawerRecord``
+- ``HouseholdDrawerPlan``
+- ``HouseholdDrawerState``
+- ``HouseholdDrawerChanges``
+- ``HouseholdDrawerSaveOutcome``
+- ``HouseholdAccountKeeping``
+- ``HouseholdListening``
+- ``HouseholdGoing``
 
 ### Settings and navigation
 

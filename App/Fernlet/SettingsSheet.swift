@@ -67,6 +67,8 @@ struct SettingsSheet: View {
     /// World build: set when Settings shows in a World panel, which closes through its own ✕, so the
     /// sheet's Done button steps aside and a finished delete closes the panel; nil in a sheet.
     var onClose: (() -> Void)? = nil
+    /// A page to push as Settings opens (the household's, after "Open Maple Street"); taken once.
+    var requestedRoute: Binding<SettingsRoute?> = .constant(nil)
     @Environment(FernletLockService.self) private var lockService
     @Environment(StoragePreferencesStore.self) private var storagePreferencesStore
     /// System / Light / Dark. The app root reads the same key and hands ``FernletAppearanceMode``'s
@@ -144,9 +146,27 @@ struct SettingsSheet: View {
     @State private var searchAnnouncementTask: Task<Void, Never>?
 
     /// The pushed pages. Empty on open, except a DEBUG screenshot run's `FERNLET_UI_TEST_BB_SCENARIO=goal`,
-    /// which opens on Goal & nutrition (`bb-goal`).
+    /// which opens on Goal & nutrition (`bb-goal`), and a household page test scene's
+    /// (`FERNLET_UI_TEST_HOUSEHOLD_PAGE`), which opens on Household.
     /// Type-erased, so a page that pushes its own value type keeps working inside the stack.
-    @State private var settingsPath = NavigationPath(UITestSupport.bodybuildingScenario == "goal" ? [SettingsRoute.goalNutrition] : [])
+    @State private var settingsPath = NavigationPath(Self.initialRoutes)
+
+    /// Pushes the page asked for as Settings opens (``requestedRoute``), once.
+    private func takeRequestedRoute(_ route: SettingsRoute?) {
+        guard let route else { return }
+        requestedRoute.wrappedValue = nil
+        settingsPath.append(route)
+    }
+
+    /// The pages a DEBUG screenshot run opens Settings on.
+    private static var initialRoutes: [SettingsRoute] {
+        if UITestSupport.bodybuildingScenario == "goal" { return [.goalNutrition] }
+        #if DEBUG
+        if HouseholdPageTestScenes.requested != nil { return [.household] }
+        if let scene = HouseholdTestScenes.requested, HouseholdTestScenes.names.contains(scene) { return [.household] }
+        #endif
+        return []
+    }
 
     var body: some View {
         NavigationStack(path: $settingsPath) {
@@ -166,6 +186,7 @@ struct SettingsSheet: View {
                     announceSearchResultCount(count)
                 }
         }
+        .onChange(of: requestedRoute.wrappedValue, initial: true) { _, route in takeRequestedRoute(route) }
         // The Settings sheet is a separate presentation from the tab content, so ContentView's
         // `.tint(Color.moss)` never reached it — every hub Toggle rendered the system green.
         .tint(Color.moss)
@@ -193,7 +214,8 @@ struct SettingsSheet: View {
                     everRequestedWritableCapability: nil
                 ),
                 hasICloudDayCopy: storagePreferencesStore.preferences.hasICloudDayCopy,
-                hasSealedBackup: storagePreferencesStore.preferences.hasSealedBackup
+                hasSealedBackup: storagePreferencesStore.preferences.hasSealedBackup,
+                household: store.householdDeleteStays
             ) { includeHealth in
                 deleteFlow.runWipe(store: store, includingHealthSamples: includeHealth) {
                     // The wipe cancelled the scheduled check-ins, which are the setting itself.
@@ -411,9 +433,23 @@ struct SettingsSheet: View {
             // The page the Friends tab's header used to push (b2-friend-list), with Back to Settings.
             FriendListView(store: store, isTabBarCompact: .constant(false), tabResetToken: .constant(0))
                 .fernletPushedPage("Friends & Blocks")
+                // Someone you live with gets the household's Block and Report words (step 2c).
+                .environment(\.householdSafety, store.householdSafetyContext)
+        case .household:
+            householdDestination
         case .periodSensitive:
             PeriodSensitiveSettingsView(store: store)
         }
+    }
+
+    /// The household page, DEBUG only until step 2e switches households on.
+    @ViewBuilder
+    private var householdDestination: some View {
+        #if DEBUG
+        householdPage
+        #else
+        EmptyView()
+        #endif
     }
 
     private var settingsForm: some View {
@@ -520,6 +556,12 @@ struct SettingsSheet: View {
                 hubTile("Nearby friends", value: nearbyFriendsRowSubtitle, .nearbyFriends)
                     .accessibilityIdentifier("settings.row.nearbyFriends")
             }
+            #if DEBUG
+            // Household (step 2c, `set1`): its own wide tile under Friends. DEBUG only until step 2e; never in a decoy.
+            if !store.duressSessionActive {
+                tileRow(single: true) { householdTile }
+            }
+            #endif
         }
         SettingsHubGroup("Data & sources") {
             tileRow {
@@ -556,6 +598,31 @@ struct SettingsSheet: View {
     }
 
     #if DEBUG
+    /// The Household tile (`set1`): its own wide tile, the household's name or "Not in one". DEBUG only until
+    /// step 2e switches households on.
+    private var householdTile: some View {
+        NavigationLink(value: SettingsRoute.household) {
+            SettingsTileFace(sprite: SettingsTileArt.sprite(for: .household), title: Text(HouseholdCopy.title),
+                             value: householdTileValue, wide: true)
+        }
+        .buttonStyle(SettingsTileButtonStyle())
+        .accessibilityLabel(Text(HouseholdCopy.title))
+        .accessibilityValue(householdTileValue)
+        .accessibilityIdentifier("settings.row.household")
+    }
+
+    /// The Household tile's value: the household's name, or "Not in one".
+    private var householdTileValue: Text {
+        store.household.model.tileTitle?.label ?? Text(HouseholdCopy.notInOne)
+    }
+
+    /// Settings › Household (household step 2c): the page, its handlers and the sheets it opens
+    /// (`HouseholdPageHost`), from the household's screen model and actions, never the store's session. A page test
+    /// scene (`FERNLET_UI_TEST_HOUSEHOLD_PAGE`) draws its fixture in place of the model.
+    private var householdPage: some View {
+        HouseholdPageHost(store: store)
+    }
+
     /// The debug-only Advanced group as slim rows (development pages; no tiles).
     private var advancedTiles: some View {
         SettingsHubGroup("Advanced") {
@@ -776,6 +843,16 @@ struct SettingsSheet: View {
                 .accessibilityIdentifier("settings.row.friendsBlocks")
             hubLink("Nearby friends", subtitle: nearbyFriendsRowSubtitle, .nearbyFriends)
                 .accessibilityIdentifier("settings.row.nearbyFriends")
+            #if DEBUG
+            // Household (step 2c): DEBUG only until step 2e; never in a decoy.
+            if !store.duressSessionActive {
+                NavigationLink(value: SettingsRoute.household) {
+                    SettingsIconRowLabel(sprite: SettingsTileArt.sprite(for: .household), title: Text(HouseholdCopy.title),
+                                         value: householdTileValue)
+                }
+                .accessibilityIdentifier("settings.row.household")
+            }
+            #endif
         } header: {
             hubSectionHeader("Friends")
         }

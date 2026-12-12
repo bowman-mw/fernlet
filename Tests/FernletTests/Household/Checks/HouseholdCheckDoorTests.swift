@@ -29,8 +29,9 @@ import Testing
 
         try await a.session.edit { $0.setBlocked(c.member, true) }
         var expected = before
+        expected.barred = expected.readers.filter { $0.member == c.member.bytes }
         expected.readers.removeAll { $0.member == c.member.bytes }
-        #expect(await HouseholdCheckKit.plan("a", in: house) == expected, "only the readers changed")
+        #expect(await HouseholdCheckKit.plan("a", in: house) == expected, "only the readers changed, and c is barred")
         #expect(HouseholdCheckKit.names(expected.shelves, c.member), "a still reads c's shelf")
         #expect(await a.replica.roster.view.isCurrent(c.member), "c is still in")
         #expect(await house.shown("a") == shownBefore, "what c put in stays")

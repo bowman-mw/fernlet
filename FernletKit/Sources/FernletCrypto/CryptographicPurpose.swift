@@ -96,16 +96,20 @@ public nonisolated struct CryptographicPurpose: Hashable, Sendable {
 /// twin. ProximityKit names no entry here and has no FernletCrypto edge (plan step A1.0): its
 /// identity signs and verifies only under its own purpose type.
 ///
-/// **6 more are twins** of the signature labels Fernlet mints with ProximityKit's
+/// **10 more are twins** of the signature labels Fernlet mints with ProximityKit's
 /// `ProximityCryptographicPurpose.featureSignature(_:framing:)`, the labels its identity signs and
 /// verifies them under: FernletSocial's activity join token, roster snapshot and moderation report
-/// (`FernletFeatureSignatures`), and the app's duress recovery request and reply
+/// (`FernletFeatureSignatures`) and, since household step 2c, its household row, roster statement,
+/// key certificate and device code (`HouseholdSignatureLabels`, the household core's four, which it signs through the
+/// identity adapter `HouseholdProximityIdentity`), and the app's duress recovery request and reply
 /// (`DuressRecoveryTranscript`) and DEBUG probe introduction (`MeshProbeConstants`), each spelled and
 /// framed identically until the twins retire (plan step C1). `ProximityNamespaceGoldenTests` holds
 /// each pair to the same spelling, framing and accepted bytes. FernletSocial names this registry for
 /// the heart dead-drop's sealing salt, day-tag prefix and sidecar authenticated data, for presence's
-/// epoch-tag prefix, for the ban evidence's reporter tag and for the 4 feature labels of the
-/// activities and the moderation report, which frame its canonical bytes; the app names the
+/// epoch-tag prefix, for the ban evidence's reporter tag, for the 4 feature labels of the
+/// activities and the moderation report, which frame its canonical bytes, and for the household
+/// core's 4 signature purposes, which its identity adapter maps to their twins (the roster's also
+/// frames the consent a newcomer writes when joining in person); the app names the
 /// sealed-backup escrow's two (its `SealedBackupEscrowKey`) and frames its duress and probe
 /// transcripts under entries here.
 public nonisolated enum FernletCryptoPurpose {
@@ -310,6 +314,14 @@ public nonisolated enum FernletCryptoPurpose {
         /// secret. Travels inside every wrap of that key, so a phone that passes a key on cannot say
         /// somebody else made it, or when.
         public static let householdKeyCertificateV1 = CryptographicPurpose("fernlet.household.key-certificate.v1", framing: .lengthPrefixed)
+        /// **Registered 2026-12-04 (household step 2c, plan section 18, "Adding one's own device by
+        /// code").** The signature over each of the four codes a person's two devices show each other to
+        /// add one of them: the new device's offer (its keys, a random number, the time, a digest of its
+        /// account, what it is), the add request, the new device's consent with the number, and the keys
+        /// handed over. Each transcript carries the code's step and the run's random number, so a code of
+        /// one step or one run never passes for another. Its own domain, so a code can never be replayed as
+        /// a row, a consent or a certificate, nor one of those as a code.
+        public static let householdDeviceCodeV1 = CryptographicPurpose("fernlet.household.device-code.v1", framing: .lengthPrefixed)
     }
 
     /// HKDF or otherwise named key-derivation purposes. The legacy spellings stay present because
@@ -438,6 +450,19 @@ public nonisolated enum FernletCryptoPurpose {
         /// household key to that device. The derivation half of the pair whose sealing half is
         /// ``FernletCryptoPurpose/AEAD/householdKeyWrapV1``.
         public static let householdKeyWrapV1 = CryptographicPurpose("fernlet.household.key-wrap.v1")
+        /// **Registered 2026-12-03 (household step 2b, plan section 18).** The HKDF-SHA256 `info`, followed
+        /// by one byte naming the zone and the member id, that turns a household's name key into the
+        /// ChaChaPoly key one person's drawer (or their list of blocked people) is sealed under (salt: the
+        /// household id). Housemates could derive it and cannot reach the zone. Changing it orphans every
+        /// drawer row.
+        public static let householdDrawerKeyV1 = CryptographicPurpose("fernlet.household.drawer-key.v1")
+        /// **Registered 2026-12-04 (household step 2c, plan section 18).** The HKDF-SHA256 `info`, followed
+        /// by one byte naming the code's step, the ephemeral public key and the new device's agreement key,
+        /// that turns the X25519 secret between a fresh ephemeral key and the new device into the ChaChaPoly
+        /// key the add request and the hand-over of the household's keys are sealed under (salt: the run's
+        /// random number). Only the device whose keys the first code carried can open them, so a photo of
+        /// a screen gives nothing.
+        public static let householdDeviceCodeSealV1 = CryptographicPurpose("fernlet.household.device-code-seal.v1")
     }
 
     /// Domains embedded in HMAC messages.
@@ -451,6 +476,16 @@ public nonisolated enum FernletCryptoPurpose {
         /// name is computed under: HMAC-SHA256 with the household's name key over this label and the row's
         /// (kind, author, item). Names are stable and say nothing to whoever stores the records.
         public static let householdRecordNameV1 = CryptographicPurpose("fernlet.household.record-name.v1")
+        /// **Registered 2026-12-03 (household step 2b, plan section 18).** The label the names of a person's
+        /// own zones are computed under: HMAC-SHA256 with the household's name key over this label, one byte
+        /// naming the zone (shelf, drawer, blocks), the member id and a generation number, of which 16 bytes
+        /// are kept. Every device of the person works out the same names. Frozen before the first zone exists.
+        public static let householdZoneNameV1 = CryptographicPurpose("fernlet.household.zone-name.v1")
+        /// **Registered 2026-12-03 (household step 2b, plan section 18).** The label a drawer record's name is
+        /// computed under: HMAC-SHA256 with the household's name key over this label, one byte naming the
+        /// zone, the member id and the row's (kind, item). Its own label, so no drawer record is ever named
+        /// like a shelf's.
+        public static let householdDrawerRecordNameV1 = CryptographicPurpose("fernlet.household.drawer-record-name.v1")
     }
 
     /// Additional-authenticated-data domains for symmetric encryption formats.
@@ -577,6 +612,10 @@ public nonisolated enum FernletCryptoPurpose {
         /// **Registered 2026-12-03 (household step 2a).** Authenticated data for a household key wrap, with
         /// the key's certificate and the receiving device, so a wrap opens only as that key for that device.
         public static let householdKeyWrapV1 = CryptographicPurpose("fernlet.household.key-wrap.aead.v1")
+        /// **Registered 2026-12-03 (household step 2b, plan section 18).** Authenticated data for a sealed
+        /// drawer row, with the household, the person, the zone it is written to and the record's name, so a
+        /// drawer row put on a shelf opens as nothing, and the other way round.
+        public static let householdDrawerRowV1 = CryptographicPurpose("fernlet.household.drawer-row.aead.v1")
         public static let mealPhotoV2 = CryptographicPurpose("fernlet.private-media.meal-photo.aead.v2")
         public static let recipePhotoV2 = CryptographicPurpose("fernlet.private-media.recipe-photo.aead.v2")
         public static let progressPhotoV2 = CryptographicPurpose("fernlet.private-media.progress-photo.aead.v2")
@@ -680,7 +719,9 @@ public nonisolated enum FernletCryptoPurpose {
         /// founder's signing key and member id, and the founding statement's stamp and whole body (which
         /// carries a random nonce), of which 16 bytes are kept. A household has exactly one founding
         /// statement, and anyone can check who founded it from its id alone. Under an inner tag, also a
-        /// person's member id: 16 bytes of the digest of the signing key of the first phone they joined with.
+        /// person's member id: 16 bytes of the digest of the signing key of the first phone they joined with
+        /// (tag `0x02`); and (tag `0x03`, step 2c) the item id of a device's own row, 16 bytes of the digest
+        /// of that device's signing key, which only that device can write under.
         public static let householdIDV1 = CryptographicPurpose("fernlet.household.id.hash.v1")
         /// **Registered 2026-12-03 (household step 2a).** A roster statement's id: SHA-256 over this label,
         /// the signer's key and the statement, of which 16 bytes are kept. An id is therefore one statement
@@ -699,5 +740,14 @@ public nonisolated enum FernletCryptoPurpose {
         /// digest of the ids of every `added` that has ended, which a certificate carries so that a key
         /// stops sealing new rows once anyone else goes.
         public static let householdKeyCommitmentV1 = CryptographicPurpose("fernlet.household.key-commitment.hash.v1")
+        /// **Registered 2026-12-04 (household step 2c, plan section 18).** Under inner tag `0x01`, the new
+        /// device's account as code 1 carries it: SHA-256 over this label, the run's random number, the record
+        /// id Apple made for the person in this app and the new device's two public keys, so two devices learn
+        /// they are on one Apple Account without either code carrying the id, and a photo of code 1 lets no
+        /// other keys pass. Under inner tag `0x03`, the account of the device that is in as code 2 carries it:
+        /// the number, that device's own record id and the new device's signing key, so code 1's digest
+        /// handed back proves nothing. Under inner tag `0x02`, the digest of a whole code that its numbered
+        /// pieces carry, so a moving code is put back together only from pieces of one code.
+        public static let householdDeviceCodeV1 = CryptographicPurpose("fernlet.household.device-code.hash.v1")
     }
 }

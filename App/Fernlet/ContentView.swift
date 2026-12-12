@@ -82,6 +82,8 @@ struct ContentView: View {
     /// A page of the Album panel Home asked for (Friends nearby, Activities, Friend shops), handed to the
     /// panel, which pushes it one deep and clears this (`b4-mem-blue-*`, `b4-mem-home-shop`).
     @State private var pendingFriendsRoute: FriendsRoute?
+    /// The Settings page the Settings panel opens on next (the household's), handed over before it opens.
+    @State private var pendingSettingsRoute: SettingsRoute?
     /// The Stamp book asked for by the stamp banner or the stamp widget: Today opens and pushes it at its
     /// stamps (owner, 2026-10-24: no sheet), and the Today panel's HomeView takes and clears this.
     @State private var pendingStampBook = false
@@ -527,6 +529,9 @@ struct ContentView: View {
         // `refreshStateFromKeychain()` on activation), and the seams act on the verdict. Only the
         // away-hearts sync still rides this view's scene edge.
         syncAwayHeartsIfActive()
+        // The household (step 2c): leaving the front sends what may still go, then it stops. Coming back
+        // rides `syncAwayHeartsIfActive()`, which the launch wiring reaches too.
+        if phase == .background { store.householdLeftFront() }
     }
 
     // MARK: - Launch wiring
@@ -1204,7 +1209,8 @@ struct ContentView: View {
                 // mirror of the blue button, beside the item bar's left end. It draws nothing outside a
                 // session, and hosts the session's prompts only while the map is in front and the blue
                 // button's camera is not over it (one surface for the prompts at a time).
-                WorldSessionButton(store: store, isFrontmost: isWorldMapFrontmost && !isWorldCameraOpen)
+                WorldSessionButton(store: store, isFrontmost: isWorldMapFrontmost && !isWorldCameraOpen,
+                                   onOpenHousehold: { openSettings(at: .household) })
                     .padding(.bottom, WorldMapHome.bottomLift)
                 // For the hour after a session the same corner is the gold shop button (b4-mem-home-shop);
                 // it draws nothing during a session, so the two never show together.
@@ -1226,7 +1232,7 @@ struct ContentView: View {
         if let panel = worldOverlay {
             WorldPanelFrame(panel: panel, onClose: closeWorldPanelByHand) {
                 if panel == .settings {
-                    SettingsSheet(store: store, onClose: closeWorldPanel)
+                    SettingsSheet(store: store, onClose: closeWorldPanel, requestedRoute: $pendingSettingsRoute)
                         .environment(lockService)
                         .environment(storagePreferencesStore)
                 } else {
@@ -1264,6 +1270,13 @@ struct ContentView: View {
                 worldOverlay = panel
             }
         }
+    }
+
+    /// Opens the Settings panel at one of its pages (the household's, after "Open Maple Street"): the page is
+    /// handed over first, so the panel pushes it as it opens.
+    private func openSettings(at route: SettingsRoute) {
+        pendingSettingsRoute = route
+        openWorldPanel(.settings)
     }
 
     /// Opens the Album panel at one of its pages (Friends nearby, Activities, Friend shops): the page is
@@ -1986,6 +1999,8 @@ struct ContentView: View {
         // The sealed backups iCloud holds, found by existence: a new iPhone's backup switches start
         // off, so they alone never named the old phone's backups (bug confirmation 2026-10-15 §2).
         store.sealedBackupPresenceHook = { try await CloudKitDataService().sealedBackupPresence() }
+        // The household, on this phone and in the account. A silent wipe runs inside the decoy it opens.
+        store.householdWipeHook = { [weak store] in await HouseholdWipe.run(silently: store?.duressSessionActive ?? true) }
     }
 
     /// Persists the per-payload re-upload deferral so the obligation survives relaunch. Routed through
@@ -2535,6 +2550,10 @@ struct ContentView: View {
         // state change that never runs this device's setter. The launch wiring reaches this same
         // call, which is what makes the relaunch case fire without waiting for a scene transition.
         store.retryHeartsAwayPurgeIfNeeded()
+        // A Delete Everything that still has to reach the account's household. Asks nothing otherwise.
+        HouseholdWipe.retryIfPending()
+        // The household open on this device, if one is (step 2c): back in front, it refreshes.
+        store.householdCameToFront()
     }
 
     // P7 item 3: `startFriendsDiscovery()`, `armDiscoveryTimeout()` and `stopFriendsDiscovery()` —

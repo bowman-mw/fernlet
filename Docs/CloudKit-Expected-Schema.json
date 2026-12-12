@@ -411,6 +411,22 @@
           "type": "BYTES"
         }
       }
+    },
+    "HouseholdRow": {
+      "source": "handBuilt",
+      "database": "private",
+      "recordNameQueryable": false,
+      "added": "household step 2b; deploy only after the two-account test, before step 2e",
+      "hold": "not before the two-account test",
+      "note": "Zones hh- (a person's shelf), ho- (their drawer) and hb- (who they blocked), in the owner's private database; a shelf is shared, so the others read it through their shared database. One record type for all three. Read by zone changes, never by a query, and each zone is deleted whole, so no index. No production deploy before the two-account test (a deployed type cannot be taken back); the owner deploys before the build that writes it in production, which is step 2e's.",
+      "fields": {
+        "payload": {
+          "type": "BYTES"
+        },
+        "photo": {
+          "type": "ASSET"
+        }
+      }
     }
   },
   "legacyRecordTypes": {

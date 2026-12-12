@@ -63,6 +63,11 @@ struct FriendListView: View {
     @State private var peerToRemove: ProximityTrustedPeerRecord?
     /// The person the report flow is open for, if any.
     @State private var reportSubject: PeerReportSubject?
+    /// Someone you live with whom Block is asking about (household spec section 15, `bl1`): the household's
+    /// Block prompt, with Block and leave, in place of today's.
+    @State private var housemateToBlock: HouseholdBlockAsk<ProximityTrustedPeerRecord>?
+    /// Who lives with you, for the household's Block and Report words (nobody until the host says).
+    @Environment(\.householdSafety) private var householdSafety
     // Away hearts (bitchat adoptions Increment 3): the first-use consent target + the local
     // status line for queue outcomes (separate from the live-send heartSendState pipeline).
     @State private var awayConsentPeer: ProximityTrustedPeerRecord?
@@ -89,7 +94,8 @@ struct FriendListView: View {
         .scrollContentBackground(.hidden)
         // The title is on the panel's plate (`fernletPushedPage` at the push); the dots show here.
         .fernletPageBackground()
-        .peerReportFlow($reportSubject) { subject, reason in fileReport(subject, reason: reason) }
+        .peerReportFlow($reportSubject, onReport: { subject, reason in fileReport(subject, reason: reason) },
+                        onLeaveHousehold: householdSafety.leave)
         .onAppear {
             displayName = store.settings.proximityDisplayName
             store.recomputeCloseFriendsIfNeeded()
@@ -101,6 +107,10 @@ struct FriendListView: View {
         } message: {
             blockAlertMessage
         }
+        .householdBlockPrompt($housemateToBlock, block: { block($0) }, blockAndLeave: { peer in
+            block(peer)
+            householdSafety.leave()
+        })
         .fernletPrompt(
             peerToRemove.map { "Remove \(shownName($0))?" } ?? "Remove friend?",
             isPresented: $peerToRemove.isPresent(),
@@ -112,7 +122,8 @@ struct FriendListView: View {
         }
         // A block or report of someone in a hangout of three or more says they stay until someone
         // else agrees, with Leave (state-map finding friend-record#1).
-        .modifier(HangoutBlockNoticeAlert(store: store, isActive: !blockConfirmShown && reportSubject == nil))
+        .modifier(HangoutBlockNoticeAlert(store: store,
+                                          isActive: !blockConfirmShown && reportSubject == nil && housemateToBlock == nil))
     }
 
     /// The mesh display-name field — what nearby peers see, committed only when the edit finishes.
@@ -261,8 +272,7 @@ struct FriendListView: View {
 
         if peer.blockedAt == nil {
             Button {
-                peerToBlock = peer
-                blockConfirmShown = true
+                askToBlock(peer)
             } label: {
                 Label("Block", systemImage: "hand.raised")
             }
@@ -293,9 +303,27 @@ struct FriendListView: View {
         }
     }
 
-    /// The report flow's subject for one person: their key and the name this list shows.
+    /// The report flow's subject for one person: their key and the name this list shows, with the household's
+    /// words when they live with you (`rp1`).
     private func personSubject(for peer: ProximityTrustedPeerRecord) -> PeerReportSubject? {
-        PeerReportSubject.person(signingPublicKey: peer.signingPublicKey, displayName: shownName(peer))
+        PeerReportSubject.person(signingPublicKey: peer.signingPublicKey, displayName: shownName(peer))?
+            .livingWith(householdSafety.householdName(peer.fingerprint))
+    }
+
+    /// Block asks first: the household's prompt for someone you live with (`bl1`), today's otherwise.
+    private func askToBlock(_ peer: ProximityTrustedPeerRecord) {
+        if let household = householdSafety.householdName(peer.fingerprint) {
+            housemateToBlock = HouseholdBlockAsk(subject: peer, name: shownName(peer), household: household)
+        } else {
+            peerToBlock = peer
+            blockConfirmShown = true
+        }
+    }
+
+    /// Blocks one person and closes their open card.
+    private func block(_ peer: ProximityTrustedPeerRecord) {
+        store.blockProximityPeer(signingPublicKey: peer.signingPublicKey)
+        if selected?.id == peer.id { selected = nil }
     }
 
     /// Files a person's report — recorded in the trust vault on this device, the person blocked —
@@ -322,10 +350,7 @@ struct FriendListView: View {
     @FernletPromptButtons
     private var blockAlertActions: [FernletPromptButton] {
         FernletPromptButton("Block", role: .destructive) {
-            if let peer = peerToBlock {
-                store.blockProximityPeer(signingPublicKey: peer.signingPublicKey)
-                if selected?.id == peer.id { selected = nil }
-            }
+            if let peer = peerToBlock { block(peer) }
             peerToBlock = nil
         }
         FernletPromptButton("Cancel", role: .cancel) {
@@ -465,11 +490,8 @@ struct FriendListView: View {
             // selection chip, and stack at accessibility text sizes instead of splitting words.
             AdaptiveStack(spacing: 10, horizontalAlignment: .leading) {
                 if peer.blockedAt == nil {
-                    Button("Block") {
-                        peerToBlock = peer
-                        blockConfirmShown = true
-                    }
-                    .buttonStyle(ActionPillButtonStyle(.destructive))
+                    Button("Block") { askToBlock(peer) }
+                        .buttonStyle(ActionPillButtonStyle(.destructive))
                 } else {
                     Button("Unblock") {
                         store.unblockProximityPeer(signingPublicKey: peer.signingPublicKey)

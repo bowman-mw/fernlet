@@ -9,8 +9,8 @@ import Testing
 /// writes one Production lacks is refused, and before this suite nothing tied the list the owner
 /// deploys from to what the code writes: `CD_DayRecord.CD_deviceKey` and `CD_MemoryRecord` shipped
 /// in code with no row in the deploy doc. These tests fail when the Core Data model, a hand-built
-/// `CKRecord` or the delete sweep gains a type or field the expected-schema file does not list, and
-/// when the file lists one the code no longer has. `Scripts/cloudkit-schema-check.py` compares that
+/// `CKRecord` (the household's included) or the delete sweep gains a type or field the expected-schema
+/// file does not list, and when the file lists one the code no longer has. `Scripts/cloudkit-schema-check.py` compares that
 /// same file with an export of the real container.
 @MainActor
 struct CloudKitExpectedSchemaTests {
@@ -96,16 +96,36 @@ struct CloudKitExpectedSchemaTests {
             derived[String(type.1), default: []].formUnion(chunk.matches(of: keyPattern).map { String($0.1) })
         }
         derived[HeartDropCloudTransport.recordType] = [HeartDropCloudTransport.tagField, HeartDropCloudTransport.payloadField]
+        derived[HouseholdCloudLimits.recordType] = [HouseholdCloudLimits.payloadField, HouseholdCloudLimits.photoField]
 
         let listed = expected.recordTypes.filter { $0.value.source == "handBuilt" }.mapValues { Set($0.fields.keys) }
-        #expect(derived.count == 4, "found \(derived.keys.sorted()); a new hand-built type needs a deploy")
+        #expect(derived.count == 5, "found \(derived.keys.sorted()); a new hand-built type needs a deploy")
         #expect(derived == listed, "Docs/CloudKit-Expected-Schema.json and the hand-built records disagree")
         // No other shipping file builds a record: one that did would escape the scan above.
         let builders = try Self.shippingFilesContaining("CKRecord(recordType")
             .union(Self.shippingFilesContaining("CKRecord(\n"))
-        #expect(builders == ["CloudKitDataService.swift", "HeartDropCloudTransport.swift"])
+        #expect(builders == ["CloudKitDataService.swift", "HeartDropCloudTransport.swift", "HouseholdCloudKitDatabase.swift"])
         // The one field the app queries on (HeartDrop's `tag IN` fetch) keeps its index.
         #expect(expected.recordTypes["HeartDrop"]?.fields["tag"]?.indexes == ["QUERYABLE"])
+    }
+
+    /// The household's record is written in one place, with the two listed fields and no third one, and
+    /// its photo is the asset. It is read by zone changes and its zones are deleted whole, so it needs
+    /// no index and the delete sweep does not name it.
+    @Test func theHouseholdsRecordHasTwoFieldsAndNoIndex() throws {
+        let row = try #require(try Self.expected().recordTypes["HouseholdRow"])
+        #expect(HouseholdCloudLimits.recordType == "HouseholdRow")
+        #expect(row.fields.mapValues(\.type) == ["payload": "BYTES", "photo": "ASSET"])
+        #expect(row.fields.values.allSatisfy { $0.indexes == nil })
+        #expect(!row.recordNameQueryable, "the household's zones are deleted whole, never swept by type")
+
+        let source = try RepoRoot.source("FernletKit/Sources/CloudKitSync/HouseholdCloudKitDatabase.swift")
+        #expect(source.components(separatedBy: "CKRecord(recordType").count == 2, "one place makes a household record")
+        // Every subscript on a record, by what is between the brackets: a third field would show here.
+        let keys = Set(source.matches(of: /\brecord\[([^\]]+)\]/).map { String($0.1) })
+        #expect(keys == ["HouseholdCloudLimits.payloadField", "HouseholdCloudLimits.photoField"])
+        #expect(!source.contains("encryptedValues"), "a field under encryptedValues would be a field this list does not have")
+        #expect(!source.contains("setValue(") && !source.contains("setObject("))
     }
 
     @Test func everySweptRecordTypeIsListedAndQueryableByName() throws {

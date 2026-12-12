@@ -13,6 +13,7 @@ import HealthKit
 import Observation
 import SwiftUI
 import FernletDomainModel
+import FernletHousehold
 import PrivateMemoryStore
 import FernletScoring
 import FernletPersistence
@@ -302,6 +303,8 @@ final class FernletStore {
             worldFog.setDecoy(duressSessionActive)
             // A road trip's invite, catch-up note and short hangout are the real person's: neither side keeps the other's.
             roadTripMesh.forget()
+            // The household stops (its gate closes first) and its screens forget, and goes on when the decoy ends.
+            applyHouseholdGate()
             // "Where you've been" captures nothing in a decoy (and Private's Places page shows nothing).
             worldPlaces.setDecoy(duressSessionActive)
             // The solo camera's decoy keeps its shots in memory and drops them when the decoy ends.
@@ -390,9 +393,11 @@ final class FernletStore {
         features.friendState.onFriendStateReceived = { [weak self] fingerprint, payload in
             self?.receiveFriendState(fingerprint: fingerprint, payload: payload)
         }
-        // Phase 5: an in-person friend session feeds the closeness signal.
+        // Phase 5: an in-person friend session feeds the closeness signal; a link with a device of someone who lives
+        // here is the household's "Last caught up" (step 2c).
         features.onFriendSessionCommitted = { [weak self] fingerprint in
             self?.closenessLedger.recordSession(fingerprint: fingerprint)
+            self?.noteHouseholdMeeting(fingerprint: fingerprint)
         }
         // A photo exchanged with a friend this session feeds the closeness photo signal.
         features.photos.onFriendPhotoSession = { [weak self] fingerprint in
@@ -418,6 +423,8 @@ final class FernletStore {
         features.capabilities.heartsAwayEnabledProvider = { [weak self] in self?.settings.heartsAwayDelivery ?? false }
         // Road trips (World-RoadTrip-Spec PR 2): the invite, the answers and the catch-up swap, never in a decoy.
         wireRoadTripExchange(features.roadTrip)
+        // Households (step 2c): joining in person; off until households are switched on (2e), never in a decoy.
+        wireHouseholdExchange(features.household)
         return features
     }()
     /// The mesh engine, which ``meshFeatures`` built and owns; reading it builds the features first.
@@ -459,6 +466,27 @@ final class FernletStore {
     /// answer, who the catch-up note asks about, the last catch-up's note and a one-tap catch-up's short hangout.
     /// Memory only; a decoy and every wipe drop it.
     @ObservationIgnored let roadTripMesh = RoadTripMeshState()
+    /// The household as its screens read it (household step 2c): the screen model and the line marks behind
+    /// it. Memory only; a decoy and every wipe drop it (`FernletStore+Household.swift`).
+    @ObservationIgnored let household = HouseholdState()
+    /// The household at work on this device (gate, session, refresher), while a household store is open
+    /// here; `nil` otherwise. Only `FernletStore+Household.swift` sets it.
+    @ObservationIgnored var householdRuntime: HouseholdRuntime?
+    /// Makes this device's identity for the household: `HouseholdProximityIdentity` over the mesh's live
+    /// identity (`meshFeatures.household.deviceIdentity()`), never a new `IdentityService`. Set at wiring; a
+    /// test hands its own. Nothing opens a household while it is `nil`.
+    @ObservationIgnored var householdIdentityFactory: (@MainActor () -> (any HouseholdDeviceIdentity)?)?
+    /// How a household that begins on this device gets its carrier and store: CloudKit and the ordinary place.
+    /// A test hands its own, in memory.
+    @ObservationIgnored var householdRuntimeMaker = HouseholdRuntimeMaker.cloud
+    #if DEBUG
+    /// Test hook: turns household joining on for a unit test, as the DEBUG `join` scene does for a launch.
+    /// Read only inside `#if DEBUG` (`householdJoiningIsOn`).
+    @ObservationIgnored var householdJoiningForTesting = false
+    #endif
+    /// The switch that stops what the household asks iCloud for the account: the process's one,
+    /// `HouseholdCloud.accountSwitch`. A test hands its own.
+    @ObservationIgnored var householdAccountSwitch: HouseholdCloudSwitch = HouseholdCloud.accountSwitch
     /// Device-local hearts state (received hearts + per-friend-per-day rate limit). Deliberately
     /// outside the snapshot: heart activity never enters any synced store.
     ///
@@ -1284,6 +1312,11 @@ final class FernletStore {
             await self?.reloadFromRepository()
         }
         configureAIAuditLog()
+        // The household signs with the mesh's own live identity, through the adapter; it is asked only when a
+        // household store exists here or one begins.
+        householdIdentityFactory = { [weak self] in self?.meshFeatures.household.deviceIdentity() }
+        // The household screens' actions, made once (`FernletStore+HouseholdActions.swift`).
+        wireHouseholdActions()
         // Fix 1.10: hand the catalog this device's remembered corrections. Cheap (one small defaults
         // read) and done here rather than lazily, so the first typeahead keystroke of the session
         // already answers with the user's own choices.
@@ -2417,8 +2450,11 @@ final class FernletStore {
     private(set) var proximityRunVerdict: ProximityRunPolicy.Verdict?
 
     /// Whether `deleteAllData` is between its wipe brackets right now — the run policy's
-    /// `deleteAllInProgress` fact (P7 item 2). Memory-only.
-    private(set) var deleteAllInProgress = false
+    /// `deleteAllInProgress` fact (P7 item 2). Memory-only. Also the household's: its gate closes for good
+    /// on the rising edge (`applyHouseholdGate()`).
+    private(set) var deleteAllInProgress = false {
+        didSet { applyHouseholdGate() }
+    }
 
     /// The fresh search's five-minute "found nobody" timeout — the tab's half of door 3 — armed and
     /// cancelled by the seams (`ProximityRunSeams.swift`); `ContentView.discoveryTimeoutTask` until
@@ -2551,6 +2587,8 @@ final class FernletStore {
             duressSessionActive: duressSessionActive
         )
         proximityEdgeFacts = facts
+        // The age record moving reaches the household's gate on this same edge.
+        applyHouseholdGate()
         return runProximityPolicy(facts, now: now)
     }
 
@@ -2861,6 +2899,8 @@ final class FernletStore {
         recipeShareManager.refreshNameDisclosure()   // SEC-L29: the friend tags follow the vault too
         snapshotSaveCoordinator.schedule()
         askHangoutToRemoveBlockedPerson(signingPublicKey: signingPublicKey)
+        // Someone you live with is blocked in the household too, on all of their devices (step 2c).
+        householdPeerBlockChanged(signingPublicKey: signingPublicKey)
     }
 
     func unblockProximityPeer(signingPublicKey: Data) {
@@ -2868,6 +2908,8 @@ final class FernletStore {
         presenceManager.refreshRoster()
         recipeShareManager.refreshNameDisclosure()   // SEC-L29: the friend tags follow the vault too
         snapshotSaveCoordinator.schedule()
+        // The household follows: unblocked there once none of their devices is blocked here.
+        householdPeerBlockChanged(signingPublicKey: signingPublicKey)
     }
 
     func isTrustedProximityPeer(signingPublicKey: Data) -> Bool {
@@ -2885,6 +2927,8 @@ final class FernletStore {
         recipeShareManager.refreshNameDisclosure()   // SEC-L29: the friend tags follow the vault too
         snapshotSaveCoordinator.schedule()
         askHangoutToRemoveBlockedPerson(signingPublicKey: signingPublicKey)
+        // A report blocks: in the household too ("Reporting Sam blocks them, in Maple Street too").
+        householdPeerBlockChanged(signingPublicKey: signingPublicKey)
     }
 
     /// Withdraws this device's report of a person (Friends & Blocks' "Withdraw report"). The report
@@ -2892,6 +2936,8 @@ final class FernletStore {
     func withdrawProximityPeerReport(signingPublicKey: Data) {
         proximityTrustVault.withdrawReport(signingPublicKey: signingPublicKey)
         snapshotSaveCoordinator.schedule()
+        // The block stays, so the household's does too; asked all the same, so the two never drift apart.
+        householdPeerBlockChanged(signingPublicKey: signingPublicKey)
     }
 
     /// True when this device has locally reported this artwork — the shop hides it from the grid + buy path.
@@ -7517,6 +7563,10 @@ final class FernletStore {
     /// and the rows are already gone — this is the residue layer on top. Honest limits are the sealed
     /// hook's: logical residue only, never a claim about physical flash blocks.
     @ObservationIgnored var mainStoreRebuildHook: (() async -> Bool)?
+    /// Deletes the household from this phone and writes down what the iCloud account still owes
+    /// (``HouseholdWipe``). Returns whether everything on this phone is gone. A hook so that a test's
+    /// wipe never reaches the simulator's real store or keychain.
+    @ObservationIgnored var householdWipeHook: (() async -> Bool)?
     /// Returns storage preferences to first-launch defaults. A hook because the preferences store is
     /// app-scoped, not owned by `FernletStore`.
     ///
@@ -7672,6 +7722,15 @@ final class FernletStore {
         // row, chunk, head or bookkeeping — and nothing it started can race the cloud deletes below
         // (design 2026-09-30, §4.7, R1-BR-1).
         stopWritersForWipe()
+        // 1b. The household, before anything that waits on the network: what the iCloud account still
+        // owes is written down first and outlives the wipe (it is carried out by itself, not waited for
+        // here), and the phone's part goes. Nothing of it runs meanwhile: nothing in the app makes a
+        // household before step 2e, and the proximity bracket is up. A household open here stops first and
+        // its open store is emptied (step 2c), so nothing of it writes behind `HouseholdWipe.run`.
+        let householdClosed = await closeHouseholdForWipe()
+        if await householdWipeHook?() == false || !householdClosed {
+            outcome.incompleteStores.append("leftover traces in your local records")
+        }
         await sealedBackupCoordinator.engine.quiesceForWipe()
         // The own-photo route's passes stop the same way (state-map gap `own-photo-backup#0`): a
         // pass mid-commit would otherwise land its manifest after leg 2's delete, and a restore

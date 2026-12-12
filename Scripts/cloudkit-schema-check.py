@@ -16,6 +16,7 @@ nothing retyped. Export DEVELOPMENT, merge, then `xcrun cktool validate-schema` 
 
 For every record type the app writes it reports:
   MISSING TYPE    the record type is not in the export
+  on hold         the type must not be deployed yet ("hold" in the expected schema); never added to a merged schema
   MISSING FIELD   a field the app writes is not on the type
   WRONG TYPE      the field exists with a different data type
   MISSING INDEX   a query the app runs needs an index that is absent, including the
@@ -136,6 +137,9 @@ def merged_schema(expected, exported):
     merged = {name: {"fields": dict(t["fields"]), "grants": {r: set(v) for r, v in t["grants"].items()}}
               for name, t in exported.items()}
     for name, spec in expected["recordTypes"].items():
+        # A type on hold is never added: a deployed type cannot be taken back.
+        if spec.get("hold") and name not in exported:
+            continue
         target = merged.setdefault(name, {"fields": {}, "grants": {r: set(v) for r, v in DEFAULT_GRANTS.items()}})
         for field, want in spec["fields"].items():
             have = target["fields"].get(field, (want["type"], set()))
@@ -206,7 +210,10 @@ def main(argv):
         return 2
 
     problems = []
+    held = [n for n, spec in expected["recordTypes"].items() if spec.get("hold")]
     for name, spec in expected["recordTypes"].items():
+        if name in held and name not in exported:
+            continue
         check_type(name, spec, exported, problems)
     legacy_present = [n for n in expected["legacyRecordTypes"]["names"] if n in exported]
     for name in legacy_present:
@@ -217,7 +224,10 @@ def main(argv):
           % (expected["container"], len(exported), len(expected["recordTypes"])))
     flagged = {line.split()[2].split(".")[0].rstrip(",") for line in problems}
     for name in expected["recordTypes"]:
-        if name not in flagged:
+        if name in held:
+            state = "IN THE EXPORT: a deploy now would take it to Production" if name in exported else "not in the export, as it should be"
+            print("on hold        %s (%s); %s" % (name, expected["recordTypes"][name]["hold"], state))
+        elif name not in flagged:
             print("ok             %s" % name)
     for line in problems:
         print(line)

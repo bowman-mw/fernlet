@@ -104,11 +104,17 @@ public nonisolated enum HouseholdKnownKind: String, CaseIterable, Sendable {
     case walkLine = "walk-line"
     /// Removes one row of a member who is no longer in: anyone may, for everyone.
     case departedRemoval = "departed-removal"
+    /// A device's own row: what the device is (an iPhone, an iPad, or unknown), never a name. Only that
+    /// device writes it, at its first whole reading of its person's shelf, so it is also the sign that
+    /// the device has opened the shelf (household step 2c, plan section 18). Its item is a digest of the
+    /// device's signing key, and a row whose item is not its signer's is not a row at all
+    /// (``HouseholdDeviceRow``). Older builds keep it and pass it on.
+    case device
 
     /// Whether one person owns rows of this kind.
     public var rowClass: HouseholdRowClass {
         switch self {
-        case .roster, .keyWrap, .member, .recipe, .product, .food:
+        case .roster, .keyWrap, .member, .recipe, .product, .food, .device:
             return .authored
         case .householdName, .sharingSetting, .grocery, .basic, .gymItem, .houseItem, .plant,
              .plantDrink, .pet, .walkLine, .departedRemoval:
@@ -119,7 +125,7 @@ public nonisolated enum HouseholdKnownKind: String, CaseIterable, Sendable {
     /// The part a person can switch off, or `nil` for what a household cannot work without.
     public var part: HouseholdPart? {
         switch self {
-        case .roster, .keyWrap, .member, .householdName, .sharingSetting, .departedRemoval:
+        case .roster, .keyWrap, .member, .householdName, .sharingSetting, .departedRemoval, .device:
             return nil
         case .recipe:
             return .recipes
