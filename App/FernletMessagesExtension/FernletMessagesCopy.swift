@@ -218,10 +218,17 @@ enum FernletMessagesCopy {
                comment: "Shown when a finished workout is picked in the list. 'Move' is Fernlet's Move tab, with the name it has in this language.")
     }
 
-    /// What a picked planned workout leaves behind. Its notes go, and its row says so.
+    /// The same for a finished workout with lines Fernlet doesn't know, which stay out of this list.
+    static var finishedLeavesLinesOut: String {
+        String(localized: "messages.workouts.finishedLeavesLinesOut",
+               defaultValue: "Goes without weights, notes or the lines Fernlet doesn't recognize. To choose what goes, share it from Move.",
+               comment: "Shown when a finished workout is picked in the list and some of its lines are left out, because they are in the person's own words. 'Move' is Fernlet's Move tab, with the name it has in this language.")
+    }
+
+    /// What a picked planned workout without notes leaves behind. One with notes says "Notes included" instead.
     static var plannedGoesWithout: String {
         String(localized: "messages.workouts.plannedGoesWithout", defaultValue: "Goes without weights.",
-               comment: "Shown when a planned workout is picked in the list: any weight written in it is not sent.")
+               comment: "Shown when a planned workout with no notes is picked in the list: any weight written in it is not sent.")
     }
 
     // MARK: - Inserting

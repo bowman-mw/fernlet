@@ -45,7 +45,7 @@ above the note.
 A planned workout's own notes travel inside its card too, and the recipient's Fernlet imports them.
 So when a workout carries notes (`WorkoutPlanExchangePacket.includesNotes`), its composer row says so,
 "Tomorrow · 5 exercises · Notes included" (2026-10-18, the owner's pick after the 2026-09-23 review
-found the notes went unannounced); the preview line says what stays behind ("Goes without weights."). Since World Review Batch 4 (`b4-msg-bubbles`,
+found the notes went unannounced); the preview line says what stays behind ("Goes without weights.", only for a planned workout without notes). Since World Review Batch 4 (`b4-msg-bubbles`,
 owner, 2026-10-24) the card face's subcaption says it too — "2026-10-26 · 3 workouts · Notes
 included" — as the recipe card's trailing caption always has; the card never shows the note text. A
 finished workout's card reads "5 exercises", or "5 exercises · Weights included" when it was shared

@@ -171,7 +171,7 @@ struct ProximityRecipeShareSheet: View {
                 if let steps = stepOverflow {
                     RecipeShareStepLimitNotice(steps: steps)
                 } else if isWorkoutTooLong {
-                    FernletNotice(text: Text("This workout is too long to send to a nearby Fernlet. Send fewer exercises.")) {
+                    FernletNotice(text: Text("This workout is too long to send to a nearby Fernlet. Share it as text or a file instead.")) {
                         WorldSpriteView(sprite: WorldSprites.pen, scale: 2)
                     }
                     .accessibilityIdentifier("workoutShare.nearby.tooLong")

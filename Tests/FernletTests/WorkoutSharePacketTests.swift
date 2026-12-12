@@ -223,6 +223,16 @@ struct WorkoutSharePacketTests {
         #expect(!text.contains("135"))
     }
 
+    /// Notes that are also the workout's lines go as written; only the lines lose their weights.
+    @Test func notesWithNoExercisesGoAsWritten() throws {
+        let workout = PlannedWorkout(name: "Legs", split: .lower, source: .user, exercises: "",
+                                     notes: "Squat - 5 x 5 @ 225 lb", duration: 40)
+        let packet = try WorkoutPlanExchangePacket(plan: ExchangeWorkoutPlanBuilder.oneDayPlan(from: workout, dayKey: "2026-12-14"))
+        #expect(packet.includesNotes)
+        #expect(packet.sharedWorkout?.notes == "Squat - 5 x 5 @ 225 lb")
+        #expect(packet.sharedWorkout?.lines == ["Squat - 5 x 5"])
+    }
+
     // MARK: Lines
 
     @Test(arguments: [
