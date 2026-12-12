@@ -232,14 +232,16 @@ public nonisolated enum RecipeComponentAssembly {
         _ parts: [RecipeComponentInput],
         selectionCatalog: [FoodItem]? = nil,
         in foodItems: inout [FoodItem],
-        verifiedAt: Date
+        verifiedAt: Date,
+        keepingApart sharedFoods: HouseholdSharedFoods = .none
     ) -> Result {
         var ingredients: [RecipeIngredient] = []
         var steps: [RecipeStep] = []
         var components: [RecipeComponent] = []
         for part in parts {
             let partIngredients = CustomIngredientUpsert.recipeIngredients(
-                from: part.ingredients, selectionCatalog: selectionCatalog, in: &foodItems, verifiedAt: verifiedAt
+                from: part.ingredients, selectionCatalog: selectionCatalog, in: &foodItems, verifiedAt: verifiedAt,
+                keepingApart: sharedFoods
             )
             let partSteps = RecipeStepSanitizer.sanitized(part.steps) ?? []
             ingredients += partIngredients

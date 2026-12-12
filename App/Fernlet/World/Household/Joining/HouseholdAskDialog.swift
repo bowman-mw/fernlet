@@ -4,8 +4,8 @@
 // The ask on the asked person's device (`ask`), the same on a person's new device (`new3`), and the dialog after
 // the yes (`joined`): household spec section 15, approved 2026-12-03. Each is the road trip's framed dialog over
 // the dimmed map (``RoadTripDialogFrame``'s look, in ``HouseholdJoinDialogFrame``, which scrolls at the largest
-// sizes), raised only while the map is in front, as ``RoadTripJoinDialog`` is (the hangout's button decides when). Per the owner's choice of 2026-12-03 the joined dialog's Choose what to put
-// in waits for step 2d: until then it reads Open Maple Street.
+// sizes), raised only while the map is in front, as ``RoadTripJoinDialog`` is (the hangout's button decides when). The
+// joined dialog's main button is Choose what to put in (step 2d); with no recipe to put in it reads Open Maple Street.
 
 import FernletUI
 import SwiftUI
@@ -97,6 +97,8 @@ struct HouseholdJoinedDialog: View {
     let residents: [HouseholdJoinFace]
     /// This person's own companion, the one that walks in.
     let you: HouseholdJoinFace
+    /// Opens Put in your recipes?; nil when there is nothing to put in, and the button opens the household's page.
+    var onChoose: (() -> Void)?
     /// Opens the household's page.
     let onOpen: () -> Void
     /// Closes the dialog.
@@ -116,8 +118,13 @@ struct HouseholdJoinedDialog: View {
                 .fernletWrappingText()
                 .frame(maxWidth: .infinity)
             VStack(spacing: 10) {
-                HouseholdJoinWideButton(title: Text(HouseholdJoinCopy.open(householdName)), identifier: "household.joined.open",
-                                    action: onOpen)
+                if let onChoose {
+                    HouseholdJoinWideButton(title: Text(HouseholdRecipeCopy.choosePutIn), identifier: "household.joined.choose",
+                                            action: onChoose)
+                } else {
+                    HouseholdJoinWideButton(title: Text(HouseholdJoinCopy.open(householdName)), identifier: "household.joined.open",
+                                            action: onOpen)
+                }
                 HouseholdJoinWideButton(title: Text(HouseholdJoinCopy.later), isMain: false, identifier: "household.joined.later",
                                     action: onLater)
                     .keyboardShortcut(.cancelAction)

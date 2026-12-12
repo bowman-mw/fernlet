@@ -43,7 +43,7 @@ extension FernletStore {
     func recipeShareText(for recipe: RecipeDefinition, includesNotes: Bool) -> String {
         RecipeShareText.text(
             for: recipe,
-            foodItems: foodCatalog.items(forRecipe: recipe),
+            foodItems: foods(of: recipe),
             showCalories: settings.showCalories,
             includesNotes: includesNotes,
             linesWithoutNutrition: linesWithoutNutrition(in: recipe)
@@ -52,7 +52,7 @@ extension FernletStore {
 
     /// What "Send in Messages" can offer for `recipe` — see ``RecipeMessagesCardOffer``.
     func recipeMessagesCardOffer(for recipe: RecipeDefinition, includesNotes: Bool) -> RecipeMessagesCardOffer {
-        Self.messagesCardOffer(for: sharingDefinition(for: recipe), foodItems: foodCatalog.items(forRecipe: recipe),
+        Self.messagesCardOffer(for: sharingDefinition(for: recipe), foodItems: foods(of: recipe),
                                includesNotes: includesNotes)
     }
 

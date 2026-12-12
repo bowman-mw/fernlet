@@ -5,7 +5,7 @@
 // `acct`, `acct2`, `age1`, `age2`, `alone`, `bl2`): the house with everyone inside, the lines and the one notice
 // at the top, Who lives here, The household, Shared on this device, Your devices, Add someone and Leave.
 //
-// Drawn here, built later: Put in more (2d) is hidden until 2d brings it; Catch up in person (3a) is not drawn.
+// Drawn here, built later: Catch up in person (3a) is not drawn.
 
 import FernletDomainModel
 import FernletHousehold
@@ -32,6 +32,8 @@ struct HouseholdInContent: View {
     let model: HouseholdScreenModel
     /// Now, for "Last caught up".
     let now: Date
+    /// Whether recipes are shared on this device, so that Put in more has something to open (step 2d).
+    var putsRecipesIn = false
     /// The host's actions.
     let handlers: HouseholdPageHandlers
     /// Opens a person, Your devices, the name, Leave or Add someone.
@@ -96,7 +98,11 @@ struct HouseholdInContent: View {
                                                                                                 : HouseholdPageCopy.sharesBasics)),
                                action: handlers.openSharing)
                 .accessibilityIdentifier("household.sharing")
-            // Put in more (`putmore`) comes with step 2d, which brings recipes into the household: hidden until then.
+            if putsRecipesIn {
+                HouseholdButtonRow(label: HouseholdRowLabel(icon: .sprite(WorldSprites.plus), title: Text(HouseholdRecipeCopy.putInMore)),
+                                   action: handlers.putInMore)
+                    .accessibilityIdentifier("household.putInMore")
+            }
         }
     }
 

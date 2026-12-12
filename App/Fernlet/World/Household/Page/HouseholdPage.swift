@@ -68,6 +68,8 @@ struct HouseholdPage: View, Equatable {
     let companion: CompanionAppearance
     /// Whether this device needs the household's keys (`o_keys`): Fernlet was deleted and put back.
     var needsKeys = false
+    /// Whether Put in more shows: recipes are shared on this device (step 2d).
+    var putsRecipesIn = false
     /// What the buttons do.
     var handlers = HouseholdPageHandlers()
     /// What opens with the page (DEBUG test scenes).
@@ -85,7 +87,8 @@ struct HouseholdPage: View, Equatable {
 
     /// Equal on what it draws; the closures are the host's and do not count.
     static func == (lhs: HouseholdPage, rhs: HouseholdPage) -> Bool {
-        lhs.model == rhs.model && lhs.companion == rhs.companion && lhs.needsKeys == rhs.needsKeys && lhs.opening == rhs.opening
+        lhs.model == rhs.model && lhs.companion == rhs.companion && lhs.needsKeys == rhs.needsKeys
+            && lhs.putsRecipesIn == rhs.putsRecipesIn && lhs.opening == rhs.opening
     }
 
     var body: some View {
@@ -114,7 +117,7 @@ struct HouseholdPage: View, Equatable {
     @ViewBuilder
     private var content: some View {
         if model.standing.isIn {
-            HouseholdInContent(model: model, now: Date(), handlers: handlers, open: open)
+            HouseholdInContent(model: model, now: Date(), putsRecipesIn: putsRecipesIn, handlers: handlers, open: open)
         } else {
             HouseholdNoneContent(model: model, companion: companion, addThisDevice: handlers.addThisDevice)
         }

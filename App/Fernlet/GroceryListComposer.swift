@@ -12,6 +12,7 @@
 
 import Foundation
 import FernletDomainModel
+import FernletHousehold
 import FoodCatalog
 
 extension FernletStore {
@@ -20,16 +21,19 @@ extension FernletStore {
     struct GrocerySelection: Equatable {
         var recipe: RecipeDefinition
         var yieldOverride: Int?
+        /// The recipe's own foods, for one the household supplies (step 2d): they are not in the catalog.
+        var foods: [FoodItem]?
 
-        init(recipe: RecipeDefinition, yieldOverride: Int? = nil) {
+        init(recipe: RecipeDefinition, yieldOverride: Int? = nil, foods: [FoodItem]? = nil) {
             self.recipe = recipe
             self.yieldOverride = yieldOverride
+            self.foods = foods
         }
     }
 
     /// Aggregates the selected recipes into a consolidated + per-recipe list (pure engine).
     func groceryList(for selections: [GrocerySelection]) -> GroceryAggregation.GroceryList {
-        GroceryAggregation.build(from: selections.map { groceryRecipeSource(for: $0.recipe, yieldOverride: $0.yieldOverride) })
+        GroceryAggregation.build(from: selections.map { groceryRecipeSource(for: $0) })
     }
 
     /// The share-sheet text for a set of selected recipes (Notes is the primary target — the share
@@ -48,20 +52,25 @@ extension FernletStore {
     }
 
     /// Resolves the recipe ids planned across a set of day rows into `GrocerySelection`s, unioning both
-    /// recipe stores exactly as the recipe-book UI does. A DANGLING id (recipe since deleted) resolves
-    /// to nothing in either store and is dropped silently (§4.3). De-duplicates ids so a recipe planned
+    /// recipe stores exactly as the recipe-book UI does, then the household's recipes (step 2d). A DANGLING id
+    /// (recipe since deleted) resolves to nothing and is dropped silently (§4.3); one of a household recipe this
+    /// device can't read is counted by ``missingDinnerCount(_:)``, so the list can say so. De-duplicates ids so a recipe planned
     /// on two days is aggregated once — the planner's job is the shopping list, not portion counting.
     func grocerySelections(forPlannedRecipeIDs ids: [UUID]) -> [GrocerySelection] {
         let byID = Dictionary(
             (recipes + savedRecipes).map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         var seen = Set<UUID>()
         return ids.compactMap { id in
-            guard seen.insert(id).inserted, let recipe = byID[id] else { return nil }
-            return GrocerySelection(recipe: recipe)
+            guard seen.insert(id).inserted else { return nil }
+            if let recipe = byID[id] { return GrocerySelection(recipe: recipe) }
+            guard householdRecipes != nil, let shown = recipeShown(id) else { return nil }
+            return GrocerySelection(recipe: shown.recipe, foods: shown.content.foods)
         }
     }
 
-    private func groceryRecipeSource(for recipe: RecipeDefinition, yieldOverride: Int?) -> GroceryAggregation.RecipeSource {
+    private func groceryRecipeSource(for selection: GrocerySelection) -> GroceryAggregation.RecipeSource {
+        let recipe = selection.recipe
+        let yieldOverride = selection.yieldOverride
         // Take the free-text path ONLY when the web import actually carries free-text lines — NOT merely
         // when `isWebImport` is true. A web import whose `ingredientLines` is empty but which carries
         // structured `ingredients` (the STEP 0 backfill state, or a hand-repaired import) must fall through
@@ -73,7 +82,7 @@ extension FernletStore {
             return GroceryAggregation.RecipeSource(recipeName: recipe.name, freeTextLines: lines)
         }
         // Resolve foods once from the base recipe: scaling changes quantities, never `foodItemId`s.
-        let foods = foodCatalog.items(forRecipe: recipe)
+        let foods = selection.foods ?? foodCatalog.items(forRecipe: recipe)
         let nameByID = Dictionary(foods.map { ($0.id, $0.name) }, uniquingKeysWith: { first, _ in first })
         let ingredients: [RecipeIngredient]
         if let yieldOverride, RecipeScaling.isScalable(recipe) {

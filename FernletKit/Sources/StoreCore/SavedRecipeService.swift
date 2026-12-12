@@ -95,6 +95,21 @@ public final class SavedRecipeService {
         buffer.enqueueUpsert(recipe)
     }
 
+    /// Inserts recipes at the top of the list and replaces nothing: copies from a household (step 2d), one of which
+    /// may come from the same page as a recipe the person saved themself. An id that is there already, or that the
+    /// person deleted, is left alone.
+    public func addBeside(_ recipes: [RecipeDefinition]) {
+        let deleted = deletedIDs
+        // R2: bounded by the recipes handed in.
+        for recipe in recipes where !savedRecipes.contains(where: { $0.id == recipe.id }) && !deleted.contains(recipe.id) {
+            savedRecipes.insert(recipe, at: 0)
+            buffer.enqueueUpsert(recipe)
+        }
+    }
+
+    /// The ids the person deleted on any device, the ones not written yet among them.
+    public var deletedIDs: Set<UUID> { repository.deletedIDs().union(buffer.pendingDeletes) }
+
     /// Whether `candidate` is an existing row that a new import from `sourceURLString` replaces.
     private func supersedes(_ candidate: RecipeDefinition, sourceURLString: String) -> Bool {
         guard let existing = candidate.webImport?.sourceURLString else { return false }
@@ -139,6 +154,9 @@ public final class SavedRecipeService {
     public func flushPendingSave() {
         buffer.flush()
     }
+
+    /// Whether every change is in the store: false while one waits, or its write failed and is kept for another try.
+    public var isSaved: Bool { !buffer.hasPending }
 
     /// Whether a saved recipe carries nutrition to log: any protein, carbs or fat from its web page
     /// or the importer's estimate. One without it logs as "Macros not available".

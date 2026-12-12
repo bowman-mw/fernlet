@@ -403,7 +403,7 @@ struct RecipeStepTagsTests {
         let at = Date(timeIntervalSince1970: 1_779_000_000)
         let manual = RecipeDefinition(name: "Shake", servings: 1, ingredients: [], source: "manual",
                                       createdAt: at, updatedAt: at, steps: [RecipeStep(text: "Shake.", durationSeconds: 30)])
-        store.recipes = [manual]
+        store.setBookForTesting(recipes: [manual])
         let web = Self.webRecipe(steps: [RecipeStep(text: "Braise.")])
         store.addSavedRecipe(web)
 

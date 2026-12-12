@@ -333,6 +333,9 @@ struct PersistedSurfaceWipeBoundaryTests {
         // WorkoutCalibrationDeferral.swift, outside every registered wipe signature.
         "fernlet.workoutCalibration.askAgainFrom": .cleared(token: "WorkoutCalibrationDeferral.clear"),
         "fernlet.recipeWebImageAttempts.v1": .cleared(token: "RecipeWebImageAttemptMemory.clearAll"),
+        // Whose picture a recipe's photo is (household step 2d, 2026-12-11): the same sidecar, the same call.
+        "fernlet.recipePhotosPicked.v1": .cleared(token: "RecipeWebImageAttemptMemory.clearAll"),
+        "fernlet.recipePhotosNotPicked.v1": .cleared(token: "RecipeWebImageAttemptMemory.clearAll"),
         "fernlet.sealedBackup.generation.*": .cleared(token: "generationStore.reset"),
         // The period backup's observed foreign head (Sealed backup v2 design 2026-09-30, §4.3, §9):
         // the set it names is deleted by the same leg.

@@ -1021,8 +1021,11 @@ import Testing
         #expect(original.holdings[original.me]?.isEmpty == false)
 
         let state = original.persistedState
-        #expect(state.rows.count == original.rows.count)
-        #expect(state.rows.allSatisfy { original.rows[$0.key]?.bytes == $0.value })
+        // Beside the rows, the last live form of each own thing that was removed (step 2d), under a mark of its own.
+        let rows = state.rows.filter { !$0.key.hasPrefix(HouseholdReplica.lastLivePrefix) }
+        #expect(rows.count == original.rows.count)
+        #expect(rows.allSatisfy { original.rows[$0.key]?.bytes == $0.value })
+        #expect(state.rows.count - rows.count == original.lastLive.count)
         let restored = try HouseholdReplica(restoring: state)
         expectSame(restored, original, now: at(30))
         // Written down again it is the same bytes, and nothing is waiting to be saved.

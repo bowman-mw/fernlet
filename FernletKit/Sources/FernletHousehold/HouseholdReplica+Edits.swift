@@ -38,6 +38,14 @@ extension HouseholdReplica {
     public mutating func draftAuthored(_ kind: HouseholdKnownKind, item: HouseholdItemID, body: Data,
                                        photo: Data? = nil, state: HouseholdRowState = .live,
                                        now: Date) throws(HouseholdEditError) -> HouseholdAuthoredDraft {
+        guard (photo?.count ?? 0) <= HouseholdBounds.maxPhotoBytes else { throw .tooLarge }
+        return try draftAuthored(kind, item: item, body: body, photoDigest: photo.map(HouseholdSealer.photoDigest),
+                                 state: state, now: now)
+    }
+
+    /// The same, with the digest of a photo this phone keeps or that stays what it was.
+    mutating func draftAuthored(_ kind: HouseholdKnownKind, item: HouseholdItemID, body: Data, photoDigest: Data?,
+                                state: HouseholdRowState, now: Date) throws(HouseholdEditError) -> HouseholdAuthoredDraft {
         guard mayEdit else { throw .notIn }
         // A device's own row has a door of its own (`draftDeviceRow`): its item is its signer's.
         guard kind.rowClass == .authored, kind != .roster, kind != .keyWrap, kind != .device, state != .cleared else {
@@ -46,19 +54,18 @@ extension HouseholdReplica {
         // Removing one's own item is always allowed; changing a row a newer Fernlet wrote is not.
         let held = rows[namer.name(kind: HouseholdRowKind(kind), author: me, item: item)]
         if state != .removed, let held, HouseholdReplica.isFromANewerFernlet(held) { throw .newerFormat }
-        guard body.count <= HouseholdBounds.maxBodyBytes, (photo?.count ?? 0) <= HouseholdBounds.maxPhotoBytes else { throw .tooLarge }
+        guard body.count <= HouseholdBounds.maxBodyBytes else { throw .tooLarge }
         let header = HouseholdRowHeader(household: household, kind: HouseholdRowKind(kind), item: item,
-                                        stamp: clock.tick(now: now), state: state,
-                                        photoDigest: photo.map(HouseholdSealer.photoDigest))
+                                        stamp: clock.tick(now: now), state: state, photoDigest: photoDigest)
         return try draft(header: header, body: body)
     }
 
     /// Drafts the removal of a row this person owns. It goes for everyone, and sharing the item again
-    /// later is a newer row.
-    public mutating func draftRemoval(_ kind: HouseholdKnownKind, item: HouseholdItemID,
-                                      now: Date) throws(HouseholdEditError) -> HouseholdAuthoredDraft {
+    /// later is a newer row. `decidedAt` is when the person did it, where that is not now (``HouseholdRemovalNote``).
+    public mutating func draftRemoval(_ kind: HouseholdKnownKind, item: HouseholdItemID, now: Date,
+                                      decidedAt: Date? = nil) throws(HouseholdEditError) -> HouseholdAuthoredDraft {
         guard ownRow(kind, item: item) != nil else { throw .notFound }
-        return try draftAuthored(kind, item: item, body: Data(), state: .removed, now: now)
+        return try draftAuthored(kind, item: item, body: decidedAt.map(HouseholdRemovalNote.body) ?? Data(), state: .removed, now: now)
     }
 
     /// Takes in a row this phone's identity has just signed: an own row, a roster statement or a wrap.

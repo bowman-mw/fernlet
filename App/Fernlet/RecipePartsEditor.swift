@@ -30,6 +30,8 @@ struct RecipeIngredientRows: View {
     /// AI recipe paste-and-parse (roadmap G1): the note under each pasted row to look at, shown while
     /// the row still holds what the reader put there. Empty everywhere else.
     var pastedRowNotes: [UUID: PastedRecipeSeed.RowNote] = [:]
+    /// What a row of a version says beside the original's ("Was kidney beans", "New in yours"), by row (household step 2d).
+    var versionMarks: [UUID: String] = [:]
     /// Saved recipes the rows may offer as ingredients (recipes as building blocks); none by default.
     var recipeSource: RecipeIngredientRecipeSource = .none
 
@@ -78,7 +80,8 @@ struct RecipeIngredientRows: View {
                     onExpand: { expandedId = ingredient.id },
                     onRemove: { onRemove(ingredient.id) },
                     linkedRecipe: ingredient.selectedFoodItemId.flatMap { recipeSource.recipesByID[$0] },
-                    boundFoods: { store.recipeEditorFoods(for: [$0]) }
+                    boundFoods: { store.recipeEditorFoods(for: [$0]) },
+                    versionMark: versionMarks[ingredient.id]
                 )
             }
         }

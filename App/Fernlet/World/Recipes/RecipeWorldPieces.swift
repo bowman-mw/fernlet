@@ -349,7 +349,7 @@ struct ShoppingCheckbox: View {
 /// loaded once as a thumbnail; a recipe without one shows the pixel bowl on a framed tile.
 struct RecipePhotoThumb: View {
     let recipeID: UUID
-    let load: () -> Data?
+    let load: () async -> Data?
     var size: CGFloat = 44
     @State private var image: UIImage?
     @Environment(\.fernletFramedLook) private var look
@@ -371,7 +371,7 @@ struct RecipePhotoThumb: View {
         }
         .accessibilityHidden(true)
         .task(id: recipeID) {
-            guard let data = load() else { image = nil; return }
+            guard let data = await load() else { image = nil; return }
             image = await UIImage(data: data)?.byPreparingThumbnail(ofSize: CGSize(width: size * 3, height: size * 3))
         }
     }

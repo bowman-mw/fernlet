@@ -15,8 +15,8 @@ import SwiftUI
 /// paper or the warning fill; an optional × that closes it, and optional buttons under it. VoiceOver hears the
 /// two lines as one stop, then the ×, then each button.
 struct HouseholdNoticeCard<Buttons: View>: View {
-    /// The leading icon.
-    let sprite: WorldSprite
+    /// The leading icon: a pixel icon, or a person's companion.
+    let icon: HouseholdRowIcon
     /// The bold first line.
     let title: Text
     /// The second line, if any.
@@ -33,8 +33,13 @@ struct HouseholdNoticeCard<Buttons: View>: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .top, spacing: 10) {
-                WorldSpriteView(sprite: sprite, scale: 2)
-                    .padding(.top, 2)
+                Group {
+                    switch icon {
+                    case .sprite(let sprite): WorldSpriteView(sprite: sprite, scale: 2)
+                    case .face(let look): HouseholdFace(look: look, scale: 1.6)
+                    }
+                }
+                .padding(.top, 2)
                 words
                 if let onClose { closeButton(onClose) }
             }
@@ -75,6 +80,19 @@ struct HouseholdNoticeCard<Buttons: View>: View {
         .padding(.top, -12)
         .padding(.trailing, -10)
         .accessibilityLabel(Text("Close"))
+    }
+}
+
+extension HouseholdNoticeCard {
+    /// A notice with a pixel icon.
+    init(sprite: WorldSprite, title: Text, detail: Text? = nil, warn: Bool = false, onClose: (() -> Void)? = nil,
+         @ViewBuilder buttons: @escaping () -> Buttons) {
+        self.init(icon: .sprite(sprite), title: title, detail: detail, warn: warn, onClose: onClose, buttons: buttons)
+    }
+
+    /// A notice with a person's companion (step 2d: "Rae changed the original").
+    init(face: CompanionAppearance?, title: Text, detail: Text? = nil, @ViewBuilder buttons: @escaping () -> Buttons) {
+        self.init(icon: .face(face), title: title, detail: detail, buttons: buttons)
     }
 }
 

@@ -199,7 +199,7 @@ struct MealBuilder {
     /// The truthful provenance tag for a recipe log: web import, USDA-backed recipe, label-scan, or
     /// plain manual — decided from the recipe's source and its ingredients' data quality.
     private static func mealLogSource(for recipe: RecipeDefinition, foodItems: [FoodItem]) -> String {
-        if recipe.source == MealLogSource.webImport || recipe.source == "imported" {
+        if recipe.source == MealLogSource.webImport || recipe.source == RecipeDefinition.peerSuppliedSource || recipe.isFromAHousehold {
             return MealLogSource.webImport
         }
 

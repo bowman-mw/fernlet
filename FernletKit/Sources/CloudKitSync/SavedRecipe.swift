@@ -245,6 +245,16 @@ public struct SavedRecipeRepository {
         return visible(records.compactMap(Self.recipe(from:)))
     }
 
+    /// Every id with a deletion mark; none (audited) when they can't be read.
+    public func deletedIDs() -> Set<UUID> {
+        do {
+            return try tombstones.allTombstonedIDs(in: controller.container.viewContext)
+        } catch {
+            PersistenceFailureAudit.record("savedRecipe.fetch.failed", error: error)
+            return []
+        }
+    }
+
     /// Drops tombstoned recipes (G9-1 soft delete) from `recipes` and heals any live row that came
     /// back for one (another phone's stale edit). A failed tombstone lookup serves the empty list,
     /// like the fetch failure above, rather than risk showing deleted recipes.

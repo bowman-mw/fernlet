@@ -51,6 +51,7 @@ extension HouseholdReplica {
         turnedAwayWaiting = false
         let alreadyFinal = finalRead
         firstSightOnOwnShelf = []
+        heldOnOwnShelfBefore = [:]
         var opened = openWaiting(report: &report)
         for changes in [result.own] + result.others {
             guard let shelf = HouseholdMemberID(changes.member) else { continue }
@@ -81,6 +82,7 @@ extension HouseholdReplica {
     public mutating func reopenWaiting(now: Date) -> HouseholdIngestReport {
         var report = HouseholdIngestReport()
         firstSightOnOwnShelf = []
+        heldOnOwnShelfBefore = [:]
         let opened = openWaiting(report: &report)
         apply(opened, now: now, report: &report)
         isDirty = true
@@ -91,6 +93,7 @@ extension HouseholdReplica {
     /// second phone of theirs wrote them). Nothing about any other shelf is concluded from it.
     mutating func mergeOwnConflicts(_ records: [HouseholdSealedRecord], now: Date) {
         var report = HouseholdIngestReport()
+        heldOnOwnShelfBefore = [:]
         var opened: [Opened] = []
         for record in records.prefix(HouseholdBounds.maxRowsPerShelf) {
             open(record, shelf: me, into: &opened, report: &report)
@@ -213,7 +216,13 @@ extension HouseholdReplica {
         }
         holding.digest = row.digest
         holding.stamp = row.header.stamp
-        if shelf == me, holdings[me]?[record.name]?.digest == nil { firstSightOnOwnShelf.insert(record.name) }
+        if shelf == me {
+            if let before = holdings[me]?[record.name]?.digest {
+                heldOnOwnShelfBefore[record.name] = before
+            } else {
+                firstSightOnOwnShelf.insert(record.name)
+            }
+        }
         guard remember(holding, name: record.name, shelf: shelf) else { return }
         var photo: Data?
         if let sealed = record.photo, let digest = row.header.photoDigest, isOn(row.header.kind),
@@ -375,8 +384,15 @@ extension HouseholdReplica {
             // else's shelf at any time, it never replaces the copy this phone holds: nobody is a
             // better witness of this person's rows than their own present phone.
             if shelf == me, !isByASettledFormerPhone(row) {
+                // Removed on one device, changed on another that did not know: the removal stands.
+                switch removalAgainstEdit(row, name: name) {
+                case .removalArrived, .sharedAgain: return replace(name, with: row)
+                case .removalWaits, .sharedAgainHere: return false
+                case .neither: break
+                }
                 if firstSightOnOwnShelf.contains(name), let held = rows[name], held.bytes != row.bytes,
                    case .authored(let copy) = held, copy.device != device.signing {
+                    noteRowUnder(name, held)
                     return replace(name, with: row)
                 }
                 // A present phone's signature over what a phone that is out signed takes its place, as it
@@ -386,7 +402,9 @@ extension HouseholdReplica {
                    held.header.stamp <= row.header.stamp {
                     return replace(name, with: row)
                 }
-                return store(row, name: name)
+                let held = rows[name], isStored = store(row, name: name)
+                noteRowUnder(name, isStored ? held : row)
+                return isStored
             }
             return rows[name] == nil && store(row, name: name)
         }
@@ -443,6 +461,7 @@ extension HouseholdReplica {
 
     /// Puts a row in the place of the held one, without asking the stamps.
     mutating func replace(_ name: String, with row: HouseholdLastingRow) -> Bool {
+        noteLastLive(name, becoming: row)
         rows[name] = row
         dirtyRows.insert(name)
         return true

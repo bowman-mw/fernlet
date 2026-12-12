@@ -129,6 +129,9 @@ struct PastedRecipeSeed {
         shared = source
     }
 
+    /// Puts steps in as they are, tags and all: those of a recipe that was already one (My version of a household's).
+    mutating func keepSteps(_ kept: [RecipeStep]) { steps = kept }
+
     /// Replaces the steps with ones written from the words spoken in the post's video (owner picks
     /// 2026-12-02), each filled in as a written step is, and has the source say so
     /// (``SharedRecipeSource/noting(_:said:)``) for the editor's note and its "What was said" row.

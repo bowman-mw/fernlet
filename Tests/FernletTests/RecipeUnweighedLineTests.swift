@@ -51,7 +51,7 @@ struct RecipeUnweighedLineTests {
             kitchen.catalog.results(for: "waffle nfs", limit: 10, context: .userTyped).first { $0.name == "Waffle, NFS" }
         )
         try #require(Self.grams(waffle, 150).servingConversion(using: waffle) == nil, "the row must still be unweighable in grams")
-        kitchen.store.recipes = [Self.recipe("Chicken and waffles", [Self.grams(kitchen.chicken, 300), Self.grams(waffle, 150)])]
+        kitchen.store.setBookForTesting(recipes: [Self.recipe("Chicken and waffles", [Self.grams(kitchen.chicken, 300), Self.grams(waffle, 150)])])
 
         let resolution = await kitchen.store.resolveMeals(from: "chicken and waffles")
         #expect(resolution.needsReview)
@@ -69,14 +69,14 @@ struct RecipeUnweighedLineTests {
     @Test func aMissingFoodIsNamedAndAWholeRecipeIsUnchanged() async throws {
         let kitchen = try Self.kitchen()
         let gone = RecipeIngredient(foodItemId: UUID(), quantity: 40, unit: RecipeUnit.gram.rawValue)
-        kitchen.store.recipes = [Self.recipe("Chili", [Self.grams(kitchen.chicken, 200), gone])]
+        kitchen.store.setBookForTesting(recipes: [Self.recipe("Chili", [Self.grams(kitchen.chicken, 200), gone])])
         let short = await kitchen.store.resolveMeals(from: "chili")
         #expect(short.needsReview)
         #expect(short.unweighedRecipeLines == ["Chili: 40 g a food that is no longer saved"])
         #expect(short.meals.first?.mealSource == .recipe)
 
         let whole = Self.recipe("Chili", [Self.grams(kitchen.chicken, 200)])
-        kitchen.store.recipes = [whole]
+        kitchen.store.setBookForTesting(recipes: [whole])
         let logged = await kitchen.store.resolveMeals(from: "chili")
         #expect(logged.needsReview == false)
         #expect(logged.unweighedRecipeLines.isEmpty)
@@ -93,7 +93,7 @@ struct RecipeUnweighedLineTests {
     @Test func theLinesSurviveTheMergeWithAnotherFood() async throws {
         let kitchen = try Self.kitchen()
         let gone = RecipeIngredient(foodItemId: UUID(), quantity: 40, unit: RecipeUnit.gram.rawValue)
-        kitchen.store.recipes = [Self.recipe("Chili", [Self.grams(kitchen.chicken, 200), gone])]
+        kitchen.store.setBookForTesting(recipes: [Self.recipe("Chili", [Self.grams(kitchen.chicken, 200), gone])])
         let both = await kitchen.store.resolveMeals(from: "chili and 1 cup rice")
         #expect(both.needsReview)
         #expect(both.unweighedRecipeLines == ["Chili: 40 g a food that is no longer saved"])

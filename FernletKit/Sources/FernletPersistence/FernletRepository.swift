@@ -71,9 +71,16 @@ public protocol FernletRepository {
     ///
     /// - Returns: `false` when a store existed and could not be removed.
     func purgeTierTwoMemories() -> Bool
+    /// The ids of the recipes and foods this device knows the person deleted, on any of their devices; an id
+    /// with such a mark is never used again. `nil` when marks are not kept or could not be read: an id nothing
+    /// answers to then says nothing.
+    var deletedRecipeAndFoodIDs: Set<UUID>? { get }
 }
 
 public extension FernletRepository {
+    /// No marks: right for a store that syncs with nothing, and for a double.
+    var deletedRecipeAndFoodIDs: Set<UUID>? { nil }
+
     func loadDay(for dateKey: String, todayKey: String) -> FernletDay {
         loadSnapshot(todayKey: dateKey).day
     }
