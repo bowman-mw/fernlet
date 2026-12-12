@@ -3517,7 +3517,7 @@ final class FernletStore {
         guard var meal = MealBuilder.mealFromRecipe(
             recipe,
             mealType: mealType ?? MealParser.classifyMealType(recipe.name),
-            foodItems: foodCatalog.items(forRecipe: recipe),
+            foodItems: foods(of: recipe),
             servings: amount?.servings ?? 1
         ) else { return nil }
         if let amount { meal.loggedAmount = amount }
@@ -6243,14 +6243,14 @@ final class FernletStore {
     /// `recipe`'s steps in making order, the sub-recipes it uses first, each section named (recipes as
     /// building blocks, design §5): what cooking mode walks and the recipe page lists.
     func cookingSteps(for recipe: RecipeDefinition) -> [RecipeCookingStep] {
-        let all = allRecipesForNesting
+        let all = recipesForNesting(of: recipe)
         return recipe.cookingSteps(graph: RecipeNestingGraph(recipes: all), recipesByID: recipesByIDForNesting(all),
                                    servingsLabel: Self.subRecipeServingsLabel)
     }
 
     /// `recipe`'s step sections for the recipe page: see `cookingSteps(for:)`.
     func stepSections(for recipe: RecipeDefinition) -> [ResolvedRecipeComponent] {
-        let all = allRecipesForNesting
+        let all = recipesForNesting(of: recipe)
         return recipe.stepSections(graph: RecipeNestingGraph(recipes: all), recipesByID: recipesByIDForNesting(all),
                                    servingsLabel: Self.subRecipeServingsLabel)
     }
@@ -6427,7 +6427,7 @@ final class FernletStore {
         guard let id = cookingRunState?.recipeID else { return nil }
         if recipes.contains(where: { $0.id == id }) { return false }
         if savedRecipes.contains(where: { $0.id == id }) { return true }
-        return nil
+        return recipeShown(id).map { $0.recipe.isWebImport }
     }
 
     /// Marks onboarding finished without writing anything else (`DiaryStore.markOnboardingFinished`).
@@ -6602,7 +6602,7 @@ final class FernletStore {
     /// Why ``prepareRecipeFood(for:)`` returned nil for `recipe`: the reason a recipe pick shows
     /// instead of doing nothing (`RecipeFoodRefusalAlert`).
     func recipeFoodGap(for recipe: RecipeDefinition) -> RecipeFoodGap? {
-        RecipeFood.gap(in: recipe, foodItems: foodCatalog.items(forRecipe: recipe))
+        RecipeFood.gap(in: recipe, foodItems: foods(of: recipe))
     }
 
     /// Saves a recipe's "Makes" amount (owner pick P02a), in whichever half of the book holds it: a book
@@ -6684,6 +6684,10 @@ final class FernletStore {
     /// only on explicit user save from the substitution preview.
     func addForkedRecipe(_ recipe: RecipeDefinition) {
         takeHouseholdWords()
+        // A swap made in somebody else's recipe (step 2d): the foods only the household supplies become the person's own,
+        // and the words stay marked as somebody else's.
+        var recipe = adoptingHouseholdFoods(in: recipe)
+        if recipe.parentRecipeID.flatMap({ recipeShown($0) })?.isPeerSupplied == true { recipe.markPeerSupplied() }
         diary.insertRecipe(recipe)
         noteBookAct(.created([recipe.id]))
     }
@@ -6987,7 +6991,7 @@ final class FernletStore {
     // NOTE (deviation): macroTotals/micronutrientTotals(for:) STAY IN THE FACADE — app-target
     // `MealBuilder`.
     func macroTotals(for recipe: RecipeDefinition) -> MacroTotals {
-        MealBuilder.macroTotals(for: recipe, foodItems: foodCatalog.items(forRecipe: recipe))
+        MealBuilder.macroTotals(for: recipe, foodItems: foods(of: recipe))
     }
 
     /// The recipe's own lines that add no nutrition, which leave its totals low (owner decision
@@ -6995,14 +6999,14 @@ final class FernletStore {
     func linesWithoutNutrition(in recipe: RecipeDefinition) -> Int {
         // A sub-recipe's own empty lines count too (recipes as building blocks, design §3), read against
         // the foods those lines point at: the built-in rows are not among the person's own foods.
-        let all = allRecipesForNesting
+        let all = recipesForNesting(of: recipe)
         let graph = RecipeNestingGraph(recipes: all)
         let used = graph.descendants(of: recipe.id)
         let nested = used.isEmpty ? 0 : RecipeNutritionGaps.subRecipeGaps(
             in: recipe, graph: graph, recipesByID: recipesByIDForNesting(all),
             foodItems: foodCatalog.items(forRecipes: all.filter { used.contains($0.id) })
         ).reduce(0) { $0 + $1.lines }
-        return nested + RecipeNutritionGaps.linesWithoutNutrition(in: recipe, foodItems: foodCatalog.items(forRecipe: recipe))
+        return nested + RecipeNutritionGaps.linesWithoutNutrition(in: recipe, foodItems: foods(of: recipe))
     }
 
     /// `recipe` as the hash-covered shares (Files, Shortcuts, Messages) send it: its sub-recipes' steps
@@ -7023,7 +7027,7 @@ final class FernletStore {
     }
 
     func micronutrientTotals(for recipe: RecipeDefinition) -> Micronutrients {
-        MealBuilder.micronutrientTotals(for: recipe, foodItems: foodCatalog.items(forRecipe: recipe))
+        MealBuilder.micronutrientTotals(for: recipe, foodItems: foods(of: recipe))
     }
 
     func proximityRecipeSharePayload(for recipe: RecipeDefinition) -> ProximityRecipeSharePayload {
@@ -7354,7 +7358,7 @@ final class FernletStore {
         return recipes.first { recipe in
             guard FoodItemSearch.normalized(recipe.name) == name, recipe.servings == payload.servings,
                   recipe.ingredients.count == wanted.count else { return false }
-            let foods = foodCatalog.items(forRecipe: recipe)
+            let foods = foods(of: recipe)
             let lines = recipe.ingredients.map { line in
                 let foodName = foods.first { $0.id == line.foodItemId }?.name ?? ""
                 return "\(FoodItemSearch.normalized(foodName))|\(line.quantity)|\(line.unit)"

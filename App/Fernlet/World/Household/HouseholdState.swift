@@ -25,6 +25,8 @@ import Observation
 final class HouseholdState {
     /// The model the screens draw.
     private(set) var model = HouseholdScreenModel.notInOne(device: .unknown, canMeetPeople: true)
+    /// What the recipe screens read (step 2d).
+    private(set) var recipes = HouseholdRecipeBoard()
     /// Whether ``model`` is a DEBUG test scene's fixture, which nothing real replaces.
     @ObservationIgnored private(set) var isStaged = false
     /// Whether the carrier last found another Apple Account signed in: the account's switch stays off then.
@@ -238,10 +240,16 @@ final class HouseholdState {
     // MARK: - Test scenes and forgetting
 
     /// Shows a DEBUG test scene's fixture, which nothing real replaces until ``forget()``.
-    func stage(_ fixture: HouseholdScreenModel) {
+    func stage(_ fixture: HouseholdScreenModel, recipes: HouseholdRecipeBoard = HouseholdRecipeBoard()) {
         buildTask?.cancel()
         isStaged = true
         model = fixture
+        self.recipes = recipes
+    }
+
+    /// Puts the recipes' board on the screens; one like the last changes nothing.
+    func showRecipes(_ board: HouseholdRecipeBoard) {
+        if recipes != board { recipes = board }
     }
 
     /// Forgets everything: a decoy opened, or the household was wiped. The model goes back to no household,
@@ -263,6 +271,7 @@ final class HouseholdState {
         refusal = nil
         justJoined = nil
         flows.forget()
+        recipes = HouseholdRecipeBoard()
         model = .notInOne(device: model.thisDevice, canMeetPeople: model.canMeetPeople)
     }
 }

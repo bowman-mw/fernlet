@@ -3,7 +3,7 @@
 //
 // The household's sheets as its two hosts show them (household step 2c): the hangout's button (Start a household,
 // Add to Maple Street, While they decide) and the household page (Add someone, a new device for someone who lives
-// here, How you share food, and the four codes). One `.sheet(item:)` holds every one of them, so going from one
+// here, How you share food, Put in your recipes? and Put in more, and the four codes). One `.sheet(item:)` holds every one of them, so going from one
 // to the next ("Ask Rae" → While they decide, "Add this device to it" → the codes) is one change of item.
 //
 // The joining prompts for the person asking (`e_full`, `e_acct`, `f_many`, `e_has`) rise over whatever is up:
@@ -25,6 +25,8 @@ enum HouseholdJoinSheet: Identifiable {
     case asked(isStarting: Bool)
     /// How does Maple Street share food? (`share`), from the household page.
     case share
+    /// Putting recipes in (step 2d): asked after joining, or Put in more from the household page.
+    case putIn(afterJoining: Bool)
     /// The four codes.
     case codes(HouseholdCodePresentation)
 
@@ -35,6 +37,7 @@ enum HouseholdJoinSheet: Identifiable {
         case .add: "add"
         case .asked: "asked"
         case .share: "share"
+        case .putIn: "putIn"
         case .codes(let shown): "codes-\(shown.id.uuidString)"
         }
     }
@@ -99,6 +102,11 @@ struct HouseholdJoinSheets: ViewModifier {
                 close()
                 Task { _ = await actions.setSharing(sharing) }
             }
+        case .putIn(let afterJoining):
+            let listing = household.recipeActions.listing()
+            HouseholdPutInSheet(kind: afterJoining ? .afterJoining(sharing: model.sharing) : .more, household: model.householdWord,
+                                candidates: listing.putIn, alreadyIn: afterJoining ? [] : listing.sharedOnes,
+                                onPutIn: { household.recipeActions.putIn($0) })
         case .codes(let run):
             HouseholdCodeSheet(ceremony: run.ceremony, look: companionLook, onClose: close,
                                onOpenHousehold: onOpenHousehold, onOpenDevices: onOpenDevices)

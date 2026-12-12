@@ -16,24 +16,26 @@ import FoodCatalog
 import Foundation
 
 /// What the editor opens with for My version.
-struct HouseholdVersionDraft {
+struct HouseholdVersionDraft: Identifiable {
+    /// Which recipe it is a version of: one editor at a time.
+    var id: HouseholdRecipeKey { original }
     /// Whose recipe it is a version of ("From Rae's Turkey chili").
     let original: HouseholdRecipeKey
+    /// What that recipe is called and whose it is.
+    let source: HouseholdOriginal
     /// The link the saved version gets: the original as it was when the editor opened.
     let link: HouseholdVersionLink
     /// The editor's contents, as a pasted recipe's.
     let seed: PastedRecipeSeed
     /// Whether the lines were read from a web page: "Check the amounts before you save."
     let isReadFromAPage: Bool
-    /// The household's photo to keep with the version, by its digest.
-    let photoDigest: Data?
 }
 
 extension FernletStore {
     /// The editable draft of somebody else's recipe: its lines as editor rows, bound to foods, its steps and what it makes,
     /// no notes. `nil` when it is not there any more.
     func householdVersionDraft(of key: HouseholdRecipeKey) -> HouseholdVersionDraft? {
-        guard let desk = householdRecipes, let shared = desk.shelf.recipes[key], let content = desk.resolver?.recipe(key)?.content,
+        guard let desk = householdRecipes, let content = desk.resolver?.recipe(key)?.content,
               let link = desk.newLink(to: key) else { return nil }
         let recipe = content.recipe
         let isPage = recipe.ingredients.isEmpty && recipe.isWebImport
@@ -50,11 +52,21 @@ extension FernletStore {
         var seed = PastedRecipeSeed(draft: draft, rows: rows)
         seed.makes = recipe.makes?.validated
         seed.keepSteps(recipe.steps ?? [])
-        return HouseholdVersionDraft(original: key, link: link, seed: seed, isReadFromAPage: isPage, photoDigest: shared.photoDigest)
+        return HouseholdVersionDraft(original: key, source: householdOriginal(link.original ?? key, fallback: recipe.name), link: link, seed: seed, isReadFromAPage: isPage)
+    }
+
+    /// The name and the person of the recipe a version comes from.
+    private func householdOriginal(_ key: HouseholdRecipeKey, fallback: String) -> HouseholdOriginal {
+        let board = household.recipes
+        let entry = board.listing.entries.first { $0.key == key }
+        let person = entry?.addedBy ?? board.listing.entries.first { $0.versionOf?.key == key }?.versionOf?.addedBy
+        return HouseholdOriginal(key: key, name: entry.map(HouseholdRecipeBoard.name) ?? fallback,
+                                 addedBy: person ?? HouseholdAddedBy(member: key.author, name: nil, isMe: false, hasLeft: false),
+                                 isThere: entry != nil)
     }
 
     /// The person saved their version: `recipe` is what the editor made (`addRecipe`, with its switch). It gets the link to
-    /// the original and, when it has no photo of its own, the household's.
+    /// the original. The photo isn't copied: want your own, take one.
     func householdVersionSaved(_ recipe: RecipeDefinition, from draft: HouseholdVersionDraft) {
         // Somebody else wrote most of its words, and it goes on saying so.
         if var mine = recipes.first(where: { $0.id == recipe.id }), !mine.isPeerSupplied {
@@ -62,7 +74,6 @@ extension FernletStore {
             diary.rewriteRecipes([mine])
         }
         householdRecipes?.versionSaved(recipe.id, link: draft.link)
-        keepHouseholdPhoto(draft.photoDigest, for: recipe.id)
     }
 
     /// `content` with its page's lines as amounts, when it is a web recipe whose lines are words: for comparing an original

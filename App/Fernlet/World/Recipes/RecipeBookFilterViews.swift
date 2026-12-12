@@ -1,3 +1,4 @@
+import FernletDomainModel
 import FernletUI
 import SwiftUI
 
@@ -17,6 +18,11 @@ extension RecipeBookShow {
         case .products: "Imported products"
         }
     }
+
+    /// The same as drawn: in a household everyone's own recipes are "Recipes" (step 2d).
+    func titleText(inHousehold: Bool) -> Text {
+        self == .yours && inHousehold ? Text(HouseholdRecipeCopy.recipesSign) : Text(title)
+    }
 }
 
 extension RecipeBookKind {
@@ -27,6 +33,11 @@ extension RecipeBookKind {
         case .web: "Saved from web"
         case .products: "Imported products"
         }
+    }
+
+    /// The sign as drawn: in a household "Recipes" stands over everyone's (step 2d).
+    func titleText(inHousehold: Bool) -> Text {
+        self == .yours && inHousehold ? Text(HouseholdRecipeCopy.recipesSign) : Text(title)
     }
 }
 
@@ -122,6 +133,10 @@ extension View {
 struct RecipeBookFilterPanel: View {
     let filter: RecipeBookFilter
     let counts: [RecipeBookKind: Int]
+    /// The people Added by offers, in a household (step 2d); none, and the panel is today's.
+    var people: [RecipeBookAuthorChoice] = []
+    /// Whether the household's recipes show: "Your recipes" then reads "Recipes".
+    var inHousehold = false
     let onChange: (RecipeBookFilter) -> Void
     @Environment(\.fernletFramedLook) private var look
 
@@ -130,14 +145,20 @@ struct RecipeBookFilterPanel: View {
         VStack(alignment: .leading, spacing: 2) {
             heading("Show")
             ForEach(RecipeBookShow.allCases) { show in
-                row(show.title, count: count(of: show), isOn: filter.show == show) {
-                    onChange(RecipeBookFilter(show: show, sort: filter.sort))
+                row(show.titleText(inHousehold: inHousehold), count: count(of: show), isOn: filter.show == show) {
+                    onChange(RecipeBookFilter(show: show, sort: filter.sort, addedBy: filter.addedBy))
+                }
+            }
+            if !people.isEmpty {
+                heading(Text(HouseholdRecipeCopy.filterAddedBy)).padding(.top, 6)
+                RecipeBookAddedByChips(choices: people, chosen: filter.addedBy) {
+                    onChange(RecipeBookFilter(show: filter.show, sort: filter.sort, addedBy: $0))
                 }
             }
             heading("Sort").padding(.top, 6)
             ForEach(RecipeBookSort.choices(for: filter.show)) { sort in
-                row(sort.title, count: nil, isOn: filter.effectiveSort == sort) {
-                    onChange(RecipeBookFilter(show: filter.show, sort: sort))
+                row(Text(sort.title), count: nil, isOn: filter.effectiveSort == sort) {
+                    onChange(RecipeBookFilter(show: filter.show, sort: sort, addedBy: filter.addedBy))
                 }
             }
         }
@@ -154,8 +175,10 @@ struct RecipeBookFilterPanel: View {
         return counts[kind] ?? 0
     }
 
-    private func heading(_ title: LocalizedStringKey) -> some View {
-        Text(title)
+    private func heading(_ title: LocalizedStringKey) -> some View { heading(Text(title)) }
+
+    private func heading(_ title: Text) -> some View {
+        title
             .font(FoodFont.noteStrong)
             .foregroundStyle(look?.dim ?? WorldPalette.dim)
             .padding(.horizontal, 8)
@@ -164,7 +187,7 @@ struct RecipeBookFilterPanel: View {
     }
 
     /// One choice: a round mark, the words and (for Show) the count; tinted while chosen.
-    private func row(_ title: LocalizedStringKey, count: Int?, isOn: Bool, action: @escaping () -> Void) -> some View {
+    private func row(_ title: Text, count: Int?, isOn: Bool, action: @escaping () -> Void) -> some View {
         Button {
             FernletFeedback.system.play(.tick)
             action()
@@ -175,7 +198,7 @@ struct RecipeBookFilterPanel: View {
                     .overlay(Circle().strokeBorder(look?.ink ?? WorldPalette.ink, lineWidth: 1.5))
                     .frame(width: 12, height: 12)
                     .accessibilityHidden(true)
-                Text(title)
+                title
                     .font(FernletFramedFont.buttonSmall)
                     .foregroundStyle(look?.text ?? WorldPalette.bark)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -199,15 +222,36 @@ struct RecipeBookFilterPanel: View {
 /// with Clear, which returns the book to All by type.
 struct RecipeBookFilterLine: View {
     let filter: RecipeBookFilter
+    /// The people Added by offers, for the names picked (step 2d).
+    var people: [RecipeBookAuthorChoice] = []
+    /// Whether "Your recipes" reads "Recipes".
+    var inHousehold = false
     let onClear: () -> Void
     @Environment(\.fernletFramedLook) private var look
 
+    /// The people picked: "You or Rae", "Just me"; nil for anyone.
+    private var who: String? {
+        switch filter.addedBy {
+        case .anyone: nil
+        case .justMe: AddressedCopy.plain(HouseholdRecipeCopy.justMe)
+        case .people(let chosen): people.filter { chosen.contains($0.author) }.map(\.name).formatted(.list(type: .or))
+        }
+    }
+
+    /// What is on: the kind, the people, the order.
+    private var parts: [Text] {
+        [filter.show.titleText(inHousehold: inHousehold)] + (who.map { [Text(verbatim: $0)] } ?? []) + [Text(filter.effectiveSort.title)]
+    }
+
     var body: some View {
         HStack(spacing: 10) {
-            HStack(spacing: 5) {
-                Text(filter.show.title)
-                Text(verbatim: "\u{00B7}").accessibilityHidden(true)
-                Text(filter.effectiveSort.title)
+            // Two words stay beside each other as they were; with people's names between them they wrap.
+            let layout = who == nil ? AnyLayout(HStackLayout(spacing: 5)) : AnyLayout(FlowLayout(spacing: 5))
+            layout {
+                ForEach(Array(parts.enumerated()), id: \.offset) { index, part in
+                    if index > 0 { Text(verbatim: "\u{00B7}").accessibilityHidden(true) }
+                    part
+                }
             }
             .font(FernletFramedFont.note)
             .foregroundStyle(look?.dim ?? WorldPalette.dim)
@@ -229,7 +273,8 @@ struct RecipeBookFilterLine: View {
 /// A group's wooden sign ("Your recipes · 42") with its fold chevron. A button that folds the group,
 /// except during a search, when every group stays open and the sign is a plain heading.
 struct RecipeBookGroupSign: View {
-    let kind: RecipeBookKind
+    /// What the sign says: the kind ("Your recipes"), or "From Maple Street" over a household's copies.
+    let title: Text
     let count: Int
     let isFolded: Bool
     /// Folds or unfolds the group; nil while searching.
@@ -260,7 +305,7 @@ struct RecipeBookGroupSign: View {
     private var sign: some View {
         let shape = RoundedRectangle(cornerRadius: 6)
         return HStack(spacing: 5) {
-            Text(kind.title)
+            title
             Text(verbatim: "\u{00B7}").accessibilityHidden(true)
             Text(count, format: .number)
         }

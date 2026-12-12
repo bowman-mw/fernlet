@@ -241,7 +241,15 @@ nonisolated extension HouseholdScreenModel {
             let isMine = row.author == replica.me
             if row.header.kind == recipe {
                 counts.recipesHere += 1
-                if isMine { counts.recipesPutIn += 1 }
+                guard isMine else { continue }
+                // A version of somebody's recipe counts with the products, as the Leave sheet says them.
+                let isAVersion = (try? HouseholdRecipeBody(decoding: row.body))?.original != nil
+                if isAVersion {
+                    counts.versionsPutIn += 1
+                    counts.productsPutIn += 1
+                } else {
+                    counts.recipesPutIn += 1
+                }
             } else if isMine, ownGoods.contains(row.header.kind) {
                 counts.productsPutIn += 1
             }

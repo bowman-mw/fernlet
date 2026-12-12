@@ -23,12 +23,16 @@ struct HouseholdRecipeActions {
     var putIn: @MainActor (_ recipes: [UUID]) -> Void
     /// My version of somebody else's recipe: what the full editor opens with, its lines as amounts. Nothing is made yet.
     var versionDraft: @MainActor (_ of: HouseholdRecipeKey) -> HouseholdVersionDraft?
-    /// The person saved their version in the editor: gives it its link to the original, and the photo.
+    /// The person saved their version in the editor: gives it its link to the original.
     var versionSaved: @MainActor (RecipeDefinition, HouseholdVersionDraft) -> Void
     /// The "added" line of a recipe that came in was read.
     var arrivalWasRead: @MainActor (_ recipe: UUID) -> Void
     /// Its "Keep it just mine".
     var keepJustMine: @MainActor (_ recipe: UUID) -> Void
+    /// The line "15 recipes from Maple Street are in your book" was closed.
+    var copiesWereRead: @MainActor () -> Void
+    /// Reports the person who shared a recipe, for that recipe: they are blocked, here and in the household.
+    var report: @MainActor (_ recipe: HouseholdRecipeKey, _ reason: ReportReason) -> Void
     /// Keep mine: this state of the original is not offered again.
     var keepMine: @MainActor (_ version: UUID) -> Void
     /// Use it here too: the version takes what the original changed; what the person changed themself stays, with the notes
@@ -54,7 +58,8 @@ struct HouseholdRecipeActions {
     static var inert: HouseholdRecipeActions {
         HouseholdRecipeActions(
             listing: { HouseholdRecipeListing() }, recipe: { _ in nil }, photo: { _ in nil }, setShared: { _, _ in }, putIn: { _ in },
-            versionDraft: { _ in nil }, versionSaved: { _, _ in }, arrivalWasRead: { _ in }, keepJustMine: { _ in }, keepMine: { _ in }, useItHereToo: { _ in false }, putBack: { _ in nil }, shareChange: { _ in },
+            versionDraft: { _ in nil }, versionSaved: { _, _ in }, arrivalWasRead: { _ in }, keepJustMine: { _ in }, copiesWereRead: {}, report: { _, _ in },
+            keepMine: { _ in }, useItHereToo: { _ in false }, putBack: { _ in nil }, shareChange: { _ in },
             leaveChange: { _ in }, keepSharing: { _ in }, removeForEveryone: { _ in }, removeDeparted: { _ in false },
             copyOthers: { 0 })
     }
@@ -76,6 +81,14 @@ extension FernletStore {
         actions.putIn = { [weak self] ids in self?.householdRecipes?.share(ids) }
         actions.removeDeparted = { [weak self] key in await self?.removeDepartedRecipe(key) ?? false }
         actions.copyOthers = { [weak self] in await self?.copyOthersHouseholdRecipes() ?? 0 }
+        actions.copiesWereRead = { [weak self] in
+            HouseholdCopyGroups.standard?.markRead()
+            self?.refreshHouseholdRecipeBoard()
+        }
+        actions.report = { [weak self] key, reason in
+            guard let self else { return }
+            Task { _ = await self.household.actions.report(key.author, reason) }
+        }
         wireHouseholdVersionActions(&actions)
         wireHouseholdAnswerActions(&actions)
         return actions

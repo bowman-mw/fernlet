@@ -27,6 +27,7 @@ struct HouseholdPageHost: View {
         let scene = Self.testScene
         HouseholdPage(model: scene?.model ?? household.model, companion: store.settings.companionAppearance,
                       needsKeys: scene?.needsKeys ?? (household.model.standing == .needsKeys),
+                      putsRecipesIn: scene.map { $0.model.standing == .active } ?? household.recipes.isOn,
                       handlers: scene == nil ? handlers : HouseholdPageHandlers(), opening: scene?.opening ?? .page)
             .equatable()
             .householdJoinSheets(store: store, sheet: $sheet)
@@ -50,6 +51,7 @@ struct HouseholdPageHost: View {
         handlers.closed = { actions.screenClosed() }
         handlers.closeLine = { actions.closeLine($0) }
         handlers.openSharing = { sheet = .share }
+        handlers.putInMore = { sheet = .putIn(afterJoining: false) }
         handlers.rename = { name in run { await actions.setName(name) } }
         handlers.reportName = { actions.reportName($0) }
         handlers.setPart = { part, isOn in run { await actions.setPart(part, isOn) } }

@@ -40,6 +40,7 @@ extension FernletStore {
         if inputs.decoy { household.forget() }
         household.appliedGate = inputs
         publishHouseholdFoods()
+        refreshHouseholdRecipeBoard()
         householdAccountSwitch.set(inputs.accountSwitchIsOn(anotherAccount: household.carrierSaysAnotherAccount))
         guard let runtime = householdRuntime else { return }
         if let reason = inputs.stopReason {
@@ -66,6 +67,8 @@ extension FernletStore {
             if household.model.standing != .needsKeys {
                 household.showNone(device: kind, canMeetPeople: householdCanMeetPeople)
             }
+            // The copies a leaver kept have their group in the book with no household here.
+            refreshHouseholdRecipeBoard()
             return
         }
         // Read, put, send: what was done here goes up only after a refresh of this opening.
@@ -127,11 +130,13 @@ extension FernletStore {
         runtime.recipes?.onChanged = { [weak self] in
             self?.refreshHouseholdSnapshot()
             self?.publishHouseholdFoods()
+            self?.refreshHouseholdRecipeBoard()
         }
         runtime.refresher.onRefreshed = { [weak self] report in
             self?.refreshHouseholdSnapshot()
             self?.refreshHouseholdBlocks()
             self?.householdRecipesAfterRefresh(report)
+            self?.refreshHouseholdRecipeBoard(afterARefresh: report.ran)
         }
         applyHouseholdGate(force: true)
     }
@@ -171,6 +176,8 @@ extension FernletStore {
         household.rebuild(from: runtime, local: householdLocalFacts()) { [weak self] health in
             guard let self else { return }
             let anotherAccount = health.waiting == .anotherAccount
+            // The names, the wait and the household's own name come from the model.
+            self.refreshHouseholdRecipeBoard()
             self.householdAccountSwitch.set(self.householdGateInputs.accountSwitchIsOn(anotherAccount: anotherAccount))
         }
     }

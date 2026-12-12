@@ -173,16 +173,17 @@ nonisolated enum HouseholdNotice: Equatable, Sendable {
 nonisolated struct HouseholdCounts: Equatable, Sendable {
     /// "Recipes you put in · 9": this person's recipes in the household.
     var recipesPutIn = 0
-    /// "Versions and products · 17": this person's products and hand-made foods. Recipe versions are
-    /// counted from step 2d, which brings them.
+    /// "Versions and products · 17": this person's recipe versions, products and hand-made foods.
     var productsPutIn = 0
+    /// The versions among them.
+    var versionsPutIn = 0
     /// "A copy of every recipe here · 24": every recipe in the household.
     var recipesHere = 0
     /// Changes of this person's still to go up ("3 changes are waiting").
     var changesWaiting = 0
 
     /// "Copy 15 recipes to my book": the recipes others put in.
-    var othersRecipes: Int { max(0, recipesHere - recipesPutIn) }
+    var othersRecipes: Int { max(0, recipesHere - recipesPutIn - versionsPutIn) }
 }
 
 /// Everything the approved household screens show, for one device at one moment. Built by

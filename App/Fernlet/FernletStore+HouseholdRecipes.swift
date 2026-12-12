@@ -65,6 +65,7 @@ extension FernletStore {
         case .photo(let id): desk.photoChanged(id)
         case .foodsCorrected(let ids): desk.foodsCorrected(ids)
         }
+        refreshHouseholdRecipeBoard()
     }
 
     /// Runs a save of the person's and notes which foods of theirs it rewrote: an ingredient typed under the name of
@@ -133,6 +134,20 @@ extension FernletStore {
         if let amount { meal.loggedAmount = amount }
         diary.appendMeal(meal, date: date ?? todayKey)
         return meal
+    }
+
+    /// What a recipe's steps and gaps are read against: the person's own recipes, or, for somebody else's, the recipes that
+    /// came with it. The household's never join ``allRecipesForNesting`` (rule 11).
+    func recipesForNesting(of recipe: RecipeDefinition) -> [RecipeDefinition] {
+        guard let resolved = household.recipes.shown[recipe.id], resolved.place == .household else { return allRecipesForNesting }
+        return resolved.content.blocks + [recipe]
+    }
+
+    /// The photo of a recipe a tile or a page shows: this device's own of it, else the household's once it has arrived.
+    func recipePhotoOnScreen(_ id: UUID) async -> Data? {
+        if let own = recipePhotoData(for: id) { return own }
+        guard case .household(let digest)? = household.recipes.shown[id]?.photo else { return nil }
+        return await household.recipeActions.photo(digest)
     }
 
     /// The steps to cook a household recipe from, the recipes it uses first.
@@ -220,6 +235,17 @@ extension FernletStore {
             row.selectedFoodItemId = adopted
             return row
         }
+    }
+
+    /// A recipe whose lines use foods only the household supplies, with each of them made a food of the person's own.
+    func adoptingHouseholdFoods(in recipe: RecipeDefinition) -> RecipeDefinition {
+        let rows = recipe.ingredients.map { ManualRecipeIngredientInput(name: "", selectedFoodItemId: $0.foodItemId) }
+        let adopted = adoptingHouseholdFoods(rows)
+        var out = recipe
+        for index in out.ingredients.indices where adopted.indices.contains(index) {
+            out.ingredients[index].foodItemId = adopted[index].selectedFoodItemId ?? out.ingredients[index].foodItemId
+        }
+        return out
     }
 
     /// The same for a recipe in parts.
@@ -333,6 +359,7 @@ extension FernletStore {
             HouseholdCopyGroup.Copy(id: copy.recipe.id, addedBy: copies.tags[copy.recipe.id].flatMap { names[$0] })
         })
         HouseholdCopyGroups.standard?.add(group)
+        refreshHouseholdRecipeBoard()
     }
 
     /// The names of everyone who was ever in, as they wrote them: the tag on a copy stays after they or the person went.

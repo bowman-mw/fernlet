@@ -7,6 +7,7 @@
 // of device backups; Delete Everything removes it (`HouseholdWipe.run`). The recipes themselves are the person's own, in
 // the book like any other, and nothing here is needed to read or change one.
 
+import FernletDomainModel
 import FernletFoundation
 import FernletHousehold
 import Foundation
@@ -46,16 +47,35 @@ nonisolated struct HouseholdCopyGroups: Sendable {
         group.copies += (begun?.copies ?? []).filter { !ids.contains($0.id) }
         let all = Set(group.copies.map(\.id))
         let kept = load().map { held in
-            HouseholdCopyGroup(household: held.household, madeAt: held.madeAt, copies: held.copies.filter { !all.contains($0.id) })
+            var held = held
+            held.copies.removeAll { all.contains($0.id) }
+            return held
         }.filter { !$0.copies.isEmpty }
+        save(Array(([group] + kept).prefix(Self.maxGroups)))
+    }
+
+    private func save(_ groups: [HouseholdCopyGroup]) {
         do {
             try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-            let data = try JSONEncoder().encode(Array(([group] + kept).prefix(Self.maxGroups)))
+            let data = try JSONEncoder().encode(groups)
             try data.write(to: file, options: [.atomic, .completeFileProtection])
             BackupExclusion.apply(fileURL: folder, excluded: true)
         } catch {
             FernletAuditLog.log("household.copies.groupNotKept", context: ["errorType": "\(type(of: error))"])
         }
+    }
+
+    /// Notes that the line about the copies was closed.
+    func markRead() {
+        var groups = load()
+        guard groups.contains(where: { $0.isRead != true }) else { return }
+        for index in groups.indices { groups[index].isRead = true }
+        save(groups)
+    }
+
+    /// The name a group's sign and line say: the household's, or "Household" where it had none here.
+    static func name(_ group: HouseholdCopyGroup) -> String {
+        group.household ?? AddressedCopy.plain(HouseholdCopy.title)
     }
 
     /// Removes every group's mark. Returns whether it is gone.

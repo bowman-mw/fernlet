@@ -1,4 +1,5 @@
 import FernletDomainModel
+import FernletHousehold
 import FernletUI
 import SwiftUI
 import UIKit
@@ -12,6 +13,8 @@ import UIKit
 struct RecipePageHeaderCard<PhotoSlot: View>: View {
     let name: String
     let yieldLine: Text
+    /// Whose it is, in a household (step 2d); nil draws today's card.
+    var tag: HouseholdRecipePage?
     @ViewBuilder let photoSlot: () -> PhotoSlot
     @Environment(\.fernletFramedLook) private var look
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -32,6 +35,10 @@ struct RecipePageHeaderCard<PhotoSlot: View>: View {
                     yieldLine
                         .font(FernletFramedFont.bodyBold)
                         .foregroundStyle(look?.dim ?? Color.slate)
+                    if let tag, let line = tag.tagLine {
+                        HouseholdRecipeChip(face: tag.tagLook, text: Text(line)).padding(.top, 2)
+                            .accessibilityIdentifier("recipe.household.tag")
+                    }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
@@ -185,6 +192,8 @@ struct RecipePageActions: View {
     let onOther: (ChosenAmount) -> Void
     let onShare: () -> Void
     let onEdit: () -> Void
+    /// Whether the third button is My version: the recipe is somebody else's in a household (step 2d).
+    var makesAVersion = false
 
     /// What a button gives back by dropping its icon: the 18-pt sprite and the 7-pt gap.
     static let iconWidth: CGFloat = 25
@@ -195,8 +204,13 @@ struct RecipePageActions: View {
                           showsPlus: true, fillsWidth: true, identifier: "recipeDetail.log", onLog: onLog, onOther: onOther)
             Button(action: onShare) { label(Text("Share"), sprite: WorldSprites.share) }
                 .accessibilityIdentifier("recipeDetail.share")
-            Button(action: onEdit) { label(Text("Edit"), sprite: WorldSprites.pen) }
-                .accessibilityIdentifier("recipeDetail.edit")
+            if makesAVersion {
+                Button(action: onEdit) { Text(HouseholdRecipeCopy.myVersion).fixedSize().frame(maxWidth: .infinity) }
+                    .accessibilityIdentifier("recipeDetail.myVersion")
+            } else {
+                Button(action: onEdit) { label(Text("Edit"), sprite: WorldSprites.pen) }
+                    .accessibilityIdentifier("recipeDetail.edit")
+            }
         }
         .buttonStyle(ActionPillButtonStyle(.secondary))
     }
@@ -285,6 +299,8 @@ struct RecipeNotesCard: View {
     /// The notes as drawn (``StoredFoodNote/displayedRecipeNotes(_:)``).
     let notes: String
     let onSave: (String) -> Void
+    /// A line under the notes: "Only you see your notes." on a recipe shared with a household (step 2d).
+    var footnote: Text?
     @State private var draft: String?
     @Environment(\.fernletFramedLook) private var look
 
@@ -310,6 +326,12 @@ struct RecipeNotesCard: View {
                         .foregroundStyle(look?.text ?? Color.bark)
                         .fixedSize(horizontal: false, vertical: true)
                         .textSelection(.enabled)
+                }
+                if let footnote, draft == nil {
+                    footnote
+                        .font(FernletFramedFont.note)
+                        .foregroundStyle(look?.dim ?? Color.slate)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
