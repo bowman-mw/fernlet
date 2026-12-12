@@ -161,6 +161,14 @@ own, shorter races in the app.
 - ``AIModelDeadline``
 - ``AIModelTimedOut``
 
+### Model errors
+
+iOS 27 throws a different error type from iOS 26 for the same failure. ``AIModelFailure`` names both
+in one place, so ``AIAuditOutcome/fromModelError(_:)`` and the importers' error sentences read the
+same on either system. Its iOS 27 half is compiled only with the iOS 27 SDK or later.
+
+- ``AIModelFailure``
+
 ### Daily call budget
 
 - ``AICallQuota``

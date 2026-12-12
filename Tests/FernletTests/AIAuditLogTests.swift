@@ -172,9 +172,8 @@ struct AIAuditLogTests {
     @Test func modelErrorMapperClassifiesCancellationAndGenericErrors() {
         // A cancelled task threw nothing usable → the caller falls back.
         #expect(AIAuditOutcome.fromModelError(CancellationError()) == .fellBack)
-        // Any other (non-guardrail) error is a schema / resolution failure. Guardrail refusals map to
-        // `.refused`, but `LanguageModelSession.GenerationError.guardrailViolation` is not constructible
-        // off-device in a unit test — the classifier's guardrail arm is exercised on-device.
+        // Any other error is a schema / resolution failure. The model's own errors (a refusal maps to
+        // `.refused`) are pinned in `AIModelFailureTests`.
         struct Boom: Error {}
         #expect(AIAuditOutcome.fromModelError(Boom()) == .schemaFailed)
         let ns = NSError(domain: "test", code: 7)
