@@ -133,7 +133,9 @@ and the `recipe.quic.*` tokens are `pair.quic.*`. **2026-12-01:** Fernlet pins `
 0.2.1 phones meet): `MeshNetworkManager.sessionSearchGaveUp` is public, `endedSessionState` says how a session
 ended (`MeshNetworkManager.leaveHangout()` leaves an ended one quietly), join requests expire in the package
 (`admissionRequestLifetime`), and `removeLocally(_:)` plus `barredSigningPublicKeys` drop a blocked member from
-this phone. So "that tag" is `0.2.1`.
+this phone. **2026-12-12:** Fernlet pins `0.2.2` (no API or wire change): two phones whose tap-rendezvous link
+dropped find each other again after about 5 seconds, and a peer the pair radio lost for a moment is announced when
+it returns. So "that tag" is `0.2.2`.
 
 > **Dangling reference, do not go looking:** twenty source files and test suites in this subsystem
 > cite `Docs/Proximity-Mesh-Redesign-2026-07-10.md` for the phase numbering ("Phase 2 friend
