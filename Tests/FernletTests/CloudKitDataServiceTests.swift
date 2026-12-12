@@ -226,13 +226,27 @@ struct CloudKitDataServiceTests {
         database.recordsByType["SleepRecord"] = [record(type: "SleepRecord", name: "sleep-1", zoneID: zoneID)]
         let digits = String(repeating: "a", count: 32)
         let zones = ["hh-", "ho-", "hb-"].map { CKRecordZone.ID(zoneName: $0 + digits, ownerName: CKCurrentUserDefaultName) }
-        database.emptyZones = zones + [CKRecordZone.ID(zoneName: "ho-notahousehold", ownerName: CKCurrentUserDefaultName)]
-        let service = makeService(database: database, zoneID: zoneID, syncEnabled: true)
+        let households = MockCloudKitRecordDatabase()
+        households.emptyZones = zones + [CKRecordZone.ID(zoneName: "ho-notahousehold", ownerName: CKCurrentUserDefaultName)]
+        let service = makeService(database: database, householdDatabase: households, zoneID: zoneID, syncEnabled: true)
 
         let result = try await service.deleteAllCloudKitData(confirmation: DeletionConfirmation(userTypedConfirmation: "DELETE"))
 
         #expect(result.deletedRecordCount == 1)
-        #expect(database.deletedZones == [zones[1]])
+        #expect(households.deletedZones == [zones[1]])
+        #expect(database.deletedZones.isEmpty, "Fernlet's own container loses records only")
+    }
+
+    /// While households are switched off there is no database of theirs, and the delete asks nothing of it.
+    @Test func deletionWithNoHouseholdsTakesNoZone() async throws {
+        let database = MockCloudKitRecordDatabase()
+        let drawer = CKRecordZone.ID(zoneName: "ho-" + String(repeating: "a", count: 32), ownerName: CKCurrentUserDefaultName)
+        database.emptyZones = [drawer]
+        let service = makeService(database: database, syncEnabled: true)
+
+        _ = try await service.deleteAllCloudKitData(confirmation: DeletionConfirmation(userTypedConfirmation: "DELETE"))
+
+        #expect(database.deletedZones.isEmpty)
     }
 
     @Test func deletionAllowsRecentBiometricConfirmation() async throws {
@@ -703,6 +717,7 @@ struct CloudKitDataServiceTests {
     private func makeService(
         accountStatus: CKAccountStatus = .available,
         database: MockCloudKitRecordDatabase,
+        householdDatabase: MockCloudKitRecordDatabase? = nil,
         zoneID: CKRecordZone.ID = CKRecordZone.ID(zoneName: "test-zone", ownerName: CKCurrentUserDefaultName),
         syncEnabled: Bool = false,
         now: @escaping () -> Date = Date.init
@@ -710,6 +725,7 @@ struct CloudKitDataServiceTests {
         CloudKitDataService(
             accountProvider: MockCloudKitAccountProvider(status: accountStatus),
             database: database,
+            householdDatabase: householdDatabase,
             zoneID: zoneID,
             isCloudKitSyncEnabled: { syncEnabled },
             now: now
