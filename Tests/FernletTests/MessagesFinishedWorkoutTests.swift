@@ -55,6 +55,26 @@ struct MessagesFinishedWorkoutTests {
         }
     }
 
+    /// A line in the person's own words stays out of the list, which says that one did and never which.
+    @Test func theListSaysWhenLinesAreLeftOut() throws {
+        let store = makeTestStore()
+        try Self.log("Push day", daysAgo: 0, in: store)
+        let directory = FileManager.default.temporaryDirectory
+            .appendingPathComponent("messages-left-out-\(UUID().uuidString)", isDirectory: true)
+        let publisher = FernletMessagesCatalogPublisher(directory: directory)
+        let file = FernletMessagesCatalogFileStore(directory: directory)
+        let today = FernletDate.dayKey(for: Date())
+        var workout = try #require(store.loadDay(for: today).workouts.first)
+        for (extra, isLeftOut) in [("", false), ("\nEasy walk - 20 min, left knee sore", true)] {
+            workout.exercises = "Bench press - 3 x 8" + extra
+            #expect(store.updateWorkout(workout, date: today))
+            #expect(publisher.publish(from: store))
+            let catalog = try #require(try file.read())
+            #expect(catalog.workouts.first?.leavesLinesOut == isLeftOut)
+            #expect(!String(decoding: try catalog.encodedData(), as: UTF8.self).contains("knee"))
+        }
+    }
+
     /// A second publish reads the workout as it is now: an edit shows, and a removed one is gone.
     @Test func aLaterPublishFollowsAnEditAndARemoval() throws {
         let store = makeTestStore()

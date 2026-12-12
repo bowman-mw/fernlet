@@ -21,6 +21,16 @@ import Foundation
 public nonisolated enum HouseholdBuild {
     /// Whether households are switched on in this build.
     public static let isSwitchedOn = false
+
+    /// Whether Settings lists the household's page: where households are switched on, and in every Debug
+    /// build, where the page can be looked at but no household can be made.
+    public static var isInSettings: Bool {
+        #if DEBUG
+        true
+        #else
+        isSwitchedOn
+        #endif
+    }
 }
 
 // MARK: - The drawer

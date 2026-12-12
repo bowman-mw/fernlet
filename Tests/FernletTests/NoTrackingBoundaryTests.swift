@@ -531,9 +531,10 @@ struct NoTrackingBoundaryTests {
         "NSPrivacyCollectedDataTypePurposeAnalytics"
     ]
 
-    /// The one iCloud container the app may use — the user's own private Apple container. A different
-    /// identifier would mean sync had been repointed at somebody else's CloudKit container.
-    private static let allowedICloudContainers: Set<String> = ["iCloud.MBO.Fernlet"]
+    /// The two iCloud containers the app may use, both in the user's own Apple Account: Fernlet's, and the
+    /// households' (2026-12-11). A different identifier would mean sync had been repointed at somebody
+    /// else's CloudKit container.
+    private static let allowedICloudContainers: Set<String> = ["iCloud.MBO.Fernlet", "iCloud.MBO.Fernlet.Household"]
 
     // MARK: - Enforcement
 

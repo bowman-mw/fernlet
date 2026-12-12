@@ -183,6 +183,9 @@ public nonisolated struct FernletMessagesWorkoutCatalogEntry: Codable, Equatable
     public var card: ExchangeCardMetadata
     /// True for a finished workout; no key for a planned one, so an older catalog reads as it did.
     private var finished: Bool?
+    /// True when some of a finished workout's lines aren't in the packet; no key otherwise. It says only
+    /// that, never which, and stays in this list on the phone.
+    private var linesLeftOut: Bool?
 
     /// Which entry is picked: the workout, with its kind and day, so two entries that somehow shared an
     /// id would still be two.
@@ -194,6 +197,8 @@ public nonisolated struct FernletMessagesWorkoutCatalogEntry: Codable, Equatable
 
     /// Whether it is a finished workout rather than a planned one.
     public var isFinished: Bool { finished == true }
+    /// Whether the finished workout has lines this entry doesn't send, so the list can say so.
+    public var leavesLinesOut: Bool { linesLeftOut == true }
     /// The day the card suggests: a planned workout's own, none for a finished one.
     public var scheduledStartDayKey: String? { isFinished ? nil : dayKey }
     /// What the composer remembers when it is picked.
@@ -203,12 +208,17 @@ public nonisolated struct FernletMessagesWorkoutCatalogEntry: Codable, Equatable
 
     /// The entry for `packet`, planned for `dayKey` or finished on it.
     ///
+    /// `leavesLinesOut` says that a finished workout has lines the packet leaves out.
+    ///
     /// - Throws: ``ExchangePacketError/invalidPayload`` for a packet with weights, or a finished one with
     ///   notes or a day; the packet's or card's own validation error otherwise.
-    public init(dayKey: String, packet: WorkoutPlanExchangePacket, isFinished: Bool = false) throws {
+    public init(
+        dayKey: String, packet: WorkoutPlanExchangePacket, isFinished: Bool = false, leavesLinesOut: Bool = false
+    ) throws {
         self.dayKey = dayKey
         self.packet = packet
         finished = isFinished ? true : nil
+        linesLeftOut = isFinished && leavesLinesOut ? true : nil
         card = try ExchangeCardMetadata.workoutPlan(from: packet, scheduledStartDayKey: isFinished ? nil : dayKey)
         try validate()
     }

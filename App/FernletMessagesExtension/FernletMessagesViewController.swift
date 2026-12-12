@@ -545,10 +545,12 @@ final class FernletMessagesViewController: MSMessagesAppViewController, UITextFi
                                                       detail: text)
     }
 
-    /// What the picked workout leaves behind. That a planned one's notes go along is on its card.
+    /// What the picked workout leaves behind. A planned one with notes says nothing here: its row says
+    /// "Notes included", and the notes go as written, weights in them and all (the owner's pick, 2026-12-12).
     private func workoutPreviewText(for entry: FernletMessagesWorkoutCatalogEntry?) -> String {
         guard let entry else { return "" }
-        return entry.isFinished ? FernletMessagesCopy.finishedGoesWithout : FernletMessagesCopy.plannedGoesWithout
+        guard entry.isFinished else { return entry.packet.includesNotes ? "" : FernletMessagesCopy.plannedGoesWithout }
+        return entry.leavesLinesOut ? FernletMessagesCopy.finishedLeavesLinesOut : FernletMessagesCopy.finishedGoesWithout
     }
 
     private func setPreviewText(_ text: String) {

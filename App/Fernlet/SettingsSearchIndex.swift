@@ -63,8 +63,8 @@ nonisolated enum SettingsRoute: Hashable, CaseIterable {
     /// Friends & Blocks (`b4-mem-settings-friends`): the friend list and the name you appear as, moved
     /// here from the Friends tab's header.
     case friendsBlocks
-    /// Household (household step 2c): DEBUG only until step 2e switches households on. Its tile is
-    /// compiled out of release builds and its search entry withheld there (``SettingsSearchIndex/results(for:languages:)``).
+    /// Household (household step 2c): its tile and its search entry show only where
+    /// `HouseholdBuild.isInSettings` says so (Debug builds until step 2e switches households on).
     case household
     case periodSensitive
 }
@@ -195,12 +195,12 @@ nonisolated enum SettingsSearchIndex {
             // hub restructure (SETT-28) the Connection log pages ride the same DEBUG-only "Advanced"
             // section, so their entries are withheld from release search too.
             #if !DEBUG
-            // Households stay unreachable until step 2e switches them on: no tile, no search entry.
-            if entry.route == .debug || entry.route == .connectionInspector || entry.route == .connectionHistory
-                || entry.route == .household {
+            if entry.route == .debug || entry.route == .connectionInspector || entry.route == .connectionHistory {
                 return false
             }
             #endif
+            // Households stay unreachable until step 2e switches them on: no tile, no search entry.
+            if entry.route == .household, !HouseholdBuild.isInSettings { return false }
             let tokens = entry.matchableTokens(in: languages)
             return queryTokens.allSatisfy { queryToken in
                 tokens.contains { $0 == queryToken || $0.hasPrefix(queryToken) }
@@ -1214,7 +1214,7 @@ nonisolated enum SettingsSearchIndex {
             route: .friendsBlocks
         ),
 
-        // Household (household step 2c, the Friends group's own wide tile): DEBUG only until step 2e.
+        // Household (household step 2c, the Friends group's own wide tile): see `HouseholdBuild.isInSettings`.
         SettingsSearchEntry(
             title: "Household",
             display: LocalizedStringResource(

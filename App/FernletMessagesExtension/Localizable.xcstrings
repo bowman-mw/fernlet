@@ -2426,6 +2426,36 @@
         }
       }
     },
+    "messages.workouts.finishedLeavesLinesOut" : {
+      "comment" : "Shown when a finished workout is picked in the list and some of its lines are left out, because they are in the person's own words. 'Move' is Fernlet's Move tab, with the name it has in this language.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Goes without weights, notes or the lines Fernlet doesn't recognize. To choose what goes, share it from Move."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Se envía sin pesos, sin notas y sin las líneas que Fernlet no reconoce. Para elegir qué se envía, compártelo desde Moverse."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Se envía sin pesos, sin notas y sin las líneas que Fernlet no reconoce. Para elegir qué se envía, compártelo desde Moverse."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Se envía sin pesos, sin notas y sin las líneas que Fernlet no reconoce. Para elegir qué se envía, compártelo desde Moverse."
+          }
+        }
+      }
+    },
     "messages.workouts.planned" : {
       "comment" : "Heading over the list of workouts the person has planned. Plural: it describes workouts.",
       "extractionState" : "extracted_with_value",
@@ -2457,7 +2487,7 @@
       }
     },
     "messages.workouts.plannedGoesWithout" : {
-      "comment" : "Shown when a planned workout is picked in the list: any weight written in it is not sent.",
+      "comment" : "Shown when a planned workout with no notes is picked in the list: any weight written in it is not sent.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
         "en" : {

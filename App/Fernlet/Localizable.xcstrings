@@ -83780,24 +83780,24 @@
         }
       }
     },
-    "This workout is too long to send to a nearby Fernlet. Send fewer exercises." : {
+    "This workout is too long to send to a nearby Fernlet. Share it as text or a file instead." : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Este entrenamiento es demasiado largo para enviarlo a un Fernlet cercano. Envía menos ejercicios."
+            "value" : "Este entrenamiento es demasiado largo para enviarlo a un Fernlet cercano. Compártelo como texto o como archivo."
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Este entrenamiento es demasiado largo para enviarlo a un Fernlet cercano. Envía menos ejercicios."
+            "value" : "Este entrenamiento es demasiado largo para enviarlo a un Fernlet cercano. Compártelo como texto o como archivo."
           }
         },
         "es-MX" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Este entrenamiento es demasiado largo para enviarlo a un Fernlet cercano. Envía menos ejercicios."
+            "value" : "Este entrenamiento es demasiado largo para enviarlo a un Fernlet cercano. Compártelo como texto o como archivo."
           }
         }
       }

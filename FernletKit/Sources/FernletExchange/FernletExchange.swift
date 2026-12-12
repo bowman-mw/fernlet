@@ -256,7 +256,7 @@ public nonisolated enum ExchangeWorkoutPlanBuilder {
     }
 
     /// A planned workout as a plan for its day: its lines without weights, and its notes as written. With no
-    /// exercises the notes are its lines, so the weights come out of them too.
+    /// exercises the notes are its lines too, and only the lines lose their weights: the notes are the sender's words.
     public static func oneDayPlan(from workout: PlannedWorkout, dayKey: String) -> CoachPlan {
         let kind = workout.mode == .activity ? SessionKind.cardio.rawValue : SessionKind.strength.rawValue
         let conditioning = ExchangeWorkoutLine.withoutWeights(
@@ -264,7 +264,7 @@ public nonisolated enum ExchangeWorkoutPlanBuilder {
         let session = CoachSession(
             title: workout.name,
             kind: kind,
-            notes: workout.notes.isEmpty ? nil : workout.exercises.isEmpty ? conditioning : workout.notes,
+            notes: workout.notes.isEmpty ? nil : workout.notes,
             conditioning: conditioning,
             exercises: []
         )

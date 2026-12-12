@@ -136,7 +136,8 @@ struct FernletMessagesCatalogPublisher {
         if let kept = finishedCache.entries[workout.id], kept.workout == workout, kept.dayKey == dayKey { return kept.entry }
         guard let share = FinishedWorkoutShare(workout), !share.knownIDs.isEmpty else { return nil }
         let packet = try share.packet(including: share.knownIDs, includesWeights: false)
-        return try FernletMessagesWorkoutCatalogEntry(dayKey: dayKey, packet: packet, isFinished: true)
+        return try FernletMessagesWorkoutCatalogEntry(dayKey: dayKey, packet: packet, isFinished: true,
+                                                      leavesLinesOut: share.knownIDs.count < share.lines.count)
     }
 
     /// Planned workouts from `startDayKey` on, `limit` at most, their notes included and no weights.
