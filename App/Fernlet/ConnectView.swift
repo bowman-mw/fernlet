@@ -365,6 +365,7 @@ struct FriendsView: View {
         guard albumIsVisible, let photoID = wallPhotoRequest else { return }
         wallPhotoRequest = nil
         guard let post = features.photos.photoWallPosts.first(where: { $0.photos.contains { $0.id == photoID } }) else {
+            openRequestedOwnSet(holding: photoID)
             return
         }
         sessionSearchText = ""
@@ -374,6 +375,17 @@ struct FriendsView: View {
         var instant = Transaction()
         instant.disablesAnimations = true
         withTransaction(instant) { selectedAlbumPostID = post.id }
+    }
+
+    /// Opens the "Just you" day or the road trip that holds a print's photo, full screen over the album.
+    private func openRequestedOwnSet(holding photoID: UUID) {
+        guard !store.duressSessionActive else { return }
+        soloAlbum.refresh(roll: store.soloCameraRoll())
+        if let photoSet = soloAlbum.sets.first(where: { $0.photoIDs.contains(photoID) }) {
+            openSoloSetID = photoSet.id
+        } else {
+            openRoadTripSet = store.roadTripAlbumSets().first { $0.photoIDs.contains(photoID) }
+        }
     }
 
     /// Closes a feed the photo wall opened straight back to Home (its ✕), with no slide over the album.

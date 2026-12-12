@@ -201,13 +201,17 @@ struct SoloAlbumTests {
 
     // MARK: The map's photo corner
 
-    /// The map's photo corner stays shared-only: it reads the friends' wall and nothing of the solo
-    /// camera, so a solo photo never reaches the map.
-    @Test func thePhotoCornerStaysSharedOnly() throws {
+    /// The photo corner shows this person's own photos too (owner, 2026-12-11; shared-only before), but only
+    /// through the store's one door, which a decoy closes.
+    @Test func thePhotoCornerReadsOwnPhotosThroughTheDecoyDoorOnly() throws {
         let corner = try RepoRoot.source("App/Fernlet/World/Home/WorldPhotoPrints.swift")
-        for token in ["SoloCamera", "soloPhotos", "SoloAlbum", "soloCamera"] {
+        for token in ["SoloCamera", "soloPhotos", "SoloAlbum", "soloCamera", "roadTripPhotoThumbnail"] {
             #expect(!corner.contains(token), "the photo corner names \(token)")
         }
-        #expect(corner.contains("meshFeatures.photos"), "it reads the friends' wall")
+        #expect(corner.contains("store.ownPrintThumbnail(for:") && corner.contains("store.homePrint(at:"))
+        let door = try RepoRoot.source("App/Fernlet/FernletStore+HomePhotoWall.swift")
+        #expect(door.contains("guard !duressSessionActive else { return friends }"))
+        #expect(door.contains("guard !duressSessionActive else { return nil }"))
+        #expect(door.contains("duressSessionActive && photo.source != .friend ? nil : photo"))
     }
 }
