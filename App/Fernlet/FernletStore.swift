@@ -8479,6 +8479,9 @@ final class FernletStore {
         // The daily check-in's repeat history (2026-12-11): which line went to which day, and a line can say
         // what the logs looked like.
         DailyCheckInPlanner.clearHistory()
+        // And the check-ins already scheduled (owner, 2026-12-11): their words were picked from the logs the
+        // wipe deletes. The pending requests are the setting itself, so the check-in is off until turned on again.
+        NotificationService.cancelDailyCheckIn()
         // Game feel item 10 (2026-12-02): the coin count last shown, so the next one counts up.
         CoinArrivalMemory.clearAll()
         // Instagram / TikTok post reading (2026-11-30): each site's daily tally of posts asked for
