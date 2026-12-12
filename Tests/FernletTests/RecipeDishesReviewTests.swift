@@ -379,11 +379,11 @@ struct RecipeDishesReviewTests {
         // The parts screen opens with the proposal chosen, lists it first, and a tap clears it.
         var parts = RecipePartsReviewModel(parts: first.parts, initialPhoto: first.initialPhoto)
         #expect(parts.isSinglePart && parts.photoCandidates == [0, 4] && parts.photoIndex == 0)
-        #expect(parts.dishPhoto == .picked(Data([0])))
+        #expect(parts.dishPhoto == .fromThePost(Data([0])))
         parts.choosePhoto(0)
         #expect(parts.photoIndex == nil && parts.dishPhoto == .noPhoto)
         parts.choosePhoto(4)
-        #expect(parts.dishPhoto == .picked(Data([4])))
+        #expect(parts.dishPhoto == .fromThePost(Data([4])))
         // The one recipe goes through the parts flow to its editor, and its save ends that flow.
         let didContinue = parts.continueToEditors()
         #expect(didContinue)
@@ -393,7 +393,7 @@ struct RecipeDishesReviewTests {
         let recipe = store.addRecipe(
             name: step.seed.name, servings: step.seed.servings, notes: step.seed.notes,
             ingredients: step.seed.ingredients, steps: step.seed.steps)
-        #expect(parts.recordSaved(recipe) == .picked(Data([4])))
+        #expect(parts.recordSaved(recipe) == .fromThePost(Data([4])))
         parts.editorClosed()
         #expect(parts.stage == .finished(.saved(dishName: "Miso aubergine")))
 
@@ -402,7 +402,7 @@ struct RecipeDishesReviewTests {
         #expect(second.dishID == 1 && second.initialPhoto == 2)
         #expect(!second.nothingSavedYet, "the first recipe is saved by now")
         let dal = RecipePartsReviewModel(parts: second.parts, initialPhoto: second.initialPhoto)
-        #expect(dal.photoCandidates == [2, 4] && dal.dishPhoto == .picked(Data([2])), "never the other recipe's plate")
+        #expect(dal.photoCandidates == [2, 4] && dal.dishPhoto == .fromThePost(Data([2])), "never the other recipe's plate")
     }
 
     @Test func anInitialPhotoMustBeOneThePhotoOfferLists() async throws {
