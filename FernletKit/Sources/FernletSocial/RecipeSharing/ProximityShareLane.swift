@@ -50,7 +50,7 @@ extension ProximityRecipeShareManager {
                 // phone's Connection Inspector, as "Recipe share" is.
                 summary: PayloadSummary(title: "Workout share", subtitle: nil, itemCount: exerciseCount),
                 subject: title,
-                encode: { try JSONEncoder().encode(payload) }
+                encode: { try payload.wireData() }
             ),
             to: recipient)
     }

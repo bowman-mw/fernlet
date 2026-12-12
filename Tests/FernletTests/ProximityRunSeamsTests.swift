@@ -647,7 +647,7 @@ import ProximityKit
         #expect(viewEdges == 8, "the view hands the funnel seven edges through one helper — tab, the lock transition (the view's duress feed since P9-3-A retired the lock fact), opt-in, age, session liveness, the session-photo review's discovery block (U3), launch — plus that helper's declaration")
         let store = MeshRoutedSourceScan.codeOnly(try RepoRoot.source("App/Fernlet/FernletStore.swift"))
         let storeEdges = store.components(separatedBy: "reapplyProximityRunPolicy(").count - 1
-        #expect(storeEdges == 8, "the store's own edges — three opt-in setters (presence, recipe shares, Connect by tapping phones), P8 item 6's continuation feed, the wipe's raise and lower, Friends nearby's Look again (discovery-radio#0) — plus the declaration")
+        #expect(storeEdges == 9, "the store's own edges — three opt-in setters (presence, recipe shares, Connect by tapping phones), setup finishing, P8 item 6's continuation feed, the wipe's raise and lower, Friends nearby's Look again (discovery-radio#0) — plus the declaration")
         let block = MeshRoutedSourceScan.codeOnly(try RepoRoot.source("App/Fernlet/FernletStore+HangoutBlock.swift"))
         #expect(block.components(separatedBy: "reapplyProximityRunPolicy(").count - 1 == 1,
                 "a block or report re-runs the policy once, so the mesh doors close at once (friend-record#1)")

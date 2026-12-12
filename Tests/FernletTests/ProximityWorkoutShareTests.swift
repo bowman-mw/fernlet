@@ -271,7 +271,7 @@ struct ProximityWorkoutShareTests {
     @Test func theSizeCapsAgree() throws {
         #expect(ProximityWorkoutSharePayload.maxPacketBytes == ExchangeLimits.maxMessagePacketBytes)
         let largest = ProximityWorkoutSharePayload(packetData: Data(repeating: 0xFF, count: ProximityWorkoutSharePayload.maxPacketBytes))
-        #expect(try JSONEncoder().encode(largest).count <= ProximityWorkoutSharePayload.maxWireBytes)
+        #expect(try largest.wireData().count <= ProximityWorkoutSharePayload.maxWireBytes)
         #expect(!FernletStore.isSharedWorkoutPacket(Data(count: ExchangeLimits.maxMessagePacketBytes + 1)))
     }
 

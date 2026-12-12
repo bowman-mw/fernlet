@@ -38,6 +38,14 @@ public nonisolated struct ProximityWorkoutSharePayload: Codable, Equatable, Iden
         self.id = id
         self.packetData = packetData
     }
+
+    /// The bytes that go over the wire. Slashes stay plain: base64 is full of them, and escaping each would
+    /// take a packet inside ``maxPacketBytes`` past ``maxWireBytes``.
+    public func wireData() throws -> Data {
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = .withoutEscapingSlashes
+        return try encoder.encode(self)
+    }
 }
 
 /// A received workout share awaiting the person's decision.
