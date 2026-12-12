@@ -994,6 +994,126 @@
           }
         }
       }
+    },
+    "workoutShare.failed.connectingToAnother" : {
+      "comment" : "Workout share status when this phone is still connecting to a different nearby phone",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Still connecting to another Fernlet — sharing links two Fernlets at a time."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Todavía se está conectando con otro Fernlet; solo se puede compartir entre dos Fernlet a la vez."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Todavía se está conectando con otro Fernlet; solo se puede compartir entre dos Fernlet a la vez."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Todavía se está conectando con otro Fernlet; solo se puede compartir entre dos Fernlet a la vez."
+          }
+        }
+      }
+    },
+    "workoutShare.failed.couldNotSend" : {
+      "comment" : "Workout share status when sending the workout failed",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Could not send that workout."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet no pudo enviar ese entrenamiento."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet no pudo enviar ese entrenamiento."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet no pudo enviar ese entrenamiento."
+          }
+        }
+      }
+    },
+    "workoutShare.failed.pairedAlready" : {
+      "comment" : "Workout share status when this phone is already linked to another nearby phone. %@ is that phone's name.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Connected to %@ — sharing links two Fernlets at a time."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Este móvil ya está conectado con %@; solo se puede compartir entre dos Fernlet a la vez."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Este teléfono ya está conectado con %@; solo se puede compartir entre dos Fernlet a la vez."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Este teléfono ya está conectado con %@; solo se puede compartir entre dos Fernlet a la vez."
+          }
+        }
+      }
+    },
+    "workoutShare.failed.pairedWithAnother" : {
+      "comment" : "Workout share status when this phone is still sharing with another nearby phone. %@ is that phone's name.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Still sharing with %@ — sharing links two Fernlets at a time."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Todavía estás compartiendo con %@; solo se puede compartir entre dos Fernlet a la vez."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Todavía estás compartiendo con %@; solo se puede compartir entre dos Fernlet a la vez."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Todavía estás compartiendo con %@; solo se puede compartir entre dos Fernlet a la vez."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

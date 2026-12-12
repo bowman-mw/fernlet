@@ -104,8 +104,8 @@ struct FernletMessagesCatalogPublisher {
     }
 
     /// Finished workouts from today and the 13 days before, newest first, as ``FinishedWorkoutShare``
-    /// reads them: the lines Fernlet can split, never a weight (those go from Move, where the person sees
-    /// them). A run, a swim or an Apple Health import has no share and is not counted as skipped.
+    /// reads them: the lines with no words of the person's own, never a weight (those go from Move, where the
+    /// person sees them). A run, a swim or an Apple Health import has no share and is not counted as skipped.
     private func finishedEntries(
         from store: FernletStore, todayKey: String
     ) -> (entries: [FernletMessagesWorkoutCatalogEntry], skipped: Int) {
@@ -134,8 +134,8 @@ struct FernletMessagesCatalogPublisher {
     /// workout is the same.
     private func finishedEntry(for workout: Workout, on dayKey: String) throws -> FernletMessagesWorkoutCatalogEntry? {
         if let kept = finishedCache.entries[workout.id], kept.workout == workout, kept.dayKey == dayKey { return kept.entry }
-        guard let share = FinishedWorkoutShare(workout) else { return nil }
-        let packet = try share.packet(including: share.readableIDs, includesWeights: false)
+        guard let share = FinishedWorkoutShare(workout), !share.knownIDs.isEmpty else { return nil }
+        let packet = try share.packet(including: share.knownIDs, includesWeights: false)
         return try FernletMessagesWorkoutCatalogEntry(dayKey: dayKey, packet: packet, isFinished: true)
     }
 

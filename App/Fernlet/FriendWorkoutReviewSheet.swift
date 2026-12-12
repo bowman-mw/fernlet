@@ -470,6 +470,7 @@ private struct FriendWorkoutRowWords: View {
                 .foregroundStyle(WorldPalette.bark)
             if row.isEditable {
                 Text(verbatim: "\(row.sets) × \(row.reps)")
+                if let more = row.moreInLine { Text(verbatim: WorkoutMeasurementEntry.drawnLine(more)) }
                 if !row.offersWeight { Text("No weight needed") }
                 if let theirs = row.theirs { Text("They did \(theirs.text)") }
             }

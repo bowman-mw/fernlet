@@ -321,10 +321,10 @@
      planned one's day and notes, and the weights lifted only when the person includes them; a finished one's
      notes, effort, calories, heart rate and date never go. In person, a finished workout can be handed over as a
      recipe can, to the same people under the same switch. Nothing goes to us and nothing is sent without the
-     person's own send. The effective date is the owner's call when this is published: December 11, 2026 until
-     then. -->
+     person's own send. §1's line and §6's heading say "a recipe or a workout in Messages", since a finished one can
+     go too. Something new can be shared, so the effective date moves to December 12, 2026, the owner's call. -->
 
-**Effective date:** December 11, 2026
+**Effective date:** December 12, 2026
 **Developer:** Michael Bowman Olay
 **Contact:** fernletapp@gmail.com
 
@@ -353,7 +353,7 @@ Fernlet has no backend that we operate. Your data lives in three places, all und
 3. **Directly between phones, in person** — for the optional friend features, which work over a
    short-range peer-to-peer connection when two people are physically near each other.
 
-When you choose to send a recipe or a planned workout in Messages, that copy goes to the people you
+When you choose to send a recipe or a workout in Messages, that copy goes to the people you
 send it to (Section 6).
 
 We, Michael Bowman Olay, do not receive, store, or have access to your health information,
@@ -630,7 +630,7 @@ and left in a shared iCloud drop-off area under a rotating, meaningless tag, so 
 it up later. Only sealed hearts go there — never your own data, and nothing that names either of you.
 We cannot read them. Turning the setting off deletes the ones still waiting.
 
-**Separately from the friend features: sharing a recipe or a planned workout in Messages.** Fernlet
+**Separately from the friend features: sharing a recipe or a workout in Messages.** Fernlet
 includes an iMessage app. When you open it in a Messages conversation, it lists the recipes, upcoming planned workouts and workouts you finished in the last two weeks that the Fernlet app has prepared for it — a list Fernlet keeps in storage on
 your phone that only Fernlet and its extensions can read, and which never contains your journal,
 cycle or intimate data, health readings, photos, friends, or location. When you pick one and send

@@ -40,11 +40,67 @@ struct FinishedWorkoutShareTests {
     /// An effort rating is taken out wherever it is typed: before the sets, after them, in a line of
     /// the person's own words and after a timed line's minutes.
     @Test(arguments: ["Squat (RPE 8) - 5 x 5", "Squat - 5 x 5 (RPE 8)", "Squat - 5 x 5 @ RPE 8", "sled pushes, RPE 9, till tired",
-                      "Bike - 30 min (RPE 7)"])
+                      "Bike - 30 min (RPE 7)", "Row - 20 min, RPE 7-8", "Squat - 5 x 5 @ 7-8 RPE"])
     func anEffortRatingInALineNeverGoes(line: String) throws {
         let share = try #require(FinishedWorkoutShare(Self.workout(exercises: "Bench press - 3 x 8\n\(line)")))
         #expect(share.lines.count == 2)
         #expect(share.lines.allSatisfy { !$0.text.localizedCaseInsensitiveContains("rpe") && !$0.name.localizedCaseInsensitiveContains("rpe") })
+        #expect(share.lines.allSatisfy { !$0.text.contains("7") && !$0.text.contains("8") || $0.text == "Bench press - 3 x 8" })
+    }
+
+    /// A weight typed without a unit doesn't go either, and a line whose sets can't be told from it waits
+    /// for a tick.
+    @Test func aBareWeightNeverGoesWithTheSwitchOff() throws {
+        let share = try #require(FinishedWorkoutShare(Self.workout(
+            exercises: "Bench press - 3 x 8\nSquat 225 5x5\nBench press 185x5\nSquat 225 x 5 x 3")))
+        #expect(share.lines.map(\.isReadable) == [true, true, false, false])
+        #expect(share.lines[1].text == "Squat - 5 x 5")
+        let everything = try Self.words(in: share.packet(including: [0, 1, 2, 3], includesWeights: false))
+        #expect(!everything.contains("225") && !everything.contains("185"))
+    }
+
+    /// Words about a body, in a name or after the minutes, wait for a tick, and never reach the Messages
+    /// list, which doesn't show the lines.
+    @Test(arguments: ["Easy walk - 20 min, left knee sore", "Goblet squat (bad knee) 3x10", "Squat knee sore 3x5",
+                      "Bike - 30 min, 250kcal", "Bike - 30 min 142bpm", "Easy knee rehab walk - 20 min"])
+    func wordsAboutTheBodyWaitForATick(line: String) throws {
+        let share = try #require(FinishedWorkoutShare(Self.workout(exercises: "Bench press - 3 x 8\n\(line)")))
+        #expect(share.readableIDs == [0])
+        #expect(share.knownIDs == [0])
+    }
+
+    /// A plain name Fernlet doesn't know goes from Move, where the person sees it, not from the list.
+    @Test func anUnknownNameIsSeenBeforeItGoes() throws {
+        let share = try #require(FinishedWorkoutShare(Self.workout(exercises: "Bench press - 3 x 8\nKrankenpress 3x10")))
+        #expect(share.readableIDs == [0, 1])
+        #expect(share.knownIDs == [0])
+    }
+
+    /// Two exercises on one line aren't one exercise with the other's weight.
+    @Test func aSupersetOnOneLineWaitsForATick() throws {
+        let share = try #require(FinishedWorkoutShare(Self.workout(
+            exercises: "Bench press - 3 x 8\nBench press 3x8 / Row 3x10 @ 100 lb")))
+        #expect(share.readableIDs == [0])
+        #expect(share.lines[1].weight == nil)
+    }
+
+    /// The same lift twice keeps each line's own weight.
+    @Test func eachLineKeepsItsOwnWeight() throws {
+        let share = try #require(FinishedWorkoutShare(Self.workout(
+            exercises: "Bench press - 1 x 10 @ 95 lb\nBench press - 3 x 5 @ 185 lb",
+            results: [ExerciseResult(name: "Bench press", prescribedSets: 3, targetReps: 5, selectedWeight: 185,
+                                     unit: .lb, actualReps: [5, 5, 5], setWeights: [185, 185, 185])])))
+        #expect(share.lines.map(\.weight) == [95, 185])
+    }
+
+    /// The switch is off until it is turned on, is kept as it was left, and Delete Everything's fresh
+    /// settings turn it off again.
+    @Test func theWeightsSwitchStartsOffAndIsKept() throws {
+        var settings = FernletSettings()
+        #expect(!settings.workoutShareIncludesWeights)
+        settings.workoutShareIncludesWeights = true
+        let kept = try JSONDecoder().decode(FernletSettings.self, from: JSONEncoder().encode(settings))
+        #expect(kept.workoutShareIncludesWeights)
     }
 
     /// A timed line that also names calories or a heart rate is the person's own wording: out until ticked.

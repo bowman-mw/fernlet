@@ -255,7 +255,8 @@ public nonisolated enum ExchangeWorkoutPlanBuilder {
                          days: [CoachPlanDay(dayIndex: 1, title: title, sessions: [session])])
     }
 
-    /// A planned workout as a plan for its day: its lines without weights, and its notes as written.
+    /// A planned workout as a plan for its day: its lines without weights, and its notes as written. With no
+    /// exercises the notes are its lines, so the weights come out of them too.
     public static func oneDayPlan(from workout: PlannedWorkout, dayKey: String) -> CoachPlan {
         let kind = workout.mode == .activity ? SessionKind.cardio.rawValue : SessionKind.strength.rawValue
         let conditioning = ExchangeWorkoutLine.withoutWeights(
@@ -263,7 +264,7 @@ public nonisolated enum ExchangeWorkoutPlanBuilder {
         let session = CoachSession(
             title: workout.name,
             kind: kind,
-            notes: workout.notes.isEmpty ? nil : workout.notes,
+            notes: workout.notes.isEmpty ? nil : workout.exercises.isEmpty ? conditioning : workout.notes,
             conditioning: conditioning,
             exercises: []
         )
@@ -481,6 +482,10 @@ public nonisolated struct WorkoutPlanExchangePacket: Codable, Equatable, Sendabl
         let lines = ExchangeWorkoutLine.lines(in: session.conditioning ?? "")
         guard !lines.isEmpty, lines.count <= WorkoutPlanRun.maximumLines else { return nil }
         let notes = session.notes ?? ""
+        // Someone else's text, kept on the calendar and synced: past a plan's own limits it isn't a
+        // workout this reads, and the plan review says what is too long.
+        guard session.title.count <= CoachPlanLimits.maxNameCharacters,
+              notes.count <= CoachPlanLimits.maxTextCharacters else { return nil }
         return SharedWorkout(name: session.title, kind: session.resolvedKind,
                              lines: lines.map { ExchangeWorkoutLine.withoutWeights($0) }, notes: notes)
     }

@@ -71,6 +71,14 @@ struct FriendWorkoutReview: Equatable {
             let base = "\(name) - \(sets) x \(reps)"
             return typed.map { "\(base) @ \($0.text)" } ?? base
         }
+
+        /// The whole line, when it says more than the name, sets and reps the row draws and would go into
+        /// the plan with them ("3 x 8 each side"): nothing is added that the review didn't show.
+        var moreInLine: String? {
+            guard isEditable, plannedLine == line else { return nil }
+            let letters = { (text: String) in text.lowercased().filter { $0.isLetter || $0.isNumber } }
+            return letters(line).replacingOccurrences(of: "×", with: "x") == letters("\(name) \(sets) x \(reps)") ? nil : line
+        }
     }
 
     /// The workout's name, as the sender named it.
@@ -128,9 +136,13 @@ struct FriendWorkoutReview: Equatable {
         let step = WorkoutPlanRun.step(for: line, parsed: parsed, location: location, load: load)
         let guidance = step.exercise.guidance
         let counted = parsed.holdSeconds == nil
+        // The exercise's own gear, not what this place has: a bench press without a bar here still takes a weight.
+        let isLoadable = target.map { target in
+            ([target.equipment] + target.alternativeEquipment).contains { WorkoutLoadEngine.step(for: $0, unit: .lb) != nil }
+        } ?? true
         return Row(
             id: index, line: line, name: step.exercise.name, isEditable: true, sets: step.exercise.sets,
-            reps: step.exercise.reps, takesWeight: counted && (target == nil || guidance?.equipment != nil),
+            reps: step.exercise.reps, takesWeight: counted && isLoadable,
             fromTraining: guidance?.prescription.flatMap { $0.suggested > 0 ? Weight(value: $0.suggested, unit: $0.unit) : nil },
             theirs: theirs, warning: warning,
             arrivedPrescription: hasStrayWeight ? nil : "\(step.exercise.sets) x \(step.exercise.reps)"

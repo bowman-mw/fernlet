@@ -235,7 +235,13 @@ struct WorkoutSharePacketTests {
         ("Bench press - 3 x 8 (did 8 @ 100, 8 @ 95)", "Bench press - 3 x 8"),
         ("Sentadilla - 3 x 8 @ 60 kilos", "Sentadilla - 3 x 8"),
         ("Goblet squat 24kg - 3 x 10", "Goblet squat - 3 x 10"),
-        ("135 lb", "")
+        ("135 lb", ""),
+        ("Squat 225 5x5", "Squat 5x5"),
+        ("Squat 225 x 5 x 3", "Squat 5 x 3"),
+        ("Bench press 185x5", "Bench press 5"),
+        ("Bench press - 3 x 8 at 225", "Bench press - 3 x 8"),
+        ("Bench press - 3 x 8, 225#", "Bench press - 3 x 8"),
+        ("Deadlift - 1 x 1 @ 1,050 lb", "Deadlift - 1 x 1")
     ])
     func aWeightIsTakenOutOfALine(_ line: String, _ expected: String) {
         #expect(ExchangeWorkoutLine.withoutWeights(line) == expected)
@@ -244,7 +250,8 @@ struct WorkoutSharePacketTests {
     /// Numbers that aren't weights stay: a pace, a percentage, an effort, a distance, a rest, a hold.
     @Test(arguments: [
         "Run 10 km @ 5:30", "Squat - 3 x 8 @ 75%", "Bench press - 3 x 8 (RPE 7)", "Bench press - 3 x 8 @ RPE 8",
-        "Bench press - 3 x 8 @ 8 RPE", "Row - 3 x 500 m, 2 min rest", "Plank - 3 x 30 s", "Dumbbell lunge - 3 x 10 each side"
+        "Bench press - 3 x 8 @ 8 RPE", "Row - 3 x 500 m, 2 min rest", "Plank - 3 x 30 s", "Dumbbell lunge - 3 x 10 each side",
+        "Run 400 x 4", "Jump rope 100x3", "Row 500 x 4", "Bike - 20 min at 150 bpm", "Squat - 3 x 8 at 75%"
     ])
     func aLineWithoutAWeightIsUnchanged(_ line: String) {
         #expect(ExchangeWorkoutLine.withoutWeights(line) == line)
@@ -252,5 +259,25 @@ struct WorkoutSharePacketTests {
 
     @Test func aLineThatWasOnlyAWeightGoesFromTheText() {
         #expect(ExchangeWorkoutLine.withoutWeights(inText: " Squat - 5 x 5 @ 225 lb \n\n135 lb\nPlank - 45 s") == "Squat - 5 x 5\nPlank - 45 s")
+    }
+
+    // MARK: Someone else's text
+
+    /// The patterns take time with the square of a line's length, so only a line's start is read.
+    @Test func aHugeLineIsCutBeforeItIsRead() throws {
+        let line = "@5 a" + String(repeating: " ", count: 200_000) + "b"
+        let packet = try WorkoutPlanExchangePacket(plan: Self.olderBuildPlan(line))
+        let took = try ContinuousClock().measure { _ = try #require(packet.sharedWorkout) }
+        #expect(took < .seconds(1))
+        #expect(try #require(packet.sharedWorkout).lines.allSatisfy { $0.count <= ExchangeWorkoutLine.maximumCharacters })
+    }
+
+    /// Words past a plan's limits aren't a workout the friend's review opens: the plan review refuses them.
+    @Test func wordsPastAPlansLimitsAreNotASharedWorkout() throws {
+        let notes = String(repeating: "n", count: CoachPlanLimits.maxTextCharacters + 1)
+        #expect(try WorkoutPlanExchangePacket(plan: Self.olderBuildPlan("Squat - 5 x 5", notes: notes)).sharedWorkout == nil)
+        var named = Self.olderBuildPlan("Squat - 5 x 5")
+        named.days[0].sessions[0].title = String(repeating: "n", count: CoachPlanLimits.maxNameCharacters + 1)
+        #expect(try WorkoutPlanExchangePacket(plan: named).sharedWorkout == nil)
     }
 }

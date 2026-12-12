@@ -183,6 +183,26 @@ import FernletUI
 
     // MARK: The plan
 
+    /// Whatever a line says past its name, sets and reps is shown, since it goes into the plan.
+    @Test func wordsThatGoIntoThePlanAreShown() throws {
+        var review = try Self.review(["Dumbbell lunge - 3 x 10 each side", "Bench press - 3 x 8", "Squat 5x5"], in: makeTestStore())
+        #expect(review.rows.map(\.moreInLine) == ["Dumbbell lunge - 3 x 10 each side", nil, nil])
+        review.rows[0].sets = 4
+        #expect(review.rows[0].moreInLine == nil, "a changed row is rewritten, so nothing else goes in")
+    }
+
+    /// A lift its usual bar isn't here for still takes a weight, so the friend can type one.
+    @Test func aLiftWithoutItsGearHereStillTakesAWeight() throws {
+        let store = makeTestStore()
+        let packet = try Self.packet(["Bench press - 3 x 8", "Push-up - 2 x 15"])
+        let shared = try #require(packet.sharedWorkout)
+        let bare = WorkoutLocation(name: "Park", ownedEquipment: [])
+        let review = FriendWorkoutReview(shared, weights: nil, location: bare, load: WorkoutLoadContext(exposures: [:], today: Date(), defaultUnit: .lb),
+                                         limits: store.settings.workoutProfile.injuryLimits)
+        #expect(review.rows[0].warning != nil)
+        #expect(review.rows[0].takesWeight)
+    }
+
     @Test func aPlannedWorkoutKeepsItsNotesAndGoesOnTheDayPicked() throws {
         let store = makeTestStore()
         let sent = PlannedWorkout(name: "Pull day", split: .upper, source: .user, exercises: "Dumbbell row - 3 x 8",

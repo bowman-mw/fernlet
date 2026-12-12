@@ -8302,9 +8302,16 @@ final class FernletStore {
             meshFeatures.photos.invalidateEncryptionKeyCaches()
             try presenceManager.wipeIdentityForDeleteAll()
             try recipeShareManager.wipeIdentityForDeleteAll()
-            try workoutShareManager.wipeIdentityForDeleteAll()
         } catch {
             outcome.incompleteStores.append("your nearby-friends identity")
+        }
+        // On its own: it also drops the workouts waiting for review, which a failure above must not keep.
+        do {
+            try workoutShareManager.wipeIdentityForDeleteAll()
+        } catch {
+            if !outcome.incompleteStores.contains("your nearby-friends identity") {
+                outcome.incompleteStores.append("your nearby-friends identity")
+            }
         }
         // The identity this wipe just rotated is the SENDER key a duress recovery blob is sealed
         // under (`FernletLockService` keeps `com.fernlet.lock` through a delete-all by design, so the

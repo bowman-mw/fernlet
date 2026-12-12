@@ -193,7 +193,8 @@ for entry in "${TARGETS[@]}"; do
     stringsdata=()
     while IFS= read -r line; do
         [[ -n "$line" ]] && stringsdata+=("$line")
-    done < <(find "$INTERMEDIATES" -path "*/${target}.build/Objects-normal/*" \
+    done < <(find "$INTERMEDIATES" \( -path "*/${target}.build/Objects-normal/*" \
+        -o -path "*/${target}-t.build/Objects-normal/*" \) \
         -name '*.stringsdata' -not -name "$excluded" -print 2>/dev/null | sort -u)
 
     if [[ ${#stringsdata[@]} -eq 0 ]]; then
