@@ -196,6 +196,8 @@ struct PersistedSurfaceWipeBoundaryTests {
         "fernlet.companionFeelings.appetiteCues": .cleared(token: "CompanionEmotionPreferences.clearAll"),
         // G8 (2026-11-15): the gentle reminders' calm finish dates and card schedule.
         "fernlet.ambientReminders.calmFinishes": .cleared(token: "AmbientReminderMemory.clearAll"),
+        // Which check-in line went to which day (2026-12-11): a line's id says what that day's logs looked like.
+        "dailyCheckIn.lineHistory": .cleared(token: "DailyCheckInPlanner.clearHistory"),
         // Game feel item 10 (2026-12-02): the coin count last shown, so coins that came in are counted
         // in the next time the count is seen (CoinArrivalMemory, device-local).
         "fernlet.coins.lastShown": .cleared(token: "CoinArrivalMemory.clearAll"),
