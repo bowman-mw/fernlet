@@ -4,7 +4,7 @@ import SwiftUI
 
 // MARK: - TapToConnectRings
 
-/// The rings that ripple from the top edge while someone with Fernlet is within about 3 m of Home
+/// The rings that ripple from the top edge while someone with Fernlet is within about 3 m
 /// (`fr-tap-home` draft 2, `fr-locoff` draft 2), stronger as the phones come together
 /// (``TapToConnectRingStyle``). Reduce Motion stills them; only their opacity follows the closeness then.
 /// Decoration: VoiceOver hears the plate instead, and touches pass through to Home.
@@ -46,9 +46,9 @@ struct TapToConnectRings: View {
 
 /// The plate while someone with Fernlet is within about 3 m: "Someone with Fernlet is close · Hold your phones
 /// together to connect", in the map notice's look (the kit's `.ntc`: paper in a 3-pt ink frame, the pair sprite, a
-/// bold line and a line under it). It sits under the status plate on the map Home and under the status plate on
-/// the location-off Home, and draws nothing otherwise, so the stacks it sits in keep their spacing. VoiceOver reads
-/// it as one element; its appearance is announced once (``TapToConnectHomeLayer``).
+/// bold line and a line under it). It sits under the status plate on both Homes and above the people on Friends
+/// nearby, and draws nothing otherwise, so the stacks it sits in keep their spacing. VoiceOver reads
+/// it as one element; its appearance is announced once (``TapToConnectLayer``).
 struct TapToConnectPlate: View {
     /// The room above it (the location-off Home's enlarged status plate overhangs its own frame).
     var topPadding: CGFloat = 0

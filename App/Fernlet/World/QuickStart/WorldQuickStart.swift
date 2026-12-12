@@ -198,7 +198,7 @@ nonisolated enum WorldQuickStartOption: Equatable, Hashable, Sendable {
     case startActivity
     /// "Friends nearby": the same page, to start or join a hangout with friends when the presence radio
     /// hears no friend (`b4-mem-blue-join`). It is for people who are already friends: someone new is met
-    /// only by tapping phones on Home, never through the blue button (World Friends spec §1.1).
+    /// only by tapping phones (on Home, or on Friends nearby), never by a choice on the blue button (World Friends spec §1.1).
     case friendsNearby
     /// "Log your usual: tonkotsu ramen" at a favourite place to eat (`b1-qs-food`): logs it again, in one tap.
     case logUsual(meal: String, meals: Int)

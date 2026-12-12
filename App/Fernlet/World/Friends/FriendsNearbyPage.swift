@@ -10,9 +10,9 @@ import SwiftUI
 /// 4, `b4-mem-blue-friend`, `b4-mem-blue-join`, approved 2026-10-24). The Album page is only the album now
 /// (`b4-mem-root`), so the rows that lived under its header — "Looking for nearby friends…", each nearby
 /// phone with its connect ceremony, the discovery failure and "Change name" — live here, each nearby phone
-/// drawn as the approved blue-button card for who they are. It is for people who are already friends:
-/// someone new is met only by tapping phones on Home (World Friends spec §1.1), so the page has no
-/// someone-new card ("Make a friend", `b4-mem-blue-new`, is retired).
+/// drawn as the approved blue-button card for who they are. Someone new is met by tapping phones (World
+/// Friends spec §1.1), here as on Home since 2026-12-11 (owner): ``TapToConnectLayer`` draws the rings, the plate
+/// and the question, and there is no someone-new card ("Make a friend", `b4-mem-blue-new`, is retired).
 ///
 /// It is a page of the Album panel's own stack (`FriendsRoute.nearby`), opened from Home's blue button
 /// ("Start a hangout with Sam", or "Friends nearby"). The page starts no radio of its own: discovery runs
@@ -24,23 +24,36 @@ import SwiftUI
 /// Activities (planned hangouts others can join) are one link down, since they left the Album page.
 struct FriendsNearbyPage: View {
     var store: FernletStore
+    /// The page's side of the tap; the Album panel holds it, since its celebration waits for the question to go.
+    var tapCue = TapToConnectHomeCue()
+    /// Whether the page is on top of the Album panel with nothing of the panel's over it.
+    var isOnTop = false
+
+    @Environment(\.scenePhase) private var scenePhase
+    /// Whether a nearby phone's card has a sheet of its own up (a code shown or scanned).
+    @State private var cardSheetIsUp = false
 
     private var manager: MeshNetworkManager { store.meshNetworkManager }
+    /// How near the friends on the page are, for the plate and the question.
+    private var friendTap: FriendsNearbyTap { FriendsNearbyTap(slots: manager.slots) }
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
-                Text("Bring your phones together to start. Nothing is shared until you both say yes.")
+                Text(FriendsNearbyTapCopy.intro)
                     .font(FernletFramedFont.body)
                     .foregroundStyle(WorldPalette.dim)
                     .fixedSize(horizontal: false, vertical: true)
+                // A friend that close has their own card saying how far and what to do.
+                if !friendTap.isFriendClose { TapToConnectPlate() }
+                tapLine
                 people
                     .animation(.easeInOut(duration: 0.3), value: manager.isSearching)
                     .animation(.easeInOut(duration: 0.3), value: manager.slots.count)
                 displayNameHint
                 NavigationLink(value: FriendsRoute.activities) {
                     FriendsLinkCard(title: Text("Activities"),
-                                    detail: Text("A walk, coffee or meal that friends nearby can join"),
+                                    detail: Text(FriendsNearbyTapCopy.activities),
                                     sprite: FriendsSprites.flag, spriteScale: 3)
                 }
                 .buttonStyle(.plain)
@@ -52,6 +65,20 @@ struct FriendsNearbyPage: View {
         }
         .fernletPageBackground()
         .accessibilityIdentifier("friends.nearby")
+        .onPreferenceChange(FriendsNearbyCardSheetKey.self) { cardSheetIsUp = $0 }
+        .modifier(TapToConnectLayer(store: store, cue: tapCue, page: .friendsNearby,
+                                    isFrontmost: isOnTop && scenePhase == .active && !cardSheetIsUp,
+                                    isFriendTapping: friendTap.isFriendTapping))
+    }
+
+    /// What became of a tap, once: the other person said Not now, or the phones didn't link. The plate says the
+    /// rest, so "Ooh! Who's that?" stays Sprout's on Home.
+    @ViewBuilder
+    private var tapLine: some View {
+        if let line = tapCue.line, line != .someoneClose {
+            FriendsNearbyNote(sprite: WorldSprites.face, text: Text(line.text))
+                .accessibilityIdentifier("friends.nearby.tapLine")
+        }
     }
 
     /// The people: in a session, who's here; otherwise what discovery is doing — a failure, a card per
@@ -164,6 +191,61 @@ struct FriendsNearbyPage: View {
             .accessibilityInputLabels([Text("Change"), Text("Change name")])
         }
     }
+}
+
+/// How near the friends Friends nearby already lists are, so the tap's own words step back for them: two kept
+/// friends are linked by the hangout search as their phones meet, with nothing to ask, while the tap rendezvous
+/// (which can't know who it hears) sees the same two phones.
+struct FriendsNearbyTap: Equatable {
+    /// Within this the rings show (ProximityKit's 3 m), and the friend's card gives the distance.
+    static let closeMeters = 3.0
+    /// Within this the phones are being tapped, or have just been (the approach cue's re-arm distance).
+    static let tappingMeters = 0.3
+
+    /// Whether a listed friend is within ``closeMeters``.
+    let isFriendClose: Bool
+    /// Whether a listed friend's phone is being tapped now, or has just linked.
+    let isFriendTapping: Bool
+
+    /// Reads the distances of the phones waiting to be tapped, and whether one has linked.
+    init(slots: [PeerSlot]) {
+        var distances: [Double] = []
+        var hasLinked = false
+        // R2: bounded by the mesh's slot cap.
+        for slot in slots {
+            switch slot.coordinator.state {
+            case .awaitingProximityCommit:
+                if case .meters(let meters, _) = slot.coordinator.lastKnownDistance { distances.append(meters) }
+            case .connected, .transferring: hasLinked = true
+            default: break
+            }
+        }
+        self.init(distances: distances, hasLinked: hasLinked)
+    }
+
+    init(distances: [Double], hasLinked: Bool) {
+        isFriendClose = hasLinked || distances.contains { $0 <= Self.closeMeters }
+        isFriendTapping = hasLinked || distances.contains { $0 <= Self.tappingMeters }
+    }
+}
+
+/// Whether any card on Friends nearby has a sheet up: the question must not be asked over one.
+struct FriendsNearbyCardSheetKey: PreferenceKey {
+    static let defaultValue = false
+    static func reduce(value: inout Bool, nextValue: () -> Bool) { value = value || nextValue() }
+}
+
+/// Friends nearby's words since phones tapped there meet too (owner, 2026-12-11; words approved the same day).
+nonisolated enum FriendsNearbyTapCopy {
+    /// The page's first line.
+    static let intro = LocalizedStringResource(
+        "friends.nearby.intro",
+        defaultValue: "Bring your phones together to start. They'll see your name and companion. Nothing else is shared until you both say yes.",
+        comment: "Friends nearby, the page's first line. Tapping two phones shows each person the other's name and companion (their little creature), then asks both whether to start a hangout")
+    /// Under "Activities".
+    static let activities = LocalizedStringResource(
+        "friends.nearby.activitiesDetail", defaultValue: "A walk, coffee or meal for the people in your hangout",
+        comment: "Friends nearby, under the Activities link: an activity you plan is offered to the people in the hangout you're in, and to nobody else")
 }
 
 /// The words Friends nearby says when it is not looking (state map `discovery-radio#0`, owner 2026-12-01).

@@ -95,6 +95,9 @@
   unchanged): §6 says that a kept place to eat or gym also keeps Fernlet's own word for its building, and that a
   workout logged at a remembered gym or a workout space is kept with it. The full account is the maintainer note in
   Docs/Privacy-Policy.md.
+  Revised 2026-12-11 (phones tapped together also meet on Friends nearby; approved by the owner as written the same
+  day; effective date December 11, 2026): "Meeting someone new by tapping phones" names Friends nearby beside
+  Home. The full account is the maintainer note in Docs/Privacy-Policy.md.
 -->
 
 <nav id="nav">
@@ -120,7 +123,7 @@
   <div class="eyebrow">Privacy policy</div>
   <h1>What Fernlet knows about you.</h1>
   <div class="policy-meta">
-    <span>Effective December 2, 2026</span>
+    <span>Effective December 11, 2026</span>
     <span>Michael Bowman Olay</span>
     <a href="mailto:fernletapp@gmail.com">fernletapp@gmail.com</a>
   </div>
@@ -239,7 +242,7 @@
       <h2 id="s6">6. Identity keys and friend features (in-person only)</h2>
       <p>To support optional in-person friend features, Fernlet generates a cryptographic identity for your device on first launch. The keys are stored in your device's Keychain and never sync to iCloud Keychain — a new phone starts with a fresh identity, and you re-add friends in person. Your <strong>public key</strong> is the only persistent identifier shared with friends; your private keys never leave your device.</p>
       <p>By default the friend features work <strong>only when two people are physically near each other</strong>, over a short-range, encrypted, peer-to-peer connection — no friend server, and no remote friend activity. When a session is live, Fernlet may ask iOS for a short spell of background time so the connection survives you leaving the app; that continuation uses your local network and some battery, iOS may refuse or end it at any time, and nothing already saved is lost when it does.</p>
-      <p><strong>Meeting someone new by tapping phones.</strong> With <strong>Connect by tapping phones</strong> on (Privacy & data, on by default), Fernlet listens only while Home is on screen and the app is open. Before anyone says yes, your phone sends only short-lived random codes that change every time you open Home and at least every 15 minutes, so a phone nearby cannot follow yours or match it to a later connection. When another Fernlet on Home is within about 3 m, both phones show "Someone with Fernlet is close" — so a nearby person whose phone is also on Home can tell you use Fernlet. Only when you hold the phones together does each phone see the other's name and companion, and your public key is shared only after you both tap <strong>Start hangout</strong>. Turn the switch off and phones coming together do nothing.</p>
+      <p><strong>Meeting someone new by tapping phones.</strong> With <strong>Connect by tapping phones</strong> on (Privacy & data, on by default), Fernlet listens only while Home or Friends nearby is on screen and the app is open. Before anyone says yes, your phone sends only short-lived random codes that change every time you open one of those pages and at least every 15 minutes, so a phone nearby cannot follow yours or match it to a later connection. When another Fernlet on one of those pages is within about 3 m, both phones show "Someone with Fernlet is close" — so a nearby person whose phone is also on one of them can tell you use Fernlet. Only when you hold the phones together does each phone see the other's name and companion, and your public key is shared only after you both tap <strong>Start hangout</strong>. Turn the switch off and phones coming together do nothing.</p>
       <p><strong>Sharing a recipe in person.</strong> Before you share, nearby phones see your name only if they belong to friends you added, which recognize yours by rotating codes only the two of you can work out; anyone else sees no name. Turn on <strong>Show my name to everyone</strong> (Nearby friends, off by default) to let every nearby Fernlet see it.</p>
       <p>When you add a friend in person, your devices exchange your display names, public keys, avatar appearances, and a <strong>fuzzy</strong> wellbeing vibe (e.g. "thriving," "okay," "struggling"). Friends <strong>never</strong> see your numeric score, your goals, your cycle information, or any raw health data. You can send "hearts," share recipes, and share custom companion clothing with nearby friends. All of this stays device-to-device.</p>
       <p>Fernlet keeps a few records of your time with friends: the hearts you've sent and received, each friend's vibe and look from when you last met, how often you see each of them, the group activities you've hosted or joined, the reports you and your friends have made, hangout photos waiting for your review, and who was at your last hangout. These stay on this iPhone, apart from the reports passed on to friends you meet (Section 9): they are never synced or put in a backup, and Delete Everything erases them. Your friends list, your connection log and the names of friends who designed clothes you own are different: they sync to your own iCloud if you turn on iCloud sync (Section 4). Photos friends shared with you stay on your photo wall, and in your device backup, until you delete them, even after Delete Everything.</p>

@@ -164,6 +164,8 @@ struct FriendsView: View {
     @State private var path: [FriendsRoute] = []
     /// The album root's own scroll-to-top token; `tabReselect` bumps it only when nothing is pushed.
     @State private var scrollToTopToken = 0
+    /// Friends nearby's side of meeting by tapping phones: its rings, its line, and whether its question is up.
+    @State private var nearbyTapCue = TapToConnectHomeCue()
 
     private var manager: MeshNetworkManager { store.meshNetworkManager }
     /// Fernlet's mesh features over ``manager``: the clothing shop and its post-session window live there,
@@ -226,7 +228,7 @@ struct FriendsView: View {
     ///
     /// `body` hangs the celebration `fullScreenCover` (`$showConnectionAnimation`) and the album photo
     /// feed's `fullScreenCover` (`$selectedAlbumPostID`) off ONE anchor, the "Just you" set opens a
-    /// third, a road trip's set a fourth, and the root's keep-as-friends sheet (``keepFriendsPromptIsUp``, ``KeepFriendsPromptHost``)
+    /// third, a road trip's set a fourth, Friends nearby's tap question a fifth (``nearbyTapCue``), and the root's keep-as-friends sheet (``keepFriendsPromptIsUp``, ``KeepFriendsPromptHost``)
     /// may be up over all of them. A commit while any is up must not request the celebration: two
     /// presentations in one transaction drop one, nothing resets `showConnectionAnimation`, and
     /// `.accessibilityHidden(showConnectionAnimation)` on the whole `ZStack` latches VoiceOver and
@@ -234,6 +236,13 @@ struct FriendsView: View {
     /// flag is deliberately absent: it is what the heal arm is deciding whether to raise.
     private var aPresentationIsUp: Bool {
         keepFriendsPromptIsUp || selectedAlbumPostID != nil || openSoloSetID != nil || openRoadTripSet != nil
+            || nearbyTapCue.isQuestionSheetUp
+    }
+
+    /// Whether Friends nearby is the page on top of the panel, with nothing of the app's over it: where phones
+    /// tapped together meet, beside Home.
+    private var nearbyIsOnTop: Bool {
+        albumIsVisible && path.last == .nearby && !albumCoverPresented && !keepFriendsPromptIsUp && activeSheet == nil
     }
 
     /// Whether one of this view's own full-screen covers is up (reported to the root's prompt).
@@ -546,7 +555,7 @@ struct FriendsView: View {
     @ViewBuilder private func friendsDestination(_ route: FriendsRoute) -> some View {
         switch route {
         case .nearby:
-            FriendsNearbyPage(store: store)
+            FriendsNearbyPage(store: store, tapCue: nearbyTapCue, isOnTop: nearbyIsOnTop)
                 .fernletPushedPage("Friends nearby")
         case .activities:
             ActivitiesView(store: store)

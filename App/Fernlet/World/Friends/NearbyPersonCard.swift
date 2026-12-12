@@ -7,8 +7,8 @@ import SwiftUI
 /// (`b4-mem-blue-friend`, `-blue-join`): the heading ("Sam is nearby"), a line when there is one ("Sam is
 /// in a hangout with 1 other person."), and the teal choice ("Start a hangout with Sam", "Join Sam's
 /// hangout · Picnic · Sam says yes before you're in") with what the phones are doing under it. The "Make a
-/// friend" card (`-blue-new`) is retired (World Friends spec §1.1): someone new is met by tapping phones
-/// on Home, so a phone that isn't a friend's reads only as "Someone nearby".
+/// friend" card (`-blue-new`) is retired (World Friends spec §1.1): someone new is met by tapping phones,
+/// so a phone that isn't a friend's reads only as "Someone nearby".
 ///
 /// The ceremony is today's nearby row's, moved here with it (it lived in `ConnectView` as
 /// `NearbySlotRow`): while ranging, the live distance and "Tap phones together to connect" (the commit is
@@ -50,6 +50,8 @@ struct NearbyPersonCard: View {
         .onChange(of: approachMeters) { _, meters in
             if let cue = approachCue.observe(meters) { FernletFeedback.system.play(cue) }
         }
+        .preference(key: FriendsNearbyCardSheetKey.self,
+                    value: verifyQRURL != nil || showVerifyScanner || verifyMissed)
         .sheet(isPresented: $verifyQRURL.isPresent(), onDismiss: onDismissVerifyQR) {
             VerifyQRDisplaySheet(url: verifyQRURL)
         }

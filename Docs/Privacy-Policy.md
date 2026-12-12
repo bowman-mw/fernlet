@@ -304,9 +304,13 @@
      collect that the app used the framework and between which languages (Apple's own documentation of
      `TranslationSession`). It runs only while Fernlet's AI is on and only for languages already on the iPhone.
      Nothing is sent to us or to a new address; no promise is weakened under §13, and the effective date stays
-     December 2, 2026. -->
+     December 2, 2026.
+     2026-12-11 (tapping on Friends nearby; approved by the owner as written the same day): the tap
+     rendezvous listens on the Album panel's Friends nearby page as it does on Home, with the same random codes, the
+     same rotation and the same switch, so §6's four mentions of Home name both pages. Listening happens on one more
+     page, so the effective date moves to December 11, 2026; nothing new is sent, kept or shared. -->
 
-**Effective date:** December 2, 2026
+**Effective date:** December 11, 2026
 **Developer:** Michael Bowman Olay
 **Contact:** fernletapp@gmail.com
 
@@ -588,12 +592,12 @@ When a session is live, Fernlet may ask iOS for a short spell of background time
 survives you leaving the app; that continuation uses your local network and some battery,
 iOS may refuse or end it at any time, and nothing already saved is lost when it does.
 **Meeting someone new by tapping phones.** With **Connect by tapping phones** on (Privacy & data, on by
-default), Fernlet listens only while Home is on screen and the app is open. Before anyone says yes,
-your phone sends only short-lived random codes that change every time you open Home and at least
-every 15 minutes, so a phone nearby cannot follow yours or match it to a later connection. When
-another Fernlet on Home is within about 3 m, both phones show "Someone with Fernlet is close" — so a
-nearby person whose phone is also on Home can tell you use Fernlet. Only when you hold the phones
-together does each phone see the other's name and companion, and your public key is shared only after
+default), Fernlet listens only while Home or Friends nearby is on screen and the app is open. Before
+anyone says yes, your phone sends only short-lived random codes that change every time you open one
+of those pages and at least every 15 minutes, so a phone nearby cannot follow yours or match it to a
+later connection. When another Fernlet on one of those pages is within about 3 m, both phones show
+"Someone with Fernlet is close" — so a nearby person whose phone is also on one of them
+can tell you use Fernlet. Only when you hold the phones together does each phone see the other's name and companion, and your public key is shared only after
 you both tap **Start hangout**. Turn the switch off and phones coming together do nothing.
 
 **Sharing a recipe in person.** Before you share, nearby phones see your name only if they belong to friends you added, which recognize yours by rotating codes only the two of you can work out; anyone else sees no name. Turn on **Show my name to everyone** (Nearby friends, off by default) to let every nearby Fernlet see it.

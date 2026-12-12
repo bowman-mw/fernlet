@@ -11272,28 +11272,6 @@
         }
       }
     },
-    "A walk, coffee or meal that friends nearby can join" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Un paseo, un café o una comida a los que pueden unirse amigos cerca"
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Una caminata, un café o una comida para compartir con amigos que estén cerca"
-          }
-        },
-        "es-MX" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Una caminata, un café o una comida para compartir con amigos que estén cerca"
-          }
-        }
-      }
-    },
     "A whole koala day of sleep. Very eucalyptus." : {
       "comment" : "Companion line when the Eucalyptus Dreams stamp is earned (20 hours of sleep, one koala's day)",
       "localizations" : {
@@ -18257,28 +18235,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Trae un plan de vuelta"
-          }
-        }
-      }
-    },
-    "Bring your phones together to start. Nothing is shared until you both say yes." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Juntad los móviles para empezar. No se comparte nada hasta que los dos digáis que sí."
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Junten los celulares para empezar. No se comparte nada hasta que los dos digan que sí."
-          }
-        },
-        "es-MX" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Junten los celulares para empezar. No se comparte nada hasta que los dos digan que sí."
           }
         }
       }
@@ -44901,24 +44857,24 @@
         }
       }
     },
-    "Listens only while Home is on screen, and only for a phone a few centimetres away. Sends no name and nothing that follows you." : {
+    "Listens only while Home or Friends nearby is on screen, and only for a phone a few centimetres away. Sends no name and nothing that follows you." : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Solo escucha con el Inicio en pantalla, y solo un móvil a pocos centímetros. No envía tu nombre ni nada que te siga."
+            "value" : "Solo escucha con el Inicio o Amigos cerca en pantalla, y solo un móvil a pocos centímetros. No envía tu nombre ni nada que te siga."
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Solo escucha con el Inicio en pantalla, y solo un teléfono a pocos centímetros. No envía tu nombre ni nada que te siga."
+            "value" : "Solo escucha con el Inicio o Amigos cerca en pantalla, y solo un teléfono a pocos centímetros. No envía tu nombre ni nada que te siga."
           }
         },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Solo escucha con el Inicio en pantalla, y solo un teléfono a pocos centímetros. No envía tu nombre ni nada que te siga."
+            "value" : "Solo escucha con el Inicio o Amigos cerca en pantalla, y solo un teléfono a pocos centímetros. No envía tu nombre ni nada que te siga."
           }
         }
       }
@@ -108997,6 +108953,36 @@
         }
       }
     },
+    "friends.nearby.activitiesDetail" : {
+      "comment" : "Friends nearby, under the Activities link: an activity you plan is offered to the people in the hangout you're in, and to nobody else",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "A walk, coffee or meal for the people in your hangout"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un paseo, un café o una comida para la gente de tu quedada"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una caminata, un café o una comida para la gente de tu convivio"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una caminata, un café o una comida para la gente de tu convivio"
+          }
+        }
+      }
+    },
     "friends.nearby.connected" : {
       "comment" : "A nearby-friend row's status once the two phones are connected",
       "extractionState" : "extracted_with_value",
@@ -109113,6 +109099,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ya están cerca: no te muevas…"
+          }
+        }
+      }
+    },
+    "friends.nearby.intro" : {
+      "comment" : "Friends nearby, the page's first line. Tapping two phones shows each person the other's name and companion (their little creature), then asks both whether to start a hangout",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Bring your phones together to start. They'll see your name and companion. Nothing else is shared until you both say yes."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Juntad los móviles para empezar. La otra persona verá tu nombre y tu compañero. No se comparte nada más hasta que los dos digáis que sí."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Junten los celulares para empezar. La otra persona verá tu nombre y tu compañero. No se comparte nada más hasta que los dos digan que sí."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Junten los celulares para empezar. La otra persona verá tu nombre y tu compañero. No se comparte nada más hasta que los dos digan que sí."
           }
         }
       }

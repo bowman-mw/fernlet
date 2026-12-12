@@ -16,7 +16,7 @@ struct TapToConnectQuestion: Equatable {
 
 // MARK: - TapToConnectPresentation
 
-/// What Home draws for meeting someone new by tapping phones (§1.2–1.3), read straight off ProximityKit's
+/// What Home and Friends nearby draw for meeting someone new by tapping phones (§1.2–1.3), read straight off ProximityKit's
 /// tap rendezvous (its observable state), so views never hold the radio and nothing is mirrored by hand.
 @MainActor
 @Observable
@@ -36,7 +36,7 @@ final class TapToConnectPresentation {
         self.rendezvous = rendezvous
     }
 
-    /// Strength (0 far … 1 touching) of another Fernlet on Home within about 3 m, or `nil`: the rings
+    /// Strength (0 far … 1 touching) of another listening Fernlet within about 3 m, or `nil`: the rings
     /// and the plate. Never a name, a companion or a direction.
     var closeness: Double? { rendezvous.closeness }
     /// The question, once both phones tapped.
@@ -68,7 +68,7 @@ struct PendingTapHangout: Equatable {
 /// which the run-policy seams call (`ProximityRunSeams`).
 ///
 /// **The hand-off.** On a match both phones start the hangout search (the run policy's discovery row
-/// runs on Home while ``pendingHangout`` is set), the narrowed doors admit the matched key, and
+/// runs on Home and Friends while ``pendingHangout`` is set, and starts over: ``owesFreshSearch(in:)``), the narrowed doors admit the matched key, and
 /// ``commitPendingSlot(in:)`` commits the slot whose fingerprint matches — the tap already happened, so
 /// nobody taps twice. The pending hand-off ends when a peer commits or after ``handOffSeconds``. A road trip's one-tap
 /// catch-up (World-RoadTrip-Spec PR 2) opens the same window for a kept friend presence hears nearby
@@ -85,6 +85,8 @@ final class TapToConnectController {
     let presentation: TapToConnectPresentation
     /// The hand-off in progress, if any.
     private(set) var pendingHangout: PendingTapHangout?
+    /// Whether a tap matched and no search has started for it yet (``owesFreshSearch(in:)``).
+    private(set) var isFreshSearchOwed = false
     /// Fingerprints met by tapping phones this launch: Keep as friends? says so under the name.
     private(set) var metByTappingFingerprints: Set<String> = []
     /// Signing keys matched by a tap this launch, which the mesh's narrowed doors admit.
@@ -174,13 +176,29 @@ final class TapToConnectController {
         return false
     }
 
-    /// Ends the hand-off: the peer committed, or the time ran out — which Home then says once
+    /// Whether the run policy must start the search over for the tap that just matched. Not while the matched
+    /// person already holds a slot (two kept friends on Friends nearby: ``commitPendingSlot(in:)`` commits it),
+    /// nor while a slot has not said who it is yet and may be theirs; the hand-off's loop asks again.
+    func owesFreshSearch(in manager: MeshNetworkManager) -> Bool {
+        guard isFreshSearchOwed, isHangoutPending, let pendingHangout else { return false }
+        // R2: bounded by the mesh's slot cap.
+        return !manager.slots.contains { slot in
+            guard let identity = NearbyPersonCard.identity(in: slot.coordinator.state) else { return true }
+            return IdentityService.fingerprintsMatch(identity.fingerprint, pendingHangout.fingerprint)
+        }
+    }
+
+    /// The hand-off's search has started: nothing more is owed.
+    func freshSearchStarted() { isFreshSearchOwed = false }
+
+    /// Ends the hand-off: the peer committed, or the time ran out — which the page in front then says once
     /// (``TapToConnectPresentation/handOffFailedCount``), so a yes never ends in silence.
     ///
     /// - Parameter linked: Whether a peer committed before the window closed.
     func endHandOff(linked: Bool) {
         guard pendingHangout != nil else { return }
         pendingHangout = nil
+        isFreshSearchOwed = false
         if !linked { presentation.handOffFailedCount += 1 }
         onPolicyInputsChanged?()
     }
@@ -217,6 +235,7 @@ final class TapToConnectController {
             matchedKeyAgreementKeys = Array(([keyAgreementPublicKey] + matchedKeyAgreementKeys).prefix(Self.maxRemembered))
         }
         if metByTappingFingerprints.count < Self.maxRemembered { metByTappingFingerprints.insert(fingerprint) }
+        isFreshSearchOwed = true
         pendingHangout = PendingTapHangout(
             signingPublicKey: signingPublicKey, fingerprint: fingerprint,
             expiresAt: now().addingTimeInterval(Self.handOffSeconds)
@@ -238,7 +257,7 @@ final class TapToConnectController {
         return true
     }
 
-    /// The question as Home draws it: the name sanitized, the look decoded within its bound.
+    /// The question as the sheet draws it: the name sanitized, the look decoded within its bound.
     static func question(from question: ProximityTapRendezvousQuestion) -> TapToConnectQuestion {
         let name = ProximityDisplayName.sanitized(question.displayName, maxLength: 32)
         let appearance = try? JSONDecoder().decode(CompanionAppearance.self, from: question.look)

@@ -1,8 +1,8 @@
 // TapToConnectTests.swift
 // FernletTests
 //
-// World Friends (2026-10-31): meeting someone new by tapping phones on Home. The run policy's new row
-// (the tap rendezvous listens only with Home in front of a foreground app, the switch on, no Low Power
+// World Friends (2026-10-31): meeting someone new by tapping phones, on Home and (2026-12-11) on Friends
+// nearby. The run policy's new row (the tap rendezvous listens only with one of those pages in front of a foreground app, the switch on, no Low Power
 // Mode, no decoy and no hangout), the hand-off's discovery exception on Home, the seams' new verb, and
 // the controller's mesh doors (kept friends and tap matches, nobody else). The rendezvous's own privacy
 // cells (nothing identifying before both say yes; rotation) live in ProximityKit's TapRendezvousTests.
@@ -20,35 +20,39 @@ import ProximityKit
 private func tapInput(
     phase: ScenePhase = .active, tab: FernletTab = .home, session: ProximitySessionPresence = .absent,
     allow: Bool = true, lowPower: Bool = false, homeFront: Bool = true, pending: Bool = false, duress: Bool = false,
-    photoBlock: Bool = false
+    photoBlock: Bool = false, nearbyFront: Bool = false, gaveUp: Bool = false
 ) -> ProximityRunPolicy.Input {
     ProximityRunPolicy.Input(
         scenePhase: phase, selectedTab: tab, duressSessionActive: duress, protectedDataAvailable: true,
         belowMinimumAge: false, deleteAllInProgress: false, continuation: .notRequested, session: session,
         allowNearbyPresence: false, allowNearbyRecipeShares: false, sessionPhotoReviewBlocksDiscovery: photoBlock,
-        allowConnectByTapping: allow, lowPowerMode: lowPower, homeIsFrontmost: homeFront, tapHangoutPending: pending
+        allowConnectByTapping: allow, lowPowerMode: lowPower, homeIsFrontmost: homeFront,
+        friendsNearbyIsFrontmost: nearbyFront, tapHangoutPending: pending, nearbySearchGaveUp: gaveUp
     )
 }
 
 /// The tap rendezvous's run-policy row and the hand-off's discovery exception, over their whole product.
 struct TapToConnectRunPolicyTests {
 
-    @Test func theRendezvousRunsOnlyWithHomeInFrontAndTheSwitchOn() {
+    @Test func theRendezvousRunsOnlyWithATapPageInFrontAndTheSwitchOn() {
         var rows = 0
         var wrong: [String] = []
         let phases: [ScenePhase] = [.active, .inactive, .background]
         let sessions: [ProximitySessionPresence] = [.absent, .meshHeld, .peerCommitted]
-        // R2: bounded by 3 × 5 × 3 × 2⁵ rows.
+        // R2: bounded by 3 × 5 × 3 × 2⁶ rows.
         for phase in phases {
             for tab in FernletTab.allCases {
                 for session in sessions {
-                    for bits in 0..<32 {
+                    for bits in 0..<64 {
                         let allow = bits & 1 != 0, lowPower = bits & 2 != 0, homeFront = bits & 4 != 0
                         let pending = bits & 8 != 0, duress = bits & 16 != 0
+                        let nearbyFront = bits & 32 != 0
                         let input = tapInput(phase: phase, tab: tab, session: session, allow: allow,
-                                             lowPower: lowPower, homeFront: homeFront, pending: pending, duress: duress)
-                        let runs = phase != .background && tab == .home && session == .absent && allow
-                            && !lowPower && homeFront && !pending && !duress
+                                             lowPower: lowPower, homeFront: homeFront, pending: pending, duress: duress,
+                                             nearbyFront: nearbyFront)
+                        let pageIsFront = (tab == .home && homeFront) || (tab == .social && nearbyFront)
+                        let runs = phase != .background && pageIsFront && session == .absent && allow
+                            && !lowPower && !pending && !duress
                         let state = ProximityRunPolicy.verdict(for: input).tapRendezvous
                         rows += 1
                         if state != (runs ? .foregroundOnly : .stop) { wrong.append("\(phase) \(tab) \(session) \(bits)") }
@@ -56,7 +60,7 @@ struct TapToConnectRunPolicyTests {
                 }
             }
         }
-        #expect(rows == 3 * FernletTab.allCases.count * 3 * 32)
+        #expect(rows == 3 * FernletTab.allCases.count * 3 * 64)
         #expect(wrong.isEmpty, "the tap rendezvous ran, or failed to run, on these rows")
     }
 
@@ -91,6 +95,49 @@ struct TapToConnectRunPolicyTests {
         #expect(handOff.discovery == .foregroundOnly, "a hand-off searches even while old photos wait")
         #expect(friendsTab.discovery == .stop, "the block still keeps the Friends search from starting")
         #expect(heldMesh.discovery == .stop, "a held ended mesh is never resumed through the block")
+    }
+
+    /// Friends nearby (owner, 2026-12-11): the tap listens there beside the page's own search, whatever that
+    /// search is doing, and the album around it never counts.
+    @Test func friendsNearbyListensForATapBesideItsOwnSearch() {
+        let nearby = ProximityRunPolicy.verdict(for: tapInput(tab: .social, homeFront: false, nearbyFront: true))
+        let gaveUp = ProximityRunPolicy.verdict(for: tapInput(tab: .social, homeFront: false, nearbyFront: true, gaveUp: true))
+        let album = ProximityRunPolicy.verdict(for: tapInput(tab: .social, homeFront: true))
+        #expect(nearby.tapRendezvous == .foregroundOnly && nearby.discovery == .foregroundOnly)
+        #expect(gaveUp.tapRendezvous == .foregroundOnly && gaveUp.discovery == .stop, "Stopped looking still meets by tapping")
+        #expect(album.tapRendezvous == .stop, "the album grid listens for nobody")
+    }
+
+    /// A tap both people said yes to on Friends nearby searches through "Stopped looking" and through photos
+    /// still waiting, and stops listening for another tap meanwhile.
+    @Test func aHandOffOnFriendsSearchesThroughAGiveUpAndThePhotoBlock() {
+        let gaveUp = ProximityRunPolicy.verdict(for: tapInput(tab: .social, pending: true, nearbyFront: true, gaveUp: true))
+        let photos = ProximityRunPolicy.verdict(for: tapInput(tab: .social, pending: true, photoBlock: true, nearbyFront: true))
+        let held = ProximityRunPolicy.verdict(for: tapInput(tab: .social, session: .meshHeld, pending: true, photoBlock: true))
+        #expect(gaveUp.discovery == .foregroundOnly && gaveUp.tapRendezvous == .stop)
+        #expect(photos.discovery == .foregroundOnly)
+        #expect(held.discovery == .stop, "a held ended mesh is never resumed through the block")
+    }
+
+    /// The page's search had its doors shut to the matched person, so the hand-off starts it over; from a search
+    /// that is down it starts one; and it never restarts a hangout, nor twice.
+    @Test func aMatchOnFriendsNearbyStartsTheSearchOver() {
+        func facts(searching: Bool, inSession: Bool = false, owes: Bool) -> ProximityRunTransition.MeshFacts {
+            ProximityRunTransition.MeshFacts(
+                isSearching: searching, isInSession: inSession, hasCommittedPeer: false,
+                presenceListening: false, recipeShareListening: false, handOffOwesFreshSearch: owes)
+        }
+        let before = ProximityRunPolicy.verdict(for: tapInput(tab: .social, nearbyFront: true))
+        let after = ProximityRunPolicy.verdict(for: tapInput(tab: .social, pending: true, nearbyFront: true))
+        #expect(before.discovery == after.discovery, "no edge: only the owed search can act")
+        let over = ProximityRunTransition.actions(from: before, to: after, mesh: facts(searching: true, owes: true))
+        #expect(Array(over.prefix(3)) == [.stopJoin, .startJoin, .armDiscoveryTimeout])
+        let down = ProximityRunTransition.actions(from: before, to: after, mesh: facts(searching: false, owes: true))
+        #expect(Array(down.prefix(2)) == [.startJoin, .armDiscoveryTimeout])
+        let held = ProximityRunTransition.actions(from: before, to: after, mesh: facts(searching: true, inSession: true, owes: true))
+        let started = ProximityRunTransition.actions(from: before, to: after, mesh: facts(searching: true, owes: false))
+        #expect(!held.contains(.stopJoin) && !held.contains(.startJoin))
+        #expect(!started.contains(.stopJoin) && !started.contains(.startJoin))
     }
 
     @Test func theSeamsStartAndStopTheRendezvousOnEveryEdgeAndReconcileAStrayListener() {
@@ -174,6 +221,35 @@ struct TapToConnectControllerTests {
         controller.endHandOff(linked: false)
         controller.endHandOff(linked: false)
         #expect(controller.presentation.handOffFailedCount == 1, "one expiry, told once")
+    }
+
+    /// The hand-off asks for one fresh search per match, and for none once it has started or ended.
+    @Test func aMatchOwesOneFreshSearch() {
+        let store = makeStore("tap-owed")
+        let controller = store.tapToConnect
+        let manager = store.meshNetworkManager
+        #expect(!controller.owesFreshSearch(in: manager))
+        // No policy run between the match and the question.
+        controller.onPolicyInputsChanged = nil
+        controller.recordMatch(signingPublicKey: Data(repeating: 7, count: 32), fingerprint: "00112233445566cc")
+        #expect(controller.owesFreshSearch(in: manager))
+        controller.freshSearchStarted()
+        #expect(!controller.owesFreshSearch(in: manager))
+        controller.recordMatch(signingPublicKey: Data(repeating: 8, count: 32), fingerprint: "00112233445566dd")
+        controller.endHandOff(linked: false)
+        #expect(!controller.owesFreshSearch(in: manager), "an ended hand-off owes nothing")
+    }
+
+    /// A kept friend's phone on the same page is the hangout search's to link: the plate steps back for their
+    /// card, and the question while their phone is being tapped.
+    @Test func aFriendBeingTappedIsNotAskedAbout() {
+        let alone = FriendsNearbyTap(distances: [], hasLinked: false)
+        let across = FriendsNearbyTap(distances: [4], hasLinked: false)
+        let near = FriendsNearbyTap(distances: [4, 1.2], hasLinked: false)
+        let tapping = FriendsNearbyTap(distances: [0.1], hasLinked: false)
+        let linked = FriendsNearbyTap(distances: [], hasLinked: true)
+        #expect([alone, across, near, tapping, linked].map(\.isFriendClose) == [false, false, true, true, true])
+        #expect([alone, across, near, tapping, linked].map(\.isFriendTapping) == [false, false, false, true, true])
     }
 
     @Test func theTapProfileIsItsOwnModeOnThePairRow() {

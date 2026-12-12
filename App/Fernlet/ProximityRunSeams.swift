@@ -146,9 +146,14 @@ nonisolated enum ProximityRunTransition {
         /// `TapToConnectController.isListening` — whether the tap rendezvous's radio is up.
         let tapRendezvousListening: Bool
 
+        /// `TapToConnectController.owesFreshSearch(in:)`: a tap just matched, and its hand-off still needs a
+        /// search that starts over.
+        let handOffOwesFreshSearch: Bool
+
         init(
             isSearching: Bool, isInSession: Bool, hasCommittedPeer: Bool,
-            presenceListening: Bool, recipeShareListening: Bool, tapRendezvousListening: Bool = false
+            presenceListening: Bool, recipeShareListening: Bool, tapRendezvousListening: Bool = false,
+            handOffOwesFreshSearch: Bool = false
         ) {
             self.isSearching = isSearching
             self.isInSession = isInSession
@@ -156,6 +161,7 @@ nonisolated enum ProximityRunTransition {
             self.presenceListening = presenceListening
             self.recipeShareListening = recipeShareListening
             self.tapRendezvousListening = tapRendezvousListening
+            self.handOffOwesFreshSearch = handOffOwesFreshSearch
         }
     }
 
@@ -222,6 +228,9 @@ nonisolated enum ProximityRunTransition {
         case .run, .foregroundOnly, .hold:
             break
         }
+        if mesh.handOffOwesFreshSearch, verdict.discovery == .foregroundOnly, !mesh.isInSession {
+            return handOffSearch(mesh)
+        }
         guard discoveryMoved else { return [] }
         switch verdict.discovery {
         case .foregroundOnly:
@@ -236,6 +245,15 @@ nonisolated enum ProximityRunTransition {
             // Never emitted for discovery (invariant 5); answered rather than trapped.
             return []
         }
+    }
+
+    /// A tap's hand-off: a search that starts over, even where one is already up (Friends nearby's own).
+    ///
+    /// That search had its doors shut to the matched person until both said yes, and ProximityKit offers a
+    /// browsed phone again only a few times per search, so a pair that stood on the page together first would
+    /// never be dialed again. Starting over gives both phones the same clean start a tap on Home has.
+    private static func handOffSearch(_ mesh: MeshFacts) -> [ProximityRunAction] {
+        (mesh.isSearching ? [.stopJoin] : []) + [.startJoin, .armDiscoveryTimeout]
     }
 
     /// A discovery edge INTO `foregroundOnly`: the three-way, guarded on `isSearching` exactly as

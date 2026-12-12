@@ -633,7 +633,7 @@ import ProximityKit
                 "a block or report re-runs the policy once, so the mesh doors close at once (friend-record#1)")
         let tap = MeshRoutedSourceScan.codeOnly(try RepoRoot.source("App/Fernlet/FernletStore+TapToConnect.swift"))
         let tapEdges = tap.components(separatedBy: "reapplyProximityRunPolicy(").count - 1
-        #expect(tapEdges == 2, "the tap's two edges: Home coming to the front or leaving it, and a match, a hand-off ending or Low Power Mode changing (the controller reports all three)")
+        #expect(tapEdges == 4, "the tap's four edges: Home coming to the front or leaving it; Friends nearby doing the same; a match, a hand-off ending or Low Power Mode changing (the controller reports all three); and the hand-off's loop, only while it still owes a fresh search")
         let wipe = try #require(
             MeshRoutedSourceScan.bracedBody(after: "func deleteAllData(includingHealthKitSamples", in: store),
             "the wipe funnel is gone"

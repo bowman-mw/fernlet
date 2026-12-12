@@ -235,10 +235,11 @@ enum TapToConnectStage {
 
 // MARK: - TapToConnectHomeCue
 
-/// Home's side of the tap, shared by both Homes (the map and the location-off scene): whether the rings and the
+/// A page's side of the tap, held by each page that meets by tapping (both Homes share one; Friends nearby has
+/// its own): whether the rings and the
 /// plate show and how strongly, Sprout's line while it stands, and the question last asked (the wait after Start
-/// hangout still names the person, though the rendezvous cleared its question). `WorldMapHome` holds it as
-/// `@State`; ``TapToConnectHomeLayer`` drives it and hands it to the plates through the environment.
+/// hangout still names the person, though the rendezvous cleared its question). The page holds it as
+/// `@State`; ``TapToConnectLayer`` drives it and hands it to the plates through the environment.
 @MainActor
 @Observable
 final class TapToConnectHomeCue {
@@ -248,6 +249,9 @@ final class TapToConnectHomeCue {
     private(set) var isRinging = false
     /// How strongly the rings draw, 0 … 1.
     private(set) var strength: Double = 0
+    /// Whether the question sheet is on screen, until it has gone: the Album's celebration must not be asked for
+    /// over it (SwiftUI drops the second of two presentations).
+    var isQuestionSheetUp = false
     /// The question last asked.
     var lastQuestion: TapToConnectQuestion?
     @ObservationIgnored private var gate = TapToConnectAppearanceGate()
@@ -266,22 +270,47 @@ final class TapToConnectHomeCue {
     }
 }
 
-// MARK: - TapToConnectHomeLayer
+// MARK: - TapToConnectPage
 
-/// Meeting someone new by tapping phones, on both Homes (World Friends §1.2–1.4, screens 1, 2 and 8): it tells the
-/// radio when Home is the front page (``FernletStore/setHomeFrontmost(_:)``, the run policy's one Home input),
-/// draws the rings over Home, plays the tap's one firm haptic, gives Sprout its lines, and presents the question.
+/// The two pages phones meet on by tapping: Home (the map, or the location-off scene), and Friends nearby (owner,
+/// 2026-12-11).
+enum TapToConnectPage {
+    case home
+    case friendsNearby
+
+    /// Tells the run policy this page came to the front or left it.
+    @MainActor func setFrontmost(_ frontmost: Bool, in store: FernletStore) {
+        switch self {
+        case .home: store.setHomeFrontmost(frontmost)
+        case .friendsNearby: store.setFriendsNearbyFrontmost(frontmost)
+        }
+    }
+}
+
+// MARK: - TapToConnectLayer
+
+/// Meeting someone new by tapping phones, on both Homes (World Friends §1.2–1.4, screens 1, 2 and 8) and on Friends
+/// nearby: it tells the radio when its page is in front (``TapToConnectPage/setFrontmost(_:in:)``), draws the rings
+/// over the page, plays the tap's one firm haptic, sets the page's line (Sprout's on Home, a note on Friends
+/// nearby), and presents the question.
+///
+/// **One page at a time.** Home stays mounted under the Album panel, so both layers can be alive at once: only the
+/// one in front rings, plays, speaks or asks.
 ///
 /// **What never shows:** a name, a companion or a direction before the tap; the plate and the rings say only that
 /// someone with Fernlet is close. **VoiceOver:** the plate is announced once per appearance, not as the closeness
 /// changes; the haptic marks the tap; the question sheet takes the focus. **The question** stays up through the
 /// wait after Start hangout (no Not now and no swipe then: a yes can't be taken back), and goes when the hangout
 /// starts, the other says Not now (Sprout then says "Maybe another time." once), or the radio stops.
-struct TapToConnectHomeLayer: ViewModifier {
+struct TapToConnectLayer: ViewModifier {
     let store: FernletStore
     let cue: TapToConnectHomeCue
-    /// Whether Home is the front page of an active app with nothing over it: no panel, sheet, passport or other tab.
+    let page: TapToConnectPage
+    /// Whether the page is the front page of an active app with nothing over it: no panel, sheet, passport or other tab.
     let isFrontmost: Bool
+    /// Whether a kept friend's phone is being tapped right now (``FriendsNearbyTap``): the hangout search links the
+    /// two by itself, with its own haptic, so nothing is asked unless it doesn't.
+    var isFriendTapping = false
 
     private var presentation: TapToConnectPresentation { store.tapToConnect.presentation }
 
@@ -291,21 +320,27 @@ struct TapToConnectHomeLayer: ViewModifier {
             .environment(cue)
             .overlay { TapToConnectRings(cue: cue).ignoresSafeArea() }
             .onChange(of: isFrontmost, initial: true) { _, front in frontmostChanged(front) }
-            .onDisappear { store.setHomeFrontmost(false) }
+            .onDisappear {
+                page.setFrontmost(false, in: store)
+                cue.isQuestionSheetUp = false
+            }
             .onChange(of: RingKey(closeness: snapshot.closeness, isFrontmost: isFrontmost), initial: true) { _, key in
                 ringsMoved(key)
             }
             .onChange(of: snapshot.question, initial: true) { _, question in
                 if let question { cue.lastQuestion = question }
             }
-            .onChange(of: snapshot.isWaitingForPeer) { _, waiting in if waiting { announceWaiting() } }
+            .onChange(of: snapshot.isWaitingForPeer) { _, waiting in if waiting, isFrontmost { announceWaiting() } }
             // §1.2: both phones give one firm haptic at the tap. `phonesTapped`, not `held`: it feels the
             // same, but "Fewer" drops touches and keeps outcomes, and the tap must survive "Fewer".
-            .fernletFeedback(.phonesTapped, trigger: presentation.tapCount) { old, new in new > old }
+            .fernletFeedback(.phonesTapped, trigger: presentation.tapCount) { old, new in
+                new > old && isFrontmost && !isFriendTapping
+            }
             .onChange(of: presentation.declinedThereCount) { old, new in if new > old { declinedThere() } }
             .onChange(of: presentation.handOffFailedCount) { old, new in if new > old { handOffFailed() } }
             .task(id: cue.line) { await letLineStand() }
-            .sheet(isPresented: questionShown(snapshot)) {
+            .task(id: questionShown(snapshot).wrappedValue) { await trackQuestionSheet(questionShown(snapshot).wrappedValue) }
+            .sheet(isPresented: questionShown(snapshot), onDismiss: { cue.isQuestionSheetUp = false }) {
                 TapToConnectQuestionSheet(question: snapshot.question ?? cue.lastQuestion ?? .unnamed,
                                           isWaiting: snapshot.isWaitingForPeer) { presentation.answer($0) }
                     .worldDesignLanguage()
@@ -313,15 +348,15 @@ struct TapToConnectHomeLayer: ViewModifier {
             }
     }
 
-    /// What moves the rings: the closeness, and Home coming to the front or leaving it.
+    /// What moves the rings: the closeness, and the page coming to the front or leaving it.
     private struct RingKey: Equatable {
         let closeness: Double?
         let isFrontmost: Bool
     }
 
-    /// Home came to the front or left it: the radio follows, and a line Sprout was saying goes with Home.
+    /// The page came to the front or left it: the radio follows, and a line it was saying goes with it.
     private func frontmostChanged(_ front: Bool) {
-        store.setHomeFrontmost(front)
+        page.setFrontmost(front, in: store)
         guard !front else { return }
         cue.line = nil
     }
@@ -364,10 +399,26 @@ struct TapToConnectHomeLayer: ViewModifier {
         cue.line = nil
     }
 
+    /// Marks the question sheet up, and down again once it has had time to go: its own dismissal says so sooner,
+    /// but a question withdrawn before its sheet ever rose has none.
+    private func trackQuestionSheet(_ isShown: Bool) async {
+        guard !isShown else {
+            cue.isQuestionSheetUp = true
+            return
+        }
+        guard cue.isQuestionSheetUp else { return }
+        do {
+            try await Task.sleep(for: .seconds(1))
+        } catch {
+            return
+        }
+        cue.isQuestionSheetUp = false
+    }
+
     /// The sheet's presentation: up with the question or the wait; a swipe down is Not now (never while waiting,
     /// when the sheet can't be swiped).
     private func questionShown(_ snapshot: TapToConnectSnapshot) -> Binding<Bool> {
-        Binding(get: { snapshot.isQuestionUp && isFrontmost },
+        Binding(get: { snapshot.isQuestionUp && isFrontmost && !isFriendTapping },
                 set: { shown in if !shown { presentation.answer(false) } })
     }
 }

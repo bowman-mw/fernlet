@@ -441,12 +441,14 @@ final class FernletStore {
         manager.nameDisclosureInputs = { [weak self] in self?.recipeNameDisclosureInputs() }
         return manager
     }()
-    /// Meeting someone new by tapping phones on Home (World Friends §1): the tap rendezvous, what Home
-    /// draws for it, and the hand-off to the hangout mesh (`FernletStore+TapToConnect.swift`).
+    /// Meeting someone new by tapping phones (World Friends §1): the tap rendezvous, what Home and Friends
+    /// nearby draw for it, and the hand-off to the hangout mesh (`FernletStore+TapToConnect.swift`).
     @ObservationIgnored private(set) lazy var tapToConnect: TapToConnectController = makeTapToConnect()
     /// Whether Home (the map, or the location-off Home) is the front page; Home reports it
     /// (``setHomeFrontmost(_:)``) and the tap rendezvous listens only while it is true.
     @ObservationIgnored var homeIsFrontmost = false
+    /// Whether Friends nearby is the front page (``setFriendsNearbyFrontmost(_:)``): the tap rendezvous's other page.
+    @ObservationIgnored var friendsNearbyIsFrontmost = false
     /// Whether first-run setup is on screen. The store loads before onboarding, and the opt-out radios
     /// (recipe shares, tap to connect) default on, so without this the run policy started them behind
     /// the welcome and iOS asked for local network access before setup began. Setup's last page says
@@ -2629,6 +2631,7 @@ final class FernletStore {
                 allowConnectByTapping: settings.allowConnectByTapping && !onboardingInProgress,
                 lowPowerMode: ProcessInfo.processInfo.isLowPowerModeEnabled,
                 homeIsFrontmost: homeIsFrontmost,
+                friendsNearbyIsFrontmost: friendsNearbyIsFrontmost,
                 tapHangoutPending: tapToConnect.isHangoutPending,
                 // Ended sessions are owed nothing: a search that gave up, or a session past its
                 // ceiling, must not be revived by a foreground return.
@@ -2647,7 +2650,8 @@ final class FernletStore {
             hasCommittedPeer: meshNetworkManager.hasCommittedPeer,
             presenceListening: presenceManager.isListening,
             recipeShareListening: recipeShareManager.isListening,
-            tapRendezvousListening: tapToConnect.isListening
+            tapRendezvousListening: tapToConnect.isListening,
+            handOffOwesFreshSearch: tapToConnect.owesFreshSearch(in: meshNetworkManager)
         )
         // World Friends P1: the join doors admit kept friends and the people a tap matched, no one else.
         meshNetworkManager.admissibleStrangerSigningKeys = tapToConnect.meshDoorKeys(friends: trustedProximityPeers)
@@ -2657,9 +2661,10 @@ final class FernletStore {
         // ProximityKit 0.2.1: a blocked member of the mesh this phone holds is refused at the channel
         // introduction too, not only by the trust policy one layer up (state map `friend-record#1`).
         meshNetworkManager.barredSigningPublicKeys = blockedProximitySigningKeys
-        executeProximityRunActions(
-            ProximityRunTransition.actions(from: previous, to: verdict, mesh: meshFacts)
-        )
+        let actions = ProximityRunTransition.actions(from: previous, to: verdict, mesh: meshFacts)
+        // Before the radios: a start can re-run this funnel, and one hand-off starts its search once.
+        if actions.contains(.startJoin) { tapToConnect.freshSearchStarted() }
+        executeProximityRunActions(actions)
         // P7 item 4: the poller follows liveness, after the seams have had their say — a hard stop
         // that just tore the session down finds it dead here and stands the timer down at once.
         syncSessionPoller()

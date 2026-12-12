@@ -2153,7 +2153,7 @@ struct PrivacyDataSettingsView: View {
     /// "Connect by tapping phones", the page's first switch (World Friends spec §1.6, `fr-tap-switch`,
     /// approved 2026-10-31): on by default, with the line under it saying what listening means. The line
     /// describes the tap, which is centimetres; the rings that come before it work at about 3 m. Off,
-    /// phones coming together on Home do nothing; Nearby friends and codes still work.
+    /// strangers' phones coming together do nothing; Nearby friends and codes still work.
     @ViewBuilder
     private var connectByTappingSection: some View {
         if let store {
@@ -2162,7 +2162,7 @@ struct PrivacyDataSettingsView: View {
                                      set: { store.setAllowConnectByTapping($0) })) {
                     // A two-line row takes the kit's row padding above and below its words.
                     FernletRowLabel("Connect by tapping phones",
-                                    detail: "Listens only while Home is on screen, and only for a phone a few centimetres away. Sends no name and nothing that follows you.")
+                                    detail: "Listens only while Home or Friends nearby is on screen, and only for a phone a few centimetres away. Sends no name and nothing that follows you.")
                         .padding(.vertical, 7)
                 }
                 .accessibilityIdentifier("privacy.connectByTapping")

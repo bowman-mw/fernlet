@@ -211,7 +211,7 @@ struct WorldMapHome: View {
         .modifier(WorldTripHomeDriver(store: store, trip: trip, greeting: $homeGreeting, isFrontmost: isFrontmost,
                                       openCard: { openCard(spaceID: hereSpaceID) }))
         // World Friends §1.2–1.4: the tap's rings, plate, haptic and question; the radio listens only while Home is in front.
-        .modifier(TapToConnectHomeLayer(store: store, cue: tapCue, isFrontmost: isTapFrontPage))
+        .modifier(TapToConnectLayer(store: store, cue: tapCue, page: .home, isFrontmost: isTapFrontPage))
         .task(id: cornerLine) { await letCornerLineStand() }
         .environment(\.worldTileStatus, tiles)
         .task { await applyTestScenes() }
