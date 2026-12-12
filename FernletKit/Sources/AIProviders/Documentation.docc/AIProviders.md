@@ -75,7 +75,9 @@ incapability. A persistent fallback names the reason the person can act on
 ingredients heading (``SharedRecipePageReader/recipeWindow(of:limit:heading:)``, the cut a shared page
 already had), not 12,000; a page that still overflows the model's context says so in its own words
 (``RecipeWebImportError/pageTooLong``: paste the recipe's text instead), and a call past its time limit
-is ``RecipeWebImportError/timedOut`` (``RecipeWebImportError/forModelError(_:)``). The deferred-link
+is ``RecipeWebImportError/timedOut`` (``RecipeWebImportError/forModelError(_:)``, which reads the
+system's error through `AIModelFailure`, so iOS 26's and iOS 27's error types give the same
+sentence). The deferred-link
 queue also waits, without spending one of a link's tries, on a model still getting ready and on Apple
 Intelligence turned off (`shared-recipe-queue#0`). It also owns the app's only
 recipe-image HTTP path (owner decision 2026-08-09, reversing the 2026-07-16 "no external image

@@ -393,7 +393,7 @@ struct HouseholdAccountHome: Sendable {
 }
 
 /// Delete Everything records that can never be written down, as when the defaults refuse.
-final class HouseholdRefusingWipes: HouseholdWipeRecordKeeping {
+nonisolated final class HouseholdRefusingWipes: HouseholdWipeRecordKeeping {
     func load() -> [HouseholdWipeRecord] { [] }
     func save(_ records: [HouseholdWipeRecord]) -> Bool { records.isEmpty }
 }

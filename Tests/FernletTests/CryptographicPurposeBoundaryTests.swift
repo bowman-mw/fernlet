@@ -108,6 +108,7 @@ struct CryptographicPurposeBoundaryTests {
     /// The envelope and the moderation row are two independent `canonicalBytes(for:)` overloads (the
     /// row's FernletSocial's since ProximityKit plan step A0.5.7, over the same public writer); the
     /// remaining `fernlet.canonical.*` types share that same writer and their own round-trip suites.
+    @MainActor
     @Test func canonicalSerializerTranscriptsMatchTheirDeclaredFraming() {
         let envelopePurpose = FernletCryptoPurpose.Signature.identityEnvelopeV2
         let envelope = ProximityIdentityEnvelope(
