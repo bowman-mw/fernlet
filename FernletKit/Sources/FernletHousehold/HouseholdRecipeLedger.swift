@@ -80,6 +80,9 @@ public nonisolated struct HouseholdRecipeLedger: Codable, Equatable, Sendable {
         return true
     }
 
+    /// Forgets every act waiting for `item`: the recipe is gone and the household never had it.
+    mutating func drop(_ item: HouseholdItemID) { waiting[item.hex] = nil }
+
     /// Takes the acts `done` off `item`, as `outcome` says. Acts that wait, stay.
     mutating func settle(_ item: HouseholdItemID, done: HouseholdWaitingActs, outcome: HouseholdActOutcome) {
         var done = done

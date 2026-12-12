@@ -10,6 +10,7 @@
 //   blocks     the recipes it uses that are not shared themselves, deepest first
 //   at         when the act that made this text was made, whole seconds since 1970
 //   photoAt    the same of the photo
+//   sharedAt   the same of the act that put the recipe in, or put it in again
 //   earlier    text digests this recipe had before, newest first, at most sixteen
 //   original   for a version: {"by": member, "item": item} of the first recipe
 //   basedOn    for a version: the full digest of the original when it was made or last looked at
@@ -47,7 +48,7 @@ public nonisolated struct HouseholdRecipeBody: Equatable, Sendable {
 
     /// The top-level keys (see the head of this file).
     enum Key: String, CaseIterable {
-        case recipe, foods, blocks, at, photoAt, earlier, original, basedOn, kept, bookID
+        case recipe, foods, blocks, at, photoAt, sharedAt, earlier, original, basedOn, kept, bookID
     }
 
     /// An empty body, for a recipe shared for the first time.
@@ -79,6 +80,8 @@ public nonisolated struct HouseholdRecipeBody: Equatable, Sendable {
     public var actAt: Date? { date(.at) }
     /// When the act that set the photo was made.
     public var photoAt: Date? { date(.photoAt) }
+    /// When the act that put the recipe in, or put it in again, was made.
+    public var sharedAt: Date? { date(.sharedAt) }
     /// The digest of the full text of the original a version was made from or last looked at.
     public var basedOn: HouseholdTextDigest? { digest(raw[Key.basedOn.rawValue]) }
 
@@ -142,6 +145,9 @@ public nonisolated struct HouseholdRecipeBody: Equatable, Sendable {
 
     /// Notes when the photo act beside this row was made.
     mutating func setPhotoAt(_ at: Date) { raw[Key.photoAt.rawValue] = Self.seconds(at) }
+
+    /// Notes when the recipe was put in: a removal made before that, and only now carried out, gives way to it.
+    mutating func setSharedAt(_ at: Date) { raw[Key.sharedAt.rawValue] = Self.seconds(at) }
 
     /// Writes the link of a version, and the original as it was looked at: its digest and its lines, together. The
     /// first recipe is set once and never changes.

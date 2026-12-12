@@ -158,6 +158,82 @@ import Testing
         #expect(kitchen.desk("pad").bookBeforeAnySave().isEmpty, "nothing to take, as a rule")
     }
 
+    // MARK: - 2. Recipes off on this device
+
+    private func switched(_ kitchen: SimKitchen, _ label: String, on isOn: Bool) async throws {
+        try await kitchen.house.phone(label).session.edit { $0.setPart(.recipes, on: isOn) }
+        kitchen.desk(label).householdChanged()
+        await kitchen.desk(label).settled()
+    }
+
+    @Test func madeAndDeletedWhileRecipesAreOffNeverGoesUp() async throws {
+        let (kitchen, _) = try await stalePad()
+        kitchen.desk("rae").newRecipesStartShared = true
+        // Put in by hand, offline, then recipes switched off, then deleted: the household never had it.
+        kitchen.desk("rae").cameToFront()
+        let surprise = KitchenFixtures.recipe("Deleted surprise", [flour])
+        await kitchen.make("rae", surprise, shares: true)
+        try await switched(kitchen, "rae", on: false)
+        await kitchen.delete("rae", surprise.id)
+        await kitchen.refresh()
+        try await switched(kitchen, "rae", on: true)
+        await kitchen.refresh()
+        #expect(kitchen.householdNames() == ["Better bread"])
+        #expect(kitchen.desk("rae").ledger.waiting.isEmpty)
+    }
+
+    @Test func madeWhileRecipesAreOffStartsJustYoursAndStaysSo() async throws {
+        let (kitchen, _) = try await stalePad()
+        kitchen.desk("rae").newRecipesStartShared = true
+        kitchen.desk("rae").cameToFront()
+        await kitchen.make("rae", KitchenFixtures.recipe("Put in before", [flour]), shares: true)
+        try await switched(kitchen, "rae", on: false)
+        let mine = KitchenFixtures.recipe("Made while off", [flour])
+        await kitchen.make("rae", mine, shares: nil)
+        let page = KitchenFixtures.webRecipe("Came in while off")
+        kitchen.book("rae").saved = [page]
+        kitchen.desk("rae").recipeCameIn(page.id)
+        await kitchen.refresh()
+        #expect(kitchen.householdNames() == ["Better bread"])
+        try await switched(kitchen, "rae", on: true)
+        await kitchen.refresh()
+        #expect(kitchen.householdNames() == ["Better bread", "Put in before"], "only what was put in before they were switched off")
+        #expect(!kitchen.desk("rae").isShared(mine.id) && !kitchen.desk("rae").isShared(page.id))
+    }
+
+    // MARK: - 8. Taken out, and put in again later
+
+    @Test func anOldRemovalGivesWayToALaterSharing() async throws {
+        let (kitchen, id) = try await stalePad()
+        kitchen.desk("pad").cameToFront()
+        await kitchen.stopSharing("pad", id)
+        await kitchen.advance(3_600)
+        await kitchen.stopSharing("rae", id)
+        await kitchen.refresh(["rae"])
+        await kitchen.advance(3_600)
+        kitchen.desk("rae").share([id])
+        await kitchen.desk("rae").settled()
+        await kitchen.refresh(["rae", "mike"])
+        #expect(kitchen.householdNames() == ["Better bread"])
+        await kitchen.advance(3_600)
+        await kitchen.refresh(["pad"])
+        await kitchen.refresh()
+        #expect(kitchen.householdNames() == ["Better bread"], "the later decision stands")
+    }
+
+    @Test func aRemovalStillStandsAgainstALaterEditMadeWithoutKnowing() async throws {
+        let (kitchen, id) = try await stalePad()
+        kitchen.desk("pad").cameToFront()
+        await kitchen.stopSharing("pad", id)
+        await kitchen.advance(3_600)
+        await kitchen.save("rae", id) { $0.name = "Edited later" }
+        await kitchen.refresh(["rae", "mike"])
+        #expect(kitchen.householdNames() == ["Edited later"])
+        await kitchen.refresh()
+        #expect(kitchen.householdNames().isEmpty)
+        #expect(kitchen.book("rae").ownRecipe(id)?.name == "Edited later", "and stays in the book")
+    }
+
     // MARK: - 9. A share that waits is looked at too
 
     @Test func aFoodCorrectedBeforeTheFirstUploadGoesUpCorrected() async throws {

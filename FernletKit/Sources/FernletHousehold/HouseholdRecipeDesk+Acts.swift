@@ -70,7 +70,9 @@ extension HouseholdRecipeDesk {
     public func recipeCreated(_ id: UUID, shares: Bool? = nil, link: HouseholdVersionLink? = nil) {
         guard shelf.isIn else { return }
         if let link { ledger.setLink(link, ofBook: id) }
-        if shares ?? newRecipesStartShared {
+        // With recipes off here no switch was shown, so none of these starts shared: not now, and not once they are on
+        // again (review finding 2). A recipe the person put in before switching them off still waits.
+        if shares ?? (shelf.isOn && newRecipesStartShared) {
             share([id])
         } else {
             save()
@@ -114,7 +116,7 @@ extension HouseholdRecipeDesk {
 
     /// The person deleted a recipe on this device: it goes for everyone (the screen said so first). With recipes off
     /// here it goes from the book only, and the household keeps it: nothing is removed there, now or later, and the
-    /// person is asked once on a device where recipes are on (rule 8). `rewritten` are the recipes of the book its
+    /// person is asked once on a device where recipes are on (rule 8). One that only waited to go up never does. `rewritten` are the recipes of the book its
     /// deletion changed: each got its steps.
     public func recipeDeleted(_ id: UUID, rewritten: [UUID]) {
         guard shelf.isIn else { return }
@@ -124,6 +126,9 @@ extension HouseholdRecipeDesk {
             let at = now()
             let startedFrom = shelf.own[item]?.rowDigest
             ledger.note(item) { $0.noteSharing(false, at: at, startedFrom: startedFrom) }
+        } else if shelf.own[item]?.isLive != true {
+            // Never went up, and is gone: nothing of it may go up later.
+            ledger.drop(item)
         }
         for parent in rewritten where isShared(parent) {
             if let content = resolver?.contentToPublish(ofBook: parent) { noteText(content, item: shelf.item(ofBook: parent)) }

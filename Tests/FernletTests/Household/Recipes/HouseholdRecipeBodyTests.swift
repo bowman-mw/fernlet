@@ -272,7 +272,7 @@ import Testing
         #expect(HouseholdTextDigest(text: content).hex == Self.frozenText)
         #expect(HouseholdTextDigest(full: content).hex == Self.frozenFull)
         #expect(Set(HouseholdRecipeBody.Key.allCases.map(\.rawValue))
-            == ["recipe", "foods", "blocks", "at", "photoAt", "earlier", "original", "basedOn", "kept", "bookID"])
+            == ["recipe", "foods", "blocks", "at", "photoAt", "sharedAt", "earlier", "original", "basedOn", "kept", "bookID"])
         #expect(HouseholdRecipeOlderBuilds.droppedFields.count == 17)
     }
 

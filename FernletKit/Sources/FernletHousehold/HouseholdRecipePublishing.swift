@@ -75,7 +75,12 @@ extension HouseholdRecipeStep {
         let row = replica.ownRow(.recipe, item: item)
         let isLive = row?.header.state == .live
         if let sharing = acts.sharing, !sharing.shares {
-            // A removal stands against anything the other device did without knowing of it.
+            // A removal stands against an edit the other device made without knowing of it, however late. It does not stand
+            // against the recipe having been put in again after it: that one was the later of the two decisions.
+            if isLive, let row, row.digest != sharing.startedFrom,
+               let shared = (try? HouseholdRecipeBody(decoding: row.body))?.sharedAt, shared > floor(sharing.at) {
+                return HouseholdRecipeStep(write: .nothing, outcome: .gaveWay)
+            }
             return HouseholdRecipeStep(write: isLive ? .removal : .nothing, outcome: .done)
         }
         if let sharing = acts.sharing, !isLive, let row, row.digest != sharing.startedFrom, row.header.stamp.date > sharing.at {
@@ -114,6 +119,7 @@ extension HouseholdRecipeStep {
                 photo = parts.photo.map(HouseholdPhotoEdit.set) ?? .none
                 body.setPhotoAt(act.at)
             }
+            if !isLive, let sharing = acts.sharing { body.setSharedAt(sharing.at) }
             if let link = acts.link { try body.setVersion(original: link.original, basedOn: link.basedOn, kept: link.kept) }
             if let bookID = acts.bookID { body.setBookID(bookID) }
             guard body.hasRecipe else { return HouseholdRecipeStep(write: .nothing, outcome: .lost) }
