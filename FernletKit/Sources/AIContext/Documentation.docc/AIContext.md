@@ -46,6 +46,11 @@ because Tier-2 text reaches a prompt only through ``MemoryAgent`` into `light` w
 written without its city. `TODO(P2-B)`: Phase 2's Private Cloud Compute and BYOK destinations must
 honour this rule — memory that may leave the device must not carry a city.
 
+A meal photo has a tier of its own, ``AICapabilityTier/picture`` (owner, 2026-12-12): the one photo a
+person asks Fernlet to identify may be read by the on-device model, and by nothing else. Its ladder has
+one rung, so a server rung added later can't reach it, and the router fails closed on it as on `light`.
+``MealPhotoPayload`` carries the typed name beside the picture; the picture is never a payload field.
+
 Three hard privacy invariants are enforced in code, not convention. First, the `light` tier
 (journal- and memory-adjacent work) can never resolve to a destination whose `leavesDevice` is true
 — ``FernletModelRouter`` asserts this at resolution time and fails closed in release builds. That
@@ -123,6 +128,7 @@ and so routes every call site to its deterministic path.
 - ``WebPageNutritionExtractionPayload``
 - ``RecipeExtractionPayload``
 - ``JournalSummaryPayload``
+- ``MealPhotoPayload``
 
 ### Prompt language
 

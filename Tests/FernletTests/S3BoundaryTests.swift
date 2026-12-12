@@ -61,7 +61,13 @@ struct S3BoundaryTests {
         // Neither file uses the FoundationModels API (no marker), so pin them explicitly — a rename/move
         // that drops them out of coverage is then a hard failure, not a silent gap (F1(a), §2.5).
         "MealPhotoRecognizer.swift",         // app-resident: composes the AI-bound meal description
-        "FoodImageClassifier.swift"          // AppServices: Vision classifier feeding that description
+        "FoodImageClassifier.swift",         // AppServices: Vision classifier feeding that description
+        // Since 2026-12-12 the on-device model itself may read the ONE meal photo a person asks Fernlet to
+        // identify (iOS 27). The reader takes that picture as an argument and may name no photo store;
+        // `MealPhotoPrivacyTests` holds the rest of the rule (one file, the `picture` tier, never a server).
+        "FoundationMealPhotoReader.swift",   // AIProviders: the one place a picture reaches a model
+        "MealPhotoReading.swift",            // AIProviders: the seam the app hands that picture through
+        "MealPhotoPayload.swift"             // the sanctioned words that go with the picture
     ]
 
     /// Tokens naming a raw sealed/private store type, repository, controller, sealed value type, or a

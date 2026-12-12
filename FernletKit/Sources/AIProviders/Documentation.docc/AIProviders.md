@@ -60,6 +60,12 @@ would have to hold the entry, and the retry queue rides the synced blob. The app
 already stored the entry's emotion-only memory before it asks, so every `nil` here leaves exactly
 that.
 
+``FoundationMealPhotoReader`` is the one stage that takes a picture (iOS 27 and later; owner, 2026-12-12).
+The app hands it one upright `CGImage` and a `MealPhotoPayload`; it opens no photo store and runs only at
+the `picture` tier, on `SystemLanguageModel.default`. It names foods and guesses grams; the app binds them
+to the catalog and limits them. "No food" is an answer, and every other failure sends the caller to Vision.
+`MealPhotoPrivacyTests` keeps it the only file that makes a model attachment.
+
 ``RecipeWebImporter`` is the one place the module touches the network: an SSRF-guarded, bounded
 HTTPS fetch of a user-supplied recipe page, preferring the page's own JSON-LD structured data (no
 model call at all) and falling back to gated on-device extraction. Its error enum encodes the
@@ -147,6 +153,13 @@ their helpers are extracted.
 
 - ``FoundationFoodSelectionModel``
 - ``FoodSelectionAvailability``
+
+### Meal photos
+
+- ``FoundationMealPhotoReader``
+- ``MealPhotoReading``
+- ``MealPhotoAnswer``
+- ``MealPhotoFood``
 
 ### Ingredient substitution
 

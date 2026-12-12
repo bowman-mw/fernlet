@@ -100,6 +100,9 @@
   Revised 2026-12-11 (phones tapped together also meet on Friends nearby; approved by the owner as written the same
   day; effective date December 11, 2026): "Meeting someone new by tapping phones" names Friends nearby beside
   Home. The full account is the maintainer note in Docs/Privacy-Policy.md.
+  Revised 2026-12-12 (meal photos read by the on-device model; the sentences approved by the owner word for word
+  that day; effective date December 12, 2026): §5 says that on iOS 27 and later Apple's on-device model may read
+  the one meal photo a person asks about, with the name they typed. The full account is the same maintainer note.
 -->
 
 <nav id="nav">
@@ -125,7 +128,7 @@
   <div class="eyebrow">Privacy policy</div>
   <h1>What Fernlet knows about you.</h1>
   <div class="policy-meta">
-    <span>Effective December 11, 2026</span>
+    <span>Effective December 12, 2026</span>
     <span>Michael Bowman Olay</span>
     <a href="mailto:fernletapp@gmail.com">fernletapp@gmail.com</a>
   </div>
@@ -234,7 +237,7 @@
 
     <section>
       <h2 id="s5">5. Photos</h2>
-      <p>Photos are stored <strong>encrypted in the app's private storage</strong> and are <strong>never</strong> sent to any server or to any AI service. The only analysis of a photo happens on your device, with Apple's Vision framework, and only to log food: it reads a barcode or a nutrition label in a photo you take or choose for that, and — if the on-device AI helper is on and you ask Fernlet to identify a meal from a photo — it suggests what food the photo shows, which you review before anything is logged. <strong>By default they are also never uploaded to CloudKit</strong> — they leave your phone only inside your standard iCloud <strong>device backup</strong>, through the app container (the same way other app files are), unless you turn Fernlet off in your device's iCloud Backup settings. Note that the app's own "Include local data in iOS backup" toggle (Section 2) does <strong>not</strong> cover photo files — only that system-level switch removes photos from device backups.</p>
+      <p>Photos are stored <strong>encrypted in the app's private storage</strong> and are <strong>never</strong> sent to any server or to any AI service. The only analysis of a photo happens on your device, and only to log food. Apple's Vision framework reads a barcode or a nutrition label in a photo you take or choose for that. If the on-device AI helper is on and you ask Fernlet to identify a meal from a photo, Apple's on-device AI model (on iOS 27 and later) or its Vision framework suggests what food that one photo shows, using the name you typed for it if you gave one. You review the suggestion before anything is logged. The photo and the name never leave your device for this, not even to Apple's Private Cloud Compute. <strong>By default they are also never uploaded to CloudKit</strong> — they leave your phone only inside your standard iCloud <strong>device backup</strong>, through the app container (the same way other app files are), unless you turn Fernlet off in your device's iCloud Backup settings. Note that the app's own "Include local data in iOS backup" toggle (Section 2) does <strong>not</strong> cover photo files — only that system-level switch removes photos from device backups.</p>
       <p>There is exactly <strong>one exception, and it is off unless you turn it on.</strong> If you switch on "Sealed backup for your photos" in Settings → Privacy &amp; Data, your <strong>own</strong> meal, recipe and gym-progress photos are backed up to <strong>your own iCloud private database</strong>. Each photo is encrypted on your device before it leaves (AES-256-GCM, under a key derived from the same dedicated backup key), so Apple stores only unreadable ciphertext — and it is still never sent to us and never sent to any AI. Photos <strong>friends have shared with you</strong> are never part of that backup.</p>
       <div class="callout"><p>Once that backup has actually stored your photos, Fernlet <strong>locks their encryption key to this device</strong>, so future device backups can no longer open them. The lock protects only backups made <em>after</em> you turn it on — a device backup made <em>before</em> still carries a working copy of the key. The lock is permanent, and from then on the encrypted photo backup is the route by which those photos come back on a new phone. You are told this before you turn the backup on, and there is a separate, clearly-warned way to lock them to this device <em>without</em> the backup if you prefer the protection to the recovery.</p></div>
       <p>You may explicitly export an individual photo to your system Photos library with a "Save to Photos" action — that is a one-time export you initiate, not automatic sync. Fernlet does <strong>no face recognition</strong>, and apart from the food-logging reads above, no analysis of your photos.</p>

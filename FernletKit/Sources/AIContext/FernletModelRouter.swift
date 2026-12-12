@@ -63,7 +63,7 @@ public enum AIRouteFailureReason: String, Sendable, Equatable {
 /// The routing brain inside ``FernletAIGate``: it walks the tier's ``AICapabilityTier/escalationLadder``
 /// (budget/intent gate first, then cheapest reachable rung) and hands back an ``AIRouteResolution``.
 /// Escalation is downward only; the router never promotes a task to a destination the user did not
-/// enable, and never sends a `light` payload off the device — `finalize` fails closed on that pin
+/// enable, and never sends a `light` payload or a `picture` off the device — `finalize` fails closed on that pin
 /// even in release builds.
 ///
 /// Pure and settings-driven: it takes the *effective* `AIStatus` (already overlaid with the local
@@ -154,12 +154,12 @@ public struct FernletModelRouter: Sendable {
         return finalize(next, tier: tier)
     }
 
-    /// Enforces the sensitive-work pin at the type boundary: a `light` task can never resolve to a
-    /// destination that leaves the device. This is the HARD rule (journal, memory stay on-device)
+    /// Enforces the on-device pin at the type boundary: a `light` or `picture` task can never resolve to
+    /// a destination that leaves the device. This is the HARD rule (journal, memory and photos stay here)
     /// expressed as an assertion so it survives future ladder edits, not a comment.
     private func finalize(_ destination: AIDestination, tier: AICapabilityTier) -> AIRouteResolution {
         if !tier.allowsOffDeviceEscalation {
-            assert(!destination.leavesDevice, "light-tier (sensitive) work must never leave the device: \(destination)")
+            assert(!destination.leavesDevice, "\(tier.rawValue)-tier work must never leave the device: \(destination)")
             if destination.leavesDevice {
                 // Fail closed even in release builds where the assert is compiled out.
                 return .deterministicFallback(.deviceIncapable)

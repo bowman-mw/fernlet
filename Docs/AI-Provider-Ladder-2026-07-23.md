@@ -382,7 +382,9 @@ public struct WorkoutProgramDesignPayload: AIContextPayload {
 
 Deliberately excluded: `injuryNotes` free text (the structured contraindications carry the
 constraint without shipping the user's prose off-device), period bridge signals (spec §17 forbids
-it, and the wall makes it unnameable in `AIProviders` anyway), body weight, and photos.
+it, and the wall makes it unnameable in `AIProviders` anyway), body weight, and photos. (Since
+2026-12-12 one photo does reach a model: the meal photo a person asks about, on the device only, under
+the `picture` tier below.)
 
 ### 5.3 Enum safety
 
@@ -605,8 +607,11 @@ needs:
    `OpenAICompatibleLanguageModel` custom-endpoint adapter (real `LanguageModelExecutor` conformance,
    not a shim), settings UI, keychain storage, the **BYOK spend guard** (per-day/per-destination caps
    + confirm-before-call + wifi-only, §3.2), and the custom-endpoint host/ATS requirements (§6.1).
-4. **iOS 27 on-device** — adopt the larger multimodal model for the `standard` tier; revisit meal
-   photo analysis, which currently routes through Vision/Core ML.
+4. **iOS 27 on-device** — adopt the larger multimodal model for the `standard` tier. Meal photos:
+   **built 2026-12-12** (owner). Where the on-device model takes pictures, `FoundationMealPhotoReader`
+   reads the one photo the person asks about, under a tier of its own: `AICapabilityTier.picture`,
+   ladder `[.onDeviceFoundationModels]`, `allowsOffDeviceEscalation` false. A PCC or BYOK rung added
+   later can't reach it. Vision stays the reader on iOS 26 and whenever the model gives no answer.
 
 The on-device recipe (F1(a)) + micronutrient (F2) increment ships **standalone, before any of the
 above** — see the canonical order. F6/F7 are **deferred (D-C)** and are not in the active build order.

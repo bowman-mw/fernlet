@@ -3533,6 +3533,11 @@ struct MealSheet: View {
     // Camera / library-fallback plumbing now lives in the shared `PhotoCaptureControl` (#11 piece 4),
     // which both the primary Capture button and the "try again" retry use.
     @State private var isIdentifyingPhoto = false
+    /// The photo read in flight, so Cancel or taking the photo off stops it and its late answer is dropped.
+    @State private var photoRead: Task<Void, Never>?
+    /// With a photo on the sheet, the field asks "What do you call it?" (``MealPhotoNameSection``): this
+    /// iPhone's model can read pictures. Asked once as the sheet opens, never while typing.
+    @State private var asksMealName = false
     // Unified Capture auto-routing (Food Capture mockup §2b–2e).
     /// Calm "analyzing…" state shown while the router runs barcode → label → meal detection.
     @State private var isAnalyzingCapture = false
@@ -3588,6 +3593,9 @@ struct MealSheet: View {
             store.markLaunchScreenDismissed()
             store.ensureBundledFoodItemsSeeded()
             applySeed()
+            #if canImport(UIKit)
+            asksMealName = store.readsMealPhotosOnDevice
+            #endif
             usualsLean = dateKey == nil ? store.mealUsualsContext() : nil
             usuals = store.mealUsualsBoard(preferred: usualsLean?.preferredNames ?? [])
         }
@@ -3638,6 +3646,10 @@ struct MealSheet: View {
     private func applySeed() {
         // DEBUG screenshot run (`bb-free`): `FERNLET_UI_TEST_BB_SCENARIO=free` opens with the tag on.
         if UITestSupport.bodybuildingScenario == "free" { isFreeMeal = true }
+        #if canImport(UIKit)
+        // DEBUG screenshot run: `FERNLET_UI_TEST_MEAL_PHOTO` opens with a photo on the sheet.
+        if mealPhoto == nil, let picture = UITestSupport.mealPhotoPicture { mealPhoto = picture }
+        #endif
         guard let seed, description.isEmpty else { return }
         description = seed.description
         if mealType == nil, let type = seed.mealType { mealType = type }
@@ -3828,7 +3840,26 @@ struct MealSheet: View {
     }
 
     /// The pre-log review sheet for a low-confidence or partially-matched resolution.
-    private func reviewSheet(_ context: MealReviewContext) -> some View {
+    @ViewBuilder private func reviewSheet(_ context: MealReviewContext) -> some View {
+        #if canImport(UIKit)
+        if let draft = context.photoDraft {
+            MealPhotoReviewSheet(
+                draft: draft, photo: context.photo, catalog: store.foodCatalog,
+                onSaveCustomIngredient: { store.saveCustomIngredient($0) },
+                onConfirm: { confirmReviewedMeals([$0], confirmedRecipes: [], context: context) },
+                onDiscard: { reviewContext = nil }
+            )
+            .fernletSheet()
+        } else {
+            typedReviewSheet(context)
+        }
+        #else
+        typedReviewSheet(context)
+        #endif
+    }
+
+    /// "Check this meal" for a resolution of typed words (or of a photo's, read by Vision alone).
+    private func typedReviewSheet(_ context: MealReviewContext) -> some View {
         MealReviewSheet(
             resolution: context.resolution,
             store: store,
@@ -3979,26 +4010,7 @@ struct MealSheet: View {
                 // meal-type dropdown (FOOD-08: directly after the field), then the three small
                 // helpers. Save stays pinned; the title lives in the template header.
                 VStack(alignment: .leading, spacing: 18) {
-                    photoAndIdentifySection
-
-                    // World look (owner, 2026-12-02): the five meal cells lead, in place of the dropdown.
-                    if look != nil {
-                        MealTypeSection(selection: $mealType, inferred: inferredMealType)
-                    }
-
-                    FoodSheetField("What did you eat?") {
-                        VStack(alignment: .leading, spacing: 8) {
-                            HStack(alignment: .top, spacing: 10) {
-                                descriptionField
-                                captureCameraButton
-                            }
-                            mealCatalogSearchState
-                        }
-                    }
-
-                    if look == nil {
-                        FoodMealTypeDropdown(selection: $mealType, inferred: inferredMealType)
-                    }
+                    descriptionAndMealType
                     if needsMealTypePick {
                         mealTypePickPrompt
                     }
@@ -4015,7 +4027,7 @@ struct MealSheet: View {
 
                     usualsSection
 
-                    noticeSection
+                    if !namesPhoto { noticeSection }
                 }
                 .padding(.horizontal, 18)
                 .padding(.top, 6)
@@ -4057,15 +4069,86 @@ struct MealSheet: View {
             onDone: photoFailureDoneAction
         ) {
             abandonedResolve = isResolvingMeal
+            #if canImport(UIKit)
+            stopPhotoRead()
+            #endif
             dismiss()
         }
+        #if canImport(UIKit)
+        // The photo was taken off or another one took its place: a read of the old one has nothing to say.
+        .onChange(of: mealPhoto) {
+            stopPhotoRead()
+            if asksMealName { notice = nil }
+        }
+        #endif
+    }
+
+    /// The sheet's field and its meal type. Without a photo the meal cells lead and the field asks "What did
+    /// you eat?"; with one, where this iPhone's model reads pictures, the field moves up under the photo and
+    /// asks for the meal's name (owner, 2026-12-12).
+    @ViewBuilder private var descriptionAndMealType: some View {
+        if namesPhoto {
+            photoNameSection
+            mealTypeCells
+        } else {
+            photoAndIdentifySection
+            // World look (owner, 2026-12-02): the five meal cells lead, in place of the dropdown.
+            mealTypeCells
+            FoodSheetField("What did you eat?") {
+                VStack(alignment: .leading, spacing: 8) {
+                    fieldWithCamera
+                    mealCatalogSearchState
+                }
+            }
+        }
+        if look == nil {
+            FoodMealTypeDropdown(selection: $mealType, inferred: inferredMealType)
+        }
+    }
+
+    /// The five meal cells, in the World look only.
+    @ViewBuilder private var mealTypeCells: some View {
+        if look != nil {
+            MealTypeSection(selection: $mealType, inferred: inferredMealType)
+        }
+    }
+
+    private var fieldWithCamera: some View {
+        HStack(alignment: .top, spacing: 10) {
+            descriptionField
+            captureCameraButton
+        }
+    }
+
+    /// Whether the field is asking what the photo's meal is called.
+    private var namesPhoto: Bool {
+        #if canImport(UIKit)
+        return asksMealName && mealPhoto != nil
+        #else
+        return false
+        #endif
+    }
+
+    /// The field's question, drawn above it and spoken as its name.
+    private var fieldQuestion: LocalizedStringKey {
+        namesPhoto ? "What do you call it?" : "What did you eat?"
     }
 
     /// Whether Save (or a Return press) has something to log: the same condition the save bar's
     /// disabled state uses, so Return can never save a form the pill would refuse.
     private var canSaveTypedMeal: Bool {
         !description.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && !isResolvingMeal && !needsMealTypePick
-            && !byHandAlcoholIsIncomplete
+            && !byHandAlcoholIsIncomplete && !isReadingNamedPhoto
+    }
+
+    /// A read of a named photo is under way: Save waits, so one meal can't be logged twice, once from its
+    /// name and once from its picture.
+    private var isReadingNamedPhoto: Bool {
+        #if canImport(UIKit)
+        return namesPhoto && isIdentifyingPhoto
+        #else
+        return false
+        #endif
     }
 
     /// A strength without a size (or the other way round) in the open By hand section: Save waits,
@@ -4077,18 +4160,24 @@ struct MealSheet: View {
     /// The description field: a one-line log is the common case, so Return saves instead of inserting a
     /// line break; the field still grows to four lines for a longer description.
     private var descriptionField: some View {
-        SheetGrowingTextField(text: $description, placeholder: "scrambled eggs and toast") {
+        SheetGrowingTextField(text: $description, placeholder: namesPhoto ? "beef stew" : "scrambled eggs and toast") {
+            // Naming a photo, Return only puts the keyboard away: the next step is "Identify from photo", and
+            // logging the bare words there would skip the read the name was typed for.
+            guard !namesPhoto else {
+                lowerKeyboard()
+                return
+            }
             guard canSaveTypedMeal else { return }
             saveTapped()
         }
         // The caption above can't name this field (`namesControl` would also swallow the results
         // list beside it), so VoiceOver read the example placeholder as the field's name — easy to
         // mistake for text already typed. The field says what it is for instead.
-        .accessibilityLabel("What did you eat?")
+        .accessibilityLabel(fieldQuestion)
         .accessibilityIdentifier("mealComposer.search")
         // Voice Control: the field has no label of its own and its placeholder is an example, so it
         // is named by the question drawn above it.
-        .accessibilityInputLabels([Text("What did you eat?"), Text("Search")])
+        .accessibilityInputLabels([Text(fieldQuestion), Text("Search")])
     }
 
     /// Transient search content between the field and the meal-type dropdown (`b3-meal`): the matches
@@ -4239,7 +4328,7 @@ struct MealSheet: View {
         recipePick = MealFieldPick(text: description, value: pick)
         // One pick at a time: the amount below is this one's.
         catalogPick = nil
-        showPickedAmount()
+        lowerKeyboard()
         pickQuestion = store.howMuchQuestion(for: pick.recipe)
         pickChoice = ChosenAmount(quantity: pick.servings, unit: .servings)
         catalogResults.clear()
@@ -4250,7 +4339,7 @@ struct MealSheet: View {
     private func selectCatalogFood(_ foodItem: FoodItem, amount: ChosenAmount? = nil) {
         let drawn = FoodNames.shown(foodItem)
         recipePick = nil
-        showPickedAmount()
+        lowerKeyboard()
         pickQuestion = store.howMuchQuestion(for: foodItem)
         pickChoice = amount ?? foodItem.pickedAmount
         description = drawn
@@ -4259,8 +4348,8 @@ struct MealSheet: View {
         catalogResults.clear()
     }
 
-    /// Lowers the keyboard, so the picked row's amount is on screen beside Save.
-    private func showPickedAmount() {
+    /// Lowers the keyboard, so a picked row's amount is on screen beside Save, or Identify after a name.
+    private func lowerKeyboard() {
         UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
     }
 
@@ -4317,6 +4406,19 @@ struct MealSheet: View {
                 .buttonStyle(ActionPillButtonStyle(.secondary))
                 .disabled(isIdentifyingPhoto || needsMealTypePick)
             }
+        }
+        #endif
+    }
+
+    /// The photo with "What do you call it?" under it (``MealPhotoNameSection``).
+    @ViewBuilder private var photoNameSection: some View {
+        #if canImport(UIKit)
+        if let photo = mealPhoto {
+            MealPhotoNameSection(
+                isReading: isIdentifyingPhoto, isWaiting: needsMealTypePick || isResolvingMeal, notice: notice,
+                onIdentify: { readNamedPhoto(photo) },
+                photo: { mealPhotoPreview(photo) }, field: { fieldWithCamera }, matches: { mealCatalogSearchState }
+            )
         }
         #endif
     }
@@ -4625,6 +4727,8 @@ struct MealSheet: View {
         let id = UUID()
         let resolution: MealResolution
         #if canImport(UIKit)
+        /// The foods read from a named photo, checked with ticks; nil for every other review.
+        var photoDraft: MealPhotoDraft?
         var photo: UIImage?
         /// Sealed-ready bytes from a library pick, carried so the review-confirm attach uses the byte
         /// path too. `nil` on the camera path (which has only `photo`).
@@ -4690,8 +4794,9 @@ struct MealSheet: View {
         let capturedPhotoData = mealPhotoData
         isIdentifyingPhoto = true
         notice = nil
-        Task {
+        photoRead = Task {
             let outcome = await MealPhotoRecognizer().identify(photo: photo, type: filingMealType, host: store)
+            guard !Task.isCancelled else { return }
             isIdentifyingPhoto = false
             // B15: the guess was waited for ("Identifying…"), so its arrival is felt — `done` as the
             // review sheet comes up with it, `caveat` beside the "couldn't quite tell" line.
@@ -4699,16 +4804,60 @@ struct MealSheet: View {
             case .aiOff:
                 break
             case .nothingRecognized:
-                notice = String(localized: "mealComposer.notice.photoNotRecognized",
-                                defaultValue: "Fernlet couldn't quite tell what's in this photo — want to type what you ate instead?",
-                                comment: "Log meal sheet: Identify from photo found no food it could name")
-                FernletFeedback.system.play(.caveat)
+                sayPhotoNotRecognized()
             case .resolved(let described, let resolution):
                 description = described
                 reviewContext = MealReviewContext(resolution: resolution, photo: photo, photoData: capturedPhotoData)
                 FernletFeedback.system.play(.done)
             }
         }
+    }
+
+    /// "Identify from photo" where the iPhone's own model reads pictures: one read, with the name in the
+    /// field, that ends on "Check this meal" with a tick beside each food. The typed name is never changed.
+    private func readNamedPhoto(_ photo: UIImage) {
+        guard !isIdentifyingPhoto else { return }
+        let capturedPhotoData = mealPhotoData
+        let request = MealPhotoRequest(
+            photo: photo, typedName: trimmedDescription.isEmpty ? nil : trimmedDescription, mealType: filingMealType,
+            catalog: store.foodCatalog, gate: store.aiGate
+        )
+        isIdentifyingPhoto = true
+        notice = nil
+        lowerKeyboard()
+        photoRead = Task {
+            let outcome = await MealPhotoRecognizer(reader: store.mealPhotoReader).readMeal(request, host: store)
+            guard !Task.isCancelled else { return }
+            isIdentifyingPhoto = false
+            switch outcome {
+            case .stopped, .aiOff:
+                break
+            case .nothingRecognized:
+                sayPhotoNotRecognized()
+            case .read(let draft):
+                let unread = MealResolution(meals: [], createdRecipes: [], confidence: .low, isFallback: false)
+                reviewContext = MealReviewContext(resolution: unread, photoDraft: draft, photo: photo, photoData: capturedPhotoData)
+                FernletFeedback.system.play(.done)
+            case .matched(let resolution):
+                reviewContext = MealReviewContext(resolution: resolution, photo: photo, photoData: capturedPhotoData)
+                FernletFeedback.system.play(.done)
+            }
+        }
+    }
+
+    /// Stops a photo read in flight: its answer, if one still comes, opens nothing.
+    private func stopPhotoRead() {
+        photoRead?.cancel()
+        photoRead = nil
+        isIdentifyingPhoto = false
+    }
+
+    /// The gentle line for a photo with no food Fernlet could name.
+    private func sayPhotoNotRecognized() {
+        notice = String(localized: "mealComposer.notice.photoNotRecognized",
+                        defaultValue: "Fernlet couldn't quite tell what's in this photo — want to type what you ate instead?",
+                        comment: "Log meal sheet: Identify from photo found no food it could name")
+        FernletFeedback.system.play(.caveat)
     }
 
     // MARK: - Unified Capture auto-routing (Food Capture mockup §2b–2e)
@@ -5688,6 +5837,25 @@ nonisolated struct MealComponentCorrectionInput: Identifiable {
         )
         return MealComponentCorrectionInput(snapshot: snapshot, exactBaseMacros: exactBase)
     }
+
+    /// An input in grams for a food a photo named (``MealPhotoBinder``), or nil when the food cannot be
+    /// weighed. Its base is 100 g, not the amount itself: 5 g of lettuce rounds to no macros at all, and
+    /// an amount raised from there would have stayed at none.
+    static func weighed(_ grams: Double, of foodItem: FoodItem, bindScore: Int?) -> MealComponentCorrectionInput? {
+        let gram = RecipeUnit.gram.rawValue
+        let ingredient = RecipeIngredient(foodItemId: foodItem.id, quantity: 100, unit: gram)
+        guard let conversion = ingredient.servingConversion(using: foodItem) else { return nil }
+        let exactBase = foodItem.hasFractionalMacros ? foodItem.exactMacros.scaled(by: conversion.servingScale) : nil
+        let snapshot = MealComponentSnapshot(
+            foodItemId: foodItem.id, name: foodItem.name, quantity: 100, unit: gram,
+            macros: conversion.scaledMacros(for: foodItem),
+            micronutrients: conversion.scaledMicronutrients(for: foodItem),
+            bindScore: bindScore, foodGroup: PlainFoodGroupMap.group(for: foodItem)
+        )
+        var input = MealComponentCorrectionInput(snapshot: snapshot, exactBaseMacros: exactBase)
+        input.quantity = grams
+        return input
+    }
 }
 
 /// The "Adjust meal" sheet behind every meal row's Adjust action (and the post-log toast's —
@@ -6133,7 +6301,7 @@ private struct MealCorrectionItemsEditor: View {
 /// correction memory, whose key is what the user searched — a caller that does not learn from picks
 /// ignores it.) The query never runs in `body` — the `.task(id:)` keystroke cancellation is what
 /// keeps stale results out.
-private struct MealItemSearchField: View {
+struct MealItemSearchField: View {
     var catalog: FoodCatalog
     /// The field's placeholder (authored copy).
     var prompt: LocalizedStringKey
@@ -6525,10 +6693,7 @@ struct MealReviewSheet: View {
     @State private var isLogging = false
     /// Every recipe the resolution offers, with the person's choices; empty when it offers none.
     @State private var recipeOffers: [MealReviewRecipeOffer]
-    /// Whether the rough estimate's full sentence shows under the one-line note (the pixel ⓘ).
-    @State private var showsFullNote = false
     @Environment(\.fernletFramedLook) private var look
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     init(
         resolution: MealResolution,
@@ -6558,11 +6723,11 @@ struct MealReviewSheet: View {
         VStack(spacing: 0) {
             // b3-meal-review draft 2: Discard top left (it's the way back), the title inside the
             // sheet, then Fernlet's note on one line.
-            SheetHeader(title: Text("Check this meal")) { discardButton }
+            SheetHeader(title: Text("Check this meal")) { MealReviewDiscardButton(action: onDiscard) }
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
                     noteLine
-                    unmatchedItemsCard
+                    if !unmatchedItems.isEmpty { MealUnmatchedItemsCard(items: unmatchedItems) }
                     tiedRecipesCard
                     unweighedLinesCard
                     ForEach($meals) { $meal in
@@ -6590,68 +6755,15 @@ struct MealReviewSheet: View {
         .keyboardDoneToolbar()
     }
 
-    /// Discard, in the header's leading slot (Cancel's place): leaves the log sheet open with the
-    /// original text so the person can adjust and retry. Escape presses it too.
-    private var discardButton: some View {
-        Button("Discard", action: onDiscard)
-            .buttonStyle(.plain)
-            .font(look == nil ? .fernlet(.label) : FernletFramedFont.sheetControl)
-            .foregroundStyle(look?.dim ?? Color.slate)
-            .fernletTapTarget()
-            .keyboardShortcut(.cancelAction)
-            .accessibilityIdentifier("mealReview.discard")
-    }
-
     /// Fernlet's note in one line (draft 2, "the subheader needs work"): for a rough estimate the gold
     /// tag and "Check the items before logging.", with a pixel ⓘ that shows the full sentence;
     /// otherwise the sentence itself, which is short.
     @ViewBuilder private var noteLine: some View {
         if confidence == .low {
-            // The tag stacks above the line at the largest sizes, so neither breaks mid-word.
-            let layout = dynamicTypeSize.isAccessibilitySize
-                ? AnyLayout(VStackLayout(alignment: .leading, spacing: 6)) : AnyLayout(HStackLayout(spacing: 8))
-            VStack(alignment: .leading, spacing: 8) {
-                layout {
-                    FernletTag("Rough estimate", fill: Self.estimateGold)
-                        .fixedSize()
-                    HStack(alignment: .center, spacing: 8) {
-                        Text("Check the items before logging.")
-                            .font(look == nil ? .fernlet(.bubble) : FernletFramedFont.note)
-                            .foregroundStyle(look?.dim ?? Color.slate)
-                            .fixedSize(horizontal: false, vertical: true)
-                            // One line while it fits: the line takes its width before the spacer.
-                            .layoutPriority(1)
-                        infoButton
-                        Spacer(minLength: 0)
-                    }
-                }
-                if showsFullNote { fullNote }
-            }
+            MealEstimateNote(message: reviewMessage)
         } else {
-            fullNote
+            MealReviewMessage(message: reviewMessage)
         }
-    }
-
-    /// The kit's gold tag fill (`.ptag.gold`); its word stays dark ink in both modes.
-    private static let estimateGold = WorldPalette.rgb(0xF2D58A)
-
-    private var fullNote: some View {
-        Text(reviewMessage)
-            .font(look == nil ? .fernlet(.bubble) : FernletFramedFont.body)
-            .foregroundStyle(look?.dim ?? Color.slate)
-            .fernletWrappingText()
-    }
-
-    /// The pixel ⓘ: shows or hides the full sentence under the line.
-    private var infoButton: some View {
-        Button { withAnimation(FernletMotion.ui) { showsFullNote.toggle() } } label: {
-            WorldSpriteView(sprite: FoodSprites.info, scale: 2)
-                .frame(width: 44, height: 44)
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel("About this estimate")
-        .accessibilityValue(showsFullNote ? Text(reviewMessage) : Text(verbatim: ""))
     }
 
     /// One reviewed meal: its name, the meal-type dropdown, then its macros or matched items.
@@ -6732,33 +6844,6 @@ struct MealReviewSheet: View {
         }
     }
 
-    /// Names the words nothing was found for, as chips, above the meal being reviewed. Nothing is
-    /// guessed on the user's behalf: the meal logs without them unless the user adds the nutrition
-    /// themselves below (or backs out and rewords).
-    @ViewBuilder private var unmatchedItemsCard: some View {
-        if !unmatchedItems.isEmpty {
-            let shape = RoundedRectangle(cornerRadius: 10)
-            VStack(alignment: .leading, spacing: 8) {
-                SectionLabel("Couldn't find")
-                FlowLayout(spacing: 8) {
-                    ForEach(unmatchedItems, id: \.self) { item in
-                        FernletTag(text: Text(verbatim: item), fill: Self.estimateGold)
-                    }
-                }
-                Text("These words weren't matched to a food, so they aren't counted below. Check the matched items or adjust the numbers before logging.")
-                    .font(look == nil ? .fernlet(.bodySmall) : FernletFramedFont.note)
-                    .foregroundStyle(look?.text ?? Color.slate)
-                    .fernletWrappingText()
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(14)
-            // The "Couldn't find" card (kept from today): the warning notice's paper in an ink frame.
-            .background(look?.warn ?? Color.goldenrod.opacity(0.10), in: shape)
-            .overlay { if let look { shape.strokeBorder(look.ink, lineWidth: FernletFramedLook.frameWidth) } }
-            .accessibilityIdentifier("mealReview.unmatchedItems")
-        }
-    }
-
     /// Says which saved recipe was taken when more than one fit what was typed (review finding F15):
     /// the most recently edited one, named, so the person can discard and pick the other from the
     /// recipe book. In the same warning card as "Couldn't find".
@@ -6791,7 +6876,7 @@ struct MealReviewSheet: View {
             VStack(alignment: .leading, spacing: 8) {
                 SectionLabel("Couldn't weigh")
                 ForEach(unweighedRecipeLines, id: \.self) { line in
-                    FernletTag(text: Text(verbatim: line), fill: Self.estimateGold)
+                    FernletTag(text: Text(verbatim: line), fill: MealEstimateNote.gold)
                 }
                 Text("Fernlet can't weigh these lines of your recipe, so they aren't counted below. Change them in the recipe, or adjust the numbers before logging.")
                     .font(look == nil ? .fernlet(.bodySmall) : FernletFramedFont.note)

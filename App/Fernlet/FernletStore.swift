@@ -512,6 +512,13 @@ final class FernletStore {
     /// AI-facing by the S3 grep-wall. Injectable so a test can simulate an incapable device: the setter
     /// is internal for that, and nothing in the app assigns it.
     @ObservationIgnored lazy var aiCapabilityProvider: AIDeviceCapabilityProviding = FernletAIComposition.defaultCapabilityProvider()
+    /// Names the foods in the one photo Log meal hands it, on this device only. The store passes no photo
+    /// to it and holds none for it. Injectable so a test can hand in a stand-in.
+    @ObservationIgnored lazy var mealPhotoReader: any MealPhotoReading = FernletAIComposition.defaultMealPhotoReader()
+    /// Whether Log meal asks "What do you call it?" beside a photo: AI features are on and this iPhone's
+    /// model can read a picture, however many of today's uses are left. Asks the system, so a sheet reads
+    /// it once as it opens, never from a `body`.
+    var readsMealPhotosOnDevice: Bool { settings.aiStatus != .off && mealPhotoReader.canReadPhotos }
     /// The routing gate every AI call site funnels through — the capability-capped `FernletModelRouter`
     /// plus the device-local quota store plus the *current* stored AI intent. Rebuilt on each read so a
     /// mid-session AI toggle is always reflected, and so the effective status is derived from the live
