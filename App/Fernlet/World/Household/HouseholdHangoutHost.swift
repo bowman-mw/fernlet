@@ -11,6 +11,7 @@
 // The sheets (Start a household, Add to Maple Street, While they decide) and the asker's prompts are
 // ``HouseholdJoinSheets``'; this adds the asked phone's side. Nothing here reads the session.
 
+import FernletHousehold
 import FernletSocial
 import SwiftUI
 
@@ -56,7 +57,7 @@ struct HouseholdHangoutHost: ViewModifier {
             }
             .fullScreenCover(item: Binding(get: { joinedShown }, set: { _ in })) { joined in
                 HouseholdJoinedDialog(householdName: joined.name, residents: store.householdResidentFaces(),
-                                      you: store.householdOwnFace, onOpen: openHousehold, onLater: { actions.dismissJoined() })
+                                      you: store.householdOwnFace, onChoose: putInChoice, onOpen: openHousehold, onLater: { actions.dismissJoined() })
                     .presentationBackground(.clear)
             }
             .householdJoinPrompt(Binding(get: { inAnotherShown }, set: { if $0 == nil { endInAnother() } })) { _, _ in
@@ -122,6 +123,15 @@ struct HouseholdHangoutHost: ViewModifier {
     /// "You're in Cedar House" was read: the ask is closed here; nothing is sent.
     private func endInAnother() {
         Task { _ = await actions.answerAsk(false, false) }
+    }
+
+    /// Choose what to put in: the dialog closes and the sheet opens. Nil with nothing to put in.
+    private var putInChoice: (() -> Void)? {
+        guard !household.recipeActions.listing().putIn.isEmpty else { return nil }
+        return {
+            actions.dismissJoined()
+            sheet = .putIn(afterJoining: true)
+        }
     }
 
     /// Open Maple Street: the dialog closes and the household's page opens.

@@ -22,7 +22,7 @@ extension FernletStore {
     /// `plannedMeals` entry AND the legacy `plannedRecipeIDs` id in parallel. The slotless
     /// two-argument `planRecipe(_:date:)` facade remains for legacy callers.
     func planRecipe(_ recipeID: UUID, mealType: MealType?, date: String) {
-        diary.planRecipe(recipeID, mealType: mealType, date: date)
+        diary.planRecipe(recipeID, mealType: mealType, date: date, householdRecipeName: householdNameForPlan(recipeID))
     }
 
     // MARK: - By-hand macro log (FOOD-24)

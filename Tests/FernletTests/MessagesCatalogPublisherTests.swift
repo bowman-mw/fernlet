@@ -18,10 +18,10 @@ struct MessagesCatalogPublisherTests {
     /// A recipe the exchange validator refuses is left out; every shareable one still publishes.
     @Test func oneUnshareableRecipeDoesNotEmptyTheCatalog() throws {
         let store = makeTestStore()
-        store.recipes = [
+        store.setBookForTesting(recipes: [
             Self.recipe(named: "Party cookies", servings: 36),
             Self.recipe(named: "Weeknight soup", servings: 4)
-        ]
+        ])
         let directory = Self.uniqueCatalogDirectory()
 
         #expect(FernletMessagesCatalogPublisher(directory: directory).publish(from: store),

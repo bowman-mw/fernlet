@@ -663,7 +663,7 @@ struct FoodSearchHistoryStoreTests {
         let alpha = FoodSearchHistoryRankingTests.food("Granola Alpha Flakes", source: .manual)
         let bravo = FoodSearchHistoryRankingTests.food("Granola Bravo Flakes", source: .manual)
         let bundle = makeTestStoreWithRepositories()
-        bundle.store.diary.foodItems = [alpha, bravo]
+        bundle.store.setBookForTesting(foodItems: [alpha, bravo])
         #expect(bundle.store.foodCatalog.results(for: "granola", limit: 2, context: .userTyped).first?.id == alpha.id,
                 "precondition: cold, the alphabetical tie-break wins")
         bundle.store.diary.appendMeal(Self.meal(binding: bravo), date: bundle.store.todayKey)

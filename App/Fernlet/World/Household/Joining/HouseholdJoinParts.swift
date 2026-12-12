@@ -213,24 +213,41 @@ struct HouseholdJoinLine: View {
 
 /// A sheet's body (`.sheet`): the content scrolling under the sheet's header, and the footer at the bottom of the
 /// sheet while everything fits, after the content once it does not (the AX3 drawings), never over it.
+///
+/// With `pinsFooter`, for a list that may be long, the buttons stay at the bottom while the list scrolls; at the
+/// accessibility sizes they scroll with it, so they never take the screen.
 struct HouseholdJoinSheetBody<Content: View, Footer: View>: View {
+    var pinsFooter = false
     @ViewBuilder let content: () -> Content
     @ViewBuilder let footer: () -> Footer
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    private var isPinned: Bool { pinsFooter && !dynamicTypeSize.isAccessibilitySize }
 
     var body: some View {
         GeometryReader { proxy in
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
                     content()
-                    Spacer(minLength: 8)
-                    VStack(alignment: .leading, spacing: 12) { footer() }
+                    if !isPinned {
+                        Spacer(minLength: 8)
+                        VStack(alignment: .leading, spacing: 12) { footer() }
+                    }
                 }
                 .padding(.horizontal, 18)
                 .padding(.top, 6)
                 .padding(.bottom, 20)
-                .frame(minHeight: proxy.size.height, alignment: .top)
+                .frame(minHeight: isPinned ? nil : proxy.size.height, alignment: .top)
             }
             .scrollBounceBehavior(.basedOnSize)
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                if isPinned {
+                    VStack(alignment: .leading, spacing: 12) { footer() }
+                        .padding(.horizontal, 18)
+                        .padding(.vertical, 12)
+                        .background(WorldPalette.paper)
+                }
+            }
         }
     }
 }

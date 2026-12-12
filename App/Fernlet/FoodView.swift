@@ -1,3 +1,4 @@
+import FernletHousehold
 import ProximityKit
 import SwiftUI
 import AIContext
@@ -115,6 +116,8 @@ struct FoodView: View {
         }
         .onChange(of: store.recipes.map(\.id)) { pruneDeadRecipeRoutes() }
         .onChange(of: store.savedRecipes.map(\.id)) { pruneDeadRecipeRoutes() }
+        .onChange(of: store.household.recipes.fromOthers.map(\.recipeID)) { pruneDeadRecipeRoutes() }
+        .onChange(of: store.household.recipes.held?.id) { pruneDeadRecipeRoutes() }
     }
 
     /// Resolves a ``FoodRoute`` pushed from the Food root to its page.
@@ -133,7 +136,7 @@ struct FoodView: View {
             // Resolved live, so an edit made from the detail shows at once. After a delete the page
             // keeps its last definition until `pruneDeadRecipeRoutes` has popped it (see
             // `LastKnownRecipePage`) instead of sliding away blank.
-            LastKnownRecipePage(live: (isSaved ? store.savedRecipes : store.recipes).first(where: { $0.id == id })) {
+            LastKnownRecipePage(live: store.recipeOnScreen(id, isSaved: isSaved)) {
                 recipeDetail(for: $0, isSaved: isSaved)
             }
             #else
@@ -145,10 +148,12 @@ struct FoodView: View {
     /// Pops a recent recipe's detail whose recipe was deleted (from its own editor sheet, or by a
     /// sync) — the view-destination link this replaced vanished with the recipe and popped the page.
     private func pruneDeadRecipeRoutes() {
+        // What the household shared is as alive as the person's own (step 2d).
+        let shared = store.household.recipes.withAPage
         let kept = FoodRoute.pruned(
             path,
-            manualIDs: Set(store.recipes.map(\.id)),
-            savedIDs: Set(store.savedRecipes.map(\.id))
+            manualIDs: Set(store.recipes.map(\.id)).union(shared),
+            savedIDs: Set(store.savedRecipes.map(\.id)).union(shared)
         )
         guard kept.count != path.count else { return }
         path = kept
@@ -191,7 +196,8 @@ struct FoodView: View {
     /// tap on Wednesday; holding it chooses the amount. Renders ONLY on days with a plan: no empty state, no nagging.
     @ViewBuilder private var plannedTodaySection: some View {
         let items = plannedTodayItems
-        if !items.isEmpty {
+        let elsewhere = store.plannedElsewhere(on: store.todayKey)
+        if !items.isEmpty || !elsewhere.isEmpty {
             VStack(alignment: .leading, spacing: 8) {
                 SectionLabel("Planned today")
                 FernletCard {
@@ -199,6 +205,10 @@ struct FoodView: View {
                         ForEach(Array(items.enumerated()), id: \.element.id) { index, item in
                             if index > 0 { FernletDottedRule().padding(.vertical, 6) }
                             plannedTodayRow(item)
+                        }
+                        ForEach(Array(elsewhere.enumerated()), id: \.element.id) { index, dinner in
+                            if index > 0 || !items.isEmpty { FernletDottedRule().padding(.vertical, 6) }
+                            HouseholdPlannedElsewhereRow(dinner: dinner, device: store.household.model.thisWord).padding(.vertical, 6)
                         }
                     }
                 }
@@ -256,7 +266,9 @@ struct FoodView: View {
             if let saved = store.savedRecipes.first(where: { $0.id == entry.recipeID }) {
                 return PlannedTodayItem(entry: entry, recipe: saved, isSaved: true)
             }
-            return nil
+            // One the household shared (step 2d).
+            guard store.household.recipes.isOn, let shared = store.recipeOnScreen(entry.recipeID, isSaved: false) else { return nil }
+            return PlannedTodayItem(entry: entry, recipe: shared, isSaved: shared.isWebImport)
         }
     }
 
@@ -417,7 +429,7 @@ struct FoodView: View {
                 // the book's size. A tap pushes the recipe's page; a hold raises the hold card.
                 FoodRecipeTileRow(
                     items: recentRecipeTileItems,
-                    loadPhoto: { store.recipePhotoData(for: $0) },
+                    loadPhoto: { await store.recipePhotoOnScreen($0) },
                     onOpen: { recipe, isSaved in path.append(.recipeDetail(id: recipe.id, isSaved: isSaved)) },
                     store: store,
                     onLog: { recipe, isSaved, mealType, amount in
@@ -433,6 +445,7 @@ struct FoodView: View {
     /// totals, a web recipe's from its import (none when its page carried none).
     private var recentRecipeTileItems: [FoodRecipeTileRow.Item] {
         let foods = RecipeTileModel.foodIndex(store.foodItems)
+        if store.household.recipes.isOn { return newestRecipeTileItems(foods: foods) }
         return recentRecipePreviews.prefix(3).map { preview in
             switch preview {
             case .local(let recipe):
@@ -443,6 +456,21 @@ struct FoodView: View {
                 let model = RecipeTileModel.recipe(recipe, kind: .web, perServing: perServing, foods: foods)
                 return FoodRecipeTileRow.Item(recipe: recipe, isSaved: true, model: model)
             }
+        }
+    }
+
+    /// In a household (step 2d): the three newest of everyone's, each with its tag.
+    private func newestRecipeTileItems(foods: [UUID: FoodItem]) -> [FoodRecipeTileRow.Item] {
+        let board = store.household.recipes
+        return board.listing.newest.compactMap { newest in
+            guard let recipe = store.recipeOnScreen(newest.id, isSaved: false) else { return nil }
+            let supplied = RecipeTileModel.foodIndex(board.shown[newest.id]?.content.foods ?? [])
+            var model = RecipeTileModel.recipe(recipe, kind: recipe.isWebImport ? .web : .yours,
+                                               perServing: recipe.webImport.map(\.macros) ?? recipePerServing(recipe),
+                                               foods: foods.merging(supplied) { own, _ in own })
+            model.tag = board.tileTag(newest.id)
+            model.photoVersion = board.photoVersion(newest.id)
+            return FoodRecipeTileRow.Item(recipe: recipe, isSaved: store.isSavedKind(recipe), model: model)
         }
     }
 
@@ -472,7 +500,11 @@ struct FoodView: View {
                 }
                 return store.logRecipe(current, mealType: mealType, date: day, amount: amount)
             },
-            onMealsLogged: onMealsLogged
+            onMealsLogged: onMealsLogged,
+            onOpenLinked: { id in
+                guard let linked = store.recipeOnScreen(id, isSaved: false) else { return }
+                path.append(.recipeDetail(id: id, isSaved: store.isSavedKind(linked)))
+            }
         )
     }
     #endif
@@ -541,6 +573,11 @@ struct FoodView: View {
             }
             #if canImport(UIKit)
             // The finished cook's meal reaches the toast from `onDismiss`, once the cover is gone.
+            // Taken out of the household while it is cooked here, its foods stay until the cover has gone.
+            .onChange(of: cookingResume?.id) { before, now in
+                if let before { store.household.letGoOfRecipe(before) }
+                if let now { store.household.holdRecipe(now) }
+            }
             .fullScreenCover(item: $cookingResume, onDismiss: { cookedMeal.release(to: onMealsLogged) }) { target in
                 CookingModeView(
                     store: store,
@@ -1342,6 +1379,13 @@ struct SavedRecipeNotesSheet: View {
     /// (2026-08-21 template, artboard 2b) — the tap still only raises the confirmation.
     private var deleteButton: some View {
         Button(role: .destructive) {
+            if let household = store.householdDeletion(of: recipe, perform: {
+                store.deleteSavedRecipe(recipe)
+                dismiss()
+            }) {
+                pendingDestructiveAction = household
+                return
+            }
             pendingDestructiveAction = DestructiveConfirmation(
                 title: "Delete \u{201C}\(recipe.name)\u{201D}?",
                 message: "The saved recipe, its notes and any photo of it are removed from this device. Meals you already logged from it stay in your diary. Fernlet can't undo this.",
@@ -1595,6 +1639,22 @@ struct RecipeSheet: View {
     /// a recipe of its sequence is saved, so its "Stop here?" is the one question. Nil for every
     /// other editor, whose Cancel asks before it discards as before.
     private var onCancelRequested: (() -> Void)?
+    /// What the editor holds when it makes the person's own version of somebody else's recipe (household step 2d).
+    private var version: HouseholdVersionDraft?
+    /// The switch Share with Maple Street, under the name. Nothing goes up until the save.
+    @State private var householdSwitch = HouseholdEditorSwitch()
+    /// "Take Turkey chili out of Maple Street?", asked when the switch of a shared recipe is turned off.
+    @State private var asksToTakeOut = false
+
+    init(
+        store: FernletStore,
+        version: HouseholdVersionDraft,
+        onSaved: ((String) -> Void)? = nil
+    ) {
+        self.init(store: store, pasted: version.seed, onSaved: onSaved)
+        self.version = version
+        self.offersLogAndSave = false
+    }
 
     init(
         store: FernletStore,
@@ -1624,10 +1684,10 @@ struct RecipeSheet: View {
         _makesUnit = State(initialValue: openingMakes?.unit ?? RecipeUnit.cup.rawValue)
         _proposedMakes = State(initialValue: pasted?.makesIsProposed == true ? openingMakes : nil)
         if let recipe {
-            let recipeFoods = store.foodCatalog.items(forRecipe: recipe)
+            let recipeFoods = store.foods(of: recipe)
             let loadedParts = RecipePartsDraft.parts(for: recipe, foodItems: recipeFoods)
             // A multipart recipe opens into its parts; its flat lists stay empty (the parts hold every row).
-            let loadedIngredients = loadedParts.isEmpty ? Self.inputs(for: recipe, foodItems: recipeFoods) : []
+            let loadedIngredients = loadedParts.isEmpty ? store.editorRows(for: recipe, foods: recipeFoods) : []
             let loadedSteps = loadedParts.isEmpty ? (recipe.steps ?? []) : []
             // The notes field shows a stored default note in the person's language; the save hands the
             // stored English back while the field is left as drawn (``StoredFoodNote``).
@@ -1695,8 +1755,14 @@ struct RecipeSheet: View {
         originalDraft != RecipeDraftSnapshot(
             name: name, servings: servings, notes: notes, ingredients: ingredients, steps: steps,
             parts: partsDraft.parts, makes: draftMakes
-        )
+        ) || switchWasMoved
     }
+
+    /// What the household's switch says: where the person put it, else where it stands now.
+    private var sharesIt: Bool { householdSwitch.isOn(for: editingRecipe?.id, on: store.household.recipes) }
+
+    /// Whether the person moved the switch of the recipe being edited from where it stands (step 2d).
+    private var switchWasMoved: Bool { editingRecipe.map { householdSwitch.change(of: $0.id, on: store.household.recipes) != nil } ?? false }
 
     /// Recipes as building blocks: the optional "Makes" amount, and, on a recipe others use, the
     /// "Used in" note (owner picks P02a, P05a).
@@ -1761,7 +1827,7 @@ struct RecipeSheet: View {
                     // (the name field) drew under the header and could not be tapped (2026-10-01).
                     // A pushed scanner page keeps its own back chevron, as in `MealSheet`.
                     // A host that confirms a cancel itself is asked instead of the discard prompt.
-                    .fernletDraftGuard(isDirty: isDirty && onCancelRequested == nil, title: Text(editorTitle),
+                    .fernletDraftGuard(isDirty: isDirty && onCancelRequested == nil, title: editorTitle,
                                        subtitle: sequenceNote) {
                         if let onCancelRequested { onCancelRequested() } else { dismiss() }
                     }
@@ -1778,14 +1844,10 @@ struct RecipeSheet: View {
                 VStack(alignment: .leading, spacing: 22) {
                     // Pushed pages title themselves in the nav bar (see `.navigationTitle` below);
                     // the sheet presentation titles itself in the draft guard's pinned header.
-                    if let pastedReadNote {
+                    if let pastedReadNote, version == nil {
                         pastedReadNoteView(pastedReadNote)
                     }
-                    SheetField("Recipe name") {
-                        TextField("black bean bowls", text: $name, prompt: .fieldPrompt("black bean bowls"))
-                            .submitLabel(.done)
-                            .sheetTextInput()
-                    }
+                    nameFields
 
                     SheetField("Notes") {
                         SheetTextEditor(text: $notes, placeholder: "prep notes, substitutions, storage", minHeight: 82)
@@ -1856,11 +1918,58 @@ struct RecipeSheet: View {
         }
     }
 
+    /// The name, with whose recipe it is a version of above it and the household's switch under it.
+    @ViewBuilder private var nameFields: some View {
+        if let version {
+            HouseholdRecipeChip(face: store.household.recipes.looks[version.source.addedBy.member],
+                                text: Text(verbatim: HouseholdRecipeWording.from(version.source)))
+        }
+        SheetField("Recipe name") {
+            TextField("black bean bowls", text: $name, prompt: .fieldPrompt("black bean bowls"))
+                .submitLabel(.done)
+                .sheetTextInput()
+        }
+        householdFields
+    }
+
+    /// Right under the name, in a household (step 2d): the switch, and where a page's lines were read from. Editing a recipe
+    /// that is shared already shows the same row, and turning it off asks.
+    @ViewBuilder private var householdFields: some View {
+        let board = store.household.recipes
+        if board.isOn {
+            let standing = editingRecipe.map { board.standing($0.id) } ?? HouseholdOwnRecipeStanding()
+            HouseholdShareRow(household: board.household,
+                              line: HouseholdRecipeWording.switchLine(standing, isOn: sharesIt,
+                                                                      isAVersion: version != nil || standing.versionOf != nil,
+                                                                      household: board.household, device: board.device),
+                              isOn: Binding(get: { sharesIt }, set: { isOn in
+                                  if !isOn, standing.isShared { asksToTakeOut = true } else { householdSwitch.moved = isOn }
+                              }))
+                .householdTakeOutPrompt($asksToTakeOut, recipe: name.isEmpty ? editingRecipe?.name ?? name : name, household: board.household,
+                                        isUsedByAnother: editingRecipe.map { store.sharedRecipeUses($0.id) } ?? false) { householdSwitch.moved = false }
+        }
+        if version?.isReadFromAPage == true {
+            HouseholdNoticeCard(sprite: WorldSprites.globe, title: Text(HouseholdRecipeCopy.readFromPage))
+        }
+    }
+
+    /// What the original's lines were, for what each row of a version says under its name.
+    private var keptOriginal: HouseholdKeptOriginal? {
+        version?.link.kept ?? editingRecipe.flatMap { store.householdRecipes?.link(ofBook: $0.id)?.kept }
+    }
+
+    /// Puts what the switch says into effect once the recipe is saved, when the person moved it.
+    private func shareAsSwitched(_ id: UUID) {
+        guard let isShared = householdSwitch.change(of: id, on: store.household.recipes) else { return }
+        store.household.recipeActions.setShared(id, isShared)
+    }
+
     private var ingredientsSection: some View {
         SheetField("Ingredients") {
             VStack(spacing: 8) {
                 RecipeIngredientRows(ingredients: $ingredients, expandedId: $expandedId, store: store,
                                      onRemove: removeIngredient, pastedRowNotes: pastedRowNotes,
+                                     versionMarks: HouseholdRecipeWording.marks(ingredients, beside: keptOriginal),
                                      recipeSource: .from(store, editing: editingRecipe?.id,
                                                          makeRecipe: { makingRecipeForRow = $0 }))
                 // Stacks at accessibility sizes: side by side, "Add ingredient" / "Scan barcode"
@@ -2022,6 +2131,13 @@ struct RecipeSheet: View {
         if let editingRecipe {
             Button(role: .destructive) {
                 let users = store.recipesUsing(editingRecipe)
+                if let household = store.householdDeletion(of: editingRecipe, perform: {
+                    store.deleteRecipe(editingRecipe)
+                    dismiss()
+                }) {
+                    pendingDestructiveAction = household
+                    return
+                }
                 pendingDestructiveAction = DestructiveConfirmation(
                     title: "Delete \u{201C}\(editingRecipe.name)\u{201D}?",
                     message: users.isEmpty
@@ -2051,7 +2167,10 @@ struct RecipeSheet: View {
 
     /// The editor's own title, used in the nav bar when pushed and in the draft-guard's pinned
     /// `SheetHeader` when presented as a sheet. `LocalizedStringKey` so both call sites localize.
-    private var editorTitle: LocalizedStringKey { editingRecipe == nil ? "New recipe" : "Edit recipe" }
+    private var editorTitle: Text {
+        if version != nil { return Text(HouseholdRecipeCopy.yourVersion) }
+        return editingRecipe == nil ? Text("New recipe") : Text("Edit recipe")
+    }
 
     /// Leaves the editor after a save/delete: pops all the way back to the host's landing screen when
     /// one asked for that (`onSaved`), otherwise the plain dismiss (sheet close, or one pop).
@@ -2073,29 +2192,68 @@ struct RecipeSheet: View {
         }
         if let editingRecipe {
             SheetSaveBar(disabled: block != nil) {
-                let savedNotes = StoredFoodNote.savedRecipeNotes(editing: notes, stored: editingRecipe.notes)
-                if partsDraft.isMultipart {
-                    store.updateRecipe(editingRecipe, name: name, servings: servings, notes: savedNotes, parts: partsDraft.parts)
-                } else {
-                    store.updateRecipe(editingRecipe, name: name, servings: servings, notes: savedNotes,
-                                       ingredients: ingredients, steps: steps)
-                }
-                store.setRecipeMakes(draftMakes, forRecipeID: editingRecipe.id)
+                saveEdits(of: editingRecipe)
                 finishAfterSave(named: name)
             }
+        } else if let version {
+            versionSaveBar(version, canSave: block == nil)
         } else {
             createButtons(canSave: block == nil)
         }
+    }
+
+    /// Saves the edits. What the person left as it was when the editor opened is saved as it is now: their other device may have
+    /// changed it meanwhile (``RecipeEditorValues/leaving(_:as:)``).
+    private func saveEdits(of recipe: RecipeDefinition) {
+        let savedNotes = StoredFoodNote.savedRecipeNotes(editing: notes, stored: recipe.notes)
+        let id: UUID
+        var makes = draftMakes
+        if partsDraft.isMultipart {
+            id = store.updateRecipe(recipe, name: name, servings: servings, notes: savedNotes, parts: partsDraft.parts)
+        } else {
+            let opened = RecipeEditorValues(name: originalDraft.name, servings: originalDraft.servings, ingredients: originalDraft.ingredients,
+                                            steps: originalDraft.steps, makes: originalDraft.makes)
+            let typed = RecipeEditorValues(name: name, servings: servings, ingredients: ingredients, steps: steps, makes: draftMakes)
+            let values = store.editorValuesNow(of: recipe, opened: opened).map { typed.leaving(opened, as: $0) } ?? typed
+            makes = values.makes
+            id = store.updateRecipe(recipe, name: values.name, servings: values.servings, notes: savedNotes,
+                                    ingredients: values.ingredients, steps: values.steps)
+        }
+        store.setRecipeMakes(makes, forRecipeID: id)
+        shareAsSwitched(id)
     }
 
     /// Creates the recipe from whichever form the editor is in: one list, or parts. Discardable because
     /// "Save recipe" needs only the side effect; "Log & save" logs the recipe it returns.
     @discardableResult private func addDraftRecipe() -> RecipeDefinition {
         let recipe = partsDraft.isMultipart
-            ? store.addRecipe(name: name, servings: servings, notes: notes, parts: partsDraft.parts)
-            : store.addRecipe(name: name, servings: servings, notes: notes, ingredients: ingredients, steps: steps)
+            ? store.addRecipe(name: name, servings: servings, notes: notes, parts: partsDraft.parts, startsShared: startsShared, isTheirWords: version != nil)
+            : store.addRecipe(name: name, servings: servings, notes: notes, ingredients: ingredients, steps: steps, startsShared: startsShared,
+                              isTheirWords: version != nil)
         store.setRecipeMakes(draftMakes, forRecipeID: recipe.id)
         return recipe
+    }
+
+    /// What the switch says, where there is one; else the household's setting decides, as for a recipe made elsewhere.
+    private var startsShared: Bool? { store.household.recipes.isOn ? sharesIt : nil }
+
+    /// A version's one button, under the line that the original stays as it is (step 2d).
+    private func versionSaveBar(_ version: HouseholdVersionDraft, canSave: Bool) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HouseholdJoinNoteText(text: Text(HouseholdRecipeCopy.staysAsItIs(HouseholdRecipeBoard.name(version.source.addedBy))))
+            Button {
+                let recipe = addDraftRecipe()
+                store.household.recipeActions.versionSaved(recipe, version)
+                finishAfterSave(named: name)
+            } label: { Text(HouseholdRecipeCopy.saveMyVersion).frame(maxWidth: .infinity) }
+                .buttonStyle(ActionPillButtonStyle(.primary))
+                .disabled(!canSave)
+                .opacity(canSave ? 1 : 0.55)
+                .accessibilityIdentifier("recipeEditor.saveVersion")
+        }
+        .padding(.horizontal, 18)
+        .padding(.vertical, 12)
+        .background(WorldPalette.paper)
     }
 
     /// Stacks at accessibility sizes — side by side, "Save recipe" / "Log & save" squeezed to the
@@ -2310,10 +2468,6 @@ struct RecipeSheet: View {
         ScannedItemName.prefill(servingSize: result.servingSize)
     }
 
-    private static func inputs(for recipe: RecipeDefinition, foodItems: [FoodItem]) -> [ManualRecipeIngredientInput] {
-        let inputs = RecipeEditorInputs.inputs(for: recipe.ingredients, foodItems: foodItems)
-        return inputs.isEmpty ? [ManualRecipeIngredientInput()] : inputs
-    }
 }
 
 /// The alcohol question a label scan in the recipe editor leaves: the row the label filled and the
@@ -2408,6 +2562,8 @@ struct CollapsedIngredientRow: View {
     /// picked as a saved recipe keeps its food through a recipe-food sync
     /// (`FernletStore.recipeEditorFoods(for:)`). Nil reads `catalog`.
     var boundFoods: ((ManualRecipeIngredientInput) -> [FoodItem])?
+    /// What the row is beside the original's, in a version (household step 2d): "Was kidney beans", "New in yours".
+    var versionMark: String?
 
     /// The (zero or one) food the row is bound to.
     private var boundFoodItems: [FoodItem] {
@@ -2472,6 +2628,12 @@ struct CollapsedIngredientRow: View {
                         .font(FernletFramedFont.rowTitleBold)
                         .foregroundStyle(WorldPalette.bark)
                         .frame(maxWidth: .infinity, alignment: .leading)
+                    if let versionMark {
+                        Text(verbatim: versionMark)
+                            .font(FernletFramedFont.rowDetailBold)
+                            .foregroundStyle(WorldPalette.mossInk)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                     Text(summaryLine)
                         .font(FernletFramedFont.rowDetail)
                         .foregroundStyle(WorldPalette.dim)
@@ -6842,6 +7004,8 @@ struct RecipeDetailView: View {
     /// began, which can be yesterday). Released from the cooking cover's `onDismiss`, so the toast
     /// shows over the page the cover uncovers, not behind the closing cover.
     var onMealsLogged: MealLogReporter = .none
+    /// Opens another recipe of the household in place of, or over, this one (step 2d): the original, or a version.
+    var onOpenLinked: (UUID) -> Void = { _ in }
 
     /// Creates the detail. Mirrors the old memberwise init exactly (same labels, same defaults) —
     /// it exists only because `initialRecipe` is private, which hides the memberwise init.
@@ -6853,9 +7017,11 @@ struct RecipeDetailView: View {
         onLog: @escaping (RecipeDefinition, MealType, LoggedAmount) -> Void,
         onShare: @escaping (RecipeDefinition) -> Void,
         onCookLog: @escaping (RecipeDefinition, MealType, String, LoggedAmount) -> Meal? = { _, _, _, _ in nil },
-        onMealsLogged: MealLogReporter = .none
+        onMealsLogged: MealLogReporter = .none,
+        onOpenLinked: @escaping (UUID) -> Void = { _ in }
     ) {
         self.store = store
+        self.onOpenLinked = onOpenLinked
         self.initialRecipe = recipe
         self.onEdit = onEdit
         self.onSaveFork = onSaveFork
@@ -6869,6 +7035,40 @@ struct RecipeDetailView: View {
     /// presentation, else the recipe the call site pushed. Every read in this view goes through
     /// this, so a successful "Re-import from source" updates the visible page immediately.
     private var recipe: RecipeDefinition { reimportedRecipe ?? initialRecipe }
+
+    /// How this recipe stands in a household (step 2d); nil without one, and the page is then today's. One taken out while
+    /// something is open over this page stays as it was until that is closed, and the page with it.
+    private var household: HouseholdRecipePage? {
+        let board = store.household.recipes
+        return board.page(recipe.id, isOwn: store.allRecipesForNesting.contains { $0.id == recipe.id })
+            ?? (board.held?.id == recipe.id ? heldHousehold : nil)
+    }
+
+    private func openLinked(_ key: HouseholdRecipeKey) { onOpenLinked(store.household.recipes.screenID(key)) }
+
+    /// The editor of the person's own version of somebody else's recipe.
+    @State private var versionDraft: HouseholdVersionDraft?
+    /// "Update Fernlet to change this", at Edit.
+    @State private var asksToUpdate = false
+    /// Who is being reported for this recipe, and whether the question or the note after it is up.
+    @State private var reportSubject: PeerReportSubject?
+    @State private var isReporting = false
+    /// Whether the cooking cover is up, until it has gone: the meal it logged is told after that.
+    @State private var isCookingCovered = false
+    /// ``household`` as it was when something opened over the page.
+    @State private var heldHousehold: HouseholdRecipePage?
+
+    /// Whether something is open over the page that a recipe taken out meanwhile must not take away.
+    private var hasSomethingOpen: Bool {
+        versionDraft != nil || isCookingCovered || isReporting || otherAmount != nil || substitutionTarget != nil
+    }
+
+    /// Keeps the household's recipe on this page while something is open over it.
+    private func holdWhileOpen(_ isOpen: Bool) {
+        guard isOpen else { return store.household.letGoOfRecipe(recipe.id) }
+        heldHousehold = household
+        store.household.holdRecipe(recipe.id)
+    }
 
     /// The refreshed definition after a successful "Re-import from source" — view-local, because
     /// the pushed detail was constructed with a value copy that the store update can't reach.
@@ -6885,6 +7085,8 @@ struct RecipeDetailView: View {
 
     @State private var photo: UIImage?
     @State private var didLoadPhoto = false
+    /// Whether ``photo`` was the household's to give: replaced or taken away there, this page follows.
+    @State private var photoIsHouseholds = false
     /// Calm inline notice when a photo couldn't be sealed to disk (fail-closed save returned false), so
     /// the UI never shows a false success that then vanishes on next open.
     @State private var photoNotice: String?
@@ -6976,7 +7178,11 @@ struct RecipeDetailView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
                 noticeLines
+                if let household, household.isOthers, household.isPaused { HouseholdPausedNotice(household: household.household) }
                 headerCard
+                if let household {
+                    HouseholdRecipePageTop(page: household, recipeID: recipe.id, actions: store.household.recipeActions, open: openLinked)
+                }
                 macrosCard
                 ingredientsCard
                 if CookingModeAvailability.canCook(recipe) { cookButton }
@@ -6985,11 +7191,22 @@ struct RecipeDetailView: View {
                     onLog: { onLog(recipe, $0, LoggedAmount($1, of: store.amountSubject(of: recipe))) },
                     // Scaled, the dish on the stove is not the size the weight would be divided by.
                     onOther: { otherAmount = .recipe(recipe, initial: $0, asksWeight: !isScaled) },
-                    onShare: { onShare(recipe) }, onEdit: onEdit
+                    onShare: { onShare(recipe) }, onEdit: editOrMakeAVersion, makesAVersion: household?.isOthers == true
                 )
+                if let household {
+                    HouseholdRecipePageMiddle(page: household, recipeID: recipe.id, name: recipe.name,
+                                              isUsedByAnother: store.sharedRecipeUses(recipe.id),
+                                              actions: store.household.recipeActions, open: openLinked)
+                }
                 stepsCard
-                RecipeNotesCard(notes: StoredFoodNote.displayedRecipeNotes(recipe.notes), onSave: saveNotes)
+                if household?.isInTheBook != false {
+                    RecipeNotesCard(notes: StoredFoodNote.displayedRecipeNotes(recipe.notes), onSave: saveNotes,
+                                    footnote: household?.standing?.isShared == true ? Text(HouseholdRecipeCopy.onlyYourNotes) : nil)
+                }
                 sourceCard
+                if let household, household.isOthers, household.tag?.hasLeft != true {
+                    HouseholdRecipeReportLink(page: household) { reportSubject = $0 }
+                }
             }
             .padding(.horizontal, 18)
             .padding(.top, 14)
@@ -7014,8 +7231,21 @@ struct RecipeDetailView: View {
         .task(id: recipe.ingredients.map(\.foodItemId)) {
             await resolveIngredients()
         }
-        .task {
+        .task(id: store.household.recipes.photoVersion(recipe.id)) {
             await loadPhotoIfNeeded()
+        }
+    }
+
+    /// Edit on the person's own recipe, or, where a newer Fernlet saved it, that Fernlet has to be updated first, before
+    /// anything is typed; My version on somebody else's, in the full editor.
+    private func editOrMakeAVersion() {
+        guard let household else { return onEdit() }
+        if household.isOthers {
+            versionDraft = household.entry.flatMap { store.household.recipeActions.versionDraft($0.key) }
+        } else if household.mayEdit {
+            onEdit()
+        } else {
+            asksToUpdate = true
         }
     }
 
@@ -7031,11 +7261,19 @@ struct RecipeDetailView: View {
 
     /// The photo slot beside the name and its yield (`b2-recipe-detail`).
     private var headerCard: some View {
-        RecipePageHeaderCard(name: recipe.name, yieldLine: Text("^[\(recipe.servings) serving](inflect: true)")) {
+        RecipePageHeaderCard(name: recipe.name, yieldLine: Text("^[\(recipe.servings) serving](inflect: true)"), tag: household) {
+            if household?.isInTheBook == false {
+                HouseholdRecipePhotoSlot(photo: photo, icon: RecipeTileModel.icon(for: recipe, foods: resolvedItems))
+            } else {
+                ownPhotoSlot
+            }
+        }
+    }
+
+    private var ownPhotoSlot: some View {
             RecipePhotoSlot(photo: photo, onCamera: { save($0) }, onLibraryData: { saveLibraryData($0) },
                             onLibraryFailed: { photoNotice = Self.photoNotSavedNotice },
                             onDelete: { confirmRemovePhoto() })
-        }
     }
 
     /// Where a web recipe came from, with the explicit refresh (owner decision 2026-08-09): repeat
@@ -7048,7 +7286,7 @@ struct RecipeDetailView: View {
             let presentable = sourceURL.isSafariPresentable
             RecipeSourceCard(url: sourceURL, isReimporting: isReimporting,
                              onOpen: { if presentable { showingSafari = true } },
-                             onReimport: presentable ? { confirmReimportFromSource() } : nil)
+                             onReimport: presentable && household?.isInTheBook != false ? { confirmReimportFromSource() } : nil)
         }
     }
 
@@ -7065,8 +7303,9 @@ struct RecipeDetailView: View {
     private func resolveIngredients() async {
         let ingredientIDs = recipe.ingredients.map(\.foodItemId)
         guard !ingredientIDs.isEmpty else { return }
+        // Somebody else's recipe brings its own foods (step 2d).
         resolvedItems = Dictionary(
-            store.foodCatalog.items(ids: ingredientIDs).map { ($0.id, $0) },
+            store.foods(of: recipe).map { ($0.id, $0) },
             uniquingKeysWith: { first, _ in first }
         )
     }
@@ -7075,11 +7314,22 @@ struct RecipeDetailView: View {
     /// fetch for a share-extension import that stored only the page's image URL.
     private func loadPhotoIfNeeded() async {
         // The photo load keeps its own once-guard — it's a separate cache from the ingredient
-        // resolution and shouldn't re-decode when ingredients change.
-        guard !didLoadPhoto else { return }
+        // resolution and shouldn't re-decode when ingredients change. The household's photo is read again when it
+        // changes there: somebody may have replaced it, or taken it away, while this page is open.
+        let isHouseholds = store.household.recipes.photoVersion(recipe.id) != nil, wasHouseholds = photoIsHouseholds
+        guard !didLoadPhoto || isHouseholds || wasHouseholds else { return }
         didLoadPhoto = true
-        if let data = store.recipePhotoData(for: recipe.id) {
+        photoIsHouseholds = isHouseholds
+        let data = await store.recipePhotoOnScreen(recipe.id)
+        guard !Task.isCancelled else { return }
+        if let data {
             photo = await UIImage(data: data)?.byPreparingForDisplay()
+        } else if household?.isInTheBook == false {
+            // Nothing is ever fetched for a recipe the book doesn't hold: the dish's picture stands in.
+            if !isHouseholds { photo = nil }
+        } else if wasHouseholds || store.household.recipes.resolved(recipe.id)?.photo == HouseholdRecipePhoto.none {
+            // Taken off there, on whichever of the person's devices: not fetched again either.
+            photo = nil
         } else if let fetched = await store.fetchRecipeWebImageIfNeeded(for: recipe) {
             // Lazy web-image path (owner decision 2026-08-09): a share-extension-imported
             // recipe stored only the page's image URL — download it on this first open (the
@@ -7099,6 +7349,18 @@ struct RecipeDetailView: View {
     private func detailPresentations<V: View>(_ content: V) -> some View {
         content
             .destructiveConfirmation($pendingDestructiveAction)
+            .householdUpdatePrompt($asksToUpdate)
+            .peerReportFlow($reportSubject, onReport: { _, reason in
+                if let key = household?.entry?.key { store.household.recipeActions.report(key, reason) }
+            }, onUp: { isReporting = $0 })
+            .onChange(of: showingCookingMode) { _, isUp in if isUp { isCookingCovered = true } }
+            .onChange(of: hasSomethingOpen) { _, isOpen in holdWhileOpen(isOpen) }
+            // A page that went with something open over it (the Food tab tapped again) never said it was closed.
+            .onAppear { if !hasSomethingOpen { holdWhileOpen(false) } }
+            .sheet(item: $versionDraft) { draft in
+                RecipeSheet(store: store, version: draft, onSaved: { _ in versionDraft = nil })
+                    .recipeSheetFrame(anchor: "sheet.recipeVersion")
+            }
             .sheet(isPresented: $showingSafari) {
                 if let sourceURL = recipe.webImport?.sourceURL, sourceURL.isSafariPresentable {
                     SafariView(url: sourceURL)
@@ -7115,7 +7377,10 @@ struct RecipeDetailView: View {
                 )
                 .fernletSheet()
             }
-            .fullScreenCover(isPresented: $showingCookingMode, onDismiss: { cookedMeal.release(to: onMealsLogged) }) {
+            .fullScreenCover(isPresented: $showingCookingMode, onDismiss: {
+                cookedMeal.release(to: onMealsLogged)
+                isCookingCovered = false
+            }) {
                 // Carry the detail page's ephemeral "Cook for N" into cooking mode so mise opens at that
                 // yield instead of re-defaulting to the base (nil → base yield inside CookingModeView).
                 // The completion log routes through onCookLog with the definition on screen at cook
@@ -7254,13 +7519,17 @@ struct RecipeDetailView: View {
     /// affordance for structured (scalable) recipes.
     private func structuredIngredientRow(_ ingredient: RecipeIngredient) -> some View {
         let item = resolvedItems[ingredient.foodItemId]
+        // A household's recipe used here, on a device that can't read it: its name, and where it is (step 2d).
+        let elsewhere = item == nil ? ingredient.householdRecipeName : nil
         return RecipeIngredientRow(
-            name: RecipeIngredientLine.displayName(item.map { FoodNames.shown($0) }),
+            name: elsewhere ?? RecipeIngredientLine.displayName(item.map { FoodNames.shown($0) }),
             amount: ingredient.amountText,
             artName: item?.name,
             // A household amount read from the curated typical-size table stays marked as an
             // estimate after the editor closes (F4b fix round 1, finding s2-L-F4b-DT-2).
-            note: RecipeSizeEstimate.note(for: ingredient, of: item)
+            // In a decoy there is no household to speak of: the name, and nothing else.
+            note: (store.duressSessionActive ? nil : elsewhere).map { _ in AnyView(HouseholdElsewhereNote(isInHousehold: store.household.recipes.isOn, device: store.household.model.thisWord)) }
+                ?? RecipeSizeEstimate.note(for: ingredient, of: item)
         ) {
             // Swap targets the STORED base ingredient (matched by id), not the scaled display copy — a
             // fork is built from saved quantities. Structured recipes only.
@@ -7433,6 +7702,11 @@ struct RecipeDetailView: View {
     }
 
     private func confirmRemovePhoto() {
+        if let line = store.household.recipes.photoDeletion(recipe.id) {
+            pendingDestructiveAction = DestructiveConfirmation(title: "Delete this photo?", verbatimMessage: line, confirmLabel: "Delete",
+                                                               auditEvent: "recipe.photo.deleteConfirmed", perform: { remove() })
+            return
+        }
         pendingDestructiveAction = DestructiveConfirmation(
             title: "Delete this photo?",
             message: "This removes your photo of this recipe from your device. Fernlet can't undo this.",
@@ -7784,10 +8058,20 @@ struct RecipeBookSheet: View {
     @State private var heldTile: RecipeTileHold?
     /// The recipe a tile's tap (or the hold card's Open recipe) pushed.
     @State private var openedRecipe: RecipeBookOpenTarget?
+    /// Whose recipes show, in a household (step 2d): the filter panel's Added by, for this visit only.
+    @State private var addedBy: RecipeBookAddedBy = .anyone
+    /// The recipes that came in without the editor and started shared, whose line this visit shows.
+    @State private var arrivals: [HouseholdCameIn] = []
+
+    /// The household's recipes as the screens read them; empty without one, and the book is then today's.
+    private var board: HouseholdRecipeBoard { store.household.recipes }
 
     @ViewBuilder
     var body: some View {
-        bookBody.onAppear { partsNotePending = store.showsRecipePartsMigratedNote }
+        bookBody.onAppear {
+            partsNotePending = store.showsRecipePartsMigratedNote
+            noteArrivals()
+        }
     }
 
     @ViewBuilder private var bookBody: some View {
@@ -7836,17 +8120,18 @@ struct RecipeBookSheet: View {
                     partsNotePending = false
                 }
             }
+            HouseholdBookNotices(store: store, arrivals: $arrivals)
             createAndPlannerButtons
             // Game-feel item 5 (draft 3): today's top plus a filter button, then tiles. An empty
             // book shows the dotted shelf instead, with no search or filter until there is
             // something to find.
             let catalog = bookCatalog
-            if catalog.isEmpty && searchQuery.isEmpty {
+            if catalog.isEmpty && searchQuery.isEmpty && board.listing.unreadable.isEmpty {
                 RecipeBookEmptyShelf { isCreatingRecipe = true }
             } else {
                 searchRow
                 if bookFilter.isFiltered {
-                    RecipeBookFilterLine(filter: bookFilter) { setBookFilter(.standard) }
+                    RecipeBookFilterLine(filter: bookFilter, people: board.authors, inHousehold: board.isOn) { setBookFilter(.standard) }
                 }
                 bookGroups(catalog)
             }
@@ -7944,7 +8229,10 @@ struct RecipeBookSheet: View {
     /// same update but driving nothing but text.
     private func finishCreation(named recipeName: String) {
         isCreatingRecipe = false
-        createdNotice = String(localized: "recipeBook.notice.added", defaultValue: "\u{201C}\(recipeName)\u{201D} added to your recipes.",
+        // One that started shared says so in a card of its own, with the way back (step 2d).
+        let arrived = arrivals.count
+        noteArrivals()
+        createdNotice = arrivals.count > arrived ? nil : String(localized: "recipeBook.notice.added", defaultValue: "\u{201C}\(recipeName)\u{201D} added to your recipes.",
                                comment: "Recipe book: a recipe was just created or imported. The argument is its name, in quotation marks.")
         // "Log & save": the meal toast's sentence (with its Undo) is the one spoken.
         guard !createdRecipeWasLogged else {
@@ -7958,6 +8246,17 @@ struct RecipeBookSheet: View {
         // which the line itself carries.
         Task { @MainActor in await TaskConfirmation.recipeAdded.announceAfterSheetCloses() }
     }
+
+    /// Takes up the recipes that came in without the editor since the book was last open and started shared: their line stays
+    /// for this visit, with Keep it just mine, and is read once it was up. One that started just the person's needs none.
+    private func noteArrivals() {
+        let new = board.listing.cameIn.filter { recipe in !arrivals.contains { $0.id == recipe.id } }
+        for recipe in new { store.household.recipeActions.arrivalWasRead(recipe.id) }
+        arrivals = Array((new.filter(\.isShared) + arrivals).prefix(Self.maxArrivals))
+    }
+
+    /// The most "added" lines at once; the others are in the book with their tag.
+    private static let maxArrivals = 3
 
     /// Closes the book only when it is a sheet. Pushed inside the Food stack there is nothing to
     /// close — the editor sheet presents OVER the book, which is the whole point of pushing it.
@@ -8013,14 +8312,34 @@ struct RecipeBookSheet: View {
         }
         ForEach(groups) { group in
             if let kind = group.kind {
-                RecipeBookGroupSign(kind: kind, count: group.entries.count, isFolded: isFolded(kind),
+                RecipeBookGroupSign(title: kind.titleText(inHousehold: board.isOn), count: group.entries.count, isFolded: isFolded(kind),
                                     onToggle: searchQuery.isEmpty ? { toggleFold(kind) } : nil)
+            } else if let copies = group.copyGroup, board.listing.copyGroups.indices.contains(copies) {
+                let name = HouseholdCopyGroups.name(board.listing.copyGroups[copies])
+                RecipeBookGroupSign(title: Text(HouseholdRecipeCopy.fromHousehold(name)), count: group.entries.count, isFolded: foldsCopies,
+                                    onToggle: searchQuery.isEmpty ? { toggleCopies() } : nil)
             }
-            if group.kind.map(isFolded) != true {
+            if !(group.kind.map(isFolded) ?? (group.copyGroup != nil && foldsCopies)) {
                 RecipeTileGrid {
                     ForEach(group.entries) { entry in bookTile(entry, catalog: catalog) }
+                    if Self.isAmongRecipes(group) { unreadableTiles }
                 }
             }
+        }
+        if !groups.contains(where: Self.isAmongRecipes), !board.unreadable(under: bookFilter, query: searchQuery).isEmpty {
+            RecipeTileGrid { unreadableTiles }
+        }
+    }
+
+    /// Whether `group` is everyone's recipes, or the one flat grid.
+    nonisolated private static func isAmongRecipes(_ group: RecipeBookGroup) -> Bool {
+        group.copyGroup == nil && (group.kind == nil || group.kind == .yours)
+    }
+
+    /// "Update Fernlet to see this", once for each recipe a newer Fernlet saved (step 2d).
+    private var unreadableTiles: some View {
+        ForEach(Array(board.unreadable(under: bookFilter, query: searchQuery).enumerated()), id: \.offset) { _, person in
+            HouseholdUnreadableTile(tag: board.tileTag(person))
         }
     }
 
@@ -8042,13 +8361,16 @@ struct RecipeBookSheet: View {
     /// card; VoiceOver's actions log and share in place.
     private func recipeTile(_ recipe: RecipeDefinition, entry: RecipeBookEntry, foods: [UUID: FoodItem]) -> some View {
         let isSaved = entry.kind == .web
-        let model = RecipeTileModel.recipe(recipe, kind: entry.kind, perServing: perServingMacros(recipe)?.macros, foods: foods)
+        var model = RecipeTileModel.recipe(recipe, kind: entry.kind, perServing: perServingMacros(recipe)?.macros, foods: foods)
+        model.name = entry.name
+        model.tag = board.tileTag(recipe.id)
+        model.photoVersion = board.photoVersion(recipe.id)
         let hold = RecipeTileHold(id: entry.id, model: model, item: .recipe(recipe, isSaved: isSaved))
         return RecipeTile(
             model: model,
-            loadPhoto: { store.recipePhotoData(for: recipe.id) },
+            loadPhoto: { await store.recipePhotoOnScreen(recipe.id) },
             isHeld: heldTile?.id == entry.id,
-            onOpen: { openedRecipe = RecipeBookOpenTarget(id: recipe.id, isSaved: isSaved) },
+            onOpen: { openedRecipe = openTarget(recipe.id, isSaved: isSaved) },
             onHold: { showHoldCard(hold) },
             onLog: { mealType in
                 logRecipe(recipe, mealType: mealType, isSaved: isSaved)
@@ -8079,8 +8401,13 @@ struct RecipeBookSheet: View {
         case (.share, .recipe(let recipe, _)):
             recipeShareDraft = store.recipeShareDraft(for: recipe)
         case (.open, .recipe(let recipe, let isSaved)):
-            openedRecipe = RecipeBookOpenTarget(id: recipe.id, isSaved: isSaved)
+            openedRecipe = openTarget(recipe.id, isSaved: isSaved)
         }
+    }
+
+    /// What a tile opens, with whether only the household has it.
+    private func openTarget(_ id: UUID, isSaved: Bool) -> RecipeBookOpenTarget {
+        RecipeBookOpenTarget(id: id, isSaved: isSaved, isHouseholds: board.shown[id]?.place == .household)
     }
 
     /// A recipe's per-serving macros: a web import's own figures (nil when its page carried none),
@@ -8118,8 +8445,14 @@ struct RecipeBookSheet: View {
                 }
                 return store.logRecipe(current, mealType: mealType, date: day, amount: amount)
             },
-            onMealsLogged: loggedInBook
+            onMealsLogged: loggedInBook,
+            // The other recipe takes this one's place on the same page: Back is the book either way.
+            onOpenLinked: { id in
+                guard let linked = store.recipeOnScreen(id, isSaved: false) else { return }
+                openedRecipe = openTarget(id, isSaved: store.isSavedKind(linked))
+            }
         )
+        .id(recipe.id)
     }
     #endif
 
@@ -8152,9 +8485,11 @@ struct RecipeBookSheet: View {
     /// The page a tile pushed, resolved live so an edit shows at once (``LastKnownRecipePage``).
     @ViewBuilder private func openedRecipePage(_ target: RecipeBookOpenTarget) -> some View {
         #if canImport(UIKit)
-        LastKnownRecipePage(live: (target.isSaved ? store.savedRecipes : store.recipes).first { $0.id == target.id }) {
+        let live = store.recipeOnScreen(target.id, isSaved: target.isSaved)
+        LastKnownRecipePage(live: live) {
             recipeDetail(for: $0, isSaved: target.isSaved)
         }
+        .onChange(of: target.closes(isThere: live != nil, on: board)) { _, closes in if closes { openedRecipe = nil } }
         #else
         EmptyView()
         #endif
@@ -8175,23 +8510,25 @@ struct RecipeBookSheet: View {
     /// The book's three stores as entries, read once per drawing.
     private var bookCatalog: RecipeBookCatalog {
         RecipeBookCatalog(recipes: store.recipes, savedRecipes: store.savedRecipes,
-                          products: store.webImportedFoodItems, foodItems: store.foodItems)
+                          products: store.webImportedFoodItems, foodItems: store.foodItems, household: board)
     }
 
     /// The remembered Show and Sort.
     private var bookFilter: RecipeBookFilter {
-        RecipeBookFilter(show: bookShow, sort: bookSort)
+        RecipeBookFilter(show: bookShow, sort: bookSort, addedBy: addedBy.keeping(board.authors))
     }
 
     private func setBookFilter(_ filter: RecipeBookFilter) {
         bookShow = filter.show
         bookSort = filter.sort
+        addedBy = filter.addedBy
     }
 
     /// The panel under the filter button, its counts following the search.
     private var filterPanel: some View {
         RecipeBookFilterPanel(filter: bookFilter,
-                              counts: RecipeBookFilter.counts(of: bookCatalog.entries, query: searchQuery)) { setBookFilter($0) }
+                              counts: RecipeBookFilter.counts(of: bookCatalog.entries, query: searchQuery),
+                              people: board.authors, inHousehold: board.isOn) { setBookFilter($0) }
     }
 
     /// Whether `kind`'s group is folded away (never while searching: results keep every group open).
@@ -8202,7 +8539,15 @@ struct RecipeBookSheet: View {
     private func toggleFold(_ kind: RecipeBookKind) {
         var kinds = RecipeBookFilter.foldedKinds(from: foldedGroupsStored)
         if kinds.remove(kind) == nil { kinds.insert(kind) }
-        foldedGroupsStored = RecipeBookFilter.storedFoldedKinds(kinds)
+        foldedGroupsStored = RecipeBookFilter.storedFolds(kinds, copies: RecipeBookFilter.foldsCopies(foldedGroupsStored))
+    }
+
+    /// Whether the copies kept from a household are folded away (never while searching).
+    private var foldsCopies: Bool { searchQuery.isEmpty && RecipeBookFilter.foldsCopies(foldedGroupsStored) }
+
+    private func toggleCopies() {
+        foldedGroupsStored = RecipeBookFilter.storedFolds(RecipeBookFilter.foldedKinds(from: foldedGroupsStored),
+                                                          copies: !RecipeBookFilter.foldsCopies(foldedGroupsStored))
     }
 }
 

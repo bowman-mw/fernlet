@@ -1,4 +1,5 @@
 import FernletDomainModel
+import FernletHousehold
 import FernletUI
 import SwiftUI
 import UIKit
@@ -12,6 +13,8 @@ import UIKit
 struct RecipePageHeaderCard<PhotoSlot: View>: View {
     let name: String
     let yieldLine: Text
+    /// Whose it is, in a household (step 2d); nil draws today's card.
+    var tag: HouseholdRecipePage?
     @ViewBuilder let photoSlot: () -> PhotoSlot
     @Environment(\.fernletFramedLook) private var look
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -32,6 +35,10 @@ struct RecipePageHeaderCard<PhotoSlot: View>: View {
                     yieldLine
                         .font(FernletFramedFont.bodyBold)
                         .foregroundStyle(look?.dim ?? Color.slate)
+                    if let tag, let line = tag.tagLine {
+                        HouseholdRecipeChip(face: tag.tagLook, text: Text(line)).padding(.top, 2)
+                            .accessibilityIdentifier("recipe.household.tag")
+                    }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
@@ -185,20 +192,38 @@ struct RecipePageActions: View {
     let onOther: (ChosenAmount) -> Void
     let onShare: () -> Void
     let onEdit: () -> Void
+    /// Whether the third button is My version: the recipe is somebody else's in a household (step 2d).
+    var makesAVersion = false
 
     /// What a button gives back by dropping its icon: the 18-pt sprite and the 7-pt gap.
     static let iconWidth: CGFloat = 25
 
     var body: some View {
-        EqualColumnsOrStackLayout(spacing: 8, shrinkableWidth: Self.iconWidth) {
-            RecipeLogMenu(subject: subject, title: Text("Log it"), spokenLabel: Text("Log this recipe"), size: .regular,
-                          showsPlus: true, fillsWidth: true, identifier: "recipeDetail.log", onLog: onLog, onOther: onOther)
-            Button(action: onShare) { label(Text("Share"), sprite: WorldSprites.share) }
-                .accessibilityIdentifier("recipeDetail.share")
-            Button(action: onEdit) { label(Text("Edit"), sprite: WorldSprites.pen) }
-                .accessibilityIdentifier("recipeDetail.edit")
+        Group {
+            if makesAVersion {
+                // "My version" is longer than a third of a phone: each button gets what its words need.
+                RecipeActionsByNeedLayout(spacing: 8, iconWidth: Self.iconWidth) {
+                    logAndShare
+                    Button(action: onEdit) { Text(HouseholdRecipeCopy.myVersion).fixedSize().frame(maxWidth: .infinity) }
+                        .layoutValue(key: RecipeActionsByNeedLayout.HasIcon.self, value: false)
+                        .accessibilityIdentifier("recipeDetail.myVersion")
+                }
+            } else {
+                EqualColumnsOrStackLayout(spacing: 8, shrinkableWidth: Self.iconWidth) {
+                    logAndShare
+                    Button(action: onEdit) { label(Text("Edit"), sprite: WorldSprites.pen) }
+                        .accessibilityIdentifier("recipeDetail.edit")
+                }
+            }
         }
         .buttonStyle(ActionPillButtonStyle(.secondary))
+    }
+
+    @ViewBuilder private var logAndShare: some View {
+        RecipeLogMenu(subject: subject, title: Text("Log it"), spokenLabel: Text("Log this recipe"), size: .regular,
+                      showsPlus: true, fillsWidth: true, identifier: "recipeDetail.log", onLog: onLog, onOther: onOther)
+        Button(action: onShare) { label(Text("Share"), sprite: WorldSprites.share) }
+            .accessibilityIdentifier("recipeDetail.share")
     }
 
     private func label(_ title: Text, sprite: WorldSprite) -> some View {
@@ -207,6 +232,56 @@ struct RecipePageActions: View {
             title.fixedSize()
         }
         .frame(maxWidth: .infinity)
+    }
+}
+
+/// Buttons beside each other, each as wide as its words need and an equal part of what is left; one under another where
+/// their words don't fit. A button may drop its icon (``RecipeDroppableIcon``) unless it says it has none.
+struct RecipeActionsByNeedLayout: Layout {
+    /// Whether a button has an icon it can drop.
+    struct HasIcon: LayoutValueKey {
+        static let defaultValue = true
+    }
+
+    var spacing: CGFloat
+    var iconWidth: CGFloat
+
+    /// Each button's width in `width`, or nil when they stack.
+    private func widths(in width: CGFloat?, subviews: Subviews) -> [CGFloat]? {
+        guard let width, !subviews.isEmpty else { return nil }
+        let needs = subviews.map { $0.sizeThatFits(.unspecified).width - ($0[HasIcon.self] ? iconWidth : 0) }
+        let free = width - spacing * CGFloat(subviews.count - 1) - needs.reduce(0, +)
+        return free < 0 ? nil : needs.map { $0 + free / CGFloat(subviews.count) }
+    }
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let gaps = spacing * CGFloat(max(subviews.count - 1, 0))
+        guard let width = proposal.width else {
+            let ideals = subviews.map { $0.sizeThatFits(.unspecified) }
+            return CGSize(width: ideals.map(\.width).reduce(gaps, +), height: ideals.map(\.height).max() ?? 0)
+        }
+        guard let widths = widths(in: width, subviews: subviews) else {
+            let heights = subviews.map { $0.sizeThatFits(ProposedViewSize(width: width, height: nil)).height }
+            return CGSize(width: width, height: heights.reduce(gaps, +))
+        }
+        let heights = zip(subviews, widths).map { $0.sizeThatFits(ProposedViewSize(width: $1, height: nil)).height }
+        return CGSize(width: width, height: heights.max() ?? 0)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        var origin = bounds.origin
+        guard let widths = widths(in: bounds.width, subviews: subviews) else {
+            for subview in subviews {
+                let height = subview.sizeThatFits(ProposedViewSize(width: bounds.width, height: nil)).height
+                subview.place(at: origin, anchor: .topLeading, proposal: ProposedViewSize(width: bounds.width, height: height))
+                origin.y += height + spacing
+            }
+            return
+        }
+        for (subview, width) in zip(subviews, widths) {
+            subview.place(at: origin, anchor: .topLeading, proposal: ProposedViewSize(width: width, height: bounds.height))
+            origin.x += width + spacing
+        }
     }
 }
 
@@ -285,6 +360,8 @@ struct RecipeNotesCard: View {
     /// The notes as drawn (``StoredFoodNote/displayedRecipeNotes(_:)``).
     let notes: String
     let onSave: (String) -> Void
+    /// A line under the notes: "Only you see your notes." on a recipe shared with a household (step 2d).
+    var footnote: Text?
     @State private var draft: String?
     @Environment(\.fernletFramedLook) private var look
 
@@ -310,6 +387,12 @@ struct RecipeNotesCard: View {
                         .foregroundStyle(look?.text ?? Color.bark)
                         .fixedSize(horizontal: false, vertical: true)
                         .textSelection(.enabled)
+                }
+                if let footnote, draft == nil {
+                    footnote
+                        .font(FernletFramedFont.note)
+                        .foregroundStyle(look?.dim ?? Color.slate)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)

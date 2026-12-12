@@ -189,6 +189,10 @@ nonisolated public final class PersistenceController {
     /// says nothing. Starts clean on every launch and every `reload(with:)`; a refusal that still
     /// stands is reported again by the mirror's next attempt.
     public private(set) var mirrorSyncHealth = MirrorSyncHealth()
+    /// When the mirror last finished bringing iCloud's changes down, in this launch; `nil` before the first
+    /// time, and with sync off. The app's one "an import has finished" (household step 2d: a device that learns
+    /// the person is out waits for one before it makes copies their other device may have made).
+    @ObservationIgnored public private(set) var lastImportFinishedAt: Date?
     /// The device-local, NEVER-synced key/value surface this store keeps its own bookkeeping in —
     /// the ledgers' pending reset boundaries (``StoreLocalDefaults``, tracker §3.6).
     /// `UserDefaults.standard` for the default on-disk store, the one the app runs on; a private
@@ -561,6 +565,7 @@ nonisolated public final class PersistenceController {
         didFailToLoad = false
         bindRemoteChanges(to: newContainer)
         mirrorSyncHealth = MirrorSyncHealth()
+        lastImportFinishedAt = nil
         bindMirrorEvents(to: newContainer)
         do {
             try removePersistentStores(from: oldContainer.persistentStoreCoordinator)
@@ -1124,6 +1129,7 @@ nonisolated public final class PersistenceController {
     func noteMirrorEvent(_ activity: MirrorSyncActivity, error: (any Error)?, at date: Date) {
         var health = mirrorSyncHealth
         let change = health.record(activity, error: error, at: date)
+        if activity == .importing, error == nil { lastImportFinishedAt = max(lastImportFinishedAt ?? date, date) }
         switch change {
         case .healthy:
             return

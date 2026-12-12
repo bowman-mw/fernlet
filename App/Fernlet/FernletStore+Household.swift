@@ -39,6 +39,8 @@ extension FernletStore {
         guard force || household.appliedGate != inputs else { return }
         if inputs.decoy { household.forget() }
         household.appliedGate = inputs
+        publishHouseholdFoods()
+        refreshHouseholdRecipeBoard()
         householdAccountSwitch.set(inputs.accountSwitchIsOn(anotherAccount: household.carrierSaysAnotherAccount))
         guard let runtime = householdRuntime else { return }
         if let reason = inputs.stopReason {
@@ -65,9 +67,26 @@ extension FernletStore {
             if household.model.standing != .needsKeys {
                 household.showNone(device: kind, canMeetPeople: householdCanMeetPeople)
             }
+            // The copies a leaver kept have their group in the book with no household here.
+            refreshHouseholdRecipeBoard()
             return
         }
+        // Read, put, send: what was done here goes up only after a refresh of this opening.
+        runtime.recipes?.cameToFront()
+        runtime.setSync(isOn: StoragePreferencesStore.currentPreferences().iCloudSyncEnabled)
         runtime.refresher.cameToFront()
+    }
+
+    /// After a refresh: the recipes' acts go up and the book is looked at, once this person's own shelf was read
+    /// (never offline); and a person who is out on every device gets their copies.
+    private func householdRecipesAfterRefresh(_ report: HouseholdRefreshReport) {
+        guard let desk = householdRecipes, report.ran else { return }
+        if report.ownShelfWasRead { desk.refreshFinished() } else { desk.householdChanged() }
+        guard report.personIsOut else { return }
+        Task { [weak self] in
+            await desk.settled()
+            await self?.makeHouseholdCopiesIfOut()
+        }
     }
 
     /// Fernlet left the front: what may still go is sent, then the household stops until it is back.
@@ -107,9 +126,17 @@ extension FernletStore {
     /// follows what stops the household now.
     func installHouseholdRuntime(_ runtime: HouseholdRuntime) {
         householdRuntime = runtime
-        runtime.refresher.onRefreshed = { [weak self] _ in
+        runtime.openRecipes(of: self, syncIsOn: StoragePreferencesStore.currentPreferences().iCloudSyncEnabled)
+        runtime.recipes?.onChanged = { [weak self] in
+            self?.refreshHouseholdSnapshot()
+            self?.publishHouseholdFoods()
+            self?.refreshHouseholdRecipeBoard()
+        }
+        runtime.refresher.onRefreshed = { [weak self] report in
             self?.refreshHouseholdSnapshot()
             self?.refreshHouseholdBlocks()
+            self?.householdRecipesAfterRefresh(report)
+            self?.refreshHouseholdRecipeBoard(afterARefresh: report.ran)
         }
         applyHouseholdGate(force: true)
     }
@@ -129,6 +156,7 @@ extension FernletStore {
     /// The person changed something in the household on this device, and it is written down.
     func householdDidEdit() {
         householdRuntime?.refresher.didEdit()
+        householdRecipes?.householdChanged()
         refreshHouseholdSnapshot()
     }
 
@@ -148,6 +176,8 @@ extension FernletStore {
         household.rebuild(from: runtime, local: householdLocalFacts()) { [weak self] health in
             guard let self else { return }
             let anotherAccount = health.waiting == .anotherAccount
+            // The names, the wait and the household's own name come from the model.
+            self.refreshHouseholdRecipeBoard()
             self.householdAccountSwitch.set(self.householdGateInputs.accountSwitchIsOn(anotherAccount: anotherAccount))
         }
     }
@@ -172,6 +202,7 @@ extension FernletStore {
         householdAccountSwitch.set(false)
         guard let runtime = householdRuntime else { return true }
         householdRuntime = nil
+        publishHouseholdFoods()
         return await runtime.stopForWipe(accountSwitch: householdAccountSwitch)
     }
 

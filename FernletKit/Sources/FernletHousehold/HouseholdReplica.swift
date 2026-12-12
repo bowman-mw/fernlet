@@ -142,6 +142,20 @@ public nonisolated struct HouseholdReplica: Sendable {
     /// who is in shows under the same name: the household's copy, where it has one, is the one
     /// that stands.
     var provisional: Set<String> = []
+    /// The last live form of each of this person's own shared things (a recipe, a product, a food) that has
+    /// been removed since, by record name. A removal carries no body, so without this, sharing the thing
+    /// again would lose its photo and its link to the original (plan section 18, "What goes up, and when",
+    /// 5). Kept by each device that held the live row, whichever device removed it.
+    var lastLive: [String: HouseholdLastingRow] = [:]
+    /// Of two live rows of one own recipe that this person's devices both wrote, the one that did not stand, by record name, as
+    /// the last reading met it: what it says may be in no other. Memory only: it is looked at right after the reading.
+    var rowsUnder: [String: HouseholdLastingRow] = [:]
+    /// The names under which last live rows were last written down, with the digest written.
+    var lastLiveSaved: [String: Data] = [:]
+    /// What this person's own shelf held under each name before the reading or the conflict in hand, for the
+    /// names that reading brought: how an unsent edit is told from one the shelf has already had. Not
+    /// written down.
+    var heldOnOwnShelfBefore: [String: Data] = [:]
     /// The names under which rows handed over ahead of their time were last written down.
     var aheadSaved: Set<String> = []
     /// People this person has blocked: taken off this person's own shelf.
@@ -323,9 +337,11 @@ public nonisolated struct HouseholdReplica: Sendable {
 
     /// The rows of one kind a screen may show: there, by someone the roster knows, in a part that is
     /// on, and not removed by anyone who may.
-    public func visibleRows(of kind: HouseholdKnownKind) -> [HouseholdVisibleRow] {
+    ///
+    /// `evenIfOff` gives those this device still holds of a part that is switched off here: what arrived before it was.
+    public func visibleRows(of kind: HouseholdKnownKind, evenIfOff: Bool = false) -> [HouseholdVisibleRow] {
         let wanted = HouseholdRowKind(kind)
-        guard isOn(wanted) else { return [] }
+        guard isOn(wanted) || evenIfOff else { return [] }
         let view = roster.view
         var out: [HouseholdVisibleRow] = []
         for (name, row) in rows where row.header.kind == wanted && row.header.state == .live {
@@ -387,6 +403,7 @@ public nonisolated struct HouseholdReplica: Sendable {
         } else {
             guard rows.count < HouseholdBounds.maxRowsPerPhone else { return false }
         }
+        noteLastLive(name, becoming: row)
         rows[name] = row
         dirtyRows.insert(name)
         return true

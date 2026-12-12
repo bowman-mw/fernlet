@@ -182,6 +182,7 @@ struct CryptographicDomainSeparationTests {
         Domain("Hash.householdKeeperV1", FernletCryptoPurpose.Hash.householdKeeperV1),
         Domain("Hash.householdKeyCommitmentV1", FernletCryptoPurpose.Hash.householdKeyCommitmentV1),
         Domain("Hash.householdDeviceCodeV1", FernletCryptoPurpose.Hash.householdDeviceCodeV1),
+        Domain("Hash.householdRecipeV1", FernletCryptoPurpose.Hash.householdRecipeV1),
     ]
 
     /// Fixed, non-secret material. Deterministic on purpose: a failure here must reproduce.

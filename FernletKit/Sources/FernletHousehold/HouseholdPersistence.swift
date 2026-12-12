@@ -52,8 +52,9 @@ extension HouseholdReplica {
                 flat[HouseholdHoldingKey(shelf: shelf, name: name)] = holding
             }
         }
-        return HouseholdPersistedState(meta: encodedMeta(), secrets: encodedSecrets(),
-                                       rows: rows.mapValues(\.bytes), holdings: flat)
+        var written = rows.mapValues(\.bytes)
+        for (name, row) in lastLive { written[HouseholdReplica.lastLivePrefix + name] = row.bytes }
+        return HouseholdPersistedState(meta: encodedMeta(), secrets: encodedSecrets(), rows: written, holdings: flat)
     }
 
     /// What changed since the last call, and forgets that it did.
@@ -73,6 +74,7 @@ extension HouseholdReplica {
             changes.rows[name] = .some(row?.bytes)
         }
         aheadSaved = ahead
+        drainLastLive(into: &changes)
         if isDirty || !changes.rows.isEmpty || !dirtyHoldings.isEmpty {
             changes.meta = encodedMeta()
             let secrets = encodedSecrets()
@@ -127,6 +129,12 @@ extension HouseholdReplica {
             if name.hasPrefix(HouseholdReplica.aheadPrefix) {
                 handedAhead[String(name.dropFirst(HouseholdReplica.aheadPrefix.count))] = row
                 aheadSaved.insert(name)
+                continue
+            }
+            if name.hasPrefix(HouseholdReplica.lastLivePrefix) {
+                let shared = String(name.dropFirst(HouseholdReplica.lastLivePrefix.count))
+                lastLive[shared] = row
+                lastLiveSaved[shared] = row.digest
                 continue
             }
             rows[name] = row
@@ -261,6 +269,8 @@ extension HouseholdReplica {
 extension HouseholdReplica {
     /// Marks, in the store, a row handed over ahead of its time. Not a record name: those are hex.
     static let aheadPrefix = "ahead."
+    /// Marks, in the store, the last live form of an own row that was removed. Not a record name either.
+    static let lastLivePrefix = "last."
 }
 
 /// The byte forms of the small state's pieces.

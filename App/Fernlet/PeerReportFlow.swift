@@ -35,6 +35,8 @@ struct PeerReportSubject: Identifiable, Equatable {
         case message(excerpt: String)
         /// One of their photos, by its local id — the photo the host removes after the report.
         case photo(id: UUID)
+        /// A recipe they shared in the household (step 2d).
+        case householdRecipe
     }
 
     /// The presentation's identity: a new subject is a new sheet.
@@ -67,6 +69,12 @@ struct PeerReportSubject: Identifiable, Equatable {
     /// `FernletStore.reportProximityPeer`.
     static func housemate(_ member: HouseholdMemberID, displayName: String, household: String) -> PeerReportSubject {
         PeerReportSubject(signingPublicKey: member.bytes, displayName: displayName, content: .person, household: household)
+    }
+
+    /// Someone you live with, reported for a recipe they shared (household step 2d, `rep`). Filed by person, as
+    /// ``housemate(_:displayName:household:)`` is.
+    static func householdRecipe(_ member: HouseholdMemberID, displayName: String, household: String) -> PeerReportSubject {
+        PeerReportSubject(signingPublicKey: member.bytes, displayName: displayName, content: .householdRecipe, household: household)
     }
 
     /// A person from the trust vault (Friends & Blocks), or nil when the record carries no key.
@@ -149,6 +157,7 @@ struct PeerReportSubject: Identifiable, Equatable {
         case .person: return "Report this person?"
         case .message: return "Report this message?"
         case .photo: return "Report this photo?"
+        case .householdRecipe: return "Report this person?"
         }
     }
 
@@ -161,12 +170,15 @@ struct PeerReportSubject: Identifiable, Equatable {
             return "Reporting \(displayName) for the message “\(excerpt)” blocks them and hides their messages on this phone."
         case .photo:
             return "Reporting \(displayName) for this photo blocks them and deletes the photo from this phone."
+        case .householdRecipe:
+            return "Reporting \(displayName) blocks them and flags their shared content on your device."
         }
     }
 
     /// The sheet's title as drawn: "Report Sam?" for someone you live with (`rp1`), ``title`` otherwise.
     var titleText: Text {
         guard household != nil else { return Text(title) }
+        if content == .householdRecipe { return Text(HouseholdRecipeCopy.reportTitle) }
         return Text(HouseholdPageCopy.reportTitle(displayName))
     }
 
@@ -174,6 +186,7 @@ struct PeerReportSubject: Identifiable, Equatable {
     /// ``explanation`` otherwise.
     var explanationText: Text {
         guard let household else { return Text(explanation) }
+        if content == .householdRecipe { return Text(HouseholdRecipeCopy.reportLine(displayName, household: household)) }
         return Text(HouseholdPageCopy.reportLine(displayName, household: household))
     }
 }
@@ -191,13 +204,16 @@ extension View {
     ///     whatever prompted it.
     ///   - onLeaveHousehold: Leave on the note after reporting someone you live with (`rp3`); nil
     ///     offers no Leave.
+    ///   - onUp: Hears when the flow comes up, and when its last note is closed: for a host that the
+    ///     report itself would take away.
     /// - Returns: The view, with the flow's two alerts attached.
     func peerReportFlow(
         _ subject: Binding<PeerReportSubject?>,
         onReport: @escaping (PeerReportSubject, ReportReason) -> Void,
-        onLeaveHousehold: (() -> Void)? = nil
+        onLeaveHousehold: (() -> Void)? = nil,
+        onUp: @escaping (Bool) -> Void = { _ in }
     ) -> some View {
-        modifier(PeerReportFlowModifier(subject: subject, onReport: onReport, onLeaveHousehold: onLeaveHousehold))
+        modifier(PeerReportFlowModifier(subject: subject, onReport: onReport, onLeaveHousehold: onLeaveHousehold, onUp: onUp))
     }
 }
 
@@ -213,6 +229,8 @@ private struct PeerReportFlowModifier: ViewModifier {
     let onReport: (PeerReportSubject, ReportReason) -> Void
     /// Leave on the note after reporting someone you live with; nil offers none.
     let onLeaveHousehold: (() -> Void)?
+    /// Hears when the flow comes up and when it is over.
+    let onUp: (Bool) -> Void
     /// The subject whose report just landed, while the "Reported" note is up.
     @State private var reported: PeerReportSubject?
     @Environment(\.openURL) private var openURL
@@ -232,6 +250,7 @@ private struct PeerReportFlowModifier: ViewModifier {
                 shown.explanationText
             }
             .background { reportedNote }
+            .onChange(of: subject != nil || reported != nil) { _, isUp in onUp(isUp) }
     }
 
     /// The "Reported" note: who is now blocked, the developer contact route, and, after reporting someone

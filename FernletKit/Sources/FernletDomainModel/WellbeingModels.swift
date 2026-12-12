@@ -19,6 +19,11 @@ public nonisolated struct PlannedMealEntry: Codable, Hashable, Identifiable, Sen
     /// The FROZEN persisted ``MealType`` rawValue token, or nil for a legacy/untyped entry.
     /// Kept as a `String` so an unknown token from a newer build survives a round trip here.
     public var mealTypeToken: String?
+    /// The recipe's name, for a dinner planned from a household recipe that is not the person's own (household step 2d,
+    /// spec section 16): a device outside the household, and a decoy, have no recipe to read it from. Only the name:
+    /// nothing else of a household's recipe is ever in what syncs. Additive and omitted when nil; an older build that
+    /// writes the day back drops it, and the dinner is then one plain row with no name.
+    public var householdRecipeName: String?
 
     /// Keyed by the recipe id — the plan holds at most one entry per recipe per day.
     public var id: UUID { recipeID }
@@ -28,15 +33,22 @@ public nonisolated struct PlannedMealEntry: Codable, Hashable, Identifiable, Sen
         mealTypeToken.flatMap(MealType.init(rawValue:))
     }
 
-    public init(recipeID: UUID, mealType: MealType?) {
+    /// The longest name kept.
+    public static let maxNameCharacters = SharedRecipeLimits.maxNameCharacters
+
+    public init(recipeID: UUID, mealType: MealType?, householdRecipeName: String? = nil) {
         self.recipeID = recipeID
         self.mealTypeToken = mealType?.rawValue
+        self.householdRecipeName = householdRecipeName.map { String($0.prefix(Self.maxNameCharacters)) }
     }
 
     public init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         recipeID = try container.decode(UUID.self, forKey: .recipeID)
         mealTypeToken = try container.decodeIfPresent(String.self, forKey: .mealTypeToken)
+        // Tolerant: a name that is no text is no name, never a day that will not load.
+        let name = (try? container.decodeIfPresent(String.self, forKey: .householdRecipeName)) ?? nil
+        householdRecipeName = name.map { String($0.prefix(Self.maxNameCharacters)) }
     }
 }
 

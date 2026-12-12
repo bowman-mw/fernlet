@@ -134,6 +134,26 @@ public nonisolated final class FoodCatalog: @unchecked Sendable {
         return _searchableUserItems
     }
 
+    /// Foods another person's recipe supplies while it can be read (a household's, step 2d): guarded by the SAME
+    /// `lock`, found by id only and after every other source, and never searched, listed or stored.
+    private var _suppliedItems: [UUID: FoodItem] = [:]
+
+    private var suppliedItems: [UUID: FoodItem] {
+        lock.lock(); defer { lock.unlock() }
+        return _suppliedItems
+    }
+
+    /// Replaces the supplied foods (``items(ids:)`` alone reads them); empty takes them all away. The writer bounds them.
+    public func setSuppliedItems(_ items: [FoodItem]) {
+        let byID = Dictionary(items.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        lock.lock(); _suppliedItems = byID; lock.unlock()
+    }
+
+    /// Whether a food is only supplied: no source of the person's or of Fernlet's has it.
+    public func isOnlySupplied(_ id: UUID) -> Bool {
+        suppliedItems[id] != nil && !allUserItems.contains { $0.id == id } && source.items(ids: [id]).isEmpty
+    }
+
     /// Every user food, recipe foods included: what an id or barcode resolves against, so a recipe line
     /// that points at a recipe food always finds it.
     private var allUserItems: [FoodItem] {
@@ -1036,8 +1056,11 @@ public nonisolated final class FoodCatalog: @unchecked Sendable {
         let bundled = source.items(ids: ids.filter { !resolvedIDs.contains($0) })
         resolvedIDs.formUnion(bundled.map(\.id))
         let brandedItems = branded?.items(ids: ids.filter { !resolvedIDs.contains($0) }) ?? []
-        // First source that has an id wins: user items > base > branded (dedupe by id).
-        return users + bundled + brandedItems
+        resolvedIDs.formUnion(brandedItems.map(\.id))
+        let supplied = suppliedItems
+        let rest = supplied.isEmpty ? [] : wanted.subtracting(resolvedIDs).compactMap { supplied[$0] }
+        // First source that has an id wins: user items > base > branded > supplied (dedupe by id).
+        return users + bundled + brandedItems + rest
     }
 
     /// The foods referenced by a single recipe's ingredients — what callers pass to MealBuilder /

@@ -22,6 +22,8 @@ struct HouseholdPageHandlers {
     var addThisDevice: () -> Void = {}
     /// "We share most meals": How does the household share food? (`share`).
     var openSharing: () -> Void = {}
+    /// Put in more.
+    var putInMore: () -> Void = {}
     /// Save on the name sheet, with the new name, trimmed.
     var rename: (String) -> Void = { _ in }
     /// Report this name, with the reason chosen.

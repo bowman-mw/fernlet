@@ -1061,7 +1061,8 @@ import Testing
         "0.1.1": "e09affe44af0d763478a1f84207bdad7a3d650c1",
         "0.1.2": "c0a3ffab44ac8a8424dbd6f29775b450bce9e411",
         "0.2.0": "11d4458eabe8b2be7b28b9f6d616b0768dfc1fd0",
-        "0.2.1": "799e821380ff7413c0ad26f78315c37a9988b458"
+        "0.2.1": "799e821380ff7413c0ad26f78315c37a9988b458",
+        "0.2.2": "c960648c2c101c4dd8525ff0f8778bb3ac1485a5"
     ]
 
     /// Every tag of the CryptoSwift fork Fernlet has pinned, each with the commit its tag names, under

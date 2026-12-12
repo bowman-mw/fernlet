@@ -68,6 +68,7 @@ nonisolated extension HouseholdScreenModel {
         guard model.standing.isIn else { return model }
         model.lines = lines(inputs, names: names)
         model.showsDateLine = replica.heldAhead.showsDateLine
+        model.recipeWait = recipeWait(inputs, standing: model.standing)
         model.notices = notices(inputs, changesWaiting: model.counts.changesWaiting)
         return model
     }
@@ -190,6 +191,24 @@ nonisolated extension HouseholdScreenModel {
         return dated.sorted { $0.seen != $1.seen ? $0.seen < $1.seen : $0.line.id < $1.line.id }.map(\.line)
     }
 
+    /// Why this person's things wait now: what stops the household here first, then what iCloud says.
+    static func recipeWait(_ inputs: HouseholdSnapshotInputs, standing: HouseholdStanding) -> HouseholdRecipeWait? {
+        switch standing {
+        case .pausedByAge, .anotherAccount, .nobodyFound: return .paused
+        case .ownThingsGone: return .ownThingsGone
+        case .active, .noHousehold, .out, .needsKeys: break
+        }
+        switch inputs.health.waiting {
+        case .noAccount?, .restricted?: return .noICloud
+        case .storageFull?: return .iCloudFull
+        case .noRoomToShare?: return .noRoomToShare
+        case .unreachable?, .paused?: return .offline
+        case .anotherAccount?: return .paused
+        case .shelfGone?: return .ownThingsGone
+        case nil: return inputs.replica.storageIsFull ? .iCloudFull : nil
+        }
+    }
+
     /// The notices that are true, most pressing first. Offline is said only while something of one's own
     /// waits; the sync note shows until it is closed.
     static func notices(_ inputs: HouseholdSnapshotInputs, changesWaiting: Int) -> [HouseholdNotice] {
@@ -222,7 +241,15 @@ nonisolated extension HouseholdScreenModel {
             let isMine = row.author == replica.me
             if row.header.kind == recipe {
                 counts.recipesHere += 1
-                if isMine { counts.recipesPutIn += 1 }
+                guard isMine else { continue }
+                // A version of somebody's recipe counts with the products, as the Leave sheet says them.
+                let isAVersion = (try? HouseholdRecipeBody(decoding: row.body))?.original != nil
+                if isAVersion {
+                    counts.versionsPutIn += 1
+                    counts.productsPutIn += 1
+                } else {
+                    counts.recipesPutIn += 1
+                }
             } else if isMine, ownGoods.contains(row.header.kind) {
                 counts.productsPutIn += 1
             }

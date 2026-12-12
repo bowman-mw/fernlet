@@ -132,6 +132,18 @@ nonisolated enum HouseholdRandom {
 nonisolated enum HouseholdHex {
     private static let digits = Array("0123456789abcdef".utf8)
 
+    /// The bytes lower-case hex stands for, or `nil` for anything else.
+    static func bytes(_ hex: String) -> Data? {
+        let text = Array(hex.utf8)
+        guard text.count.isMultiple(of: 2) else { return nil }
+        var out = Data(capacity: text.count / 2)
+        for index in stride(from: 0, to: text.count, by: 2) {
+            guard let high = digits.firstIndex(of: text[index]), let low = digits.firstIndex(of: text[index + 1]) else { return nil }
+            out.append(UInt8(high << 4 | low))
+        }
+        return out
+    }
+
     /// The bytes as lower-case hex.
     static func string(_ data: Data) -> String {
         var out = [UInt8]()

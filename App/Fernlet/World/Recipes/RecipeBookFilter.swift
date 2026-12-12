@@ -1,4 +1,5 @@
 import FernletDomainModel
+import FernletHousehold
 import FoodCatalog
 import Foundation
 
@@ -60,21 +61,30 @@ nonisolated struct RecipeBookEntry: Identifiable, Equatable, Sendable {
     var otherTerms: [String] = []
     /// When it was added, for Newest first.
     var addedAt: Date = .distantPast
+    /// Whose it is, in a household (step 2d); nil for what is just the person's, and for a saved product.
+    var author: RecipeBookAuthor?
+    /// The group of copies kept from a household it is in, newest household first.
+    var copyGroup: Int?
 }
 
-/// One run of tiles: a kind's group under its sign, or the whole flat grid (`kind == nil`).
+/// One run of tiles: a kind's group under its sign, the copies of one household under theirs, or the whole flat grid
+/// (both nil).
 nonisolated struct RecipeBookGroup: Identifiable, Equatable, Sendable {
     /// The group's kind; nil for the one flat grid.
     let kind: RecipeBookKind?
     let entries: [RecipeBookEntry]
+    /// The group of copies this is ("From Maple Street"), by its place among the households left.
+    var copyGroup: Int?
 
-    var id: String { kind?.rawValue ?? "all" }
+    var id: String { copyGroup.map { "copies-\($0)" } ?? kind?.rawValue ?? "all" }
 }
 
 /// The book's Show and Sort, and what they make of the book's items and the search query.
 nonisolated struct RecipeBookFilter: Equatable, Sendable {
     var show: RecipeBookShow = .all
     var sort: RecipeBookSort = .byType
+    /// Whose recipes, in a household (step 2d). Not remembered.
+    var addedBy: RecipeBookAddedBy = .anyone
 
     /// All, by type: the book as it has always been ordered, and the state Clear returns to.
     static let standard = RecipeBookFilter()
@@ -88,21 +98,31 @@ nonisolated struct RecipeBookFilter: Equatable, Sendable {
     var isGrouped: Bool { show == .all && sort == .byType }
 
     /// Whether anything other than All by type is chosen: the button fills and the state line shows.
-    var isFiltered: Bool { show != .all || sort != .byType }
+    var isFiltered: Bool { show != .all || sort != .byType || addedBy != .anyone }
 
     /// The runs of tiles to draw for `entries` and the search `query` (already trimmed by the caller or
     /// not; it is trimmed here). Grouped: one group per kind that has items, in kind order, each A–Z.
     /// Otherwise one flat group (none when nothing is left). Within each run, name matches come before
     /// matches on other words.
     func groups(of entries: [RecipeBookEntry], query: String) -> [RecipeBookGroup] {
-        let shown = Self.matching(entries.filter { show.kind == nil || $0.kind == show.kind }, query: query)
+        let shown = Self.matching(entries.filter { (show.kind == nil || $0.kind == show.kind) && addedBy.shows($0) }, query: query)
         guard !shown.isEmpty else { return [] }
         guard isGrouped else {
             return [RecipeBookGroup(kind: nil, entries: Self.ordered(shown, by: effectiveSort))]
         }
-        return RecipeBookKind.allCases.compactMap { kind in
-            let run = shown.filter { $0.entry.kind == kind }
-            return run.isEmpty ? nil : RecipeBookGroup(kind: kind, entries: Self.ordered(run, by: .alphabetical))
+        // Today's groups, with the copies of each household left between the person's own and the web's (step 2d).
+        return RecipeBookKind.allCases.flatMap { kind in
+            let run = shown.filter { $0.entry.kind == kind && $0.entry.copyGroup == nil }
+            let own = run.isEmpty ? [] : [RecipeBookGroup(kind: kind, entries: Self.ordered(run, by: .alphabetical))]
+            return kind == .yours ? own + Self.copies(in: shown) : own
+        }
+    }
+
+    /// One group for each household whose copies are among `shown`.
+    private static func copies(in shown: [Match]) -> [RecipeBookGroup] {
+        Set(shown.compactMap(\.entry.copyGroup)).sorted().map { index in
+            RecipeBookGroup(kind: nil, entries: ordered(shown.filter { $0.entry.copyGroup == index }, by: .alphabetical),
+                            copyGroup: index)
         }
     }
 
@@ -125,6 +145,19 @@ nonisolated struct RecipeBookFilter: Equatable, Sendable {
     /// joined by commas). Unknown words are skipped.
     static func foldedKinds(from stored: String) -> Set<RecipeBookKind> {
         Set(stored.split(separator: ",").prefix(8).compactMap { RecipeBookKind(rawValue: String($0)) })
+    }
+
+    /// The word that folds the copies kept from households, beside the kinds' raw values (step 2d).
+    static let foldedCopies = "copies"
+
+    /// Whether the copies' groups are folded away, read from the same stored form.
+    static func foldsCopies(_ stored: String) -> Bool {
+        stored.split(separator: ",").prefix(8).contains { $0 == foldedCopies }
+    }
+
+    /// The stored form of `kinds` with the copies' groups folded or not.
+    static func storedFolds(_ kinds: Set<RecipeBookKind>, copies: Bool) -> String {
+        [storedFoldedKinds(kinds), copies ? foldedCopies : ""].filter { !$0.isEmpty }.joined(separator: ",")
     }
 
     /// The stored form of `kinds`, in kind order so the same set always stores the same text.
@@ -164,15 +197,23 @@ nonisolated struct RecipeBookCatalog {
     let products: [UUID: FoodItem]
     /// Every food by id, for ingredient names and the main ingredient.
     let foods: [UUID: FoodItem]
+    /// The household's recipes (step 2d); empty without one.
+    let household: HouseholdRecipeBoard
 
-    init(recipes: [RecipeDefinition], savedRecipes: [RecipeDefinition], products: [FoodItem], foodItems: [FoodItem]) {
-        let foods = RecipeTileModel.foodIndex(foodItems)
+    init(recipes: [RecipeDefinition], savedRecipes: [RecipeDefinition], products: [FoodItem], foodItems: [FoodItem],
+         household: HouseholdRecipeBoard = HouseholdRecipeBoard()) {
+        self.household = household
+        let others = household.fromOthers.compactMap { household.shown[$0.recipeID] }
+        let foods = RecipeTileModel.foodIndex(foodItems).merging(household.suppliedFoods) { own, _ in own }
         self.foods = foods
+        // The person's own as they last left it on any of their devices, and everybody else's beside them.
+        let recipes = recipes.map { household.shown[$0.id]?.recipe ?? $0 } + others.map(\.recipe).filter { !$0.isWebImport }
+        let savedRecipes = savedRecipes.map { household.shown[$0.id]?.recipe ?? $0 } + others.map(\.recipe).filter(\.isWebImport)
         manualRecipes = Dictionary(recipes.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         self.savedRecipes = Dictionary(savedRecipes.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         self.products = Dictionary(products.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
-        entries = recipes.map { Self.entry($0, kind: .yours, foods: foods) }
-            + savedRecipes.map { Self.entry($0, kind: .web, foods: foods) }
+        entries = recipes.map { Self.entry($0, kind: .yours, foods: foods, household: household) }
+            + savedRecipes.map { Self.entry($0, kind: .web, foods: foods, household: household) }
             + products.map { product in
                 RecipeBookEntry(itemID: product.id, kind: .products, name: product.name,
                                 otherTerms: product.brandSource.map { [$0] } ?? [],
@@ -193,14 +234,16 @@ nonisolated struct RecipeBookCatalog {
     }
 
     /// A recipe as an entry: its ingredients' food names, English and as drawn, and a web recipe's ingredient lines.
-    private static func entry(_ recipe: RecipeDefinition, kind: RecipeBookKind, foods: [UUID: FoodItem]) -> RecipeBookEntry {
+    private static func entry(_ recipe: RecipeDefinition, kind: RecipeBookKind, foods: [UUID: FoodItem],
+                              household: HouseholdRecipeBoard) -> RecipeBookEntry {
         let items = recipe.ingredients.prefix(200).compactMap { foods[$0.foodItemId] }
         let names = items.map(\.name)
         // A search finds a food by the name drawn too, in the app's language (``FoodNames``).
         let drawn = items.filter { FoodNames.shown($0) != $0.name }.map { FoodNames.shown($0) }
         let lines = recipe.webImport?.ingredientLines ?? []
-        return RecipeBookEntry(itemID: recipe.id, kind: kind, name: recipe.name, otherTerms: names + drawn + lines,
-                               addedAt: recipe.createdAt)
+        let name = household.entry(recipe.id).map(HouseholdRecipeBoard.name) ?? recipe.name
+        return RecipeBookEntry(itemID: recipe.id, kind: kind, name: name, otherTerms: names + drawn + lines,
+                               addedAt: recipe.createdAt, author: household.author(recipe.id), copyGroup: household.copy(recipe.id)?.group)
     }
 }
 
@@ -209,4 +252,12 @@ nonisolated struct RecipeBookCatalog {
 nonisolated struct RecipeBookOpenTarget: Hashable, Sendable {
     let id: UUID
     let isSaved: Bool
+    /// Whether only the household had it when it was opened (step 2d): its page then closes once it is gone, for whatever reason.
+    var isHouseholds = false
+
+    /// Whether the page closes: its recipe is gone from the household (taken out, its person blocked, recipes switched off here,
+    /// or after the duress code), and nothing is open over it. One of the book's own keeps its page without a household, as ever.
+    func closes(isThere: Bool, on board: HouseholdRecipeBoard) -> Bool {
+        !isThere && (board.isOn || isHouseholds) && board.held?.id != id
+    }
 }
