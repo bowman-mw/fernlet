@@ -359,6 +359,27 @@ struct HealthKitWriteGateTests {
         #expect(store.day.workouts.first?.healthKitUUID == harness.controller.lastSavedWorkoutUUID)
     }
 
+    /// A row's meters go to Apple Health's own rowing distance, never to walking and running. Until that
+    /// type is granted (not asked yet, or turned down) the row is still saved, without its distance:
+    /// HealthKit would refuse the whole workout over one ungranted sample.
+    @Test(arguments: [HKAuthorizationStatus.sharingAuthorized, .sharingDenied, .notDetermined])
+    func aRowWritesRowingDistanceOnlyWhenHealthGrantsIt(_ rowing: HKAuthorizationStatus) async throws {
+        guard HKHealthStore.isHealthDataAvailable() else { return }
+        let harness = WriteGateHarness(masterEnabled: true, enabledCapabilities: [.workoutLogging])
+        defer { harness.cleanup() }
+        harness.controller.grantAllShareTypes()
+        let distance = HKQuantityTypeIdentifier.distanceRowing.rawValue
+        harness.controller.statuses[distance] = rowing
+        var row = WriteGateHarness.sampleWorkout
+        row.activityType = .rowing
+
+        _ = try await harness.service.saveWorkout(row)
+
+        let energy = HKQuantityTypeIdentifier.activeEnergyBurned.rawValue
+        #expect(harness.controller.savedWorkoutCount == 1)
+        #expect(harness.controller.lastSavedWorkoutSampleTypes == (rowing == .sharingAuthorized ? [energy, distance] : [energy]))
+    }
+
     /// An edit is delete-then-save. With workout sharing off the re-sync does NEITHER half: the save
     /// would be refused, and the delete alone would turn an edit into removing the workout from Health.
     @Test func editResyncWithSharingOffTouchesNothing() async {
@@ -666,6 +687,8 @@ final class WriteRecordingStoreController: HealthKitStoreControlling {
     private(set) var lastSavedWorkoutStart: Date?
     private(set) var lastSavedWorkoutEnd: Date?
     private(set) var lastSavedWorkoutSampleCount: Int?
+    /// The sample types that rode along with the last workout.
+    private(set) var lastSavedWorkoutSampleTypes: Set<String> = []
     private(set) var deleteCallCount = 0
     private(set) var executedQueries: [HKQuery] = []
     private(set) var authorizationRequests: [Set<String>] = []
@@ -729,6 +752,7 @@ final class WriteRecordingStoreController: HealthKitStoreControlling {
         lastSavedWorkoutStart = start
         lastSavedWorkoutEnd = end
         lastSavedWorkoutSampleCount = samples.count
+        lastSavedWorkoutSampleTypes = Set(samples.map(\.sampleType.identifier))
         let uuid = UUID()
         lastSavedWorkoutUUID = uuid
         return uuid
