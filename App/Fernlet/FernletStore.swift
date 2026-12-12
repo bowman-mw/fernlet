@@ -6446,16 +6446,26 @@ final class FernletStore {
     // Each save also remembers what its rows teach this device (`rememberRecipeSave`) — at the save,
     // so an editor the person cancels teaches nothing.
     // `startsShared` is the editor's switch, in a household (step 2d); `nil` follows the household's setting.
-    @discardableResult func addRecipe(name: String, servings: Int, notes: String = "", ingredients inputIngredients: [ManualRecipeIngredientInput], steps: [RecipeStep]? = nil, startsShared: Bool? = nil) -> RecipeDefinition {
+    @discardableResult func addRecipe(name: String, servings: Int, notes: String = "", ingredients inputIngredients: [ManualRecipeIngredientInput], steps: [RecipeStep]? = nil, startsShared: Bool? = nil, isTheirWords: Bool = false) -> RecipeDefinition {
         let inputIngredients = adoptingHouseholdFoods(inputIngredients)
         rememberRecipeSave(inputIngredients)
         ensureRecipeFoods(for: inputIngredients)
         let saved = notingCorrectedFoods {
-            diary.addRecipe(name: name, servings: servings, notes: notes, ingredients: inputIngredients, steps: steps)
+            markingTheirWords(isTheirWords, diary.addRecipe(name: name, servings: servings, notes: notes, ingredients: inputIngredients, steps: steps))
         }
         syncRecipeFoods()
         noteBookAct(.created([saved.id], shares: startsShared))
         return saved
+    }
+
+    /// `recipe` as it was just added, marked as somebody else's words when it is the person's own version of their recipe
+    /// (household step 2d), before anything of it goes up.
+    private func markingTheirWords(_ isTheirs: Bool, _ recipe: RecipeDefinition) -> RecipeDefinition {
+        guard isTheirs, !recipe.isPeerSupplied else { return recipe }
+        var marked = recipe
+        marked.markPeerSupplied()
+        diary.rewriteRecipes([marked])
+        return marked
     }
 
     // `steps` is REQUIRED (no default) — see the note on `DiaryStore.updateRecipe`: the stored steps are
@@ -6474,11 +6484,13 @@ final class FernletStore {
 
     /// Multipart twins of the two above (a dressing made first, then the salad): see
     /// `DiaryStore.addRecipe(name:servings:notes:parts:)`.
-    @discardableResult func addRecipe(name: String, servings: Int, notes: String = "", parts: [RecipeComponentInput], startsShared: Bool? = nil) -> RecipeDefinition {
+    @discardableResult func addRecipe(name: String, servings: Int, notes: String = "", parts: [RecipeComponentInput], startsShared: Bool? = nil, isTheirWords: Bool = false) -> RecipeDefinition {
         let parts = adoptingHouseholdFoods(parts)
         rememberRecipeSave(parts.flatMap(\.ingredients))
         ensureRecipeFoods(for: parts.flatMap(\.ingredients))
-        let saved = notingCorrectedFoods { diary.addRecipe(name: name, servings: servings, notes: notes, parts: parts) }
+        let saved = notingCorrectedFoods {
+            markingTheirWords(isTheirWords, diary.addRecipe(name: name, servings: servings, notes: notes, parts: parts))
+        }
         syncRecipeFoods()
         noteBookAct(.created([saved.id], shares: startsShared))
         return saved

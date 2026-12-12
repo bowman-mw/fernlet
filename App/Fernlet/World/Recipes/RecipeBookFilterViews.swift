@@ -114,7 +114,7 @@ extension View {
                             .accessibilityLabel(Text("Close"))
                             .accessibilityAddTraits(.isButton)
                             .accessibilityAction { isPresented.wrappedValue = false }
-                        panel()
+                        RecipeBookPanelBox(room: proxy.size.height + proxy.safeAreaInsets.bottom - button.maxY - 20, content: panel)
                             .frame(width: width)
                             .offset(x: max(button.maxX - width, 16), y: button.maxY + 8)
                     }
@@ -124,6 +124,28 @@ extension View {
                 .transition(.opacity)
             }
         }
+    }
+}
+
+/// The panel at its own height, or, where it is taller than the `room` under the button (a large text size, a full
+/// household), as tall as that and scrolling inside its frame: every choice stays in reach.
+private struct RecipeBookPanelBox<Content: View>: View {
+    let room: CGFloat
+    @ViewBuilder let content: () -> Content
+    @State private var height: CGFloat = .infinity
+    @Environment(\.fernletFramedLook) private var look
+
+    var body: some View {
+        let shape = RoundedRectangle(cornerRadius: 12)
+        ScrollView {
+            content().onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height = $0 }
+        }
+        .scrollBounceBehavior(.basedOnSize)
+        .frame(height: max(min(height, room), 120))
+        .background(look?.paper ?? WorldPalette.paper, in: shape)
+        .clipShape(shape)
+        .overlay(shape.strokeBorder(look?.ink ?? WorldPalette.ink, lineWidth: FernletFramedLook.frameWidth))
+        .background { shape.fill(look?.shadow ?? WorldPalette.ink).offset(y: 3) }
     }
 }
 
@@ -141,7 +163,6 @@ struct RecipeBookFilterPanel: View {
     @Environment(\.fernletFramedLook) private var look
 
     var body: some View {
-        let shape = RoundedRectangle(cornerRadius: 12)
         VStack(alignment: .leading, spacing: 2) {
             heading("Show")
             ForEach(RecipeBookShow.allCases) { show in
@@ -163,9 +184,6 @@ struct RecipeBookFilterPanel: View {
             }
         }
         .padding(8)
-        .background(look?.paper ?? WorldPalette.paper, in: shape)
-        .overlay(shape.strokeBorder(look?.ink ?? WorldPalette.ink, lineWidth: FernletFramedLook.frameWidth))
-        .background { shape.fill(look?.shadow ?? WorldPalette.ink).offset(y: 3) }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("recipeBook.filterPanel")
     }
@@ -201,6 +219,8 @@ struct RecipeBookFilterPanel: View {
                 title
                     .font(FernletFramedFont.buttonSmall)
                     .foregroundStyle(look?.text ?? WorldPalette.bark)
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 if let count {
                     Text(count, format: .number)

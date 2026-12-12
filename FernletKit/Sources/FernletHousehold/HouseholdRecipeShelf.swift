@@ -79,7 +79,11 @@ public nonisolated struct HouseholdRecipeShelf: Equatable, Sendable {
     /// Who this device first saw share each item, of those that are not this person's: remembered by the ledger.
     public var firstAuthors: [HouseholdItemID: HouseholdMemberID] = [:]
     /// This person's own rows, the removed ones among them.
-    public var own: [HouseholdItemID: HouseholdOwnRecipeRow] = [:]
+    public private(set) var own: [HouseholdItemID: HouseholdOwnRecipeRow] = [:]
+    /// This person's live recipes, in item order.
+    public private(set) var ownLive: [HouseholdSharedRecipe] = []
+    /// The item each own recipe of the book is shared under, for those with a row that says which recipe it is.
+    private var itemOfBook: [UUID: HouseholdItemID] = [:]
     /// Who wrote each recipe a newer Fernlet saved, which this one keeps and can't show ("Update Fernlet to see this"),
     /// in row order.
     public var unreadable: [HouseholdMemberID] = []
@@ -118,11 +122,13 @@ public nonisolated struct HouseholdRecipeShelf: Equatable, Sendable {
     init(headersOf replica: HouseholdReplica, now: Date) {
         self.init(standingOf: replica, now: now)
         guard replica.status.isIn || replica.personIsOut else { return }
+        var rows: [HouseholdItemID: HouseholdOwnRecipeRow] = [:]
         for (name, row) in replica.ownRows(of: .recipe) {
-            own[row.header.item] = HouseholdOwnRecipeRow(
+            rows[row.header.item] = HouseholdOwnRecipeRow(
                 rowDigest: row.digest, isLive: row.header.state == .live,
                 isOnTheShelf: replica.holdings[replica.me]?[name]?.digest == row.digest, recipe: nil)
         }
+        setOwn(rows)
     }
 
     private init(standingOf replica: HouseholdReplica, now: Date) {
@@ -138,13 +144,24 @@ public nonisolated struct HouseholdRecipeShelf: Equatable, Sendable {
 
     /// Reads this person's own rows, and nobody else's: for an act made before the shelf was read.
     mutating func readOwn(_ replica: HouseholdReplica, known: [Data: HouseholdSharedRecipe] = [:]) {
+        var rows: [HouseholdItemID: HouseholdOwnRecipeRow] = [:]
         for (name, row) in replica.ownRows(of: .recipe) {
             let isLive = row.header.state == .live
             let shown = isLive ? row : replica.lastLiveOwnRow(.recipe, item: row.header.item)
-            own[row.header.item] = HouseholdOwnRecipeRow(
+            rows[row.header.item] = HouseholdOwnRecipeRow(
                 rowDigest: row.digest, isLive: isLive, isOnTheShelf: replica.holdings[replica.me]?[name]?.digest == row.digest,
                 recipe: shown.flatMap { Self.recipe($0, name: name, left: false, me: replica.me, known: known) })
         }
+        setOwn(rows)
+    }
+
+    /// Takes this person's rows, and works out once what is asked of them for every recipe of the book.
+    private mutating func setOwn(_ rows: [HouseholdItemID: HouseholdOwnRecipeRow]) {
+        own = rows
+        ownLive = rows.values.filter(\.isLive).compactMap(\.recipe).sorted { $0.key < $1.key }
+        // Live before removed, then in item order: the first one names it.
+        let named = rows.sorted { $0.value.isLive != $1.value.isLive ? $0.value.isLive : $0.key < $1.key }
+        itemOfBook = Dictionary(named.compactMap { item, row in (row.recipe?.bookID).map { ($0, item) } }, uniquingKeysWith: { first, _ in first })
     }
 
     private static func byDigest(_ previous: HouseholdRecipeShelf?) -> [Data: HouseholdSharedRecipe] {
@@ -177,16 +194,10 @@ public nonisolated struct HouseholdRecipeShelf: Equatable, Sendable {
 
     // MARK: - Looking things up
 
-    /// This person's live recipes, in item order.
-    public var ownLive: [HouseholdSharedRecipe] {
-        own.values.filter(\.isLive).compactMap(\.recipe).sorted { $0.key < $1.key }
-    }
-
     /// The item an own recipe of the book is shared under, or would be: the one whose row says it is this recipe,
     /// live before removed, else the recipe's own id.
     public func item(ofBook id: UUID) -> HouseholdItemID {
-        let rows = own.filter { $0.value.recipe?.bookID == id }.sorted { $0.key < $1.key }
-        return (rows.first { $0.value.isLive } ?? rows.first)?.key ?? HouseholdItemID(uuid: id)
+        itemOfBook[id] ?? HouseholdItemID(uuid: id)
     }
 
     /// The recipe a plan, a cooking run or a line means by `id`: this person's own first, then that of whoever this device

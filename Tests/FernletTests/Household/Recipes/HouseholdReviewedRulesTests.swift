@@ -453,6 +453,14 @@ import Testing
 
     // MARK: - Whose words
 
+    @Test func aRowThatDoesNotSayItNeverTakesTheMarkOff() {
+        var held = KitchenFixtures.recipe("Version", [flour])
+        let row = HouseholdRecipeContent(recipe: held, foods: [flour])
+        #expect(!HouseholdRecipeMerge.merged(row, into: held).recipe.isPeerSupplied)
+        held.markPeerSupplied()
+        #expect(HouseholdRecipeMerge.merged(row, into: held).recipe.isPeerSupplied)
+    }
+
     @Test func somebodyElsesWordsStayMarkedInAVersionAndACopy() async throws {
         let kitchen = try await SimKitchen.make(pad: false)
         await kitchen.make("mike", KitchenFixtures.recipe("Soup", [flour]), foods: [flour])
@@ -502,6 +510,33 @@ import Testing
         await kitchen.refresh()
         #expect(kitchen.householdNames().isEmpty)
         #expect(kitchen.book("rae").ownRecipe(id)?.name == "Edited later", "and stays in the book")
+    }
+
+    /// A save looks at every shared recipe, and works out only what changed.
+    @Test func aSaveReadsOnlyWhatChanged() async throws {
+        let kitchen = try await SimKitchen.make()
+        let foods = (0 ..< 5).map { KitchenFixtures.food("Food \($0)") }
+        var made: [RecipeDefinition] = []
+        for index in 0 ..< 12 {
+            made.append(KitchenFixtures.recipe("Recipe \(index)", [foods[index % 5]]))
+            await kitchen.make("rae", made[index], foods: foods)
+        }
+        await kitchen.refresh()
+        let desk = kitchen.desk("rae")
+        _ = desk.bookBeforeAnySave()
+        var before = desk.shown.worked
+        for _ in 0 ..< 5 { #expect(desk.bookBeforeAnySave().isEmpty) }
+        #expect(desk.shown.worked == before, "nothing changed: nothing is worked out")
+        kitchen.book("rae").recipes[3].name = "Another name"
+        _ = desk.bookBeforeAnySave()
+        #expect(desk.shown.worked == before + 1, "one recipe changed")
+        // A food changed: every recipe is looked at again, and what is shown is right.
+        before = desk.shown.worked
+        var corrected = foods[0]
+        corrected.macros = Macros(protein: 50, carbs: 1, fat: 1)
+        await kitchen.correct("rae", corrected)
+        #expect(desk.shown.worked > before)
+        #expect(desk.resolver?.shownContent(ofBook: made[0].id)?.foods.first?.macros.protein == 50)
     }
 
     // MARK: - 9. A share that waits is looked at too

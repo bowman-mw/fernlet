@@ -35,11 +35,17 @@ extension HouseholdRecipeDesk {
     /// as a merge"). `nil` when the book already holds what they see. The store writes it as part of the save, so
     /// that a save of one field (Makes) can't bring an old text back.
     public func bookBeforeSaving(_ id: UUID) -> HouseholdRecipeContent? {
-        guard let book, let resolver, let held = book.ownRecipe(id), resolver.ownToWatch.contains(where: { $0.bookID == id }),
-              let shown = resolver.shownContent(ofBook: id) else { return nil }
+        guard let resolver, resolver.ownToWatch.contains(where: { $0.bookID == id }) else { return nil }
+        return bookBeforeSaving(id, resolver)
+    }
+
+    private func bookBeforeSaving(_ id: UUID, _ resolver: HouseholdRecipeResolver) -> HouseholdRecipeContent? {
+        guard let held = book?.ownRecipe(id), !resolver.bookIsAsShown(held), let shown = resolver.shownContent(ofBook: id) else { return nil }
         var same = shown.recipe
         same.updatedAt = held.updatedAt
-        return same == held && !foodsDiffer(shown) ? nil : keepingOwnMarks(shown)
+        guard same == held, !foodsDiffer(shown) else { return keepingOwnMarks(shown) }
+        resolver.noteBookIsAsShown(held)
+        return nil
     }
 
     /// `content` with what never travels put back on each food the book holds: when its label was last looked at, and what
@@ -60,8 +66,9 @@ extension HouseholdRecipeDesk {
     /// recipes the person did not open, and each must start from what they would have seen (rule 2). None, as a rule.
     public func bookBeforeAnySave() -> [HouseholdRecipeContent] {
         readOwnIfNeeded()
+        guard let resolver else { return [] }
         // R2: bounded by this person's own rows.
-        return (resolver?.ownToWatch ?? []).compactMap { bookBeforeSaving($0.bookID) }
+        return resolver.ownToWatch.compactMap { bookBeforeSaving($0.bookID, resolver) }
     }
 
     /// Whether the book holds one of `content`'s foods of the person's own with other numbers or words.

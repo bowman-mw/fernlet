@@ -55,6 +55,8 @@ public final class HouseholdRecipeDesk {
     private var unread: HouseholdReplica?
     /// The words of waiting acts that were read, by name; those of acts that went are dropped with their files.
     private var wordsRead: [String: HouseholdRecipeContent] = [:]
+    /// What the person's own shared recipes look like, worked out once each.
+    let shown = HouseholdShownCache()
     private var workTask: Task<Void, Never>?
     private var workIsWanted = false
     private var refreshIsNoted = false
@@ -86,7 +88,7 @@ public final class HouseholdRecipeDesk {
 
     /// Resolves ids over what is held now; `nil` once the book is gone.
     public var resolver: HouseholdRecipeResolver? {
-        book.map { HouseholdRecipeResolver(shelf: shelf, ledger: ledger, book: $0, words: { [weak self] in self?.words(named: $0) }) }
+        book.map { HouseholdRecipeResolver(shelf: shelf, ledger: ledger, book: $0, words: { [weak self] in self?.words(named: $0) }, cache: shown) }
     }
 
     /// The words of a waiting act, read once: a name is never used for other words.
@@ -187,6 +189,8 @@ public final class HouseholdRecipeDesk {
         if let readNames { memberNames = readNames(replica) }
         var read = await reading(replica)
         ledger.noteAuthors(of: &read)
+        // A line of one's own may point at a food only somebody else's recipe brings.
+        if read.recipes.filter({ !$0.value.isMine }).mapValues(\.rowDigest) != shelf.recipes.filter({ !$0.value.isMine }).mapValues(\.rowDigest) { shown.forget() }
         shelf = read
         unread = nil
     }

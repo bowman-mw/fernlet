@@ -36,6 +36,8 @@ final class HouseholdStoreBook: HouseholdRecipeBookReading {
         return store.savedRecipes.contains { $0.id == id }
     }
 
+    var ownFoods: [FoodItem] { store?.foodItems ?? [] }
+
     var ownRecipeIDs: Set<UUID> { Set((store?.allRecipesForNesting ?? []).map(\.id)) }
 
     func content(of id: UUID, sharedRecipes: Set<UUID>) -> HouseholdRecipeContent? {

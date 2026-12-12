@@ -9,7 +9,6 @@
 // no model, no network and no contact with the page's site.
 
 import AIProviders
-import DiaryStore
 import FernletDomainModel
 import FernletHousehold
 import FoodCatalog
@@ -65,14 +64,10 @@ extension FernletStore {
                                  isThere: entry != nil)
     }
 
-    /// The person saved their version: `recipe` is what the editor made (`addRecipe`, with its switch). It gets the link to
+    /// The person saved their version: `recipe` is what the editor made (`addRecipe`, with its switch, its words marked as
+    /// somebody else's). It gets the link to
     /// the original. The photo isn't copied: want your own, take one.
     func householdVersionSaved(_ recipe: RecipeDefinition, from draft: HouseholdVersionDraft) {
-        // Somebody else wrote most of its words, and it goes on saying so.
-        if var mine = recipes.first(where: { $0.id == recipe.id }), !mine.isPeerSupplied {
-            mine.markPeerSupplied()
-            diary.rewriteRecipes([mine])
-        }
         householdRecipes?.versionSaved(recipe.id, link: draft.link)
     }
 

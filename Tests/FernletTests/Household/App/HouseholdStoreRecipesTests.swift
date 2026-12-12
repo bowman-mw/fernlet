@@ -240,11 +240,16 @@ struct HouseholdStoreRecipesTests {
         #expect(app.recipes.isEmpty, "opening the editor makes nothing")
         #expect(draft.seed.ingredients.map(\.name) == ["Mike's oats"] && draft.seed.notes.isEmpty && !draft.isReadFromAPage)
         #expect(draft.seed.steps.map(\.method) == [.mix, .mix])
-        let saved = app.addRecipe(name: "My porridge", servings: 2, ingredients: draft.seed.ingredients, steps: draft.seed.steps)
+        let saved = app.addRecipe(name: "My porridge", servings: 2, ingredients: draft.seed.ingredients, steps: draft.seed.steps,
+                                  isTheirWords: true)
         app.household.recipeActions.versionSaved(saved, draft)
         await kitchen.turn()
         let row = try #require(await kitchen.mikes().first { $0.recipeID == saved.id })
         #expect(row.body.original == key)
+        // That somebody else wrote its words stays on it, also after her next saves.
+        #expect(app.householdRecipes?.shelf.own.values.first?.recipe?.content.recipe.isPeerSupplied == true)
+        app.setRecipeMakes(RecipeYield(quantity: 1, unit: "kg"), forRecipeID: saved.id)
+        #expect(app.recipes.first { $0.id == saved.id }?.isPeerSupplied == true)
         #expect(row.body.kept?.name == "Porridge", "he reads no more of it than its name")
         #expect(app.householdRecipes?.link(ofBook: saved.id)?.kept?.lines.map(\.name) == ["Mike's oats"], "and she has every line")
         #expect(!app.foodItems.contains { $0.id == oats.id }, "the oats are a food of her own")
@@ -402,6 +407,42 @@ struct HouseholdStoreRecipesTests {
     }
 
     private var flourFood: FoodItem { KitchenFixtures.food("Flour") }
+
+    /// The screens' board over a real household: it follows each act at once, shows what the others share, and is empty when
+    /// the household is not to be shown.
+    @Test func theBoardFollowsWhatThePersonDoes() async throws {
+        let kitchen = try await kitchen()
+        let app = kitchen.app
+        var board: HouseholdRecipeBoard { app.household.recipes }
+        let oats = KitchenFixtures.food("Mike's oats"), porridge = KitchenFixtures.recipe("Porridge", [oats])
+        var body = HouseholdRecipeBody()
+        try body.take(HouseholdRecipeContent(recipe: porridge, foods: [oats]), at: Date())
+        try await kitchen.house.phone("mike").session.put(.recipe, item: HouseholdItemID(uuid: porridge.id), body: try body.encoded(), now: Date())
+        await kitchen.house.refresh(["mike"])
+        await kitchen.turn()
+        #expect(board.isOn && board.fromOthers.map(\.name) == ["Porridge"])
+        #expect(app.recipeOnScreen(porridge.id, isSaved: false)?.name == "Porridge" && !app.recipes.contains { $0.id == porridge.id })
+        #expect(app.foods(of: porridge).map(\.name) == ["Mike's oats"])
+        #expect(board.page(porridge.id, isOwn: false)?.isOthers == true)
+
+        // The editor's switch, then the page's, each at once.
+        let bread = app.addRecipe(name: "Bread", servings: 4, ingredients: [flour], startsShared: false)
+        #expect(!board.standing(bread.id).isShared && board.tileTag(bread.id) == nil)
+        app.household.recipeActions.setShared(bread.id, true)
+        #expect(board.standing(bread.id).isShared && app.householdDeletion(of: bread, perform: {}) != nil)
+        await kitchen.turn()
+        #expect(board.tileTag(bread.id)?.line == "You")
+        app.household.recipeActions.setShared(bread.id, false)
+        #expect(!board.standing(bread.id).isShared)
+        await kitchen.turn()
+        #expect(await kitchen.mikesNames() == ["Porridge"])
+
+        // A recipe that came in: its line, once.
+        app.addSavedRecipe(KitchenFixtures.webRecipe("Soup"))
+        #expect(board.listing.cameIn.map(\.name) == ["Soup"] && board.listing.cameIn.allSatisfy(\.isShared))
+        app.household.recipeActions.arrivalWasRead(try #require(board.listing.cameIn.first).id)
+        #expect(board.listing.cameIn.isEmpty)
+    }
 
     /// Leaving in the real store: what pointed at the household's recipe points at the copy, also on another day's plan, and
     /// the copies count as made once the book is saved.

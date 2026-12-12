@@ -2212,8 +2212,9 @@ struct RecipeSheet: View {
     /// "Save recipe" needs only the side effect; "Log & save" logs the recipe it returns.
     @discardableResult private func addDraftRecipe() -> RecipeDefinition {
         let recipe = partsDraft.isMultipart
-            ? store.addRecipe(name: name, servings: servings, notes: notes, parts: partsDraft.parts, startsShared: startsShared)
-            : store.addRecipe(name: name, servings: servings, notes: notes, ingredients: ingredients, steps: steps, startsShared: startsShared)
+            ? store.addRecipe(name: name, servings: servings, notes: notes, parts: partsDraft.parts, startsShared: startsShared, isTheirWords: version != nil)
+            : store.addRecipe(name: name, servings: servings, notes: notes, ingredients: ingredients, steps: steps, startsShared: startsShared,
+                              isTheirWords: version != nil)
         store.setRecipeMakes(draftMakes, forRecipeID: recipe.id)
         return recipe
     }

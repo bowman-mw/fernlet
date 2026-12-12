@@ -21,6 +21,7 @@ final class SimBook: HouseholdRecipeBookReading {
 
     func ownRecipe(_ id: UUID) -> RecipeDefinition? { (recipes + saved).first { $0.id == id } }
     func isSavedWebRecipe(_ id: UUID) -> Bool { !recipes.contains { $0.id == id } && saved.contains { $0.id == id } }
+    var ownFoods: [FoodItem] { foodItems }
     var ownRecipeIDs: Set<UUID> { Set((recipes + saved).map(\.id)) }
     func content(of id: UUID, sharedRecipes: Set<UUID>) -> HouseholdRecipeContent? {
         ownRecipe(id).map {

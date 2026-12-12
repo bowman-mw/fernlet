@@ -76,15 +76,12 @@ extension FernletStore {
             return await self.householdRuntime?.session.photo(digest: digest)
         }
         actions.setShared = { [weak self] id, isShared in
-            if isShared { self?.householdRecipes?.share([id]) } else { self?.stopSharingRecipe(id) }
+            self?.actOnHouseholdRecipes { if isShared { $0.householdRecipes?.share([id]) } else { $0.stopSharingRecipe(id) } }
         }
-        actions.putIn = { [weak self] ids in self?.householdRecipes?.share(ids) }
+        actions.putIn = { [weak self] ids in self?.actOnHouseholdRecipes { $0.householdRecipes?.share(ids) } }
         actions.removeDeparted = { [weak self] key in await self?.removeDepartedRecipe(key) ?? false }
         actions.copyOthers = { [weak self] in await self?.copyOthersHouseholdRecipes() ?? 0 }
-        actions.copiesWereRead = { [weak self] in
-            HouseholdCopyGroups.standard?.markRead()
-            self?.refreshHouseholdRecipeBoard()
-        }
+        actions.copiesWereRead = { [weak self] in self?.actOnHouseholdRecipes { _ in HouseholdCopyGroups.standard?.markRead() } }
         actions.report = { [weak self] key, reason in
             guard let self else { return }
             Task { _ = await self.household.actions.report(key.author, reason) }
@@ -94,24 +91,42 @@ extension FernletStore {
         return actions
     }
 
+    /// Does something to the household's recipes, and shows it at once: a switch never jumps back under the finger.
+    @discardableResult
+    private func actOnHouseholdRecipes<Answer>(_ act: (FernletStore) -> Answer) -> Answer {
+        defer { refreshHouseholdRecipeBoard() }
+        return act(self)
+    }
+
     private func wireHouseholdVersionActions(_ actions: inout HouseholdRecipeActions) {
         actions.versionDraft = { [weak self] key in self?.householdVersionDraft(of: key) }
-        actions.versionSaved = { [weak self] recipe, draft in self?.householdVersionSaved(recipe, from: draft) }
-        actions.arrivalWasRead = { [weak self] id in self?.householdRecipes?.arrivalWasRead(id) }
+        actions.versionSaved = { [weak self] recipe, draft in self?.actOnHouseholdRecipes { $0.householdVersionSaved(recipe, from: draft) } }
+        actions.arrivalWasRead = { [weak self] id in self?.actOnHouseholdRecipes { $0.householdRecipes?.arrivalWasRead(id) } }
         actions.keepJustMine = { [weak self] id in
-            self?.stopSharingRecipe(id)
-            self?.householdRecipes?.arrivalWasRead(id)
+            self?.actOnHouseholdRecipes { store in
+                store.stopSharingRecipe(id)
+                store.householdRecipes?.arrivalWasRead(id)
+            }
         }
-        actions.keepMine = { [weak self] id in self?.householdRecipes?.keepMine(id) }
-        actions.useItHereToo = { [weak self] id in self?.takeHouseholdOriginal(id) ?? false }
-        actions.putBack = { [weak self] item in await self?.putHouseholdRecipeBack(item) }
+        actions.keepMine = { [weak self] id in self?.actOnHouseholdRecipes { $0.householdRecipes?.keepMine(id) } }
+        actions.useItHereToo = { [weak self] id in self?.actOnHouseholdRecipes { $0.takeHouseholdOriginal(id) } ?? false }
+        actions.putBack = { [weak self] item in
+            defer { self?.refreshHouseholdRecipeBoard() }
+            return await self?.putHouseholdRecipeBack(item)
+        }
     }
 
     private func wireHouseholdAnswerActions(_ actions: inout HouseholdRecipeActions) {
-        actions.shareChange = { [weak self] question in self?.householdRecipes?.shareChange(question) }
-        actions.leaveChange = { [weak self] question in await self?.householdRecipes?.leaveChange(question) }
-        actions.keepSharing = { [weak self] question in await self?.householdRecipes?.keepSharing(question) }
-        actions.removeForEveryone = { [weak self] question in self?.householdRecipes?.removeForEveryone(question) }
+        actions.shareChange = { [weak self] question in self?.actOnHouseholdRecipes { $0.householdRecipes?.shareChange(question) } }
+        actions.leaveChange = { [weak self] question in
+            await self?.householdRecipes?.leaveChange(question)
+            self?.refreshHouseholdRecipeBoard()
+        }
+        actions.keepSharing = { [weak self] question in
+            await self?.householdRecipes?.keepSharing(question)
+            self?.refreshHouseholdRecipeBoard()
+        }
+        actions.removeForEveryone = { [weak self] question in self?.actOnHouseholdRecipes { $0.householdRecipes?.removeForEveryone(question) } }
     }
 
     /// Use it here too: what the original changed, brought into the version as the person's own new edit.

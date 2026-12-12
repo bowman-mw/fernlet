@@ -39,7 +39,7 @@ import Testing
         "writeHouseholdCopy": "a copy from the household; whoever asked for it notes what it was",
         "addRecipesFromHousehold": "a piece of the two above",
         "adoptingHouseholdFoods": "a food the household supplied becomes the person's own, as part of a save that notes itself",
-        "householdVersionSaved": "the mark that somebody else wrote a version's words; the save before it was the act",
+        "markingTheirWords": "a piece of `addRecipe`, which notes it",
         "write": "the copies of a person who is out, or alone, and what points at them",
         "setBookForTesting": "tests"
     ]

@@ -20,6 +20,8 @@ public protocol HouseholdRecipeBookReading: AnyObject {
     func ownRecipe(_ id: UUID) -> RecipeDefinition?
     /// Whether a recipe is a saved web one, not one of the book.
     func isSavedWebRecipe(_ id: UUID) -> Bool
+    /// Every food of the person's own, as the book holds them: told apart from the last ones to know that nothing changed.
+    var ownFoods: [FoodItem] { get }
     /// The ids of every recipe of the person's own.
     var ownRecipeIDs: Set<UUID> { get }
     /// A recipe with the foods it uses, and with a copy of each recipe it uses that is not in `sharedRecipes`.
@@ -109,6 +111,8 @@ public nonisolated enum HouseholdRecipeMerge {
         out.recipe.webImport?.imageURLString = book.webImport?.imageURLString
         out.recipe.webImport?.webImageSuppressed = book.webImport?.webImageSuppressed
         out.recipe.webImport?.sourceIsPeerSupplied = book.webImport?.sourceIsPeerSupplied
+        // That somebody else wrote its words is never taken off by a row that does not say so.
+        if book.isPeerSupplied { out.recipe.markPeerSupplied() }
         return out
     }
 
@@ -133,10 +137,23 @@ public struct HouseholdRecipeResolver {
     private let book: any HouseholdRecipeBookReading
     /// The words of an act that has not gone up, by the name they are kept under.
     private let words: @MainActor (String) -> HouseholdRecipeContent?
+    private let cache: HouseholdShownCache?
+    /// The book's ids of the recipes of this person that are in the household.
+    let sharedBookIDs: Set<UUID>
+    private let ownRecipeIDs: Set<UUID>
 
     /// Makes a resolver over what the device holds now.
     public init(shelf: HouseholdRecipeShelf, ledger: HouseholdRecipeLedger, book: any HouseholdRecipeBookReading,
                 words: @escaping @MainActor (String) -> HouseholdRecipeContent? = { _ in nil }) {
+        self.init(shelf: shelf, ledger: ledger, book: book, words: words, cache: nil)
+    }
+
+    init(shelf: HouseholdRecipeShelf, ledger: HouseholdRecipeLedger, book: any HouseholdRecipeBookReading,
+         words: @escaping @MainActor (String) -> HouseholdRecipeContent?, cache: HouseholdShownCache?) {
+        self.cache = cache
+        cache?.noteFoods(book.ownFoods)
+        sharedBookIDs = Set(shelf.ownLive.map(\.bookID))
+        ownRecipeIDs = book.ownRecipeIDs
         self.shelf = shelf
         self.ledger = ledger
         self.book = book
@@ -170,6 +187,34 @@ public struct HouseholdRecipeResolver {
     /// recipes switched off here: whoever's the household's are, the person's own are theirs, as they last left them.
     func shownContent(ofBook id: UUID) -> HouseholdRecipeContent? {
         guard let recipe = book.ownRecipe(id) else { return nil }
+        guard let cache, let key = cacheKey(recipe) else { return makeShownContent(recipe) }
+        return cache.content(id, key: key) { makeShownContent(recipe) }
+    }
+
+    /// What the shown content of `recipe` is made of; nil for one that uses another recipe, which is worked out each time.
+    private func cacheKey(_ recipe: RecipeDefinition) -> HouseholdShownCache.Key? {
+        let item = shelf.item(ofBook: recipe.id), row = shelf.own[item]
+        let lines = recipe.ingredients + (row?.recipe?.content.recipe.ingredients ?? [])
+        guard row?.recipe?.content.blocks.isEmpty != false, !lines.contains(where: { ownRecipeIDs.contains($0.foodItemId) }) else { return nil }
+        let acts = ledger.waiting(for: item)
+        return HouseholdShownCache.Key(recipe: recipe, row: row?.rowDigest, isLive: row?.isLive == true, words: acts?.text?.words,
+                                       shares: acts?.sharing?.shares, oldTexts: ledger.oldTexts[item.hex]?.count ?? 0)
+    }
+
+    /// Whether the book was found to hold what is shown of `recipe`, with nothing changed since.
+    func bookIsAsShown(_ recipe: RecipeDefinition) -> Bool {
+        guard let cache, let key = cacheKey(recipe) else { return false }
+        return cache.bookIsAsShown(recipe.id, key: key)
+    }
+
+    /// Notes that the book holds what is shown of `recipe`.
+    func noteBookIsAsShown(_ recipe: RecipeDefinition) {
+        guard let cache, let key = cacheKey(recipe) else { return }
+        cache.noteBookIsAsShown(recipe.id, key: key)
+    }
+
+    private func makeShownContent(_ recipe: RecipeDefinition) -> HouseholdRecipeContent? {
+        let id = recipe.id
         if let mine = waitingWords(shelf.item(ofBook: id)) { return HouseholdRecipeMerge.merged(mine, into: recipe) }
         let held = book.content(of: id, sharedRecipes: sharedBookIDs)
         guard let shared = shared(ofBook: id), HouseholdRecipeMerge.shown(shared, book: held, ledger: ledger) == .row else { return held }
@@ -209,9 +254,6 @@ public struct HouseholdRecipeResolver {
         }
         return live + waiting.sorted { $0.item < $1.item }
     }
-
-    /// The book's ids of the recipes of this person that are in the household.
-    var sharedBookIDs: Set<UUID> { Set(shelf.ownLive.map(\.bookID)) }
 
     private func own(_ id: UUID) -> HouseholdResolvedRecipe? {
         guard let content = shownContent(ofBook: id) else { return nil }

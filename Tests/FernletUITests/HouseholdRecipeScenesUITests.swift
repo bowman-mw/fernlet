@@ -81,6 +81,26 @@ final class HouseholdRecipeScenesUITests: XCTestCase {
         tap("recipeBook.filter", in: "book1", opens: "recipeBook.addedBy", picture: "fil1")
     }
 
+    /// The panel scrolls where it is taller than the room under its button, so the last choice is always in reach.
+    @MainActor func testTheFiltersLastChoiceIsInReach() {
+        let app = open("book1")
+        let button = element("recipeBook.filter", in: app)
+        XCTAssertTrue(button.waitForExistence(timeout: 20))
+        button.tap()
+        let panel = element("recipeBook.filterPanel", in: app)
+        XCTAssertTrue(panel.waitForExistence(timeout: 5))
+        let last = panel.buttons["Newest first"].firstMatch
+        let window = app.windows.firstMatch.frame
+        for _ in 0 ..< 8 where last.frame.maxY > window.maxY - 12 || !last.isHittable {
+            let from = app.windows.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.6, dy: 0.85))
+            from.press(forDuration: 0.05, thenDragTo: app.windows.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.6, dy: 0.65)))
+        }
+        XCTAssertLessThanOrEqual(last.frame.maxY, window.maxY)
+        keepPicture("fil1-end", app)
+        last.tap()
+        XCTAssertTrue(last.isSelected)
+    }
+
     // MARK: - Further down
 
     @MainActor func testTheLowerHalfOfEachPage() throws {
