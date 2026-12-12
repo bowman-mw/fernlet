@@ -44,7 +44,10 @@ struct QuickLogShortcutsEditor: View {
     /// The order when the grip drag began: the drag plays its one cue at the end if it changed.
     @State private var orderBeforeGripDrag: [FernletShortcut] = []
     /// One closed row's height, measured: how far the finger travels to move a row one place.
-    @State private var rowHeight: CGFloat = 54
+    @State private var rowHeight: CGFloat = Self.framedRowHeight
+
+    /// The least height of a framed row, as ``SwiftUI/View/fernletFramedListRow(isFirst:isLast:)`` draws it.
+    private static let framedRowHeight: CGFloat = 54
 
     /// The layout being edited: the STORED array, deliberately NOT visibility-filtered (see the
     /// type doc — filtering the saved array destroys the hidden user's layout irreversibly).
@@ -67,13 +70,15 @@ struct QuickLogShortcutsEditor: View {
                 slotRow(index: index, item: item)
                     .offset(y: gripDrag?.index == index ? gripDrag?.lift(at: gripTranslation, rowHeight: rowHeight) ?? 0 : 0)
                     .zIndex(gripDrag?.index == index ? 1 : 0)
-                    .fernletFramedListRow(isFirst: index == 0, isLast: index == items.count - 1)
+                    .frame(minHeight: look == nil ? nil : Self.framedRowHeight)
                     .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height in
                         if editingSlot == nil, gripDrag == nil { rowHeight = height }
                     }
+                    // The row styling stays OUTSIDE `onGeometryChange`: the list loses a row's insets,
+                    // separator and background when that modifier wraps them (the framed card went missing).
+                    .modifier(QuickLogRowStyle(isFirst: index == 0, isLast: index == items.count - 1))
             }
             .onMove(perform: moveItems)
-            .listRowBackground(look == nil ? Color.cream : nil)
             note("Six tiles, in this order, in Log.")
         }
         // A plain list under the look, so the rows draw the framed card themselves.
@@ -148,6 +153,7 @@ struct QuickLogShortcutsEditor: View {
             .accessibilityIdentifier("settings.quickLog.slot.\(index)")
             if editingSlot == index {
                 palette(for: index, current: item)
+                    .padding(.bottom, 14)
             }
         }
     }
@@ -161,7 +167,7 @@ struct QuickLogShortcutsEditor: View {
                 Button {
                     choose(option, at: index)
                 } label: {
-                    Label(option.title, systemImage: option.systemImage)
+                    QuickLogOptionLabel(option: option, isSelected: option == current)
                 }
                 .buttonStyle(ChipButtonStyle(selected: option == current))
             }
@@ -247,6 +253,44 @@ struct QuickLogShortcutsEditor: View {
         updated.move(fromOffsets: source, toOffset: destination)
         store.setQuickLogItems(updated)
         editingSlot = nil
+    }
+}
+
+/// One option in a slot's palette: the tile's own picture, then its name on one line.
+///
+/// A plain row of views, never a `Label`: inside a `List` a `Label` takes the list's own style, which gives
+/// the name no width of its own, so every name vanished and its chip grew one line taller per letter.
+private struct QuickLogOptionLabel: View {
+    let option: FernletShortcut
+    /// The chip is filled with the accent, so a one-colour picture takes the accent's own ink.
+    let isSelected: Bool
+    @Environment(\.fernletFramedLook) private var look
+
+    var body: some View {
+        HStack(spacing: 7) {
+            if let look {
+                let sprite = SettingsShortcutSprite.sprite(for: option)
+                WorldSpriteView(sprite: sprite, scale: 2, tint: isSelected && sprite.isMonoInk ? look.onAccent : nil)
+            } else {
+                Image(systemName: option.systemImage).accessibilityHidden(true)
+            }
+            Text(verbatim: option.title)
+        }
+    }
+}
+
+/// One slot row's list styling: its slice of the framed card under the look, the cream row without it.
+private struct QuickLogRowStyle: ViewModifier {
+    let isFirst: Bool
+    let isLast: Bool
+    @Environment(\.fernletFramedLook) private var look
+
+    func body(content: Content) -> some View {
+        if look != nil {
+            content.fernletFramedListRow(isFirst: isFirst, isLast: isLast)
+        } else {
+            content.listRowBackground(Color.cream)
+        }
     }
 }
 

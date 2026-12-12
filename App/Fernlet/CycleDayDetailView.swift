@@ -76,9 +76,15 @@ struct CycleDayDetailView: View {
             .padding(.vertical, 12)
         }
         .fernletPageBackground()
-        .fernletPushedPage(LocalizedStringResource("cycle.day.plateTitle", defaultValue: "Cycle day",
-                                                   comment: "World: the title on the plate over a day of the Cycle calendar (its date is the page's own heading)"))
+        .fernletPushedPage(plateTitle)
         .destructiveConfirmation($pendingDelete)
+    }
+
+    /// The plate's title: "Cycle day", or "Intimacy" when only that half shows.
+    private var plateTitle: LocalizedStringResource {
+        guard showsPeriodHalf || !showsIntimacyHalf else { return LocalizedStringResource("Intimacy") }
+        return LocalizedStringResource("cycle.day.plateTitle", defaultValue: "Cycle day",
+                                       comment: "World: the title on the plate over a day of the Cycle calendar (its date is the page's own heading)")
     }
 
     // MARK: - Period half

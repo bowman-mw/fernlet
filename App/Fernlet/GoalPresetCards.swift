@@ -33,6 +33,37 @@ struct GoalPresetCards: View {
     }
 }
 
+/// What one goal type sets up, as plain lines: its tagline, then its nutrition, training and calendar
+/// summaries. Plan goals shows it under the goal dropdown; the words are the preset card's own.
+struct GoalTypeSummary: View {
+    let goal: GoalType
+    /// The Weight Management deficit in effect, in whole percent (``GoalPresetCards``).
+    let weightManagementDeficitPercent: Int
+    @Environment(\.fernletFramedLook) private var look
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            line(goal.tagline, sprite: nil)
+            line(goal.nutritionSummary(weightManagementDeficitPercent: weightManagementDeficitPercent),
+                 sprite: WorldSprites.onigiri)
+            if !goal.trainingSummary.isEmpty { line(goal.trainingSummary, sprite: WorldSprites.shoe) }
+            if let calendar = goal.calendarSummary { line(calendar, sprite: GoalPresetSprites.calendarGrid) }
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    /// One summary line, after its pixel icon when it has one.
+    private func line(_ text: String, sprite: WorldSprite?) -> some View {
+        HStack(alignment: .top, spacing: 10) {
+            if let sprite { WorldSpriteView(sprite: sprite, scale: 2).frame(width: 26) }
+            Text(verbatim: text)
+                .font(FernletFramedFont.rowValue)
+                .foregroundStyle(sprite == nil ? (look?.dim ?? Color.slate) : (look?.text ?? Color.bark))
+                .fernletWrappingText()
+        }
+    }
+}
+
 /// A radio card's framed tick box (`.rc3 .ck`): 26 pt raised paper in a 2-pt ink frame, the accent
 /// with a pixel tick when chosen. Decorative: the card's button carries the selected trait.
 struct GoalTickBox: View {
