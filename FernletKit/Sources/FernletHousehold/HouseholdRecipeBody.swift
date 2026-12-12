@@ -18,7 +18,8 @@
 //   bookID     which recipe of its author's book this is, when that is not the item's own id
 //
 // NOT CARRIED: remote picture links (nobody's phone ever fetches a picture another member points at), anything
-// logged, what the person searched for when a food was looked up, and the private notes (owner, 2026-12-11: "Private
+// logged, what the person searched for when a food was looked up, when they scanned it, the name a line gives a recipe of
+// another household, and the private notes (owner, 2026-12-11: "Private
 // notes stay yours; the others never get them"). The photo is not here: it goes beside the row, sealed, and only one
 // the person took or picked.
 

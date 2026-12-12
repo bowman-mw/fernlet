@@ -279,7 +279,14 @@ extension FernletStore {
         let copies = await desk.leavingCopies()
         // Asked again: a decoy or a wipe may have begun meanwhile.
         guard householdRecipes === desk else { return false }
+        desk.leavingCopiesAreBegun()
         write(copies)
+        // The household's folder goes once these are made: so not before the book says they are saved. Stopped or failed
+        // here, they are made again at the next chance, under the same ids.
+        guard bookIsSaved() else {
+            FernletAuditLog.log("household.recipes.copiesNotSaved")
+            return false
+        }
         desk.leavingCopiesWereMade()
         FernletAuditLog.log("household.recipes.copied", context: ["copies": "\(copies.copies.count)", "returned": "\(copies.returned.count)"])
         return !copies.copies.isEmpty || !copies.returned.isEmpty || !copies.brought.isEmpty
@@ -295,10 +302,20 @@ extension FernletStore {
         return copies.copies.count
     }
 
+    /// Saves what waits and answers whether the recipes, the foods and the saved web recipes are all in the store.
+    private func bookIsSaved() -> Bool {
+        flushPendingSnapshotSave() && savedRecipeService.isSaved
+    }
+
     private func write(_ copies: HouseholdLeavingCopies) {
         // R2: bounded by the rows one phone holds.
         for copy in copies.copies + copies.returned { writeHouseholdCopy(copy) }
         for recipe in copies.brought { writeOwnRecipe(recipe) }
+        // What of the person's own pointed at the household's recipes points at the copies, in the same save.
+        let used = Set(recipes.flatMap { $0.ingredients.map(\.foodItemId) })
+        diary.storeFoods(copies.standIns.filter { used.contains($0.key) }.map(\.value))
+        if !diary.repointRecipes(copies.following, plans: copies.renames) { FernletAuditLog.log("household.recipes.planNotRepointed") }
+        syncRecipeFoods()
         guard !copies.tags.isEmpty else { return }
         let names = Dictionary(household.model.people.compactMap { person in person.name.map { (person.member, $0) } },
                                uniquingKeysWith: { first, _ in first }).merging(householdNamesOfGone) { now, _ in now }

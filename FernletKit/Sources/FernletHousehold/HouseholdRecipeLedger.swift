@@ -38,6 +38,11 @@ public nonisolated struct HouseholdRecipeLedger: Codable, Equatable, Sendable {
     var missingSince: [String: Date] = [:]
     /// The link of each version that has no row yet, by the recipe's id in the book.
     var links: [String: HouseholdVersionLink] = [:]
+    /// Who first shared each item somebody else shared, as this device saw it: both as hex.
+    var firstAuthors: [String: String] = [:]
+    /// When this device began to write the copies: until ``copiesMadeAt`` says they are in the book for good, they are
+    /// written again at the next chance. Their ids are always the same, so what is there already is left alone.
+    var copiesBegunAt: Date?
     /// When the copies were made, once they were.
     public internal(set) var copiesMadeAt: Date?
     /// When a refresh last finished and the book was looked at: the questions stand from then until answered, also
@@ -106,6 +111,29 @@ public nonisolated struct HouseholdRecipeLedger: Codable, Equatable, Sendable {
     var filesInUse: Set<String> {
         Set(waiting.values.flatMap { [$0.text?.words, $0.photo?.photo].compactMap { $0 } })
     }
+
+    // MARK: - Whose an id is
+
+    /// Notes who shared each item nobody had shared before, and tells `shelf` whose every id is. Two that are new together
+    /// go to the first in key order. Kept after the recipe is gone; past the rows a phone holds, the gone ones go first.
+    mutating func noteAuthors(of shelf: inout HouseholdRecipeShelf) {
+        // R2: bounded by the rows one phone holds.
+        for shared in shelf.recipes.values.sorted(by: { $0.key < $1.key }) where !shared.isMine && firstAuthors[shared.key.item.hex] == nil {
+            firstAuthors[shared.key.item.hex] = shared.key.author.hex
+        }
+        if firstAuthors.count > HouseholdBounds.maxRowsPerPhone {
+            let here = Set(shelf.recipes.keys.map(\.item.hex))
+            firstAuthors = firstAuthors.filter { here.contains($0.key) }
+        }
+        shelf.firstAuthors = Dictionary(firstAuthors.compactMap { item, author in
+            guard let item = HouseholdHex.bytes(item).flatMap({ HouseholdItemID($0) }),
+                  let author = HouseholdHex.bytes(author).flatMap({ HouseholdMemberID($0) }) else { return nil }
+            return (item, author)
+        }, uniquingKeysWith: { first, _ in first })
+    }
+
+    /// Whether `id` is, or was, a recipe somebody shared in this household.
+    func knowsAsTheirs(_ id: UUID) -> Bool { firstAuthors[HouseholdItemID(uuid: id).hex] != nil }
 
     // MARK: - Old texts
 

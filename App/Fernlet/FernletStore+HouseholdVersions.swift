@@ -55,6 +55,11 @@ extension FernletStore {
     /// The person saved their version: `recipe` is what the editor made (`addRecipe`, with its switch). It gets the link to
     /// the original and, when it has no photo of its own, the household's.
     func householdVersionSaved(_ recipe: RecipeDefinition, from draft: HouseholdVersionDraft) {
+        // Somebody else wrote most of its words, and it goes on saying so.
+        if var mine = recipes.first(where: { $0.id == recipe.id }), !mine.isPeerSupplied {
+            mine.markPeerSupplied()
+            diary.rewriteRecipes([mine])
+        }
         householdRecipes?.versionSaved(recipe.id, link: draft.link)
         keepHouseholdPhoto(draft.photoDigest, for: recipe.id)
     }

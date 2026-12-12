@@ -155,6 +155,9 @@ public final class SavedRecipeService {
         buffer.flush()
     }
 
+    /// Whether every change is in the store: false while one waits, or its write failed and is kept for another try.
+    public var isSaved: Bool { !buffer.hasPending }
+
     /// Whether a saved recipe carries nutrition to log: any protein, carbs or fat from its web page
     /// or the importer's estimate. One without it logs as "Macros not available".
     public static func hasMacros(_ recipe: RecipeDefinition) -> Bool {

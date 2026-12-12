@@ -19,6 +19,8 @@ nonisolated enum HouseholdRecipeSending {
         out.foods = content.foods.map { food in
             var food = food
             food.tags = food.tags.filter { !$0.hasPrefix(HouseholdRecipePolicy.privateFoodTagPrefix) }
+            // To the second, when the person stood with it in their hand.
+            food.lastVerified = nil
             return food
         }
         return out

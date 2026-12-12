@@ -304,6 +304,161 @@ import Testing
         #expect(HouseholdRecipeBody.readingTheirs(Data("{}".utf8), item: item) == nil)
     }
 
+    // MARK: - 4, 7, 12. Leaving
+
+    @Test func leavingPointsOnesOwnLinesAndPlansAtTheCopies() async throws {
+        let kitchen = try await SimKitchen.make(pad: false)
+        let soup = KitchenFixtures.recipe("Mike's soup", [flour]), gone = KitchenFixtures.recipe("Mike's stew", [flour])
+        await kitchen.make("mike", soup, foods: [flour])
+        await kitchen.make("mike", gone)
+        await kitchen.refresh()
+        var dinner = KitchenFixtures.recipe("Rae's dinner", [flour])
+        for used in [soup, gone] {
+            var line = RecipeFood.line(using: used, servings: 2)
+            line.householdRecipeName = used.name
+            dinner.ingredients.append(line)
+        }
+        let book = kitchen.book("rae")
+        await kitchen.make("rae", dinner, foods: [flour], shares: false)
+        book.plans = [soup.id, dinner.id]
+        // She had a copy of the stew from before, and deleted it: a deleted id never comes back.
+        let household = await kitchen.house.phone("rae").session.replica.household
+        let stew = try #require(kitchen.row(gone.id, "rae"))
+        book.deletedIDs = [HouseholdRecipeCopies.copyID(household: household, recordName: stew.recordName)]
+        try await kitchen.house.phone("rae").session.leave(now: kitchen.now)
+        book.keep(await kitchen.desk("rae").leavingCopies())
+
+        let copy = try #require(book.recipes.first { $0.name == "Mike's soup" })
+        let held = try #require(book.ownRecipe(dinner.id))
+        #expect(copy.id != soup.id)
+        #expect(held.ingredients[1].foodItemId == copy.id && held.ingredients[1].householdRecipeName == nil)
+        #expect(book.plans == [copy.id, dinner.id])
+        let known = Set(book.foodItems.map(\.id)).union(book.ownRecipeIDs)
+        #expect(held.ingredients.allSatisfy { known.contains($0.foodItemId) }, "no line points at nothing")
+        let stand = try #require(book.foods([held.ingredients[2].foodItemId]).first?.value)
+        #expect(stand.name == "Mike's stew" && !stand.isRecipeFood && stand.macros.carbs > 0, "a food of her own with its numbers")
+        // Done again, nothing moves.
+        let before = (book.recipes, book.plans)
+        book.keep(await kitchen.desk("rae").leavingCopies())
+        #expect(book.recipes.map(\.ingredients) == before.0.map(\.ingredients) && book.plans == before.1)
+    }
+
+    @Test func copiesStoppedBeforeTheyWereSavedAreMadeAgainWithoutDoubles() async throws {
+        let kitchen = try await SimKitchen.make()
+        for name in ["One", "Two", "Three"] { await kitchen.make("mike", KitchenFixtures.recipe(name, [flour]), foods: [flour]) }
+        await kitchen.refresh()
+        let desk = kitchen.desk("pad"), book = kitchen.book("pad")
+        let mike = await kitchen.house.phone("mike"), rae = await kitchen.house.phone("rae").member
+        try await mike.session.takeOut(rae, now: kitchen.now)
+        await kitchen.refresh()
+        #expect(await desk.copiesDecision(syncIsOn: true, lastImportAt: kitchen.now.addingTimeInterval(9_999)) == .make)
+        desk.leavingCopiesAreBegun()
+        var half = await desk.leavingCopies()
+        half.copies.removeLast(2)
+        book.keep(half)
+        // Killed here. It opens again: one is in the book, which would otherwise mean the other device made them.
+        await kitchen.open("pad")
+        let again = kitchen.desk("pad")
+        #expect(await again.copiesDecision(syncIsOn: true, lastImportAt: nil) == .make)
+        book.keep(await again.leavingCopies())
+        again.leavingCopiesWereMade()
+        #expect(book.recipes.map(\.name).sorted() == ["One", "Three", "Two"])
+        #expect(await again.copiesDecision(syncIsOn: true, lastImportAt: nil) == .nothing)
+    }
+
+    @Test func recipesThatUseEachOtherAreCopiedWithoutALoop() async throws {
+        let kitchen = try await SimKitchen.make(pad: false)
+        var first = KitchenFixtures.recipe("First", [flour]), second = KitchenFixtures.recipe("Second", [flour])
+        first.ingredients.append(RecipeFood.line(using: second, servings: 2))
+        second.ingredients.append(RecipeFood.line(using: first, servings: 2))
+        await kitchen.make("mike", first, foods: [flour])
+        await kitchen.make("mike", second)
+        await kitchen.refresh()
+        #expect(kitchen.householdNames("rae") == ["First", "Second"])
+        // My version of one of them, and every copy on leaving.
+        let shared = try #require(kitchen.row(first.id, "rae"))
+        let version = try #require(kitchen.desk("rae").version(of: shared.key))
+        kitchen.book("rae").add(version.copy)
+        try await kitchen.house.phone("rae").session.leave(now: kitchen.now)
+        kitchen.book("rae").keep(await kitchen.desk("rae").leavingCopies())
+        let book = kitchen.book("rae")
+        let graph = RecipeNestingGraph(recipes: book.recipes)
+        for recipe in book.recipes { #expect(!graph.descendants(of: recipe.id).contains(recipe.id), "\(recipe.name) uses itself") }
+        #expect(book.recipes.filter { $0.ingredients.count == 2 }.count >= 2, "only the line that closed it went")
+        // The numbers hold still.
+        book.syncRecipeFoods()
+        let once = book.foodItems
+        book.syncRecipeFoods()
+        #expect(book.foodItems == once)
+    }
+
+    // MARK: - 6. One id, two people
+
+    @Test func aRowUnderSomebodyElsesIdNeverAnswersForIt() async throws {
+        let kitchen = try await SimKitchen.make(["mike", "rae", "sam"], pad: false)
+        // Whoever comes first in key order would answer by the old rule: so it is tried both ways round.
+        for (owner, other) in [("mike", "sam"), ("sam", "mike")] {
+            let soup = KitchenFixtures.recipe("\(owner)'s soup", [flour])
+            await kitchen.make(owner, soup, foods: [flour])
+            await kitchen.refresh()
+            var fake = KitchenFixtures.recipe("not \(owner)'s", [KitchenFixtures.food("X", protein: 99)])
+            fake.id = soup.id
+            await kitchen.make(other, fake, foods: [KitchenFixtures.food("X", protein: 99)])
+            await kitchen.refresh()
+            for _ in 0 ..< 2 {
+                let resolver = try #require(kitchen.desk("rae").resolver)
+                #expect(resolver.recipe(soup.id)?.recipe.name == "\(owner)'s soup", "a page, a plan")
+                #expect(resolver.suppliedFoods().first { $0.id == soup.id }?.name == "\(owner)'s soup", "a line")
+                #expect(kitchen.householdNames("rae").contains("not \(owner)'s"), "the other is listed as theirs")
+                await kitchen.open("rae")   // and after a restart
+            }
+            await kitchen.delete(owner, soup.id)
+            await kitchen.refresh()
+            #expect(kitchen.desk("rae").resolver?.recipe(soup.id) == nil, "nor once the first is gone")
+        }
+    }
+
+    // MARK: - 13, and what else never travels
+
+    @Test func whenAFoodWasScannedAndAnotherHouseholdsNamesStayHere() async throws {
+        let kitchen = try await SimKitchen.make(pad: false)
+        let soup = KitchenFixtures.recipe("Mike's soup", [flour])
+        await kitchen.make("mike", soup, foods: [flour])
+        await kitchen.refresh()
+        var dinner = KitchenFixtures.recipe("Dinner", [flour])
+        dinner.ingredients += [RecipeIngredient(foodItemId: soup.id, quantity: 1, unit: "serving", householdRecipeName: "Mike's soup"),
+                               RecipeIngredient(foodItemId: UUID(), quantity: 1, unit: "serving", householdRecipeName: "Grandma's secret")]
+        await kitchen.make("rae", dinner, foods: [flour])
+        await kitchen.refresh()
+        let row = try #require(kitchen.row(dinner.id))
+        #expect(row.content.recipe.ingredients.map(\.householdRecipeName) == [nil, "Mike's soup", nil])
+        #expect(row.content.foods.allSatisfy { $0.lastVerified == nil })
+        let bytes = try #require(await kitchen.house.phone("rae").session.replica.ownRow(.recipe, item: HouseholdItemID(uuid: dinner.id))).body
+        let sent = String(decoding: bytes, as: UTF8.self)
+        #expect(!sent.contains("lastVerified") && !sent.contains("Grandma"))
+        #expect(kitchen.book("rae").foods([flour.id])[flour.id]?.lastVerified == KitchenFixtures.date, "her own keeps it")
+    }
+
+    // MARK: - Whose words
+
+    @Test func somebodyElsesWordsStayMarkedInAVersionAndACopy() async throws {
+        let kitchen = try await SimKitchen.make(pad: false)
+        await kitchen.make("mike", KitchenFixtures.recipe("Soup", [flour]), foods: [flour])
+        kitchen.book("mike").saved = [KitchenFixtures.webRecipe("Page")]
+        kitchen.desk("mike").share(kitchen.book("mike").saved.map(\.id))
+        await kitchen.desk("mike").settled()
+        await kitchen.refresh()
+        let desk = kitchen.desk("rae"), book = kitchen.book("rae")
+        for key in desk.shelf.recipes.keys.sorted() { book.add(try #require(desk.version(of: key)).copy) }
+        #expect(book.recipes.allSatisfy { desk.resolver?.recipe($0.id)?.isPeerSupplied == true })
+        book.recipes = []
+        try await kitchen.house.phone("rae").session.leave(now: kitchen.now)
+        book.keep(await desk.leavingCopies())
+        #expect(book.recipes.count == 2 && book.recipes.allSatisfy(\.isPeerSupplied))
+        // One's own, shared and put back, is one's own.
+        #expect(!KitchenFixtures.recipe("Mine", []).isPeerSupplied && !KitchenFixtures.webRecipe("Mine").isPeerSupplied)
+    }
+
     // MARK: - 8. Taken out, and put in again later
 
     @Test func anOldRemovalGivesWayToALaterSharing() async throws {

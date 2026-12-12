@@ -39,12 +39,14 @@ import Testing
         "writeHouseholdCopy": "a copy from the household; whoever asked for it notes what it was",
         "addRecipesFromHousehold": "a piece of the two above",
         "adoptingHouseholdFoods": "a food the household supplied becomes the person's own, as part of a save that notes itself",
+        "householdVersionSaved": "the mark that somebody else wrote a version's words; the save before it was the act",
+        "write": "the copies of a person who is out, or alone, and what points at them",
         "setBookForTesting": "tests"
     ]
 
     /// What writing looks like, in the app target: the diary's and the saved recipes' writers, and the photo store's.
     static let writes = [
-        #"diary\.(addRecipe|updateRecipe|insertRecipe|deleteRecipe|setRecipeMakes|updateRecipeNotes|rewriteRecipes|replaceRecipe|storeFoods|saveCustomIngredient|syncRecipeFoods|ensureRecipeFoods|migrateRecipeParts|setBookForTesting)\("#,
+        #"diary\.(addRecipe|updateRecipe|insertRecipe|deleteRecipe|setRecipeMakes|updateRecipeNotes|rewriteRecipes|replaceRecipe|storeFoods|saveCustomIngredient|syncRecipeFoods|ensureRecipeFoods|migrateRecipeParts|repointRecipes|setBookForTesting)\("#,
         #"savedRecipeService\.(add|addBeside|update|delete|reset)\("#,
         #"recipePhotoStore\.(save|delete|deleteAll)\("#
     ]

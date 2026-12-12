@@ -76,6 +76,8 @@ public nonisolated struct HouseholdRecipeShelf: Equatable, Sendable {
     public var currentMembers: Set<HouseholdMemberID> = []
     /// Every recipe there is to show, by key.
     public var recipes: [HouseholdRecipeKey: HouseholdSharedRecipe] = [:]
+    /// Who this device first saw share each item, of those that are not this person's: remembered by the ledger.
+    public var firstAuthors: [HouseholdItemID: HouseholdMemberID] = [:]
     /// This person's own rows, the removed ones among them.
     public var own: [HouseholdItemID: HouseholdOwnRecipeRow] = [:]
     /// How many recipes a newer Fernlet wrote that this one keeps and can't show ("Update Fernlet to see this").
@@ -181,13 +183,18 @@ public nonisolated struct HouseholdRecipeShelf: Equatable, Sendable {
         return (rows.first { $0.value.isLive } ?? rows.first)?.key ?? HouseholdItemID(uuid: id)
     }
 
-    /// The recipe a plan, a cooking run or a line means by `id`: this person's own first, then whoever's comes
-    /// first in key order, so that every device picks alike.
+    /// The recipe a plan, a cooking run or a line means by `id`: this person's own first, then that of whoever this device
+    /// first saw share it (``firstAuthors``). Anybody can write a row under an id that is somebody else's recipe: it is
+    /// listed as theirs, and never answers for the other one, also once that one is gone.
     public func recipe(withID id: UUID) -> HouseholdSharedRecipe? {
         let item = HouseholdItemID(uuid: id)
         if let me, let mine = recipes[HouseholdRecipeKey(author: me, item: item)] { return mine }
+        if let first = firstAuthors[item] { return recipes[HouseholdRecipeKey(author: first, item: item)] }
         return recipes.values.filter { $0.key.item == item }.min { $0.key < $1.key }
     }
+
+    /// Whether `shared` is what its id means here: the one rule, for a page, a line and a plan alike.
+    func answers(_ shared: HouseholdSharedRecipe) -> Bool { recipe(withID: shared.recipeID)?.key == shared.key }
 
     /// The people who put recipes in, with how many: the Added by filter.
     public var addedBy: [HouseholdMemberID: Int] {

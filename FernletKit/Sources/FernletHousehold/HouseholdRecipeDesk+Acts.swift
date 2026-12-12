@@ -194,8 +194,24 @@ extension HouseholdRecipeDesk {
     }
 
     private func keepWords(_ content: HouseholdRecipeContent) -> String? {
-        guard let bytes = HouseholdActWords.bytes(content) else { return nil }
+        guard let bytes = HouseholdActWords.bytes(withoutStrangersNames(content)) else { return nil }
         return keep(bytes, kind: "words")
+    }
+
+    /// `content` without the name of any recipe that was never in this household: a line may use one of a household the person
+    /// left, and what that one was called is nobody's here.
+    private func withoutStrangersNames(_ content: HouseholdRecipeContent) -> HouseholdRecipeContent {
+        func clean(_ recipe: RecipeDefinition) -> RecipeDefinition {
+            var recipe = recipe
+            for index in recipe.ingredients.indices where !ledger.knowsAsTheirs(recipe.ingredients[index].foodItemId) {
+                recipe.ingredients[index].householdRecipeName = nil
+            }
+            return recipe
+        }
+        var out = content
+        out.recipe = clean(content.recipe)
+        out.blocks = content.blocks.map(clean)
+        return out
     }
 
     private func keepPhoto(_ bytes: Data) -> String? {

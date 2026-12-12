@@ -206,7 +206,7 @@ public struct HouseholdRecipeResolver {
         let shared = shelf.isOn ? shared(ofBook: id) : nil
         return HouseholdResolvedRecipe(
             place: book.isSavedWebRecipe(id) ? .saved : .book, content: content, key: shared?.key, addedBy: shared?.key.author,
-            mayEdit: shared?.isFromANewerFernlet != true, isPeerSupplied: content.recipe.webImport?.sourceIsPeerSupplied == true,
+            mayEdit: shared?.isFromANewerFernlet != true, isPeerSupplied: content.recipe.isPeerSupplied,
             photo: photo(ofBook: id, shared: shared))
     }
 
@@ -233,13 +233,25 @@ public struct HouseholdRecipeResolver {
     /// that the person has themself, or that the catalog serves.
     public func suppliedFoods() -> [FoodItem] {
         let own = book.ownRecipeIDs
-        var out: [UUID: FoodItem] = [:]
+        var out: [UUID: FoodItem] = [:], owners: [UUID: HouseholdMemberID] = [:], disputed: Set<UUID> = []
         // R2: bounded by the rows one phone holds.
         for shared in shelf.recipes.values.sorted(by: { $0.key < $1.key }) where !(shared.isMine && own.contains(shared.bookID)) {
             let content = household(shared).content
-            for food in content.foods where !food.source.isBundledReference && !food.isRecipeFood && out[food.id] == nil { out[food.id] = food }
-            if let stand = RecipeFood.make(for: content.recipe, foodItems: content.foods), !own.contains(stand.id) { out[stand.id] = stand }
+            for food in content.foods where !food.source.isBundledReference && !food.isRecipeFood {
+                guard let owner = owners[food.id] else {
+                    out[food.id] = food
+                    owners[food.id] = shared.key.author
+                    continue
+                }
+                // Two people's foods under one id: neither answers for the other. Each recipe's own page reads its own.
+                if owner != shared.key.author, out[food.id] != food { disputed.insert(food.id) }
+            }
+            // The same rule as a page and a plan: a line means whoever's recipe the id does.
+            if shelf.answers(shared), let stand = RecipeFood.make(for: content.recipe, foodItems: content.foods), !own.contains(stand.id) {
+                out[stand.id] = stand
+            }
         }
+        for id in disputed where shelf.recipe(withID: id) == nil { out[id] = nil }
         return out.values.sorted { $0.id.uuidString < $1.id.uuidString }
     }
 

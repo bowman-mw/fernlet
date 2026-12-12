@@ -105,8 +105,10 @@ public nonisolated enum HouseholdRecipeCopies {
         return content
     }
 
-    /// The copy of a content under new ids. `photoDigest` is the household's photo to take along.
-    static func copy(_ content: HouseholdRecipeContent, ids: HouseholdCopyIDs, photoDigest: Data?, now: Date) -> HouseholdBookCopy {
+    /// The copy of a content under new ids. `photoDigest` is the household's photo to take along. `isTheirs` keeps the mark
+    /// that somebody else wrote the words (`RecipeDefinition.isPeerSupplied`), for AI and for screening.
+    static func copy(_ content: HouseholdRecipeContent, ids: HouseholdCopyIDs, photoDigest: Data?, isTheirs: Bool,
+                     now: Date) -> HouseholdBookCopy {
         let recipes = Dictionary(([content.recipe] + content.blocks).map { ($0.id, ids.recipe($0.id)) },
                                  uniquingKeysWith: { first, _ in first })
         var mapped = recipes
@@ -125,15 +127,59 @@ public nonisolated enum HouseholdRecipeCopies {
             copy.ingredients = recipe.ingredients.map { line in
                 var line = line
                 line.foodItemId = mapped[line.foodItemId] ?? line.foodItemId
+                line.householdRecipeName = nil
                 return line
             }
+            if isTheirs { copy.markPeerSupplied() }
             copy.parentRecipeID = nil
             copy.createdAt = now
             copy.updatedAt = now
             return copy
         }
-        return HouseholdBookCopy(recipe: own(content.recipe), children: content.blocks.map(own), foods: foods,
-                                 photoDigest: photoDigest)
+        let made = withoutLoops([own(content.recipe)] + content.blocks.map(own))
+        return HouseholdBookCopy(recipe: made[0], children: Array(made.dropFirst()), foods: foods, photoDigest: photoDigest)
+    }
+
+    /// `recipes` without the lines that would make one of them, through others, an ingredient of itself. In a household two
+    /// recipes can come to use each other, or be written so; in a book of one's own nothing may (its numbers would grow at
+    /// every save). Looked at in the order they come, so every device drops the same line.
+    static func withoutLoops(_ recipes: [RecipeDefinition]) -> [RecipeDefinition] {
+        let ids = Set(recipes.map(\.id))
+        var uses: [UUID: Set<UUID>] = [:]
+        return recipes.map { recipe in
+            var out = recipe
+            out.ingredients = recipe.ingredients.filter { line in
+                guard ids.contains(line.foodItemId) else { return true }
+                guard line.foodItemId != recipe.id, !reaches(recipe.id, from: line.foodItemId, uses) else { return false }
+                uses[recipe.id, default: []].insert(line.foodItemId)
+                return true
+            }
+            return out
+        }
+    }
+
+    /// Whether following `uses` from `start` comes to `target`.
+    private static func reaches(_ target: UUID, from start: UUID, _ uses: [UUID: Set<UUID>]) -> Bool {
+        var seen: Set<UUID> = [start], waiting = [start]
+        // R2: each recipe is looked at once.
+        while let next = waiting.popLast() {
+            if next == target { return true }
+            for id in uses[next] ?? [] where seen.insert(id).inserted { waiting.append(id) }
+        }
+        return false
+    }
+
+    /// `copies` with the loops among all of them dropped.
+    static func withoutLoops(_ copies: [HouseholdBookCopy]) -> [HouseholdBookCopy] {
+        var all: [UUID: RecipeDefinition] = [:], order: [UUID] = []
+        for recipe in copies.flatMap({ $0.children + [$0.recipe] }) where all.updateValue(recipe, forKey: recipe.id) == nil { order.append(recipe.id) }
+        let clean = Dictionary(withoutLoops(order.compactMap { all[$0] }).map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        return copies.map { copy in
+            var copy = copy
+            copy.recipe = clean[copy.recipe.id] ?? copy.recipe
+            copy.children = copy.children.map { clean[$0.id] ?? $0 }
+            return copy
+        }
     }
 }
 
@@ -186,6 +232,8 @@ public nonisolated struct HouseholdCopiesInputs: Equatable, Sendable {
     public var leftHere: Bool
     /// Whether the person had another device in when they went.
     public var hadAnotherDevice: Bool
+    /// Whether this device began to make the copies before, and was stopped before they were saved.
+    public var begunHere: Bool
     /// Whether the person's own iCloud sync is on here.
     public var syncIsOn: Bool
     /// When this device learned that the person was out.
@@ -198,11 +246,12 @@ public nonisolated struct HouseholdCopiesInputs: Equatable, Sendable {
     public var someAreInTheBook: Bool
 
     /// Makes inputs.
-    public init(personIsOut: Bool, leftHere: Bool, hadAnotherDevice: Bool, syncIsOn: Bool, learnedAt: Date?, lastImportAt: Date?,
+    public init(personIsOut: Bool, leftHere: Bool, hadAnotherDevice: Bool, begunHere: Bool = false, syncIsOn: Bool, learnedAt: Date?, lastImportAt: Date?,
                 alreadyMade: Bool, someAreInTheBook: Bool) {
         self.personIsOut = personIsOut
         self.leftHere = leftHere
         self.hadAnotherDevice = hadAnotherDevice
+        self.begunHere = begunHere
         self.syncIsOn = syncIsOn
         self.learnedAt = learnedAt
         self.lastImportAt = lastImportAt
@@ -214,7 +263,7 @@ public nonisolated struct HouseholdCopiesInputs: Equatable, Sendable {
     /// waits for an import and adds nothing if any of them is in the book; with sync off it makes its own.
     public var decision: HouseholdCopiesDecision {
         guard personIsOut, !alreadyMade else { return .nothing }
-        if leftHere || !hadAnotherDevice || !syncIsOn { return .make }
+        if leftHere || begunHere || !hadAnotherDevice || !syncIsOn { return .make }
         if someAreInTheBook { return .nothing }
         guard let learnedAt, let lastImportAt, lastImportAt > learnedAt else { return .waitForSync }
         return .make
@@ -231,6 +280,22 @@ public nonisolated struct HouseholdLeavingCopies: Equatable, Sendable {
     public var brought: [HouseholdRecipeContent] = []
     /// Whose each copy was.
     public var tags: [UUID: HouseholdMemberID] = [:]
+    /// What to point at from now on, for each id of the household's that the person's own recipes' lines and planned dinners
+    /// may hold. Written with the copies, in one save.
+    public var renames: [UUID: UUID] = [:]
+    /// The food a line points at instead, where there is no copy.
+    public var standIns: [UUID: FoodItem] = [:]
+
+    /// `recipe`, of the person's own, with its lines pointing at the copies. The same recipe when none did.
+    public func following(_ recipe: RecipeDefinition) -> RecipeDefinition {
+        var out = recipe
+        for index in out.ingredients.indices {
+            guard let to = renames[out.ingredients[index].foodItemId] ?? standIns[out.ingredients[index].foodItemId]?.id else { continue }
+            out.ingredients[index].foodItemId = to
+            out.ingredients[index].householdRecipeName = nil
+        }
+        return out
+    }
 
     /// The ids of the copies of the others' recipes.
     public var copyIDs: Set<UUID> { Set(copies.map(\.recipe.id)) }

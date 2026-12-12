@@ -40,8 +40,13 @@ nonisolated struct HouseholdCopyGroups: Sendable {
     /// Adds a group. Copies made again from the same household, under the same ids, take the place of the older mark.
     func add(_ group: HouseholdCopyGroup) {
         let ids = Set(group.copies.map(\.id))
+        var group = group
+        // Written again after it was stopped halfway: the same group, whole.
+        let begun = load().first { $0.household == group.household && abs(group.madeAt.timeIntervalSince($0.madeAt)) < 24 * 60 * 60 }
+        group.copies += (begun?.copies ?? []).filter { !ids.contains($0.id) }
+        let all = Set(group.copies.map(\.id))
         let kept = load().map { held in
-            HouseholdCopyGroup(household: held.household, madeAt: held.madeAt, copies: held.copies.filter { !ids.contains($0.id) })
+            HouseholdCopyGroup(household: held.household, madeAt: held.madeAt, copies: held.copies.filter { !all.contains($0.id) })
         }.filter { !$0.copies.isEmpty }
         do {
             try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)

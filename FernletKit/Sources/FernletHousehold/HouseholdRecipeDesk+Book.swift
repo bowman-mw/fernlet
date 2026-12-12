@@ -76,7 +76,7 @@ extension HouseholdRecipeDesk {
     /// recipe's lines come as amounts where they can be read (``readPage``).
     public func version(of key: HouseholdRecipeKey) -> (copy: HouseholdBookCopy, link: HouseholdVersionLink)? {
         guard let shared = shelf.recipes[key], let content = readable(key), let link = newLink(to: key) else { return nil }
-        return (HouseholdRecipeCopies.copy(content, ids: .fresh(content), photoDigest: shared.photoDigest, now: now()), link)
+        return (HouseholdRecipeCopies.copy(content, ids: .fresh(content), photoDigest: shared.photoDigest, isTheirs: !shared.isMine, now: now()), link)
     }
 
     /// What the version editor opens with: somebody else's recipe with its foods, its lines as amounts. Nothing is made
@@ -209,7 +209,7 @@ extension HouseholdRecipeDesk {
             recipe: { HouseholdRecipeCopies.returnID(of: $0 == top ? shared.bookID : $0, deleted: deleted) },
             food: { HouseholdRecipeCopies.returnID(of: $0.id, deleted: deleted) })
         return HouseholdRecipeCopies.copy(HouseholdRecipeCopies.standingAlone(shared, in: shelf), ids: ids,
-                                          photoDigest: shared.photoDigest, now: now())
+                                          photoDigest: shared.photoDigest, isTheirs: false, now: now())
     }
 
     /// The store wrote the recipe back as `id`. The item keeps its own id, so plans, versions, the tag and the
@@ -234,7 +234,8 @@ extension HouseholdRecipeDesk {
             .map { HouseholdRecipeCopies.copyID(household: replica.household, recordName: $0.recordName) })
         return HouseholdCopiesInputs(
             personIsOut: replica.personIsOut, leftHere: standing.leftHere, hadAnotherDevice: standing.hadAnotherDevice,
-            syncIsOn: syncIsOn, learnedAt: standing.since, lastImportAt: lastImportAt, alreadyMade: ledger.copiesMadeAt != nil,
+            begunHere: ledger.copiesBegunAt != nil, syncIsOn: syncIsOn, learnedAt: standing.since, lastImportAt: lastImportAt,
+            alreadyMade: ledger.copiesMadeAt != nil,
             someAreInTheBook: !book.ownRecipeIDs.isDisjoint(with: ids)).decision
     }
 
@@ -244,7 +245,9 @@ extension HouseholdRecipeDesk {
     public func leavingCopies() async -> HouseholdLeavingCopies {
         let replica = await session.replica
         guard replica.personIsOut else { return HouseholdLeavingCopies() }
-        shelf = await reading(replica)
+        var read = await reading(replica)
+        ledger.noteAuthors(of: &read)
+        shelf = read
         var out = await othersCopies(in: replica)
         for shared in shelf.ownLive {
             if let back = recipeToPutBack(shared.key.item) {
@@ -253,7 +256,31 @@ extension HouseholdRecipeDesk {
                 out.brought.append(brought)
             }
         }
+        follow(&out, household: replica.household)
         return out
+    }
+
+    /// What the person's own recipes and plans that pointed at a recipe of the household point at from now on: its copy, or,
+    /// where there is none (they deleted it, or it can't be copied), a food of their own with its numbers.
+    private func follow(_ out: inout HouseholdLeavingCopies, household: HouseholdID) {
+        let held = book?.ownRecipeIDs ?? [], made = out.copyIDs
+        for shared in shelf.recipes.values where !shared.isMine && shelf.answers(shared) {
+            let id = HouseholdRecipeCopies.copyID(household: household, recordName: shared.recordName)
+            if made.contains(id) || held.contains(id) {
+                out.renames[shared.recipeID] = id
+            } else if let content = resolver?.recipe(shared.key)?.content, let stand = RecipeFood.make(for: content.recipe, foodItems: content.foods) {
+                var food = RecipeFoodSync.frozen(stand)
+                food.id = HouseholdRecipeCopies.foodID(household: household, food: food)
+                out.standIns[shared.recipeID] = food
+            }
+        }
+        // An own one that was put back under another id, or is now.
+        for shared in shelf.ownLive where shared.recipeID != shared.bookID { out.renames[shared.recipeID] = shared.bookID }
+        for (shared, back) in zip(shelf.ownLive.filter { book?.ownRecipe($0.bookID) == nil }, out.returned) where shared.recipeID != back.recipe.id {
+            out.renames[shared.recipeID] = back.recipe.id
+            out.renames[shared.bookID] = back.recipe.id
+        }
+        out.renames = out.renames.filter { $0.key != $0.value && !held.contains($0.key) }
     }
 
     /// "Copy the others' recipes to my book", for the one who lives there alone: the same copies, while still in.
@@ -261,7 +288,13 @@ extension HouseholdRecipeDesk {
         await othersCopies(in: await session.replica)
     }
 
-    /// Notes that the copies made because the person is out were written. Whose each was is kept by the app, beside the
+    /// Notes that this device is about to write the copies.
+    public func leavingCopiesAreBegun() {
+        ledger.copiesBegunAt = ledger.copiesBegunAt ?? now()
+        save()
+    }
+
+    /// Notes that the copies made because the person is out ARE SAVED: call it once the book says so, not before. Whose each was is kept by the app, beside the
     /// book: the household's own folder goes.
     public func leavingCopiesWereMade() {
         ledger.noteCopies(at: now())
@@ -279,10 +312,11 @@ extension HouseholdRecipeDesk {
             guard !held.contains(id), !deleted.contains(id) else { continue }
             let content = resolver?.recipe(shared.key)?.content ?? shared.content
             let copy = HouseholdRecipeCopies.copy(content, ids: copyIDs(of: shared, household: replica.household),
-                                                  photoDigest: shared.photoDigest, now: now())
+                                                  photoDigest: shared.photoDigest, isTheirs: true, now: now())
             out.copies.append(copy)
             out.tags[id] = shared.key.author
         }
+        out.copies = HouseholdRecipeCopies.withoutLoops(out.copies)
         return out
     }
 

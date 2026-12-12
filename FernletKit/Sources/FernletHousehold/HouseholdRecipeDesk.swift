@@ -185,7 +185,9 @@ public final class HouseholdRecipeDesk {
         let replica = await session.replica
         if let startsShared { newRecipesStartShared = startsShared(replica) }
         if let readNames { memberNames = readNames(replica) }
-        shelf = await reading(replica)
+        var read = await reading(replica)
+        ledger.noteAuthors(of: &read)
+        shelf = read
         unread = nil
     }
 

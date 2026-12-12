@@ -7314,7 +7314,7 @@ final class FernletStore {
             servings: payload.servings,
             ingredients: recipeIngredients,
             notes: payload.notes.trimmingCharacters(in: .whitespacesAndNewlines),
-            source: "imported",
+            source: RecipeDefinition.peerSuppliedSource,
             createdAt: now,
             updatedAt: now,
             steps: layout.steps,

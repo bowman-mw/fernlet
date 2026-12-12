@@ -13,6 +13,8 @@ final class SimBook: HouseholdRecipeBookReading {
     var foodItems: [FoodItem] = []
     var photos: [UUID: Data] = [:]
     var deletedIDs: Set<UUID> = []
+    /// The recipes planned for dinner.
+    var plans: [UUID] = []
     /// How many times anything wrote into the book.
     private(set) var writes = 0
     private(set) var savedRecipesWereReadAgain = 0
@@ -58,6 +60,17 @@ final class SimBook: HouseholdRecipeBookReading {
     func add(_ copy: HouseholdBookCopy) {
         for recipe in copy.children + [copy.recipe] where ownRecipe(recipe.id) == nil { write(recipe) }
         for food in copy.foods where !foodItems.contains(where: { $0.id == food.id }) { write(food: food) }
+        syncRecipeFoods()
+    }
+
+    /// Writes the copies of a person who is out, as the store does in one save.
+    func keep(_ copies: HouseholdLeavingCopies) {
+        for copy in copies.copies + copies.returned { add(copy) }
+        for content in copies.brought { bring(content) }
+        let used = Set(recipes.flatMap { $0.ingredients.map(\.foodItemId) })
+        for (id, food) in copies.standIns where used.contains(id) { write(food: food) }
+        recipes = recipes.map(copies.following)
+        plans = plans.map { copies.renames[$0] ?? $0 }
         syncRecipeFoods()
     }
 

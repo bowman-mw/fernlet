@@ -1904,6 +1904,27 @@ public final class DiaryStore {
         }
     }
 
+    /// Points the book's lines and every day's planned dinners at other recipes: the copies a person keeps when they leave a
+    /// household. `rewritten` gives a recipe its new lines; `plans` says which recipe each planned one is now. Dates stay.
+    /// - Returns: Whether every day was written.
+    @discardableResult
+    public func repointRecipes(_ rewritten: (RecipeDefinition) -> RecipeDefinition, plans: [UUID: UUID]) -> Bool {
+        let before = Dictionary(recipes.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        rewriteRecipes(recipes.map(rewritten).filter { before[$0.id] != $0 })
+        guard !plans.isEmpty else { return true }
+        var written = true
+        // R2: bounded by the days there are.
+        for (key, day) in loadDays() where day.plannedRecipeIDs.contains(where: { plans[$0] != nil }) || day.plannedMeals?.contains(where: { plans[$0.recipeID] != nil }) == true {
+            written = mutateDay(date: key) { day in
+                day.plannedRecipeIDs = day.plannedRecipeIDs.map { plans[$0] ?? $0 }
+                day.plannedMeals = day.plannedMeals?.map { entry in
+                    plans[entry.recipeID].map { PlannedMealEntry(recipeID: $0, mealType: entry.mealType) } ?? entry
+                }
+            } && written
+        }
+        return written
+    }
+
     /// Writes one recipe over the one with its id, as the household's copy of it reads, with the foods it needs;
     /// a no-op when the id is no longer in the book.
     public func replaceRecipe(_ recipe: RecipeDefinition, foods: [FoodItem]) {
