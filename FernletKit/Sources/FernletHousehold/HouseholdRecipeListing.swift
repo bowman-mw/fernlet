@@ -1,0 +1,206 @@
+// HouseholdRecipeListing.swift
+// FernletHousehold
+//
+// What the recipe screens of step 2d read, as one plain value (household spec section 4): the recipes of the household
+// with whose they are, where each of this person's own recipes stands, what to ask, and what can be put in. No word
+// to show is here: names are the members' own, everything else is for the screens' copy to say. READ ONLY, and
+// `nil` in a decoy: the store makes none then.
+
+import FernletDomainModel
+import Foundation
+
+/// Who put a recipe in, as its tag shows it.
+public nonisolated struct HouseholdAddedBy: Hashable, Sendable {
+    /// The person, off the signed row.
+    public let member: HouseholdMemberID
+    /// Their name as they wrote it; `nil` until it has arrived.
+    public let name: String?
+    /// Whether it is the person holding this device.
+    public let isMe: Bool
+    /// Whether they no longer live there: the recipe stays, with their name.
+    public let hasLeft: Bool
+}
+
+/// A recipe of the household, for a tile or the recipe page.
+public nonisolated struct HouseholdRecipeEntry: Equatable, Sendable, Identifiable {
+    /// Whose, and which.
+    public let key: HouseholdRecipeKey
+    /// Whose, and which.
+    public var id: HouseholdRecipeKey { key }
+    /// The id plans, cooking and lines point at (`HouseholdRecipeResolver.recipe(_:)`).
+    public let recipeID: UUID
+    /// The recipe's name.
+    public let name: String
+    /// The name holds a word Fernlet does not show in names it did not write: the screen says so instead.
+    public let nameIsScreened: Bool
+    /// The tag.
+    public let addedBy: HouseholdAddedBy
+    /// "Version of": the first recipe's name and whose it is; `nil` for a recipe that is no version, and the name
+    /// `nil` when the first one is no longer there.
+    public let versionOf: HouseholdOriginal?
+    /// Whether Edit is offered. For everyone else Edit becomes My version.
+    public let mayEdit: Bool
+    /// Whether the book already holds it: its tile is the book's, with the tag.
+    public let isInTheBook: Bool
+    /// Whether anyone here may remove it for everyone: only once its author has gone.
+    public let mayRemoveForEveryone: Bool
+}
+
+/// The first recipe a version came from.
+public nonisolated struct HouseholdOriginal: Equatable, Sendable {
+    /// Whose, and which.
+    public let key: HouseholdRecipeKey
+    /// Its name, while it is there.
+    public let name: String?
+    /// Who put it in.
+    public let addedBy: HouseholdAddedBy
+}
+
+/// Where one of the person's own recipes stands in the household.
+public nonisolated struct HouseholdOwnRecipeStanding: Equatable, Sendable {
+    /// Whether the switch is on: in the household, or on its way.
+    public var isShared = false
+    /// Whether something done here has not gone up yet.
+    public var isWaiting = false
+    /// "Update Fernlet to change this": a newer Fernlet wrote what the household has. A save stays in the book, and
+    /// goes up once Fernlet is updated here.
+    public var needsUpdate = false
+    /// The recipe is larger than a household can hold, so it was not shared.
+    public var isTooLarge = false
+    /// Keep mine, or Use it here too: the recipe this is a version of changed.
+    public var originalChanged = false
+    /// What it is a version of.
+    public var versionOf: HouseholdOriginal?
+    /// What to ask on its page.
+    public var question: HouseholdRecipeQuestion?
+}
+
+/// A recipe that can be put in, for the put-in screen: nothing starts ticked.
+public nonisolated struct HouseholdPutInCandidate: Equatable, Sendable, Identifiable {
+    /// The recipe's id in the book.
+    public let id: UUID
+    /// Its name.
+    public let name: String
+    /// Whether it is a saved web recipe.
+    public let isSavedWebRecipe: Bool
+}
+
+/// Everything the recipe screens read of the household.
+public nonisolated struct HouseholdRecipeListing: Equatable, Sendable {
+    /// Whether this device is in a household and shows its recipes. Off, the book is exactly as without one.
+    public var isOn = false
+    /// Whether the household is there but recipes are switched off on this device.
+    public var isSwitchedOffHere = false
+    /// Whether a new recipe made here starts shared: what the editor's switch starts as.
+    public var newRecipesStartShared = false
+    /// Every recipe of the household, by name.
+    public var entries: [HouseholdRecipeEntry] = []
+    /// Where each of the person's own recipes stands, by its id in the book. None for one that has nothing to do
+    /// with the household.
+    public var own: [UUID: HouseholdOwnRecipeStanding] = [:]
+    /// The people with recipes there, for the Added by filter, with how many: this person first, then by name.
+    public var people: [HouseholdRecipePerson] = []
+    /// The shared recipes that are gone from the book, to ask about together.
+    public var goneFromTheBook: [HouseholdRecipeQuestion] = []
+    /// What can be put in, by name.
+    public var putIn: [HouseholdPutInCandidate] = []
+    /// How many recipes need a newer Fernlet to be seen.
+    public var unreadableCount = 0
+
+    /// No household.
+    public init() {}
+}
+
+/// Someone in the Added by filter.
+public nonisolated struct HouseholdRecipePerson: Equatable, Sendable, Identifiable {
+    /// The person.
+    public let addedBy: HouseholdAddedBy
+    /// How many recipes they put in.
+    public let count: Int
+
+    /// The person's id.
+    public var id: HouseholdMemberID { addedBy.member }
+}
+
+extension HouseholdRecipeDesk {
+    /// Lists what the screens read. `names` are the members' as the household page shows them.
+    public func listing(names: [HouseholdMemberID: String]) -> HouseholdRecipeListing {
+        var out = HouseholdRecipeListing()
+        guard shelf.isIn, let book, let resolver else { return out }
+        out.isOn = shelf.isOn
+        out.isSwitchedOffHere = !shelf.isOn
+        out.newRecipesStartShared = shelf.isOn && newRecipesStartShared
+        guard shelf.isOn else { return out }
+        out.entries = shelf.recipes.values.map { entry($0, names: names, book: book) }.sorted(by: Self.byName)
+        out.people = people(names: names)
+        out.unreadableCount = shelf.unreadableCount
+        out.goneFromTheBook = questions.filter { question in
+            if case .goneFromTheBook = question.kind { return true }
+            return false
+        }
+        // R2: bounded by the person's own recipes.
+        for id in book.ownRecipeIDs {
+            let standing = standing(ofBook: id, names: names)
+            if standing != HouseholdOwnRecipeStanding() { out.own[id] = standing }
+            if !standing.isShared, let recipe = book.ownRecipe(id) {
+                out.putIn.append(HouseholdPutInCandidate(id: id, name: resolver.recipe(id)?.recipe.name ?? recipe.name,
+                                                         isSavedWebRecipe: book.isSavedWebRecipe(id)))
+            }
+        }
+        out.putIn.sort { Self.precedes(($0.name, $0.id.uuidString), ($1.name, $1.id.uuidString)) }
+        return out
+    }
+
+    /// Where one own recipe stands.
+    public func standing(ofBook id: UUID, names: [HouseholdMemberID: String]) -> HouseholdOwnRecipeStanding {
+        var out = HouseholdOwnRecipeStanding()
+        let item = shelf.item(ofBook: id)
+        out.isShared = isShared(id)
+        out.isWaiting = ledger.waiting(for: item).map { !$0.isEmpty } ?? false
+        out.needsUpdate = outcomes[item] == .needsUpdate || (out.isShared && shelf.own[item]?.recipe?.isFromANewerFernlet == true)
+        out.isTooLarge = outcomes[item] == .tooLarge
+        out.originalChanged = offer(ofBook: id) != nil
+        out.versionOf = link(ofBook: id)?.original.map { original($0, names: names) }
+        out.question = questions.first { $0.bookID == id }
+        return out
+    }
+
+    private func entry(_ shared: HouseholdSharedRecipe, names: [HouseholdMemberID: String],
+                       book: any HouseholdRecipeBookReading) -> HouseholdRecipeEntry {
+        HouseholdRecipeEntry(
+            key: shared.key, recipeID: shared.recipeID, name: shared.content.recipe.name,
+            nameIsScreened: !shared.isMine && ItemNameModeration.containsBlockedTerm(shared.content.recipe.name),
+            addedBy: addedBy(shared.key.author, names: names), versionOf: shared.body.original.map { original($0, names: names) },
+            mayEdit: shared.isMine && !shared.isFromANewerFernlet,
+            isInTheBook: shared.isMine && book.ownRecipe(shared.bookID) != nil, mayRemoveForEveryone: shared.authorHasLeft)
+    }
+
+    private func original(_ key: HouseholdRecipeKey, names: [HouseholdMemberID: String]) -> HouseholdOriginal {
+        HouseholdOriginal(key: key, name: shelf.recipes[key]?.content.recipe.name, addedBy: addedBy(key.author, names: names))
+    }
+
+    private func addedBy(_ member: HouseholdMemberID, names: [HouseholdMemberID: String]) -> HouseholdAddedBy {
+        HouseholdAddedBy(member: member, name: names[member], isMe: member == shelf.me,
+                         hasLeft: !shelf.currentMembers.contains(member))
+    }
+
+    private func people(names: [HouseholdMemberID: String]) -> [HouseholdRecipePerson] {
+        shelf.addedBy.map { HouseholdRecipePerson(addedBy: addedBy($0.key, names: names), count: $0.value) }.sorted { lhs, rhs in
+            if lhs.addedBy.isMe != rhs.addedBy.isMe { return lhs.addedBy.isMe }
+            return Self.precedes((lhs.addedBy.name ?? "", lhs.id.hex), (rhs.addedBy.name ?? "", rhs.id.hex))
+        }
+    }
+
+    private static func byName(_ lhs: HouseholdRecipeEntry, _ rhs: HouseholdRecipeEntry) -> Bool {
+        precedes((lhs.name, lhs.key.author.hex + lhs.key.item.hex), (rhs.name, rhs.key.author.hex + rhs.key.item.hex))
+    }
+
+    /// By name as a person reads it, then by id, so that equal names keep their places.
+    private static func precedes(_ lhs: (name: String, id: String), _ rhs: (name: String, id: String)) -> Bool {
+        switch lhs.name.localizedStandardCompare(rhs.name) {
+        case .orderedAscending: return true
+        case .orderedDescending: return false
+        case .orderedSame: return lhs.id < rhs.id
+        }
+    }
+}

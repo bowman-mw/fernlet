@@ -49,7 +49,7 @@ A ``HouseholdKeyRing`` holds numbered 32-byte keys (``HouseholdKey``), kept so o
 
 A key reaches a phone as a ``HouseholdKeyWrap``: the secret sealed to that phone's agreement key with a fresh ephemeral key, written as an authored `key-wrap` row. Any phone holding a key in use wraps it for any current phone that has no copy on a readable shelf. A phone opens only wraps written by a phone that is or was a member's, for a key made by one. Where either phone is out now, the key is taken only if some shelf holds a record sealed under it that this phone has not opened: that is how a recipe shared under a new key just before its author was taken out is still read, and someone who has gone cannot fill the key ring. Such a record waits for its key for 14 days after the phone learned its author had gone. A key made by a phone that is out never seals anything new.
 
-A row leaves the phone padded to one of nine sizes (1, 2, 4 … 256 KB), sealed with ChaChaPoly under a key derived from the ring key, with the household, the shelf it is written to, the record's name and the key's id as authenticated data. The record's name comes from ``HouseholdRecordNamer``: an HMAC of (kind, author, item) under a name key made once with the household. Whoever stores a record learns its size step and which key sealed it, and cannot move it to another shelf or name. Twenty-one `fernlet.household.*` purposes in `FernletCryptoPurpose` (four of them step 2b's, three step 2c's) separate the signatures, digests, names and seals (`Docs/Crypto-Domain-Separation.md` §3).
+A row leaves the phone padded to one of nine sizes (1, 2, 4 … 256 KB), sealed with ChaChaPoly under a key derived from the ring key, with the household, the shelf it is written to, the record's name and the key's id as authenticated data. The record's name comes from ``HouseholdRecordNamer``: an HMAC of (kind, author, item) under a name key made once with the household. Whoever stores a record learns its size step and which key sealed it, and cannot move it to another shelf or name. Twenty-two `fernlet.household.*` purposes in `FernletCryptoPurpose` (four of them step 2b's, three step 2c's, one step 2d's) separate the signatures, digests, names and seals (`Docs/Crypto-Domain-Separation.md` §3).
 
 The phone's own keys never enter this module. Its identity (the Ed25519 and X25519 keys every phone already has for friends, device-only, never synced) comes in behind ``HouseholdDeviceIdentity``: two public keys, a signature under a purpose, and a key agreement. The adapter over the real identity belongs to the step that adds joining.
 
@@ -95,6 +95,17 @@ The core talks to a carrier through `HouseholdTransporting`, declared in `Fernle
 - **Adding one's own device by code.** Four codes the two devices of one person show each other in turn (``HouseholdDeviceCode``). The new device begins a run (``HouseholdNewDeviceRun``: code 1, its keys, a random number, the time, a digest of the number, its account and its two keys, what it is; refused while it is in a household). The device that is in reads it (``HouseholdDeviceOffer``, refused for another account or a stale code; a photo of code 1 lets no other keys past the account check) and, once it has read its shelf whole with its roster statements up there (`isReadyToAddOwnDevice`), makes code 2: the add request and a digest of the account it is signed in to, worked out there under another tag and never code 1's handed back, signed and sealed to the new device (`HouseholdSession.ownDeviceCode2`, a ``HouseholdOwnDeviceHostRun``; each run is answered once). The new device checks the run, the account and the signature and asks its person (``HouseholdDeviceCodeAsk``), then shows code 3, its consent with the number. The device that is in signs the `added` and shows code 4 (`ownDeviceCode4`): sealed to the new device, the household id, the name key, the whole key ring and that statement, which make the new device's replica; the roster, wraps and rows come from the person's own shelf. A fourth device is refused. The `again` code (`ownDeviceCodeAgain`) hands the same, with the person's own `added` statements and no new one, to a device of theirs that is in and has no keys (Fernlet deleted and put back, or code 4 never scanned). A code lives five minutes; codes 2 and 4 open only on the device whose keys code 1 carried. Code 4 is shown as a moving code: ``HouseholdDeviceCodePieces`` splits a code into numbered pieces of about 700 bytes with a digest of the whole, and ``HouseholdDeviceCodeAssembler`` puts them back in any order, with repeats and gaps, from one code of one run. Refusals are ``HouseholdDeviceCodeError``. Signatures go through ``HouseholdDeviceIdentity`` under `Signature.householdDeviceCodeV1`, so the identity adapter needs its twin.
 - **A new device of someone else's, kept only with its consent.** A member who adds a new device for someone else who is in on other devices (a lost phone's replacement, in a hangout) signs the take-outs of those devices and holds them, keeping nothing (`HouseholdSession.prepareReplacingAdd`, a ``HouseholdReplacingAdd``). The request the new device consents to names them among the endings it comes after: a statement's id is a digest of it, known once drafted. Once a consent that verifies comes, `completeReplacingAdd` keeps the take-outs and then the `added` together; a new device that never consents, a consent that does not verify, or another device of the person's put in meanwhile keeps nothing, so nobody is taken out by a request alone. The seats are checked again when any consent comes (`draftAdd`), so two adds under way at once never make a ninth person or a fourth device.
 - **Keys without a store.** Fernlet deleted and put back is the same device, still in, with an empty store; the keychain item may have kept the household's secrets, which now also say whose they are and which device's (its signing key): they are begun again from on that device only. `HouseholdLocalStore.keptSecrets()` reads them without the rest of the store (``HouseholdKeptSecrets``), and `HouseholdReplica(beginningAgainFrom:device:now:)` begins again from them as a newcomer does: the person's own shelf read whole first, every shelf asked for everything, no statement, no key change. Without them, the `again` code.
+
+### What step 2d adds here: shared recipes
+
+The non-screen half of step 2d (plan section 7 and section 18, "What goes up, and when", whose thirteen rules are its specification; `HouseholdPublishingRulesTests` and `HouseholdShowingRulesTests` name each). Nothing in the app reaches it before step 2e.
+
+- **The body.** A ``HouseholdRecipeBody`` is a recipe with the foods its lines point at, and a copy of each recipe it uses that is not shared itself (``HouseholdRecipeContent``). It is one JSON object kept as it was read, so a key a later Fernlet added is carried through an edit made here; `HouseholdRecipeKeys` lists what this build knows, and a field added inside a line or a step has to raise ``HouseholdFormat``'s body instead. It also carries when its act was made, the digests of its last sixteen texts, a version's `original` and `basedOn`, and `bookID`. Not carried: picture links, anything logged, what was searched for, and the private notes (``HouseholdRecipePolicy``, one switch, an open question for the screen review). Somebody else's recipe is bounded again, marked as supplied by somebody else, and has no picture link.
+- **Only an act publishes.** What the person does on a device is written down as an act (``HouseholdWaitingActs``) with its time and the row they were looking at, and goes up after the opening's refresh, in the order read, put, send. `HouseholdSession.carryOut` is the one place a `recipe` row is written, and it is handed acts, never a book. An act made later wins over the person's other device's; a photo and a sharing act touch only their own part; a removal stands against an edit made without knowing; a text that loses is listed among the earlier ones. **A book that differs publishes nothing, ever**: it is old, or it arrived, or an older Fernlet stripped it (``HouseholdRecipeOlderBuilds``).
+- **Which copy is shown.** ``HouseholdRecipeResolver`` answers for an id: the person's own book, their saved web recipes, then the household, read only for everyone else's. For an own shared recipe it shows the row when the book's text (``HouseholdTextDigest``) is the row's or one the row had before, else the book's. A refresh never writes the book: ``HouseholdRecipeDesk`` hands the store values (``HouseholdBookCopy``) to write in an act of the person's.
+- **Asked, once, of the person.** ``HouseholdRecipeQuestion``: a change that arrived from a device outside the household, and a shared recipe that is gone from the book any other way than by deleting it here; each after a day and a finished refresh. The answers live in the drawer, so the other device does not ask too. A deleted id is never used again: what comes back has an id worked out from it, and the row's `bookID` says which recipe of the book it is.
+- **Versions and copies.** My version is a recipe of one's own linked to the first one; Keep mine and Use it here too move `basedOn`. Copies are made when the person is out on every device, never when one device is, under ids both of their devices work out alike (``HouseholdCopiesInputs``).
+- **Asked of the core for it.** A put that keeps the row's photo (``HouseholdPhotoEdit``), the last live form of an own thing that was removed (`lastLiveOwnRow`, written down), and a removal against an edit made without knowing of it, told by what the own shelf held before and never by a stamp: the removal stands, in either order.
 
 ### Its place on the walls
 
@@ -234,6 +245,57 @@ Every cap is a named constant of ``HouseholdBounds``: 8 members, 3 phones a pers
 - ``HouseholdDrawerOutbox``
 - ``HouseholdDrawerStoring``
 - ``HouseholdDrawerError``
+
+### Shared recipes
+
+- ``HouseholdRecipeBody``
+- ``HouseholdRecipeBodyError``
+- ``HouseholdRecipeContent``
+- ``HouseholdRecipeKey``
+- ``HouseholdRecipePolicy``
+- ``HouseholdRecipeOlderBuilds``
+- ``HouseholdTextDigest``
+- ``HouseholdRecipeDesk``
+- ``HouseholdRecipeBookReading``
+- ``HouseholdRecipeFiling``
+- ``HouseholdRecipeMemoryFiling``
+- ``HouseholdRecipeLedger``
+- ``HouseholdArrivedText``
+- ``HouseholdWaitingActs``
+- ``HouseholdTextAct``
+- ``HouseholdPhotoAct``
+- ``HouseholdSharingAct``
+- ``HouseholdVersionLink``
+- ``HouseholdActParts``
+- ``HouseholdActOutcome``
+- ``HouseholdPhotoEdit``
+- ``HouseholdRecipeShelf``
+- ``HouseholdSharedRecipe``
+- ``HouseholdOwnRecipeRow``
+- ``HouseholdRecipeResolver``
+- ``HouseholdResolvedRecipe``
+- ``HouseholdRecipePlace``
+- ``HouseholdRecipePhoto``
+- ``HouseholdRecipeMerge``
+- ``HouseholdShownCopy``
+- ``HouseholdRecipeQuestion``
+- ``HouseholdRecipeAnswer``
+- ``HouseholdVersionOffer``
+- ``HouseholdBookCopy``
+- ``HouseholdRecipeCopies``
+- ``HouseholdLeavingCopies``
+- ``HouseholdCopiesInputs``
+- ``HouseholdCopiesDecision``
+
+### What the recipe screens read
+
+- ``HouseholdRecipeListing``
+- ``HouseholdRecipeEntry``
+- ``HouseholdAddedBy``
+- ``HouseholdOriginal``
+- ``HouseholdOwnRecipeStanding``
+- ``HouseholdPutInCandidate``
+- ``HouseholdRecipePerson``
 
 ### Bounds and errors
 

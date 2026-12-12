@@ -749,5 +749,13 @@ public nonisolated enum FernletCryptoPurpose {
         /// handed back proves nothing. Under inner tag `0x02`, the digest of a whole code that its numbered
         /// pieces carry, so a moving code is put back together only from pieces of one code.
         public static let householdDeviceCodeV1 = CryptographicPurpose("fernlet.household.device-code.hash.v1")
+        /// **Registered 2026-12-11 (household step 2d, plan section 18, "What goes up, and when").** What a
+        /// shared recipe is recognised by, one inner tag a use: `0x01` the text digest (the words, without what
+        /// an older Fernlet drops), `0x02` the full digest versions compare, `0x03` the drawer item of an answer
+        /// about a recipe, `0x04` the id of a copy made when the person goes out, `0x05` the id a recipe comes
+        /// back under when its own was deleted, `0x06` the id of a food such a copy brings. The first two keep 8
+        /// bytes, the others 16. The text digests travel inside rows: changing the label makes every device take
+        /// its book for changed.
+        public static let householdRecipeV1 = CryptographicPurpose("fernlet.household.recipe.hash.v1")
     }
 }

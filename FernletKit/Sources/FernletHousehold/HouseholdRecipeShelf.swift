@@ -1,0 +1,168 @@
+// HouseholdRecipeShelf.swift
+// FernletHousehold
+//
+// The household's recipes as one device reads them, worked out of a replica once and kept as a value until the
+// next refresh or edit (household step 2d). READ ONLY: nothing in it is ever written into the person's book, the
+// synced record or the saved recipes (plan section 18, rule 11), and whoever reads a recipe here is handed its
+// foods with it.
+
+import FernletDomainModel
+import Foundation
+
+/// One recipe of the household.
+public nonisolated struct HouseholdSharedRecipe: Equatable, Sendable, Identifiable {
+    /// Whose, and which.
+    public let key: HouseholdRecipeKey
+    /// The record's name: what removes it for everyone once its author has gone.
+    public let recordName: String
+    /// The digest of the row: what an act says it started from.
+    public let rowDigest: Data
+    /// The row's body.
+    public let body: HouseholdRecipeBody
+    /// The recipe with its foods, checked when somebody else wrote it.
+    public let content: HouseholdRecipeContent
+    /// The digest its photo is kept under, when it has one.
+    public let photoDigest: Data?
+    /// Whether this person put it in: read off the signed row, never off the recipe.
+    public let isMine: Bool
+    /// Whether its author is no longer in: nobody may change it, anyone may remove it.
+    public let authorHasLeft: Bool
+    /// Whether this Fernlet may change it, when it is this person's: a newer one wrote it otherwise.
+    public let isFromANewerFernlet: Bool
+
+    /// Whose and which.
+    public var id: HouseholdRecipeKey { key }
+    /// The id plans, cooking runs and lines point at.
+    public var recipeID: UUID { key.item.uuid }
+    /// Which recipe of its author's book it is.
+    public var bookID: UUID { body.bookID ?? key.item.uuid }
+    /// The digest of its words.
+    public var text: HouseholdTextDigest { HouseholdTextDigest(text: content) }
+    /// The digest versions compare: the words, the steps and what it makes.
+    public var fullText: HouseholdTextDigest { HouseholdTextDigest(full: content) }
+}
+
+/// An own recipe's row, live or removed, whatever the part switch says.
+public nonisolated struct HouseholdOwnRecipeRow: Equatable, Sendable {
+    /// The digest of the row.
+    public let rowDigest: Data
+    /// Whether it is in the household now, as far as this device knows.
+    public let isLive: Bool
+    /// The recipe, when live and readable; the last live form when it was taken out.
+    public let recipe: HouseholdSharedRecipe?
+}
+
+/// The household's recipes, as this device reads them.
+public nonisolated struct HouseholdRecipeShelf: Equatable, Sendable {
+    /// Whether this device takes part now. Everything else is empty when it does not.
+    public var isIn = false
+    /// Whether recipes are on for this device: off, none are shown, published, removed or asked about here.
+    public var isOn = false
+    /// Whether the person is in on another device too.
+    public var hasAnotherOwnDevice = false
+    /// Whether this person's shelf is there and was not just made again: questions about what is missing wait
+    /// otherwise, since the other device may have been wiped.
+    public var isSettled = false
+    /// This person.
+    public var me: HouseholdMemberID?
+    /// Who is in now.
+    public var currentMembers: Set<HouseholdMemberID> = []
+    /// Every recipe there is to show, by key.
+    public var recipes: [HouseholdRecipeKey: HouseholdSharedRecipe] = [:]
+    /// This person's own rows, the removed ones among them.
+    public var own: [HouseholdItemID: HouseholdOwnRecipeRow] = [:]
+    /// How many recipes a newer Fernlet wrote that this one keeps and can't show ("Update Fernlet to see this").
+    public var unreadableCount = 0
+
+    /// No household.
+    public init() {}
+
+    /// Reads the recipes out of `replica`. `previous` is the last shelf made: a row whose bytes did not change
+    /// is not read again.
+    public init(_ replica: HouseholdReplica, previous: HouseholdRecipeShelf? = nil, now: Date) {
+        guard replica.status.isIn || replica.personIsOut else { return }
+        isIn = replica.status.isIn
+        isOn = replica.isOn(HouseholdRowKind(.recipe))
+        me = replica.me
+        currentMembers = Set(replica.roster.view.currentMembers)
+        hasAnotherOwnDevice = replica.roster.view.currentDevices(of: replica.me).count > 1
+        isSettled = replica.status == .active && !replica.wasJustSharedAgain(now: now)
+        let known = Self.byDigest(previous)
+        for visible in replica.visibleRows(of: .recipe) {
+            // Somebody this person blocked: what they put in is not shown here, on any of the person's devices.
+            if let author = visible.row.author, author != replica.me, replica.blocked.contains(author) { continue }
+            guard visible.isReadable, let recipe = Self.recipe(visible.row, name: visible.name, left: visible.authorHasLeft,
+                                                               me: replica.me, known: known) else {
+                unreadableCount += 1
+                continue
+            }
+            recipes[recipe.key] = recipe
+        }
+        for (name, row) in replica.ownRows(of: .recipe) {
+            let isLive = row.header.state == .live
+            let shown = isLive ? row : replica.lastLiveOwnRow(.recipe, item: row.header.item)
+            own[row.header.item] = HouseholdOwnRecipeRow(
+                rowDigest: row.digest, isLive: isLive,
+                recipe: shown.flatMap { Self.recipe($0, name: name, left: false, me: replica.me, known: known) })
+        }
+    }
+
+    private static func byDigest(_ previous: HouseholdRecipeShelf?) -> [Data: HouseholdSharedRecipe] {
+        guard let previous else { return [:] }
+        let all = Array(previous.recipes.values) + previous.own.values.compactMap(\.recipe)
+        return Dictionary(all.map { ($0.rowDigest, $0) }, uniquingKeysWith: { first, _ in first })
+    }
+
+    private static func recipe(_ row: HouseholdLastingRow, name: String, left: Bool, me: HouseholdMemberID,
+                               known: [Data: HouseholdSharedRecipe]) -> HouseholdSharedRecipe? {
+        guard let author = row.author, row.header.isReadable else { return nil }
+        let held = known[row.digest]
+        guard let body = held?.body ?? (try? HouseholdRecipeBody(decoding: row.body)),
+              let content = held?.content ?? (try? body.content(item: row.header.item, isOwn: author == me)) else { return nil }
+        return HouseholdSharedRecipe(
+            key: HouseholdRecipeKey(author: author, item: row.header.item), recordName: name, rowDigest: row.digest,
+            body: body, content: content, photoDigest: row.header.photoDigest, isMine: author == me, authorHasLeft: left,
+            isFromANewerFernlet: HouseholdReplica.isFromANewerFernlet(row))
+    }
+
+    // MARK: - Looking things up
+
+    /// This person's live recipes, in item order.
+    public var ownLive: [HouseholdSharedRecipe] {
+        own.values.filter(\.isLive).compactMap(\.recipe).sorted { $0.key < $1.key }
+    }
+
+    /// The item an own recipe of the book is shared under, or would be: the one whose row says it is this recipe,
+    /// live before removed, else the recipe's own id.
+    public func item(ofBook id: UUID) -> HouseholdItemID {
+        let rows = own.filter { $0.value.recipe?.bookID == id }.sorted { $0.key < $1.key }
+        return (rows.first { $0.value.isLive } ?? rows.first)?.key ?? HouseholdItemID(uuid: id)
+    }
+
+    /// The recipe a plan, a cooking run or a line means by `id`: this person's own first, then whoever's comes
+    /// first in key order, so that every device picks alike.
+    public func recipe(withID id: UUID) -> HouseholdSharedRecipe? {
+        let item = HouseholdItemID(uuid: id)
+        if let me, let mine = recipes[HouseholdRecipeKey(author: me, item: item)] { return mine }
+        return recipes.values.filter { $0.key.item == item }.min { $0.key < $1.key }
+    }
+
+    /// The people who put recipes in, with how many: the Added by filter.
+    public var addedBy: [HouseholdMemberID: Int] {
+        Dictionary(recipes.values.map { ($0.key.author, 1) }, uniquingKeysWith: +)
+    }
+
+    /// The versions of `original`, in key order.
+    public func versions(of original: HouseholdRecipeKey) -> [HouseholdSharedRecipe] {
+        recipes.values.filter { $0.body.original == original }.sorted { $0.key < $1.key }
+    }
+}
+
+extension HouseholdReplica {
+    /// This person's own rows of a kind, by record name, the removed ones and those of a part that is switched
+    /// off among them: what an act is weighed against, never what a screen lists.
+    public func ownRows(of kind: HouseholdKnownKind) -> [String: HouseholdLastingRow] {
+        let wanted = HouseholdRowKind(kind)
+        return rows.filter { $0.value.author == me && $0.value.header.kind == wanted && rank($0.value).standing == 2 }
+    }
+}

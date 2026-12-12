@@ -2357,7 +2357,7 @@ public nonisolated enum FoodSelectionCandidateBuilder {
 /// reads "1 medium". An additive optional key, decoded with `decodeIfPresent` and omitted when nil, so
 /// every line without it encodes byte-identically to earlier builds; an older build ignores the key
 /// and totals the grams. Nutrition never reads it.
-public nonisolated struct RecipeIngredient: Identifiable, Codable, Equatable {
+public nonisolated struct RecipeIngredient: Identifiable, Codable, Equatable, Sendable {
     public var id = UUID()
     public var foodItemId: UUID
     public var quantity: Double
@@ -2967,7 +2967,7 @@ extension RecipeIngredient {
 /// precomputed nutrition extracted at import time, because those ingredients can't be resolved to
 /// `foodItemId`s without ambiguity. Bundling them here keeps `RecipeDefinition` the single recipe
 /// model while preserving the original imported data losslessly.
-public nonisolated struct RecipeWebImport: Codable, Equatable {
+public nonisolated struct RecipeWebImport: Codable, Equatable, Sendable {
     public var sourceURLString: String
     public var ingredientLines: [String]
     public var macros: Macros
@@ -3074,7 +3074,7 @@ public nonisolated struct RecipeWebImport: Codable, Equatable {
 /// recipes) are additive tolerant-decoded fields with documented blob-strip landmines: an un-updated
 /// paired device re-encoding the synced blob strips them, so correctness must never depend on any of
 /// them surviving a round-trip (see the field docs below).
-public nonisolated struct RecipeDefinition: Identifiable, Codable, Equatable {
+public nonisolated struct RecipeDefinition: Identifiable, Codable, Equatable, Sendable {
     public var id = UUID()
     public var name: String
     public var servings: Int
