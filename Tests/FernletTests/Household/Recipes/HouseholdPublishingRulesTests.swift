@@ -369,6 +369,8 @@ import Testing
         #expect(kitchen.desk("rae").ledger.waiting.count == 1, "the act waits")
         #expect(kitchen.book("rae").recipes[0].name == "From a device behind", "and the save is hers")
         #expect(kitchen.desk("rae").resolver?.recipe(id)?.mayEdit == false)
+        let listing = kitchen.desk("rae").listing(names: [:])
+        #expect(listing.entries.map(\.mayEdit) == [false] && listing.own[id]?.needsUpdate == true, "Edit is refused, and says why")
         // Taking it out stays possible.
         kitchen.desk("rae").stopSharing(id)
         await kitchen.desk("rae").settled()
