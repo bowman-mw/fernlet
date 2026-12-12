@@ -344,6 +344,15 @@ public nonisolated struct FernletSettings: Codable {
     }
     /// Unknown `workoutStrengthFocus` token from a newer build; contract of `unknownConnectionInspectorModeToken`.
     public var unknownWorkoutStrengthFocusToken: String? = nil
+    /// The pool the suggested pool swims are written for (``PoolLength``, Workout setup, owner's picks
+    /// 2026-12-11). `.yd25`, the default, is not written — a blob saved before has no pool and reads as
+    /// a 25-yard one; a chosen length is written at the top level (`workoutPoolLength`), where an older
+    /// build parks the key and writes it back. Decoded tolerantly with a parked side channel.
+    public var workoutPoolLength: PoolLength = .defaultLength {
+        didSet { unknownWorkoutPoolLengthToken = nil }
+    }
+    /// Unknown `workoutPoolLength` token from a newer build; contract of `unknownConnectionInspectorModeToken`.
+    public var unknownWorkoutPoolLengthToken: String? = nil
     /// "Use food logs in workout notes" (Workout setup, G13, 2026-10-20): nil until the person flips it,
     /// which reads as on — the notes then mention logged protein and body weight once the logs are good
     /// enough to read, and the runner may ask about food before a long session (G12). `false` keeps
@@ -705,6 +714,11 @@ public nonisolated struct FernletSettings: Codable {
             parkedTokenKey: .unknownWorkoutStrengthFocusToken, default: .both)
         workoutStrengthFocus = focusSplit.value
         unknownWorkoutStrengthFocusToken = focusSplit.parkedToken
+        let poolSplit = try container.decodeTolerantEnum(
+            PoolLength.self, forKey: .workoutPoolLength,
+            parkedTokenKey: .unknownWorkoutPoolLengthToken, default: .defaultLength)
+        workoutPoolLength = poolSplit.value
+        unknownWorkoutPoolLengthToken = poolSplit.parkedToken
         workoutFoodAware = try container.decodeIfPresent(Bool.self, forKey: .workoutFoodAware)
         bodyProfileSaved = try container.decodeIfPresent(Bool.self, forKey: .bodyProfileSaved)
     }
@@ -831,6 +845,7 @@ public nonisolated struct FernletSettings: Codable {
              trainerExportIncludesSickness, trainerExportIncludesWellbeing
         case workoutWarmUpSets
         case workoutStrengthFocus, unknownWorkoutStrengthFocusToken
+        case workoutPoolLength, unknownWorkoutPoolLengthToken
         case workoutFoodAware
         case bodyProfileSaved
         case recipeShareIncludesNotes, recipeShareIncludesPicture
@@ -1000,6 +1015,8 @@ public nonisolated struct FernletSettings: Codable {
         // Written only once chosen (or while a newer build's token is parked), for the same reason.
         if workoutStrengthFocus != .both { try container.encode(workoutStrengthFocus, forKey: .workoutStrengthFocus) }
         try container.encodeIfPresent(unknownWorkoutStrengthFocusToken, forKey: .unknownWorkoutStrengthFocusToken)
+        if workoutPoolLength != .defaultLength { try container.encode(workoutPoolLength, forKey: .workoutPoolLength) }
+        try container.encodeIfPresent(unknownWorkoutPoolLengthToken, forKey: .unknownWorkoutPoolLengthToken)
         try container.encodeIfPresent(workoutFoodAware, forKey: .workoutFoodAware)
         try container.encodeIfPresent(bodyProfileSaved, forKey: .bodyProfileSaved)
     }

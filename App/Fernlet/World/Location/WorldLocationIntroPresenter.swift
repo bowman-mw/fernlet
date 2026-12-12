@@ -1,5 +1,6 @@
 import FernletDomainModel
 import SwiftUI
+import FernletDomainModel
 
 /// Puts the map intro (``WorldLocationIntro``, `b1-loc-intro`) up over Home once, before iOS has asked for
 /// location: while the map is in front and the app active, iOS hasn't asked yet, the intro hasn't been

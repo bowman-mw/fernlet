@@ -46063,6 +46063,29 @@
         }
       }
     },
+    "Log this swim" : {
+      "comment" : "Pool swim card: opens the activity log filled in with this swim's distance and time, to edit and save",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Registrar este nado"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Registrar este nado"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Registrar este nado"
+          }
+        }
+      }
+    },
     "Log training or movement." : {
       "localizations" : {
         "es" : {
@@ -46147,6 +46170,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Registrar entrenamiento"
+          }
+        }
+      }
+    },
+    "Logged" : {
+      "comment" : "Pool swim card: shown in place of 'Log this swim' once the swim is in today's log",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Registrado"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Registrado"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Registrado"
           }
         }
       }
@@ -59654,6 +59700,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Apunta la cámara al código de barras del producto."
+          }
+        }
+      }
+    },
+    "Pool length" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Largo de la piscina"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Largo de la alberca"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Largo de la alberca"
           }
         }
       }
@@ -78245,6 +78313,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "El plan"
+          }
+        }
+      }
+    },
+    "The pool swims Fernlet suggests are written in this pool's lengths." : {
+      "comment" : "Workout setup: what the pool length choice is for",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Las sesiones de natación que sugiere Fernlet se escriben en largos de esta piscina."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Las sesiones de natación que sugiere Fernlet se escriben en largos de esta alberca."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Las sesiones de natación que sugiere Fernlet se escriben en largos de esta alberca."
           }
         }
       }
@@ -120967,6 +121058,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hoy toca movimiento suave — no hay series guiadas, pero todo lo que hagas cuenta."
+          }
+        }
+      }
+    },
+    "move.guided.noneToGuide.poolSwim" : {
+      "comment" : "Move tab, today's workout card on a day whose plan is a pool swim, read from its card rather than guided",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Today's a pool swim — your sets are on its card in today's plan."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hoy toca natación en piscina: tus series están en su tarjeta del plan de hoy."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hoy toca natación en alberca: tus series están en su tarjeta del plan de hoy."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hoy toca natación en alberca: tus series están en su tarjeta del plan de hoy."
           }
         }
       }

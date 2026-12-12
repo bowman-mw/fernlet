@@ -739,6 +739,12 @@ enum GuidedWorkoutCardState: Equatable {
         let guidable = plan.sessions.filter(GuidedWorkoutAvailability.isGuidable)
         guard !guidable.isEmpty else {
             let hasMovement = plan.sessions.contains { !$0.exercises.isEmpty }
+            if plan.sessions.contains(where: PoolSwimPlanner.isPoolSwim) {
+                return .noneToGuide(reason: String(
+                    localized: "move.guided.noneToGuide.poolSwim",
+                    defaultValue: "Today's a pool swim — your sets are on its card in today's plan.",
+                    comment: "Move tab, today's workout card on a day whose plan is a pool swim, read from its card rather than guided"))
+            }
             return .noneToGuide(reason: hasMovement
                 ? String(localized: "move.guided.noneToGuide.easyMovement",
                          defaultValue: "Today's about easy movement — no guided sets, but anything you do still counts.",
@@ -1128,6 +1134,8 @@ struct WorkoutSheet: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     var store: FernletStore
     var dateKey: String?
+    /// A pool swim card's "Log this swim": opens as a Pool Swim filled in from the swim (``PoolSwimLogPrefill``).
+    var swimLog: PoolSwimLogPrefill? = nil
     @State private var name = ""
     @State private var exerciseRows: [WorkoutExerciseEntry] = []
     /// The in-progress exercise row (see ``WorkoutExerciseDraft``) — shared with ``WorkoutPlanSheet``.
@@ -1359,6 +1367,19 @@ struct WorkoutSheet: View {
             let number = weight.formatted(.number.precision(.fractionLength(0...1)))
             draft.weight = entry.weightUnit.map { "\(number) \($0)" } ?? number
         }
+    }
+
+    /// Fills the sheet from a pool swim card's "Log this swim", once: a Pool Swim under the plan
+    /// session's name, with the swim's estimated minutes and its distance, for the person to edit.
+    private func prefillSwim() {
+        guard let swimLog, prefilledFrom == nil, selectedActivityType == nil else { return }
+        logMode = .activity
+        prefilledFrom = swimLog.template
+        name = swimLog.template.displayedName
+        duration = String(swimLog.minutes)
+        distance = swimLog.distanceText
+        effort = "5"
+        selectedActivityType = .swimmingPool
     }
 
     /// Copies the Log-again workout into the sheet's fields: name and prescription, never
@@ -1720,7 +1741,10 @@ struct WorkoutSheet: View {
         // The 2026-08-21 template chrome in one line: the pinned SheetHeader (Cancel + title),
         // blocked swipe-dismiss while dirty, and the discard prompt on Cancel.
         .fernletDraftGuard(isDirty: isDirty, title: logSheetTitle) { dismiss() }
-        .onAppear { refreshRecall() }
+        .onAppear {
+            refreshRecall()
+            prefillSwim()
+        }
         .onChange(of: logMode) { _, _ in
             draft.clear()
             lastLogged = store.mostRecentLoggedWorkout(mode: logMode)
@@ -1769,6 +1793,10 @@ struct WorkoutSheet: View {
         }
         workout.completedAt = completedAtDate
         workout.loggedAt = completedAtDate
+        if let swimLog, swimLog.applies(activityType: selectedActivityType, prefilledFrom: prefilledFrom) {
+            swimLog.apply(to: &workout, typedDistance: distance)
+            store.markGuidedSessionCompleted(swimLog.sessionID)
+        }
         store.addWorkout(workout, date: targetDateKey)
         dismiss()
         // The sheet closes in silence otherwise: nothing on the screen it returns to changes under
@@ -2157,6 +2185,8 @@ struct WorkoutSuggestionSheet: View {
     @State private var editingSession: WorkoutProgram.SessionSuggestion?
     // Set when the user taps a plan row's info button; presents that exercise's how-to. nil = closed.
     @State private var howTo: ExerciseHowToRequest?
+    // Set when the user taps a pool swim card's "Log this swim"; presents the prefilled log. nil = closed.
+    @State private var swimLog: PoolSwimLogPrefill?
 
     // Today's plan and the set of already-logged sessions live on the store, shared with the Move-root
     // "Start today's workout" card. Reading them here (instead of a private @State) is what lets a
@@ -2376,7 +2406,7 @@ struct WorkoutSuggestionSheet: View {
     /// The Move trail review (approved 2026-12-02): Start now is the blue Start, and Save reads
     /// "Save for later" while there is a session to start; with none left it keeps today's word.
     private func framedPlanActionBar(_ dayPlan: WorkoutProgram.DayPlan) -> some View {
-        let editTarget = guidableSession(in: dayPlan) ?? dayPlan.sessions.first
+        let editTarget = guidableSession(in: dayPlan) ?? dayPlan.sessions.first { !PoolSwimPlanner.isPoolSwim($0) }
         let savesForLater = guidableSession(in: dayPlan) != nil
         return VStack(spacing: 10) {
             gentleStretchButton(in: dayPlan)
@@ -2411,7 +2441,7 @@ struct WorkoutSuggestionSheet: View {
 
     /// Today's committed-plan bar.
     @ViewBuilder private func plainPlanActionBar(_ dayPlan: WorkoutProgram.DayPlan) -> some View {
-        let editTarget = guidableSession(in: dayPlan) ?? dayPlan.sessions.first
+        let editTarget = guidableSession(in: dayPlan) ?? dayPlan.sessions.first { !PoolSwimPlanner.isPoolSwim($0) }
         // Sessions not yet logged (guided runner, card, a prior log, or — after a relaunch — a matching
         // tagged workout already in the day record), so "Log as already done" never double-logs.
         let remainingSessions = dayPlan.sessions.filter {
@@ -2648,9 +2678,26 @@ struct WorkoutSuggestionSheet: View {
         }
     }
 
+    /// One session card in the committed plan: a pool swim as its card to read (``PoolSwimCard``),
+    /// any other session as ``regularSessionCard(_:)``.
+    @ViewBuilder private func sessionCard(_ session: WorkoutProgram.SessionSuggestion) -> some View {
+        if let swim = store.poolSwim(for: session) {
+            let logged = GuidedWorkoutAvailability.isAlreadyLogged(
+                session, completed: guidedCompletedSessionIDs, loggedGuidedWorkoutNames: store.loggedGuidedWorkoutNamesToday)
+            PoolSwimCard(title: Text(session.displayedName), swim: swim, isLogged: logged) {
+                swimLog = PoolSwimLogPrefill(session: session, swim: swim, intensity: store.poolSwimIntensity)
+            }
+            .padding(16)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .modifier(MoveInsetCardFrame(cornerRadius: suggestLook == nil ? 14 : 12))
+        } else {
+            regularSessionCard(session)
+        }
+    }
+
     /// One session card in the committed plan (1d): name, "5 exercises · ~45 min", one prescription
     /// row per exercise, and the session note.
-    private func sessionCard(_ session: WorkoutProgram.SessionSuggestion) -> some View {
+    private func regularSessionCard(_ session: WorkoutProgram.SessionSuggestion) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             Text(session.displayedName)
                 .font(suggestLook == nil ? .fernlet(.headerMedium) : FernletFramedFont.cardTitle)
@@ -3335,6 +3382,11 @@ struct WorkoutSuggestionSheet: View {
         .sheet(item: $editingSession) { session in
             GuidedWorkoutEditorSheet(store: store, session: session)
                 .fernletSheet()
+        }
+        .sheet(item: $swimLog) { prefill in
+            WorkoutSheet(store: store, swimLog: prefill)
+                .fernletSheet()
+                .keyboardDoneToolbar()
         }
         .exerciseHowToUITestPresenter(sex: store.effectiveUserProfile.sex)
     }

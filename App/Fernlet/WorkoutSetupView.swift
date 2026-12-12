@@ -7,7 +7,7 @@ import FernletUI
 ///
 /// Covers the chosen split (auto or an explicit pick from the recommendations), where the user
 /// trains and the equipment there (via ``WorkoutLocationSetupView``), weekly frequency, experience
-/// (with the synced "Warm-up sets before heavy lifts" switch, ``WarmUpSetsToggle``), sport/interests, and areas to work around: a None · Mild · Severe picker per body area, the
+/// (with the synced "Warm-up sets before heavy lifts" switch, ``WarmUpSetsToggle``), sport/interests and the pool length the suggested pool swims are written for (``PoolLengthField``), and areas to work around: a None · Mild · Severe picker per body area, the
 /// rested-muscle chips and the free-text note (``WorkoutInjurySection``, ``WorkoutInjuryDraft``), and
 /// the way into the user's own exercises, hidden exercises and saved swaps
 /// (``WorkoutExercisePreferencesEntry``), which save as they change rather than with this draft —
@@ -38,6 +38,9 @@ struct WorkoutSetupSheet: View {
     private let initialWarmUpSets: Bool?
     @State private var strengthFocus: WorkoutStrengthFocus
     private let initialStrengthFocus: WorkoutStrengthFocus
+    /// The pool the suggested pool swims are written for (``PoolLengthField``), synced on Save.
+    @State private var poolLength: PoolLength
+    private let initialPoolLength: PoolLength
     /// "Use food logs in workout notes": nil until chosen (reads as on), synced on Save.
     @State private var foodAware: Bool?
     private let initialFoodAware: Bool?
@@ -104,6 +107,8 @@ struct WorkoutSetupSheet: View {
         self.initialWarmUpSets = settings.workoutWarmUpSets
         _strengthFocus = State(initialValue: settings.workoutStrengthFocus)
         self.initialStrengthFocus = settings.workoutStrengthFocus
+        _poolLength = State(initialValue: settings.workoutPoolLength)
+        self.initialPoolLength = settings.workoutPoolLength
         _foodAware = State(initialValue: settings.workoutFoodAware)
         self.initialFoodAware = settings.workoutFoodAware
         _deloadThisWeek = State(initialValue: store.isDeloadThisWeek)
@@ -130,6 +135,7 @@ struct WorkoutSetupSheet: View {
             || spokenCues != initialSpokenCues
             || warmUpSets != initialWarmUpSets
             || strengthFocus != initialStrengthFocus
+            || poolLength != initialPoolLength
             || foodAware != initialFoodAware
             || deloadThisWeek != initialDeloadThisWeek
             || zonePreferences != initialZonePreferences
@@ -425,6 +431,7 @@ struct WorkoutSetupSheet: View {
                           prompt: .fieldPrompt("e.g. kettlebells, mobility, running"))
                     .sheetTextInput()
             }
+            PoolLengthField(length: $poolLength)
         }
     }
 
@@ -445,6 +452,7 @@ struct WorkoutSetupSheet: View {
         WorkoutCuePreferences.saveSpoken(spokenCues)
         store.setWorkoutWarmUpSets(warmUpSets)
         store.setWorkoutStrengthFocus(strengthFocus)
+        store.setWorkoutPoolLength(poolLength)
         store.setWorkoutFoodAware(foodAware)
         if deloadThisWeek != initialDeloadThisWeek { store.markDeloadWeek(start: store.todayKey, isDeload: deloadThisWeek) }
         WorkoutZonePreferences.save(zonePreferences)

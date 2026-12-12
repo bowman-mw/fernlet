@@ -354,6 +354,12 @@ struct TrainerExportBundle: Codable, Equatable {
         /// Each workout location's weights on hand ("Weights I have"), the active location first; only
         /// locations with any are listed, and nil when none has (2026-10-20, N5).
         var weightsOnHand: [LocationWeights]?
+        /// Pool swim days in each round of the split — 1 for a swimmer (`PoolSwimPlanner.plannedSplit`),
+        /// nil for everyone else, so other exports keep their shape (2026-12-11).
+        var poolSwimDaysPerRound: Int?
+        /// The pool those swims are written for, frozen English export text ("25 yd", "25 m", "50 m");
+        /// nil without pool swim days.
+        var poolLength: String?
     }
 
     /// One location's weights on hand, in the unit they were entered in.
@@ -525,16 +531,23 @@ extension FernletStore {
             fatIsUserSet: settings.fatTargetOverride != nil)
     }
 
-    /// The active location's equipment plus the split in effect.
+    /// A pool length as frozen English export text: "25 yd", "25 m", "50 m". Never localized.
+    static func poolLengthText(_ length: PoolLength) -> String {
+        "\(length.length) \(length.isYards ? "yd" : "m")"
+    }
+
+    /// The active location's equipment plus the split in effect — with a swimmer's pool swim day.
     ///
     /// `splitIsUserChosen` distinguishes a split the user picked from the one Fernlet recommended —
     /// the same "deliberate choice vs. our arithmetic" distinction the target flags carry.
     private func projectedTrainingSetup() -> TrainerExportBundle.TrainingSetup {
         let location = settings.activeWorkoutLocation
         let chosenID = settings.workoutProfile.selectedSplitID
-        let split = chosenID.flatMap { id in WorkoutSplitCatalog.all.first { $0.id == id } }
+        let chosen = chosenID.flatMap { id in WorkoutSplitCatalog.all.first { $0.id == id } }
             ?? recommendedSplits().first
             ?? WorkoutSplitCatalog.fallback
+        let split = PoolSwimPlanner.plannedSplit(chosen, profile: settings.workoutProfile, goal: settings.selectedGoal)
+        let poolDays = split.days.filter { $0.title == PoolSwimPlanner.sessionTitle }.count
         let days = settings.workoutProfile.trainingDaysPerWeek
         return .init(
             locationName: location.name,
@@ -546,7 +559,9 @@ extension FernletStore {
             splitIsUserChosen: chosenID != nil,
             trainingDaysPerWeek: days > 0 ? days : nil,
             sessionLength: Self.sessionLengthText(settings.workoutSessionLength),
-            weightsOnHand: Self.weightsOnHand(settings.workoutLocations, activeID: location.id))
+            weightsOnHand: Self.weightsOnHand(settings.workoutLocations, activeID: location.id),
+            poolSwimDaysPerRound: poolDays > 0 ? poolDays : nil,
+            poolLength: poolDays > 0 ? Self.poolLengthText(settings.workoutPoolLength) : nil)
     }
 
     /// The body areas `profile` trains around — the planner's mild areas

@@ -143,7 +143,8 @@ public nonisolated enum WorkoutTimedSessions {
 
     /// What `descriptor` can be guided as, or nil to keep it an untimed step.
     public static func classify(_ descriptor: String) -> TimedDescriptor? {
-        guard let parts = split(descriptor) else { return nil }
+        // A pool swim's own line ("Pool swim - 30 min") is a card to read, never a countdown run.
+        guard !PoolSwimPlanner.isPoolSwimLine(descriptor), let parts = split(descriptor) else { return nil }
         if let shaped = intervals(in: parts.clause) { return shaped }
         guard let minutes = WorkoutProgram.descriptorMinutes(in: descriptor), minutes <= maximumMinutes else {
             return nil
@@ -428,6 +429,7 @@ public nonisolated enum WorkoutTimedSessions {
     /// interval cardio as HIIT, a steady walk as walking, other steady cardio as mixed cardio, a
     /// stretch session as flexibility. Nil for a line the runner does not time.
     public static func activityType(forDescriptor descriptor: String) -> WorkoutActivityType? {
+        if PoolSwimPlanner.isPoolSwimLine(descriptor) { return .swimmingPool }
         if classify(descriptor) != nil, let machine = WorkoutCardioMachines.machine(in: descriptor),
            let type = WorkoutCardioMachines.activityType(forMachine: machine) {
             return type

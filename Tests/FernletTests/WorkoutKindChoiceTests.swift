@@ -34,10 +34,12 @@ struct WorkoutKindChoiceTests {
 
     // MARK: - The menu
 
-    /// "Everything", in the owner's order, with "Next in my plan" first: the default.
+    /// "Everything", in the owner's order, with "Next in my plan" first: the default — and Pool swim
+    /// (owner's picks 2026-12-11) after the owner's list.
     @Test func theMenuOffersEveryKindPlanFirst() {
         #expect(WorkoutKindChoice.allCases == [
             .plan, .fullBody, .upper, .lower, .push, .pull, .legs, .cardio, .mobility, .chest, .back, .shoulders, .arms,
+            .poolSwim,
         ])
         #expect(WorkoutKindChoice.plan.displayName == "Next in my plan")
         #expect(Set(WorkoutKindChoice.allCases.map(\.displayName)).count == WorkoutKindChoice.allCases.count)
@@ -78,7 +80,7 @@ struct WorkoutKindChoiceTests {
             .fullBody: ["Full Body A", "Full Body B", "Full Body C"], .upper: ["Upper"], .lower: ["Lower"],
             .push: ["Push"], .pull: ["Pull"], .legs: ["Legs"], .mobility: ["Mobility"],
             .cardio: ["Easy cardio", "Steady cardio", "Intervals"], .chest: ["Chest"], .back: ["Back"],
-            .shoulders: ["Shoulders"], .arms: ["Arms"],
+            .shoulders: ["Shoulders"], .arms: ["Arms"], .poolSwim: ["Pool swim"],
         ]
         for kind in WorkoutKindChoice.allCases where kind != .plan {
             let built = plan(WorkoutSplitCatalog.fullBody3, day: 0, kind: kind)
