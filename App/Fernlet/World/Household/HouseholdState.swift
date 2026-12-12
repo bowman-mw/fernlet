@@ -53,6 +53,8 @@ final class HouseholdState {
     @ObservationIgnored private(set) var deviceOwners: [Data: HouseholdMemberID] = [:]
     /// What the screens can do. The store sets it once (`FernletStore+HouseholdActions.swift`).
     @ObservationIgnored var actions = HouseholdActions.inert
+    /// What the recipe screens can do with the household (step 2d). The store sets it once.
+    @ObservationIgnored var recipeActions = HouseholdRecipeActions.inert
     /// The flows in progress: founding, joining and the device codes.
     @ObservationIgnored let flows = HouseholdFlows()
 

@@ -96,7 +96,10 @@ public final class DiaryStore {
     /// User-created/imported food items — never USDA catalog rows, which are filtered out at
     /// init and on snapshot apply (the catalog serves them read-only). The `didSet` mirrors the
     /// list into ``foodCatalog`` so search sees user items immediately.
-    public var foodItems: [FoodItem] {
+    ///
+    /// Written only by this type's own methods, so that each writer is named as an act of the person's or as
+    /// background work (household step 2d; `HouseholdActsOnlyWallTests`).
+    public private(set) var foodItems: [FoodItem] {
         didSet { foodCatalog.setUserItems(foodItems) }
     }
     /// The licence attribution `meal` must carry wherever it is shown or exported (tracker §2.6,
@@ -118,8 +121,8 @@ public final class DiaryStore {
         settings.allowsWebNutritionLookup
     }
     /// The user's recipe book, newest-first; mutated only through the add/update/insert/delete
-    /// recipe methods.
-    public var recipes: [RecipeDefinition]
+    /// recipe methods, each of which the app calls for an act of the person's or as background work.
+    public private(set) var recipes: [RecipeDefinition]
     /// The persisted per-day score history; ``dailyHealthScore(for:day:)`` prefers a stored
     /// row over recomputing. Its day summaries are this device's own: the persisted copy never
     /// carries them, and ``attachDaySummaryStore(_:)`` puts them back.
@@ -1868,6 +1871,47 @@ public final class DiaryStore {
             recipes.insert(recipe, at: 0)
         }
     }
+
+    /// Writes recipes already in the book over their old forms, dates untouched, and nothing else: background work
+    /// (the step tags read once), never a save of the person's.
+    public func rewriteRecipes(_ rewritten: [RecipeDefinition]) {
+        let byID = Dictionary(rewritten.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        batchSnapshotPersistence {
+            recipes = recipes.map { byID[$0.id] ?? $0 }
+        }
+    }
+
+    /// Writes one recipe over the one with its id, as the household's copy of it reads, with the foods it needs;
+    /// a no-op when the id is no longer in the book.
+    public func replaceRecipe(_ recipe: RecipeDefinition, foods: [FoodItem]) {
+        guard let index = recipes.firstIndex(where: { $0.id == recipe.id }) else { return }
+        batchSnapshotPersistence {
+            storeFoods(foods)
+            recipes[index] = recipe
+        }
+    }
+
+    /// Stores foods of the person's own: over the one with the same id, else added at the end. Built-in catalog rows
+    /// and the stand-in foods of recipes are left out: those are served and made elsewhere.
+    public func storeFoods(_ foods: [FoodItem]) {
+        let own = foods.filter { !$0.source.isBundledReference && !$0.isRecipeFood }
+        guard !own.isEmpty else { return }
+        batchSnapshotPersistence {
+            var items = foodItems
+            for food in own {
+                if let index = items.firstIndex(where: { $0.id == food.id }) { items[index] = food } else { items.append(food) }
+            }
+            foodItems = items
+        }
+    }
+
+    #if DEBUG
+    /// Puts a book in place for a test.
+    public func setBookForTesting(recipes: [RecipeDefinition]?, foodItems: [FoodItem]?) {
+        if let recipes { self.recipes = recipes }
+        if let foodItems { self.foodItems = foodItems }
+    }
+    #endif
 
     /// Resolves (or mints) a custom-ingredient `FoodItem` from an editor row without attaching
     /// it to any recipe. Returns nil for a blank name.

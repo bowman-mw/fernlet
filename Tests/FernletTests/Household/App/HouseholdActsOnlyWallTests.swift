@@ -1,0 +1,202 @@
+import Foundation
+import Testing
+
+/// Only acts publish (household step 2d; household plan section 18, "What goes up, and when", rule 1). Nothing in the
+/// type system can say who may write the person's recipes, so the source is read: every writer of the book is named
+/// here as an act of the person's or as background work, an act says so after its save, background work never does,
+/// and a `recipe` row is written in one file, which is handed acts and never a book.
+///
+/// **When this fails:** you added something that writes recipes, foods or a recipe's photo. Ask who did it. If the
+/// person did, call `noteBookAct(_:)` after the save and list the function under ``acts``. If nobody did (a sync, a
+/// migration, a reload, a fetched picture), list it under ``background`` and call nothing.
+@Suite struct HouseholdActsOnlyWallTests {
+    /// The store's functions that write the person's recipes, foods or recipe photos because the person did
+    /// something. Each one notes it.
+    static let acts: Set<String> = [
+        "addRecipe", "updateRecipe", "setRecipeMakes", "addForkedRecipe", "addForkedSavedRecipe", "addSavedRecipe",
+        "deleteRecipe", "deleteSavedRecipe", "saveCustomIngredient", "saveWebImportedFoodProduct", "saveOpenFoodFactsFood",
+        "saveRecipePhoto", "deleteRecipePhoto", "applyReimportedRecipe", "importRecipe", "commitResolution"
+    ]
+
+    /// The ones nobody did, or that are only a note, each with why it publishes nothing.
+    static let background: [String: String] = [
+        "updateSavedRecipe": "the row write itself; its callers say whether it was an act",
+        "updateSavedRecipeNotes": "a private note is no act",
+        "updateRecipeNotes": "a private note is no act",
+        "markRecipeWebImageSuppressed": "where a picture may be fetched from is not carried",
+        "keepFetchedRecipePhoto": "a picture fetched from a page, or that came with a copy, never replaces a photo in the household",
+        "syncRecipeFoods": "stand-in foods follow the recipes by themselves",
+        "migrateRecipePartsAndSync": "the parts migration",
+        "readRecipeStepTagsOnce": "the step tags, read once a device",
+        "ensureRecipeFoods": "a stand-in food made for an editor's row",
+        "prepareRecipeFood": "a stand-in food made for an editor's row",
+        "importedRecipe": "a piece of `importRecipe`, which notes it",
+        "apply": "what a sync brought",
+        "resetAll": "a wipe",
+        "deleteAllData": "a wipe",
+        "writeOwnRecipe": "the household's own words put into the book, as part of a save that notes itself",
+        "writeHouseholdCopy": "a copy from the household; whoever asked for it notes what it was",
+        "addRecipesFromHousehold": "a piece of the two above",
+        "setBookForTesting": "tests"
+    ]
+
+    /// What writing looks like, in the app target: the diary's and the saved recipes' writers, and the photo store's.
+    static let writes = [
+        #"diary\.(addRecipe|updateRecipe|insertRecipe|deleteRecipe|setRecipeMakes|updateRecipeNotes|rewriteRecipes|replaceRecipe|storeFoods|saveCustomIngredient|syncRecipeFoods|ensureRecipeFoods|migrateRecipeParts|setBookForTesting)\("#,
+        #"savedRecipeService\.(add|addBeside|update|delete|reset)\("#,
+        #"recipePhotoStore\.(save|delete|deleteAll)\("#
+    ]
+
+    /// Every app source, without the review demo's seeds and the tests' stubs.
+    private static func appSources() throws -> [(path: String, text: String)] {
+        let root = RepoRoot.url.appendingPathComponent("App/Fernlet")
+        let files = try #require(FileManager.default.enumerator(at: root, includingPropertiesForKeys: nil))
+        var out: [(String, String)] = []
+        for case let url as URL in files where url.pathExtension == "swift" {
+            out.append((url.lastPathComponent, try String(contentsOf: url, encoding: .utf8)))
+        }
+        return out
+    }
+
+    /// A function as the scan reads it: its name and its lines.
+    struct Function {
+        let file: String
+        let name: String
+        var body: String
+    }
+
+    /// Splits a source into its functions by their `func` lines, comments dropped. A nested function belongs to the
+    /// one above it only until the next `func`, which is close enough here: none of the writers nests one.
+    static func functions(in text: String, file: String) -> [Function] {
+        var out = [Function(file: file, name: "", body: "")]
+        for line in text.split(separator: "\n", omittingEmptySubsequences: false) {
+            let code = line.trimmingCharacters(in: .whitespaces)
+            guard !code.hasPrefix("//") else { continue }
+            if let match = line.firstMatch(of: /\bfunc ([A-Za-z0-9_]+)/) {
+                out.append(Function(file: file, name: String(match.1), body: ""))
+            }
+            out[out.count - 1].body += line + "\n"
+        }
+        return out
+    }
+
+    static func matches(_ patterns: [String], in text: String) -> Bool {
+        patterns.contains { text.range(of: $0, options: .regularExpression) != nil }
+    }
+
+    // MARK: - The wall
+
+    @Test func everyWriterOfTheBookIsNamedAsAnActOrAsBackgroundWork() throws {
+        var found: Set<String> = []
+        for source in try Self.appSources() {
+            for function in Self.functions(in: source.text, file: source.path) where Self.matches(Self.writes, in: function.body) {
+                found.insert(function.name)
+                #expect(Self.acts.contains(function.name) || Self.background[function.name] != nil,
+                        "\(function.file): \(function.name) writes the person's recipes and is in neither list")
+            }
+        }
+        // Not a wall that found nothing.
+        #expect(found.isSuperset(of: ["addRecipe", "updateRecipe", "deleteRecipe", "syncRecipeFoods", "saveRecipePhoto"]))
+        #expect(Self.acts.intersection(Self.background.keys).isEmpty)
+    }
+
+    @Test func everyActNotesItselfAndNoBackgroundWorkDoes() throws {
+        var noted: Set<String> = []
+        for source in try Self.appSources() {
+            for function in Self.functions(in: source.text, file: source.path) {
+                let notes = Self.matches([#"noteBookAct\("#, #"notingCorrectedFoods[ (\{]"#], in: function.body)
+                if notes, Self.acts.contains(function.name) { noted.insert(function.name) }
+                guard notes, !Self.acts.contains(function.name) else { continue }
+                #expect(["noteBookAct", "notingCorrectedFoods"].contains(function.name),
+                        "\(function.file): \(function.name) notes an act and is not listed as one")
+            }
+        }
+        // `saveRecipePhoto` with an image goes through the one with bytes.
+        #expect(noted == Self.acts, "an act that is not noted: \(Self.acts.subtracting(noted).sorted())")
+    }
+
+    /// The saves that write over a recipe start from what the person sees.
+    @Test func everySaveOverARecipeTakesTheHouseholdsWordsFirst() throws {
+        let store = try RepoRoot.source("App/Fernlet/FernletStore.swift")
+        let functions = Self.functions(in: store, file: "FernletStore.swift")
+        for name in ["updateRecipe", "setRecipeMakes", "applyReimportedRecipe"] {
+            let bodies = functions.filter { $0.name == name }
+            #expect(!bodies.isEmpty)
+            for body in bodies { #expect(body.body.contains("takeHouseholdWords("), "\(name)") }
+        }
+        let callers = try Self.appSources().flatMap { Self.functions(in: $0.text, file: $0.path) }
+            .filter { $0.body.contains("takeHouseholdWords(") }.map(\.name)
+        #expect(Set(callers) == ["updateRecipe", "setRecipeMakes", "applyReimportedRecipe", "takeHouseholdWords"], "and nothing else does")
+    }
+
+    /// A `recipe` row is written in `HouseholdRecipePublishing.swift` and nowhere else.
+    @Test func aRecipeRowIsWrittenInOneFile() throws {
+        let kinds = [#"\b(put|remove|draftAuthored|draftOwn|draftRemoval)\(\s*\.recipe\b"#]
+        var writers: Set<String> = []
+        for directory in ["App/Fernlet", "FernletKit/Sources"] {
+            let root = RepoRoot.url.appendingPathComponent(directory)
+            let files = try #require(FileManager.default.enumerator(at: root, includingPropertiesForKeys: nil))
+            for case let url as URL in files where url.pathExtension == "swift" {
+                if Self.matches(kinds, in: try String(contentsOf: url, encoding: .utf8)) { writers.insert(url.lastPathComponent) }
+            }
+        }
+        #expect(writers == ["HouseholdRecipePublishing.swift"])
+        let publishing = try RepoRoot.source("FernletKit/Sources/FernletHousehold/HouseholdRecipePublishing.swift")
+        #expect(!publishing.contains("HouseholdRecipeBookReading"), "it is handed acts, never a book")
+        // And only the desk hands it any.
+        let callers = try Self.sources(in: "FernletKit/Sources/FernletHousehold").filter { $0.text.contains(".carryOut(") }.map(\.path)
+        #expect(callers == ["HouseholdRecipeDesk.swift"])
+        #expect(try Self.appSources().allSatisfy { !$0.text.contains(".carryOut(") })
+    }
+
+    private static func sources(in directory: String) throws -> [(path: String, text: String)] {
+        let root = RepoRoot.url.appendingPathComponent(directory)
+        let files = try #require(FileManager.default.enumerator(at: root, includingPropertiesForKeys: nil))
+        var out: [(String, String)] = []
+        for case let url as URL in files where url.pathExtension == "swift" {
+            out.append((url.lastPathComponent, try String(contentsOf: url, encoding: .utf8)))
+        }
+        return out
+    }
+
+    /// The book has no setter anybody can reach, and what reads it for the household can't write it.
+    @Test func theSettersAreClosed() throws {
+        let diary = try RepoRoot.source("FernletKit/Sources/DiaryStore/DiaryStore.swift")
+        #expect(diary.contains("public private(set) var recipes: [RecipeDefinition]"))
+        #expect(diary.contains("public private(set) var foodItems: [FoodItem]"))
+        let store = try RepoRoot.source("App/Fernlet/FernletStore.swift")
+        #expect(store.contains("var recipes: [RecipeDefinition] { diary.recipes }"))
+        #expect(store.contains("var foodItems: [FoodItem] { diary.foodItems }"))
+        let book = try RepoRoot.source("App/Fernlet/World/Household/HouseholdStoreBook.swift")
+        #expect(!Self.matches(Self.writes, in: book))
+        #expect(!Self.matches([#"(writeOwnRecipe|writeHouseholdCopy|scheduleSnapshotSave)\("#], in: book))
+    }
+
+    /// Rule 11: what the synced record, the nesting graph and the recipe foods are made from names no household.
+    @Test func nothingOfTheHouseholdsIsInWhatSyncs() throws {
+        let store = try RepoRoot.source("App/Fernlet/FernletStore.swift")
+        for name in ["currentSnapshot", "syncRecipeFoods", "migrateRecipePartsAndSync"] {
+            let body = try #require(Self.functions(in: store, file: "").first { $0.name == name }).body
+            #expect(!body.lowercased().contains("household"), "\(name)")
+        }
+        #expect(store.contains("var allRecipesForNesting: [RecipeDefinition] { recipes + savedRecipeService.savedRecipes }"))
+        for module in ["DiaryStore", "StoreCore", "FernletPersistence", "LocalPersistence"] {
+            for source in try Self.sources(in: "FernletKit/Sources/\(module)") {
+                #expect(!source.text.contains("import FernletHousehold"), "\(module)/\(source.path)")
+            }
+        }
+    }
+
+    /// The scan sees what it is meant to see.
+    @Test func theScanFindsAPlantedWriter() {
+        let planted = """
+            /// diary.insertRecipe(recipe) in a comment is nothing
+            func sneak(_ recipe: RecipeDefinition) {
+                diary.insertRecipe(recipe)
+            }
+            func harmless() { print("recipes") }
+        """
+        let functions = Self.functions(in: planted, file: "P.swift").filter { Self.matches(Self.writes, in: $0.body) }
+        #expect(functions.map(\.name) == ["sneak"])
+    }
+}

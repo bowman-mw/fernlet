@@ -895,7 +895,7 @@ extension FernletStore {
         guard let url, recipePhotoData(for: recipeID) == nil else { return }
         guard let downloaded = try? await RecipeWebImporter.downloadImage(from: url) else { return }
         guard recipes.contains(where: { $0.id == recipeID }), recipePhotoData(for: recipeID) == nil else { return }
-        if !saveRecipePhoto(data: downloaded, for: recipeID) {
+        if !keepFetchedRecipePhoto(data: downloaded, for: recipeID) {
             FernletAuditLog.log("recipe.sharedReview.pictureNotSaved", context: ["host": url.host() ?? "unknown"])
         }
     }

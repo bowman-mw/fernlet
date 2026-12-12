@@ -176,7 +176,7 @@ struct RecipeShareTextTests {
     @Test func theStoresTextFollowsShowCaloriesAndDoesNotImport() throws {
         let store = makeTestStore()
         let bowl = Self.trainingBowl()
-        store.foodItems.append(contentsOf: bowl.foodItems)
+        store.setBookForTesting(foodItems: store.foodItems + bowl.foodItems)
         store.settings.showCalories = false
         let text = store.recipeShareText(for: bowl.recipe, includesNotes: true)
         #expect(text.hasPrefix("Training Bowl\nServings: 2\nPer serving: 24 g protein"))

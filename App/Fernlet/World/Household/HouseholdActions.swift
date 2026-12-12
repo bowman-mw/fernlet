@@ -62,7 +62,7 @@ struct HouseholdActions {
     var markLinesSeen: @MainActor ([String]) -> Void
     /// Report the household's name (`rp2`): "Household" on this device from now on; nothing is sent.
     var reportName: @MainActor (ReportReason) -> Void
-    /// "Copy 15 recipes to my book" (`alone`): step 2d's. Does nothing until then.
+    /// "Copy 15 recipes to my book" (`alone`): the others' recipes, as the person's own.
     var copyRecipes: @MainActor () -> Void
     /// The person pulled down. Returns when the refresh that answers it is over.
     var pullToRefresh: @MainActor () async -> Void

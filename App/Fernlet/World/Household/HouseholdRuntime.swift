@@ -143,6 +143,14 @@ final class HouseholdRuntime {
     /// Who this person blocked, kept by person in their own `hb-` zone (`HouseholdBlocks`); `nil` without a
     /// store or a carrier for it (tests).
     let blocks: HouseholdDrawerSession?
+    /// This person's recipes and the household (step 2d): the acts waiting here, what is shown and what is asked.
+    /// Set once the store is there to be read (``openRecipes(of:syncIsOn:)``).
+    private(set) var recipes: HouseholdRecipeDesk?
+    /// The view of the store's recipes the desk reads (it holds it weakly).
+    private var recipeBook: HouseholdStoreBook?
+    /// The person's own drawer, where what they answered about their recipes is kept for their other device; it
+    /// follows their iCloud sync switch. `nil` without a store or a carrier for it (tests).
+    private var drawer: HouseholdDrawerSession?
     /// The blocks zone's reading after a refresh (its handle is kept: the end of the household cancels it).
     private var blocksTask: Task<Void, Never>?
     /// Whether another reading of the blocks zone was asked for while one ran.
@@ -179,26 +187,57 @@ final class HouseholdRuntime {
                                        accountsMatch: { HouseholdCloudWayIn.isSameAccount($0, $1) }, gate: gate)
         self.session = session
         refresher = HouseholdRefresher(session: session, gate: gate, account: account)
-        blocks = HouseholdRuntime.blocksSession(replica: replica, session: session, carrier: carrier, store: store, gate: gate)
+        blocks = HouseholdRuntime.zoneSession(.blocks, isOn: true, replica: replica, session: session, carrier: carrier,
+                                              store: store, gate: gate)
+        startingReplica = replica
         held.holdUntilRead(blocks)
     }
+
+    /// The replica the household opened with, for the desk's first look: an act made at once is weighed against it.
+    /// Let go of once the desk has it.
+    private var startingReplica: HouseholdReplica?
 
     isolated deinit {
         leaveTask?.cancel()
         blocksTask?.cancel()
+        recipes?.stop()
     }
 
-    /// The session over this person's blocks zone: made again whenever it is gone while their shelf exists
-    /// (a block belongs to the household), asked the same gate.
-    private static func blocksSession(replica: HouseholdReplica, session: HouseholdSession, carrier: HouseholdCarrierHandle,
-                                      store: HouseholdLocalStore?, gate: HouseholdRunGate) -> HouseholdDrawerSession? {
+    /// Puts this person's recipes to work with the household (step 2d). `syncIsOn` is their iCloud sync switch, which
+    /// the drawer follows. Carried-out acts go up as the person's edits.
+    func openRecipes(of appStore: FernletStore, syncIsOn: Bool) {
+        guard recipes == nil, let startingReplica else { return }
+        self.startingReplica = nil
+        let book = HouseholdStoreBook(appStore)
+        recipeBook = book
+        drawer = Self.zoneSession(.drawer, isOn: syncIsOn, replica: startingReplica, session: session, carrier: carrier,
+                                  store: store, gate: gate)
+        let filing: any HouseholdRecipeFiling = place.map { HouseholdRecipeFiles(place: $0) } ?? HouseholdRecipeMemoryFiling()
+        let desk = HouseholdRecipeDesk(session: session, replica: startingReplica, book: book, filing: filing, drawer: drawer,
+                                       startsShared: { HouseholdRowReading.sharing(in: $0)?.setting == .mostMeals })
+        desk.onCarriedOut = { [weak self] in self?.refresher.didEdit() }
+        recipes = desk
+    }
+
+    /// The person turned their iCloud sync on or off on this device: the drawer follows it.
+    func setSync(isOn: Bool) {
+        guard let drawer else { return }
+        Task { await drawer.setOn(isOn) }
+    }
+
+    /// The session over one of this person's private zones, asked the same gate. The blocks zone is made again
+    /// whenever it is gone while their shelf exists (a block belongs to the household); the drawer only when the
+    /// person says so.
+    private static func zoneSession(_ zone: HouseholdDrawerZone, isOn: Bool, replica: HouseholdReplica, session: HouseholdSession,
+                                    carrier: HouseholdCarrierHandle, store: HouseholdLocalStore?,
+                                    gate: HouseholdRunGate) -> HouseholdDrawerSession? {
         guard let drawerCarrier = carrier.drawer, let store else { return nil }
-        let sealer = HouseholdDrawerSealer(namer: replica.namer, household: replica.household, member: replica.me, zone: .blocks)
-        guard let drawer = try? HouseholdDrawer.stored(in: store, sealer: sealer, isOn: true) else { return nil }
+        let sealer = HouseholdDrawerSealer(namer: replica.namer, household: replica.household, member: replica.me, zone: zone)
+        guard let drawer = try? HouseholdDrawer.stored(in: store, sealer: sealer, isOn: isOn) else { return nil }
         return HouseholdDrawerSession(drawer: drawer, carrier: drawerCarrier, store: store, parts: {
             let replica = await session.replica
             return HouseholdDrawerParts(ownZones: replica.ownZoneNames, ownAccess: replica.roster.view.access(for: replica.me),
-                                        makesGoneZoneAgain: replica.shelves[replica.me] == .readable)
+                                        makesGoneZoneAgain: zone == .blocks && replica.shelves[replica.me] == .readable)
         }, mayRun: { gate.mayRun })
     }
 
@@ -305,6 +344,8 @@ final class HouseholdRuntime {
     /// this household can write behind the wipe. Returns whether all of it is gone.
     func stopForWipe(accountSwitch: HouseholdCloudSwitch) async -> Bool {
         leaveTask?.cancel()
+        recipes?.stop()
+        recipes = nil
         refresher.stop(.wipe)
         accountSwitch.set(false)
         var storeIsEmpty = true
@@ -316,7 +357,7 @@ final class HouseholdRuntime {
         let carrierForgot = await carrier.wipe()
         blocksTask?.cancel()
         let marksGone = (place?.removeMarks() ?? true) && (place?.removeNameReport() ?? true)
-            && (place?.removeCaughtUp() ?? true)
+            && (place?.removeCaughtUp() ?? true) && (place?.removeRecipeActs() ?? true)
         return storeIsEmpty && carrierForgot && marksGone
     }
 }

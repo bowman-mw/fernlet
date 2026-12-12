@@ -1,0 +1,126 @@
+// HouseholdRecipeActions.swift
+// Fernlet
+//
+// What the recipe screens of step 2d can do with the household, as one value of closures the store makes and hands them
+// (`household.recipeActions`), like `HouseholdActions` for the household page. Every closure is safe to call at any
+// moment: in a decoy, with no household, or for a recipe that is not there, it does nothing and answers `nil` or no.
+
+import FernletDomainModel
+import FernletHousehold
+import Foundation
+
+/// Everything the recipe screens can do with the household. Made by the store; ``inert`` does nothing.
+struct HouseholdRecipeActions {
+    /// What the screens read: whose each recipe is, where one's own stand, what to ask, what can be put in.
+    var listing: @MainActor () -> HouseholdRecipeListing
+    /// A recipe to show, by the id a tile, a plan or a cooking run holds.
+    var recipe: @MainActor (UUID) -> HouseholdResolvedRecipe?
+    /// The household's photo kept under a digest.
+    var photo: @MainActor (Data) async -> Data?
+    /// The share switch of one own recipe. Off removes it for everyone: the screen says so first.
+    var setShared: @MainActor (_ recipe: UUID, _ isShared: Bool) -> Void
+    /// The put-in screen's "Put in": the recipes ticked.
+    var putIn: @MainActor (_ recipes: [UUID]) -> Void
+    /// My version of somebody else's recipe: makes it in the person's book and answers with its id, to open the
+    /// editor on. `shares` is the switch; `nil` follows the household's setting.
+    var makeVersion: @MainActor (_ of: HouseholdRecipeKey, _ shares: Bool?) -> UUID?
+    /// Keep mine: this state of the original is not offered again.
+    var keepMine: @MainActor (_ version: UUID) -> Void
+    /// Use it here too: the version takes the original's words and keeps its own notes and photo.
+    var useItHereToo: @MainActor (_ version: UUID) -> Bool
+    /// Edit an own recipe the book does not hold, or "Put it back in my book": writes it there and answers with the id
+    /// it has in the book.
+    var putBack: @MainActor (_ item: HouseholdItemID) async -> UUID?
+    /// "Share it": a change made on the person's other device.
+    var shareChange: @MainActor (HouseholdRecipeQuestion) -> Void
+    /// "Keep it in my book only".
+    var leaveChange: @MainActor (HouseholdRecipeQuestion) async -> Void
+    /// "Keep sharing" a recipe the book no longer holds.
+    var keepSharing: @MainActor (HouseholdRecipeQuestion) async -> Void
+    /// "Remove for everyone", of a recipe the book no longer holds.
+    var removeForEveryone: @MainActor (HouseholdRecipeQuestion) -> Void
+    /// Remove a recipe of someone who no longer lives there, for everyone.
+    var removeDeparted: @MainActor (HouseholdRecipeKey) async -> Bool
+    /// "Copy their recipes to my book" for the one person left; answers with how many were copied.
+    var copyOthers: @MainActor () async -> Int
+
+    /// Actions that do nothing.
+    static var inert: HouseholdRecipeActions {
+        HouseholdRecipeActions(
+            listing: { HouseholdRecipeListing() }, recipe: { _ in nil }, photo: { _ in nil }, setShared: { _, _ in }, putIn: { _ in },
+            makeVersion: { _, _ in nil }, keepMine: { _ in }, useItHereToo: { _ in false }, putBack: { _ in nil }, shareChange: { _ in },
+            leaveChange: { _ in }, keepSharing: { _ in }, removeForEveryone: { _ in }, removeDeparted: { _ in false },
+            copyOthers: { 0 })
+    }
+}
+
+extension FernletStore {
+    /// The recipe screens' actions over this store.
+    func makeHouseholdRecipeActions() -> HouseholdRecipeActions {
+        var actions = HouseholdRecipeActions.inert
+        actions.listing = { [weak self] in self?.householdRecipeListing() ?? HouseholdRecipeListing() }
+        actions.recipe = { [weak self] id in self?.recipeShown(id) }
+        actions.photo = { [weak self] digest in
+            guard let self, self.householdRecipes != nil else { return nil }
+            return await self.householdRuntime?.session.photo(digest: digest)
+        }
+        actions.setShared = { [weak self] id, isShared in
+            if isShared { self?.householdRecipes?.share([id]) } else { self?.householdRecipes?.stopSharing(id) }
+        }
+        actions.putIn = { [weak self] ids in self?.householdRecipes?.share(ids) }
+        actions.removeDeparted = { [weak self] key in await self?.removeDepartedRecipe(key) ?? false }
+        actions.copyOthers = { [weak self] in await self?.copyOthersHouseholdRecipes() ?? 0 }
+        wireHouseholdVersionActions(&actions)
+        wireHouseholdAnswerActions(&actions)
+        return actions
+    }
+
+    private func wireHouseholdVersionActions(_ actions: inout HouseholdRecipeActions) {
+        actions.makeVersion = { [weak self] key, shares in self?.makeHouseholdVersion(of: key, shares: shares) }
+        actions.keepMine = { [weak self] id in self?.householdRecipes?.keepMine(id) }
+        actions.useItHereToo = { [weak self] id in self?.takeHouseholdOriginal(id) ?? false }
+        actions.putBack = { [weak self] item in await self?.putHouseholdRecipeBack(item) }
+    }
+
+    private func wireHouseholdAnswerActions(_ actions: inout HouseholdRecipeActions) {
+        actions.shareChange = { [weak self] question in self?.householdRecipes?.shareChange(question) }
+        actions.leaveChange = { [weak self] question in await self?.householdRecipes?.leaveChange(question) }
+        actions.keepSharing = { [weak self] question in await self?.householdRecipes?.keepSharing(question) }
+        actions.removeForEveryone = { [weak self] question in self?.householdRecipes?.removeForEveryone(question) }
+    }
+
+    /// My version: a recipe of the person's own, the way a fork is, linked to the first recipe in its household row.
+    func makeHouseholdVersion(of key: HouseholdRecipeKey, shares: Bool? = nil) -> UUID? {
+        guard let desk = householdRecipes, let version = desk.version(of: key) else { return nil }
+        writeHouseholdCopy(version.copy)
+        let id = version.copy.recipe.id
+        guard recipeShown(id) != nil else { return nil }
+        desk.recipeCreated(id, shares: shares, link: version.link)
+        return id
+    }
+
+    /// Use it here too: the original's words over the version, as the person's own new edit.
+    func takeHouseholdOriginal(_ id: UUID) -> Bool {
+        guard let desk = householdRecipes, let copy = desk.originalForVersion(id) else { return false }
+        writeOwnRecipe(HouseholdRecipeContent(recipe: copy.recipe, foods: copy.foods, blocks: copy.children))
+        desk.tookOriginal(id)
+        return true
+    }
+
+    /// Puts an own shared recipe the book does not hold back in it, and answers with the id it has there.
+    func putHouseholdRecipeBack(_ item: HouseholdItemID) async -> UUID? {
+        guard let desk = householdRecipes, let copy = desk.recipeToPutBack(item) else { return nil }
+        writeHouseholdCopy(copy)
+        await desk.wasPutBack(item, as: copy.recipe.id)
+        return copy.recipe.id
+    }
+
+    /// Removes a recipe of someone who no longer lives there, for everyone.
+    func removeDepartedRecipe(_ key: HouseholdRecipeKey) async -> Bool {
+        guard let shared = householdRecipes?.shelf.recipes[key], shared.authorHasLeft else { return false }
+        let name = shared.recordName
+        return await editHousehold("removeDepartedRecipe") { session in
+            try await session.edit { try $0.removeDeparted(rowNamed: name, now: Date()) }
+        }
+    }
+}

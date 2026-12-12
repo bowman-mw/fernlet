@@ -77,9 +77,10 @@ final class GroceryListComposerTests: XCTestCase {
     func testGrocerySelectionsDropDanglingAndDeduplicate() {
         let idA = UUID(), idB = UUID()
         let store = makeTestStore()
-        store.recipes = [recipe("A", ingredients: []), recipe("B", ingredients: [])]
-        store.recipes[0].id = idA
-        store.recipes[1].id = idB
+        var first = recipe("A", ingredients: []), second = recipe("B", ingredients: [])
+        first.id = idA
+        second.id = idB
+        store.setBookForTesting(recipes: [first, second])
         let dangling = UUID()
 
         // idA appears twice (planned on two days), plus a since-deleted recipe id.
@@ -120,7 +121,7 @@ final class GroceryListComposerTests: XCTestCase {
         var r = recipe("Chili", ingredients: [])
         let id = UUID()
         r.id = id
-        store.recipes = [r]
+        store.setBookForTesting(recipes: [r])
         store.planRecipe(id, date: store.todayKey)
 
         let export = store.buildDataExport()

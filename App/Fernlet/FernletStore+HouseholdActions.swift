@@ -23,6 +23,7 @@ extension FernletStore {
     /// Makes the screens' actions and hands them to ``household`` (the store's common wiring calls it).
     func wireHouseholdActions() {
         household.actions = makeHouseholdActions()
+        household.recipeActions = makeHouseholdRecipeActions()
     }
 
     /// The screens' actions over this store.
@@ -63,8 +64,7 @@ extension FernletStore {
         }
         actions.closeLine = { [weak self] id in self?.household.closeLine(id) }
         actions.markLinesSeen = { [weak self] ids in self?.household.markLinesSeen(ids) }
-        // Step 2d brings the copies into one's own book; until then there is nothing to copy.
-        actions.copyRecipes = { FernletAuditLog.log("household.copyRecipes.notYet") }
+        actions.copyRecipes = { [weak self] in Task { await self?.copyOthersHouseholdRecipes() } }
         actions.pullToRefresh = { [weak self] in await self?.householdPulledDown() }
         actions.screenOpened = { [weak self] in self?.householdScreenOpened() }
         actions.screenClosed = { [weak self] in self?.householdScreenClosed() }
@@ -151,6 +151,8 @@ extension FernletStore {
             let anotherAccount = await runtime.health().waiting == .anotherAccount
             try await runtime.refresher.leave(carrierSaysAnotherAccount: anotherAccount)
             refreshHouseholdSnapshot()
+            // The device the person left on makes the copies, at once: the household's own go after this.
+            await makeHouseholdCopiesIfOut()
             FernletAuditLog.log("household.left")
             return true
         } catch {

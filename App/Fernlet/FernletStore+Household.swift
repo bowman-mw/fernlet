@@ -67,7 +67,22 @@ extension FernletStore {
             }
             return
         }
+        // Read, put, send: what was done here goes up only after a refresh of this opening.
+        runtime.recipes?.cameToFront()
+        runtime.setSync(isOn: StoragePreferencesStore.currentPreferences().iCloudSyncEnabled)
         runtime.refresher.cameToFront()
+    }
+
+    /// After a refresh: the recipes' acts go up and the book is looked at, once this person's own shelf was read
+    /// (never offline); and a person who is out on every device gets their copies.
+    private func householdRecipesAfterRefresh(_ report: HouseholdRefreshReport) {
+        guard let desk = householdRecipes, report.ran else { return }
+        if report.ownShelfWasRead { desk.refreshFinished() } else { desk.householdChanged() }
+        guard report.personIsOut else { return }
+        Task { [weak self] in
+            await desk.settled()
+            await self?.makeHouseholdCopiesIfOut()
+        }
     }
 
     /// Fernlet left the front: what may still go is sent, then the household stops until it is back.
@@ -107,9 +122,12 @@ extension FernletStore {
     /// follows what stops the household now.
     func installHouseholdRuntime(_ runtime: HouseholdRuntime) {
         householdRuntime = runtime
-        runtime.refresher.onRefreshed = { [weak self] _ in
+        runtime.openRecipes(of: self, syncIsOn: StoragePreferencesStore.currentPreferences().iCloudSyncEnabled)
+        runtime.recipes?.onChanged = { [weak self] in self?.refreshHouseholdSnapshot() }
+        runtime.refresher.onRefreshed = { [weak self] report in
             self?.refreshHouseholdSnapshot()
             self?.refreshHouseholdBlocks()
+            self?.householdRecipesAfterRefresh(report)
         }
         applyHouseholdGate(force: true)
     }
@@ -129,6 +147,7 @@ extension FernletStore {
     /// The person changed something in the household on this device, and it is written down.
     func householdDidEdit() {
         householdRuntime?.refresher.didEdit()
+        householdRecipes?.householdChanged()
         refreshHouseholdSnapshot()
     }
 

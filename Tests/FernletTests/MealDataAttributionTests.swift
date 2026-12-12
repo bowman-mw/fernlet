@@ -81,7 +81,7 @@ struct MealDataAttributionTests {
         let store = makeTestStore()
         let off = Self.food("Clif", source: .openFoodFacts)
         let mine = Self.food("Granola", source: .manual)
-        store.foodItems = [off, mine]
+        store.setBookForTesting(foodItems: [off, mine])
 
         let scanned = store.logBarcodeScannedFoodItem(off, mealType: .snack, servings: 1)
         let typed = store.logBarcodeScannedFoodItem(mine, mealType: .snack, servings: 1)
@@ -96,7 +96,7 @@ struct MealDataAttributionTests {
         let store = makeTestStore()
         let off = Self.food("Clif", source: .openFoodFacts)
         let mine = Self.food("Granola", source: .manual)
-        store.foodItems = [off, mine]
+        store.setBookForTesting(foodItems: [off, mine])
         let scanned = store.logBarcodeScannedFoodItem(off, mealType: .snack, servings: 1)
         let typed = store.logBarcodeScannedFoodItem(mine, mealType: .snack, servings: 1)
 
