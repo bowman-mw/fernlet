@@ -97,7 +97,9 @@ struct WorkoutLiveActivity: Widget {
 
 /// Whether the rest's timer has run out. The app sleeps through a rest and can't update the card, so the
 /// rest's end is the snapshot's stale date (`GuidedWorkoutRunState.staleDate(postedAt:)`): the system
-/// redraws the card then, and a stale rest is one that is over (owner, 2026-12-13).
+/// redraws the card then, and a stale rest is one that is over (owner, 2026-12-13). iOS marks nothing stale
+/// sooner than two minutes after its last update (iOS 27.2, seen 2026-12-13), so a 75-second rest says
+/// "Skip rest" for another 45 seconds; a rest of two minutes or more changes on time.
 private func isRestOver(_ state: WorkoutActivityAttributes.ContentState, isStale: Bool) -> Bool {
     isStale && state.phase == .resting && state.restEndsAt != nil
 }

@@ -16,7 +16,7 @@ import Foundation
 /// DEBUG-only: requests one canned Live Activity named by `FERNLET_UI_TEST_LIVE_ACTIVITY`.
 ///
 /// Scenes: `workout-set`, `workout-rest`, `workout-rest-over` (a ten-second rest, stale at its end as a
-/// real one is, so the card should offer the next set by itself), `workout-cardio`, `workout-hold`, `workout-warmup`,
+/// real one is; iOS redraws it two minutes after it was posted), `workout-cardio`, `workout-hold`, `workout-warmup`,
 /// `workout-step`, `workout-paused`, `cook-step`, `cook-notimer`, `cook-last`, `cook-paused`, and `both`
 /// (a rest and a timed step at once, for the minimal island). A paused scene's snapshot goes stale and is
 /// re-posted, which is how an orphaned run looks. Every activity of both kinds is ended first,
@@ -59,8 +59,8 @@ enum LiveActivityDemoHarness {
         let paused = scene.hasSuffix("-paused")
         let stale = paused ? now.addingTimeInterval(3) : (scene == "workout-rest-over" ? now.addingTimeInterval(shortRestSeconds) : nil)
         if paused {
-            // The system does not redraw an activity when its stale date passes, and refuses a request
-            // that is stale already; re-posting the same content once it is stale shows the paused card.
+            // The system marks an activity stale no sooner than two minutes after it is posted, and refuses
+            // a request that is stale already; re-posting the same content once it is stale shows the paused card.
             Task { @MainActor in
                 do {
                     try await Task.sleep(for: .seconds(settleSeconds))
