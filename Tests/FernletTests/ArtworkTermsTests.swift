@@ -3,7 +3,8 @@
 //  FernletTests
 //
 //  The artwork terms (the owner's eight picks, 2026-12-13): new artwork is reserved, everything else
-//  stays under Apache-2.0, and versions published before the terms keep the license they went out with.
+//  is under the Mozilla Public License 2.0, and versions published before keep the Apache-2.0 license
+//  they went out with.
 //
 
 import Foundation
@@ -27,14 +28,14 @@ struct ArtworkTermsTests {
         #expect(terms.contains("Versions published before it was added were released under the Apache License 2.0, artwork included."))
         #expect(terms.contains("These terms take nothing back."))
         #expect(terms.contains("these terms claim only the rights the law gives"))
-        #expect(try Self.flat("NOTICE").contains("Versions published before that file was added remain under the License, artwork included."))
+        #expect(try Self.flat("NOTICE").contains("Versions published before the License replaced the Apache License, Version 2.0 in the LICENSE file remain under the Apache License, artwork included."))
     }
 
     /// The uses the owner allowed without asking, and the code staying open.
     @Test func theAllowedUsesAreStated() throws {
         let terms = try Self.flat(Self.termsFile)
         for promise in ["for yourself, changed or unchanged", "to prepare a contribution to Fernlet",
-                        "Share screenshots and recordings of Fernlet", "stays under the Apache License 2.0"] {
+                        "Share screenshots and recordings of Fernlet", "is under the [Mozilla Public License 2.0](LICENSE)"] {
             #expect(terms.contains(promise), "the artwork terms lost \"\(promise)\"")
         }
     }
@@ -52,15 +53,17 @@ struct ArtworkTermsTests {
         }
     }
 
-    /// The README, NOTICE and TRADEMARKS lead to the terms, and LICENSE is still plain Apache-2.0.
+    /// The README, NOTICE and TRADEMARKS lead to the terms, and LICENSE is the plain MPL 2.0,
+    /// with its notice in NOTICE for every file (MPL Exhibit A lets one file carry it).
     @Test func everyLicenceFileLeadsToTheTerms() throws {
         for file in ["README.md", "NOTICE", "TRADEMARKS.md"] {
             #expect(try RepoRoot.source(file).contains(Self.termsFile), "\(file) does not mention the artwork terms")
         }
         let readme = try Self.flat("README.md")
         #expect(readme.contains("These are commitments rather than launch pricing"))
-        #expect(readme.contains("Everything here is licensed under the [Apache License 2.0](LICENSE), except:"))
+        #expect(readme.contains("Everything here is licensed under the [Mozilla Public License 2.0](LICENSE), except:"))
         let license = try RepoRoot.source("LICENSE")
-        #expect(license.contains("Apache License") && !license.contains("artwork"))
+        #expect(license.hasPrefix("Mozilla Public License Version 2.0") && !license.contains("artwork"))
+        #expect(try Self.flat("NOTICE").contains("This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0."))
     }
 }

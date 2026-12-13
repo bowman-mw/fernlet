@@ -28,7 +28,7 @@ in code or data: pixel rows, shapes, palettes, coordinate tables and pose tables
 | Sound effects | `App/Fernlet/*.wav` |
 
 Many of these places hold code as well. The code, including the code that draws, animates and lays
-out the artwork, stays under the Apache License 2.0. Only the drawing itself is reserved.
+out the artwork, is under the [Mozilla Public License 2.0](LICENSE). Only the drawing itself is reserved.
 
 ## What you may do
 

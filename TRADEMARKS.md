@@ -3,17 +3,16 @@
 Fernlet™ is a trademark of Michael Bowman Olay. The fern logo and the app icon are used as marks
 of the official app too.
 
-The code in this repository is licensed under Apache-2.0, and you are welcome to fork it, change it
-and ship it. The license covers the code, not the name: Section 6 of Apache-2.0 grants no permission
-to use the licensor's trade names or marks, except to say where the work came from and to reproduce the
-NOTICE file. This page says what that means in practice. The artwork has its own terms; see
-[ARTWORK-LICENSE.md](ARTWORK-LICENSE.md).
+The code in this repository is licensed under the Mozilla Public License 2.0, and you are welcome to fork
+it, change it and ship it. The license covers the code, not the name: its Section 2.3 grants no rights
+in trademarks, service marks or logos, except as needed to keep the license's notices. This page says
+what that means in practice. The artwork has its own terms; see [ARTWORK-LICENSE.md](ARTWORK-LICENSE.md).
 
 ## What a fork may do
 
 - Say, accurately, that it is **based on Fernlet** or **forked from Fernlet**, in its description,
   README or credits.
-- Keep the copyright notices and the NOTICE file, as Apache-2.0 requires.
+- Keep the license notices, as the Mozilla Public License requires, and the NOTICE file with them.
 - Refer to Fernlet by name when comparing with it or describing compatibility.
 
 ## What a fork may not do
