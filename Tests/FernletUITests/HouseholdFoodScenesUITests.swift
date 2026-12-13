@@ -331,11 +331,11 @@ final class HouseholdFoodScenesUITests: XCTestCase {
 
     @MainActor func testASavedProductsCardOpensItsPage() {
         let app = open("f_book")
-        let tile = app.buttons["Seed crackers, added by Rae, saved product, mostly fat"].firstMatch
-        let any = app.buttons.matching(identifier: "recipeBook.product").firstMatch
-        XCTAssertTrue(any.waitForExistence(timeout: 20))
-        reach(any, in: app)
-        (tile.exists ? tile : any).tap()
+        let tile = app.buttons.matching(identifier: "recipeBook.product").firstMatch
+        // The book is drawn as it scrolls: the products are not there until it has come down to them.
+        XCTAssertTrue(element("recipeBook.foods", in: app).waitForExistence(timeout: 20))
+        reach(tile, in: app)
+        tile.tap()
         XCTAssertTrue(element("recipeBook.openProduct", in: app).waitForExistence(timeout: 6))
         keepPicture("card1", app)
         element("recipeBook.openProduct", in: app).tap()
@@ -349,10 +349,10 @@ final class HouseholdFoodScenesUITests: XCTestCase {
     @MainActor func testWithoutAHouseholdThereIsNothingNew() {
         let book = open("f_bookoff")
         let product = book.buttons.matching(identifier: "recipeBook.product").firstMatch
-        XCTAssertTrue(product.waitForExistence(timeout: 20))
+        XCTAssertTrue(element("recipeBook.create", in: book).waitForExistence(timeout: 20))
         XCTAssertFalse(element("recipeBook.foods", in: book).exists, "no row")
-        XCTAssertTrue(book.buttons.containing(NSPredicate(format: "label CONTAINS 'added by'")).allElementsBoundByIndex.isEmpty, "no tag")
         reach(product, in: book)
+        XCTAssertTrue(book.buttons.containing(NSPredicate(format: "label CONTAINS 'added by'")).allElementsBoundByIndex.isEmpty, "no tag")
         keepPicture("d1", book)
         product.tap()
         XCTAssertTrue(element("recipeBook.holdCard", in: book).waitForExistence(timeout: 6))
