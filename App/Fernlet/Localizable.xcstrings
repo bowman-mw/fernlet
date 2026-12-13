@@ -2965,19 +2965,19 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "%1$@, aproximadamente %2$@"
           }
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "%1$@, aproximadamente %2$@"
           }
         },
         "es-MX" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "%1$@, aproximadamente %2$@"
           }
         }
@@ -10242,19 +10242,19 @@
       "localizations" : {
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Un entrenamiento de Fernlet que se puede abrir y cambiar."
           }
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Un entrenamiento de Fernlet que se puede abrir y cambiar."
           }
         },
         "es-MX" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Un entrenamiento de Fernlet que se puede abrir y cambiar."
           }
         }
@@ -13827,19 +13827,19 @@
       "localizations" : {
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Añadir peso"
           }
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Agregar peso"
           }
         },
         "es-MX" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Agregar peso"
           }
         }
@@ -14866,19 +14866,19 @@
       "localizations" : {
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "AirDrop o guardar como archivo"
           }
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "AirDrop o guardar como archivo"
           }
         },
         "es-MX" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "AirDrop o guardar como archivo"
           }
         }
@@ -15997,19 +15997,19 @@
       "localizations" : {
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Un Fernlet más antiguo no puede recibir un entrenamiento, así que no aparece aquí."
           }
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Un Fernlet más antiguo no puede recibir un entrenamiento, así que no aparece aquí."
           }
         },
         "es-MX" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Un Fernlet más antiguo no puede recibir un entrenamiento, así que no aparece aquí."
           }
         }
@@ -17421,19 +17421,19 @@
       "localizations" : {
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Volver al peso de Fernlet: %@"
           }
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Volver al peso de Fernlet: %@"
           }
         },
         "es-MX" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Volver al peso de Fernlet: %@"
           }
         }
@@ -25607,19 +25607,19 @@
       "localizations" : {
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Día"
           }
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Día"
           }
         },
         "es-MX" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Día"
           }
         }
@@ -32597,19 +32597,19 @@
       "localizations" : {
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Fernlet no ha podido preparar el entrenamiento. Inténtalo de nuevo o compártelo como texto."
           }
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Fernlet no pudo preparar el entrenamiento. Inténtalo de nuevo o compártelo como texto."
           }
         },
         "es-MX" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Fernlet no pudo preparar el entrenamiento. Inténtalo de nuevo o compártelo como texto."
           }
         }
@@ -33233,19 +33233,19 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Fernlet sigue conectado a %1$@; solo se puede compartir entre dos Fernlet a la vez, así que no se envió nada a %2$@."
           }
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Fernlet sigue conectado a %1$@; solo se puede compartir entre dos Fernlet a la vez, así que no se envió nada a %2$@."
           }
         },
         "es-MX" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Fernlet sigue conectado a %1$@; solo se puede compartir entre dos Fernlet a la vez, así que no se envió nada a %2$@."
           }
         }
@@ -33279,19 +33279,19 @@
       "localizations" : {
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Fernlet sigue conectado a otro Fernlet; solo se puede compartir entre dos Fernlet a la vez, así que no se envió nada a %@."
           }
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Fernlet sigue conectado a otro Fernlet; solo se puede compartir entre dos Fernlet a la vez, así que no se envió nada a %@."
           }
         },
         "es-MX" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Fernlet sigue conectado a otro Fernlet; solo se puede compartir entre dos Fernlet a la vez, así que no se envió nada a %@."
           }
         }
@@ -33900,19 +33900,19 @@
       "localizations" : {
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Fernlet todavía se estaba conectando a otro Fernlet; solo se puede compartir entre dos Fernlet a la vez, así que no se envió nada a %@."
           }
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Fernlet todavía se estaba conectando a otro Fernlet; solo se puede compartir entre dos Fernlet a la vez, así que no se envió nada a %@."
           }
         },
         "es-MX" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Fernlet todavía se estaba conectando a otro Fernlet; solo se puede compartir entre dos Fernlet a la vez, así que no se envió nada a %@."
           }
         }
@@ -35506,19 +35506,19 @@
       "localizations" : {
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Para alguien que está a tu lado."
           }
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Para alguien que está a tu lado."
           }
         },
         "es-MX" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Para alguien que está a tu lado."
           }
         }
@@ -35528,19 +35528,19 @@
       "localizations" : {
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Para alguien que no tiene Fernlet."
           }
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Para alguien que no tiene Fernlet."
           }
         },
         "es-MX" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Para alguien que no tiene Fernlet."
           }
         }
@@ -37620,19 +37620,19 @@
       "localizations" : {
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "De tus entrenamientos"
           }
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "De tus entrenamientos"
           }
         },
         "es-MX" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "De tus entrenamientos"
           }
         }
@@ -38625,19 +38625,19 @@
       "localizations" : {
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Pasa una receta o un entrenamiento terminado en persona."
           }
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Pasa una receta o un entrenamiento terminado en persona."
           }
         },
         "es-MX" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Pasa una receta o un entrenamiento terminado en persona."
           }
         }
@@ -42619,19 +42619,19 @@
       "localizations" : {
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Incluir tus pesos"
           }
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Incluir tus pesos"
           }
         },
         "es-MX" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Incluir tus pesos"
           }
         }
@@ -45256,19 +45256,19 @@
       "localizations" : {
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "No incluirlo"
           }
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "No incluirlo"
           }
         },
         "es-MX" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "No incluirlo"
           }
         }
@@ -50083,19 +50083,19 @@
       "localizations" : {
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Mensajes no pudo enviar el entrenamiento. Inténtalo de nuevo o compártelo como texto."
           }
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Mensajes no pudo enviar el entrenamiento. Inténtalo de nuevo o compártelo como texto."
           }
         },
         "es-MX" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Mensajes no pudo enviar el entrenamiento. Inténtalo de nuevo o compártelo como texto."
           }
         }
@@ -50127,19 +50127,19 @@
       "localizations" : {
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Mensajes no está configurado en este iPhone, así que comparte el entrenamiento como texto."
           }
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Mensajes no está configurado en este iPhone, así que comparte el entrenamiento como texto."
           }
         },
         "es-MX" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Mensajes no está configurado en este iPhone, así que comparte el entrenamiento como texto."
           }
         }
@@ -54054,19 +54054,19 @@
       "localizations" : {
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Sin peso"
           }
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Sin peso"
           }
         },
         "es-MX" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Sin peso"
           }
         }
@@ -63894,19 +63894,19 @@
       "localizations" : {
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Compartir recetas y entrenamientos"
           }
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Compartir recetas y entrenamientos"
           }
         },
         "es-MX" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Compartir recetas y entrenamientos"
           }
         }
@@ -70835,19 +70835,19 @@
       "localizations" : {
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Enviar a un Fernlet cercano"
           }
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Enviar a un Fernlet cercano"
           }
         },
         "es-MX" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Enviar a un Fernlet cercano"
           }
         }
@@ -81677,19 +81677,19 @@
       "localizations" : {
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "La otra persona hizo %@"
           }
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "La otra persona hizo %@"
           }
         },
         "es-MX" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "La otra persona hizo %@"
           }
         }
@@ -81699,19 +81699,19 @@
       "localizations" : {
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Recibe los ejercicios, las series y las repeticiones."
           }
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Recibe los ejercicios, las series y las repeticiones."
           }
         },
         "es-MX" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Recibe los ejercicios, las series y las repeticiones."
           }
         }
@@ -81743,19 +81743,19 @@
       "localizations" : {
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Necesita la última versión de Fernlet, abierta y desbloqueada."
           }
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Necesita la última versión de Fernlet, abierta y desbloqueada."
           }
         },
         "es-MX" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Necesita la última versión de Fernlet, abierta y desbloqueada."
           }
         }
@@ -81765,19 +81765,19 @@
       "localizations" : {
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Ve lo que levantaste. Fernlet calcula igualmente sus propios pesos."
           }
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Ve lo que levantaste. Fernlet calcula de todos modos sus propios pesos."
           }
         },
         "es-MX" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Ve lo que levantaste. Fernlet calcula de todos modos sus propios pesos."
           }
         }
@@ -83740,19 +83740,19 @@
       "localizations" : {
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Este entrenamiento no se puede enviar en una tarjeta de Mensajes. Compártelo como texto."
           }
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Este entrenamiento no se puede enviar en una tarjeta de Mensajes. Compártelo como texto."
           }
         },
         "es-MX" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Este entrenamiento no se puede enviar en una tarjeta de Mensajes. Compártelo como texto."
           }
         }
@@ -83784,19 +83784,19 @@
       "localizations" : {
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Este entrenamiento es demasiado largo para enviarlo a un Fernlet cercano. Compártelo como texto o como archivo."
           }
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Este entrenamiento es demasiado largo para enviarlo a un Fernlet cercano. Compártelo como texto o como archivo."
           }
         },
         "es-MX" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Este entrenamiento es demasiado largo para enviarlo a un Fernlet cercano. Compártelo como texto o como archivo."
           }
         }
@@ -84910,19 +84910,19 @@
       "localizations" : {
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Es demasiado largo para una tarjeta, así que se envía como archivo de entrenamiento de Fernlet."
           }
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Es demasiado largo para una tarjeta, así que se envía como archivo de entrenamiento de Fernlet."
           }
         },
         "es-MX" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Es demasiado largo para una tarjeta, así que se envía como archivo de entrenamiento de Fernlet."
           }
         }
@@ -89247,19 +89247,19 @@
       "localizations" : {
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Los pesos salen de tus propios entrenamientos. Toca un ejercicio para cambiarlo."
           }
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Los pesos salen de tus propios entrenamientos. Toca un ejercicio para cambiarlo."
           }
         },
         "es-MX" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Los pesos salen de tus propios entrenamientos. Toca un ejercicio para cambiarlo."
           }
         }
@@ -89692,19 +89692,19 @@
       "localizations" : {
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Lo que recibe la otra persona"
           }
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Lo que recibe la otra persona"
           }
         },
         "es-MX" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Lo que recibe la otra persona"
           }
         }
@@ -90091,19 +90091,19 @@
       "localizations" : {
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Si está desactivado, solo tus amigos ven tu nombre antes de que compartas una receta o un entrenamiento en persona."
           }
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Si está desactivado, solo tus amigos ven tu nombre antes de que compartas una receta o un entrenamiento en persona."
           }
         },
         "es-MX" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Si está desactivado, solo tus amigos ven tu nombre antes de que compartas una receta o un entrenamiento en persona."
           }
         }
@@ -92249,19 +92249,19 @@
       "localizations" : {
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Aún no has registrado estos ejercicios, así que los pesos los pones tú. Puedes dejarlos en blanco y elegir al empezar."
           }
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Todavía no registras estos ejercicios, así que los pesos los pones tú. Puedes dejarlos en blanco y elegir al empezar."
           }
         },
         "es-MX" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Todavía no registras estos ejercicios, así que los pesos los pones tú. Puedes dejarlos en blanco y elegir al empezar."
           }
         }
@@ -92675,19 +92675,19 @@
       "localizations" : {
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Esto lo escribiste tú y Fernlet no puede dividirlo en series. No se envía si no lo marcas."
           }
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Esto lo escribiste tú y Fernlet no puede dividirlo en series. No se envía si no lo marcas."
           }
         },
         "es-MX" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Esto lo escribiste tú y Fernlet no puede dividirlo en series. No se envía si no lo marcas."
           }
         }
@@ -95652,19 +95652,19 @@
       "localizations" : {
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Tus notas, el esfuerzo que sentiste, tus calorías y pulsaciones y cuándo lo hiciste se quedan contigo."
           }
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Tus notas, el esfuerzo que sentiste, tus calorías y frecuencia cardiaca y cuándo lo hiciste se quedan contigo."
           }
         },
         "es-MX" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Tus notas, el esfuerzo que sentiste, tus calorías y frecuencia cardiaca y cuándo lo hiciste se quedan contigo."
           }
         }
@@ -111254,19 +111254,19 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Compartido por %@"
           }
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Compartido por %@"
           }
         },
         "es-MX" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Compartido por %@"
           }
         }
@@ -160201,19 +160201,19 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Compartir %@"
           }
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Compartir %@"
           }
         },
         "es-MX" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Compartir %@"
           }
         }

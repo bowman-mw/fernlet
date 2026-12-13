@@ -1007,19 +1007,19 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Todavía se está conectando con otro Fernlet; solo se puede compartir entre dos Fernlet a la vez."
           }
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Todavía se está conectando con otro Fernlet; solo se puede compartir entre dos Fernlet a la vez."
           }
         },
         "es-MX" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Todavía se está conectando con otro Fernlet; solo se puede compartir entre dos Fernlet a la vez."
           }
         }
@@ -1037,19 +1037,19 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Fernlet no pudo enviar ese entrenamiento."
           }
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Fernlet no pudo enviar ese entrenamiento."
           }
         },
         "es-MX" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Fernlet no pudo enviar ese entrenamiento."
           }
         }
@@ -1067,19 +1067,19 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Este móvil ya está conectado con %@; solo se puede compartir entre dos Fernlet a la vez."
           }
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Este teléfono ya está conectado con %@; solo se puede compartir entre dos Fernlet a la vez."
           }
         },
         "es-MX" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Este teléfono ya está conectado con %@; solo se puede compartir entre dos Fernlet a la vez."
           }
         }
@@ -1097,19 +1097,19 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Todavía estás compartiendo con %@; solo se puede compartir entre dos Fernlet a la vez."
           }
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Todavía estás compartiendo con %@; solo se puede compartir entre dos Fernlet a la vez."
           }
         },
         "es-MX" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Todavía estás compartiendo con %@; solo se puede compartir entre dos Fernlet a la vez."
           }
         }
