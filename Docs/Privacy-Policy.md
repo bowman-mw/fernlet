@@ -322,7 +322,14 @@
      notes, effort, calories, heart rate and date never go. In person, a finished workout can be handed over as a
      recipe can, to the same people under the same switch. Nothing goes to us and nothing is sent without the
      person's own send. §1's line and §6's heading say "a recipe or a workout in Messages", since a finished one can
-     go too. Something new can be shared, so the effective date moves to December 12, 2026, the owner's call. -->
+     go too. Something new can be shared, so the effective date moves to December 12, 2026, the owner's call.
+     2026-12-12 (meal photos read by the on-device model; approved by the owner word for word the same day): §5
+     says that on iOS 27 and later Apple's on-device model, not only Vision, may read the ONE meal photo a person
+     asks Fernlet to identify, with the name they typed for it. Both stay on the phone: the app routes the picture
+     under a tier that has no other rung than the on-device model (`AICapabilityTier.picture`), so Private Cloud
+     Compute and other providers can't be reached with it whatever is added later. What a photo is used for is
+     unchanged (logging food), nothing new is kept, sent or shared, and no promise is weakened under §13: photos
+     are still never sent to an AI service. The effective date moves to December 12, 2026. -->
 
 **Effective date:** December 12, 2026
 **Developer:** Michael Bowman Olay
@@ -564,11 +571,13 @@ During setup you choose whether to keep your data **only on this device** or **s
 ## 5. Photos
 
 Photos are stored **encrypted in the app's private storage** and are **never** sent to any server or
-to any AI service. The only analysis of a photo happens on your device, with
-Apple's Vision framework, and only to log food: it reads a barcode or a nutrition label in a photo
-you take or choose for that, and — if the on-device AI helper is on and you ask Fernlet to identify
-a meal from a photo — it suggests what food the photo shows, which you review before anything is
-logged. **By default they are also never uploaded to CloudKit** — they leave
+to any AI service. The only analysis of a photo happens on your device, and only to log food.
+Apple's Vision framework reads a barcode or a nutrition label in a photo you take or choose for that.
+If the on-device AI helper is on and you ask Fernlet to identify a meal from a photo, Apple's
+on-device AI model (on iOS 27 and later) or its Vision framework suggests what food that one photo
+shows, using the name you typed for it if you gave one. You review the suggestion before anything is
+logged. The photo and the name never leave your device for this, not even to Apple's Private Cloud
+Compute. **By default they are also never uploaded to CloudKit** — they leave
 your phone only inside your standard iCloud **device backup**, through the app container (the same
 way other app files are), unless you turn Fernlet off in your device's iCloud Backup settings. Note
 that the app's own "Include local data in iOS backup" toggle (Section 2) does **not** cover photo

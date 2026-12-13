@@ -75,6 +75,32 @@ import FernletDomainModel
         #expect(AICapabilityTier.deep.allowsOffDeviceEscalation == true)
     }
 
+    // MARK: - A picture never leaves the device
+
+    /// The promise behind "the photo never leaves your device": with every cloud rung reachable, a picture
+    /// still resolves only to this iPhone's own model, and with that model missing it falls back.
+    @Test func pictureOnlyEverRunsOnTheDevice() {
+        let full = router(onDevice: true, pcc: true, external: true)
+        #expect(full.resolve(tier: .picture, effectiveStatus: .ready, userInvoked: true) == .destination(.onDeviceFoundationModels))
+        #expect(full.resolve(tier: .picture, effectiveStatus: .sleepy, userInvoked: true) == .destination(.onDeviceFoundationModels))
+        let cloudOnly = router(onDevice: false, pcc: true, external: true)
+        #expect(cloudOnly.resolve(tier: .picture, effectiveStatus: .ready, userInvoked: true) == .deterministicFallback(.deviceIncapable))
+        #expect(AICapabilityTier.picture.escalationLadder == [.onDeviceFoundationModels])
+        #expect(AICapabilityTier.picture.allowsOffDeviceEscalation == false)
+    }
+
+    /// No failure of the on-device read moves the picture on to another provider.
+    @Test func pictureNeverStepsDownToAnotherProvider() {
+        let full = router(onDevice: true, pcc: true, external: true)
+        for reason in [AIRouteFailureReason.unavailable, .error, .timeout, .schemaValidation] {
+            #expect(full.stepDown(from: .onDeviceFoundationModels, tier: .picture, reason: reason) == .deterministicFallback(.allRungsExhausted))
+        }
+        #expect(full.stepDown(from: .onDeviceFoundationModels, tier: .picture, reason: .contentRefusal) == .deterministicFallback(.contentRefusal))
+        for cloud in [AIDestination.privateCloudCompute, .externalAnthropic, .externalOpenAICompatible] {
+            #expect(full.stepDown(from: cloud, tier: .picture, reason: .error) == .deterministicFallback(.allRungsExhausted))
+        }
+    }
+
     // MARK: - Deep falls to on-device today
 
     @Test func deepPrefersCloudButLandsOnDeviceOnThisSDK() {

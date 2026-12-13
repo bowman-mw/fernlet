@@ -421,6 +421,8 @@ struct FoodMacroTotalRow: View {
 struct FoodMatchedItemCard<Footer: View>: View {
     @Binding var component: MealComponentCorrectionInput
     var isLowConfidence = false
+    /// The tick of a food read from a photo (``MealPhotoReviewSheet``), before its name; nil everywhere else.
+    var tick: Binding<Bool>?
     @ViewBuilder let footer: () -> Footer
     @Environment(\.fernletFramedLook) private var look
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -439,11 +441,14 @@ struct FoodMatchedItemCard<Footer: View>: View {
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout(alignment: .top, spacing: 10))
         VStack(alignment: .leading, spacing: 10) {
             header {
-                Text(verbatim: FoodNames.shown(component.name))
-                    .font(FoodFont.rowName)
-                    .foregroundStyle(look?.text ?? Color.bark)
-                    .fernletWrappingText()
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                if let tick {
+                    HStack(alignment: .center, spacing: 10) {
+                        MealPhotoTick(name: FoodNames.shown(component.name), isOn: tick)
+                        nameText
+                    }
+                } else {
+                    nameText
+                }
                 amountField
             }
             controls
@@ -452,6 +457,14 @@ struct FoodMatchedItemCard<Footer: View>: View {
         .padding(14)
         .background(look?.raised ?? Color.parchment.opacity(0.7), in: shape)
         .overlay(shape.strokeBorder(frameColour, lineWidth: isLowConfidence ? 2.5 : FernletFramedLook.frameWidth))
+    }
+
+    private var nameText: some View {
+        Text(verbatim: FoodNames.shown(component.name))
+            .font(FoodFont.rowName)
+            .foregroundStyle(look?.text ?? Color.bark)
+            .fernletWrappingText()
+            .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     /// Ink, or the gold that says "look at this one" without shouting (FOOD-05).
