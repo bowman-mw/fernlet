@@ -123,7 +123,8 @@ public nonisolated enum HouseholdRecipeOlderBuilds {
         return row
     }
 
-    private static func restored(_ food: FoodItem, from row: FoodItem) -> FoodItem {
+    /// The same for one food; whether it may have lost any is for the caller to ask.
+    static func restored(_ food: FoodItem, from row: FoodItem) -> FoodItem {
         let macros = macros(food.macros, from: row.macros)
         let precise = food.preciseMacros ?? (food.macros.hasSameGrams(as: row.macros) ? row.preciseMacros : nil)
         return FoodItem(

@@ -27,11 +27,12 @@ nonisolated enum RecipeBookAddedBy: Equatable, Sendable {
     /// Only what nobody else can see.
     case justMe
 
-    /// Whether `entry` is shown. A saved product has nobody's tag yet (step 2e): only Anyone shows it.
+    /// Whether `entry` is shown. A saved product has nobody's tag where the household's products don't show: only Anyone shows
+    /// it then.
     func shows(_ entry: RecipeBookEntry) -> Bool {
         switch self {
         case .anyone: true
-        case .justMe: entry.kind != .products && entry.author == nil
+        case .justMe: entry.author == nil && (entry.kind != .products || entry.isAHouseholdsProduct)
         case .people(let people): entry.author.map(people.contains) ?? false
         }
     }

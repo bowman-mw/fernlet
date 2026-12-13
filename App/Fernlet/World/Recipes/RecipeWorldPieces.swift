@@ -188,6 +188,8 @@ struct RecipeLogMenu: View {
     /// Its spoken name, when it says more than the word.
     var spokenLabel: Text?
     var size: FernletActionPillSize = .small
+    /// The button's weight: the one main answer on a product's page, a secondary on a recipe's, under Start cooking.
+    var kind = FernletActionPillKind.secondary
     var showsPlus = false
     /// Spread the button across its slot (the recipe page's three equal secondaries).
     var fillsWidth = false
@@ -215,7 +217,7 @@ struct RecipeLogMenu: View {
             HStack(spacing: 7) {
                 if fillsWidth {
                     // The recipe page's third: the word whole at every text size, the + where it fits.
-                    if showsPlus { RecipeDroppableIcon { FernletIcon(.plus, scale: 2) } }
+                    if showsPlus { RecipeDroppableIcon { FernletIcon(.plus, scale: 2, tint: kind == .primary ? WorldPalette.onAccent : nil) } }
                     title.fixedSize()
                 } else {
                     if showsPlus { FernletIcon(.plus, scale: 2) }
@@ -225,7 +227,7 @@ struct RecipeLogMenu: View {
             .frame(maxWidth: fillsWidth ? .infinity : nil)
         }
         .menuStyle(.button)
-        .buttonStyle(ActionPillButtonStyle(.secondary, size: size))
+        .buttonStyle(ActionPillButtonStyle(kind, size: size))
         .accessibilityLabel(spokenLabel ?? title)
         .accessibilityInputLabels([title])
         .accessibilityIdentifier(identifier ?? "recipe.logMenu")

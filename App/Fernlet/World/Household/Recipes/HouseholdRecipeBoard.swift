@@ -196,6 +196,8 @@ extension FernletStore {
     /// and not over a test scene. `afterARefresh` looks for photos that had not arrived.
     func refreshHouseholdRecipeBoard(afterARefresh: Bool = false) {
         guard !household.isStaged else { return }
+        // The names, the wait and the looks on both come from the same model.
+        refreshHouseholdFoodBoard()
         household.mayKnowOfAnother()
         guard !duressSessionActive else {
             household.showRecipes(HouseholdRecipeBoard())

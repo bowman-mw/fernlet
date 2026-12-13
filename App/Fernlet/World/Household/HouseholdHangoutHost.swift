@@ -127,7 +127,7 @@ struct HouseholdHangoutHost: ViewModifier {
 
     /// Choose what to put in: the dialog closes and the sheet opens. Nil with nothing to put in.
     private var putInChoice: (() -> Void)? {
-        guard !household.recipeActions.listing().putIn.isEmpty else { return nil }
+        guard household.hasSomethingToPutIn else { return nil }
         return {
             actions.dismissJoined()
             sheet = .putIn(afterJoining: true)

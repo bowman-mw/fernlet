@@ -70,6 +70,39 @@ import Testing
         #expect(sams.link.original == key)
     }
 
+    /// The same on a version that was taken out of the household: at once, after a restart, and once it is shared again.
+    @Test func keepMineEndsTheOfferOnAVersionThatWasTakenOut() async throws {
+        let (kitchen, key) = try await withPasta()
+        let version = try #require(kitchen.desk("rae").version(of: key)), id = version.copy.recipe.id
+        kitchen.book("rae").add(version.copy)
+        kitchen.desk("rae").recipeCreated(id, shares: true, link: version.link)
+        await kitchen.desk("rae").settled()
+        await kitchen.refresh()
+        await kitchen.stopSharing("rae", id)
+        await kitchen.refresh()
+        await kitchen.save("mike", key.item.uuid) { $0.steps = [RecipeStep(text: "Boil, then rest.")] }
+        await kitchen.refresh()
+        #expect(kitchen.desk("rae").offer(ofBook: id) != nil)
+        kitchen.desk("rae").keepMine(id)
+        await kitchen.desk("rae").settled()
+        #expect(kitchen.desk("rae").offer(ofBook: id) == nil)
+        await kitchen.open("rae")
+        await kitchen.refresh()
+        #expect(kitchen.desk("rae").offer(ofBook: id) == nil, "after a restart and a refresh")
+        kitchen.desk("rae").share([id])
+        await kitchen.desk("rae").settled()
+        await kitchen.refresh()
+        #expect(kitchen.desk("rae").offer(ofBook: id) == nil && kitchen.row(id) != nil, "shared again")
+        // Answered offline and then taken out, the answer is kept too.
+        await kitchen.save("mike", key.item.uuid) { $0.servings = 9 }
+        await kitchen.refresh()
+        kitchen.desk("rae").cameToFront()
+        kitchen.desk("rae").keepMine(id)
+        await kitchen.stopSharing("rae", id)
+        await kitchen.refresh()
+        #expect(kitchen.desk("rae").offer(ofBook: id) == nil)
+    }
+
     @Test(arguments: [true, false])
     func keepMineAndUseItHereTooEachEndTheOffer(versionIsShared: Bool) async throws {
         let (kitchen, key) = try await withPasta()
@@ -228,6 +261,17 @@ import Testing
         #expect(merged.recipe.name == "Mine")
     }
 
+    /// A food that comes along with what the original changed is a marked copy, as one picked from the household is.
+    @Test func aFoodTheOriginalBroughtIsACopyOnlyTheRecipeAskedFor() throws {
+        let mine = KitchenFixtures.food("Flour"), theirs = KitchenFixtures.food("Their cereal", barcode: "0012345678905")
+        let held = HouseholdRecipeContent(recipe: KitchenFixtures.recipe("Mine", [mine]), foods: [mine])
+        let merged = HouseholdRecipeContent(recipe: KitchenFixtures.recipe("Mine", [mine, theirs]), foods: [mine, theirs])
+        let brought = HouseholdRecipeCopies.bringingNew(merged, held: held)
+        let food = try #require(brought.foods.first)
+        #expect(brought.foods.count == 1 && food.id != theirs.id && food.householdCopyOriginal == theirs.id)
+        #expect(brought.recipe.ingredients.map(\.foodItemId) == [mine.id, food.id])
+    }
+
     /// A web recipe's lines are read into amounts by the app, for the editor and for the comparison.
     @Test func aWebRecipesVersionOpensWithItsLinesAsAmounts() async throws {
         let kitchen = try await SimKitchen.make()
@@ -307,6 +351,10 @@ import Testing
         #expect(copies.copies.map(\.recipe.name).sorted() == ["Pasta", "Sauce"])
         #expect(copies.returned.map(\.recipe.id) == [bread.id], "her own one comes back as itself")
         #expect(Set(copies.tags.values) == [key.author])
+        // Their foods are the recipes', not products she saved; her own are hers.
+        let theirs = copies.copies.flatMap(\.foods), hers = copies.returned.flatMap(\.foods)
+        #expect(!theirs.isEmpty && theirs.filter(\.isHouseholdCopy).count == theirs.count)
+        #expect(hers.filter(\.isHouseholdCopy).isEmpty)
         for copy in copies.copies + copies.returned { kitchen.book("rae").add(copy) }
         kitchen.desk("rae").leavingCopiesWereMade()
         let pasta = try #require(kitchen.book("rae").recipes.first { $0.name == "Pasta" })

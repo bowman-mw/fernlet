@@ -106,7 +106,9 @@ public nonisolated enum HouseholdRecipeCopies {
     }
 
     /// The copy of a content under new ids. `photoDigest` is the household's photo to take along. `isTheirs` keeps the mark
-    /// that somebody else wrote the words (`RecipeDefinition.isPeerSupplied`), for AI and for screening.
+    /// that somebody else wrote the words (`RecipeDefinition.isPeerSupplied`), for AI and for screening, and marks the foods
+    /// as ones only a recipe asked for (`FoodItem.householdCopy(id:)`): the others' products stay behind (owner, 2026-12-12),
+    /// so a scan does not find one of them because a recipe brought it.
     static func copy(_ content: HouseholdRecipeContent, ids: HouseholdCopyIDs, photoDigest: Data?, isTheirs: Bool,
                      now: Date) -> HouseholdBookCopy {
         let recipes = Dictionary(([content.recipe] + content.blocks).map { ($0.id, ids.recipe($0.id)) },
@@ -117,6 +119,7 @@ public nonisolated enum HouseholdRecipeCopies {
         for food in content.foods where recipes[food.id] == nil && !food.source.isBundledReference {
             // The stand-in of a recipe that did not come along becomes a food of its own, with its numbers.
             var own = food.isRecipeFood ? RecipeFoodSync.frozen(food) : food
+            own = isTheirs ? own.householdCopy(id: ids.food(food)) : own
             own.id = ids.food(food)
             mapped[food.id] = own.id
             if !foods.contains(where: { $0.id == own.id }) { foods.append(own) }
@@ -197,7 +200,8 @@ extension HouseholdRecipeCopies {
         // R2: bounded by the foods one content carries.
         for food in merged.foods where !foodsHeld.contains(food.id) && ids[food.id] == nil && !food.source.isBundledReference {
             var own = food.isRecipeFood ? RecipeFoodSync.frozen(food) : food
-            own.id = UUID()
+            // Somebody else's, that the recipe alone asked for.
+            own = own.householdCopy()
             ids[food.id] = own.id
             foods.append(own)
         }

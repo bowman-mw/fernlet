@@ -27,7 +27,7 @@ struct HouseholdPageHost: View {
         let scene = Self.testScene
         HouseholdPage(model: scene?.model ?? household.model, companion: store.settings.companionAppearance,
                       needsKeys: scene?.needsKeys ?? (household.model.standing == .needsKeys),
-                      putsRecipesIn: scene.map { $0.model.standing == .active } ?? household.recipes.isOn,
+                      offersPutInMore: scene.map { $0.model.standing == .active } ?? household.offersPutInMore,
                       handlers: scene == nil ? handlers : HouseholdPageHandlers(), opening: scene?.opening ?? .page)
             .equatable()
             .householdJoinSheets(store: store, sheet: $sheet)

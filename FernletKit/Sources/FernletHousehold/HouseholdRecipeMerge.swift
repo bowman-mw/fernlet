@@ -193,7 +193,7 @@ public nonisolated enum HouseholdRecipeMerge {
         out.imageURLString = mine?.imageURLString
         out.webImageSuppressed = mine?.webImageSuppressed
         out.sourceIsPeerSupplied = mine?.sourceIsPeerSupplied
-        if let link = mine?.sourceURLString, SharedLinkCleaning.cleaned(link) == page.sourceURLString { out.sourceURLString = link }
+        if let link = mine?.sourceURLString, HouseholdLinkCleaning.cleaned(link) == page.sourceURLString { out.sourceURLString = link }
         return out
     }
 
@@ -239,6 +239,7 @@ public nonisolated enum HouseholdRecipeMerge {
             if let mine = own[id] {
                 taken.lastVerified = mine.lastVerified
                 taken.tags = mine.tags
+                taken.sourceURL = mine.ownLink(whereSameAs: taken)
             }
             return taken
         }

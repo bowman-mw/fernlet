@@ -697,10 +697,13 @@ nonisolated extension OpenFoodFactsProduct {
 /// recipes and meals that reference it keep resolving) instead of duplicating it.
 nonisolated enum OpenFoodFactsImport {
     /// Inserts `item`, or replaces an earlier `.openFoodFacts` row carrying the same barcode.
-    /// Returns the stored row. A user's hand-entered (`.manual`) food is never overwritten.
+    /// Returns the stored row. A user's hand-entered (`.manual`) food is never overwritten, nor a copy
+    /// of a household product that only a recipe took (`FoodItem.isHouseholdCopy`).
     static func upsert(_ item: FoodItem, into foodItems: inout [FoodItem]) -> FoodItem {
         guard let code = item.barcode,
-              let index = foodItems.firstIndex(where: { $0.source == .openFoodFacts && $0.barcode == code }) else {
+              let index = foodItems.firstIndex(where: {
+                  $0.source == .openFoodFacts && $0.barcode == code && !$0.isHouseholdCopy
+              }) else {
             foodItems.append(item)
             return item
         }

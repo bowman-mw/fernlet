@@ -25,6 +25,8 @@ struct RecipeTileHold: Identifiable, Equatable {
     let id: String
     let model: RecipeTileModel
     let item: Item
+    /// Whether a saved product has a page of its own to open: in a household whose products show here (step 2e).
+    var opensAPage = false
 }
 
 /// What the person chose on the card.
@@ -35,7 +37,7 @@ nonisolated enum RecipeTileHoldChoice: Equatable, Sendable {
     case log(MealType, LoggedAmount)
     /// Share (recipes only).
     case share
-    /// Open recipe (recipes only).
+    /// Open recipe, or Open product where it has a page.
     case open
 }
 
@@ -139,6 +141,11 @@ struct RecipeTileHoldCard: View {
             }
             if case .recipe = hold.item {
                 recipeButtons
+            }
+            if case .product = hold.item, hold.opensAPage {
+                Button { onChoose(.open) } label: { Text(HouseholdFoodCopy.openProduct).frame(maxWidth: .infinity) }
+                    .buttonStyle(ActionPillButtonStyle(.secondary, size: .small))
+                    .accessibilityIdentifier("recipeBook.openProduct")
             }
         }
         .padding(14)

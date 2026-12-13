@@ -312,22 +312,49 @@ public struct HouseholdRecipeResolver {
 
     // MARK: - The household's recipes inside one's own
 
-    /// The foods the household's recipes bring, for whoever looks one up by id: each recipe's own foods, and its
-    /// stand-in food for a line that uses it. Supplied the way catalog rows are, and never stored (rule 11). Nothing
-    /// that the person has themself, or that the catalog serves.
-    public func suppliedFoods() -> [FoodItem] {
-        var out = shelf.others.foods
-        // R2: bounded by the rows one phone holds.
-        for shared in shelf.recipes.values.sorted(by: { $0.key < $1.key }) where !(shared.isMine && ownRecipeIDs.contains(shared.bookID)) {
-            let content = household(shared).content
-            if shared.isMine {
-                for food in content.foods where !food.source.isBundledReference && !food.isRecipeFood && out[food.id] == nil { out[food.id] = food }
-            }
-            // The same rule as a page and a plan: a line means whoever's recipe the id does.
-            let stand = shelf.others.standIns[shared.key] ?? (shared.isMine ? RecipeFood.make(for: content.recipe, foodItems: content.foods) : nil)
-            if shelf.answers(shared), let stand, !ownRecipeIDs.contains(stand.id) { out[stand.id] = stand }
+    /// The foods the household brings, for whoever looks one up by id: each recipe's own foods, its stand-in food for a line
+    /// that uses it, and its products and foods (`products`). Supplied the way catalog rows are, and never stored (rule 11).
+    /// Nothing that the person has themself, or that the catalog serves.
+    ///
+    /// ANYBODY CAN WRITE A ROW UNDER ANY ID. A product stands for a food inside a recipe, as the newer text of it, only where
+    /// the same person wrote both; else the recipe keeps its own. This person's own recipes answer for their foods first. An
+    /// id that two people's recipes use for different foods is nobody's, also where one of them shared a product under it.
+    /// `open` is the recipe with something open over its page: what is saved or logged from it means its own foods, also where
+    /// it was taken out or changed meanwhile.
+    public func suppliedFoods(beside products: HouseholdFoodIndex = HouseholdFoodIndex(), open: HouseholdResolvedRecipe? = nil) -> [FoodItem] {
+        let mine = ownFoodsOnlyTheHouseholdHas(), stands = standIns()
+        var out = mine.merging(shelf.others.foods) { own, _ in own }
+        var owners = shelf.others.owners.merging(mine.compactMapValues { _ in shelf.me }) { _, me in me }
+        var disputed = shelf.others.disputed.subtracting(mine.keys)
+        for food in open?.content.foods ?? [] where !food.source.isBundledReference && (!food.isRecipeFood || stands[food.id] == nil) {
+            (out[food.id], owners[food.id]) = (food, open?.addedBy)
+            disputed.remove(food.id)
         }
-        return out.values.sorted { $0.id.uuidString < $1.id.uuidString }
+        // R2: bounded by the rows one phone holds.
+        for product in products.foods where !disputed.contains(product.id) && (out[product.id] == nil || owners[product.id] == products.authors[product.id]) {
+            out[product.id] = product
+        }
+        // A recipe's id means the recipe, whatever else was put in under it.
+        return out.merging(stands) { _, stand in stand }.values.sorted { $0.id.uuidString < $1.id.uuidString }
+    }
+
+    /// The foods of this person's own recipes that the household holds and their book does not, by id.
+    private func ownFoodsOnlyTheHouseholdHas() -> [UUID: FoodItem] {
+        let foods = shelf.recipes.values.filter { $0.isMine && !ownRecipeIDs.contains($0.bookID) }.sorted { $0.key < $1.key }.flatMap { household($0).content.foods }
+        return Dictionary(foods.filter { !$0.source.isBundledReference && !$0.isRecipeFood }.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+    }
+
+    /// The food each of the household's recipes is for a line that uses it, by the recipe's id: the same rule as a page and a
+    /// plan, a line means whoever's recipe the id does.
+    private func standIns() -> [UUID: FoodItem] {
+        var out: [UUID: FoodItem] = [:]
+        // R2: bounded by the rows one phone holds.
+        for shared in shelf.recipes.values where shelf.answers(shared) && !(shared.isMine && ownRecipeIDs.contains(shared.bookID)) {
+            let content = household(shared).content
+            let stand = shelf.others.standIns[shared.key] ?? (shared.isMine ? RecipeFood.make(for: content.recipe, foodItems: content.foods) : nil)
+            if let stand, !ownRecipeIDs.contains(stand.id) { out[stand.id] = stand }
+        }
+        return out
     }
 
     /// The names of the household's recipes among `ids` that are not the person's own.

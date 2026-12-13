@@ -209,7 +209,7 @@ struct HouseholdRecipeTestSceneHost: View {
             over {
                 HouseholdPutInSheet(kind: kind, household: "Maple Street", candidates: HouseholdRecipeFixtures.toPutIn,
                                     alreadyIn: kind == .more ? HouseholdRecipeFixtures.putInAlready : [],
-                                    ticked: kind == .more ? [] : Set(HouseholdRecipeFixtures.toPutIn.prefix(3).map(\.id)), onPutIn: { _ in })
+                                    ticked: kind == .more ? [] : Set(HouseholdRecipeFixtures.toPutIn.prefix(3).map(\.id)), onPutIn: { _, _ in })
             }
         case .leave: over { HouseholdLeaveSheet(model: scene.model, leave: {}) }
         }

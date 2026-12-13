@@ -16,7 +16,8 @@ import FernletUI
 /// Scan a product barcode and resolve it to a food item as one pushable flow:
 /// user items (a previously paired product) → bundled catalog (when a future database carries UPC
 /// data) → gentle not-found path that creates a user food item WITH the barcode remembered, so the
-/// next scan of the same product hits instantly. Calls `onResolved` exactly once.
+/// next scan of the same product hits instantly. Calls `onResolved` exactly once, with whose the food is and the others of the
+/// person's household with the same barcode (`FoodScan`).
 struct BarcodeResolveFlowView: View {
     var store: FernletStore
     /// The page Back returns to ("Log meal"), already resolved; nil says "Back".
@@ -24,20 +25,20 @@ struct BarcodeResolveFlowView: View {
     /// When set, a photo added on the camera-off page goes here (the meal sheet's capture front door)
     /// instead of being searched for a barcode only.
     var onPhoto: ((UIImage) -> Void)? = nil
-    var onResolved: (FoodItem) -> Void
+    var onResolved: (FoodScan) -> Void
     @State private var notFound: ScannedBarcode?
 
     var body: some View {
         BarcodeScanView(backTitle: backTitle, onPhoto: onPhoto) { code in
-            if let item = store.foodCatalog.item(forBarcode: code) {
-                onResolved(item)
+            if let scan = store.foodCatalog.scan(code) {
+                onResolved(scan)
             } else {
                 notFound = ScannedBarcode(code: code)
             }
         }
         .navigationDestination(item: $notFound) { scanned in
             BarcodeNotFoundView(store: store, barcode: scanned.code, backTitle: String(localized: "Scan a food"),
-                                onCreated: onResolved)
+                                onCreated: { onResolved(FoodScan(food: $0, place: .own)) })
         }
     }
 }
@@ -541,6 +542,8 @@ struct BarcodeNotFoundView: View {
     var onCreated: (FoodItem) -> Void
 
     @State private var name = ""
+    /// The switch Share with Maple Street (household step 2e): what is scanned or added by hand starts shared.
+    @State private var sharesIt = true
     @State private var scanResult: NutritionLabelResult?
     @State private var showingLabelScanner = false
     /// A gentle nudge shown when "Remember this food" is tapped with no macros yet — a 0g food logs a
@@ -646,11 +649,14 @@ struct BarcodeNotFoundView: View {
                         .sheetTextInput()
                 }
 
+                // In a household it starts shared, with the switch right under its name (step 2e).
+                HouseholdNewFoodShareRow(board: store.household.foods, isOn: $sharesIt)
+
                 if let lookupBarcode = OpenFoodFactsBarcode(scanned: barcode) {
                     OpenFoodFactsLookupCard(store: store, barcode: lookupBarcode, onFound: applyOnlineImport)
                 }
 
-                labelScanButton
+                NutritionLabelScanRow(isRescan: scanResult != nil) { showingLabelScanner = true }
 
                 macroSection
             }
@@ -824,35 +830,6 @@ struct BarcodeNotFoundView: View {
         } else {
             CompanionFace().frame(width: 36, height: 36)
         }
-    }
-
-    /// The optional "scan the nutrition label" row, a dashed framed card wired to the label scanner.
-    private var labelScanButton: some View {
-        Button {
-            showingLabelScanner = true
-        } label: {
-            HStack(spacing: 14) {
-                FernletIconTile(size: 44) { WorldSpriteView(sprite: FoodSprites.doc, scale: 3) }
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(scanResult == nil ? "Scan the nutrition label" : "Rescan the nutrition label")
-                        .font(FoodFont.rowName)
-                        .foregroundStyle(look?.text ?? Color.bark)
-                    Text("optional — we'll read the macros for you")
-                        .font(FernletFramedFont.rowDetail)
-                        .foregroundStyle(look?.dim ?? Color.slate)
-                        .fernletWrappingText()
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                FernletIcon(.chevron, scale: 2)
-            }
-            .padding(14)
-            .overlay(
-                RoundedRectangle(cornerRadius: 12)
-                    .strokeBorder(look?.ink ?? Color.moss.opacity(0.4), style: StrokeStyle(lineWidth: 2, dash: [6, 4]))
-            )
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
     }
 
     /// Macros, per serving — grams only, NEVER a calorie value: three framed tiles with the pixel
@@ -1079,7 +1056,8 @@ struct BarcodeNotFoundView: View {
         let input = Self.manualInput(
             named: trimmedName, scan: scanResult, barcode: barcode, confirmedAlcoholGrams: alcoholGrams
         )
-        guard let item = store.saveCustomIngredient(input) else {
+        // Scanned, or added by hand on this page: a food of its own, so it starts in the household (owner, 2026-12-12).
+        guard let item = store.saveCustomIngredient(input, start: startsShared) else {
             // Recovery: tell the user rather than swallowing the failed save silently.
             reportSaveFailure(String(localized: "barcode.rememberFood.saveFailed",
                                      defaultValue: "Fernlet couldn't save that food — give it a name and try again.",
@@ -1092,6 +1070,9 @@ struct BarcodeNotFoundView: View {
         }
         reportRemembered(item)
     }
+
+    /// How the food starts in a household: as the switch under its name says, where one was shown.
+    private var startsShared: HouseholdFoodStart { HouseholdNewFoodShareRow.start(sharesIt, on: store.household.foods) }
 
     /// The hand-entered food a scanned label is saved as: one serving with the label's three
     /// macros, its micronutrients, the barcode, and the alcohol the person confirmed, if any.
@@ -1146,7 +1127,7 @@ struct BarcodeNotFoundView: View {
     /// strength; nil keeps the alcohol the record's own strength gives (none, for most products).
     private func rememberOnlineImport(_ product: OpenFoodFactsProduct, confirmedAlcoholGrams: Int?) {
         guard let item = store.saveOpenFoodFactsFood(
-            product, named: trimmedName, confirmedAlcoholGrams: confirmedAlcoholGrams
+            product, named: trimmedName, confirmedAlcoholGrams: confirmedAlcoholGrams, start: startsShared
         ) else {
             reportSaveFailure(String(localized: "barcode.onlineImport.saveFailed",
                                      defaultValue: "Fernlet couldn't save that food — give it a name and try again.",

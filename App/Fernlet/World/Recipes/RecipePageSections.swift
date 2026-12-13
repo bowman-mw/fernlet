@@ -119,7 +119,8 @@ struct RecipePhotoSlot: View {
 struct RecipeServingCard: View {
     let perServing: MacroTotals
     var showsCalories = false
-    let totalsLine: Text
+    /// The whole recipe's line; nil for a product, which is one serving.
+    var totalsLine: Text?
     var estimateNote: WebImportEstimateNote?
     @Environment(\.fernletFramedLook) private var look
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -140,10 +141,12 @@ struct RecipeServingCard: View {
                         tile(WorldSprites.stampMed, value: Text("\(perServing.calories)"), name: String(localized: "Calories"))
                     }
                 }
-                totalsLine
-                    .font(FernletFramedFont.rowDetail)
-                    .foregroundStyle(look?.dim ?? Color.slate)
-                    .fixedSize(horizontal: false, vertical: true)
+                if let totalsLine {
+                    totalsLine
+                        .font(FernletFramedFont.rowDetail)
+                        .foregroundStyle(look?.dim ?? Color.slate)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
                 if let estimateNote { estimateNote }
             }
             .frame(maxWidth: .infinity, alignment: .leading)

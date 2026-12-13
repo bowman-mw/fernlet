@@ -151,6 +151,18 @@ Both of the person's devices may write a row before either hears of the other: o
 
 Accepted limits. A saved web recipe has one row for all of the person's devices, so what is written into it is told apart by iCloud alone. A part changed *back*, on a device where no household is shown, to words the household once had is taken for an old copy: dates can't tell, since a private note moves them too. Steps cleared on such a device come back when nothing else that an older Fernlet drops is left in the recipe, since that is what an older Fernlet's copy looks like. The lines are one part: changed on two devices at once, the later list stands whole. A step's time, method or heat set by hand and then set to just what its words say, on a device where no household is shown, counts as not touched.
 
+### What step 2e adds here: products and foods
+
+A scanned product is a `product` row, a food made by hand a `food` row; the kind is chosen when one is first shared and is the item's for good. ``HouseholdFoodDesk`` is a small sibling of the recipe desk: the same order (read, put, send), the same precedence of taking out against putting in, and only an act publishes. A food is ONE part, so nothing of it is merged:
+
+- Where the own row has moved since the person looked at it, the act made later stands whole, at the same second the act's, and the other one's digest joins `earlier`. Two rows written at once are put right the same way, with the time each had.
+- The person's own food gives way to the household's copy where it says what that one once said (`HouseholdFoodReader`). Anything else is theirs, typed where no household is shown: it stands, and after a day they are asked once. Nobody is asked about a food that is missing.
+- A version ("The label looks different") keeps the original as it was. Use it here too takes what only the original changed; a number never comes without the serving it belongs to (`HouseholdFoodComparison`).
+- ``HouseholdFoodIndex`` is what a scan and a typed search find: handed to `FoodCatalog.setHouseholdFoods(_:ownAsShown:)`, held in memory, never stored or synced.
+- Anybody can write a row under any id. An id means the person's own food, then that of whoever this device first saw share it (``HouseholdFoodShelf/food(withID:)``, ``HouseholdFoodEntry/answersForItsID``); another one under it is listed, and opens, by its key. A product stands for a food inside a recipe only where one person wrote both (``HouseholdRecipeResolver/suppliedFoods(beside:open:)``).
+
+When something was scanned, what was searched for and how much anyone had are in no row. A link, of a food or of a recipe's page, keeps of its query only what names the item, and is cleaned the same way when it is read (`HouseholdLinkCleaning`); two links count as the same where they are the same cleaned. A copy of somebody's food that a recipe took is the person's own with a mark (`FoodItem.isHouseholdCopy`), answers no scan, never starts shared, and is never what a food saved under its name becomes.
+
 ### Its place on the walls
 
 - **S3 wall.** The target depends on `FernletDomainModel`, `FernletFoundation`, `FernletCrypto` and `FernletConnections`, and on no `Private*` store. `CloudKitSync` and `AIProviders` have no dependency edge to it, so the strict build (`Scripts/spm-wall-check.sh`, `DIAGNOSE_MISSING_TARGET_DEPENDENCIES=YES_ERROR`) fails either of them that imports it: the two walled modules never see a household row or key.
@@ -351,6 +363,34 @@ Every cap is a named constant of ``HouseholdBounds``: 8 members, 3 phones a pers
 - ``HouseholdCameIn``
 - ``HouseholdNewestRecipe``
 - ``HouseholdCopyGroup``
+
+### Shared products and foods
+
+- ``HouseholdFoodTextAct``
+- ``HouseholdFoodLink``
+- ``HouseholdWaitingFood``
+- ``HouseholdFoodKind``
+- ``HouseholdFoodKey``
+- ``HouseholdFoodBody``
+- ``HouseholdFoodDesk``
+- ``HouseholdFoodIndex``
+- ``HouseholdFoodLedger``
+- ``HouseholdFoodFiling``
+- ``HouseholdFoodMemoryFiling``
+- ``HouseholdFoodOriginal``
+- ``HouseholdFoodEntry``
+- ``HouseholdUnreadableFoods``
+- ``HouseholdFoodListing``
+- ``HouseholdFoodOutcome``
+- ``HouseholdFoodCarriedOut``
+- ``HouseholdFoodQuestion``
+- ``HouseholdFoodBookReading``
+- ``HouseholdSharedFood``
+- ``HouseholdOwnFoodRow``
+- ``HouseholdFoodShelf``
+- ``HouseholdFoodField``
+- ``HouseholdFoodChange``
+- ``HouseholdFoodOffer``
 
 ### Bounds and errors
 

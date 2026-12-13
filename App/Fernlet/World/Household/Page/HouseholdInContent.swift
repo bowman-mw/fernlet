@@ -32,8 +32,8 @@ struct HouseholdInContent: View {
     let model: HouseholdScreenModel
     /// Now, for "Last caught up".
     let now: Date
-    /// Whether recipes are shared on this device, so that Put in more has something to open (step 2d).
-    var putsRecipesIn = false
+    /// Whether recipes, or products and foods, are shared on this device, so that Put in more has something to open.
+    var offersPutInMore = false
     /// The host's actions.
     let handlers: HouseholdPageHandlers
     /// Opens a person, Your devices, the name, Leave or Add someone.
@@ -98,7 +98,7 @@ struct HouseholdInContent: View {
                                                                                                 : HouseholdPageCopy.sharesBasics)),
                                action: handlers.openSharing)
                 .accessibilityIdentifier("household.sharing")
-            if putsRecipesIn {
+            if offersPutInMore {
                 HouseholdButtonRow(label: HouseholdRowLabel(icon: .sprite(WorldSprites.plus), title: Text(HouseholdRecipeCopy.putInMore)),
                                    action: handlers.putInMore)
                     .accessibilityIdentifier("household.putInMore")
