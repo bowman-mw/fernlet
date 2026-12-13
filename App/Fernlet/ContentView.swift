@@ -768,6 +768,7 @@ struct ContentView: View {
         // UX appearance tests: populate the diary so every tab renders real cards.
         if UITestSupport.shouldSeedDemoContent {
             store.seedDemoContent()
+            if UITestSupport.seedsLookBackPage { store.seedLookBackPage() }
             // Deterministic runs: never start with the companion already settled
             // from petting in a previous test on the same simulator.
             PetInteractionGovernor.clearPersistentState()
