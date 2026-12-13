@@ -26,6 +26,7 @@ Use two physical iOS devices on the same build. Keep Bluetooth and Wi-Fi enabled
 2. Disable Include notes.
 3. Import on receiver.
 4. Confirm recipe notes are empty and ingredients/macros remain intact.
+5. Repeat with a recipe that uses another saved recipe with notes and steps: both arrive, and neither has notes or steps.
 
 ## Receiver Availability
 
