@@ -267,6 +267,8 @@ nonisolated enum RecipeLineAmounts {
         "gal": ("cup", 16), "gallon": ("cup", 16), "gallons": ("cup", 16),
         // 10 ml (owner, 2026-12-04: Ingredient picks page 4).
         "dessertspoon": ("tsp", 2), "dessertspoons": ("tsp", 2), "dessertspoonful": ("tsp", 2), "dessertspoonfuls": ("tsp", 2), "dsp": ("tsp", 2),
+        // A glass of wine (owner, 2026-12-13).
+        "wineglass": ("glass", 1), "wineglasses": ("glass", 1), "wineglassful": ("glass", 1), "wineglassfuls": ("glass", 1),
         "lg": ("large", 1), "lrg": ("large", 1), "med": ("medium", 1), "md": ("medium", 1), "sm": ("small", 1), "xl": ("extra large", 1),
         "clvoes": ("cloves", 1), "cloevs": ("cloves", 1), "colves": ("cloves", 1), "cloes": ("cloves", 1), "silces": ("slices", 1), "slcies": ("slices", 1)
     ]
@@ -291,6 +293,8 @@ nonisolated enum RecipeLineAmounts {
     static func unitRespelled(_ line: String, languages: InputLanguages) -> String {
         // "8 fl. oz." and "2 fluid oz" first: two words.
         let text = RecipeLineText.replacing("^(" + number + #")\s*(?:fl\.?|fluid)\s*(?:oz|ozs|ounces?)\b\.?"#, in: line, with: "$1 fl oz")
+        // "1 wine glass red wine": two words for one.
+        if let glass = RecipeLineText.groups("^(" + number + #"|an?|one)\s+wine[\s-]glass(?:es|fuls?)?\s+(?:of\s+)?(\p{L}.*)$"#, in: text), let count = glass[1], let rest = glass[2] { return count + " glass " + rest }
         guard let found = RecipeLineText.groups("^(" + number + #")(\s*)([\p{L}]+|#)\.?(?=[\s,/(+)-]|$)"#, in: text, caseless: false),
               let whole = found[0], let amount = found[1], let word = found[3] else { return text }
         var rest = String(text.dropFirst(whole.count))

@@ -59,7 +59,7 @@ nonisolated enum RecipeTextPreparation {
         // A whole recipe told in one paragraph is its foods and its sentences.
         let filled = written.prefix(maxLines).filter { $0.contains { !$0.isWhitespace } }
         let raw = filled.count == 1 ? RecipeToldParagraph.lines(of: RecipePostCaption.withoutTrailingTags(filled[0]), languages: languages) ?? written : written
-        let plain = RecipeSiteLines.removed(from: raw.prefix(maxLines).flatMap { RecipeLineForms.fields($0) }.map { RecipeCardLines.saidOnce(RecipeLineForms.read(RecipeLineText.line($0))) })
+        let plain = RecipePageEnds.withoutAisles(RecipeSiteLines.removed(from: raw.prefix(maxLines).flatMap { RecipeLineForms.fields($0) }.map { RecipeCardLines.saidOnce(RecipeLineForms.read(RecipeLineText.line($0))) }))
         let raws = RecipeCardLines.vesselsCounted(RecipeCardLines.methodTagsNoted(RecipeTimesCard.joined(plain))).flatMap { headingApart($0) }
         let first = raws.firstIndex { !$0.isEmpty }
         // A text's first line is its title, though it opens as a heading does ("How to make the perfect omelette").
@@ -76,7 +76,7 @@ nonisolated enum RecipeTextPreparation {
             let written = lines.map(\.text), whole = RecipeToldParagraph.withTakenFoods(written, languages: languages)
             if whole.count > written.count { lines = whole.map { Line(text: $0) } }
         }
-        lines = withoutNoise(RecipeMethodGroups.opened(lines, languages: languages), languages: languages)
+        lines = withoutNoise(RecipeMethodGroups.opened(RecipeTerseMethod.headed(lines, languages: languages), languages: languages), languages: languages)
         // Notes keep their place; nothing below looks at one.
         lines = apartFromNotes(lines) { rest in
             let lines = wrapsJoined(rest.flatMap { itemsApart($0, languages: languages) }, languages: languages)
@@ -327,12 +327,15 @@ nonisolated enum RecipeTextPreparation {
 
     /// "Makes 12 pancakes 🥞 Grab a bag …": the servings and what is said behind them, as two lines.
     private static func saidBehindServings(_ line: Line) -> [Line] {
-        guard let found = RecipeLineText.groups(servingsThenTalk, in: line.text), let servings = found[1], let rest = found[2],
+        guard let found = RecipeLineText.groups(servingsThenTalk, in: line.text) ?? RecipeLineText.groups(servingsThenSize, in: line.text), let servings = found[1], let rest = found[2],
               PastedRecipeReader.servingsCount(in: LanguagePack.folded(servings)) != nil else { return [line] }
         // What is no instruction and no request is said of the dish.
         let isStep = RecipeLineKind.isInstruction(rest) || PastedRecipeReader.readsAsMethod(rest) || RecipeLineNoise.isRequest(rest)
         return [Line(text: servings), Line(text: rest, isNote: !isStep)]
     }
+
+    /// A count of servings and how big one is ("14 servings. 2 c per quart container"). FROZEN.
+    static let servingsThenSize = #"^~?\s?(\d{1,2}\s+servings)[.!,;]\s+([^.!]*\b(?:per|each)\b.*)$"#
 
     /// A servings line, its emoji, and more. FROZEN.
     static let servingsThenTalk = #"^((?:makes|serves|feeds|yields)\s+(?:about\s+)?\d{1,2}(?:\s*[-–]\s*\d{1,2})?(?:\s+\p{L}+){0,3})\s*(?:[\p{Extended_Pictographic}\x{FE0F}]+|[.!])\s+(\p{Lu}.*)$"#
@@ -349,6 +352,8 @@ nonisolated enum RecipeTextPreparation {
     private static func servingsApart(_ line: Line) -> [Line] {
         // Without the emoji it ends with, whose variation mark no pattern's end passes over.
         let text = RecipeLineText.withoutTrailingMarks(line.text)
+        // "This serves 4 hungry people": no title.
+        guard !RecipeLineText.has(PastedRecipeReader.servingsSaid, in: LanguagePack.folded(text)) else { return [line] }
         // "Pho (big pot, 8 servings)", "Oyakodon (2 bowls)": the title stays whole, its servings beside it.
         if let first = text.first, first.isLetter, let count = RecipeLineText.groups(RecipeSectionHeadings.titleBracketServings, in: text, caseless: true)?[1] {
             return [line, Line(text: "Serves " + count)]
@@ -504,7 +509,7 @@ nonisolated enum RecipeTextPreparation {
         var joined: [Line] = []
         for index in lines.indices {
             let line = lines[index]
-            if let start = stepStart, index > start, index <= last, !line.isBlank, let before = joined.indices.last {
+            if let start = stepStart, index > start, index <= last, !line.isBlank, PastedRecipeReader.servingsCount(in: LanguagePack.folded(line.text)) == nil, let before = joined.indices.last {
                 joined[before].text += " " + line.text
             } else if line.section != .steps, RecipeLineText.has(wrapOpener, in: line.text), let before = joined.indices.last, !joined[before].isBlank,
                       !joined[before].text.hasSuffix("."), !joined[before].text.hasSuffix(":"), joined[before].section == .ingredients {

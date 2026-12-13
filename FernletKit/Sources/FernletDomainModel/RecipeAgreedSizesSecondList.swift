@@ -234,6 +234,15 @@ nonisolated extension RecipeAgreedSize {
         .init("handful", "berry, mixed berry, blueberry, strawberry, raspberry, blackberry", 80, isOwners: true)
     ]
 
+    /// The owner's nine picks of 2026-12-13.
+    static let picks5: [RecipeAgreedSize] = [
+        .init("head", "pak choi, pak choy, bok choi", 200, isOwners: true),
+        // Whole leaves: USDA's peppermint, 1.6 g a tablespoon. Chopped mint keeps its row's cup.
+        .init("cup", "mint, spearmint, peppermint", 25, isOwners: true),
+        .init("glass", "milk", 244, isOwners: true, cited: 171265),
+        .init("can", "gandules verde", 257, isOwners: true, fdc: 170430)
+    ]
+
     /// The second list.
-    static let secondList: [RecipeAgreedSize] = grown3 + cans3 + packs3 + cuts3 + pieces3 + pieces4 + cups3 + spoons3
+    static let secondList: [RecipeAgreedSize] = grown3 + cans3 + packs3 + cuts3 + pieces3 + pieces4 + cups3 + spoons3 + picks5
 }
