@@ -1134,22 +1134,24 @@ struct GuidedWorkoutRunState: Codable, Hashable {
     ///
     /// Generous enough that a real long rest or set never trips them — they exist only to retire an
     /// orphaned activity. Owner, 2026-12-01 (state-map risk `guided-workout-run#1`): a step goes stale
-    /// only this long after its own expected time — a "45 min" walk line 75 minutes in, not 30 — and a
-    /// rest this long after its end (it was ten minutes, which a long over-rest reached).
+    /// only this long after its own expected time — a "45 min" walk line 75 minutes in, not 30. A rest has
+    /// no such grace since 2026-12-13 (owner): it goes stale at its end, which the card draws as "Start
+    /// next set", never as paused.
     enum Staleness {
-        static let restGrace: TimeInterval = 30 * 60
+        static let holdGrace: TimeInterval = 30 * 60
         static let workingCap: TimeInterval = 30 * 60
     }
 
     /// When this snapshot should be treated as stale (paused/orphaned), given when it is posted: a
-    /// rest's end, a hold's end, or the working step's own expected time from the posting (a
-    /// descriptor line the minutes it names, a set ``workSecondsPerSet``), plus the grace.
+    /// rest's end exactly (the card then offers the next set), a hold's end plus a grace, or the working
+    /// step's own expected time from the posting (a descriptor line the minutes it names, a set
+    /// ``workSecondsPerSet``) plus the cap.
     func staleDate(postedAt now: Date) -> Date {
         if phase == .resting, let end = restEndsAt {
-            return end.addingTimeInterval(Staleness.restGrace)
+            return end
         }
         if let hold = holdWindow {
-            return hold.upperBound.addingTimeInterval(Staleness.restGrace)
+            return hold.upperBound.addingTimeInterval(Staleness.holdGrace)
         }
         return now.addingTimeInterval(TimeInterval(expectedStepSeconds) + Staleness.workingCap)
     }
