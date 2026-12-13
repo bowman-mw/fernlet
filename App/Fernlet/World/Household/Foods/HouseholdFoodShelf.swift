@@ -163,6 +163,9 @@ struct HouseholdFoodShelf: View, Equatable {
 }
 
 /// The page's own scanner: a product anyone here has saved opens its page; another one gets a name first. Nothing is logged.
+///
+/// The naming screen takes the scanner's place instead of going on top of it: the food's page then takes the place of both,
+/// which a page pushed above this one would not give up. Back from either is the shelf.
 struct HouseholdFoodScanPage: View, Equatable {
     var store: FernletStore
     /// Opens the food found, or just saved.
@@ -172,11 +175,14 @@ struct HouseholdFoodScanPage: View, Equatable {
     static func == (lhs: Self, rhs: Self) -> Bool { lhs.store === rhs.store }
 
     var body: some View {
-        BarcodeScanView { code in
-            if let food = store.householdFood(scanned: code) { open(food) } else { notFound = ScannedBarcode(code: code) }
-        }
-        .navigationDestination(item: $notFound) { scanned in
-            BarcodeNotFoundView(store: store, barcode: scanned.code, backTitle: String(localized: "Scan a food"), onCreated: { open($0.id) })
+        ZStack {
+            if let notFound {
+                BarcodeNotFoundView(store: store, barcode: notFound.code, onCreated: { open($0.id) })
+            } else {
+                BarcodeScanView { code in
+                    if let food = store.householdFood(scanned: code) { open(food) } else { notFound = ScannedBarcode(code: code) }
+                }
+            }
         }
     }
 }
