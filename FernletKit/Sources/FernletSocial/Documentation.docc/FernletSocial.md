@@ -58,7 +58,12 @@ engine through its public seams.
   answered photo's tombstone settled before the engine opens anything, then the per-origin quota, the
   sanitised hold and the closeness hook. Chosen photos persist metadata-only in the
   `PrivateMediaStore`-backed wall; unchosen ones only in the pending corpus, under a device-bound key.
-  ``MeshSessionPhotos/purgeHeldSessionPhotosForDeleteAll()`` and
+  The people a hangout's "keep as friends" question may still ask about are kept through a force-quit
+  in a sealed record beside those photos (``MeshSessionPhotos/refreshFriendOfferRecord(now:)``,
+  `Mesh/SessionFriendOfferKeeper.swift`; 7 days, never in a decoy, gone with the answer, a block, a
+  removal or a wipe).
+  ``MeshSessionPhotos/eraseAllButHeldPhotosForDeleteAll()``, which keeps the unchosen photos waiting,
+  ``MeshSessionPhotos/purgeHeldSessionPhotosForSilentWipe()``, which does not, and
   ``MeshSessionPhotos/invalidateEncryptionKeyCaches()`` are its legs of the delete-all funnel.
   ``MeshSessionPhotos/removeReportedPhoto(_:)`` is the photo's half of Report… (App Review guideline
   1.2, 2026-10-15): a held photo is answered as declined, deleted for good as an unticked one is, and a
@@ -483,8 +488,9 @@ connection log rides too. The body grows only by OPTIONAL keys on `version` 1: t
 the picture, and a multipart recipe's `components` partition on the local arm (the rule is documented
 in `FernletDomainModel`'s `RecipeComponentWire.swift`); an older peer's synthesized decode ignores them
 and still reads a whole recipe. The "Include notes" strip
-(``ProximityRecipeSharePayload/omittingShareNotes()``) withholds a local recipe's steps through
-`SharedRecipePayload.withoutSteps()`, which rewrites the partition to match. `FernletFeatureGoldenTests`
+(``ProximityRecipeSharePayload/omittingShareNotes()``) withholds the notes and steps of a local
+recipe and of every recipe it uses through `SharedRecipePayload.withoutNotesAndSteps()`, which rewrites
+each partition to match. `FernletFeatureGoldenTests`
 group 31 pins the payload's JSON, the pairing's frames, persisted audit rows and status sentences,
 the copy's templates and the profile and constants.
 

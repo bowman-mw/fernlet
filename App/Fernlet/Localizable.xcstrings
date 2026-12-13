@@ -25437,6 +25437,66 @@
         }
       }
     },
+    "deleteAll.keptOnPurpose.v2" : {
+      "comment" : "Third paragraph of the delete-everything dialog: exactly what survives the wipe, and the consequences of the new identity. Every clause here is load-bearing — see the code comment above it before changing any of them.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Kept on purpose: your shared photos — both the ones friends sent you and the ones you shared with them — and any restriction on sharing your own designs. Hangout photos you haven't chosen yet stay too, waiting for you to keep or delete them. You remove photos one at a time from the photo itself; there's no bulk delete. Your app lock stays set up. This phone gets a brand-new Fernlet identity, so friends' phones won't recognize it: you'll need to add each other again in person, and anyone you blocked will no longer be blocked — block them again if you meet."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se conservan a propósito: tus fotos compartidas (tanto las que te enviaron tus amigos como las que tú compartiste con ellos) y cualquier restricción para compartir tus propios diseños. También se conservan las fotos de quedadas que todavía no has revisado, a la espera de que elijas cuáles conservar. Las fotos se eliminan una a una desde la propia foto; no hay forma de eliminarlas todas a la vez. Tu bloqueo de la app sigue configurado. Este teléfono recibe una identidad de Fernlet completamente nueva, así que los teléfonos de tus amigos no lo reconocerán: tendrás que volver a añadir a tus amigos en persona, y las personas que hayas bloqueado dejarán de estar bloqueadas; vuelve a bloquearlas si os encontráis."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se conservan a propósito: tus fotos compartidas (tanto las que te enviaron tus amigos como las que tú compartiste con ellos) y cualquier restricción para compartir tus propios diseños. También se conservan las fotos de convivios que todavía no has revisado, en espera de que elijas cuáles conservar. Las fotos se eliminan una por una desde la propia foto; no hay forma de eliminarlas todas a la vez. Tu bloqueo de la app sigue configurado. Este teléfono recibe una identidad de Fernlet completamente nueva, así que los teléfonos de tus amigos no lo reconocerán: tendrán que volver a agregarse en persona, y las personas que hayas bloqueado dejarán de estar bloqueadas; vuelve a bloquearlas si se encuentran."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se conservan a propósito: tus fotos compartidas (tanto las que te enviaron tus amigos como las que tú compartiste con ellos) y cualquier restricción para compartir tus propios diseños. También se conservan las fotos de convivios que todavía no has revisado, en espera de que elijas cuáles conservar. Las fotos se eliminan una por una desde la propia foto; no hay forma de eliminarlas todas a la vez. Tu bloqueo de la app sigue configurado. Este teléfono recibe una identidad de Fernlet completamente nueva, así que los teléfonos de tus amigos no lo reconocerán: tendrán que volver a agregarse en persona, y las personas que hayas bloqueado dejarán de estar bloqueadas; vuelve a bloquearlas si se encuentran."
+          }
+        }
+      }
+    },
+    "deleteAll.scope.base.v4" : {
+      "comment" : "First sentence of the delete-everything dialog. Enumerates every kind of user content the wipe removes; never shorten to a bare 'photos'. 'Cycle history' is every period entry saved in Fernlet (flow, temperature and the other fields, plus notes and symptoms), not only the notes. 'Milestones and stamps' are the Stamp book's milestone counts and silly-stat stamps.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "This deletes your logged days, meals and their photos, gym progress photos, journal entries, cycle history, intimate logs, Worry Box notes, saved recipes and their photos, custom items, coins, milestones and stamps."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esto borra tus días registrados, las comidas y sus fotos, las fotos de progreso del gimnasio, las entradas del diario, el historial del ciclo, los registros íntimos, las notas de la Caja de preocupaciones, las recetas guardadas y sus fotos, los artículos personalizados, las monedas, los hitos y los sellos."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esto borra tus días registrados, las comidas y sus fotos, las fotos de progreso del gimnasio, las entradas del diario, el historial del ciclo, los registros íntimos, las notas de la Caja de preocupaciones, las recetas guardadas y sus fotos, los artículos personalizados, las monedas, los hitos y los sellos."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esto borra tus días registrados, las comidas y sus fotos, las fotos de progreso del gimnasio, las entradas del diario, el historial del ciclo, los registros íntimos, las notas de la Caja de preocupaciones, las recetas guardadas y sus fotos, los artículos personalizados, las monedas, los hitos y los sellos."
+          }
+        }
+      }
+    },
     "DETECTED VALUES" : {
       "localizations" : {
         "es" : {
@@ -39047,6 +39107,52 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nombre del convivio"
+          }
+        }
+      }
+    },
+    "Hangout photos you haven't chosen" : {
+      "comment" : "Delete Everything, 'Kept on purpose': the short form at large text sizes.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fotos de quedadas sin revisar"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fotos de convivios sin revisar"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fotos de convivios sin revisar"
+          }
+        }
+      }
+    },
+    "Hangout photos you haven't chosen yet. They keep waiting for you to keep or delete them." : {
+      "comment" : "Delete Everything, 'Kept on purpose': the in-person hangout photos still waiting in the keep-or-delete review stay after the wipe.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las fotos de quedadas que todavía no has revisado. Siguen esperando a que elijas cuáles conservar."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las fotos de convivios que todavía no has revisado. Siguen esperando a que elijas cuáles conservar."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las fotos de convivios que todavía no has revisado. Siguen esperando a que elijas cuáles conservar."
           }
         }
       }
@@ -58083,6 +58189,29 @@
         }
       }
     },
+    "Opens Private, then your journal at that day." : {
+      "comment" : "Home looking-back card: VoiceOver hint.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre Privado y luego tu diario por ese día."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre Privado y luego tu diario en ese día."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre Privado y luego tu diario en ese día."
+          }
+        }
+      }
+    },
     "Opens the app and keeps your passcode, profile and entries as they are." : {
       "localizations" : {
         "es" : {
@@ -60665,6 +60794,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Las fotos empiezan en el mapa"
+          }
+        }
+      }
+    },
+    "Photos waiting" : {
+      "comment" : "Delete Everything, 'Kept on purpose': VoiceOver rotor name of the hangout photos nobody has chosen yet.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fotos pendientes"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fotos pendientes"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fotos pendientes"
           }
         }
       }
@@ -73125,24 +73277,25 @@
         }
       }
     },
-    "Shared photo wall, sharing restriction, app lock" : {
+    "Shared photo wall, waiting photos, sharing restriction, app lock" : {
+      "comment" : "Delete Everything, 'Kept on purpose': the whole list in one line at the largest text sizes.",
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Muro de fotos compartidas, restricción para compartir, bloqueo de la app"
+            "value" : "Muro de fotos compartidas, fotos pendientes, restricción para compartir, bloqueo de la app"
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Muro de fotos compartidas, restricción para compartir, bloqueo de la app"
+            "value" : "Muro de fotos compartidas, fotos pendientes, restricción para compartir, bloqueo de la app"
           }
         },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Muro de fotos compartidas, restricción para compartir, bloqueo de la app"
+            "value" : "Muro de fotos compartidas, fotos pendientes, restricción para compartir, bloqueo de la app"
           }
         }
       }
@@ -78234,6 +78387,52 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Esto libera %@. Las comidas que registraste conservan sus números. No volverá hasta que la descargues de nuevo."
+          }
+        }
+      }
+    },
+    "Tap to read" : {
+      "comment" : "Home looking-back card: the action. It opens Private, which asks for its usual unlock, and then the journal at that day. 'It' is the journal page.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toca para leerla"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toca para leerla"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toca para leerla"
+          }
+        }
+      }
+    },
+    "There's a page from that day in your journal." : {
+      "comment" : "Home looking-back card: a journal entry exists from the day named above it (a year, six months or three months ago). It says only that the page exists, never what is on it.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En tu diario hay una página de ese día."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En tu diario hay una página de ese día."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En tu diario hay una página de ese día."
           }
         }
       }
@@ -108442,36 +108641,6 @@
         }
       }
     },
-    "deleteAll.keptOnPurpose" : {
-      "comment" : "Third paragraph of the delete-everything dialog: exactly what survives the wipe, and the consequences of the new identity. Every clause here is load-bearing — see the code comment above it before changing any of them.",
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Kept on purpose: your shared photos — both the ones friends sent you and the ones you shared with them — and any restriction on sharing your own designs. You remove photos one at a time from the photo itself; there's no bulk delete. Your app lock stays set up. This phone gets a brand-new Fernlet identity, so friends' phones won't recognize it: you'll need to add each other again in person, and anyone you blocked will no longer be blocked — block them again if you meet."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Se conservan a propósito: tus fotos compartidas (tanto las que te enviaron tus amigos como las que tú compartiste con ellos) y cualquier restricción para compartir tus propios diseños. Las fotos se eliminan una a una desde la propia foto; no hay forma de eliminarlas todas a la vez. Tu bloqueo de la app sigue configurado. Este teléfono recibe una identidad de Fernlet completamente nueva, así que los teléfonos de tus amigos no lo reconocerán: tendrás que volver a añadir a tus amigos en persona, y las personas que hayas bloqueado dejarán de estar bloqueadas; vuelve a bloquearlas si os encontráis."
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Se conservan a propósito: tus fotos compartidas (tanto las que te enviaron tus amigos como las que tú compartiste con ellos) y cualquier restricción para compartir tus propios diseños. Las fotos se eliminan una por una desde la propia foto; no hay forma de eliminarlas todas a la vez. Tu bloqueo de la app sigue configurado. Este teléfono recibe una identidad de Fernlet completamente nueva, así que los teléfonos de tus amigos no lo reconocerán: tendrán que volver a agregarse en persona, y las personas que hayas bloqueado dejarán de estar bloqueadas; vuelve a bloquearlas si se encuentran."
-          }
-        },
-        "es-MX" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Se conservan a propósito: tus fotos compartidas (tanto las que te enviaron tus amigos como las que tú compartiste con ellos) y cualquier restricción para compartir tus propios diseños. Las fotos se eliminan una por una desde la propia foto; no hay forma de eliminarlas todas a la vez. Tu bloqueo de la app sigue configurado. Este teléfono recibe una identidad de Fernlet completamente nueva, así que los teléfonos de tus amigos no lo reconocerán: tendrán que volver a agregarse en persona, y las personas que hayas bloqueado dejarán de estar bloqueadas; vuelve a bloquearlas si se encuentran."
-          }
-        }
-      }
-    },
     "deleteAll.multiDeviceCaveat" : {
       "comment" : "Second paragraph of the delete-everything dialog, shown only when an iCloud day copy exists. Discloses that an actively-used second device can re-upload recent days after the wipe.",
       "extractionState" : "extracted_with_value",
@@ -108528,36 +108697,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Esto borra tus días registrados, las comidas y sus fotos, las fotos de progreso del gimnasio, las entradas del diario, el historial del ciclo, los registros íntimos, las notas de la Caja de preocupaciones, las recetas guardadas y sus fotos, las fotos de una sesión de Amigos que todavía no hayas elegido, los artículos personalizados y las monedas."
-          }
-        }
-      }
-    },
-    "deleteAll.scope.base.v3" : {
-      "comment" : "First sentence of the delete-everything dialog. Enumerates every kind of user content the wipe removes; never shorten to a bare 'photos'. 'Cycle history' is every period entry saved in Fernlet (flow, temperature and the other fields, plus notes and symptoms), not only the notes. 'Photos from a Friends session you haven't chosen yet' are the in-person session photos still waiting in the keep-or-delete review; photos already kept stay (see the kept paragraph). 'Milestones and stamps' are the Stamp book's milestone counts and silly-stat stamps.",
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "This deletes your logged days, meals and their photos, gym progress photos, journal entries, cycle history, intimate logs, Worry Box notes, saved recipes and their photos, photos from a Friends session you haven't chosen yet, custom items, coins, milestones and stamps."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Esto borra tus días registrados, las comidas y sus fotos, las fotos de progreso del gimnasio, las entradas del diario, el historial del ciclo, los registros íntimos, las notas de la Caja de preocupaciones, las recetas guardadas y sus fotos, las fotos de una sesión de Amigos que todavía no hayas elegido, los artículos personalizados, las monedas, los hitos y los sellos."
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Esto borra tus días registrados, las comidas y sus fotos, las fotos de progreso del gimnasio, las entradas del diario, el historial del ciclo, los registros íntimos, las notas de la Caja de preocupaciones, las recetas guardadas y sus fotos, las fotos de una sesión de Amigos que todavía no hayas elegido, los artículos personalizados, las monedas, los hitos y los sellos."
-          }
-        },
-        "es-MX" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Esto borra tus días registrados, las comidas y sus fotos, las fotos de progreso del gimnasio, las entradas del diario, el historial del ciclo, los registros íntimos, las notas de la Caja de preocupaciones, las recetas guardadas y sus fotos, las fotos de una sesión de Amigos que todavía no hayas elegido, los artículos personalizados, las monedas, los hitos y los sellos."
           }
         }
       }

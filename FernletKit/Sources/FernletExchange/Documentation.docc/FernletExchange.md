@@ -63,6 +63,20 @@ packet that carries alcohol is refused, and so is a version 3 packet that carrie
 recipe has one valid version (`AlcoholSharedRecipeTests`). The paste text and the mesh carry the
 same optional key and need no version.
 
+A recipe that **uses other saved recipes** brings them as recipes of their own since 2026-12-12 (owner:
+"Yes, send them too"), and needs no version. The packet's `recipe` is what it always was: the whole
+recipe, flat, each recipe it uses a fixed ingredient with its steps in a labelled leading part. The
+recipes go beside it in ``RecipeExchangePacket/usedRecipes`` (``RecipeExchangeUsedRecipes``), an
+optional key the content hash does not cover, so an older build ignores it, its hash check still
+passes, and it opens the flat recipe. The key has a hash of its own, taken over the packet's hash, and
+``RecipeExchangePacket/decode(_:)`` refuses it when that fails or its shape is not one a sender writes: at
+most `SharedRecipeLimits.maxSubRecipes`, each inside the usual limits, each naming only recipes before
+it. ``RecipeExchangePacket/importPayload`` puts them back for the importer. A recipe that uses none has
+no key. What does not fit is dropped in one order: a card too small for them becomes a file that holds
+them; past the file's 64 KiB, or when a receiver would refuse one of them, the packet goes without
+them, the recipe still whole. The App Group catalog drops them before it drops an item
+(`MessagesUsedRecipesTests`).
+
 Their encodings are **frozen**. `ExchangeCoder` pins `.sortedKeys` and `.withoutEscapingSlashes`, and
 the private `RecipeHashInput` / `WorkoutPlanHashInput` pre-images are the hashed bytes — adding,
 renaming or retyping a field in either changes the digest of every already-exported file, which then
@@ -232,6 +246,7 @@ coordination, not from an actor — the other writer is a different process.
 ### Packets and payloads
 
 - ``RecipeExchangePacket``
+- ``RecipeExchangeUsedRecipes``
 - ``WorkoutPlanExchangePacket``
 - ``ExchangeRecipePayloadBuilder``
 - ``ExchangeRecipePayloadValidator``

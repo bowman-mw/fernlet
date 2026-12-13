@@ -77,13 +77,18 @@ public nonisolated enum ExchangeRecipePayloadBuilder {
     /// than two non-empty groups) takes the original path unchanged: flat ingredients in stored order,
     /// `steps` passed through verbatim. A multipart recipe resolves each part's ingredients on its own,
     /// so an ingredient dropped as unresolvable shrinks only its own part's count.
+    ///
+    /// The name is cut to `SharedRecipeLimits/maxNameCharacters`, at a character boundary: every build
+    /// refuses a recipe whose name is longer, and the editor lets a person write one. Cut here, it opens
+    /// on the builds already out there too. The saved recipe keeps its whole name.
     public static func componentPayload(
         for recipe: RecipeDefinition, foodItems: [FoodItem], subRecipeIndex: [UUID: Int] = [:]
     ) -> SharedRecipePayload {
+        let name = String(recipe.name.prefix(SharedRecipeLimits.maxNameCharacters))
         let parts = recipe.resolvedComponents
         guard parts.count >= RecipeComponentLimits.minComponents else {
             return SharedRecipePayload(
-                name: recipe.name,
+                name: name,
                 servings: recipe.servings,
                 notes: recipe.notes,
                 ingredients: sharedIngredients(for: recipe.ingredients, foodItems: foodItems, subRecipeIndex: subRecipeIndex),
@@ -96,7 +101,7 @@ public nonisolated enum ExchangeRecipePayloadBuilder {
                                                                         subRecipeIndex: subRecipeIndex),
                                          steps: part.steps)
         }
-        return SharedRecipePayload.assembled(name: recipe.name, servings: recipe.servings, notes: recipe.notes,
+        return SharedRecipePayload.assembled(name: name, servings: recipe.servings, notes: recipe.notes,
                                              parts: contents)
     }
 
@@ -312,8 +317,13 @@ public nonisolated enum ExchangeWorkoutPlanBuilder {
 /// and scheme 3 keeps the same rule rather than making a recipe's precision depend on whether it has
 /// wine in it. The initializer strips it before hashing, and ``decode(_:)`` refuses a packet that
 /// carries it. A file, Shortcut or Messages card therefore rounds a 3.4 g ingredient to 3 g; the paste
-/// text and the mesh keep the fraction. Sub-recipes are stripped and refused the same way in every
-/// version.
+/// text and the mesh keep the fraction.
+///
+/// **Recipes it uses travel beside it (2026-12-12).** ``recipe`` never carries `subRecipes`, in any
+/// version: an older reader would re-hash without them. They go in ``usedRecipes``, an optional key
+/// outside the hashed recipe, which an older build ignores and still opens the whole flat recipe. So no
+/// version was added for them, and a recipe that uses none is byte for byte what it was. When they
+/// would take the packet past ``ExchangeLimits/maxRecipePacketBytes`` the packet goes without them.
 ///
 /// **Step tags only under scheme 3 (2026-11-30).** A step's method, time range and heat are optional
 /// keys an older reader's step does not know, so inside the hash they have the fractional grams'
@@ -341,14 +351,25 @@ public nonisolated struct RecipeExchangePacket: Codable, Equatable, Sendable {
     public var includesNotes: Bool
     public var recipe: SharedRecipePayload
     public var contentHash: String
+    /// The saved recipes this one uses, for the receiver to keep as recipes of their own; nil, and no
+    /// key on the wire, when it uses none or they would not fit.
+    public var usedRecipes: RecipeExchangeUsedRecipes?
 
-    public init(recipe definition: RecipeDefinition, foodItems: [FoodItem], includesNotes: Bool) throws {
+    /// A packet for `definition`.
+    ///
+    /// - Parameters:
+    ///   - definition: The recipe, its used recipes' steps already in leading parts or not.
+    ///   - foodItems: The foods of the recipe and of every recipe in `recipes`.
+    ///   - includesNotes: False empties the notes, the used recipes' too.
+    ///   - recipes: The recipe itself and every saved recipe it may use. Empty sends it alone.
+    public init(recipe definition: RecipeDefinition, foodItems: [FoodItem], includesNotes: Bool,
+                recipes: [RecipeDefinition] = []) throws {
         // Fractional grams are stripped BEFORE hashing: `RecipeHashInput` is frozen, and an older reader
         // re-hashes the payload it decoded — without the keys it does not know. Step tags too, except
         // under scheme 3 (a recipe with alcohol), which only builds that read tags understand: there
         // they travel so the friend's copy cooks its alcohol off exactly as the sender's does.
-        var payload = ExchangeRecipePayloadBuilder.componentPayload(for: definition, foodItems: foodItems)
-            .droppingPreciseMacros().droppingSubRecipes()
+        let nested = ExchangeRecipePayloadBuilder.nestedPayload(for: definition, foodItems: foodItems, recipes: recipes)
+        var payload = nested.droppingPreciseMacros().droppingSubRecipes()
         if !payload.carriesAlcohol { payload = payload.droppingStepTags() }
         if !includesNotes { payload.notes = "" }
         format = Self.format
@@ -360,6 +381,8 @@ public nonisolated struct RecipeExchangePacket: Codable, Equatable, Sendable {
         contentHash = try Self.hash(format: format, version: formatVersion, packetID: packetID,
                                     originContentID: originContentID, includesNotes: self.includesNotes, recipe: recipe)
         try ExchangeRecipePayloadValidator.validate(recipe)
+        usedRecipes = try RecipeExchangeUsedRecipes.made(from: nested, includesNotes: includesNotes, packetHash: contentHash)
+        if usedRecipes != nil, try ExchangeCoder.encode(self).count > ExchangeLimits.maxRecipePacketBytes { usedRecipes = nil }
     }
 
     public func encodedData() throws -> Data {
@@ -382,6 +405,7 @@ public nonisolated struct RecipeExchangePacket: Codable, Equatable, Sendable {
             throw ExchangePacketError.invalidPayload
         }
         try ExchangeRecipePayloadValidator.validate(packet.recipe)
+        try packet.usedRecipes?.validate(beside: packet)
         return packet
     }
 
@@ -885,7 +909,7 @@ public nonisolated enum ExchangeMessagePayload: Equatable, Sendable {
 /// issued `contentHash` stops verifying. Dates are deliberately absent from these types, which is
 /// why no date strategy is set here (the Messages inbox/catalog coders, which do carry dates, pin
 /// `.iso8601` themselves).
-private nonisolated enum ExchangeCoder {
+nonisolated enum ExchangeCoder {
     static func encode<T: Encodable>(_ value: T) throws -> Data {
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.sortedKeys, .withoutEscapingSlashes]
@@ -904,7 +928,7 @@ private nonisolated enum ExchangeCoder {
 /// taken over `ExchangeCoder`'s canonical bytes, so its stability is exactly that encoder's
 /// stability, and the lowercase `%02x` formatting is itself part of the wire value — `contentHash`
 /// is compared as a string on decode.
-private nonisolated enum ExchangeHasher {
+nonisolated enum ExchangeHasher {
     static func hexDigest<T: Encodable>(of value: T) throws -> String {
         let data = try ExchangeCoder.encode(value)
         return SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()

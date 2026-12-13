@@ -157,7 +157,7 @@ struct PhotoDirectoryIsolationTests {
     /// | sidecar | cleared by |
     /// | --- | --- |
     /// | `MeshPhotoCache.json` + wall prefs | not by the funnel (a documented survivor), but re-saved whole per session-photo object (`meshFeatures.photos`) |
-    /// | `PendingSessionPhotos/` (session photos nobody chose yet) | `deleteAllData` leg 4d, and every session-photo object loads and rewrites its index |
+    /// | `PendingSessionPhotos/` (session photos nobody chose yet) | the silent wipe's leg 4d (Delete Everything keeps the photos and erases the friend offer beside them), and every session-photo object loads and rewrites its index |
     /// | `HeartLedger.json` | `resetAll` |
     /// | `HeartDropOutbox/Dedup/PeerBundles.json` | `deleteAllData` (plus their seal key — see the next wall) |
     /// | `ModerationLedger.json` | `resetAll` |

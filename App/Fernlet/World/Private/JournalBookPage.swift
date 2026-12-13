@@ -34,6 +34,8 @@ struct JournalBookDayPage: View {
     let days: [String: FernletDay]
     /// The day's entries as a surface may show them, in the order they were written.
     let entries: [JournalEntry]
+    /// The moment Home's looking-back card named, on the page it opened; nil on every other page.
+    var ribbon: LookBackWindow?
     let actions: JournalBookPageActions
     @Environment(\.passportPageIsLeafCopy) private var isLeafCopy
 
@@ -41,6 +43,7 @@ struct JournalBookDayPage: View {
         let date = JournalBookDays.date(at: offset, todayKey: todayKey)
         let isToday = offset == 0
         PrivateBookPage(title: Text("Journal"), detail: Text(verbatim: date.formatted(.dateTime.month(.wide).year()))) {
+            if let ribbon { LookBackRibbon(window: ribbon) }
             JournalBookWeekStrip(week: JournalBookWeek(shownDate: date, days: days, todayKey: todayKey),
                                  onPick: actions.turnTo)
             dateTitle(date)

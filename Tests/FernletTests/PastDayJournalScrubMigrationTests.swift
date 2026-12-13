@@ -53,6 +53,7 @@ private final class FailableJournalNarrativeStore: JournalNarrativeStoring {
     func reencryptAll(from oldKey: SymmetricKey, to newKey: SymmetricKey) throws -> Int {
         try wrapped.reencryptAll(from: oldKey, to: newKey)
     }
+    func ids(onDays dayKeys: Set<String>) throws -> Set<UUID> { try wrapped.ids(onDays: dayKeys) }
 }
 
 /// Test double whose `insert` (the seal path) ALWAYS throws, forwarding every other call. Lets a test
@@ -77,6 +78,7 @@ private final class AlwaysFailSealStore: JournalNarrativeStoring {
     func reencryptAll(from oldKey: SymmetricKey, to newKey: SymmetricKey) throws -> Int {
         try wrapped.reencryptAll(from: oldKey, to: newKey)
     }
+    func ids(onDays dayKeys: Set<String>) throws -> Set<UUID> { try wrapped.ids(onDays: dayKeys) }
 }
 
 /// Test double whose `update` (the re-SEAL path) ALWAYS throws, while `insert` forwards (succeeds). Lets a
@@ -101,6 +103,7 @@ private final class FailUpdateNarrativeStore: JournalNarrativeStoring {
     func reencryptAll(from oldKey: SymmetricKey, to newKey: SymmetricKey) throws -> Int {
         try wrapped.reencryptAll(from: oldKey, to: newKey)
     }
+    func ids(onDays dayKeys: Set<String>) throws -> Set<UUID> { try wrapped.ids(onDays: dayKeys) }
 }
 
 /// Regression test for the WI-1 one-time historical scrub (Docs/Security-Hardening-Plan-2026-06-27.md).

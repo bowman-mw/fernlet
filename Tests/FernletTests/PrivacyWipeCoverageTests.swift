@@ -118,12 +118,12 @@ struct PrivacyWipeCoverageTests {
         "mealPhotoStore.deleteAll",
         "progressPhotoStore.deleteAll",
         "recipePhotoStore.deleteAll",
-        // Leg 4d (2026-09-30): the session photos nobody has chosen yet — the sealed pending corpus,
-        // the whole review batch (candidates too) and the live roll and roster. The wall itself is
-        // still a deliberate survivor; this is the separate corpus that holds photos BEFORE the choice.
-        // The session photos' (`meshFeatures.photos`, FernletSocial's); the purge empties the mesh's
-        // live roster in the same step.
-        "photos.purgeHeldSessionPhotosForDeleteAll",
+        // Leg 4d: a hangout nobody has answered yet. Delete Everything keeps its photos waiting (owner,
+        // 2026-12-01, Q1; the deliberate-survivors table) and erases its sealed keep-as-friend offer, the
+        // review's candidates, the tombstones and the live roster. After the duress silent wipe, which
+        // destroyed the photos' key, the whole corpus goes instead.
+        "photos.eraseAllButHeldPhotosForDeleteAll",
+        "photos.purgeHeldSessionPhotosForSilentWipe",
         "purgeSoloCameraForDeleteAll",
         // Leg 4f (road trip mode PR 3, 2026-11-10): the sealed trip roll — this iPhone's trip photos and the
         // friends' trip photos a catch-up handed over, with every hidden flag. Their places are map history, in

@@ -479,6 +479,8 @@ struct ContentView: View {
         // `duressSessionActive` are — and then the policy re-run, which is what arms or stands down
         // the Friends radios and the two listeners now (`ProximityRunSeams.swift`).
         store.selectedTab = newTab
+        // Leaving Private unopened (a cancelled unlock) forgets the page the looking-back card asked for.
+        if newTab != .personal { store.lookBackRequest = nil }
         if oldTab == .personal || newTab == .personal {
             updatePrivateDataActivation(section: privateHubSection, lockState: lockService.state)
         }
@@ -766,6 +768,7 @@ struct ContentView: View {
         // UX appearance tests: populate the diary so every tab renders real cards.
         if UITestSupport.shouldSeedDemoContent {
             store.seedDemoContent()
+            if UITestSupport.seedsLookBackPage { store.seedLookBackPage() }
             // Deterministic runs: never start with the companion already settled
             // from petting in a previous test on the same simulator.
             PetInteractionGovernor.clearPersistentState()
@@ -1948,7 +1951,7 @@ struct ContentView: View {
         // Installed through the set-once seam: this closure is the wipe's durable half, and a later
         // writer replacing it would defuse the wipe silently.
         lockService.installDuressPurgeHook { [store] in
-            Task { _ = await store.deleteAllData(includingHealthKitSamples: true) }
+            Task { _ = await store.deleteAllData(includingHealthKitSamples: true, afterSilentWipe: true) }
         }
         // The recovery lock keeps the recoverable corpus but not where someone has been: the World
         // map's sealed location history and its keys go (design page answer 16; World build only).

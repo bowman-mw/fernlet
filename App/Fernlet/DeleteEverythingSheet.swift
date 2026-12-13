@@ -242,6 +242,10 @@ struct DeleteEverythingSheet: View {
             WipeClaim(rotorLabel: "Photo wall", glyph: "photo.on.rectangle.angled",
                       full: "The shared photo wall — the pictures friends gave you and the ones you shared with them stay, on both sides. You remove photos one at a time from the photo itself; there's no bulk delete.",
                       short: "The shared photo wall, on both sides"),
+            // Owner, 2026-12-01: photos still waiting for the keep-or-delete choice survive, like the wall.
+            WipeClaim(rotorLabel: "Photos waiting", glyph: "photo.stack",
+                      full: "Hangout photos you haven't chosen yet. They keep waiting for you to keep or delete them.",
+                      short: "Hangout photos you haven't chosen"),
             WipeClaim(rotorLabel: "Design sharing", glyph: "hand.raised",
                       full: "Any restriction on sharing your own designs.",
                       short: "Any restriction on sharing your designs"),
@@ -252,17 +256,17 @@ struct DeleteEverythingSheet: View {
 
     /// The "kept on purpose" bullets, shortened at accessibility sizes (5e·AX3) and collapsed to
     /// one line at AX5 (5e·AX5) — the same tiering as ``deleteBullets``. The short forms only ever
-    /// drop words, never claims: the wall stays on both sides, the design-sharing restriction
+    /// drop words, never claims: the wall stays on both sides, the waiting photos stay, the design-sharing restriction
     /// stays, the app lock stays.
     private var keptBullets: [ClaimRow] {
         guard !isCollapsed else {
-            return [("photo.on.rectangle.angled", "Shared photo wall, sharing restriction, app lock", nil)]
+            return [("photo.on.rectangle.angled", "Shared photo wall, waiting photos, sharing restriction, app lock", nil)]
         }
         return drawnRows(keptClaims)
     }
 
     /// The survivors, ported from the dialog's reconciled kept list: the shared photo wall (BOTH
-    /// directions — no bulk delete exists by product decision), the moderation self-ban (phrased as
+    /// directions — no bulk delete exists by product decision), the hangout photos nobody has chosen yet, the moderation self-ban (phrased as
     /// the dialog phrases it), and the app lock. Blocks are NOT kept — that consequence lives in
     /// the friends bullet above.
     private var keptSection: some View {
@@ -366,7 +370,7 @@ struct DeleteEverythingSheet: View {
     /// Re-attaches a collapsed claim list to VoiceOver, for the AX5 row that stands in for it.
     ///
     /// At AX5 each list is ONE summarising line — "Meals, workouts, journal, friends" for five
-    /// claims, "Shared photo wall, sharing restriction, app lock" for three — and an undrawn view
+    /// claims, "Shared photo wall, waiting photos, sharing restriction, app lock" for four — and an undrawn view
     /// is an absent accessibility element, so the photo, companion, cycle, friends-identity and
     /// iCloud consequences could not be reached by any means at that size. Each claim gets its own
     /// entry here, carrying the FULL-size wording rather than the AX3 short form.

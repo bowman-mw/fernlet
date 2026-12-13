@@ -27,10 +27,15 @@ import FernletUI
 /// Each card renders only when it has something worth surfacing, so the section quietly
 /// disappears on a sparse day rather than nagging. Rendered by `HomeView`; the history reads
 /// (full-day scans, weather) run once in the `.task`, off the per-render path. The looking-back
-/// read runs on each appearance and only while the Private tab's journal is open (CAP-2).
+/// card is asked for on each appearance and decrypts nothing: it knows only that a page exists, and the
+/// page itself opens in Private (CAP-2, `LookingBack.swift`). It shares the Gentle reminders switch and the
+/// two-a-day limit, at most once a week.
 struct AmbientCardsView: View {
     var store: FernletStore
     @Binding var activeSheet: FernletSheet?
+    /// The app's tab and Private's section, which the looking-back card changes to open the journal.
+    @Binding var selectedTab: FernletTab
+    @Binding var privateHubSection: PrivateHubSection
     /// Calendar-math next-period outlook, already gated by the caller for opt-in + hide-predictions.
     /// Nil when there is nothing to show (locked, too few cycles, or surfacing turned off).
     var periodPrediction: CyclePrediction? = nil
@@ -42,7 +47,8 @@ struct AmbientCardsView: View {
     var onMealsLogged: MealLogReporter = .none
 
     @State private var didLoad = false
-    @State private var lookBack: LookBack?
+    /// The journal page the looking-back card may open today, never its words (``LookBackPage``).
+    @State private var lookBack: LookBackPage?
     @State private var forgottenFavorites: [Meal] = []
     @State private var forgottenWorkout: String?
     /// Today's gentle reminders after the caps (meal chips and the workout nudge among them).
@@ -60,13 +66,6 @@ struct AmbientCardsView: View {
     /// window instead of by the user's entire history.
     private static let forgottenWorkoutLookbackDays = 365
 
-    /// One resurfaced journal moment for the looking-back card: the window label ("A year ago
-    /// today") plus the entry text.
-    ///
-    /// Computed on each appearance by `computeLookBack()`, and only while the Private tab's journal
-    /// is open (CAP-2): Home is not behind the lock, so it never decrypts sealed text on its own.
-    struct LookBack: Equatable { let label: String; let text: String }
-
     var body: some View {
         VStack(spacing: 12) {
             receivedHeartCard
@@ -82,9 +81,8 @@ struct AmbientCardsView: View {
             micronutrientBubble
         }
         .onAppear {
-            // CAP-2: asked again on every appearance (no decryption at all while the journal is
-            // closed), so a look-back read in one Private session is dropped once it closes.
-            lookBack = computeLookBack()
+            // Asked again on every appearance, so a page deleted in Private takes its card with it.
+            lookBack = chooseLookBack()
         }
         .task {
             // History reads (decryption, full-day scan) are done once, off the per-render path.
@@ -239,48 +237,44 @@ struct AmbientCardsView: View {
 
     // MARK: - Looking back
 
+    /// The closed looking-back card: it says a journal page exists and opens Private at it. Never the
+    /// entry's words or feeling (CAP-2). Nothing in a decoy, re-checked at render.
     @ViewBuilder
     private var lookingBackCard: some View {
-        // CAP-2: re-checked at render, so text read while the journal was open never outlives it.
-        if let lookBack, store.isSealedJournalOpen {
+        if let lookBack, !store.duressSessionActive {
             FernletCard {
-                HStack(alignment: .top, spacing: 12) {
-                    RoundedRectangle(cornerRadius: 2).fill(Color.goldenrod).frame(width: 3)
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(lookBack.label)
-                            .font(.fernlet(.labelSmall))
-                            // T1-3: text ink, not the `goldenrod` accent (2.22:1). The bar at
-                            // left stays the decorative accent.
-                            .foregroundStyle(Color.goldenrodInk)
-                        Text(lookBack.text)
-                            .font(.fernlet(.body))
-                            .foregroundStyle(Color.bark)
-                            .fernletWrappingText()
-                            .lineLimit(4)
-                    }
-                    Spacer(minLength: 0)
-                }
+                LookingBackCard(page: lookBack, open: { openLookBack(lookBack) }, putAway: putLookBackAway, dismissMark: dismissMark)
             }
         }
     }
 
-    private func computeLookBack() -> LookBack? {
-        let windows: [(Int, String)] = [
-            (365, String(localized: "home.lookBack.yearAgo", defaultValue: "A year ago today",
-                         comment: "Home looking-back card: the label over a journal entry written exactly a year ago.")),
-            (180, String(localized: "home.lookBack.sixMonthsAgo", defaultValue: "Six months ago",
-                         comment: "Home looking-back card: the label over a journal entry written six months ago.")),
-            (90, String(localized: "home.lookBack.threeMonthsAgo", defaultValue: "Three months ago",
-                        comment: "Home looking-back card: the label over a journal entry written three months ago.")),
-        ]
-        for (days, label) in windows {
-            guard let date = Calendar.current.date(byAdding: .day, value: -days, to: Date()) else { continue }
-            // CAP-2: the store answers only while the Private tab's journal is open.
-            if let text = store.lookBackJournalText(for: FernletDate.dayKey(for: date)) {
-                return LookBack(label: label, text: text)
-            }
+    /// Today's looking-back page after the caps, recorded as shown. The record is asked first, so a week
+    /// at rest costs no reads.
+    private func chooseLookBack() -> LookBackPage? {
+        let now = Date()
+        var schedule = AmbientReminderMemory.schedule()
+        guard schedule.mayLookBack(dayKey: store.todayKey, now: now), let page = store.lookBackPage(now: now) else {
+            return nil
         }
-        return nil
+        schedule.recordLookBack(dayKey: store.todayKey, now: now)
+        AmbientReminderMemory.save(schedule)
+        return page
+    }
+
+    /// The tap: Private opens behind its own lock, and its Journal book turns to the day once it is open.
+    private func openLookBack(_ page: LookBackPage) {
+        FernletFeedback.system.play(.tick)
+        store.requestLookBack(page)
+        privateHubSection = .journal
+        selectedTab = .personal
+    }
+
+    /// The card's ✕: away until its week is over.
+    private func putLookBackAway() {
+        var schedule = AmbientReminderMemory.schedule()
+        schedule.hideLookBack(now: Date())
+        AmbientReminderMemory.save(schedule)
+        lookBack = nil
     }
 
     // MARK: - Macro gap

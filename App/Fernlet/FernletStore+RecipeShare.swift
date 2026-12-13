@@ -12,10 +12,10 @@ import Foundation
 ///   defect `FernletExchangeTests.webImportedRecipesShareWithNoIngredientsAPinnedDefect`, which is
 ///   the owner's call — so this new entry point does not widen it; the row points to text instead.
 /// - `file` carries a packet too long for a card (`ExchangeLimits`: the 5,000-character URL, the
-///   compressed frame, the 12 KiB card packet) or whose name is over the card's 120-character title
-///   limit. It goes into the Messages draft as a `.fernletrecipe` attachment instead
-///   (`ExchangeMessageFile`, the owner's 2026-11-30 call), which Fernlet on the recipient's iPhone
-///   opens into the same review a card does.
+///   compressed frame, the 12 KiB card packet). A name over the card's 120-character title limit is
+///   no reason for one: the packet's name is already cut to fit. The file goes into the Messages
+///   draft as a `.fernletrecipe` attachment instead (`ExchangeMessageFile`, the owner's 2026-11-30
+///   call), which Fernlet on the recipient's iPhone opens into the same review a card does.
 /// - `tooLarge`: past even the recipe FILE bound (64 KiB), so the packet itself was refused.
 /// - `unavailable`: any other refusal from the packet's validation. Logged, never silent.
 enum RecipeMessagesCardOffer: Equatable {
@@ -52,8 +52,33 @@ extension FernletStore {
 
     /// What "Send in Messages" can offer for `recipe` — see ``RecipeMessagesCardOffer``.
     func recipeMessagesCardOffer(for recipe: RecipeDefinition, includesNotes: Bool) -> RecipeMessagesCardOffer {
-        Self.messagesCardOffer(for: sharingDefinition(for: recipe), foodItems: foods(of: recipe),
-                               includesNotes: includesNotes)
+        let sent = recipesSent(with: recipe)
+        return Self.messagesCardOffer(for: sharingDefinition(for: recipe), foodItems: sent.foods,
+                                      includesNotes: includesNotes, recipes: sent.recipes)
+    }
+
+    /// The packet a file, a Shortcut or the Messages picker carries for `recipe`, with the recipes it
+    /// uses beside it (``RecipeExchangePacket/usedRecipes``).
+    func recipeExchangePacket(for recipe: RecipeDefinition, includesNotes: Bool) throws -> RecipeExchangePacket {
+        let sent = recipesSent(with: recipe)
+        return try RecipeExchangePacket(recipe: sharingDefinition(for: recipe), foodItems: sent.foods,
+                                        includesNotes: includesNotes, recipes: sent.recipes)
+    }
+
+    /// `recipe` and the saved recipes it uses, with the foods of them all; no recipes when it uses none.
+    ///
+    /// Only the person's own book is read (``allRecipesForNesting``). A household's recipe that is not in
+    /// it goes alone, its blocks fixed ingredients, so nothing of the household's is sent as a recipe.
+    private func recipesSent(with recipe: RecipeDefinition) -> (recipes: [RecipeDefinition], foods: [FoodItem]) {
+        let own = foods(of: recipe)
+        let all = allRecipesForNesting
+        let lines = Set(recipe.ingredients.map(\.foodItemId))
+        guard all.contains(where: { lines.contains($0.id) }), all.contains(where: { $0.id == recipe.id }) else { return ([], own) }
+        // `recipe` in place of the book's: what is sent is what its lines say now.
+        let book = all.filter { $0.id != recipe.id } + [recipe]
+        let used = RecipeNestingGraph(recipes: book).descendants(of: recipe.id)
+        let subRecipes = book.filter { used.contains($0.id) && $0.id != recipe.id }
+        return (subRecipes + [recipe], own + foodCatalog.items(forRecipes: subRecipes))
     }
 
     /// The pure half of ``recipeMessagesCardOffer(for:includesNotes:)``.
@@ -62,18 +87,19 @@ extension FernletStore {
     /// the notes AND the steps (`ProximityRecipeSharePayload.omittingShareNotes()` — step text is
     /// free-form and can carry the same personal remarks). The fit is checked by building the card's
     /// URL here, so the row is only offered for a card `MSConversation` would accept.
+    ///
+    /// `recipes` is the recipe and those it uses, which go with it, their notes and steps withheld too
+    /// when "Include notes" is off. A card that is too small for them all becomes a file that holds
+    /// them. Only past the file's own limit do they stay behind, and the flat recipe is tried as a card again.
     static func messagesCardOffer(
-        for recipe: RecipeDefinition, foodItems: [FoodItem], includesNotes: Bool
+        for recipe: RecipeDefinition, foodItems: [FoodItem], includesNotes: Bool, recipes: [RecipeDefinition] = []
     ) -> RecipeMessagesCardOffer {
         guard recipe.webImport == nil else { return .webImported }
-        var shared = recipe
-        if !includesNotes {
-            shared.notes = ""
-            shared.steps = nil
-        }
+        let shared = includesNotes ? recipe : recipe.withoutNotesAndSteps
+        let used = includesNotes ? recipes : recipes.map(\.withoutNotesAndSteps)
         let packet: RecipeExchangePacket
         do {
-            packet = try RecipeExchangePacket(recipe: shared, foodItems: foodItems, includesNotes: includesNotes)
+            packet = try RecipeExchangePacket(recipe: shared, foodItems: foodItems, includesNotes: includesNotes, recipes: used)
         } catch ExchangePacketError.tooLarge {
             return .tooLarge
         } catch {
@@ -83,8 +109,8 @@ extension FernletStore {
         return cardOrFileOffer(for: packet)
     }
 
-    /// `.ready` when `packet` fits a card, `.file` when it is too long for one (or its name too long
-    /// for the card's title) but its `.fernletrecipe` builds, and `.unavailable` otherwise.
+    /// `.ready` when `packet` fits a card, `.file` when it is too long for one but its
+    /// `.fernletrecipe` builds, and `.unavailable` otherwise.
     private static func cardOrFileOffer(for packet: RecipeExchangePacket) -> RecipeMessagesCardOffer {
         do {
             _ = try ExchangeMessageEnvelope(recipe: packet).messageURL()
@@ -101,5 +127,15 @@ extension FernletStore {
             FernletAuditLog.log("recipeShare.messagesCard.unavailable", context: ["error": String(describing: error)])
             return .unavailable
         }
+    }
+}
+
+private extension RecipeDefinition {
+    /// This recipe with the words the person wrote in it withheld ("Include notes" off).
+    var withoutNotesAndSteps: RecipeDefinition {
+        var copy = self
+        copy.notes = ""
+        copy.steps = nil
+        return copy
     }
 }

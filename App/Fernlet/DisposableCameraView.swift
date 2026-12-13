@@ -1502,7 +1502,7 @@ struct DisposableCameraView: View {
     }
 
     /// Completes the keep-as-friend flow: mints the kept candidates (one-sided, local-only) and
-    /// consumes ONLY the roster entries this review presented (`consumeRosterEntries`, scoped) —
+    /// consumes ONLY the roster entries this review presented (`consumeLiveCandidates`, scoped) —
     /// never clearSessionRoster(): a peer who commits mid-review stays in the live roster and is
     /// offered at true session end via the session photos' pendingFriendReview batch. The embedded
     /// friend section keeps its presentation-time snapshot for display. Only called on the paths
@@ -1510,7 +1510,7 @@ struct DisposableCameraView: View {
     /// roster for the real session end.
     private func finalizeFriendKeeps() {
         store.keepProximityFriends(from: friendCandidates, keptFingerprints: keptFriendFingerprints)
-        manager.consumeRosterEntries(fingerprints: Set(friendCandidates.map(\.fingerprint)))
+        features.photos.consumeLiveCandidates(fingerprints: Set(friendCandidates.map(\.fingerprint)))
         friendCandidates = []
         keptFriendFingerprints = []
     }

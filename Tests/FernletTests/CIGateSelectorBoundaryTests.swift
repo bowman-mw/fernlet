@@ -1374,7 +1374,8 @@ import Testing
     /// 614 → 623 on 2026-12-02 for the logging sheets' nine suites (on no line): `MealUsualsTests`,
     /// `MealPlacesTests`, `MealPlacesBoundaryTests`, `PlaceMealBookTests`, `CarePinBoardTests`,
     /// `LogSheetSlotsTests`, `LogSheetFitHeightTests`, `LogPeriodTickBoxTests`, `WorkoutSheetChipsTests`.
-    static let measuredInventoryRows = 623
+    /// 623 → 624 on 2026-12-12 for `MessagesUsedRecipesTests` (on no line).
+    static let measuredInventoryRows = 624
 
     /// Reads the inventory's text into its rows and its format problems by line (rule I1): `#` lines
     /// are comments; the first other line is exactly ``inventoryHeader``; every data line has three

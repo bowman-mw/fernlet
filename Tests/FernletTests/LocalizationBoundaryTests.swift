@@ -485,7 +485,8 @@ struct LocalizationBoundaryTests {
         // (the record is kept FIRST now), so those two moved to `.v2` keys. And "Delete everything"
         // stopped naming only "cycle notes" (§9.11, review L-U4-2): it deletes the whole cycle
         // history, which for a user who never shared with Apple Health is the only copy. Its `.v3` (owner's
-        // pick AX-milestones, 2026-12-01) also names the milestones and stamps the wipe clears.
+        // pick AX-milestones, 2026-12-01) also names the milestones and stamps the wipe clears;
+        // its `.v4` stops naming the hangout photos nobody has chosen, which now stay (owner, 2026-12-01, Q1).
         let retired = [
             "\"lock.disclosure.forgottenPasscode\"", "\"lock.reset.required.body\"",
             "\"lock.reset.confirm.message\"", "\"lock.hardBinding.message\"",
@@ -493,14 +494,14 @@ struct LocalizationBoundaryTests {
             "\"logPeriod.refusal.sharingOff\"", "\"logPeriod.refusal.sharingOff.edit\"",
             "\"logPeriod.refusal.healthDenied\"", "\"logPeriod.refusal.healthDenied.edit\"",
             "\"logPeriod.error.bufferUnopenable\"", "\"logPeriod.error.bufferFull\"",
-            "\"deleteAll.scope.base\"", "\"deleteAll.scope.base.v2\""
+            "\"deleteAll.scope.base\"", "\"deleteAll.scope.base.v2\"", "\"deleteAll.scope.base.v3\"", "\"deleteAll.keptOnPurpose\""
         ]
         let required = [
             "\"lock.disclosure.forgottenPasscode.v2\"", "\"lock.reset.required.body.v2\"",
             "\"lock.reset.confirm.message.v2\"", "\"lock.hardBinding.message.v2\"",
             "\"settings.appLock.reset.message.v2\"",
             "\"logPeriod.error.bufferUnopenable.v2\"", "\"logPeriod.error.bufferFull.v2\"",
-            "\"deleteAll.scope.base.v3\""
+            "\"deleteAll.scope.base.v4\"", "\"deleteAll.keptOnPurpose.v2\""
         ]
         var sources = ""
         var fileCount = 0

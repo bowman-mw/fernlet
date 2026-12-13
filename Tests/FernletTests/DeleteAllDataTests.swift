@@ -443,11 +443,10 @@ struct DeleteAllDataTests {
             """)
     }
 
-    /// Leg 4d (2026-09-30, owner question Q1's default): the funnel removes the session photos nobody
-    /// has chosen yet — the sealed pending corpus, the WHOLE review batch (its keep-as-friend
-    /// candidates too) and the live roster — and keeps the wall of photos the person DID choose.
-    @Test func deleteAllRemovesUnchosenSessionPhotosAndKeepsTheChosenWall() async throws {
-        let store = makeStore("delete-all-held-photos")
+    /// A store with a chosen wall photo, two unchosen ones and a keep-as-friend candidate from an ended
+    /// hangout. Returns the three photo ids, the kept one first.
+    private func storeWithAnUnansweredHangout(_ name: String) throws -> (FernletStore, [UUID]) {
+        let store = makeStore(name)
         let manager = store.meshNetworkManager
         let photos = store.meshFeatures.photos
         manager.currentMesh = MeshP3Acceptance.mesh(for: manager)
@@ -466,16 +465,90 @@ struct DeleteAllDataTests {
         manager.leaveSession()
         try #require(photos.pendingFriendReview?.entries.count == 1 && photos.pendingReviewPhotos.count == 2,
                      "precondition: two unchosen photos and one candidate are waiting")
-        let pendingDirectory = store.proximitySupportDirectory
-            .appendingPathComponent(PendingSessionPhotoStore.directoryName, isDirectory: true)
+        try #require(FileManager.default.fileExists(atPath: Self.friendOffer(of: store).path), "and the offer is on disk")
+        return (store, ids)
+    }
+
+    private static func friendOffer(of store: FernletStore) -> URL {
+        HeldPhotoFixtures.pendingDirectory(store).appendingPathComponent(PendingSessionPhotoStore.friendOfferFileName)
+    }
+
+    /// Leg 4d (owner, 2026-12-01, question Q1): the photos nobody has chosen yet stay waiting, like the
+    /// wall, through the whole funnel, and so does their key: a relaunch offers them, their bytes still
+    /// open, one can be kept and the other deleted. The keep-as-friend offer goes, in memory and on disk,
+    /// and with it the tombstone of the photo answered before.
+    @Test func deleteAllKeepsUnchosenSessionPhotosAndErasesTheFriendOffer() async throws {
+        let (store, ids) = try storeWithAnUnansweredHangout("delete-all-held-photos")
+        let photos = store.meshFeatures.photos
+        try #require(HeldPhotos.persistedIndex(store)?.answered.count == 1)
+
+        let outcome = await store.deleteAllData(includingHealthKitSamples: false)
+
+        #expect(!outcome.incompleteStores.contains("your nearby-friends identity"))
+        #expect(photos.pendingFriendReview?.entries.isEmpty == true && store.meshNetworkManager.sessionRoster.isEmpty)
+        #expect(!FileManager.default.fileExists(atPath: Self.friendOffer(of: store).path), "the offer is gone")
+        #expect(HeldPhotos.persistedIndex(store)?.heldLocalIDs == Set(ids.dropFirst()), "the unchosen photos are on disk")
+        #expect(HeldPhotos.persistedIndex(store)?.answered.isEmpty == true, "with no trace of the answered one")
+        #expect(HeldPhotos.persistedWallIDs(store) == [ids[0]], "and the chosen wall is kept")
+
+        let relaunched = FernletMeshRig.features(store: store, transport: FakeMeshTransportSession())
+        HeldPhotos.openGate(on: relaunched.mesh)
+        let batch = try #require(relaunched.photos.pendingFriendReview, "the relaunch asks about the photos")
+        #expect(Set(batch.photos.map(\.id)) == Set(ids.dropFirst()) && batch.entries.isEmpty, "and only the photos")
+        #expect(relaunched.photos.heldPhotosCanBeShown)
+        #expect(batch.photos.allSatisfy { relaunched.photos.reviewImageData(for: $0) != nil }, "which still open")
+        let answer = relaunched.photos.finishReviewedPhotos([ids[1], ids[2]], keeping: [ids[1]], in: batch.id)
+        #expect(answer.keptOnWall == [ids[1]] && answer.discarded == [ids[2]])
+        #expect(HeldPhotos.persistedWallIDs(store) == [ids[0], ids[1]])
+        #expect(HeldPhotos.persistedIndex(store)?.photos.isEmpty == true)
+    }
+
+    /// Asked for by hand inside a decoy, Delete Everything is the same real delete: the photos wait,
+    /// hidden until the decoy ends, and the offer is gone.
+    @Test func deleteAllInADecoyKeepsTheHiddenPhotosAndErasesTheOffer() async throws {
+        let (store, ids) = try storeWithAnUnansweredHangout("delete-all-held-photos-decoy")
+        let photos = store.meshFeatures.photos
+        store.duressSessionActive = true
+        defer { store.duressSessionActive = false }
+        DeviceBindingID.$testOverride.withValue(.identifier(MeshP3Acceptance.install)) {
+            _ = store.meshNetworkManager.applyRoutedAccessGate(HeldPhotoFixtures.duressGate, now: Date())
+        }
 
         _ = await store.deleteAllData(includingHealthKitSamples: false)
 
-        #expect(!FileManager.default.fileExists(atPath: pendingDirectory.path), "the pending corpus is gone")
-        #expect(photos.pendingFriendReview == nil, "and the whole batch, candidates included")
-        #expect(photos.sessionPhotos.isEmpty && manager.sessionRoster.isEmpty)
-        #expect(photos.meshPhotos.map(\.id) == [ids[0]], "the chosen wall is kept")
-        #expect(HeldPhotos.persistedWallIDs(store) == [ids[0]], "on disk too")
+        #expect(!photos.heldPhotosCanBeShown)
+        #expect(photos.pendingReviewPhotos.allSatisfy { photos.reviewImageData(for: $0) == nil }, "the decoy draws none")
+        #expect(HeldPhotos.persistedIndex(store)?.heldLocalIDs == Set(ids.dropFirst()))
+        #expect(!FileManager.default.fileExists(atPath: Self.friendOffer(of: store).path))
+    }
+
+    /// The duress silent wipe's delete takes the whole corpus: its key is already destroyed, so there is
+    /// no photo left to wait.
+    @Test func theSilentWipesDeleteTakesTheWholePendingCorpus() async throws {
+        let (store, ids) = try storeWithAnUnansweredHangout("silent-wipe-held-photos")
+        let photos = store.meshFeatures.photos
+
+        _ = await store.deleteAllData(includingHealthKitSamples: false, afterSilentWipe: true)
+
+        #expect(!FileManager.default.fileExists(atPath: HeldPhotoFixtures.pendingDirectory(store).path))
+        #expect(photos.pendingFriendReview == nil && photos.sessionPhotos.isEmpty)
+        #expect(photos.meshPhotos.map(\.id) == [ids[0]])
+        let content = try RepoRoot.source("App/Fernlet/ContentView.swift")
+        #expect(content.contains("store.deleteAllData(includingHealthKitSamples: true, afterSilentWipe: true)"),
+                "and only the silent wipe's hook asks for that")
+    }
+
+    /// With nothing waiting, Delete Everything leaves no pending directory at all, tombstones included.
+    @Test func deleteAllWithNothingWaitingRemovesTheCorpusDirectory() async throws {
+        let (store, ids) = try storeWithAnUnansweredHangout("delete-all-nothing-held")
+        let photos = store.meshFeatures.photos
+        let batch = try #require(photos.pendingFriendReview)
+        _ = photos.finishReviewedPhotos(Set(ids), keeping: [], in: batch.id)
+
+        _ = await store.deleteAllData(includingHealthKitSamples: false)
+
+        #expect(!FileManager.default.fileExists(atPath: HeldPhotoFixtures.pendingDirectory(store).path))
+        #expect(photos.pendingFriendReview == nil)
     }
 
     /// The survival twin of the test above: the wipe must reach THIS store's inbox and no one else's.

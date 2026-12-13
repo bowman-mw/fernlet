@@ -303,8 +303,10 @@ public final class FernletMeshFeatures {
         /// session-content generation just before this call); then the shop's
         /// catalog offer to this slot, this device's own moderation reports and its friend state, each
         /// send spawned in that order; then the activities this device hosts, offered to this
-        /// peer with a roster version digest, their sends spawned after the others; and, last, a road
-        /// trip's catch-up offer when this peer shares a trip with this device (World-RoadTrip-Spec PR 2).
+        /// peer with a roster version digest, their sends spawned after the others; then a road
+        /// trip's catch-up offer when this peer shares a trip with this device (World-RoadTrip-Spec PR 2);
+        /// and, last, the sealed friend offer, which now names this peer, so a force-quit in the middle of
+        /// the hangout still asks about them.
         ///
         /// - Parameter commit: The committed slot, its peer and whether it formed the session.
         func meshSlotDidCommit(_ commit: MeshSlotCommit) {
@@ -324,6 +326,7 @@ public final class FernletMeshFeatures {
                 features.activities.onPeerCommitted(fingerprint: commit.peer.fingerprint)
             }
             features.roadTrip.offerCatchUp(to: commit.slot, peer: commit.peer)
+            features.photos.refreshFriendOfferRecord()
         }
 
         /// A slot was dropped: the shop forgets it sent to that slot, so a rejoining friend

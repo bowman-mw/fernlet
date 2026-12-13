@@ -282,6 +282,18 @@ final class JournalSealingCoordinator {
         return loaded
     }
 
+    /// Whether one of `ids` has a sealed entry on `dayKey`. Keyless: ids only, nothing is opened, so Home
+    /// may ask while the journal is closed. False, and audited, when the store cannot be read.
+    func holdsSealedEntry(among ids: Set<UUID>, dayKey: String) -> Bool {
+        guard !ids.isEmpty else { return false }
+        do {
+            return !(try narrativeRepository.ids(onDays: [dayKey])).isDisjoint(with: ids)
+        } catch {
+            FernletAuditLog.log("journal.lookBack.idsUnreadable")
+            return false
+        }
+    }
+
     /// After a snapshot reload, re-hydrate sealed journal text if a key is active.
     func refreshAfterSnapshotApply() {
         guard let key = activeJournalRefreshKey() else { return }

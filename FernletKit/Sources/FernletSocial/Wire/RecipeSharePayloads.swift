@@ -54,15 +54,14 @@ public nonisolated struct ProximityRecipeSharePayload: Codable, Equatable, Ident
 
     /// True when this payload carries sender-authored free text the "Include notes" toggle can withhold.
     /// For a LOCAL (manually authored) recipe that is the notes OR the cooking steps — both are the
-    /// sender's own prose and can carry personal remarks. For a SAVED (web-imported) recipe it is only
+    /// sender's own prose and can carry personal remarks — its own, or those of a recipe it uses, which
+    /// travels with it. For a SAVED (web-imported) recipe it is only
     /// the summary: that recipe's steps are parsed from a public URL, not personal, so they are never
     /// gated (withholding them would strip the recipe's value with no privacy benefit).
     public var hasShareNotes: Bool {
         switch recipe.kind {
         case .local:
-            let hasNotes = !(recipe.local?.notes.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ?? true)
-            let hasSteps = !(recipe.local?.steps?.isEmpty ?? true)
-            return hasNotes || hasSteps
+            return recipe.local?.carriesNotesOrSteps ?? false
         case .saved:
             return !(recipe.saved?.summary.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ?? true)
         }
@@ -121,19 +120,16 @@ public nonisolated struct ProximityRecipeSharePayload: Codable, Equatable, Ident
 
     /// Returns a copy with the sender's free text removed. For a LOCAL recipe this clears BOTH `notes`
     /// and the user-authored `steps` (F5: step text is free-form and can carry the same personal remarks
-    /// the notes toggle exists to withhold). For a SAVED recipe it clears only the `summary` — its steps
+    /// the notes toggle exists to withhold), in the recipe itself and in every recipe it uses, which
+    /// travel with it as `subRecipes`. For a SAVED recipe it clears only the `summary` — its steps
     /// come from a public source, so they ride along even when notes are omitted. A multipart local
-    /// recipe's partition is rewritten by `SharedRecipePayload.withoutSteps()` so it still matches the
-    /// flat arrays. Part NAMES stay: like the recipe's own name they are its structure, not remarks.
+    /// recipe's partition is rewritten by `SharedRecipePayload.withoutNotesAndSteps()` so it still matches
+    /// the flat arrays. Part NAMES stay: like the recipe's own name they are its structure, not remarks.
     public func omittingShareNotes() -> ProximityRecipeSharePayload {
         var copy = self
         switch copy.recipe.kind {
         case .local:
-            if var local = copy.recipe.local {
-                local.notes = ""
-                local = local.withoutSteps()
-                copy.recipe.local = local
-            }
+            copy.recipe.local = copy.recipe.local?.withoutNotesAndSteps()
         case .saved:
             if var saved = copy.recipe.saved {
                 saved.summary = ""

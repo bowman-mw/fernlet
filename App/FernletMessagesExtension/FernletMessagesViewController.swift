@@ -480,7 +480,7 @@ final class FernletMessagesViewController: MSMessagesAppViewController, UITextFi
     private func recipeButton(for entry: FernletMessagesRecipeCatalogEntry) -> FernletMessagesItemCard {
         let isSelected = entry.packet.originContentID == selectedRecipeID
         let summary = recipeSummary(for: entry.packet)
-        let subtitle = entry.packet.includesNotes
+        let subtitle = entry.packet.carriesNotes
             ? FernletMessagesCopy.recipeSubtitleWithNote(summary: summary)
             : summary
         let card = FernletMessagesItemCard(title: entry.packet.recipe.name, subtitle: subtitle,
@@ -521,7 +521,7 @@ final class FernletMessagesViewController: MSMessagesAppViewController, UITextFi
 
     private func recipePreviewText(for entry: FernletMessagesRecipeCatalogEntry?) -> String {
         guard let entry else { return "" }
-        let detail = entry.packet.includesNotes
+        let detail = entry.packet.carriesNotes
             ? notePreviewOrSummary(for: entry.packet)
             : FernletMessagesCopy.recipePreviewWithoutNote(summary: recipeSummary(for: entry.packet))
         return prependingParts(of: entry.packet, to: detail)

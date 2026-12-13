@@ -59,6 +59,9 @@ struct JournalView: View {
     /// The entries of the past day shown (and of the past day a turn is leaving), their words
     /// opened, by day key. Today's are read live from the store instead.
     @State private var dayEntries: [String: [JournalEntry]] = [:]
+    /// The page Home's looking-back card asked for, from the moment Private opens until it locks: the book
+    /// turns to its day, and that day's page wears the ribbon.
+    @State private var lookBack: LookBackPage?
     @State private var editingJournal: JournalEntryEditTarget?
     /// The past day whose ``DayEditSheet`` is up, from a page's "Edit day".
     @State private var editingDay: JournalBookDayEdit?
@@ -91,7 +94,9 @@ struct JournalView: View {
         .onAppear {
             openWhereRemembered()
             scheduleCalendarRefresh()
+            takeLookBackIfOpen()
         }
+        .task(id: lookBack) { await turnToLookBack() }
         .onChange(of: displayedMonth) { scheduleCalendarRefresh() }
         .onChange(of: store.todayJournals.count) { scheduleCalendarRefresh() }
         .onChange(of: store.day.meals.count) { scheduleCalendarRefresh() }
@@ -99,6 +104,7 @@ struct JournalView: View {
         .onChange(of: lockService.state) { _, state in
             if state.isUnlocked(for: .privateHub) {
                 scheduleCalendarRefresh()
+                takeLookBackIfOpen()
             } else {
                 closeBookForLock()
             }
@@ -181,6 +187,7 @@ struct JournalView: View {
         let entries = offset == 0 ? store.todayJournals : (dayEntries[key] ?? [])
         return JournalBookDayPage(
             store: store, offset: offset, todayKey: todayKey, days: allDays, entries: entries,
+            ribbon: lookBack?.dayKey == key ? lookBack?.window : nil,
             actions: JournalBookPageActions(
                 turnTo: { turn(toKey: $0) },
                 write: { activeSheet = .journal },
@@ -257,6 +264,28 @@ struct JournalView: View {
         FernletAnnouncer.system.announce(.status, resolved: FernletDate.niceDate(for: date))
     }
 
+    /// Takes the page the looking-back card asked for, once Private is open. A decoy drops the request and
+    /// stays on today.
+    private func takeLookBackIfOpen() {
+        guard lockService.isUnlocked(for: .privateHub),
+              let page = store.takeLookBackRequest(isDecoy: lockService.isDuressSessionActive) else { return }
+        lookBack = page
+    }
+
+    /// Turns the book to the page asked for, a moment after the lock screen has gone so the turn is seen
+    /// (with Reduce Motion the book swaps at once, as for any turn). A lock or a decoy in that moment
+    /// leaves the book on today.
+    private func turnToLookBack() async {
+        guard let page = lookBack else { return }
+        do {
+            try await Task.sleep(for: Self.lookBackPause)
+        } catch {
+            return   // re-locked or left: nothing is owed (R7)
+        }
+        guard lockService.isUnlocked(for: .privateHub), !lockService.isDuressSessionActive, lookBack == page else { return }
+        turn(toKey: page.dayKey)
+    }
+
     /// Midnight (or a clock change) moved today. Page 0 is the new day; a past day's page keeps
     /// its day, which now lies that much further back.
     private func dayRolledOver(from oldTodayKey: String, to newTodayKey: String) {
@@ -289,6 +318,7 @@ struct JournalView: View {
         dayEntries.removeAll(keepingCapacity: false)
         showsMonth = false
         leftOffset = nil
+        lookBack = nil
         if dayOffset != 0 {
             dayOffset = 0
             seat &+= 1
@@ -300,6 +330,9 @@ struct JournalView: View {
     }
 
     // MARK: Reading
+
+    /// Between Private opening and the book turning to the looking-back card's day.
+    private static let lookBackPause: Duration = .milliseconds(450)
 
     /// How long after a turn the page left is let go: the leaf's swing and a little more.
     private static var turnSettle: Duration { .milliseconds(Int(PassportTurn.duration * 1000) + 200) }

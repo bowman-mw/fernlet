@@ -3266,8 +3266,8 @@ public nonisolated struct SharedRecipePayload: Codable, Equatable, Sendable {
     /// WIRE-COMPAT: an OPTIONAL key on version 1, like `steps` and `components`. An older reader ignores
     /// it and reads the line as an ordinary ingredient with its macros, so its totals are right, and
     /// reads the sub-recipes' steps as the labelled leading parts the sender also writes. Absent from
-    /// every recipe that uses no other recipe. Not carried by the hash-covered exchange packet
-    /// (``droppingSubRecipes()``). At most ``SharedRecipeLimits/maxSubRecipes``.
+    /// every recipe that uses no other recipe. The hash-covered exchange packet carries them beside its
+    /// recipe instead (``droppingSubRecipes()``). At most ``SharedRecipeLimits/maxSubRecipes``.
     public var subRecipes: [SharedRecipePayload]?
 
     public init(format: String = "fernlet.recipe", version: Int = 1, name: String, servings: Int, notes: String, ingredients: [SharedRecipeIngredient], steps: [RecipeStep]? = nil, components: [SharedRecipeComponent]? = nil, subRecipes: [SharedRecipePayload]? = nil) {
@@ -3340,6 +3340,12 @@ public nonisolated struct SharedRecipePayload: Codable, Equatable, Sendable {
                                                isSubRecipe: isSubRecipe) else {
             throw RecipeImportError.invalidPayload
         }
+    }
+
+    /// Whether the payload keeps the sub-recipe rules its decode enforces, for a payload put together in
+    /// memory (the exchange packet carries its sub-recipes beside the recipe).
+    public var subRecipeReferencesAreValid: Bool {
+        Self.subRecipeReferencesAreValid(ingredients: ingredients, subRecipes: subRecipes, isSubRecipe: false)
     }
 
     /// The sub-recipe rules (``subRecipes``): at most ``SharedRecipeLimits/maxSubRecipes``, none
@@ -3543,7 +3549,7 @@ extension SharedRecipePayload {
     /// This payload with its sub-recipes and every line's reference to one removed: the form the
     /// hash-covered exchange packet carries (its older readers re-hash exactly the keys they know). Each
     /// such line stays an ordinary ingredient with its macros, and the sub-recipes' steps stay in the
-    /// labelled leading parts, so the recipe arrives whole, with its sub-recipes as fixed ingredients.
+    /// labelled leading parts, so the recipe is whole on its own, with its sub-recipes as fixed ingredients.
     public func droppingSubRecipes() -> SharedRecipePayload {
         var copy = self
         copy.subRecipes = nil

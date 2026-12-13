@@ -141,6 +141,7 @@ struct CryptographicDomainSeparationTests {
         Domain("AEAD.privatePendingSessionPhotoImageV1", FernletCryptoPurpose.AEAD.privatePendingSessionPhotoImageV1),
         Domain("AEAD.privatePendingSessionPhotoThumbnailV1", FernletCryptoPurpose.AEAD.privatePendingSessionPhotoThumbnailV1),
         Domain("AEAD.privatePendingSessionPhotoIndexV1", FernletCryptoPurpose.AEAD.privatePendingSessionPhotoIndexV1),
+        Domain("AEAD.privatePendingSessionFriendOfferV1", FernletCryptoPurpose.AEAD.privatePendingSessionFriendOfferV1),
         Domain("AEAD.worldMapFogV1", FernletCryptoPurpose.AEAD.worldMapFogV1),
         Domain("AEAD.worldMapPendingV1", FernletCryptoPurpose.AEAD.worldMapPendingV1),
         Domain("AEAD.worldMapRouteV1", FernletCryptoPurpose.AEAD.worldMapRouteV1),

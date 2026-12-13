@@ -14,7 +14,9 @@
 //  `localAdditions`). They await the owner's look. Two more joined on 2026-11-29 with motions of
 //  their own, drawn from the owner's reference videos by a Round 13 block at the end of
 //  motion-engine.js: exercise-209 Rotary torso machine (kneeling on a swivelling pad) and exercise-210
-//  Squish the bug (a cable hinge and turn on a pivoting back foot). Also awaiting the owner's look.
+//  Squish the bug (a cable hinge and turn on a pivoting back foot). On 2026-12-12 exercise-205
+//  Tibialis raise and exercise-206 Sled push stopped borrowing and got motions of their own too (the
+//  Round 14 block), so seven of the nine still borrow. Also awaiting the owner's look.
 //
 
 import Foundation
@@ -128,7 +130,7 @@ nonisolated enum ExerciseAnimationCatalog {
     }
 
     private static func loadEntries() -> [String: ExerciseAnimationEntry] {
-        // Unlike the Gym Visual media, this JSON ships in every build: missing is a broken build, so
+        // This JSON ships in every build: missing is a broken build, so
         // both missing and unreadable leave a trace. The recovery is the old tile everywhere.
         guard let url = Bundle.main.url(forResource: catalogResource, withExtension: "json") else {
             FernletAuditLog.log("exercise.animations.catalog.missing")
