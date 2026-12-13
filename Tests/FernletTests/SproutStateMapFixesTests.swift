@@ -190,11 +190,11 @@ struct SproutStateMapFixesTests {
     // MARK: - companion-state-band#2: a past day is scored again after Edit day
 
     /// A meal added to a past day whose row the backfill minted re-scores that row: the new score and band, the
-    /// same id, and the summary cleared to regenerate.
+    /// same id.
     @Test func aPastDayIsScoredAgainAfterItsMealsChange() throws {
         let store = makeTestStore(date: try Self.at(12))
         let past = "2026-11-18"
-        store.storeDaySummary("A quiet day.", for: past)
+        store.recordDayScore(for: past)
         let minted = try #require(store.dailyScores.first { $0.dateKey == past })
         let macros = Macros(protein: 40, carbs: 60, fat: 20)
         let meal = Meal(name: "Lentil soup", mealType: .lunch, macros: macros, macroSnapshot: macros, calorieSnapshot: 580,
@@ -207,7 +207,6 @@ struct SproutStateMapFixesTests {
         #expect(rescored.score != minted.score, "the meal moved the day's score")
         #expect(rescored.companionState == FernletScoring.state(for: rescored.score, isSick: store.isSick(on: past)))
         #expect(rescored.id == minted.id, "the row keeps its identity")
-        #expect(rescored.daySummaryText == nil)
         #expect(store.dailyHealthScore(for: past, day: day).score == rescored.score, "Journal and the exports read the new score")
     }
 

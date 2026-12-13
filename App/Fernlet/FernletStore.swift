@@ -916,15 +916,10 @@ final class FernletStore {
     /// why no grep-wall pins direct constructions. The launch path (`FernletStore.load`) always
     /// passes `FileDeviceHealthResidueStore.production`.
     @ObservationIgnored let deviceHealthResidueStore: any DeviceHealthResidueStoring
-    /// This device's AI day summaries — where they live now that the persisted score history never
-    /// carries them (owner decision 2026-10-15; the spec excludes `DaySummaryText` from sync). The
-    /// diary overlays it on every score history it installs and records each summary it stores or
-    /// invalidates; "Delete everything" clears it (`resetAll`).
-    ///
-    /// An INIT PARAMETER with the same nil rule as ``deviceHealthResidueStore``: the synchronous
-    /// initializer (tests, previews) defaults to a fresh in-memory store, and the launch path
-    /// (`FernletStore.load`) passes `FileDeviceDaySummaryStore.production`.
-    @ObservationIgnored let deviceDaySummaryStore: any DeviceDaySummaryStoring
+    /// The file an older build kept its AI day summaries in (``RetiredDaySummaryFile``), removed by the
+    /// launch pass and by "Delete everything". Nil, which touches no file, for every store but the
+    /// launch path's (`FernletStore.load`), the same rule as ``guidedPlanFile``.
+    @ObservationIgnored var retiredDaySummaryFile: RetiredDaySummaryFile?
     /// The travel days Tier-2 reads (G7 follow-on, 2026-11-15): the newest snapshot of this
     /// iPhone's travel days by day key, each with its flight's English cities, published from the
     /// map's vault and the passport by `publishTierTwoTravel(now:)` and read by the Tier-2 refresher
@@ -1182,14 +1177,13 @@ final class FernletStore {
     /// Every repository/service/defaults parameter is an injection seam; nil means production
     /// default. Prefer `FernletStore.load` at app launch — it does the slow work off the first
     /// frame.
-    init(date: Date = .now, repository: FernletRepository? = nil, savedRecipeRepository: SavedRecipeRepository? = nil, customItemRepository: (any CustomItemRepositoring)? = nil, coinLedgerRepository: (any CoinLedgerRepositoring)? = nil, milestoneLedgerRepository: (any MilestoneLedgerRepositoring)? = nil, healthKitService: (any HealthKitServicing)? = nil, journalNarrativeRepository: (any JournalNarrativeStoring)? = nil, foodCatalog: FoodCatalog = .bundled(), sensitiveVisibilityDefaults: UserDefaults = .standard, aiAuditLogStore: AIAuditLogPersisting? = nil, appGroupDirectory: URL? = nil, messagesCatalogDirectory: URL? = nil, sharedRecipeImportQueueFileURL: URL? = nil, photoDocumentsDirectory: URL? = nil, proximitySupportDirectory: URL? = nil, heartDropKeychainService: String? = nil, aiQuotaDefaults: UserDefaults = .standard, foodSearchCorrectionDefaults: UserDefaults = .standard, deviceHealthResidueStore: (any DeviceHealthResidueStoring)? = nil, deviceDaySummaryStore: (any DeviceDaySummaryStoring)? = nil, worldMapVault: WorldMapVault? = nil, worldPlaceLookup: (any WorldPlaceLooking)? = nil) {
+    init(date: Date = .now, repository: FernletRepository? = nil, savedRecipeRepository: SavedRecipeRepository? = nil, customItemRepository: (any CustomItemRepositoring)? = nil, coinLedgerRepository: (any CoinLedgerRepositoring)? = nil, milestoneLedgerRepository: (any MilestoneLedgerRepositoring)? = nil, healthKitService: (any HealthKitServicing)? = nil, journalNarrativeRepository: (any JournalNarrativeStoring)? = nil, foodCatalog: FoodCatalog = .bundled(), sensitiveVisibilityDefaults: UserDefaults = .standard, aiAuditLogStore: AIAuditLogPersisting? = nil, appGroupDirectory: URL? = nil, messagesCatalogDirectory: URL? = nil, sharedRecipeImportQueueFileURL: URL? = nil, photoDocumentsDirectory: URL? = nil, proximitySupportDirectory: URL? = nil, heartDropKeychainService: String? = nil, aiQuotaDefaults: UserDefaults = .standard, foodSearchCorrectionDefaults: UserDefaults = .standard, deviceHealthResidueStore: (any DeviceHealthResidueStoring)? = nil, worldMapVault: WorldMapVault? = nil, worldPlaceLookup: (any WorldPlaceLooking)? = nil) {
         // Assigned FIRST: the own-photo corpora, the escrow coordinator and the launch key migration
         // all read it, and the migration kicks off at the end of this initializer.
         self.photoDocumentsDirectory = photoDocumentsDirectory ?? Self.defaultPhotoDocumentsDirectory
         // Nil = a fresh IN-MEMORY cache, not production (see the property): this initializer is the
         // tests' and previews' path; the launch path hands in the production file.
         self.deviceHealthResidueStore = deviceHealthResidueStore ?? InMemoryDeviceHealthResidueStore()
-        self.deviceDaySummaryStore = deviceDaySummaryStore ?? InMemoryDeviceDaySummaryStore()
         self.worldMapVault = worldMapVault ?? WorldMapVault.ephemeral()
         self.worldPlaceLookup = worldPlaceLookup ?? FixedPlaceLookup(answer: nil)
         self.proximitySupportRoot = proximitySupportDirectory ?? FernletProximityStorage.productionDirectory
@@ -1294,8 +1288,9 @@ final class FernletStore {
         // ...and Tier-2's inputs on the same device: the repository's post-save refresh reads the
         // window with that residue put back, never the stripped rows alone (tracker §2.6).
         attachTierTwoHealthKitResidue()
-        // This device's day summaries, likewise: the persisted score history never carries them.
-        self.diary.attachDaySummaryStore(deviceDaySummaryStore)
+        // The AI day summaries a much older build left in the persisted score rows are cleared
+        // (2026-12-12: the day review's line is plain text worked out when shown).
+        self.diary.dropRetiredDaySummaries()
         // Mint the anonymous designer id now (not lazily from a view body) so the first Wardrobe/Studio
         // render is a pure read and never mutates @Observable state mid-update.
         // The 16+ intimacy gate. A closure rather than a cached `Bool` so it re-reads the observable
@@ -1347,15 +1342,13 @@ final class FernletStore {
         milestoneLedgerService: MilestoneLedgerService,
         healthKitService: (any HealthKitServicing)? = nil,
         foodCatalog: FoodCatalog = .bundled(),
-        deviceHealthResidueStore: any DeviceHealthResidueStoring,
-        deviceDaySummaryStore: any DeviceDaySummaryStoring
+        deviceHealthResidueStore: any DeviceHealthResidueStoring
     ) {
         // Launch path: always the real container roots and the real keychain service (only tests
         // redirect them).
         self.photoDocumentsDirectory = Self.defaultPhotoDocumentsDirectory
-        // `FernletStore.load` passes the production files unless a test hands them in.
+        // `FernletStore.load` passes the production file unless a test hands one in.
         self.deviceHealthResidueStore = deviceHealthResidueStore
-        self.deviceDaySummaryStore = deviceDaySummaryStore
         self.worldMapVault = WorldMapVault.production()
         self.worldPlaceLookup = ApplePlaceLookup()
         self.proximitySupportRoot = FernletProximityStorage.productionDirectory
@@ -1473,12 +1466,15 @@ final class FernletStore {
         diary.isPersonalCareTaskCompleted(task, in: targetDay)
     }
 
-    func storeDaySummary(_ text: String, for dateKey: String) {
-        diary.storeDaySummary(text, for: dateKey)
+    func recordDayScore(for dateKey: String) {
+        diary.recordDayScore(for: dateKey)
     }
 
-    func invalidateDaySummary(for dateKey: String) {
-        diary.invalidateDaySummary(for: dateKey)
+    /// Deletes the AI day summaries an older build kept on this device, at every launch until the
+    /// folder is gone. A failure is audited where it happens and tried again next launch.
+    func removeRetiredDaySummaryFile() {
+        guard let file = retiredDaySummaryFile, !file.remove() else { return }
+        FernletAuditLog.log("daySummaries.retired.removeFailed")
     }
 
     func storeCompanionThought(_ text: String) {
@@ -3262,7 +3258,7 @@ final class FernletStore {
                 pastDay.meals.removeAll { $0.id == meal.id }
                 photoStillReferenced = pastDay.meals.contains { $0.photoID != nil && $0.photoID == meal.photoID }
             }
-            diary.invalidateDaySummary(for: dayKey)
+            diary.rescoreSavedDay(for: dayKey)
         }
         guard removed else {
             FernletAuditLog.log("meal.undo.pastDayRemoveFailed")
@@ -3323,7 +3319,7 @@ final class FernletStore {
             if let index = recentMeals.firstIndex(where: { $0.id == mealID }) {
                 Self.applyMealCorrection(to: &recentMeals[index], correction)
             }
-            diary.invalidateDaySummary(for: targetDate)
+            diary.rescoreSavedDay(for: targetDate)
         }
     }
 
@@ -3550,7 +3546,7 @@ final class FernletStore {
                 FernletAuditLog.log("diary.pastDayWriteFailed",
                                     context: ["op": "logRecipe", "dayKey": targetDate])
             }
-            diary.invalidateDaySummary(for: targetDate)
+            diary.rescoreSavedDay(for: targetDate)
             recentMeals.insert(meal, at: 0)
             recentMeals = Array(recentMeals.prefix(50))
         }
@@ -5190,6 +5186,7 @@ final class FernletStore {
             FernletAuditLog.log("diary.pastDayWriteFailed",
                                 context: ["op": "journalAppend", "dayKey": date])
         }
+        diary.rescoreSavedDay(for: date)
         guard date == todayKey else { return }
         previousJournals.insert(entry, at: 0)
         previousJournals = Array(previousJournals.prefix(30))
@@ -5304,6 +5301,7 @@ final class FernletStore {
                 FernletAuditLog.log("diary.pastDayWriteFailed",
                                     context: ["op": "journalUpdate", "dayKey": date])
             }
+            diary.rescoreSavedDay(for: date)
             if let index = previousJournals.firstIndex(where: { $0.id == entry.id }) {
                 previousJournals[index] = updatedEntry
             }
@@ -5320,6 +5318,7 @@ final class FernletStore {
                 FernletAuditLog.log("diary.pastDayWriteFailed",
                                     context: ["op": "journalDelete", "dayKey": date])
             }
+            diary.rescoreSavedDay(for: date)
             previousJournals.removeAll { $0.id == entry.id }
         }
     }
@@ -7531,7 +7530,7 @@ final class FernletStore {
         var removed = false
         batchSnapshotPersistence {
             removed = diary.mutateDay(date: dayKey) { $0.meals.removeAll { $0.id == meal.id } }
-            diary.invalidateDaySummary(for: dayKey)
+            diary.rescoreSavedDay(for: dayKey)
         }
         guard removed else {
             FernletAuditLog.log("meal.retry.removeFailed", context: ["dayKey": dayKey])
@@ -8510,9 +8509,9 @@ final class FernletStore {
         if !deviceHealthResidueStore.clearAll() {
             incompleteStores.append("your cached Apple Health readings")
         }
-        // This device's AI day summaries (device-local since 2026-10-15: the persisted score history
-        // never carries them). `resetDiary` already emptied the in-memory rows; this is the file.
-        if !deviceDaySummaryStore.clearAll() { incompleteStores.append("your day summaries") }
+        // The AI day summaries an older build kept in their own device-only file (retired 2026-12-12).
+        // The launch pass removes it; this covers a phone on which that failed.
+        if retiredDaySummaryFile?.remove() == false { incompleteStores.append("your day summaries") }
         // The World map's sealed location history (fog cells, its locked-phone buffer, the saved walk
         // lines, the workout-space pins, Where you've been's log and device side, and the solo photos'
         // places, one folder) and both of its device keys, plus its device-only settings. World build only.
@@ -8674,9 +8673,9 @@ final class FernletStore {
         // and the end of a rest after a refusal. Nothing about which posts.
         RecipePostTally.clearAll()
         // Three traces of use nobody decided should survive (the former "Open gaps"): the
-        // day-summary backfill's last-run day, and the past-day journal scrub's latch and retry
+        // past-day scores' last-run day, and the past-day journal scrub's latch and retry
         // counter. Post-wipe both jobs simply run once more over an empty store.
-        LaunchPreparationService.clearDaySummaryRunMarker()
+        LaunchPreparationService.clearDayScoreRunMarker()
         pastDayJournalScrubDefaults.removeObject(forKey: Self.pastDayJournalScrubFlagKey)
         pastDayJournalScrubDefaults.removeObject(forKey: Self.pastDayJournalScrubAttemptsKey)
         // The recovery code's one-time offer flag (G9-2): a trace that a sealed backup was turned on
@@ -9412,7 +9411,7 @@ final class FernletStore {
 
     private func currentSnapshot() -> SanitizedSnapshot {
         // forStorage always strips sealed journal text, sensitive health fields
-        // (cycle/intimacy/periodPhase) and the day summaries so they never reach the synced blob, and returns a
+        // (cycle/intimacy/periodPhase) and any old AI day summary so they never reach the synced blob, and returns a
         // SanitizedSnapshot — the only type saveSnapshot accepts. The sealing state is passed in as
         // pure data (the sealed-id set); the strip lives in the nonisolated FernletPersistence module.
         FernletSnapshot.forStorage(
@@ -9436,11 +9435,11 @@ final class FernletStore {
     }
 
     /// `dailyScores` as they are persisted: the cycle-phase label, the HealthKit scoring contexts and
-    /// the day summary removed (`FernletSnapshot.storedDailyScores`). `DailyHealthScore.periodPhase` is
+    /// any old AI day summary removed (`FernletSnapshot.storedDailyScores`). `DailyHealthScore.periodPhase` is
     /// cycle-derived metadata keyed by date, so — exactly like `healthContext.cycle` — it must never
     /// reach the CloudKit-synced blob. The label stays only on the in-memory record (device-only
     /// audit); it is scrubbed here before every persist, so a period-data wipe leaves no synced
-    /// residue. The day summary stays on this device too, in ``deviceDaySummaryStore``.
+    /// residue.
     /// (Internal rather than private only so a regression test can assert the strip.)
     var storedDailyScores: [DailyHealthScore] {
         FernletSnapshot.storedDailyScores(dailyScores)
@@ -9690,7 +9689,6 @@ extension FernletStore {
         persistenceController: PersistenceController? = nil,
         healthKitService: (any HealthKitServicing)? = nil,
         deviceHealthResidueStore: (any DeviceHealthResidueStoring)? = nil,
-        deviceDaySummaryStore: (any DeviceDaySummaryStoring)? = nil,
         statusUpdate: @MainActor @escaping (String) -> Void = { _ in }
     ) async throws -> FernletStore {
         let loadSignpostID = StartupTiming.begin("FernletStore.load")
@@ -9756,13 +9754,14 @@ extension FernletStore {
             healthKitService: healthKitService,
             // The launch path's HealthKit readings live in the ONE production file, the same
             // instance the HealthKit opt-out cleaner empties. Nil means that, here only.
-            deviceHealthResidueStore: deviceHealthResidueStore ?? FileDeviceHealthResidueStore.production,
-            // This device's day summaries: the production file, likewise nil-means-production here only.
-            deviceDaySummaryStore: deviceDaySummaryStore ?? FileDeviceDaySummaryStore.production
+            deviceHealthResidueStore: deviceHealthResidueStore ?? FileDeviceHealthResidueStore.production
         )
         // Today's workout plan file (e7): the production one on the real launch path only. A load
         // handed its own repository or controller is a test's, and keeps the plan in memory.
-        if repository == nil, persistenceController == nil { store.guidedPlanFile = GuidedPlanFile.production }
+        // The same for the folder older builds kept AI day summaries in, which only a real launch removes.
+        if repository == nil, persistenceController == nil {
+            (store.guidedPlanFile, store.retiredDaySummaryFile) = (GuidedPlanFile.production, RetiredDaySummaryFile.production)
+        }
         return store
     }
 }

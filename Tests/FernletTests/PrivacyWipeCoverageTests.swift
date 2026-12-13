@@ -194,9 +194,9 @@ struct PrivacyWipeCoverageTests {
         // This device's HealthKit residue cache (2026-09-23): the steps, sleep, heart-rate readings and
         // Apple Health workouts per day that the storage strip keeps out of every synced write.
         "deviceHealthResidueStore.clearAll",
-        // This device's AI day summaries (2026-10-15): the persisted score history never carries them,
-        // so they live in their own device-local file, which the wipe removes.
-        "deviceDaySummaryStore.clearAll",
+        // The AI day summaries an older build kept in their own device-local file (retired 2026-12-12):
+        // the launch pass removes the folder, and the wipe does too where that failed.
+        "retiredDaySummaryFile?.remove",
         // The World map's sealed location history and both its keys (World build, 2026-10-23), and its
         // device-only settings (the bike-ride switch and its last motion check among them since round 7).
         "worldFog.clearAll",
@@ -209,7 +209,7 @@ struct PrivacyWipeCoverageTests {
         "BarcodeServingMemory.clearAll",
         "RecentActivityTypeMemory.clearAll",
         // G3 (2026-11-13): the companion-feelings settings (owner: "really means everything") and
-        // the three former open gaps — the day-summary backfill's day key and the journal scrub's
+        // the three former open gaps — the past-day scores' day key and the journal scrub's
         // latch and retry counter.
         "CompanionEmotionPreferences.clearAll",
         // Game feel item 1 (2026-12-02): the "Sprout talks in panels" switch and the day's record of
@@ -225,7 +225,7 @@ struct PrivacyWipeCoverageTests {
         "CoinArrivalMemory.clearAll",
         // Instagram / TikTok post reading (2026-11-30): each site's daily tally and rest.
         "RecipePostTally.clearAll",
-        "LaunchPreparationService.clearDaySummaryRunMarker",
+        "LaunchPreparationService.clearDayScoreRunMarker",
         "pastDayJournalScrubDefaults.removeObject",
         // G9-2's recovery-code offer flag and the recipe book's pending parts note (2026-11-16).
         "RecoveryCodePresenter.clearOfferedFlag",

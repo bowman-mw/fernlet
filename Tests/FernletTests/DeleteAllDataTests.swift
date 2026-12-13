@@ -1337,21 +1337,21 @@ struct DeleteAllDataTests {
         #expect(CompanionEmotionPreferences.sleepWindow() == .standard, "the sleep window reads back as a fresh install's")
     }
 
-    /// The three former open gaps (G3, 2026-11-13): the day-summary backfill's last-run day and the
+    /// The three former open gaps (G3, 2026-11-13): the past-day scores' last-run day and the
     /// past-day journal scrub's latch and retry counter — traces of use that outlived every day
     /// they described.
-    @Test func deleteAllClearsTheDaySummaryAndJournalScrubRunMarkers() async throws {
+    @Test func deleteAllClearsTheDayScoreAndJournalScrubRunMarkers() async throws {
         let store = makeStore("delete-all-run-markers")
         let scrubDefaults = try #require(UserDefaults(suiteName: "test.delete-all.scrub.\(UUID().uuidString)"))
         store.pastDayJournalScrubDefaults = scrubDefaults
         scrubDefaults.set(FernletStore.pastDayJournalScrubVersion, forKey: FernletStore.pastDayJournalScrubFlagKey)
         scrubDefaults.set(2, forKey: FernletStore.pastDayJournalScrubAttemptsKey)
-        let daySummaryKey = "fernlet.daySummary.lastRunKey"
-        UserDefaults.standard.set("2026-11-12", forKey: daySummaryKey)
+        let dayScoreKey = "fernlet.daySummary.lastRunKey"
+        UserDefaults.standard.set("2026-11-12", forKey: dayScoreKey)
 
         _ = await store.deleteAllData(includingHealthKitSamples: false)
 
-        #expect(UserDefaults.standard.object(forKey: daySummaryKey) == nil, "the day-summary backfill's last-run day survived the wipe")
+        #expect(UserDefaults.standard.object(forKey: dayScoreKey) == nil, "the past-day scores' last-run day survived the wipe")
         #expect(scrubDefaults.object(forKey: FernletStore.pastDayJournalScrubFlagKey) == nil, "the journal scrub's latch survived the wipe")
         #expect(scrubDefaults.object(forKey: FernletStore.pastDayJournalScrubAttemptsKey) == nil, "the journal scrub's retry counter survived the wipe")
     }

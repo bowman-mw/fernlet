@@ -20,7 +20,7 @@ public enum AIModelDeadline {
     public static let pageReading: Duration = .seconds(45)
     /// A short answer the person is waiting on: an ingredient swap, "Adjust with AI".
     public static let quickAnswer: Duration = .seconds(20)
-    /// Work nobody is watching: the journal memory line and the day summaries.
+    /// Work nobody is watching: the journal memory line.
     public static let background: Duration = .seconds(30)
 
     /// `operation`'s answer, or ``AIModelTimedOut`` once `budget` has passed.

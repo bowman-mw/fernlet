@@ -146,7 +146,7 @@ public struct SanitizedSnapshot {
 
     /// Applies the storage strip and wraps the result: blanks sealed-journal text (today + previous
     /// journals), removes every HealthKit-derived value from today's day, and strips cycle-derived
-    /// `periodPhase`, the HealthKit scoring contexts and the day summaries from daily scores
+    /// `periodPhase`, the HealthKit scoring contexts and any old AI day summary from daily scores
     /// (`FernletSnapshot.storedDailyScores`). `sealedJournalIDs` is the
     /// set of sealed journal entry ids (sealing state lives in the app, passed in as pure data).
     public static func sanitizing(_ snapshot: FernletSnapshot, sealedJournalIDs: Set<UUID>) -> SanitizedSnapshot {
@@ -225,10 +225,9 @@ public extension FernletSnapshot {
     }
 
     /// Strips `DailyHealthScore.periodPhase` (cycle-derived), the two HealthKit scoring contexts
-    /// (`healthActivityContext`, `healthBodyContext` — values read from HealthKit) and the AI
-    /// `daySummaryText` (2026-10-15: day summaries stay on the device that wrote them, kept by a
-    /// ``DeviceDaySummaryStoring`` store) from every score. The in-memory rows keep them on this
-    /// device; only the persisted copy loses them. Pure.
+    /// (`healthActivityContext`, `healthBodyContext` — values read from HealthKit) and any old
+    /// AI `daySummaryText` (never synced since 2026-10-15, retired 2026-12-12) from every score. The
+    /// in-memory rows keep the first three on this device; only the persisted copy loses them. Pure.
     static func storedDailyScores(_ scores: [DailyHealthScore]) -> [DailyHealthScore] {
         scores.map { score in
             guard score.periodPhase != nil || score.healthActivityContext != nil

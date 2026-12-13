@@ -239,11 +239,10 @@ struct PhotowallPhotoSelector {
 /// files, builds the photowall seeds (via ``PhotowallPhotoSelector``), generates the companion
 /// thought (Foundation Models with a deterministic signal-based fallback, waiting at most
 /// ``companionThoughtBudget``), and backfills workouts from Health — then flips `isDone` after a
-/// minimum display time. The missing day summaries are written AFTER that, in the background
-/// (`backfillDaySummaries(for:)`: once per calendar day, at most ``daySummaryBackfillPerRunCap``
-/// tries whether they succeed or not, ambient-tier AI with an intentionally empty fallback), so the
-/// launch screen never waits on them (state-machine map 2026-11-30, `launch-ai#0`; owner's pick). All
-/// AI calls route through `FernletAIGate` and are recorded to `AIAuditLog`. @MainActor + @Observable:
+/// minimum display time. Past days' missing scores are saved AFTER that, in the background
+/// (`backfillDayScores(for:)`: once per calendar day, at most ``dayScoreBackfillPerRunCap`` days), so
+/// the launch screen never waits on them (state-machine map 2026-11-30, `launch-ai#0`). The AI call
+/// routes through `FernletAIGate` and is recorded to `AIAuditLog`. @MainActor + @Observable:
 /// `isDone`/`statusMessage` drive the launch UI.
 @MainActor
 @Observable
@@ -253,8 +252,8 @@ final class LaunchPreparationService {
     /// The rotating status line the launch screen shows while preparation runs.
     private(set) var statusMessage = initialStatusMessage
     private let photowallPhotoSelector: PhotowallPhotoSelector
-    /// The one background day-summary backfill, started after the launch screen goes. R3: at most one.
-    @ObservationIgnored private var daySummaryBackfill: Task<Void, Never>?
+    /// The one background pass over past days' scores, started after the launch screen goes. R3: at most one.
+    @ObservationIgnored private var dayScoreBackfill: Task<Void, Never>?
 
     /// The first status line, shared with `FernletStoreLoader` so both launch phases open on the
     /// same message. Resolved here: the launch screen draws status lines with `Text(String)`.
@@ -267,10 +266,10 @@ final class LaunchPreparationService {
         self.photowallPhotoSelector = photowallPhotoSelector ?? PhotowallPhotoSelector()
     }
 
-    /// The backfill ends with the service (the memory wall's ML1); it captures the service weakly,
-    /// so this only stops a running backfill outliving it.
+    /// The pass ends with the service (the memory wall's ML1); it captures the service weakly, so this
+    /// only stops a running pass outliving it.
     isolated deinit {
-        daySummaryBackfill?.cancel()
+        dayScoreBackfill?.cancel()
     }
 
     /// Runs the whole preparation pass once (re-entry is a no-op via `isDone`); called from
@@ -306,7 +305,7 @@ final class LaunchPreparationService {
         }
 
         // HealthKit values an older build left in synced rows leave iCloud now (once per device),
-        // BEFORE the summary backfill and the workout backfill below read or write any day. Kept on
+        // BEFORE the score pass and the workout backfill below read or write any day. Kept on
         // this device only while HealthKit is enabled — a user who opted out keeps them nowhere.
         store.scrubLegacySyncedHealthKitValuesIfNeeded(
             captureEnabled: StoragePreferencesStore.currentPreferences().healthKitMasterEnabled
@@ -350,16 +349,16 @@ final class LaunchPreparationService {
 
         isDone = true
         StartupTiming.endAppLaunch()
-        // After the launch screen: summaries of past days are not something the first screen shows,
-        // and each one is a model call (launch-ai#0 kept launch waiting on up to ~30 of them).
-        startDaySummaryBackfill(for: store)
+        // After the launch screen: neither is something the first screen shows.
+        store.removeRetiredDaySummaryFile()
+        startDayScoreBackfill(for: store)
     }
 
-    /// Starts the background day-summary backfill once per service.
-    private func startDaySummaryBackfill(for store: FernletStore) {
-        guard daySummaryBackfill == nil else { return }
-        daySummaryBackfill = Task { @MainActor [weak self] in
-            await self?.backfillDaySummaries(for: store)
+    /// Starts the background pass that saves past days' scores, once per service.
+    private func startDayScoreBackfill(for store: FernletStore) {
+        guard dayScoreBackfill == nil else { return }
+        dayScoreBackfill = Task { @MainActor [weak self] in
+            await self?.backfillDayScores(for: store)
         }
     }
 
@@ -400,105 +399,71 @@ final class LaunchPreparationService {
         }
     }
 
-    // MARK: - Day summary
+    // MARK: - Past days' scores
 
-    /// Most day-summary TRIES in one run, successful or not. Each try is an ambient model call that
-    /// charges the daily budget; on a first launch over a long history an uncapped backfill would burn
-    /// straight to the sleepy floor before the user does anything. Capping per run spreads the burn
-    /// across days (the once-per-day gate resumes tomorrow) so a fresh install's early mornings keep a
-    /// live budget for the user's own taps. Failed and rejected tries count too (launch-ai#0): when
-    /// only successes counted, a run whose calls kept failing went on until the gate hit sleepy.
-    static let daySummaryBackfillPerRunCap = 10
+    /// Most past days scored and saved in one run. Scoring reads the whole day on the main actor, so a
+    /// first launch over a long history is spread over several days, newest first.
+    static let dayScoreBackfillPerRunCap = 10
 
-    /// Generates day summaries for logged days (except today) missing one, most recent first, at most
-    /// ``daySummaryBackfillPerRunCap`` tries. Runs in the background after the launch screen goes
-    /// (``startDaySummaryBackfill(for:)``), at most once per calendar day per device (first open after
-    /// midnight): the day is marked BEFORE the first try, so a kill mid-run does not repeat today's
-    /// tries; remaining days are picked up on later days. Stops early once an ambient call could not
-    /// be dispatched (AI off, the device, the sleepy band), a duress decoy is on screen (it must not
-    /// change the real days' summaries), or "Delete everything" or the app-lock reset has begun (no
-    /// summary of a wiped day is written back). When Foundation Models is unavailable the day's slot
-    /// is intentionally left empty (spec) rather than filled with deterministic fallback text.
-    /// Summaries stay on the device that wrote them (2026-10-15), so this is also how a new device or
-    /// a restore gets its own.
-    private func backfillDaySummaries(for store: FernletStore) async {
+    /// Saves the score of logged days (except today) that have none, most recent first, at most
+    /// ``dayScoreBackfillPerRunCap`` of them: the rows the cycle trends, the data export and the
+    /// trainer export read. Runs in the background after the launch screen goes, at most once per
+    /// calendar day per device. Plain arithmetic, no AI: these rows used to be saved beside the AI day
+    /// summaries, which ended 2026-12-12, so a phone with no on-device model now has them too.
+    ///
+    /// Stops for a duress decoy, whose session must not write the real days' scores, and once "Delete
+    /// everything" or the app-lock reset has begun, so no score of a wiped day is written back.
+    private func backfillDayScores(for store: FernletStore) async {
         let todayKey = store.todayKey
-        if UserDefaults.standard.string(forKey: Self.daySummaryRunKeyDefault) == todayKey { return }
-        UserDefaults.standard.set(todayKey, forKey: Self.daySummaryRunKeyDefault)
+        guard UserDefaults.standard.string(forKey: Self.dayScoreRunKeyDefault) != todayKey else { return }
+        UserDefaults.standard.set(todayKey, forKey: Self.dayScoreRunKeyDefault)
 
         let dayKeys = store.loadDays().keys
             .filter { $0 != todayKey }
             .sorted(by: >)
-        // "Delete everything" and the app-lock reset move this epoch first thing; a backfill that saw
-        // it move must not write a summary of a day that is gone.
+        // "Delete everything" and the app-lock reset move this epoch first thing; a pass that saw it
+        // move must not write a score for a day that is gone.
         let startEpoch = store.sealedBackupWorkEpoch
-        let mayWrite = {
-            !Task.isCancelled && !store.duressSessionActive && !store.deleteAllInProgress
-                && store.sealedBackupWorkEpoch == startEpoch
-        }
-        await Self.runDaySummaryBackfill(
+        await Self.runDayScoreBackfill(
             dayKeys: dayKeys,
-            cap: Self.daySummaryBackfillPerRunCap,
-            dayNeedingSummary: { key in
-                if let existing = store.dailyScores.first(where: { $0.dateKey == key })?.daySummaryText,
-                   !existing.isEmpty { return nil }
-                // The prompt does not see a value read from HealthKit (sleep hours, imported workout
-                // names). The rule dates from when the summary rode the synced score history; since
-                // 2026-10-15 it stays on this device, and the conservative prompt is kept — the day's
-                // own logs are enough for a warm observation.
+            cap: Self.dayScoreBackfillPerRunCap,
+            needsScore: { key in
+                guard !store.dailyScores.contains(where: { $0.dateKey == key }) else { return false }
+                // A day that holds only what Apple Health gave is not saved: the row syncs.
                 let day = store.loadDay(for: key).strippingHealthKitValues()
-                return day.meals.isEmpty && day.workouts.isEmpty ? nil : day
+                return !(day.meals.isEmpty && day.workouts.isEmpty)
             },
             shouldStop: {
-                !mayWrite() || !store.aiGate.canDispatch(tier: .standard, userInvoked: false)
+                Task.isCancelled || store.duressSessionActive || store.deleteAllInProgress
+                    || store.sealedBackupWorkEpoch != startEpoch
             },
-            mayStore: mayWrite,
-            summarize: { [weak self] day in await self?.makeDaySummaryText(for: day, store: store) },
-            store: { summary, key in store.storeDaySummary(summary, for: key) }
+            record: { store.recordDayScore(for: $0) }
         )
     }
 
-    /// The backfill loop over injected seams, so the try cap is pinned without a model. Walks
-    /// `dayKeys` in order; a day `dayNeedingSummary` answers nil for is skipped without a try. Every
-    /// other day is one try, counted whether `summarize` answers or not; a non-empty answer is stored.
-    /// Checks `shouldStop` before each try, and `mayStore` before storing an answer: the backfill runs
-    /// beside the person, so a wipe or a decoy can begin while a model call is out, and that answer
-    /// is dropped and the run ends.
+    /// The pass over injected seams, so the cap and the stops are pinned without a store. Walks
+    /// `dayKeys` in order, giving the main actor back after each saved day; `shouldStop` is asked
+    /// before every day, so a wipe or a decoy that begins in between ends the run.
     ///
-    /// - Returns: The number of tries made (at most `cap`).
+    /// - Returns: The number of days saved (at most `cap`).
     @discardableResult
-    static func runDaySummaryBackfill(
+    static func runDayScoreBackfill(
         dayKeys: [String],
         cap: Int,
-        dayNeedingSummary: (String) -> FernletDay?,
+        needsScore: (String) -> Bool,
         shouldStop: () -> Bool,
-        mayStore: () -> Bool,
-        summarize: (FernletDay) async -> String?,
-        store: (String, String) -> Void
+        record: (String) -> Void
     ) async -> Int {
-        guard cap > 0 else { return 0 }
-        var tries = 0
+        var recorded = 0
+        // R2: bounded by the day keys, and by `cap` saved days.
         for key in dayKeys {
-            guard tries < cap, !shouldStop() else { break }
-            guard let day = dayNeedingSummary(key) else { continue }
-            tries += 1
-            // A nil summary leaves the slot empty on purpose (FM unavailable or the try failed).
-            guard let summary = await summarize(day), !summary.isEmpty else { continue }
-            guard mayStore() else { break }
-            store(summary, key)
+            guard recorded < cap, !shouldStop() else { break }
+            guard needsScore(key) else { continue }
+            record(key)
+            recorded += 1
+            await Task.yield()
         }
-        return tries
-    }
-
-    private func makeDaySummaryText(for day: FernletDay, store: FernletStore) async -> String? {
-        #if canImport(FoundationModels)
-        if #available(iOS 26.0, *), isFoundationModelAvailable, store.settings.aiStatus != .off {
-            let language = AIPromptLanguage.forApp(addressing: store.effectiveUserProfile.sex.termOfAddress)
-            return await foundationModelsDaySummary(for: day, gate: store.aiGate, language: language)
-        }
-        #endif
-        // Spec: leave the day-summary slot empty when Foundation Models is unavailable.
-        return nil
+        return recorded
     }
 
     // MARK: - Companion thought
@@ -609,127 +574,28 @@ final class LaunchPreparationService {
         FoodSelectionAvailability.isFoundationModelAvailable
     }
 
-    /// Device-local (not synced) UserDefaults key gating the once-per-day day-summary backfill.
-    private static let daySummaryRunKeyDefault = "fernlet.daySummary.lastRunKey"
+    /// Device-local (not synced) UserDefaults key gating the once-per-day pass over past days' scores.
+    /// The literal keeps the name it had when the pass wrote AI day summaries: renaming it would leave
+    /// the old key behind on every phone.
+    private static let dayScoreRunKeyDefault = "fernlet.daySummary.lastRunKey"
 
-    /// Forgets the last day the backfill ran — the "Delete everything" funnel's call (G3, 2026-11-13).
+    /// Forgets the last day the pass ran — the "Delete everything" funnel's call (G3, 2026-11-13).
     /// The key is a date the app was used, and it outlived every day it described. Post-wipe the
-    /// backfill simply runs once more over an empty store. A plain removal has no failure signal.
-    static func clearDaySummaryRunMarker() {
-        UserDefaults.standard.removeObject(forKey: daySummaryRunKeyDefault)
-    }
-
-    /// Runaway bound on a generated day summary (~70 words). The prompt asks for "under 50 words";
-    /// this is not a word-count enforcer, it is the ceiling past which the reply is treated as a
-    /// fallback rather than a summary. Deliberately not a truncation: half a sentence in the
-    /// journal slot reads as a bug, and the deterministic blurb reads as the app.
-    nonisolated static let maxDaySummaryCharacters = 500
-
-    /// Trims a model reply and rejects an empty or runaway one, returning nil for both — the
-    /// caller records `.fellBack` and the deterministic blurb takes the slot.
-    ///
-    /// Lives outside the `#if canImport(FoundationModels)` block so the bound is testable on any
-    /// host, and so the ceiling cannot drift with the availability of the framework.
-    nonisolated static func boundedDaySummary(_ raw: String) -> String? {
-        let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmed.isEmpty else { return nil }
-        guard trimmed.count <= maxDaySummaryCharacters else { return nil }
-        return trimmed
-    }
-
-    /// The day summary's session instructions — then, outside English, the line saying which
-    /// language to write in and how to address the person (`AIPromptLanguage.replyInstruction`):
-    /// the summary is stored and drawn on the day review, so it is in the person's language.
-    /// Outside the `#if` so a test can pin the English bytes and the Spanish line on any host.
-    nonisolated static func daySummaryInstructions(for payload: DaySummaryPayload) -> String {
-        AIPromptLanguage.joined(
-            "You write brief warm wellness day summaries for a companion app called Fernlet. Under 50 words. No advice. No lists. Warm observation only.",
-            payload.promptLanguage.replyInstruction
-        )
+    /// pass simply runs once more over an empty store. A plain removal has no failure signal.
+    static func clearDayScoreRunMarker() {
+        UserDefaults.standard.removeObject(forKey: dayScoreRunKeyDefault)
     }
 
     #if canImport(FoundationModels)
-    /// Day summary is an AMBIENT/background task (`standard` tier, runs at launch) → `userInvoked:
-    /// false`. In the sleepy band it takes the deterministic path (an empty slot, per spec).
-    @available(iOS 26.0, *)
-    private func foundationModelsDaySummary(
-        for day: FernletDay, gate: FernletAIGate, language: AIPromptLanguage
-    ) async -> String? {
-        let sleep = day.sleep
-        let sleepHours = sleep?.hours
-        let payload = DaySummaryPayload(
-            mealNames: day.meals.prefix(5).map(\.name),
-            workoutNames: day.workouts.prefix(3).map(\.name),
-            // `rawValue`, not `label`: these two fields are PROMPT VOCABULARY, and `label` is now
-            // a localized display string. Left as `.label` the on-device model would receive a
-            // German or French mood word inside otherwise-English instructions on a non-English
-            // device — degraded output with no error, no log, and no failing test (in an English
-            // run `label == rawValue.capitalized`, so a test would be green exactly when the bug is
-            // live). The change is byte-neutral today for the same reason.
-            sleepQualityLabel: sleep.map { $0.quality.rawValue.lowercased() },
-            sleepHours: sleepHours,
-            journalTagLabel: day.journals.last?.tag.rawValue.lowercased(),
-            promptLanguage: language
-        )
-        let auditKind = payload.payloadKind; let auditFields = payload.includedFieldNames
-
-        var dataParts: [String] = []
-        let mealLine = payload.mealNames.joined(separator: ", ")
-        let workoutLine = payload.workoutNames.joined(separator: ", ")
-        let sleepDesc: String = {
-            guard let label = payload.sleepQualityLabel else { return "" }
-            let hours = sleepHours.map { String(format: "%.1f", $0) + " hrs" } ?? ""
-            return [label, hours].filter { !$0.isEmpty }.joined(separator: " ")
-        }()
-        if !mealLine.isEmpty { dataParts.append("meals: \(mealLine)") }
-        if !workoutLine.isEmpty { dataParts.append("workouts: \(workoutLine)") }
-        if !sleepDesc.isEmpty { dataParts.append("sleep: \(sleepDesc)") }
-        if let tag = payload.journalTagLabel, !tag.isEmpty { dataParts.append("feeling: \(tag)") }
-        guard !dataParts.isEmpty else { return nil }
-        // Ambient: route + charge one call. A fallback (sleepy/resting/incapable) leaves the slot empty.
-        guard let destination = gate.dispatch(tier: .standard, userInvoked: false) else { return nil }
-
-        let prompt = """
-        Write a brief day summary (under 50 words) for a wellness app called Fernlet.
-        Data: \(dataParts.joined(separator: "; ")).
-        Tone: warm, calm, non-judgmental. A single short paragraph. No lists. No advice. Just warm observation.
-        """
-        do {
-            let session = LanguageModelSession(instructions: Self.daySummaryInstructions(for: payload))
-            // ai-provider-call#2 (owner's pick 2026-12-01): a stalled summary counts as one of today's
-            // tries after 30 s instead of holding the backfill.
-            let response = try await AIModelDeadline.run(AIModelDeadline.background) {
-                try await session.respond(to: prompt)
-            }
-            let text = Self.boundedDaySummary(response.content)
-            await AIAuditLog.shared.record(
-                payloadKind: auditKind,
-                destination: destination,
-                modelIdentifier: AIAuditEntry.onDeviceFoundationModel,
-                includedFields: auditFields,
-                outcome: text == nil ? .fellBack : .succeeded
-            )
-            return text
-        } catch {
-            await AIAuditLog.shared.record(
-                payloadKind: auditKind,
-                destination: destination,
-                modelIdentifier: AIAuditEntry.onDeviceFoundationModel,
-                includedFields: auditFields,
-                outcome: AIAuditOutcome.fromModelError(error)
-            )
-            return nil
-        }
-    }
-
     @available(iOS 26.0, *)
     private func foundationModelsThought(for store: FernletStore) async -> String? {
         let signals = Self.thoughtPromptSignals(store.derivedSignals)
         guard !signals.isEmpty else { return nil }
 
         let signalSummaries = signals.map { AISignalSummary(signalName: $0.signalName, value: $0.value) }
-        // Prompt vocabulary — the frozen token, never the localized label (see the day-summary
-        // payload above for why).
+        // Prompt vocabulary: `rawValue`, the frozen token, never `label`, which is a localized display
+        // string. The prompt is English, so a German or French mood word in it would degrade the answer
+        // with no error and no failing test (in an English run the two read the same).
         let journalTag = store.day.journals.last?.tag.rawValue.lowercased() ?? ""
         let payload = CompanionThoughtPayload(
             companionName: store.worldCompanionName,

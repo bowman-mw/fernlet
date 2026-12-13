@@ -54,16 +54,12 @@ so does the facade's period-visibility default, which stays observation-tracked 
 a stored property here. `resetDiary()` drops it and `reloadHealthImportedBodyProfile()` re-reads it
 after the HealthKit opt-out emptied the cache.
 
-Day summaries stay on the device that wrote them too (owner decision 2026-10-15): the persisted score
-history never carries `daySummaryText` (`FernletSnapshot.storedDailyScores` strips it). The facade
-attaches this device's day-summary store with `attachDaySummaryStore(_:)` (a `DeviceDaySummaryStoring`
-from `FernletPersistence`; the file-backed conformer lives in the app target), and `dailyScores` has its
-summaries overlaid at attach and on `applyDiarySlice` — the store's when it reads, else what the session
-already shows, so a locked device does not blank them. `storeDaySummary(_:for:)` and
-`invalidateDaySummary(for:)` record into the store. The first attach on a device keeps the summaries an
-older build left in the loaded rows (once, through the store's capture marker), and a loaded row that
-still carries one schedules a save, so the persisted copy is rewritten without it. The facade's wipe
-empties the store.
+A day that is over keeps its score in `dailyScores`: the facade's launch pass mints the row once
+(`recordDayScore(for:)`) and every Edit day change scores it again (`rescoreSavedDay(for:)`). The cycle
+trends, the data export and the trainer export read those rows. They used to carry an AI day summary,
+retired 2026-12-12 (owner: plain text worked out when shown): `dropRetiredDaySummaries()` clears what an
+older build left in the loaded rows and schedules a save, and `applyDiarySlice` clears what another
+device's older build still syncs. `DailyHealthScore.daySummaryText` stays declared so old rows decode.
 
 Construction is two-phase. The facade builds the store with `init` (which filters USDA rows out
 of the snapshot's food items and seeds the injected `FoodCatalog`'s user-item index), then calls
@@ -89,7 +85,7 @@ directly.
 **One builder for the scoring inputs** (owner's pick 2026-12-01). `scoringInputs(for:journals:)`
 gathers everything `FernletScoring.computeBreakdown` reads for a day into a ``DayScoringInputs``,
 and `scoreBreakdown(for:journals:)` scores it. Home's live score (the facade's `score`), every saved
-day's score (`dailyHealthScore(for:day:)`, `storeDaySummary(_:for:)`, `invalidateDaySummary(for:)`)
+day's score (`dailyHealthScore(for:day:)`, `recordDayScore(for:)`, `rescoreSavedDay(for:)`)
 and the background recompute behind the widget all come through it, so they cannot drift apart
 again: before this, Home passed the micronutrient gaps and the saved day did not. The gaps arrive
 through one more facade hook, `attachScoringNutrientGaps(_:)` (default: none). The builder also

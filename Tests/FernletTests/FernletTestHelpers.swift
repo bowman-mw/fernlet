@@ -233,7 +233,6 @@ func makeTestStore(
     foodSearchCorrectionDefaults: UserDefaults = uniqueFoodSearchCorrectionDefaults(),
     sharedRecipeImportQueueFileURL: URL = uniqueSharedRecipeImportQueueURL(),
     deviceHealthResidueStore: (any DeviceHealthResidueStoring)? = nil,
-    deviceDaySummaryStore: (any DeviceDaySummaryStoring)? = nil,
     healthKitService: (any HealthKitServicing)? = nil,
     worldPlaceLookup: (any WorldPlaceLooking)? = nil
 ) -> FernletStore {
@@ -250,7 +249,6 @@ func makeTestStore(
         foodSearchCorrectionDefaults: foodSearchCorrectionDefaults,
         sharedRecipeImportQueueFileURL: sharedRecipeImportQueueFileURL,
         deviceHealthResidueStore: deviceHealthResidueStore,
-        deviceDaySummaryStore: deviceDaySummaryStore,
         healthKitService: healthKitService,
         worldPlaceLookup: worldPlaceLookup
     ).store
@@ -277,7 +275,6 @@ func makeTestStoreWithRepositories(
     foodSearchCorrectionDefaults: UserDefaults = uniqueFoodSearchCorrectionDefaults(),
     sharedRecipeImportQueueFileURL: URL = uniqueSharedRecipeImportQueueURL(),
     deviceHealthResidueStore: (any DeviceHealthResidueStoring)? = nil,
-    deviceDaySummaryStore: (any DeviceDaySummaryStoring)? = nil,
     healthKitService: (any HealthKitServicing)? = nil,
     worldPlaceLookup: (any WorldPlaceLooking)? = nil,
     wrapNarrativeStore: (JournalNarrativeRepository) -> any JournalNarrativeStoring = { $0 }
@@ -350,8 +347,6 @@ func makeTestStoreWithRepositories(
         // This device's HealthKit residue cache. Nil = the store's own fresh in-memory cache (the
         // sync initializer's hermetic default); pass one to share it across a simulated relaunch.
         deviceHealthResidueStore: deviceHealthResidueStore,
-        // This device's day summaries, the same rule: nil = a fresh in-memory store.
-        deviceDaySummaryStore: deviceDaySummaryStore,
         // The World map's place lookup: nil = one with no answer (nothing named, no photo place kept).
         worldPlaceLookup: worldPlaceLookup
     )
@@ -400,8 +395,7 @@ func makeStoreSharingStores(
     aiQuotaDefaults: UserDefaults = uniqueAIQuotaDefaults(),
     sensitiveVisibilityDefaults: UserDefaults = uniqueSensitiveVisibilityDefaults(),
     sharedRecipeImportQueueFileURL: URL = uniqueSharedRecipeImportQueueURL(),
-    deviceHealthResidueStore: (any DeviceHealthResidueStoring)? = nil,
-    deviceDaySummaryStore: (any DeviceDaySummaryStoring)? = nil
+    deviceHealthResidueStore: (any DeviceHealthResidueStoring)? = nil
 ) -> FernletStore {
     let legacyURL = FileManager.default.temporaryDirectory
         .appendingPathComponent(UUID().uuidString)
@@ -429,8 +423,7 @@ func makeStoreSharingStores(
         proximitySupportDirectory: proximitySupportDirectory,
         heartDropKeychainService: heartDropKeychainService,
         aiQuotaDefaults: aiQuotaDefaults,
-        deviceHealthResidueStore: deviceHealthResidueStore,
-        deviceDaySummaryStore: deviceDaySummaryStore
+        deviceHealthResidueStore: deviceHealthResidueStore
     )
 }
 

@@ -102,7 +102,7 @@ separate display property in the UI layer and leave the token alone.
 ### Prompt language (localization plan §5.1)
 
 Instructions stay English. What follows the app's language is a line ``AIPromptLanguage`` appends:
-a prose prompt (day summary, companion thought, journal memory line) answers in the app's language,
+a prose prompt (companion thought, journal memory line) answers in the app's language,
 with tú and the person's grammatical gender for Spanish; a catalog prompt (dish decomposition,
 candidate selection, ingredient substitution, the workout adjuster) reads the person's language but
 keeps every field code matches in English. Each payload carries its ``AIPromptLanguage`` and appends
@@ -121,7 +121,6 @@ and so routes every call site to its deterministic path.
 - ``MealDecompositionPayload``
 - ``WebNutritionLookupPayload``
 - ``BarcodeLookupPayload``
-- ``DaySummaryPayload``
 - ``CompanionThoughtPayload``
 - ``AISignalSummary``
 - ``WorkoutAdjustmentPayload``

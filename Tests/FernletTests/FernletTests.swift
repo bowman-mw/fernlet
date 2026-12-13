@@ -1015,7 +1015,7 @@ struct FernletTests {
     }
 
     @MainActor
-    @Test func storeUsesStoredDailyHealthScoreSummary() throws {
+    @Test func storeUsesTheStoredDailyHealthScore() throws {
         let url = temporaryDatabaseURL("daily-score-summary")
         let repository = LocalFernletRepository(fileURL: url)
         let date = "2026-05-17"
@@ -1043,7 +1043,7 @@ struct FernletTests {
         let store = FernletStore(date: computedAt, repository: repository, sensitiveVisibilityDefaults: uniqueSensitiveVisibilityDefaults(), photoDocumentsDirectory: uniquePhotoDirectory())
         let stored = store.dailyHealthScore(for: date, day: store.day)
 
-        #expect(stored.daySummaryText == "Stored summary from earlier analysis.")
+        #expect(stored.daySummaryText == nil, "an old AI summary is cleared when the row is loaded")
         #expect(stored.score == 0.84)
         #expect(stored.companionState == .thriving)
     }

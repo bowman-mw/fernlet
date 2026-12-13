@@ -19,7 +19,7 @@ public enum AICapabilityTier: String, Codable, Sendable, CaseIterable {
     /// wrapper, thought bubbles, diagnostic-language classifier. On-device ONLY — never escalates
     /// off the device.
     case light
-    /// Meal decomposition, food selection, workout adjustment, day summary. On-device → PCC (later).
+    /// Meal decomposition, food selection, workout adjustment. On-device → PCC (later).
     case standard
     /// Recipe synthesis, workout program personalization. PCC → BYOK (later); on-device + deterministic today.
     case deep

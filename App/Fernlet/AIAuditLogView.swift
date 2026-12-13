@@ -172,6 +172,7 @@ struct AIAuditRow: Identifiable, Equatable {
         case "web-nutrition": return .known("Nutrition web search")
         case "barcode-lookup": return .known("Barcode lookup on Open Food Facts")
         case "web-nutrition-extraction": return .known("Reading a nutrition page")
+        // Retired 2026-12-12; kept so a call an older build logged still reads by its name.
         case "day-summary": return .known("Day summary")
         case "companion-thought": return .known("Companion thought")
         case "workout-adjustment": return .known("Workout adjustment")
