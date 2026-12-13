@@ -350,6 +350,9 @@ public final class CloudKitDataService {
 
     private let accountProvider: CloudKitAccountStatusProviding
     private let database: CloudKitRecordDatabase
+    /// The person's private database in the households' container, for their drawer; `nil` while
+    /// households are switched off, so that container is never asked for anything.
+    private let householdDatabase: CloudKitRecordDatabase?
     private let zoneIDOverride: CKRecordZone.ID?
     private let isCloudKitSyncEnabled: () -> Bool
     private let now: () -> Date
@@ -370,6 +373,10 @@ public final class CloudKitDataService {
     ) {
         self.accountProvider = SystemCloudKitAccountProvider(container: container)
         self.database = SystemCloudKitRecordDatabase(database: container.privateCloudDatabase)
+        self.householdDatabase = HouseholdBuild.isSwitchedOn
+            ? SystemCloudKitRecordDatabase(
+                database: CKContainer(identifier: HouseholdCloudKitDatabase.containerIdentifier).privateCloudDatabase)
+            : nil
         self.zoneIDOverride = nil
         // Read the live value via the nonisolated static rather than capturing a @MainActor
         // StoragePreferencesStore: this closure is invoked off the main actor (deleteAllCloudKitData),
@@ -383,12 +390,14 @@ public final class CloudKitDataService {
     public init(
         accountProvider: CloudKitAccountStatusProviding,
         database: CloudKitRecordDatabase,
+        householdDatabase: CloudKitRecordDatabase? = nil,
         zoneID: CKRecordZone.ID = CloudKitDataService.appZoneID,
         isCloudKitSyncEnabled: @escaping () -> Bool,
         now: @escaping () -> Date = Date.init
     ) {
         self.accountProvider = accountProvider
         self.database = database
+        self.householdDatabase = householdDatabase
         self.zoneIDOverride = zoneID
         self.isCloudKitSyncEnabled = isCloudKitSyncEnabled
         self.now = now
@@ -548,9 +557,12 @@ public final class CloudKitDataService {
             // A household's drawer is private to the person and follows their sync, so it goes with
             // their iCloud data. The shelf and who is blocked do not: they are the household's, which
             // this must not end by the way (household plan, sections 11 and 18).
-            let drawers = try await drawerZoneIDs()
-            if !drawers.isEmpty {
-                try await database.deleteRecordZones(drawers)
+            // They are in the households' own container.
+            if let householdDatabase {
+                let drawers = try await Self.drawerZoneIDs(in: householdDatabase)
+                if !drawers.isEmpty {
+                    try await householdDatabase.deleteRecordZones(drawers)
+                }
             }
 
             let result = DeletionResult(
@@ -1341,13 +1353,11 @@ public final class CloudKitDataService {
 
     private func appZoneIDs() async throws -> [CKRecordZone.ID] {
         if let zoneIDOverride { return [zoneIDOverride] }
-        // A household's zones hold none of these types, and one may be deleted in the middle of a sweep.
-        let zones = try await database.recordZoneIDs().filter { !HouseholdCloudLimits.isHouseholdZone($0.zoneName) }
-        return uniqueZoneIDs([Self.appZoneID] + zones)
+        return uniqueZoneIDs([Self.appZoneID] + (try await database.recordZoneIDs()))
     }
 
     /// The household's drawers in this account: private to the person, so they go with their iCloud data.
-    private func drawerZoneIDs() async throws -> [CKRecordZone.ID] {
+    private static func drawerZoneIDs(in database: CloudKitRecordDatabase) async throws -> [CKRecordZone.ID] {
         try await database.recordZoneIDs().filter { HouseholdCloudLimits.isZoneName($0.zoneName, prefix: HouseholdCloudLimits.drawerPrefix) }
     }
 

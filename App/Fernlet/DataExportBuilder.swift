@@ -17,6 +17,7 @@
 
 import Foundation
 import FernletDomainModel
+import FernletExchange
 import FernletFoundation
 import FoodCatalog
 
@@ -411,6 +412,19 @@ extension FernletStore {
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         let url = directory.appendingPathComponent("Fernlet-\(kind)-\(todayKey).json")
         try data.write(to: url, options: [.atomic, .completeFileProtection])
+        return url
+    }
+
+    /// Writes a shared workout's `.fernletplan` beside the exports, named for the workout, and returns its
+    /// URL for the system share sheet. The name carries no day, and the same directory means the same
+    /// cleanup: ``discardExportedFile(at:)`` when the sheet closes, with the launch sweep and "Delete
+    /// everything" behind it. Writing a workout again replaces its file.
+    func writeWorkoutShareFile(_ packet: WorkoutPlanExchangePacket) throws -> URL {
+        let file = try ExchangeMessageFile(workoutPlan: packet)
+        let directory = Self.dataExportsDirectory
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        let url = directory.appendingPathComponent(file.filename, isDirectory: false)
+        try file.data.write(to: url, options: [.atomic, .completeFileProtection])
         return url
     }
 

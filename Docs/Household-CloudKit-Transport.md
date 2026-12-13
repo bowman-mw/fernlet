@@ -18,7 +18,8 @@ account).
 | `ho-…` the drawer | Just you groceries, Mine tubs, answers | The person's own devices | Yes | Goes | Goes |
 | `hb-…` the blocks | Who this person has blocked | The person's own devices | No: a block belongs to the household | Stays | Goes |
 
-- All three are in the owner's **private** database, in the app's one container. Others read a shelf in
+- All three are in the owner's **private** database, in the households' own container,
+  `iCloud.MBO.Fernlet.Household` (owner, 2026-12-11), apart from Fernlet's `iCloud.MBO.Fernlet`. Others read a shelf in
   their **shared** database.
 - A name is the prefix and 32 hex digits of an HMAC under the household's name key
   (`HouseholdZoneNames.swift`), so every device of a person works out the same names, two devices make one
@@ -130,43 +131,19 @@ reader, how fast and how often; `cloudkit.share` in production.
 One account with two devices: both writing one zone and their conflicts; a zone made again under one name
 as the other device sees it; record-zone subscriptions beside the mirror's own.
 
-## The one-phone check
+## The live check
 
-What it is for: nothing says that a household zone beside the mirror's zone leaves `NSPersistentCloudKitContainer`
-undisturbed, in the same container and the same private database. The plan wants that seen on one account, in the
-development environment, before step 2b is merged (the zone) and before step 2e (the push method). It has **not been run**:
-it needs a device or a simulator signed in to iCloud, and signing in is the owner's to do.
+A household zone can no longer disturb the app's own sync: since 2026-12-11 households have a container of their own
+(the plan's fallback, section 13), which `NSPersistentCloudKitContainer` never opens. So the one-phone check that
+watched the two side by side is not needed, and was never run.
 
-**Before anything else**, know what it leaves behind: the type `HouseholdRow` and `cloudkit.share` in the
-**Development** schema, which the next deploy of anything would carry to Production, where they cannot be taken back
-([CloudKit-Schema-Deploy.md](CloudKit-Schema-Deploy.md), "Households"). So run it after any deploy that is already
-planned, or reset the Development environment in the CloudKit Console when it is done. This is the owner's to decide.
+`HouseholdLiveCheckTests` is still the way to try every call one account can make, in CloudKit's development
+environment. It runs only where `FERNLET_HOUSEHOLD_LIVE` is set (`calls`, `make` or `remove`), on a device signed in to
+iCloud, and records one issue on purpose for each share shape: what an old reading position gives after a zone was
+deleted and made again under its name (plan section 18, D4). It leaves things in the households' Development schema
+only.
 
-Use a simulator signed in to iCloud, with demo data, rather than a phone with real data: a build from Xcode uses CloudKit's
-development environment, and the app's own sync on that device would too. It writes the record type `HouseholdRow` and a
-share (`cloudkit.share`) into Fernlet's own container in **development only**.
-
-1. Sign the simulator in to iCloud (Settings). Run Fernlet from Xcode, turn iCloud sync on, log two meals, wait a minute.
-   In Console, filter on the process and "CoreData+CloudKit": an export finished without an error.
-2. `TEST_RUNNER_FERNLET_HOUSEHOLD_LIVE=calls xcodebuild test -workspace Fernlet.xcworkspace -scheme Fernlet -destination '<that simulator>' -only-testing:FernletTests/HouseholdLiveCheckTests`
-   Every call one account can try, in both share shapes. It records one issue on purpose for each shape: what an old reading
-   position gives after a zone was deleted and made again under its name (plan section 18, D4). Either answer is handled; write
-   down which.
-3. The same with `=make`. It leaves one shelf with 40 rows, shared with nobody, and a subscription on it.
-4. Run Fernlet again. Log a meal: the export finishes without an error. Delete the app, install it again, sign in to sync:
-   the two meals and the new one come back, and nothing is said about the household zone.
-5. With a second simulator on the same account, or the phone: log a meal there with Fernlet in the **background** on the first.
-   Within a minute the first's log shows "automated import with activity (Push)" (TN3163). Then run `=make` again on either,
-   which changes the household zone, and log another meal on the second: the import still comes.
-6. Settings, Data and privacy, "Delete iCloud data": the household zone is still there afterwards (`=calls` lists zones; the
-   CloudKit Console shows them), and sync is as before.
-7. `=remove` deletes every zone the suite made.
-
-If step 4 or 5 differs from step 1, stop: the plan's fallback is a second container, which needs the owner's yes
-(plan section 13).
-
-The second check, the push method, is step 2e's: the same steps 4 and 5 with the delegate method in a branch build, once with
-it and once without.
+Still step 2e's to check: the push method beside the mirror's pushes, since both arrive at one app.
 
 ## What step 2e must flip
 

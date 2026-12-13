@@ -26,7 +26,10 @@
 // The manager half (which outcome each path publishes) is in ProximityRecipeShareCapTests.
 
 import Foundation
+import SwiftUI
 import Testing
+import FernletDomainModel
+import FernletSocial
 import FernletUI
 import ProximityKit
 @testable import Fernlet
@@ -290,21 +293,110 @@ struct RecipeShareConfirmationTests {
                 "a newer share's outcome: stopping now would cut THAT share's drain")
     }
 
-    /// State map `recipe-share-sheet#0` (2026-12-01): both of the sheet's hand-back paths (closing
-    /// the sheet, and the post-send hand back) give the radio to the store's run policy, and the
-    /// sheet keeps no lock gate of its own — `.locked` is a configured passcode's resting state, and
-    /// the old gate left the listener off for everyone with a passcode.
-    @Test func theSheetHandsTheRadioBackThroughTheRunPolicy() throws {
-        let source = try RepoRoot.source("App/Fernlet/Proximity/UI/ProximityRecipeShareSheet.swift")
-        let handBack = try #require(source.range(of: "private static func handRadioBack("),
-                                    "the sheet's one hand-back helper")
-        let helper = String(source[handBack.lowerBound...].prefix(260))
-        #expect(helper.contains("manager.stop()"), "the helper stops the sheet's radio")
-        #expect(helper.contains("store.reapplyProximityRunPolicy()"), "and hands it to the run policy")
-        #expect(source.components(separatedBy: "Self.handRadioBack(manager, to: store)").count == 3,
-                "closing the sheet and the post-send hand back both go through the helper")
-        #expect(!source.contains("allowsListening"), "no lock gate of the sheet's own")
-        #expect(!source.contains("lockService"), "the sheet reads no app lock")
-        #expect(!source.contains("thenListen"), "the sheet never decides to restart the listener itself")
+    /// State map `recipe-share-sheet#0` (2026-12-01), and since 2026-12-12 the start as well: the sheet
+    /// says it is open and done, and the store's run policy alone moves the radio. It speaks no radio verb
+    /// and keeps no lock gate of its own.
+    @Test func theSheetLeavesTheRadioToTheRunPolicy() throws {
+        let source = MeshRoutedSourceScan.codeOnly(
+            try RepoRoot.source("App/Fernlet/Proximity/UI/ProximityRecipeShareSheet.swift"))
+        for verb in [".start(", ".stop(", ".apply("] {
+            #expect(!source.contains(verb), "the sheet moves the radio itself, past the run policy's hard stop")
+        }
+        #expect(source.components(separatedBy: "store.nearbyShareSheetOpened(").count == 2, "it opens in one place")
+        #expect(source.components(separatedBy: "store.nearbyShareSheetClosed(").count == 3,
+                "closing the sheet and the post-send hand back both give the radio back")
+        for gate in ["allowsListening", "lockService", "thenListen", "isDuressSessionActive"] {
+            #expect(!source.contains(gate), "the sheet decides for itself whether its radio may run")
+        }
+    }
+}
+
+// MARK: - The sheet's radio, through the store's funnel
+
+/// What an open share sheet does to its lane's radio, over a real store and its real managers
+/// (2026-12-12): nothing here waits, so no radio meets another phone.
+@MainActor
+@Suite(.serialized)
+struct NearbyShareSheetRadioTests {
+
+    /// A store in the foreground with "Recipe and workout shares" off, on Food.
+    private func makeStore() -> FernletStore {
+        let store = makeTestStore()
+        store.settings.allowNearbyRecipeShares = false
+        store.settings.allowNearbyPresence = false
+        store.selectedTab = .food
+        edge(store)
+        return store
+    }
+
+    /// One scene edge, as the app feeds it.
+    private func edge(_ store: FernletStore, _ phase: ScenePhase = .active, duress: Bool = false) {
+        _ = store.applyProximityRunPolicy(
+            scenePhase: phase, protectedDataAvailable: true, duressSessionActive: duress)
+    }
+
+    /// Control Center, a permission alert, another tab: none of them takes the open sheet's radio, with
+    /// the switch off. The background does, and coming back returns it.
+    @Test(arguments: [ProximityShareLane.recipe, .workout])
+    func anOpenSheetKeepsItsRadioThroughEdges(lane: ProximityShareLane) {
+        let store = makeStore()
+        let (own, other) = lane == .recipe
+            ? (store.recipeShareManager, store.workoutShareManager) : (store.workoutShareManager, store.recipeShareManager)
+        #expect(!own.isListening, "precondition: the switch is off, so nothing listens")
+        let claim = store.nearbyShareSheetOpened(on: lane, replacing: nil)
+        #expect(own.isListening && !other.isListening, "the sheet brings up its own lane alone")
+        edge(store, .inactive)
+        edge(store)
+        store.selectedTab = .personal
+        store.reapplyProximityRunPolicy()
+        #expect(own.isListening, "an edge stopped the open sheet's radio")
+        edge(store, .background)
+        #expect(!own.isListening, "nothing shares from the background")
+        edge(store)
+        #expect(own.isListening, "and the sheet still on screen gets its radio back")
+        store.nearbyShareSheetClosed(claim, on: lane)
+        #expect(!own.isListening && store.nearbyShareSheets.isEmpty, "closed, the switch decides again")
+    }
+
+    /// A decoy session and a delete-all stop an open sheet's radio, and opening one there starts nothing.
+    @Test func aHardStopKeepsTheSheetsRadioDown() {
+        let store = makeStore()
+        let claim = store.nearbyShareSheetOpened(on: .recipe, replacing: nil)
+        #expect(store.recipeShareManager.isListening, "precondition")
+        edge(store, duress: true)
+        #expect(!store.recipeShareManager.isListening, "the decoy session left the sheet's radio up")
+        store.nearbyShareSheetClosed(claim, on: .recipe)
+        let inTheDecoy = store.nearbyShareSheetOpened(on: .recipe, replacing: nil)
+        store.reapplyProximityRunPolicy()   // "Search again"
+        #expect(!store.recipeShareManager.isListening, "a sheet opened in a decoy session started the radio")
+        store.nearbyShareSheetClosed(inTheDecoy, on: .recipe)
+    }
+
+    /// A sent share's hand back ends while a second sheet is open on the lane: that sheet keeps a radio.
+    @Test func aHandBackLeavesAReopenedSheetItsRadio() {
+        let store = makeStore()
+        let manager = store.recipeShareManager
+        let sent = store.nearbyShareSheetOpened(on: .recipe, replacing: nil)
+        let reopened = store.nearbyShareSheetOpened(on: .recipe, replacing: nil)
+        store.nearbyShareSheetClosed(sent, on: .recipe)
+        #expect(manager.isListening, "the first share's hand back stopped the reopened sheet")
+        store.nearbyShareSheetClosed(reopened, on: .recipe)
+        #expect(!manager.isListening, "the last sheet gives the radio back")
+    }
+
+    /// A hand back that finds a newer share leaves the radio running, and a sheet that appears twice
+    /// holds one claim.
+    @Test func aNewerShareKeepsTheRadioAndASheetClaimsOnce() {
+        let store = makeStore()
+        let manager = store.recipeShareManager
+        let sent = store.nearbyShareSheetOpened(on: .recipe, replacing: nil)
+        let newer = store.nearbyShareSheetOpened(on: .recipe, replacing: nil)
+        let starts = manager.diagnosticEvents.count
+        store.nearbyShareSheetClosed(sent, on: .recipe, keepingRadio: true)
+        #expect(manager.isListening && manager.diagnosticEvents.count == starts, "the newer share was interrupted")
+        let again = store.nearbyShareSheetOpened(on: .recipe, replacing: newer)
+        #expect(store.nearbyShareSheets.count == 1, "the first claim would keep the radio after the sheet closed")
+        store.nearbyShareSheetClosed(again, on: .recipe)
+        #expect(!manager.isListening)
     }
 }

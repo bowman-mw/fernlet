@@ -69,6 +69,7 @@
 import Foundation
 import SwiftUI
 import FernletDomainModel
+import FernletSocial
 import ProximityKit
 
 // MARK: - ProximityRunState
@@ -268,9 +269,15 @@ nonisolated enum ProximityRunPolicy {
         /// verdict says what the radios are doing and "Look again" is a real edge back into a search.
         let nearbySearchGaveUp: Bool
 
-        /// Builds an input from the eleven facts, the five tap-to-connect facts, the hold fact and the
-        /// give-up fact (each defaulting to the value that changes nothing, so a caller that predates them
-        /// decides as it did).
+        /// The share lanes with a nearby share sheet open, or a just-sent share still draining
+        /// (`FernletStore.nearbyShareSheets`). The person is sharing on purpose, so the lane's radio runs
+        /// on every tab and with the recipe and workout switch off, which is about receiving unasked. A
+        /// hard stop still stops it: no sheet sends from a decoy session (owner, 2026-12-12).
+        let openShareSheets: Set<ProximityShareLane>
+
+        /// Builds an input from the eleven facts, the five tap-to-connect facts, the hold fact, the
+        /// give-up fact and the open share sheets (each defaulting to the value that changes nothing, so a
+        /// caller that predates them decides as it did).
         ///
         /// - Parameters:
         ///   - scenePhase: The scene phase.
@@ -291,6 +298,7 @@ nonisolated enum ProximityRunPolicy {
         ///   - tapHangoutPending: Whether a tap hand-off is waiting for the mesh.
         ///   - searchOwedAfterBackgroundHold: Whether a background hold left this session's search down.
         ///   - nearbySearchGaveUp: Whether the Friends search gave up and nobody asked to look again.
+        ///   - openShareSheets: The lanes a nearby share sheet is open on.
         init(
             scenePhase: ScenePhase,
             selectedTab: FernletTab,
@@ -309,7 +317,8 @@ nonisolated enum ProximityRunPolicy {
             friendsNearbyIsFrontmost: Bool = false,
             tapHangoutPending: Bool = false,
             searchOwedAfterBackgroundHold: Bool = false,
-            nearbySearchGaveUp: Bool = false
+            nearbySearchGaveUp: Bool = false,
+            openShareSheets: Set<ProximityShareLane> = []
         ) {
             self.scenePhase = scenePhase
             self.selectedTab = selectedTab
@@ -329,6 +338,7 @@ nonisolated enum ProximityRunPolicy {
             self.tapHangoutPending = tapHangoutPending
             self.searchOwedAfterBackgroundHold = searchOwedAfterBackgroundHold
             self.nearbySearchGaveUp = nearbySearchGaveUp
+            self.openShareSheets = openShareSheets
         }
     }
 
@@ -357,6 +367,10 @@ nonisolated enum ProximityRunPolicy {
         /// `RecipeShareManager` — the nearby recipe-share listener.
         let recipeShare: ProximityRunState
 
+        /// The workout-share listener: the recipe one's switch and tabs. The two differ only while a
+        /// share sheet is open on one of them.
+        let workoutShare: ProximityRunState
+
         /// The three plaintext facts, exactly as the app assembles them today. The gate reads no
         /// tab, age, wipe or continuation fact — the policy decides radios, never plaintext.
         let routedAccessGate: MeshRoutedAccessGate
@@ -374,13 +388,15 @@ nonisolated enum ProximityRunPolicy {
         ///   - recipeShare: The recipe-share radio's state.
         ///   - routedAccessGate: The routed access gate to push.
         ///   - tapRendezvous: The tap rendezvous's state; `.stop` by default.
+        ///   - workoutShare: The workout-share radio's state; `.stop` by default.
         init(
             mesh: ProximityRunState,
             discovery: ProximityRunState,
             presence: ProximityRunState,
             recipeShare: ProximityRunState,
             routedAccessGate: MeshRoutedAccessGate,
-            tapRendezvous: ProximityRunState = .stop
+            tapRendezvous: ProximityRunState = .stop,
+            workoutShare: ProximityRunState = .stop
         ) {
             self.mesh = mesh
             self.discovery = discovery
@@ -388,13 +404,14 @@ nonisolated enum ProximityRunPolicy {
             self.recipeShare = recipeShare
             self.routedAccessGate = routedAccessGate
             self.tapRendezvous = tapRendezvous
+            self.workoutShare = workoutShare
         }
 
         /// Whether any radio is up under this verdict. A convenience for tests and diagnostics; item
         /// 4's poller keys on the mesh's own liveness, never on this.
         var anyRadioRuns: Bool {
             mesh.isRunning || discovery.isRunning || presence.isRunning || recipeShare.isRunning
-                || tapRendezvous.isRunning
+                || workoutShare.isRunning || tapRendezvous.isRunning
         }
     }
 
@@ -432,13 +449,14 @@ nonisolated enum ProximityRunPolicy {
             mesh: meshState(input, foreground: foreground, hardStop: hardStop),
             discovery: discoveryState(input, foreground: foreground, hardStop: hardStop),
             presence: presenceState(input, foreground: foreground, hardStop: hardStop),
-            recipeShare: recipeShareState(input, foreground: foreground, hardStop: hardStop),
+            recipeShare: shareState(input, lane: .recipe, foreground: foreground, hardStop: hardStop),
             routedAccessGate: MeshRoutedAccessGate(
                 protectedDataAvailable: input.protectedDataAvailable,
                 appIsForeground: foreground,
                 duressActive: input.duressSessionActive
             ),
-            tapRendezvous: tapRendezvousState(input, foreground: foreground, hardStop: hardStop)
+            tapRendezvous: tapRendezvousState(input, foreground: foreground, hardStop: hardStop),
+            workoutShare: shareState(input, lane: .workout, foreground: foreground, hardStop: hardStop)
         )
     }
 
@@ -596,11 +614,19 @@ nonisolated enum ProximityRunPolicy {
         return .foregroundOnly
     }
 
-    /// The recipe-share listener: opted in, foreground, on Home / Food / Move (never Friends) —
-    /// with `.inactive` counted as foreground. P9-3-A retired its app-lock leg too, for the reason
-    /// ``presenceState(_:foreground:hardStop:)`` states.
-    private static func recipeShareState(_ input: Input, foreground: Bool, hardStop: Bool) -> ProximityRunState {
-        guard !hardStop, foreground, input.allowNearbyRecipeShares else { return .stop }
+    /// A share lane's listener (recipes or workouts): opted in, foreground, on Home / Food / Move (never
+    /// Friends) — with `.inactive` counted as foreground. P9-3-A retired its app-lock leg too, for the
+    /// reason ``presenceState(_:foreground:hardStop:)`` states.
+    ///
+    /// While the lane's share sheet is open (``Input/openShareSheets``) neither the switch nor the tab
+    /// counts: before 2026-12-12 any edge, such as a Control Center peek, stopped the sheet's radio and
+    /// the share in flight. The scene and the hard stops still do.
+    private static func shareState(
+        _ input: Input, lane: ProximityShareLane, foreground: Bool, hardStop: Bool
+    ) -> ProximityRunState {
+        guard !hardStop, foreground else { return .stop }
+        if input.openShareSheets.contains(lane) { return .foregroundOnly }
+        guard input.allowNearbyRecipeShares else { return .stop }
         switch input.selectedTab {
         case .home, .food, .move: return .foregroundOnly
         case .social, .personal: return .stop

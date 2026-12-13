@@ -391,6 +391,10 @@ The app's front door and its conscience: first-run onboarding, the Settings hub 
 - ``RecipeShareElsewhereCard``
 - ``ComposedRecipeCard``
 - ``RecipeMessageComposer``
+- ``FinishedWorkoutShareSheet``
+- ``WorkoutNearbyShareSheet``
+- ``ProximityWorkoutShareDraft``
+- ``WorkoutShareReviewHost``
 - ``RecipeMessagesSendOutcome``
 - ``RecipeShareConfirmation``
 - ``RecipeShareOutcomeLatch``

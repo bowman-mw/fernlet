@@ -1,0 +1,25 @@
+{
+  "about": "The CloudKit schema the households need in the Production environment of their OWN container (owner, 2026-12-11), apart from Fernlet's (CloudKit-Expected-Schema.json). Read by Scripts/cloudkit-schema-check.py with --expected, and pinned to the code by CloudKitExpectedSchemaTests. The system type cloudkit.share is needed beside it and cannot be listed here; see Docs/CloudKit-Schema-Deploy.md, \"Households\". Additive only.",
+  "container": "iCloud.MBO.Fernlet.Household",
+  "teamID": "3RTUPF8FFH",
+  "recordTypes": {
+    "HouseholdRow": {
+      "source": "handBuilt",
+      "database": "private",
+      "recordNameQueryable": false,
+      "added": "household step 2b",
+      "note": "Zones hh- (a person's shelf), ho- (their drawer) and hb- (who they blocked), in the owner's private database; a shelf is shared, so the others read it through their shared database. One record type for all three. Read by zone changes, never by a query, and each zone is deleted whole, so no index.",
+      "fields": {
+        "payload": {
+          "type": "BYTES"
+        },
+        "photo": {
+          "type": "ASSET"
+        }
+      }
+    }
+  },
+  "legacyRecordTypes": {
+    "names": []
+  }
+}

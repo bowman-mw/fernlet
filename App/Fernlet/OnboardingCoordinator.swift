@@ -1143,9 +1143,7 @@ private struct OnboardingPersonalDetailsScreen: View {
                             options: BodyMeasurementEntry.sexOptions) { sex in
                 Text(verbatim: BodyMeasurementEntry.sexTitle(sex))
             }
-            FernletDropdown(BodyProfileFieldLabel.activity, selection: $profile.activityLevel, options: ActivityLevel.allCases) { level in
-                Text(level.label)
-            }
+            ActivityLevelField(level: $profile.activityLevel)
         }
     }
 

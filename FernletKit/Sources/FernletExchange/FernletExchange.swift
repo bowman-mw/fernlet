@@ -224,10 +224,43 @@ public nonisolated enum ExchangeRecipePayloadValidator {
 
 /// Builds the single-day portable plan used by both the file-based Shortcut export and Messages.
 /// It accepts a domain value only; repositories and collision/import policy remain in the app.
+///
+/// Both plans are one day, one session and lines of text, the shape every build since the first reads.
+/// Since 2026-12-12 no line carries a weight (``ExchangeWorkoutLine/withoutWeights(_:)``): a weight in
+/// the text became the friend's own weight in their guided run. A finished workout's weights travel
+/// only when the sender includes them, beside the lines (``WorkoutPlanExchangePacket/weights``).
 public nonisolated enum ExchangeWorkoutPlanBuilder {
+    /// The sender label both plans carry. It names the app, never the person, and tells a friend's
+    /// workout from a trainer's plan (``WorkoutPlanExchangePacket/sharedWorkout``).
+    public static let senderLabel = "Fernlet"
+
+    /// A finished workout to share, as a plan with no day. It takes only a name, a kind and the lines,
+    /// so notes, effort, calories, heart rate and the date have no way in.
+    ///
+    /// - Parameters:
+    ///   - id: The shared item's id, kept across sends of the same workout.
+    ///   - name: The workout's name, cut to the length every build accepts.
+    ///   - isActivity: Whether it is an activity rather than strength training.
+    ///   - lines: The exercises, sets and reps. Any weight written in a line is removed.
+    public static func finishedPlan(id: UUID, name: String, isActivity: Bool, lines: [String]) -> CoachPlan {
+        let title = String(name.prefix(CoachPlanLimits.maxNameCharacters))
+        let session = CoachSession(
+            title: title,
+            kind: isActivity ? SessionKind.cardio.rawValue : SessionKind.strength.rawValue,
+            notes: nil,
+            conditioning: lines.map { ExchangeWorkoutLine.withoutWeights($0) }.joined(separator: "\n"),
+            exercises: []
+        )
+        return CoachPlan(planID: id, title: title, coachDisplayName: senderLabel, startPolicy: .onAccept,
+                         days: [CoachPlanDay(dayIndex: 1, title: title, sessions: [session])])
+    }
+
+    /// A planned workout as a plan for its day: its lines without weights, and its notes as written. With no
+    /// exercises the notes are its lines too, and only the lines lose their weights: the notes are the sender's words.
     public static func oneDayPlan(from workout: PlannedWorkout, dayKey: String) -> CoachPlan {
         let kind = workout.mode == .activity ? SessionKind.cardio.rawValue : SessionKind.strength.rawValue
-        let conditioning = workout.exercises.isEmpty ? workout.notes : workout.exercises
+        let conditioning = ExchangeWorkoutLine.withoutWeights(
+            inText: workout.exercises.isEmpty ? workout.notes : workout.exercises)
         let session = CoachSession(
             title: workout.name,
             kind: kind,
@@ -239,7 +272,7 @@ public nonisolated enum ExchangeWorkoutPlanBuilder {
         return CoachPlan(
             planID: workout.id,
             title: workout.name,
-            coachDisplayName: "Fernlet",
+            coachDisplayName: senderLabel,
             startPolicy: .fixedDate(dayKey: dayKey),
             days: [day]
         )
@@ -385,18 +418,90 @@ public nonisolated struct RecipeExchangePacket: Codable, Equatable, Sendable {
     }
 }
 
+/// One weight the sender lifted, beside the line of the shared workout it belongs to.
+public nonisolated struct ExchangeWorkoutWeight: Codable, Equatable, Sendable {
+    /// The line it belongs to: its index in ``WorkoutPlanExchangePacket/SharedWorkout/lines``.
+    public var line: Int
+    /// The working weight, in ``unit``.
+    public var weight: Double
+    /// The weight's unit.
+    public var unit: LoadUnit
+
+    /// A weight for one line.
+    public init(line: Int, weight: Double, unit: LoadUnit) {
+        self.line = line
+        self.weight = weight
+        self.unit = unit
+    }
+}
+
 /// One portable coach-plan exchange file. Its schema and canonical hash match the first file-based
 /// Shortcut release exactly, enabling the shared core to read all already-exported plan files.
+///
+/// **Two format versions (2026-12-12).** A plan without ``weights`` is version 1, byte for byte what
+/// every earlier build wrote and reads. A finished workout whose sender included their weights is
+/// version 2: an older reader would re-hash it without the key it doesn't know and call an honest file
+/// corrupt, so the version turns it away as a format it doesn't know instead. Each version carries only
+/// its own shape, and ``decode(_:)`` refuses them crossed even when the hash verifies, as
+/// ``RecipeExchangePacket`` does.
 public nonisolated struct WorkoutPlanExchangePacket: Codable, Equatable, Sendable {
     public static let format = "fernlet.exchange.workout-plan"
+    /// A plan without weights: every packet written before 2026-12-12, and every one without since.
     public static let formatVersion = 1
+    /// A shared workout that carries the sender's weights, hashed with them.
+    public static let weightsFormatVersion = 2
 
     public var format: String
     public var formatVersion: Int
     public var packetID: UUID
     public var originContentID: UUID
     public var plan: CoachPlan
+    /// What the sender lifted, when they chose to include it; nil, and no key, otherwise.
+    public var weights: [ExchangeWorkoutWeight]?
     public var contentHash: String
+
+    /// A workout one person shared with another: one session of plain lines, as
+    /// ``ExchangeWorkoutPlanBuilder`` writes it.
+    public struct SharedWorkout: Equatable, Sendable {
+        /// The workout's name.
+        public var name: String
+        /// The session's kind.
+        public var kind: SessionKind
+        /// Its lines, trimmed, without weights: one an older build left in the text is removed here.
+        public var lines: [String]
+        /// A planned workout's notes; empty for a finished one.
+        public var notes: String
+    }
+
+    /// The shared workout inside, or nil for a trainer's plan (several days or sessions, structured
+    /// exercises, changes to planned workouts), which keeps the plan review.
+    public var sharedWorkout: SharedWorkout? {
+        guard plan.coachDisplayName == ExchangeWorkoutPlanBuilder.senderLabel, plan.edits.isEmpty,
+              plan.newExercises.isEmpty, plan.days.count == 1, let day = plan.days.first, !day.isRestDay,
+              day.sessions.count == 1, let session = day.sessions.first, session.exercises.isEmpty else { return nil }
+        let lines = ExchangeWorkoutLine.lines(in: session.conditioning ?? "")
+        guard !lines.isEmpty, lines.count <= WorkoutPlanRun.maximumLines else { return nil }
+        let notes = session.notes ?? ""
+        // Someone else's text, kept on the calendar and synced: past a plan's own limits it isn't a
+        // workout this reads, and the plan review says what is too long.
+        guard session.title.count <= CoachPlanLimits.maxNameCharacters,
+              notes.count <= CoachPlanLimits.maxTextCharacters else { return nil }
+        return SharedWorkout(name: session.title, kind: session.resolvedKind,
+                             lines: lines.map { ExchangeWorkoutLine.withoutWeights($0) }, notes: notes)
+    }
+
+    /// ``plan``, with the weights an older build left in a shared workout's lines taken out, so an import
+    /// that skips the review (a Shortcut) doesn't hand the sender's weights over either. A trainer's
+    /// plan is unchanged.
+    public var planWithoutLineWeights: CoachPlan {
+        guard let shared = sharedWorkout else { return plan }
+        var cleaned = plan
+        cleaned.days[0].sessions[0].conditioning = shared.lines.filter { !$0.isEmpty }.joined(separator: "\n")
+        return cleaned
+    }
+
+    /// Whether the sender's weights travel with it. The card and the composer say so.
+    public var includesWeights: Bool { weights != nil }
 
     /// Whether the plan carries free-text session notes: the sender's own words, which ride inside the
     /// packet and are imported by the recipient (`ExchangeWorkoutPlanBuilder` copies a planned
@@ -410,14 +515,18 @@ public nonisolated struct WorkoutPlanExchangePacket: Codable, Equatable, Sendabl
         plan.days.contains { day in day.sessions.contains { !($0.notes ?? "").isEmpty } }
     }
 
-    public init(plan: CoachPlan) throws {
+    /// A packet for `plan`. `weights` is nil, or empty, for a plan that carries none.
+    public init(plan: CoachPlan, weights: [ExchangeWorkoutWeight]? = nil) throws {
+        let carried = weights?.isEmpty == false ? weights : nil
         format = Self.format
-        formatVersion = Self.formatVersion
+        formatVersion = carried == nil ? Self.formatVersion : Self.weightsFormatVersion
         packetID = plan.planID
         originContentID = plan.planID
         self.plan = plan
+        self.weights = carried
         contentHash = try Self.hash(format: format, version: formatVersion, packetID: packetID,
-                                    originContentID: originContentID, plan: plan)
+                                    originContentID: originContentID, plan: plan, weights: carried)
+        guard carriesItsVersionsShape else { throw ExchangePacketError.invalidPayload }
     }
 
     public func encodedData() throws -> Data {
@@ -429,20 +538,39 @@ public nonisolated struct WorkoutPlanExchangePacket: Codable, Equatable, Sendabl
     public static func decode(_ data: Data) throws -> WorkoutPlanExchangePacket {
         guard data.count <= ExchangeLimits.maxWorkoutPlanPacketBytes else { throw ExchangePacketError.tooLarge }
         let packet = try ExchangeCoder.decode(WorkoutPlanExchangePacket.self, from: data)
-        guard packet.format == format, packet.formatVersion == formatVersion else {
+        guard packet.format == format,
+              packet.formatVersion == formatVersion || packet.formatVersion == weightsFormatVersion else {
             throw ExchangePacketError.unsupportedFormat
         }
         let expected = try hash(format: packet.format, version: packet.formatVersion, packetID: packet.packetID,
-                                originContentID: packet.originContentID, plan: packet.plan)
+                                originContentID: packet.originContentID, plan: packet.plan, weights: packet.weights)
         guard packet.contentHash == expected else { throw ExchangePacketError.invalidHash }
+        guard packet.carriesItsVersionsShape else { throw ExchangePacketError.invalidPayload }
         return packet
     }
 
+    /// Version 1 carries no weights; version 2 carries at least one, each on its own line of a shared
+    /// workout, in line order, and a weight a person could have logged.
+    private var carriesItsVersionsShape: Bool {
+        guard let weights else { return formatVersion == Self.formatVersion }
+        guard formatVersion == Self.weightsFormatVersion, !weights.isEmpty,
+              let lineCount = sharedWorkout?.lines.count, weights.count <= lineCount else { return false }
+        var previous = -1
+        for entry in weights {
+            guard entry.line > previous, entry.line < lineCount, entry.weight.isFinite,
+                  entry.weight > 0, entry.weight <= ExerciseResult.maxWeight else { return false }
+            previous = entry.line
+        }
+        return true
+    }
+
     private static func hash(
-        format: String, version: Int, packetID: UUID, originContentID: UUID, plan: CoachPlan
+        format: String, version: Int, packetID: UUID, originContentID: UUID, plan: CoachPlan,
+        weights: [ExchangeWorkoutWeight]?
     ) throws -> String {
         try ExchangeHasher.hexDigest(of: WorkoutPlanHashInput(format: format, version: version, packetID: packetID,
-                                                               originContentID: originContentID, plan: plan))
+                                                               originContentID: originContentID, plan: plan,
+                                                               weights: weights))
     }
 }
 
@@ -822,4 +950,6 @@ private nonisolated struct WorkoutPlanHashInput: Codable {
     var packetID: UUID
     var originContentID: UUID
     var plan: CoachPlan
+    /// Version 2 only. Nil writes no key, so a version-1 digest is what it was before weights.
+    var weights: [ExchangeWorkoutWeight]?
 }

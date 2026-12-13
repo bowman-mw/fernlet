@@ -55,7 +55,8 @@ public enum ProximityRecipeShareDiagnostics {
 }
 
 /// Fernlet's recipe sharing over a pair session: sends a recipe to a nearby Fernlet and queues the
-/// recipes nearby Fernlets send, for the user to review.
+/// recipes nearby Fernlets send, for the user to review. Since 2026-12-12 a second instance does the
+/// same for workouts, on the ``ProximityShareLane/workout`` lane (`ProximityShareLane.swift`).
 ///
 /// The mechanism (discovery on the recipe radio, the hard two-device cap, verification, the status
 /// line and its 2.5 s clear, and the send outcome) is its session's, a `ProximityPairSession` under
@@ -103,7 +104,7 @@ public final class ProximityRecipeShareManager: ProximityPayloadHandling {
     public var nearbyRecipients: [ProximityPairPeer] { pairSession.nearbyPeers }
     /// The status line the share sheet shows: the pair session's typed status rendered (see
     /// ``SendState``).
-    public var sendState: SendState { Self.sendState(for: pairSession.status) }
+    public var sendState: SendState { Self.sendState(for: pairSession.status, lane: lane) }
     /// How the most recent share the user began ended — the value the share sheet's confirmation
     /// is built from: the pair session's last send outcome.
     ///
@@ -120,6 +121,8 @@ public final class ProximityRecipeShareManager: ProximityPayloadHandling {
     /// R6: read-only outside this file — the cap (`maxPendingShares`) and the dedup live in this
     /// file's writers, and the two `dismissRecipeShare` methods cover the external mutation need.
     public private(set) var pendingRecipeShares: [PendingProximityRecipeShare] = []
+    /// The workouts that wait for review, under the same cap and rules. Always empty on the recipe lane.
+    public private(set) var pendingWorkoutShares: [PendingProximityWorkoutShare] = []
     /// The recipient the pair session is currently engaged with — connecting to, sending to, or
     /// holding the (hard-capped, one-at-a-time) verified connection with. The share sheet disables
     /// every other recipient row while this is set; nil when idle.
@@ -134,6 +137,14 @@ public final class ProximityRecipeShareManager: ProximityPayloadHandling {
     /// The host's protocol identity, the pair session's: the receive handler coerces a sender's name
     /// under its peer-name policy. `nonisolated`: inert `Sendable` value data.
     @ObservationIgnored nonisolated let namespace: ProximityNamespace
+    /// What this manager shares. Fixed at construction.
+    @ObservationIgnored public nonisolated let lane: ProximityShareLane
+    /// Whether a received packet's bytes are a workout the app can review. The app answers: this module
+    /// doesn't link FernletExchange.
+    @ObservationIgnored let acceptsWorkoutPacket: @MainActor (Data) -> Bool
+    /// The workout lane's own host, which the pair session only holds `unowned`, kept alive here. Nil on
+    /// the recipe lane, whose host is the store that owns this manager.
+    @ObservationIgnored let laneHost: WorkoutShareLaneHost?
     @ObservationIgnored private var lastAcceptedBySender: [String: Date] = [:]
 
     private static let maxPendingShares = 8
@@ -146,16 +157,42 @@ public final class ProximityRecipeShareManager: ProximityPayloadHandling {
             host: store, profile: .recipeShare(in: store.proximityNamespace)))
     }
 
+    /// The workout-share manager for `store`: the same manager on the workout lane, whose radio is the
+    /// lane's own (``WorkoutShareLaneHost``).
+    ///
+    /// - Parameters:
+    ///   - store: The host it runs for, held weakly.
+    ///   - makeIdentity: The app's identity factory, handed the lane's namespace.
+    ///   - acceptsWorkoutPacket: Whether a received packet's bytes are a workout the app can review.
+    ///     Called after the size, format and version checks; a packet it refuses is never held.
+    public convenience init(
+        workoutsFor store: any ProximityHost,
+        makeIdentity: @escaping @MainActor (ProximityNamespace) -> IdentityService,
+        acceptsWorkoutPacket: @escaping @MainActor (Data) -> Bool
+    ) {
+        let host = WorkoutShareLaneHost(base: store, makeIdentity: makeIdentity)
+        self.init(
+            pairSession: ProximityPairSession(host: host, profile: .workoutShare(in: host.proximityNamespace)),
+            lane: .workout, laneHost: host, acceptsWorkoutPacket: acceptsWorkoutPacket)
+    }
+
     /// The manager over a built `pairSession`: it becomes the session's payload handler (the recipe
     /// envelopes its pairings verify come here) and its event sink (each event is rendered and
     /// appended to the diagnostics list, synchronously, in the order the session acts). The sink
     /// captures this manager weakly: the manager holds the session.
-    init(pairSession: ProximityPairSession) {
+    init(
+        pairSession: ProximityPairSession, lane: ProximityShareLane = .recipe,
+        laneHost: WorkoutShareLaneHost? = nil, acceptsWorkoutPacket: @escaping @MainActor (Data) -> Bool = { _ in false }
+    ) {
+        self.lane = lane
+        self.laneHost = laneHost
+        self.acceptsWorkoutPacket = acceptsWorkoutPacket
         self.pairSession = pairSession
         self.namespace = pairSession.namespace
         pairSession.payloadHandler = self
         pairSession.onEvent = { [weak self] event in
-            self?.recordDiagnostic(Self.diagnostic(for: event))
+            guard let self else { return }
+            self.recordDiagnostic(Self.diagnostic(for: event, lane: self.lane))
         }
         pairSession.resolveFriendName = { [weak self] tags in
             self?.friendName(matching: tags)
@@ -260,7 +297,10 @@ public final class ProximityRecipeShareManager: ProximityPayloadHandling {
     /// Delete-all seam (Docs/PrivacyWipeCoverage.md): the pair session's, which drops the last
     /// share's outcome and the live share's context, then clears its in-memory identity key cache;
     /// keychain rows are shared with the mesh/presence instances (idempotent).
+    /// The recipes and workouts waiting for review go too, first, so a wipe that throws keeps neither.
     public func wipeIdentityForDeleteAll() throws {
+        pendingRecipeShares.removeAll()
+        pendingWorkoutShares.removeAll()
         try pairSession.wipeIdentityForDeleteAll()
     }
 
@@ -375,13 +415,29 @@ public final class ProximityRecipeShareManager: ProximityPayloadHandling {
         pendingRecipeShares.removeAll { $0.id == id }
     }
 
+    /// Drops a waiting workout: added, or declined.
+    public func dismissWorkoutShare(id: UUID) {
+        pendingWorkoutShares.removeAll { $0.id == id }
+    }
+
     public func proximityCoordinator(
         _ coordinator: ProximityCoordinator,
         didReceive envelope: ProximityIdentityEnvelope,
         plaintext: Data,
         from peer: ProximityCoordinator.PeerIdentity?
     ) {
-        guard envelope.payloadType == .recipeShare else { return }
+        // The lane's own payload only: the other lane's is ignored, not read.
+        guard envelope.payloadType == lane.payloadType else { return }
+        switch lane {
+        case .recipe: receiveRecipe(envelope, plaintext: plaintext, from: peer)
+        case .workout: receiveWorkout(envelope, plaintext: plaintext, from: peer)
+        }
+    }
+
+    /// The recipe lane's inbound rules.
+    private func receiveRecipe(
+        _ envelope: ProximityIdentityEnvelope, plaintext: Data, from peer: ProximityCoordinator.PeerIdentity?
+    ) {
         // Size gate BEFORE the decoder: the transport floor is 16 MiB, and JSONDecoder on a
         // multi-megabyte body is itself the denial-of-service. An honest share is far under 1 MiB
         // (see ProximityRecipeSharePayload.maxWireBytes for the derivation).
@@ -402,27 +458,17 @@ public final class ProximityRecipeShareManager: ProximityPayloadHandling {
         // clampedForReview() bounds the strings the review sheet renders for the same reason.
         let payload = decoded.droppingOversizeImage().clampedForReview()
 
-        // DELIBERATELY RAW: this is the per-sender RATE-LIMIT key, never rendered. Sanitizing it
-        // would collapse distinct unfingerprinted senders — names differing only by a zero-width
-        // character — into one bucket, which is the opposite of what the limiter is for.
-        let senderFP = peer?.fingerprint ?? envelope.senderDisplayName
-        let now = Date()
-        if let lastAccepted = lastAcceptedBySender[senderFP],
-           now.timeIntervalSince(lastAccepted) < Self.perSenderRateLimitSeconds {
+        let now: Date
+        switch admitSender(of: envelope, from: peer, waiting: pendingRecipeShares.count) {
+        case .accepted(let date):
+            now = date
+        case .rateLimited:
             recordDiagnostic("Rate-limited recipe share from \(senderName).")
             return
-        }
-        guard pendingRecipeShares.count < Self.maxPendingShares else {
+        case .queueFull:
             recordDiagnostic("Dropped recipe share from \(senderName): queue full.")
             return
         }
-        // R3: prune before inserting — entries older than the rate-limit window gate nothing, so
-        // without this the map grows one entry per distinct sender for the manager's lifetime.
-        lastAcceptedBySender = lastAcceptedBySender.filter {
-            now.timeIntervalSince($0.value) < Self.perSenderRateLimitSeconds
-        }
-        lastAcceptedBySender[senderFP] = now
-
         let pending = PendingProximityRecipeShare(
             senderDisplayName: senderName,
             senderFingerprint: peer?.fingerprint,
@@ -437,9 +483,54 @@ public final class ProximityRecipeShareManager: ProximityPayloadHandling {
         recordDiagnostic("Received recipe share from \(senderName).")
     }
 
+    /// What ``admitSender(of:from:waiting:)`` answered.
+    enum SenderAdmission: Equatable {
+        /// Take the share, accepted at this moment.
+        case accepted(Date)
+        /// The sender's last share was under ``perSenderRateLimitSeconds`` ago.
+        case rateLimited
+        /// ``maxPendingShares`` already wait.
+        case queueFull
+    }
+
+    /// The two rules both lanes hold a sender to, the rate limit and the queue cap; an accepted share
+    /// starts the sender's next wait.
+    ///
+    /// - Parameters:
+    ///   - envelope: The verified envelope.
+    ///   - peer: The sender's verified identity, when there is one.
+    ///   - waiting: How many shares the lane already holds for review.
+    func admitSender(
+        of envelope: ProximityIdentityEnvelope, from peer: ProximityCoordinator.PeerIdentity?, waiting: Int
+    ) -> SenderAdmission {
+        // DELIBERATELY RAW: this is the per-sender RATE-LIMIT key, never rendered. Sanitizing it
+        // would collapse distinct unfingerprinted senders — names differing only by a zero-width
+        // character — into one bucket, which is the opposite of what the limiter is for.
+        let senderFP = peer?.fingerprint ?? envelope.senderDisplayName
+        let now = Date()
+        if let lastAccepted = lastAcceptedBySender[senderFP],
+           now.timeIntervalSince(lastAccepted) < Self.perSenderRateLimitSeconds {
+            return .rateLimited
+        }
+        guard waiting < Self.maxPendingShares else { return .queueFull }
+        // R3: prune before inserting — entries older than the rate-limit window gate nothing, so
+        // without this the map grows one entry per distinct sender for the manager's lifetime.
+        lastAcceptedBySender = lastAcceptedBySender.filter {
+            now.timeIntervalSince($0.value) < Self.perSenderRateLimitSeconds
+        }
+        lastAcceptedBySender[senderFP] = now
+        return .accepted(now)
+    }
+
+    /// Adds an admitted workout to the queue, in place of the same payload already waiting.
+    func queue(_ share: PendingProximityWorkoutShare) {
+        pendingWorkoutShares.removeAll { $0.id == share.id }
+        pendingWorkoutShares.insert(share, at: 0)
+    }
+
     /// Appends one line to the capped diagnostics list: a rendered pair-session event, or one of the
     /// receive handler's own lines.
-    private func recordDiagnostic(_ message: String) {
+    func recordDiagnostic(_ message: String) {
         diagnosticEvents = ProximityRecipeShareDiagnostics.appending(
             ProximityRecipeShareDiagnosticEvent(message: message),
             to: diagnosticEvents

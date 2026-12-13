@@ -5679,7 +5679,7 @@ struct LocalizationBoundaryTests {
         HarvestedKey(catalog: "App/Fernlet/Localizable.xcstrings",
                      key: "weekly.sets.spoken.whole",
                      source: "the Weekly totals screen's spoken set count"),
-        // The Messages extension's four counts. All are hand-authored: the recipe subtitle is
+        // The Messages extension's five counts. All are hand-authored: the recipe subtitle is
         // three INDEPENDENT plurals ("4 servings · 9 ingredients · 6 steps"), which is why they are
         // three keys joined by punctuation rather than one key with three `%lld` slots — a single
         // key offers a translator one plural rule for three different nouns.
@@ -5695,6 +5695,9 @@ struct LocalizationBoundaryTests {
         HarvestedKey(catalog: "App/FernletMessagesExtension/Localizable.xcstrings",
                      key: "messages.workout.sessionCount",
                      source: "the session count on a shared workout plan"),
+        HarvestedKey(catalog: "App/FernletMessagesExtension/Localizable.xcstrings",
+                     key: "messages.workout.exerciseCount",
+                     source: "the exercise count on a shared workout (2026-12-12)"),
         // The recipe card's counts are listed ONCE, above, in the extension's catalog, although the
         // app compiles `FernletMessagesCardCopy` too (2026-09-30, "Send in Messages"): the app reads
         // that copy from the embedded extension's catalog (`FernletMessagesCardCopy.catalog`, fix

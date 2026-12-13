@@ -120,10 +120,9 @@ struct FernletMessagesSprite: Sendable {
 /// Builds the `MSMessage` a Fernlet recipe or workout card travels as: the envelope's serverless
 /// `data:` URL, a template layout, and the summary Messages reads aloud.
 ///
-/// The recipe card is whole here (``recipeMessage(for:)``); the workout card's layout stays in the
-/// iMessage app, which is the only place that sends one, and reaches this type for the shared
-/// ``message(for:layout:)`` and ``placeholderImage(sprite:tag:)``. Main-actor isolated in both
-/// targets (their default isolation), like the UIKit drawing it does.
+/// Both cards are whole here, because both are sent from both places: ``recipeMessage(for:)``, and since
+/// 2026-12-12 ``workoutMessage(for:scheduledStartDayKey:)``, which Move's share sheet sends too.
+/// Main-actor isolated in both targets (their default isolation), like the UIKit drawing it does.
 enum FernletMessagesCard {
 
     /// The recipe card for `packet`, ready to insert into a conversation or hand to a composer.
@@ -134,6 +133,17 @@ enum FernletMessagesCard {
     static func recipeMessage(for packet: RecipeExchangePacket) throws -> MSMessage {
         let envelope = try ExchangeMessageEnvelope(recipe: packet)
         return try message(for: envelope, layout: recipeLayout(for: envelope.card, includesNotes: packet.includesNotes))
+    }
+
+    /// The workout card for `packet`. A planned workout passes its day, which the card suggests and shows;
+    /// a finished one passes nil, so its card holds no day at all.
+    ///
+    /// - Throws: as ``recipeMessage(for:)``.
+    static func workoutMessage(
+        for packet: WorkoutPlanExchangePacket, scheduledStartDayKey: String?
+    ) throws -> MSMessage {
+        let envelope = try ExchangeMessageEnvelope(workoutPlan: packet, scheduledStartDayKey: scheduledStartDayKey)
+        return try message(for: envelope, layout: workoutLayout(for: envelope.card, packet: packet))
     }
 
     /// Wraps `envelope` in a message with `layout`. The URL is the envelope's own
@@ -165,6 +175,37 @@ enum FernletMessagesCard {
             : FernletMessagesCardCopy.cardRecipe
         layout.trailingSubcaption = FernletMessagesCardCopy.cardOpensInFernlet
         return layout
+    }
+
+    /// The workout card's face: the drawn artwork, the workout's name, ``workoutSubcaption(for:packet:)``
+    /// and the "Opens in Fernlet on iPhone" line.
+    static func workoutLayout(for card: ExchangeCardMetadata, packet: WorkoutPlanExchangePacket) -> MSMessageTemplateLayout {
+        let layout = MSMessageTemplateLayout()
+        layout.image = placeholderImage(sprite: .dumbbell, tag: FernletMessagesCardCopy.workoutTag)
+        layout.caption = card.title
+        layout.subcaption = workoutSubcaption(for: card, packet: packet)
+        layout.trailingCaption = card.senderLabel ?? FernletMessagesCardCopy.cardPlan
+        layout.trailingSubcaption = FernletMessagesCardCopy.cardOpensInFernlet
+        return layout
+    }
+
+    /// A planned workout reads "2026-10-18 · 1 workout", with "Notes included" when its notes travel
+    /// (never the notes themselves); a finished one, which has no day, reads ``workoutContents(of:card:)``.
+    static func workoutSubcaption(for card: ExchangeCardMetadata, packet: WorkoutPlanExchangePacket) -> String {
+        let summary = card.scheduledStartDayKey.map { "\($0) · \(FernletMessagesCardCopy.workoutCount(card.workoutCount ?? 0))" }
+            ?? workoutContents(of: packet, card: card)
+        return packet.includesNotes ? FernletMessagesCardCopy.workoutSubtitleWithNotes(summary: summary) : summary
+    }
+
+    /// "5 exercises", or "5 exercises · Weights included" when the sender's weights travel. A trainer's
+    /// plan, which is not one workout's lines, counts its workouts.
+    static func workoutContents(of packet: WorkoutPlanExchangePacket, card: ExchangeCardMetadata) -> String {
+        guard let shared = packet.sharedWorkout else {
+            return FernletMessagesCardCopy.workoutCount(card.workoutCount ?? 0)
+        }
+        // A line an older build sent that was only a weight is blank here, and is no exercise.
+        let count = FernletMessagesCardCopy.exerciseCount(shared.lines.filter { !$0.isEmpty }.count)
+        return packet.includesWeights ? FernletMessagesCardCopy.workoutSubtitleWithWeights(summary: count) : count
     }
 
     /// "4 servings · 9 ingredients · 6 steps": three separately plural-ruled counts joined by

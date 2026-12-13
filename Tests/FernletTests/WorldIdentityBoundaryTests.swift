@@ -29,6 +29,8 @@ struct WorldIdentityBoundaryTests {
     /// Fernlet's shipping identity strings.
     static let appGroup = "group.MBO.Fernlet"
     static let iCloudContainer = "iCloud.MBO.Fernlet"
+    /// The households' own container (2026-12-11), in the container list only: no documents live in it.
+    static let householdContainer = "iCloud.MBO.Fernlet.Household"
     static let urlScheme = "fernlet"
     static let displayName = "Fernlet"
 
@@ -92,7 +94,8 @@ struct WorldIdentityBoundaryTests {
             #expect(!Self.containsWorldIdentity(try RepoRoot.source(path)), "\(path) names step 0's World identity")
         }
         let app = try Self.plist(Self.entitlementsPaths[0])
-        #expect(app["com.apple.developer.icloud-container-identifiers"] as? [String] == [Self.iCloudContainer])
+        #expect(app["com.apple.developer.icloud-container-identifiers"] as? [String]
+                == [Self.iCloudContainer, Self.householdContainer])
         #expect(app["com.apple.developer.ubiquity-container-identifiers"] as? [String] == [Self.iCloudContainer])
         #expect(app["com.apple.developer.icloud-container-environment"] == nil,
                 "the CloudKit environment is the signing's: TestFlight and the App Store use Production, an Xcode run Development")

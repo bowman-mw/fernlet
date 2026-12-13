@@ -10,6 +10,9 @@ import SwiftUI
 /// Each list is already gated the way the screen gates it: empty while its half is hidden, so a page can only
 /// draw what its conditions (``CycleBookConditions``) allow.
 struct CycleBookPageContent {
+    /// The book's name in the header row: "Cycle", or "Intimacy" when only that half shows
+    /// (``PrivateHubSection/title(visibility:)``).
+    let bookTitle: String
     /// The month this page is.
     let month: CycleBookMonth
     /// The page's title: the phase name or one of the two neutral lines on this month, the month's name on a
@@ -52,7 +55,7 @@ struct CycleBookActions {
 
 /// One month's page of the Cycle book (owner, 2026-12-02), on the book's paper with no card round a section.
 ///
-/// Top to bottom: the header row ("CYCLE", the month and year); the title, with the forecast under it on this
+/// Top to bottom: the header row ("CYCLE" or "INTIMACY", the month and year); the title, with the forecast under it on this
 /// month; the earlier-notes note; the month grid and its legend; the "log 3 cycles" line; the one-time
 /// "Period-aware care" note; "How your phases tend to go"; "Recent events" (or, on a past month, "Logged in
 /// November"); the two average lines; the privacy line. The Log control is pinned at the foot. Which of these
@@ -72,7 +75,7 @@ struct CycleBookPage<Log: View>: View {
     }
 
     var body: some View {
-        PrivateBookPage(title: Text("Cycle"), detail: Text(verbatim: content.month.title)) {
+        PrivateBookPage(title: Text(verbatim: content.bookTitle), detail: Text(verbatim: content.month.title)) {
             lead
             if shows(.earlierNotes) { earlierNotes }
             CycleBookMonthGrid(model: content.grid, onDayTapped: actions.openDay)

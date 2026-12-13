@@ -36,12 +36,15 @@ enum PrivateHubSection: String, CaseIterable, Hashable, Identifiable {
         }
     }
 
-    /// The page's name for the World plate's Back on a page pushed from it (`b2-journal-day`:
-    /// "‹ Journal"), resolved from the catalog: the raw value is a token.
-    var plateBackTitle: String {
+    /// The page's name on its tab and on the World plate's Back on a page pushed from it
+    /// (`b2-journal-day`: "‹ Journal"), resolved from the catalog: the raw value is a token.
+    ///
+    /// The merged period + intimacy page is "Cycle" while the period half shows and "Intimacy" when only
+    /// the intimacy half does (owner, 2026-12-12), so a person who tracks no cycle never reads the word.
+    func title(visibility: SensitiveSurfaceVisibility) -> String {
         switch self {
         case .journal: String(localized: "Journal")
-        case .cycle: String(localized: "Cycle")
+        case .cycle: visibility.period || !visibility.intimacy ? String(localized: "Cycle") : String(localized: "Intimacy")
         case .worryBox: String(localized: "Worry box")
         case .places: AddressedCopy.plain(WorldPlacesCopy.tab)
         }
@@ -138,7 +141,7 @@ struct PrivateHubView: View {
                 HubSectionPicker(
                     sections: Array(visibleSections),
                     selection: $section
-                ) { $0.plateBackTitle }
+                ) { $0.title(visibility: store.sensitiveSurfaceVisibility) }
             }
             Group {
                 if isActive {
@@ -194,7 +197,9 @@ struct PrivateHubView: View {
             bookSettles &+= 1
         }
         // World: a day page's Back names the tab it came from ("‹ Journal", "‹ Cycle"), not the panel.
-        .task(id: section) { plateNavigation?.rootTitle = section.plateBackTitle }
+        .task(id: section.title(visibility: store.sensitiveSurfaceVisibility)) {
+            plateNavigation?.rootTitle = section.title(visibility: store.sensitiveSurfaceVisibility)
+        }
         // Locked, the book under the gate lies open and still on the section picked, and every book is
         // back on its opening page: the pages remembered are forgotten.
         .onChange(of: lockOverlayUp) { _, isUp in

@@ -12,14 +12,20 @@
 //  included" too, as the recipe card's trailing caption already did — the date and the count, then the
 //  flag, and still never the note text.
 //
+//  2026-12-12: the card's layout moved to the builder the app shares (`FernletMessagesCard`), so its
+//  subcaption is checked by building it here; the composer's row says the day in words and counts the
+//  exercises, and its preview line says what stays behind instead of repeating the row.
+//
 
 import Foundation
+import Messages
 import Testing
 import FernletDomainModel
 import FernletExchange
+@testable import Fernlet
 
 /// Pins when a workout card counts as carrying notes, that the card's metadata never holds the note
-/// text, and that the iMessage app's composer and its sent card's subcaption both say "Notes included".
+/// text, and that the iMessage app's composer row and the sent card's subcaption both say "Notes included".
 struct MessagesWorkoutNotesTests {
 
     private static let sentinel = "knee still sore, go easy on lunges"
@@ -57,24 +63,30 @@ struct MessagesWorkoutNotesTests {
         #expect(entry.card.scheduledStartDayKey == "2026-10-18")
     }
 
-    /// The composer's workout row and preview, and the sent card's subcaption, all read the notes-aware
-    /// line (the card face since World Review Batch 4, `b4-msg-bubbles`). A source pin: the view
-    /// controller lives in the iMessage app, which this bundle does not link, and swapping any of the
-    /// calls compiles clean.
-    @Test func theComposerAndTheCardFaceSayNotesIncluded() throws {
+    /// The sent card's subcaption is the date and the count, plus "Notes included" when the workout's
+    /// notes travel (World Review Batch 4, `b4-msg-bubbles`), never the note text.
+    @MainActor @Test func theCardFaceSaysNotesIncluded() throws {
+        let base = "2026-10-18 · \(FernletMessagesCardCopy.workoutCount(1))"
+        let noted = try Self.entry(notes: Self.sentinel, exercises: "Squat 3x8")
+        #expect(FernletMessagesCard.workoutLayout(for: noted.card, packet: noted.packet).subcaption
+                == FernletMessagesCardCopy.workoutSubtitleWithNotes(summary: base))
+        let plain = try Self.entry(notes: "", exercises: "Squat 3x8")
+        #expect(FernletMessagesCard.workoutLayout(for: plain.card, packet: plain.packet).subcaption == base)
+    }
+
+    /// The composer's workout row says when notes travel. A source pin: the view controller lives in the
+    /// iMessage app, which this bundle does not link, and swapping any of the calls compiles clean.
+    @Test func theComposersRowSaysNotesIncluded() throws {
         let source = try RepoRoot.source("App/FernletMessagesExtension/FernletMessagesViewController.swift")
         #expect(source.contains("subtitle: workoutComposerSummary(for: entry)"),
                 "the workout row no longer says when notes travel with the card")
-        #expect(source.contains("return workoutComposerSummary(for: entry)"),
-                "the workout preview no longer says when notes travel with the card")
-        #expect(source.contains("guard entry.packet.includesNotes else { return summary }"))
-        #expect(source.contains("layout.subcaption = workoutComposerSummary(for: entry)"),
-                "the sent card's subcaption no longer says when notes travel with it (b4-msg-bubbles)")
-        #expect(!source.contains("layout.subcaption = workoutSummary(for: entry)"),
-                "the card face went back to the date and the count alone")
-        #expect(source.contains("\"\\(entry.dayKey) · \\(FernletMessagesCopy.workoutCount(entry.packet.plan.sessionCount))\""),
-                "the line's base is the date and the count, never the notes")
-        let copy = try RepoRoot.source("App/FernletMessagesExtension/FernletMessagesCopy.swift")
+        let summary = try MessagesExtensionBoundaryTests.body(of: "workoutComposerSummary", in: source)
+        #expect(summary.contains("guard entry.packet.includesNotes else { return summary }"))
+        #expect(summary.contains("return FernletMessagesCardCopy.workoutSubtitleWithNotes(summary: summary)"))
+        #expect(summary.contains("FernletMessagesCard.workoutContents(of: entry.packet, card: entry.card)"),
+                "the line's base is the day and what is inside, never the notes")
+        #expect(!summary.contains(".notes"))
+        let copy = try RepoRoot.source("App/FernletMessagesExtension/FernletMessagesCardCopy.swift")
         #expect(copy.contains("\"messages.workout.subtitleWithNotes\""))
     }
 }

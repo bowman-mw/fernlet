@@ -212,7 +212,9 @@ struct SealedPayloadFramingTests {
             // Road trips (World-RoadTrip-Spec PR 2, 2026-11-10): the one body every kind rides in.
             ("roadTrip", RoadTripPayload.join(RoadTripJoinPayload(tripID: UUID(), joins: true))),
             // Households (household step 2c): the one body every joining kind rides in.
-            ("householdJoin", HouseholdJoinPayload.answer(.notYet, id: UUID()))
+            ("householdJoin", HouseholdJoinPayload.answer(.notYet, id: UUID())),
+            // Workout shares (2026-12-12).
+            ("workoutShare", ProximityWorkoutSharePayload(packetData: Data([1, 2, 3])))
         ]
     }
 

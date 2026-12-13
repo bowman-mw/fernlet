@@ -1114,6 +1114,21 @@ struct ProximityRecipeShareCapTests {
         #expect(manager.lastShareOutcome == nil)
     }
 
+    /// Delete-all drops the recipes waiting for review: none may come up on a wiped phone.
+    @Test func deleteAllDropsTheRecipesWaitingForReview() throws {
+        let host = RecipeCapTestHost()
+        let manager = ProximityRecipeShareManager(
+            store: host,
+            makeSession: { FakeRecipeShareRadioSession() },
+            identity: IdentityService(keychainService: "test.recipe.pending.\(UUID().uuidString)"))
+        deliverShare(makePayload(), senderDisplayName: "Maya", to: manager)
+        #expect(manager.pendingRecipeShares.count == 1)
+
+        try manager.wipeIdentityForDeleteAll()
+
+        #expect(manager.pendingRecipeShares.isEmpty, "a friend's recipe outlived Delete Everything")
+    }
+
     // MARK: - Observation
 
     /// The four observables the share sheet reads (the recipient rows, the status line, the outcome and
