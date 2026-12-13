@@ -140,69 +140,6 @@ public struct BarcodeLookupPayload: AIContextPayload {
     }
 }
 
-// MARK: - Day summary payload
-
-/// Fields allowed for day-summary generation.
-///
-/// Built by the app's `LaunchPreparationService` for the ambient day-summary task — names and labels
-/// only. Forbidden: journal text, period data, TierTwo memories, symptom flags, narratives.
-///
-/// The two name lists are EXTERNALLY AUTHORED — a recipe name can come from a scraped web page or a
-/// peer's mesh share, a workout name from a pasted coach plan — and they are interpolated into a
-/// free-text prompt. Sanitizing in `init` rather than at the call site makes that unbypassable: a
-/// name can no longer carry a line break and forge a prompt section, nor run unbounded.
-public struct DaySummaryPayload: AIContextPayload {
-    /// Frozen English token — **DO NOT LOCALIZE**. Audit-log key and `MemoryAgent` gate input;
-    /// never rendered. See ``AIContextPayload/payloadKind``.
-    public let payloadKind = "day-summary"
-    public let mealNames: [String]
-    public let workoutNames: [String]
-    public let sleepQualityLabel: String?
-    public let sleepHours: Double?
-    /// Tag label only (e.g. "Good", "Hard") — never the journal entry text.
-    public let journalTagLabel: String?
-    /// The language the reply is written in and, for a gendered language, the person's term of
-    /// address (``AIPromptLanguage``). English by default, which adds nothing to the prompt or the
-    /// audit row.
-    public let promptLanguage: AIPromptLanguage
-
-    public var includedFieldNames: [String] {
-        ["mealNames", "workoutNames", "sleepQualityLabel", "sleepHours", "journalTagLabel"]
-            + promptLanguage.includedFieldNames
-    }
-
-
-    public init(
-        mealNames: [String],
-        workoutNames: [String],
-        sleepQualityLabel: String?,
-        sleepHours: Double?,
-        journalTagLabel: String?,
-        promptLanguage: AIPromptLanguage = .english
-    ) {
-        // Sleep/journal labels are app-generated enum labels and stay verbatim; only these two
-        // lists carry externally authored text.
-        //
-        // Those two labels are the double-duty risk in this type: `sleepQualityLabel` and
-        // `journalTagLabel` are today the same strings the UI shows ("Good", "Hard"), and they are
-        // interpolated straight into a free-text prompt. If the display side of those enums is ever
-        // localized, the caller must pass the enum's rawValue here instead — the prompt vocabulary
-        // has to stay one stable language, or the model's grounding shifts per device locale with
-        // no error and no test failure. Callers live in the app target, so this file cannot enforce
-        // it; the invariant is "whatever reaches these two parameters is a token, not UI copy".
-        self.mealNames = mealNames.map {
-            ItemNameModeration.sanitizedName($0, maxLength: AIPromptTextLimits.maxNameCharacters)
-        }
-        self.workoutNames = workoutNames.map {
-            ItemNameModeration.sanitizedName($0, maxLength: AIPromptTextLimits.maxNameCharacters)
-        }
-        self.sleepQualityLabel = sleepQualityLabel
-        self.sleepHours = sleepHours
-        self.journalTagLabel = journalTagLabel
-        self.promptLanguage = promptLanguage
-    }
-}
-
 // MARK: - Companion thought payload
 
 /// A single derived-signal item — name and trend value only; no raw health samples.

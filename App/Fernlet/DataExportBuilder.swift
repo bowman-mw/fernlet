@@ -95,12 +95,15 @@ struct FernletDataExport: Codable {
         /// the `recipes` array (§4.3). Dangling ids (recipe since deleted) are dropped.
         var plannedMeals: [String]?
 
-        /// The day's wellbeing result: score (rounded to two places), companion state, and summary.
+        /// The day's wellbeing result: score (rounded to two places) and companion state.
         ///
         /// Present only when a `DailyHealthScore` exists for the day.
         struct Wellbeing: Codable {
             var score: Double
             var state: String
+            /// Left out of every export since 2026-12-12. It carried the AI day summary, which is gone; the
+            /// day review's plain line is not exported, because the day's own sections already hold its
+            /// facts. The key stays declared so a file exported before then still decodes.
             var summary: String?
         }
         /// The day's hydration: bottles drunk against the target in effect at export time.
@@ -317,13 +320,13 @@ extension FernletStore {
         // Each meal's licence attribution resolves through the foods it was logged from (tracker §2.6).
         let foodSourceByID = Dictionary(foodItems.map { ($0.id, $0.source) }, uniquingKeysWith: { first, _ in first })
 
-        // What a decoy may show, and no more: its own entries, no summaries, no memories.
+        // What a decoy may show, and no more: its own entries, no memories.
         return visibleDays().values
             .filter { $0.hasLoggedContent }
             .sorted { $0.date > $1.date }   // newest first
             .map { day in
                 let score = scoresByDay[day.date]
-                return Self.projectDay(day, score: score, summary: score.flatMap(visibleDaySummary), target: settings.hydrationTarget,
+                return Self.projectDay(day, score: score, target: settings.hydrationTarget,
                                 recipeNameByID: recipeNameByID, foodSourceByID: foodSourceByID)
             }
     }
@@ -533,7 +536,7 @@ extension FernletStore {
     // MARK: - Projection helpers (static, pure)
 
     private static func projectDay(
-        _ day: FernletDay, score: DailyHealthScore?, summary: String?, target: Int, recipeNameByID: [UUID: String] = [:],
+        _ day: FernletDay, score: DailyHealthScore?, target: Int, recipeNameByID: [UUID: String] = [:],
         foodSourceByID: [UUID: FoodItemSource] = [:]
     ) -> FernletDataExport.DayExport {
         let meals = day.meals.map { m in
@@ -572,8 +575,7 @@ extension FernletStore {
             day: day.date,
             wellbeing: score.map {
                 .init(score: (($0.score * 100).rounded() / 100),
-                      state: $0.companionState.rawValue,
-                      summary: summary)
+                      state: $0.companionState.rawValue)
             },
             meals: meals.isEmpty ? nil : meals,
             workouts: workouts.isEmpty ? nil : workouts,

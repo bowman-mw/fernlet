@@ -467,9 +467,10 @@ public nonisolated struct DailyHealthScore: Identifiable, Codable, Equatable {
     /// the blob's `dailyScores` bricks the whole store into read-only recovery). Recomputing the
     /// score on this device constructs a fresh record, which naturally drops the token.
     public var unknownCompanionStateToken: String? = nil
-    /// The on-device AI summary of the day, kept on THIS device only (owner decision 2026-10-15):
-    /// `FernletSnapshot.storedDailyScores` strips it from every persisted copy, and the device-local
-    /// day-summary store gives it back. Another device writes its own.
+    /// Retired (2026-12-12): the AI summary of the day. The app writes none; the day review's line is
+    /// plain text worked out when shown. The key stays so a row an older build saved still decodes;
+    /// `DiaryStore` clears it from every row it installs, and `FernletSnapshot.storedDailyScores` from
+    /// every persisted copy. Do not reuse the name for anything else.
     public var daySummaryText: String?
     public var computedAt: Date
     /// Per-component sub-scores (journal/meal/workout/sleep/hydration/hygiene) that produced `score`,

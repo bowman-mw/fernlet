@@ -8,7 +8,7 @@ import FernletScoring
 
 /// Localization plan §5.1, Phase 3 for Spanish: the on-device model is told which language to work in.
 ///
-/// Two prompt families, two different lines. A PROSE prompt (day summary, companion thought, journal
+/// Two prompt families, two different lines. A PROSE prompt (companion thought, journal
 /// memory line) answers in the app's language, in the glossary's register, with the person's
 /// grammatical gender; a CATALOG prompt (dish decomposition, candidate selection, ingredient
 /// substitution, the workout adjuster) reads the person's language but keeps every field code
@@ -85,8 +85,6 @@ struct AIPromptLanguageTests {
     }
 
     @Test func englishPromptsAreByteIdentical() {
-        #expect(LaunchPreparationService.daySummaryInstructions(for: Self.daySummary(.english))
-                == "You write brief warm wellness day summaries for a companion app called Fernlet. Under 50 words. No advice. No lists. Warm observation only.")
         #expect(CompanionThoughtPrompt.instructions(for: Self.thought(.english)) == """
             You are Sprout, a small kind creature who keeps someone company in an app. You say one thing to them, out loud.
             One sentence, under 20 words, plain everyday words, speaking to them as "you".
@@ -139,8 +137,6 @@ struct AIPromptLanguageTests {
     }
 
     @Test func englishPayloadsKeepTheirAuditFields() {
-        #expect(Self.daySummary(.english).includedFieldNames
-                == ["mealNames", "workoutNames", "sleepQualityLabel", "sleepHours", "journalTagLabel"])
         #expect(Self.thought(.english).includedFieldNames == ["companionName", "signalSummaries", "journalTagLabel"])
         #expect(JournalSummaryPayload(entryText: "x").includedFieldNames == ["entryText"])
         #expect(MealDecompositionPayload(mealDescription: "x", fallbackMealType: nil).includedFieldNames
@@ -171,7 +167,6 @@ struct AIPromptLanguageTests {
     @Test func everyProsePromptCarriesTheReplyLineAfterItsEnglishInstructions() throws {
         let line = try #require(Self.spanishFeminine.replyInstruction)
         let prompts = [
-            LaunchPreparationService.daySummaryInstructions(for: Self.daySummary(Self.spanishFeminine)),
             CompanionThoughtPrompt.instructions(for: Self.thought(Self.spanishFeminine)),
             FoundationJournalSummaryModel.instructions(
                 for: JournalSummaryPayload(entryText: "Hoy caminé", promptLanguage: Self.spanishFeminine))
@@ -192,7 +187,6 @@ struct AIPromptLanguageTests {
     }
 
     @Test func aSpanishProsePayloadDeclaresWhatItAdds() {
-        #expect(Self.daySummary(Self.spanishFeminine).includedFieldNames.suffix(2) == ["promptLanguage", "termOfAddress"])
         #expect(Self.thought(Self.spanishMasculine).includedFieldNames.suffix(2) == ["promptLanguage", "termOfAddress"])
         #expect(JournalSummaryPayload(entryText: "x", promptLanguage: Self.spanishFeminine).includedFieldNames
                 == ["entryText", "promptLanguage", "termOfAddress"])
@@ -235,13 +229,6 @@ struct AIPromptLanguageTests {
     }
 
     // MARK: - Fixtures
-
-    private static func daySummary(_ language: AIPromptLanguage) -> DaySummaryPayload {
-        DaySummaryPayload(
-            mealNames: ["Avena"], workoutNames: [], sleepQualityLabel: "good", sleepHours: 7,
-            journalTagLabel: nil, promptLanguage: language
-        )
-    }
 
     private static func thought(_ language: AIPromptLanguage) -> CompanionThoughtPayload {
         CompanionThoughtPayload(

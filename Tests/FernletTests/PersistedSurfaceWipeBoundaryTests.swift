@@ -222,7 +222,7 @@ struct PersistedSurfaceWipeBoundaryTests {
         "unresolved:WorldPlateVoice.enabledKey@App/Fernlet/CompanionFeelingsSettingsCard.swift": .cleared(token: "WorldPlateVoice.clearAll"),
         "fernlet.worldPlate.spokenToday": .cleared(token: "WorldPlateVoice.clearAll"),
         // The three former open gaps (G3, 2026-11-13): traces of use the wipe now reaches.
-        "fernlet.daySummary.lastRunKey": .cleared(token: "LaunchPreparationService.clearDaySummaryRunMarker"),
+        "fernlet.daySummary.lastRunKey": .cleared(token: "LaunchPreparationService.clearDayScoreRunMarker"),
         "pastDayJournalScrubVersion": .cleared(token: "pastDayJournalScrubDefaults.removeObject"),
         "pastDayJournalScrubAttempts": .cleared(token: "pastDayJournalScrubDefaults.removeObject"),
         // The World map's device-only settings (World build, 2026-10-23).
@@ -633,7 +633,7 @@ struct PersistedSurfaceWipeBoundaryTests {
         ),
 
         // ── Open gaps: not cleared, and nobody decided they should survive ──────────────────────
-        // None since 2026-11-13 (G3): the day-summary backfill's day key and the past-day journal
+        // None since 2026-11-13 (G3): the past-day scores' day key and the past-day journal
         // scrub's latch and counter, the three found on 2026-08-20, are cleared rows above now.
         // `FernletMessages.lastRecipeID` (the iMessage composer's last-picked recipe) left this
         // table on 2026-09-23 by leaving the tree: it lived in the extension's OWN defaults domain,

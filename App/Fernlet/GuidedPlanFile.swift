@@ -11,8 +11,8 @@ import FernletFoundation
 //
 // WHERE, AND WHY NOT BEHIND THE APP LOCK. Two precedents hold comparable device-local workout state:
 // the guided run (`GuidedWorkoutRunState.json`: the app group, protected until first unlock, because
-// the Lock Screen buttons must drive it) and the device-only caches (`FileDeviceDaySummaryStore`,
-// `FileDeviceHealthResidueStore`: Application Support, never in a backup, complete file protection).
+// the Lock Screen buttons must drive it) and the device-only cache (`FileDeviceHealthResidueStore`:
+// Application Support, never in a backup, complete file protection).
 // The plan takes the stricter one: its own folder in Application Support (not the app group, so no
 // extension can read it), excluded from backups, and written with complete file protection, so it is
 // encrypted whenever the phone is locked. It is NOT sealed under the app lock's content key. A plan

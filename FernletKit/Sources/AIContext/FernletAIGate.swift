@@ -51,8 +51,8 @@ public struct FernletAIGate: Sendable {
     /// - Parameters:
     ///   - tier: the minimum capability this task needs (§3.1).
     ///   - userInvoked: `true` for an explicit user tap (meal resolve, photo identify, workout
-    ///     adjust, recipe/product import); `false` for ambient/background work (day summaries,
-    ///     thought bubbles, memory work). In the `.sleepy` band ambient work falls back and
+    ///     adjust, recipe/product import); `false` for ambient/background work (the companion
+    ///     thought, memory work). In the `.sleepy` band ambient work falls back and
     ///     user-invoked work still runs.
     public func dispatch(tier: AICapabilityTier, userInvoked: Bool) -> AIDestination? {
         if case .destination(let destination) = resolveRoute(tier: tier, userInvoked: userInvoked) {

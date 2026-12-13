@@ -475,7 +475,7 @@ struct RicherSleepScoringTests {
         let store = makeTestStore()
         let past = "2026-11-18"
         store.setSleep(hours: 8, quality: .ok, note: "", date: past)
-        store.storeDaySummary("A quiet day.", for: past)
+        store.recordDayScore(for: past)
         let row = try #require(store.dailyScores.first { $0.dateKey == past })
         #expect(FernletScoring.formulaVersion == 3)
         #expect(row.formulaVersion == FernletScoring.formulaVersion)

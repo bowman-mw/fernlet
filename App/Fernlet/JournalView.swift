@@ -1077,48 +1077,6 @@ private extension FeelingTag {
         case .hard: "triangle.fill"
         }
     }
-
-    /// The day review's feeling phrase ("Feeling bright"), one whole phrase per case.
-    ///
-    /// It was `"Feeling \(label.lowercased())"`: an English word spliced around a localized one and
-    /// case-folded in code, which is wrong in every language that capitalizes nouns or agrees an
-    /// adjective with its subject. Switching on the case keeps a seventh feeling a compile error.
-    /// Quiet and Tired describe the user (*Te sentiste cansada*), so those two agree with `address`.
-    func dayBlurbPhrase(addressing address: TermOfAddress) -> String {
-        switch self {
-        case .bright: String(localized: "journal.day.blurb.feeling.bright", defaultValue: "Feeling bright",
-                             comment: "Day review line item: the day's journal feeling was Bright")
-        case .good: String(localized: "journal.day.blurb.feeling.good", defaultValue: "Feeling good",
-                           comment: "Day review line item: the day's journal feeling was Good")
-        case .neutral: String(localized: "journal.day.blurb.feeling.neutral", defaultValue: "Feeling neutral",
-                              comment: "Day review line item: the day's journal feeling was Neutral")
-        case .quiet: AddressedCopy.string(LocalizedStringResource("journal.day.blurb.feeling.quiet", defaultValue: "Feeling quiet",
-                                                                  comment: "Day review line item: the day's journal feeling was Quiet"),
-                                          addressing: address)
-        case .tired: AddressedCopy.string(LocalizedStringResource("journal.day.blurb.feeling.tired", defaultValue: "Feeling tired",
-                                                                  comment: "Day review line item: the day's journal feeling was Tired"),
-                                          addressing: address)
-        case .hard: String(localized: "journal.day.blurb.feeling.hard", defaultValue: "Feeling hard",
-                           comment: "Day review line item: the day's journal feeling was Hard (a hard day)")
-        }
-    }
-}
-
-private extension SleepQuality {
-    /// The day review's sleep phrase ("good sleep"), one whole phrase per case — the same fix as
-    /// ``FeelingTag/dayBlurbPhrase(addressing:)``: it was `"\(label.lowercased()) sleep"`.
-    var dayBlurbPhrase: String {
-        switch self {
-        case .poor: String(localized: "journal.day.blurb.sleep.poor", defaultValue: "poor sleep",
-                           comment: "Day review line item: the night's sleep was logged as Poor")
-        case .ok: String(localized: "journal.day.blurb.sleep.ok", defaultValue: "ok sleep",
-                         comment: "Day review line item: the night's sleep was logged as Ok")
-        case .good: String(localized: "journal.day.blurb.sleep.good", defaultValue: "good sleep",
-                           comment: "Day review line item: the night's sleep was logged as Good")
-        case .great: String(localized: "journal.day.blurb.sleep.great", defaultValue: "great sleep",
-                            comment: "Day review line item: the night's sleep was logged as Great")
-        }
-    }
 }
 
 // MARK: - Calendar Cell
@@ -1488,40 +1446,15 @@ struct DayDetailView: View {
         return Text("Your \(weekday)", comment: "Day review heading for a past day, e.g. 'Your Tuesday'. The argument is the weekday's name.")
     }
 
-    /// The review card's line: the on-device day summary when one exists, else a short list of
-    /// what the day holds.
-    ///
-    /// Each list item is a WHOLE phrase from the catalog — the feeling and sleep phrases per case,
-    /// the three counts plural-ruled in the catalog — and only the " · " separator joins them, the
-    /// shape the Messages recipe card's subtitle uses for independent counts. It used to splice
-    /// English plurals ("meal"/"meals") and lowercase a localized word in code, which no catalog
-    /// could translate.
+    /// The review card's line: plain sentences about what the day holds, worked out here each time
+    /// (``DayReviewLine``). No AI and nothing stored.
     private var reviewBlurb: String {
-        if let summary = store.visibleDaySummary(of: dailyHealthScore)?.trimmingCharacters(in: .whitespacesAndNewlines), summary.isEmpty == false {
-            return summary
-        }
-        var parts: [String] = []
-        if let tag = day.journals.last?.tag { parts.append(tag.dayBlurbPhrase(addressing: termOfAddress)) }
-        if day.meals.count > 0 {
-            parts.append(String(localized: "journal.day.blurb.meals", defaultValue: "\(day.meals.count) meals",
-                                comment: "Day review: how many meals were logged that day, e.g. '2 meals'. Plural-ruled in the catalog."))
-        }
-        if day.workouts.count > 0 {
-            parts.append(String(localized: "journal.day.blurb.workouts", defaultValue: "\(day.workouts.count) workouts",
-                                comment: "Day review: how many workouts were logged, e.g. 'a workout', '2 workouts'. Plural-ruled in the catalog; the English one-form reads 'a workout'."))
-        }
-        if let sleep = day.sleep { parts.append(sleep.quality.dayBlurbPhrase) }
-        if day.bottleCount > 0 { parts.append(Self.bottleCountText(day.bottleCount)) }
-        if parts.isEmpty {
-            return String(localized: "journal.day.blurb.empty",
-                          defaultValue: "Nothing logged yet. Tap \"Edit day\" to add missed details.",
-                          comment: "Day review line for a day with nothing logged. 'Edit day' is the button at the top right of the screen.")
-        }
-        return parts.joined(separator: " · ")
+        DayReviewLine.text(for: day, careTasksDone: store.personalCareProgress(for: day).completed,
+                           addressing: termOfAddress)
     }
 
-    /// "3 bottles" — the water count drawn in the review line and on the Water card, plural-ruled
-    /// in the catalog so English never reads "1 bottles" and a translator gets every form.
+    /// "3 bottles" — the water count drawn on the Water card, plural-ruled in the catalog so English
+    /// never reads "1 bottles" and a translator gets every form.
     static func bottleCountText(_ count: Int) -> String {
         String(localized: "journal.day.bottleCount", defaultValue: "\(count) bottles",
                comment: "How many bottles of water were logged that day, e.g. '3 bottles'. Plural-ruled in the catalog.")

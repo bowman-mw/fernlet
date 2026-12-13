@@ -293,7 +293,7 @@ nonisolated enum OpenFoodFactsResponseClassifier {
 /// serves as numeric strings are accepted; anything non-finite, negative, or larger than the whole
 /// reference quantity is dropped to `nil`.
 nonisolated enum OpenFoodFactsProductParser {
-    /// Longest product name kept (the same order as the day-summary payload's name cap).
+    /// Longest product name kept (the same order as the AI payloads' name cap).
     static let maxNameLength = 80
     /// Longest brand kept.
     static let maxBrandLength = 40

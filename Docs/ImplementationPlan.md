@@ -30,7 +30,7 @@ Legend: ✅ shipped · ⚠️ partial (residuals on the tracker) · ⏸ deferred
 | **M1** — Meal-tracking & food-search overhaul | ⚠️ | Core shipped (data-type classification, generic-first ranking, SQLite catalog). Residue: chain-restaurant importer, dynamic product-image discovery — see [Meal-Estimation-Overhaul-Plan.md](Meal-Estimation-Overhaul-Plan.md). |
 | **P3** — Memory, derived signals, trends | ⚠️ | Derived signals + trends shipped. Outstanding: editable Core Memory UI, natural-language forget/edit, derived-signal inspection. |
 | **P4a** — Food KB, recipes, micronutrients | ⚠️ | Backend shipped (`micronutrientTotals(for:)`); no recipe-builder UI binding yet. |
-| **P4** — Ambient, recipe, day-history features | ⚠️ | Mostly done. Day Detail, most ambient cards (the gentle-offer nudge among them, see Phase 16) and the overnight `daySummaryText` batch are built — the batch is `backfillDaySummaries` in `LaunchPreparationService`, on-device only. AI recipe paste-and-parse is built (2026-11-14). Forgotten-good-things prompts and seasonal rhythm are built (G8, 2026-11-15: `AmbientReminders.swift` and `AmbientReminderFinder.swift`, one "Gentle reminders" switch; the World-places and winter-sleep cards wait on data Home may read). |
+| **P4** — Ambient, recipe, day-history features | ⚠️ | Mostly done. Day Detail, most ambient cards (the gentle-offer nudge among them, see Phase 16) and the day review's line are built — the line is plain text written by `DayReviewLine`, which replaced the overnight AI `daySummaryText` batch (owner, 2026-12-12). AI recipe paste-and-parse is built (2026-11-14). Forgotten-good-things prompts and seasonal rhythm are built (G8, 2026-11-15: `AmbientReminders.swift` and `AmbientReminderFinder.swift`, one "Gentle reminders" switch; the World-places and winter-sleep cards wait on data Home may read). |
 | **1** — Baseline hygiene & file split | ✅ | |
 | **2** — Scoring v3 | ✅ | |
 | **3 / S3** — Privacy modules, AI boundary, sealed stores | ✅ | The `FernletKit` carve-up + compile-time S3 wall, CI-enforced (`Scripts/spm-wall-check.sh`). One optional carve item remains (AI-file inversions, [SPM-Module-Carveup-Plan.md](SPM-Module-Carveup-Plan.md) §14). |
@@ -411,7 +411,7 @@ Tasks:
   - Empty days show "Nothing logged this day." plus Log food and Log workout buttons.
     - Prototype status: complete.
 - Add overnight Foundation Models day summary batch: on first app open after midnight, generate `daySummaryText` (<50 words, Fernlet voice) for yesterday and any day in logged history missing a cached summary. Store on the `DailyHealthScore` record. Skip silently if Foundation Models is unavailable.
-  - Status (2026-11-12): **built** — `backfillDaySummaries` in `App/Fernlet/LaunchPreparationService.swift` runs once per calendar day, fills up to 10 missing days most-recent first, and leaves the slot empty when Foundation Models is unavailable. Since 2026-11-30 (PR #251) it runs in the background after launch, never holding up the launch screen, and every try counts toward the 10, failures included. Summaries stay on the device that wrote them (2026-10-15).
+  - Status (2026-12-12): **removed** — the owner chose plain text written by code (`DayReviewLine`, worked out when shown, nothing stored). Past days' scores, which the batch also saved, are still saved by `backfillDayScores`. Before that (2026-11-12): **built** — `backfillDaySummaries` in `App/Fernlet/LaunchPreparationService.swift` runs once per calendar day, fills up to 10 missing days most-recent first, and leaves the slot empty when Foundation Models is unavailable. Since 2026-11-30 (PR #251) it runs in the background after launch, never holding up the launch screen, and every try counts toward the 10, failures included. Summaries stay on the device that wrote them (2026-10-15).
 - Invalidate and re-queue a day's `daySummaryText` when new food or workout data is written for that date.
   - Prototype status: not complete.
 
@@ -961,8 +961,8 @@ code.
 
 - **AI features on the new ladder** (see
   [AI-Feature-Expansion-2026-07-23.md](AI-Feature-Expansion-2026-07-23.md)): two-tier journal
-  extraction (Phase 12), the coaching tone profile, and deep-tier workout and meal suggestions and
-  day summaries.
+  extraction (Phase 12), the coaching tone profile, and deep-tier workout and meal suggestions.
+  (Day summaries are plain text, not AI, since 2026-12-12.)
 - **Fernlet Coach**, a separate iPhone/iPad/Mac app, per
   [Plan-FernletCoach-ProximityKit-2026-10-01.md](Plan-FernletCoach-ProximityKit-2026-10-01.md).
   Workstream A (ProximityKit as its own package) is done. What remains:

@@ -34,22 +34,22 @@ struct FernletSnapshotRoundTripTests {
 
         // An in-memory HealthKit residue cache: `load`'s nil default is the PRODUCTION file, which this
         // hermetic round trip must neither read nor write. Empty, so the overlay adds nothing and the
-        // (raw, pre-strip) healthContext round-trips exactly. The day-summary store likewise: empty, so
-        // the first attach keeps the raw blob's summaries (the one-time legacy capture) and the score
-        // rows round-trip exactly too.
+        // (raw, pre-strip) healthContext round-trips exactly. The one
+        // thing that does not come back is the scores' old AI day summaries, retired 2026-12-12.
         let reloadedStore = try await FernletStore.load(
             date: date, repository: repository, savedRecipeRepository: savedRecipeRepository,
-            deviceHealthResidueStore: InMemoryDeviceHealthResidueStore(),
-            deviceDaySummaryStore: InMemoryDeviceDaySummaryStore()
+            deviceHealthResidueStore: InMemoryDeviceHealthResidueStore()
         )
-        assertStore(reloadedStore, equals: snapshot)
+        var expected = snapshot
+        for index in expected.dailyScores.indices { expected.dailyScores[index].daySummaryText = nil }
+        assertStore(reloadedStore, equals: expected)
         #expect(reloadedStore.savedRecipes.sorted(by: sortSavedRecipes) == savedRecipes.sorted(by: sortSavedRecipes))
     }
 
     /// The `SanitizedSnapshot.sanitizing` strip (the type-enforced storage boundary) must remove
     /// EVERY HealthKit-derived value — the whole health context, HealthKit's sleep hours, the scores'
     /// HealthKit contexts — and cycle-derived `periodPhase` before they can reach the blob, and since
-    /// 2026-10-15 the scores' day summaries too (they stay on the device that wrote them).
+    /// 2026-10-15 the scores' day summaries too (retired 2026-12-12).
     ///
     /// Until 2026-09-23 this cell pinned the opposite for the non-sensitive groups ("activity still
     /// round-trips"); the owner decided no HealthKit information is stored in iCloud, so the whole
