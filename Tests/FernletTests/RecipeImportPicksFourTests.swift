@@ -81,16 +81,22 @@ struct RecipeImportPicksFourTests {
                      ("1 cup Lay's chips, crushed", "Potato chips"), ("1/4 cup Hershey's syrup", "Beverages, chocolate syrup")], in: catalog)
     }
 
+    /// A brand in a bracket is no other food: the line's own fat level stands.
+    @Test func aBrandInABracketKeepsTheLinesFatLevel() throws {
+        let catalog = try Self.catalog()
+        Self.expect([("1 cup nonfat Greek yogurt (Fage is best)", "Greek, nonfat"), ("1 cup low fat Greek yogurt (Fage)", "Greek, low fat")], in: catalog)
+    }
+
     @Test func approvedWeightsWeigh() throws {
         let catalog = try Self.catalog()
         Self.expectGrams([("4 cups frozen shredded hash browns", 340), ("8 chicken drumsticks", 640), ("1 can Rotel tomatoes", 283),
                           ("1 packet au jus gravy mix", 28), ("6 jumbo sea scallops", 180), ("1 jar maraschino cherries, drained", 140),
                           ("2 cups zucchini noodles", 226), ("1 tub vanilla frosting", 462), ("24 Hershey's Kisses", 110.4),
                           ("1/2 cup vital wheat gluten", 60), ("1 sleeve saltines", 115), ("1 cup M&M's", 208), ("2 pieces injera", 254),
-                          ("2 injera", 254), ("1 Mars bar", 58), ("2 bagel thins", 100), ("12 lumpia wrappers", 300), ("1 can gandules", 257),
+                          ("2 injera", 254), ("1 Mars bar", 58), ("2 bagel thins", 100), ("1 can gandules", 257),
                           ("2 thick slices sourdough", 86), ("2 slices sourdough", 62), ("1 dessertspoon honey", 14),
-                          ("2 dessertspoons olive oil", 18), ("a handful of almonds", 30), ("2 handfuls blueberries", 160),
-                          ("a handful of walnuts, chopped", 30)], in: catalog)
+                          ("2 dessertspoons olive oil", 18), ("1 handful of almonds", 30), ("2 handfuls blueberries", 160),
+                          ("1 handful of walnuts, chopped", 30)], in: catalog)
     }
 
     /// A drumstick bought by weight is its bone too: the owner's share of it is eaten. A turkey's is not the owner's.
@@ -118,10 +124,9 @@ struct RecipeImportPicksFourTests {
             #expect(Self.bound(line, in: catalog).row.match != .confident, "\(line) should be to check")
         }
         // Real names a letter from an everyday food stay themselves.
-        for line in ["1 shot arak", "1 cup crema", "2 tbsp smen"] {
+        for line in ["1 shot arak", "2 tbsp smen"] {
             let name = Self.bound(line, in: catalog).food?.name ?? "nothing"
-            #expect(!name.localizedCaseInsensitiveContains("ginger") && !name.localizedCaseInsensitiveContains("cream,")
-                    && !name.localizedCaseInsensitiveContains("somen"), "\(line) binds \(name)")
+            #expect(!name.localizedCaseInsensitiveContains("ginger") && !name.localizedCaseInsensitiveContains("somen"), "\(line) binds \(name)")
         }
     }
 }

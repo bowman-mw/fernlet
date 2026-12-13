@@ -106,9 +106,10 @@ struct RecipeImportSeventhRoundTests {
 
     // MARK: - Near spellings
 
+    /// Maida, calvados, pisco, smen and arak were here until the owner picked their foods (2026-12-04).
     @Test func aNameTheCatalogLacksIsNoMisspelling() throws {
         let catalog = try Self.catalog()
-        for name in ["maida", "calvados", "pisco", "smen", "arak", "curacao", "panch", "brik", "cabrales", "pastirma", "lardo", "salam"] {
+        for name in ["curacao", "panch", "brik", "cabrales", "pastirma", "lardo", "salam"] {
             let food = Self.bound("100 g \(name)", in: catalog).food?.name
             #expect(food == nil, "\(name) binds \(food ?? "")")
         }
@@ -160,7 +161,7 @@ struct RecipeImportSeventhRoundTests {
         }
         Self.expectDoubt(["10 soft taco size flour tortillas", "4 brioche hamburger buns", "2 tbsp ghee", "1 jumbo egg", "3 very ripe large bananas", "1 scoop vegan vanilla protein"], in: catalog)
         #expect(Self.bound("6 Thai eggplants", in: catalog).grams == nil, "no globe eggplants")
-        #expect(Self.bound("1/2 cup freeze-dried strawberries", in: catalog).grams == nil, "no fresh ones")
+        #expect(Self.weighs(Self.bound("1/2 cup freeze-dried strawberries", in: catalog), 12.5), "the owner's 25 g a cup (2026-12-04), no fresh ones")
         #expect(Self.bound("1 scoop vegan vanilla protein", in: catalog).food != nil)
         #expect(Self.weighs(Self.bound("1 pint vanilla ice cream", in: catalog), 264), "the row's own half cup of ice cream, never cream's")
     }
@@ -177,8 +178,9 @@ struct RecipeImportSeventhRoundTests {
 
     @Test func crispyGarlicIsTheOwnersBrand() throws {
         let catalog = try Self.catalog()
-        let lines = ["2 tbsp crispy garlic", "2 tbsp fried garlic", "1/4 cup crispy fried garlic"]
-        for line in lines {
+        // The owner's 5 g a tablespoon of it (2026-12-04).
+        let weights = [("2 tbsp crispy garlic", 10.0), ("2 tbsp fried garlic", nil), ("1/4 cup crispy fried garlic", 20)]
+        for (line, _) in weights {
             #expect(Self.bound(line, in: catalog).food == nil, "\(line) without the on-demand file binds \(Self.bound(line, in: catalog).food?.name ?? "")")
         }
         for line in ["3 cloves garlic, fried until golden", "3 cloves fried garlic", "2 tbsp garlic, fried"] {
@@ -190,9 +192,10 @@ struct RecipeImportSeventhRoundTests {
         let other = FoodItem(name: "Fried Garlic", servingSize: 2, servingUnit: "g", macros: Macros(protein: 1, carbs: 1, fat: 1), micronutrients: Micronutrients(),
                              category: "Herbs & Spices", source: .usda, dataType: .branded, tags: [])
         let with = FoodCatalog(source: InMemoryBundledFoodSource([crispy, other])), without = FoodCatalog(source: InMemoryBundledFoodSource([other]))
-        for line in lines {
+        for (line, grams) in weights {
             let bound = Self.bound(line, in: with)
-            #expect(bound.food?.id == id && bound.row.match == .check && bound.grams == nil, "\(line): no weight by the spoon is approved")
+            #expect(bound.food?.id == id && bound.row.match == .check, "\(line)")
+            #expect(grams.map { Self.weighs(bound, $0) } ?? true, "\(line) weighs \(bound.grams ?? 0)")
             #expect(Self.bound(line, in: without).food == nil, "\(line) is never another brand")
         }
         #expect(Self.weighs(Self.bound("20 g crispy garlic", in: with), 20))

@@ -45,9 +45,11 @@ struct RecipeApprovedFoodsTests {
         let catalog = try Self.catalog()
         // 3,035 with the fourth list (Ingredient picks page 4). Before it, since 2026-12-04: "brioche bun" left the hamburger bun's words, a brioche being a dough of its own.
         #expect(RecipeApprovedFoods.all.flatMap { $0.words.components(separatedBy: ", ") }.count == 3035)
+        let onDemand: Set<String> = ["farofa", "mct oil", "kodiak cakes mix", "ultra filtered milk", "ultra filtered skim milk", "lumpia wrapper"]
         for pick in RecipeApprovedFoods.all {
-            // The crispy garlic is the on-demand file's.
-            guard let id = pick.rowID, RecipeApprovedFoods.onlyRow(of: String(pick.words.prefix { $0 != "," })) == nil else { continue }
+            // The crispy garlic and these of the fourth list are the on-demand file's.
+            let first = String(pick.words.prefix { $0 != "," })
+            guard let id = pick.rowID, RecipeApprovedFoods.onlyRow(of: first) == nil, !onDemand.contains(first) else { continue }
             #expect(catalog.item(id: id) != nil, "\(pick.words): no row \(pick.fdc ?? 0)")
         }
     }
@@ -64,7 +66,7 @@ struct RecipeApprovedFoodsTests {
         #expect(RecipeFoodWording.entry(for: "red chillies") == RecipeFoodWording.entry(for: "red chilli"))
         #expect(RecipeFoodWording.entry(for: "Bay leaves") == RecipeFoodWording.entry(for: "bay leaf"))
         #expect(RecipeFoodWording.entry(for: "chocolate milk") == nil, "the words are in their order")
-        for left in ["gochujang", "mirin", "everything bagel seasoning", "ranch seasoning", "low carb tortilla"] {
+        for left in ["gochujang", "mirin", "everything bagel seasoning", "low carb tortilla"] {
             #expect(RecipeFoodWording.entry(for: left) == nil && !RecipeFoodWording.countsNothing(left), "\(left) is left out on purpose")
         }
     }

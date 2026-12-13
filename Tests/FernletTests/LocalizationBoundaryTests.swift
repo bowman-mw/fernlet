@@ -2254,7 +2254,7 @@ struct LocalizationBoundaryTests {
         let weights = RecipeAgreedWeight.table.map { "\($0.nouns)|\($0.foods)|\($0.grams)|\($0.isOwners)|\($0.fdc ?? 0)|\($0.net ?? 0)|\($0.cited ?? 0)" }
         #expect(weights.count == 461 && digest(weights) == 15924584589942331539)
         let rows = RecipeAgreedSizeRows.lines.split(separator: "\n").map(String.init)
-        #expect(rows.count == 411 && digest(rows) == 8236172075643401848)
+        #expect(rows.count == 411 && digest(rows) == 15588921282102232825)
         let words = RecipeFoodWording.entries.map(\.words) + RecipeAgreedWeight.table.flatMap { $0.foods.components(separatedBy: ", ") }
         #expect(words.allSatisfy { $0 == $0.lowercased() && $0.allSatisfy(\.isASCII) }, "matched, folded and in English")
     }

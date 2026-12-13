@@ -70,10 +70,10 @@ struct RecipeImportSixthRoundTests {
             ("1 cup cheese, cottage", "cottage"), ("8 oz cheese (ricotta)", "ricotta"), ("4 oz cheese, feta", "feta"), ("1 lb steak (ribeye)", "ribeye"),
             ("1 lb steak, flank", "flank"), ("1 lb sausage (chorizo)", "chorizo"), ("1 lb fish, salmon", "salmon"), ("2 cups melon (cantaloupe)", "cantaloupe"),
             ("2 tbsp vinegar, I used balsamic", "balsamic"), ("1 cup sugar (confectioners)", "powdered"), ("3 eggs, yolks", "yolk"), ("2 eggs (whites only)", "white"),
-            ("8 oz noodles (soba)", "soba"), ("1 cup nuts (pecans)", "pecan")
+            ("8 oz noodles (soba)", "soba"), ("1 cup nuts (pecans)", "pecan"), ("8 oz noodles (zucchini)", "zucchini")
         ], in: catalog)
         Self.expectDoubt([
-            "1 cup cheese (nacho)", "8 oz noodles (zucchini)", "4 tortillas (low carb)", "1 cup coconut milk (carton)", "1 cup coconut milk, from a carton", "8 oz pasta, edamame",
+            "1 cup cheese (nacho)", "4 tortillas (low carb)", "1 cup coconut milk (carton)", "1 cup coconut milk, from a carton", "8 oz pasta, edamame",
             "1 cup sugar (monk fruit)", "1 cup sugar (Swerve)", "1 cup sugar (sugar free)", "1 cup sugar (zero calorie)", "1 cup flour (cassava)"
         ], in: catalog)
     }
