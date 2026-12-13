@@ -1249,7 +1249,7 @@ The sealed-store delete is a two-step keyless contract: row-delete, then a full 
 - **The duress silent wipe is fully honest for the keys** (including the media keys), with rows and cloud copies purged best-effort afterwards.
 - **The duress recovery-lock is not an erase at all** — a deliberate lock-out, recoverable in person from the enrolled custodian device (Section 2).
 
-Documented deliberate survivors of "Delete everything", each justified in the ledger, include: the app-lock keychain, the friend photo wall and both private-media keys (the friend-wall row AND the own-photos row, plus the own-photo binding consent), the moderation self-ban, the install-binding ID, the HealthKit anchor cursors, the locked-note buffer key (a flagged owner call), the sealed-store divergence latches, and the prior-use marker. The ledger's deliberate-exceptions table is the complete, enforced set.
+Documented deliberate survivors of "Delete everything", each justified in the ledger, include: the app-lock keychain, the friend photo wall, the hangout photos still waiting for their choice, and the private-media keys (the friend-wall, own-photos and pending-photos rows, plus the own-photo binding consent), the moderation self-ban, the install-binding ID, the HealthKit anchor cursors, the locked-note buffer key (a flagged owner call), the sealed-store divergence latches, and the prior-use marker. The ledger's deliberate-exceptions table is the complete, enforced set.
 
 ### Encrypted Sealed Backup
 

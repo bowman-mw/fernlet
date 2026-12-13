@@ -32,11 +32,12 @@ import ProximityKit
 /// ``MeshSessionPhotos/finishSessionPhotos(keeping:of:)`` in the camera), and an unkept one is deleted for good and
 /// tombstoned by its origin and item id so the mesh cannot deliver it again.
 ///
-/// Not Codable, and it needs no persistence of its own: the pending index IS the durable truth, and
-/// a photo object built after a process kill rebuilds a photos-only batch of this type from it (every
-/// held photo is awaiting by definition at launch — no session is live until a commit). The
-/// CANDIDATES are memory-only key material like the roster entries they are, so a kill loses the
-/// keep-as-friend offer (Q5) and never the photo choice. It survives `startJoin` / `startNewMesh`
+/// Not Codable, and it needs no persistence of its own: the pending corpus IS the durable truth, and
+/// a photo object built after a process kill rebuilds a batch of this type from it: the photos from the
+/// pending index (every held photo is awaiting by definition at launch — no session is live until a
+/// commit), and, since 2026-12-12, the CANDIDATES from the sealed friend offer beside it
+/// (`SessionFriendOffer`, 7 days; ``MeshSessionPhotos/refreshFriendOfferRecord(now:)``), so a force-quit
+/// loses neither half (Q5). It survives `startJoin` / `startNewMesh`
 /// so an unreviewed batch from the previous session re-presents (merged) after the next teardown.
 public nonisolated struct MeshFriendReviewBatch: Identifiable, Equatable, Sendable {
     public let id: UUID

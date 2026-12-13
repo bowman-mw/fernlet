@@ -1948,7 +1948,7 @@ struct ContentView: View {
         // Installed through the set-once seam: this closure is the wipe's durable half, and a later
         // writer replacing it would defuse the wipe silently.
         lockService.installDuressPurgeHook { [store] in
-            Task { _ = await store.deleteAllData(includingHealthKitSamples: true) }
+            Task { _ = await store.deleteAllData(includingHealthKitSamples: true, afterSilentWipe: true) }
         }
         // The recovery lock keeps the recoverable corpus but not where someone has been: the World
         // map's sealed location history and its keys go (design page answer 16; World build only).

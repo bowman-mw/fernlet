@@ -2921,6 +2921,7 @@ final class FernletStore {
 
     func unblockProximityPeer(signingPublicKey: Data) {
         proximityTrustVault.unblock(signingPublicKey: signingPublicKey)
+        meshFeatures.photos.dropFromFriendOffer(signingPublicKey: signingPublicKey)
         presenceManager.refreshRoster()
         refreshShareNameDisclosure()   // SEC-L29: the friend tags follow the vault too
         snapshotSaveCoordinator.schedule()
@@ -2949,6 +2950,7 @@ final class FernletStore {
 
     /// Withdraws this device's report of a person (Friends & Blocks' "Withdraw report"). The report
     /// only: a block stays, so nothing here touches the roster or the name disclosure the block set.
+        meshFeatures.photos.dropFromFriendOffer(signingPublicKey: signingPublicKey)
     func withdrawProximityPeerReport(signingPublicKey: Data) {
         proximityTrustVault.withdrawReport(signingPublicKey: signingPublicKey)
         snapshotSaveCoordinator.schedule()
@@ -7791,17 +7793,25 @@ final class FernletStore {
     ///   fingerprint, so it is not "someone else's gift" — it is still kept). By product decision the wall
     ///   is curated one photo at a time (`MeshSessionPhotos.deletePhoto`, which purges the sealed bytes);
     ///   there is deliberately NO "delete all photos", so this funnel must not add a bulk purge here.
-    ///   What the wall holds is only what the person CHOSE (2026-09-30). Session photos nobody has
-    ///   chosen yet are a different corpus — `PendingSessionPhotos/`, sealed under its own
-    ///   device-bound key — and those DO go (leg 4d, owner question Q1's default), together with that
-    ///   session's keep-as-friend offer: the person asked to erase it.
+    ///   What the wall holds is only what the person CHOSE (2026-09-30).
+    /// - the session photos nobody has chosen yet — a different corpus, `PendingSessionPhotos/`, sealed
+    ///   under its own device-bound key — which stay waiting for their choice like the wall (owner,
+    ///   2026-12-01, Q1). That hangout's keep-as-friend offer DOES go (leg 4d): this wipe empties the
+    ///   friends list, and the offer would write to it.
     /// - the app lock itself — a wipe empties the protected data, it does not drop your protection.
     ///
     /// The ORDER is the correctness argument, not housekeeping. A wipe races three background writers
     /// that will happily rebuild what it deletes, so the writers are stopped BEFORE anything is removed
     /// and the pending-save cancel is repeated at the END — `resetAll()` schedules a fresh save of its
     /// own on the way past.
-    func deleteAllData(includingHealthKitSamples deleteHealthSamples: Bool) async -> DeleteAllOutcome {
+    ///
+    /// - Parameters:
+    ///   - deleteHealthSamples: Whether the samples Fernlet wrote to Apple Health go too.
+    ///   - afterSilentWipe: True only from the duress purge hook, whose crypto-erase has already destroyed
+    ///     the keys of the photos this would otherwise leave waiting. A Delete Everything asked for by hand
+    ///     is the same real delete in a decoy as outside one, so a decoy alone never sets it.
+    /// - Returns: What could not be removed.
+    func deleteAllData(includingHealthKitSamples deleteHealthSamples: Bool, afterSilentWipe: Bool = false) async -> DeleteAllOutcome {
         var outcome = DeleteAllOutcome()
 
         // 0. The live chat transcript, through the manager's ONE clear funnel so the transcript
@@ -7865,7 +7875,7 @@ final class FernletStore {
         await deleteHealthSamplesIfRequested(deleteHealthSamples, into: &outcome)
 
         // 4. Photo bytes before the days that reference them (see `deletePhotoCorpora`).
-        deletePhotoCorpora(into: &outcome)
+        deletePhotoCorpora(afterSilentWipe: afterSilentWipe, into: &outcome)
 
         // 5-7b. The share-extension inbox, the plaintext export dump, and the session-scoped social
         // surfaces (see `clearInboxesAndExports`).
@@ -8118,9 +8128,10 @@ final class FernletStore {
     }
 
     /// Wipe leg 4: the three sealed own-photo corpora (meal, progress, recipe) — each `deleteAll()`
-    /// also clears that corpus's `LegacyQuarantine/` folder (W-19) — the session photos nobody
-    /// has chosen yet (4d), the solo camera's photos (4e) and the road trips' photos (4f).
-    private func deletePhotoCorpora(into outcome: inout DeleteAllOutcome) {
+    /// also clears that corpus's `LegacyQuarantine/` folder (W-19) — the friend offer of a hangout
+    /// nobody has answered (4d, whose photos stay unless this follows the silent wipe), the solo camera's
+    /// photos (4e) and the road trips' photos (4f).
+    private func deletePhotoCorpora(afterSilentWipe: Bool, into outcome: inout DeleteAllOutcome) {
         // Photo bytes before the days that reference them: ownership lives in `Meal.photoID`, so once
         // the days are gone nothing knows these files exist and they can never be reached again.
         if !mealPhotoStore.deleteAll() {
@@ -8137,15 +8148,18 @@ final class FernletStore {
         if !recipePhotoStore.deleteAll() {
             outcome.incompleteStores.append("recipe photos")
         }
-        // 4d. Session photos nobody has chosen yet (2026-09-30): the sealed pending corpus, the whole
-        // review batch (its keep-as-friend candidates too — an offer from a session the person asked
-        // to erase would write new trust rows about it) and the live roll and roster. Runs inside the
+        // 4d. A hangout nobody has answered yet. Its photos stay waiting, as the wall stays (owner,
+        // 2026-12-01, Q1), and so does the key row they are sealed under; its keep-as-friend offer goes,
+        // because this wipe also empties the friends list it would write to. Except after the duress
+        // silent wipe, which has just destroyed that key: there the whole corpus goes. Runs inside the
         // `beginPrivacyWipe()` bracket, so no routed projection can hold a photo while it runs, and
-        // after leg 0's hard stop has already moved any live roll into the batch. The wall is NOT
-        // touched (see the survivors list above), and the pending key row survives like the
-        // own-photo row: an emptied store's key protects nothing.
-        if !meshFeatures.photos.purgeHeldSessionPhotosForDeleteAll() {
-            outcome.incompleteStores.append("session photos you hadn't chosen yet")
+        // clears the live roster, so a hard-stop leave that ends later promotes nobody.
+        if afterSilentWipe {
+            if !meshFeatures.photos.purgeHeldSessionPhotosForSilentWipe() {
+                outcome.incompleteStores.append("session photos you hadn't chosen yet")
+            }
+        } else if !meshFeatures.photos.eraseAllButHeldPhotosForDeleteAll() {
+            outcome.noteIncomplete("your nearby-friends identity")
         }
         // 4e. Photos from the disposable camera used on your own (World build): the sealed,
         // device-only solo corpus and its film count, keyless. Its key row survives like the
@@ -9490,9 +9504,6 @@ extension FernletStore: JournalSealingContext {
         let day = loadDayWithDecryptedJournals(for: dateKey)
         return day.journals.first { !$0.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }?.text
     }
-
-    /// Whether the Private tab's journal is open, so sealed journal text may be shown.
-    var isSealedJournalOpen: Bool { journalSealingCoordinator.canIdentifyTagOnlyEntries }
 
     /// A sealed journal row was written, re-sealed or deleted (`JournalSealingContext`): the journal
     /// Sealed backup's mutation epoch moves and its upload is owed, so the next hub settle re-exports

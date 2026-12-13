@@ -5,7 +5,9 @@
 > photo, taken here or received, in the sealed pending corpus until it is chosen (`637c3131`, `66cbbb35`; fix rounds
 > `768cb8f5`, `2f604654`, `1908901a`). U3 makes the review the first thing shown through
 > `SessionPhotoReviewCoordinator`, with "Not now" (`32cfe77b`, `bd248ad9`; fix round `1cc01354`, `e199672f`), and the
-> MeshP7 run-policy pins follow it (`d90b9008`). Still open: the owner's sign-off on Q1–Q8 (built to their defaults)
+> MeshP7 run-policy pins follow it (`d90b9008`). **Q1 and Q5 were answered on 2026-12-01 against their defaults and
+> built on 2026-12-12 (§7): unchosen photos survive Delete Everything, and the friend offer survives a force-quit.**
+> Where §4 and §5 say otherwise, §7 wins. Still open: the owner's sign-off on the other questions (built to their defaults)
 > and the closing walk on two phones (force-quit, Not now, Photos denied, delete-all), both in the tracker. The
 > `file:line` citations below are from `3c8c9313` and have moved.
 
@@ -234,8 +236,9 @@ from it at launch.
 - A run-policy input stops Friends discovery while an ended session's review is outstanding, and
   keeps it stopped until any leave the review started has returned, so no second session forms and
   no answered session is resumed.
-- Delete-all purges the pending corpus and the whole pending batch (new leg); the duress wipe
-  crypto-erases the corpus (same keychain service, pinned by test).
+- Delete-all purged the pending corpus and the whole pending batch (new leg) until 2026-12-12; now it
+  keeps the photos and erases the friend offer (§7, Q1). The duress wipe crypto-erases the corpus
+  (same keychain service, pinned by test).
 
 ## 4. The design
 
@@ -907,10 +910,9 @@ header when `notNow != nil`. `SessionPhotoReviewScreen` (App) wraps it full-scre
 
 ### 4.8 After a kill: the friend half, and a kill in the middle of a session
 
-Roster candidates are memory-only key material by design (`MeshSessionTypes.swift:161-166`) and stay
-that way. After a kill the rebuilt batch has photos and no candidates: the review shows photos
-only, and the people from that session are not offered as friends. They can be kept at the next
-in-person session (Q5).
+Roster candidates are memory-only key material by design (`MeshSessionTypes.swift:161-166`) and stayed
+that way until 2026-12-12: after a kill the rebuilt batch had photos and no candidates. They are now
+also written to a sealed record of their own (§7, Q5), and a kill loses neither half.
 
 A kill in the MIDDLE of a session (iOS reclaims Fernlet while it is locked in a pocket) is, by
 default, the end of this phone's roll: at relaunch its photos are reviewed first, like any ended
@@ -1022,7 +1024,7 @@ commit, per the fan-out practice).
 - **I6 The ending writes nothing.** `movePhotosIntoPendingReview` performs no store write (a pending
   store whose writes fail still moves; a rebuilt manager sees every photo awaiting).
 - **I7 Survives a kill.** A second manager on the same directory rebuilds `pendingFriendReview` with
-  every held photo and no candidates; `hasOutstandingPhotoReview` is true.
+  every held photo and (since 2026-12-12, Q5) its candidates; `hasOutstandingPhotoReview` is true.
 - **I8 Crash-safe answer.** Reconcile runs only with both indexes loaded; a held entry whose local
   id is on the wall, or whose key names a wall photo, or that is tombstoned, is purged from the
   pending index and never offered. With the wall deferred, reconcile does not run and the gate
@@ -1037,7 +1039,9 @@ commit, per the fan-out practice).
   and whenever it is what stops discovery outside a duress session, the Friends tab shows the album
   (never a camera for an ended session) with the card, and the card's reopen presents unless a
   named wait input holds.
-- **I12 Delete-all.** After the funnel: no `PendingSessionPhotos/` directory, empty live list, no
+- **I12 Delete-all.** *Superseded 2026-12-12 (Q1): after the funnel every held photo is still held, opens
+  and can be answered; no friend offer, candidate, tombstone or live roster is left. What follows now
+  describes the duress silent wipe's delete.* After the funnel: no `PendingSessionPhotos/` directory, empty live list, no
   pending batch at all (no photos, no candidates), empty live roster, empty mirror; the wall and the
   pending key row survive; the keep-friends prompt does not present afterwards; the purge call is in
   the funnel body, its token in `PrivacyWipeCoverageTests`' manifest, and its row in
@@ -1309,6 +1313,17 @@ outstanding. Check the camera roll after every step.
 - **Q1 Delete-all and unchosen photos.** Default: delete-all deletes photos you haven't chosen yet,
   and the "keep as friends" offer from that session (the kept wall still survives, as today), and
   the dialog says so. Alternative: keep them pending like the wall.
+  **ANSWERED 2026-12-01: the alternative. Built 2026-12-12.** Delete Everything leaves the photos, their
+  thumbnails, their index entries and the key row; `MeshSessionPhotos.eraseAllButHeldPhotosForDeleteAll()`
+  is leg 4d. A live roll moves into the review first. The friend OFFER still goes: the same wipe empties
+  the trust vault and gives the phone a new identity, so keeping somebody afterwards would write a trust
+  record about a person just erased, and the photos need no trust to be drawn, kept or deleted (their
+  metadata travels with them, as the wall's does). The tombstones go too (the routed store they guard is
+  wiped). The app does not return to onboarding after Delete Everything, so the review appears the same
+  way it always does: at the next opening, or at once for photos that were still live. In a decoy the
+  delete is the same real delete and the photos stay hidden until the decoy ends. The duress silent wipe
+  is the one exception: it destroys the key, so its delete takes the photos
+  (`purgeHeldSessionPhotosForSilentWipe()`, reached only through `afterSilentWipe: true`).
 - **Q2 A "Not now" button on the review.** Default: yes. It hides the review with nothing saved; it
   comes back the next time Fernlet opens, the Friends tab shows "Photos waiting for you", and no
   new session can start until you choose. Alternative: no escape; the review stays up until you
@@ -1322,6 +1337,24 @@ outstanding. Check the camera roll after every step.
 - **Q5 After a force-quit, the "keep as friends" part of that session is lost.** Default: accept it
   (the photos review still comes back; the people can be kept next time you meet). Alternative: a
   later round rebuilds the offer from the session's sealed membership record.
+  **ANSWERED 2026-12-01: the alternative. Built 2026-12-12**, from a record of its own rather than the
+  membership record, which dies with the mesh it describes and is keyed to it.
+  - *Where.* `PendingSessionPhotos/PendingFriendOffer.sealed` (`SessionFriendOffer`), through
+    `PendingSessionPhotoStore`: the photos' directory (out of device backups), device-bound key and
+    complete file protection, with a new AEAD purpose, and no new key to wipe.
+  - *What.* Per person: name, fingerprint, the two public keys a keep writes, and when the hangout ended.
+    No photo, place or mesh id. At most 64 people. Friends and blocked people are never written.
+  - *When written.* As members join (every slot commit) and when the roster changes, because a kill in
+    the middle of a hangout never reaches the ending; again at the ending, which fixes the end time; at
+    every access-gate edge, so on the way to the background; and after every answer, block and removal.
+    Each write is the whole of what memory holds, so whoever leaves memory leaves the file.
+  - *When read.* At launch, or at the unlock a locked launch was waiting for, and joined to the batch
+    only once the held photos are, so a batch with photos is answered once, in the photo review (I17).
+    A hangout that resumes merges by fingerprint. Eligibility is asked of the live vault when drawn.
+  - *When it goes.* Answered, kept or not; blocked or reported; removed from the hangout; Delete
+    Everything; the silent wipe; a record that does not open; and 7 days after the hangout ended
+    (`SessionFriendOffer.lifetime`, the one constant; the number is the owner's to confirm). Nothing is
+    written in a decoy, and nothing of it is logged but counts.
 - **Q6 Photos you never choose.** Default: they wait on the phone, sealed, for as long as it takes;
   nothing deletes or keeps them on a timer. Alternative: after N days, ask once "Delete these
   photos?" (still your choice, never automatic).
@@ -1339,8 +1372,17 @@ outstanding. Check the camera roll after every step.
   mesh item expires (at most about 6 h 20 min after the session began). It is custody for the other
   members, not a copy this phone can show.
 - Friends on builds without this change still save your photos to their wall at once.
-- After a kill, a held photo's participant list is the one stamped at capture, and the friend offer
-  is gone (Q5).
+- After a kill, a held photo's participant list is the one stamped at capture.
+- The friend offer (Q5) is as fresh as its last write. Somebody who joins while the phone is locked is
+  written at the next unlock, so a kill before it loses them. Killed before the app was next in the
+  background or redrew, a person can be named by fingerprint until you meet again.
+- A hangout cut by a kill and answered at the relaunch is over for this phone. If the same people link up
+  again and end a second time, the ones not kept are asked about again, as in any new hangout.
+- The 7 days are counted when Fernlet runs: an expired offer stays sealed on disk until the next opening,
+  which erases it before anything is shown.
+- After Delete Everything the photos still waiting carry what they were taken with, names of the people in
+  the hangout included, and photos you took carry the phone's old fingerprint, so the review offers
+  Report on them as it does on anyone's (the kept wall already does).
 - No retroactive review of photos that reached the wall before this change.
 - Screen recording, AirPlay mirroring and screenshots of an open review are not covered: the
   snapshot cover handles the app-switcher image only, and the capture-friction layer is scoped to

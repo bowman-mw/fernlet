@@ -214,10 +214,10 @@ struct MeshHeldSessionPhotoTests {
         #expect(Set(rebuiltPhotos.pendingReviewPhotos.map(\.id)) == captured, "a rebuilt manager sees every photo awaiting")
     }
 
-    /// **I7.** A kill before the answer: a second manager over the same corpus rebuilds a
-    /// photos-only batch with every held photo and NO candidates (they are memory-only key
-    /// material — owner question Q5's default), and the review is outstanding.
-    @Test func theReviewSurvivesAKillWithoutItsCandidates() throws {
+    /// **I7.** A kill before the answer: a second manager over the same corpus rebuilds the batch with
+    /// every held photo and, since 2026-12-12, its keep-as-friend candidates (owner question Q5; the
+    /// offer's own rules are `SessionFriendOfferTests`'), and the review is outstanding.
+    @Test func theReviewSurvivesAKillWithItsCandidates() throws {
         let features = LastMemberReviewFixtures.foundedFeatures(store: store)
         let manager = features.mesh
         let photos = features.photos
@@ -226,6 +226,7 @@ struct MeshHeldSessionPhotoTests {
             displayName: "Bea", fingerprint: "bea-fp-0011223344",
             signingPublicKey: Data([7]), keyAgreementPublicKey: Data([8])
         )
+        photos.refreshFriendOfferRecord()   // what the observer's slot-commit moment runs
         LastMemberReviewFixtures.capture(3, on: photos)
         let captured = Set(photos.sessionPhotos.map(\.id))
         try #require(captured.count == 3 && manager.isSessionLive, "a kill mid-session")
@@ -236,7 +237,7 @@ struct MeshHeldSessionPhotoTests {
 
         let batch = try #require(relaunchedPhotos.pendingFriendReview, "the review came back")
         #expect(Set(batch.photos.map(\.id)) == captured, "with every held photo")
-        #expect(batch.entries.isEmpty, "and without the keep-as-friend candidates")
+        #expect(batch.entries.map(\.fingerprint) == ["bea-fp-0011223344"], "and the keep-as-friend candidate")
         #expect(relaunchedPhotos.hasOutstandingPhotoReview)
         #expect(relaunchedPhotos.sessionPhotos.isEmpty, "at a launch every held photo is awaiting")
         #expect(!relaunchedPhotos.heldPhotosCanBeShown, "nothing is drawn before the gate opens")
@@ -551,10 +552,10 @@ struct MeshHeldSessionPhotoTests {
                 "and a re-delivery of it is refused by the tombstone")
     }
 
-    /// Delete-all's leg (4d): the corpus directory is gone, the lists, the WHOLE batch (candidates
+    /// The silent wipe's leg (4d): the corpus directory is gone, the lists, the WHOLE batch (candidates
     /// too) and the live roster are empty, the wall is untouched — and nothing comes back on a
     /// rebuild.
-    @Test func theDeleteAllPurgeTakesEveryUnchosenPhotoAndTheirSessionsOffer() throws {
+    @Test func theSilentWipePurgeTakesEveryUnchosenPhotoAndTheirSessionsOffer() throws {
         let features = LastMemberReviewFixtures.foundedFeatures(store: store)
         let manager = features.mesh
         let photos = features.photos
@@ -570,7 +571,7 @@ struct MeshHeldSessionPhotoTests {
         manager.leaveSession()
         try #require(photos.pendingFriendReview?.entries.count == 1)
 
-        #expect(photos.purgeHeldSessionPhotosForDeleteAll())
+        #expect(photos.purgeHeldSessionPhotosForSilentWipe())
 
         #expect(!FileManager.default.fileExists(atPath: HeldPhotoFixtures.pendingDirectory(store).path))
         #expect(photos.pendingFriendReview == nil && photos.sessionPhotos.isEmpty && manager.sessionRoster.isEmpty)
