@@ -42,6 +42,7 @@ nonisolated enum RecipeLineFoods {
     ]
     /// Names kept whole although their first word is a preparation: the two words are the food.
     static let wholeNames: [String] = [
+        "strained yogurt", "strained yoghurt", "strained plain yog", "strained whole milk yog", "strained greek yog",
         "crushed tomato", "crushed pineapple", "crushed red", "crushed chil", "crushed ice", "shredded wheat", "shredded coconut", "minced beef", "minced meat",
         "minced pork", "minced lamb", "minced turkey", "minced chicken", "mashed potato", "mashed sweet potato", "hot sauce", "hot dog", "hot chocolate", "hot cocoa", "hot pepper", "hot chil",
         "hot honey", "hot paprika", "hot italian", "hot mustard", "hot smoked", "cold brew", "cold cut", "cold-pressed", "cold pressed", "small curd", "large curd", "medium grain",

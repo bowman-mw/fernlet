@@ -2256,11 +2256,11 @@ struct LocalizationBoundaryTests {
             lines.joined(separator: "\n").utf8.reduce(0xcbf2_9ce4_8422_2325 as UInt64) { ($0 ^ UInt64($1)) &* 0x100_0000_01b3 }
         }
         let foods = RecipeApprovedFoods.all.map { "\($0.row ?? String($0.fdc ?? 0))|\($0.words)|\($0.use)|\($0.isStandIn)" }
-        #expect(foods.count == 581 && digest(foods) == 16597224268243099621)
+        #expect(foods.count == 586 && digest(foods) == 13615001623464378243)
         let weights = RecipeAgreedWeight.table.map { "\($0.nouns)|\($0.foods)|\($0.grams)|\($0.isOwners)|\($0.fdc ?? 0)|\($0.net ?? 0)|\($0.cited ?? 0)" }
-        #expect(weights.count == 461 && digest(weights) == 15924584589942331539)
+        #expect(weights.count == 465 && digest(weights) == 2208560567973217497)
         let rows = RecipeAgreedSizeRows.lines.split(separator: "\n").map(String.init)
-        #expect(rows.count == 411 && digest(rows) == 15588921282102232825)
+        #expect(rows.count == 412 && digest(rows) == 466006481929134019)
         let words = RecipeFoodWording.entries.map(\.words) + RecipeAgreedWeight.table.flatMap { $0.foods.components(separatedBy: ", ") }
         #expect(words.allSatisfy { $0 == $0.lowercased() && $0.allSatisfy(\.isASCII) }, "matched, folded and in English")
     }
@@ -2381,6 +2381,24 @@ struct LocalizationBoundaryTests {
         expectFrozen(RecipeLineSeveral.moreWords.sorted(), [
             "additional|another|cut|divided|extra|melted|more|plus|some|toasted|torn|warmed|"
         ], "moreWords")
+    }
+
+    /// How much of a frying fat is eaten, the fat a food is fried in, and the mint that is no whole leaf (the owner's picks of 2026-12-13).
+    @Test func frozenRecipeFriedFat() {
+        #expect(RecipeFriedFat.share == 0.15 && RecipeFriedFat.fewestGrams == 200)
+        expectFrozen(RecipeFriedFat.fats.sorted(), [
+            "butter|dripping|ghee|lard|margarine|oil|shortening|tallow|"
+        ], "fats")
+        expectFrozenPatterns([RecipeFriedFat.left, RecipeFriedFat.frying], [
+            #"\b(?:pour|drain|tip|strain|throw|discard)(?:ed|ing|s)?\s+(?:off\s+|out\s+|away\s+)?(?:most|nearly\s+all|almost\s+all|the\s+(?:rest|excess))\b|\b(?:most|nearly\s+all|almost\s+all)\s+(?:of\s+(?:it|this|the\s+oil)\s+)?(?:(?:is|gets?|will\s+be)\s+)?(?:poured|drained|discarded|thrown|left\s+behind|left\s+in\s+the\s+pan)\b|\b(?:won['’]?t|don['’]?t|do\s+not|will\s+not)\s+(?:eat|absorb)\s+(?:(?:it\s+)?all|most)\b|\bnot\s+all\s+(?:of\s+it\s+)?(?:(?:is|gets?|will\s+be)\s+)?(?:eaten|absorbed)\b"#,
+            #"\b(?:for|to)\s+(?:(?:deep|shallow|pan)[\s-]*)?(?:fat[\s-]+)?fry(?:ing)?\b|\bdeep[\s-]?fry(?:ing)?\b"#
+        ], "fried")
+        expectFrozenPatterns([RecipeLineSeveral.friedIn], [
+            #"^(\S.*?[\p{L})]),?\s+\(?((?:(?:gently|lightly|slowly|deep|pan|shallow)[\s-]+)?(?:fried|saut[eé]ed|browned|softened|carameli[sz]ed))\s+in\s+(?:(?:a\s+(?:little|bit\s+of)|some|plenty\s+of)\s+)?((?:[\d½¼¾⅓⅔][^,()]*?\s|an?\s+(?:knob|splash|drizzle|glug)\s+of\s+)?(?:(?:extra|virgin|olive|vegetable|sunflower|rapeseed|canola|coconut|sesame|peanut|neutral|avocado|salted|unsalted|hot|melted)\s+){0,3}(?:butter|oil|ghee|lard|margarine|dripping))\)?(?:,?\s+(?:until|till)\b.*)?\W*$"#
+        ], "friedIn")
+        expectFrozen(RecipeAgreedWeight.cutLeafWords.sorted(), [
+            "chopped|dried|dry|finely|minced|shredded|sliced|torn|"
+        ], "cutLeafWords")
     }
 
     /// What a post says around its recipe.
@@ -2583,7 +2601,7 @@ struct LocalizationBoundaryTests {
             "ozs=1 oz|pint=2 cup|pints=2 cup|poud=1 lb|pouds=1 lb|pt=2 cup|pts=2 cup|puond=1 lb|puonds=1 lb|qt=4 cup|qts=4 cup|quart=4 cup|quarts=4 cup|",
             "silces=1 slices|slcies=1 slices|sm=1 small|tb=1 tbsp|tbl=1 tbsp|tbls=1 tbsp|tblsp=1 tbsp|tblsps=1 tbsp|tbp=1 tbsp|tbps=1 tbsp|tbs=1 tbsp|tbsb=1 tbsp|",
             "tbslp=1 tbsp|tbspn=1 tbsp|tbspoon=1 tbsp|tbspoons=1 tbsp|thsp=1 tbsp|tosp=1 tbsp|tps=1 tsp|tpsb=1 tbsp|tsb=1 tsp|tspn=1 tsp|tspoon=1 tsp|",
-            "xl=1 extra large|"
+            "wineglass=1 glass|wineglasses=1 glass|wineglassful=1 glass|wineglassfuls=1 glass|xl=1 extra large|"
         ], "spellings")
         expectFrozen(RecipeLineAmounts.caseSpellings.map { "\($0.key)=\($0.value)" }.sorted(), [
             "T=tbsp|Tb=tbsp|t=tsp|"
@@ -2684,6 +2702,7 @@ struct LocalizationBoundaryTests {
             "each |your favourite brand of |your favorite brand of |your favourite |your favorite |un poco de |"
         ], "openers")
         expectFrozen(RecipeLineFoods.wholeNames, [
+            "strained yogurt|strained yoghurt|strained plain yog|strained whole milk yog|strained greek yog|",
             "crushed tomato|crushed pineapple|crushed red|crushed chil|crushed ice|shredded wheat|shredded coconut|minced beef|minced meat|minced pork|minced lamb|",
             "minced turkey|minced chicken|mashed potato|mashed sweet potato|hot sauce|hot dog|hot chocolate|hot cocoa|hot pepper|hot chil|hot honey|hot paprika|",
             "hot italian|hot mustard|hot smoked|cold brew|cold cut|cold-pressed|cold pressed|small curd|large curd|medium grain|medium-grain|medium firm|",

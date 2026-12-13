@@ -83,11 +83,22 @@ nonisolated enum RecipeLineSeveral {
         if body != text, let labelled = labelledFoods(body) { return labelled }
         if let citrus = juiceAndZest(body) { return citrus }
         if let served = RecipeServedFoods.shares(of: body) { return served }
+        if let fried = friedShares(body) { return fried }
         if let each = eachShares(body, languages: languages) { return each }
         let pieces = amountPieces(body, languages: languages)
         return pieces.flatMap { piece in
             juiceAndZest(piece) ?? pairShares(piece, languages: languages) ?? tailShares(piece, languages: languages) ?? plainShares(piece) ?? [piece]
         }
+    }
+
+    /// A food and the fat it is fried in ("1 onion, fried in 3 tbsp butter", "2 onions, fried in butter"). FROZEN.
+    static let friedIn = #"^(\S.*?[\p{L})]),?\s+\(?((?:(?:gently|lightly|slowly|deep|pan|shallow)[\s-]+)?(?:fried|saut[eé]ed|browned|softened|carameli[sz]ed))\s+in\s+(?:(?:a\s+(?:little|bit\s+of)|some|plenty\s+of)\s+)?((?:[\d½¼¾⅓⅔][^,()]*?\s|an?\s+(?:knob|splash|drizzle|glug)\s+of\s+)?(?:(?:extra|virgin|olive|vegetable|sunflower|rapeseed|canola|coconut|sesame|peanut|neutral|avocado|salted|unsalted|hot|melted)\s+){0,3}(?:butter|oil|ghee|lard|margarine|dripping))\)?(?:,?\s+(?:until|till)\b.*)?\W*$"#
+
+    /// The food and its frying fat, each a food of its own (owner, 2026-12-13): the fat with the amount the line gives it, or
+    /// none, to be filled in. Nil for any other line.
+    private static func friedShares(_ line: String) -> [String]? {
+        guard RecipeWebImporter.startsWithAmount(line), let found = RecipeLineText.groups(friedIn, in: line), let food = found[1], let how = found[2], let fat = found[3] else { return nil }
+        return [food + ", " + how, fat + ", for frying"]
     }
 
     // MARK: - Labels
