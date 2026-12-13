@@ -1,7 +1,7 @@
-// GymVisualExpansionTests.swift
+// WorkoutCatalogExpansionTests.swift
 // FernletTests
 //
-// The Gym Visual expansion's planner work (2026-10-21, the owner's calls on the shortlist): a new
+// The exercise catalog expansion's planner work (2026-10-21, the owner's calls on the shortlist): a new
 // variation fills a gap but never displaces a staple; the planner's generic cardio lines name a machine
 // the location has, the runner
 // times them at the right pace, Apple Health files them as that machine's activity, screens draw them,
@@ -14,7 +14,7 @@ import FernletDomainModel
 @testable import Fernlet
 
 @MainActor
-struct GymVisualExpansionTests {
+struct WorkoutCatalogExpansionTests {
 
     private static let rowerOnly = WorkoutLocation(name: "Garage", ownedEquipment: [.rowingMachine])
     private static let bikeAndRower = WorkoutLocation(name: "Garage", ownedEquipment: [.exerciseBike, .rowingMachine])

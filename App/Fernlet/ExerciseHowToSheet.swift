@@ -8,7 +8,7 @@
 //  domain's bundled, localized `ExerciseHowToCatalog`; this file only lays it out. The slot at the top
 //  draws the exercise's demonstration (idea 8): the owner's approved animation (r12,
 //  `ExerciseAnimationTile.swift`) for a bundled catalog exercise, drawn by the profile's character;
-//  otherwise (`ExerciseDemonstrationView.swift`) the licensed media this build carries for the
+//  otherwise (`ExerciseDemonstrationView.swift`) any legacy fallback media this build carries for the
 //  profile's sex, or a placeholder square with the exercise's name when it carries none. The tile is
 //  about half the visible height at the medium detent and full size when expanded. Opened from a plan or the runner, the sheet ends with idea 15's "Don't suggest this"
 //  (tracker row N6), written through the same store calls as the plan editor's.
@@ -183,7 +183,7 @@ struct ExerciseHowToSheet: View {
 /// a 4:3 tile drawn by the character that follows the profile's Sex (female draws the female
 /// character, anything else the male one), resting on its generated still and starting paused under
 /// Reduce Motion. An exercise with no approved animation (a custom one) keeps the earlier path:
-/// `ExerciseDemonstrationLibrary` picks a licensed file from what this build carries (the profile's
+/// `ExerciseDemonstrationLibrary` can pick a fallback file from what this build carries (the profile's
 /// sex first, then the other's, a still under Reduce Motion), and with none bundled (any build from a
 /// clean clone) it draws the decorative placeholder square, which shows the exercise's name and which
 /// VoiceOver skips. A moving tile or a still reads as one image, "Demonstration of <name>", with the

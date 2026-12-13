@@ -692,7 +692,7 @@ exercises the score adds target fit, a tool preference by slot role and ``Experi
 first for trained lifters' main lifts, dumbbells and machines for beginners, bands and bodyweight as
 fallbacks), and an ``ExerciseDifficulty`` fit; only then does the name break a tie. A row marked
 ``ExerciseTarget/variation`` (an easier or harder step, or a staple's work with another tool — 37 of
-the 59 rows the Gym Visual expansion added on 2026-10-21, all 22 of the owner's additions on
+the 59 exercises added to the catalog on 2026-10-21, all 22 of the owner's additions on
 2026-10-27, all nine of 2026-11-13, and both of 2026-11-29) competes only where no staple is eligible, or as the supported
 variant for a mild injury, so adding variations fills gaps without moving the plans people already
 follow. A variation stretch (the 90/90 hip switch) joins a cool-down only where no staple stretch is

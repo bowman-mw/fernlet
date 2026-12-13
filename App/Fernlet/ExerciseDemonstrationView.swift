@@ -349,8 +349,8 @@ struct ExerciseDemonstrationFrames {
 
 /// The tile shown when this build carries no demonstration for the exercise: a stand-in picture the
 /// size and shape of the real one. It's a blank cream square with the equipment glyph, small and muted,
-/// over a framed text box holding the exercise's drawn name, in light and dark. The licensed media
-/// replaces it file by file as it lands in the drop folder; nothing else changes.
+/// over a framed text box holding the exercise's drawn name, in light and dark. A bundled
+/// fallback file would replace it; no build carries one.
 ///
 /// Decorative, so VoiceOver skips it: the heading above already names the exercise and the facts below
 /// name the equipment. It says nothing about media to come. Its name is the heading's copy, so its type
