@@ -101,6 +101,7 @@ struct HouseholdGroceryPage: View, Equatable {
         .onChange(of: board.isOn, initial: true) { _, isOn in if !isOn { leave() } }
         .onChange(of: board.shelf) { before, now in drop(from: before, to: now) }
         .task(id: dropping.map(\.id)) { await land() }
+        .onChange(of: scene) { _, list in if let list { sayCarriedIn(list) } }
         .accessibilityIdentifier("groceries.page")
     }
 
@@ -124,6 +125,13 @@ struct HouseholdGroceryPage: View, Equatable {
     private var scene: HouseholdGroceryList? {
         guard let list = board.lastCarried, board.carried[list]?.lines.isEmpty == false, board.shelf.basket(list).isEmpty else { return nil }
         return list
+    }
+
+    /// Says what the picture's words say: the list under VoiceOver's cursor is gone.
+    private func sayCarriedIn(_ list: HouseholdGroceryList) {
+        let left = board.shelf.open(list).count
+        let words = left == 0 ? [HouseholdGroceryCopy.everything, HouseholdGroceryCopy.everythingLine] : [HouseholdGroceryCopy.carriedIn, HouseholdGroceryCopy.carriedLine(left)]
+        FernletAnnouncer.system.announce(.success, resolved: words.map { AddressedCopy.plain($0) }.joined(separator: " "))
     }
 
     /// Lines that were on a list a moment ago and are in its basket now drop into it, whoever ticked them. With Reduce Motion
