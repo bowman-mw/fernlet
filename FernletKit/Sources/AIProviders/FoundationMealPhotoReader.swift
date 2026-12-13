@@ -19,8 +19,9 @@ import FoundationModels
 /// - The audit row records the field names, never the picture or the typed name.
 ///
 /// The model names foods and guesses grams; it never gives nutrition. The wording was tested on 24
-/// photos on an iPhone 17 Pro Max on 2026-12-12, except for the line about drinks, added after that. Do
-/// not add a list of sample foods to it: the meal prompt copied such a list into its answers.
+/// photos on an iPhone 17 Pro Max on 2026-12-12. Do not add a list of sample foods to it: the meal prompt
+/// copied such a list into its answers. Do not add a line about drinks either: told to leave them out, the
+/// model called a smoothie no food and lost a ramen's broth. The app leaves drinks out in code.
 ///
 /// An SDK older than iOS 27's has no picture input, so there the reader compiles to one that cannot read.
 public struct FoundationMealPhotoReader: MealPhotoReading {
@@ -52,7 +53,6 @@ public struct FoundationMealPhotoReader: MealPhotoReading {
             Then list the other foods you can see, and any sauce, broth or dressing that clearly covers the food.
             List each food once. If you can tell which meat or fish it is, use that name and do not also list "meat".
             Use simple names: "egg", not how it was cooked. Use "meat" or "fish" when you cannot tell which kind.
-            Leave out drinks, unless the person named one.
             Grams are what one person would eat from this plate.
             If the plate or bowl is empty, or has only smears, crumbs or a napkin, showsFood is false and foods is empty.
             Say low confidence when you are guessing.

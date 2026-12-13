@@ -33,7 +33,7 @@ enum MealPhotoBinder {
         var bound: [BoundFood] = []
         var unmatched: [String] = []
         for food in answer.foods.prefix(MealPhotoAnswer.maximumFoods) {
-            guard let match = match(for: food.name, catalog: catalog) else {
+            guard let match = match(for: catalogName(for: food.name, beside: answer.foods), catalog: catalog) else {
                 if !MealPhotoDrinks.isDrink(named: food.name) || MealPhotoDrinks.isNamed(food.name, in: typedName) {
                     unmatched.append(food.name)
                 }
@@ -59,8 +59,17 @@ enum MealPhotoBinder {
     /// English to the catalog's, never drawn.
     static let catalogNames: [String: String] = [
         "bun": "roll white hamburger bun", "buns": "roll white hamburger bun", "curry": "beef curry", "fried potatoes": "fries",
-        "granola": "cereal granola", "pizza crust": "flatbread", "wonton noodles": "noodles"
+        "granola": "cereal granola", "pizza crust": "flatbread", "squid noodles": "noodles", "wonton noodles": "noodles"
     ]
+
+    /// What to look `name` up as: its entry in ``catalogNames``, else the name. The chips of fish and chips
+    /// are fries; on any other plate "chips" keeps its own meaning. FROZEN matching input, never drawn.
+    static func catalogName(for name: String, beside foods: [MealPhotoFood]) -> String {
+        let name = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        let key = name.lowercased()
+        if key == "chips", foods.contains(where: { $0.name.lowercased().contains("fish") }) { return "fries" }
+        return catalogNames[key] ?? name
+    }
 
     /// One catalog row and what the model said of it.
     private struct BoundFood {
@@ -73,10 +82,7 @@ enum MealPhotoBinder {
     /// The catalog row for a food's name, by the rule a described meal binds its foods: the best hit, or
     /// none when even that matched on a tag and not on the name.
     private static func match(for name: String, catalog: FoodCatalog) -> (item: FoodItem, score: Int)? {
-        let name = name.trimmingCharacters(in: .whitespacesAndNewlines)
-        let query = MealDecompositionResolver.componentQuery(
-            ingredient: catalogNames[name.lowercased()] ?? name, preparation: "none"
-        )
+        let query = MealDecompositionResolver.componentQuery(ingredient: name, preparation: "none")
         guard let match = catalog.scoredResults(for: query, limit: 1).first,
               match.score >= FoodItemSearch.minimumBindScore else { return nil }
         return match
@@ -135,15 +141,23 @@ enum MealPhotoBinder {
         "soy-based condiments", "tomato-based condiments"
     ]
 
-    /// Adds each drink the person typed that the model left out, at one usual serving: a typed drink is
-    /// kept whatever the model made of it. One the catalog lacks is named as not found.
+    /// A typed drink's row at one drink (``MealPhotoDrinks/oneDrinkGrams(of:)``), or at the amount "Add an
+    /// item" starts on when the food's data states no such size.
+    private static func oneDrink(of item: FoodItem, bindScore: Int) -> MealComponentCorrectionInput? {
+        MealPhotoDrinks.oneDrinkGrams(of: item).flatMap { MealComponentCorrectionInput.weighed($0, of: item, bindScore: bindScore) }
+            ?? MealComponentCorrectionInput.fresh(from: item)
+    }
+
+    /// Adds each drink the person typed that the model left out, at one drink: a can, a glass or a cup. On
+    /// the test photos the model never listed a typed drink, so this is how one is kept. One the catalog
+    /// lacks is named as not found.
     private static func addTypedDrinks(
         _ typedName: String?, to items: inout [MealPhotoDraft.Item], unmatched: inout [String], seen: [String], catalog: FoodCatalog
     ) {
         for drink in MealPhotoDrinks.drinks(in: typedName).prefix(MealPhotoAnswer.maximumFoods)
-        where !seen.contains(where: { MealPhotoDrinks.isNamed($0, in: drink) }) {
-            if let food = match(for: drink, catalog: catalog),
-               let component = MealComponentCorrectionInput.fresh(from: food.item) {
+        where !seen.contains(where: { MealPhotoDrinks.isDrink(named: $0) && MealPhotoDrinks.isNamed($0, in: drink) }) {
+            if let food = match(for: MealPhotoDrinks.catalogName(forTyped: drink), catalog: catalog),
+               let component = oneDrink(of: food.item, bindScore: food.score) {
                 items.append(MealPhotoDraft.Item(component: component))
             } else {
                 unmatched.append(drink)
