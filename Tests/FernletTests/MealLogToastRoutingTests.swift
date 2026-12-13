@@ -271,12 +271,36 @@ private final class PlayedLog {
     /// and hold what the finish screen logged until then.
     @Test func theCookingCoversReportAfterTheyHaveGone() throws {
         let food = try RepoRoot.source("App/Fernlet/FoodView.swift")
-        #expect(food.contains(".fullScreenCover(isPresented: $showingCookingMode, onDismiss: { cookedMeal.release(to: onMealsLogged) })"),
-                "the recipe detail's cooking cover no longer reports its meal when it has gone")
+        // The detail's cover also lets go of its page (pinned below), so its report is read as the first
+        // statement of `onDismiss`: nothing can return, wait or close the page ahead of it.
+        let detailDismiss = try #require(region(food, from: ".fullScreenCover(isPresented: $showingCookingMode, onDismiss: {", to: "}) {"),
+                                         "the recipe detail's cooking cover has no onDismiss")
+        let statements = detailDismiss.components(separatedBy: "\n").dropFirst().map { $0.trimmingCharacters(in: .whitespaces) }
+        #expect(statements.first == "cookedMeal.release(to: onMealsLogged)",
+                "the recipe detail's cooking cover no longer reports its meal, first thing, when it has gone")
         #expect(food.contains(".fullScreenCover(item: $cookingResume, onDismiss: { cookedMeal.release(to: onMealsLogged) })"),
                 "the resume card's cooking cover no longer reports its meal when it has gone")
         #expect(food.components(separatedBy: "cookedMeal.hold(").count - 1 == 2,
                 "each cooking cover must hold the meal its finish screen logged")
+        #expect(food.components(separatedBy: "cookedMeal.release(").count - 1 == 2,
+                "a cooked meal is reported somewhere other than its cover's onDismiss")
+    }
+
+    /// The meal waits in the recipe detail's own state, so the page must outlive its cover. A household
+    /// recipe can be taken out on another phone mid-cook, which closes its page unless something is open
+    /// over it: the cover counts as open from when it goes up until its `onDismiss`, after the report.
+    @Test func theRecipeDetailOutlivesItsCookingCover() throws {
+        let food = try RepoRoot.source("App/Fernlet/FoodView.swift")
+        let open = try #require(region(food, from: "private var hasSomethingOpen: Bool {", to: "\n    }\n"))
+        #expect(open.contains("|| isCookingCovered ||"), "a page being cooked from no longer counts as having something open over it")
+        #expect(food.contains(".onChange(of: hasSomethingOpen) { _, isOpen in holdWhileOpen(isOpen) }"),
+                "the page is no longer held while something is open over it")
+        #expect(food.contains(".onChange(of: showingCookingMode) { _, isUp in if isUp { isCookingCovered = true } }"),
+                "the cooking cover must be marked as up when it opens, and not unmarked as it starts to close")
+        let dismiss = try #require(region(food, from: ".fullScreenCover(isPresented: $showingCookingMode, onDismiss: {", to: "}) {"))
+        #expect(dismiss.contains("isCookingCovered = false"), "the page is never let go of once its cover has gone")
+        // The flag's declaration is the other one.
+        #expect(food.components(separatedBy: "isCookingCovered = false").count - 1 == 2, "the page is let go of before its cover has gone")
     }
 
     /// Every host of a recipe detail passes it a toast route, so a cook started there is confirmed.
