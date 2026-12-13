@@ -17,12 +17,12 @@ import SwiftUI
 /// The page of one product or food.
 struct HouseholdFoodPage: View {
     var store: FernletStore
-    /// The food, by the id its entry shows.
-    let foodID: UUID
+    /// Whose food, and which.
+    let food: HouseholdFoodAddress
     /// Where a meal logged here is told.
     var onMealsLogged: MealLogReporter = .none
     /// Opens another food of the household in place of this one: the original, or a version.
-    let open: (UUID) -> Void
+    let open: (HouseholdFoodAddress) -> Void
     /// Closes the page: its food is gone.
     let close: () -> Void
 
@@ -39,7 +39,7 @@ struct HouseholdFoodPage: View {
 
     private var board: HouseholdFoodBoard { store.household.foods }
     private var actions: HouseholdFoodActions { store.household.foodActions }
-    private var live: HouseholdFoodEntry? { board.entry(foodID) }
+    private var live: HouseholdFoodEntry? { board.entry(food) }
     private var hasSomethingOpen: Bool { editing != nil || otherAmount != nil || isReporting || reportSubject != nil }
 
     var body: some View {
@@ -67,7 +67,7 @@ struct HouseholdFoodPage: View {
                 HouseholdFoodEditor(store: store, editing: what) { saved in
                     editing = nil
                     // One that only the household had may come back under another id; a version opens nothing: this is still Rae's page.
-                    if what.isOwn, saved.id != foodID { open(saved.id) }
+                    if what.isOwn, .mine(saved.id) != food { open(.mine(saved.id)) }
                 }
                 .worldDesignLanguage()
             }

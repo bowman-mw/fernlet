@@ -72,8 +72,11 @@ extension FernletStore {
     /// Does something to the household's foods, and shows it at once: a switch never jumps back under the finger.
     @discardableResult
     private func actOnHouseholdFoods<Answer>(_ act: (FernletStore) -> Answer) -> Answer {
-        defer { refreshHouseholdFoodBoard() }
-        return act(self)
+        asOneFoodAct {
+            // Also where nothing of it notes anything.
+            refreshHouseholdFoodBoard()
+            return act(self)
+        }
     }
 
     private func wireHouseholdFoodEditing(_ actions: inout HouseholdFoodActions) {
@@ -105,7 +108,7 @@ extension FernletStore {
     /// Puts in every food of these kinds that is just the person's, as the page lists them.
     private func putInAllFoods(of kinds: Set<HouseholdFoodKind>) {
         guard let desk = householdFoods else { return }
-        let listing = desk.listing(names: [:])
+        let listing = household.foods.listing
         desk.share(HouseholdFoodKind.allCases.filter(kinds.contains).flatMap(listing.justMine))
     }
 

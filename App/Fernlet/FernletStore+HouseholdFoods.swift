@@ -71,18 +71,18 @@ extension FernletStore {
     }
 
     /// Runs the save of one food and, where it is new among the person's products and foods, starts it as `start` says. New
-    /// is one that was not there, one that was only a copy a recipe took, and one that had no barcode before this scan.
+    /// is one that was not there, and one that had no barcode before this scan.
     /// Saved again it stays where it is, unless the person moved the switch to on.
     @discardableResult
     func notingNewFood(_ start: HouseholdFoodStart, _ save: () -> FoodItem?) -> FoodItem? {
         guard let desk = householdFoods, case .shared(let isOn) = start else { return save() }
-        let before = Dictionary(foodItems.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
-        guard let saved = save() else { return nil }
-        let isNew = before[saved.id].map { held in
-            (held.isHouseholdCopy && !saved.isHouseholdCopy) || (held.barcode == nil && saved.barcode != nil)
-        } ?? true
-        if isNew || isOn == true, !desk.isShared(saved.id) { noteFoodAct(.added(saved.id, shares: isOn)) }
-        return saved
+        return asOneFoodAct {
+            let before = Dictionary(foodItems.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+            guard let saved = save() else { return nil }
+            let isNew = before[saved.id].map { $0.barcode == nil && saved.barcode != nil } ?? true
+            if isNew || isOn == true, !desk.isShared(saved.id) { noteFoodAct(.added(saved.id, shares: isOn)) }
+            return saved
+        }
     }
 
     /// Puts the household's newer copy of each own food into the foods, as the first part of ANY save of the person's

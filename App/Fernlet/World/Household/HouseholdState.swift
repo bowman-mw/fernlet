@@ -272,6 +272,14 @@ final class HouseholdState {
         if recipes != board { recipes = board }
     }
 
+    /// Whether the household page offers Put in more: recipes or products are on here, each with its own list on that sheet.
+    var offersPutInMore: Bool { recipes.isOn || foods.isOn }
+
+    /// How many acts of the person's on their foods are under way, one inside another, and whether the board waits for the end
+    /// of the outermost: one act is several saves, and each listing goes through every food (`FernletStore.asOneFoodAct(_:)`).
+    @ObservationIgnored var foodActsUnderWay = 0
+    @ObservationIgnored var foodBoardIsOwed = false
+
     /// Puts the products' and foods' board on the screens; one like the last changes nothing.
     func showFoods(_ board: HouseholdFoodBoard) {
         if foods != board { foods = board }

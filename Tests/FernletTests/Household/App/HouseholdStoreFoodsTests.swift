@@ -21,14 +21,16 @@ struct HouseholdStoreFoodsTests {
         let house: SimHouse
         let app: FernletStore
         let runtime: HouseholdRuntime
+        /// Who is simulated beside Rae.
+        var others = ["mike"]
 
-        /// One turn: Rae's phone refreshes, carries out what waits, and sends; Mike reads and sends.
+        /// One turn: Rae's phone refreshes, carries out what waits, and sends; the others read and send.
         func turn(_ rounds: Int = 2) async {
             for _ in 0 ..< rounds {
                 await runtime.refresher.pulledDown()
                 await runtime.desksSettled()
                 _ = await runtime.session.send(now: Date())
-                await house.refresh(["mike"])
+                await house.refresh(others)
             }
             await runtime.refresher.pulledDown()
             await runtime.desksSettled()
@@ -44,23 +46,40 @@ struct HouseholdStoreFoodsTests {
 
         /// Mike puts a food in, or changes it, as his own phone would, so many minutes ago: a row says its time to the second.
         @discardableResult
-        func mikePuts(_ food: FoodItem, minutesAgo: Double = 10) async throws -> HouseholdFoodKey {
+        func mikePuts(_ food: FoodItem, minutesAgo: Double = 10) async throws -> HouseholdFoodKey { try await puts("mike", food, minutesAgo: minutesAgo) }
+
+        /// The same of any of the others.
+        @discardableResult
+        func puts(_ label: String, _ food: FoodItem, minutesAgo: Double = 10) async throws -> HouseholdFoodKey {
             var body = HouseholdFoodBody()
             try body.take(food, at: Date().addingTimeInterval(-60 * minutesAgo))
-            let item = HouseholdItemID(uuid: food.id), mike = await house.phone("mike")
-            try await mike.session.put(HouseholdFoodKind(of: food).row, item: item, body: try body.encoded(), now: Date())
-            await house.refresh(["mike"])
+            let item = HouseholdItemID(uuid: food.id), phone = await house.phone(label)
+            try await phone.session.put(HouseholdFoodKind(of: food).row, item: item, body: try body.encoded(), now: Date())
+            await house.refresh([label])
             await turn()
-            return HouseholdFoodKey(author: mike.member, item: item)
+            return HouseholdFoodKey(author: phone.member, item: item)
+        }
+
+        /// One of the others puts a recipe in, with its foods.
+        @discardableResult
+        func puts(_ label: String, _ recipe: RecipeDefinition, foods: [FoodItem]) async throws -> HouseholdRecipeKey {
+            var body = HouseholdRecipeBody()
+            try body.take(HouseholdRecipeContent(recipe: recipe, foods: foods), at: Date())
+            let item = HouseholdItemID(uuid: recipe.id), phone = await house.phone(label)
+            try await phone.session.put(.recipe, item: item, body: try body.encoded(), photo: HouseholdPhotoEdit.none, now: Date())
+            await house.refresh([label])
+            await turn()
+            return HouseholdRecipeKey(author: phone.member, item: item)
         }
     }
 
-    /// Mike and Rae, sharing the basics only (products start shared all the same), Rae's phone as a store.
-    static func pantry() async throws -> Pantry {
+    /// Mike and Rae (and whoever else is among `others`), sharing the basics only (products start shared all the same), Rae's
+    /// phone as a store.
+    static func pantry(_ others: [String] = ["mike"]) async throws -> Pantry {
         let house = SimHouse()
         // The store asks the real clock.
         await house.advance(Date().timeIntervalSince(await house.now))
-        try await house.foundHousehold(["mike", "rae"])
+        try await house.foundHousehold(["mike", "rae"] + others.filter { $0 != "mike" })
         try await house.phone("mike").session.edit {
             try $0.putJoint(.sharingSetting, item: HouseholdRowReading.sharingItem, body: HouseholdRowReading.body(for: .basics), now: Date())
         }
@@ -68,7 +87,7 @@ struct HouseholdStoreFoodsTests {
         let rae = await house.phone("rae")
         let app = HouseholdAppRig.store(identity: rae.identity, cloud: house.cloud, client: "rae-app", member: rae.member)
         let runtime = try await HouseholdAppRig.open("rae", of: house, in: app)
-        let pantry = Pantry(house: house, app: app, runtime: runtime)
+        let pantry = Pantry(house: house, app: app, runtime: runtime, others: others)
         await pantry.turn()
         return pantry
     }

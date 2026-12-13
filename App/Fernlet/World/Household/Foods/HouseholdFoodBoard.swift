@@ -11,6 +11,23 @@ import FernletDomainModel
 import FernletHousehold
 import Foundation
 
+/// Where a food's own page is found: what a row, a tile or a link opens. Not by the food's id alone: anybody can put one in
+/// under the id of somebody else's, and each has a page.
+nonisolated enum HouseholdFoodAddress: Hashable, Sendable {
+    /// One of the person's own, shared or not, by its id: it stays the same when it goes into the household and out again.
+    case mine(UUID)
+    /// Somebody else's, by whose and which it is.
+    case theirs(HouseholdFoodKey)
+}
+
+extension HouseholdFoodEntry {
+    /// What opens its page.
+    nonisolated var address: HouseholdFoodAddress {
+        if !isMine, let key { return .theirs(key) }
+        return .mine(food.id)
+    }
+}
+
 /// The household's products and foods as the screens read them.
 nonisolated struct HouseholdFoodBoard: Equatable, Sendable {
     /// Which of them the page lists: its three chips.
@@ -39,8 +56,16 @@ nonisolated struct HouseholdFoodBoard: Equatable, Sendable {
     /// Whether there is a page, a tag or a switch at all.
     var isOn: Bool { listing.isOn }
 
-    /// The entry of the food a row, a scan, a search or a meal holds by `id`.
+    /// The entry of the food a scan, a search, a tile or a meal holds by `id`: the one that id means.
     func entry(_ id: UUID) -> HouseholdFoodEntry? { index.byFood[id] }
+
+    /// The entry a page is of.
+    func entry(_ address: HouseholdFoodAddress) -> HouseholdFoodEntry? {
+        switch address {
+        case .mine(let id): index.byFood[id].flatMap { $0.isMine ? $0 : nil }
+        case .theirs(let key): index.byKey[key]
+        }
+    }
 
     /// The entry of one of the household's.
     func entry(_ key: HouseholdFoodKey) -> HouseholdFoodEntry? { index.byKey[key] }
@@ -65,9 +90,10 @@ nonisolated struct HouseholdFoodBoard: Equatable, Sendable {
     }
 
     /// The web products other people put in, by name: the recipe book lists them under Imported products beside the person's
-    /// own, with their tags.
+    /// own, with their tags. The book knows a product by its id alone, so one put in under another's id is on the page of
+    /// products and foods only.
     var othersImportedProducts: [HouseholdFoodEntry] {
-        listing.entries.filter { !$0.isMine && $0.food.tags.contains("web-import") }
+        listing.entries.filter { !$0.isMine && $0.food.tags.contains("web-import") && entry($0.food.id)?.key == $0.key }
     }
 
     /// How many of each kind are just the person's: the counts beside the put-in screen's two switches.
@@ -89,21 +115,38 @@ nonisolated struct HouseholdFoodBoardIndex: Equatable, Sendable {
     /// Of no listing.
     init() {}
 
-    /// Works it out from `listing`. An id means the person's own food before anybody else's.
+    /// Works it out from `listing`. An id means the person's own food before anybody else's, then that of whoever first shared
+    /// it (`HouseholdFoodEntry.answersForItsID`, the rule of a scan and a search); one put in under it later is found by its
+    /// key alone.
     init(_ listing: HouseholdFoodListing) {
         // R2: bounded by the rows one phone holds, and by the person's own foods.
         for entry in listing.entries {
             if let key = entry.key { byKey[key] = entry }
-            for id in Set([entry.food.id, entry.bookID].compactMap({ $0 })) where byFood[id]?.isMine != true { byFood[id] = entry }
+            guard entry.isMine || entry.answersForItsID else { continue }
+            for id in Set([entry.food.id, entry.bookID].compactMap({ $0 })) where byFood[id] == nil || (entry.isMine && byFood[id]?.isMine != true) {
+                byFood[id] = entry
+            }
         }
     }
 }
 
 extension FernletStore {
-    /// Works the foods' board out again, from what the household and the person's foods say now. Nothing in a decoy, and not
-    /// over a test scene.
+    /// Runs one act of the person's on their foods. The board is worked out once, at its end, however many saves and notes it
+    /// comes to: nothing in an act reads it.
+    @discardableResult
+    func asOneFoodAct<Answer>(_ act: () -> Answer) -> Answer {
+        household.foodActsUnderWay += 1
+        let answer = act()
+        household.foodActsUnderWay -= 1
+        if household.foodActsUnderWay == 0, household.foodBoardIsOwed { refreshHouseholdFoodBoard() }
+        return answer
+    }
+
+    /// Works the foods' board out again, from what the household and the person's foods say now; at the end of an act under
+    /// way. Nothing in a decoy, and not over a test scene.
     func refreshHouseholdFoodBoard() {
-        guard !household.isStaged else { return }
+        household.foodBoardIsOwed = household.foodActsUnderWay > 0
+        guard !household.isStaged, !household.foodBoardIsOwed else { return }
         guard let desk = householdFoods else {
             household.showFoods(HouseholdFoodBoard())
             return

@@ -46,7 +46,7 @@ struct HouseholdFoodShelf: View, Equatable {
     /// What the page pushes: the scanner, or one food.
     private enum Stop: Hashable {
         case scan
-        case food(UUID)
+        case food(HouseholdFoodAddress)
     }
 
     @State private var show = HouseholdFoodBoard.Show.all
@@ -123,7 +123,7 @@ struct HouseholdFoodShelf: View, Equatable {
         return FernletFramedSection {
             // R2: bounded by the rows asked for so far.
             ForEach(entries.prefix(count)) { entry in
-                HouseholdFoodRow(entry: entry, looks: board.looks) { stop = .food(entry.food.id) }
+                HouseholdFoodRow(entry: entry, looks: board.looks) { stop = .food(entry.address) }
             }
             if entries.count > count {
                 Button { drawn[kind] = count + Self.rowsAtOnce } label: {
@@ -155,9 +155,9 @@ struct HouseholdFoodShelf: View, Equatable {
         switch stop {
         case .scan:
             HouseholdFoodScanPage(store: store) { food in self.stop = .food(food) }.equatable()
-        case .food(let id):
-            HouseholdFoodPage(store: store, foodID: id, onMealsLogged: onMealsLogged, open: { self.stop = .food($0) }, close: { self.stop = nil })
-                .id(id)
+        case .food(let food):
+            HouseholdFoodPage(store: store, food: food, onMealsLogged: onMealsLogged, open: { self.stop = .food($0) }, close: { self.stop = nil })
+                .id(food)
         }
     }
 }
@@ -169,7 +169,7 @@ struct HouseholdFoodShelf: View, Equatable {
 struct HouseholdFoodScanPage: View, Equatable {
     var store: FernletStore
     /// Opens the food found, or just saved.
-    let open: (UUID) -> Void
+    let open: (HouseholdFoodAddress) -> Void
     @State private var notFound: ScannedBarcode?
 
     static func == (lhs: Self, rhs: Self) -> Bool { lhs.store === rhs.store }
@@ -177,7 +177,7 @@ struct HouseholdFoodScanPage: View, Equatable {
     var body: some View {
         ZStack {
             if let notFound {
-                BarcodeNotFoundView(store: store, barcode: notFound.code, onCreated: { open($0.id) })
+                BarcodeNotFoundView(store: store, barcode: notFound.code, onCreated: { open(.mine($0.id)) })
             } else {
                 BarcodeScanView { code in
                     if let food = store.householdFood(scanned: code) { open(food) } else { notFound = ScannedBarcode(code: code) }
@@ -190,8 +190,8 @@ struct HouseholdFoodScanPage: View, Equatable {
 extension FernletStore {
     /// The food of the Products and foods page a barcode finds: the person's own, else somebody else's here. One of Fernlet's
     /// own list is on no page, so it is none.
-    func householdFood(scanned code: String) -> UUID? {
+    func householdFood(scanned code: String) -> HouseholdFoodAddress? {
         guard let scan = foodCatalog.scan(code), scan.place != .catalog else { return nil }
-        return household.foods.entry(scan.food.id)?.food.id
+        return household.foods.entry(scan.food.id)?.address
     }
 }

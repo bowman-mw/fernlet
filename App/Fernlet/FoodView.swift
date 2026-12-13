@@ -576,7 +576,7 @@ struct FoodView: View {
             // Taken out of the household while it is cooked here, its foods stay until the cover has gone.
             .onChange(of: cookingResume?.id) { before, now in
                 if let before { store.household.letGoOfRecipe(before) }
-                if let now { store.household.holdRecipe(now) }
+                if let now { store.holdHouseholdRecipe(now) }
             }
             .fullScreenCover(item: $cookingResume, onDismiss: { cookedMeal.release(to: onMealsLogged) }) { target in
                 CookingModeView(
@@ -7169,7 +7169,7 @@ struct RecipeDetailView: View {
     private func holdWhileOpen(_ isOpen: Bool) {
         guard isOpen else { return store.household.letGoOfRecipe(recipe.id) }
         heldHousehold = household
-        store.household.holdRecipe(recipe.id)
+        store.holdHouseholdRecipe(recipe.id)
     }
 
     /// The refreshed definition after a successful "Re-import from source" — view-local, because
@@ -8167,7 +8167,7 @@ struct RecipeBookSheet: View {
 
     /// Whether the Products and foods page is open (household step 2e), and the saved product whose own page is.
     @State private var showsFoods = false
-    @State private var openedFood: UUID?
+    @State private var openedFood: HouseholdFoodAddress?
 
     /// The household's recipes as the screens read them; empty without one, and the book is then today's.
     private var board: HouseholdRecipeBoard { store.household.recipes }
@@ -8304,8 +8304,8 @@ struct RecipeBookSheet: View {
             // As for the chooser below: the page has a destination of its own.
             HouseholdFoodShelf(store: store, onMealsLogged: loggedInBook) { showsFoods = false }.equatable()
         }
-        .navigationDestination(item: $openedFood) { id in
-            HouseholdFoodPage(store: store, foodID: id, onMealsLogged: loggedInBook, open: { openedFood = $0 }, close: { openedFood = nil }).id(id)
+        .navigationDestination(item: $openedFood) { food in
+            HouseholdFoodPage(store: store, food: food, onMealsLogged: loggedInBook, open: { openedFood = $0 }, close: { openedFood = nil }).id(food)
         }
         .fernletPageBackground()
         .navigationBarTitleDisplayMode(.inline)
@@ -8518,7 +8518,7 @@ struct RecipeBookSheet: View {
         case (.close, _), (.share, .product), (_, .planned):
             return
         case (.open, .product(let product)):
-            openedFood = product.id
+            openedFood = foods.entry(product.id)?.address
         case (.log(let mealType, let amount), .recipe(let recipe, let isSaved)):
             logRecipe(recipe, mealType: mealType, isSaved: isSaved, amount: amount)
             dismissIfPresented()

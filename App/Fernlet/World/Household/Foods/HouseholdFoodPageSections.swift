@@ -69,12 +69,12 @@ struct HouseholdFoodPageTop: View {
     let entry: HouseholdFoodEntry
     let board: HouseholdFoodBoard
     let actions: HouseholdFoodActions
-    let open: (UUID) -> Void
+    let open: (HouseholdFoodAddress) -> Void
 
     var body: some View {
         if let original = entry.versionOf {
             HouseholdFoodOriginalCard(original: original, look: board.looks[original.addedBy.member]) {
-                if let id = board.entry(original.key)?.food.id { open(id) }
+                if let entry = board.entry(original.key) { open(entry.address) }
             }
             if let offer = entry.originalChanged {
                 HouseholdFoodOriginalChangedCard(offer: offer, original: original, look: board.looks[original.addedBy.member],
@@ -123,7 +123,7 @@ private struct HouseholdFoodOriginalCard: View {
 struct HouseholdFoodVersionsCard: View {
     let versions: [HouseholdFoodEntry]
     let looks: [HouseholdMemberID: CompanionAppearance]
-    let open: (UUID) -> Void
+    let open: (HouseholdFoodAddress) -> Void
 
     var body: some View {
         FernletCard {
@@ -132,7 +132,7 @@ struct HouseholdFoodVersionsCard: View {
                 ForEach(versions) { version in
                     HouseholdButtonRow(label: HouseholdRowLabel(icon: .face(version.addedBy.flatMap { looks[$0.member] }),
                                                                 title: Text(verbatim: HouseholdFoodWording.name(version)),
-                                                                detail: version.addedBy.map { Text(HouseholdVersionsCard.whose($0)) })) { open(version.food.id) }
+                                                                detail: version.addedBy.map { Text(HouseholdVersionsCard.whose($0)) })) { open(version.address) }
                         .accessibilityIdentifier("householdFood.version")
                 }
             }

@@ -22,7 +22,7 @@ extension HouseholdFoodBoard {
     var bookAuthors: [RecipeBookAuthorChoice] {
         var seen: Set<HouseholdMemberID> = []
         // R2: bounded by the foods one phone holds.
-        let people = listing.entries.filter { $0.food.tags.contains("web-import") }.compactMap(\.addedBy).filter { seen.insert($0.member).inserted }
+        let people = (listing.entries.filter { $0.isMine && $0.food.tags.contains("web-import") } + othersImportedProducts).compactMap(\.addedBy).filter { seen.insert($0.member).inserted }
         return people.sorted { ($0.isMe ? 0 : 1, HouseholdRecipeBoard.name($0)) < ($1.isMe ? 0 : 1, HouseholdRecipeBoard.name($1)) }.map { person in
             RecipeBookAuthorChoice(author: .member(person.member), name: person.isMe ? AddressedCopy.plain(HouseholdRecipeCopy.you) : HouseholdRecipeBoard.name(person),
                                    look: looks[person.member])

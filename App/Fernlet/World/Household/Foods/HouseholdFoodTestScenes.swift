@@ -221,7 +221,7 @@ struct HouseholdFoodTestSceneHost: View {
         switch scene.screen {
         case .book: pushed { book(store) }
         case .shelf: pushed { HouseholdFoodShelf(store: store, onMealsLogged: reporter, close: { said = "closed" }) }
-        case .food(let id): pushed { HouseholdFoodSceneFood(store: store, first: id, reporter: reporter) { said = "closed" } }
+        case .food(let id): pushed { HouseholdFoodSceneFood(store: store, first: scene.board.entry(id)?.address ?? .mine(id), reporter: reporter) { said = "closed" } }
         case .recipe(let id):
             pushed {
                 if let recipe = store.recipeOnScreen(id, isSaved: false) {
@@ -279,14 +279,14 @@ struct HouseholdFoodTestSceneHost: View {
 /// A food's page that follows the links on it, as the Products and foods page does.
 private struct HouseholdFoodSceneFood: View {
     let store: FernletStore
-    let first: UUID
+    let first: HouseholdFoodAddress
     let reporter: MealLogReporter
     let close: () -> Void
-    @State private var opened: UUID?
+    @State private var opened: HouseholdFoodAddress?
 
     var body: some View {
-        let id = opened ?? first
-        HouseholdFoodPage(store: store, foodID: id, onMealsLogged: reporter, open: { opened = $0 }, close: close).id(id)
+        let food = opened ?? first
+        HouseholdFoodPage(store: store, food: food, onMealsLogged: reporter, open: { opened = $0 }, close: close).id(food)
     }
 }
 #endif

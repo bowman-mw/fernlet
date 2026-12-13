@@ -18,18 +18,42 @@ import UIKit
 
     // MARK: - Scenes
 
-    @Test(arguments: HouseholdFoodTestScenes.names) func everySceneDraws(_ name: String) throws {
+    @Test(arguments: HouseholdFoodTestScenes.names) func everySceneIsAFixtureWithItsFoodThere(_ name: String) throws {
         let scene = try #require(HouseholdFoodTestScenes.scene(named: name))
         let made = HouseholdFoodSceneStore.make(scene)
         #expect(made.store.household.foods == scene.board && made.store.householdFoods == nil, "a fixture, with nothing real behind it")
         if case .food(let id) = scene.screen { #expect(scene.board.entry(id) != nil) }
-        // It lays out on the smallest phone, at the default size and at AX3.
+    }
+
+    /// On the smallest phone, at the default size and at AX3, every scene's screen comes up and nothing on it is wider than the
+    /// screen: a page that scrolls has to scroll one way only.
+    @Test(arguments: HouseholdFoodTestScenes.names) func everySceneFitsAcrossTheSmallestPhone(_ name: String) async throws {
+        let phone = try #require(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
         for size in [DynamicTypeSize.large, .accessibility3] {
-            let host = UIHostingController(rootView: HouseholdFoodTestSceneHost(name: name).environment(\.dynamicTypeSize, size))
-            host.view.frame = CGRect(x: 0, y: 0, width: 375, height: 667)
-            host.view.layoutIfNeeded()
-            #expect(host.view.bounds.width == 375)
+            let window = UIWindow(windowScene: phone)
+            window.frame = CGRect(x: 0, y: 0, width: 375, height: 667)
+            window.rootViewController = UIHostingController(rootView: HouseholdFoodTestSceneHost(name: name).environment(\.dynamicTypeSize, size))
+            window.isHidden = false
+            defer { window.isHidden = true }
+            let isUp = await HouseholdAppRig.wait { Self.pages(in: window).contains { $0.contentSize.height > 100 } }
+            #expect(isUp, "\(size): the screen never came up")
+            window.layoutIfNeeded()
+            for page in Self.pages(in: window) {
+                #expect(page.contentSize.width <= page.bounds.width + 1 && page.bounds.width <= 375, "\(size): \(page.contentSize.width) pt in \(page.bounds.width)")
+            }
+            window.rootViewController?.dismiss(animated: false)
         }
+    }
+
+    /// Every scroll view in `window`, those of a sheet over it included.
+    private static func pages(in window: UIWindow) -> [UIScrollView] {
+        var found: [UIScrollView] = [], waiting: [UIView] = [window]
+        // R2: each view of the window once.
+        while let view = waiting.popLast() {
+            if let page = view as? UIScrollView, !(page is UITextView), page.bounds.width > 0 { found.append(page) }
+            waiting += view.subviews
+        }
+        return found
     }
 
     @Test func thereIsNoOtherScene() {
@@ -109,6 +133,31 @@ import UIKit
         #expect(board.entries(.household, kind: .byHand).map(\.food.name) == ["Grandma's chili base", "Sourdough, our loaf"])
         #expect(board.entries(.all, matching: "crunch cereal").count == 2, "two people's are two rows")
         #expect(board.countsToPutIn == [.scanned: 3, .byHand: 1])
+    }
+
+    /// Somebody put a food in under the id of Rae's, with a name that sorts after hers: each has its own page, and the id, as a
+    /// scan, a tile and a tag hold it, goes on meaning hers.
+    @Test func oneUnderAnothersIdHasAPageAndTakesNothingOver() {
+        var planted = Fix.samsCereal
+        planted.id = Fix.webCereal.id
+        planted.name = "Zzz crackers"
+        planted.tags = ["web-import"]
+        var theirs = Fix.entry(planted, by: Fix.sam)
+        theirs.answersForItsID = false
+        let hers = Fix.entry(Fix.webCereal, by: Fix.rae)
+        for all in [[hers, theirs], [theirs, hers]] {
+            let board = Fix.board(all)
+            #expect(board.entry(planted.id) == hers && board.tag(planted.id)?.name == "Rae")
+            #expect(hers.address != theirs.address && board.entry(hers.address) == hers && board.entry(theirs.address) == theirs)
+            #expect(board.othersImportedProducts == [hers] && board.bookAuthors.map(\.name) == ["Rae"])
+            #expect(catalog(board).entries.filter { $0.itemID == planted.id }.map(\.name) == [Fix.webCereal.name])
+        }
+        #expect(Fix.board([theirs]).entry(planted.id) == nil, "also once hers is gone")
+        // The person's own come before anybody's, whoever claims to answer.
+        var claims = theirs
+        claims.answersForItsID = true
+        let mine = Fix.just(Fix.webCereal)
+        for all in [[mine, claims], [claims, mine]] { #expect(Fix.board(all).entry(planted.id) == mine && Fix.board(all).entry(mine.address) == mine) }
     }
 
     private func catalog(_ foods: HouseholdFoodBoard) -> RecipeBookCatalog {
@@ -278,8 +327,8 @@ import UIKit
     @Test func aScanOnThePageOpensWhatAnyoneHereSaved() async throws {
         let pantry = try await HouseholdStoreFoodsTests.pantry(), app = pantry.app
         let cereal = PantryFixtures.scanned("Oat crunch cereal")
-        try await pantry.mikePuts(cereal)
-        #expect(app.householdFood(scanned: PantryFixtures.cerealCode) == cereal.id)
+        let key = try await pantry.mikePuts(cereal)
+        #expect(app.householdFood(scanned: PantryFixtures.cerealCode) == .theirs(key))
         #expect(app.householdFood(scanned: "96385074") == nil, "nobody has met it: it gets a name first")
         app.duressSessionActive = true
         #expect(app.householdFood(scanned: PantryFixtures.cerealCode) == nil && !app.household.foods.isOn)

@@ -77,19 +77,21 @@ extension FernletStore {
     @discardableResult
     func notingCorrectedFoods<T>(_ save: () -> T) -> T {
         guard householdRecipes != nil else { return save() }
-        takeHouseholdWords()
-        let before = Dictionary(foodItems.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
-        let result = save()
-        // Typed again with the same numbers, only the day it was last looked at moved: nothing was corrected.
-        let corrected = foodItems.filter { food in
-            guard !food.isRecipeFood, var held = before[food.id] else { return false }
-            held.lastVerified = food.lastVerified
-            return held != food
+        return asOneFoodAct {
+            takeHouseholdWords()
+            let before = Dictionary(foodItems.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+            let result = save()
+            // Typed again with the same numbers, only the day it was last looked at moved: nothing was corrected.
+            let corrected = foodItems.filter { food in
+                guard !food.isRecipeFood, var held = before[food.id] else { return false }
+                held.lastVerified = food.lastVerified
+                return held != food
+            }
+            guard !corrected.isEmpty else { return result }
+            noteBookAct(.foodsCorrected(Set(corrected.map(\.id))))
+            noteFoodAct(.corrected(Set(corrected.map(\.id))))
+            return result
         }
-        guard !corrected.isEmpty else { return result }
-        noteBookAct(.foodsCorrected(Set(corrected.map(\.id))))
-        noteFoodAct(.corrected(Set(corrected.map(\.id))))
-        return result
     }
 
     /// Puts the household's copy of each own recipe into the book, where that is what the person sees, as the first part
@@ -242,20 +244,21 @@ extension FernletStore {
     /// Hands the food catalog what the household's recipes bring, so a line that uses one adds up here like a catalog
     /// row; takes it all away with no household, and in a decoy. Found by id only: never searched, never stored. Its products
     /// and foods are handed over too (``HouseholdFoodIndex``), and those are also found by a scan and a typed search. By id
-    /// they come before the recipes' own copies of them.
+    /// one comes before a recipe's own copy of it only where the same person wrote both
+    /// (`HouseholdRecipeResolver.suppliedFoods(beside:open:)`).
     func publishHouseholdFoods() {
         let desk = householdRecipes, shared = householdFoods?.index ?? HouseholdFoodIndex()
         foodCatalog.setHouseholdFoods(shared.foods, ownAsShown: shared.ownAsShown)
-        var foods = desk?.resolver?.suppliedFoods() ?? []
-        if desk != nil, let held = household.recipes.held?.recipe.content.foods {
-            // A recipe taken out, or changed, while something is open over its page: what is saved or logged from it needs its foods.
-            let here = Set(foods.map(\.id))
-            foods += held.filter { !$0.source.isBundledReference && !here.contains($0.id) }
-        }
-        // The first of one id stands.
-        foods = shared.foods + foods
+        let foods = desk?.resolver?.suppliedFoods(beside: shared, open: household.recipes.held?.recipe) ?? shared.foods
         foodCatalog.setSuppliedItems(foods)
         desk?.foodsWereSupplied(foods)
+    }
+
+    /// Something opened over the page of a household recipe (`HouseholdState.holdRecipe(_:)`): from now until the catalog is
+    /// handed the household's foods again, its lines mean its own foods, whoever else used their ids.
+    func holdHouseholdRecipe(_ id: UUID) {
+        household.holdRecipe(id)
+        if householdRecipes != nil, household.recipes.held?.id == id { publishHouseholdFoods() }
     }
 
     /// Says which foods a recipe save must not rewrite, and which lines use a household recipe. Once, at wiring.
@@ -274,8 +277,7 @@ extension FernletStore {
         guard householdRecipes != nil else { return rows }
         var own: [UUID: UUID] = [:]
         return rows.map { row in
-            guard let id = row.selectedFoodItemId, foodCatalog.isOnlySupplied(id),
-                  let food = foodCatalog.items(ids: [id]).first, !food.isRecipeFood else { return row }
+            guard let id = row.selectedFoodItemId, let food = householdFood(of: row, id: id), !food.isRecipeFood else { return row }
             let adopted = own[id] ?? heldCopy(of: food)?.id ?? UUID()
             if own[id] == nil {
                 if heldCopy(of: food) == nil { diary.storeFoods([food.householdCopy(id: adopted)]) }
@@ -285,6 +287,21 @@ extension FernletStore {
             row.selectedFoodItemId = adopted
             return row
         }
+    }
+
+    /// The food only the household supplies that a row is bound to by `id`; `nil` for one the person or Fernlet's list has.
+    /// Where somebody put a product in under the id of a food inside another person's recipe, the id alone does not say which
+    /// of the two was picked: the name and the grams the row took from it do.
+    private func householdFood(of row: ManualRecipeIngredientInput, id: UUID) -> FoodItem? {
+        let held = foodCatalog.items(ids: [id]).first
+        guard held == nil || foodCatalog.isOnlySupplied(id) else { return nil }
+        guard let product = householdFoods?.food(withID: id)?.shown, product != held else { return held }
+        guard let held else { return product }
+        func isPicked(_ food: FoodItem) -> Bool {
+            let grams = food.exactMacros
+            return row.name == food.name && row.protein == grams.protein && row.carbs == grams.carbs && row.fat == grams.fat
+        }
+        return isPicked(product) && !isPicked(held) ? product : held
     }
 
     /// The copy of a household food that a recipe of the person's took before, while it says what the food says now.
