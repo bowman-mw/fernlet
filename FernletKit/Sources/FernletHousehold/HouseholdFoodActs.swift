@@ -61,7 +61,7 @@ public nonisolated struct HouseholdFoodLink: Codable, Equatable, Sendable {
     public var kept: FoodItem?
 
     /// Makes a link to `original` as it is now.
-    init(original: HouseholdFoodKey, now food: FoodItem?) {
+    public init(original: HouseholdFoodKey, now food: FoodItem?) {
         author = original.author.hex
         item = original.item.hex
         kept = food.map(HouseholdRecipeSending.outgoing)

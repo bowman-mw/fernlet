@@ -22,6 +22,15 @@ public nonisolated struct HouseholdFoodOriginal: Equatable, Sendable {
     public let food: FoodItem?
     /// Whether it is still there.
     public var isThere: Bool { food != nil }
+
+    /// Makes one from its parts.
+    public init(key: HouseholdFoodKey, name: String?, nameIsScreened: Bool = false, addedBy: HouseholdAddedBy, food: FoodItem?) {
+        self.key = key
+        self.name = name
+        self.nameIsScreened = nameIsScreened
+        self.addedBy = addedBy
+        self.food = food
+    }
 }
 
 /// One product or food, for a row of the page and for its own page.
@@ -100,6 +109,12 @@ public nonisolated struct HouseholdUnreadableFoods: Equatable, Sendable, Identif
     public let count: Int
     /// The person's id.
     public var id: HouseholdMemberID { addedBy.member }
+
+    /// Makes one from its parts.
+    public init(addedBy: HouseholdAddedBy, count: Int) {
+        self.addedBy = addedBy
+        self.count = count
+    }
 }
 
 /// Everything the products and foods screens read of the household.

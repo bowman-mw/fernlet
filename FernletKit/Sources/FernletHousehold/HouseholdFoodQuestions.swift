@@ -24,6 +24,20 @@ public nonisolated struct HouseholdFoodQuestion: Equatable, Sendable, Identifiab
     /// What their copy says: another change is another question.
     let text: HouseholdTextDigest
 
+    init(item: HouseholdItemID, bookID: UUID, theirs: FoodItem, mine: FoodItem, text: HouseholdTextDigest) {
+        self.item = item
+        self.bookID = bookID
+        self.theirs = theirs
+        self.mine = mine
+        self.text = text
+    }
+
+    /// The question about `mine`, which says something else than the household's `theirs`; `nil` for a food with no text.
+    public init?(item: HouseholdItemID, bookID: UUID, theirs: FoodItem, mine: FoodItem) {
+        guard let text = HouseholdTextDigest(hex: HouseholdRecipeParts.food(mine).full) else { return nil }
+        self.init(item: item, bookID: bookID, theirs: theirs, mine: mine, text: text)
+    }
+
     /// Which answer answers it: the same on each of the person's devices.
     public var id: HouseholdItemID {
         HouseholdItemID(unchecked: HouseholdDigest.sixteen(FernletCryptoPurpose.Hash.householdRecipeV1,
