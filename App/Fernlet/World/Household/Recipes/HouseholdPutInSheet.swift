@@ -118,9 +118,14 @@ struct HouseholdPutInSheet: View {
     /// The kinds with something to put in.
     private var offeredKinds: [HouseholdFoodKind] { HouseholdFoodKind.allCases.filter { (foods?[$0] ?? 0) > 0 } }
 
+    /// The heading over the two switches: Also under the recipes, and what they are where no recipe stands over them.
+    static func foodsHeading(hasRecipes: Bool) -> LocalizedStringResource {
+        hasRecipes ? HouseholdFoodCopy.also : HouseholdPageCopy.partProducts
+    }
+
     /// Also: a switch for the products scanned and one for the foods made by hand.
     @ViewBuilder private var also: some View {
-        FernletFramedSection(header: Text(HouseholdFoodCopy.also)) {
+        FernletFramedSection(header: Text(Self.foodsHeading(hasRecipes: !candidates.isEmpty))) {
             ForEach(offeredKinds, id: \.self) { kind in
                 let count = foods?[kind] ?? 0
                 Toggle(isOn: Binding(get: { kinds.contains(kind) }, set: { if $0 { kinds.insert(kind) } else { kinds.remove(kind) } })) {

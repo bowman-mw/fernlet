@@ -190,6 +190,8 @@ struct HouseholdStoreFoodReviewTests {
         #expect(Sheet.heading(.afterJoining(sharing: .basics), hasRecipes: true).key == "household.recipes.putIn.title")
         #expect(Sheet.heading(.afterJoining(sharing: .basics), hasRecipes: false).key == "household.recipes.joined.choose")
         #expect(Sheet.heading(.more, hasRecipes: false).key == "household.recipes.putMore.title")
+        #expect(Sheet.foodsHeading(hasRecipes: true).key == HouseholdFoodCopy.also.key)
+        #expect(Sheet.foodsHeading(hasRecipes: false).key == "household.page.parts.products")
         #expect(Sheet.askedOnce(.basics, hasRecipes: true).key == "household.recipes.putIn.askedOnce.basics")
         #expect(Sheet.askedOnce(.basics, hasRecipes: false).key == "household.recipes.putIn.askedOnce")
         #expect(Sheet.askedOnce(.mostMeals, hasRecipes: true).key == "household.recipes.putIn.askedOnce")
