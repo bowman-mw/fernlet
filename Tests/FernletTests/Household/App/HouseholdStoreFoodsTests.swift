@@ -227,7 +227,7 @@ struct HouseholdStoreFoodsTests {
     @Test func somebodyElsesInARecipeIsAMarkedCopyThatKeepsItsNumbers() async throws {
         let pantry = try await Self.pantry(), app = pantry.app
         var cereal = PantryFixtures.scanned("Oat crunch cereal", sourceURL: "https://northfieldmills.example/crunch")
-        cereal.tags = ["web-import"]
+        (cereal.tags, cereal.source) = (["web-import"], .aiResolved)
         try await pantry.mikePuts(cereal)
         let row = ManualRecipeIngredientInput(name: cereal.name, selectedFoodItemId: cereal.id, quantity: 80, unit: "g")
         let granola = app.addRecipe(name: "Granola", servings: 2, ingredients: [row], startsShared: true)
@@ -270,7 +270,12 @@ struct HouseholdStoreFoodsTests {
         app.addForkedRecipe(recipe("Swapped"))
         app.commitResolution(MealResolution(meals: [], createdRecipes: [recipe("Kept")], confidence: .high, isFallback: false))
         #expect(app.recipes.count == 2 && app.recipes.allSatisfy { $0.ingredients.first?.foodItemId != cereal.id })
-        #expect(app.foodItems.allSatisfy(\.isHouseholdCopy) && !app.foodItems.isEmpty)
+        let copies = app.foodItems.filter(\.isHouseholdCopy)
+        #expect(copies.count == 1 && app.foodItems.count == 1)
+        // Looked up by its barcode later: a product of hers beside the copy, not over it.
+        var items = app.foodItems, looked = PantryFixtures.scanned("Cereal", protein: 9)
+        looked.id = UUID()
+        #expect(OpenFoodFactsImport.upsert(looked, into: &items).id == looked.id && items.count == 2)
     }
 
     /// With no household, in a decoy, with products off here, while everything is deleted and once she left: a scan and a search

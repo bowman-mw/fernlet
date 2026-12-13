@@ -129,6 +129,7 @@ struct HouseholdStoreFoodActionsTests {
         let read = HouseholdRecipeShelf(await pantry.house.phone("mike").session.replica, now: Date()).recipes.values.first { $0.content.recipe.id == chili.id }
         let line = try #require(read?.content.recipe.ingredients.first)
         #expect(read?.content.foods.first { $0.id == line.foodItemId }?.macros.protein == 10, "the shared recipe too")
+        #expect(line.foodItemId == kept.id, "told of it as an act of hers: nothing asks her later about a change she didn't make")
         #expect(app.householdRecipes?.questions.isEmpty == true)
         _ = tacos
         #expect(!actions.delete(base.id), "there is none any more")
