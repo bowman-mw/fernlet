@@ -68,7 +68,7 @@ nonisolated enum RecipePageEnds {
     ]
     /// What a page says under its method of itself, over the whole line: a note.
     static let said: [String] = [
-        #"^\W*(?:©|\(c\)\s|copyright\b|all\s+rights\s+reserved).{0,80}$"#, #"^\W*(?:find\s+(?:it|this\s+recipe)\s+online|read\s+more|recipe\s+(?:url|link|source)|original\s+recipe|source)\s*:.{0,120}$"#, #"^\W*(?:\p{L}+\s+)?rating\s*:\s*\d.{0,20}$"#
+        #"^\W*(?:©|\(c\)\s|copyright\b|all\s+rights\s+reserved).{0,80}$"#, #"^\W*(?:find\s+(?:it|this\s+recipe)\s+online|read\s+more|recipe\s+(?:url|link|source)|original\s+recipe|source)\s*:.{0,120}$"#, #"^\W*(?:\p{L}+\s+)?rating\s*:\s*\d.{0,20}$"#, #"^\W*(?:tambien\s+te\s+puede\s+(?:interesar|gustar)|(?:you\s+(?:may|might)\s+also\s+like|more\s+recipes|related))\s*:.{0,150}$"#
     ]
     /// Figures alone under the method: what it makes ("about 14 cups"), a macro with its letter ("25P"). A note.
     static let figures: [String] = [

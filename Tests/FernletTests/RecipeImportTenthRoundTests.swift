@@ -315,4 +315,70 @@ struct RecipeImportTenthRoundTests {
         #expect(RecipePostName.title(of: "Budget dinners pt 4: chickpea coconut stew") == "chickpea coconut stew")
         #expect(RecipePostName.title(of: "dinner tonight: lazy ramen bowls") == "lazy ramen bowls")
     }
+
+    // MARK: - One recipe stays one dish
+
+    @Test func aListIsNotCutIntoDishes() throws {
+        let wrapped = """
+            Chana Masala
+            Serves: 4
+            Ingredients
+            Onion, 1 large
+            cut into rings
+            Tomatoes, peeled and
+            chopped 3 medium
+            Oil 3 tablespoons
+            Chickpeas 2 cups
+            Salt to taste
+            Fresh coriander leaves,
+            chopped 2 tablespoons
+            Method
+            1. Fry the onion in the oil.
+            2. Add the rest and simmer.
+            """
+        #expect(RecipeDishSplitter.split(text: wrapped, languages: Self.english) == nil)
+        let flan = """
+            Flan de naranja
+
+            Por Ana Soler | 3 de marzo de 2021 | 12 comentarios
+
+            Un postre fácil. Queda mejor de un día para otro.
+
+            INGREDIENTES
+            500 ml de leche
+            4 huevos
+            La piel de media naranja
+            100 g de azúcar
+
+            CÓMO HACERLO PASO A PASO
+            Paso 1. Calienta la leche con la piel.
+            Paso 2. Bate los huevos con el azúcar y mezcla.
+            """
+        #expect(RecipeDishSplitter.split(text: flan, languages: Self.spanish) == nil)
+        let read = try Self.draft(flan, Self.spanish)
+        #expect(read.ingredients.count == 4)
+        #expect(read.steps.count == 2)
+    }
+
+    @Test func aPostOfSeveralRecipesStillSplits() throws {
+        let post = """
+            Sunday cook-up (2 recipes)
+
+            Recipe 1: Paprika Pork
+            Ingredients: 2 lb pork loin, 2 tbsp smoked paprika, 1 tsp salt
+            Method: Roast at 400F for 35 minutes.
+
+            Recipe 2: Garlic Rice
+            Ingredients: 2 cups rice, 4 cloves garlic
+            Method: Fry the garlic, add the rice and simmer 15 minutes.
+            """
+        #expect(RecipeDishSplitter.split(text: post, languages: Self.english)?.dishes.map(\.title) == ["Paprika Pork", "Garlic Rice"])
+    }
+
+    @Test func servingsBeforeTheTimesAndColoursBehindACount() throws {
+        #expect(try Self.draft("Bean salad\n\n2 cups beans\n1 onion\n1 tbsp oil\n\nToss it all together.\nSERVES 6 AS A SIDE  PREP 10 MINS").servings == 6)
+        #expect(try Self.row("2 bell peppers, 1 red 1 green, diced").count == 1)
+        #expect(RecipeLineKind.isNumberedTitle("4 dressings to keep in the fridge"))
+        #expect(!RecipeLineKind.isNumberedTitle("2 salads to serve"))
+    }
 }

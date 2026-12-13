@@ -52,7 +52,7 @@ nonisolated enum RecipeSectionHeadings {
         "how i make it", "how to do it", "how to assemble", "how to", "how it's made", "what to do", "what you do", "what you'll do", "what youll do", "what you will do", "do this", "here's what to do", "heres what to do", "the how", "how", "get cooking", "how it comes together", "steps roughly", "order of play", "game plan", "the game plan", "prep order", "cook order", "cooking order", "the plan", "plan of attack", "the order", "to make it", "to make", "let's cook", "lets cook", "let's make it",
         "the method", "the steps", "the process", "the directions", "the instructions", "instruction", "direction", "instructions below", "directions below", "method below",
         "cooking instructions", "cooking directions", "cooking method", "recipe steps", "recipe instructions", "recipe method", "method of preparation", "step by step",
-        "process", "procedure", "prep", "cooking", "como hacerlo", "como hacerla", "como hacerlos", "como hacerlas", "como hacer", "procedimiento", "como se hace", "como prepararlo", "modo de preparacion", "paso a paso"
+        "process", "procedure", "prep", "cooking", "como hacerlo paso a paso", "como hacerlo", "como hacerla", "como hacerlos", "como hacerlas", "como hacer", "procedimiento", "como se hace", "como prepararlo", "modo de preparacion", "paso a paso"
     ]
     /// Headings of notes.
     static let notePhrases: Set<String> = [

@@ -509,7 +509,7 @@ nonisolated enum RecipeTextPreparation {
         var joined: [Line] = []
         for index in lines.indices {
             let line = lines[index]
-            if let start = stepStart, index > start, index <= last, !line.isBlank, let before = joined.indices.last {
+            if let start = stepStart, index > start, index <= last, !line.isBlank, PastedRecipeReader.servingsCount(in: LanguagePack.folded(line.text)) == nil, let before = joined.indices.last {
                 joined[before].text += " " + line.text
             } else if line.section != .steps, RecipeLineText.has(wrapOpener, in: line.text), let before = joined.indices.last, !joined[before].isBlank,
                       !joined[before].text.hasSuffix("."), !joined[before].text.hasSuffix(":"), joined[before].section == .ingredients {

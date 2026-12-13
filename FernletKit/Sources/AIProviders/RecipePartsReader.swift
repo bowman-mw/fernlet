@@ -366,7 +366,7 @@ nonisolated enum RecipeLineKind: Equatable {
 
     /// A title that says how many recipes follow ("3 high protein breakfasts you can prep on Sunday"), and the most words
     /// of one. A FROZEN matching input.
-    static let seriesTitle = #"^\d{1,2}\s+(?:\p{L}+[\s-]+){0,4}(?:breakfasts|lunches|dinners|meals|recipes|snacks|desserts|ideas)\b[^:,]*[^.:,]$|^\d{1,2}\s+(?:\p{L}+[\s-]+){0,3}(?:dips|sauces|salads|soups|smoothies|dressings|marinades|cocktails|mocktails|drinks|sandwiches|pastas|curries|bakes|spreads)\s+(?:for(?!\s+(?:serving|dipping|garnish))|you|that|i|to\s+(?:make|try)|under|in)\b[^:,]*[^.:,]$"#
+    static let seriesTitle = #"^\d{1,2}\s+(?:\p{L}+[\s-]+){0,4}(?:breakfasts|lunches|dinners|meals|recipes|snacks|desserts|ideas)\b[^:,]*[^.:,]$|^\d{1,2}\s+(?:\p{L}+[\s-]+){0,3}(?:dips|sauces|salads|soups|smoothies|dressings|marinades|cocktails|mocktails|drinks|sandwiches|pastas|curries|bakes|spreads)\s+(?:for(?!\s+(?:serving|dipping|garnish))|you|that|i|to\s+(?!(?:taste|serve|garnish|finish|top|drizzle)\b)\p{L}+|under|in)\b[^:,]*[^.:,]$"#
     static let maxSeriesWords = 12
 
     /// Whether a line that opens with a number is a title and no amount.

@@ -19,7 +19,7 @@ nonisolated enum RecipeCardLines {
         #"^\W*(?:(?:rating|rated|valoracion|puntuacion)\s*:?\s*)?\d(?:[.,]\d+)?\s*(?:/\s*5|out\s+of\s+5|de\s+5|stars?|estrellas?)?\s*(?:from|de|by|based\s+on)?\W*\d[\d.,]*\s*(?:votes?|reviews?|ratings?|votos?|resenas?|opiniones|valoraciones)\b\W*$"#,
         #"^\W*(?:rating|rated|valoracion|puntuacion)\s*:?\s*\d(?:[.,]\d+)?\s*(?:/\s*5|out\s+of\s+5|de\s+5|stars?|estrellas?)?\s*(?:\(\s*\d[\d.,]*\s*\))?\W*$"#,
         #"^\W*\d[.,]\d\s*\(\s*\d[\d.,]*\s*\)\W*$"#,
-        #"^\W*(?:\d(?:[.,]\d)?\s*(?:stars?|estrellas?)\W*)+(?:no\s+reviews|\(\d+\))?\W*$"#, #"^\W*(?:no|\d[\d.,]*)\s+(?:(?:user|global|customer|community|reader|total)\s+)?(?:reviews?|ratings?|votes?|comments?|saves)\W*$"#,
+        #"^\W*(?:\d(?:[.,]\d)?\s*(?:stars?|estrellas?)\W*)+(?:no\s+reviews|\(\d+\))?\W*$"#, #"^\W*(?:no|\d[\d.,]*)\s+(?:(?:user|global|customer|community|reader|total)\s+)?(?:reviews?|ratings?|votes?|comments?|saves|photos?|comentarios|fotos?)\W*$"#,
         #"^\W*\d(?:[.,]\d+)?\s*(?:/\s*5|out\s+of\s+5|de\s+5)(?:\s+(?:stars?|estrellas?))?\W*$"#, #"^\W*\d[\d.,]*\s+(?:cooks?|people|users|readers)\s+(?:have\s+)?(?:made|saved|rated|liked|cooked)\b.{0,30}$"#,
         #"^\W*(?:notes\s+)?(?:rate|write|leave|read)\s+(?:this\s+recipe|a\s+(?:review|comment)|(?:all\s+)?(?:reviews|comments)|community\s+notes)\b.{0,30}$"#,
         // "Rated 4.6 out of 5 stars | 88 ratings", "4.9 (1.2k)", "3 reviews | Write a review".
@@ -51,6 +51,8 @@ nonisolated enum RecipeCardLines {
     static let ingredientCount = #"^[\W_]*(?:only\s+|just\s+|solo\s+)?\d{1,2}[\s-](?:ingredients?|ingredientes?)(?:\s+only)?[\W_]*$"#
     /// A vessel and its count, alone on a line ("1 pot"), which is never a food. FROZEN.
     static let vesselAlone = #"^\W*(?:one|\d{1,2})[\s-](?:pots?|pans?|bowls?|sheet[\s-]pans?|trays?|skillets?|saucepans?|woks?)\W*$"#
+    /// A date alone on a line, however it is written ("12 de noviembre de 2022", "3 March 2021"). FROZEN.
+    static let dateAlone = #"^\W*\d{1,2}\s+(?:de\s+)?(?:jan\p{L}*|feb\p{L}*|mar(?:ch|zo)?|apr\p{L}*|abr\p{L}*|may(?:o)?|jun\p{L}*|jul\p{L}*|aug\p{L}*|ago\p{L}*|sept?\p{L}*|oct\p{L}*|nov\p{L}*|dec\p{L}*|dic\p{L}*|ene\p{L}*)\.?,?\s+(?:de\s+)?(?:19|20)\d{2}\W*$"#
     /// A tin or pan by its size, which is never a food ("2 x 20cm sandwich tins"). FROZEN.
     static let sizedVessel = #"^\W*(?:\d{1,2}\s*x?\s+|an?\s+)?\d{1,2}(?:\.\d)?\s?-?(?:cm|in|inch(?:es)?|\"|”)[\s-]+(?:\p{L}+[\s-]+){0,4}(?:tins?|pans?|trays?|dish(?:es)?|moulds?|molds?|skillets?|rings?)\W*$"#
     /// The servings of a page's own scale ("Original recipe (1X) yields 4 servings").
@@ -67,13 +69,18 @@ nonisolated enum RecipeCardLines {
     /// What a card's facts are labelled, several on one line. FROZEN.
     static let factLabels = #"\b(?:course|cuisine|category|keywords?|author|diet|difficulty|yields?|servings?|(?:prep|cook|total|active)(?:\s+time)?)\s*:"#
 
+    /// What a dish is served as, between its servings and its times. FROZEN.
+    static let servedAs = #"(?<=\d)\s+as\s+an?\s+(?:side|starter|main|appeti[sz]er|snack)(?:\s+dish)?(?=\W+(?:prep|cook|total|ready)\b)"#
+
     /// A servings line that says so twice, or shows the page's scale, as it would be said once ("Serves: Serves 10", "Yield: 8
     /// servings 1x").
     static func saidOnce(_ line: String) -> String {
         guard line.count <= maxCharacters, RecipeLineText.has(#"\b(?:serves|servings?|yields?|makes)\b"#, in: line) else { return line }
         // "Servings6 servings": a label and its value with nothing between.
         let apart = RecipeLineText.replacing(#"^(servings?|serves|yields?)(?=\d)"#, in: line, with: "$1: ")
-        let once = RecipeLineText.replacing(#"\b(?:serves|servings?|yields?|makes)\s*:\s*(?=(?:serves|makes|yields)\s+(?:about\s+)?\d)"#, in: apart, with: "")
+        // "SERVES 4 AS A SIDE  PREP 10 MINS": the times behind it are a card's.
+        let bare = RecipeLineText.replacing(servedAs, in: apart, with: "")
+        let once = RecipeLineText.replacing(#"\b(?:serves|servings?|yields?|makes)\s*:\s*(?=(?:serves|makes|yields)\s+(?:about\s+)?\d)"#, in: bare, with: "")
         return RecipeLineText.replacing(#"(?<=servings|portions|people)\s+(?:1x|x1)(?=\s|$)"#, in: once, with: "")
     }
 
@@ -162,7 +169,7 @@ nonisolated enum RecipeCardLines {
     static func isFact(_ line: String) -> Bool {
         guard line.count <= maxCharacters else { return false }
         let folded = LanguagePack.folded(RecipeLineText.plain(line))
-        if RecipeLineText.has(ingredientCount, in: folded) || RecipeLineText.has(vesselAlone, in: folded) || RecipeLineText.has(sizedVessel, in: folded) || isTagline(line) { return true }
+        if RecipeLineText.has(ingredientCount, in: folded) || RecipeLineText.has(vesselAlone, in: folded) || RecipeLineText.has(sizedVessel, in: folded) || RecipeLineText.has(dateAlone, in: folded) || isTagline(line) { return true }
         guard !RecipeWebImporter.startsWithAmount(line) else { return false }
         return isFactsLine(line) && !folded.contains("ingredient") || RecipeLineText.has(anyFact, in: folded) || RecipeLineText.has(capitalFacts, in: RecipeLineText.plain(line), caseless: false)
     }

@@ -232,7 +232,7 @@ nonisolated enum RecipeLineSeveral {
             let nextCut = marks.dropFirst(index + 1).first { !isInBrackets(line, at: $0.lowerBound) }?.lowerBound ?? line.endIndex
             // "plus 1/3 cup for rolling", "2 eggs / 2 huevos" aside: what is behind the mark must be a food of its own.
             let right = String(line[range.upperBound..<nextCut])
-            guard !RecipeTwoAmounts.isWeightBehind(right, mark: line[range]), !isPeel(right), !isForPurpose(String(line[range.lowerBound...].prefix(mostPurposeCharacters))), !isTheSame(left, right, mark: line[range]), !RecipeLineText.has(#"\b(?:minus|less|menos|de|di|da|per|every)\W*$"#, in: left), !RecipeLineText.has(cutSize, in: right), holdsFood(left, languages: languages), holdsFood(right, languages: languages) else { continue }
+            guard !RecipeTwoAmounts.isWeightBehind(right, mark: line[range]), !isPeel(right), !RecipeLineText.has(onlyColours, in: right), !isForPurpose(String(line[range.lowerBound...].prefix(mostPurposeCharacters))), !isTheSame(left, right, mark: line[range]), !RecipeLineText.has(#"\b(?:minus|less|menos|de|di|da|per|every)\W*$"#, in: left), !RecipeLineText.has(cutSize, in: right), holdsFood(left, languages: languages), holdsFood(right, languages: languages) else { continue }
             pieces.append(sharingHead(left, with: String(line[range.upperBound..<nextCut]), languages: languages))
             start = range.upperBound
         }
@@ -314,6 +314,8 @@ nonisolated enum RecipeLineSeveral {
         return depth > 0
     }
 
+    /// A count of the food before by its colours ("2 bell peppers, 1 red 1 green"). FROZEN.
+    static let onlyColours = #"^\s*\d{1,2}\s+(?:red|green|yellow|orange|white|brown)(?:\W+(?:and\s+)?\d{1,2}\s+(?:red|green|yellow|orange|white|brown))+(?:\W+\p{L}+){0,2}\W*$"#
     /// Colours a food is named by beside another's ("1 red and 1 green bell pepper").
     static let colours: Set<String> = ["red", "green", "yellow", "orange", "white", "brown", "black", "purple"]
 
