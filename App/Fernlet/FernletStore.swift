@@ -5370,6 +5370,7 @@ final class FernletStore {
 
     func deleteWorkoutLocation(_ id: UUID) {
         diary.deleteWorkoutLocation(id)
+        householdGymPlacesWereRemoved([id])
         // World build: the space's place on the map goes with it.
         forgetWorkoutSpacePin(id)
         refreshTodaysGuidedPlanForChanges()
@@ -5381,7 +5382,9 @@ final class FernletStore {
     }
 
     func setWorkoutLocations(_ locations: [WorkoutLocation], activeID: UUID?) {
+        let before = Set(settings.workoutLocations.map(\.id))
         diary.setWorkoutLocations(locations, activeID: activeID)
+        householdGymPlacesWereRemoved(before.subtracting(settings.workoutLocations.map(\.id)))
         refreshTodaysGuidedPlanForChanges()
     }
 
@@ -5719,6 +5722,7 @@ final class FernletStore {
         didSet {
             guidedRunCues.runChanged(to: guidedRunState)
             guidedZones.runChanged(to: guidedRunState)
+            if oldValue?.sessionID != guidedRunState?.sessionID || oldValue?.isDone != guidedRunState?.isDone { guidedPlanChangedForHouseholdGym() }
         }
     }
     /// The guided runner's cue director: rest-end and hold-end haptics and sounds in the app, and the
@@ -5879,7 +5883,7 @@ final class FernletStore {
         // The planner's own pool, so a hidden stretch stays hidden here too (e6).
         let stretches = WorkoutTimedSessions.needsStretches(session.exercises)
             ? WorkoutProgram.suggestablePool(in: WorkoutExerciseCatalog.allExercises,
-                                             location: settings.activeWorkoutLocation, profile: settings.workoutProfile,
+                                             location: trainingSettings.activeWorkoutLocation, profile: settings.workoutProfile,
                                              preferences: settings.workoutExercisePreferences)
             : []
         let steps = WorkoutTimedSessions.expand(session.exercises, feasible: stretches)
@@ -9412,6 +9416,8 @@ final class FernletStore {
         // version sync can't re-open a hidden period/intimacy surface.
         reconcileSensitiveSurfaceVisibility()
         syncCustomExerciseCatalog()
+        // A place the other device added or removed may be the one that uses the household's home gym here.
+        refreshHouseholdGymBoard()
         connectionSessionLogs = snapshot.connectionSessionLogs
         aiRetryQueueService.apply(snapshot.retryQueue)
         proximityTrustVault.apply(peers: snapshot.trustedProximityPeers, audit: snapshot.trainerAuditEvents)
@@ -9793,9 +9799,18 @@ extension FernletStore {
         // handed its own repository or controller is a test's, and keeps the plan in memory.
         // The same for the folder older builds kept AI day summaries in, which only a real launch removes.
         if repository == nil, persistenceController == nil {
-            (store.guidedPlanFile, store.retiredDaySummaryFile) = (GuidedPlanFile.production, RetiredDaySummaryFile.production)
+            store.openProductionFiles()
         }
         return store
+    }
+}
+
+extension FernletStore {
+    /// The files a real launch has beside its stores. Which place uses a household's home gym here (step 3d) comes first: today's
+    /// plan is restored after it. That reads nothing where there is no household.
+    private func openProductionFiles() {
+        openHouseholdGym(at: .standard)
+        (guidedPlanFile, retiredDaySummaryFile) = (GuidedPlanFile.production, RetiredDaySummaryFile.production)
     }
 }
 

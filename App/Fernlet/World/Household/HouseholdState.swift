@@ -31,6 +31,9 @@ final class HouseholdState {
     private(set) var foods = HouseholdFoodBoard()
     /// The home gym, for the places, the equipment page and today's plan.
     private(set) var gym = HouseholdGymBoard()
+    /// What this device remembers of the home gym, and its file (`FernletStore+HouseholdGym.swift`). A decoy leaves it alone and
+    /// reads none of it; a wipe drops it.
+    var gymKeeping = HouseholdGymKeeping()
     /// Whether ``model`` is a DEBUG test scene's fixture, which nothing real replaces.
     @ObservationIgnored private(set) var isStaged = false
     /// Whether the carrier last found another Apple Account signed in: the account's switch stays off then.

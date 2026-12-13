@@ -18,7 +18,7 @@ enum HouseholdGymHold: Equatable {
 }
 
 /// What today's plan uses and the home gym no longer has, after somebody else's change. Asked about once.
-struct HouseholdGymPlanQuestion: Equatable, Codable {
+nonisolated struct HouseholdGymPlanQuestion: Equatable {
     /// The day of the plan, as the plan's own file names it.
     var dayKey: String
     /// What is gone and used, at least one, in a fixed order.
@@ -26,7 +26,7 @@ struct HouseholdGymPlanQuestion: Equatable, Codable {
 }
 
 /// The place that was the household's, after this device left.
-struct HouseholdGymLeftNote: Equatable, Codable {
+nonisolated struct HouseholdGymLeftNote: Equatable, Codable {
     /// The household's name then, `nil` for one without a name that may be shown.
     var household: String?
     /// The place.
