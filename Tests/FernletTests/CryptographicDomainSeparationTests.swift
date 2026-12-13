@@ -87,6 +87,7 @@ struct CryptographicDomainSeparationTests {
         Domain("Signature.householdRosterV1", FernletCryptoPurpose.Signature.householdRosterV1),
         Domain("Signature.householdKeyCertificateV1", FernletCryptoPurpose.Signature.householdKeyCertificateV1),
         Domain("Signature.householdDeviceCodeV1", FernletCryptoPurpose.Signature.householdDeviceCodeV1),
+        Domain("Signature.householdTodayRowV1", FernletCryptoPurpose.Signature.householdTodayRowV1),
         // KeyDerivation
         Domain("KeyDerivation.sealedBackupLegacyV1", FernletCryptoPurpose.KeyDerivation.sealedBackupLegacyV1),
         Domain("KeyDerivation.sealedBackupV2", FernletCryptoPurpose.KeyDerivation.sealedBackupV2),

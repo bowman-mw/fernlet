@@ -24,8 +24,8 @@ which is why several of the notes below read as archaeology rather than design.
 (2026-10-02): they are fields of the namespace its host supplies, with roles ProximityKit fixes. §8
 says how that relates to the registry, which keeps 38 twins of them, twins of the two feature
 salts Fernlet's namespace declares, and, since plan step A1.0, twins of the signature labels
-Fernlet mints for its own features with ProximityKit's host mint (six, and ten since household
-step 2c), until they retire.
+Fernlet mints for its own features with ProximityKit's host mint (six, ten since household
+step 2c, and eleven since step 3a), until they retire.
 
 ---
 
@@ -117,6 +117,12 @@ code's pieces carry (inner tag `0x02`). With them the registry holds **123** ent
 `HouseholdDeviceIdentity`, so the identity adapter over ProximityKit needs a fourth signature twin
 (`fernlet.household.device-code.v1`, `.lengthPrefixed`) beside the core's three.
 
+On 2026-12-11 step 2d registered one more, the digests a shared recipe is recognised by (**124**), and
+on 2026-12-13 an offer to keep a friend that waits registered its at-rest AEAD label (**125**). On
+2026-12-13 step 3a registered the signature of a today row, a row that passes only in person
+(`fernlet.household.today-row.v1`, with its twin in `HouseholdSignatureLabels`). With it the registry
+holds **126** entries.
+
 `CryptographicDomainSeparationTests.theInventoryCoversEveryDeclaredPurpose()` reads the registry off
 disk and requires its own pinned list to match, so a purpose added without a test line fails loudly.
 This table is not machine-checked and can drift; the test is the authority on the SET, this document
@@ -150,6 +156,7 @@ on the reasoning.
 | `householdRosterV1` | `fernlet.household.roster.v1` | `.lengthPrefixed` | `HouseholdAddRequest` (FernletHousehold: a newcomer's consent inside an `added` roster statement, over the household, the host, the member id, the phone's keys, the way to its shelf, the stamp and the statements the host relied on; checked when `HouseholdStatement` decodes) |
 | `householdKeyCertificateV1` | `fernlet.household.key-certificate.v1` | `.lengthPrefixed` | `HouseholdKeyDraft`, `HouseholdKeyCertificate` (FernletHousehold: the key maker's signature over a household key's certificate: number, id, household, maker, stamp, a commitment to the secret and the digest of who had gone) |
 | `householdDeviceCodeV1` | `fernlet.household.device-code.v1` | `.lengthPrefixed` | `HouseholdDeviceCode`, `HouseholdNewDeviceRun`, `HouseholdDeviceOffer`, `HouseholdSession.ownDeviceCode2/4/Again` (FernletHousehold, step 2c, 2026-12-04: the signature over each code two devices of one person show each other to add one of them, over the code's step, the run's random number and its fields; the sealed ones also over the recipient's signing key) |
+| `householdTodayRowV1` | `fernlet.household.today-row.v1` | `.lengthPrefixed` | `HouseholdTodayLayout` (FernletHousehold, step 3a, 2026-12-13: the transcript a today row (a dish on the table, what became of it, a walk) is signed over by the device that wrote it, built by `HouseholdTodayDraft` and checked when `HouseholdTodayRow` decodes; such a row passes only in person and is no lasting row) |
 
 #### KeyDerivation
 
@@ -801,17 +808,17 @@ labels.
   plan step A1.0 ProximityKit has no FernletCrypto edge and its identity has no overload that takes
   this registry's `CryptographicPurpose`. Such a label is declared in no namespace, so the
   soundness verdict does not judge it: keeping it distinct from every other label, and no byte
-  prefix of one, is §6's review in the host's own module. Fernlet mints ten:
+  prefix of one, is §6's review in the host's own module. Fernlet mints eleven:
   `FernletFeatureSignatures` in FernletSocial (`activityJoinTokenV2`, `activityRosterSnapshotV2`,
   `moderationReportV2`, length-prefixed), `HouseholdSignatureLabels` in FernletSocial since
-  household step 2c (`householdRowV1`, `householdRosterV1`, `householdKeyCertificateV1`, `householdDeviceCodeV1`,
-  length-prefixed: the household core's four, which it signs through the identity adapter
+  household step 2c (`householdRowV1`, `householdRosterV1`, `householdKeyCertificateV1`, `householdDeviceCodeV1` and,
+  since step 3a, `householdTodayRowV1`, length-prefixed: the household core's five, which it signs through the identity adapter
   `HouseholdProximityIdentity`, one line of its twin table a purpose) and, in the app, `DuressRecoveryTranscript`'s
   `requestPurpose` and `replyPurpose` and `MeshProbeConstants.channelIntroductionPurpose` (raw
   prefix), each spelled and framed exactly as the registry entry it was copied from, its twin
   here until plan step C1. `ProximityNamespaceGoldenTests` holds each pair to the same spelling,
   framing and accepted bytes over every fixed transcript, so a drift on either side is red, and
-  the twins keep the ten inside this registry's all-pairs and prefix checks.
+  the twins keep the eleven inside this registry's all-pairs and prefix checks.
 - **Fernlet's namespace is `.fernlet`, in FernletConnections.** `ProximityNamespace.fernlet`
   (`FernletKit/Sources/FernletConnections/FernletProtocolNamespace.swift`) spells the 39 labels
   byte for byte as they shipped, and declares the two feature salts beside them. It lives in a

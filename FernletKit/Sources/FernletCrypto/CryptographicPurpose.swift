@@ -96,11 +96,11 @@ public nonisolated struct CryptographicPurpose: Hashable, Sendable {
 /// twin. ProximityKit names no entry here and has no FernletCrypto edge (plan step A1.0): its
 /// identity signs and verifies only under its own purpose type.
 ///
-/// **10 more are twins** of the signature labels Fernlet mints with ProximityKit's
+/// **11 more are twins** of the signature labels Fernlet mints with ProximityKit's
 /// `ProximityCryptographicPurpose.featureSignature(_:framing:)`, the labels its identity signs and
 /// verifies them under: FernletSocial's activity join token, roster snapshot and moderation report
 /// (`FernletFeatureSignatures`) and, since household step 2c, its household row, roster statement,
-/// key certificate and device code (`HouseholdSignatureLabels`, the household core's four, which it signs through the
+/// key certificate, device code and today row (`HouseholdSignatureLabels`, the household core's five, which it signs through the
 /// identity adapter `HouseholdProximityIdentity`), and the app's duress recovery request and reply
 /// (`DuressRecoveryTranscript`) and DEBUG probe introduction (`MeshProbeConstants`), each spelled and
 /// framed identically until the twins retire (plan step C1). `ProximityNamespaceGoldenTests` holds
@@ -108,7 +108,7 @@ public nonisolated struct CryptographicPurpose: Hashable, Sendable {
 /// the heart dead-drop's sealing salt, day-tag prefix and sidecar authenticated data, for presence's
 /// epoch-tag prefix, for the ban evidence's reporter tag, for the 4 feature labels of the
 /// activities and the moderation report, which frame its canonical bytes, and for the household
-/// core's 4 signature purposes, which its identity adapter maps to their twins (the roster's also
+/// core's 5 signature purposes, which its identity adapter maps to their twins (the roster's also
 /// frames the consent a newcomer writes when joining in person); the app names the
 /// sealed-backup escrow's two (its `SealedBackupEscrowKey`) and frames its duress and probe
 /// transcripts under entries here.
@@ -322,6 +322,12 @@ public nonisolated enum FernletCryptoPurpose {
         /// one step or one run never passes for another. Its own domain, so a code can never be replayed as
         /// a row, a consent or a certificate, nor one of those as a code.
         public static let householdDeviceCodeV1 = CryptographicPurpose("fernlet.household.device-code.v1", framing: .lengthPrefixed)
+        /// **Registered 2026-12-13 (household step 3a).** The signature over a today row (a dish on the table,
+        /// what became of it, a walk), by the device that wrote it: its whole frozen header and its body, byte
+        /// for byte. Such a row passes only in person. Its own domain beside ``householdRowV1``, so that a
+        /// signature over a row that must never reach a shelf can never be shown as one over a row that may,
+        /// nor the other way round.
+        public static let householdTodayRowV1 = CryptographicPurpose("fernlet.household.today-row.v1", framing: .lengthPrefixed)
     }
 
     /// HKDF or otherwise named key-derivation purposes. The legacy spellings stay present because

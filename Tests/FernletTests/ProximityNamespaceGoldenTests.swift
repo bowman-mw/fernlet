@@ -1269,11 +1269,11 @@ struct ProximityNamespaceGoldenTests {
     typealias HostSignatureTwin = (spelling: String, framing: ProximityCryptographicPurpose.Framing,
                                    label: ProximityCryptographicPurpose, twin: CryptographicPurpose)
 
-    /// The nine signature labels Fernlet mints outside its namespace with ProximityKit's
+    /// The eleven signature labels Fernlet mints outside its namespace with ProximityKit's
     /// `featureSignature(_:framing:)`, each beside its frozen spelling, the framing its transcripts are
     /// written in and the FernletCrypto registry entry it twins: FernletSocial's activity join token,
-    /// roster snapshot and moderation report labels, the household core's row, roster statement and key
-    /// certificate labels (household step 2c, `HouseholdSignatureLabels`), the app's duress recovery
+    /// roster snapshot and moderation report labels, the household core's row, roster statement, key
+    /// certificate, device code and today row labels (household steps 2c and 3a, `HouseholdSignatureLabels`), the app's duress recovery
     /// request and reply labels and its DEBUG mesh probe's introduction label.
     ///
     /// The spellings and framings are written by hand, from the registry as it stood when the labels
@@ -1295,6 +1295,8 @@ struct ProximityNamespaceGoldenTests {
              HouseholdSignatureLabels.householdKeyCertificateV1, Signature.householdKeyCertificateV1),
             ("fernlet.household.device-code.v1", .lengthPrefixed,
              HouseholdSignatureLabels.householdDeviceCodeV1, Signature.householdDeviceCodeV1),
+            ("fernlet.household.today-row.v1", .lengthPrefixed,
+             HouseholdSignatureLabels.householdTodayRowV1, Signature.householdTodayRowV1),
             ("fernlet.duress.recovery.request.v1", .rawPrefix,
              DuressRecoveryTranscript.requestPurpose, Signature.duressRecoveryRequestV1),
             ("fernlet.duress.recovery.reply.v1", .rawPrefix,
@@ -1311,9 +1313,9 @@ struct ProximityNamespaceGoldenTests {
     /// refused. The twins retire at plan step C1; until then a drift in either side is red here.
     @Test func everyHostSignatureLabelHandsTheBoundaryWhatItsFernletCryptoTwinHands() {
         let twins = Self.hostSignatureTwins
-        #expect(twins.count == 10 && Set(twins.map(\.spelling)).count == 10, "\(twins.count) host labels listed")
+        #expect(twins.count == 11 && Set(twins.map(\.spelling)).count == 11, "\(twins.count) host labels listed")
         let body = Data("golden transcript body".utf8)
-        // R2: bounded by the ten host labels.
+        // R2: bounded by the eleven host labels.
         for entry in twins {
             let label = entry.label
             #expect(label.rawValue == entry.spelling && label.data == Data(entry.spelling.utf8),
@@ -1349,22 +1351,23 @@ struct ProximityNamespaceGoldenTests {
     /// routing on; this is CDST's rule run over both registries at once.
     @Test func noLabelOfTheRegistryAndFernletTogetherIsAPrefixOfAnother() {
         var names: [Data: String] = [:]
-        // R2: bounded by the 124 registry entries (83, plus the World build's four map-store domains, the
+        // R2: bounded by the 126 registry entries (83, plus the World build's four map-store domains, the
         // solo camera's three, step 5c's three place domains, round 7's passport and corner, the
         // bodybuilding round's body tally, road trip mode's three photo domains, G9-2's two recovery-code
         // domains, and G5's mesh dial proof and recipe friend tag, G9-3's private memory, and the
         // household core's fourteen and the four of its own zones (steps 2a and 2b, 2026-12-03), and the
         // three of adding one's own device by code (step 2c, 2026-12-04), and the household recipe's text
-        // digest (step 2d, 2026-12-11), none of which `.fernlet` carries).
+        // digest (step 2d, 2026-12-11), an offer to keep a friend that waits (2026-12-13), and the signature of what passes only in person (step 3a,
+        // 2026-12-13), none of which `.fernlet` carries).
         for domain in CryptographicDomainSeparationTests.allDomains where names[domain.purpose.data] == nil {
             names[domain.purpose.data] = "FernletCryptoPurpose.\(domain.name)"
         }
-        #expect(names.count == 124, "the registry holds \(names.count) distinct labels")
+        #expect(names.count == 126, "the registry holds \(names.count) distinct labels")
         // R2: bounded by the 42 label rows.
         for row in ProximityNamespace.fernlet.labelRows where names[row.purpose.data] == nil {
             names[row.purpose.data] = ".fernlet \(row.field)"
         }
-        #expect(names.count == 125, "together \(names.count) distinct labels; the 41 twins coincide and the epoch domain is new")
+        #expect(names.count == 127, "together \(names.count) distinct labels; the 41 twins coincide and the epoch domain is new")
         let exceptions = CryptographicDomainSeparationTests.prefixExceptions
         var offenders: [String] = []
         var excused = 0
