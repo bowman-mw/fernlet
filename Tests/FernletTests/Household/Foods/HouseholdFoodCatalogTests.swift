@@ -128,17 +128,20 @@ import Testing
         #expect(catalog(pantry, "mike").item(id: copy.id)?.macros == copy.macros, "and the recipe's line still has its numbers")
     }
 
-    /// Typing an ingredient under the copy's name makes it no product he saved; scanning its label does.
-    @Test func onlyALabelScannedHereTakesTheMarkOff() {
+    /// Typing an ingredient under the copy's name in the recipe that took it makes it no product he saved; scanning its label
+    /// there makes one, beside the copy.
+    @Test func theMarkNeverComesOffTheCopyARecipeTook() {
         var copy = PantryFixtures.scanned("Cereal").householdCopy()
         copy.source = .manual
-        func saved(_ barcode: String?) -> FoodItem {
+        func saved(_ barcode: String?) -> (food: FoodItem, all: [FoodItem]) {
             var foods = [copy], row = ManualRecipeIngredientInput(name: "Cereal", quantity: 40, unit: "g", protein: 9, carbs: 28, fat: 3)
             row.barcode = barcode
-            return CustomIngredientUpsert.resolve(ingredient: row, in: &foods, verifiedAt: PantryFixtures.scannedAt)
+            let food = CustomIngredientUpsert.resolve(ingredient: row, in: &foods, verifiedAt: PantryFixtures.scannedAt, as: .recipeLine(using: [copy.id]))
+            return (food, foods)
         }
-        #expect(saved(nil).id == copy.id && saved(nil).householdCopyOriginal == copy.householdCopyOriginal && copy.householdCopyOriginal != nil && saved(nil).barcode == copy.barcode)
-        #expect(!saved(Self.code).isHouseholdCopy)
+        let typed = saved(nil).food
+        #expect(typed.id == copy.id && typed.householdCopyOriginal == copy.householdCopyOriginal && copy.householdCopyOriginal != nil && typed.barcode == copy.barcode)
+        #expect(!saved(Self.code).food.isHouseholdCopy && saved(Self.code).all.first == copy)
     }
 
     // MARK: - By name

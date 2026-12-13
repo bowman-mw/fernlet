@@ -1746,7 +1746,8 @@ public final class DiaryStore {
                 selectionCatalog: selectionCatalog,
                 in: &foodItems,
                 verifiedAt: Date(),
-                keepingApart: foodsKeptApart(recipe.id)
+                keepingApart: foodsKeptApart(recipe.id),
+                recipeUses: foodsUsed(by: recipe.id)
             )
             assert(!recipeIngredients.isEmpty, "recipe ingredients required")
             recipes[index].name = trimmedName
@@ -1817,8 +1818,14 @@ public final class DiaryStore {
             selectionCatalog: foodCatalog.items(ids: selectedIDs),
             in: &foodItems,
             verifiedAt: verifiedAt,
-            keepingApart: foodsKeptApart(editing)
+            keepingApart: foodsKeptApart(editing),
+            recipeUses: editing.map(foodsUsed) ?? []
         )
+    }
+
+    /// The foods a recipe of the book uses now, before a save of it rewrites its lines.
+    private func foodsUsed(by recipe: UUID) -> Set<UUID> {
+        Set(recipes.first { $0.id == recipe }?.ingredients.map(\.foodItemId) ?? [])
     }
 
     /// Inserts an ALREADY-BUILT recipe (structured ingredients already bound to catalog `foodItemId`s)
