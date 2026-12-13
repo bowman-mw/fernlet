@@ -5,7 +5,9 @@ of the official app too.
 
 The code in this repository is licensed under Apache-2.0, and you are welcome to fork it, change it
 and ship it. The license covers the code, not the name: Section 6 of Apache-2.0 grants no permission
-to use the licensor's trade names or marks. This page says what that means in practice.
+to use the licensor's trade names or marks, except to say where the work came from and to reproduce the
+NOTICE file. This page says what that means in practice. The artwork has its own terms; see
+[ARTWORK-LICENSE.md](ARTWORK-LICENSE.md).
 
 ## What a fork may do
 

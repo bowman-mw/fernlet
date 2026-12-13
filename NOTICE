@@ -1,10 +1,18 @@
 Fernlet
 Copyright 2026 Michael Bowman Olay
 
-Licensed under the Apache License, Version 2.0 (the "License");
-you may not use this work except in compliance with the License.
+Except for the artwork and third-party material described below, this
+repository is licensed under the Apache License, Version 2.0 (the
+"License"); you may not use it except in compliance with the License.
 You may obtain a copy of the License in the LICENSE file at the root
 of this repository or at http://www.apache.org/licenses/LICENSE-2.0
+
+Fernlet artwork
+
+All rights are reserved in Fernlet's own artwork and sounds; see
+ARTWORK-LICENSE.md for what they are and what you may do with them.
+Versions published before that file was added remain under the License,
+artwork included.
 
 Trademarks
 
