@@ -154,6 +154,8 @@ extension FernletStore {
             try await runtime.refresher.leave(carrierSaysAnotherAccount: anotherAccount)
             // Out on every device: from now on a scan finds the person's own foods alone.
             householdFoods?.householdChanged()
+            // From now on the devices near hear of the leaving and of nothing else.
+            householdCatchUp?.tend()
             refreshHouseholdSnapshot()
             // The device the person left on makes the copies, at once: the household's own go after this.
             await makeHouseholdCopiesIfOut()

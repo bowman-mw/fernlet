@@ -22,6 +22,14 @@ public nonisolated enum HouseholdBuild {
     /// Whether households are switched on in this build.
     public static let isSwitchedOn = false
 
+    /// Whether a household's phones and iPads catch up with each other when they are near, without internet or
+    /// iCloud (step 3a): the radio, its identity, the board of what passes only in person, and the switch that
+    /// turns it off.
+    ///
+    /// `false` until the table (step 3b) has something to show, and apart from ``isSwitchedOn`` because
+    /// households may go live before it. While it is `false` none of those is made at all.
+    public static let catchesUpInPerson = false
+
     /// Whether Settings lists the household's page: where households are switched on, and in every Debug
     /// build, where the page can be looked at but no household can be made.
     public static var isInSettings: Bool {

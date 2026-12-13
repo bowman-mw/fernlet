@@ -366,6 +366,9 @@ struct CookingModeView: View {
     /// Drives the "stop cooking?" confirmation in front of Close during an active walk — closing used
     /// to end the run and clear the Live Activity on a single tap.
     @State private var pendingDestructiveAction: DestructiveConfirmation?
+    /// Says that a cooking screen is up, for as long as this one is (household step 3a): the household's radio then runs
+    /// on every tab.
+    @State private var cookingClaim = CookingScreenClaim()
     /// Follows the walk: VoiceOver lands on the new step's text every time the cursor moves.
     ///
     /// `.id(stepIndex)` gives the step text a fresh identity on every advance, which tears down the
@@ -470,6 +473,7 @@ struct CookingModeView: View {
             )
         }
         .onAppear {
+            cookingClaim.take(in: store)
             if startDayKey == nil { startDayKey = store.todayKey }
             // This screen signals a step timer's end itself, so the background cue stays out of its
             // way while it is open (`FernletNotificationDelegate.foregroundPresentation`).
@@ -497,6 +501,7 @@ struct CookingModeView: View {
         .onDisappear {
             timerTask?.cancel()
             FernletNotificationDelegate.shared.isCookingScreenOpen = false
+            cookingClaim.giveBack()
         }
     }
 

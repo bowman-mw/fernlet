@@ -134,8 +134,11 @@ final class HouseholdRuntime {
     let refresher: HouseholdRefresher
     /// Where the household lives on this device, for the line marks; `nil` for a store in memory.
     let place: HouseholdPlace?
-    /// The open store, emptied by Delete Everything before the folder goes.
-    private let store: HouseholdLocalStore?
+    /// The open store, emptied by Delete Everything before the folder goes. What passes only in person is kept in it
+    /// too (`HouseholdCatchUp`).
+    let store: HouseholdLocalStore?
+    /// Whose device this is, in which household (step 3a: what `HouseholdCatchUp` is made for).
+    let seat: HouseholdSeat
     /// The carrier's health, wipe and joining doors.
     let carrier: HouseholdCarrierHandle
     /// Sends what may still go when Fernlet leaves the front (a refresher wait: its handle is kept).
@@ -183,6 +186,7 @@ final class HouseholdRuntime {
          deviceKind: HouseholdDeviceKind = .current) {
         self.gate = gate
         self.store = store
+        seat = HouseholdSeat(replica)
         self.place = place
         self.carrier = carrier
         // Readers wait for the blocks zone (`HouseholdReadersHold`), and a later way in is never announced on the

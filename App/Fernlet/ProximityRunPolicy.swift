@@ -274,9 +274,19 @@ nonisolated enum ProximityRunPolicy {
         /// on every tab and with the recipe and workout switch off, which is about receiving unasked. A
         /// hard stop still stops it: no sheet sends from a decoy session (owner, 2026-12-12).
         let openShareSheets: Set<ProximityShareLane>
+        /// The household open here has a device to look for (household step 3a, `HouseholdCatchUp.hasSomebodyToFind`): this
+        /// build catches up in person, the switch is on, no other Apple Account is signed in and somebody is in. `false`
+        /// with no household, and in every build that does not catch up in person.
+        let householdHasPartners: Bool
+        /// A cooking screen is up, All done included (`FernletStore.cookingScreens`): the household's radio then runs on
+        /// every tab, since a dish is put on the table from there.
+        let cookingScreenIsUp: Bool
+        /// The household's gate is shut (`HouseholdCatchUp.isStopped`), whatever shut it. The reasons the policy reads
+        /// itself are hard stops already; this one holds where an edge has not reached it yet.
+        let householdIsStopped: Bool
 
         /// Builds an input from the eleven facts, the five tap-to-connect facts, the hold fact, the
-        /// give-up fact and the open share sheets (each defaulting to the value that changes nothing, so a
+        /// give-up fact, the open share sheets and the household's three facts (each defaulting to the value that changes nothing, so a
         /// caller that predates them decides as it did).
         ///
         /// - Parameters:
@@ -299,6 +309,9 @@ nonisolated enum ProximityRunPolicy {
         ///   - searchOwedAfterBackgroundHold: Whether a background hold left this session's search down.
         ///   - nearbySearchGaveUp: Whether the Friends search gave up and nobody asked to look again.
         ///   - openShareSheets: The lanes a nearby share sheet is open on.
+        ///   - householdHasPartners: Whether the household open here has a device to look for.
+        ///   - cookingScreenIsUp: Whether a cooking screen is up.
+        ///   - householdIsStopped: Whether the household's gate is shut.
         init(
             scenePhase: ScenePhase,
             selectedTab: FernletTab,
@@ -318,7 +331,10 @@ nonisolated enum ProximityRunPolicy {
             tapHangoutPending: Bool = false,
             searchOwedAfterBackgroundHold: Bool = false,
             nearbySearchGaveUp: Bool = false,
-            openShareSheets: Set<ProximityShareLane> = []
+            openShareSheets: Set<ProximityShareLane> = [],
+            householdHasPartners: Bool = false,
+            cookingScreenIsUp: Bool = false,
+            householdIsStopped: Bool = false
         ) {
             self.scenePhase = scenePhase
             self.selectedTab = selectedTab
@@ -339,6 +355,9 @@ nonisolated enum ProximityRunPolicy {
             self.searchOwedAfterBackgroundHold = searchOwedAfterBackgroundHold
             self.nearbySearchGaveUp = nearbySearchGaveUp
             self.openShareSheets = openShareSheets
+            self.householdHasPartners = householdHasPartners
+            self.cookingScreenIsUp = cookingScreenIsUp
+            self.householdIsStopped = householdIsStopped
         }
     }
 
@@ -378,6 +397,9 @@ nonisolated enum ProximityRunPolicy {
         /// The tap rendezvous (World Friends §1.4): `.foregroundOnly` while Home or Friends nearby is in
         /// front and the switch is on, `.stop` everywhere else. Never `.run` or `.hold`: it has nothing to keep.
         let tapRendezvous: ProximityRunState
+        /// The household's radio (household step 3a): `.foregroundOnly` while Home, Food or Move is selected or a cooking
+        /// screen is up, and there is somebody to look for; `.stop` everywhere else. Never `.run` or `.hold`.
+        let householdCatchUp: ProximityRunState
 
         /// Builds a verdict.
         ///
@@ -389,6 +411,7 @@ nonisolated enum ProximityRunPolicy {
         ///   - routedAccessGate: The routed access gate to push.
         ///   - tapRendezvous: The tap rendezvous's state; `.stop` by default.
         ///   - workoutShare: The workout-share radio's state; `.stop` by default.
+        ///   - householdCatchUp: The household's radio's state; `.stop` by default.
         init(
             mesh: ProximityRunState,
             discovery: ProximityRunState,
@@ -396,7 +419,8 @@ nonisolated enum ProximityRunPolicy {
             recipeShare: ProximityRunState,
             routedAccessGate: MeshRoutedAccessGate,
             tapRendezvous: ProximityRunState = .stop,
-            workoutShare: ProximityRunState = .stop
+            workoutShare: ProximityRunState = .stop,
+            householdCatchUp: ProximityRunState = .stop
         ) {
             self.mesh = mesh
             self.discovery = discovery
@@ -405,13 +429,14 @@ nonisolated enum ProximityRunPolicy {
             self.routedAccessGate = routedAccessGate
             self.tapRendezvous = tapRendezvous
             self.workoutShare = workoutShare
+            self.householdCatchUp = householdCatchUp
         }
 
         /// Whether any radio is up under this verdict. A convenience for tests and diagnostics; item
         /// 4's poller keys on the mesh's own liveness, never on this.
         var anyRadioRuns: Bool {
             mesh.isRunning || discovery.isRunning || presence.isRunning || recipeShare.isRunning
-                || workoutShare.isRunning || tapRendezvous.isRunning
+                || workoutShare.isRunning || tapRendezvous.isRunning || householdCatchUp.isRunning
         }
     }
 
@@ -456,7 +481,8 @@ nonisolated enum ProximityRunPolicy {
                 duressActive: input.duressSessionActive
             ),
             tapRendezvous: tapRendezvousState(input, foreground: foreground, hardStop: hardStop),
-            workoutShare: shareState(input, lane: .workout, foreground: foreground, hardStop: hardStop)
+            workoutShare: shareState(input, lane: .workout, foreground: foreground, hardStop: hardStop),
+            householdCatchUp: householdCatchUpState(input, foreground: foreground, hardStop: hardStop)
         )
     }
 
@@ -642,6 +668,18 @@ nonisolated enum ProximityRunPolicy {
         guard !hardStop, foreground, input.allowConnectByTapping, !input.lowPowerMode, aTapPageIsFrontmost(input),
               input.session == .absent, !input.tapHangoutPending else { return .stop }
         return .foregroundOnly
+    }
+
+    /// The household's radio (household step 3a): in front, with somebody to look for, on Home, Food or Move, or on any tab
+    /// while a cooking screen is up. A sheet, a hangout, Low Power Mode and the other radios don't stop it; the
+    /// background and every hard stop do, and so does the household's own gate.
+    private static func householdCatchUpState(_ input: Input, foreground: Bool, hardStop: Bool) -> ProximityRunState {
+        guard !hardStop, foreground, input.householdHasPartners, !input.householdIsStopped else { return .stop }
+        if input.cookingScreenIsUp { return .foregroundOnly }
+        switch input.selectedTab {
+        case .home, .food, .move: return .foregroundOnly
+        case .social, .personal: return .stop
+        }
     }
 
     /// Whether one of the two pages that meet by tapping is in front, on its own tab.
