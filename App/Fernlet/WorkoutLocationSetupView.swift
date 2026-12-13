@@ -1,5 +1,6 @@
 import SwiftUI
 import FernletDomainModel
+import FernletHousehold
 import FernletUI
 
 /// "Your spaces" — the saved-location list plus equipment selection (2026-08-21 redesign, MOVE-34).
@@ -29,6 +30,11 @@ import FernletUI
 /// suggestion at a gym the user doesn't train in — with no Save tapped and nothing said. The switch
 /// is the row tap (badge moves, Done commits) or "Train here" on the equipment step; backing out
 /// of a location that was never saved discards it.
+///
+/// In a household with its home gym on (step 3d) the equipment step has a switch, "This place is the household's". While it is on,
+/// the step shows and edits the household's list in a draft of its own (``gymDraft``): the location in ``locations`` keeps its own
+/// equipment, untouched, and the draft is saved with the same exits. Without a household the board is empty, and nothing here
+/// differs from before.
 struct WorkoutLocationSetupView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -59,16 +65,27 @@ struct WorkoutLocationSetupView: View {
     @State private var pendingDestructiveAction: DestructiveConfirmation?
     /// The answer to the workout-space pin question, read once as the sheet opens (nil = not asked).
     @State private var pinAnswer: Bool? = WorldMapPreferences.rememberSpaces()
+    /// The household's list as the person is changing it, while the equipment step shows the household's place.
+    @State private var gymDraft: HouseholdGymDraft?
+    /// A place just made from the household's card: it becomes the household's as it is first saved.
+    @State private var gymNewPlaceID: UUID?
+    /// What the household switch is asking.
+    @State private var gymAsk: HouseholdGymAsk?
+    /// What somebody else changed on the list while it is open here.
+    @State private var gymChange = HouseholdGymListChange()
     /// World build: the sheet's paper and framed rows.
     @Environment(\.fernletFramedLook) private var look
 
     /// The sheet over `store`'s spaces; `startsAdding` opens it at the add step (the World map's "+ New space
-    /// here", owner-approved 2026-12-01).
-    init(store: FernletStore, startsAdding: Bool = false) {
+    /// here", owner-approved 2026-12-01), `editing` at that space's equipment.
+    init(store: FernletStore, startsAdding: Bool = false, editing: UUID? = nil) {
         self.store = store
-        _locations = State(initialValue: store.settings.workoutLocations)
+        let locations = store.settings.workoutLocations
+        _locations = State(initialValue: locations)
         _activeID = State(initialValue: store.settings.activeWorkoutLocation.id)
-        _step = State(initialValue: startsAdding ? .add : .location)
+        let index = editing.flatMap { id in locations.firstIndex { $0.id == id } }
+        _editingIndex = State(initialValue: index)
+        _step = State(initialValue: index != nil ? .equipment : startsAdding ? .add : .location)
     }
 
     /// Two cards or tiles to a row (`comp-space-add`, `comp-space-equip`); one at the accessibility sizes,
@@ -88,6 +105,9 @@ struct WorkoutLocationSetupView: View {
         }
         .background((look?.paper ?? Color.parchment).ignoresSafeArea())
         .destructiveConfirmation($pendingDestructiveAction)
+        .onChange(of: gym.list) { _, list in takeInGymList(list) }
+        .onChange(of: gym.place) { before, _ in gymPlaceChanged(from: before) }
+        .onChange(of: gym.isOn) { _, isOn in if !isOn { forgetGym() } }
     }
 
     // MARK: - Location step (Your spaces)
@@ -108,6 +128,7 @@ struct WorkoutLocationSetupView: View {
             )
             ScrollView {
                 VStack(alignment: .leading, spacing: 22) {
+                    HouseholdGymLeftCard(household: store.household, places: locations)
                     if locations.isEmpty == false {
                         sectionHeader("Saved")
                         VStack(spacing: 10) {
@@ -147,10 +168,12 @@ struct WorkoutLocationSetupView: View {
 
     /// One saved row, wired to select (stage the active switch), edit, and delete.
     private func savedSpaceRow(_ location: WorkoutLocation, index: Int) -> some View {
-        SavedSpaceRow(
-            location: location,
+        let shown = gym.shown(location, unit: userUnit)
+        return SavedSpaceRow(
+            location: shown,
+            household: gym.householdName(of: location.id),
             isActive: location.id == activeID,
-            summary: Self.equipmentSummary(location),
+            summary: Self.equipmentSummary(shown),
             canDelete: locations.count > 1,
             onSelect: {
                 // Draft semantics: the badge moves now, Done commits, Cancel reverts.
@@ -161,6 +184,7 @@ struct WorkoutLocationSetupView: View {
                 // and because a later delete persists `activeID`, peeking at one location and
                 // then deleting an unrelated one silently switched the user's active gym.
                 editingIndex = index
+                openGymDraft()
                 step = .equipment
             },
             onDelete: { confirmRemoveLocation(index: index) }
@@ -284,9 +308,10 @@ struct WorkoutLocationSetupView: View {
             }
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
-                    if availableTemplates.isEmpty == false {
+                    if availableTemplates.isEmpty == false || gym.offersCard {
                         SectionLabel("Start from a preset")
                         LazyVGrid(columns: gridColumns(spacing: 10), spacing: 10) {
+                            if gym.offersCard { HouseholdGymPresetCard(board: gym) { addHouseholdsGym() } }
                             ForEach(availableTemplates) { template in
                                 YourSpacesPresetCard(template: template) { addFromTemplate(template) }
                             }
@@ -361,16 +386,10 @@ struct WorkoutLocationSetupView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
                     equipmentIntro
-                    ForEach(EquipmentCategory.allCases) { category in
-                        equipmentCategorySection(category)
-                    }
-                    // "Weights I have": optional, below the grid, only for free-weight spaces.
-                    if let editing = editingLocation, WorkoutWeightInventorySection.applies(to: editing) {
-                        WorkoutWeightInventorySection(
-                            weights: editingWeightsBinding, capabilities: editing.capabilities,
-                            userUnit: WorkoutLoadContextBuilder.defaultUnit(for: .current)
-                        )
-                    }
+                    equipmentChecklist
+                        .disabled(isGymHeld)
+                        .opacity(isGymHeld ? 0.55 : 1)
+                    if isGymShown { HouseholdNote(text: Text(HouseholdGymCopy.onlyTheRoom)) }
                 }
                 .padding(.horizontal, 16)
                 .padding(.bottom, 16)
@@ -381,6 +400,8 @@ struct WorkoutLocationSetupView: View {
                 dismiss()
             }
         }
+        .householdGymPrompt($gymAsk, household: gym.household, place: editingLocation?.displayedName ?? "") { answerGym($0) }
+        .onAppear { openGymDraft() }
         // Commit name + equipment edits on ANY exit from this step — including a swipe-dismiss, which
         // routes through neither the save bar nor the Back, so an edited-but-unsaved rename used
         // to evaporate exactly the way a delete once did. Guarded to fire only for a location that
@@ -397,18 +418,35 @@ struct WorkoutLocationSetupView: View {
         }
     }
 
+    /// Every category's tiles, then the weights.
+    private var equipmentChecklist: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            ForEach(EquipmentCategory.allCases) { category in
+                equipmentCategorySection(category)
+            }
+            // "Weights I have": optional, below the grid, only for free-weight spaces.
+            if let shown = shownLocation, WorkoutWeightInventorySection.applies(to: shown) {
+                WorkoutWeightInventorySection(
+                    weights: isGymShown ? gymWeightsBinding : editingWeightsBinding, capabilities: shown.capabilities,
+                    userUnit: userUnit, shared: gymOtherWeights
+                )
+            }
+        }
+    }
+
     /// The name chip (tap it to rename), then "What's available?" in Fraunces with "5 selected" in moss
     /// ink, and Train here (or "Training here" with a check) at its end.
     private var equipmentIntro: some View {
         VStack(alignment: .leading, spacing: 14) {
             YourSpacesNameChip(name: editingNameBinding)
+            householdSwitch
             HStack(alignment: .bottom, spacing: 8) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("What's available?")
                         .font(.custom(FernletFontName.frauncesSemiBold, size: 24, relativeTo: .title2))
                         .foregroundStyle(look?.text ?? Color.bark)
                         .fernletWrappingText()
-                    Text("\(editingLocation?.ownedEquipment.count ?? 0) selected")
+                    Text("\(shownLocation?.ownedEquipment.count ?? 0) selected")
                         .font(.custom(FernletFontName.dmSansBold, size: 13.5, relativeTo: .footnote))
                         .foregroundStyle(WorldPalette.mossInk)
                 }
@@ -453,7 +491,7 @@ struct WorkoutLocationSetupView: View {
     /// One category: its label with the moss square and "2 of 5", then its tiles two to a row.
     private func equipmentCategorySection(_ category: EquipmentCategory) -> some View {
         let items = GymEquipment.allCases.filter { $0.category == category }
-        let selected = editingLocation?.selectedCount(in: category) ?? 0
+        let selected = shownLocation?.selectedCount(in: category) ?? 0
         return VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .firstTextBaseline) {
                 SectionLabel(verbatim: category.label)
@@ -465,7 +503,7 @@ struct WorkoutLocationSetupView: View {
             LazyVGrid(columns: gridColumns(spacing: 8), spacing: 8) {
                 ForEach(items) { item in
                     YourSpacesEquipmentTile(name: item.displayName,
-                                            isSelected: editingLocation?.ownedEquipment.contains(item) ?? false) {
+                                            isSelected: shownLocation?.ownedEquipment.contains(item) ?? false) {
                         toggle(item)
                     }
                 }
@@ -546,6 +584,7 @@ struct WorkoutLocationSetupView: View {
     private func commitEdits() {
         repairBlankName()
         store.setWorkoutLocations(locations, activeID: persistableActiveID)
+        commitGym()
         // Persisted, so it is no longer a brand-new draft the back chevron may discard.
         newLocationSeed = nil
         // A committed "Train here" is the store's active id now; the pending marker is spent.
@@ -568,7 +607,7 @@ struct WorkoutLocationSetupView: View {
         if editingLocationIsSaved {
             commitEdits()
         } else if let index = editingIndex, locations.indices.contains(index) {
-            if locations[index] == newLocationSeed {
+            if locations[index] == newLocationSeed, gymDraft?.hasChanges != true {
                 let discarded = locations.remove(at: index)
                 // Never leave `activeID` (or a pending "Train here") pointing at a location
                 // that no longer exists.
@@ -580,6 +619,7 @@ struct WorkoutLocationSetupView: View {
         }
         newLocationSeed = nil
         editingIndex = nil
+        closeGymDraft()
         step = .location
     }
 
@@ -592,6 +632,10 @@ struct WorkoutLocationSetupView: View {
     }
 
     private func toggle(_ item: GymEquipment) {
+        guard !isGymShown else {
+            gymDraft?.toggle(item)
+            return
+        }
         guard let index = editingIndex, locations.indices.contains(index) else { return }
         if locations[index].ownedEquipment.contains(item) {
             locations[index].ownedEquipment.remove(item)
@@ -680,6 +724,176 @@ struct WorkoutLocationSetupView: View {
     }
 }
 
+// MARK: - The household's home gym (step 3d)
+
+private extension WorkoutLocationSetupView {
+    /// The home gym as it stands; empty with no household, with the home gym off here and in a decoy.
+    var gym: HouseholdGymBoard { store.household.gym }
+
+    /// The person's own unit, for a list that has none yet.
+    var userUnit: LoadUnit { WorkoutLoadContextBuilder.defaultUnit(for: .current) }
+
+    /// Whether the place being edited is the household's, or becomes it as it is saved.
+    var isEditingHouseholds: Bool {
+        guard gym.isOn, let id = editingLocation?.id else { return false }
+        return gym.isHouseholds(id) || id == gymNewPlaceID
+    }
+
+    /// Whether the equipment step shows the household's list.
+    var isGymShown: Bool { isEditingHouseholds && gymDraft != nil }
+
+    /// Whether the household's list can be looked at and not changed.
+    var isGymHeld: Bool { isGymShown && gym.hold != nil }
+
+    /// The place as the equipment step draws it: with the household's list where that is shown, else as it is.
+    var shownLocation: WorkoutLocation? {
+        guard var location = editingLocation, isGymShown, let draft = gymDraft else { return editingLocation }
+        location.ownedEquipment = draft.equipment
+        location.weights = draft.weights
+        return location
+    }
+
+    var gymWeightsBinding: Binding<WorkoutWeightInventory> {
+        Binding(get: { gymDraft?.weights ?? WorkoutWeightInventory() }, set: { gymDraft?.weights = $0 })
+    }
+
+    var gymOtherWeights: HouseholdGymOtherWeights? {
+        guard isGymShown, let draft = gymDraft else { return nil }
+        return HouseholdGymOtherWeights(draft) { gymDraft?.removeOther($0) }
+    }
+
+    /// Whether the place has a list of its own to go back to.
+    var hasOwnGymList: Bool { gymNewPlaceID == nil && gym.placeHasOwnList }
+
+    /// The switch and the one notice under it, where this place can be the household's.
+    @ViewBuilder var householdSwitch: some View {
+        if let id = editingLocation?.id, gym.offersSwitch(for: id) {
+            HouseholdGymSwitchCard(board: gym, hasOwn: hasOwnGymList,
+                                   isOn: Binding(get: { isEditingHouseholds }, set: { $0 ? askToTurnGymOn() : askToTurnGymOff() }))
+            if isGymShown {
+                HouseholdGymNoticeCard(notice: .shown(gym, changed: gymChange), board: gym, device: store.household.model.thisWord,
+                                       keepsMine: gymDraft?.hasChanges == true, closeChanged: closeGymChange) {
+                    store.household.gymActions.closeNews()
+                }
+            }
+        }
+    }
+
+    // MARK: The switch
+
+    func askToTurnGymOn() {
+        guard let own = editingLocation.map({ HouseholdGymList($0) }) else { return }
+        gymAsk = .turningOn(own: own, board: gym)
+        // Both lists are empty: there is nothing to ask.
+        if gymAsk == nil { answerGym(.on(.asItIs)) }
+    }
+
+    func askToTurnGymOff() {
+        guard let location = editingLocation else { return }
+        gymAsk = .turningOff(own: HouseholdGymList(location), hasOwn: hasOwnGymList)
+    }
+
+    /// An answer acts at once: what is unsaved here is saved first, the place itself too.
+    func answerGym(_ answer: HouseholdGymAnswer) {
+        guard gym.isOn, let location = editingLocation else { return }
+        commitEdits()
+        switch answer {
+        case .on(let start):
+            var list = gym.list
+            if case .adding(let more) = start { list = list.adding(more) }
+            // A place with nothing of its own has no list to go back to: it keeps a copy, as one made from the card does.
+            store.household.gymActions.turnOn(location.id, HouseholdGymList(location) != HouseholdGymList() || location.unreadableWeights != nil, start)
+            gymDraft = HouseholdGymDraft(list, unit: userUnit)
+            gymChange = HouseholdGymListChange()
+        case .off:
+            store.household.gymActions.turnOff()
+            closeGymDraft()
+            takeInOwnList(of: location.id)
+        }
+    }
+
+    // MARK: The draft
+
+    /// Opens the household's list for the place being edited, where it is the household's and isn't open yet.
+    func openGymDraft() {
+        guard isEditingHouseholds, gymDraft == nil else { return }
+        gymDraft = HouseholdGymDraft(gym.list, unit: userUnit)
+    }
+
+    func closeGymDraft() {
+        gymDraft = nil
+        gymNewPlaceID = nil
+        gymChange = HouseholdGymListChange()
+    }
+
+    /// Saves the household's part with the rest of the step: a place from the card becomes the household's, and only what the
+    /// person changed is written.
+    func commitGym() {
+        guard isEditingHouseholds, let id = editingLocation?.id else { return }
+        if gymNewPlaceID == id {
+            store.household.gymActions.turnOn(id, false, .asItIs)
+            gymNewPlaceID = nil
+        }
+        guard let draft = gymDraft, draft.hasChanges, gym.hold == nil else { return }
+        store.household.gymActions.save(draft.base, draft.list)
+        gymDraft = HouseholdGymDraft(draft.list, unit: userUnit)
+    }
+
+    /// Somebody else's change comes into the open list, and is said once.
+    func takeInGymList(_ list: HouseholdGymList) {
+        guard isGymShown, var draft = gymDraft else { return }
+        let changes = draft.rebase(onto: list)
+        gymDraft = draft
+        guard !changes.isEmpty else { return }
+        gymChange.take(changes, bar: list.bar)
+        guard !gymChange.isEmpty else { return }
+        let said = HouseholdGymWording.changed(gymChange, keepsMine: draft.hasChanges)
+        AccessibilityNotification.Announcement("\(AddressedCopy.plain(HouseholdGymCopy.changedTitle)). \(said)").post()
+    }
+
+    /// Closes "This list just changed", and New here with it, which would say the same once more.
+    func closeGymChange() {
+        if Set(gym.news).isSubset(of: gymChange.added) { store.household.gymActions.closeNews() }
+        gymChange = HouseholdGymListChange()
+    }
+
+    /// A place stopped being the household's, here or anywhere: it may have a copy of the list now, which this sheet must not
+    /// save over with the equipment it read as it opened.
+    func gymPlaceChanged(from before: UUID?) {
+        if let before, before != gym.place { takeInOwnList(of: before) }
+        if isEditingHouseholds { openGymDraft() } else if gymDraft != nil { forgetGym() }
+    }
+
+    /// Reads one place's own equipment again from what is saved.
+    func takeInOwnList(of id: UUID) {
+        guard let index = locations.firstIndex(where: { $0.id == id }),
+              let saved = store.settings.workoutLocations.first(where: { $0.id == id }) else { return }
+        locations[index].ownedEquipment = saved.ownedEquipment
+        locations[index].unknownEquipmentTokens = saved.unknownEquipmentTokens
+        locations[index].weights = saved.weights
+        locations[index].unreadableWeights = saved.unreadableWeights
+    }
+
+    /// Nothing of the household stays up once it is off the screens.
+    func forgetGym() {
+        gymAsk = nil
+        closeGymDraft()
+    }
+
+    /// The household's card: a place of the person's own name for it, with nothing of its own. Like a preset it is saved at Save
+    /// location, and only then becomes the household's.
+    func addHouseholdsGym() {
+        guard gym.offersCard, locations.count < Self.maxLocations else { return }
+        let location = HouseholdGymNewPlace.make(notIn: locations)
+        locations.append(location)
+        editingIndex = locations.count - 1
+        newLocationSeed = location
+        gymNewPlaceID = location.id
+        gymDraft = HouseholdGymDraft(gym.list, unit: userUnit)
+        step = .equipment
+    }
+}
+
 /// One saved row on the "Your spaces" list (MOVE-34): name, item count with an equipment summary,
 /// the "In use" badge on the active space, and the edit / delete chips.
 ///
@@ -688,6 +902,8 @@ struct WorkoutLocationSetupView: View {
 /// summary drops to the count alone (1c·AX3).
 private struct SavedSpaceRow: View {
     let location: WorkoutLocation
+    /// The household whose equipment list the space uses, by name; nil for every other space.
+    let household: String?
     let isActive: Bool
     /// "Free weights, Machines, Cardio" — empty when nothing is ticked.
     let summary: String
@@ -725,6 +941,7 @@ private struct SavedSpaceRow: View {
                             if isActive { inUseBadge }
                         }
                     }
+                    if let household { HouseholdGymNameLine(household: household) }
                     metaLine
                         .font(.fernlet(.labelSmall))
                         .foregroundStyle(Color.slate)
