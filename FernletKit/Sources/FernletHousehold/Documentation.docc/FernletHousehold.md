@@ -163,6 +163,18 @@ A scanned product is a `product` row, a food made by hand a `food` row; the kind
 
 When something was scanned, what was searched for and how much anyone had are in no row. A link, of a food or of a recipe's page, keeps of its query only what names the item, and is cleaned the same way when it is read (`HouseholdLinkCleaning`); two links count as the same where they are the same cleaned. A copy of somebody's food that a recipe took is the person's own with a mark (`FoodItem.isHouseholdCopy`), answers no scan, never starts shared, and is never what a food saved under its name becomes.
 
+### What step 3c adds here: groceries and basics
+
+Everyone's list is joint `grocery` rows and the basics are joint `basic` rows; Just you is `just-you` rows in the person's own drawer. A row is one thing for one dinner, or one typed thing, under a random id. ``HouseholdGroceryDesk`` is a smaller sibling of the other desks: it has no ledger of acts, since the last change to a joint row wins whole, so an edit goes straight into the replica, offline too.
+
+- Rows become lines when they are read (`HouseholdGroceryRows`): the same thing for two dinners is one line with the amounts added up, and two people who both typed milk have one line, until the amounts differ. Ticking, moving or taking off a line does it to all its rows. ``HouseholdGroceryLine`` carries the digest of each row the screen showed, and a carrying in or a change held open is weighed against them.
+- A list with something ticked on it and nothing open is carried in by the device that sees it: exactly the rows it saw are cleared, with the stamps they had, so two phones finishing at once write the same rows and whatever was written since stays. Never by time, never while nothing may be written here, and never with a newer Fernlet's row on the list. In the drawer, clearing means the same.
+- `HouseholdReplica.putGrocery` is the one door to a row of Everyone's. It takes the name, the id and the servings of a dinner off a row unless that recipe is in the household now; ``HouseholdGroceryNotes`` remembers on this device alone which dinner it was.
+- The two arrows write a line where it goes first and take it off where it was after that, under one id.
+- A basic's id is a digest of its folded name (``HouseholdGroceryNames/basicID(_:)``, frozen), so the same basic added on two phones is one. Whether something a dinner needs is a basic is matched by name in English and Spanish (``HouseholdGroceryNames/matches(_:basics:)``): only on which list it starts hangs on that.
+
+Nothing in a row says who put it on or ticked it, and the time it was added is kept in whole minutes, for the order of the list.
+
 ### Its place on the walls
 
 - **S3 wall.** The target depends on `FernletDomainModel`, `FernletFoundation`, `FernletCrypto` and `FernletConnections`, and on no `Private*` store. `CloudKitSync` and `AIProviders` have no dependency edge to it, so the strict build (`Scripts/spm-wall-check.sh`, `DIAGNOSE_MISSING_TARGET_DEPENDENCIES=YES_ERROR`) fails either of them that imports it: the two walled modules never see a household row or key.
@@ -391,6 +403,27 @@ Every cap is a named constant of ``HouseholdBounds``: 8 members, 3 phones a pers
 - ``HouseholdFoodField``
 - ``HouseholdFoodChange``
 - ``HouseholdFoodOffer``
+
+### Groceries and basics
+
+- ``HouseholdGroceryDesk``
+- ``HouseholdGroceryShelf``
+- ``HouseholdGroceryList``
+- ``HouseholdGroceryLine``
+- ``HouseholdGroceryPart``
+- ``HouseholdGroceryAmount``
+- ``HouseholdGroceryPlace``
+- ``HouseholdGrocerySeen``
+- ``HouseholdGroceryBasic``
+- ``HouseholdGroceryDinner``
+- ``HouseholdGroceryNew``
+- ``HouseholdGroceryEdit``
+- ``HouseholdGroceryChange``
+- ``HouseholdGroceryCarried``
+- ``HouseholdGroceryNames``
+- ``HouseholdGroceryNotes``
+- ``HouseholdGroceryFiling``
+- ``HouseholdGroceryMemoryFiling``
 
 ### Bounds and errors
 

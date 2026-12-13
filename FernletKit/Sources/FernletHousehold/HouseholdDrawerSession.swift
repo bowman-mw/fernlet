@@ -50,8 +50,10 @@ public nonisolated struct HouseholdDrawerReport: Equatable, Sendable {
 
 /// One private zone of one person at work.
 public actor HouseholdDrawerSession {
-    /// The most times one call writes a batch, the tries after a collision among them.
-    private static let maxSaveRounds = 8
+    /// The most times one call tries again after a save that brought nothing in or out: every record met another copy.
+    private static let maxFruitlessSaves = 8
+    /// The most times one call writes a batch: a full zone, and those tries.
+    private static let maxSaveRounds = HouseholdDrawer.maxRows / HouseholdDrawer.batch + maxFruitlessSaves
 
     /// The drawer.
     public private(set) var drawer: HouseholdDrawer
@@ -138,7 +140,7 @@ public actor HouseholdDrawerSession {
     /// Sends batch after batch. Returns whether anything was asked of the carrier, so there is something
     /// to write down.
     private func write(_ asked: HouseholdDrawerParts, now: Date, report: inout HouseholdDrawerReport) async -> Bool {
-        var hasAsked = false
+        var hasAsked = false, fruitless = 0
         // R2: bounded by maxSaveRounds.
         for _ in 0 ..< Self.maxSaveRounds {
             guard mayCall else { return hasAsked }
@@ -153,7 +155,8 @@ public actor HouseholdDrawerSession {
             report.recordsRemoved += outcome.removedNames.count
             report.saveFailure = outcome.failure
             let moved = !outcome.saved.isEmpty || !outcome.conflicts.isEmpty || !outcome.removedNames.isEmpty
-            guard outcome.failure == nil, moved else { return hasAsked }
+            if outcome.saved.isEmpty, outcome.removedNames.isEmpty { fruitless += 1 }
+            guard outcome.failure == nil, moved, fruitless < Self.maxFruitlessSaves else { return hasAsked }
         }
         return hasAsked
     }
@@ -172,6 +175,14 @@ public actor HouseholdDrawerSession {
         guard mayRun() else { throw HouseholdDrawerError.notNow }
         try drawer.remove(kind, item: item, now: now)
         persist()
+    }
+
+    /// Runs one more kind of edit (the basket of Just you), and writes it down here.
+    func edit<T: Sendable>(_ body: (inout HouseholdDrawer) throws(HouseholdDrawerError) -> T) throws -> T {
+        guard mayRun() else { throw HouseholdDrawerError.notNow }
+        let result = try body(&drawer)
+        persist()
+        return result
     }
 
     /// Says whether the person's own iCloud sync is on. A refresh under way stops at its next step.

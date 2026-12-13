@@ -431,7 +431,7 @@ import Testing
             try await phone.put(Fixed.item(number), "\(number)", now: Fixed.start)
         }
         #expect(await phone.session.refresh(now: Fixed.start).recordsSaved == HouseholdDrawer.maxRows)
-        #expect(await phone.carrier.savedCounts == [100, 100, 100, 100, 100])
+        #expect(await phone.carrier.savedCounts == Array(repeating: 100, count: HouseholdDrawer.maxRows / 100))
         #expect(await pad.session.refresh(now: Fixed.start).reading.rowsTaken == HouseholdDrawer.maxRows)
         #expect(await pad.carrier.savedCounts.isEmpty)
     }

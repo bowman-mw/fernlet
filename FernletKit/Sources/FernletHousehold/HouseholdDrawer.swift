@@ -49,8 +49,9 @@ nonisolated struct HouseholdDrawerHolding: Equatable, Sendable {
 
 /// One private zone of one person, as one device holds it.
 public nonisolated struct HouseholdDrawer: Sendable {
-    /// Rows one zone may hold, removals included.
-    public static let maxRows = 500
+    /// Rows one zone may hold, removals included: a grocery line stays 60 days after it was carried in, and a household that
+    /// shops for two dinners a day goes through some thousand in that time.
+    public static let maxRows = 2_000
     /// Sealed records that may wait: for their time, or for a Fernlet that can read them.
     public static let maxWaiting = 256
     /// Records, and names to take out, that one save carries.
