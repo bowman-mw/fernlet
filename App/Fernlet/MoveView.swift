@@ -116,11 +116,15 @@ struct MoveView: View {
     /// (review finding, 2026-07-27). It is recomputed exactly where `allDays` is refreshed, via
     /// `refreshAllDays()`, so it can never drift from the data it summarizes.
     @State private var showsCoachPlanSourceTag = false
+    /// Fernlet's current weights beside the lines of today's workouts from a friend, by plan id. Held
+    /// like the tag above: working them out reads the whole training history.
+    @State private var friendWorkoutWeights: [UUID: [Int: String]] = [:]
 
     /// The single seam for reloading `allDays` — keeps the derived coach-tag gate in step.
     private func refreshAllDays() {
         allDays = store.loadDays()
         showsCoachPlanSourceTag = Self.hasCoachSourcedPlans(in: allDays, today: store.day)
+        friendWorkoutWeights = store.friendWorkoutWeights(in: store.day.plannedWorkouts)
     }
 
     private func loadInitialSnapshotsIfNeeded() {
@@ -326,7 +330,8 @@ struct MoveView: View {
                             store.deletePlannedWorkout(plannedWorkout, date: store.todayKey)
                             refreshAllDays()
                         },
-                        onStart: startAction(for: plannedWorkout)
+                        onStart: startAction(for: plannedWorkout),
+                        lineWeights: friendWorkoutWeights[plannedWorkout.id] ?? [:]
                     )
                 }
                 ForEach(store.day.workouts) { workout in
@@ -603,7 +608,8 @@ struct MoveView: View {
             startNewTimeline: startNewTimelineFromAlert,
             notNow: { pendingProgressPhotoRetry = nil }
         ))
-        .sheet(isPresented: $showingLocations) {
+        // Another place, or other weights there, can change the weights a friend's workout shows.
+        .sheet(isPresented: $showingLocations, onDismiss: refreshAllDays) {
             WorkoutLocationSetupView(store: store)
                 .fernletSheet()
         }
@@ -3441,6 +3447,7 @@ struct WorkoutRow: View {
 
     @State private var showRemoveConfirm = false
     @State private var showEditSheet = false
+    @State private var showShareSheet = false
     @State private var showHealthRefusalAlert = false
     /// World build (`b2-move-day`): a Fraunces title, a framed RPE tag, framed exercise rows.
     @Environment(\.fernletFramedLook) private var look
@@ -3589,7 +3596,8 @@ struct WorkoutRow: View {
         }
     }
 
-    /// Edit / Remove, or the gentle "manage it in Health" note for a genuine import.
+    /// Share / Edit / Remove, or the gentle "manage it in Health" note for a genuine import. Share is left
+    /// out for a workout with no exercises to send (a run, a swim). The three wrap at the large text sizes.
     @ViewBuilder private var footerActions: some View {
         if isHealthImported {
             HStack(spacing: 8) {
@@ -3603,7 +3611,18 @@ struct WorkoutRow: View {
             }
             .padding(.top, 2)
         } else {
-            HStack(spacing: look == nil ? 10 : 18) {
+            PassportFlowLayout(spacing: look == nil ? 10 : 18, lineSpacing: 4) {
+                if let share = FinishedWorkoutShare(workout) {
+                    Button("Share") { showShareSheet = true }
+                        .font(look == nil ? .fernlet(.label) : FernletFramedFont.sheetControl)
+                        .foregroundStyle(look?.link ?? Color.moss)
+                        .fernletTapTarget()
+                        .accessibilityIdentifier("workout.log.share")
+                        .sheet(isPresented: $showShareSheet) {
+                            FinishedWorkoutShareSheet(share: share, name: workout.displayedName, store: store)
+                                .fernletSheet()
+                        }
+                }
                 Button("Edit") { showEditSheet = true }
                     .font(look == nil ? .fernlet(.label) : FernletFramedFont.sheetControl)
                     .foregroundStyle(look?.link ?? Color.moss)
@@ -5657,6 +5676,8 @@ struct MoveDayDetailView: View {
     @State private var reloadToken = 0
     /// The guided run a today's plan's Start opened (`PlannedWorkoutRun.swift`). nil = closed.
     @State private var plannedRunSession: WorkoutProgram.SessionSuggestion?
+    /// Fernlet's current weights beside the lines of the day's workouts from a friend, by plan id.
+    @State private var friendWorkoutWeights: [UUID: [Int: String]] = [:]
     /// World build (`b2-move-day`); nil draws today's day page.
     @Environment(\.fernletFramedLook) private var look
 
@@ -5693,6 +5714,12 @@ struct MoveDayDetailView: View {
         return date.formatted(.dateTime.weekday(.wide).month(.abbreviated).day())
     }
 
+    /// What the friend's weights are worked out again for: the workouts themselves, or a change on this page.
+    private struct FriendWeightsKey: Equatable {
+        let plans: [PlannedWorkout]
+        let reload: Int
+    }
+
     /// One planned row, wired to the reload-token nudge past days need.
     private func plannedRow(_ workout: PlannedWorkout) -> some View {
         PlannedWorkoutRow(
@@ -5714,7 +5741,8 @@ struct MoveDayDetailView: View {
                 store.deletePlannedWorkout(workout, date: dateKey)
                 reloadToken += 1
             },
-            onStart: startAction(for: workout)
+            onStart: startAction(for: workout),
+            lineWeights: friendWorkoutWeights[workout.id] ?? [:]
         )
     }
 
@@ -5860,6 +5888,9 @@ struct MoveDayDetailView: View {
             .padding(20)
         }
         .modifier(MoveDayChrome(isFramed: look != nil, plateTitle: plateTitle) { toolbarItems })
+        .task(id: FriendWeightsKey(plans: day.plannedWorkouts.filter { $0.source == .friend }, reload: reloadToken)) {
+            friendWorkoutWeights = store.friendWorkoutWeights(in: day.plannedWorkouts)
+        }
         .sheet(isPresented: $showWorkoutSheet) {
             WorkoutSheet(store: store, dateKey: dateKey)
                 .fernletSheet()
@@ -5889,7 +5920,8 @@ struct MoveDayDetailView: View {
 /// plan's first steps, and edit/remove actions.
 ///
 /// Shared by the Move root and ``MoveDayDetailView``; `showsCompleteAction` is false on future days,
-/// and the coach/user source tag only renders when coach-sourced plans exist at all.
+/// and the coach/user source tag only renders when coach-sourced plans exist at all; a workout a friend
+/// shared always says so.
 struct PlannedWorkoutRow: View {
     var plannedWorkout: PlannedWorkout
     var showsPlanSourceTag: Bool
@@ -5900,6 +5932,12 @@ struct PlannedWorkoutRow: View {
     /// Runs this plan in the guided runner, as written (`PlannedWorkoutRun.swift`). Nil — no Start — on
     /// any day but today, and for a plan with nothing to run.
     var onStart: (() -> Void)? = nil
+    /// Fernlet's current weight beside a line that has none, by line index ("~135 lb"). Only a friend's
+    /// workout has them (`FernletStore.friendWorkoutWeights(in:)`).
+    var lineWeights: [Int: String] = [:]
+
+    /// Whether the row says who planned it.
+    var showsSourceTag: Bool { showsPlanSourceTag || plannedWorkout.source == .friend }
 
     /// Remove asks first — a mis-tap on a small text button used to erase a plan (possibly a
     /// coach-imported one) with no dialog and no undo, while the sibling logged row confirmed.
@@ -5962,7 +6000,7 @@ struct PlannedWorkoutRow: View {
                 .foregroundStyle(look?.text ?? Color.bark)
             HStack(spacing: 8) {
                 Text(plannedWorkout.split.title)
-                if showsPlanSourceTag {
+                if showsSourceTag {
                     Text(plannedWorkout.source.title)
                 }
                 if let duration = plannedWorkout.duration {
@@ -5978,8 +6016,8 @@ struct PlannedWorkoutRow: View {
     @ViewBuilder private var stepPreview: some View {
         if !stepLines.isEmpty {
             VStack(alignment: .leading, spacing: 6) {
-                ForEach(Array(stepLines.prefix(4).enumerated()), id: \.offset) { _, line in
-                    Text(WorkoutMeasurementEntry.drawnLine(line))
+                ForEach(Array(stepLines.prefix(4).enumerated()), id: \.offset) { index, line in
+                    stepText(WorkoutMeasurementEntry.drawnLine(line), weight: lineWeights[index])
                         .font(look == nil ? .fernlet(.bodySmall) : FernletFramedFont.body)
                         .foregroundStyle(look?.text ?? Color.bark.opacity(0.82))
                         .lineLimit(2)
@@ -5992,6 +6030,17 @@ struct PlannedWorkoutRow: View {
                 .font(look == nil ? .fernlet(.bodySmall) : FernletFramedFont.note)
                 .foregroundStyle(look?.dim ?? Color.slate)
                 .fernletWrappingText()
+        }
+    }
+
+    /// A step's line, with Fernlet's weight for it when there is one: drawn "~135 lb", said "about 135 lb".
+    @ViewBuilder private func stepText(_ line: String, weight: String?) -> some View {
+        if let weight {
+            let spoken = String(weight.trimmingPrefix("~"))
+            Text(verbatim: "\(line) · \(weight)")
+                .accessibilityLabel(Text("\(line), about \(spoken)"))
+        } else {
+            Text(line)
         }
     }
 

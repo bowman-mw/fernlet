@@ -84,13 +84,16 @@ struct TrainerExportView: View {
         let store: FernletStore
         let presented: TrainerSheet
         let onShareFinished: (URL) -> Void
+        /// Whether the share went through (`false` = cancelled), told before `onShareFinished`.
+        let onShareOutcome: (Bool) -> Void
         let onDecoded: (CoachPlan) -> Void
         let onImported: (CoachPlanImportResult) -> Void
 
         var body: some View {
             switch presented {
             case .share(let payload):
-                ActivityShareView(items: [payload.url]) { onShareFinished(payload.url) }
+                ActivityShareView(items: [payload.url], onFinish: { onShareFinished(payload.url) },
+                                  onOutcome: onShareOutcome)
             case .paste:
                 // World build: the paste and review sheets in the sheet frame, full height.
                 CoachPlanPasteSheet { plan in onDecoded(plan) }
@@ -166,6 +169,8 @@ struct TrainerExportView: View {
                     // until the next sweep. A failed delete keeps the file on screen so it can be
                     // retried. Only THIS file: a full data export may be in flight in Privacy & Data.
                     onShareFinished: handleShareFinished,
+                    // A cancelled sheet never says "Shared".
+                    onShareOutcome: { completed in didShare = completed },
                     onDecoded: { plan in pendingPlan = plan },
                     onImported: { result in importResult = result }
                 )
@@ -205,7 +210,6 @@ struct TrainerExportView: View {
     private func handleShareFinished(_ url: URL) {
         guard discardExportedFile(at: url) else { return }
         preparedFile = nil
-        didShare = true
     }
 
     private func handleExportOptionsChange() {
@@ -258,6 +262,14 @@ struct TrainerExportView: View {
             return
         }
         preparedFile = url
+    }
+
+    /// The screen's one button: prepares the summary (unless a Shortcut, or a delete that failed, left one
+    /// ready) and opens the share sheet on it. A summary that cannot be written shows the error instead.
+    private func shareSummary() {
+        if preparedFile == nil { prepareSummary() }
+        guard let url = preparedFile else { return }
+        sheet = .share(SharePayload(url: url))
     }
 
     /// Puts the prompt + data blob on the clipboard, after the user has confirmed the alert.
@@ -340,37 +352,26 @@ struct TrainerExportView: View {
 
             includedDisclosure
 
-            if let url = preparedFile {
-                // Deliberately NOT a `ShareLink`: that has no completion callback, so the plaintext
-                // summary would have no seam to be deleted at. `ActivityShareView`'s `onFinish` is that
-                // seam — see the `.sheet(item:)` above.
-                Button {
-                    sheet = .share(SharePayload(url: url))
-                } label: {
-                    Text("Share summary…").frame(maxWidth: .infinity)
-                }
-                // The framed primary under the World look; today's moss bar without it.
-                .buttonStyle(ActionPillButtonStyle(.primary))
-                .accessibilityIdentifier("trainer.share")
-            } else {
-                Button {
-                    prepareSummary()
-                } label: {
-                    // "Share again" after a completed share: the button reverting to its untouched
-                    // label read as the summary having been lost, when what happened is that the
-                    // plaintext file was deleted on purpose.
-                    Text(didShare ? "Share again" : "Prepare summary").frame(maxWidth: .infinity)
-                }
-                .buttonStyle(ActionPillButtonStyle(.primary))
-                .accessibilityIdentifier("trainer.prepare")
+            // One press (owner, 2026-12-12): it prepares the file and opens the share sheet. It used to
+            // prepare only, then relabel itself "Share summary…" for a second press, which read as loading.
+            // Deliberately NOT a `ShareLink`: that has no completion callback, so the plaintext
+            // summary would have no seam to be deleted at. `ActivityShareView`'s `onFinish` is that
+            // seam — see the `.sheet(item:)` above.
+            Button(action: shareSummary) {
+                // "Share again" after a completed share: the button reverting to its untouched
+                // label read as the summary having been lost, when what happened is that the
+                // plaintext file was deleted on purpose.
+                Text(didShare ? "Share again" : "Prepare summary").frame(maxWidth: .infinity)
+            }
+            .buttonStyle(ActionPillButtonStyle(.primary))
+            .accessibilityIdentifier("trainer.prepare")
 
-                if didShare {
-                    Text("Shared — the file has been removed from Fernlet.")
-                        .font(.fernlet(.labelSmall))
-                        .foregroundStyle(look?.dim ?? Color.slate)
-                        .frame(maxWidth: .infinity, alignment: .center)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
+            if didShare {
+                Text("Shared — the file has been removed from Fernlet.")
+                    .font(.fernlet(.labelSmall))
+                    .foregroundStyle(look?.dim ?? Color.slate)
+                    .frame(maxWidth: .infinity, alignment: .center)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
     }

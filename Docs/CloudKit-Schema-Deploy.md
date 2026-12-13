@@ -13,7 +13,8 @@ what this ritual does.
 
 ## The expected schema, and how to check a container against it
 
-**`Docs/CloudKit-Expected-Schema.json` is the list of record.** It holds every record type and
+**`Docs/CloudKit-Expected-Schema.json` is the list of record** (for Fernlet's container; the households' own
+container has `Docs/CloudKit-Expected-Schema-Household.json`). It holds every record type and
 field the app at that commit writes, each field's type, and every index a query or delete sweep
 needs: the `CD_` types of the mirror (with their `CD_entityName` field and the `_ckAsset` twin of
 every String and Binary Data attribute) and the hand-built `CKRecord` types. The tables further down
@@ -56,7 +57,7 @@ other line names one gap:
 | Line | What to do |
 | --- | --- |
 | `MISSING TYPE` / `MISSING FIELD` on a `CD_` type | Run the ritual below (it puts the whole model in Development), then promote. |
-| `MISSING TYPE` / `MISSING FIELD` on a hand-built type | Make Development have it (a Debug build doing that save once: turn on the photo backup, make a recovery code, send a heart drop; `HouseholdRow` has its own steps, under "Households" below; or add it by hand in the Console under Development ▸ Schema ▸ Record Types), then promote. |
+| `MISSING TYPE` / `MISSING FIELD` on a hand-built type | Make Development have it (a Debug build doing that save once: turn on the photo backup, make a recovery code, send a heart drop; or add it by hand in the Console under Development ▸ Schema ▸ Record Types), then promote. |
 | `MISSING INDEX … recordName needs QUERYABLE` | Console ▸ Development ▸ Schema ▸ **Indexes** ▸ the record type ▸ **Add Basic Index** ▸ field `recordName`, type **Queryable**, save, then promote. `initializeCloudKitSchema` never adds this index, so every new swept type needs it by hand. |
 | `MISSING INDEX` on another field | The same, for the named field and index type. |
 | `WRONG TYPE` | Stop. A deployed field cannot be retyped; the code must change to a new field name. |
@@ -201,10 +202,8 @@ So every row below marked PENDING was **promoted on 2026-11-19**, along with `CD
 `HeartDrop`, the `recordName` indexes and the asset twins. Still owed: seeing a TestFlight build's
 day entry, memory, clothing design and recovery code as rows in Production's data.
 
-**Since then one row is pending: `HouseholdRow` (2026-12-03, last in the table), and it must not be
-deployed yet.** It is marked `hold` in `Docs/CloudKit-Expected-Schema.json`: a check prints `on hold`
-for it, does not count it as missing, and says so when an export has it. No build writes the type in
-Production (see "Households" below the table).
+**`HouseholdRow` is not in this container and never goes here.** Households have their own container since
+2026-12-11 (see "Households" below), so nothing about them can ride along with a deploy of Fernlet's schema.
 
 What a missing `CD_` row costs: the mirror exports a zone atomically, so one refused field holds
 back every day entry, recipe, coin and memory with it. Since 2026-11-19 the app observes the
@@ -227,46 +226,39 @@ pending.
 | `CD_DayRecord` | `CD_deviceKey` (String), with its asset twin `CD_deviceKey_ckAsset` (Asset) | 2026-11-15 | **Promoted to Production 2026-11-19 (owner's export); was PENDING (G9-1, PR #172).** The writing install's random device key; every day row a build since #172 writes carries it, so without it Production refuses **every day export**, and the batch with it. A mirrored field: it reaches Development only through the ritual above (`INITIALIZE_CLOUDKIT_SCHEMA`), not through an ordinary save. Missing from this table until the 2026-11-18 release review (finding F2). |
 | `CD_MemoryRecord` (**new record type**) | `CD_entityName` (String), `CD_idString` (String), `CD_idString_ckAsset` (Asset), `CD_payloadData` (Bytes), `CD_payloadData_ckAsset` (Asset), `CD_updatedAt` (Date) | 2026-11-16 | **Promoted to Production 2026-11-19 (owner's export); was PENDING (G9-3, PR #186).** One Core memory per row, plus a tombstone row per forgotten one. On first launch after the update memories move out of the synced blob into these rows and the blob is saved without them, so **a Production container without this type holds no memories at all** once the blob export lands, and a new phone restores none. Also swept by "delete everything", so `recordName` must be **queryable** (added by hand, see above). Missing from this table until the 2026-11-18 release review (finding F2). |
 | `RecoveryEscrowRecord` (**new record type**) | `recoveryPublicKey` (bytes), `escrowPublicKeyHash` (bytes), `encapsulatedKey` (bytes), `ciphertext` (bytes), `codeMadeAt` (Date), `formatVersion` (Int64) | 2026-11-15 | **Promoted to Production 2026-11-19 (owner's export); was PENDING (G9-2).** The recovery code's sealed escrow keys: one record per escrow key, each the escrow private key sealed with HPKE to the recovery code's public key, named `recovery-escrow.<sha256hex(recoveryPublicKey)>.<hex(escrowPublicKeyHash)>`. A hand-rolled `CKRecord` type like `SealedPhotoRecord`, so Development creates it on the first Debug save and **Production does not**. Recovery, "Check my code", "Make a new code" (which deletes the old code's records by name) and "delete everything" all enumerate record IDs by type, so the type must be **queryable** (`recordName`) in Production. Every field is required on decode (`decodeRecoveryEscrow` skips a record missing one), so a partially promoted type makes a code that opens nothing. Promote before shipping the build with recovery codes. |
-| `HouseholdRow` (**new record type**) | `payload` (bytes), `photo` (CKAsset) | 2026-12-03 | **PENDING. Not before the two-account test; before step 2e.** The household's one record type (step 2b): a sealed row in `payload` and, for a recipe with a picture, a sealed photo. It is in three kinds of zone of the owner's private database, `hh-` (the shelf, shared read-only with the household), `ho-` (the drawer) and `hb-` (who is blocked). Hand-built in `HouseholdCloudKitDatabase.swift`, so Development makes it on the first Debug save and **Production does not**. No index: it is read by zone changes, never by a query, and its zones are deleted whole, so it is not in the delete sweep. **A deployed type cannot be taken back**, and the two-account test may still change how a shelf is shared, so nothing is deployed before it. Nothing in the app makes a household yet; 2b to 2d have no way in and write nothing in Production. The build that does is 2e's, and the deploy comes before it, with the `cloudkit.share` steps below. |
 
-### Households: what a deploy of `HouseholdRow` needs beside it
+### Households: their own container
 
-Two things the file check above cannot see. Neither is in `Docs/CloudKit-Expected-Schema.json`, so both
-are by eye, in the Console. Both are owed before step 2e's build and neither is needed before it: 2b to
-2d run in Development only.
+`iCloud.MBO.Fernlet.Household` (owner, 2026-12-11) holds the households' zones and nothing else. Its schema is
+`Docs/CloudKit-Expected-Schema-Household.json`: one hand-built type, `HouseholdRow` (`payload` bytes, `photo`
+asset), no index, because zones are read by their changes and deleted whole. A mistake there stays there: the
+container can be left behind for a new one, which Fernlet's own never can.
 
-- **`cloudkit.share`, the system record type behind every share** (checked 2026-12-03: neither the JSON
-  file, this page nor its test names it, because Fernlet had never made a share). People report it
-  missing in Production when no share was made, or accepted, in Development. Whether
-  `cktool export-schema` lists system types is not known: `Scripts/cloudkit-schema-check.py` would print
-  a false `MISSING TYPE` if it doesn't. So there is **no row for it in the JSON file** until somebody has
-  looked at a real export that was made after a share; until then it is this line.
-- **The subscription.** A subscription may have to be promoted with the schema (Apple's two pages
-  disagree), so a development run must have saved one first.
+**Owed before any build signed with the container's entitlement ships: the container has to exist** and be ticked
+for the app's identifier, or signing fails. **Owed before a build with households switched on reaches TestFlight**:
+the schema in Production.
 
-**Another deploy can carry `HouseholdRow` along by accident**, because the Console promotes everything
-Development has and production lacks. Two ways in: anything that once saved a household record leaves
-the type in Development (the live check, `HouseholdLiveCheckTests`, which runs only when asked; a Debug
-build that made a household; not the simulated tests, which talk to no iCloud), and a merged schema
-file. `Scripts/cloudkit-schema-check.py --write-merged` leaves out a type on hold unless the export it
-was given already has it. So until the two-account test is done: check the Development export before
-**any other** deploy (the next one planned is the book's rows, `CD_BookItemRecord`). If it says
-`HouseholdRow` is in the export, do not deploy: run the other deploy first and the live check after it,
-or put Development back to Production's schema (Console ▸ Development ▸ Reset Environment, which also
-empties Development's data) and then make the other change there again.
+1. [Certificates, Identifiers & Profiles](https://developer.apple.com/account/resources/identifiers/list/cloudContainer)
+   ▸ Identifiers ▸ iCloud Containers ▸ **+** ▸ description "Fernlet Household", identifier
+   `iCloud.MBO.Fernlet.Household`. A container can't be renamed or deleted later, so check the spelling.
+2. Identifiers ▸ App IDs ▸ `MBO.Fernlet` ▸ iCloud ▸ **Edit** (or Configure) ▸ tick the new container beside
+   `iCloud.MBO.Fernlet` (keep that one ticked) ▸ Continue ▸ **Save**.
+3. Put the type in Development: export, merge, validate and import, as above, with
+   `--container-id iCloud.MBO.Fernlet.Household` and
+   `Scripts/cloudkit-schema-check.py <export> --expected Docs/CloudKit-Expected-Schema-Household.json --write-merged <out>`.
+4. Make one real share and one database subscription in Development (next paragraph).
+5. Console ▸ `iCloud.MBO.Fernlet.Household` ▸ **Deploy Schema Changes**, **even if the sheet shows no changes**.
+   Then Production ▸ Schema ▸ Record Types: see `HouseholdRow` and `cloudkit.share` there, export Production and
+   run the check with `--expected`.
 
-The owner's steps, in Fernlet's own container (a probe app's container does not count), with a Debug
-build and after the two-account test:
+Two things the file check cannot see, both by eye:
 
-1. Make one real share, have a second Apple Account accept it, and let the app save the subscription.
-   The simulator and the second account are enough.
-2. Console ▸ `iCloud.MBO.Fernlet` ▸ **Development** ▸ Schema ▸ **Record Types**: see `cloudkit.share`
-   and `HouseholdRow` there.
-3. **Deploy Schema Changes**, **even if the sheet shows no changes**.
-4. **Production** ▸ Schema ▸ **Record Types**: see both there. Export Production and run the check.
-5. Export Development once with `cktool` and look for `cloudkit.share` in the file. If it is listed, it
-   gets its row in the JSON file then, marked as a system type with no fields of ours, and
-   `CloudKitExpectedSchemaTests` allows exactly that one type with no hand-built record behind it.
+- **`cloudkit.share`, the system record type behind every share.** People report it missing in Production when no
+  share was made, or accepted, in Development. Whether `cktool export-schema` lists system types is not known. If an
+  export made after a share lists it, it gets its row in the JSON file then, marked as a system type with no fields
+  of ours, and `CloudKitExpectedSchemaTests` allows exactly that one type with no hand-built record behind it.
+- **The subscription.** One may have to be promoted with the schema (Apple's two pages disagree), so a development
+  run must have saved one first.
 
 The 2026-08-11 deploy was batched (the console promotes the whole Development diff), so the
 `HeartDrop` fields above may have ridden along **if** they existed in Development at deploy time —

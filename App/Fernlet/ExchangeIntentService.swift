@@ -118,7 +118,7 @@ final class ExchangeIntentService: @unchecked Sendable {
     ) async throws -> WorkoutPlanImportPreview {
         let store = try await storeAccess.load()
         let startDayKey = resolvedStartDayKey(for: packet.plan, requestedStartDate: startDate)
-        let review = store.reviewCoachPlan(packet.plan, startingOn: startDayKey)
+        let review = store.reviewCoachPlan(packet.planWithoutLineWeights, startingOn: startDayKey)
         guard review.isImportable else { throw ExchangeIntentServiceError.invalidPacket }
         let revision = calendarRevision(store: store, review: review, startDayKey: startDayKey)
         return WorkoutPlanImportPreview(packet: packet, review: review, startDayKey: startDayKey,

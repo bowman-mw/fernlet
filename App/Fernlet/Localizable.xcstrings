@@ -2955,6 +2955,34 @@
         }
       }
     },
+    "%@, about %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@, about %2$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, aproximadamente %2$@"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, aproximadamente %2$@"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, aproximadamente %2$@"
+          }
+        }
+      }
+    },
     "%@, day %lld" : {
       "localizations" : {
         "en" : {
@@ -10210,6 +10238,28 @@
         }
       }
     },
+    "A Fernlet workout they can open and change." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un entrenamiento de Fernlet que se puede abrir y cambiar."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un entrenamiento de Fernlet que se puede abrir y cambiar."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un entrenamiento de Fernlet que se puede abrir y cambiar."
+          }
+        }
+      }
+    },
     "A banana! Now I have something to measure with." : {
       "comment" : "Companion line when the Top Banana stamp is earned (first banana)",
       "localizations" : {
@@ -13773,6 +13823,28 @@
         }
       }
     },
+    "Add weight" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añadir peso"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agregar peso"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agregar peso"
+          }
+        }
+      }
+    },
     "Add who was involved and any details you want to remember. This note stays encrypted on this device." : {
       "localizations" : {
         "es" : {
@@ -14786,6 +14858,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ideal: hablar en frases cortas"
+          }
+        }
+      }
+    },
+    "AirDrop or save as a file" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AirDrop o guardar como archivo"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AirDrop o guardar como archivo"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AirDrop o guardar como archivo"
           }
         }
       }
@@ -15895,6 +15989,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Un océano aún sin visitar"
+          }
+        }
+      }
+    },
+    "An older Fernlet can't take a workout, so it isn't listed here." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un Fernlet más antiguo no puede recibir un entrenamiento, así que no aparece aquí."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un Fernlet más antiguo no puede recibir un entrenamiento, así que no aparece aquí."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un Fernlet más antiguo no puede recibir un entrenamiento, así que no aparece aquí."
           }
         }
       }
@@ -17297,6 +17413,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Volver a Auto"
+          }
+        }
+      }
+    },
+    "Back to Fernlet's %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volver al peso de Fernlet: %@"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volver al peso de Fernlet: %@"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volver al peso de Fernlet: %@"
           }
         }
       }
@@ -25488,6 +25626,28 @@
         }
       }
     },
+    "Day" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Día"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Día"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Día"
+          }
+        }
+      }
+    },
     "Day %lld" : {
       "localizations" : {
         "es" : {
@@ -32456,6 +32616,28 @@
         }
       }
     },
+    "Fernlet couldn't prepare the workout. Try again, or share it as text." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fernlet no ha podido preparar el entrenamiento. Inténtalo de nuevo o compártelo como texto."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fernlet no pudo preparar el entrenamiento. Inténtalo de nuevo o compártelo como texto."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fernlet no pudo preparar el entrenamiento. Inténtalo de nuevo o compártelo como texto."
+          }
+        }
+      }
+    },
     "Fernlet couldn't prepare this plan for import." : {
       "comment" : "A message displayed when a workout plan can't be imported.",
       "isCommentAutoGenerated" : true,
@@ -33063,6 +33245,35 @@
         }
       }
     },
+    "Fernlet is still connected to %@. Sharing links two Fernlets at a time, so nothing went to %@." : {
+      "comment" : "Why a workout share did not go out: this phone is already connected to someone else. The first %@ is who it is connected to, the second is who the user tried to share with.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Fernlet is still connected to %1$@. Sharing links two Fernlets at a time, so nothing went to %2$@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fernlet sigue conectado a %1$@; solo se puede compartir entre dos Fernlet a la vez, así que no se envió nada a %2$@."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fernlet sigue conectado a %1$@; solo se puede compartir entre dos Fernlet a la vez, así que no se envió nada a %2$@."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fernlet sigue conectado a %1$@; solo se puede compartir entre dos Fernlet a la vez, así que no se envió nada a %2$@."
+          }
+        }
+      }
+    },
     "Fernlet is still connected to another Fernlet. Recipe sharing links two Fernlets at a time, so nothing went to %@." : {
       "comment" : "Why a recipe share did not go out: this phone is already connected to someone else. %@ is the name of the person the user tried to share with.",
       "localizations" : {
@@ -33082,6 +33293,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fernlet sigue conectado con otro Fernlet. Compartir recetas conecta solo dos dispositivos a la vez, así que no se envió nada a %@."
+          }
+        }
+      }
+    },
+    "Fernlet is still connected to another Fernlet. Sharing links two Fernlets at a time, so nothing went to %@." : {
+      "comment" : "Why a workout share did not go out: this phone is already connected to someone else. %@ is the name of the person the user tried to share with.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fernlet sigue conectado a otro Fernlet; solo se puede compartir entre dos Fernlet a la vez, así que no se envió nada a %@."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fernlet sigue conectado a otro Fernlet; solo se puede compartir entre dos Fernlet a la vez, así que no se envió nada a %@."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fernlet sigue conectado a otro Fernlet; solo se puede compartir entre dos Fernlet a la vez, así que no se envió nada a %@."
           }
         }
       }
@@ -33702,6 +33936,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fernlet todavía se estaba conectando con otro Fernlet. Compartir recetas conecta solo dos dispositivos a la vez, así que no se envió nada a %@."
+          }
+        }
+      }
+    },
+    "Fernlet was still connecting to another Fernlet. Sharing links two Fernlets at a time, so nothing went to %@." : {
+      "comment" : "Why a workout share did not go out: another connection attempt was already in progress. %@ is the person's name.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fernlet todavía se estaba conectando a otro Fernlet; solo se puede compartir entre dos Fernlet a la vez, así que no se envió nada a %@."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fernlet todavía se estaba conectando a otro Fernlet; solo se puede compartir entre dos Fernlet a la vez, así que no se envió nada a %@."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fernlet todavía se estaba conectando a otro Fernlet; solo se puede compartir entre dos Fernlet a la vez, así que no se envió nada a %@."
           }
         }
       }
@@ -35286,6 +35543,50 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Para lo que un reporte o un bloqueo no pueda resolver, contacta al desarrollador, Michael Bowman Olay."
+          }
+        }
+      }
+    },
+    "For someone next to you." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para alguien que está a tu lado."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para alguien que está a tu lado."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para alguien que está a tu lado."
+          }
+        }
+      }
+    },
+    "For someone without Fernlet." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para alguien que no tiene Fernlet."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para alguien que no tiene Fernlet."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para alguien que no tiene Fernlet."
           }
         }
       }
@@ -37360,6 +37661,28 @@
         }
       }
     },
+    "From your training" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De tus entrenamientos"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De tus entrenamientos"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De tus entrenamientos"
+          }
+        }
+      }
+    },
     "From, To" : {
       "comment" : "Airports: fields read from a Flighty file",
       "localizations" : {
@@ -38343,7 +38666,30 @@
         }
       }
     },
+    "Hand a recipe or a finished workout over in person." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pasa una receta o un entrenamiento terminado en persona."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pasa una receta o un entrenamiento terminado en persona."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pasa una receta o un entrenamiento terminado en persona."
+          }
+        }
+      }
+    },
     "Hand a recipe over in person." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -42336,6 +42682,28 @@
         }
       }
     },
+    "Include your weights" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Incluir tus pesos"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Incluir tus pesos"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Incluir tus pesos"
+          }
+        }
+      }
+    },
     "Includes the last 8 weeks of workouts, 2 weeks of meals, and how each exercise has progressed — plus your targets, equipment and weights, session length, and the muscles, movements and areas you avoid or train around." : {
       "localizations" : {
         "es" : {
@@ -44947,6 +45315,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Salir del convivio"
+          }
+        }
+      }
+    },
+    "Leave it out" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No incluirlo"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No incluirlo"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No incluirlo"
           }
         }
       }
@@ -49756,6 +50146,28 @@
         }
       }
     },
+    "Messages couldn't send the workout. Try again, or share it as text." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mensajes no pudo enviar el entrenamiento. Inténtalo de nuevo o compártelo como texto."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mensajes no pudo enviar el entrenamiento. Inténtalo de nuevo o compártelo como texto."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mensajes no pudo enviar el entrenamiento. Inténtalo de nuevo o compártelo como texto."
+          }
+        }
+      }
+    },
     "Messages isn't set up on this iPhone, so share the recipe as text." : {
       "localizations" : {
         "es" : {
@@ -49774,6 +50186,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mensajes no está configurado en este iPhone, así que comparte la receta como texto."
+          }
+        }
+      }
+    },
+    "Messages isn't set up on this iPhone, so share the workout as text." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mensajes no está configurado en este iPhone, así que comparte el entrenamiento como texto."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mensajes no está configurado en este iPhone, así que comparte el entrenamiento como texto."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mensajes no está configurado en este iPhone, así que comparte el entrenamiento como texto."
           }
         }
       }
@@ -53679,6 +54113,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Salud no tiene datos de peso de este mes."
+          }
+        }
+      }
+    },
+    "No weight needed" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin peso"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin peso"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin peso"
           }
         }
       }
@@ -63546,6 +64002,28 @@
         }
       }
     },
+    "Recipe and workout shares" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compartir recetas y entrenamientos"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compartir recetas y entrenamientos"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compartir recetas y entrenamientos"
+          }
+        }
+      }
+    },
     "Recipe book" : {
       "localizations" : {
         "es" : {
@@ -63702,6 +64180,7 @@
       }
     },
     "Recipe shares" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -70464,6 +70943,28 @@
         }
       }
     },
+    "Send to a Fernlet nearby" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enviar a un Fernlet cercano"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enviar a un Fernlet cercano"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enviar a un Fernlet cercano"
+          }
+        }
+      }
+    },
     "Sending didn't finish" : {
       "comment" : "Recipe share heading when the connection dropped partway through sending, so the other person may or may not have the recipe.",
       "localizations" : {
@@ -72078,6 +72579,7 @@
       }
     },
     "Share summary…" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -81284,6 +81786,50 @@
         }
       }
     },
+    "They did %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La otra persona hizo %@"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La otra persona hizo %@"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La otra persona hizo %@"
+          }
+        }
+      }
+    },
+    "They get the exercises, sets and reps." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recibe los ejercicios, las series y las repeticiones."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recibe los ejercicios, las series y las repeticiones."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recibe los ejercicios, las series y las repeticiones."
+          }
+        }
+      }
+    },
     "They leave Fernlet without being saved. Recipes you already saved stay." : {
       "localizations" : {
         "es" : {
@@ -81302,6 +81848,50 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Salen de Fernlet sin guardarse. Las recetas que ya guardaste se quedan."
+          }
+        }
+      }
+    },
+    "They need the newest Fernlet, open and unlocked." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Necesita la última versión de Fernlet, abierta y desbloqueada."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Necesita la última versión de Fernlet, abierta y desbloqueada."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Necesita la última versión de Fernlet, abierta y desbloqueada."
+          }
+        }
+      }
+    },
+    "They see what you lifted. Fernlet still works out their own." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ve lo que levantaste. Fernlet calcula igualmente sus propios pesos."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ve lo que levantaste. Fernlet calcula de todos modos sus propios pesos."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ve lo que levantaste. Fernlet calcula de todos modos sus propios pesos."
           }
         }
       }
@@ -83259,6 +83849,28 @@
         }
       }
     },
+    "This workout can't go on a Messages card. Share it as text instead." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este entrenamiento no se puede enviar en una tarjeta de Mensajes. Compártelo como texto."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este entrenamiento no se puede enviar en una tarjeta de Mensajes. Compártelo como texto."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este entrenamiento no se puede enviar en una tarjeta de Mensajes. Compártelo como texto."
+          }
+        }
+      }
+    },
     "This workout is full at %lld exercises — remove one to add another." : {
       "localizations" : {
         "es" : {
@@ -83277,6 +83889,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Este entrenamiento ya tiene el máximo de %lld ejercicios: quita uno para agregar otro."
+          }
+        }
+      }
+    },
+    "This workout is too long to send to a nearby Fernlet. Share it as text or a file instead." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este entrenamiento es demasiado largo para enviarlo a un Fernlet cercano. Compártelo como texto o como archivo."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este entrenamiento es demasiado largo para enviarlo a un Fernlet cercano. Compártelo como texto o como archivo."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este entrenamiento es demasiado largo para enviarlo a un Fernlet cercano. Compártelo como texto o como archivo."
           }
         }
       }
@@ -84381,6 +85015,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Es demasiado larga para una tarjeta, así que se envía como archivo de receta de Fernlet."
+          }
+        }
+      }
+    },
+    "Too long for a card, so it goes as a Fernlet workout file." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es demasiado largo para una tarjeta, así que se envía como archivo de entrenamiento de Fernlet."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es demasiado largo para una tarjeta, así que se envía como archivo de entrenamiento de Fernlet."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es demasiado largo para una tarjeta, así que se envía como archivo de entrenamiento de Fernlet."
           }
         }
       }
@@ -88700,6 +89356,28 @@
         }
       }
     },
+    "Weights come from your own training. Tap an exercise to change it." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los pesos salen de tus propios entrenamientos. Toca un ejercicio para cambiarlo."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los pesos salen de tus propios entrenamientos. Toca un ejercicio para cambiarlo."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los pesos salen de tus propios entrenamientos. Toca un ejercicio para cambiarlo."
+          }
+        }
+      }
+    },
     "Welcome back, anytime" : {
       "localizations" : {
         "es" : {
@@ -89146,6 +89824,28 @@
         }
       }
     },
+    "What they get" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo que recibe la otra persona"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo que recibe la otra persona"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo que recibe la otra persona"
+          }
+        }
+      }
+    },
     "What they'll do" : {
       "comment" : "Airports: the import sheet's heading for its effect",
       "localizations" : {
@@ -89501,6 +90201,7 @@
       }
     },
     "When it's off, only your friends see your name before you share a recipe in person." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -89518,6 +90219,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Si está desactivado, solo tus amigos ven tu nombre antes de que compartas una receta en persona."
+          }
+        }
+      }
+    },
+    "When it's off, only your friends see your name before you share a recipe or a workout in person." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si está desactivado, solo tus amigos ven tu nombre antes de que compartas una receta o un entrenamiento en persona."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si está desactivado, solo tus amigos ven tu nombre antes de que compartas una receta o un entrenamiento en persona."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si está desactivado, solo tus amigos ven tu nombre antes de que compartas una receta o un entrenamiento en persona."
           }
         }
       }
@@ -91658,6 +92381,28 @@
         }
       }
     },
+    "You haven't logged these yet, so the weights are yours to fill in. You can leave them blank and pick when you start." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aún no has registrado estos ejercicios, así que los pesos los pones tú. Puedes dejarlos en blanco y elegir al empezar."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todavía no registras estos ejercicios, así que los pesos los pones tú. Puedes dejarlos en blanco y elegir al empezar."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todavía no registras estos ejercicios, así que los pesos los pones tú. Puedes dejarlos en blanco y elegir al empezar."
+          }
+        }
+      }
+    },
     "You just sent %@ some warmth — hearts settle for a few minutes." : {
       "localizations" : {
         "es" : {
@@ -92058,6 +92803,28 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Dejarás de compartir con todos en esta sesión."
+          }
+        }
+      }
+    },
+    "You wrote this yourself, and Fernlet can't split it into sets. It stays out unless you tick it." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esto lo escribiste tú y Fernlet no puede dividirlo en series. No se envía si no lo marcas."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esto lo escribiste tú y Fernlet no puede dividirlo en series. No se envía si no lo marcas."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esto lo escribiste tú y Fernlet no puede dividirlo en series. No se envía si no lo marcas."
           }
         }
       }
@@ -95013,6 +95780,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tus notas van con la receta."
+          }
+        }
+      }
+    },
+    "Your notes, how hard it felt, your calories and heart rate, and when you did it stay with you." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus notas, el esfuerzo que sentiste, tus calorías y pulsaciones y cuándo lo hiciste se quedan contigo."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus notas, el esfuerzo que sentiste, tus calorías y frecuencia cardiaca y cuándo lo hiciste se quedan contigo."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus notas, el esfuerzo que sentiste, tus calorías y frecuencia cardiaca y cuándo lo hiciste se quedan contigo."
           }
         }
       }
@@ -110607,6 +111396,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Se creó al registrar una comida."
+          }
+        }
+      }
+    },
+    "friendWorkout.sharedBy" : {
+      "comment" : "Under a shared workout's name in its review. Argument: who shared it. The workout is what was shared.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Shared by %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compartido por %@"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compartido por %@"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compartido por %@"
           }
         }
       }
@@ -159524,6 +160343,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Has sido constante con %@ — puedes seguir así, salvo que algo haya cambiado."
+          }
+        }
+      }
+    },
+    "workoutShare.title" : {
+      "comment" : "Title of the sheet that shares a finished workout. Argument: the workout's name, e.g. 'Push day'.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Share %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compartir %@"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compartir %@"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compartir %@"
           }
         }
       }

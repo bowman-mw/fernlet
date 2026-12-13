@@ -127,6 +127,35 @@ struct SnapshotModelsDecodeCompatTests {
         #expect(edited.unknownSexToken == "intersex")  // other field's park untouched
     }
 
+    /// A new profile starts at Light (owner, 2026-12-12). Nobody who already has a profile moves: a saved
+    /// Moderate stays Moderate, settings saved without a profile keep the earlier start, and an untouched
+    /// older profile still reads as one nobody entered.
+    @Test func aNewProfileStartsAtLightAndASavedOneKeepsItsLevel() throws {
+        #expect(UserNutritionProfile().activityLevel == .light)
+        let saved = try decode(UserNutritionProfile.self, Data("""
+        {"age": 30, "weightPounds": 170, "heightInches": 68, "sex": "male", "activityLevel": "moderate"}
+        """.utf8))
+        #expect(saved.activityLevel == .moderate)
+        #expect(saved.holdsTheDefaultValues)
+        #expect(UserNutritionProfile().holdsTheDefaultValues)
+        var edited = saved
+        edited.activityLevel = .active
+        #expect(!edited.holdsTheDefaultValues)
+
+        let written = try JSONSerialization.jsonObject(with: JSONEncoder().encode(FernletSettings()))
+        var blob = try #require(written as? [String: Any])
+        blob["userProfile"] = nil
+        let older = try decode(FernletSettings.self, JSONSerialization.data(withJSONObject: blob))
+        #expect(older.userProfile.activityLevel == .moderate)
+    }
+
+    /// The five meanings are all there and all different.
+    @Test func everyActivityLevelSaysWhatItMeans() {
+        let details = ActivityLevel.allCases.map(\.detail)
+        #expect(details.allSatisfy { !$0.isEmpty })
+        #expect(Set(details).count == ActivityLevel.allCases.count)
+    }
+
     /// A fresh profile has no weight, height or sex until the person gives them (TestFlight review,
     /// 2026-12); a profile saved before the flags existed keeps its values as given.
     @Test func weightHeightAndSexStartNotGiven() throws {

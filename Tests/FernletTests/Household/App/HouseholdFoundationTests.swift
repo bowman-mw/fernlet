@@ -48,34 +48,26 @@ import Testing
         #expect(SettingsTileArt.sprite(for: .household) == YourSpacesSprites.house)
     }
 
-    @Test func theRouteTheTileAndTheSearchEntryStayOutOfReleaseBuilds() throws {
+    /// The page is listed by one switch, `HouseholdBuild.isInSettings`: in a release build that is whether households are
+    /// switched on, and the search and both ways into the page ask it.
+    @Test func theTileAndTheSearchEntryStayOutOfReleaseBuilds() throws {
+        let account = try RepoRoot.source("FernletKit/Sources/FernletDomainModel/HouseholdAccount.swift")
+        #expect(account.contains(/isInSettings: Bool \{\s+#if DEBUG\s+true\s+#else\s+isSwitchedOn\s+#endif/), "a release build lists it only once switched on")
+        #expect(!HouseholdBuild.isSwitchedOn)
         let index = try RepoRoot.source("App/Fernlet/SettingsSearchIndex.swift")
-        let releaseFilter = try #require(index.range(of: "#if !DEBUG"))
-        let filterEnd = try #require(index.range(of: "#endif", range: releaseFilter.upperBound ..< index.endIndex))
-        #expect(index[releaseFilter.upperBound ..< filterEnd.lowerBound].contains("entry.route == .household"),
+        #expect(index.contains("if entry.route == .household, !HouseholdBuild.isInSettings { return false }"),
                 "release search would find the household before step 2e")
-        let sheet = try RepoRoot.source("App/Fernlet/SettingsSheet.swift")
-        // Every place the sheet names the household's route or tile sits inside a DEBUG region.
-        var depth = 0
-        var debugOpen = false
-        for line in sheet.split(separator: "\n", omittingEmptySubsequences: false) {
-            let trimmed = line.trimmingCharacters(in: .whitespaces)
-            if trimmed.hasPrefix("#if") {
-                depth += 1
-                debugOpen = trimmed == "#if DEBUG"
-            } else if trimmed.hasPrefix("#else") {
-                debugOpen = false
-            } else if trimmed.hasPrefix("#endif") {
-                depth -= 1
-                debugOpen = false
-            }
-            // The route is `.household` as a whole word: `store.householdDeleteStays` (Delete everything's card, nil
-            // with no household) and `\.householdSafety` (Friends & Blocks' words) are not the route or the tile.
-            let route = trimmed.range(of: #"\.household(?![A-Za-z0-9_])"#, options: .regularExpression) != nil
-            let names = route || trimmed.contains("householdTile") || trimmed.contains("HouseholdPlaceholderPage")
-            if names, !trimmed.hasPrefix("case .household:"), !trimmed.hasPrefix("//") {
-                #expect(debugOpen && depth > 0, "outside a DEBUG region: \(trimmed)")
-            }
+
+        // Every link to the page in the sheet, and every use of its tile, is the first thing inside the question.
+        let lines = try RepoRoot.source("App/Fernlet/SettingsSheet.swift").split(separator: "\n").map { $0.trimmingCharacters(in: .whitespaces) }
+        let tile = try #require(lines.firstIndex(of: "private var householdTile: some View {"))
+        var links = 0
+        for (place, line) in lines.enumerated() where place > 0 && place != tile && place != tile + 1 {
+            // The tile's own link (the line after its declaration) is asked about where the tile is drawn.
+            guard line.contains("SettingsRoute.household)") || line.contains(/\bhouseholdTile\b/) else { continue }
+            links += 1
+            #expect(lines[place - 1].hasPrefix("if HouseholdBuild.isInSettings,"), "reached without asking: \(line)")
         }
+        #expect(links == 2, "the hub's tile and the list's row")
     }
 }

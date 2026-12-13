@@ -5,7 +5,7 @@ import Messages
 import SwiftUI
 import UIKit
 
-/// How a "Send in Messages" draft ended, as the recipe Share screen reports it.
+/// How a "Send in Messages" draft ended, as the recipe Share screen and Move's workout sheet report it.
 ///
 /// `sent` means Messages accepted the message for sending — never that it was delivered or opened,
 /// the same line ``RecipeShareConfirmation`` holds for the nearby share. A draft the person cancelled
@@ -27,10 +27,10 @@ nonisolated enum RecipeMessagesSendOutcome: Equatable {
     }
 }
 
-/// What a "Send in Messages" draft holds: the Fernlet recipe card, or — for a recipe too long for a
-/// card (2026-11-30) — its `.fernletrecipe` file as an attachment.
+/// What a "Send in Messages" draft holds: the Fernlet recipe or workout card, or — for an item too long
+/// for a card (2026-11-30) — its `.fernletrecipe` / `.fernletplan` file as an attachment.
 enum RecipeMessageDraftContent {
-    /// The card, from `FernletMessagesCard.recipeMessage(for:)`.
+    /// The card, from `FernletMessagesCard`.
     case card(MSMessage)
     /// The exchange file Fernlet on the recipient's iPhone opens into the same review.
     case file(ExchangeMessageFile)
@@ -39,7 +39,8 @@ enum RecipeMessageDraftContent {
 /// The Messages draft behind the recipe Share screen's "Send in Messages": an
 /// `MFMessageComposeViewController` holding the Fernlet recipe card, or the recipe's `.fernletrecipe`
 /// attachment when it is too long for a card, and nothing else — no body, no recipients. The person
-/// picks who it goes to and presses Messages' own Send. ``canSendFile`` gates the attachment.
+/// picks who it goes to and presses Messages' own Send. ``canSendFile`` gates the attachment. Move's
+/// workout sheet (``FinishedWorkoutShareSheet``) sends its card or `.fernletplan` with it too.
 ///
 /// The card is `FernletMessagesCard.recipeMessage(for:)`, the same builder the iMessage app inserts
 /// with, so both cards are the same bytes. Messages attributes a card composed here to Fernlet's own
@@ -65,9 +66,12 @@ struct RecipeMessageComposer: UIViewControllerRepresentable {
     }
 
     /// Whether this device's Messages takes a `.fernletrecipe` attachment right now. Read live.
-    static var canSendFile: Bool {
+    static var canSendFile: Bool { canSend(fileOfType: ExchangeMessageFile.recipeTypeIdentifier) }
+
+    /// Whether this device's Messages takes an attachment of `typeIdentifier` right now. Read live.
+    static func canSend(fileOfType typeIdentifier: String) -> Bool {
         MFMessageComposeViewController.canSendAttachments()
-            && MFMessageComposeViewController.isSupportedAttachmentUTI(ExchangeMessageFile.recipeTypeIdentifier)
+            && MFMessageComposeViewController.isSupportedAttachmentUTI(typeIdentifier)
     }
 
     func makeCoordinator() -> Coordinator {

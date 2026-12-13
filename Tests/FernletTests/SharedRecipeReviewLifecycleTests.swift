@@ -235,8 +235,15 @@ struct SharedRecipeReviewLifecycleTests {
                 "a pending sheet must wait while a shared-recipe review is open")
         // A nearby recipe share and the connection inspector are held back the same way.
         let nearby = try Self.member("private var pendingRecipeShareBinding: Binding<PendingProximityRecipeShare?> {", in: root)
-        #expect(nearby.contains("activeSheet == nil && sharedRecipeReview == nil ? store.recipeShareManager.pendingRecipeShares.first : nil"))
-        #expect(nearby.contains("guard newValue == nil, activeSheet == nil, sharedRecipeReview == nil,"))
+        #expect(nearby.contains("isRecipeShareHeldBack ? nil : store.recipeShareManager.pendingRecipeShares.first"))
+        #expect(nearby.contains("guard newValue == nil, !isRecipeShareHeldBack, shownWorkoutShareID == nil,"))
+        let held = try Self.member("private var isRecipeShareHeldBack: Bool {", in: root)
+        for review in ["activeSheet != nil", "sharedRecipeReview != nil", "messagesRecipeImport != nil", "messagesWorkoutPlanImport != nil"] {
+            #expect(held.contains(review), "a nearby share could take the place of a review: \(review)")
+        }
+        // A nearby workout's review holds edits too: a pending sheet waits for it, and it waits for the others.
+        #expect(consume[guardLine.lowerBound..<firstAssignment.lowerBound].contains("shownWorkoutShareID == nil"))
+        #expect(root.contains("store: store, isHeldBack: isWorkoutShareHeldBack,"))
         let inspector = try Self.member("private var connectionInspectorBinding: Binding<Bool> {", in: root)
         #expect(inspector.contains("store.showConnectionInspector && sharedRecipeReview == nil"))
         #expect(root.contains(".sheet(isPresented: connectionInspectorBinding"))
@@ -248,7 +255,7 @@ struct SharedRecipeReviewLifecycleTests {
         let closed = try Self.member("private func handleActiveSheetDismiss() {", in: root)
         #expect(closed.contains("presentWaitingSharedRecipe()"))
         for slot in [".sheet(isPresented: connectionInspectorBinding, onDismiss: presentWaitingSharedRecipe)",
-                     ".sheet(item: pendingRecipeShareBinding, onDismiss: presentWaitingSharedRecipe)",
+                     ".sheet(item: pendingRecipeShareBinding, onDismiss: presentWhatWaitedBehindAReview)",
                      ".sheet(item: $adjustingLoggedMeal, onDismiss: presentWaitingSharedRecipe)"] {
             #expect(root.contains(slot), "\(slot) no longer asks for a waiting share")
         }
@@ -269,7 +276,11 @@ struct SharedRecipeReviewLifecycleTests {
         // The close is the fallback, and leaves a share nobody decided about.
         let closed = try Self.member("private func handleSharedRecipeReviewDismiss() {", in: root)
         #expect(closed.contains("SharedRecipeReviewQueue.closeLeavesShare("))
-        #expect(closed.contains("presentWaitingSharedRecipe()"))
+        #expect(closed.contains("presentWhatWaitedBehindAReview()"))
+        let waited = try Self.member("private func presentWhatWaitedBehindAReview() {", in: root)
+        for next in ["consumePendingNotificationSheet()", "consumePendingMessagesRecipeImport()", "presentWaitingSharedRecipe()"] {
+            #expect(waited.contains(next))
+        }
 
         // In the review, every page's Cancel and every flow's end go through `end()`; the one
         // `dismiss()` left is the one inside it.

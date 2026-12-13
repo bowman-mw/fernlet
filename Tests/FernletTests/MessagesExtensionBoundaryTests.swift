@@ -27,10 +27,11 @@ import Testing
 /// - its display copy is extracted to `FernletMessagesCopy` and held by
 ///   `LocalizationBoundaryTests` rules H1/H2;
 /// - its import surface and file inventory are held here;
-/// - the recipe CARD is the exception: its builder (`FernletMessagesCard`) and copy
-///   (`FernletMessagesCardCopy`) are compiled into the app too, for the recipe Share screen's "Send in
-///   Messages", so `MessagesRecipeCardParityTests` exercises the very code the extension inserts
-///   with; here it is held that the controller builds its recipe card through it, that the app builds
+/// - the CARDS are the exception: their builder (`FernletMessagesCard`) and copy
+///   (`FernletMessagesCardCopy`) are compiled into the app too, for "Send in Messages" on the recipe
+///   Share screen and, since 2026-12-12, Move's workout sheet, so `MessagesRecipeCardParityTests` and
+///   `MessagesFinishedWorkoutTests` exercise the very code the extension inserts with; here it is held
+///   that the controller builds both cards through it, that the app builds
 ///   no card of its own, that the two files really are members of the app target, and that the
 ///   card's copy is read from the extension's catalog alone, in the app too;
 /// - so is its privacy manifest's required-reason declaration, against every source file that is
@@ -155,17 +156,19 @@ struct MessagesExtensionBoundaryTests {
     /// membership exception for the `Fernlet` target.
     static let sharedCardFiles = ["FernletMessagesCard.swift", "FernletMessagesCardCopy.swift"]
 
-    /// The composer inserts the recipe card the shared builder makes, and keeps no recipe layout of
-    /// its own — so the card the app composes for "Send in Messages" cannot drift from this one.
-    @Test func theComposerBuildsItsRecipeCardThroughTheSharedBuilder() throws {
+    /// The composer inserts the recipe and workout cards the shared builder makes, and keeps no layout
+    /// of its own — so the cards the app composes for "Send in Messages" cannot drift from these. The
+    /// workout card's layout lived here until 2026-12-12, when Move started sending it too.
+    @Test func theComposerBuildsItsCardsThroughTheSharedBuilder() throws {
         let source = try RepoRoot.source("App/FernletMessagesExtension/FernletMessagesViewController.swift")
         #expect(try Self.body(of: "insertSelectedRecipe", in: source).contains("FernletMessagesCard.recipeMessage(for: entry.packet)"),
                 "insertSelectedRecipe no longer builds its card with FernletMessagesCard.recipeMessage(for:)")
+        #expect(try Self.body(of: "insertSelectedWorkout", in: source).contains("FernletMessagesCard.workoutMessage(for: entry.packet,"),
+                "insertSelectedWorkout no longer builds its card with FernletMessagesCard.workoutMessage(for:scheduledStartDayKey:)")
         let code = PrivacyWipeCoverageTests.strippingCommentsAndStringLiteralBodies(source)
-        #expect(code.components(separatedBy: "MSMessageTemplateLayout()").count - 1 == 1,
-                "the controller builds a template layout other than the workout card's — a second recipe card format")
+        #expect(!code.contains("MSMessageTemplateLayout("), "the controller builds a template layout of its own — a second card format")
         #expect(!code.contains("MSMessage()"), "the controller mints a message outside FernletMessagesCard.message(for:layout:)")
-        for gone in ["func recipeLayout(", "func placeholderImage(", "func message(for envelope"] {
+        for gone in ["func recipeLayout(", "func workoutLayout(", "func placeholderImage(", "func message(for envelope"] {
             #expect(!code.contains(gone), "FernletMessagesViewController declares \(gone) again — use FernletMessagesCard")
         }
     }
@@ -370,8 +373,9 @@ struct MessagesExtensionBoundaryTests {
     /// moved to `FernletMessagesCardCopy` (the target's other three are the probe's).
     static let minimumCopyVaultKeys = 45
 
-    /// Floor for the shared card copy: its eight keys.
-    static let minimumCardCopyKeys = 8
+    /// Floor for the shared card copy: the recipe card's eight keys and, since 2026-12-12, the workout
+    /// card's six.
+    static let minimumCardCopyKeys = 14
 
     /// Every `String(localized: "key"` key named in `source`.
     static func localizedKeys(in source: String) -> Set<String> {

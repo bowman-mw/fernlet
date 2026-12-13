@@ -289,18 +289,28 @@ struct MessagesWorkoutPlanImportReviewSheet: View {
             let result = try await ExchangeIntentService.shared.importWorkoutPlan(current)
             guard !result.id.isEmpty else { throw ExchangeIntentServiceError.invalidPacket }
             guard inbox.consumeWorkout(id: record.id) else {
-                return .caveat(String(
-                    localized: "messagesWorkoutPlanImport.savedNotCleared",
-                    defaultValue: "Saved the plan, but Fernlet couldn't clear this review. Try adding it again.",
-                    comment: "Shown in the Messages workout plan review sheet when the plan was saved but the review it came from could not be cleared."))
+                return Self.savedNotClearedOutcome
             }
-            return .added(String(
-                localized: "messagesWorkoutPlanImport.added",
-                defaultValue: "\u{201C}\(record.packet.plan.title)\u{201D} is on your workout calendar.",
-                comment: "Shown in the Messages workout plan review sheet for a moment after Add workout plan, before it closes, and spoken once it has. The title is the plan's, as the sender named it."))
+            return Self.addedOutcome(title: record.packet.plan.title)
         } catch {
             return Self.outcome(for: error)
         }
+    }
+
+    /// The plan landed: "“Push day” is on your workout calendar." The friend's review says it too.
+    static func addedOutcome(title: String) -> ImportReviewOutcome {
+        .added(String(
+            localized: "messagesWorkoutPlanImport.added",
+            defaultValue: "\u{201C}\(title)\u{201D} is on your workout calendar.",
+            comment: "Shown in the Messages workout plan review sheet for a moment after Add workout plan, before it closes, and spoken once it has. The title is the plan's, as the sender named it."))
+    }
+
+    /// The plan landed, but the waiting copy it came from couldn't be cleared.
+    static var savedNotClearedOutcome: ImportReviewOutcome {
+        .caveat(String(
+            localized: "messagesWorkoutPlanImport.savedNotCleared",
+            defaultValue: "Saved the plan, but Fernlet couldn't clear this review. Try adding it again.",
+            comment: "Shown in the Messages workout plan review sheet when the plan was saved but the review it came from could not be cleared."))
     }
 
     /// What an Add that threw came to: the calendar changing under the review is a `caveat` — the

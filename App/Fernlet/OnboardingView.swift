@@ -57,8 +57,7 @@ struct ProfileEditor: View {
                 Text(verbatim: BodyMeasurementEntry.sexTitle($0))
             }
             .padding(.vertical, 6)
-            FernletDropdown(BodyProfileFieldLabel.activity, selection: $profile.activityLevel,
-                            options: ActivityLevel.allCases) { Text($0.label) }
+            ActivityLevelField(level: $profile.activityLevel)
                 .padding(.vertical, 6)
         }
     }
@@ -126,6 +125,10 @@ struct ProfileEditor: View {
                             }
                         }
                     }
+                    Text(verbatim: profile.activityLevel.detail)
+                        .font(.fernlet(.labelSmall))
+                        .foregroundStyle(Color.slate)
+                        .fernletWrappingText()
                 }
                 .profileFieldStyle()
             }
@@ -165,6 +168,28 @@ struct ProfileEditor: View {
 enum BodyProfileFieldLabel {
     static let sex: LocalizedStringKey = "Sex"
     static let activity: LocalizedStringKey = "Typical activity"
+}
+
+/// "Typical activity" as a framed dropdown, in Settings and onboarding alike: each level's meaning under its
+/// name in the menu, and the chosen level's under the dropdown (owner, 2026-12-12). The level multiplies the
+/// calorie target, and its name alone never said which one fits.
+struct ActivityLevelField: View {
+    @Binding var level: ActivityLevel
+    @Environment(\.fernletFramedLook) private var look
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            FernletDropdown(BodyProfileFieldLabel.activity, selection: $level, options: ActivityLevel.allCases) {
+                Text(verbatim: $0.label)
+            }
+            .optionDetail { Text(verbatim: $0.detail) }
+            Text(verbatim: level.detail)
+                .font(FernletFramedFont.note)
+                .foregroundStyle(look?.dim ?? Color.slate)
+                .fernletWrappingText()
+                .padding(.bottom, 6)
+        }
+    }
 }
 
 /// A menu picker with a small slate caption above it.

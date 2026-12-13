@@ -345,6 +345,20 @@ struct SensitiveSurfaceGateTests {
         #expect(neither.contains(.places))
     }
 
+    /// The merged page is "Intimacy" when only that half shows, and "Cycle" whenever the period half does
+    /// (owner, 2026-12-12); no other tab's name depends on what is visible.
+    @Test func theCyclePageIsCalledIntimacyWhenOnlyIntimacyShows() {
+        let both = SensitiveSurfaceVisibility(intimacy: true, period: true)
+        let periodOnly = SensitiveSurfaceVisibility(intimacy: false, period: true)
+        let intimacyOnly = SensitiveSurfaceVisibility(intimacy: true, period: false)
+        #expect(PrivateHubSection.cycle.title(visibility: both) == String(localized: "Cycle"))
+        #expect(PrivateHubSection.cycle.title(visibility: periodOnly) == String(localized: "Cycle"))
+        #expect(PrivateHubSection.cycle.title(visibility: intimacyOnly) == String(localized: "Intimacy"))
+        for section in PrivateHubSection.allCases where section != .cycle {
+            #expect(section.title(visibility: both) == section.title(visibility: intimacyOnly))
+        }
+    }
+
     // MARK: - Mixed-version multi-device key-drop (end-to-end)
 
     /// End-to-end: this device resolves period+intimacy HIDDEN, then a PRE-GATE peer re-encodes the synced

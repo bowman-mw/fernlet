@@ -44,10 +44,15 @@ public nonisolated final class HouseholdCloudKitDatabase: HouseholdCloudDatabase
     /// How long a request may take in all, in seconds: a batch of photos on a slow network.
     static let resourceTimeout: TimeInterval = 5 * 60
 
+    /// The households' own iCloud container (owner, 2026-12-11), apart from the one that holds Fernlet's
+    /// synced data: neither can disturb the other's zones, and a record type deployed for households can
+    /// never be in Fernlet's schema. Nothing else is stored in it.
+    public static let containerIdentifier = "iCloud.MBO.Fernlet.Household"
+
     private let container: CKContainer
 
     /// Makes a way to CloudKit.
-    public init(container: CKContainer = CKContainer(identifier: CloudKitDataService.containerIdentifier)) {
+    public init(container: CKContainer = CKContainer(identifier: HouseholdCloudKitDatabase.containerIdentifier)) {
         self.container = container
     }
 

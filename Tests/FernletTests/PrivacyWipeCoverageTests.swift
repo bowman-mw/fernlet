@@ -907,10 +907,10 @@ struct PrivacyWipeCoverageTests {
     /// presence or recipe-share wipe did not; the funnel keeps that only by where the call sits, and the
     /// manifest's `photos.invalidateEncryptionKeyCaches` token says only that the call is in the funnel.
     /// Comments and string bodies blanked, so neither prose nor a log line stands in for a call, and the
-    /// `do`'s braces matched, so a call moved past its `catch` is outside it. The recipe-share manager's
-    /// wipe is a needle of the same `do` (since ProximityKit plan step A1.3's review fixes): it is the
-    /// call that reaches the pair session's identity cache, whose forward ``identitySeams`` pins in the
-    /// manager, and nothing else held that the funnel still makes it.
+    /// `do`'s braces matched, so a call moved past its `catch` is outside it. The two share
+    /// managers' wipes are needles of the leg too, each in a `do` of its own (2026-12-12): they reach the
+    /// pair sessions' identity caches, whose forward ``identitySeams`` pins in the manager, and drop the
+    /// recipes and workouts waiting for review, which another wipe's failure must not keep.
     @Test func theSessionPhotoKeyCachesDropBetweenTheMeshAndPresenceIdentityWipes() throws {
         let store = try Self.fernletStoreSource()
         let leg = Self.strippingCommentsAndStringLiteralBodies(
@@ -927,8 +927,15 @@ struct PrivacyWipeCoverageTests {
                 "the key caches drop before the mesh's identity wipe: a throwing mesh wipe no longer skips them")
         #expect(caches.upperBound <= presence.lowerBound,
                 "the key caches drop after presence's identity wipe: a throwing presence wipe now skips them")
-        #expect(identity.contains("recipeShareManager.wipeIdentityForDeleteAll()"),
-                "the recipe-share identity wipe left the identity `do`: the pair session's identity cache outlives delete-all")
+        for manager in ["recipeShareManager", "workoutShareManager"] {
+            let wipe = "try \(manager).wipeIdentityForDeleteAll()"
+            #expect(leg.contains(wipe), "the funnel no longer wipes \(manager): its identity cache outlives delete-all")
+            #expect(!identity.contains(manager), "\(manager)'s wipe runs after another in one `do`: a throw would keep its waiting shares")
+            let blocks = leg.components(separatedBy: "do {").dropFirst()
+                .compactMap { $0.components(separatedBy: "} catch").first }.filter { $0.contains(wipe) }
+            #expect(blocks.count == 1 && blocks[0].components(separatedBy: "try ").count == 2,
+                    "\(manager)'s wipe shares its `do` with another throwing call")
+        }
     }
 
     /// The rebuild hook is nil-tolerant in the funnel (an unwired TEST store must not report a

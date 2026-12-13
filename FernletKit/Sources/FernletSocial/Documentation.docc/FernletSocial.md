@@ -488,6 +488,14 @@ and still reads a whole recipe. The "Include notes" strip
 group 31 pins the payload's JSON, the pairing's frames, persisted audit rows and status sentences,
 the copy's templates and the profile and constants.
 
+**Workout sharing (2026-12-12).** A second ``ProximityRecipeShareManager`` on the
+``ProximityShareLane/workout`` lane sends and receives finished workouts
+(``ProximityWorkoutSharePayload``, the packet a Messages card carries; ``PendingProximityWorkoutShare``),
+with the recipe lane's name rule, rate limit and queue. It has a radio row of its own
+(`_fernlet-workout._udp`), because a pair session lists every record on its row whatever its TXT mode:
+its host, `WorkoutShareLaneHost`, is the app's under `ProximityNamespace.forWorkoutShares()`. The app
+answers whether a packet is a workout it can review, since this module doesn't link FernletExchange.
+
 **What is still in ProximityKit.** The presence engine, `ProximityPresenceSession`, with the radio it
 wraps (its seam and QUIC conformer, its epoch posture and TXT vocabulary), the mechanism presence
 drives, the routed mesh engine the mesh features ride, and the one-to-one pair session recipe sharing
@@ -614,11 +622,14 @@ decode or a derivation never hops an actor.
 ### Recipe sharing
 
 - ``ProximityRecipeShareManager``
+- ``ProximityShareLane``
 - ``ProximityRecipeSharePayload``
 - ``ProximitySharedRecipe``
 - ``ProximitySharedRecipeKind``
 - ``SharedSavedRecipePayload``
 - ``PendingProximityRecipeShare``
+- ``ProximityWorkoutSharePayload``
+- ``PendingProximityWorkoutShare``
 - ``ProximityRecipeShareDiagnostics``
 - ``ProximityRecipeShareDiagnosticEvent``
 

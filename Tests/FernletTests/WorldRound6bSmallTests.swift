@@ -24,7 +24,7 @@ struct WorldRound6bSmallTests {
             try RepoRoot.source("App/FernletMessagesExtension/FernletMessagesViewController.swift"))
         let body = try #require(MeshRoutedSourceScan.bracedBody(after: "private func showReceivedWorkout(", in: source))
         #expect(body.contains("record.packet.includesNotes"))
-        #expect(body.contains("FernletMessagesCopy.workoutSubtitleWithNotes(summary:"))
+        #expect(body.contains("FernletMessagesCardCopy.workoutSubtitleWithNotes(summary:"))
         #expect(!body.contains(".notes"), "the note text never reaches the panel")
     }
 

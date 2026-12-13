@@ -134,7 +134,8 @@ enum ProximityRunPolicyProduct {
         belowAge: Bool? = nil,
         wipe: Bool? = nil,
         continuation: ProximityContinuationState? = nil,
-        reviewBlock: Bool? = nil
+        reviewBlock: Bool? = nil,
+        sheets: Set<ProximityShareLane>? = nil
     ) -> ProximityRunPolicy.Input {
         ProximityRunPolicy.Input(
             scenePhase: phase ?? r.scenePhase,
@@ -147,7 +148,8 @@ enum ProximityRunPolicyProduct {
             session: r.session,
             allowNearbyPresence: r.allowNearbyPresence,
             allowNearbyRecipeShares: r.allowNearbyRecipeShares,
-            sessionPhotoReviewBlocksDiscovery: reviewBlock ?? r.sessionPhotoReviewBlocksDiscovery
+            sessionPhotoReviewBlocksDiscovery: reviewBlock ?? r.sessionPhotoReviewBlocksDiscovery,
+            openShareSheets: sheets ?? r.openShareSheets
         )
     }
 
@@ -453,6 +455,32 @@ enum ProximityRunPolicyProduct {
             .allSatisfy { Product.verdict($0).mesh != .stop }
         #expect(meshStopsOnlyForAHardStop,
                 "a tab bounce or a scene exit never tears the session down — that is `hold`'s whole job")
+    }
+
+    /// An open share sheet (2026-12-12) runs its own lane on every tab, whatever the switch says, in every
+    /// foreground row without a hard stop, and changes nothing else. A decoy session, the age ruling and a
+    /// delete-all stop it like any radio (owner, 2026-12-12, for the decoy).
+    @Test func anOpenShareSheetRunsItsOwnLaneAndNothingElse() {
+        let rows = Product.rows()
+        let alikeWithoutASheet = rows.allSatisfy { Product.verdict($0).workoutShare == Product.verdict($0).recipeShare }
+        #expect(alikeWithoutASheet, "with no sheet open the two lanes are one rule")
+        let recipeOnly = rows.allSatisfy { r in
+            let (before, after) = (Product.verdict(r), Product.verdict(Product.copy(r, sheets: [.recipe])))
+            let wanted: ProximityRunState = Product.foreground(r) && !Product.hardStop(r) ? .foregroundOnly : .stop
+            return after == ProximityRunPolicy.Verdict(
+                mesh: before.mesh, discovery: before.discovery, presence: before.presence, recipeShare: wanted,
+                routedAccessGate: before.routedAccessGate, tapRendezvous: before.tapRendezvous,
+                workoutShare: before.workoutShare)
+        }
+        #expect(recipeOnly, "a recipe sheet decides the recipe lane alone")
+        let workoutOnly = rows.allSatisfy { r in
+            let (before, after) = (Product.verdict(r), Product.verdict(Product.copy(r, sheets: [.workout])))
+            let wanted: ProximityRunState = Product.foreground(r) && !Product.hardStop(r) ? .foregroundOnly : .stop
+            return after.workoutShare == wanted && after.recipeShare == before.recipeShare
+        }
+        #expect(workoutOnly, "a workout sheet decides the workout lane alone")
+        let decoy = Product.verdict(Product.copy(Product.row(tab: .food, duress: true), sheets: [.recipe, .workout]))
+        #expect(!decoy.anyRadioRuns, "no sheet brings a radio up in a decoy session")
     }
 
     /// P9-3-A (2026-09-22): Fernlet's own app lock reaches NO radio, so the cell that used to say

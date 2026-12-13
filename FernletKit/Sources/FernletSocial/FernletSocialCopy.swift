@@ -292,4 +292,39 @@ enum FernletSocialCopy {
                    comment: "Recipe share status when sending the recipe failed")
         }
     }
+
+    /// The four status sentences a workout share says in its own words; the rest name nothing and are
+    /// ``RecipeShare``'s.
+    enum WorkoutShare {
+        /// A search was refused because this phone is already paired.
+        static func pairedAlready(_ name: String) -> String {
+            String(localized: "workoutShare.failed.pairedAlready",
+                   defaultValue: "Connected to \(name) — sharing links two Fernlets at a time.",
+                   bundle: .module,
+                   comment: "Workout share status when this phone is already linked to another nearby phone. %@ is that phone's name.")
+        }
+
+        /// Another connection attempt is in flight.
+        static var connectingToAnother: String {
+            String(localized: "workoutShare.failed.connectingToAnother",
+                   defaultValue: "Still connecting to another Fernlet — sharing links two Fernlets at a time.",
+                   bundle: .module,
+                   comment: "Workout share status when this phone is still connecting to a different nearby phone")
+        }
+
+        /// This phone is still sharing with someone else.
+        static func pairedWithAnother(_ name: String) -> String {
+            String(localized: "workoutShare.failed.pairedWithAnother",
+                   defaultValue: "Still sharing with \(name) — sharing links two Fernlets at a time.",
+                   bundle: .module,
+                   comment: "Workout share status when this phone is still sharing with another nearby phone. %@ is that phone's name.")
+        }
+
+        /// The send failed or was a duplicate.
+        static var couldNotSend: String {
+            String(localized: "workoutShare.failed.couldNotSend", defaultValue: "Could not send that workout.",
+                   bundle: .module,
+                   comment: "Workout share status when sending the workout failed")
+        }
+    }
 }
