@@ -334,7 +334,13 @@
      examples of AI features drop "summarizing your day". The Journal day review is plain text the app's own code
      works out when it is shown, so nothing about it is kept, and the AI summaries older builds kept on the iPhone
      are deleted. The in-app page never listed the example, so its text is unchanged. Less is done with AI and
-     nothing new is kept, sent or shared, so the effective date stays December 12, 2026. -->
+     nothing new is kept, sent or shared, so the effective date stays December 12, 2026.
+     And 2026-12-13 (hangout photos and the keep-as-friends question; the owner approved both sentences on 2026-12-13):
+     §6 no longer says Delete Everything erases the hangout photos waiting for a choice: like the photo wall they now
+     stay (owner's decision of 2026-12-01), on this iPhone only and out of every backup. The list of records it does
+     erase gains the people a hangout's "keep as friends" question is still open about (`SessionFriendOffer`), kept
+     for up to 7 days so a force-quit does not lose the question. Nothing new is sent or shared, and no promise is
+     weakened under §13; the effective date stays December 12, 2026. -->
 
 **Effective date:** December 12, 2026
 **Developer:** Michael Bowman Olay
@@ -636,7 +642,7 @@ appearances, and a **fuzzy** wellbeing vibe (e.g. "thriving," "okay," "strugglin
 see your numeric score, your goals, your cycle information, or any raw health data. You can send
 "hearts," share recipes and finished workouts, and share custom companion clothing with nearby friends. All of this stays
 device-to-device.
-Fernlet keeps a few records of your time with friends: the hearts you've sent and received, each friend's vibe and look from when you last met, how often you see each of them, the group activities you've hosted or joined, the reports you and your friends have made, hangout photos waiting for your review, and who was at your last hangout. These stay on this iPhone, apart from the reports passed on to friends you meet (Section 9): they are never synced or put in a backup, and Delete Everything erases them. Your friends list, your connection log and the names of friends who designed clothes you own are different: they sync to your own iCloud if you turn on iCloud sync (Section 4). Photos friends shared with you stay on your photo wall, and in your device backup, until you delete them, even after Delete Everything.
+Fernlet keeps a few records of your time with friends: the hearts you've sent and received, each friend's vibe and look from when you last met, how often you see each of them, the group activities you've hosted or joined, the reports you and your friends have made, who was at your last hangout, and, for up to 7 days after a hangout, the people you haven't yet said whether to keep as friends. These stay on this iPhone, apart from the reports passed on to friends you meet (Section 9): they are never synced or put in a backup, and Delete Everything erases them. Your friends list, your connection log and the names of friends who designed clothes you own are different: they sync to your own iCloud if you turn on iCloud sync (Section 4). Photos friends shared with you stay on your photo wall, and in your device backup, until you delete them, even after Delete Everything. Hangout photos you haven't chosen yet also stay only on this iPhone. They are never synced or put in a backup, and they keep waiting for your choice, even after Delete Everything.
 
 There is one **optional exception**, and it is off unless you turn it on. If you switch on
 **Deliver hearts later**, a heart you send to a friend you already added in person is sealed end to end

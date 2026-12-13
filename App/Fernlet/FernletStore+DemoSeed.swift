@@ -252,6 +252,14 @@ extension FernletStore {
         addJournal(text: "Quiet evening, grateful for the small wins this week.", tag: .bright)
     }
 
+    /// One written page a year ago, and the gentle reminders' record afresh, so Home's looking-back card is
+    /// due (`FERNLET_UI_TEST_LOOK_BACK`). A relaunch on the same simulator adds no second page.
+    func seedLookBackPage() {
+        AmbientReminderMemory.save(AmbientReminderSchedule())
+        guard let dayKey = LookBackWindow.yearAgo.dayKey(from: Date()), !hasWrittenJournalPage(on: dayKey) else { return }
+        addJournal(text: "Walked home the long way and the whole street smelled like rain.", tag: .good, date: dayKey)
+    }
+
     // MARK: - Move
 
     private func seedWorkout() {

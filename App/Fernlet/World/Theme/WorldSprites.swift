@@ -52,6 +52,9 @@ nonisolated enum WorldSprites {
                                   palette: ["C": 0x6F8FA8, "H": 0x6E4A2E, "k": 0x4A2E1C, "s": 0xF2C9A0])
     static let diary = WorldSprite(rows: [".kkkkkkkkk.", "kPPPPPPPPwk", "kPPPPPPPPwk", "kPPPPPPPPwk", "kPPggggPPwk", "kPPgkkgPPwk", "kPPggggPPwk", "kPPPPPPPPwk", "kPPPPPPPPwk", "kPPPPPPPPwk", "kkkkkkkkkkk"],
                                   palette: ["P": 0xB67073, "g": 0xE8B83A, "k": 0x4A2E1C, "w": 0xFFF1D6])
+    /// The closed journal with its gold ribbon hanging out (Home's looking-back card).
+    static let diaryRibbon = WorldSprite(rows: [".kkkkkkkkk.", "kPPPPPgPPwk", "kPPPPPgPPwk", "kPPPPPgPPwk", "kPPPPPgPPwk", "kPPPPPgPPwk", "kPPPPPgPPwk", "kPPPPPPPPwk", "kPPPPPPPPwk", "kPPPPPPPPwk", "kkkkkkkkkkk", ".....ggg...", ".....ggg...", ".....g.g..."],
+                                         palette: ["P": 0xB67073, "g": 0xE8B83A, "k": 0x4A2E1C, "w": 0xFFF1D6])
     static let gear = WorldSprite(rows: ["....kkk....", ".kk.kgk.kk.", ".kgkkgkkgk.", "..kggkggk..", "kkggk.kggkk", "kgggk.kgggk", "kkggk.kggkk", "..kggkggk..", ".kgkkgkkgk.", ".kk.kgk.kk.", "....kkk...."],
                                   palette: ["g": 0x9C9A92, "k": 0x4A2E1C])
     static let boot = WorldSprite(rows: [".www....", ".www....", ".www....", ".wwww...", ".wwwwww.", "wwwwwwww", "wwwwwwww"],

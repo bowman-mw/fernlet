@@ -92,9 +92,11 @@ private struct FriendPhotoWallPreferences: Codable, Equatable {
 /// `PrivateMediaStore`-backed wall (bytes on disk, rehydrated on demand) with per-sender send and
 /// receive quotas; unchosen ones only in the pending corpus, whose answered tombstones (origin + item
 /// id) refuse a routed re-delivery before decrypt. Memory-only session state everywhere except the
-/// wall, the pending corpus and the wall preferences — none of it synced. `purgeHeldSessionPhotosForDeleteAll()`
-/// is the pending corpus's leg of the delete-all seam, and ``invalidateEncryptionKeyCaches()`` the
-/// two stores' key caches'.
+/// wall, the pending corpus (the photos, and since 2026-12-12 the sealed record of who may still be
+/// offered as a friend, ``refreshFriendOfferRecord(now:)``) and the wall preferences — none of it synced.
+/// ``eraseAllButHeldPhotosForDeleteAll()`` is the pending corpus's leg of Delete Everything, which keeps
+/// the photos waiting, ``purgeHeldSessionPhotosForSilentWipe()`` the silent wipe's, which does not, and
+/// ``invalidateEncryptionKeyCaches()`` the two stores' key caches'.
 ///
 /// The session's moments reach it from the mesh through the composition's session observer, each at
 /// the engine position `MeshSessionObserver` names for it: a new search (`beginNewPhotoSession()`),
@@ -127,16 +129,17 @@ public final class MeshSessionPhotos {
     /// It is emptied only by the person's choice (``finishSessionPhotos(keeping:of:)``), by the
     /// session-end promotion, which MOVES what is left into `pendingFriendReview.photos` without a
     /// disk write (`promoteEndedSessionIntoPendingReview(drainedRoster:)`; a new search runs the
-    /// photo half unconditionally, `beginNewPhotoSession()`), and by delete-all
-    /// (``purgeHeldSessionPhotosForDeleteAll()``).
+    /// photo half unconditionally, `beginNewPhotoSession()`; Delete Everything moves it the same way), and
+    /// by the silent wipe (``purgeHeldSessionPhotosForSilentWipe()``).
     public private(set) var sessionPhotos: [FriendPhotoPayload] = []
     /// The promoted, unconsumed session-end review: keep-as-friend candidates plus the ended
     /// session's photos still awaiting the keep/discard choice. Set by
     /// `promoteEndedSessionIntoPendingReview(drainedRoster:)` at the session-end moment, by a held photo
-    /// arriving while no session is live, and — photos only — by the launch rebuild from the
-    /// pending corpus (a process kill loses the candidates, never the photos). Cleared only once
-    /// BOTH halves are answered — the candidates by `completeFriendReview(_:)`, the photos by
-    /// ``finishReviewedPhotos(_:keeping:in:)`` — or by delete-all. Views present off this
+    /// arriving while no session is live, and by the launch rebuild from the pending corpus: its photos,
+    /// and the candidates its sealed record names (``refreshFriendOfferRecord(now:)``). Cleared only once
+    /// BOTH halves are answered — the candidates by `completeFriendReview(_:)` (or when they expire), the
+    /// photos by ``finishReviewedPhotos(_:keeping:in:)`` — or by the silent wipe; Delete Everything clears
+    /// the candidates and keeps the photos. Views present off this
     /// observable state (`onChange` + `onAppear` + scene activation) — never off `isInSession`
     /// view-events. Survives startJoin/startNewMesh by design.
     public private(set) var pendingFriendReview: MeshFriendReviewBatch?
@@ -214,6 +217,9 @@ public final class MeshSessionPhotos {
     /// cost: a photo kept just before a kill inside an answer is offered again, and discarding it
     /// leaves the earlier wall copy. The real reconcile still runs the moment the wall reads.
     @ObservationIgnored private var heldPhotosOfferedOverUnreadableWall = false
+    /// The sealed record of who the "keep as friends" question may still ask about, so a force-quit does
+    /// not lose the question (owner, 2026-12-01, Q5). See ``refreshFriendOfferRecord(now:)``.
+    @ObservationIgnored private let friendOffer: SessionFriendOfferKeeper
     /// Observed proxy for favorite changes. `photoWallPreferences` itself is `@ObservationIgnored`
     /// because its `photoWallPosts` getter mutates it during view-body evaluation (plainly observing
     /// it would risk update loops). This counter is bumped ONLY from `toggleFavorite` (a tap handler,
@@ -309,6 +315,7 @@ public final class MeshSessionPhotos {
                 .appendingPathComponent(PendingSessionPhotoStore.directoryName, isDirectory: true),
             keyProvider: heldPhotoKeys ?? KeychainPrivateMediaKeyProvider(role: .pendingSessionPhotos)
         )
+        self.friendOffer = SessionFriendOfferKeeper(store: heldPhotoStore)
         let preferencesURL = cacheURL.deletingLastPathComponent().appendingPathComponent("MeshPhotoWallPreferences.json")
         // Left IN iCloud device backups, as before: whether the wall's carousel / cover / favourite
         // choices should ride a backup is the owner's call (bug confirmation 2026-10-15 §5; spec, the
@@ -338,8 +345,9 @@ public final class MeshSessionPhotos {
         return context
     }
 
-    /// The init's two photo loads: the wall first, then the pending corpus, then the reconcile that
-    /// rebuilds the awaiting review from it (a process kill before the answer lands here).
+    /// The init's loads: the wall first, then the pending corpus, then the friend offer beside it, then
+    /// the reconcile that rebuilds the awaiting review's photos and the people that join them (a process
+    /// kill before the answer lands here).
     ///
     /// `loadIndex`, not `load`: a DEFERRED wall read must not look like an empty wall (see
     /// `photoIndexDeferred` — the index is also the store's file manifest). An `.unrecoverable`
@@ -359,7 +367,9 @@ public final class MeshSessionPhotos {
         }
         prunePhotoWallPreferences()
         loadHeldPhotoIndex(now: now)
+        friendOffer.load(now: now)
         reconcileHeldPhotosIfReady(now: now)
+        offerRestoredFriendsIfReady()
     }
 
     /// Shots remaining for this session (10 minus sent count, clamped to ≥ 0).
@@ -427,6 +437,8 @@ public final class MeshSessionPhotos {
             // Never on entries alone: a batch still carrying unanswered photos stays up.
             pendingFriendReview = batch.isEmpty ? nil : batch
         }
+        friendOffer.dropRestored { $0.fingerprint == fingerprint }
+        refreshFriendOfferRecord()
     }
 
     /// The host pushed a changed routed access gate, which the mesh stored and logged, and which
@@ -443,6 +455,10 @@ public final class MeshSessionPhotos {
     func applyAccessGate(isRising: Bool, now: Date) {
         if isRising { retryDeferredPhotoIndexes(now: now) }
         refreshHeldPhotosCanBeShown()
+        dropExpiredCandidates(now: now)
+        // Going to the background is the last moment before most force-quits, and coming back the first
+        // moment a record a locked phone refused can be written.
+        refreshFriendOfferRecord(now: now)
     }
 
     // MARK: - The session-end review
@@ -461,6 +477,7 @@ public final class MeshSessionPhotos {
         batch.entries.removeAll()
         batch.photos = reviewablePhotos(of: batch)
         pendingFriendReview = batch.isEmpty ? nil : batch
+        refreshFriendOfferRecord()
     }
 
     /// The pending batch's photos that are still held — exactly what the session-end review can
@@ -570,8 +587,86 @@ public final class MeshSessionPhotos {
     /// - Parameter drainedRoster: The ending's ``MeshSessionEnd/drainedRoster``: every peer the mesh's
     ///   live roster held, which the mesh emptied in the same synchronous step.
     func promoteEndedSessionIntoPendingReview(drainedRoster: [MeshSessionRosterEntry]) {
+        let now = Date()
         promoteRosterIntoPendingReview(drainedRoster)
         movePhotosIntoPendingReview()
+        friendOffer.noteHangoutEnded(drainedRoster, now: now)
+        refreshFriendOfferRecord(now: now)
+    }
+
+    // MARK: - The friend offer, kept through a force-quit (2026-12-12)
+
+    /// Brings the sealed record of who may still be offered as a friend in step with memory: the
+    /// unanswered review's people and the live roster's. Run at every slot commit, whenever the roster
+    /// changes (a name disclosed after the commit, a person asked to leave), at the session's end, at
+    /// every access-gate edge (so before the app is in the background), and after every answer, block and
+    /// removal, so a person who leaves the question leaves the file in the same step.
+    ///
+    /// **Refused in a decoy.** Nothing about a hangout is written under a duress session; the edge that
+    /// ends it runs this again. Someone already a friend, or blocked, is never written: the question
+    /// would not ask about them, and the live vault is asked again when it is drawn.
+    ///
+    /// - Parameter now: This phone's clock: a live person's stand-in for the end of the hangout.
+    public func refreshFriendOfferRecord(now: Date = Date()) {
+        guard !routedAccessGate.duressActive else { return }
+        let trust = meshHost.host.proximityTrustStore
+        func mayBeAsked(_ entry: MeshSessionRosterEntry) -> Bool {
+            !trust.isBlockedProximitySigningKey(entry.signingPublicKey)
+                && !trust.isTrustedProximityPeer(signingPublicKey: entry.signingPublicKey)
+        }
+        friendOffer.write(
+            unanswered: (pendingFriendReview?.entries ?? []).filter(mayBeAsked),
+            live: (mesh?.sessionRoster ?? []).filter(mayBeAsked),
+            now: now
+        )
+    }
+
+    /// A person was blocked or reported: they leave the unanswered question, in memory and in the
+    /// sealed record, so a later unblock does not bring the old offer back.
+    ///
+    /// - Parameter signingPublicKey: Their signing key.
+    public func dropFromFriendOffer(signingPublicKey: Data) {
+        if var batch = pendingFriendReview, batch.entries.contains(where: { $0.signingPublicKey == signingPublicKey }) {
+            batch.entries.removeAll { $0.signingPublicKey == signingPublicKey }
+            pendingFriendReview = batch.isEmpty ? nil : batch
+        }
+        friendOffer.dropRestored { $0.signingPublicKey == signingPublicKey }
+        refreshFriendOfferRecord()
+    }
+
+    /// The in-camera Develop review answered its friend rows, kept or not: those people leave the live
+    /// roster, and so the sealed record, now rather than at the leave that follows a Photos export.
+    ///
+    /// - Parameter fingerprints: The people the review showed; anyone who joined since stays.
+    public func consumeLiveCandidates(fingerprints: Set<String>) {
+        mesh?.consumeRosterEntries(fingerprints: fingerprints)
+        refreshFriendOfferRecord()
+    }
+
+    /// Hands the people a force-quit left behind to the review, once, and only when the held photos have
+    /// been offered (or can be by no build this is): a batch with photos answers its people inside the
+    /// photo review (I17), so people listed first would be asked about twice.
+    private func offerRestoredFriendsIfReady() {
+        guard heldPhotosReconciled || heldPhotosOfferedOverUnreadableWall
+                || heldPhotoIndexDeferral == .unsupportedFormat else { return }
+        let people = friendOffer.takeRestored()
+        guard !people.isEmpty else { return }
+        var batch = pendingFriendReview ?? MeshFriendReviewBatch(entries: [])
+        let listed = Set(batch.entries.map(\.fingerprint))
+        let room = max(0, MeshNetworkManager.maxSessionRosterEntries - batch.entries.count)
+        batch.entries.append(contentsOf: people.filter { !listed.contains($0.fingerprint) }.prefix(room))
+        pendingFriendReview = batch
+        FernletAuditLog.log("mesh.friendOffer.restored", context: ["people": String(people.count)])
+    }
+
+    /// Takes people whose seven days have passed out of the unanswered review; its photos stay.
+    private func dropExpiredCandidates(now: Date) {
+        guard var batch = pendingFriendReview else { return }
+        let current = friendOffer.current(batch.entries, now: now)
+        guard current.count != batch.entries.count else { return }
+        batch.entries = current
+        pendingFriendReview = batch.isEmpty ? nil : batch
+        FernletAuditLog.log("mesh.friendOffer.expired")
     }
 
     /// The roster half of the promotion: merges the roster the mesh drained into the pending batch by
@@ -934,10 +1029,12 @@ public final class MeshSessionPhotos {
     ///
     /// - Parameter now: The instant for the pending load's tombstone pruning.
     private func retryDeferredPhotoIndexes(now: Date) {
-        guard photoIndexDeferred || heldPhotoIndexDeferral != nil else { return }
+        guard photoIndexDeferred || heldPhotoIndexDeferral != nil || friendOffer.isUnread else { return }
         if photoIndexDeferred { retryDeferredWallIndex() }
         if heldPhotoIndexDeferral != nil { loadHeldPhotoIndex(now: now) }
+        if friendOffer.isUnread { friendOffer.load(now: now) }
         reconcileHeldPhotosIfReady(now: now)
+        offerRestoredFriendsIfReady()
     }
 
     /// The wall half of ``retryDeferredPhotoIndexes(now:)``: one re-read, merged exactly as
@@ -1068,25 +1165,56 @@ public final class MeshSessionPhotos {
         return heldPhotoStore.thumbnailData(for: held)
     }
 
-    /// Delete-all's leg for the photos nobody chose yet (wipe leg 4d): empties the live roll, the
-    /// mesh's live roster (`MeshNetworkManager/clearSessionRoster()`, in the same synchronous step)
-    /// and the WHOLE pending batch — candidates too, because a
-    /// keep-as-friend offer from a session the person just asked to erase would write new trust rows
-    /// about it — and the mirror (tombstones included: after delete-all the routed store is wiped and
-    /// the identity rotated, so nothing can be re-projected), then removes the `PendingSessionPhotos/`
-    /// directory.
+    /// Delete Everything's leg for a hangout nobody has answered yet (wipe leg 4d; owner, 2026-12-01,
+    /// Q1): the photos stay WAITING, sealed under the key row the funnel keeps, exactly as the wall
+    /// stays, and the "keep as friends" offer goes, in memory and on disk.
     ///
-    /// Clearing the live roster here means a hard-stop leave that runs after the purge promotes
-    /// nothing. The key row survives (an emptied store's key protects nothing), exactly like the
-    /// own-photo row.
+    /// The photos are the person's to answer; the offer is not a photo. The same wipe empties the friends
+    /// list and gives this phone a new identity, so an offer left behind would write a new trust record
+    /// about the people just erased.
+    ///
+    /// Any live roll moves into the review (the funnel's hard stop ends the hangout, and clearing the
+    /// live roster in the same step leaves a late ending nobody to promote). The answered tombstones go
+    /// too: they name who sent an answered photo, and the routed store they guard is wiped. With no photo
+    /// held the whole directory is removed. Needs no open gate: it draws and answers nothing, so it is
+    /// the same in a decoy.
+    ///
+    /// - Returns: Whether the offer and the tombstones are gone; false is an incomplete-wipe line. A
+    ///   pending index that cannot be read right now is left whole: it may hold photos, and its
+    ///   tombstones expire by themselves.
+    public func eraseAllButHeldPhotosForDeleteAll() -> Bool {
+        mesh?.clearSessionRoster()
+        movePhotosIntoPendingReview()
+        if var batch = pendingFriendReview {
+            batch.entries = []
+            pendingFriendReview = batch.isEmpty ? nil : batch
+        }
+        var erased = friendOffer.erase()
+        if heldPhotoIndexDeferral == nil {
+            let forgotten = heldPhotoStore.forgetAnswers(in: heldPhotoIndex)
+            heldPhotoIndex = forgotten.1
+            erased = erased && forgotten.committed
+            if heldPhotoIndex.photos.isEmpty { erased = heldPhotoStore.purgeAll() && erased }
+        }
+        FernletAuditLog.log("mesh.heldPhotos.keptForDeleteAll", context: ["offerErased": String(erased)])
+        return erased
+    }
+
+    /// The duress silent wipe's leg (4d): everything goes. It empties the live roll, the mesh's live
+    /// roster (`MeshNetworkManager/clearSessionRoster()`, in the same synchronous step) and the WHOLE
+    /// pending batch, photos and candidates, and the mirror, then removes the `PendingSessionPhotos/`
+    /// directory with the friend offer in it. The wipe has already destroyed the key all of it was
+    /// sealed under, so nothing here could be opened or answered again; leaving it in memory would keep
+    /// offering photos that no longer exist.
     ///
     /// - Returns: Whether the corpus directory is gone; false is an incomplete-wipe line.
-    public func purgeHeldSessionPhotosForDeleteAll() -> Bool {
+    public func purgeHeldSessionPhotosForSilentWipe() -> Bool {
         sessionPhotos = []
         mesh?.clearSessionRoster()
         pendingFriendReview = nil
         heldPhotoIndex = .empty
-        let purged = heldPhotoStore.purgeAll()
+        let offerErased = friendOffer.erase()
+        let purged = heldPhotoStore.purgeAll() && offerErased
         if purged { heldPhotoIndexDeferral = nil }
         refreshHeldPhotosCanBeShown()
         FernletAuditLog.log("mesh.heldPhotos.purgedForDeleteAll", context: ["purged": String(purged)])

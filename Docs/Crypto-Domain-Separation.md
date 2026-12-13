@@ -211,6 +211,7 @@ on the reasoning.
 | `privatePendingSessionPhotoImageV1` | `fernlet.private-media.pending-session-photo.image.aead.v1` | `PendingSessionPhotoStore` (2026-09-30; its own domain so a pending file can never open as a wall photo, or the reverse) |
 | `privatePendingSessionPhotoThumbnailV1` | `fernlet.private-media.pending-session-photo.thumbnail.aead.v1` | `PendingSessionPhotoStore` |
 | `privatePendingSessionPhotoIndexV1` | `fernlet.private-media.pending-session-photo.index.aead.v1` | `PendingSessionPhotoStore` |
+| `privatePendingSessionFriendOfferV1` | `fernlet.private-media.pending-session-friend-offer.aead.v1` | `PendingSessionPhotoStore` (2026-12-12; the unanswered keep-as-friends offer, so it can never open as the photo index or the reverse) |
 | `mealPhotoV2` | `fernlet.private-media.meal-photo.aead.v2` | `MealPhotoStore`, `OwnPhotoBackupCoordinator`, `OwnPhotoKeyMigration`, `MediaAtRestFormatMigration` |
 | `recipePhotoV2` | `fernlet.private-media.recipe-photo.aead.v2` | `FernletStore`, `OwnPhotoBackupCoordinator`, `OwnPhotoKeyMigration`, `MediaAtRestFormatMigration` |
 | `progressPhotoV2` | `fernlet.private-media.progress-photo.aead.v2` | `OwnPhotoKeyMigration`, `ProgressPhotoStore`, `MediaAtRestFormatMigration` |

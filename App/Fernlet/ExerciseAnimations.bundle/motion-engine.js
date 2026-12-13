@@ -1020,3 +1020,55 @@ function r13Squish(e,t){
  shape(p,'handle',{center:p.j.lh});return p;
 }
 R7D_MODELS[209]=r13Torso;R7D_MODELS[210]=r13Squish;
+
+// Round 14 (Fernlet, 2026-12-12): motions of their own for two more catalog additions, which borrowed the calf raise
+// and the wall push-up until now. 205 Tibialis raise: back and hips on a wall, heels a foot in front of it, legs
+// straight; only the forefeet lift, turning about the back edge of each heel, so nothing else moves. 206 Sled push:
+// straight from the feet to the shoulders at about 45 degrees, hands on the posts with the forearms along the push, the
+// legs driving in short steps. The view travels with the sled, so the lane's stripes run back under it, and a planted
+// foot runs back with them.
+function r14Tibialis(e,t){
+ const lift=keyValue(t,[[0,0],[.06,0],[.4,1],[.56,1],[.97,0],[1,0]])*33*RAD,p=model([0,0,62]);p.view=40;
+ block(p,[0,-7.8,64],[66,4,134],'wall');
+ const heel=14.2,ankle=[0,heel+3.4,7];p.hip[2]=ankle[2]+Math.sqrt(57.99**2-ankle[1]**2-4**2);
+ p.spine=p.spine.map((v,i)=>[0,0,p.hip[2]+12*i]);p.shoulder=p.spine[3];p.head=V.add(p.shoulder,[0,4,15]);
+ for(const s of [-1,1]){
+  // The leg ends at one fixed point inside the shoe; the shoe alone turns, about its back lower edge [s*10,heel,0].
+  const o=socket(p,s,false),end=[s*10+.2,ankle[1],ankle[2]];p.j[s<0?'lk':'rk']=V.mix(o,end,.5);p.j[s<0?'la':'ra']=end;
+  const c=Math.cos(lift),n=Math.sin(lift);foot(p,s,[s*10,heel+5.2*c-4.3*n,5.2*n+4.3*c],-lift);
+  p.contacts.push({kind:'heel',point:[s*10,heel,0],height:0});
+  armFK(p,s,[s*.1,.02,-1],[s*.04,.05,-1]);
+ }
+ return p;
+}
+const R14_STEP=26,R14_DUTY=.53;
+function r14SledFoot(u){
+ // One foot over the loop: the ball's place along the lane, its height, and the shoe's pitch. u 0 is touch-down.
+ const travel=2*R14_STEP,front=-42.7,back=front-travel*R14_DUTY;
+ if(u<R14_DUTY)return{y:front-travel*u,z:0,pitch:mix(.6,.95,ease(u/R14_DUTY)),stance:true};
+ const w=(u-R14_DUTY)/(1-R14_DUTY),slope=-travel*(1-R14_DUTY),a=w*w*w,b=w*w;
+ // Leaves and meets the lane at the lane's own speed, so the foot never skates.
+ return{y:(2*a-3*b+1)*back+(a-2*b+w)*slope+(3*b-2*a)*front+(a-b)*slope+16*Math.sin(Math.PI*w**1.15)**2,z:15*Math.sin(Math.PI*w**.9)**1.5,pitch:mix(.95,.6,ease(w))+.2*Math.sin(Math.PI*w)**2,stance:false};
+}
+function r14Sled(e,t){
+ const wave2=Math.cos(4*Math.PI*t),lean=(45+1.2*wave2)*RAD,up=[0,Math.sin(lean),Math.cos(lean)],shoulder=[0,-6,76];
+ const p=model(V.sub(shoulder,V.mul(up,36)),up,[0,Math.cos(lean),-Math.sin(lean)]),yaw=.12*Math.sin(2*Math.PI*t);
+ p.view=68;p.hipRight=V.add(V.mul([1,0,0],Math.cos(yaw)),V.mul(p.forward,Math.sin(yaw)));
+ p.headUp=[0,Math.sin(.4),Math.cos(.4)];p.head=V.add(p.shoulder,[0,10,13]);
+ for(const s of [-1,1]){
+  const f=r14SledFoot((t+(s<0?.03:.53))%1),c=Math.cos(f.pitch),n=Math.sin(f.pitch);
+  leg(p,s,[s*8,f.y-9*c+4.3*n,f.z+9*n+4.3*c],[0,1,.35],f.pitch,f.stance);
+  armFK(p,s,[0,Math.cos(.35),-Math.sin(.35)],[0,1,0]);
+ }
+ // the lane and its stripes, one stripe spacing to a step, running back at the planted foot's speed
+ block(p,[0,0,-2],[64,190,1.6],'mat');
+ const post=p.j.rh[1],from=-86,to=86;
+ for(let i=0;i<9;i++){const y=to-((i*R14_STEP+2*R14_STEP*t)%(9*R14_STEP)),a=Math.max(from,y-1.5),b=Math.min(to,y+1.5);if(b-a>.05)block(p,[0,(a+b)/2,-1.1],[64,b-a,.4],'assistance');}
+ // the sled: two runners, cross members, a plate stack on its pin, and the two upright posts
+ for(const s of [-1,1]){block(p,[s*13,post+21,1.6],[4,54,3.2],'metal');pipe(p,[[s*13,post,3],[s*13,post,84]],3.2,'metal');pipe(p,[V.add(p.j[s<0?'lh':'rh'],[0,0,-7]),V.add(p.j[s<0?'lh':'rh'],[0,0,9])],4.2,'grip');}
+ for(const y of [post,post+21,post+44])block(p,[0,y,3.6],[30,5,3],'metal');
+ for(let i=0;i<3;i++)shape(p,'cylinder',{center:[0,post+22,7.5+4.6*i],axis:[0,0,1],length:4.4,radius:12,color:'grip'});
+ pipe(p,[[0,post+22,4],[0,post+22,30]],3,'metal');
+ return p;
+}
+R7D_MODELS[205]=r14Tibialis;R7D_MODELS[206]=r14Sled;

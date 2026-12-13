@@ -921,7 +921,7 @@ func holdsForeignCover(_ controller: UIViewController?) -> Bool {
 @Suite
 struct LastMemberPhotoReviewSourceWallTests {
 
-    /// Only the user's answer, the promotion and delete-all may empty the live photo list.
+    /// Only the user's answer, the promotion and the silent wipe may empty the live photo list.
     @Test func theLivePhotoListIsEmptiedOnlyByAnAnswerOrThePromotion() throws {
         let source = MeshRoutedSourceScan.codeOnly(
             try RepoRoot.source("FernletKit/Sources/FernletSocial/Mesh/MeshSessionPhotos.swift")
@@ -929,9 +929,12 @@ struct LastMemberPhotoReviewSourceWallTests {
         #expect(source.components(separatedBy: "sessionPhotos.removeAll()").count - 1 == 1,
                 "exactly one bulk move: the promotion's (the answers remove what they answered)")
         #expect(source.components(separatedBy: "sessionPhotos = []").count - 1 == 1,
-                "and exactly one other emptier: delete-all's purge of the photos nobody chose")
+                "and exactly one other emptier: the silent wipe's purge")
         let purge = try #require(MeshRoutedSourceScan.bracedBody(
-            after: "public func purgeHeldSessionPhotosForDeleteAll() -> Bool", in: source))
+            after: "public func purgeHeldSessionPhotosForSilentWipe() -> Bool", in: source))
+        let kept = try #require(MeshRoutedSourceScan.bracedBody(
+            after: "public func eraseAllButHeldPhotosForDeleteAll() -> Bool", in: source))
+        #expect(kept.contains("movePhotosIntoPendingReview()"), "Delete Everything moves the roll into the review")
         #expect(purge.contains("sessionPhotos = []") && purge.contains("heldPhotoStore.purgeAll()"),
                 "the purge empties the roll AND the corpus behind it, never one without the other")
         let answer = try #require(MeshRoutedSourceScan.bracedBody(

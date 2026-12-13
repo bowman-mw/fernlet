@@ -58,7 +58,12 @@ engine through its public seams.
   answered photo's tombstone settled before the engine opens anything, then the per-origin quota, the
   sanitised hold and the closeness hook. Chosen photos persist metadata-only in the
   `PrivateMediaStore`-backed wall; unchosen ones only in the pending corpus, under a device-bound key.
-  ``MeshSessionPhotos/purgeHeldSessionPhotosForDeleteAll()`` and
+  The people a hangout's "keep as friends" question may still ask about are kept through a force-quit
+  in a sealed record beside those photos (``MeshSessionPhotos/refreshFriendOfferRecord(now:)``,
+  `Mesh/SessionFriendOfferKeeper.swift`; 7 days, never in a decoy, gone with the answer, a block, a
+  removal or a wipe).
+  ``MeshSessionPhotos/eraseAllButHeldPhotosForDeleteAll()``, which keeps the unchosen photos waiting,
+  ``MeshSessionPhotos/purgeHeldSessionPhotosForSilentWipe()``, which does not, and
   ``MeshSessionPhotos/invalidateEncryptionKeyCaches()`` are its legs of the delete-all funnel.
   ``MeshSessionPhotos/removeReportedPhoto(_:)`` is the photo's half of Report… (App Review guideline
   1.2, 2026-10-15): a held photo is answered as declined, deleted for good as an unticked one is, and a
