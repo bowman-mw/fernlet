@@ -71,13 +71,7 @@ public nonisolated struct HouseholdGymDraft: Equatable, Sendable {
     @discardableResult
     public mutating func rebase(onto new: HouseholdGymList) -> HouseholdGymChanges {
         guard new != base else { return HouseholdGymChanges() }
-        let shown = list, mine = shown.entries, before = base.entries, now = new.entries
-        var merged: [HouseholdGymThing: HouseholdGymEntry] = [:]
-        // R2: bounded by the things of the two lists.
-        for thing in Set(mine.keys).union(now.keys) {
-            merged[thing] = mine[thing] == before[thing] ? now[thing] : mine[thing]
-        }
-        let result = HouseholdGymList(entries: merged)
+        let shown = list, result = HouseholdGymList.merged(shown, from: base, onto: new)
         let main = result.mainUnit(else: weights.isEmpty ? unit : weights.unit)
         base = new
         gear = result.gear

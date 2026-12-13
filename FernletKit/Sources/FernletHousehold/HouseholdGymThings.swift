@@ -191,6 +191,31 @@ extension HouseholdGymList {
         HouseholdGymList(entries: entries.merging(other.entries) { mine, _ in mine })
     }
 
+    /// `now` with what the person made of `base`: each thing they changed is as it is in `mine`, and everything else as it is in
+    /// `now`.
+    public static func merged(_ mine: HouseholdGymList, from base: HouseholdGymList, onto now: HouseholdGymList) -> HouseholdGymList {
+        let made = mine.entries, before = base.entries, current = now.entries
+        var out: [HouseholdGymThing: HouseholdGymEntry] = [:]
+        // R2: bounded by the things of the two lists.
+        for thing in Set(made.keys).union(current.keys) { out[thing] = made[thing] == before[thing] ? current[thing] : made[thing] }
+        return HouseholdGymList(entries: out)
+    }
+
+    /// Of this list, what `list` still has, plates with no more pairs than it has: what stays "seen" of a list as things go.
+    public func keeping(_ list: HouseholdGymList) -> HouseholdGymList {
+        var out: [HouseholdGymThing: HouseholdGymEntry] = [:]
+        let left = list.entries
+        // R2: bounded by the things of one list.
+        for (thing, entry) in entries {
+            switch (entry, left[thing]) {
+            case (_, nil): continue
+            case (.pairs(let mine), .pairs(let theirs)?): out[thing] = .pairs(min(mine, theirs))
+            default: out[thing] = entry
+            }
+        }
+        return HouseholdGymList(entries: out)
+    }
+
     /// What was put in since `earlier`: new things, more pairs of a plate and another bar, as far as this build can show them.
     public func putIn(since earlier: HouseholdGymList) -> [HouseholdGymThing] {
         let changes = Self.changes(from: earlier, to: self)
