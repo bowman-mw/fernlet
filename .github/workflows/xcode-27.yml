@@ -1,0 +1,165 @@
+# Xcode 27: the strict build and a targeted set of tests with the SDK and the iOS that ship.
+#
+# WHY: Xcode Cloud builds the shipped app with the iOS 27 SDK, while s3-wall.yml and
+# scheduled-report.yml run on `macos-26`, whose newest SDK is iOS 26.5. Code behind
+# `#if compiler(>=6.4)` (FernletKit/Sources/AIContext/AIModelFailure.swift) is therefore neither
+# compiled nor tested there. This job does both. It REPLACES nothing: the macos-26 jobs prove the
+# tree still builds with the older SDK, and they keep every floor and the mesh batteries.
+#
+# WHEN: every pull request into main, and on demand.
+#   * Not nightly: the point is to hear of an iOS 27 break before the merge, because Xcode Cloud
+#     archives main right after it. The nightly report is also long and often red, so one more red
+#     job in it is easily missed.
+#   * Not on pushes to main: main only takes pull requests, and this job has tested the merge commit.
+#   * Cost: standard hosted runners are free for a public repository, so the cost is one of the
+#     account's concurrent macOS slots. ESTIMATED at about an hour (the strict build takes about 40
+#     minutes on a hosted runner, each test line three to ten); S3 Wall takes about two hours beside
+#     it, so a pull request waits no longer for its checks. Replace the estimate once it has run.
+#
+# NOT A REQUIRED CHECK. Making it one is the owner's setting. A red run is still red: nothing here
+# carries `continue-on-error:`.
+#
+# RUNNER: `xcode-27`, GitHub's arm64 image for Xcode 27 (macOS 27; Xcode 27.0, 27.1 and 27.2 in image
+# 20261123.0387.2; iPhone 17 on iOS 27.0 and 27.2). The image's DEFAULT Xcode is not its newest one,
+# so the job selects the newest, as the macos-26 jobs do. Contents:
+# https://github.com/actions/runner-images/blob/main/images/macos/xcode-27-arm64-Readme.md
+
+name: Xcode 27
+
+on:
+  pull_request:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One in-flight run per ref; newer pushes cancel older ones.
+concurrency:
+  group: xcode-27-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ios-27:
+    name: iOS 27 build + targeted tests
+    runs-on: xcode-27
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+
+      # The newest Xcode 27+ that is not a beta or release candidate: the shipped builds use a
+      # released one. A missing toolchain fails here, in seconds, never falls back to an older one.
+      - name: Select the newest released Xcode 27+
+        run: |
+          set -euo pipefail
+          shopt -s nullglob nocasematch
+          best_version=""; best_dir=""
+          for app in /Applications/Xcode*.app; do
+            case "$app" in *beta*|*release_candidate*|*_rc*) continue ;; esac
+            version="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' \
+              "$app/Contents/Info.plist" 2>/dev/null)" || continue
+            major="${version%%.*}"
+            case "$major" in ''|*[!0-9]*) continue ;; esac
+            [ "$major" -ge 27 ] || continue
+            if [ -z "$best_version" ] || \
+               [ "$(printf '%s\n%s\n' "$best_version" "$version" | sort -V | tail -1)" = "$version" ]; then
+              best_version="$version"; best_dir="$app/Contents/Developer"
+            fi
+          done
+          if [ -z "$best_dir" ]; then
+            echo "::error::No released Xcode 27 or newer on this runner, so the iOS 27-only code cannot be compiled."
+            ls -d /Applications/Xcode*.app || true
+            exit 1
+          fi
+          echo "Selected Xcode $best_version ($best_dir)"
+          echo "DEVELOPER_DIR=$best_dir" >> "$GITHUB_ENV"
+          # Where run-gated-suites.sh leaves its result bundles, for the last step.
+          echo "FERNLET_RESULT_DIR=$RUNNER_TEMP" >> "$GITHUB_ENV"
+          DEVELOPER_DIR="$best_dir" xcodebuild -version
+          DEVELOPER_DIR="$best_dir" swift --version
+
+      # The iPhone 17 running the selected SDK's own iOS, by id. By name alone, xcodebuild chooses the
+      # iOS; on an older one the `@available(iOS 27.0, *)` tests would SKIP, and a skipped test still
+      # counts as run in run-gated-suites.sh. No fallback to another device or iOS.
+      - name: Resolve the iPhone 17 simulator on the SDK's iOS
+        run: |
+          set -euo pipefail
+          sdk="$(xcodebuild -version -sdk iphonesimulator SDKVersion | head -1)"
+          udid="$(xcrun simctl list -j devices available | python3 -c '
+          import json, sys
+          # Runtime ids read "...SimRuntime.iOS-27-2", some with a device suffix ("-iPhone19-4").
+          want = ["iOS", *sys.argv[1].split(".")[:2]]
+          found = [d["udid"] for runtime, devices in json.load(sys.stdin)["devices"].items()
+                   if runtime.rsplit(".", 1)[-1].split("-")[:3] == want
+                   for d in devices if d["name"] == "iPhone 17"]
+          print(found[0] if found else "")
+          ' "$sdk")"
+          if [ "${sdk%%.*}" -lt 27 ] || [ -z "$udid" ]; then
+            echo "::error::No iPhone 17 simulator on iOS $sdk (27 or newer is required). Do not substitute another device or iOS."
+            xcrun simctl list devices available || true
+            exit 1
+          fi
+          echo "Using iPhone 17 on iOS $sdk ($udid)"
+          echo "FERNLET_DESTINATION=platform=iOS Simulator,id=$udid" >> "$GITHUB_ENV"
+
+      # Warnings are errors and the S3 dependency flag is on, exactly as on macos-26. Compiles the
+      # app, its extensions, FernletKit, ProximityKit's tag and both test bundles.
+      - name: Strict build-for-testing (Scripts/spm-wall-check.sh)
+        id: build
+        run: |
+          set -euo pipefail
+          Scripts/spm-wall-check.sh
+
+      # The code only this SDK compiles. run-gated-suites.sh refuses a named suite that ran no test,
+      # so AIModelFailureIOS27Tests compiled away fails this line instead of passing it.
+      - name: AI model errors (AIModelFailureTests, AIModelFailureIOS27Tests)
+        run: |
+          set -euo pipefail
+          Scripts/run-gated-suites.sh ios27-ai-errors 11 \
+            AIModelFailureTests AIModelFailureIOS27Tests LongPageModelTextTests
+
+      # Every suite S3 Wall names but the mesh lines' (205 suites, two lines of their own and no iOS
+      # 27-only code), read from Tests/suite-inventory.tsv, which CIGateSelectorBoundaryTests holds to
+      # that workflow: a wall that joins a line there, or brings a new line, runs here too, so the two
+      # lists cannot drift. One line, because each xcodebuild start costs minutes. The floor is one test
+      # per suite; S3 Wall holds the measured floors. The test lines after the first run even when an
+      # earlier one is red, so one failure never hides another.
+      - name: The wall suites (every S3 Wall line but the mesh ones)
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          python3 - > "$RUNNER_TEMP/wall-suites.txt" <<'PY'
+          import sys
+          seen = set()
+          for row in open("Tests/suite-inventory.tsv", encoding="utf-8"):
+              if row.startswith("#") or row == "suite\tfile\tlines\n":
+                  continue
+              suite, _, lines = row.rstrip("\n").split("\t")
+              on = set(lines.split(",")) - {"-", "mesh-batteries", "mesh-features"}
+              if on:
+                  seen |= on
+                  print(suite)
+          if not {"s3-grep", "no-tracking", "power-of-10", "privacy-wipe"} <= seen:
+              sys.exit("::error::Tests/suite-inventory.tsv no longer names S3 Wall's wall lines")
+          PY
+          suites=()
+          while IFS= read -r suite; do suites+=("$suite"); done < "$RUNNER_TEMP/wall-suites.txt"
+          Scripts/run-gated-suites.sh ios27-walls "${#suites[@]}" "${suites[@]}"
+
+      # By itself: `aStalledCallTimesOutAndIsCancelled` allows a cancelled call 5 real seconds, which
+      # it can miss on iOS 27.2 when many suites share the main actor (2026-12-12; green run alone).
+      # Never add a suite to this line, and never move this suite to another.
+      - name: AI time limits, run alone (AIModelDeadlineTests)
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          Scripts/run-gated-suites.sh ios27-ai-deadline 5 AIModelDeadlineTests
+
+      - name: Keep the result bundles of a red run
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: xcode-27-xcresult
+          path: ${{ runner.temp }}/fernlet-ios27-*.xcresult
+          if-no-files-found: ignore
+          retention-days: 7

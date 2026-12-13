@@ -158,16 +158,21 @@ public enum PastedRecipeReader {
     /// Reads `text`: with the on-device model when `aiEnabled` and the gate allows a user-invoked
     /// standard-tier call, else (or when the model fails or finds no ingredient) line by line. Returns
     /// nil only when neither reader finds a single ingredient line.
+    ///
+    /// `isPage` says the text is a web page's, with other lists and sentences around its recipe: the model is
+    /// then told so (``RecipeWebImporter/pageInstructions(for:)``) and its
+    /// answer is held against it as a page's is (``RecipeWebImporter/pageDraft(_:in:languages:)``), and so
+    /// is the line-by-line reading (``RecipePageRows/recipe(of:)``).
     public static func read(
         _ text: String, aiEnabled: Bool, gate: FernletAIGate,
-        promptLanguage: AIPromptLanguage = .english, languages: InputLanguages = .current
+        promptLanguage: AIPromptLanguage = .english, languages: InputLanguages = .current, isPage: Bool = false
     ) async -> PastedRecipeDraft? {
         let (bounded, wasShortened) = boundedText(text)
         guard !bounded.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return nil }
         if Task.isCancelled { return nil }
         var miss = PastedRecipeDraft.HelperMiss.off
         if aiEnabled {
-            switch await readWithModel(bounded, gate: gate, promptLanguage: promptLanguage, languages: languages) {
+            switch await readWithModel(bounded, gate: gate, promptLanguage: promptLanguage, languages: languages, isPage: isPage) {
             case .read(var draft):
                 draft.wasShortened = wasShortened
                 return draft
@@ -175,7 +180,8 @@ public enum PastedRecipeReader {
                 miss = why
             }
         }
-        guard var draft = readLineByLine(bounded, languages: languages) else { return nil }
+        let read = readLineByLine(bounded, languages: languages)
+        guard var draft = isPage ? read.flatMap({ RecipePageRows(bounded).recipe(of: $0) }) : read else { return nil }
         draft.wasShortened = wasShortened
         draft.helperMiss = miss
         return draft
@@ -197,6 +203,15 @@ public enum PastedRecipeReader {
         case .deviceIncapable: .notAvailable(availability)
         default: .couldNotRead
         }
+    }
+
+    /// `draft`, the model's reading of `text`, held against it: as a web page's when `isPage`, else as a
+    /// pasted text's. Nil when no ingredient of it is left.
+    nonisolated static func checked(
+        _ draft: PastedRecipeDraft, in text: String, languages: InputLanguages, isPage: Bool
+    ) -> PastedRecipeDraft? {
+        if isPage { return RecipeWebImporter.pageDraft(draft, in: text, languages: languages) }
+        return grounded(draft, in: text, languages: languages).map { keepingReadSteps($0, from: text, languages: languages) }
     }
 
     /// `draft`, the model's reading of `text`, with its steps kept only when they were read from the
@@ -224,7 +239,7 @@ public enum PastedRecipeReader {
     /// The model's reading, or why there is none: the gate falls back, the model throws, or it finds
     /// no ingredient. Every dispatched call is recorded in `AIAuditLog` with the character count only.
     static func readWithModel(
-        _ text: String, gate: FernletAIGate, promptLanguage: AIPromptLanguage, languages: InputLanguages
+        _ text: String, gate: FernletAIGate, promptLanguage: AIPromptLanguage, languages: InputLanguages, isPage: Bool = false
     ) async -> ModelReading {
         #if canImport(FoundationModels)
         if #available(iOS 26.0, macOS 26.0, visionOS 26.0, *) {
@@ -234,14 +249,14 @@ public enum PastedRecipeReader {
             case .deterministicFallback(let reason): return .missed(miss(for: reason, availability: gate.onDeviceAvailability))
             }
             let payload = RecipeTextParsePayload(pastedTextCharCount: text.count, promptLanguage: promptLanguage)
-            let session = LanguageModelSession(instructions: instructions(for: promptLanguage))
+            let session = LanguageModelSession(
+                instructions: isPage ? RecipeWebImporter.pageInstructions(for: promptLanguage) : instructions(for: promptLanguage))
             do {
                 let response = try await AIModelDeadline.run(AIModelDeadline.pageReading) {
                     try await session.respond(to: "Recipe text:\n\(text)", generating: PastedRecipeResponse.self)
                 }
                 let draft = response.content.draft(languages: languages)
-                    .flatMap { grounded($0, in: text, languages: languages) }
-                    .map { keepingReadSteps($0, from: text, languages: languages) }
+                    .flatMap { checked($0, in: text, languages: languages, isPage: isPage) }
                 await AIAuditLog.shared.record(
                     payloadKind: payload.payloadKind, destination: destination,
                     modelIdentifier: AIAuditEntry.onDeviceFoundationModel,
@@ -265,10 +280,14 @@ public enum PastedRecipeReader {
 
     /// The model's instructions: read, never estimate. Food names stay English (code searches the
     /// English catalog); the name and steps stay in the language they were pasted in.
-    nonisolated static func instructions(for promptLanguage: AIPromptLanguage) -> String {
+    ///
+    /// `opening` says where the text comes from; a web page has its own (``RecipeWebImporter/pageInstructions(for:)``).
+    nonisolated static func instructions(
+        for promptLanguage: AIPromptLanguage, opening: String = "You read one cooking recipe that a person pasted as plain text."
+    ) -> String {
         AIPromptLanguage.joined(
             """
-            You read one cooking recipe that a person pasted as plain text.
+            \(opening)
             Give the recipe's name, how many servings it makes (1 when the text does not say), every \
             ingredient, and the cooking steps in order.
             For each ingredient give the line exactly as written, its amount as written (such as 2, \
@@ -333,7 +352,7 @@ extension PastedRecipeReader {
 }
 
 #if canImport(FoundationModels)
-/// The `@Generable` schema for pasted recipe text: words only — the model supplies no nutrition.
+/// The `@Generable` schema for recipe text, pasted or a web page's: words only — the model supplies no nutrition.
 @available(iOS 26.0, macOS 26.0, visionOS 26.0, *)
 @Generable
 struct PastedRecipeResponse {

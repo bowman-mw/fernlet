@@ -87,8 +87,12 @@ struct AIPromptLanguageTests {
     @Test func englishPromptsAreByteIdentical() {
         #expect(LaunchPreparationService.daySummaryInstructions(for: Self.daySummary(.english))
                 == "You write brief warm wellness day summaries for a companion app called Fernlet. Under 50 words. No advice. No lists. Warm observation only.")
-        #expect(LaunchPreparationService.thoughtInstructions(for: Self.thought(.english))
-                == "You write one-sentence gentle observations for a wellness companion called Fernlet. Under 20 words. No advice. Just warm noticing. You have honest behavioral context about the user — use it to write something that resonates, not something generic.")
+        #expect(CompanionThoughtPrompt.instructions(for: Self.thought(.english)) == """
+            You are Sprout, a small kind creature who keeps someone company in an app. You say one thing to them, out loud.
+            One sentence, under 20 words, plain everyday words, speaking to them as "you".
+            Base it only on the facts listed. Do not repeat the facts like a report, and never use your own name.
+            No advice, no instructions, no medical words, no poetic language.
+            """)
         let journal = FoundationJournalSummaryModel.instructions(for: JournalSummaryPayload(entryText: "x"))
         #expect(journal.hasSuffix("No advice, no judgment, no questions. Write a short note, not a full paragraph."))
         let catalogPrompts = Self.catalogInstructions(.english)
@@ -102,10 +106,42 @@ struct AIPromptLanguageTests {
         #expect(catalogPrompts[3].hasSuffix(#"Give realistic sets (2–6) and reps (e.g. "5", "8-12", or "30 sec")."#))
     }
 
+    /// The meal prompt: the first wording byte for byte below iOS 27, the one measured on the new model from
+    /// iOS 27 on, and no list of sample foods in either (the model logs the samples).
+    @Test func theMealPromptHasOneWordingPerModel() {
+        let payload = MealDecompositionPayload(mealDescription: "x", fallbackMealType: nil)
+        #expect(FoundationDishDecompositionModel.instructions(for: payload, wording: .mainFoods) == Self.mealPrompt("""
+            Keep to 2–6 primary ingredients. Skip sauces, condiments, and garnishes unless they add meaningful macros (e.g. cheese, cooking oil).
+            Do NOT invent specific ingredients for a vague description. If the dish is generic ("a healthy bowl", "lunch", "leftovers"), return few low-confidence components or none rather than guessing a detailed recipe.
+            """))
+        #expect(FoundationDishDecompositionModel.instructions(for: payload, wording: .namedFoods) == Self.mealPrompt("""
+            Include every food and drink the person named, however small. Keep to 8 components. Do not add a sauce, condiment or garnish they did not name.
+            Do NOT invent foods for a vague description. If the text names no food or dish, return an empty components list.
+            """))
+        if #available(iOS 27.0, *) {
+            #expect(FoundationDishDecompositionModel.Wording.current == .namedFoods)
+        } else {
+            #expect(FoundationDishDecompositionModel.Wording.current == .mainFoods)
+        }
+    }
+
+    /// The meal prompt around the lines the two wordings differ in.
+    private static func mealPrompt(_ middle: String) -> String {
+        """
+        You are a nutrition assistant. Break a meal description into the foods that were actually eaten.
+        Return each food as ONE component with: the ingredient (a simple, common name, e.g. "egg", "sushi rice", "avocado"), the preparation state (raw, grilled, baked, fried, steamed, canned, or "none"), and your best estimate of the edible grams of that food across the whole dish.
+        Treat a plainly named whole food as a SINGLE component — "2 eggs" is one "egg" component (~100 g), NOT separate yolk and white. Only split a food into parts when the person explicitly names the part.
+        Include implied staples: rice in a bowl, bread in a sandwich, tortilla in a taco, beans in a burrito.
+        Honor explicit counts, including spelled-out numbers: "two eggs" ≈ 2 × 50 g = 100 g; "6 pieces nigiri" ≈ 6 × 35 g across fish and rice.
+        \(middle)
+        For each component set confidence (high/medium/low) and whether the person explicitly stated it. Set overallConfidence for how well the whole breakdown matches what was eaten.
+        """
+    }
+
     @Test func englishPayloadsKeepTheirAuditFields() {
         #expect(Self.daySummary(.english).includedFieldNames
                 == ["mealNames", "workoutNames", "sleepQualityLabel", "sleepHours", "journalTagLabel"])
-        #expect(Self.thought(.english).includedFieldNames == ["signalSummaries", "journalTagLabel", "filteredMemorySummary"])
+        #expect(Self.thought(.english).includedFieldNames == ["companionName", "signalSummaries", "journalTagLabel"])
         #expect(JournalSummaryPayload(entryText: "x").includedFieldNames == ["entryText"])
         #expect(MealDecompositionPayload(mealDescription: "x", fallbackMealType: nil).includedFieldNames
                 == ["mealDescription", "fallbackMealType"])
@@ -113,6 +149,8 @@ struct AIPromptLanguageTests {
                 == ["request", "currentExercises", "candidateCount"])
         #expect(IngredientSubstitutionPayload(recipeName: "x", ingredientToReplace: "y").includedFieldNames
                 == ["recipeName", "ingredientToReplace"])
+        #expect(RecipeExtractionPayload(sourceHost: "x", cleanedTextCharCount: 1).includedFieldNames
+                == ["sourceHost", "cleanedTextCharCount"])
     }
 
     // MARK: - Spanish prose prompts
@@ -134,13 +172,13 @@ struct AIPromptLanguageTests {
         let line = try #require(Self.spanishFeminine.replyInstruction)
         let prompts = [
             LaunchPreparationService.daySummaryInstructions(for: Self.daySummary(Self.spanishFeminine)),
-            LaunchPreparationService.thoughtInstructions(for: Self.thought(Self.spanishFeminine)),
+            CompanionThoughtPrompt.instructions(for: Self.thought(Self.spanishFeminine)),
             FoundationJournalSummaryModel.instructions(
                 for: JournalSummaryPayload(entryText: "Hoy caminé", promptLanguage: Self.spanishFeminine))
         ]
         for prompt in prompts {
             #expect(prompt.hasSuffix("\n" + line))
-            #expect(prompt.hasPrefix("You write"))
+            #expect(prompt.hasPrefix("You write") || prompt.hasPrefix("You are Sprout,"))
         }
     }
 
@@ -164,7 +202,9 @@ struct AIPromptLanguageTests {
 
     @Test func aSpanishCatalogPromptReadsSpanishAndKeepsMatchedFieldsEnglish() {
         let prompts = Self.catalogInstructions(Self.spanishCatalog)
-        for prompt in prompts {
+        let onIOS27 = Self.catalogInstructions(Self.spanishCatalog, wording: .namedFoods)
+        #expect(onIOS27[0].contains("Write the dish name in Spanish."))
+        for prompt in prompts + onIOS27 {
             #expect(prompt.contains("\nThe person may write in Spanish.\nAlways write "))
             // A catalog prompt writes nothing about the person, so it never carries a gender.
             #expect(!prompt.contains("feminine") && !prompt.contains("masculine"))
@@ -190,6 +230,8 @@ struct AIPromptLanguageTests {
             .includedFieldNames == ["request", "currentExercises", "candidateCount", "promptLanguage"])
         #expect(IngredientSubstitutionPayload(recipeName: "x", ingredientToReplace: "y", promptLanguage: language)
             .includedFieldNames == ["recipeName", "ingredientToReplace", "promptLanguage"])
+        #expect(RecipeExtractionPayload(sourceHost: "x", cleanedTextCharCount: 1, promptLanguage: language)
+            .includedFieldNames == ["sourceHost", "cleanedTextCharCount", "promptLanguage"])
     }
 
     // MARK: - Fixtures
@@ -203,17 +245,20 @@ struct AIPromptLanguageTests {
 
     private static func thought(_ language: AIPromptLanguage) -> CompanionThoughtPayload {
         CompanionThoughtPayload(
-            signalSummaries: [AISignalSummary(signalName: "sleep", value: "steady")],
-            journalTagLabel: nil, filteredMemorySummary: "", promptLanguage: language
+            companionName: "Sprout", signalSummaries: [AISignalSummary(signalName: "energyTrend", value: "steady")],
+            journalTagLabel: nil, promptLanguage: language
         )
     }
 
     /// Dish decomposition, candidate selection, ingredient substitution and the workout adjuster, in
     /// that order.
-    private static func catalogInstructions(_ language: AIPromptLanguage) -> [String] {
+    private static func catalogInstructions(
+        _ language: AIPromptLanguage, wording: FoundationDishDecompositionModel.Wording = .mainFoods
+    ) -> [String] {
         [
             FoundationDishDecompositionModel.instructions(
-                for: MealDecompositionPayload(mealDescription: "pollo con arroz", fallbackMealType: nil, promptLanguage: language)),
+                for: MealDecompositionPayload(mealDescription: "pollo con arroz", fallbackMealType: nil, promptLanguage: language),
+                wording: wording),
             FoundationFoodSelectionModel.instructions(
                 for: FoodSelectionPayload(mealDescription: "pollo", candidates: [], fallbackMealType: nil, promptLanguage: language)),
             FoundationIngredientSubstitutionModel.instructions(

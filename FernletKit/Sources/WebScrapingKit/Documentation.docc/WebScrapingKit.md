@@ -45,7 +45,7 @@ behaviour happened to be shorter:
   ``HTMLScraper/firstMatchLastCapture(in:pattern:)`` are two functions because the two importers'
   "first capture" helpers differed when a first match's capture group did not participate. For every
   pattern in use today they agree, but that is a property of today's patterns.
-- ``HTMLScraper/cleanedBodyText(from:decodingNumericEntities:characterLimit:)`` returns `nil` on an
+- ``HTMLScraper/cleanedBodyText(from:decodingNumericEntities:characterLimit:keepingLines:)`` returns `nil` on an
   empty page instead of throwing, because each importer threw its *own* error case with its own
   user-facing copy and retry semantics. Each caller maps `nil` to its own error.
 - ``HTMLScraper/metaContent(named:in:)`` reads the `content` of a `<meta>` tag by its `property` or

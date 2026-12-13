@@ -18,6 +18,9 @@
 # images ever fall behind the SDK floor again, point `runs-on` at a self-hosted label. The
 # pre-push hook (Scripts/install-git-hooks.sh) is the always-available, no-CI complement.
 #
+# The SDK that SHIPS is newer: Xcode Cloud builds with the iOS 27 SDK. xcode-27.yml builds and tests with
+# it on every pull request (not a required check); this job proves the older SDK still builds.
+#
 # Keep IPHONEOS_DEPLOYMENT_TARGET at the floor the product actually claims (26.0). A deployment
 # target above the runner's SDK is a hard build error, so raising it to the latest point release
 # silently makes this workflow unrunnable on hosted images.

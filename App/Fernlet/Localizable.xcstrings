@@ -18143,6 +18143,29 @@
         }
       }
     },
+    "beef stew" : {
+      "comment" : "Log meal with a photo on it: the example in the empty name field.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "estofado de ternera"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "guisado de res"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "guisado de res"
+          }
+        }
+      }
+    },
     "Begin" : {
       "localizations" : {
         "es" : {
@@ -33688,6 +33711,28 @@
         }
       }
     },
+    "Fernlet read this from your photo, on this device, and it can be wrong. Untick what isn't there, tick what is, and set the amounts." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fernlet lo ha leído en tu foto, en este dispositivo, y puede equivocarse. Desmarca lo que no esté, marca lo que sí y ajusta las cantidades."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fernlet lo leyó en tu foto, en este dispositivo, y puede equivocarse. Desmarca lo que no esté, marca lo que sí y ajusta las cantidades."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fernlet lo leyó en tu foto, en este dispositivo, y puede equivocarse. Desmarca lo que no esté, marca lo que sí y ajusta las cantidades."
+          }
+        }
+      }
+    },
     "Fernlet reads only each flight's date, airports and gate times. The file isn't kept, and nothing leaves this iPhone." : {
       "comment" : "Airports: the import sheet's privacy notice",
       "localizations" : {
@@ -42424,6 +42469,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "En tu clóset, no a la venta"
+          }
+        }
+      }
+    },
+    "In your photo" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En tu foto"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En tu foto"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En tu foto"
           }
         }
       }
@@ -54842,6 +54909,29 @@
         }
       }
     },
+    "Not sure" : {
+      "comment" : "Check this meal for a photo: the tag on a food the photo reader was guessing at. It stays uncounted until ticked.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Por confirmar"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Por confirmar"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Por confirmar"
+          }
+        }
+      }
+    },
     "Not today" : {
       "localizations" : {
         "es" : {
@@ -57939,6 +58029,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Opcional"
+          }
+        }
+      }
+    },
+    "Optional. A name helps Fernlet read the photo." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opcional. Un nombre ayuda a Fernlet a leer la foto."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opcional. Un nombre le ayuda a Fernlet a leer la foto."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opcional. Un nombre le ayuda a Fernlet a leer la foto."
           }
         }
       }
@@ -89332,6 +89444,29 @@
         }
       }
     },
+    "What do you call it?" : {
+      "comment" : "Log meal with a photo on it: the question above the text field, asking for the meal's name. Optional.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Cómo lo llamas?"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Cómo le dices?"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Cómo le dices?"
+          }
+        }
+      }
+    },
     "What Fernlet keeps" : {
       "localizations" : {
         "es" : {
@@ -96051,6 +96186,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "La configuración de sonido y vibración de tu teléfono se sigue aplicando."
+          }
+        }
+      }
+    },
+    "Your photo" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu foto"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu foto"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu foto"
           }
         }
       }

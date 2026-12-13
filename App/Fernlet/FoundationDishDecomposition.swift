@@ -12,21 +12,64 @@ import FernletScoring
 // MARK: - M1: AI dish decomposition model
 
 /// The primary (M1) AI tier of the quick-log cascade: on-device Foundation Models break a free-text
-/// dish into 2–6 ingredient components from world knowledge, then ``MealDecompositionResolver`` binds
+/// dish into ingredient components from world knowledge, then ``MealDecompositionResolver`` binds
 /// each component to the food catalog so every macro comes from catalog data, never the model.
 ///
-/// Called first by ``MealResolutionService/resolveMeals(from:type:date:)`` when AI is on; a `nil`
-/// return (model unavailable, gate resting, or an implausible result) falls through to the
-/// candidate-selection and deterministic tiers. Every dispatch routes through `FernletAIGate` and is
+/// Called first by ``MealResolutionService/resolveMeals(from:type:date:)`` when AI is on; ``Answer/nothing``
+/// (model unavailable, gate resting, or an implausible result) falls through to the
+/// candidate-selection and deterministic tiers, and ``Answer/noFoodNamed`` to the deterministic ones alone. Every dispatch routes through `FernletAIGate` and is
 /// recorded in `AIAuditLog` with its real outcome.
+///
+/// **Two wordings, one per model (2026-12-12).** iOS 27 brought a new on-device model, and a wording was
+/// measured on both: on the new one it keeps more of the named foods and leaves vague text empty; on the
+/// old one every rewording made up more foods. So iOS 27 and later read ``Wording/namedFoods`` and
+/// earlier systems keep the first wording byte for byte. Never put a list of sample foods in either: the
+/// model logs the samples.
 enum FoundationDishDecompositionModel {
-    /// The decomposition instructions — then, outside English, the line saying the description may
+    /// Which wording a call uses, decided by the system's on-device model.
+    nonisolated enum Wording: Sendable {
+        /// Up to iOS 26: the 2 to 6 main foods.
+        case mainFoods
+        /// iOS 27 and later: every food the person named, and none for a text that names no food.
+        case namedFoods
+
+        /// The wording for the model this system runs.
+        static var current: Wording {
+            if #available(iOS 27.0, *) { return .namedFoods }
+            return .mainFoods
+        }
+    }
+
+    /// What asking the model came to.
+    enum Answer {
+        /// A meal built from catalog foods.
+        case meal(ResolvedMeal)
+        /// The model says the text names no food ("leftovers"). The candidate-selection model is not asked
+        /// next: it must pick from whatever rows the words reached, and for "lunch" it logged "School Lunch,
+        /// chicken patty" and for "dinner out" an ostrich (2026-12-12).
+        case noFoodNamed
+        /// No usable answer: the model did not run, or nothing it said could be bound or believed.
+        case nothing
+
+        /// The answer `decomposition` came to, once resolved. Only the iOS 27 wording asks for an empty list,
+        /// so only there does one mean that no food was named.
+        @available(iOS 26.0, *)
+        init(_ decomposition: FoundationDishDecomposition, resolved: ResolvedMeal?, wording: Wording) {
+            if let resolved {
+                self = .meal(resolved)
+            } else {
+                self = wording == .namedFoods && decomposition.components.isEmpty ? .noFoodNamed : .nothing
+            }
+        }
+    }
+
+    /// The decomposition instructions for `wording` — then, outside English, the line saying the description may
     /// be in the app's language: ingredient names, preparations, meal types and confidence words
     /// stay English, because `MealDecompositionResolver` binds each ingredient against the English
     /// catalog and reads the rest as frozen tokens (this is how a Spanish dish reaches the English
     /// catalog before regional food data exists); the dish name, which the person reads, is written
     /// in their language.
-    nonisolated static func instructions(for payload: MealDecompositionPayload) -> String {
+    nonisolated static func instructions(for payload: MealDecompositionPayload, wording: Wording) -> String {
         AIPromptLanguage.joined(
             """
             You are a nutrition assistant. Break a meal description into the foods that were actually eaten.
@@ -38,10 +81,7 @@ enum FoundationDishDecompositionModel {
             Include implied staples: rice in a bowl, bread in a sandwich, tortilla in a taco, beans in a burrito.
             Honor explicit counts, including spelled-out numbers: "two eggs" ≈ 2 × 50 g = 100 g; \
             "6 pieces nigiri" ≈ 6 × 35 g across fish and rice.
-            Keep to 2–6 primary ingredients. Skip sauces, condiments, and garnishes unless they add meaningful \
-            macros (e.g. cheese, cooking oil).
-            Do NOT invent specific ingredients for a vague description. If the dish is generic ("a healthy bowl", \
-            "lunch", "leftovers"), return few low-confidence components or none rather than guessing a detailed recipe.
+            \(whichFoods(wording))
             For each component set confidence (high/medium/low) and whether the person explicitly stated it. \
             Set overallConfidence for how well the whole breakdown matches what was eaten.
             """,
@@ -52,37 +92,58 @@ enum FoundationDishDecompositionModel {
         )
     }
 
+    /// The lines the two wordings differ in: which foods to return, and what a vague text gives.
+    private nonisolated static func whichFoods(_ wording: Wording) -> String {
+        switch wording {
+        case .mainFoods:
+            """
+            Keep to 2–6 primary ingredients. Skip sauces, condiments, and garnishes unless they add meaningful \
+            macros (e.g. cheese, cooking oil).
+            Do NOT invent specific ingredients for a vague description. If the dish is generic ("a healthy bowl", \
+            "lunch", "leftovers"), return few low-confidence components or none rather than guessing a detailed recipe.
+            """
+        case .namedFoods:
+            """
+            Include every food and drink the person named, however small. Keep to 8 components. \
+            Do not add a sauce, condiment or garnish they did not name.
+            Do NOT invent foods for a vague description. If the text names no food or dish, \
+            return an empty components list.
+            """
+        }
+    }
+
     /// Decomposes `payload.mealDescription` into primary components using on-device Foundation Models,
     /// resolves each component against the food catalog `index`, and returns a fully scaled `Meal`
     /// together with a confidence in how well it matches what was eaten.
-    /// Returns `nil` when the model is unavailable, the result fails plausibility checks, or
-    /// no components can be resolved to catalog entries.
+    /// Returns ``Answer/nothing`` when the model is unavailable, the result fails plausibility checks, or
+    /// no components can be resolved to catalog entries, and ``Answer/noFoodNamed`` when the text named none.
     /// Meal dish decomposition (`standard` tier, user-invoked — part of the quick-log resolve the user
     /// initiated). Routes through `gate` at the model-dispatch point: capability cap + sleepy/resting
-    /// budget + one-call charge. `nil` (resting / incapable / off) falls through to the cascade's
+    /// budget + one-call charge. ``Answer/nothing`` (resting / incapable / off) falls through to the cascade's
     /// deterministic tiers, exactly as the old availability guard did.
-    static func decompose(_ payload: MealDecompositionPayload, catalog: FoodCatalog, gate: FernletAIGate) async throws -> ResolvedMeal? {
+    static func decompose(_ payload: MealDecompositionPayload, catalog: FoodCatalog, gate: FernletAIGate) async throws -> Answer {
         // The longest answer the model may write (food search review 2026-11-29, F6): eight components
         // are about 350 tokens. A generation that ran on to the end of the context window held Save
         // for 70 s; past this the call throws and the cascade continues.
         let maximumResponseTokens = 600
         #if canImport(FoundationModels)
         if #available(iOS 26.0, *) {
-            guard let destination = gate.dispatch(tier: .standard, userInvoked: true) else { return nil }
+            guard let destination = gate.dispatch(tier: .standard, userInvoked: true) else { return .nothing }
             let auditKind = payload.payloadKind
             let auditFields = payload.includedFieldNames
-            let instructions = Self.instructions(for: payload)
+            let wording = Wording.current
+            let instructions = Self.instructions(for: payload, wording: wording)
             let prompt = """
             Dish: \(payload.mealDescription)
             Preferred meal type: \(payload.fallbackMealType?.rawValue ?? "Auto")
             """
             let session = LanguageModelSession(instructions: instructions)
             do {
-                let response = try await session.respond(
-                    to: prompt, generating: FoundationDishDecomposition.self,
+                let decomposition = try await answer(
+                    to: prompt, in: session, wording: wording,
                     options: GenerationOptions(maximumResponseTokens: maximumResponseTokens)
                 )
-                let resolved = MealDecompositionResolver.resolve(from: response.content, payload: payload, catalog: catalog)
+                let resolved = MealDecompositionResolver.resolve(from: decomposition, payload: payload, catalog: catalog)
                 await AIAuditLog.shared.record(
                     payloadKind: auditKind,
                     destination: destination,
@@ -90,7 +151,7 @@ enum FoundationDishDecompositionModel {
                     includedFields: auditFields,
                     outcome: resolved == nil ? .fellBack : .succeeded
                 )
-                return resolved
+                return Answer(decomposition, resolved: resolved, wording: wording)
             } catch {
                 await AIAuditLog.shared.record(
                     payloadKind: auditKind,
@@ -103,8 +164,23 @@ enum FoundationDishDecompositionModel {
             }
         }
         #endif
-        return nil
+        return .nothing
     }
+
+    #if canImport(FoundationModels)
+    /// The session's answer in the schema `wording` was measured with.
+    @available(iOS 26.0, *)
+    private static func answer(
+        to prompt: String, in session: LanguageModelSession, wording: Wording, options: GenerationOptions
+    ) async throws -> FoundationDishDecomposition {
+        switch wording {
+        case .mainFoods:
+            try await session.respond(to: prompt, generating: FoundationDishDecomposition.self, options: options).content
+        case .namedFoods:
+            try await session.respond(to: prompt, generating: FoundationDishDecomposition27.self, options: options).content.decomposition
+        }
+    }
+    #endif
 }
 
 // MARK: - @Generable schema
@@ -126,6 +202,28 @@ struct FoundationDishDecomposition {
     var components: [FoundationDishComponent]
     @Guide(description: "Overall confidence the breakdown matches what was eaten: high, medium, or low")
     var overallConfidence: String
+}
+
+/// ``FoundationDishDecomposition`` as the iOS 27 wording asks for it
+/// (``FoundationDishDecompositionModel/Wording/namedFoods``): the same fields, with a components guide that
+/// does not ask for "the 2 to 6 primary" ones. Read at once into the shared type (``decomposition``).
+@available(iOS 26.0, *)
+@Generable
+struct FoundationDishDecomposition27 {
+    @Guide(description: "Short dish name, e.g. 'Salmon nigiri'")
+    var name: String
+    @Guide(description: "Meal type if clear from context, else 'Auto'")
+    var mealType: String
+    @Guide(description: "Each food or drink, up to 8", .maximumCount(8))
+    var components: [FoundationDishComponent]
+    @Guide(description: "Overall confidence the breakdown matches what was eaten: high, medium, or low")
+    var overallConfidence: String
+
+    /// The same answer as the type the resolver reads.
+    var decomposition: FoundationDishDecomposition {
+        FoundationDishDecomposition(
+            name: name, mealType: mealType, components: components, overallConfidence: overallConfidence)
+    }
 }
 
 /// One model-emitted ingredient in a ``FoundationDishDecomposition``: a simple ingredient name, its
@@ -220,7 +318,7 @@ enum MealDecompositionResolver {
         return ResolvedMeal(meal: meal, confidence: confidence, suggestedRecipe: suggestedRecipe)
     }
 
-    /// R3: the prompt asks for 2–6 components; this is the cap the resolver actually enforces on the
+    /// R3: the prompt asks for at most 6 or 8 components (``FoundationDishDecompositionModel/Wording``); this is the cap the resolver actually enforces on the
     /// model-emitted array, since each extra component costs a catalog search and a resolved row.
     private static let maxModelComponents = 8
 

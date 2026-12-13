@@ -23,16 +23,22 @@ public enum AICapabilityTier: String, Codable, Sendable, CaseIterable {
     case standard
     /// Recipe synthesis, workout program personalization. PCC → BYOK (later); on-device + deterministic today.
     case deep
+    /// Reading a meal photo the person just took or chose (owner, 2026-12-12). On-device ONLY, for
+    /// ever: a picture is never sent to Private Cloud Compute or to any other provider, and no
+    /// setting can change that. A tier of its own rather than `light`, because it is a task the
+    /// person taps for, and so that "which work carries a picture" is answered by one word.
+    case picture
 
     /// Whether a task at this tier may ever route to a destination that leaves the device.
     ///
     /// `light` is `false`: it is the sensitive-adjacent tier (journal, memory) and is pinned
-    /// on-device as a HARD rule, not a default. ``FernletModelRouter`` enforces this at resolution
-    /// time with an assertion — a `light` task can never yield a `leavesDevice` destination — so the
+    /// on-device as a HARD rule, not a default. So is `picture`: the app promises that a meal photo
+    /// never leaves the device to be read. ``FernletModelRouter`` enforces this at resolution
+    /// time with an assertion — neither can ever yield a `leavesDevice` destination — so the
     /// pin survives future edits to the ladder rather than living only in a comment.
     public var allowsOffDeviceEscalation: Bool {
         switch self {
-        case .light: return false
+        case .light, .picture: return false
         case .standard, .deep: return true
         }
     }
@@ -40,13 +46,13 @@ public enum AICapabilityTier: String, Codable, Sendable, CaseIterable {
     /// The escalation ladder for this tier, cheapest/most-local first. The router walks this list and
     /// takes the first rung the device capability (and, later, the user ceiling) makes available.
     ///
-    /// - `light` never leaves the device.
+    /// - `light` and `picture` never leave the device.
     /// - `standard` prefers on-device, then PCC.
     /// - `deep` prefers PCC → BYOK, and falls back to the on-device model (which is why deep still
     ///   runs on-device today, before any cloud rung exists).
     public var escalationLadder: [AIDestination] {
         switch self {
-        case .light:
+        case .light, .picture:
             return [.onDeviceFoundationModels]
         case .standard:
             return [.onDeviceFoundationModels, .privateCloudCompute]

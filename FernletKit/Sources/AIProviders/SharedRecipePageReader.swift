@@ -10,8 +10,9 @@
 //    lines and steps exactly as the page states them, read in code with no model call. Each line is
 //    split into amount, unit and food by the web importer's own line parser, so it binds to a catalog
 //    food just as a pasted line does, and the person can fix every row (owner pick 2).
-// 2. Otherwise the page's visible text, cut to the part around its ingredients heading, through the
-//    pasted-recipe reader (the on-device model when AI is on, else line by line).
+// 2. Otherwise the page's visible text, line by line, cut to the part around its ingredients heading,
+//    through the pasted-recipe reader (the on-device model when AI is on, else line by line), which is told
+//    it is a page's, so its menu, buttons and comments join nothing (2026-12-12).
 //
 // The page's own per-serving nutrition, when it states some, comes back as a ``SharedPageLabel`` to
 // show BESIDE Fernlet's totals; it never replaces them (owner pick 3). A video caption that states
@@ -299,7 +300,7 @@ public enum SharedRecipePageReader {
         var text = window, language = promptLanguage
         if case .translated(let translated) = outcome { (text, language) = (translated.english, .english) }
         guard var draft = await PastedRecipeReader.read(
-            text, aiEnabled: aiEnabled, gate: gate, promptLanguage: language) else { return nil }
+            text, aiEnabled: aiEnabled, gate: gate, promptLanguage: language, isPage: true) else { return nil }
         switch outcome {
         case .translated(let translated): draft = translated.applied(to: draft)
         case .unavailable(let plan, let reason): draft.translation = .unavailable(plan, reason)
@@ -320,7 +321,9 @@ public enum SharedRecipePageReader {
     }
 
     /// Reads a page Fernlet fetched itself (a link shared from an app other than Safari). The JSON-LD
-    /// scan and text cleaning run off the main actor (M10: up to 3 MB of page-controlled markup).
+    /// scan and text cleaning run off the main actor (M10: up to 3 MB of page-controlled markup). The text
+    /// keeps the page's lines, as the text Safari hands over does: on one long line a button read as a part
+    /// of the ingredient behind it.
     public static func read(
         fetchedHTML html: String, sourceURL: URL, aiEnabled: Bool, gate: FernletAIGate,
         promptLanguage: AIPromptLanguage = .english, translation: RecipeTextTranslation? = nil
@@ -328,7 +331,7 @@ public enum SharedRecipePageReader {
         let scripts = await Task.detached(priority: .userInitiated) { JSONLDScraper.scriptContents(from: html) }.value
         if Task.isCancelled { return nil }
         let text = await Task.detached(priority: .userInitiated) {
-            HTMLScraper.cleanedBodyText(from: html, decodingNumericEntities: true, characterLimit: 60_000)
+            HTMLScraper.cleanedBodyText(from: html, decodingNumericEntities: true, characterLimit: 60_000, keepingLines: true)
         }.value ?? ""
         guard var read = await read(
             jsonLD: scripts, pageText: text, sourceURL: sourceURL, aiEnabled: aiEnabled, gate: gate,

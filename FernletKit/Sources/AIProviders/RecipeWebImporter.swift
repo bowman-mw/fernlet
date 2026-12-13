@@ -13,7 +13,7 @@ import FoundationModels
 ///
 /// Produced by ``RecipeWebImporter`` from either JSON-LD structured data (macros from the site's
 /// own nutrition label when present, else USDA estimation against the local catalog) or the
-/// on-device model fallback (always USDA-estimated, `servings == 1`). The `AppServices` module
+/// on-device model fallback (always USDA-estimated, divided by the servings the page states, else 1). The `AppServices` module
 /// bridges it into a `RecipeDefinition` via `RecipeDefinition(importedRecipe:)` — the wall-legal
 /// downward edge that carries imports into the diary. Explicitly `nonisolated`: a plain value type
 /// in a MainActor-default module.
@@ -46,8 +46,8 @@ public nonisolated struct ImportedRecipe: Equatable {
     /// Per-serving micronutrient detail from the site's own nutrition label; empty when macros were
     /// estimated from ingredients.
     public var micronutrients: Micronutrients
-    /// Ordered cooking steps parsed from JSON-LD `recipeInstructions` (F5). `nil` when the source had no
-    /// structured instructions. `summary` stays the short blurb; steps are a separate, ordered list.
+    /// Ordered cooking steps: JSON-LD `recipeInstructions` (F5), or the ones the model read from the page's
+    /// text (2026-12-12). `nil` when the source had none. `summary` stays the short blurb; steps are a separate, ordered list.
     public var steps: [RecipeStep]?
     /// The page's main food-picture URL (JSON-LD `image` first, `og:image`/`twitter:image` meta
     /// fallback — see ``RecipeWebImporter/extractedImageURL(from:sourceURL:)``), or `nil` when the
@@ -228,7 +228,7 @@ public enum RecipeWebImportError: LocalizedError {
     case modelNotReady
     /// The model is ready, but it does not support the language Fernlet is running in.
     case languageNotSupported
-    /// The model's extraction lacked a name or any ingredients.
+    /// The model's extraction lacked a name or any ingredients that stand in the page.
     case incompleteRecipe
     /// The device is capable of on-device extraction, but today's AI budget is spent
     /// (`.resting` / `.sleepy` ambient) — a TRANSIENT state that clears at midnight. Distinct from
@@ -375,7 +375,8 @@ public enum RecipeWebImportError: LocalizedError {
 /// 4. AI fallback — only when no JSON-LD recipe was found AND `aiEnabled` is true: body text is
 ///    cleaned and cut to the 4,000 characters around its ingredients heading
 ///    (``SharedRecipePageReader/recipeWindow(of:limit:heading:)``, `ai-provider-call#1`), the one
-///    model call is bounded by ``AIModelDeadline/pageReading``, dispatch routes through `FernletAIGate` (via
+///    model call is bounded by ``AIModelDeadline/pageReading`` and answers as pasted recipe text does
+///    (name, servings, lines, steps; every line checked against the page, 2026-12-12), dispatch routes through `FernletAIGate` (via
 ///    `resolveRoute`, so a transient budget fallback surfaces as
 ///    ``RecipeWebImportError/aiBudgetExhausted`` while persistent incapability surfaces as the
 ///    reason the person can act on, through ``RecipeWebImportError/forFallback(_:availability:)``),
@@ -445,17 +446,11 @@ public enum RecipeWebImporter {
         // ai-provider-call#1 (owner's pick 2026-12-01): only the part around the ingredients goes to
         // the model, as a shared page's does; 12,000 characters overflowed its context window.
         let cleanedText = SharedRecipePageReader.recipeWindow(of: try await cleanedBodyText(from: html))
-        var read = cleanedText
+        var read = cleanedText, language = AIPromptLanguage.forApp()
         var translated: TranslatedRecipeText?
-        if case .translated(let text) = await translation?.text(cleanedText) ?? .notNeeded { (read, translated) = (text.english, text) }
-        var recipe = try await extractWithFoundationModel(from: read, sourceURL: url, catalog: catalog, userInvoked: userInvoked, gate: gate)
-        if let translated {
-            recipe.name = translated.line(forEnglish: recipe.name)?.display ?? recipe.name
-            recipe.ingredients = recipe.ingredients.map { line in
-                guard let found = translated.line(forEnglish: line) else { return line }
-                return found.isToCheck ? found.original : found.display
-            }
-        }
+        if case .translated(let text) = await translation?.text(cleanedText) ?? .notNeeded { (read, translated, language) = (text.english, text, .english) }
+        let draft = try await extractWithFoundationModel(from: read, sourceURL: url, userInvoked: userInvoked, gate: gate, promptLanguage: language)
+        var recipe = try pageRecipe(from: translated?.applied(to: draft) ?? draft, sourceURL: url, catalog: catalog)
         recipe.imageURL = imageURL
         return recipe
     }
@@ -893,7 +888,9 @@ public enum RecipeWebImporter {
     }
 
     /// Reduces the page to model-ready plain text: body only, nav/footer/script/style stripped, tags
-    /// flattened, entities decoded, whitespace collapsed, capped at 12k characters.
+    /// flattened, entities decoded, whitespace collapsed, capped at 12k characters. The page's lines are kept
+    /// (2026-12-12): on one long line the checks on the model's reading took the page's buttons for
+    /// ingredients and its comments for steps.
     ///
     /// The pass itself is `WebScrapingKit`'s; only the *empty-page* verdict is this importer's, which
     /// is why the shared helper returns `nil` instead of throwing — `.noRecipeFound` carries recipe
@@ -903,7 +900,7 @@ public enum RecipeWebImporter {
     /// and only the `String?` verdict crosses back.
     private static func cleanedBodyText(from html: String) async throws -> String {
         let text = await Task.detached(priority: .userInitiated) {
-            HTMLScraper.cleanedBodyText(from: html, decodingNumericEntities: true)
+            HTMLScraper.cleanedBodyText(from: html, decodingNumericEntities: true, keepingLines: true)
         }.value
         guard let text else {
             throw RecipeWebImportError.noRecipeFound
@@ -912,9 +909,12 @@ public enum RecipeWebImporter {
     }
 
     /// The gated model dispatch: resolves the route (distinguishing transient budget fallbacks from
-    /// persistent incapability), runs guided extraction into ``ExtractedRecipe``, and records the
+    /// persistent incapability), reads the page's text the way pasted recipe text is read
+    /// (``PastedRecipeResponse``, then ``groundedDraft(_:in:languages:)``; 2026-12-12), and records the
     /// outcome in `AIAuditLog` before returning or rethrowing.
-    private static func extractWithFoundationModel(from text: String, sourceURL: URL, catalog: FoodCatalog, userInvoked: Bool, gate: FernletAIGate) async throws -> ImportedRecipe {
+    private static func extractWithFoundationModel(
+        from text: String, sourceURL: URL, userInvoked: Bool, gate: FernletAIGate, promptLanguage: AIPromptLanguage
+    ) async throws -> PastedRecipeDraft {
         #if canImport(FoundationModels)
         if #available(iOS 26.0, macOS 26.0, visionOS 26.0, *) {
             let destination: AIDestination
@@ -927,26 +927,17 @@ public enum RecipeWebImporter {
 
             let payload = RecipeExtractionPayload(
                 sourceHost: sourceURL.host() ?? "unknown",
-                cleanedTextCharCount: text.count
+                cleanedTextCharCount: text.count,
+                promptLanguage: promptLanguage
             )
             let auditKind = payload.payloadKind
             let auditFields = payload.includedFieldNames
-
-            let instructions = """
-            Extract one cooking recipe from cleaned webpage text.
-            Use the recipe title as the name. Put each ingredient line in ingredients.
-            Summarize the cooking method in 1-2 sentences. Do not invent missing details.
-            """
-            let prompt = """
-            Cleaned webpage text:
-            \(text)
-            """
-            let session = LanguageModelSession(instructions: instructions)
+            let session = LanguageModelSession(instructions: pageInstructions(for: promptLanguage))
             do {
                 let response = try await AIModelDeadline.run(AIModelDeadline.pageReading) {
-                    try await session.respond(to: prompt, generating: ExtractedRecipe.self)
+                    try await session.respond(to: "Web page text:\n\(text)", generating: PastedRecipeResponse.self)
                 }
-                let recipe = try response.content.importedRecipe(sourceURL: sourceURL, catalog: catalog)
+                let draft = try groundedDraft(response.content.draft(languages: .current), in: text)
                 await AIAuditLog.shared.record(
                     payloadKind: auditKind,
                     destination: destination,
@@ -954,7 +945,7 @@ public enum RecipeWebImporter {
                     includedFields: auditFields,
                     outcome: .succeeded
                 )
-                return recipe
+                return draft
             } catch {
                 await AIAuditLog.shared.record(
                     payloadKind: auditKind,
@@ -1805,7 +1796,7 @@ public enum RecipeWebImporter {
 
     // MARK: - Shared text helpers
 
-    private static func briefSummary(from text: String, maxLength: Int = 280) -> String {
+    nonisolated static func briefSummary(from text: String, maxLength: Int = 280) -> String {
         guard text.count > maxLength else { return text }
         let prefix = String(text.prefix(maxLength))
         for sep in [". ", "! ", "? "] {
@@ -1984,55 +1975,3 @@ public enum RecipeWebImporter {
         HTMLScraper.htmlDecoded(text, decodingNumericEntities: true)
     }
 }
-
-#if canImport(FoundationModels)
-/// The `@Generable` response schema for AI recipe extraction: a name, raw ingredient lines, and a
-/// short method summary — no numbers, per the prompt's instructions.
-///
-/// ``importedRecipe(sourceURL:catalog:)`` validates and converts the raw response; the model never
-/// supplies macros, so nutrition is always USDA-estimated in code at one serving.
-@available(iOS 26.0, macOS 26.0, visionOS 26.0, *)
-@Generable
-struct ExtractedRecipe {
-    var name: String
-    var ingredients: [String]
-    var summary: String
-
-    /// Trims and validates the response — a blank name or zero ingredients throws
-    /// ``RecipeWebImportError/incompleteRecipe`` — then builds the ``ImportedRecipe`` with
-    /// USDA-estimated macros at `servings: 1`.
-    func importedRecipe(sourceURL: URL, catalog: FoodCatalog) throws -> ImportedRecipe {
-        let trimmedName = String(name.trimmingCharacters(in: .whitespacesAndNewlines)
-            .prefix(RecipeWebImporter.maxImportedNameCharacters))
-        // Same R3 cap as the JSON-LD path: the model's ingredient list is derived from page content.
-        let trimmedIngredients = ingredients
-            .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
-            .filter { !$0.isEmpty }
-            .prefix(RecipeWebImporter.maxImportedIngredients)
-            .map { String($0.prefix(RecipeWebImporter.maxImportedIngredientLineCharacters)) }
-        let trimmedSummary = summary.trimmingCharacters(in: .whitespacesAndNewlines)
-
-        guard trimmedName.isEmpty == false, trimmedIngredients.isEmpty == false else {
-            throw RecipeWebImportError.incompleteRecipe
-        }
-
-        guard let estimate = RecipeWebImporter.ingredientEstimate(
-            trimmedIngredients, servings: 1, catalog: catalog
-        ) else { throw RecipeWebImportError.incompleteRecipe }
-
-        return ImportedRecipe(
-            sourceURL: sourceURL,
-            name: trimmedName,
-            ingredients: trimmedIngredients,
-            summary: trimmedSummary.isEmpty ? "Imported with on-device extraction." : trimmedSummary,
-            servings: 1,
-            protein: estimate.protein,
-            carbs: estimate.carbs,
-            fat: estimate.fat,
-            alcohol: estimate.alcohol,
-            uncountedIngredientCount: estimate.uncountedLines,
-            estimatedIngredientCount: estimate.estimatedLines
-        )
-    }
-}
-#endif

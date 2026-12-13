@@ -60,6 +60,12 @@ would have to hold the entry, and the retry queue rides the synced blob. The app
 already stored the entry's emotion-only memory before it asks, so every `nil` here leaves exactly
 that.
 
+``FoundationMealPhotoReader`` is the one stage that takes a picture (iOS 27 and later; owner, 2026-12-12).
+The app hands it one upright `CGImage` and a `MealPhotoPayload`; it opens no photo store and runs only at
+the `picture` tier, on `SystemLanguageModel.default`. It names foods and guesses grams; the app binds them
+to the catalog and limits them. "No food" is an answer, and every other failure sends the caller to Vision.
+`MealPhotoPrivacyTests` keeps it the only file that makes a model attachment.
+
 ``RecipeWebImporter`` is the one place the module touches the network: an SSRF-guarded, bounded
 HTTPS fetch of a user-supplied recipe page, preferring the page's own JSON-LD structured data (no
 model call at all) and falling back to gated on-device extraction. Its error enum encodes the
@@ -77,7 +83,11 @@ already had), not 12,000; a page that still overflows the model's context says s
 (``RecipeWebImportError/pageTooLong``: paste the recipe's text instead), and a call past its time limit
 is ``RecipeWebImportError/timedOut`` (``RecipeWebImportError/forModelError(_:)``, which reads the
 system's error through `AIModelFailure`, so iOS 26's and iOS 27's error types give the same
-sentence). The deferred-link
+sentence). The model reads the page as it reads pasted text (2026-12-12): the same schema, with instructions
+of the page's own (menus, comments and other recipes are skipped), and the answer goes through the same
+checks, so a line not on the page is dropped, one the model left out comes back, the servings count only
+when the page states them, and the steps are the page's. Until then such an import was always one serving
+with no steps, its whole nutrition a portion's. The deferred-link
 queue also waits, without spending one of a link's tries, on a model still getting ready and on Apple
 Intelligence turned off (`shared-recipe-queue#0`). It also owns the app's only
 recipe-image HTTP path (owner decision 2026-08-09, reversing the 2026-07-16 "no external image
@@ -148,9 +158,21 @@ their helpers are extracted.
 - ``FoundationFoodSelectionModel``
 - ``FoodSelectionAvailability``
 
+### Meal photos
+
+- ``FoundationMealPhotoReader``
+- ``MealPhotoReading``
+- ``MealPhotoAnswer``
+- ``MealPhotoFood``
+
 ### Ingredient substitution
 
+The ingredient goes to the model in a cook's words: ``PlainFoodName`` turns a catalog name round ("Egg,
+whole, raw" is "egg"), because the older on-device model refuses the catalog's. A proposal that is the
+replaced food itself is dropped, and the answer is capped in length (2026-12-12).
+
 - ``FoundationIngredientSubstitutionModel``
+- ``PlainFoodName``
 
 ### Workout adjustment
 
@@ -177,8 +199,11 @@ Recipe text a person pastes, and a page, caption or photo shared to Fernlet from
 (owner picks 2026-11-30), both open the manual recipe editor pre-filled and unsaved.
 ``PastedRecipeReader`` reads text (the on-device model, else line by line) and binds each line to a
 catalog food in code. ``SharedRecipePageReader`` turns a shared page into the same draft: the page's
-own schema.org recipe data when it has some (no model call), else its visible text cut to the part
-around its ingredients. A page's or caption's own nutrition comes back as a ``SharedPageLabel`` to
+own schema.org recipe data when it has some (no model call), else its visible text, its line breaks kept
+(2026-12-12), cut to the part around its ingredients. Such a text is read as a page and not as a paste: the
+model gets the link import's instructions for a page, and what either reader takes from the menu, the
+comments or a list of other recipes is left out by where it stands (`RecipePageRows`). With AI off, a page with no
+ingredients heading must state a weight or a volume to be a recipe. Pasted text is read as before. A page's or caption's own nutrition comes back as a ``SharedPageLabel`` to
 show beside the totals Fernlet works out; it never replaces them. A page shared from Safari is read
 from what Safari already loaded, so no request is made; ``SharedRecipePageReader/fetchPage(_:)`` is
 the guarded fetch for a bare link from another app.

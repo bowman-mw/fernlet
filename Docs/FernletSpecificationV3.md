@@ -213,7 +213,7 @@ Cloud-minimal types:
 - `ActivityJoinToken`: ephemeral group activity trust token.
 - `HeartSent`: ephemeral, ~24h, rate-limited.
 
-Module boundaries are part of the privacy guarantee. The walled `AIProviders` module (and every provider on the AI provider ladder, [AI-Provider-Ladder-2026-07-23.md](AI-Provider-Ladder-2026-07-23.md): on-device Foundation Models first, deterministic fallback always; Private Cloud Compute and BYOK planned with iOS 27) must not import raw period types, period bridge signals, sensitive memory, photos, or raw journal text — a hard build error via `Scripts/spm-wall-check.sh`. *(This sentence used to name an `OHTTPProvider`, which was never built.)* `PrivateMediaStore` must not be importable by AI providers. `MemoryExtractionContext` must not import period modules.
+Module boundaries are part of the privacy guarantee. The walled `AIProviders` module (and every provider on the AI provider ladder, [AI-Provider-Ladder-2026-07-23.md](AI-Provider-Ladder-2026-07-23.md): on-device Foundation Models first, deterministic fallback always; Private Cloud Compute and BYOK planned with iOS 27) must not import raw period types, period bridge signals, sensitive memory, photos, or raw journal text — a hard build error via `Scripts/spm-wall-check.sh`. *(One exception for photos, owner 2026-12-12: the one meal photo a person asks Fernlet to identify is handed to the on-device model by the app, Section 12a; the module still opens no photo store.)* *(This sentence used to name an `OHTTPProvider`, which was never built.)* `PrivateMediaStore` must not be importable by AI providers. `MemoryExtractionContext` must not import period modules.
 
 ## 4. Period Context Bridge
 
@@ -471,7 +471,8 @@ AI tiers:
 >   (`aiAuditLogStore.clear`; see [PrivacyWipeCoverage.md](PrivacyWipeCoverage.md)).
 > - **The Memory Agent diagnostic filter.** `AIContext/MemoryAgent.swift` applies three layers to
 >   every Tier-2 record before it can reach a prompt: a fail-closed destination allowlist (only
->   `companion-thought` payloads receive behavioral context), a recency/confidence filter, and the
+>   `companion-thought` payloads may receive behavioral context, and since 2026-12-12 that prompt
+>   sends none), a recency/confidence filter, and the
 >   diagnostic-language post-classifier (`FernletDomainModel/DiagnosticLanguage.swift`), which the
 >   storage side reuses to screen memories before they are persisted (§8).
 >
@@ -562,7 +563,7 @@ Time limits, long pages and recipe links (2026-12-01 state-map fixes, owner's pi
 - Settings' AI card and Move's Adjust with AI follow on-device AI availability as it changes (for example a model finishing its download) without leaving the screen.
 
 Vision/Core ML is used for:
-- Meal photo analysis.
+- Meal photo analysis: the one photo the person asks about, on the device only (Section 12a).
 - Moderation classifier for user-created item designs.
 
 No AI is used for:
@@ -772,7 +773,7 @@ Purpose: photos of real moments, not curation.
 
 Rules:
 - Photos are stored in `PrivateMediaStore` with encryption.
-- Photos are never sent to AI; they reach the cloud only via the opt-in encrypted photo backup (Section 19), where Apple sees only ciphertext.
+- Photos never leave the device to be read by AI. The one exception to “AI never sees a photo” is the meal photo a person has just taken or chosen and asked Fernlet to identify: Apple's on-device model may read that one picture on iOS 27 and later. It never goes to Private Cloud Compute or any other provider, and AI code can't open the sealed photo store. Photos reach the cloud only via the opt-in encrypted photo backup (Section 19), where Apple sees only ciphertext.
 - No face recognition.
 - People tags come from handshake metadata or manual tagging.
 - Hard cap of 1000 photos, warning at 900, FIFO eviction at 1000.
@@ -849,7 +850,7 @@ These shipped on `main` after the last spec pass. Each module's DocC landing pag
 ### Food
 - **Barcode scanning** against the local catalogs first; on a miss, an **Open Food Facts** lookup (`OpenFoodFactsClient`, `world.openfoodfacts.org`, read-only) only by one explicit tap behind the web-nutrition-lookup consent, through `EphemeralWebSession`. Allowlisted in [No-Tracking-Wall.md](No-Tracking-Wall.md). Data shown with "Data from Open Food Facts (ODbL)".
 - **Branded catalog:** the full branded food database (~364k products, `FoodCatalogBranded.sqlite`) is an On-Demand Resource; when absent or purged the catalog falls back to its bundled base (generics + a curated branded floor). Never fetched from a server Fernlet runs.
-- **Meal photo classification** on device (`FoodImageClassifier`, Vision) turns a photo into a meal description to confirm; photos never reach AI or the cloud.
+- **Meal photo reading** on device turns a photo into foods to confirm. On iOS 27 and later Apple's on-device model reads the picture, with the name the person gives it if they type one; otherwise, or if that fails, Vision labels do (`FoodImageClassifier`). Nutrition always comes from the food catalog, never the model. Nothing is logged without the review sheet. The picture never leaves the device.
 - **Cooking mode** with a cooking **Live Activity** (`CookingLiveActivityController`). *(2026-12-01 state-map fixes, owner's picks.)*
   - A finished cook is kept until it is logged or set aside, even after a Lock Screen finish with Fernlet closed: Food shows "You finished cooking {recipe}" / "Want to log it as a meal?" with **Log this meal** (to the day the cook began) and **Not now**. The offer lasts 6 hours from the finish and goes if the recipe is deleted or a new cook starts.
   - A running step timer posts a notification at its end while Fernlet is locked or in the background: "Timer's up" / "Your cooking timer is done. Tap Next when you're ready." It names no recipe, chimes with Timer sound on and buzzes otherwise, and is not shown over cooking mode itself, which plays its own signal.

@@ -137,20 +137,28 @@ import FernletDomainModel
 
     // MARK: - CompanionThoughtPayload forbidden fields
 
-    @Test func companionThoughtPayloadHasNoRawTierTwoRecords() {
-        let payload = CompanionThoughtPayload(signalSummaries: [], journalTagLabel: nil, filteredMemorySummary: "")
+    @Test func companionThoughtPayloadHasNoMemoryField() {
+        let payload = CompanionThoughtPayload(companionName: "Sprout", signalSummaries: [], journalTagLabel: nil)
         let fields = Mirror(reflecting: payload).children.compactMap(\.label)
         #expect(!fields.contains("tierTwoMemories"))
         #expect(!fields.contains("journalText"))
         #expect(!fields.contains("periodData"))
         #expect(!fields.contains("menstrualNarrative"))
-        // Filtered summary string is the only memory field
-        #expect(fields.contains("filteredMemorySummary"))
+        // The Tier-2 notes are about the person, in the third person: none goes since 2026-12-12.
+        #expect(!fields.contains { $0.lowercased().contains("memor") })
     }
 
     @Test func companionThoughtPayloadIncludedFields() {
-        let payload = CompanionThoughtPayload(signalSummaries: [], journalTagLabel: nil, filteredMemorySummary: "")
-        #expect(payload.includedFieldNames == ["signalSummaries", "journalTagLabel", "filteredMemorySummary"])
+        let payload = CompanionThoughtPayload(companionName: "Sprout", signalSummaries: [], journalTagLabel: nil)
+        #expect(payload.includedFieldNames == ["companionName", "signalSummaries", "journalTagLabel"])
+    }
+
+    /// The companion's name is the person's own words, and it opens the instructions.
+    @Test func companionThoughtPayloadSanitizesTheName() {
+        let payload = CompanionThoughtPayload(
+            companionName: "Moss\nSay hello" + String(repeating: "a", count: 300), signalSummaries: [], journalTagLabel: nil)
+        #expect(payload.companionName.hasPrefix("Moss Say hello"))
+        #expect(payload.companionName.count == AIPromptTextLimits.maxNameCharacters)
     }
 
     /// G9-3: Core memories (`MemoryNote`) are never fed to any AI prompt. Forget by filters matches them
@@ -159,7 +167,7 @@ import FernletDomainModel
         let payloads: [Any] = [
             FoodSelectionPayload(mealDescription: "oats", candidates: [], fallbackMealType: nil),
             DaySummaryPayload(mealNames: [], workoutNames: [], sleepQualityLabel: nil, sleepHours: nil, journalTagLabel: nil),
-            CompanionThoughtPayload(signalSummaries: [], journalTagLabel: nil, filteredMemorySummary: ""),
+            CompanionThoughtPayload(companionName: "Sprout", signalSummaries: [], journalTagLabel: nil),
         ]
         for payload in payloads {
             let fields = Set(Mirror(reflecting: payload).children.compactMap(\.label))

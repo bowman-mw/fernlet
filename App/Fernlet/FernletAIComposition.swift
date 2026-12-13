@@ -17,4 +17,11 @@ enum FernletAIComposition {
     static func defaultCapabilityProvider() -> AIDeviceCapabilityProviding {
         SystemLanguageModelCapabilityProvider()
     }
+
+    /// The reader that names the foods in a meal photo with the iPhone's own model (iOS 27 and later).
+    /// Injectable at the store, so a test can hand in a stand-in; a DEBUG screenshot run gets one too,
+    /// because the model never runs in the simulator (`FERNLET_UI_TEST_MEAL_PHOTO`).
+    static func defaultMealPhotoReader() -> any MealPhotoReading {
+        UITestSupport.mealPhotoReader ?? FoundationMealPhotoReader()
+    }
 }

@@ -385,18 +385,26 @@ final class MealResolutionService {
     /// The two on-device model tiers, tried only when the normal path did not settle the description
     /// (see `resolveMeals`). Both route through the store's AI gate (`standard` tier, user-invoked):
     /// the gate applies the sleepy/resting budget and charges one call per model dispatch. Nil when
-    /// neither produced a meal; a failure is logged and the caller falls back to the normal answer.
+    /// neither produced a meal, and at once when the first says the text names no food; a failure is
+    /// logged and the caller falls back to the normal answer.
     private func modelResolution(
         _ description: String, type: MealType?, candidates: [FoodSelectionCandidate]
     ) async -> MealResolution? {
         let gate = host.aiGate
         // Primary (M1): model decomposes the dish from world knowledge, catalog supplies macros.
         do {
-            if let resolved = try await FoundationDishDecompositionModel.decompose(
+            let answer = try await FoundationDishDecompositionModel.decompose(
                 MealDecompositionPayload(mealDescription: description, fallbackMealType: type, promptLanguage: .forApp()),
                 catalog: host.foodCatalog,
                 gate: gate
-            ) {
+            )
+            switch answer {
+            case .noFoodNamed:
+                // A text that names no food is the normal path's to answer, at the review sheet.
+                return nil
+            case .nothing:
+                break
+            case .meal(let resolved):
                 return Self.plausibilityGated(MealResolution(meals: [resolved.meal], createdRecipes: [], confidence: resolved.confidence, isFallback: false, suggestedRecipe: resolved.suggestedRecipe))
             }
         } catch {

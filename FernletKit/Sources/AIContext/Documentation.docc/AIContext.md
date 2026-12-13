@@ -46,6 +46,11 @@ because Tier-2 text reaches a prompt only through ``MemoryAgent`` into `light` w
 written without its city. `TODO(P2-B)`: Phase 2's Private Cloud Compute and BYOK destinations must
 honour this rule — memory that may leave the device must not carry a city.
 
+A meal photo has a tier of its own, ``AICapabilityTier/picture`` (owner, 2026-12-12): the one photo a
+person asks Fernlet to identify may be read by the on-device model, and by nothing else. Its ladder has
+one rung, so a server rung added later can't reach it, and the router fails closed on it as on `light`.
+``MealPhotoPayload`` carries the typed name beside the picture; the picture is never a payload field.
+
 Three hard privacy invariants are enforced in code, not convention. First, the `light` tier
 (journal- and memory-adjacent work) can never resolve to a destination whose `leavesDevice` is true
 — ``FernletModelRouter`` asserts this at resolution time and fails closed in release builds. That
@@ -87,7 +92,8 @@ that translating them breaks behavior silently. The `payloadKind` values
 (`"companion-thought"`, `"food-selection"`, …) are the audit trail's key AND the input to
 ``MemoryAgent``'s allowlist, which is a fail-closed gate: a kind that is not in
 ``MemoryAgent/allowedPayloadKinds`` gets `""` back from `filteredContext` — no throw, no log, just a
-companion thought permanently stripped of the user's behavioral memory. `TierTwoMemoryRecord`'s
+prompt without the behavioral memory it asked for. No prompt asks today: ``CompanionThoughtPayload`` has
+carried the companion's name, signals and a mood word only since 2026-12-12. `TierTwoMemoryRecord`'s
 `confidence` (`"low"`/`"medium"`/`"high"`) is compared the same way. Prompt vocabulary is the third
 case: strings that reach a model must stay in one stable language, or the model's grounding shifts
 per device locale with nothing to catch it. Where a human-readable name is genuinely needed, add a
@@ -123,6 +129,7 @@ and so routes every call site to its deterministic path.
 - ``WebPageNutritionExtractionPayload``
 - ``RecipeExtractionPayload``
 - ``JournalSummaryPayload``
+- ``MealPhotoPayload``
 
 ### Prompt language
 
