@@ -130,7 +130,8 @@ public nonisolated struct HouseholdFoodListing: Equatable, Sendable {
 }
 
 extension HouseholdFoodDesk {
-    /// Lists what the screens read. `names` are the members' as the household page shows them; `wait` is why this person's
+    /// Lists what the screens read. One the person deleted here, or took out where their own foods do not hold it, is gone at
+    /// once, though its row may wait to go. `names` are the members' as the household page shows them; `wait` is why this person's
     /// things wait now, if they do. Everything already here stays to read, scan and log whatever `wait` says.
     public func listing(names: [HouseholdMemberID: String], wait: HouseholdRecipeWait? = nil) -> HouseholdFoodListing {
         var out = HouseholdFoodListing()
@@ -145,7 +146,7 @@ extension HouseholdFoodDesk {
         }
         let shared = Set(reader.watched.map(\.bookID)), versions = Dictionary(grouping: shelf.foods.values.filter { $0.body.original != nil }) { $0.body.original }
         // R2: bounded by the rows one phone holds, and by the person's own foods.
-        let theirs = shelf.foods.values.filter { !$0.isMine || reader.own[$0.bookID] == nil }.map { entry($0, reader: reader, names: names) }
+        let theirs = shelf.foods.values.filter { !$0.isMine || (reader.own[$0.bookID] == nil && reader.isIn($0.key.item)) }.map { entry($0, reader: reader, names: names) }
         let own = reader.own.values.filter { shared.contains($0.id) || Self.isListed($0) }.map { entry(ofOwn: $0.id, food: $0, reader: reader, names: names) }
         out.entries = (theirs + own).map { entry in
             var entry = entry

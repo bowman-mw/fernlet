@@ -41,7 +41,9 @@ public nonisolated struct HouseholdFoodIndex: Equatable, Sendable {
         let held = Set(reader.watched.filter { reader.own[$0.bookID] != nil }.map(\.item))
         // One id means one person's food. Anybody can write a row under an id that is somebody else's, or this person's.
         let entries = shelf.foods.values.filter { shared in
-            shelf.answers(shared) && reader.own[shared.foodID] == nil && !(shared.isMine && held.contains(shared.key.item))
+            shelf.answers(shared) && reader.own[shared.foodID] == nil
+                // Of the person's own, only one their foods do not hold, and not one they deleted a moment ago.
+                && !(shared.isMine && (held.contains(shared.key.item) || !reader.isIn(shared.key.item)))
         }.map { Entry(food: $0.shown, shared: $0) }
         foods = entries.sorted { $0.precedes($1) }.map(\.food)
         ownAsShown = reader.watched.compactMap { reader.shown(ofBook: $0.bookID) }.filter { $0.pick == .household }.map(\.food)

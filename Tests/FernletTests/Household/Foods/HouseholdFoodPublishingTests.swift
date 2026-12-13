@@ -130,6 +130,22 @@ import Testing
         #expect(await pantry.house.phone("rae").session.replica.ownRow(.food, item: HouseholdItemID(uuid: soon)) == nil)
     }
 
+    /// Offline the row still stands on the shelf; on the device it was deleted on it is gone at once, also from a scan.
+    @Test func aDeletedFoodIsGoneHereBeforeItsRowIs() async throws {
+        let (pantry, id) = try await withCereal()
+        pantry.desk("rae").cameToFront()
+        await pantry.delete("rae", id)
+        #expect(pantry.row(id, "rae") != nil, "nothing has gone up")
+        #expect(await pantry.listing("rae").entries.isEmpty)
+        #expect(pantry.desk("rae").index.foods.isEmpty)
+        // One only lost from her foods, with no act of hers, still shows and scans.
+        let other = await pantry.make("rae", PantryFixtures.scanned("Milk", barcode: "96385074"))
+        await pantry.refresh()
+        pantry.book("rae").ownFoods = []
+        #expect(await pantry.listing("rae").entries.map(\.food.id) == [other])
+        #expect(pantry.desk("rae").index.foods.map(\.id) == [other])
+    }
+
     // MARK: - Two devices at once
 
     /// Changed on both devices before they meet: the later one, whichever goes up first; the other joins what it was before, and

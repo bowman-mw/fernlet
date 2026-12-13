@@ -228,6 +228,17 @@ import Testing
         #expect(merged.recipe.name == "Mine")
     }
 
+    /// A food that comes along with what the original changed is a marked copy, as one picked from the household is.
+    @Test func aFoodTheOriginalBroughtIsACopyOnlyTheRecipeAskedFor() throws {
+        let mine = KitchenFixtures.food("Flour"), theirs = KitchenFixtures.food("Their cereal", barcode: "0012345678905")
+        let held = HouseholdRecipeContent(recipe: KitchenFixtures.recipe("Mine", [mine]), foods: [mine])
+        let merged = HouseholdRecipeContent(recipe: KitchenFixtures.recipe("Mine", [mine, theirs]), foods: [mine, theirs])
+        let brought = HouseholdRecipeCopies.bringingNew(merged, held: held)
+        let food = try #require(brought.foods.first)
+        #expect(brought.foods.count == 1 && food.id != theirs.id && food.householdCopyOriginal == theirs.id)
+        #expect(brought.recipe.ingredients.map(\.foodItemId) == [mine.id, food.id])
+    }
+
     /// A web recipe's lines are read into amounts by the app, for the editor and for the comparison.
     @Test func aWebRecipesVersionOpensWithItsLinesAsAmounts() async throws {
         let kitchen = try await SimKitchen.make()
@@ -307,6 +318,10 @@ import Testing
         #expect(copies.copies.map(\.recipe.name).sorted() == ["Pasta", "Sauce"])
         #expect(copies.returned.map(\.recipe.id) == [bread.id], "her own one comes back as itself")
         #expect(Set(copies.tags.values) == [key.author])
+        // Their foods are the recipes', not products she saved; her own are hers.
+        let theirs = copies.copies.flatMap(\.foods), hers = copies.returned.flatMap(\.foods)
+        #expect(!theirs.isEmpty && theirs.filter(\.isHouseholdCopy).count == theirs.count)
+        #expect(hers.filter(\.isHouseholdCopy).isEmpty)
         for copy in copies.copies + copies.returned { kitchen.book("rae").add(copy) }
         kitchen.desk("rae").leavingCopiesWereMade()
         let pasta = try #require(kitchen.book("rae").recipes.first { $0.name == "Pasta" })
