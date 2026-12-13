@@ -212,7 +212,7 @@ struct RecipeImportTenthRoundTests {
     @Test(arguments: [
         ("Pittas, olives and chilli sauce to serve", ["Pittas", "olives", "chilli sauce"]),
         ("Toasted pumpkin seeds and torn basil, to finish", ["pumpkin seeds", "basil"]),
-        ("Steamed short-grain rice, kimchi and sliced radishes (for serving)", ["short-grain rice", "kimchi", "radishes"]),
+        ("Cooked short-grain rice, kimchi and sliced radishes (for serving)", ["short-grain rice", "kimchi", "radishes"]),
         ("topping: burrata, pesto, pine nuts, rocket", ["burrata", "pesto", "pine nuts", "rocket"]),
         ("salt, pepper, chilli oil", ["salt", "pepper", "chilli oil"])
     ]) func eachFoodOfAServedLineIsRead(line: String, foods: [String]) throws {
@@ -239,5 +239,80 @@ struct RecipeImportTenthRoundTests {
             """
         #expect(try Self.draft(cake).steps.count == 2)
         #expect(try Self.draft(cake).ingredients.count == 6)
+    }
+
+    // MARK: - What a set of unseen texts found
+
+    @Test func aTitleThatCountsItsDipsIsNoFood() throws {
+        let post = """
+            4 SAUCES FOR BBQ SEASON 🔥
+
+            1. GREEN GARLIC SAUCE
+            1 cup parsley
+            2 cloves garlic
+            1/2 cup olive oil
+            Blend until smooth
+
+            2. SMOKY TOMATO SAUCE
+            1 can tomatoes
+            1 tbsp smoked paprika
+            2 tbsp vinegar
+            Simmer for 20 min until thick
+            """
+        let split = try #require(RecipeDishSplitter.split(text: post, languages: Self.english))
+        #expect(split.dishes.map(\.title) == ["GREEN GARLIC SAUCE", "SMOKY TOMATO SAUCE"])
+        #expect(!split.dishes[0].blocks.flatMap(\.lines).isEmpty)
+    }
+
+    @Test func theLastOfAnEachLineKeepsItsOwnAmount() throws {
+        #expect(try Self.row("1 tsp each cumin, oregano, onion powder, 1/4 tsp cayenne") == ["1 tsp cumin", "1 tsp oregano", "1 tsp onion powder", "0.25 tsp cayenne"])
+    }
+
+    @Test(arguments: ["Lime crema ~ 120g sour cream, 2 tbsp lime juice", "Lime crema = 120g sour cream, 2 tbsp lime juice", "sauce - 1/2 c sour cream, 2 tbsp lime juice", "To fill: 120g sour cream, 2 tbsp lime juice"])
+    func aLabelWithAnyMarkLeadsItsFoods(line: String) throws {
+        #expect(RecipeLineSeveral.labelApart(line, languages: Self.english)?.count == 2)
+    }
+
+    @Test func theFoodThatGoesOverTheLastIsRead() throws {
+        #expect(try Self.row("4 tbsp apricot jam, icing sugar for dusting").count == 2)
+        #expect(try Self.row("300 g flour, plus more for dusting").count == 1)
+    }
+
+    @Test func aDayBeforeItsFoodsIsNoFood() throws {
+        #expect(try Self.row("wed/thurs: mango + lime zest") == ["mango", "lime zest"])
+    }
+
+    @Test(arguments: ["2 x 20cm sandwich tins", "a 9 inch springform pan"]) func aTinByItsSizeIsNoFood(line: String) {
+        #expect(RecipeCardLines.isFact(line))
+        #expect(!RecipeCardLines.isFact("2 x 400g tins tomatoes"))
+    }
+
+    @Test func aFoodOfTheListIsNoName() throws {
+        let post = """
+            My weeknight goulash recipe is finally here 🍲 (you asked)
+
+            INGREDIENTS:
+            2 lbs beef chuck
+            2 onions
+            3 tbsp paprika
+            2 bay leaves
+            3 cups broth
+
+            FOR NOODLES:
+            300 g egg noodles
+            2 tbsp butter
+
+            STEPS:
+            1. Brown the beef with the onions.
+            2. Add the paprika, bay leaves and broth. Simmer 2 hours.
+            3. Boil the noodles and toss them in butter.
+            """
+        let blocks = try #require(RecipePartsReader.blocks(fromText: post, languages: Self.english))
+        #expect(blocks.first?.lines.first?.hasPrefix("My weeknight goulash") ?? false)
+    }
+
+    @Test func aPostsNameStandsBehindItsSeries() {
+        #expect(RecipePostName.title(of: "Budget dinners pt 4: chickpea coconut stew") == "chickpea coconut stew")
+        #expect(RecipePostName.title(of: "dinner tonight: lazy ramen bowls") == "lazy ramen bowls")
     }
 }

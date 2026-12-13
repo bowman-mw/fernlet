@@ -92,8 +92,12 @@ nonisolated enum RecipeLineSeveral {
 
     // MARK: - Labels
 
+    /// The days a line's foods are for ("mon/tues: blueberries"). FROZEN.
+    static let dayLabel = #"^(?:(?:mon|tues?|wed|thur?s?|fri|sat|sun)(?:day|nesday|rsday|urday)?|day\s*\d{1,2})(?:\s*(?:/|-|–|&|,|\+|and)\s*(?:(?:mon|tues?|wed|thur?s?|fri|sat|sun)(?:day|nesday|rsday|urday)?|\d{1,2}))*\s*:\s+(?=\S)"#
+
     /// `line` without a label before its foods ("Herbs: dill and tarragon").
-    static func withoutLabel(_ line: String) -> String {
+    static func withoutLabel(_ written: String) -> String {
+        let line = RecipeLineText.replacing(dayLabel, in: written, with: "")
         guard let found = RecipeLineText.groups(#"^([\p{L} ]{2,24}?)(?:\s*:|\s[-–—](?=\s))\s*(\S.*)$"#, in: line), let label = found[1], let rest = found[2],
               labels.contains(LanguagePack.folded(label)) || (listLabels.contains(LanguagePack.folded(label)) && !RecipeWebImporter.startsWithAmount(rest)) else { return line }
         return rest
@@ -110,7 +114,7 @@ nonisolated enum RecipeLineSeveral {
     }
 
     /// A label that says what foods with an amount are for ("To assemble: 4 buns"). FROZEN.
-    static let servedLabel = #"^to\s+(?:serve|assemble|garnish|finish|top|decorate)$"#
+    static let servedLabel = #"^to\s+(?:serve|assemble|garnish|finish|top|decorate|fill|coat|glaze|frost|ice)$"#
 
     /// A part's name and the first of its list on one line ("Sauce: 3 tbsp mayo"), as two lines; nil for any
     /// other. A food before its amount ("Soy sauce: 3 tbsp") names no part. A label in lower case, or with a dash behind it
@@ -127,12 +131,17 @@ nonisolated enum RecipeLineSeveral {
         let named = LanguagePack.folded(label).trimmingCharacters(in: .whitespaces)
         guard !PastedRecipeReader.servingWords.contains(named), !RecipeTimesCard.isLabel(named), !RecipeLineNoise.isMacros(line), !RecipeLineKind.isInstruction(named), !named.hasPrefix("to ") || RecipeLineText.has(servedLabel, in: named), named != "optional", !RecipeLineText.has(otherAmounts, in: named), !(named.hasPrefix("to ") && tellsCook(rest)) else { return nil }
         let words = rest.split(separator: " ").prefix(2).map(String.init)
-        guard let second = words.last, !RecipePostCaption.notAmountFollowers.contains(RecipePostCaption.bare(second)) else { return nil }
+        // "2 c cabbage": cups, where "180 C" is a heat.
+        let isCups = words.last.map { RecipePostCaption.bare($0) == "c" } ?? false && RecipeLineAmounts.value(RecipeWebImporter.foldingVulgarFractions(words[0])).map { $0 <= mostCups } ?? false
+        guard let second = words.last, isCups || RecipeLineText.has(juiceFirst, in: rest) || !RecipePostCaption.notAmountFollowers.contains(RecipePostCaption.bare(second)) else { return nil }
         if mark == ":", label.first?.isUppercase ?? false { return [label + mark, rest] }
         guard isStyle || RecipeBareHeadings.isPartName(label) || named.hasPrefix("the ") || lists(rest, languages: languages),
               !RecipeLineKind.opensStep(String(named.prefix { $0.isLetter })), RecipeSectionHeadings.reading(of: label + ":") == nil else { return nil }
         return [label + ":", rest]
     }
+
+    /// Most cups of one food.
+    private static let mostCups = 20.0
 
     /// What a sentence does with its first food, behind an amount ("2 tbsp of sauce in each bowl"). FROZEN.
     static let placed = #"\s(?:in|into|on|onto|over)\s+(?:each|every|the|a|your)\s"#
@@ -177,7 +186,7 @@ nonisolated enum RecipeLineSeveral {
     /// An amount by eye behind a label ("a handful of cilantro"). FROZEN.
     static let byEye = #"^an?\s+(?:(?:big|small|good|large|generous)\s+)?(?:handful|fistful|pinch|bunch|splash|drizzle|squeeze|knob|glug)\s+of\b"#
     /// A part's name, its mark and its list on one line. FROZEN.
-    static let partLabel = #"^(\p{L}[\p{L} '’&]{1,30}?)\s*(:|\s[-–—])\s*(\S.*)$"#
+    static let partLabel = #"^(\p{L}[\p{L} '’&]{1,30}?)\s*(:|\s[-–—~=])\s*(\S.*)$"#
 
     /// Whether what stands behind a label is two measured foods or more.
     private static func lists(_ rest: String, languages: InputLanguages) -> Bool {
@@ -193,7 +202,7 @@ nonisolated enum RecipeLineSeveral {
         var labelled = 0
         var isList = false
         var alone = 0
-        for line in lines where !RecipeLineText.isNote(line) && line.contains(where: { ":-–—".contains($0) }) && line.contains(where: \.isNumber) {
+        for line in lines where !RecipeLineText.isNote(line) && line.contains(where: { ":-–—~=".contains($0) }) && line.contains(where: \.isNumber) {
             let bare = RecipeLineText.withoutBullet(line)
             guard let apart = labelApart(bare, languages: languages, isStyle: true), !labels.contains(LanguagePack.folded(apart[0]).filter { $0 != ":" }) else {
                 // One is enough, and each costs a reading of the line.
@@ -334,7 +343,8 @@ nonisolated enum RecipeLineSeveral {
         if let found = RecipeLineText.groups(leadingAmount + #"\s+each(?:\s+of)?\s*:?\s+(.+)$"#, in: line), let amount = found[1], let rest = found[2] {
             let foods = list(rest)
             guard foods.count >= 2, foods.allSatisfy({ PastedRecipeReader.wordCount($0) <= maxPieceWords + 1 }) else { return nil }
-            return foods.map { amount + " " + $0 }
+            // "1 tsp each chili powder, cumin, 1/2 tsp salt": the last has its own.
+            return foods.map { RecipeWebImporter.startsWithAmount($0) ? $0 : amount + " " + $0 }
         }
         guard let found = RecipeLineText.groups(#"^(\D{3,80}?)\s*[,:–-]?\s+((?:\d+/\d+|\d+(?:\.\d+)?|[¼½¾⅓⅔⅛])\s*\p{L}+)\s+each\W*$"#, in: line),
               let rest = found[1], let amount = found[2] else { return nil }
@@ -385,11 +395,26 @@ nonisolated enum RecipeLineSeveral {
         guard RecipeWebImporter.startsWithAmount(line), let comma = commaOutsideBrackets(line) else { return nil }
         let first = String(line[line.startIndex..<comma])
         if let served = servedShares(first, rest: String(line[line.index(after: comma)...]), languages: languages) { return served }
+        if let last = purposeShare(first, rest: String(line[line.index(after: comma)...]), languages: languages) { return last }
         let rest = list(String(line[line.index(after: comma)...]))
         guard rest.count >= 2 || (rest.count == 1 && RecipeLineText.has(#"^\s*(?:salt|pepper)\W*$"#, in: rest[0])), rest.allSatisfy(isListed),
               RecipeWebImporter.parseIngredientLine(first, languages: languages) != nil,
               !RecipeWebImporter.holdsOnlyDescriptors(first) else { return nil }
         return [first] + rest
+    }
+
+    /// What a last food with no amount is for ("…, icing sugar for dusting"). FROZEN.
+    static let lastPurpose = #"^\s*\p{L}[\p{L} '’-]{2,30}\s+(?:for\s+(?:dusting|sprinkling|greasing|garnish|decorating|brushing|rolling)|to\s+(?:dust|sprinkle|garnish|decorate))\W*$"#
+    /// Words that piece opens with when it is more of the food before it. FROZEN.
+    static let moreWords: Set<String> = ["more", "extra", "plus", "some", "additional", "another", "divided", "cut", "torn", "toasted", "warmed", "melted"]
+
+    /// "4 tbsp jam, icing sugar for dusting": the measured food, and the one that goes over it.
+    private static func purposeShare(_ first: String, rest: String, languages: InputLanguages) -> [String]? {
+        guard !rest.contains(","), RecipeLineText.has(lastPurpose, in: rest), holdsFood(first, languages: languages) else { return nil }
+        let words = LanguagePack.folded(rest).split { !$0.isLetter }.map(String.init)
+        guard let lead = words.first, !noteOpeners.contains(lead), !moreWords.contains(lead),
+              !RecipeLineKind.cookingVerbs.contains(lead), !RecipeLineFoods.preparation.contains(lead), !RecipeLineFoods.adverbs.contains(lead) else { return nil }
+        return [first, rest.trimmingCharacters(in: .whitespaces)]
     }
 
     /// "300 ml cream, peaches, mint for top": foods that go on the dish, each with no amount but the first; nil where a piece

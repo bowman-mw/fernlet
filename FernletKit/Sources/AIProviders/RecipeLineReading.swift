@@ -48,6 +48,8 @@ nonisolated struct RecipeLineReading {
     private var cupsMade: Int?
     /// Fewest cups that are portions, and no sauce.
     static let fewestCupsMade = 4.0
+    /// Dishes that go on others by the spoon, whose cups are no portions. FROZEN.
+    static let pouredDishes = #"\b(?:sauces?|dressings?|stock|broth|syrups?|jam|jelly|salsa|pesto|marinade|gravy|icing|frosting|glaze|seasoning|rub|mix|paste|butter|vinaigrette|marinara|ketchup|relish|chutney|caldo|salsas?)\b"#
 
     // MARK: - One line
 
@@ -65,7 +67,7 @@ nonisolated struct RecipeLineReading {
         if RecipeLineKind.statedMakes(folded, languages: languages) != nil {
             // "Yield: about 2 ½ quarts (10 servings)": the servings it states too.
             if let count = RecipeSectionHeadings.servings(in: RecipeLineText.groups(#"\(([^()]*)\)"#, in: folded)?[1] ?? "") { servings = servings ?? count }
-            if let made = RecipeLineKind.statedMakes(folded, languages: languages), made.unit == RecipeUnit.cup.rawValue, made.quantity >= Self.fewestCupsMade { cupsMade = cupsMade ?? Int(min(made.quantity, Double(RecipeWebImporter.maxImportedServings))) }
+            if let made = RecipeLineKind.statedMakes(folded, languages: languages), made.unit == RecipeUnit.cup.rawValue, made.quantity >= Self.fewestCupsMade, !RecipeLineText.has(Self.pouredDishes, in: opening.joined(separator: " ")) { cupsMade = cupsMade ?? Int(min(made.quantity, Double(RecipeWebImporter.maxImportedServings))) }
             return notes.append(text)
         }
         if let count = PastedRecipeReader.servingsCount(in: folded) { servings = servings ?? count; return }
@@ -102,6 +104,8 @@ nonisolated struct RecipeLineReading {
     /// A line before the steps: an ingredient or several, a step among them, or an opening line.
     private mutating func takeIngredient(_ text: String, next: String?) {
         let inList = section == .ingredients
+        // "3 DIPS FOR GAME DAY" under the name of the first of them.
+        if ingredients.isEmpty, inList || !opening.isEmpty, RecipeLineText.has(RecipeLineKind.seriesTitle, in: text), RecipeLineKind.isNumberedTitle(text) { return notes.append(text) }
         if inList, let next, RecipeLineText.has(Self.timeHeading, in: LanguagePack.folded(text)), RecipeLineKind.isInstruction(next) { return addInstruction(text, next: next) }
         if inList, isListedFood(text), let line = PastedRecipeReader.unparsedIngredient(text) { return ingredients.append(line) }
         if inList, !lastWasStep, RecipeLineKind.isTopping(text), let line = toppingFood(text) { return ingredients.append(line) }

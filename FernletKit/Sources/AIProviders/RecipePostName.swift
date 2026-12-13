@@ -79,12 +79,12 @@ nonisolated enum RecipePostName {
         let opened = String(untagged.drop { !$0.isLetter && !$0.isNumber })
         let beforeEmoji = opened.prefix { !RecipeLineText.isPictograph($0) }.trimmingCharacters(in: .whitespaces)
         var text = PastedRecipeReader.wordCount(beforeEmoji) >= fewestWords ? beforeEmoji : RecipeLineText.withoutEmoji(opened)
+        if let dish = behindMeal(text) { text = dish }
         // R2: a fixed list.
         for ending in endings {
             let cut = RecipeLineText.replacing(ending, in: text, with: "").trimmingCharacters(in: .whitespaces)
             if PastedRecipeReader.wordCount(cut) >= fewestWords || (PastedRecipeReader.wordCount(cut) == 1 && ending.contains("recipe$")) { text = cut }
         }
-        if let dish = behindMeal(text) { text = dish }
         if let range = text.range(of: ":"), PastedRecipeReader.wordCount(String(text[..<range.lowerBound])) >= fewestWords { text = String(text[..<range.lowerBound]) }
         return undoubled(RecipeLineText.withoutTrailingMarks(text).trimmingCharacters(in: CharacterSet(charactersIn: ".!:, ").union(.whitespaces)))
     }
@@ -92,9 +92,12 @@ nonisolated enum RecipePostName {
     /// When a dish is eaten, said before a colon ("dinner tonight: lazy lasagna soup"). FROZEN.
     static let meal = #"^(?:(?:tonight['’]?s|today['’]?s|sunday|weeknight|friday\s+night|easy|quick)\s+)?(?:breakfast|brunch|lunch|dinner|supper|dessert|snack|cena|comida|desayuno)(?:\s+(?:tonight|today|idea|time|is|was|for\s+\p{L}+))?\s*:\s*(\p{L}.+)$"#
 
+    /// A post's number in its series before its dish ("Broke girl dinners pt 7: egg fried rice"). FROZEN.
+    static let series = #"^.{0,60}\b(?:part|pt\.?|ep\.?|episode|day|vol\.?|no\.?)\s*\d{1,3}\s*:\s*(\p{L}.+)$"#
+
     /// The dish behind such words, or nil.
     private static func behindMeal(_ text: String) -> String? {
-        RecipeLineText.groups(meal, in: text)?[1].flatMap { PastedRecipeReader.wordCount($0) >= fewestWords ? $0 : nil }
+        (RecipeLineText.groups(meal, in: text)?[1] ?? RecipeLineText.groups(series, in: text)?[1]).flatMap { PastedRecipeReader.wordCount($0) >= fewestWords ? $0 : nil }
     }
 
     /// `name` without a last word said twice ("Peanut Salad Salad"; "dan dan noodles" is said so).

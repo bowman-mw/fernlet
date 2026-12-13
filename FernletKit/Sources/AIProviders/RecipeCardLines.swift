@@ -51,6 +51,8 @@ nonisolated enum RecipeCardLines {
     static let ingredientCount = #"^[\W_]*(?:only\s+|just\s+|solo\s+)?\d{1,2}[\s-](?:ingredients?|ingredientes?)(?:\s+only)?[\W_]*$"#
     /// A vessel and its count, alone on a line ("1 pot"), which is never a food. FROZEN.
     static let vesselAlone = #"^\W*(?:one|\d{1,2})[\s-](?:pots?|pans?|bowls?|sheet[\s-]pans?|trays?|skillets?|saucepans?|woks?)\W*$"#
+    /// A tin or pan by its size, which is never a food ("2 x 20cm sandwich tins"). FROZEN.
+    static let sizedVessel = #"^\W*(?:\d{1,2}\s*x?\s+|an?\s+)?\d{1,2}(?:\.\d)?\s?-?(?:cm|in|inch(?:es)?|\"|”)[\s-]+(?:\p{L}+[\s-]+){0,4}(?:tins?|pans?|trays?|dish(?:es)?|moulds?|molds?|skillets?|rings?)\W*$"#
     /// The servings of a page's own scale ("Original recipe (1X) yields 4 servings").
     static func originalYield(_ line: String) -> Int? {
         RecipeLineText.groups(#"^\W*original\s+recipe\s*\(\s*1x\s*\)\s*(?:yields|makes|serves)\s+(\d{1,2})\b"#, in: line)?[1].flatMap(Int.init)
@@ -160,7 +162,7 @@ nonisolated enum RecipeCardLines {
     static func isFact(_ line: String) -> Bool {
         guard line.count <= maxCharacters else { return false }
         let folded = LanguagePack.folded(RecipeLineText.plain(line))
-        if RecipeLineText.has(ingredientCount, in: folded) || RecipeLineText.has(vesselAlone, in: folded) || isTagline(line) { return true }
+        if RecipeLineText.has(ingredientCount, in: folded) || RecipeLineText.has(vesselAlone, in: folded) || RecipeLineText.has(sizedVessel, in: folded) || isTagline(line) { return true }
         guard !RecipeWebImporter.startsWithAmount(line) else { return false }
         return isFactsLine(line) && !folded.contains("ingredient") || RecipeLineText.has(anyFact, in: folded) || RecipeLineText.has(capitalFacts, in: RecipeLineText.plain(line), caseless: false)
     }
