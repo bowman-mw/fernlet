@@ -10,7 +10,7 @@ struct HowToRunFooter {
     let now: Text
     /// What comes after this set ("Rest 20 s next"), or nil.
     let next: Text?
-    /// The runner's own primary for this moment ("Done set", "Skip rest", "Finish workout").
+    /// The runner's own primary for this moment ("Done set", "Skip rest", "Start next set", "Finish workout").
     let actionLabel: LocalizedStringKey
     /// The runner's own transition for that primary, with its cue and spoken line.
     let action: () -> Void

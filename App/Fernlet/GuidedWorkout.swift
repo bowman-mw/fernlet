@@ -60,6 +60,8 @@ struct GuidedWorkoutSheet: View {
     @State private var lastWeightByName: [String: String] = [:]
     /// The exercise whose how-to sheet is open, by frozen name; nil when none is.
     @State private var howTo: ExerciseHowToRequest?
+    /// The end of the rest whose timer has run out: what turns "Skip rest" into "Start next set".
+    @State private var finishedRestEnd: Date?
     /// The Ready screen's optional "Eaten in the last few hours?" (G12): nil until answered.
     @State private var fuelAnswer: Bool?
 
@@ -231,7 +233,7 @@ struct GuidedWorkoutSheet: View {
     private var howToFooter: HowToRunFooter? {
         guard let run, isLive, let exercise = run.currentExercise else { return nil }
         if run.isResting {
-            return HowToRunFooter(now: Text("Resting · next \(exercise.displayedName)"), next: nil, actionLabel: "Skip rest") {
+            return HowToRunFooter(now: Text("Resting · next \(exercise.displayedName)"), next: nil, actionLabel: restLabel(run)) {
                 announcingTransition(store.guidedSkipRest, cue: .skip)
             }
         }
@@ -760,7 +762,7 @@ struct GuidedWorkoutSheet: View {
     // MARK: Bottom bar (MOVE-26)
 
     /// The fixed control bar above the safe area: the 56pt primary ("Done set" / "Finish workout"
-    /// while working, "Skip rest" while resting) with the quiet "Skip to next exercise" secondary
+    /// while working, "Skip rest" while resting, "Start next set" once its timer is over) with the quiet "Skip to next exercise" secondary
     /// beneath. The secondary keeps its slot (faded out) when there is nothing next, so the
     /// primary never moves as the run's state changes.
     @ViewBuilder private var bottomBar: some View {
@@ -772,7 +774,7 @@ struct GuidedWorkoutSheet: View {
                 // fell somewhere else on the screen, set after set (VoiceOver dry run, 2026-10-18).
                 let resting = run.isResting
                 barPrimary(
-                    resting ? "Skip rest" : doneSetLabel(run),
+                    resting ? restLabel(run) : doneSetLabel(run),
                     identifier: resting ? "workout.guided.skipRest" : "workout.guided.doneSet"
                 ) {
                     announcingTransition(resting ? store.guidedSkipRest : store.guidedMarkSetDone,
@@ -910,18 +912,30 @@ struct GuidedWorkoutSheet: View {
     /// — nothing on screen moves at 0:00 — so this is the only way a VoiceOver user not focused on
     /// the timer learns it ran out. Keyed by the rest's end, so a new rest re-arms it and a skipped
     /// one cancels it with the view.
+    ///
+    /// It also turns the primary into "Start next set" (owner, 2026-12-13), silently when the runner opens
+    /// on a rest that is already over.
     private func announceRestOver(at end: Date) async {
         let remaining = end.timeIntervalSinceNow
-        guard remaining > 0 else { return }
+        guard remaining > 0 else {
+            finishedRestEnd = end
+            return
+        }
         do {
             try await Task.sleep(for: .seconds(remaining))
         } catch {
             return
         }
+        finishedRestEnd = end
         FernletAnnouncer.system.announce(.status, resolved: GuidedRunAnnouncement.restOver(addressing: termOfAddress))
     }
 
     // MARK: Pieces
+
+    /// The resting primary: "Skip rest" while the timer runs, "Start next set" once it is over.
+    private func restLabel(_ run: GuidedWorkoutRunState) -> LocalizedStringKey {
+        run.isRestOver(finishedEnd: finishedRestEnd) ? "Start next set" : "Skip rest"
+    }
 
     private func doneSetLabel(_ run: GuidedWorkoutRunState) -> LocalizedStringKey {
         guard let exercise = run.currentExercise else { return "Done" }

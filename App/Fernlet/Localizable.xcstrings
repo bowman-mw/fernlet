@@ -76565,6 +76565,28 @@
         }
       }
     },
+    "Start next set" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Empezar la siguiente serie"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Empezar la siguiente serie"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Empezar la siguiente serie"
+          }
+        }
+      }
+    },
     "Start now" : {
       "localizations" : {
         "es" : {
