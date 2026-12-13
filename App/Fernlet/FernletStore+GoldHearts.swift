@@ -10,7 +10,7 @@ import FernletSocial
 /// ONLY here, in ``liveCareScore`` and ``liveCompanionState``:
 /// - `score` and `companionState` are unchanged, so everything that reads them (the nearby-friend
 ///   broadcast, exports, the trainer summary, scoring tests) never sees a boost;
-/// - the saved day score is computed on its own path (`DiaryStore.storeDaySummary`, past days only)
+/// - the saved day score is computed on its own path (`DiaryStore.recordDayScore`, past days only)
 ///   and never reads either, so a friend's visit can't rewrite anyone's history.
 ///
 /// The live pair feeds what shows the companion on this phone: the World Home, the widget snapshot

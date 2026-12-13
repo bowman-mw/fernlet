@@ -6102,7 +6102,7 @@ struct LocalizationBoundaryTests {
     static let journalLaneLaunchKeys: [HarvestedKey] = {
         let app = "App/Fernlet/Localizable.xcstrings"
         var names: [String] = ["launch.status.checkingIn", "launch.status.readingPatterns",
-                               "launch.status.preparingSummary", "launch.status.gettingReady", "worryBox.undo.keep"]
+                               "launch.status.gettingReady", "worryBox.undo.keep"]
         names += ["morning", "meal", "movement", "moment"].map { "photowall.caption.\($0)" }
         names += ["energyLow", "energyRising", "moodNeedsGentleness", "moodImproving", "readyForLight", "eatingLight", "ordinary"]
             .map { "companion.thought.\($0)" }
@@ -6259,11 +6259,11 @@ struct LocalizationBoundaryTests {
             "journal.day.micronutrient.sugar", "journal.day.micronutrient.limit", "journal.day.micronutrient.target",
             "Today so far", "Yesterday", "Your %@",
         ]
-        day += FeelingTag.allCases.map { "journal.day.blurb.feeling.\($0.rawValue)" }
-        day += SleepQuality.allCases.map { "journal.day.blurb.sleep.\($0.rawValue)" }
+        day += FeelingTag.allCases.map { "journal.day.review.feeling.\($0.rawValue)" }
+        day += SleepQuality.allCases.map { "journal.day.review.sleep.\($0.rawValue)" }
         for key in day {
             keys.append(HarvestedKey(catalog: app, key: key,
-                                     source: "DayDetailView's review card and micronutrient rows, String → catalog key"))
+                                     source: "the day review's line (DayReviewLine) and micronutrient rows, String → catalog key"))
         }
         return keys
     }()
@@ -6271,12 +6271,16 @@ struct LocalizationBoundaryTests {
     /// The journal lane's count-bearing keys: each was an English plural spliced in code
     /// ("\(n) \(n == 1 ? "meal" : "meals")"), so its `one`/`other` block is hand-authored.
     static let journalLanePluralKeys: [HarvestedKey] = [
-        HarvestedKey(catalog: "App/Fernlet/Localizable.xcstrings", key: "journal.day.blurb.meals",
-                     source: "the day review's meal count"),
-        HarvestedKey(catalog: "App/Fernlet/Localizable.xcstrings", key: "journal.day.blurb.workouts",
-                     source: "the day review's workout count ('a workout' / '2 workouts')"),
+        HarvestedKey(catalog: "App/Fernlet/Localizable.xcstrings", key: "journal.day.review.meals",
+                     source: "the day review's meal sentence"),
+        HarvestedKey(catalog: "App/Fernlet/Localizable.xcstrings", key: "journal.day.review.workouts",
+                     source: "the day review's workout sentence ('a workout' / '2 workouts')"),
+        HarvestedKey(catalog: "App/Fernlet/Localizable.xcstrings", key: "journal.day.review.water",
+                     source: "the day review's water sentence"),
+        HarvestedKey(catalog: "App/Fernlet/Localizable.xcstrings", key: "journal.day.review.careTasks",
+                     source: "the day review's care-task sentence"),
         HarvestedKey(catalog: "App/Fernlet/Localizable.xcstrings", key: "journal.day.bottleCount",
-                     source: "the day review's and Water card's bottle count"),
+                     source: "the day page's Water card's bottle count"),
     ]
 
     /// Every journal-lane count key carries real plural variations (see ``journalLanePluralKeys``).
@@ -8268,8 +8272,8 @@ struct LocalizationBoundaryTests {
         "signal.value.readyForModerate",
         "signal.value.readyForHard",
         "journal.dailyPrompt.body.3",
-        "journal.day.blurb.feeling.quiet",
-        "journal.day.blurb.feeling.tired",
+        "journal.day.review.feeling.quiet",
+        "journal.day.review.feeling.tired",
         "move.workout.remove.restoresPlan",
         "move.workout.remove.restoresPlanAndHealth",
         // Package catalogs: AppServices, FernletDomainModel, FernletLockUI, FernletScoring.

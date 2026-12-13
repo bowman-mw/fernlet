@@ -123,7 +123,7 @@ import FernletDomainModel
     @Test func sleepyAmbientFallsBackNoCharge() {
         for tier in AICapabilityTier.allCases {
             let (gate, spy) = makeGate(onDevice: true, intent: .ready, count: AICallQuota.sleepyThreshold)
-            // Ambient/background (day summary, thought bubble, memory work) → deterministic.
+            // Ambient/background (thought bubble, memory work) → deterministic.
             #expect(gate.dispatch(tier: tier, userInvoked: false) == nil)
             #expect(spy.recordCallCount == 0)
         }

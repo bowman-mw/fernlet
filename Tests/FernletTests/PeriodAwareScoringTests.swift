@@ -107,7 +107,7 @@ struct PeriodAwareScoringTests {
         let store = makeTestStore()
         store.attachPeriodScoringContext(StubPeriodContext(PeriodScoringAdjustment(phase: .luteal, hydrationRelief: .none, leniency: .none)))
         store.setPeriodAwareScoringEnabled(true)
-        store.storeDaySummary("a calm day", for: "2026-06-23")
+        store.recordDayScore(for: "2026-06-23")
         // The in-memory record carries the coarse phase label for device-only audit…
         #expect(store.dailyScores.contains { $0.periodPhase == "luteal" })
         // …but the copy that gets persisted/synced to CloudKit never carries cycle-derived metadata.

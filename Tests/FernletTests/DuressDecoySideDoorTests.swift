@@ -64,16 +64,19 @@ struct DuressDecoySideDoorTests {
         #expect(store.settings.tierTwoLearnFrom == before)
     }
 
-    // MARK: - Day summary, export
+    // MARK: - Export
 
-    @Test func aDecoyShowsNoDaySummary() throws {
+    /// The day review's plain line is written from the day the page holds, so a decoy's names no real
+    /// feeling (the AI summary it replaced had to be hidden by its own rule).
+    @Test func aDecoysDayReviewLineNamesNoRealFeeling() throws {
         let store = try storeWithARealJournal()
         let key = try dayKey(1, from: store)
-        store.diary.storeDaySummary("A heavy day, gently carried.", for: key)
-        let score = store.dailyHealthScore(for: key, day: store.loadDay(for: key))
-        #expect(store.visibleDaySummary(of: score) == "A heavy day, gently carried.")
+        func line() -> String {
+            DayReviewLine.text(for: store.loadDayWithDecryptedJournals(for: key), careTasksDone: 0, addressing: .neutral)
+        }
+        #expect(line() == "You marked the day as hard.")
         store.duressSessionActive = true
-        #expect(store.visibleDaySummary(of: score) == nil)
+        #expect(line() == "Nothing logged yet. Tap \"Edit day\" to add missed details.")
     }
 
     @Test func aDecoyExportHoldsOnlyWhatTheDecoyShows() throws {
@@ -81,21 +84,19 @@ struct DuressDecoySideDoorTests {
         let yesterday = try dayKey(1, from: store)
         store.addWorkout(Workout(name: "Evening run", type: .upper, exercises: "", rpe: nil, notes: "", duration: 40,
                                  intensity: .moderate), date: yesterday)
-        // After the workout: an edit to the day writes its score row afresh, without a summary.
-        store.diary.storeDaySummary("A heavy day, gently carried.", for: yesterday)
         func json() throws -> String {
             String(decoding: try FernletStore.makeExportJSONEncoder().encode(store.buildDataExport()), as: UTF8.self)
         }
         let real = try json()
         let hard = "\"feeling\" : \"\(FeelingTag.hard.rawValue)\"", bright = "\"feeling\" : \"\(FeelingTag.bright.rawValue)\""
-        for held in ["A real memory", "gently carried", hard] {
+        for held in ["A real memory", hard] {
             #expect(real.contains(held), "precondition: the real export holds \(held)")
         }
 
         store.duressSessionActive = true
         store.logQuickMood(.bright)
         let decoy = try json()
-        for hidden in ["A real memory", "gently carried", hard] {
+        for hidden in ["A real memory", hard] {
             #expect(!decoy.contains(hidden), "a decoy's export held \(hidden)")
         }
         #expect(decoy.contains(bright), "the decoy's own check-in is missing")

@@ -6,7 +6,7 @@ import FernletDomainModel
 ///
 /// Every prompt's INSTRUCTIONS stay English — they are prompt vocabulary, frozen like every other
 /// token. What changes per language is a line or two appended to them:
-/// - **Prose prompts** (day summary, companion thought, journal memory line) produce text a person
+/// - **Prose prompts** (companion thought, journal memory line) produce text a person
 ///   reads, so they append ``replyInstruction``: answer in the app's language, in the glossary's
 ///   register (tú, neutral Latin American Spanish), and with the person's grammatical gender for
 ///   words that describe them.

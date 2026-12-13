@@ -629,7 +629,7 @@ struct RicherScoringInputsTests {
         store.diary.appendWorkout(Self.session(.hard), date: try Self.key(store, daysBack: 8))
         store.diary.appendWorkout(Self.session(.hard), date: try Self.key(store, daysBack: 7))
         store.diary.appendMeal(Self.detailed(protein: 20, carbs: 40, fat: 10, groups: [.grains]), date: past)
-        store.storeDaySummary("A rest day.", for: past)
+        store.recordDayScore(for: past)
         let row = try #require(store.dailyScores.first { $0.dateKey == past })
         #expect(row.formulaVersion == 3)
         #expect(row.componentScores?["workout"] == 0.85)

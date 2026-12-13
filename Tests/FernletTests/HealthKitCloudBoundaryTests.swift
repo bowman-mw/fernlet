@@ -48,9 +48,9 @@ struct HealthKitCloudBoundaryTests {
         "syncedAt", "activity", "body", "cycle", "mindfulness", "intimate", "healthKitSleepLogHours"
     ]
 
-    /// `DailyHealthScore`: the two raw HealthKit contexts, the cycle label and (since 2026-10-15) the
-    /// AI day summary are stripped before storage — the summary stays on the device that wrote it
-    /// (`DaySummaryDeviceLocalTests`); the rest is the app's own computation and bookkeeping and syncs
+    /// `DailyHealthScore`: the two raw HealthKit contexts, the cycle label and (since 2026-10-15) any
+    /// AI day summary are stripped before storage — the summaries were retired 2026-12-12
+    /// (`RetiredDaySummaryTests`); the rest is the app's own computation and bookkeeping and syncs
     /// (the composite score/components are an app index, not HealthKit data — see the round report).
     /// `formulaVersion` (2026-12-01) is that kind of bookkeeping too: a small number saying which set
     /// of scoring formulas made the row, with no reading of any kind in it, so it is kept.

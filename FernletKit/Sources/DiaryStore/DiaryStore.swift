@@ -143,8 +143,8 @@ public final class DiaryStore {
     }
 
     /// The persisted per-day score history; ``dailyHealthScore(for:day:)`` prefers a stored
-    /// row over recomputing. Its day summaries are this device's own: the persisted copy never
-    /// carries them, and ``attachDaySummaryStore(_:)`` puts them back.
+    /// row over recomputing. A row is minted once the day is over (``recordDayScore(for:)``) and
+    /// carries no day summary: the AI ones are retired (``dropRetiredDaySummaries()``).
     public var dailyScores: [DailyHealthScore]
     /// The companion's current transient thought-bubble text. In-memory only — set without a
     /// save and cleared on relaunch.
@@ -359,8 +359,8 @@ public final class DiaryStore {
     }
 
     /// A `DailyHealthScore` for `dateKey` worked out from `targetDay` as it is now — score, companion
-    /// state, weights, period-phase label, health context and the current formula number — with no
-    /// day summary. Not stored.
+    /// state, weights, period-phase label, health context and the current formula number.
+    /// Not stored.
     ///
     /// - Parameters:
     ///   - dateKey: The day's key.
@@ -422,51 +422,56 @@ public final class DiaryStore {
         return activeDay.careTapCount(of: task)
     }
 
-    // MARK: - Day summary / companion thought
+    // MARK: - Saved day scores / companion thought
 
-    /// The most characters a stored day summary keeps (R3) — applied by ``storeDaySummary(_:for:)``
-    /// and by the device-local summary store on write and on read.
-    public static let maxDaySummaryCharacters = 300
-
-    /// Caches a generated day summary (trimmed, capped at ``maxDaySummaryCharacters``) on the day's
-    /// score row, minting the row first if the day has no stored score yet, and records it in this
-    /// device's day-summary store — the persisted score history never carries it (2026-10-15). Empty
-    /// text is ignored.
-    public func storeDaySummary(_ text: String, for dateKey: String) {
+    /// Saves the score of `dateKey` into ``dailyScores`` when it holds no row yet, scored from the day
+    /// as it is now. A row already there is left alone: a saved day is not rescored when the formulas
+    /// change (owner's pick 2026-12-01).
+    ///
+    /// The launch pass calls it for days that are over. The row is what the cycle trends, the data
+    /// export and the trainer export read. Until 2026-12-12 it was minted beside the AI day summary.
+    public func recordDayScore(for dateKey: String) {
         assert(!dateKey.isEmpty, "date key required")
-        let trimmed = String(text.trimmingCharacters(in: .whitespacesAndNewlines).prefix(Self.maxDaySummaryCharacters))
-        guard !trimmed.isEmpty else { return }
-        batchSnapshotPersistence {
-            if let index = dailyScores.firstIndex(where: { $0.dateKey == dateKey }) {
-                dailyScores[index].daySummaryText = trimmed
-            } else {
-                let targetDay = loadDay(for: dateKey)
-                var healthScore = dailyHealthScore(for: dateKey, day: targetDay)
-                healthScore.daySummaryText = trimmed
-                dailyScores.append(healthScore)
-                dailyScores = Self.boundedDailyScores(dailyScores)   // R3: bounded growth
-            }
-        }
-        recordDeviceDaySummary(trimmed, for: dateKey)
+        guard !dailyScores.contains(where: { $0.dateKey == dateKey }) else { return }
+        dailyScores.append(freshDailyHealthScore(for: dateKey, day: loadDay(for: dateKey)))
+        dailyScores = Self.boundedDailyScores(dailyScores)   // R3: bounded growth
+        scheduleSnapshotSave()
     }
 
-    /// Clears the cached day summary for `dateKey` — on the score row and in this device's
-    /// day-summary store — so it regenerates after the day's content changes (called by every
-    /// meal/workout append and removal).
+    /// Scores `dateKey` again when it has a saved row, after a change to what the day holds. A day with
+    /// no row (today, or one not saved yet) is left alone.
     ///
-    /// The stored row's score and companion state are worked out again from the day as it is now
-    /// (state map `companion-state-band#2`, owner's pick 2026-12-01): a row is minted once, by the launch
-    /// backfill, so without this an Edit day change to a past day's meals or workouts kept the old score
-    /// in Journal, the data export and the Coach export forever. Same computation as the mint
+    /// State map `companion-state-band#2`, owner's pick 2026-12-01: a row is minted once, by the launch
+    /// pass, so without this an Edit day change to a past day kept the old score in Journal, the data
+    /// export and the Coach export forever. Same computation as the mint
     /// (`freshDailyHealthScore(for:day:)`); the row keeps its id.
-    public func invalidateDaySummary(for dateKey: String) {
+    public func rescoreSavedDay(for dateKey: String) {
         assert(!dateKey.isEmpty, "date key required")
-        recordDeviceDaySummary(nil, for: dateKey)
         guard let index = dailyScores.firstIndex(where: { $0.dateKey == dateKey }) else { return }
         var rescored = freshDailyHealthScore(for: dateKey, day: loadDay(for: dateKey))
         rescored.id = dailyScores[index].id
         dailyScores[index] = rescored
         scheduleSnapshotSave()
+    }
+
+    /// Clears the AI day summaries a build before 2026-10-15 left in the persisted score rows, and
+    /// schedules a save so the stored copy, the iCloud-mirrored blob included, is rewritten without
+    /// them. The app writes none since 2026-12-12 (owner's pick: plain text worked out when shown).
+    /// Called once by the facade during startup wiring.
+    public func dropRetiredDaySummaries() {
+        guard dailyScores.contains(where: { $0.daySummaryText != nil }) else { return }
+        dailyScores = Self.withoutDaySummaries(dailyScores)
+        scheduleSnapshotSave()
+    }
+
+    /// `scores` with every AI day summary cleared, everything else kept.
+    static func withoutDaySummaries(_ scores: [DailyHealthScore]) -> [DailyHealthScore] {
+        scores.map { score in
+            guard score.daySummaryText != nil else { return score }
+            var cleared = score
+            cleared.daySummaryText = nil
+            return cleared
+        }
     }
 
     /// Sets the transient companion thought (trimmed; empty text ignored). Never persisted.
@@ -598,88 +603,6 @@ public final class DiaryStore {
     private func withDeviceHealthKitValues(_ day: FernletDay) -> FernletDay {
         guard let store = healthKitResidueStore else { return day }
         return day.overlayingHealthKitResidue(store.residue(for: day.date))
-    }
-
-    // MARK: - Device-local day summaries
-
-    /// This device's day-summary store (never synced; owner decision 2026-10-15). Nil until the
-    /// facade attaches it; a store without one still strips every summary from its writes
-    /// (`FernletSnapshot.storedDailyScores`), it just cannot give them back after a reload.
-    @ObservationIgnored private var daySummaryStore: (any DeviceDaySummaryStoring)?
-
-    /// Installs the device-local day-summary store and overlays it onto ``dailyScores`` at once (the
-    /// rows came from a persisted score history, which no longer carries summaries). Called once by
-    /// the app-side facade during startup wiring, before any read.
-    ///
-    /// The first attach on a device keeps the summaries a build before 2026-10-15 left in the loaded
-    /// rows (once, through the store's capture marker). A loaded row that still carries a summary
-    /// schedules a save, so the persisted copy — the iCloud-mirrored blob included — is rewritten
-    /// without it.
-    ///
-    /// - Parameter store: The store every installed score history is overlaid from, and every
-    ///   stored or invalidated summary is recorded into.
-    public func attachDaySummaryStore(_ store: any DeviceDaySummaryStoring) {
-        daySummaryStore = store
-        let carried = Self.daySummaries(in: dailyScores)
-        if !store.legacySummariesCaptured {
-            Self.captureLegacyDaySummaries(carried, into: store)
-        }
-        dailyScores = withDeviceDaySummaries(dailyScores, fallback: carried)
-        if !carried.isEmpty { scheduleSnapshotSave() }
-    }
-
-    /// The one-time capture: records each carried summary the store does not hold yet, then marks the
-    /// capture done — only when the store read and every write landed, so a locked device retries on
-    /// the next launch. Audited on failure.
-    private static func captureLegacyDaySummaries(_ carried: [String: String], into store: any DeviceDaySummaryStoring) {
-        guard let held = store.allSummaries() else {
-            PersistenceFailureAudit.record("diary.daySummary.legacyCaptureUnreadable")
-            return
-        }
-        var everyWriteLanded = true
-        // R2: bounded by the carried rows (at most `maxDailyScoreDays`).
-        for (dateKey, summary) in carried where held[dateKey] == nil {
-            if !store.record(summary, for: dateKey) { everyWriteLanded = false }
-        }
-        guard everyWriteLanded, store.markLegacySummariesCaptured() else {
-            PersistenceFailureAudit.record("diary.daySummary.legacyCaptureFailed")
-            return
-        }
-    }
-
-    /// `scores` with this device's day summaries put back: the store's when one is attached and it
-    /// reads, else `fallback` (what this session already holds) — so a locked device keeps showing
-    /// what it showed rather than blanking it.
-    private func withDeviceDaySummaries(_ scores: [DailyHealthScore], fallback: [String: String]) -> [DailyHealthScore] {
-        let summaries = daySummaryStore?.allSummaries() ?? fallback
-        return scores.map { score in
-            guard score.daySummaryText != summaries[score.dateKey] else { return score }
-            var overlaid = score
-            overlaid.daySummaryText = summaries[score.dateKey]
-            return overlaid
-        }
-    }
-
-    /// The non-empty summaries `scores` carry, keyed by day (the first row wins a duplicated key).
-    static func daySummaries(in scores: [DailyHealthScore]) -> [String: String] {
-        var summaries: [String: String] = [:]
-        // R2: bounded by the score rows (at most `maxDailyScoreDays`).
-        for score in scores {
-            guard let text = score.daySummaryText, !text.isEmpty, summaries[score.dateKey] == nil else { continue }
-            summaries[score.dateKey] = text
-        }
-        return summaries
-    }
-
-    /// Records `summary` (nil removes it) in this device's store. A failed write is audited; nothing
-    /// leaks either way, the cost is the summary missing (or a stale one returning) after a relaunch
-    /// until the backfill writes the day's again.
-    private func recordDeviceDaySummary(_ summary: String?, for dateKey: String) {
-        guard let store = daySummaryStore else { return }
-        guard store.record(summary, for: dateKey) else {
-            PersistenceFailureAudit.record("diary.daySummary.recordFailed")
-            return
-        }
     }
 
     /// Whether intimate-activity logging is available — a direct read of the fail-closed
@@ -954,14 +877,14 @@ public final class DiaryStore {
 
     // MARK: - Meals (pure)
 
-    /// Pure meal append: mutates the day, invalidates the cached day summary, and tracks the recent
+    /// Pure meal append: mutates the day, scores it again when it has a saved row, and tracks the recent
     /// meals window. The facade's public `addMeal`/`commitResolution`/`logSavedRecipe`/web-import
     /// log call this AFTER any coordinator enrichment.
     public func appendMeal(_ meal: Meal, date: String) {
         assert(!date.isEmpty, "meal date required")
         batchSnapshotPersistence {
             noteDayWrite(mutateDay(date: date) { $0.meals.append(meal) }, operation: "appendMeal", date: date)
-            invalidateDaySummary(for: date)
+            rescoreSavedDay(for: date)
             recentMeals.insert(meal, at: 0)
             recentMeals = Array(recentMeals.prefix(50))
         }
@@ -1197,7 +1120,7 @@ public final class DiaryStore {
 
     // MARK: - Workouts (pure)
 
-    /// Pure workout append: mutates the day + invalidates the cached day summary. The facade's
+    /// Pure workout append: mutates the day and scores it again when it has a saved row. The facade's
     /// public `addWorkout` calls this THEN runs the HealthKit save side-effect. WorkoutSyncContext
     /// `upsertWorkout` (facade) routes here directly to avoid re-triggering the HK save for
     /// HealthKit-imported workouts.
@@ -1207,12 +1130,11 @@ public final class DiaryStore {
             noteDayWrite(
                 mutateDay(date: date) { $0.workouts.append(workout) }, operation: "appendWorkout", date: date
             )
-            invalidateDaySummary(for: date)
+            rescoreSavedDay(for: date)
         }
     }
 
-    /// Pure workout removal by id: mirrors `appendWorkout` (mutate the day + invalidate the cached
-    /// summary). The facade's `removeWorkout` runs the guided/planned/progression reversal around this.
+    /// Pure workout removal by id: mirrors `appendWorkout` (mutate the day, score a saved one again). The facade's `removeWorkout` runs the guided/planned/progression reversal around this.
     /// Returns whether a row was actually removed.
     /// Not discardable (R7): a past-day write can fail, and the caller decides what to say then.
     public func removeWorkout(id: UUID, date: String) -> Bool {
@@ -1227,12 +1149,12 @@ public final class DiaryStore {
             // A refused write means nothing was removed, whatever the closure saw in memory.
             if !written { removed = false }
             noteDayWrite(written, operation: "removeWorkout", date: date)
-            if removed { invalidateDaySummary(for: date) }
+            if removed { rescoreSavedDay(for: date) }
         }
         return removed
     }
 
-    /// Pure workout replace-by-id (edit). Mirrors `appendWorkout`; invalidates the cached summary.
+    /// Pure workout replace-by-id (edit). Mirrors `appendWorkout`; scores a saved day again.
     /// Returns whether a matching row was found and replaced. Provenance is the caller's responsibility
     /// — the facade re-asserts the fields the edit UI can't reach before calling here.
     public func updateWorkout(_ workout: Workout, date: String) -> Bool {
@@ -1248,7 +1170,7 @@ public final class DiaryStore {
             // Same rule as `removeWorkout`: a refused write replaced nothing.
             if !written { replaced = false }
             noteDayWrite(written, operation: "updateWorkout", date: date)
-            if replaced { invalidateDaySummary(for: date) }
+            if replaced { rescoreSavedDay(for: date) }
         }
         return replaced
     }
@@ -1576,11 +1498,16 @@ public final class DiaryStore {
     public func setSleep(hours: Double?, quality: SleepQuality, note: String, date: String) {
         assert(!date.isEmpty, "sleep date required")
         let validatedHours = Self.validatedSleepHours(hours)
+        let log = SleepLog(hours: validatedHours, quality: quality,
+                           note: note.trimmingCharacters(in: .whitespacesAndNewlines))
+        var changed = false
         let written = mutateDay(date: date) {
-            $0.sleep = SleepLog(hours: validatedHours, quality: quality,
-                                note: note.trimmingCharacters(in: .whitespacesAndNewlines))
+            // Not `!=` on the log: `loggedAt` is new on every save, changed or not.
+            changed = $0.sleep?.hours != log.hours || $0.sleep?.quality != log.quality || $0.sleep?.note != log.note
+            $0.sleep = log
         }
         noteDayWrite(written, operation: "setSleep", date: date)
+        if written, changed { rescoreSavedDay(for: date) }
     }
 
     /// The store-boundary guard on logged sleep hours (R5): `nil`, or a finite value in `0...24`.
@@ -1605,9 +1532,13 @@ public final class DiaryStore {
     public func setBottleCount(_ count: Int, date: String) {
         assert(!date.isEmpty, "water date required")
         let clamped = min(max(count, 0), 30)
-        noteDayWrite(
-            mutateDay(date: date) { $0.bottleCount = clamped }, operation: "setBottleCount", date: date
-        )
+        var changed = false
+        let written = mutateDay(date: date) {
+            changed = $0.bottleCount != clamped
+            $0.bottleCount = clamped
+        }
+        noteDayWrite(written, operation: "setBottleCount", date: date)
+        if written, changed { rescoreSavedDay(for: date) }
     }
 
     /// Back-edit path that replaces a date's hygiene set by mapping items to task ids
@@ -1622,11 +1553,14 @@ public final class DiaryStore {
     public func setPersonalCareTaskIDs(_ ids: Set<String>, date: String) {
         assert(!date.isEmpty, "personal care date required")
         let defaultItems = Set(ids.compactMap(HygieneItem.init(rawValue:)))
+        var changed = false
         let written = mutateDay(date: date) {
+            changed = $0.completedPersonalCareTaskIDs != ids || $0.hygiene != defaultItems
             $0.completedPersonalCareTaskIDs = ids
             $0.hygiene = defaultItems
         }
         noteDayWrite(written, operation: "setPersonalCareTaskIDs", date: date)
+        if written, changed { rescoreSavedDay(for: date) }
     }
 
     /// Replaces the goal list (capped at 12) and persists.
@@ -2485,10 +2419,9 @@ public final class DiaryStore {
         workshop = snapshot.workshop
         foodItems = snapshot.foodItems.filter { !$0.source.isBundledReference }
         recipes = snapshot.recipes
-        // R3: a synced blob must not be able to reinstate an unbounded score history. Its rows carry
-        // no day summaries (they stay on the device that wrote them); put this device's back.
-        dailyScores = withDeviceDaySummaries(Self.boundedDailyScores(snapshot.dailyScores),
-                                             fallback: Self.daySummaries(in: dailyScores))
+        // R3: a synced blob must not be able to reinstate an unbounded score history, nor bring back
+        // an AI day summary another device on an older build wrote into it.
+        dailyScores = Self.withoutDaySummaries(Self.boundedDailyScores(snapshot.dailyScores))
         // Also add this device's id + guarantee localDesignerID is non-nil, so the getter never lazily mints
         // (mutating observed state) mid-render.
         ensureLocalDesignerID()
