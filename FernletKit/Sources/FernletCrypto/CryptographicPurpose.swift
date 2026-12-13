@@ -768,5 +768,11 @@ public nonisolated enum FernletCryptoPurpose {
         /// food), `0x09` which change of the person's is asked about. `0x01` was never shipped. The digests keep 8 bytes,
         /// the ids 16. Those of parts travel inside rows: changing the label makes every device take its book for changed.
         public static let householdRecipeV1 = CryptographicPurpose("fernlet.household.recipe.hash.v1")
+        /// **Registered 2026-12-13 (household step 3a).** How two phones that meet say which today rows they
+        /// hold without sending them. Under inner tag `0x01` the name of the place a row takes, 16 bytes of the
+        /// digest of the household, the kind, whose thing it is, which one, and (but for a dish's state, which is
+        /// one place for everybody) who wrote it. Under inner tag `0x02` the mark of one very row, 4 bytes of the
+        /// digest of its signed bytes, which tells two rows of one rank and stamp apart.
+        public static let householdTodayKeyV1 = CryptographicPurpose("fernlet.household.today-key.hash.v1")
     }
 }

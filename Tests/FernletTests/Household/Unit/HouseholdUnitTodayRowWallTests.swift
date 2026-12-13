@@ -114,6 +114,37 @@ import Testing
         #expect(live.filter { $0.value.contains(Self.banned) }.isEmpty)
     }
 
+    /// The files of the core that name a today row: all of them, named here one by one, so that a further one
+    /// has to edit this list in view of a reviewer. No lasting row's file is among them.
+    private static let todayFiles: Set<String> = [
+        "HouseholdTodayBoard.swift", "HouseholdTodayBoard+Passing.swift", "HouseholdTodayBoard+Persistence.swift",
+        "HouseholdTodayBoard+Shares.swift", "HouseholdTodayBoard+Writing.swift", "HouseholdTodayBounds.swift",
+        "HouseholdTodayKind.swift", "HouseholdTodayName.swift", "HouseholdTodayRoster.swift", "HouseholdTodayRow.swift",
+    ]
+
+    /// The names of the files in `sources` that name a today row.
+    private func filesNamingOne(_ sources: [String: String]) -> Set<String> {
+        Set(sources.filter { $0.value.contains(Self.banned) }.map { URL(fileURLWithPath: $0.key).lastPathComponent })
+    }
+
+    @Test func onlyTheListedFilesOfTheCoreNameATodayRow() {
+        let core = HouseholdUnitRepoRoot.swiftSources(under: "FernletKit/Sources/FernletHousehold")
+        #expect(core.count >= 60, "scanned \(core.count) files")
+        #expect(filesNamingOne(core) == Self.todayFiles)
+        #expect(filesNamingOne(["/x/HouseholdReplica+Outbox.swift": "take(_ row: HouseholdTodayRow)", "/x/HouseholdRow.swift": "today"])
+            == ["HouseholdReplica+Outbox.swift"], "the scan finds a planted one")
+    }
+
+    @Test func noFileThatNamesATodayRowNamesWhatFillsAShelf() {
+        let today = HouseholdUnitRepoRoot.swiftSources(under: "FernletKit/Sources/FernletHousehold")
+            .filter { Self.todayFiles.contains(URL(fileURLWithPath: $0.key).lastPathComponent) }
+        #expect(today.count == Self.todayFiles.count)
+        for word in ["HouseholdTransporting", "HouseholdSealedRecord", "HouseholdSealer", "HouseholdOutbox", "CloudKit", "CKRecord"] {
+            let offenders = today.filter { $0.value.contains(word) }.keys.sorted()
+            #expect(offenders.isEmpty, "\(word) in \(offenders)")
+        }
+    }
+
     @Test func theScannerFindsTheBannedWordWhenItIsThere() {
         // The wall's own negative test: the extraction and the search do find a planted symbol.
         let planted = """

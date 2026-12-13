@@ -23,4 +23,37 @@ public nonisolated enum HouseholdTodayBounds {
         + 2 + signatureByteCount
     /// The largest a whole row can be.
     public static let maxRowBytes = fixedRowBytes + HouseholdBounds.maxKindBytes + maxBodyBytes
+
+    // MARK: - The board
+
+    /// Dishes, walks and other things with a body one person may have on a board.
+    public static let maxItemsPerMember = 24
+    /// How many bytes of them.
+    public static let maxBytesPerMember = 1024 * 1024
+    /// A person's next thing is still taken while what counts more of theirs is no larger than this, so
+    /// the share never passes ``maxBytesPerMember``.
+    static let bytesPerMemberBeforeTheLast = maxBytesPerMember - maxRowBytes
+    /// How many people's shares a board holds: everyone who may be in, so 8 MB in all. Someone who has
+    /// gone has one only where a place is free.
+    static let maxShares = HouseholdBounds.maxMembers
+    /// States that wait for their dish, for each person who wrote them: 256 in all.
+    static let maxWaitingStatesPerMember = 32
+    /// Rows by a device the roster never knew that may wait for it to be put in.
+    static let maxRowsForTheRoster = 64
+    /// How many bytes of them.
+    static let maxBytesForTheRoster = 1024 * 1024
+    /// Rows this device refused and remembers, so that it can say so.
+    static let maxRefused = 384
+    /// How long a refusal is remembered: after that the row may be sent once more.
+    static let refusalSeconds: TimeInterval = 6 * 60 * 60
+    /// How much longer than its dish a state is kept, in milliseconds: a day, so that a late copy of the
+    /// dish cannot come back without its "gone".
+    static let stateOutlivesDishMilliseconds: UInt64 = 24 * 60 * 60 * 1000
+    /// The most rows a board's block may say it holds.
+    static let maxStoredRows = maxShares * (maxItemsPerMember * 2 + maxWaitingStatesPerMember)
+
+    // MARK: - What two phones tell each other
+
+    /// Lines in a list of what a phone holds.
+    static let maxEntries = 768
 }
