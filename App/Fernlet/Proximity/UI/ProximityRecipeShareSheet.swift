@@ -51,8 +51,7 @@ struct ProximityWorkoutShareDraft {
 /// workout lane's manager (``WorkoutNearbyShareSheet``): the same radio handling, rows and confirmation,
 /// without the recipe's other ways to share, which a workout's own share sheet has.
 ///
-/// Runs `ProximityRecipeShareManager` for its whole presentation (`start()` on appear, `stop()`
-/// on disappear) and renders its observable state: the recipient list (with the hard 2-device cap
+/// Uses `ProximityRecipeShareManager` for its whole presentation and renders its observable state: the recipient list (with the hard 2-device cap
 /// — every other row disables while one is engaged), a searching pulse that gives way to a
 /// "no nearby Fernlets" hint after ~6 s, the connect/send/sent status line, and — with the
 /// proximity debug tools on, never in Release — a collapsible diagnostics card. Recipients are
@@ -63,9 +62,10 @@ struct ProximityWorkoutShareDraft {
 /// the World build (`b3-recipe-share` draft 2, owner 2026-10-24) they are Settings › Sharing's
 /// `FernletSettings/recipeShareIncludesNotes` and `FernletSettings/recipeShareIncludesPicture`, on by
 /// default as the switches were, and the sheet says so under its cards.
-/// On disappear it also restarts passive listening behind the same opt-in + active-scene + lock
-/// gates ContentView enforces — the go-dark-after-share fix, since `stop()` would otherwise leave
-/// the device undiscoverable for inbound recipes until the next scene/tab/lock event.
+/// The radio is the store's run policy's to start and stop: the sheet only says it is open
+/// (`FernletStore.nearbyShareSheetOpened(on:replacing:)`) and done, and on done the policy decides
+/// whether passive listening comes back (the go-dark-after-share fix). So a decoy session, the age
+/// ruling and a delete-all keep the sheet's radio down, and nothing else stops it while the app is open.
 ///
 /// **When a share ends, the sheet says so and stays.** It used to dismiss itself 1.4 s after a send,
 /// which looked exactly like a cancel, and a failure line cleared itself after 2.5 s with nothing
@@ -104,6 +104,8 @@ struct ProximityRecipeShareSheet: View {
     /// Who stops the recipe radio when the sheet is done: the sheet from appear until a successful
     /// send, then the post-send hand back (see `startRadioHandBack(after:)`).
     @State private var custody = RecipeShareRadioCustody.sheet
+    /// This presentation's claim on the lane's radio, from appear until the radio is given back.
+    @State private var radioClaim: UUID?
 
     /// The recipe sheet.
     init(draft: ProximityRecipeShareDraft, manager: ProximityRecipeShareManager, store: FernletStore) {
@@ -312,11 +314,12 @@ struct ProximityRecipeShareSheet: View {
         .opacity(isLockedOut ? 0.4 : 1)
     }
 
-    /// Starts the recipe radio and arms the "nothing nearby" timeout.
+    /// Claims the lane's radio, which the store's run policy then starts (never this view: a decoy
+    /// session, the age ruling or a delete-all keeps it down), and arms the "nothing nearby" timeout.
     private func handleAppear() {
         latch.reset()
         custody = .sheet
-        manager.start()
+        radioClaim = store.nearbyShareSheetOpened(on: manager.lane, replacing: radioClaim)
         scheduleNoNearbyState()
     }
 
@@ -331,28 +334,8 @@ struct ProximityRecipeShareSheet: View {
         searchDelayTask?.cancel()
         latch.reset()
         guard custody.sheetStopsRadioOnDisappear else { return }
-        Self.handRadioBack(manager, to: store)
-    }
-
-    /// Stops the sheet's radio and hands it back to the store's run policy, which restarts passive
-    /// listening exactly when its verdict wants the listener up.
-    ///
-    /// Go-dark-after-share fix (mesh redesign Phase 3b): stop() tears the recipe radio down, and
-    /// historically nothing restarted passive listening until the next tab/scene/lock event — after
-    /// one share the device silently stopped being discoverable for inbound recipes. The restart is
-    /// the policy's, never this view's (state map `recipe-share-sheet#0`, 2026-12-01): the sheet
-    /// used to restart behind its own opt-in + scene + app-lock gates, and the app-lock leg — which
-    /// P9-3-A retired from every radio, because a configured passcode rests at `.locked` whenever the
-    /// Private tab is closed — left the listener off for everyone with a passcode. Re-running the
-    /// policy reconciles the stopped listener against an unchanged verdict
-    /// (`ProximityRunTransition.listenerNeedsReconciling`): `foregroundOnly` on Home, Food or Move
-    /// with the opt-in on restarts it, and a backgrounded scene, the opt-out, or the Friends and
-    /// Private tabs leave it down — so a dismissal racing a backgrounding still never broadcasts.
-    ///
-    /// Static, taking the manager and the store, so the hand back can run it after the sheet has gone.
-    private static func handRadioBack(_ manager: ProximityRecipeShareManager, to store: FernletStore) {
-        manager.stop()
-        store.reapplyProximityRunPolicy()
+        store.nearbyShareSheetClosed(radioClaim, on: manager.lane)
+        radioClaim = nil
     }
 
     /// Begins a share to `recipient`, telling the latch first so its outcome becomes a panel.
@@ -412,6 +395,7 @@ struct ProximityRecipeShareSheet: View {
     private func startRadioHandBack(after outcomeID: UUID) {
         guard let handBack = custody.handOff(afterSendOf: outcomeID) else { return }
         let manager = manager
+        let claim = radioClaim
         let store = store
         Task { @MainActor in
             do {
@@ -419,12 +403,8 @@ struct ProximityRecipeShareSheet: View {
             } catch {
                 return
             }
-            switch handBack.step(currentOutcomeID: manager.lastShareOutcome?.id) {
-            case .leaveAlone:
-                return
-            case .handBack:
-                Self.handRadioBack(manager, to: store)
-            }
+            let step = handBack.step(currentOutcomeID: manager.lastShareOutcome?.id)
+            store.nearbyShareSheetClosed(claim, on: manager.lane, keepingRadio: step == .leaveAlone)
         }
     }
 
@@ -460,7 +440,7 @@ struct ProximityRecipeShareSheet: View {
             Button {
                 hasFinishedInitialSearch = false
                 manager.refreshDiscovery()
-                manager.start()
+                store.reapplyProximityRunPolicy()
                 scheduleNoNearbyState()
             } label: {
                 HStack(spacing: 7) {

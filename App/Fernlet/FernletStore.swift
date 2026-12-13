@@ -2477,6 +2477,11 @@ final class FernletStore {
     /// search on any tab. Memory-only: a relaunch holds no links, so there is nothing to remember.
     @ObservationIgnored var meshSearchHeldInBackground = false
 
+    /// The nearby share sheets that need their lane's radio, by claim: open, or closed on a share that is
+    /// still draining. Written only by ``nearbyShareSheetOpened(on:replacing:)`` and
+    /// ``nearbyShareSheetClosed(_:on:keepingRadio:)``; the run policy reads its lanes.
+    @ObservationIgnored var nearbyShareSheets: [UUID: ProximityShareLane] = [:]
+
     /// Whether the Friends search found nobody for five minutes and gave up, with no "Look again" and no
     /// tab change since (state map `discovery-radio#0`). Friends nearby reads it to say "Stopped
     /// looking" instead of "Looking for nearby friends…" over dark radios, and the policy reads it as
@@ -2675,7 +2680,8 @@ final class FernletStore {
                 // Ended sessions are owed nothing: a search that gave up, or a session past its
                 // ceiling, must not be revived by a foreground return.
                 searchOwedAfterBackgroundHold: meshSearchHeldInBackground && meshNetworkManager.isSessionLive,
-                nearbySearchGaveUp: nearbySearchGaveUp
+                nearbySearchGaveUp: nearbySearchGaveUp,
+                openShareSheets: Set(nearbyShareSheets.values)
             )
         }
         let gate = ProximityRunPolicy.verdict(for: sampledInput()).routedAccessGate
@@ -7755,6 +7761,11 @@ final class FernletStore {
         /// Human-readable names of the stores that did not confirm deletion, for the failure alert.
         var incompleteStores: [String] = []
         var isComplete: Bool { incompleteStores.isEmpty }
+
+        /// Names `store` once, however many of its legs failed.
+        mutating func noteIncomplete(_ store: String) {
+            if !incompleteStores.contains(store) { incompleteStores.append(store) }
+        }
     }
 
     /// The single "delete everything" funnel. Both Settings entry points route here, so there is one
@@ -8301,17 +8312,20 @@ final class FernletStore {
             // so a throwing identity wipe skips them and a throwing presence or recipe-share wipe does not.
             meshFeatures.photos.invalidateEncryptionKeyCaches()
             try presenceManager.wipeIdentityForDeleteAll()
-            try recipeShareManager.wipeIdentityForDeleteAll()
         } catch {
             outcome.incompleteStores.append("your nearby-friends identity")
         }
-        // On its own: it also drops the workouts waiting for review, which a failure above must not keep.
+        // Each on its own: they also drop the recipes and workouts waiting for review, which a failure
+        // in another wipe must not keep.
+        do {
+            try recipeShareManager.wipeIdentityForDeleteAll()
+        } catch {
+            outcome.noteIncomplete("your nearby-friends identity")
+        }
         do {
             try workoutShareManager.wipeIdentityForDeleteAll()
         } catch {
-            if !outcome.incompleteStores.contains("your nearby-friends identity") {
-                outcome.incompleteStores.append("your nearby-friends identity")
-            }
+            outcome.noteIncomplete("your nearby-friends identity")
         }
         // The identity this wipe just rotated is the SENDER key a duress recovery blob is sealed
         // under (`FernletLockService` keeps `com.fernlet.lock` through a delete-all by design, so the

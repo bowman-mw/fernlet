@@ -88,7 +88,7 @@ import ProximityKit
             isSearching: mesh.searching, isInSession: mesh.inSession, hasCommittedPeer: mesh.committed,
             presenceListening: mesh.presenceListening ?? next.presence.isRunning,
             recipeShareListening: mesh.recipeListening ?? next.recipeShare.isRunning,
-            workoutShareListening: mesh.workoutListening ?? next.recipeShare.isRunning
+            workoutShareListening: mesh.workoutListening ?? next.workoutShare.isRunning
         ))
     }
 
