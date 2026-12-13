@@ -382,6 +382,7 @@ import Testing
     }
 
     /// Anybody can write a row under an id that is somebody else's food: it is listed as theirs and never answers for the other.
+    /// On the shelf, for a scan and a search, and for the screens, which are told which entry answers for its id.
     @Test func anIdIsWhoeverSharedItFirsts() async throws {
         let pantry = try await SimPantry.make(["mike", "rae", "sam"])
         let id = await pantry.make("rae", PantryFixtures.scanned("Rae's cereal"))
@@ -393,10 +394,14 @@ import Testing
         #expect(pantry.names("sam") == ["Mike's under her id", "Rae's cereal"])
         #expect(pantry.row(id, "sam")?.shown.name == "Rae's cereal")
         #expect(pantry.desk("sam").index.foods.map(\.name) == ["Rae's cereal"], "a scan and a search offer hers alone")
+        let entries = await pantry.listing("sam").entries
+        #expect(entries.map(\.food.name) == ["Mike's under her id", "Rae's cereal"] && Set(entries.map(\.id)).count == 2, "each is listed, by its key")
+        #expect(entries.map(\.answersForItsID) == [false, true], "and only hers is what the id means")
         #expect(pantry.desk("rae").index.foods.isEmpty, "and never his for an id of her own")
         await pantry.put("rae", id, isIn: false)
         await pantry.refresh()
         #expect(pantry.row(id, "sam") == nil && pantry.desk("sam").index.foods.isEmpty, "also once hers is gone")
+        #expect(await pantry.listing("sam").entries.map(\.answersForItsID) == [false])
     }
 
     // MARK: - What can't be put in

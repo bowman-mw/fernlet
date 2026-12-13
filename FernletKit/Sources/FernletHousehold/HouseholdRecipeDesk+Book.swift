@@ -108,9 +108,11 @@ extension HouseholdRecipeDesk {
         noted()
     }
 
-    /// The link of a version, from its row, from what waits, or from this device while it is just yours.
+    /// The link of a version: from what waits, or from its row. Out of the household, from this device first: what the person
+    /// answered since is there, and the row's last live form still says what was before.
     public func link(ofBook id: UUID) -> HouseholdVersionLink? {
         let item = shelf.item(ofBook: id)
+        if let kept = ledger.link(ofBook: id), !isShared(id) { return kept }
         if let waiting = ledger.waiting(for: item)?.link { return waiting }
         if let body = shelf.own[item]?.recipe?.body, let original = body.original {
             return HouseholdVersionLink(original: original, basedOn: body.basedOn, kept: body.kept)

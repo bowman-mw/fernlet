@@ -29,6 +29,9 @@ public nonisolated struct HouseholdFoodIndex: Equatable, Sendable {
     /// The foods that are not among the person's own, in the order a scan offers them: everybody else's, and own ones this
     /// device's foods do not hold. Each under the id a meal or a line points at (``HouseholdFoodShelf/food(withID:)``).
     public private(set) var foods: [FoodItem] = []
+    /// Who put each of ``foods`` in, by its id: one only stands for a food inside a recipe its own person wrote
+    /// (``HouseholdRecipeResolver/suppliedFoods(beside:open:)``).
+    public private(set) var authors: [UUID: HouseholdMemberID] = [:]
     /// The person's own foods whose household copy is the newer one, as they are shown: theirs until their next save.
     public private(set) var ownAsShown: [FoodItem] = []
 
@@ -46,6 +49,7 @@ public nonisolated struct HouseholdFoodIndex: Equatable, Sendable {
                 && !(shared.isMine && (held.contains(shared.key.item) || !reader.isIn(shared.key.item)))
         }.map { Entry(food: $0.shown, shared: $0) }
         foods = entries.sorted { $0.precedes($1) }.map(\.food)
+        authors = Dictionary(entries.map { ($0.food.id, $0.shared.key.author) }, uniquingKeysWith: { first, _ in first })
         ownAsShown = reader.watched.compactMap { reader.shown(ofBook: $0.bookID) }.filter { $0.pick == .household }.map(\.food)
             .sorted { $0.id.uuidString < $1.id.uuidString }
     }

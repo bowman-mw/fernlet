@@ -21,11 +21,21 @@ final class SimFoodBook: HouseholdFoodBookReading {
 /// A household with each device's own foods and desk, over the core's simulated house.
 @MainActor
 final class SimPantry {
-    let house = SimHouse()
+    let house: SimHouse
     private(set) var desks: [String: HouseholdFoodDesk] = [:]
     private(set) var books: [String: SimFoodBook] = [:]
     private(set) var filings: [String: HouseholdFoodMemoryFiling] = [:]
     private(set) var now = Date(timeIntervalSince1970: 1_800_000_000)
+
+    init(house: SimHouse = SimHouse()) { self.house = house }
+
+    /// The products and foods of people whose household is there already, beside their recipes.
+    static func make(in house: SimHouse, _ labels: [String]) async -> SimPantry {
+        let pantry = SimPantry(house: house)
+        for label in labels { await pantry.open(label) }
+        await pantry.refresh()
+        return pantry
+    }
 
     /// Mike, and Rae with a phone and an iPad, settled. `pad` is Rae's; `out` is a device of hers outside the household.
     static func make(_ labels: [String] = ["mike", "rae"], pad: Bool = true) async throws -> SimPantry {

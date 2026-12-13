@@ -134,13 +134,15 @@ extension HouseholdFoodDesk {
         return (food, HouseholdFoodLink(original: original, now: shelf.foods[original]?.food))
     }
 
-    /// The link of a version, from what waits, from its row, or from this device while it is just yours.
+    /// The link of a version: from what waits, or from its row. Out of the household, from this device first: what the person
+    /// answered since is there, and the row's last live form still says what was before.
     public func link(ofBook id: UUID) -> HouseholdFoodLink? { link(ofBook: id, reader: reader) }
 
     func link(ofBook id: UUID, reader: HouseholdFoodReader) -> HouseholdFoodLink? {
-        let item = reader.item(ofBook: id)
+        let item = reader.item(ofBook: id), kept = ledger.links[id.uuidString]
+        if let kept, !reader.isIn(item) { return kept }
         return ledger.waiting(for: item)?.link ?? ledger.carried[item.hex]?.acts.link
-            ?? shelf.own[item]?.food.flatMap { HouseholdFoodLink($0.body) } ?? ledger.links[id.uuidString]
+            ?? shelf.own[item]?.food.flatMap { HouseholdFoodLink($0.body) } ?? kept
     }
 
     /// The offer on a version: there while the original says something else than it did when this was made from it or last

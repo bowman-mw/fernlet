@@ -57,6 +57,10 @@ public nonisolated struct HouseholdFoodEntry: Equatable, Sendable, Identifiable 
     public var addedBy: HouseholdAddedBy?
     /// Whether the person put it in or it is just theirs.
     public var isMine: Bool
+    /// Whether the food is what its id means here: what a scan, a search, a meal and a line find by it. Not one that somebody
+    /// put in under the id of another food: that is listed as theirs, and opens by its ``key``
+    /// (``HouseholdFoodShelf/food(withID:)``).
+    public var answersForItsID = true
     /// Whether the switch is on: in the household, or on its way. Always for somebody else's.
     public var isShared: Bool
     /// Whether Edit is offered. For everyone else it becomes The label looks different, or My version.
@@ -151,6 +155,7 @@ extension HouseholdFoodDesk {
     public func listing(names: [HouseholdMemberID: String], wait: HouseholdRecipeWait? = nil) -> HouseholdFoodListing {
         var out = HouseholdFoodListing()
         guard shelf.isIn, shelf.isRead else { return out }
+        effort.listings += 1
         let reader = reader
         out.isOn = shelf.isOn
         out.isSwitchedOffHere = !shelf.isOn
@@ -162,7 +167,12 @@ extension HouseholdFoodDesk {
         let shared = Set(reader.watched.map(\.bookID)), versions = Dictionary(grouping: shelf.foods.values.filter { $0.body.original != nil }) { $0.body.original }
         // R2: bounded by the rows one phone holds, and by the person's own foods.
         let theirs = shelf.foods.values.filter { !$0.isMine || (reader.own[$0.bookID] == nil && reader.isIn($0.key.item)) }.map { entry($0, reader: reader, names: names) }
-        let own = reader.own.values.filter { shared.contains($0.id) || Self.isListed($0) }.map { entry(ofOwn: $0.id, food: $0, reader: reader, names: names) }
+        let asked = Dictionary(questions.map { ($0.bookID, $0) }, uniquingKeysWith: { first, _ in first })
+        let own = reader.own.values.filter { shared.contains($0.id) || Self.isListed($0) }.map { food in
+            var entry = entry(ofOwn: food.id, food: food, reader: reader, names: names)
+            entry.question = asked[food.id]
+            return entry
+        }
         out.entries = (theirs + own).map { entry in
             var entry = entry
             entry.versions = (entry.key.flatMap { versions[$0] } ?? []).map(\.key).sorted()
@@ -188,6 +198,7 @@ extension HouseholdFoodDesk {
                                      mayEdit: shared.isMine && !shared.isFromANewerFernlet)
         out.bookID = nil
         out.key = shared.key
+        out.answersForItsID = shelf.answers(shared)
         out.nameIsScreened = shared.nameIsScreened
         out.addedBy = addedBy(shared.key.author, names: names)
         out.departedRecordName = shared.authorHasLeft ? shared.recordName : nil
@@ -212,7 +223,6 @@ extension HouseholdFoodDesk {
         note(item, on: &out)
         out.originalChanged = offer(ofBook: id, reader: reader)
         out.versionOf = link(ofBook: id, reader: reader).flatMap { link in link.original.flatMap { original($0, keptName: link.kept?.name, names: names) } }
-        out.question = questions.first { $0.bookID == id }
         return out
     }
 

@@ -32,6 +32,10 @@ nonisolated struct HouseholdOthersRecipes: Equatable, Sendable {
     /// The foods they bring that are no catalog's, by id. Not those of two people under one id: neither answers for the
     /// other, and each recipe's own page reads its own.
     private(set) var foods: [UUID: FoodItem] = [:]
+    /// Whose recipe brought each of ``foods``, by its id.
+    private(set) var owners: [UUID: HouseholdMemberID] = [:]
+    /// The ids two people use for different foods.
+    private(set) var disputed: Set<UUID> = []
 
     /// None.
     init() {}
@@ -45,7 +49,6 @@ nonisolated struct HouseholdOthersRecipes: Equatable, Sendable {
             self = before
             return
         }
-        var owners: [UUID: HouseholdMemberID] = [:], disputed: Set<UUID> = []
         // R2: bounded by the rows one phone holds.
         for recipe in shared {
             let whole = HouseholdRecipeCopies.standingAlone(recipe, in: shelf).hidingNames(hiddenName).replacing(recipes: [:], foods: [:])
@@ -60,6 +63,6 @@ nonisolated struct HouseholdOthersRecipes: Equatable, Sendable {
                 if owner != recipe.key.author, foods[food.id] != food { disputed.insert(food.id) }
             }
         }
-        for id in disputed { foods[id] = nil }
+        for id in disputed { (foods[id], owners[id]) = (nil, nil) }
     }
 }

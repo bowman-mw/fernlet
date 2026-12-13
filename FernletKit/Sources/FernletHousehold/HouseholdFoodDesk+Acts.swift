@@ -18,9 +18,13 @@ extension HouseholdFoodDesk {
     public func share(_ ids: [UUID]) {
         readOwnIfNeeded()
         guard shelf.isIn else { return }
+        // Each food once, and what is noted for one says nothing of another: one reading serves them all.
+        let reader = reader
+        var seen: Set<HouseholdItemID> = []
         // R2: bounded by the rows one shelf holds (the ledger refuses more).
         for id in ids {
-            let reader = reader, item = reader.item(ofBook: id), row = shelf.own[item], at = now()
+            let item = reader.item(ofBook: id), row = shelf.own[item], at = now()
+            guard seen.insert(item).inserted else { continue }
             guard let food = reader.shown(ofBook: id, evenIfTakenOut: true)?.food, !food.source.isBundledReference, !food.isRecipeFood,
                   isFit(food, item: item) else { continue }
             let link = ledger.links[id.uuidString], act = HouseholdFoodTextAct(at: at, startedFrom: startedFrom(item), food: food)
@@ -43,6 +47,8 @@ extension HouseholdFoodDesk {
         let reader = reader, item = reader.item(ofBook: id)
         guard shelf.isIn, reader.isIn(item) else { return }
         let at = now(), startedFrom = shelf.own[item]?.rowDigest
+        // A version's answer that has not gone up goes nowhere with the removal: it is kept here, for when it is shared again.
+        if let link = link(ofBook: id, reader: reader) { ledger.setLink(link, ofBook: id) }
         if let food = reader.own[id] { ledger.takenOutAs[item.hex] = HouseholdRecipeParts.food(food).token }
         ledger.note(item) { $0.noteSharing(false, at: at, startedFrom: startedFrom) }
         outcomes[item] = nil

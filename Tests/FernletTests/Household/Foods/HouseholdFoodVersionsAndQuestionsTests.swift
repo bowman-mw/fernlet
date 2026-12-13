@@ -79,6 +79,62 @@ import Testing
         #expect(pantry.desk("mike").offer(ofBook: version)?.changes == [HouseholdFoodChange(field: .fat, comesAlong: true)], "only what changed since")
     }
 
+    /// A version that was taken out of the household is asked about like any of the person's own, and each answer ends it: at
+    /// once, after a refresh, after a restart, and once it is shared again.
+    @Test(arguments: [true, false]) func eachAnswerEndsTheOfferOnAVersionThatWasTakenOut(keepsMine: Bool) async throws {
+        let (pantry, original, version) = try await withVersion()
+        await pantry.put("mike", version, isIn: false)
+        await pantry.refresh()
+        await pantry.save("rae", original) { $0.macros.carbs = 33 }
+        await pantry.refresh()
+        #expect(pantry.desk("mike").offer(ofBook: version)?.changes == [HouseholdFoodChange(field: .carbs, comesAlong: true)])
+        await answer(pantry, version, keepsMine: keepsMine)
+        func isOver(_ when: String) { #expect(pantry.desk("mike").offer(ofBook: version) == nil, "\(when)") }
+        isOver("at once")
+        await pantry.refresh()
+        isOver("after a refresh")
+        await pantry.open("mike")
+        isOver("after a restart")
+        await pantry.put("mike", version, isIn: true)
+        isOver("on its way in again")
+        await pantry.refresh()
+        isOver("shared again")
+        #expect(pantry.row(version, "rae")?.shown.macros == Macros(protein: 5, carbs: keepsMine ? 28 : 33, fat: 3))
+        #expect(await pantry.entry("mike", version)?.versionOf?.isThere == true)
+        await pantry.save("rae", original) { $0.macros.fat = 8 }
+        await pantry.refresh()
+        #expect(pantry.desk("mike").offer(ofBook: version)?.changes == [HouseholdFoodChange(field: .fat, comesAlong: true)], "and the next is asked about")
+    }
+
+    /// Answered while offline, and taken out before the answer went up: it is not asked again, here or once it is in again.
+    @Test func anAnswerThatHadNotGoneUpOutlivesTheTakingOut() async throws {
+        let (pantry, original, version) = try await withVersion()
+        await pantry.save("rae", original) { $0.macros.carbs = 33 }
+        await pantry.refresh()
+        pantry.desk("mike").cameToFront()
+        await answer(pantry, version, keepsMine: true)
+        await pantry.put("mike", version, isIn: false)
+        #expect(pantry.desk("mike").offer(ofBook: version) == nil)
+        // Something else goes up with it.
+        await pantry.make("mike", PantryFixtures.byHand("Dip"))
+        await pantry.refresh()
+        #expect(pantry.desk("mike").offer(ofBook: version) == nil)
+        await pantry.put("mike", version, isIn: true)
+        await pantry.refresh()
+        #expect(pantry.desk("mike").offer(ofBook: version) == nil && pantry.row(version, "rae") != nil)
+    }
+
+    private func answer(_ pantry: SimPantry, _ version: UUID, keepsMine: Bool) async {
+        pantry.takeWords("mike")
+        if keepsMine {
+            pantry.desk("mike").keepMine(version)
+        } else if let merged = pantry.desk("mike").originalForVersion(version) {
+            pantry.book("mike").write(merged)
+            pantry.desk("mike").tookOriginal(version)
+        }
+        await pantry.desk("mike").settled()
+    }
+
     /// Numbers belong to their serving: with another serving on either side, one is never taken without the others.
     @Test func numbersNeverComeWithoutTheirServing() {
         let kept = PantryFixtures.scanned("Cereal"), bigger = PantryFixtures.scanned("Cereal", protein: 5, carbs: 35, fat: 4, serving: 50)

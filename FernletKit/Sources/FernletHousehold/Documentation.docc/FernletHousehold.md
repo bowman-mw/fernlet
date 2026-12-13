@@ -159,8 +159,9 @@ A scanned product is a `product` row, a food made by hand a `food` row; the kind
 - The person's own food gives way to the household's copy where it says what that one once said (`HouseholdFoodReader`). Anything else is theirs, typed where no household is shown: it stands, and after a day they are asked once. Nobody is asked about a food that is missing.
 - A version ("The label looks different") keeps the original as it was. Use it here too takes what only the original changed; a number never comes without the serving it belongs to (`HouseholdFoodComparison`).
 - ``HouseholdFoodIndex`` is what a scan and a typed search find: handed to `FoodCatalog.setHouseholdFoods(_:ownAsShown:)`, held in memory, never stored or synced.
+- Anybody can write a row under any id. An id means the person's own food, then that of whoever this device first saw share it (``HouseholdFoodShelf/food(withID:)``, ``HouseholdFoodEntry/answersForItsID``); another one under it is listed, and opens, by its key. A product stands for a food inside a recipe only where one person wrote both (``HouseholdRecipeResolver/suppliedFoods(beside:open:)``).
 
-When something was scanned, what was searched for and how much anyone had are in no row. A copy of somebody's food that a recipe took is the person's own with a mark (`FoodItem.isHouseholdCopy`), answers no scan, and never starts shared.
+When something was scanned, what was searched for and how much anyone had are in no row. A link, of a food or of a recipe's page, keeps of its query only what names the item, and is cleaned the same way when it is read (`HouseholdLinkCleaning`); two links count as the same where they are the same cleaned. A copy of somebody's food that a recipe took is the person's own with a mark (`FoodItem.isHouseholdCopy`), answers no scan, never starts shared, and is never what a food saved under its name becomes.
 
 ### Its place on the walls
 

@@ -70,6 +70,39 @@ import Testing
         #expect(sams.link.original == key)
     }
 
+    /// The same on a version that was taken out of the household: at once, after a restart, and once it is shared again.
+    @Test func keepMineEndsTheOfferOnAVersionThatWasTakenOut() async throws {
+        let (kitchen, key) = try await withPasta()
+        let version = try #require(kitchen.desk("rae").version(of: key)), id = version.copy.recipe.id
+        kitchen.book("rae").add(version.copy)
+        kitchen.desk("rae").recipeCreated(id, shares: true, link: version.link)
+        await kitchen.desk("rae").settled()
+        await kitchen.refresh()
+        await kitchen.stopSharing("rae", id)
+        await kitchen.refresh()
+        await kitchen.save("mike", key.item.uuid) { $0.steps = [RecipeStep(text: "Boil, then rest.")] }
+        await kitchen.refresh()
+        #expect(kitchen.desk("rae").offer(ofBook: id) != nil)
+        kitchen.desk("rae").keepMine(id)
+        await kitchen.desk("rae").settled()
+        #expect(kitchen.desk("rae").offer(ofBook: id) == nil)
+        await kitchen.open("rae")
+        await kitchen.refresh()
+        #expect(kitchen.desk("rae").offer(ofBook: id) == nil, "after a restart and a refresh")
+        kitchen.desk("rae").share([id])
+        await kitchen.desk("rae").settled()
+        await kitchen.refresh()
+        #expect(kitchen.desk("rae").offer(ofBook: id) == nil && kitchen.row(id) != nil, "shared again")
+        // Answered offline and then taken out, the answer is kept too.
+        await kitchen.save("mike", key.item.uuid) { $0.servings = 9 }
+        await kitchen.refresh()
+        kitchen.desk("rae").cameToFront()
+        kitchen.desk("rae").keepMine(id)
+        await kitchen.stopSharing("rae", id)
+        await kitchen.refresh()
+        #expect(kitchen.desk("rae").offer(ofBook: id) == nil)
+    }
+
     @Test(arguments: [true, false])
     func keepMineAndUseItHereTooEachEndTheOffer(versionIsShared: Bool) async throws {
         let (kitchen, key) = try await withPasta()

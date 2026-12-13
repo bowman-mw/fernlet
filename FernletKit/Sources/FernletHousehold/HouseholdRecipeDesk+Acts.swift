@@ -52,6 +52,8 @@ extension HouseholdRecipeDesk {
         guard shelf.isIn, isSharedOrOnItsWay(item) else { return }
         let at = now()
         let startedFrom = shelf.own[item]?.rowDigest
+        // A version's answer that has not gone up goes nowhere with the removal: it is kept here, for when it is shared again.
+        if let link = link(ofBook: bookID) { ledger.setLink(link, ofBook: bookID) }
         // The book was brought up to what the household says just before (`bookBeforeAnySave()`).
         if let recipe = book?.ownRecipe(bookID), let held = resolver?.bookSide(recipe) { ledger.takenOutAs[item.hex] = held.parts }
         ledger.note(item) { $0.noteSharing(false, at: at, startedFrom: startedFrom) }

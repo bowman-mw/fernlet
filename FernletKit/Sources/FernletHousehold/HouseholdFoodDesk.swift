@@ -71,8 +71,12 @@ public final class HouseholdFoodDesk {
         workTask?.cancel()
     }
 
-    /// The person's own foods and the household's together, as they stand now.
-    var reader: HouseholdFoodReader { HouseholdFoodReader(shelf: shelf, ledger: ledger, own: book?.ownFoods ?? []) }
+    /// How much was looked at, for the test that holds it down.
+    let effort = HouseholdFoodEffort()
+
+    /// The person's own foods and the household's together, as they stand now. Making one goes through all of them: whatever
+    /// asks about many foods makes it once.
+    var reader: HouseholdFoodReader { HouseholdFoodReader(shelf: shelf, ledger: ledger, own: book?.ownFoods ?? [], effort: effort) }
 
     /// What a scan and a search by name find: for `FoodCatalog.setHouseholdFoods(_:ownAsShown:)`, after every ``onChanged``
     /// and after the person's own foods changed. Its `foods` are also what the catalog is to find by id
@@ -214,6 +218,8 @@ public final class HouseholdFoodDesk {
         for hex in ledger.waiting.keys.sorted() {
             guard !Task.isCancelled, let acts = ledger.waiting[hex], let item = HouseholdHex.bytes(hex).flatMap({ HouseholdItemID($0) }) else { continue }
             let carried = await session.carryOutFood(acts, item: item, now: now()), outcome = carried.outcome
+            // Taken out on the person's other device: a version's answer given here meanwhile is kept for when it is shared again.
+            if outcome == .gaveWay, let link = acts.link { ledger.setLink(link, ofBook: acts.bookID ?? shelf.own[item]?.food?.bookID ?? item.uuid) }
             ledger.settle(item, done: acts, outcome: outcome)
             if let row = carried.rowDigest { ledger.noteCarried(acts, row: row, item: item) }
             switch outcome {
@@ -224,8 +230,9 @@ public final class HouseholdFoodDesk {
         }
         guard wrote else { return }
         await readShelf()
-        // A version's link is kept here only while it has no row.
-        for food in shelf.ownLive where food.body.original != nil { ledger.setLink(nil, ofBook: food.bookID) }
+        // A version's link is kept here only while it is out of the household.
+        let reader = reader
+        for food in shelf.ownLive where food.body.original != nil && reader.isIn(food.key.item) { ledger.setLink(nil, ofBook: food.bookID) }
         onCarriedOut?()
     }
 

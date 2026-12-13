@@ -35,6 +35,17 @@ nonisolated struct HouseholdFoodSide {
     var isFull: Bool
 }
 
+/// How much one desk looked at: what a listing costs has to grow with the foods there are, not with their square. Only counted,
+/// never shown; `HouseholdFoodEffortTests` holds the bound.
+nonisolated final class HouseholdFoodEffort {
+    /// How many readers were made: each goes through all of the person's foods and all that waits, once.
+    var readers = 0
+    /// How many waiting and carried acts were looked at to say which food is which item.
+    var actsLookedAt = 0
+    /// How many listings were made.
+    var listings = 0
+}
+
 /// Reads the person's own foods and the household's together, as they stand now.
 nonisolated struct HouseholdFoodReader {
     /// The household's.
@@ -43,12 +54,29 @@ nonisolated struct HouseholdFoodReader {
     let ledger: HouseholdFoodLedger
     /// The person's own, by id.
     let own: [UUID: FoodItem]
+    /// The items of own foods that were put back under another id, by that id, as far as an act here says so: worked out once,
+    /// since every food of a listing asks.
+    private let moved: [UUID: HouseholdItemID]
 
     /// Makes a reader.
-    init(shelf: HouseholdFoodShelf, ledger: HouseholdFoodLedger, own foods: [FoodItem]) {
+    init(shelf: HouseholdFoodShelf, ledger: HouseholdFoodLedger, own foods: [FoodItem], effort: HouseholdFoodEffort? = nil) {
         self.shelf = shelf
         self.ledger = ledger
         own = Dictionary(foods.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        moved = Self.moved(ledger)
+        effort?.readers += 1
+        effort?.actsLookedAt += ledger.waiting.count + ledger.carried.count
+    }
+
+    /// Which item each id stands for that an act gives one: what waits before what was carried out, and alike at every reading.
+    private static func moved(_ ledger: HouseholdFoodLedger) -> [UUID: HouseholdItemID] {
+        func items(_ acts: [(key: String, bookID: UUID?)]) -> [(UUID, HouseholdItemID)] {
+            acts.compactMap { hex, bookID in
+                bookID.flatMap { id in HouseholdHex.bytes(hex).flatMap { HouseholdItemID($0) }.map { (id, $0) } }
+            }.sorted { $0.1 < $1.1 }
+        }
+        let acts = items(ledger.waiting.map { ($0.key, $0.value.bookID) }) + items(ledger.carried.map { ($0.key, $0.value.acts.bookID) })
+        return Dictionary(acts, uniquingKeysWith: { first, _ in first })
     }
 
     /// Whether the item is in the household, or an act here says it will be.
@@ -70,8 +98,7 @@ nonisolated struct HouseholdFoodReader {
 
     /// The item an own food is, or would be shared as: also one put back under another id a moment ago.
     func item(ofBook id: UUID) -> HouseholdItemID {
-        let moved = ledger.waiting.first { $0.value.bookID == id }?.key ?? ledger.carried.first { $0.value.acts.bookID == id }?.key
-        return moved.flatMap { HouseholdHex.bytes($0) }.flatMap { HouseholdItemID($0) } ?? shelf.item(ofBook: id)
+        moved[id] ?? shelf.item(ofBook: id)
     }
 
     /// What the household says of `item`, the acts of this device over it; `nil` where there is nothing to go by.
@@ -147,8 +174,8 @@ nonisolated struct HouseholdFoodReader {
         var out = theirs
         out.id = mine.id
         out.lastVerified = mine.lastVerified
+        out.sourceURL = mine.ownLink(whereSameAs: theirs)
         out.tags = theirs.tags + mine.tags.filter { HouseholdRecipeSending.isPrivate($0) && !theirs.tags.contains($0) }
         return out
     }
 }
-        out.sourceURL = mine.ownLink(whereSameAs: theirs)
