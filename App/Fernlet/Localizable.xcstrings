@@ -20089,19 +20089,19 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cambiar de"
+            "value" : "Cambiar en"
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cambiar de"
+            "value" : "Cambiar en"
           }
         },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cambiar de"
+            "value" : "Cambiar en"
           }
         }
       }
@@ -20111,20 +20111,20 @@
       "localizations" : {
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Cambiar de %@"
+            "state" : "translated",
+            "value" : "Cambiar en %@"
           }
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Cambiar de %@"
+            "state" : "translated",
+            "value" : "Cambiar en %@"
           }
         },
         "es-MX" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Cambiar de %@"
+            "state" : "translated",
+            "value" : "Cambiar en %@"
           }
         }
       }
