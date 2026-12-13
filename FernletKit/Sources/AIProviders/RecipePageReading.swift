@@ -6,7 +6,8 @@
 // summary, so every such import was one serving, its whole nutrition a portion's, with no steps. Now the
 // answer has servings and steps, and code holds it against the page. Nobody reviews this import before it is
 // saved, so the checks are narrower than a pasted text's: a page has other lists and sentences around its
-// recipe, and none of them may join it.
+// recipe, and none of them may join it. A page shared to Fernlet (`SharedRecipePageReader`), which is reviewed,
+// is asked and checked the same way: its review showed the page's menu and comments as ingredients and steps.
 
 import Foundation
 import AIContext
@@ -25,24 +26,40 @@ extension RecipeWebImporter {
             """)
     }
 
-    /// `reading`, the model's answer for a page's `text`, held against that text:
-    /// - its lines as a pasted recipe's (``PastedRecipeReader/grounded(_:in:languages:)``), but a line it left
-    ///   out comes back only from the list it read (``inItsList(_:read:in:)``);
-    /// - its servings when the page states them, else one;
-    /// - each step that was read from the page, in the page's words; a step that was not is dropped.
-    ///
-    /// Throws ``RecipeWebImportError/incompleteRecipe`` when no ingredient of it stands in the page, or it
+    /// ``pageDraft(_:in:languages:)`` for the link import, which nobody reviews before it is saved. Throws
+    /// ``RecipeWebImportError/incompleteRecipe`` when no ingredient of `reading` stands in the page, or it
     /// names no recipe.
     nonisolated static func groundedDraft(
         _ reading: PastedRecipeDraft?, in text: String, languages: InputLanguages = .current
     ) throws -> PastedRecipeDraft {
         guard let reading, !reading.name.isEmpty,
-              var draft = PastedRecipeReader.grounded(reading, in: text, languages: languages) else { throw RecipeWebImportError.incompleteRecipe }
+              let draft = pageDraft(reading, in: text, languages: languages) else { throw RecipeWebImportError.incompleteRecipe }
+        return draft
+    }
+
+    /// `reading`, the model's answer for a page's `text`, held against that text:
+    /// - its lines as a pasted recipe's (``PastedRecipeReader/grounded(_:in:languages:)``), but a line it left
+    ///   out comes back only from the list it read (``inItsList(_:read:in:)``), and one it quotes from a comment
+    ///   is dropped (``RecipePageRows/withoutRemarks(_:steps:)``);
+    /// - its servings when the page states them, else one;
+    /// - each step that was read from the page, in the page's words; a step that was not is dropped;
+    /// - the notes that are the recipe's (``RecipePageRows/notes(_:of:)``), never the page's comments.
+    ///
+    /// Nil when no ingredient of it stands in the page. A page shared to Fernlet is read with it too
+    /// (``SharedRecipePageReader``); its name may be missing, since the person reviews it.
+    nonisolated static func pageDraft(
+        _ reading: PastedRecipeDraft, in text: String, languages: InputLanguages
+    ) -> PastedRecipeDraft? {
+        guard var draft = PastedRecipeReader.grounded(reading, in: text, languages: languages) else { return nil }
         draft.ingredients = inItsList(draft.ingredients, read: reading.ingredients, in: text)
-        guard !draft.ingredients.isEmpty else { throw RecipeWebImportError.incompleteRecipe }
+        guard !draft.ingredients.isEmpty else { return nil }
         let steps = reading.steps.filter { SpokenStepText.areRead([$0], from: text) }
-        let written = PastedRecipeReader.readLineByLine(text, languages: languages)?.steps ?? []
-        draft.steps = RecipeStepWords.restored(steps, from: written, isPage: true)
+        let written = PastedRecipeReader.readLineByLine(text, languages: languages)
+        draft.steps = RecipeStepWords.restored(steps, from: written?.steps ?? [], isPage: true)
+        let rows = RecipePageRows(text)
+        draft.ingredients = rows.withoutRemarks(draft.ingredients, steps: draft.steps)
+        guard !draft.ingredients.isEmpty else { return nil }
+        draft.notes = rows.notes(RecipeStepWords.notes(reading.notes, from: written?.notes ?? ""), of: draft)
         return draft
     }
 
@@ -51,15 +68,14 @@ extension RecipeWebImporter {
 
     /// `lines` without the ones the model did not give that stand apart from the list it read: a page's "5
     /// easy soups" opens with an amount too. A line counts as in the list when it stands at most
-    /// ``mostLinesApart`` lines from one that is. R2: each pass adds a line or is the last.
+    /// ``mostLinesApart`` lines from one that is, and not above the list's heading, where the page's title and
+    /// menu are. R2: each pass adds a line or is the last.
     nonisolated static func inItsList(
         _ lines: [PastedIngredientLine], read: [PastedIngredientLine], in text: String
     ) -> [PastedIngredientLine] {
-        let rows = text.split(whereSeparator: \.isNewline).map { " " + PastedRecipeReader.quoteKey(String($0)) + " " }
-        let places = lines.map { line -> Int? in
-            let key = " " + PastedRecipeReader.quoteKey(line.original) + " "
-            return rows.firstIndex { $0.contains(key) }
-        }
+        let rows = RecipePageRows(text)
+        let start = rows.listHeading(over: read) ?? 0
+        let places = lines.map { rows.place(of: $0.original, from: start) }
         let quotes = read.map { PastedRecipeReader.quoteKey($0.original) }.filter { !$0.isEmpty }
         var kept = Set(lines.indices.filter { index in
             let key = PastedRecipeReader.quoteKey(lines[index].original)
@@ -68,7 +84,7 @@ extension RecipeWebImporter {
         for _ in lines.indices {
             let near = Set(kept.compactMap { places[$0] })
             let added = lines.indices.filter { index in
-                guard !kept.contains(index), let place = places[index] else { return false }
+                guard !kept.contains(index), let place = places[index], place >= start else { return false }
                 return near.contains { abs($0 - place) <= mostLinesApart }
             }
             guard !added.isEmpty else { break }
