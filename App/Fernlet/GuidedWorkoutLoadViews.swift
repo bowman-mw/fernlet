@@ -6,8 +6,9 @@ import FernletUI
 
 extension FernletStore {
     /// The weight the lifter will use on a tracked lift (nil clears it).
-    func guidedSelectWeight(_ weight: Double?, exerciseID: UUID) {
-        editGuidedRun { $0.selectWeight(weight, forExercise: exerciseID) }
+    /// `asPicked` keeps a weight reached by a finer step (``GuidedWeightStep``) where it was put.
+    func guidedSelectWeight(_ weight: Double?, exerciseID: UUID, asPicked: Bool = false) {
+        editGuidedRun { $0.selectWeight(weight, forExercise: exerciseID, asPicked: asPicked) }
     }
 
     /// The reps each set actually got; all-on-target reads as "completed as prescribed" again.
@@ -206,11 +207,14 @@ struct GuidedStrengthCheckNotNow: View {
     }
 }
 
-/// The −/+ weight picker: one equipment step a tap, starting from the suggestion.
+/// The −/+ weight picker: one equipment step a tap, starting from the suggestion, or the finer step
+/// picked under it (``GuidedWeightStepChips``).
 struct GuidedWeightPicker: View {
     var store: FernletStore
     let exerciseID: UUID
     let tracking: GuidedWorkoutRunState.Tracking
+    /// The finer step picked for this lift's gear; nil for the gear's own.
+    @State private var fineStep: Double?
     /// World build (`b3-runner-set`): the weight in big Fraunces between framed − and + squares.
     @Environment(\.fernletFramedLook) private var look
 
@@ -233,7 +237,11 @@ struct GuidedWeightPicker: View {
                 stepButton(systemImage: "plus", label: isAssisted ? Text("More help") : Text("Heavier"),
                            identifier: "workout.guided.weight.heavier", direction: 1)
             }
+            GuidedWeightStepChips(tracking: tracking, picked: $fineStep)
         }
+        .onAppear { fineStep = GuidedWeightStep.picked(for: tracking) }
+        // The panel is reused from lift to lift, and the next one may be other gear.
+        .onChange(of: exerciseID) { fineStep = GuidedWeightStep.picked(for: tracking) }
     }
 
     /// The range and the suggestion; the suggestion alone for a set with one fixed weight (a warm-up
@@ -277,11 +285,13 @@ struct GuidedWeightPicker: View {
     private func stepButton(systemImage: String, label: Text, identifier: String, direction: Double) -> some View {
         Button {
             // R6: through the weights this location owns when the run knows them, else by the step.
-            let next = tracking.steppedWeight(direction: Int(direction), start: GuidedLoadFormat.startWeight(tracking))
+            let start = GuidedLoadFormat.startWeight(tracking)
+            let next = fineStep.map { tracking.finelyStepped(direction: Int(direction), by: $0, start: start) }
+                ?? tracking.steppedWeight(direction: Int(direction), start: start)
             // B7: "changed" is read off the run on both sides — the store snaps the pick to an owned
             // load or the step, and a quick second tap can land before this view redraws.
             let before = runWeight()
-            store.guidedSelectWeight(next, exerciseID: exerciseID)
+            store.guidedSelectWeight(next, exerciseID: exerciseID, asPicked: fineStep != nil)
             GuidedTouchCue.play(GuidedTouchCue.weightStep(before: before, after: runWeight()))
         } label: {
             if let look {

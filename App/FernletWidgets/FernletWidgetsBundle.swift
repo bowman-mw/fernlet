@@ -43,6 +43,8 @@ enum FernletWidgetLink {
     static let water = URL(string: "fernlet://widget/water")
     /// Opens the Stamp book (the stamp widget's tap).
     static let stamps = URL(string: "fernlet://widget/stamps")
+    /// Opens the guided workout in progress (a tap on its Lock Screen card or Dynamic Island).
+    static let workout = URL(string: "fernlet://widget/workout")
 }
 
 /// The extension's `@main` entry point: registers every widget, control and Live Activity this

@@ -20083,6 +20083,52 @@
         }
       }
     },
+    "Change by" : {
+      "comment" : "Guided workout: the small label over chips that set how far − and + move the weight, e.g. '1 lb', '2.5 lb', '5 lb'.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cambiar de"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cambiar de"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cambiar de"
+          }
+        }
+      }
+    },
+    "Change by %@" : {
+      "comment" : "VoiceOver name of a chip that sets how far − and + move the weight. The argument is a weight, e.g. '2.5 lb', or 'Your weights'.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cambiar de %@"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cambiar de %@"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cambiar de %@"
+          }
+        }
+      }
+    },
     "Change duress code" : {
       "localizations" : {
         "es" : {
@@ -21561,6 +21607,50 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cerrar"
+          }
+        }
+      }
+    },
+    "Close for now" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cerrar por ahora"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cerrar por ahora"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cerrar por ahora"
+          }
+        }
+      }
+    },
+    "Close for now keeps your sets. Resume workout on Move brings them back." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "«Cerrar por ahora» guarda tus series. «Reanudar entrenamiento» en Moverse las recupera."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "“Cerrar por ahora” guarda tus series. “Reanudar entrenamiento” en Moverse las recupera."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "“Cerrar por ahora” guarda tus series. “Reanudar entrenamiento” en Moverse las recupera."
           }
         }
       }
@@ -92805,28 +92895,6 @@
         }
       }
     },
-    "You can always come back and start again — no pressure." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Siempre puedes volver y empezar de nuevo — sin presión."
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Siempre puedes volver y empezar de nuevo — sin presión."
-          }
-        },
-        "es-MX" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Siempre puedes volver y empezar de nuevo — sin presión."
-          }
-        }
-      }
-    },
     "You can change this later in Settings." : {
       "localizations" : {
         "es" : {
@@ -97735,6 +97803,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tu código de verificación, como código QR para que lo escanee la persona con la que te conectas"
+          }
+        }
+      }
+    },
+    "Your weights" : {
+      "comment" : "Guided workout: a chip under 'Change by'. Picking it makes − and + move through the weights the person said this location has.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tus pesas"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tus pesas"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tus pesas"
           }
         }
       }
