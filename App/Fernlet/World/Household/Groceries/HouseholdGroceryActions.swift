@@ -29,9 +29,9 @@ struct HouseholdGroceryActions {
     /// Puts what these dinners need on the lists, as the household's setting says.
     var add: @MainActor (_ dinners: [HouseholdGroceryPick]) -> Void
     /// Puts one typed thing on a list.
-    var addTyped: @MainActor (_ name: String, _ amount: HouseholdGroceryAmount, _ list: HouseholdGroceryList) -> Void
-    /// Whether what is typed is one of the basics: the field then goes to Everyone's.
-    var isBasic: @MainActor (_ name: String) -> Bool
+    var addTyped: @MainActor (_ thing: HouseholdGroceryNew, _ list: HouseholdGroceryList) -> Void
+    /// Whether what is typed is one of the basics, under any of these names: the field then goes to Everyone's.
+    var isBasic: @MainActor (_ names: [String]) -> Bool
 
     // MARK: A line
 
@@ -66,7 +66,7 @@ struct HouseholdGroceryActions {
     static var inert: HouseholdGroceryActions {
         HouseholdGroceryActions(
             pageOpened: {}, pageClosed: {}, refresh: {}, week: { HouseholdGroceryWeek() }, recipes: { [] }, add: { _ in },
-            addTyped: { _, _, _ in }, isBasic: { _ in false }, tick: { _ in }, putBack: { _ in }, move: { _ in }, remove: { _ in },
+            addTyped: { _, _ in }, isBasic: { _ in false }, tick: { _ in }, putBack: { _ in }, move: { _ in }, remove: { _ in },
             save: { _, _ in .done }, putBackWithChange: { _, _ in .done }, readSyncNote: {}, carryIn: { _, _ in }, addBasic: { _ in },
             removeBasic: { _ in })
     }
