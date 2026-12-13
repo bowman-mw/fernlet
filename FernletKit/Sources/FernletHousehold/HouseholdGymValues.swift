@@ -24,6 +24,13 @@ public nonisolated struct HouseholdGymWeight: Hashable, Codable, Sendable, Compa
         self.hundredths = hundredths
     }
 
+    /// A weight as a token or a row says it; `nil` outside the same bounds.
+    init?(hundredths: Int, unit: LoadUnit) {
+        guard hundredths > 0, hundredths <= Int(WorkoutWeightInventory.maxLoad) * 100 else { return nil }
+        self.unit = unit
+        self.hundredths = hundredths
+    }
+
     /// The weight in ``unit``.
     public var value: Double { Double(hundredths) / 100 }
 
