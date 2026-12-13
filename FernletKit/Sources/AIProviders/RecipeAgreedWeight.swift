@@ -122,7 +122,14 @@ nonisolated extension RecipeAgreedSize {
     /// What `measure`, stated by eye, weighs of `food` ("a knob of ginger", "2 sprigs of thyme"), in grams, or nil.
     static func grams(of measure: SubjectiveMeasure, name: String, on food: FoodItem) -> Double? {
         let parsed = ParsedIngredientLine(quantity: 1, unit: measure.rawValue, name: name, unitReading: .byEye(measure))
-        return agreed(noun: measure.rawValue, parsed: parsed, line: measure.rawValue + " " + name, on: food)?.weight.grams
+        guard let agreed = agreed(noun: measure.rawValue, parsed: parsed, line: measure.rawValue + " " + name, on: food) else { return nil }
+        // A handful is of the fresh berry or the whole nut: dried ones and their flour weigh another (owner, 2026-12-04).
+        if measure == .handful {
+            let words = RecipeFoodMatcher.contentWords(name), row = FoodItemSearch.normalized(food.name)
+            guard let last = words.last.map(FoodWordStem.of), agreed.stems.contains(last),
+                  agreed.weight.grams == 30 || !(words.contains("dried") || row.contains("dried")) else { return nil }
+        }
+        return agreed.weight.grams
     }
 
     /// What a bottle is counted by.

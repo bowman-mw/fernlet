@@ -349,8 +349,11 @@ extension PastedRecipeReader {
     ) -> (found: (match: RecipeFoodMatch, isToCheck: Bool)?, parsed: ParsedIngredientLine)? {
         let head = RecipeFoodMatcher.contentWords(parsed.name).last.map(FoodWordStem.of) ?? ""
         let saysHead = { (item: FoodItem) in FoodWordStem.stems(in: item.name).contains { $0.hasSuffix(head) } }
+        // "Nonfat Greek yogurt (Fage)" is nonfat, whatever the brand alone is.
+        let said = Set(RecipeFoodMatcher.contentWords(parsed.name))
+        let saysItsFat = RecipeFoodWords.freeKinds.contains { said.isSuperset(of: $0) } || RecipeFoodWords.leanKinds.contains { said.isSuperset(of: $0) }
         // The owner's own words for it: "egg whites", "panko".
-        for words in [[parsed.name] + tail, tail] {
+        for words in [[parsed.name] + tail] + (saysItsFat ? [] : [tail]) {
             guard case .row? = RecipeFoodWording.entry(for: words.joined(separator: " "))?.target, let found = match(parsed.naming(words)), !found.match.isAdjusted,
                   words.count > tail.count || saysHead(found.match.item) else { continue }
             return (found, parsed.naming(words))
@@ -578,6 +581,9 @@ extension PastedRecipeReader {
             if let agreed { return row(quantity: count, unit: .each, portion: agreed) }
             return weighed ?? spoonRow(quantity: each * count, unit: unit, match: match, row: row)
         case .cupOfGreens:
+            // A handful of nuts or berries is the owner's weight (2026-12-04); of greens, a cup.
+            if let agreed { return row(quantity: count, unit: .each, portion: agreed) }
+            if let weighed { return weighed }
             guard greensCategories.contains(match.category) else { return unbound }
             return spoonRow(quantity: count, unit: .cup, match: match, row: row)
         case .ownPortion:

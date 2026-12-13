@@ -178,6 +178,7 @@ nonisolated enum RecipeSectionHeadings {
         // "How to make cinnamon rolls" over the method.
         if kind == .steps, RecipeLineText.has(#"^\s+(?:the\s+|a\s+|an\s+|your\s+|these\s+|this\s+)?\p{L}[\p{L}' -]{2,40}:?\s*$"#, in: tail), isHowTo, PastedRecipeReader.wordCount(text) <= 5 { return Reading(kind: kind) }
         if opensList(kind, rest: tail.trimmingCharacters(in: .whitespaces)) { return Reading(kind: kind, rest: tail.trimmingCharacters(in: CharacterSet(charactersIn: ":").union(.whitespaces))) }
+        if kind == .ingredients, !text.contains("."), !text.contains(","), let named = RecipeLineText.groups(listedPart, in: text)?[1] { return Reading(kind: kind, part: named) }
         guard kind == .ingredients || kind == .steps,
               RecipeLineText.has(#"^for\s+(?:the\s+)?\p{L}"#, in: text), PastedRecipeReader.wordCount(text) <= RecipePartsReader.maxTitleWords,
               !text.contains("."), !text.contains(",") else { return nil }
@@ -185,6 +186,10 @@ nonisolated enum RecipeSectionHeadings {
         guard tail.trimmingCharacters(in: .whitespaces).hasSuffix(":") || text.lowercased().hasPrefix("for the ") else { return nil }
         return Reading(kind: kind, part: text)
     }
+
+    /// The part an ingredients heading names as its own ("Ingredientes del relleno", "Ingredientes para la masa", "Ingredients of
+    /// the dough"); the recipe itself is none. FROZEN.
+    static let listedPart = #"^(?:del|de\s+(?:la|los|las)|para\s+(?:la|el|los|las)|of\s+the)\s+(?!(?:receta|recipe|plato|dish)\b)(\p{L}[\p{L} ]{1,28}?)\s*:?$"#
 
     /// Whether the list, or the method, stands straight behind a heading with no colon ("Ingredients 2 chicken breasts, 1
     /// lemon", "METHOD Slice it.", "Method - Slice it - Fry it").
@@ -198,6 +203,15 @@ nonisolated enum RecipeSectionHeadings {
         guard kind == .steps else { return false }
         if RecipeLineText.has(#"^\W*1\s?[.):]\s*\p{L}"#, in: rest) { return true }
         return first.isUppercase && RecipeLineKind.isInstruction(bare) && !bare.contains(":")
+    }
+
+    /// A sentence that counts what is needed and names no food ("You need 4 things for the dough", "All you need is 5 simple
+    /// things"). FROZEN.
+    static let talkedCount = #"^\W*(?:all\s+)?(?:you(?:['’]ll|\s+will)?\s+)?(?:only\s+)?need(?:\s+is)?\s+(?:only\s+|just\s+)?\d{1,2}\s+(?:\p{L}+\s+)?(?:things?|items?)\b"#
+
+    /// Whether a line only says how many things a recipe takes, and does not go on to list them.
+    static func countsThings(_ line: String) -> Bool {
+        !line.contains(":") && line.count <= RecipeCardLines.maxCharacters && RecipeLineText.has(talkedCount, in: line)
     }
 
     /// Fewest words behind a heading with no colon.

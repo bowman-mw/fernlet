@@ -156,7 +156,7 @@ struct RecipeImportEighthRoundTests {
         #expect(Self.bound("1 (8 oz) tube refrigerated crescent rolls", in: catalog).food?.name.contains("Crescent") == true)
         #expect(Self.bound("2 tablespoons toasted rice powder", in: catalog).food?.name.contains("Wild rice") != true)
         #expect(Self.bound("1 cup nonfat milk powder", in: catalog).food?.name.contains("Milk, dry") == true, "a milk powder is still the dried milk")
-        // The owner's cup of frozen hash browns (210 g, USDA's) is held as that cup.
+        // The owner's cup of frozen hash browns (85 g, as their bags say; 210 g until 2026-12-04) is held as that cup.
         let hash = Self.bound("4 cups frozen shredded hash browns", in: catalog)
         #expect(hash.row.input.portion?.label == "cup" || hash.row.input.unit == "cup", "the cup stays a cup: \(hash.row.input.quantity) \(hash.row.input.unit)")
     }

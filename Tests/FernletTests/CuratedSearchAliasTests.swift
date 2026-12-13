@@ -23,6 +23,26 @@ struct CuratedSearchAliasTests {
         CuratedSearchAlias.redPepperID: "Spices, pepper, red or cayenne",
         CuratedSearchAlias.soybeanOilID: "Oil, soybean, salad or cooking",
         CuratedSearchAlias.chocolateHazelnutSpreadID: "Chocolate hazelnut spread",
+        CuratedSearchAlias.chocolateSandwichCookieID: "Cookie, chocolate sandwich",
+        CuratedSearchAlias.creamCheeseID: "Cream cheese, regular, plain",
+        CuratedSearchAlias.peanutButterID: "Peanut butter",
+        CuratedSearchAlias.lotusCookieSpreadID: "Creamy European Cookie Spread, Creamy",
+        CuratedSearchAlias.frozenWhippedToppingID: "Dessert topping, semi solid, frozen",
+        CuratedSearchAlias.yeastExtractSpreadID: "Yeast extract spread",
+        CuratedSearchAlias.colaID: "Soft drink, cola",
+        CuratedSearchAlias.hotPepperSauceID: "Hot pepper sauce",
+        CuratedSearchAlias.steakSauceID: "Steak sauce",
+        CuratedSearchAlias.gelatinDessertID: "Gelatin dessert",
+        CuratedSearchAlias.milkChocolateID: "Candies, milk chocolate",
+        CuratedSearchAlias.mayonnaiseID: "Mayonnaise, regular",
+        CuratedSearchAlias.cheeseTriangleID: "Cheese, processed product, spreadable, mini triangle",
+        CuratedSearchAlias.cupNoodlesID: "Soup, Nissin, Cup Noodles, ramen noodle, chicken flavour, dry",
+        CuratedSearchAlias.tomatoesWithChiliesID: "Tomatoes, red, ripe, canned, with green chilies",
+        CuratedSearchAlias.riceCrispyCerealID: "Cereal, rice crispy, plain",
+        CuratedSearchAlias.cornFlakesID: "Cereal, corn flakes, plain",
+        CuratedSearchAlias.nesquikMilkID: "Chocolate milk, Nesquik, NS as to type of milk",
+        CuratedSearchAlias.peanutButterCupsID: "Candies, REESE'S Peanut Butter Cups",
+        CuratedSearchAlias.sportsDrinkID: "Sports drink (Gatorade G)",
     ]
 
     /// A throwaway food carrying a chosen id.
@@ -43,7 +63,9 @@ struct CuratedSearchAliasTests {
             let id = try #require(UUID(uuidString: targetID), "\(targetID) is not a UUID")
             let row = try #require(catalog.item(id: id), "\(name) is missing from the shipped catalog")
             #expect(row.name == name)
-            #expect([.srLegacy, .supplementalReference].contains(row.dataType), "\(name) must be a generic row, never a product's")
+            let isGeneric = [.srLegacy, .supplementalReference].contains(row.dataType)
+            #expect(isGeneric != CuratedSearchAlias.productTargets.contains(targetID),
+                    "\(name) must be a generic row, unless it is one of the few named products")
         }
     }
 
@@ -51,7 +73,8 @@ struct CuratedSearchAliasTests {
         for entry in CuratedSearchAlias.entries {
             #expect(FoodItemSearch.normalized(entry.phrase) == entry.phrase, "\(entry.phrase) is not in normalized form")
             #expect((1...CuratedSearchAlias.maxPhraseWords).contains(entry.words.count), "\(entry.phrase): word count")
-            #expect(entry.words.count > 1 || entry.phrase.count >= CuratedSearchAlias.oneWordLetters, "\(entry.phrase): too short for one word")
+            #expect(entry.words.count > 1 || entry.phrase.count >= FoodItemSearch.minimumQueryLength
+                    || FoodShortQuery.isShortWord(entry.phrase), "\(entry.phrase): too short to be searched")
         }
         #expect(Set(CuratedSearchAlias.entries.map(\.phrase)).count == CuratedSearchAlias.entries.count, "a phrase is listed twice")
     }
@@ -90,6 +113,32 @@ struct CuratedSearchAliasTests {
             #expect(CuratedSearchAlias.targetID(forTyped: typed) == spread, "\(typed) should name the spread")
         }
         for typed in ["nut", "nute", "nutmeg", "nutellas", "nutella cookies", "nutella sandwich", "nutella swirl cookies", "peanut"] {
+            #expect(CuratedSearchAlias.targetID(forTyped: typed) == nil, "\(typed) should name no alias")
+        }
+    }
+
+    /// The owner's brand picks (picks page 4, 2026-12-04): a brand names its plain food; a short brand
+    /// only once typed in full; a possessive folds; the brand's other foods and longer words do not.
+    @Test func brandsNameTheirPlainFood() {
+        let cases: [(String, String)] = [
+            ("oreo", CuratedSearchAlias.chocolateSandwichCookieID), ("Oreos", CuratedSearchAlias.chocolateSandwichCookieID),
+            ("oreo cookies", CuratedSearchAlias.chocolateSandwichCookieID), ("phila", CuratedSearchAlias.creamCheeseID),
+            ("Philadelphia", CuratedSearchAlias.creamCheeseID), ("jif", CuratedSearchAlias.peanutButterID),
+            ("biscoff spread", CuratedSearchAlias.lotusCookieSpreadID), ("cookie butter", CuratedSearchAlias.lotusCookieSpreadID),
+            ("Cool Whip", CuratedSearchAlias.frozenWhippedToppingID), ("vegemite", CuratedSearchAlias.yeastExtractSpreadID),
+            ("coke", CuratedSearchAlias.colaID), ("Coca-Cola", CuratedSearchAlias.colaID), ("pepsi", CuratedSearchAlias.colaID),
+            ("Frank's Red Hot", CuratedSearchAlias.hotPepperSauceID), ("Frank's RedHot", CuratedSearchAlias.hotPepperSauceID),
+            ("a1", CuratedSearchAlias.steakSauceID), ("A1 sauce", CuratedSearchAlias.steakSauceID),
+            ("Jell-O", CuratedSearchAlias.gelatinDessertID), ("Hershey's", CuratedSearchAlias.milkChocolateID),
+            ("Hellmann's mayo", CuratedSearchAlias.mayonnaiseID), ("Duke's mayo", CuratedSearchAlias.mayonnaiseID),
+            ("best foods", CuratedSearchAlias.mayonnaiseID), ("The Laughing Cow", CuratedSearchAlias.cheeseTriangleID),
+            ("Ro-Tel", CuratedSearchAlias.tomatoesWithChiliesID), ("cornflakes", CuratedSearchAlias.cornFlakesID),
+            ("Reese's", CuratedSearchAlias.peanutButterCupsID), ("gatorade", CuratedSearchAlias.sportsDrinkID),
+        ]
+        for (typed, target) in cases {
+            #expect(CuratedSearchAlias.targetID(forTyped: typed) == UUID(uuidString: target), "\(typed) should name its food")
+        }
+        for typed in ["ore", "jiffy", "cok", "a", "biscoff", "rotelle", "oreo cake", "pepsi max", "diet coke", "franks", "hers"] {
             #expect(CuratedSearchAlias.targetID(forTyped: typed) == nil, "\(typed) should name no alias")
         }
     }
