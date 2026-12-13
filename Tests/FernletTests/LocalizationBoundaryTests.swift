@@ -615,6 +615,19 @@ struct LocalizationBoundaryTests {
         )
     }
 
+    /// The sixteen suggested basics (household step 3c) are saved under these English names, and a basic's item is a digest of
+    /// its name: a token that follows the language would make "Leche" and "Milk" two basics of one household, and a changed one
+    /// leaves the old basic on the list beside the new. Localize a suggestion's `title`; never its `token`.
+    @Test func frozenSuggestedBasics() {
+        #expect(HouseholdGrocerySuggestions.all.map(\.token) == [
+            "Milk", "Olive oil", "Paper towels", "Eggs", "Butter", "Bread", "Salt", "Pepper", "Sugar", "Flour", "Rice", "Onions", "Garlic",
+            "Coffee", "Dish soap", "Toilet paper"
+        ])
+        #expect(Set(HouseholdGrocerySuggestions.all.map { HouseholdGroceryNames.basicID($0.token) }).count == 16)
+        // Told apart by what is in a row, not by what a screen says of it.
+        #expect(HouseholdGroceryList.allCases.map(\.rawValue) == ["everyones", "mine"])
+    }
+
     /// The sealed cycle record's at-rest shape (period-data design 2026-09-30, §5.1, §10.7). One
     /// `CycleRecord` is ONE ciphertext blob whose plaintext is this JSON — the same bytes the pending
     /// buffer's v2 payload and the Sealed backup's chunks carry. Every key and every raw value in it is

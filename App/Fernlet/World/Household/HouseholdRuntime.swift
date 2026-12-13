@@ -148,6 +148,8 @@ final class HouseholdRuntime {
     private(set) var recipes: HouseholdRecipeDesk?
     /// This person's products and foods and the household (step 2e), made beside ``recipes`` and stopped with them.
     private(set) var foods: HouseholdFoodDesk?
+    /// The household's groceries and the person's Just you list (step 3c), made beside the others over the same drawer.
+    private(set) var groceries: HouseholdGroceryDesk?
     /// The food desk's turn after a refresh, once the recipe desk has settled (its handle is kept: the end cancels it).
     private var foodTurn: Task<Void, Never>?
     /// Whether a refresh that reached this person's own shelf finished and the food desk has not heard of it yet.
@@ -209,6 +211,7 @@ final class HouseholdRuntime {
         foodTurn?.cancel()
         recipes?.stop()
         foods?.stop()
+        groceries?.stop()
     }
 
     /// Puts this person's recipes (step 2d) and their products and foods (step 2e) to work with the household. `syncIsOn` is
@@ -229,6 +232,7 @@ final class HouseholdRuntime {
         desk.onCarriedOut = { [weak self] in self?.refresher.didEdit() }
         recipes = desk
         openFoods(startingReplica, book: book)
+        openGroceries(of: startingReplica.household)
     }
 
     /// The food desk, over the same book and the same drawer.
@@ -240,16 +244,25 @@ final class HouseholdRuntime {
         foods = desk
     }
 
+    /// The grocery desk, over the same drawer.
+    private func openGroceries(of household: HouseholdID) {
+        let filing: any HouseholdGroceryFiling = place.map { HouseholdGroceryFiles(place: $0) } ?? HouseholdGroceryMemoryFiling()
+        let desk = HouseholdGroceryDesk(session: session, household: household, filing: filing, drawer: drawer)
+        desk.onCarriedOut = { [weak self] in self?.refresher.didEdit() }
+        groceries = desk
+    }
+
     /// Fernlet came to the front: neither desk puts anything up before a refresh of this opening.
     func desksCameToFront() {
         recipes?.cameToFront()
         foods?.cameToFront()
     }
 
-    /// The household changed on this device: both desks read it again.
+    /// The household changed on this device: the desks read it again.
     func desksHouseholdChanged() {
         recipes?.householdChanged()
         foods?.householdChanged()
+        groceries?.householdChanged()
     }
 
     /// After a refresh: the recipe desk works first, and the food desk once it has settled, since the answers of both lie in
@@ -265,23 +278,28 @@ final class HouseholdRuntime {
             guard !Task.isCancelled, let self, let foods = self.foods else { return }
             if self.foodsOweAnOwnReading { foods.refreshFinished() } else { foods.householdChanged() }
             self.foodsOweAnOwnReading = false
+            // The recipe desk has read the drawer by now, Just you with it.
+            self.groceries?.refreshFinished()
         }
     }
 
-    /// Waits until neither desk has anything under way, the food desk's turn after a refresh included.
+    /// Waits until no desk has anything under way, the food desk's turn after a refresh included.
     func desksSettled() async {
         await recipes?.settled()
         await foodTurn?.value
         await foods?.settled()
+        await groceries?.settled()
     }
 
-    /// Stops both desks for good.
+    /// Stops the desks for good.
     private func stopDesks() {
         foodTurn?.cancel()
         recipes?.stop()
         foods?.stop()
+        groceries?.stop()
         recipes = nil
         foods = nil
+        groceries = nil
     }
 
     /// The person turned their iCloud sync on or off on this device: the drawer follows it.
@@ -422,7 +440,7 @@ final class HouseholdRuntime {
         blocksTask?.cancel()
         let marksGone = (place?.removeMarks() ?? true) && (place?.removeNameReport() ?? true)
             && (place?.removeCaughtUp() ?? true) && (place?.removeRecipeActs() ?? true)
-            && (place?.removeFoodActs() ?? true)
+            && (place?.removeFoodActs() ?? true) && (place?.removeGroceryNotes() ?? true)
         return storeIsEmpty && carrierForgot && marksGone
     }
 }

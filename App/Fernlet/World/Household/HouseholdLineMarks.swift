@@ -31,6 +31,8 @@ nonisolated struct HouseholdLineMarks: Codable, Equatable, Sendable {
     static let maxMarks = 1_024
     /// The mark of the "iCloud sync is off" note, which is shown once.
     static let syncOffID = "sync-off"
+    /// The id of the note the first arrow to Just you shows while iCloud sync is off here (step 3c).
+    static let groceriesSyncNoteID = "groceries-sync-off"
 
     /// The marks, by line id.
     var marks: [String: HouseholdLineMark] = [:]

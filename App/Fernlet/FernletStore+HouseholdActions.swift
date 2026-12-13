@@ -25,6 +25,7 @@ extension FernletStore {
         household.actions = makeHouseholdActions()
         household.recipeActions = makeHouseholdRecipeActions()
         household.foodActions = makeHouseholdFoodActions()
+        household.groceryActions = makeHouseholdGroceryActions()
         wireHouseholdFoods()
     }
 
@@ -154,6 +155,7 @@ extension FernletStore {
             try await runtime.refresher.leave(carrierSaysAnotherAccount: anotherAccount)
             // Out on every device: from now on a scan finds the person's own foods alone.
             householdFoods?.householdChanged()
+            householdGroceries?.householdChanged()
             refreshHouseholdSnapshot()
             // The device the person left on makes the copies, at once: the household's own go after this.
             await makeHouseholdCopiesIfOut()

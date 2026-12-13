@@ -288,4 +288,42 @@ import Testing
         let functions = Self.functions(in: planted, file: "P.swift").filter { Self.matches(Self.writes, in: $0.body) }
         #expect(functions.map(\.name) == ["sneak"])
     }
+
+    // MARK: - Groceries (step 3c)
+
+    /// A row of everyone's list is written in one file, the one that takes the name of a recipe that isn't shared off it; the app
+    /// reaches the lists through the desk, and the desk from one file; and what a planned dinner needs goes on a list only from
+    /// the sheet's button.
+    @Test func everyonesListHasOneDoorAndOnlyTheButtonPutsADinnerOnIt() throws {
+        let core = HouseholdUnitRepoRoot.swiftSources(under: "FernletKit/Sources/FernletHousehold"), app = try Self.appSources()
+        func files(_ pattern: String) -> [String] {
+            core.filter { $0.value.range(of: pattern, options: .regularExpression) != nil }.keys.map { URL(fileURLWithPath: $0).lastPathComponent }.sorted()
+        }
+        #expect(files(#"(putJoint|clear)\(\.grocery"#) == ["HouseholdGroceryWriting.swift"])
+        #expect(files(#"putGrocery\("#) == ["HouseholdGroceryDesk+Acts.swift", "HouseholdGroceryWriting.swift"])
+        #expect(files(#"removeJoint\(\.grocery"#) == ["HouseholdGroceryDesk+Acts.swift"])
+        #expect(files(#"(put|remove)Joint\(\.basic"#) == ["HouseholdGroceryDesk+Acts.swift"])
+        for source in app {
+            #expect(!Self.matches([#"Joint\(\.(grocery|basic)\b"#, #"clear\(\.grocery"#], in: source.text), "\(source.path) writes a grocery row itself")
+            for function in Self.functions(in: source.text, file: source.path) where Self.matches([#"addToHouseholdGroceries\("#], in: function.body) {
+                #expect(["addToHouseholdGroceries", "makeHouseholdGroceryActions"].contains(function.name), "\(source.path): \(function.name)")
+            }
+            let isWiring = ["FernletStore+HouseholdGroceries.swift", "HouseholdRuntime.swift", "FernletStore+Household.swift", "FernletStore+HouseholdActions.swift"].contains(source.path)
+            #expect(isWiring || !Self.matches([#"householdGroceries\b"#, #"HouseholdGroceryDesk\("#], in: source.text), "\(source.path) reaches past the actions")
+        }
+    }
+
+    /// Nothing of a grocery row says who or when: no file of the lists takes an author or a device, and the one time in a body is
+    /// in whole minutes.
+    @Test func noGroceryRowSaysWhoOrWhen() throws {
+        let core = HouseholdUnitRepoRoot.swiftSources(under: "FernletKit/Sources/FernletHousehold")
+            .filter { URL(fileURLWithPath: $0.key).lastPathComponent.hasPrefix("HouseholdGrocery") }
+        #expect(core.count >= 9, "scanned \(core.count) files")
+        for (path, text) in core {
+            let code = text.split(separator: "\n").filter { !$0.trimmingCharacters(in: .whitespaces).hasPrefix("//") }.joined(separator: "\n")
+            for word in ["addedBy", "signing", "memberNames", "draftAuthored", "HouseholdMemberID"] { #expect(!code.contains(word), "\(path): \(word)") }
+        }
+        let body = try #require(core.first { $0.key.hasSuffix("/HouseholdGroceryBody.swift") }?.value)
+        #expect(body.contains("case name, quantity, unit, grams, text, added, position, ticked, batch, dinner\n"), "a new key: ask what it says of a person")
+    }
 }

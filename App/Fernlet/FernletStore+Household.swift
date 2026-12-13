@@ -48,6 +48,8 @@ extension FernletStore {
         } else {
             runtime.refresher.resume()
         }
+        // What may be changed on the grocery list follows the gate.
+        householdGroceries?.householdChanged()
         if !inputs.decoy, !inputs.deletingEverything { refreshHouseholdSnapshot() }
     }
 
@@ -136,6 +138,8 @@ extension FernletStore {
             self?.publishHouseholdFoods()
             self?.refreshHouseholdFoodBoard()
         }
+        runtime.groceries?.onChanged = { [weak self] in self?.refreshHouseholdGroceryBoard() }
+        runtime.groceries?.alsoCalled = { [HouseholdGroceryWording.basic($0)] }
         runtime.refresher.onRefreshed = { [weak self] report in
             self?.refreshHouseholdSnapshot()
             self?.refreshHouseholdBlocks()

@@ -198,6 +198,7 @@ extension FernletStore {
         guard !household.isStaged else { return }
         // The names, the wait and the looks on both come from the same model.
         refreshHouseholdFoodBoard()
+        refreshHouseholdGroceryBoard()
         household.mayKnowOfAnother()
         guard !duressSessionActive else {
             household.showRecipes(HouseholdRecipeBoard())
