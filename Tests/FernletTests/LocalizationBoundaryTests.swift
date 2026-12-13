@@ -6102,7 +6102,7 @@ struct LocalizationBoundaryTests {
     static let journalLaneLaunchKeys: [HarvestedKey] = {
         let app = "App/Fernlet/Localizable.xcstrings"
         var names: [String] = ["launch.status.checkingIn", "launch.status.readingPatterns",
-                               "launch.status.preparingSummary", "launch.status.gettingReady", "worryBox.undo.keep"]
+                               "launch.status.gettingReady", "worryBox.undo.keep"]
         names += ["morning", "meal", "movement", "moment"].map { "photowall.caption.\($0)" }
         names += ["energyLow", "energyRising", "moodNeedsGentleness", "moodImproving", "readyForLight", "eatingLight", "ordinary"]
             .map { "companion.thought.\($0)" }

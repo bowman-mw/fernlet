@@ -320,14 +320,10 @@ final class LaunchPreparationService {
         // After the workout backfill, so stair minutes and swims Health just imported count.
         await store.refreshSillyStats()
 
-        // Cycle status messages while async work runs.
+        // The last status line, once the one before it has had time to be read.
         Task { @MainActor in
-            // `Task.sleep` throws only on cancellation, and a cancelled cycler must stop mutating
+            // `Task.sleep` throws only on cancellation, and a cancelled one must not touch
             // `statusMessage` — returning IS the recovery.
-            do { try await Task.sleep(for: .seconds(0.55)) } catch { return }
-            guard !isDone else { return }
-            statusMessage = String(localized: "launch.status.preparingSummary", defaultValue: "Preparing your day summary...",
-                                   comment: "Launch screen status line while Fernlet opens (third)")
             do { try await Task.sleep(for: .seconds(0.55)) } catch { return }
             guard !isDone else { return }
             statusMessage = String(localized: "launch.status.gettingReady", defaultValue: "Getting Fernlet ready...",

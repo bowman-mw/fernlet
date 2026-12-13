@@ -329,7 +329,12 @@
      under a tier that has no other rung than the on-device model (`AICapabilityTier.picture`), so Private Cloud
      Compute and other providers can't be reached with it whatever is added later. What a photo is used for is
      unchanged (logging food), nothing new is kept, sent or shared, and no promise is weakened under §13: photos
-     are still never sent to an AI service. The effective date moves to December 12, 2026. -->
+     are still never sent to an AI service. The effective date moves to December 12, 2026.
+     And 2026-12-12 (day summaries are no longer written by AI; the owner approved the cut the same day): §7's
+     examples of AI features drop "summarizing your day". The Journal day review is plain text the app's own code
+     works out when it is shown, so nothing about it is kept, and the AI summaries older builds kept on the iPhone
+     are deleted. The in-app page never listed the example, so its text is unchanged. Less is done with AI and
+     nothing new is kept, sent or shared, so the effective date stays December 12, 2026. -->
 
 **Effective date:** December 12, 2026
 **Developer:** Michael Bowman Olay
@@ -721,7 +726,7 @@ Sprout's memory can note which city you travelled to, so the AI on your iPhone c
 
 ## 7. Artificial intelligence
 
-Fernlet's AI features (for example, suggesting a workout, summarizing your day, or reflecting on a
+Fernlet's AI features (for example, suggesting a workout or reflecting on a
 journal entry) run **on your device** using Apple's on-device models. Your journal text, memories,
 health data, photos, period data, and friend data are **not** sent to any external AI service. With
 the AI helper on, Fernlet may summarize a journal entry in a few words for your Core memory — on your

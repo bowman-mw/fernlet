@@ -130245,36 +130245,6 @@
         }
       }
     },
-    "launch.status.preparingSummary" : {
-      "comment" : "Launch screen status line while Fernlet opens (third)",
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Preparing your day summary..."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Preparando el resumen de tu día..."
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Preparando el resumen de tu día..."
-          }
-        },
-        "es-MX" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Preparando el resumen de tu día..."
-          }
-        }
-      }
-    },
     "launch.status.readingPatterns" : {
       "comment" : "Launch screen status line while Fernlet opens (second)",
       "extractionState" : "extracted_with_value",

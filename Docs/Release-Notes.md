@@ -23,6 +23,13 @@ The privacy policy changed several times since build 460. Its effective date mov
 through November 9, 10, 15, 19, 20, 21, 29 and 30 and December 1 to December 2, 2026. Each change is
 listed below.
 
+**The Journal's day review is plain text now, not AI.**
+- *On your iPhone.* A day reads as short plain sentences ("You logged 3 meals and did a workout. You slept
+  well."), worked out when you open it and never stored. The summaries the AI wrote before are deleted from
+  your iPhone.
+- *Privacy policy.* §7's examples of AI features no longer include "summarizing your day". The effective
+  date is December 12, 2026.
+
 **Log meal puts the meals you usually log at a place first.**
 - *Kept on your iPhone.* When you log a meal for today at a place Fernlet already knows (a home, the
   hotel of a stay, a place you asked it to remember, a place you eat, a workout space), the meal's name
