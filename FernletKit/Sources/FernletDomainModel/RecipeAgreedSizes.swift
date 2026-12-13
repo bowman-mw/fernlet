@@ -126,7 +126,7 @@ nonisolated extension RecipeAgreedSize {
         .init("can", "tomato paste", 170, fdc: 170459),
         .init("can", "tomato sauce", 425, isOwners: true),
         .init("can", "tomato puree", 822, fdc: 170460),
-        .init("can", "rotel, tomato green chile, tomato green chili", 283, isOwners: true, fdc: 170053),
+        .init("can", "rotel, rotel tomato, rotel diced tomato, tomato green chile, tomato green chili", 283, isOwners: true, fdc: 170053),
         .init("can", "green chile, green chili, green chilli", 113, isOwners: true),
         .init("can", "coconut milk", 382, isOwners: true),
         .init("can", "tuna", 107, fdc: 334194, net: 142),
@@ -325,7 +325,8 @@ nonisolated extension RecipeAgreedSize {
         .init("each", "egg roll wrapper", 32, fdc: 172802),
         .init("each", "chicken breast", 272, fdc: 171077),
         .init("each", "chicken thigh", 149, fdc: 173627),
-        .init("each", "chicken drumstick, drumstick", 130, fdc: 172373),
+        // About 80 g eaten of USDA's 130 g raw piece with bone (owner, 2026-12-04).
+        .init("each", "chicken drumstick, drumstick", 80, isOwners: true, cited: 172373),
         .init("each", "chicken leg, chicken leg quarter, leg quarter", 344, fdc: 172378),
         .init("each", "chicken wing", 107, fdc: 172390),
         .init("each", "chicken tender, chicken tenderloin", 45, isOwners: true),

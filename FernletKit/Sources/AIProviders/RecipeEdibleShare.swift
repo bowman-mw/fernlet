@@ -29,7 +29,7 @@ nonisolated enum RecipeEdibleShare {
     /// The owner's shares, first match first. FROZEN ENGLISH MATCHING INPUTS: `LocalizationBoundaryTests` pins them.
     static let shares: [Share] = [
         .init("mussel", 0.25), .init("clam", 0.17), .init("wing", 0.54), .init("oxtail", 0.5),
-        .init("rib", 0.6), .init("chicken", 276.0 / 454, saying: ["whole"])
+        .init("rib", 0.6), .init("drumstick", 0.6), .init("chicken", 276.0 / 454, saying: ["whole"])
     ]
     /// Cuts sold off the bone as often as on it, beside the words that say the waste is gone. FROZEN ENGLISH MATCHING INPUTS.
     static let offTheBone: Set<String> = ["country", "jar", "tin", "tinned", "smoked"]
@@ -72,6 +72,8 @@ nonisolated enum RecipeEdibleShare {
         let found = shares.first { $0.food == head && ($0.saying.isEmpty || !$0.saying.isDisjoint(with: words)) }
         // Short ribs are sold off the bone as often as on it.
         if head == "rib", words.contains("short"), !words.contains("bone") { return nil }
+        // The owner's share is of a chicken's drumstick (2026-12-04).
+        if head == "drumstick", words.contains("turkey") { return nil }
         return found?.share
     }
 }

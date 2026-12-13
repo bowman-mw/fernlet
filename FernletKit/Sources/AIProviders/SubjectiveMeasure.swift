@@ -21,7 +21,7 @@ nonisolated enum SubjectiveMeasure: String, CaseIterable, Sendable {
     enum Weight: Equatable, Sendable {
         /// That much of a unit, weighed on the food's own cup or spoon (the owner's figures, 2026-12-02).
         case volume(Double, RecipeUnit)
-        /// One cup, of a vegetable or a fresh herb only: a handful of nuts is not a cup.
+        /// One cup, of a vegetable or a fresh herb only: a handful of nuts or berries is an agreed weight (`RecipeAgreedSize`).
         case cupOfGreens
         /// The portion of that name the food's own data states (USDA's 5 g pat of butter, its bunch of
         /// spinach); nothing on a food that states none.

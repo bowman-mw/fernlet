@@ -299,13 +299,15 @@ nonisolated enum RecipeLineFoods {
     /// Possessives that are the food's own word, not a brand ("baker's chocolate", "goat's cheese"). FROZEN.
     static let ownPossessives: Set<String> = [
         "confectioner", "confectioners", "baker", "bakers", "goat", "goats", "sheep", "cow", "cows", "lady", "farmer", "farmers", "shepherd", "brewer", "brewers", "devil", "hunter", "butcher", "chef",
-        "bird", "birds", "pig", "lamb", "ewe", "buffalo", "dog", "general", "granny", "reese", "mother", "grandma", "bragg", "pot", "elephant", "nature"
+        "bird", "birds", "pig", "lamb", "ewe", "buffalo", "dog", "general", "granny", "reese", "mother", "grandma", "bragg", "pot", "elephant", "nature", "frank"
     ]
 
     /// `name` without a brand's possessive in front ("Corner Shop's smoked cheddar").
     static func withoutBrand(_ name: String) -> String {
         guard let found = RecipeLineText.groups(#"^((?:\p{Lu}[\p{L}&.]*\s+){0,2})(\p{Lu}[\p{L}]*)['’]s\s+(\S.*)$"#, in: name, caseless: false),
               let owner = found[2], let rest = found[3], !ownPossessives.contains(LanguagePack.folded(owner)) else { return name }
+        // A brand the owner picked a food for keeps its name ("Lay's chips", "Hershey's syrup").
+        guard RecipeFoodWording.entries(for: String(name.prefix { $0 != "," && $0 != "(" })).isEmpty else { return name }
         // One made-up word is the brand's product, not a food ("Frank's RedHot").
         guard rest.contains(" ") || !RecipeLineText.has(#"\p{Ll}\p{Lu}"#, in: rest, caseless: false) else { return name }
         return rest

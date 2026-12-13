@@ -578,6 +578,9 @@ extension PastedRecipeReader {
             if let agreed { return row(quantity: count, unit: .each, portion: agreed) }
             return weighed ?? spoonRow(quantity: each * count, unit: unit, match: match, row: row)
         case .cupOfGreens:
+            // A handful of nuts or berries is the owner's weight (2026-12-04); of greens, a cup.
+            if let agreed { return row(quantity: count, unit: .each, portion: agreed) }
+            if let weighed { return weighed }
             guard greensCategories.contains(match.category) else { return unbound }
             return spoonRow(quantity: count, unit: .cup, match: match, row: row)
         case .ownPortion:

@@ -1338,7 +1338,14 @@ struct LocalizationBoundaryTests {
             CuratedSearchAlias.entries.map(\.phrase) == [
                 "chocolate chips", "chocolate chip", "choc chips", "choc chip", "semisweet chocolate chips",
                 "semisweet chocolate chip", "semisweet chocolate", "garlic cloves", "garlic clove",
-                "red pepper flakes", "red pepper flake", "crushed red pepper", "vegetable oil", "nutella", "nutella spread"
+                "red pepper flakes", "red pepper flake", "crushed red pepper", "vegetable oil", "nutella", "nutella spread",
+                "oreo", "oreos", "oreo cookie", "oreo cookies", "philadelphia", "philadelphia cream cheese", "jif",
+                "jif peanut butter", "biscoff spread", "cookie butter", "cool whip", "marmite", "vegemite", "pepsi", "coke",
+                "coca cola", "franks red hot", "franks redhot", "cholula", "a1", "a1 sauce", "a1 steak sauce", "jello",
+                "hersheys", "kewpie", "kewpie mayo", "kewpie mayonnaise", "best foods", "best foods mayo",
+                "best foods mayonnaise", "hellmanns", "hellmans", "hellmanns mayo", "hellmanns mayonnaise", "dukes mayo",
+                "dukes mayonnaise", "laughing cow", "the laughing cow", "cup noodles", "cup noodle", "rotel",
+                "rice krispies", "rice krispie", "corn flakes", "cornflakes", "nesquik", "reeses", "gatorade"
             ],
             """
             The curated alias phrases changed. Each is compared with the typed English query; a \
@@ -1347,7 +1354,10 @@ struct LocalizationBoundaryTests {
             nothing here — an es/fr/de table would be added beside this one.
             """
         )
-        #expect(CuratedSearchAlias.spellingFolds.map { "\($0.first) \($0.second)>\($0.folded)" } == ["semi sweet>semisweet"])
+        #expect(CuratedSearchAlias.spellingFolds.map { "\($0.first) \($0.second)>\($0.folded)" } == [
+            "semi sweet>semisweet", "frank s>franks", "hershey s>hersheys", "reese s>reeses", "duke s>dukes",
+            "hellmann s>hellmanns", "hellman s>hellmans", "jell o>jello", "ro tel>rotel"
+        ])
     }
 
     /// The ingredient-identity key's word lists (ingredient-search round, F5): matched against the
@@ -1793,6 +1803,7 @@ struct LocalizationBoundaryTests {
             "smooth", "soft", "spicy", "sticky", "strong", "sweet", "tangy", "tart", "tender", "vintage", "young", "zesty"
         ])
         #expect(RecipeFoodWords.fixedNames == [["half", "and", "half"]])
+        #expect(RecipeFoodWords.letterName == (pattern: #"\bm\s?&\s?m(?:['’]?s)?\b"#, word: "mms"))
         #expect(RecipeFoodWords.plantPairs.map { $0.sorted().joined(separator: " ") } == ["based plant", "free meat", "chick n"])
         #expect(RecipeFoodWords.porkCuts.map { $0.sorted().joined(separator: " ") } == ["baby back ribs", "baby back rib"])
         #expect(RecipeFoodWords.leanKinds.map { $0.sorted().joined(separator: " ") } == ["part skim", "fat reduced", "fat low", "lowfat"])
@@ -2005,7 +2016,7 @@ struct LocalizationBoundaryTests {
         #expect(RecipeLineDoubts.misspeltPlurals.sorted() == ["potatoe", "potatos", "tomatoe", "tomatos"])
         #expect(RecipeLineDoubts.steakWords.sorted() == ["cube", "cubed", "minute"])
         #expect(RecipeLineDoubts.cartons.sorted() == ["carton", "cartons"])
-        #expect(RecipeEdibleShare.shares.map { "\($0.food) \(Int(($0.share * 1000).rounded())) \($0.saying.sorted().joined(separator: "+"))" } == ["mussel 250 ", "clam 170 ", "wing 540 ", "oxtail 500 ", "rib 600 ", "chicken 608 whole"])
+        #expect(RecipeEdibleShare.shares.map { "\($0.food) \(Int(($0.share * 1000).rounded())) \($0.saying.sorted().joined(separator: "+"))" } == ["mussel 250 ", "clam 170 ", "wing 540 ", "oxtail 500 ", "rib 600 ", "drumstick 600 ", "chicken 608 whole"])
         #expect(RecipeEdibleShare.offTheBone.sorted() == ["country", "jar", "smoked", "tin", "tinned"])
         #expect(RecipeEdibleShare.preparedAisles == ["cooked", "prepared", "entree", "appetizer"])
         #expect(RecipeDryPulses.heads.sorted() == ["bean", "chickpea", "garbanzo", "pea"])
@@ -2199,6 +2210,14 @@ struct LocalizationBoundaryTests {
             "pepsi", "skate", "spam", "sprite", "sticky", "tang", "trix", "wheaties"
         ])
         #expect(RecipeFoodSpelling.variants.map { "\($0.key) \($0.value)" }.sorted() == ["bleu blue", "coco cocoa", "creme cream", "nan naan"])
+        #expect(RecipeFoodSpelling.everydayFoods.sorted() == [
+            "apple", "apples", "bacon", "banana", "basil", "beans", "bread", "butter", "carrot", "celery", "cheese", "chili", "chilli",
+            "cream", "cumin", "egg", "eggs", "flour", "garlic", "ginger", "honey", "lemon", "lemons", "limes", "olive", "olives", "onion",
+            "onions", "pasta", "pepper", "potato", "shrimp", "sugar", "thyme", "tomato", "water", "yogurt"
+        ])
+        #expect(RecipeFoodSpelling.realShortNames.sorted() == [
+            "basin", "bream", "choli", "crema", "floor", "limas", "limon", "macon", "oliva", "palta", "pasa", "patta"
+        ])
         #expect(RecipeLineWeight.pieceWords.sorted() == [
             "ball", "chunk", "cube", "floret", "half", "leaf", "miniature", "piece", "quarter", "ring", "slice", "spear", "stalk", "stick",
             "strip", "wedge"
@@ -2231,11 +2250,11 @@ struct LocalizationBoundaryTests {
             lines.joined(separator: "\n").utf8.reduce(0xcbf2_9ce4_8422_2325 as UInt64) { ($0 ^ UInt64($1)) &* 0x100_0000_01b3 }
         }
         let foods = RecipeApprovedFoods.all.map { "\($0.row ?? String($0.fdc ?? 0))|\($0.words)|\($0.use)|\($0.isStandIn)" }
-        #expect(foods.count == 494 && digest(foods) == 4868118940457780198)
+        #expect(foods.count == 581 && digest(foods) == 16597224268243099621)
         let weights = RecipeAgreedWeight.table.map { "\($0.nouns)|\($0.foods)|\($0.grams)|\($0.isOwners)|\($0.fdc ?? 0)|\($0.net ?? 0)|\($0.cited ?? 0)" }
-        #expect(weights.count == 439 && digest(weights) == 3076480431275669652)
+        #expect(weights.count == 461 && digest(weights) == 15924584589942331539)
         let rows = RecipeAgreedSizeRows.lines.split(separator: "\n").map(String.init)
-        #expect(rows.count == 398 && digest(rows) == 15559737942431213905)
+        #expect(rows.count == 411 && digest(rows) == 8236172075643401848)
         let words = RecipeFoodWording.entries.map(\.words) + RecipeAgreedWeight.table.flatMap { $0.foods.components(separatedBy: ", ") }
         #expect(words.allSatisfy { $0 == $0.lowercased() && $0.allSatisfy(\.isASCII) }, "matched, folded and in English")
     }
@@ -2442,6 +2461,7 @@ struct LocalizationBoundaryTests {
         ], "fractionOpeners")
         expectFrozen(RecipeLineAmounts.spellings.map { "\($0.key)=\(RecipeLineAmounts.text(of: $0.value.factor)) \($0.value.unit)" }.sorted(), [
             "#=1 lb|#s=1 lb|c=1 cup|cloes=1 cloves|cloevs=1 cloves|clvoes=1 cloves|colves=1 cloves|coups=1 cup|cps=1 cup|cpus=1 cup|cupss=1 cup|cus=1 cup|",
+            "dessertspoon=2 tsp|dessertspoonful=2 tsp|dessertspoonfuls=2 tsp|dessertspoons=2 tsp|dsp=2 tsp|",
             "fl.oz=1 fl oz|gal=16 cup|gallon=16 cup|gallons=16 cup|garms=1 g|gm=1 g|gms=1 g|gr=1 g|gramme=1 g|grammes=1 g|grm=1 g|grms=1 g|grs=1 g|kgs=1 kg|",
             "kilo=1 kg|kilos=1 kg|lbd=1 lb|lg=1 large|lrg=1 large|ltr=1 l|ltrs=1 l|md=1 medium|med=1 medium|mls=1 ml|onces=1 oz|ouce=1 oz|ouces=1 oz|ounes=1 oz|",
             "ozs=1 oz|pint=2 cup|pints=2 cup|poud=1 lb|pouds=1 lb|pt=2 cup|pts=2 cup|puond=1 lb|puonds=1 lb|qt=4 cup|qts=4 cup|quart=4 cup|quarts=4 cup|",
@@ -2584,7 +2604,7 @@ struct LocalizationBoundaryTests {
             "strip|sunflower|swiss|tomato|tri-tip|turkey|veal|veg|vegetable|veggie|walnut|wine|yukon|"
         ], "choiceNouns")
         expectFrozen(RecipeLineFoods.ownPossessives.sorted(), [
-            "baker|bakers|bird|birds|bragg|brewer|brewers|buffalo|butcher|chef|confectioner|confectioners|cow|cows|devil|dog|elephant|ewe|farmer|farmers|general|",
+            "baker|bakers|bird|birds|bragg|brewer|brewers|buffalo|butcher|chef|confectioner|confectioners|cow|cows|devil|dog|elephant|ewe|farmer|farmers|frank|general|",
             "goat|goats|grandma|granny|hunter|lady|lamb|mother|nature|pig|pot|reese|sheep|shepherd|"
         ], "ownPossessives")
         expectFrozen(RecipeLineFoods.wholeNameSlips.map { "\($0.key)=\($0.value)" }.sorted(), [
