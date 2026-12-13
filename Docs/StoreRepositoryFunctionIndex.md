@@ -576,6 +576,22 @@ The household core (2026-12-03): sealed rows that people who live together share
 | `HouseholdRefresher.pushArrived()` / `cameToFront()` / `screenOpened()` / `screenClosed()` / `didEdit()` / `networkCameBack()` / `pulledDown()` / `leftFront()` / `stop(_:)` / `resume()` | Step 2b: when a session refreshes and sends, only while Fernlet is in front. One refresh at a time, what arrives during it answered by one more; no polling timer. `stop` closes the `HouseholdRunGate` first and cancels second. Nothing in the app makes one. |
 | `HouseholdDrawerSession.refresh(now:)` / `send(now:)` / `put` / `remove` / `setOn(_:)` / `mayMakeAgain()` / `visible(_:)` | Step 2b: one private zone of one person: the drawer (follows their iCloud sync switch) or the blocks (does not). Over a `HouseholdDrawerCarrying` carrier and a `HouseholdDrawerStoring` store. |
 
+### `HouseholdTodayDesk.swift`, `HouseholdTodayBoard.swift` (FernletHousehold), `FernletStore+HouseholdCatchUp.swift`: what passes only in person (step 3a)
+
+Built 2026-12-13 and made by nothing while `HouseholdBuild.catchesUpInPerson` is `false`. The radio is in `ProximityFunctionIndex.md`.
+
+| Function | What it does |
+|---|---|
+| `HouseholdTodayBoard.stored(in:household:me:device:)` / `persisted` | The board as the household's store keeps it (one block, key `today`), and the block to keep. An empty board where the block is damaged or another household's; throws only while the store can't be read. |
+| `HouseholdTodayDesk.begin(with:now:)` / `receive(_:from:now:)` / `cut(_:)` / `cutAll()` | One catch-up with a device whose key was verified: what to send, and how it ended. |
+| `HouseholdTodayDesk.put(...)` / `say(_:owner:item:now:)` | Puts something of the person's on the board, or says what became of a dish. Called by nothing yet (step 3b). |
+| `HouseholdTodayDesk.applyBlocks(now:)` / `settle(now:)` / `partners(now:)` / `setOn(_:)` | After a block: one's own rows again, so that only one's own devices pass them on. The board held to the roster. Whom to look for. This device's switch. |
+| `HouseholdSession.takeInPerson(_:only:now:)` | Takes statements and key wraps another device handed over, opens the wraps, countersigns, and writes it down. No row of a shelf. |
+| `HouseholdCatchUp.tend()` / `heard(anotherAccount:)` / `setOn(_:)` / `leftFront()` / `close()` | The app's half: after whatever changed the household the radio reads again whom to meet and the desk is tended, one run at a time; whose account this is; the switch; the end. |
+| `FernletStore.openHouseholdCatchUp(for:)` / `closeHouseholdCatchUp(of:)` / `wipeHouseholdRadioIdentity()` | Makes it for the household open here, where this build has it and nothing stops the household; lets go of it before the store is emptied; and in Delete Everything wipes the radio's copy of the keys with the other radios'. |
+| `FernletStore.setHouseholdCatchUp(isOn:)` | "Catch up in person" on the household page. |
+| `FernletStore.cookingScreenAppeared(_:)` / `cookingScreenDisappeared(_:)` | A cooking screen's claim (`CookingScreenClaim`): the household's radio runs on every tab while there is one. |
+
 ### `HouseholdRecipeDesk.swift` and its extensions (FernletHousehold): shared recipes (step 2d)
 
 | Function | Responsibility |

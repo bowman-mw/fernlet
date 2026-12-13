@@ -598,6 +598,18 @@ accepts the dialer (`NetworkMeshSession.openHellos`).
   phone being tapped is the mesh's to link, so the plate and the question step back) and `TapToConnectViews.swift` (rings, plate,
   question sheet).
 
+### A household's devices catching up nearby (household step 3a, 2026-12-13, switched off)
+
+- `ProximityNamespace.forHouseholdCatchUps()`: Fernlet's namespace with the presence row `_fernlet-catchup._udp` / `fernlet-catchup-v1`.
+- `HouseholdCatchUpRadio` (`FernletSocial/Household/`): `start()` / `stop()` from the seams alone; `refresh()` after whatever
+  changed who is looked for; `changedHere()` after the person did something the others should hear of;
+  `wipeIdentityForDeleteAll()`; `isListening`, `here`, `onCaughtUp`, `onLearned`. `HouseholdCatchUpDesk` is what it talks to.
+- `HouseholdCatchUpTags`: the 24 codes on the air, and which device a heard one names. `HouseholdCatchUpTrustPolicy`: one
+  connection trusts the one device its code named. `HouseholdCatchUpWire`: the mark before the core's message.
+- `ProximityRunPolicy`'s `householdCatchUp` row and the seams' `.householdCatchUp` action (`HouseholdCatchUp.apply(_:)`):
+  Home, Food and Move, or any tab under a cooking screen, in front, with somebody to look for; made and let go of by
+  `FernletStore+HouseholdCatchUp.swift`. What it carries is in `StoreRepositoryFunctionIndex.md`.
+
 ### `FernletConnections/ProximityIdentityEnvelope+PayloadType.swift`
 
 Fernlet's typed view of the signed envelope's raw payload token (plan step A0.7.4), a `nonisolated`

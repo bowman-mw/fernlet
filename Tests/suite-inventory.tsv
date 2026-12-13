@@ -185,7 +185,13 @@ HeartDropAppWiringTests	Tests/FernletTests/HeartDropAppWiringTests.swift	mesh-fe
 HeartDropSidecarFormatCensusTests	Tests/FernletTests/HeartDropSidecarFormatCensusTests.swift	-
 HeartDropTests	Tests/FernletTests/HeartDropTests.swift	mesh-features
 HeartShareTests	Tests/FernletTests/HeartShareTests.swift	mesh-features
+HouseholdCatchUpTagsTests	Tests/FernletTests/Household/CatchUp/HouseholdCatchUpTagsTests.swift	household-in-person
+HouseholdCatchUpTrustTests	Tests/FernletTests/Household/CatchUp/HouseholdCatchUpTrustTests.swift	household-in-person
 HouseholdPortionConversionTests	Tests/FernletTests/HouseholdPortionConversionTests.swift	-
+HouseholdTodayBoardTests	Tests/FernletTests/Household/CatchUp/HouseholdTodayBoardTests.swift	household-in-person
+HouseholdTodayRowTests	Tests/FernletTests/Household/CatchUp/HouseholdTodayRowTests.swift	household-in-person
+HouseholdTodayTalkTests	Tests/FernletTests/Household/CatchUp/HouseholdTodayTalkTests.swift	household-in-person
+HouseholdUnitTodayRowWallTests	Tests/FernletTests/Household/Unit/HouseholdUnitTodayRowWallTests.swift	household-in-person
 IdentityProvisioningReadTests	Tests/FernletTests/IdentityProvisioningReadTests.swift	key-custody
 IdentityServiceEscrowTests	Tests/FernletTests/IdentityServiceEscrowTests.swift	-
 IdentityServiceTests	Tests/FernletTests/IdentityServiceTests.swift	-

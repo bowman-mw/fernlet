@@ -163,6 +163,22 @@ A scanned product is a `product` row, a food made by hand a `food` row; the kind
 
 When something was scanned, what was searched for and how much anyone had are in no row. A link, of a food or of a recipe's page, keeps of its query only what names the item, and is cleaned the same way when it is read (`HouseholdLinkCleaning`); two links count as the same where they are the same cleaned. A copy of somebody's food that a recipe took is the person's own with a mark (`FoodItem.isHouseholdCopy`), answers no scan, never starts shared, and is never what a food saved under its name becomes.
 
+### What step 3a adds here: what passes only in person
+
+A dish on the table, what became of it, and a walk never go to iCloud. They are a third kind of row,
+``HouseholdTodayRow``, which no carrier, sealer or outbox takes: its class byte is one the lasting rows' decoder
+refuses, and `HouseholdUnitTodayRowWallTests` lists every file that may name it. Each is signed by the device
+that wrote it, says itself how long to keep it and who may pass it on (``HouseholdTodayPassing``), and so goes
+from phone to phone, also through one that knows no such kind.
+
+``HouseholdTodayBoard`` holds them, as a value: which of two counts, whose share is full, what is over, and what
+the roster says of the device that wrote it. ``HouseholdTodayDesk`` is the board at work: it writes it down in the
+household's store as one block (``HouseholdTodayStoring``), keeps this device's switch for catching up, and runs
+each catch-up's talk with another device (``HouseholdTodayTalk``) against the session and the board: who is in
+first, then keys, then rows. ``HouseholdTodaySchedule`` says when to dial. The session has one door for it,
+`HouseholdSession.takeInPerson(_:only:now:)`, which takes statements and keys and no row of a shelf. The radio is
+`FernletSocial`'s, and the app makes none of it while `HouseholdBuild.catchesUpInPerson` is off.
+
 ### Its place on the walls
 
 - **S3 wall.** The target depends on `FernletDomainModel`, `FernletFoundation`, `FernletCrypto` and `FernletConnections`, and on no `Private*` store. `CloudKitSync` and `AIProviders` have no dependency edge to it, so the strict build (`Scripts/spm-wall-check.sh`, `DIAGNOSE_MISSING_TARGET_DEPENDENCIES=YES_ERROR`) fails either of them that imports it: the two walled modules never see a household row or key.
@@ -391,6 +407,33 @@ Every cap is a named constant of ``HouseholdBounds``: 8 members, 3 phones a pers
 - ``HouseholdFoodField``
 - ``HouseholdFoodChange``
 - ``HouseholdFoodOffer``
+
+### What passes only in person
+
+- ``HouseholdTodayRow``
+- ``HouseholdTodayHeader``
+- ``HouseholdTodayDraft``
+- ``HouseholdTodayKind``
+- ``HouseholdTodayDishState``
+- ``HouseholdTodayRank``
+- ``HouseholdTodayPassing``
+- ``HouseholdTodayFormat``
+- ``HouseholdTodayBoard``
+- ``HouseholdTodayName``
+- ``HouseholdTodayEntry``
+- ``HouseholdTodayTaken``
+- ``HouseholdTodayStoring``
+- ``HouseholdTodayDesk``
+- ``HouseholdTodayReply``
+- ``HouseholdTodayPartner``
+- ``HouseholdTodayTalk``
+- ``HouseholdTodaySide``
+- ``HouseholdTodayStep``
+- ``HouseholdTodayEnding``
+- ``HouseholdTodaySchedule``
+- ``HouseholdInPersonReport``
+- ``HouseholdTodayBounds``
+- ``HouseholdTodayError``
 
 ### Bounds and errors
 
