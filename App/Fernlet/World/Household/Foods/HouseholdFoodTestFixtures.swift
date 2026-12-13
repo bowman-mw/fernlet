@@ -40,7 +40,7 @@ enum HouseholdFoodFixtures {
     static func web(_ name: String, brand: String, serving: String, _ macros: (Double, Double, Double)) -> FoodItem {
         FoodItem(name: name, brandSource: brand, servingSize: 1, servingUnit: RecipeUnit.serving.rawValue, macros: grams(macros.0, macros.1, macros.2),
                  micronutrients: Micronutrients(), category: "web product", source: .aiResolved, dataType: .branded,
-                 sourceURL: URL(string: "https://northfieldmills.example/bar"), servingDescription: serving, lastVerified: nil, tags: ["northfieldmills.example", "web-import"])
+                 sourceURL: URL(string: "https://example.com/bar"), servingDescription: serving, lastVerified: nil, tags: ["example.com", "web-import"])
     }
 
     static let cereal = scanned("Oat crunch cereal", brand: "Northfield Mills", serving: "40 g", (4, 28, 3), code: cerealCode, source: .openFoodFacts)
@@ -60,7 +60,7 @@ enum HouseholdFoodFixtures {
     static let webMine = web("Protein granola", brand: "Hill Farm", serving: "45 g", (11, 24, 6))
 
     /// A product's web page, and what was read from it.
-    static let page = ProductPagePreview(sourceURL: URL(string: "https://northfieldmills.example/bar") ?? URL(fileURLWithPath: "/"), title: "Hazelnut oat bar")
+    static let page = ProductPagePreview(sourceURL: URL(string: "https://example.com/bar") ?? URL(fileURLWithPath: "/"), title: "Hazelnut oat bar")
     static let read = ImportedFoodProduct(sourceURL: page.sourceURL, name: "Hazelnut oat bar", brand: "Northfield Mills", servingSize: "30 g",
                                           macros: grams(4, 28, 3), micronutrients: Micronutrients())
 

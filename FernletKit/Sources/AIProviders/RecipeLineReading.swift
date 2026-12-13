@@ -44,6 +44,13 @@ nonisolated struct RecipeLineReading {
         self.languages = languages
     }
 
+    /// How many cups the dish makes, when it says no servings: a cup each ("Makes about 8 cups").
+    private var cupsMade: Int?
+    /// Fewest cups that are portions, and no sauce.
+    static let fewestCupsMade = 4.0
+    /// Dishes that go on others by the spoon, whose cups are no portions. FROZEN.
+    static let pouredDishes = #"\b(?:sauces?|dressings?|stock|broth|syrups?|jam|jelly|salsa|pesto|marinade|gravy|icing|frosting|glaze|seasoning|rub|mix|paste|butter|vinaigrette|marinara|ketchup|relish|chutney|caldo|salsas?)\b"#
+
     // MARK: - One line
 
     /// Adds one prepared line; `next` is the line after it, and `isMethodAhead` whether a heading of the method's is.
@@ -60,6 +67,7 @@ nonisolated struct RecipeLineReading {
         if RecipeLineKind.statedMakes(folded, languages: languages) != nil {
             // "Yield: about 2 ½ quarts (10 servings)": the servings it states too.
             if let count = RecipeSectionHeadings.servings(in: RecipeLineText.groups(#"\(([^()]*)\)"#, in: folded)?[1] ?? "") { servings = servings ?? count }
+            if let made = RecipeLineKind.statedMakes(folded, languages: languages), made.unit == RecipeUnit.cup.rawValue, made.quantity >= Self.fewestCupsMade, !RecipeLineText.has(Self.pouredDishes, in: opening.joined(separator: " ")) { cupsMade = cupsMade ?? Int(min(made.quantity, Double(RecipeWebImporter.maxImportedServings))) }
             return notes.append(text)
         }
         if let count = PastedRecipeReader.servingsCount(in: folded) { servings = servings ?? count; return }
@@ -96,6 +104,8 @@ nonisolated struct RecipeLineReading {
     /// A line before the steps: an ingredient or several, a step among them, or an opening line.
     private mutating func takeIngredient(_ text: String, next: String?) {
         let inList = section == .ingredients
+        // "3 DIPS FOR GAME DAY" under the name of the first of them.
+        if ingredients.isEmpty, inList || !opening.isEmpty, RecipeLineText.has(RecipeLineKind.seriesTitle, in: text), RecipeLineKind.isNumberedTitle(text) { return notes.append(text) }
         if inList, let next, RecipeLineText.has(Self.timeHeading, in: LanguagePack.folded(text)), RecipeLineKind.isInstruction(next) { return addInstruction(text, next: next) }
         if inList, isListedFood(text), let line = PastedRecipeReader.unparsedIngredient(text) { return ingredients.append(line) }
         if inList, !lastWasStep, RecipeLineKind.isTopping(text), let line = toppingFood(text) { return ingredients.append(line) }
@@ -337,7 +347,7 @@ nonisolated struct RecipeLineReading {
         let said = rest + opening.enumerated().filter { $0.offset != nameIndex }.map(\.element) + groupNotes() + notes
         let method = isNarrative ? Array(steps.prefix(RecipeWebImporter.maxImportedSteps)) : RecipeMethodSteps.split(steps, numbered: numberedSteps)
         return PastedRecipeDraft(
-            name: name, servings: servings ?? RecipeSectionHeadings.divided(steps) ?? 1,
+            name: name, servings: servings ?? RecipeSectionHeadings.divided(steps) ?? cupsMade ?? 1,
             ingredients: Array(ingredients.prefix(RecipeWebImporter.maxImportedIngredients)),
             steps: method,
             reader: .lineByLine,
@@ -489,6 +499,9 @@ nonisolated enum RecipeNameLine {
         let sentence = RecipePostCaption.sentences(line).first ?? line
         // "Pumpkin Rolls 🧡 Tender, crisp …": the title ends at its emoji.
         let title = line.prefix { !RecipeLineText.isPictograph($0) }.trimmingCharacters(in: .whitespaces)
+        // "wait for the cheese pull 🧀 Philly cheesesteak sloppy joes!": the dish stands behind the hook.
+        let behind = line.dropFirst(title.count).drop { !$0.isLetter && !$0.isNumber }.trimmingCharacters(in: .whitespaces)
+        if RecipeLineText.has(RecipePostName.hookOpening, in: title), isTitle(behind), PastedRecipeReader.wordCount(behind) >= 2, !isHook(String(behind.drop { !$0.isLetter }.prefix { !"!".contains($0) })) { return behind }
         if title.count < line.count, isTitle(title), PastedRecipeReader.wordCount(title) >= 2, !isTitle(line),
            line.dropFirst(title.count).contains(where: \.isLetter) { return title }
         // "Sticky sesame tofu!! So happy with …": the title and the talk after it.

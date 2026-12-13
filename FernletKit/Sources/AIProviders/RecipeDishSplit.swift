@@ -107,7 +107,7 @@ public nonisolated enum RecipeDishSplitter {
     /// pieces are judged as pictures are; a dish read from text has no picture and no photo.
     public static func split(text: String, languages: InputLanguages = .current) -> RecipeDishSplit? {
         let sections = sections(ofText: text, languages: languages)
-        guard sections.count >= 2, !repeatsFirstName(sections) else { return nil }
+        guard sections.count >= 2, !repeatsFirstName(sections), !cutsAList(sections, languages: languages) else { return nil }
         return split(sections, languages: languages, asPictures: false)
     }
 
@@ -255,7 +255,7 @@ public nonisolated enum RecipeDishSplitter {
     /// Whether a short phrase can be a recipe's name: at most a title's words, and not a clause left
     /// hanging on a comma, nor a food by eye ("Glug of olive oil").
     static func isName(_ text: String) -> Bool {
-        guard let last = text.last, !",;:".contains(last), !RecipeLineText.has(#"[.!?]\s"#, in: text), !text.contains(":"), !RecipeCardLines.isFurniture(text), !RecipeCardLines.isFact(text), !RecipeEyeAmount.opens(text) else { return false }
+        guard let last = text.last, !",;:".contains(last), !RecipeLineText.has(#"[.!?]\s"#, in: text), !text.contains(":"), !RecipeCardLines.isFurniture(text), !RecipeCardLines.isFact(text), !RecipeEyeAmount.opens(text), !RecipeLineText.has(listed, in: LanguagePack.folded(text)) else { return false }
         return PastedRecipeReader.wordCount(text) <= RecipePartsReader.maxTitleWords
     }
 
@@ -328,6 +328,17 @@ public nonisolated enum RecipeDishSplitter {
         // `phrases` runs upward from the ingredients: its first is the nearest.
         return phrases.first { lines[$0].opensParagraph && $0 > 0 } ?? (lowest == 0 ? phrases.last : phrases.first)
     }
+
+    /// Whether the first piece of a text is only the start of the list that the next goes on with: one amount ("Cauliflower,
+    /// 1 medium" and "cut into florets").
+    static func cutsAList(_ sections: [PictureRecipeLines], languages: InputLanguages) -> Bool {
+        guard let first = sections.first else { return false }
+        let foods = first.lines.filter { RecipePartsReader.holdsIngredient($0, languages: languages) }
+        return foods.count == 1 && RecipeLineSeveral.amountPieces(foods[0], languages: languages).count == 1
+    }
+
+    /// What names a food of a list, or half of one, and no dish ("La piel de medio limón", "Potatoes, peeled and"). FROZEN.
+    static let listed = #"^(?:(?:la|el|the)\s+)?(?:piel|ralladura|cascara|corteza|zumo|jugo|zest|juice|peel|rind)\s+(?:de|of)\b|\b(?:and|or|of|with|the|y|de|con)$|\b(?:to\s+taste|al\s+gusto)$|,\s+(?:\p{L}+ly\s+)?(?:peeled|chopped|sliced|diced|minced|grated|halved|cut|crushed|beaten|melted|softened|drained|picad[oa]s?|pelad[oa]s?|cortad[oa]s?)\b"#
 
     /// Whether a later piece of a text repeats the dish's own name ("Mac 'n Cheese" under "French
     /// Onion Mac 'n Cheese"): a part of it, as ``RecipePartsReader/echoesDishName(_:dishName:)`` reads

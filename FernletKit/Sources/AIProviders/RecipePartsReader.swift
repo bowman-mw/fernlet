@@ -318,6 +318,8 @@ nonisolated enum RecipeLineKind: Equatable {
     /// Whether a folded word opens a step.
     static func opensStep(_ word: String) -> Bool { cookingVerbs.contains(word) || moreVerbs.contains(word) }
 
+    /// Verbs that are a measure by eye before a food. FROZEN matching inputs.
+    static let byEyeVerbs: Set<String> = ["squeeze", "drizzle", "sprinkle"]
     /// The word that makes a cooking verb before it a measure ("drizzle of"). A FROZEN matching input.
     static let measureJoiner = "of"
     /// Words a "makes" line opens with, and the hedges that may follow. FROZEN matching inputs.
@@ -364,7 +366,7 @@ nonisolated enum RecipeLineKind: Equatable {
 
     /// A title that says how many recipes follow ("3 high protein breakfasts you can prep on Sunday"), and the most words
     /// of one. A FROZEN matching input.
-    static let seriesTitle = #"^\d{1,2}\s+(?:\p{L}+[\s-]+){0,4}(?:breakfasts|lunches|dinners|meals|recipes|snacks|desserts|ideas)\b[^:,]*[^.:,]$"#
+    static let seriesTitle = #"^\d{1,2}\s+(?:\p{L}+[\s-]+){0,4}(?:breakfasts|lunches|dinners|meals|recipes|snacks|desserts|ideas)\b[^:,]*[^.:,]$|^\d{1,2}\s+(?:\p{L}+[\s-]+){0,3}(?:dips|sauces|salads|soups|smoothies|dressings|marinades|cocktails|mocktails|drinks|sandwiches|pastas|curries|bakes|spreads)\s+(?:for(?!\s+(?:serving|dipping|garnish))|you|that|i|to\s+(?!(?:taste|serve|garnish|finish|top|drizzle)\b)\p{L}+|under|in)\b[^:,]*[^.:,]$"#
     static let maxSeriesWords = 12
 
     /// Whether a line that opens with a number is a title and no amount.
@@ -439,6 +441,8 @@ nonisolated enum RecipeLineKind: Equatable {
         let words = folded.split(separator: " ")
         if endsAsSentence(line) { return true }
         guard words.count >= 2, let first = words.first, words[1] != measureJoiner else { return false }
+        // "squeeze lemon", "drizzle olive oil": a measure by eye.
+        if byEyeVerbs.contains(String(first)), words.count <= 3, !words.dropFirst().contains(where: { instructionFollowers.contains(String($0)) || cookingVerbs.contains(String($0)) }) { return false }
         return cookingVerbs.contains(String(first)) || PastedRecipeReader.readsAsMethod(line)
     }
 }
@@ -767,7 +771,9 @@ nonisolated struct RecipeTextSplit {
 
     /// Puts the opening line that names the dish first (`RecipeNameLine`): a post may open with a hook.
     mutating func nameFirst() {
-        let titles = opening.filter { PastedRecipeReader.servingsCount(in: LanguagePack.folded($0)) == nil && !PastedRecipeReader.ingredientHeadings.contains(LanguagePack.folded($0).trimmingCharacters(in: CharacterSet(charactersIn: ": "))) }
+        // Only what stands over the list: "2 bay leaves" of it is no name.
+        let above = opening.prefix { (!RecipeWebImporter.startsWithAmount($0) || RecipeLineKind.isNumberedTitle($0)) && RecipeSectionHeadings.reading(of: $0)?.kind != .ingredients }
+        let titles = above.filter { PastedRecipeReader.servingsCount(in: LanguagePack.folded($0)) == nil && !PastedRecipeReader.ingredientHeadings.contains(LanguagePack.folded($0).trimmingCharacters(in: CharacterSet(charactersIn: ": "))) }
         let body = parts.flatMap { [$0.title] + $0.lines } + shared
         guard let index = RecipeNameLine.index(in: titles, body: body), index > 0, let place = opening.firstIndex(of: titles[index]) else { return }
         // Under a plain title a name straight over the first amounts is their heading ("Moussaka" / "Lamb & Eggplant").

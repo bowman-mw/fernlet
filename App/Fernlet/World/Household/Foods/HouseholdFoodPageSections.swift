@@ -50,7 +50,7 @@ struct HouseholdFoodHeaderCard: View {
     /// "Your version", "Added by Rae", "You"; nil for one that is just the person's.
     static func tagLine(_ entry: HouseholdFoodEntry) -> LocalizedStringResource? {
         if entry.isMine, entry.versionOf != nil { return HouseholdRecipeCopy.yourVersion }
-        return entry.addedBy.map(HouseholdFoodWording.tag)
+        return entry.addedBy.map { HouseholdFoodWording.tag($0) }
     }
 
     private var picture: some View {
