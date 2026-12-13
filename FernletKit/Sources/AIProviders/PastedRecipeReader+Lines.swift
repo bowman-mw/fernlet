@@ -221,6 +221,7 @@ extension PastedRecipeReader {
     /// The servings a line states ("serves 4", "makes 12 cookies", "servings: 6", "para 4 personas"),
     /// clamped into the importer's range, or nil when the line is not a servings line.
     nonisolated static func servingsCount(in foldedLine: String) -> Int? {
+        if RecipeLineText.has(servingsSaid, in: foldedLine) { return RecipeSectionHeadings.servings(in: foldedLine) }
         if RecipeLineText.has(servingsAlone, in: foldedLine), let count = RecipeSectionHeadings.servings(in: foldedLine) { return count }
         guard let word = servingWords.first(where: { foldedLine == $0 || foldedLine.hasPrefix($0 + " ") || foldedLine.hasPrefix($0 + ":") }),
               foldedLine.count <= 40 else { return nil }
@@ -232,6 +233,10 @@ extension PastedRecipeReader {
         }
         return min(max(count, 1), RecipeWebImporter.maxImportedServings)
     }
+
+    /// A line that says its servings in a sentence ("This serves 4 hungry people", "It's enough for 8", "Salen unas 35"), or about
+    /// how many ("~14 servings"). A FROZEN matching input.
+    nonisolated static let servingsSaid = #"^\W*(?:(?:this(?:\s+(?:one|recipe|dish))?|it|recipe)\s+(?:serves|feeds)|(?:(?:it['’]?s|this\s+is|makes|there['’]?s)\s+)?enough\s+for|salen|da\s+para)\s+[^.!?]{1,40}[.!]*$|^\s*~\s*\d{1,2}\s+(?:servings?|portions?)\W*$"#
 
     /// A servings line that opens with its count ("4 servings", "2 portions"). A FROZEN matching input.
     nonisolated static let servingsAlone = #"^\W*(?:for\s+)?\d{1,2}(?:\s*(?:-|–|to)\s*\d{1,2})?\s+(?:servings?|portions?|people|ppl|pax|diners|guests|dine-in\s+customers|raciones|porciones|personas|comensales)(?:\s+(?:with|con)\s+\p{L}+)?\W*$"#

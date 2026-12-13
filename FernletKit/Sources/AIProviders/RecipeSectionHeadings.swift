@@ -49,7 +49,7 @@ nonisolated enum RecipeSectionHeadings {
     static let stepPhrases: [String] = [
         "here's how to make it", "heres how to make it", "here's how i make it", "here's how you make it", "here's how to", "here's how", "heres how",
         "how to make it", "how to make this", "how to make", "how to cook it", "how to cook", "how to prepare it", "how to prepare", "how to prep",
-        "how i make it", "how to do it", "how to assemble", "how to", "how it's made", "what to do", "what you do", "do this", "here's what to do", "heres what to do", "the how", "how", "get cooking", "how it comes together", "steps roughly", "order of play", "game plan", "the game plan", "prep order", "cook order", "cooking order", "the plan", "plan of attack", "the order", "to make it", "to make", "let's cook", "lets cook", "let's make it",
+        "how i make it", "how to do it", "how to assemble", "how to", "how it's made", "what to do", "what you do", "what you'll do", "what youll do", "what you will do", "do this", "here's what to do", "heres what to do", "the how", "how", "get cooking", "how it comes together", "steps roughly", "order of play", "game plan", "the game plan", "prep order", "cook order", "cooking order", "the plan", "plan of attack", "the order", "to make it", "to make", "let's cook", "lets cook", "let's make it",
         "the method", "the steps", "the process", "the directions", "the instructions", "instruction", "direction", "instructions below", "directions below", "method below",
         "cooking instructions", "cooking directions", "cooking method", "recipe steps", "recipe instructions", "recipe method", "method of preparation", "step by step",
         "process", "procedure", "prep", "cooking", "como hacerlo", "como hacerla", "como hacerlos", "como hacerlas", "como hacer", "procedimiento", "como se hace", "como prepararlo", "modo de preparacion", "paso a paso"
@@ -234,6 +234,9 @@ nonisolated enum RecipeSectionHeadings {
     static let numberWord = RecipeLineAmounts.numberWords.keys.sorted { $0.count != $1.count ? $0.count > $1.count : $0 < $1 }.joined(separator: "|")
     /// "serves 4", "makes 12", "feeds 4-6", "for 4 people", "per 2", "4 servings", "Per Serving - 6 Total".
     static let servingPatterns: [String] = [
+        #"^(?:this(?:\s+(?:one|recipe|dish))?|it|recipe)\s+(?:serves|feeds)\s+(?:about|around|up\s+to|roughly)?\s*(\d{1,2}|"# + numberWord + #")\b"#,
+        #"^(?:(?:it['’]?s|this\s+is|makes|there['’]?s)\s+)?enough\s+for\s+(?:about|around|roughly)?\s*(\d{1,2}|"# + numberWord + #")\b(?!\s+(?:days?|weeks?|batch(?:es)?|jars?|\p{L}+\s+(?:pizzas|trays|loaves|batches)))"#,
+        #"^(?:salen|da\s+para)\s+(?:unas?|unos|aprox\.?|como)?\s*(\d{1,2})\b"#,
         #"^(?:serves|servings?|feeds|makes(?:\s+enough\s+for)?|yields?|raciones|porciones|rinde(?:\s+para)?)\b\s*:?\s*(?:about|around|enough\s+for|roughly|approximately|up\s+to|para|unas|unos)?\s*(?:serves\s+)?(\d{1,2}|"# + numberWord + #")\b"#,
         #"^(?:for|per|para|pour|fur|für)\s+(\d{1,2})(?:\s+(?:people|persons?|servings?|portions?|personas|persone|personnes|personen|portionen))?\W*$"#,
         #"^(\d{1,2})(?:\s*(?:-|–|to)\s*\d{1,2})?\s+(?:servings?|portions?|people|ppl|pax|serves|diners|guests|dine-in\s+customers|raciones|porciones|personas|comensales)\b"#,
@@ -245,9 +248,9 @@ nonisolated enum RecipeSectionHeadings {
         #"^comensales\s*:?\s*(\d{1,2})\b"#
     ]
     /// Servings in a bracket at the end of a title ("Pho (big pot, 8 servings)", "Oyakodon (2 bowls)"). FROZEN.
-    static let titleBracketServings = #"\S\s*\((?:[^()]*,\s*)?(\d{1,2})\s+(?:servings?|portions?|people|bowls|plates)\s*\)$"#
+    static let titleBracketServings = #"\S\s*\((?:[^()]*,\s*)?(\d{1,2})\s+(?:servings?|portions?|people|bowls|plates|porciones|raciones|personas)\s*\)$"#
     /// Servings at the end of a title ("Sausage traybake serves 4").
-    static let titleServings = #"\s+\(?(?:serves|feeds)\s*:?\s+(\d{1,2})(?:\s*[-–]\s*\d{1,2})?\)?\W*$"#
+    static let titleServings = #"(?:\s+\(?(?:serves|feeds)\s*:?\s+|\s*[-–—|,]\s*makes\s+(?:about\s+|around\s+|~\s*)?|[.,]\s+(?=for\s+\d{1,2}\s+(?:people|persons)\b)for\s+)(\d{1,2})(?:\s?ish\b)?(?:\s*[-–]\s*\d{1,2})?(?:\s+(?!(?:cups?|ml|lit(?:er|re)s?|pints?|quarts?|g|kg|oz|lbs?|pounds?|big|large|inch|x|minutes?|mins?|as|with|and|for)\b)\p{L}+){0,2}\)?\W*$"#
 
     /// A title that ends with how many it is for ("Spicy rigatoni for two ❤️"). FROZEN.
     static let titleFor = #"\sfor\s+("# + numberWord + #"|[2-9]|1[0-2])\s*(?:people)?\W*$"#
@@ -261,13 +264,17 @@ nonisolated enum RecipeSectionHeadings {
 
     /// How many a title says it is for in a bracket ("Pizza dough (2 pies)" says none; "(for 2)", "(makes 4)", "(4 portions)").
     static func bracketCount(_ line: String) -> Int? {
-        guard let inside = RecipeLineText.groups(#"\(([^()]{3,24})\)\W*$"#, in: line)?[1] else { return nil }
+        guard let inside = RecipeLineText.groups(#"\(([^()]{3,24})\)\W*$"#, in: RecipeLineText.replacing(aboutMarks, in: line, with: ""))?[1] else { return nil }
         return RecipeLineText.groups(#"^\s*(?:for|makes|serves|feeds|yields|para)\s+(\d{1,2})\b|^\s*(\d{1,2})\s+(?:servings|portions|people)\b(?!\s+(?:each|apiece|per)\b)"#, in: inside).flatMap { $0[1] ?? $0[2] }.flatMap(Int.init)
     }
 
+    /// What says that a count is about right. FROZEN.
+    static let aboutMarks = #"(?<=\d)\s?ish\b|^\s*~\s*(?=\d)|(?<=\s)~\s*(?=\d)"#
+
     /// How many servings a short piece of text states, or nil.
     static func servings(in text: String) -> Int? {
-        let folded = LanguagePack.folded(RecipeLineText.withoutTrailingMarks(RecipeLineText.withoutBullet(text)))
+        // "serves 4ish", "~14 servings": about as many.
+        let folded = RecipeLineText.replacing(aboutMarks, in: LanguagePack.folded(RecipeLineText.withoutTrailingMarks(RecipeLineText.withoutBullet(text))), with: "")
         guard folded.count <= maxServingsCharacters else { return nil }
         for pattern in servingPatterns {
             guard let found = RecipeLineText.groups(pattern, in: folded), let word = found[1] else { continue }

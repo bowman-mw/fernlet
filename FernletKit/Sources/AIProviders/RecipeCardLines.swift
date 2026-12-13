@@ -29,7 +29,7 @@ nonisolated enum RecipeCardLines {
         #"^\W*\d(?:[.,]\d+)?\s*(?:stars?|/\s*5)\s*(?:\(\s*\d[\d.,]*k?\s*(?:reviews?|ratings?|votes?)?\s*\))?(?:\s*[|·•]\s*(?:print|rate|save|share|pin|email|reviews?|comments?|jump\s+to\s+recipe))+\W*$"#,
         // "* Print * Rate * Save", "Save to My Recipes", "Units: US  M".
         #"^\W*(?:(?:print|rate|save|share|pin|email|copy|comments?|reviews?|favou?rite|bookmark|like|jump\s+to\s+recipe)\b\W+){1,7}(?:print|rate|save|share|pin|email|copy|comments?|reviews?|favou?rite|bookmark|like|jump\s+to\s+recipe)\W*$"#,
-        #"^\W*(?:save|add)\s+(?:this\s+)?(?:recipe\s+)?to\s+(?:my|your)\s+(?:recipes?|recipe\s+box|favou?rites|collections?)\W*$"#, #"^\W*units?\s*:?\s*(?:us|metric)\s*/?\s*(?:m|metric|us)\W*$"#, #"^\W*recipe\s+(?:details|card|info|information|facts)\W*$"#,
+        #"^\W*(?:save|add)\s+(?:this\s+)?(?:recipe\s+)?to\s+(?:my|your)\s+(?:recipes?|recipe\s+box|favou?rites|collections?)\W*$"#, #"^\W*units?\s*:?\s*(?:us|metric)\s*/?\s*(?:m|metric|us)\W*$"#, #"^\W*units?\s*:\s*(?:us|metric)\W*$"#, #"^\W*recipe\s+(?:details|card|info|information|facts)\W*$"#,
         // "SCALE 1x 2x 3x", "1/2x", "0/10 Ingredients".
         #"^\W*(?:scale|servings?)?\s*:?\s*(?:(?:\d+(?:/\d+)?|½)\s?x\b\W*)+$"#, #"^\W*scale\W*$"#, #"^\W*(?:de)?select\s+all\W*$"#, #"^\W*units?\s*:\s*us\s*/\s*m(?:etric)?\b(?:\W*scale\s*:.{0,20})?\W*$"#, #"^\W*\d+\s*/\s*\d+\s+(?:ingredients|steps)\W*$"#, #"^\W*adjust\s+servings?\b.{0,20}$"#, #"^\W*(?:us\s+customary|metric)\W*(?:us\s+customary|metric)?\W*$"#,
         #"^\W*(?:print|pin|save|share|email|rate|jump\s+to|go\s+to|skip\s+to|view|copy|download)\s*(?:the\s+|this\s+)?(?:recipe|it|to\s+recipe|recipe\s+card|video|content|main\s+content|primary\s+(?:navigation|sidebar)|footer|ingredients|page)\b.{0,24}$"#,
@@ -125,9 +125,12 @@ nonisolated enum RecipeCardLines {
     /// A page's counts on one line ("Ingredients 8 Servings 4 Dishes 1"), each label before its figure. FROZEN.
     static let counts = #"^\W*(?:(?:ingredients?|servings?|serves|yields?|dishes|pans|pots|steps|minutes|mins|calories|kcal)\s*:?\s*\d{1,4}\b(?!\s*[/.,½¼¾⅓⅔⅛]?\d)\W*){2,8}$"#
 
+    /// How many ingredients a page counts, behind a colon ("Ingredients: 13"). FROZEN.
+    static let countAlone = #"^\W*(?:ingredients?|ingredientes)\s*:\s*\d{1,2}\W*$"#
+
     /// Whether a line is such a row of counts.
     static func isCounts(_ line: String) -> Bool {
-        line.count <= maxCharacters && RecipeLineText.has(counts, in: LanguagePack.folded(line))
+        line.count <= maxCharacters && (RecipeLineText.has(counts, in: LanguagePack.folded(line)) || RecipeLineText.has(countAlone, in: LanguagePack.folded(line)))
     }
 
     /// The servings a line of facts states, or nil.

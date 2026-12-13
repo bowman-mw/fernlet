@@ -16,7 +16,7 @@ import FernletDomainModel
 
 nonisolated extension RecipeTextPreparation {
     /// A block a heading opened whose lines are no list and no method.
-    enum Block { case none, notes, equipment, nutrition }
+    enum Block { case none, notes, equipment, nutrition, pageEnd }
 
     /// Where the walk is.
     struct Walk {
@@ -41,6 +41,16 @@ nonisolated extension RecipeTextPreparation {
         /// since the last line only.
         private(set) var hasOpened = false
         private var looked = 0
+
+        /// How many lines of the method were kept, its headings aside, counted as they come.
+        private(set) var stepsKept = 0
+        private var counted = 0
+
+        /// Counts the lines of the method kept since it was last asked.
+        mutating func countSteps() {
+            stepsKept += kept[min(counted, kept.count)...].filter { $0.section == .steps && !$0.isBlank && !$0.isNote && RecipeSectionHeadings.reading(of: $0.text) == nil }.count
+            counted = kept.count
+        }
 
         /// Looks at what was kept since it was last asked.
         mutating func look() {
@@ -100,9 +110,10 @@ nonisolated extension RecipeTextPreparation {
 
     private static func take(_ line: Line, next: Line?, previous: Line?, languages: InputLanguages, walk: inout Walk) {
         walk.look()
+        walk.countSteps()
         guard !line.isBlank else { return walk.kept.append(Line(text: "", section: walk.section)) }
         if line.isNote { return walk.note(line.text) }
-        if takesHeading(line, walk: &walk) || takesLead(line, next: next, languages: languages, walk: &walk) { return }
+        if takesHeading(line, walk: &walk) || takesPageEnd(line, walk: &walk) || takesLead(line, next: next, languages: languages, walk: &walk) { return }
         if let count = RecipeCardLines.originalYield(line.text) { return walk.kept.append(Line(text: "Serves \(count)", section: walk.section)) }
         if RecipeCardLines.isFurniture(line.text) { return }
         // Two columns of a label: "0.9g Salt", "5 WW Points".
@@ -201,6 +212,7 @@ nonisolated extension RecipeTextPreparation {
             return true
         }
         switch heading.kind {
+        case .notes where walk.block == .pageEnd, .leftOut where walk.block == .pageEnd: walk.note(line.text)
         case .notes: walk.block = .notes
         case .leftOut: walk.block = .equipment
         case .ingredients, .steps:
@@ -211,6 +223,34 @@ nonisolated extension RecipeTextPreparation {
             kept.section = walk.section
             walk.kept.append(kept)
         }
+        return true
+    }
+
+    /// What a page prints behind its method: its buttons are dropped, and from a heading of its own on all is a note.
+    private static func takesPageEnd(_ line: Line, walk: inout Walk) -> Bool {
+        if walk.hasOpened, RecipePageEnds.isButton(line.text) { return true }
+        guard walk.section != .opening, !walk.isListAhead else { return false }
+        if walk.block == .none, RecipePageEnds.isSaid(line.text) || (walk.section == .steps && RecipePageEnds.isFigure(line.text)) {
+            walk.note(line.text)
+            return true
+        }
+        guard walk.section == .steps, walk.stepsKept > 0 else { return false }
+        if walk.block == .pageEnd {
+            if let servings = RecipeSectionHeadings.servingsLine(line.text), RecipeCardLines.isServingsLine(line.text) {
+                walk.kept.append(Line(text: servings, section: walk.section))
+            } else if !RecipeCardLines.isFurniture(line.text) {
+                walk.note(line.text)
+            }
+            return true
+        }
+        if RecipePageEnds.isEnd(line.text) {
+            walk.block = .pageEnd
+        } else if RecipePageEnds.isAside(line.text) {
+            walk.block = .notes
+        } else {
+            return false
+        }
+        if !RecipeCardLines.isFurniture(line.text) { walk.note(line.text) }
         return true
     }
 
@@ -246,13 +286,17 @@ nonisolated extension RecipeTextPreparation {
     /// Whether a block ends at a line: a numbered one, a food before the steps with no list still to come ("1 baking tray"
     /// over the ingredients is equipment), a part's heading, an instruction behind a blank line.
     private static func ends(_ line: Line, languages: InputLanguages, walk: Walk) -> Bool {
-        if let number = stepNumber(line.text) { return number == (walk.lastStep.map { $0 + 1 } ?? 1) }
+        // "Notes" over "1. No browning? …" behind a method with no numbers: the notes' own.
+        if let number = stepNumber(line.text) { return number == (walk.lastStep.map { $0 + 1 } ?? 1) && (walk.lastStep != nil || walk.stepsKept < fewestUnnumbered) }
         let isMacros = RecipeLineNoise.isMacros(line.text) || RecipeLineNoise.isNutritionHeading(line.text)
         guard !isMacros else { return false }
         if line.isDecorated || line.text.hasSuffix(":") { return !walk.sawSteps || !walk.isListAhead }
         if RecipeLineKind(line.text, languages: languages) == .amount { return !walk.sawSteps && !walk.isListAhead }
         return walk.afterBlank && !walk.isListAhead && RecipeLineKind.isInstruction(line.text) && !RecipeLineText.has(keepingVerb, in: line.text)
     }
+
+    /// Fewest steps with no number for a method to have none.
+    private static let fewestUnnumbered = 2
 
     /// How a line of storage or serving opens, and no step of the method. FROZEN.
     static let keepingVerb = #"^(?:store|keep|freeze|refrigerate|reheat|thaw|defrost|substitute|swap|use|serve\s+with|leftovers?|make\s+ahead|conserva|guarda|congela|recalienta|sustituye)\b"#
