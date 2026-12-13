@@ -271,6 +271,8 @@ public final class HouseholdRecipeDesk {
             guard !Task.isCancelled, let acts = ledger.waiting[hex], let item = HouseholdHex.bytes(hex).flatMap({ HouseholdItemID($0) }) else { continue }
             let carried = await session.carryOut(acts, parts: parts(of: acts), item: item, now: now())
             let outcome = carried.outcome
+            // Taken out on the person's other device: a version's answer given here meanwhile is kept for when it is shared again.
+            if outcome == .gaveWay, let link = acts.link { ledger.setLink(link, ofBook: acts.bookID ?? shelf.own[item]?.recipe?.bookID ?? item.uuid) }
             ledger.settle(item, done: acts, outcome: outcome)
             if let row = carried.rowDigest { ledger.noteCarried(acts, row: row, item: item) }
             switch outcome {
@@ -290,9 +292,9 @@ public final class HouseholdRecipeDesk {
                           photo: acts.photo?.photo.flatMap { filing.part(named: $0) })
     }
 
-    /// A version's link is kept here only while it has no row.
+    /// A version's link is kept here only while it is out of the household.
     private func forgetLinksOnTheShelf() {
-        for recipe in shelf.ownLive where recipe.body.original != nil { ledger.setLink(nil, ofBook: recipe.bookID) }
+        for recipe in shelf.ownLive where recipe.body.original != nil && isShared(recipe.bookID) { ledger.setLink(nil, ofBook: recipe.bookID) }
     }
 
     // MARK: - Answers

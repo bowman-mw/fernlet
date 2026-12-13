@@ -527,7 +527,7 @@ struct FernletApp: App {
             worldMapHarnessContent
         } else if let scene = UITestSupport.worldFoundationGallery {
             worldFoundationGalleryContent(scene: scene)
-        } else if let scene = UITestSupport.householdJoinScene ?? UITestSupport.householdRecipeScene ?? UITestSupport.householdScene, householdSceneStandsAlone(scene) {
+        } else if let scene = UITestSupport.householdJoinScene ?? UITestSupport.householdRecipeScene ?? UITestSupport.householdFoodScene ?? UITestSupport.householdScene, householdSceneStandsAlone(scene) {
             householdSceneContent(scene: scene)
         } else if shouldOpenPrivacyDataForUITest {
             privacyDataTestContent
@@ -597,11 +597,12 @@ struct FernletApp: App {
     }
 
     /// DEBUG-only: whether a household test scene is drawn on its own, with no store load: a recipe screen
-    /// (`FERNLET_UI_TEST_HOUSEHOLD_RECIPES`), a joining screen
+    /// (`FERNLET_UI_TEST_HOUSEHOLD_RECIPES`), a products and foods screen (`FERNLET_UI_TEST_HOUSEHOLD_FOODS`), a joining screen
     /// (`FERNLET_UI_TEST_HOUSEHOLD_JOIN`) or a code screen (`FERNLET_UI_TEST_HOUSEHOLD=c1a` …). Always false in Release.
     private func householdSceneStandsAlone(_ scene: String) -> Bool {
         #if DEBUG
-        HouseholdJoinTestScenes.requested == scene || HouseholdRecipeTestScenes.requested == scene || HouseholdCodeTestScenes.requested == scene
+        HouseholdJoinTestScenes.requested == scene || HouseholdRecipeTestScenes.requested == scene || HouseholdFoodTestScenes.requested == scene
+            || HouseholdCodeTestScenes.requested == scene
         #else
         false
         #endif
@@ -615,6 +616,8 @@ struct FernletApp: App {
             HouseholdJoinTestSceneHost(name: scene).worldDesignLanguage()
         } else if HouseholdRecipeTestScenes.requested == scene {
             HouseholdRecipeTestSceneHost(name: scene).worldDesignLanguage()
+        } else if HouseholdFoodTestScenes.requested == scene {
+            HouseholdFoodTestSceneHost(name: scene).worldDesignLanguage()
         } else {
             HouseholdCodeTestSceneHost(name: scene).worldDesignLanguage()
         }

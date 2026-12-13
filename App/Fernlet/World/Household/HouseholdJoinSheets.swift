@@ -103,10 +103,14 @@ struct HouseholdJoinSheets: ViewModifier {
                 Task { _ = await actions.setSharing(sharing) }
             }
         case .putIn(let afterJoining):
-            let listing = household.recipeActions.listing()
+            let listing = household.recipeActions.listing(), foods = household.foods
             HouseholdPutInSheet(kind: afterJoining ? .afterJoining(sharing: model.sharing) : .more, household: model.householdWord,
                                 candidates: listing.putIn, alreadyIn: afterJoining ? [] : listing.sharedOnes,
-                                onPutIn: { household.recipeActions.putIn($0) })
+                                foods: foods.isOn ? foods.countsToPutIn : nil,
+                                onPutIn: { recipes, kinds in
+                                    if !recipes.isEmpty { household.recipeActions.putIn(recipes) }
+                                    if !kinds.isEmpty { household.foodActions.putInAll(kinds) }
+                                })
         case .codes(let run):
             HouseholdCodeSheet(ceremony: run.ceremony, look: companionLook, onClose: close,
                                onOpenHousehold: onOpenHousehold, onOpenDevices: onOpenDevices)

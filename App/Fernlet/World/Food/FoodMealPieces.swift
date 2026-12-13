@@ -150,6 +150,8 @@ struct FoodCatalogMatchRow: View {
     var isChosen = false
     var onSelect: (() -> Void)?
     @Environment(\.fernletFramedLook) private var look
+    /// Whose the food is, in a household (step 2e).
+    @Environment(\.householdOfSearch) private var household
 
     /// A custom food typed as 3.4 g shows "3.4"; every whole-gram food reads as before. A generic dish
     /// stored per 100 g shows one whole item of it instead (``FoodItem/oneItemGrams``), the amount a
@@ -201,7 +203,7 @@ struct FoodCatalogMatchRow: View {
                     .foregroundStyle(look?.text ?? Color.bark)
                     .fernletWrappingText()
                 FlowLayout(spacing: 6) {
-                    FernletTag(text: Text(verbatim: foodItem.dataSourceLabel))
+                    FernletTag(text: Text(verbatim: household.sourceLabel(foodItem)))
                     servingLine
                 }
             }

@@ -130,22 +130,31 @@ extension HouseholdReplica {
         }
     }
 
-    /// Keeps the recipe row that gave way to the one held now under `name`, when both are live (``rowsUnder``).
+    /// Keeps the row of a shared recipe or food that gave way to the one held now under `name`, when both are live (``rowsUnder``).
     mutating func noteRowUnder(_ name: String, _ row: HouseholdLastingRow?) {
-        guard let row, let held = rows[name], held.bytes != row.bytes, row.header.kind.known == .recipe,
+        guard let row, let held = rows[name], held.bytes != row.bytes, Self.isShared(row.header.kind),
               row.header.state == .live, held.header.state == .live else { return }
         rowsUnder[name] = row
     }
 
-    /// Whether the person shared the thing that `row` is (again) after `removal`. Only a recipe's rows say when.
+    /// Whether a row is of something a person shares, takes out and may share again: its body says when.
+    private static func isShared(_ kind: HouseholdRowKind) -> Bool { kind.known.map(kindsKeptWhenRemoved.contains) ?? false }
+
+    /// Whether the person shared the thing that `row` is (again) after `removal`.
     private func wasSharedAgain(_ row: HouseholdLastingRow, after removal: HouseholdLastingRow) -> Bool {
-        guard row.header.kind.known == .recipe, let body = try? HouseholdRecipeBody(decoding: row.body), let shared = body.sharedAt else { return false }
+        let said: Date?
+        switch row.header.kind.known {
+        case .recipe: said = (try? HouseholdRecipeBody(decoding: row.body))?.sharedAt
+        case .product, .food: said = (try? HouseholdFoodBody(decoding: row.body))?.sharedAt
+        default: said = nil
+        }
+        guard let shared = said else { return false }
         // A body carries whole seconds: in the same second the removal stands.
         return shared > HouseholdRemovalNote.date(of: removal)
     }
 
     /// Drafts again, with a stamp above everything seen, what this device decided and its own shelf shows otherwise, dated after:
-    /// a removal over an edit made without knowing of it, and a recipe shared again over a removal made before that. Whichever
+    /// a removal over an edit made without knowing of it, and a thing shared again over a removal made before that. Whichever
     /// stands here has to win on every phone.
     mutating func draftDecisionsAgain(now: Date) -> [HouseholdAuthoredDraft] {
         guard status == .active else { return [] }
@@ -154,7 +163,7 @@ extension HouseholdReplica {
         // R2: bounded by the own shelf's records, and by one batch.
         for name in mine.keys.sorted() where drafts.count < Self.resignBatch {
             guard let held = rows[name], case .authored(let decision) = held, decision.author == me,
-                  decision.device == device.signing, let kind = held.header.kind.known, held.header.state == .removed || kind == .recipe,
+                  decision.device == device.signing, let kind = held.header.kind.known, held.header.state == .removed || Self.isShared(held.header.kind),
                   let shown = mine[name], shown.digest != held.digest, let stamp = shown.stamp,
                   stamp >= held.header.stamp,
                   let draft = try? draftAuthored(kind, item: held.header.item, body: held.body, photoDigest: held.header.photoDigest,

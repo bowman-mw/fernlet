@@ -233,7 +233,8 @@ public nonisolated enum RecipeComponentAssembly {
         selectionCatalog: [FoodItem]? = nil,
         in foodItems: inout [FoodItem],
         verifiedAt: Date,
-        keepingApart sharedFoods: HouseholdSharedFoods = .none
+        keepingApart sharedFoods: HouseholdSharedFoods = .none,
+        recipeUses uses: Set<UUID> = []
     ) -> Result {
         var ingredients: [RecipeIngredient] = []
         var steps: [RecipeStep] = []
@@ -241,7 +242,7 @@ public nonisolated enum RecipeComponentAssembly {
         for part in parts {
             let partIngredients = CustomIngredientUpsert.recipeIngredients(
                 from: part.ingredients, selectionCatalog: selectionCatalog, in: &foodItems, verifiedAt: verifiedAt,
-                keepingApart: sharedFoods
+                keepingApart: sharedFoods, recipeUses: uses
             )
             let partSteps = RecipeStepSanitizer.sanitized(part.steps) ?? []
             ingredients += partIngredients

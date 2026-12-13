@@ -2590,7 +2590,8 @@ struct ProximityVocabularyGoldenTests {
     static let recipeEnvelopeCanonicalSHA256 = "5d826c78080fec0b18ac4a8d1df3589790a46acab45cd346e48b3d916eddc0ef"
 
     /// **15a.** The recipe radio advertises its frozen fields on its own row. The owner's half, through
-    /// the production builder, is exactly `v`, `mode` and `name` for a host named Alex, and the name is
+    /// the production builder, is exactly `v`, `mode`, `name` and `si` (ProximityKit 0.3.0: this phone reads a
+    /// sealed introduction) for a host named Alex, and the name is
     /// omitted, not cut, for one grapheme wider than a TXT value; the radio joins its own `sid`, withholds
     /// `fp` and keeps at most eight fields, each entry within DNS-SD's 255 bytes; the record's keys and
     /// version are their frozen spellings, which the dial hello's keys equal; the radio a manager builds
@@ -2608,17 +2609,17 @@ struct ProximityVocabularyGoldenTests {
     /// is one grapheme of 81 UTF-8 bytes (`e` under forty U+0301), which no TXT value can carry.
     static func expectRecipeOwnerFields() {
         let named = recipeAdvertisedFields(host: PresentationNamespaceHost(namespace: .fernlet, displayName: "Alex"))
-        #expect(named == ["v": "1", "mode": "recipe", "name": "Alex"], "the owner's fields for Alex are \(named)")
+        #expect(named == ["v": "1", "mode": "recipe", "name": "Alex", "si": "1"], "the owner's fields for Alex are \(named)")
         let wide = "e" + String(repeating: "\u{0301}", count: 40)
         #expect(wide.count == 1 && wide.utf8.count == 81, "the wide name is \(wide.count) graphemes, \(wide.utf8.count) bytes")
         let unnamed = recipeAdvertisedFields(host: PresentationNamespaceHost(namespace: .fernlet, displayName: wide))
-        #expect(unnamed == ["v": "1", "mode": "recipe"], "a name no TXT value can carry was advertised as \(unnamed)")
+        #expect(unnamed == ["v": "1", "mode": "recipe", "si": "1"], "a name no TXT value can carry was advertised as \(unnamed)")
         // SEC-L29 (ProximityKit 0.2.0): without the person's opt-in the record names nobody.
         let host = PresentationNamespaceHost(namespace: .fernlet, displayName: "Alex")
         let quiet = withExtendedLifetime(host) {   // the session's `store` is `unowned`
             ProximityRecipeShareManager(store: host).pairSession.discoveryInfoForTesting
         }
-        #expect(quiet == ["v": "1", "mode": "recipe"], "the default record names the device: \(quiet)")
+        #expect(quiet == ["v": "1", "mode": "recipe", "si": "1"], "the default record names the device: \(quiet)")
     }
 
     /// 15a's join: the radio's published record for Alex's fields plus `fp` is the four fields with its

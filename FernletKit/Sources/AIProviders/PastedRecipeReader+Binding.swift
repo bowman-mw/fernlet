@@ -493,7 +493,7 @@ extension PastedRecipeReader {
         if isDoubted || RecipeLineWeight.grams(stated, on: food) == nil,
            let borrowed = RecipeBorrowedWeight.amount(parsed, line: line, on: food, catalog: catalog) { return borrowed }
         let drained = RecipeDrainedCan.drained(stated, parsed: parsed, line: line, on: food)
-        return RecipeEdibleShare.eaten(drained, parsed: parsed, line: line, on: food)
+        return RecipeFriedFat.eaten(RecipeEdibleShare.eaten(drained, parsed: parsed, line: line, on: food), parsed: parsed, line: line, on: food)
     }
 
     /// ``weighedAmount(_:line:on:catalog:)`` as the line states it, before a can is drained.

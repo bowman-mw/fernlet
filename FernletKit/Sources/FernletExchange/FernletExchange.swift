@@ -77,13 +77,18 @@ public nonisolated enum ExchangeRecipePayloadBuilder {
     /// than two non-empty groups) takes the original path unchanged: flat ingredients in stored order,
     /// `steps` passed through verbatim. A multipart recipe resolves each part's ingredients on its own,
     /// so an ingredient dropped as unresolvable shrinks only its own part's count.
+    ///
+    /// The name is cut to `SharedRecipeLimits/maxNameCharacters`, at a character boundary: every build
+    /// refuses a recipe whose name is longer, and the editor lets a person write one. Cut here, it opens
+    /// on the builds already out there too. The saved recipe keeps its whole name.
     public static func componentPayload(
         for recipe: RecipeDefinition, foodItems: [FoodItem], subRecipeIndex: [UUID: Int] = [:]
     ) -> SharedRecipePayload {
+        let name = String(recipe.name.prefix(SharedRecipeLimits.maxNameCharacters))
         let parts = recipe.resolvedComponents
         guard parts.count >= RecipeComponentLimits.minComponents else {
             return SharedRecipePayload(
-                name: recipe.name,
+                name: name,
                 servings: recipe.servings,
                 notes: recipe.notes,
                 ingredients: sharedIngredients(for: recipe.ingredients, foodItems: foodItems, subRecipeIndex: subRecipeIndex),
@@ -96,7 +101,7 @@ public nonisolated enum ExchangeRecipePayloadBuilder {
                                                                         subRecipeIndex: subRecipeIndex),
                                          steps: part.steps)
         }
-        return SharedRecipePayload.assembled(name: recipe.name, servings: recipe.servings, notes: recipe.notes,
+        return SharedRecipePayload.assembled(name: name, servings: recipe.servings, notes: recipe.notes,
                                              parts: contents)
     }
 

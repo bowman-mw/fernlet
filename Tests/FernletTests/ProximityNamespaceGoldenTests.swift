@@ -1349,22 +1349,23 @@ struct ProximityNamespaceGoldenTests {
     /// routing on; this is CDST's rule run over both registries at once.
     @Test func noLabelOfTheRegistryAndFernletTogetherIsAPrefixOfAnother() {
         var names: [Data: String] = [:]
-        // R2: bounded by the 124 registry entries (83, plus the World build's four map-store domains, the
+        // R2: bounded by the 125 registry entries (83, plus the World build's four map-store domains, the
         // solo camera's three, step 5c's three place domains, round 7's passport and corner, the
         // bodybuilding round's body tally, road trip mode's three photo domains, G9-2's two recovery-code
         // domains, and G5's mesh dial proof and recipe friend tag, G9-3's private memory, and the
         // household core's fourteen and the four of its own zones (steps 2a and 2b, 2026-12-03), and the
         // three of adding one's own device by code (step 2c, 2026-12-04), and the household recipe's text
-        // digest (step 2d, 2026-12-11), none of which `.fernlet` carries).
+        // digest (step 2d, 2026-12-11), and the hangout's unanswered keep-as-friends offer (2026-12-12),
+        // none of which `.fernlet` carries).
         for domain in CryptographicDomainSeparationTests.allDomains where names[domain.purpose.data] == nil {
             names[domain.purpose.data] = "FernletCryptoPurpose.\(domain.name)"
         }
-        #expect(names.count == 124, "the registry holds \(names.count) distinct labels")
+        #expect(names.count == 125, "the registry holds \(names.count) distinct labels")
         // R2: bounded by the 42 label rows.
         for row in ProximityNamespace.fernlet.labelRows where names[row.purpose.data] == nil {
             names[row.purpose.data] = ".fernlet \(row.field)"
         }
-        #expect(names.count == 125, "together \(names.count) distinct labels; the 41 twins coincide and the epoch domain is new")
+        #expect(names.count == 126, "together \(names.count) distinct labels; the 41 twins coincide and the epoch domain is new")
         let exceptions = CryptographicDomainSeparationTests.prefixExceptions
         var offenders: [String] = []
         var excused = 0

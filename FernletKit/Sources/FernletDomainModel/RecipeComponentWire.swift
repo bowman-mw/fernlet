@@ -184,7 +184,23 @@ extension SharedRecipePayload {
         return copy
     }
 
-    /// This payload with its steps withheld: the "Include notes" toggle's local-recipe half.
+    /// True when this recipe, or any recipe it uses (``SharedRecipePayload/subRecipes``), has notes or steps.
+    public var carriesNotesOrSteps: Bool {
+        !notes.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || !(steps ?? []).isEmpty
+            || (subRecipes ?? []).contains { $0.carriesNotesOrSteps }
+    }
+
+    /// This payload with its notes and steps withheld, and those of every recipe it uses: the
+    /// "Include notes" toggle's local-recipe half. Names, ingredients and the lines' references to the
+    /// recipes they use stay as they are, so the receiver still accepts it and gets the same recipes.
+    public func withoutNotesAndSteps() -> SharedRecipePayload {
+        var copy = withoutSteps()
+        copy.notes = ""
+        copy.subRecipes = subRecipes?.map { $0.withoutNotesAndSteps() }
+        return copy
+    }
+
+    /// This payload with its steps withheld, and those of every recipe it uses.
     ///
     /// The partition is rewritten to match. Every part's step count becomes zero, parts left with no
     /// ingredients are dropped, and the partition disappears when fewer than two parts remain. So a
@@ -192,6 +208,7 @@ extension SharedRecipePayload {
     public func withoutSteps() -> SharedRecipePayload {
         var copy = self
         copy.steps = nil
+        copy.subRecipes = subRecipes?.map { $0.withoutSteps() }
         guard let components else { return copy }
         let kept = components.filter { $0.ingredientCount > 0 }
             .map { SharedRecipeComponent(name: $0.name, ingredientCount: $0.ingredientCount, stepCount: 0) }

@@ -8,7 +8,7 @@
 import Foundation
 
 /// A value that may not read: `nil` then, and the rest is read all the same.
-private nonisolated struct Lenient<Value: Decodable>: Decodable {
+nonisolated struct HouseholdLenient<Value: Decodable>: Decodable {
     let value: Value?
 
     init(from decoder: Decoder) {
@@ -16,7 +16,7 @@ private nonisolated struct Lenient<Value: Decodable>: Decodable {
     }
 }
 
-private nonisolated extension KeyedDecodingContainer {
+nonisolated extension KeyedDecodingContainer {
     /// The value of `key`, or `fallback` when it is missing or can't be read.
     func value<Value: Decodable>(_ key: Key, or fallback: Value) -> Value {
         (try? decodeIfPresent(Value.self, forKey: key)) ?? fallback
@@ -29,7 +29,7 @@ private nonisolated extension KeyedDecodingContainer {
 
     /// The entries of `key` that read, each by itself.
     func entries<Value: Decodable>(_ key: Key) -> [String: Value] {
-        value(key, or: [String: Lenient<Value>]()).compactMapValues(\.value)
+        value(key, or: [String: HouseholdLenient<Value>]()).compactMapValues(\.value)
     }
 }
 

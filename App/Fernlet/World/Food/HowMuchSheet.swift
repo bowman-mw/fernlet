@@ -27,6 +27,17 @@ struct HowMuchQuestion {
                                          macros: { _ in Macros(protein: 0, carbs: 0, fat: 0) })
 }
 
+/// What else the amount sheet says about a product of the person's household (household step 2e): whose it is under the name,
+/// what can be done with it under the amount, and a line over Log. Empty everywhere else, and the sheet is then as it was.
+struct HowMuchExtras {
+    /// Who added it.
+    var tag: AnyView?
+    /// Who else saved it, and The label looks different.
+    var more: AnyView?
+    /// "Only you see how much you had."
+    var note: Text?
+}
+
 /// "How much?" (owner, 2026-12-03, review page F7y3NznvgrXdvhHGwowksR, section 2): any amount of a recipe
 /// or product, in servings, shares of the whole dish, or the weight or volume one serving is known by. The
 /// scanner's "How many servings?" step grew into it, so every amount is chosen on one sheet.
@@ -34,6 +45,8 @@ struct HowMuchSheet: View {
     let question: HowMuchQuestion
     /// The save bar's word: Log where it logs, Done where it hands the amount back.
     var saveLabel: LocalizedStringKey = "Log"
+    /// What a household adds (``HowMuchExtras``).
+    var extras = HowMuchExtras()
     /// The weight of one serving, once the person has said what the whole dish weighs, to keep with the recipe.
     var onWeighed: ((ServingMeasure) -> Void)?
     let onCancel: () -> Void
@@ -47,12 +60,14 @@ struct HowMuchSheet: View {
     @State private var isWeighing = false
     /// Log is one-shot, so a fast second tap while the sheet leaves logs nothing again.
     @State private var didSave = false
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
-    init(question: HowMuchQuestion, saveLabel: LocalizedStringKey = "Log",
+    init(question: HowMuchQuestion, saveLabel: LocalizedStringKey = "Log", extras: HowMuchExtras = HowMuchExtras(),
          onWeighed: ((ServingMeasure) -> Void)? = nil, onCancel: @escaping () -> Void,
          onSave: @escaping (LoggedAmount, MealType?) -> Void) {
         self.question = question
         self.saveLabel = saveLabel
+        self.extras = extras
         self.onWeighed = onWeighed
         self.onCancel = onCancel
         self.onSave = onSave
@@ -65,6 +80,7 @@ struct HowMuchSheet: View {
             SheetHeader(title: Text("How much?"), subtitle: Text(verbatim: question.name), onCancel: onCancel)
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
+                    if let tag = extras.tag { tag }
                     FernletCard {
                         VStack(alignment: .leading, spacing: 12) {
                             if segments.count > 1 { unitPicker }
@@ -79,11 +95,15 @@ struct HowMuchSheet: View {
                     if let inferred = question.mealType {
                         MealTypeSection(selection: $mealPick, inferred: inferred)
                     }
+                    if let more = extras.more { more }
+                    // At the accessibility sizes the note scrolls: over Log it would take the room the amount needs.
+                    if dynamicTypeSize.isAccessibilitySize, let note = extras.note { HouseholdJoinNoteText(text: note) }
                 }
                 .padding(.horizontal, 18)
                 .padding(.top, 4)
                 .padding(.bottom, 10)
             }
+            if !dynamicTypeSize.isAccessibilitySize, let note = extras.note { HouseholdJoinNoteText(text: note).padding(.horizontal, 18).padding(.top, 8) }
             SheetSaveBar(label: saveLabel, disabled: isWeighing || !choice.isLoggable(for: subject)) {
                 guard !didSave else { return }
                 didSave = true
@@ -96,6 +116,14 @@ struct HowMuchSheet: View {
         .tint(Color.moss)
         .keyboardDoneToolbar()
         .accessibilityIdentifier("howMuch")
+        // Another product took this one's place on the sheet (somebody else's of the same barcode): the amount stays where
+        // the new one counts in the same unit.
+        .onChange(of: question.subject) { _, now in
+            // A dish that was just weighed here keeps what the person said (``useWeight(_:)``).
+            guard now.dishServings == nil else { return }
+            subject = now
+            if !choice.isLoggable(for: now) { choice = .oneServing }
+        }
     }
 
     // MARK: Units

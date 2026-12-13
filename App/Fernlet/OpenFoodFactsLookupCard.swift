@@ -88,21 +88,25 @@ extension FernletStore {
     /// strength gives, unless `confirmedAlcoholGrams` is passed. That is the naming screen's
     /// "Yes, count the alcohol" for a record that states no strength, and it replaces the record's
     /// own figure (`OpenFoodFactsProduct.foodItem(named:verifiedAt:confirmedAlcoholGrams:)`). `nil`,
-    /// the default, keeps the record's, so every other caller saves exactly as before.
+    /// the default, keeps the record's, so every other caller saves exactly as before. `start` says whether
+    /// a new one starts in the person's household.
     ///
     /// - Returns: The stored food, or `nil` for a blank name or a product without usable nutrition.
     func saveOpenFoodFactsFood(
         _ product: OpenFoodFactsProduct,
         named name: String,
-        confirmedAlcoholGrams: Int? = nil
+        confirmedAlcoholGrams: Int? = nil,
+        start: HouseholdFoodStart = .shared()
     ) -> FoodItem? {
         guard let item = product.foodItem(
             named: name, verifiedAt: Date(), confirmedAlcoholGrams: confirmedAlcoholGrams
         ) else { return nil }
         var items = foodItems
         let stored = OpenFoodFactsImport.upsert(item, into: &items)
-        notingCorrectedFoods { diary.storeFoods([stored]) }
-        return stored
+        return notingNewFood(start) {
+            notingCorrectedFoods { diary.storeFoods([stored]) }
+            return stored
+        }
     }
 }
 

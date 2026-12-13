@@ -345,10 +345,10 @@ import Testing
     @Test func aSharedLinkSaysNothingOfWhoSharedIt() async throws {
         let k = try await SimKitchen.make()
         var soup = KitchenFixtures.webRecipe("Soup")
-        soup.webImport?.sourceURLString = "https://example.com/soup?igsh=abc123&page=2&utm_source=app#comments"
+        soup.webImport?.sourceURLString = "https://example.com/soup?igsh=abc123&p=12&page=2&q=low+sodium&utm_source=app#comments"
         k.book("rae").saved = [soup]
         k.desk("rae").share([soup.id]); await k.desk("rae").settled(); await k.refresh()
-        #expect(k.row(soup.id)?.content.recipe.webImport?.sourceURLString == "https://example.com/soup?page=2")
+        #expect(k.row(soup.id)?.content.recipe.webImport?.sourceURLString == "https://example.com/soup?p=12")
         #expect(k.desk("rae").bookBeforeAnySave().isEmpty && k.desk("rae").questions.isEmpty, "to her it is the same link")
         #expect(k.desk("rae").resolver?.recipe(soup.id)?.recipe.webImport?.sourceURLString == soup.webImport?.sourceURLString)
     }

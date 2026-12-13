@@ -147,6 +147,8 @@ nonisolated extension RecipeAgreedSize {
         }
         guard let unit = RecipeUnit.normalized(parsed.unit) else { return [] }
         if unit.isCount { return [(unit == .piece ? RecipeUnit.each.rawValue : unit.rawValue, nil)] }
+        // "1 glass milk" (owner, 2026-12-13).
+        if unit == .glass { return [(unit.rawValue, nil)] }
         guard unit.isVolume, let wanted = unit.baseAmount(for: 1) else { return [] }
         return [RecipeUnit.cup, .tablespoon, .teaspoon].compactMap { spoon in
             spoon.baseAmount(for: 1).map { (spoon.rawValue, wanted / $0) }
@@ -172,7 +174,7 @@ nonisolated extension RecipeAgreedSize {
         let named = foods.filter {
             $0.stems.isSubset(of: said) && ($0.stems.contains(head) || $0.stems.contains(last)) && isOf($0, name: name, food: food, row: row)
                 && !isAnotherVariety($0, name: name, noun: noun, food: food) && !isAnotherCut($0, name: name)
-                && !isDryCup($0, noun: noun, parsed: parsed, food: food) && !isWholeSeed($0, name: name, noun: noun)
+                && !isDryCup($0, noun: noun, parsed: parsed, food: food) && !isWholeSeed($0, name: name, noun: noun) && !isCutLeaf($0, noun: noun, parsed: parsed, line: line)
         }
         // "Dried ancho chiles" are anchos before they are dried chiles.
         let closest = named.enumerated().max {
@@ -245,6 +247,15 @@ nonisolated extension RecipeAgreedSize {
     private static func isWholeSeed(_ weighed: Food, name: [String], noun: String) -> Bool {
         guard RecipeUnit.normalized(noun)?.isVolume == true, weighed.head == "seed" else { return false }
         return name.contains { $0 == "ground" || $0 == "powder" || $0 == "powdered" }
+    }
+
+    /// Words of a line whose cup of mint is no cup of whole leaves. FROZEN ENGLISH MATCHING INPUTS.
+    static let cutLeafWords: Set<String> = ["chopped", "minced", "shredded", "sliced", "dried", "dry", "torn", "finely"]
+
+    /// Whether a weight is of a cup of whole mint leaves and the line's are cut or dried, or counted by the spoon.
+    private static func isCutLeaf(_ weighed: Food, noun: String, parsed: ParsedIngredientLine, line: String) -> Bool {
+        guard weighed.weight.nouns == RecipeUnit.cup.rawValue, ["mint", "spearmint", "peppermint"].contains(weighed.head) else { return false }
+        return RecipeUnit.normalized(parsed.unit) != .cup || !cutLeafWords.isDisjoint(with: FoodWordStem.letters(of: line))
     }
 
     /// Whether a weight is of a cup of the dry grain and the line's is cooked. A cup of beans is cooked either way.

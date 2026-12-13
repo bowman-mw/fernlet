@@ -42,7 +42,7 @@ public nonisolated struct RecipeExchangeUsedRecipes: Codable, Equatable, Sendabl
     public var contentHash: String
 
     /// The recipes `nested` carries, or nil when there are none to send or a receiver would refuse one
-    /// (a name or note past the wire's limits). The packet's flat recipe holds everything either way.
+    /// (notes past the wire's limit). The packet's flat recipe holds everything either way.
     ///
     /// Grams are whole, as in the rest of the packet. Step tags and long timers stay: only a build that
     /// knows this key reads them.

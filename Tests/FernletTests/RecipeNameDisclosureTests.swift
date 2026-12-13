@@ -12,6 +12,8 @@
 //     so the two radios' records cannot be joined by a shared token;
 //   - the manager advertises one tag per kept friend and names a browsed record by the friend's own tag,
 //     a blocked friend neither advertised nor matched, and the switch reaches the pair session;
+//   - it recognizes a friend, with the keys held for them, by that tag alone: never a blocked one, never
+//     one past the tags it advertises, and never a record carrying two friends' tags;
 //   - Settings search finds the switch, in English and in Spanish.
 
 import CryptoKit
@@ -93,6 +95,47 @@ struct RecipeNameDisclosureTests {
 
         manager.applyNameDisclosure(toEveryone: true, friends: friends, identity: me, at: now)
         #expect(manager.advertisesNameToEveryone, "the opt-in did not reach the radio")
+    }
+
+    /// **Only an advertised, unblocked friend is recognized, by one tag, with the keys held for them.**
+    ///
+    /// What the pair session shows its lasting identity on: a friend too many would be answered sealed by a
+    /// phone that does not recognize this one, and a blocked or ambiguous one must meet a stranger's answer.
+    @Test func theManagerRecognizesOnlyTheFriendsItAdvertises() throws {
+        let (me, idMe) = try makeProvisionedService()
+        defer { KeychainItem.deleteAll(service: idMe) }
+        let host = NameDisclosureTestHost()
+        let manager = ProximityRecipeShareManager(store: host, makeSession: nil)
+        let now = Date(timeIntervalSince1970: 1_800_000_000)
+        let epoch = IdentityService.presenceEpoch(at: now)
+        var friends: [ProximityTrustedPeerRecord] = []
+        var tags: [String] = []
+        // R2: bounded by one friend past the cap.
+        for index in 0...ProximityRecipeShareManager.maxAdvertisedFriendTags {
+            let signing = Curve25519.Signing.PrivateKey(), agreement = Curve25519.KeyAgreement.PrivateKey()
+            friends.append(ProximityTrustedPeerRecord(
+                id: UUID(), displayName: "Friend \(index)",
+                fingerprint: IdentityService.fingerprint(of: signing.publicKey.rawRepresentation),
+                signingPublicKey: signing.publicKey.rawRepresentation,
+                keyAgreementPublicKey: agreement.publicKey.rawRepresentation, mode: .friend,
+                firstAcceptedAt: now, lastSeenAt: now.addingTimeInterval(-Double(index))))
+            tags.append(try me.recipeFriendTag(for: agreement.publicKey.rawRepresentation, epoch: epoch)
+                .base64EncodedString())
+        }
+        manager.applyNameDisclosure(toEveryone: false, friends: friends, identity: me, at: now)
+        #expect(manager.friend(matching: [tags[0], "AAAAAAAAAAA="]) == ProximityPairFriend(
+            signingPublicKey: friends[0].signingPublicKey, keyAgreementPublicKey: friends[0].keyAgreementPublicKey))
+        #expect(manager.pairSession.resolveFriend?([tags[0]]) == manager.friend(matching: [tags[0]]),
+                "the pair session is not asking this manager")
+        let last = ProximityRecipeShareManager.maxAdvertisedFriendTags
+        #expect(manager.friend(matching: [tags[last]]) == nil && manager.friendName(matching: [tags[last]]) != nil,
+                "a friend whose tag is not advertised is recognized, though their phone cannot recognize this one")
+        #expect(manager.friend(matching: [tags[0], tags[1]]) == nil, "a record with two friends' tags is taken for one")
+        #expect(manager.friend(matching: ["AAAAAAAAAAA="]) == nil)
+
+        friends[0].blockedAt = now
+        manager.applyNameDisclosure(toEveryone: false, friends: friends, identity: me, at: now)
+        #expect(manager.friend(matching: [tags[0]]) == nil, "a blocked friend is still shown the lasting identity")
     }
 
     /// **The store's own wiring names a kept friend (release review since build 460).**

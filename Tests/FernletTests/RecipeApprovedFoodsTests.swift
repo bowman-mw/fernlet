@@ -44,7 +44,7 @@ struct RecipeApprovedFoodsTests {
     @Test func everyRowIsInTheShippedCatalog() throws {
         let catalog = try Self.catalog()
         // 3,035 with the fourth list (Ingredient picks page 4). Before it, since 2026-12-04: "brioche bun" left the hamburger bun's words, a brioche being a dough of its own.
-        #expect(RecipeApprovedFoods.all.flatMap { $0.words.components(separatedBy: ", ") }.count == 3035)
+        #expect(RecipeApprovedFoods.all.flatMap { $0.words.components(separatedBy: ", ") }.count == 3070)
         let onDemand: Set<String> = ["farofa", "mct oil", "kodiak cakes mix", "ultra filtered milk", "ultra filtered skim milk", "lumpia wrapper"]
         for pick in RecipeApprovedFoods.all {
             // The crispy garlic and these of the fourth list are the on-demand file's.
@@ -193,7 +193,7 @@ struct RecipeApprovedFoodsTests {
         #expect(Self.weighs(named, 6), "a clove of garlic is not the spice")
         let stalks = Self.bound(2, "stalk", "celery", .countNoun(.stalk), line: "2 stalks celery", in: catalog)
         #expect(Self.weighs(stalks, 80) && stalks.row.match == .confident)
-        #expect(RecipeAgreedSize.table.count == 461 && RecipeAgreedSize.table.allSatisfy { $0.grams > 0 && $0.grams < 1_100 })
-        #expect(RecipeAgreedSize.table.filter(\.isOwners).count == 297)
+        #expect(RecipeAgreedSize.table.count == 465 && RecipeAgreedSize.table.allSatisfy { $0.grams > 0 && $0.grams < 1_100 })
+        #expect(RecipeAgreedSize.table.filter(\.isOwners).count == 301)
     }
 }

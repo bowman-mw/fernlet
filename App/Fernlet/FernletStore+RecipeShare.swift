@@ -12,10 +12,10 @@ import Foundation
 ///   defect `FernletExchangeTests.webImportedRecipesShareWithNoIngredientsAPinnedDefect`, which is
 ///   the owner's call — so this new entry point does not widen it; the row points to text instead.
 /// - `file` carries a packet too long for a card (`ExchangeLimits`: the 5,000-character URL, the
-///   compressed frame, the 12 KiB card packet) or whose name is over the card's 120-character title
-///   limit. It goes into the Messages draft as a `.fernletrecipe` attachment instead
-///   (`ExchangeMessageFile`, the owner's 2026-11-30 call), which Fernlet on the recipient's iPhone
-///   opens into the same review a card does.
+///   compressed frame, the 12 KiB card packet). A name over the card's 120-character title limit is
+///   no reason for one: the packet's name is already cut to fit. The file goes into the Messages
+///   draft as a `.fernletrecipe` attachment instead (`ExchangeMessageFile`, the owner's 2026-11-30
+///   call), which Fernlet on the recipient's iPhone opens into the same review a card does.
 /// - `tooLarge`: past even the recipe FILE bound (64 KiB), so the packet itself was refused.
 /// - `unavailable`: any other refusal from the packet's validation. Logged, never silent.
 enum RecipeMessagesCardOffer: Equatable {
@@ -109,8 +109,8 @@ extension FernletStore {
         return cardOrFileOffer(for: packet)
     }
 
-    /// `.ready` when `packet` fits a card, `.file` when it is too long for one (or its name too long
-    /// for the card's title) but its `.fernletrecipe` builds, and `.unavailable` otherwise.
+    /// `.ready` when `packet` fits a card, `.file` when it is too long for one but its
+    /// `.fernletrecipe` builds, and `.unavailable` otherwise.
     private static func cardOrFileOffer(for packet: RecipeExchangePacket) -> RecipeMessagesCardOffer {
         do {
             _ = try ExchangeMessageEnvelope(recipe: packet).messageURL()

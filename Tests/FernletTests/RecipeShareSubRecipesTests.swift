@@ -77,6 +77,93 @@ struct RecipeShareSubRecipesTests {
         #expect(try RecipeExchangePacket.decode(packet.encodedData()) == packet)
     }
 
+    /// A store holding Noodles, which uses Chili paste, which uses Chili oil. Every one of the three has
+    /// notes and steps, and each holds the word "SECRET" so a leak shows anywhere in the sent bytes.
+    private func storeOfThreeWithNotesAndSteps() -> (store: FernletStore, noodles: RecipeDefinition) {
+        let store = makeTestStore()
+        let oil = store.addRecipe(name: "Chili oil", servings: 8, notes: "SECRET oil note",
+                                  ingredients: [ManualRecipeIngredientInput(name: "Rapeseed oil", quantity: 100, unit: "g",
+                                                                            protein: 0, carbs: 0, fat: 100)],
+                                  steps: [RecipeStep(text: "SECRET warm the oil")])
+        let paste = store.addRecipe(name: "Chili paste", servings: 4, notes: "SECRET paste note",
+                                    ingredients: [ManualRecipeIngredientInput(name: oil.name, selectedFoodItemId: oil.id,
+                                                                              quantity: 2, unit: "serving"),
+                                                  ManualRecipeIngredientInput(name: "Dragonfruit", quantity: 400, unit: "g",
+                                                                              protein: 4, carbs: 80, fat: 0)],
+                                    steps: [RecipeStep(text: "SECRET pound it")])
+        let noodles = store.addRecipe(name: "Noodles", servings: 2, notes: "SECRET noodle note",
+                                      ingredients: [ManualRecipeIngredientInput(name: paste.name, selectedFoodItemId: paste.id,
+                                                                                quantity: 2, unit: "serving"),
+                                                    ManualRecipeIngredientInput(name: "Spaghetti", quantity: 200, unit: "g",
+                                                                                protein: 26, carbs: 150, fat: 3)],
+                                      steps: [RecipeStep(text: "SECRET toss")])
+        return (store, noodles)
+    }
+
+    /// "Include notes" off withholds the words of the recipes the shared one uses too, at every depth:
+    /// nothing the person wrote in any of them is in the bytes that leave, and what is left still
+    /// passes the receiver's decode and imports as three recipes with the same totals.
+    @Test func notesOffWithholdsTheSubRecipesNotesAndStepsToo() throws {
+        let (sender, noodles) = storeOfThreeWithNotesAndSteps()
+        let share = sender.proximityRecipeSharePayload(for: noodles)
+        #expect(share.recipe.local?.subRecipes?.map(\.notes) == ["SECRET oil note", "SECRET paste note"])
+
+        let withheld = share.omittingShareNotes()
+        let bytes = try JSONEncoder().encode(withheld)
+        #expect(!String(decoding: bytes, as: UTF8.self).contains("SECRET"))
+        #expect(!withheld.hasShareNotes)
+
+        let received = try JSONDecoder().decode(ProximityRecipeSharePayload.self, from: bytes)
+        let subs = try #require(received.recipe.local?.subRecipes)
+        #expect(subs.map(\.name) == ["Chili oil", "Chili paste"])
+        #expect(subs.allSatisfy { $0.notes.isEmpty && $0.steps == nil })
+        // Only the words go: every line, and every line's link to a sub-recipe, is as it was.
+        #expect(subs.map(\.ingredients) == share.recipe.local?.subRecipes?.map(\.ingredients))
+        #expect(received.recipe.local?.ingredients == share.recipe.local?.ingredients)
+
+        let receiver = makeTestStore()
+        _ = try receiver.importProximityRecipeShare(received)
+        #expect(Set(receiver.recipes.map(\.name)) == ["Chili oil", "Chili paste", "Noodles"])
+        #expect(receiver.recipes.allSatisfy { $0.notes.isEmpty && ($0.steps ?? []).isEmpty })
+        let imported = try #require(receiver.recipes.first { $0.name == "Noodles" })
+        #expect(receiver.macroTotals(for: imported) == sender.macroTotals(for: noodles))
+    }
+
+    /// With notes on, the sub-recipes go with every word they have.
+    @Test func notesOnSendsTheSubRecipesNotesAndSteps() throws {
+        let (sender, noodles) = storeOfThreeWithNotesAndSteps()
+        let share = sender.proximityRecipeSharePayload(for: noodles)
+        let received = try JSONDecoder().decode(ProximityRecipeSharePayload.self, from: JSONEncoder().encode(share))
+        #expect(received.recipe.local == share.recipe.local)
+        let subs = try #require(received.recipe.local?.subRecipes)
+        #expect(subs.map(\.notes) == ["SECRET oil note", "SECRET paste note"])
+        #expect(subs.map { $0.steps?.map(\.text) } == [["SECRET warm the oil"], ["SECRET pound it"]])
+    }
+
+    /// A sub-recipe's own partition is rewritten with its steps gone, or the receiver would refuse the
+    /// whole share; and a note that only a sub-recipe has still counts as one the share carries.
+    @Test func notesOffKeepsASubRecipesPartsValid() throws {
+        let line = SharedRecipeIngredient(name: "Oil", quantity: 1, unit: "g", protein: 0, carbs: 0, fat: 1)
+        let sauce = SharedRecipePayload.assembled(name: "Sauce", servings: 2, notes: "SECRET", parts: [
+            SharedRecipeComponentContent(name: "Base", ingredients: [line], steps: [RecipeStep(text: "Heat")]),
+            SharedRecipeComponentContent(name: "Finish", ingredients: [line], steps: [RecipeStep(text: "Stir")])
+        ])
+        let dish = SharedRecipePayload(
+            name: "Dish", servings: 2, notes: "",
+            ingredients: [SharedRecipeIngredient(name: "Sauce", quantity: 1, unit: "serving", protein: 0, carbs: 0, fat: 1,
+                                                 subRecipeIndex: 0)],
+            subRecipes: [sauce])
+        let share = ProximityRecipeSharePayload(recipe: ProximitySharedRecipe(kind: .local, local: dish))
+        #expect(share.hasShareNotes)
+
+        let withheld = share.omittingShareNotes()
+        let received = try JSONDecoder().decode(ProximityRecipeSharePayload.self, from: JSONEncoder().encode(withheld))
+        let sub = try #require(received.recipe.local?.subRecipes?.first)
+        #expect(sub.notes.isEmpty && sub.steps == nil)
+        #expect(sub.componentSlices?.map(\.name) == ["Base", "Finish"])
+        #expect(!received.hasShareNotes)
+    }
+
     @Test func importingMakesTheSubRecipeAndReusesItTheSecondTime() throws {
         let (sender, pasta, _) = pastaStore()
         let text = String(decoding: try JSONEncoder().encode(try localPayload(sender, pasta)), as: UTF8.self)
