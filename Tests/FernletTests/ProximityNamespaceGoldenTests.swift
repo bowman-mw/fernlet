@@ -10,14 +10,14 @@
 //
 // Fifteen groups of claims:
 //
-// 1. **The golden table.** One row per value: the 41 domain-separation labels (the 39 protocol
+// 1. **The golden table.** One row per value: the 43 domain-separation labels (the 39 protocol
 //    labels, which are the 38 core registry purposes and the epoch domain no registry holds, then the
-//    two feature salts `.fernlet` declares), the three radios' service types and ALPNs, the mesh
+//    three feature salts `.fernlet` declares), the three radios' service types and ALPNs, the mesh
 //    heartbeat, the QR scheme, the identity keychain service and its four device accounts, the two
 //    seal-key rows, the storage directory and its three on-disk names, and the radios' log
 //    subsystem. Plus the QR host, which stays a ProximityKit constant but travels beside the scheme.
 //    64 rows, each a frozen literal beside the accessor production reads: `.fernlet`'s field, but for
-//    the two feature salts, whose accessors are what each is derived under, their
+//    the three feature salts, whose accessors are what each is derived under, their
 //    `FernletFeaturePurposes` constants (FernletConnections).
 // 2. **Known answers for the six labels nothing else pinned** (`fernlet.mesh.groupkey.v1`,
 //    `fernlet.mesh.groupkey.wrap.aead.v2`, `fernlet.mesh.encrypted-metadata.aead.v2`,
@@ -33,9 +33,9 @@
 //    column byte `0x03`, the QR host, query key and version, the `corrupt` and `chunk` extensions):
 //    not namespace values, but each sits in code right beside one.
 // 5. **`.fernlet` against the table.** Every value it carries equals its frozen literal, every label
-//    has the role ProximityKit fixes for its field, it is sound, the 40 labels FernletCrypto's
-//    registry also declares (38 protocol labels and both feature salts) are spelled alike and the
-//    signature twins accept the same transcripts, no label of the registry's 83 and its 41 together
+//    has the role ProximityKit fixes for its field, it is sound, the 42 labels FernletCrypto's
+//    registry also declares (39 protocol labels and the three feature salts) are spelled alike and the
+//    signature twins accept the same transcripts, no label of the registry's 129 and its 43 together
 //    is a byte prefix of another (CDST's sealed-backup pair aside), and reflection finds no label
 //    field `labelRows` leaves out, the feature group's declared salts listed after the fixed ones.
 //    And the nine signature labels Fernlet mints outside its namespace with ProximityKit's
@@ -328,7 +328,7 @@ struct ProximityNamespaceGoldenTests {
         ]
     }
 
-    /// The two feature salts `.fernlet` declares (`family.purposes.feature`), after the hash rows as
+    /// The three feature salts `.fernlet` declares (`family.purposes.feature`), after the hash rows as
     /// `labelRows` lists them: the heart dead-drop's and presence's pair-secret salts, which
     /// ProximityKit's `pairSecret(with:purpose:)` derives under only when a namespace declares them.
     /// Each `today` column reads what production derives under: the `FernletFeaturePurposes`
@@ -341,7 +341,9 @@ struct ProximityNamespaceGoldenTests {
             NamespaceGoldenRow(.label, feature + "heartDropPairV1", frozen: "fernlet.heartdrop.v1",
                                today: .text(FernletFeaturePurposes.heartDropPairV1.rawValue)),
             NamespaceGoldenRow(.label, feature + "presencePairV1", frozen: "fernlet.presence.tag.v1",
-                               today: .text(FernletFeaturePurposes.presencePairV1.rawValue))
+                               today: .text(FernletFeaturePurposes.presencePairV1.rawValue)),
+            NamespaceGoldenRow(.label, feature + "householdRadioPairV1", frozen: "fernlet.household.radio.pair.v1",
+                               today: .text(FernletFeaturePurposes.householdRadioPairV1.rawValue))
         ]
     }
 
@@ -463,16 +465,16 @@ struct ProximityNamespaceGoldenTests {
     /// The log subsystem's field.
     static let logSubsystemField = "installation.logSubsystem"
 
-    /// The table holds every namespace value exactly once, in the shape the design counts: 41 labels
-    /// (the 39 protocol labels and the two feature salts), 7 radio values, the QR scheme and host, 9
+    /// The table holds every namespace value exactly once, in the shape the design counts: 43 labels
+    /// (the 40 protocol labels, the epoch domain among them, and the three feature salts), 7 radio values, the QR scheme and host, 9
     /// keychain names, 4 storage names, 1 log subsystem.
     /// The labels are pairwise distinct and none is a byte prefix of another — `signingBytes` matches
     /// by `starts(with:)` and several AADs are bare concatenations, so a prefix would be a collision.
     @Test func theTableHoldsEveryNamespaceValueOnce() {
         let table = Self.table
-        #expect(table.count == 65, "the golden table has \(table.count) rows")
+        #expect(table.count == 66, "the golden table has \(table.count) rows")
         let expected: [NamespaceGoldenRow.Group: Int] = [
-            .label: 42, .radio: 7, .verifyQR: 2, .keychain: 9, .storage: 4, .logSubsystem: 1
+            .label: 43, .radio: 7, .verifyQR: 2, .keychain: 9, .storage: 4, .logSubsystem: 1
         ]
         // R2: bounded by the six groups.
         for (group, count) in expected {
@@ -484,7 +486,7 @@ struct ProximityNamespaceGoldenTests {
         let labels = table.filter { $0.group == .label }.map { Data($0.frozen.utf8) }
         #expect(Set(labels).count == labels.count, "two labels share a spelling")
         var prefixed: [String] = []
-        // R2: bounded by the 41 × 41 label pairs.
+        // R2: bounded by the 43 × 43 label pairs.
         for shorter in labels {
             for longer in labels where longer != shorter && longer.starts(with: shorter) {
                 prefixed.append("\(String(decoding: shorter, as: UTF8.self)) ⊂ \(String(decoding: longer, as: UTF8.self))")
@@ -497,9 +499,9 @@ struct ProximityNamespaceGoldenTests {
                 "an unnamed row no behaviour cell pins: \(unnamed.sorted())")
     }
 
-    /// The 41 labels, byte for byte.
+    /// The 43 labels, byte for byte.
     @Test func everyLabelIsItsFrozenSpelling() {
-        #expect(Self.expectFrozen(.label) >= 41)
+        #expect(Self.expectFrozen(.label) >= 43)
     }
 
     /// The service types, ALPNs and heartbeat of the three radios, byte for byte.
@@ -1057,20 +1059,20 @@ struct ProximityNamespaceGoldenTests {
         ]
         var values = text.mapValues { Data($0.utf8) }
         values["family.radios.meshHeartbeat"] = radios.meshHeartbeat
-        // R2: bounded by the 41 label rows.
+        // R2: bounded by the 43 label rows.
         for row in namespace.labelRows {
             values[row.field] = row.purpose.data
         }
         return values
     }
 
-    /// The value FernletConnections ships IS the literal column: exactly the table's 64 namespace
+    /// The value FernletConnections ships IS the literal column: exactly the table's 65 namespace
     /// fields, each equal to its frozen literal byte for byte, and the labels in the table's order.
     @Test func everyFernletValueIsItsFrozenLiteral() {
         let values = Self.fernletValues
         let rows = Self.table.filter { $0.field != Self.qrHostField }
-        #expect(rows.count == 64, "the table holds \(rows.count) namespace values besides the QR host")
-        #expect(values.count == 64, "`.fernlet` was read for \(values.count) fields")
+        #expect(rows.count == 65, "the table holds \(rows.count) namespace values besides the QR host")
+        #expect(values.count == 65, "`.fernlet` was read for \(values.count) fields")
         let unpinned = Set(values.keys).subtracting(rows.map(\.field)).sorted()
         let unread = Set(rows.map(\.field)).subtracting(values.keys).sorted()
         #expect(unpinned.isEmpty && unread.isEmpty, "no frozen row for \(unpinned); never read off `.fernlet`: \(unread)")
@@ -1117,13 +1119,13 @@ struct ProximityNamespaceGoldenTests {
 
     /// Every `.fernlet` label carries the role its field fixes: the 17 canonical transcripts
     /// length-prefixed, the two QR transcripts raw, the legacy pair verify-only, five salts (the
-    /// protocol's three and the two feature salts it declares), the exporter label, two column seals,
+    /// protocol's three and the three feature salts it declares), the exporter label, two column seals,
     /// five AADs, the six mesh hashes length-prefixed (as ProximityKit consumes them, not as
     /// FernletCrypto declares them) and the epoch domain raw.
     @Test func everyFernletLabelCarriesTheRoleItsFieldFixes() {
         let rows = ProximityNamespace.fernlet.labelRows
-        #expect(rows.count == 42, "`.fernlet` has \(rows.count) labels")
-        // R2: bounded by the 42 label rows.
+        #expect(rows.count == 43, "`.fernlet` has \(rows.count) labels")
+        // R2: bounded by the 43 label rows.
         for row in rows {
             #expect(row.purpose.role == Self.designedRole(of: row.field),
                     "\(row.field) has the role \(row.purpose.role), the design fixes \(String(describing: Self.designedRole(of: row.field)))")
@@ -1131,7 +1133,7 @@ struct ProximityNamespaceGoldenTests {
         let tally = Dictionary(grouping: rows, by: { $0.purpose.role }).mapValues(\.count)
         let designed: [ProximityCryptographicPurpose.Role: Int] = [
             .signature(.lengthPrefixed): 17, .signature(.rawPrefix): 2, .signature(.absent): 2,
-            .keyDerivationSalt: 6, .tlsExporterLabel: 1, .columnSeal: 2, .aeadAssociatedData: 5,
+            .keyDerivationSalt: 7, .tlsExporterLabel: 1, .columnSeal: 2, .aeadAssociatedData: 5,
             .hashDomain(.lengthPrefixed): 6, .hashDomain(.rawPrefix): 1
         ]
         #expect(tally == designed, "the roles tally \(tally), the design \(designed)")
@@ -1145,7 +1147,7 @@ struct ProximityNamespaceGoldenTests {
         #expect(validated == ProximityNamespace.fernlet)
     }
 
-    /// FernletCrypto's 38 core registry entries and the two feature salts' entries, each beside the
+    /// FernletCrypto's 38 core registry entries and the three feature salts' entries, each beside the
     /// `.fernlet` field that twins it.
     ///
     /// Written out by hand: the table's `today:` column is the one later commits re-point at the
@@ -1201,7 +1203,8 @@ struct ProximityNamespaceGoldenTests {
             (hash + "meshCustodyReceiptIDV1", Hash.meshCustodyReceiptIDV1),
             (hash + "meshRecipientReceiptIDV1", Hash.meshRecipientReceiptIDV1),
             (feature + "heartDropPairV1", KeyDerivation.heartDropPairV1),
-            (feature + "presencePairV1", KeyDerivation.presencePairV1)
+            (feature + "presencePairV1", KeyDerivation.presencePairV1),
+            (feature + "householdRadioPairV1", KeyDerivation.householdRadioPairV1)
         ]
     }
 
@@ -1211,18 +1214,18 @@ struct ProximityNamespaceGoldenTests {
         Dictionary(ProximityNamespace.fernlet.labelRows.map { ($0.field, $0.purpose) }, uniquingKeysWith: { first, _ in first })
     }
 
-    /// Each of FernletCrypto's 40 entries that `.fernlet` twins (its 38 core entries and the two
+    /// Each of FernletCrypto's 42 entries that `.fernlet` twins (its 39 core entries and the three
     /// feature salts) and its `.fernlet` twin are the same spelling, the same bytes. The twins retire
     /// at plan step C1; until then the two registries must not drift.
     @Test func everyCoreLabelIsSpelledLikeItsFernletCryptoTwin() {
         let twins = Self.registryTwins
         let purposes = Self.fernletPurposes
-        #expect(twins.count == 41, "\(twins.count) twins listed")
+        #expect(twins.count == 42, "\(twins.count) twins listed")
         let twinFields = Set(twins.map(\.field))
-        #expect(twinFields.count == 41, "a field is listed twice")
+        #expect(twinFields.count == 42, "a field is listed twice")
         #expect(twinFields == Set(purposes.keys).subtracting([Self.epochField]),
                 "every `.fernlet` label but the epoch domain has a registry twin, and no other field does")
-        // R2: bounded by the 40 twins.
+        // R2: bounded by the 42 twins.
         for entry in twins {
             guard let purpose = purposes[entry.field] else {
                 Issue.record("`.fernlet` has no label at \(entry.field)")
@@ -1240,7 +1243,7 @@ struct ProximityNamespaceGoldenTests {
         let purposes = Self.fernletPurposes
         let body = Data("golden transcript body".utf8)
         var compared = 0
-        // R2: bounded by the 40 twins.
+        // R2: bounded by the 42 twins.
         for entry in Self.registryTwins {
             guard let purpose = purposes[entry.field], case .signature(let framing) = purpose.role else { continue }
             compared += 1
@@ -1345,29 +1348,30 @@ struct ProximityNamespaceGoldenTests {
         }
     }
 
-    /// No label of FernletCrypto's 83 and `.fernlet`'s 41 together, deduplicated by bytes, is a byte
+    /// No label of FernletCrypto's 129 and `.fernlet`'s 43 together, deduplicated by bytes, is a byte
     /// prefix of another, but for the one pair CDST already argues safe (the two sealed-backup HKDF
     /// `info` labels). A ProximityKit label and an app label meet at every shared consumer from A0.2's
     /// routing on; this is CDST's rule run over both registries at once.
     @Test func noLabelOfTheRegistryAndFernletTogetherIsAPrefixOfAnother() {
         var names: [Data: String] = [:]
-        // R2: bounded by the 127 registry entries (83, plus the World build's four map-store domains, the
+        // R2: bounded by the 129 registry entries (83, plus the World build's four map-store domains, the
         // solo camera's three, step 5c's three place domains, round 7's passport and corner, the
         // bodybuilding round's body tally, road trip mode's three photo domains, G9-2's two recovery-code
         // domains, and G5's mesh dial proof and recipe friend tag, G9-3's private memory, and the
         // household core's fourteen and the four of its own zones (steps 2a and 2b, 2026-12-03), and the
         // three of adding one's own device by code (step 2c, 2026-12-04), and the household recipe's text
-        // digest (step 2d, 2026-12-11), an offer to keep a friend that waits (2026-12-13), and the signature and the digest of what passes only in person
-        // (step 3a, 2026-12-13), none of which `.fernlet` carries).
+        // digest (step 2d, 2026-12-11), an offer to keep a friend that waits (2026-12-13), the signature and the
+        // digest of what passes only in person (step 3a, 2026-12-13), and the label of its radio's codes; none of
+        // them `.fernlet` carries. The salt of those codes' secret is the 129th, and `.fernlet`'s third salt).
         for domain in CryptographicDomainSeparationTests.allDomains where names[domain.purpose.data] == nil {
             names[domain.purpose.data] = "FernletCryptoPurpose.\(domain.name)"
         }
-        #expect(names.count == 127, "the registry holds \(names.count) distinct labels")
-        // R2: bounded by the 42 label rows.
+        #expect(names.count == 129, "the registry holds \(names.count) distinct labels")
+        // R2: bounded by the 43 label rows.
         for row in ProximityNamespace.fernlet.labelRows where names[row.purpose.data] == nil {
             names[row.purpose.data] = ".fernlet \(row.field)"
         }
-        #expect(names.count == 128, "together \(names.count) distinct labels; the 41 twins coincide and the epoch domain is new")
+        #expect(names.count == 130, "together \(names.count) distinct labels; the 42 twins coincide and the epoch domain is new")
         let exceptions = CryptographicDomainSeparationTests.prefixExceptions
         var offenders: [String] = []
         var excused = 0
@@ -1416,7 +1420,7 @@ struct ProximityNamespaceGoldenTests {
         let declared = namespace.family.purposes.feature.entries.map {
             (field: "family.purposes.feature." + $0.name, purpose: $0.purpose)
         }
-        #expect(declared.count == 2, "`.fernlet` declares \(declared.count) feature salts")
+        #expect(declared.count == 3, "`.fernlet` declares \(declared.count) feature salts")
         let stored = reflected + declared
         #expect(stored.map(\.field) == namespace.labelRows.map(\.field), "labelRows and the stored labels disagree")
         #expect(stored.map(\.purpose) == namespace.labelRows.map(\.purpose))
@@ -1843,7 +1847,7 @@ struct ProximityNamespaceGoldenTests {
     /// FernletCrypto twin alike. It refuses, with `invalidKeyData` — the error a misframed transcript
     /// has always thrown — a transcript framed for no label, the two verify-only legacy labels (they
     /// accept every transcript, so signing under one would make the identity an unscoped signing
-    /// oracle) and all 20 labels in a non-signature role, the two feature salts among them.
+    /// oracle) and all 22 labels in a non-signature role, the three feature salts among them.
     @Test func theNamespaceSignRefusesVerifyOnlyAndNonSignatureLabels() throws {
         let service = Self.isolatedIdentityService()
         defer { KeychainItem.deleteAll(service: service) }
@@ -1853,7 +1857,7 @@ struct ProximityNamespaceGoldenTests {
         let body = Data("golden transcript body".utf8)
         var signed = 0
         var refused: [ProximityCryptographicPurpose.Role: Int] = [:]
-        // R2: bounded by the 41 label rows.
+        // R2: bounded by the 43 label rows.
         for row in ProximityNamespace.fernlet.labelRows {
             let transcript = row.purpose.prefixBytes + body
             guard Self.isWritableSignatureRole(row.purpose.role) else {
@@ -1877,7 +1881,7 @@ struct ProximityNamespaceGoldenTests {
         }
         #expect(signed == 19, "\(signed) labels signed; the design has 17 canonical and 2 QR transcripts")
         let expectedRefusals: [ProximityCryptographicPurpose.Role: Int] = [
-            .signature(.absent): 2, .keyDerivationSalt: 6, .tlsExporterLabel: 1, .columnSeal: 2,
+            .signature(.absent): 2, .keyDerivationSalt: 7, .tlsExporterLabel: 1, .columnSeal: 2,
             .aeadAssociatedData: 5, .hashDomain(.lengthPrefixed): 6, .hashDomain(.rawPrefix): 1
         ]
         #expect(refused == expectedRefusals, "sign refused \(refused); the design refuses \(expectedRefusals)")
@@ -1896,7 +1900,7 @@ struct ProximityNamespaceGoldenTests {
         let body = Data("golden transcript body".utf8)
         var compared = 0
         var refusing = 0
-        // R2: bounded by the 41 label rows, three inputs each.
+        // R2: bounded by the 43 label rows, three inputs each.
         for row in ProximityNamespace.fernlet.labelRows {
             let inputs = [Self.lengthPrefixed(row.purpose.data) + body, row.purpose.data + body, body]
             let signatures = try inputs.map { try key.signature(for: $0) }
@@ -1916,7 +1920,7 @@ struct ProximityNamespaceGoldenTests {
             #expect(accepted == twinAccepted,
                     "\(row.field) verifies \(accepted) of [lp+body, label+body, body]; its twin \(twinAccepted)")
         }
-        #expect(compared == 21 && refusing == 21, "\(compared) signature labels compared and \(refusing) refusing")
+        #expect(compared == 21 && refusing == 22, "\(compared) signature labels compared and \(refusing) refusing")
     }
 
     // MARK: Group 9 — the signed transcripts read the namespace they are handed (A0.2.4)

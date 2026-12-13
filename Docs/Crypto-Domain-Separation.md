@@ -22,7 +22,7 @@ which is why several of the notes below read as archaeology rather than design.
 
 **ProximityKit's own labels are not read from this registry** since its plan step A0.2
 (2026-10-02): they are fields of the namespace its host supplies, with roles ProximityKit fixes. §8
-says how that relates to the registry, which keeps 38 twins of them, twins of the two feature
+says how that relates to the registry, which keeps 39 twins of them, twins of the three feature
 salts Fernlet's namespace declares, and, since plan step A1.0, twins of the signature labels
 Fernlet mints for its own features with ProximityKit's host mint (six, ten since household
 step 2c, and eleven since step 3a), until they retire.
@@ -122,7 +122,10 @@ on 2026-12-13 an offer to keep a friend that waits registered its at-rest AEAD l
 2026-12-13 step 3a registered the signature of a today row, a row that passes only in person
 (`fernlet.household.today-row.v1`, with its twin in `HouseholdSignatureLabels`) and the digest two
 phones that meet compare such rows by (`fernlet.household.today-key.hash.v1`). With them the registry
-holds **127** entries.
+held **127** entries. The radio of the same step registered two more (**129**): the salt of the secret
+two devices of a household share for the codes they put on the air (`fernlet.household.radio.pair.v1`,
+a third feature salt with its twin in `FernletFeaturePurposes`) and the label of such a code
+(`fernlet.household.radio.tag.v1`).
 
 `CryptographicDomainSeparationTests.theInventoryCoversEveryDeclaredPurpose()` reads the registry off
 disk and requires its own pinned list to match, so a purpose added without a test line fails loudly.
@@ -185,6 +188,7 @@ on the reasoning.
 | `householdKeyWrapV1` | `fernlet.household.key-wrap.v1` | `HouseholdKeyWrap` (FernletHousehold): the HKDF-SHA256 `info` that turns the X25519 secret between a fresh ephemeral key and one phone's agreement key into the key a household key is sealed to that phone under |
 | `householdDrawerKeyV1` | `fernlet.household.drawer-key.v1` | `HouseholdDrawerSealer` (FernletHousehold): the HKDF-SHA256 `info`, followed by one byte naming the zone and the member id, that turns the household's name key into the ChaChaPoly key one person's drawer, or their list of who is blocked, is sealed under (salt: the household id; household step 2b, 2026-12-03) |
 | `householdDeviceCodeSealV1` | `fernlet.household.device-code-seal.v1` | `HouseholdDeviceCode` (FernletHousehold, step 2c, 2026-12-04): the HKDF-SHA256 `info`, followed by the code's step, the ephemeral public key and the new device's agreement key, that turns the X25519 secret between a fresh ephemeral key and the new device into the ChaChaPoly key the add request (code 2) and the hand-over of the household's keys (code 4, and the `again` code) are sealed under (salt: the run's random number; authenticated data: the code's head and the recipient's signing key) |
+| `householdRadioPairV1` | `fernlet.household.radio.pair.v1` | — (FernletSocial's `HouseholdCatchUpTags`, step 3a, 2026-12-13, derives under its twin, `FernletFeaturePurposes.householdRadioPairV1`: the HKDF-SHA256 salt over the X25519 secret of two devices' agreement keys, as presence's pair secret; §8) |
 
 #### HMAC
 
@@ -193,6 +197,7 @@ on the reasoning.
 | `heartDropDayTagV1` | `fernlet.heartdrop.day.v1` | `IdentityService+HeartDrop` (FernletSocial) |
 | `presenceEpochTagV1` | `fernlet.presence.epoch.v1` | `IdentityService+PresenceTags` (FernletSocial) |
 | `recipeFriendEpochTagV1` | `fernlet.recipe.friend.epoch.v1` | `IdentityService+PresenceTags` (FernletSocial): the recipe radio's friend tag (SEC-L29), never the presence tag |
+| `householdRadioTagV1` | `fernlet.household.radio.tag.v1` | `HouseholdCatchUpTags` (FernletSocial, step 3a, 2026-12-13): a code on the household radio: HMAC-SHA256 with the pair secret over the label, the 15-minute epoch (8 bytes), the household id (16) and the signing key of the device that advertises it (32), of which 8 bytes are kept. The direction is in it, so two devices put different codes on the air for each other and neither takes the other for its own echo. The places no partner fills carry codes under the same label and the secret of this device with itself, over one byte where the key would be, so none is ever a real one and they stay the same for the epoch |
 | `householdRecordNameV1` | `fernlet.household.record-name.v1` | `HouseholdRecordNamer` (FernletHousehold): the label that leads the HMAC-SHA256 message a record's name is, over a row's class, kind, author and item under the household's name key (household step 2a, 2026-12-03) |
 | `householdZoneNameV1` | `fernlet.household.zone-name.v1` | `HouseholdRecordNamer.zoneName` (FernletHousehold): the label that leads the HMAC-SHA256 message a person's own zone is named by, over one byte naming the zone (shelf, drawer, blocks), the member id and a generation number, under the household's name key; 16 bytes are kept (household step 2b, 2026-12-03) |
 | `householdDrawerRecordNameV1` | `fernlet.household.drawer-record-name.v1` | `HouseholdDrawerSealer` (FernletHousehold): the label that leads the HMAC-SHA256 message a drawer record's name is, over one byte naming the zone, the member id, the kind's token and the item, under the household's name key, so no drawer record is ever named like a shelf's |
@@ -790,13 +795,14 @@ labels.
   pair secret is derived under a label no verdict judged or under a protocol label. A declaration
   matches by bytes and role, never by Unicode text (a spelling Swift's `String` calls equal to a
   declared salt, the Kelvin sign for a `K`, is other bytes, and refused), and the door derives under
-  the declared label's bytes. `.fernlet` declares two, `fernlet.heartdrop.v1` and
-  `fernlet.presence.tag.v1`
+  the declared label's bytes. `.fernlet` declares three, `fernlet.heartdrop.v1`,
+  `fernlet.presence.tag.v1` and, since household step 3a, `fernlet.household.radio.pair.v1`
   (`FernletKit/Sources/FernletConnections/FernletFeaturePurposes.swift`), twins of this registry's
-  `KeyDerivation.heartDropPairV1` and `KeyDerivation.presencePairV1`. FernletSocial's heart-drop and
-  presence pair secrets pass the declared salts to the door.
+  `KeyDerivation.heartDropPairV1`, `KeyDerivation.presencePairV1` and
+  `KeyDerivation.householdRadioPairV1`. FernletSocial's heart-drop, presence and household radio pair
+  secrets pass the declared salts to the door.
   `ProximityNamespaceSoundnessTests` and `ProximityNamespaceGateTests` hold the rule and the door,
-  and `FernletFeatureGoldenTests` the door's known answers under Fernlet's two salts. Only a salt a
+  and `FernletFeatureGoldenTests` the door's known answers under the first two (`HouseholdCatchUpTagsTests` the third's). Only a salt a
   ProximityKit door consumes is declared: the feature labels Fernlet's features hand CryptoKit
   themselves stay entries here.
 - **A host's own signature labels are minted, and ProximityKit's identity signs under nothing
@@ -823,12 +829,12 @@ labels.
   the twins keep the eleven inside this registry's all-pairs and prefix checks.
 - **Fernlet's namespace is `.fernlet`, in FernletConnections.** `ProximityNamespace.fernlet`
   (`FernletKit/Sources/FernletConnections/FernletProtocolNamespace.swift`) spells the 39 labels
-  byte for byte as they shipped, and declares the two feature salts beside them. It lives in a
+  byte for byte as they shipped, and declares the three feature salts beside them. It lives in a
   module that depends on ProximityKit, so ProximityKit cannot name it, and the app supplies it as
   its `ProximityHost.proximityNamespace`. CODEOWNERS protects `Namespace/` and FernletConnections as
   it protects this registry.
-- **40 of `.fernlet`'s 41 labels are twins of entries here, kept equal until they retire.** Every
-  `.fernlet` label but the epoch-id domain, its two feature salts included, has a twin in this
+- **42 of `.fernlet`'s 43 labels are twins of entries here, kept equal until they retire.** Every
+  `.fernlet` label but the epoch-id domain, its three feature salts included, has a twin in this
   registry with the same spelling, kept until the twins retire (plan step C1).
   `ProximityNamespaceGoldenTests` pins each pair equal — the same spelling and bytes, and for each of
   the 21 signature twins the same acceptance over a length-prefixed, a raw-prefixed, a bare and an
@@ -839,8 +845,8 @@ labels.
   constant (`MeshEpochBounds.derivationDomain`, deleted at plan step A0.2.6) in no registry, so no
   domain-separation test saw it. It is `.fernlet`'s `family.purposes.hash.meshEpochIDV1` now, and
   `ProximityNamespaceGoldenTests.noLabelOfTheRegistryAndFernletTogetherIsAPrefixOfAnother()` runs
-  this document's prefix rule over this registry's 83 entries and `.fernlet`'s 41 labels together,
-  deduplicated by bytes (82 distinct: the two feature salts are entries here already): no label is a
+  this document's prefix rule over this registry's 129 entries and `.fernlet`'s 43 labels together,
+  deduplicated by bytes (130 distinct: the twins are entries here already): no label is a
   byte prefix of another but for §7's one
   sealed-backup exception. Its nearest neighbour, `fernlet.mesh.epoch-heads.v1`, diverges at `.`
   versus `-`.
@@ -851,8 +857,8 @@ labels.
   soundness rules bound each token's bytes. Fifteen mesh messages and three record kinds are spelled
   exactly like signature labels, which `ProximityNamespaceGoldenTests` holds equal so that one grep
   finds both.
-- **Where Fernlet's thirteen feature labels are read.** The two pair-secret salts,
-  `heartDropPairV1` and `presencePairV1`, are read from here by nobody: ProximityKit's pair-secret
+- **Where Fernlet's thirteen feature labels are read** (beside the household's, whose rows say it). The
+  pair-secret salts, `heartDropPairV1`, `presencePairV1` and the household's `householdRadioPairV1`, are read from here by nobody: ProximityKit's pair-secret
   door derives under their `.fernlet` twins, the feature salts above, which `FernletSocial` passes.
   `FernletSocial` names nine entries here itself. It hands five to CryptoKit: the heart dead-drop's
   sealed-drop salt, day-tag prefix and sidecar authenticated data, presence's epoch-tag prefix, and

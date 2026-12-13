@@ -601,7 +601,10 @@ struct MeshRoutedItemSealGoldenTests {
         // 2026-12-13 household step 3a: 125 → 127. What passes only in person (a dish on the table) registered its
         // row's signature and the digest two phones compare rows by (`Signature.householdTodayRowV1`,
         // `Hash.householdTodayKeyV1`), none of which an item seal touches.
-        #expect(CryptographicDomainSeparationTests.allDomains.count == 127)
+        // 2026-12-13 household step 3a, the radio: 127 → 129. The codes a household's phones find each other by
+        // registered their secret's salt and their label (`KeyDerivation.householdRadioPairV1`,
+        // `HMAC.householdRadioTagV1`), neither of which an item seal touches.
+        #expect(CryptographicDomainSeparationTests.allDomains.count == 129)
         let rows = CryptographicDomainSeparationTests.allDomains.filter {
             $0.purpose.rawValue == FernletCryptoPurpose.AEAD.meshRoutedItemV1.rawValue
         }

@@ -61,6 +61,14 @@ public actor HouseholdTodayDesk {
 
     // MARK: - Catching up
 
+    /// The devices to look for and to answer, by the roster, the list of who is blocked and the switch as they
+    /// are now (``HouseholdTodaySide/partners``), each with whose it is. Nobody while the household may not run.
+    public func partners(now: Date) async -> [HouseholdTodayPartner] {
+        guard mayRun() else { return [] }
+        let side = await side(now: now)
+        return mayRun() ? side.partnersAndPeople : []
+    }
+
     /// Begins a catch-up with the device whose signing key is `partner`, over a connection on which that key
     /// was verified. Both devices begin, whoever dialled.
     public func begin(with partner: Data, now: Date) async -> HouseholdTodayReply {

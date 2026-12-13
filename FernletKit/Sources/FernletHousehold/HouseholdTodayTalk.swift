@@ -19,6 +19,26 @@
 
 import Foundation
 
+/// A device to look for when devices are near each other, and whose it is.
+public nonisolated struct HouseholdTodayPartner: Hashable, Sendable {
+    /// Its two public keys.
+    public let keys: HouseholdDeviceKeys
+    /// The person it is, or was, a device of.
+    public let member: HouseholdMemberID
+    /// Whether it is another device of this person's own.
+    public let isOwn: Bool
+    /// Whether it is in. One that went in the last days is handed the roster and nothing else.
+    public let isIn: Bool
+
+    /// A device to look for.
+    public init(keys: HouseholdDeviceKeys, member: HouseholdMemberID, isOwn: Bool, isIn: Bool) {
+        self.keys = keys
+        self.member = member
+        self.isOwn = isOwn
+        self.isIn = isIn
+    }
+}
+
 /// What a talk has to know at the moment it is asked.
 public nonisolated struct HouseholdTodaySide: Sendable {
     /// The household as this device holds it now.
@@ -50,6 +70,18 @@ public nonisolated struct HouseholdTodaySide: Sendable {
         }
         let order: (HouseholdDeviceKeys, HouseholdDeviceKeys) -> Bool = { $0.signing.lexicographicallyPrecedes($1.signing) }
         return Array((current.sorted(by: order) + went.sorted(by: order)).prefix(HouseholdTodayBounds.maxPartners))
+    }
+
+    /// ``partners``, each with the person it belongs to: the person it is in for, or else the last it was.
+    public var partnersAndPeople: [HouseholdTodayPartner] {
+        let memberships = replica.roster.view.memberships
+        return partners.compactMap { keys in
+            let ofThisDevice = memberships.filter { $0.keys == keys }
+            let current = ofThisDevice.filter { $0.endedAt == nil }.map(\.member).min()
+            let last = ofThisDevice.max { ($0.endedAt?.date ?? .distantFuture) < ($1.endedAt?.date ?? .distantFuture) }?.member
+            guard let member = current ?? last else { return nil }
+            return HouseholdTodayPartner(keys: keys, member: member, isOwn: member == replica.me, isIn: current != nil)
+        }
     }
 
     /// How far a talk between two devices may go.

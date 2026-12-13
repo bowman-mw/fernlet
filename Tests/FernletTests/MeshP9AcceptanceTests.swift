@@ -112,10 +112,11 @@ enum MeshP9Acceptance {
         "_fernlet-friend._tcp", "_fernlet-friend._udp"
     ]
 
-    /// The four a shipping radio advertises or browses: the mesh, presence, recipe and (2026-12-12)
-    /// workout QUIC radios, and nothing else.
+    /// The five a radio advertises or browses: the mesh, presence, recipe and (2026-12-12) workout QUIC radios,
+    /// the household catch-up's (step 3a, 2026-12-13, which nothing starts yet), and nothing else.
     static let liveBonjour: Set<String> = [
-        "_fernlet-mesh2._udp", "_fernlet-near2._udp", "_fernlet-recipe2._udp", "_fernlet-workout._udp"
+        "_fernlet-mesh2._udp", "_fernlet-near2._udp", "_fernlet-recipe2._udp", "_fernlet-workout._udp",
+        "_fernlet-catchup._udp"
     ]
 
     /// Declared, backed by no radio, plan §18 decision 4 still the owner's: pinned in neither

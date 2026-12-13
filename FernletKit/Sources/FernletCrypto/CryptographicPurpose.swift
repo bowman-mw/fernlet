@@ -79,15 +79,16 @@ public nonisolated struct CryptographicPurpose: Hashable, Sendable {
 /// existing signature verifies. A new spelling therefore needs an explicit versioned write format
 /// and a legacy read path at its consumer.
 ///
-/// **40 entries are twins.** ProximityKit's 38 protocol labels here — the identity envelope,
+/// **41 entries are twins.** ProximityKit's 38 protocol labels here — the identity envelope,
 /// admission, membership, quorum, key-agreement, channel-introduction, routed and verify-QR
 /// signatures with the verify-only legacy pair, the transport, group-key, routed key-wrap and
 /// TLS-exporter derivations, the two mesh column seals, the five transport and mesh AEAD labels
-/// and the six mesh hashes — and the heart dead-drop's and presence's pair-secret salts
-/// (`KeyDerivation.heartDropPairV1`, `.presencePairV1`) are not read from here. Every ProximityKit
+/// and the six mesh hashes — and the heart dead-drop's, presence's and (since household step 3a) the household
+/// radio's pair-secret salts (`KeyDerivation.heartDropPairV1`, `.presencePairV1`, `.householdRadioPairV1`)
+/// are not read from here. Every ProximityKit
 /// reader takes its label from the namespace its host hands down, and Fernlet's,
 /// `ProximityNamespace.fernlet` in FernletConnections, spells each of the 38 identically (beside the
-/// epoch-id domain, which this registry never held) and declares the two salts as the feature
+/// epoch-id domain, which this registry never held) and declares the three salts as the feature
 /// purposes ProximityKit's pair-secret door derives under (`FernletFeaturePurposes`, which
 /// FernletSocial passes). They stay as twins until they retire (plan step C1):
 /// `ProximityNamespaceGoldenTests` pins each to its `.fernlet` field (the same spelling and bytes,
@@ -469,6 +470,13 @@ public nonisolated enum FernletCryptoPurpose {
         /// random number). Only the device whose keys the first code carried can open them, so a photo of
         /// a screen gives nothing.
         public static let householdDeviceCodeSealV1 = CryptographicPurpose("fernlet.household.device-code-seal.v1")
+        /// **Registered 2026-12-13 (household step 3a).** The HKDF-SHA256 salt of the secret two devices of a
+        /// household share for the codes they put on the air when they look for each other nearby: X25519
+        /// between their two agreement keys, as presence's pair secret, under a label of its own so that no
+        /// code of the one radio is ever a code of the other. ProximityKit derives under its twin,
+        /// `FernletFeaturePurposes.householdRadioPairV1`. Changing it, and phones of two builds no longer
+        /// find each other.
+        public static let householdRadioPairV1 = CryptographicPurpose("fernlet.household.radio.pair.v1")
     }
 
     /// Domains embedded in HMAC messages.
@@ -492,6 +500,12 @@ public nonisolated enum FernletCryptoPurpose {
         /// zone, the member id and the row's (kind, item). Its own label, so no drawer record is ever named
         /// like a shelf's.
         public static let householdDrawerRecordNameV1 = CryptographicPurpose("fernlet.household.drawer-record-name.v1")
+        /// **Registered 2026-12-13 (household step 3a).** The label of a code on the air: HMAC-SHA256 with the
+        /// pair secret (``FernletCryptoPurpose/KeyDerivation/householdRadioPairV1``) over this label, the
+        /// quarter of an hour, the household id and the signing key of the device that advertises it, of which
+        /// 8 bytes are kept. The places no partner fills are codes under the same label and a secret only this
+        /// device can work out.
+        public static let householdRadioTagV1 = CryptographicPurpose("fernlet.household.radio.tag.v1")
     }
 
     /// Additional-authenticated-data domains for symmetric encryption formats.

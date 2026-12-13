@@ -147,6 +147,25 @@ import Testing
         }
     }
 
+    /// The radio's files (step 3a), the only ones of FernletSocial that name a today row: they carry what the
+    /// core's desk says from one phone to another and know no shelf, no drawer and no carrier.
+    private static let radioFiles: Set<String> = [
+        "HouseholdCatchUpInbox.swift", "HouseholdCatchUpRadio.swift", "HouseholdCatchUpRadio+Air.swift",
+        "HouseholdCatchUpRadio+Connections.swift", "HouseholdCatchUpTags.swift", "HouseholdCatchUpWire.swift",
+    ]
+
+    @Test func onlyTheRadioNamesATodayRowInFernletSocialAndItKnowsNoShelf() {
+        let social = HouseholdUnitRepoRoot.swiftSources(under: "FernletKit/Sources/FernletSocial")
+        #expect(social.count >= 60, "scanned \(social.count) files")
+        #expect(filesNamingOne(social) == Self.radioFiles)
+        let radio = social.filter { Self.radioFiles.contains(URL(fileURLWithPath: $0.key).lastPathComponent) }
+        for word in ["HouseholdTransporting", "HouseholdSealedRecord", "HouseholdSealer", "HouseholdOutbox", "HouseholdDrawer",
+                     "HouseholdLocalStore", "CloudKit", "CKRecord"] {
+            let offenders = radio.filter { $0.value.contains(word) }.keys.sorted()
+            #expect(offenders.isEmpty, "\(word) in \(offenders)")
+        }
+    }
+
     @Test func theScannerFindsTheBannedWordWhenItIsThere() {
         // The wall's own negative test: the extraction and the search do find a planted symbol.
         let planted = """
