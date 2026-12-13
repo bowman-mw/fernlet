@@ -360,7 +360,7 @@ import FernletScoring
         #expect(pick.contains("pickChoice = amount"))
         let page = try region("App/Fernlet/FoodView.swift", from: "private struct FoodProductPageImportView: View {", to: "\n}\n")
         #expect(page.contains("onSaved(cachedProduct, lookupText)"), "a product already saved comes back as its own food")
-        #expect(page.contains("onSaved(store.saveWebImportedFoodProduct(product), "))
+        #expect(page.contains("onSaved(store.saveWebImportedFoodProduct(product, start: start), "))
     }
 
     /// What Save then logs: the picked product in that amount, whether its serving is counted or weighed.
