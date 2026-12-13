@@ -32,6 +32,8 @@ nonisolated public enum FernletMenuRole: Sendable {
 /// one leaves the icon column empty when other rows have icons.
 public struct FernletMenuButton {
     let title: Text
+    /// A quieter second line under the title, when ``detail(_:)`` gave one.
+    private(set) var detail: Text?
     let icon: AnyView?
     let role: FernletMenuRole
     let isSelected: Bool
@@ -61,6 +63,13 @@ public struct FernletMenuButton {
                             identifier: String? = nil, action: @escaping () -> Void,
                             @ViewBuilder icon: () -> Icon = { EmptyView() }) {
         self.init(Text(title), role: role, isSelected: isSelected, identifier: identifier, action: action, icon: icon)
+    }
+
+    /// The same row with a quieter second line under its title: what the choice means.
+    public func detail(_ text: Text?) -> FernletMenuButton {
+        var copy = self
+        copy.detail = text
+        return copy
     }
 }
 
@@ -481,11 +490,16 @@ struct FernletMenuRowLabel: View {
                     .frame(width: dynamicTypeSize.isAccessibilitySize ? 40 : 28)
                     .accessibilityHidden(true)
             }
-            button.title
-                .font(FernletFramedFont.rowTitleBold)
-                .foregroundStyle(ink)
-                .multilineTextAlignment(.leading)
-                .fixedSize(horizontal: false, vertical: true)
+            VStack(alignment: .leading, spacing: 1) {
+                button.title
+                    .font(FernletFramedFont.rowTitleBold)
+                    .foregroundStyle(ink)
+                button.detail?
+                    .font(FernletFramedFont.rowDetail)
+                    .foregroundStyle(look?.dim ?? Color.slate)
+            }
+            .multilineTextAlignment(.leading)
+            .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 8)
             if button.isSelected {
                 FernletIcon(.check, scale: 2)

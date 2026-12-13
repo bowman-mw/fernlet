@@ -2,13 +2,10 @@ import XCTest
 
 // MARK: - Trainer / nutritionist export share control
 //
-// The trainer summary's share control moved from SwiftUI's `ShareLink` to the
-// `UIActivityViewController`-backed `ActivityShareView`, because `ShareLink` has no completion
-// callback and the prepared summary is a PLAINTEXT file (workouts, nutrition, injury notes, and —
-// when opted in — sickness days and wellbeing scores) that must be deleted the moment sharing
-// finishes. That swap replaced the element carrying the `trainer.share` identifier, so this suite
-// pins both halves: the identifier still resolves to a hittable control, and finishing the share
-// actually runs the cleanup seam (the screen falls back to "Prepare summary").
+// The trainer summary is a PLAINTEXT file (workouts, nutrition, injury notes, and — when opted in — sickness
+// days and wellbeing scores) that must be deleted the moment sharing finishes, so it goes through the
+// `UIActivityViewController`-backed `ActivityShareView`, never `ShareLink`, which has no completion callback.
+// This suite pins that one press opens that sheet, and that finishing runs the cleanup seam.
 //
 // The route is the MOVE PANEL (the Move tab before the World look), not Settings: the trainer screen moved there on 2026-08-12 when it
 // gained its import half (a plan coming back belongs beside the plans). This suite drives the real
@@ -21,48 +18,34 @@ final class TrainerExportShareUITests: XCTestCase {
         continueAfterFailure = false
     }
 
+    /// One press opens the share sheet (owner, 2026-12-12): the button used to prepare only, then ask for a
+    /// second press under a label that read as loading. Cancelling runs `onFinish`, which deletes the plaintext
+    /// summary, and the screen never claims a cancelled share was "Shared".
     @MainActor
-    func testPreparedTrainerSummaryExposesAHittableShareControl() {
-        let app = launchToPreparedTrainerSummary()
-
-        // Preparing swaps the button for the share control. The identifier is the contract the swap
-        // had to preserve; hittability is what makes it a real control rather than a stray label.
-        let share = element("trainer.share", in: app)
-        XCTAssertTrue(share.isHittable, "'trainer.share' exists but can't be tapped")
-        XCTAssertFalse(element("trainer.prepare", in: app).exists,
-                       "the Prepare button should be replaced once a summary is prepared")
-    }
-
-    /// The point of the `ShareLink` → `ActivityShareView` swap: dismissing the share sheet runs
-    /// `onFinish`, which deletes the plaintext summary and clears `preparedFile`. The screen falling
-    /// back to "Prepare summary" is the observable proof that the completion handler ran — a
-    /// `ShareLink` had no such callback, so the file used to linger until the next purge.
-    @MainActor
-    func testDismissingTheShareSheetRunsTheCleanupSeam() {
-        let app = launchToPreparedTrainerSummary()
-
-        element("trainer.share", in: app).tap()
+    func testOnePressOpensTheShareSheetAndCancellingLeavesNothingShared() {
+        let app = launchToTrainerScreen()
+        element("trainer.prepare", in: app).tap()
 
         // The activity sheet is hosted inside this screen's own sheet, so its chrome is in-process.
         // By its identifier: the Move panel's plate ✕ (`world.panel.close`) is also labelled "Close".
         let close = app.buttons["header.closeButton"].firstMatch
-        XCTAssertTrue(close.waitForExistence(timeout: 8), "the system share sheet never presented")
+        XCTAssertTrue(close.waitForExistence(timeout: 8), "one press did not open the system share sheet")
         close.tap()
 
         // Hittable, not merely present: that also pins the share sheet actually going away rather than
         // sitting over a screen that happens to have re-rendered underneath it.
         let prepare = element("trainer.prepare", in: app)
-        XCTAssertTrue(prepare.waitForExistence(timeout: 8), "share completion did not clear the prepared summary")
-        XCTAssertTrue(prepare.isHittable, "the share sheet did not dismiss after completing")
-        XCTAssertFalse(element("trainer.share", in: app).exists, "the share control outlived the completed share")
+        let hittable = XCTNSPredicateExpectation(predicate: NSPredicate(format: "isHittable == true"), object: prepare)
+        XCTAssertEqual(XCTWaiter().wait(for: [hittable], timeout: 8), .completed, "the share sheet did not dismiss")
+        XCTAssertEqual(prepare.label, "Prepare summary", "a cancelled share must not read as shared")
+        XCTAssertFalse(app.staticTexts["Shared — the file has been removed from Fernlet."].exists)
     }
 
     // MARK: - Helpers
 
-    /// Move panel → trainer sheet → "Prepare summary", leaving the screen on the prepared state with
-    /// `trainer.share` on-screen.
+    /// Move panel → Share → the trainer screen, with its one button on screen.
     @MainActor
-    private func launchToPreparedTrainerSummary() -> XCUIApplication {
+    private func launchToTrainerScreen() -> XCUIApplication {
         let app = UXTestApp.launch()
 
         let move = app.buttons["world.item.move"].firstMatch
@@ -77,12 +60,7 @@ final class TrainerExportShareUITests: XCTestCase {
         XCTAssertTrue(openTrainer.isHittable, "the Share pill is not tappable")
         openTrainer.tap()
 
-        let prepare = element("trainer.prepare", in: app)
-        XCTAssertTrue(prepare.waitForExistence(timeout: 5), "the Prepare summary button never appeared")
-        prepare.tap()
-
-        XCTAssertTrue(element("trainer.share", in: app).waitForExistence(timeout: 5),
-                      "the prepared summary exposes no 'trainer.share' control")
+        XCTAssertTrue(element("trainer.prepare", in: app).waitForExistence(timeout: 5), "the share button never appeared")
         return app
     }
 

@@ -417,12 +417,33 @@ struct SleepSheet: View {
     }
 }
 
-/// Two-phase sheet for re-planning fitness goals: describe level/interests/constraints, then review
-/// and accept the crafted set.
+/// What Plan goals' one bottom button does, worked out from the draft.
+nonisolated enum GoalsSheetStep: Equatable, Sendable {
+    /// Only the goal type changed: save it and close.
+    case saveGoalType
+    /// Craft a goal set from the level, interests and constraints.
+    case craft
+    /// Commit the crafted set, and the goal type if it changed.
+    case accept
+
+    /// - Parameters:
+    ///   - hasProposal: A crafted set is on screen.
+    ///   - changedGoalType: The goal type differs from the saved one.
+    ///   - editedPlan: The level, interests or constraints were touched.
+    static func next(hasProposal: Bool, changedGoalType: Bool, editedPlan: Bool) -> GoalsSheetStep {
+        if hasProposal { return .accept }
+        return changedGoalType && !editedPlan ? .saveGoalType : .craft
+    }
+}
+
+/// Move's goal sheet: the goal type (Wellness, Strength…), and a two-phase plan for the goals under it:
+/// describe level/interests/constraints, then review and accept the crafted set.
 ///
-/// Presented from the main view's quick-log flow. "Craft" runs `WorkoutPlanner.defaultGoals`
-/// on-device (the copy says so explicitly — health details never leave the phone); only "Accept"
-/// commits, replacing the store's goals wholesale via `FernletStore.replaceGoals`. Dismissing at
+/// Presented from Move's Goal segment. The goal type is the one Settings › Goal & nutrition sets, with the
+/// same summary lines, because it changes nutrition targets as well as workouts. "Craft" runs
+/// `WorkoutPlanner.defaultGoals` on-device (the copy says so explicitly — health details never leave the
+/// phone). Everything here is a draft: only "Save" (when just the goal type changed) or "Accept" commits,
+/// the latter replacing the store's goals wholesale via `FernletStore.replaceGoals`. Dismissing at
 /// either phase changes nothing. The draft-guard header carries Cancel and the phase title.
 struct GoalsSheet: View {
     @Environment(\.dismiss) private var dismiss
@@ -432,6 +453,8 @@ struct GoalsSheet: View {
     @State private var interests = ""
     @State private var constraints = ""
     @State private var proposed: [FitnessGoal] = []
+    /// The goal type picked here, not saved until the sheet's button commits it. Nil until one is picked.
+    @State private var pickedGoal: GoalType?
     /// World build (`b3-goals`): the sheet's paper under the framed look.
     @Environment(\.fernletFramedLook) private var goalsLook
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -441,6 +464,8 @@ struct GoalsSheet: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 22) {
                     if proposed.isEmpty {
+                        goalTypeField
+
                         SheetField("Current level") { levelPicker }
 
                         SheetField("Interests") {
@@ -472,22 +497,64 @@ struct GoalsSheet: View {
                 .logSheetFitHeight()
             }
 
-            if proposed.isEmpty {
-                SheetSaveBar(label: "Craft") {
-                    proposed = WorkoutPlanner.defaultGoals(level: level, interests: interests, constraints: constraints)
-                }
-            } else {
-                SheetSaveBar(label: "Accept") {
-                    store.replaceGoals(proposed)
-                    dismiss()
-                }
-            }
+            stepBar
         }
         .background((goalsLook?.paper ?? Color.parchment).ignoresSafeArea())
         .fernletDraftGuard(
             isDirty: isDirty,
             title: proposed.isEmpty ? "Plan goals" : "Review goals"
         ) { dismiss() }
+    }
+
+    /// The goal type on show: the one picked here, else the saved one.
+    private var goalType: GoalType { pickedGoal ?? store.settings.selectedGoal }
+
+    /// Whether the sheet holds a goal type that is not the saved one.
+    private var changedGoalType: Bool { goalType != store.settings.selectedGoal }
+
+    /// The goal type as a dropdown, with what the choice sets up under it (the Settings card's own lines).
+    private var goalTypeField: some View {
+        SheetField("Goal") {
+            VStack(alignment: .leading, spacing: 10) {
+                FernletDropdown("Goal", selection: Binding(get: { goalType }, set: { pickedGoal = $0 }),
+                                options: GoalType.allCases, showsLabel: false, fullWidth: true) {
+                    Text(verbatim: $0.displayName)
+                }
+                .accessibilityIdentifier("goals.goalType")
+                GoalTypeSummary(goal: goalType, weightManagementDeficitPercent:
+                    NutritionTargetCalculator.weightManagementDeficitPercent(for: store.settings))
+            }
+        }
+    }
+
+    /// The bottom button for this moment (``GoalsSheetStep``).
+    @ViewBuilder
+    private var stepBar: some View {
+        switch GoalsSheetStep.next(hasProposal: !proposed.isEmpty, changedGoalType: changedGoalType,
+                                   editedPlan: editedPlan) {
+        case .saveGoalType:
+            SheetSaveBar {
+                commitGoalType()
+                dismiss()
+            }
+        case .craft:
+            SheetSaveBar(label: "Craft") {
+                proposed = WorkoutPlanner.defaultGoals(level: level, interests: interests, constraints: constraints)
+            }
+        case .accept:
+            SheetSaveBar(label: "Accept") {
+                commitGoalType()
+                store.replaceGoals(proposed)
+                dismiss()
+            }
+        }
+    }
+
+    /// Saves a changed goal type the way Settings does, Bodybuilding's one-time Bathroom tile included.
+    private func commitGoalType() {
+        guard changedGoalType else { return }
+        store.setSelectedGoal(goalType)
+        store.seatBathroomTileIfNeeded()
     }
 
     /// The level choice. World look (owner, 2026-12-02): three steps, Beginner to Advanced, with a flag
@@ -516,8 +583,12 @@ struct GoalsSheet: View {
     /// Anything typed, picked, or crafted but not yet accepted. A crafted-but-unaccepted set counts:
     /// swiping the sheet away there silently discards the plan the user just asked for.
     private var isDirty: Bool {
-        !proposed.isEmpty
-            || level != "intermediate"
+        !proposed.isEmpty || changedGoalType || editedPlan
+    }
+
+    /// Whether anything that shapes the crafted goals was touched.
+    private var editedPlan: Bool {
+        level != "intermediate"
             || !interests.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
             || !constraints.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }

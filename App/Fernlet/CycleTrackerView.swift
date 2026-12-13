@@ -467,6 +467,7 @@ struct CycleTrackerView: View {
             monthEventCount: monthEvents.count
         )
         return CycleBookPageContent(
+            bookTitle: PrivateHubSection.cycle.title(visibility: store.sensitiveSurfaceVisibility),
             month: month, headline: headline(for: month), parts: conditions.parts,
             grid: CycleMonthModel(
                 date: month.date, entriesByKey: entriesByKey, intimacyDayKeys: intimacyDayKeys,

@@ -135,9 +135,11 @@ final class ScreenAppearanceUITests: XCTestCase {
             extraEnvironment: ["FERNLET_UI_TEST_HIDE_PERIOD": "1"]
         )
         app.buttons["Private"].firstMatch.tap()
-        let cycle = app.buttons["Cycle"].firstMatch
-        XCTAssertTrue(cycle.waitForExistence(timeout: 6))
-        cycle.tap()
+        // With no cycle tracking the tab is "Intimacy", and "Cycle" is nowhere on the picker (owner, 2026-12-12).
+        let intimacy = app.buttons["Intimacy"].firstMatch
+        XCTAssertTrue(intimacy.waitForExistence(timeout: 6))
+        XCTAssertFalse(app.buttons["Cycle"].exists)
+        intimacy.tap()
         try UXScreenProbe(app, "Private · Cycle (intimacy only)", in: self)
             .assertOnScreen("screen.cycle")
             .capture()

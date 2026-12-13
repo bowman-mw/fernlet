@@ -31,6 +31,36 @@
         }
       }
     },
+    "activityLevel.active.detail" : {
+      "comment" : "What the activity level Active means, under its name in the picker",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Hard exercise most days"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ejercicio intenso casi todos los días"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ejercicio intenso casi todos los días"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ejercicio intenso casi todos los días"
+          }
+        }
+      }
+    },
     "activityLevel.light" : {
       "comment" : "Daily activity level: light exercise a few days a week",
       "extractionState" : "extracted_with_value",
@@ -57,6 +87,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ligero"
+          }
+        }
+      }
+    },
+    "activityLevel.light.detail" : {
+      "comment" : "What the activity level Light means, under its name in the picker",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Light exercise a few days a week"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ejercicio ligero unos días a la semana"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ejercicio ligero unos días a la semana"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ejercicio ligero unos días a la semana"
           }
         }
       }
@@ -91,6 +151,36 @@
         }
       }
     },
+    "activityLevel.moderate.detail" : {
+      "comment" : "What the activity level Moderate means, under its name in the picker",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Moderate exercise most days"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ejercicio moderado casi todos los días"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ejercicio moderado casi todos los días"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ejercicio moderado casi todos los días"
+          }
+        }
+      }
+    },
     "activityLevel.sedentary" : {
       "comment" : "Daily activity level: mostly sitting, little exercise",
       "extractionState" : "extracted_with_value",
@@ -121,6 +211,36 @@
         }
       }
     },
+    "activityLevel.sedentary.detail" : {
+      "comment" : "What the activity level Sedentary means, under its name in the picker",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Mostly sitting, little exercise"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Poco movimiento y poco ejercicio"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Poco movimiento y poco ejercicio"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Poco movimiento y poco ejercicio"
+          }
+        }
+      }
+    },
     "activityLevel.veryActive" : {
       "comment" : "Daily activity level: hard daily exercise or a physical job",
       "extractionState" : "extracted_with_value",
@@ -147,6 +267,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Muy activo"
+          }
+        }
+      }
+    },
+    "activityLevel.veryActive.detail" : {
+      "comment" : "What the activity level Very active means, under its name in the picker",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Hard exercise every day, or a physical job"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ejercicio intenso a diario o un trabajo físico"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ejercicio intenso a diario o un trabajo físico"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ejercicio intenso a diario o un trabajo físico"
           }
         }
       }

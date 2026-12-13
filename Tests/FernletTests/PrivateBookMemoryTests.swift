@@ -87,15 +87,30 @@ struct PrivateBookMemoryTests {
     @Test func theShelfNeverKeepsThePageOfASectionThatWasLeft() throws {
         let shelf = try RepoRoot.source("App/Fernlet/World/Private/PrivateBookMotion.swift")
         #expect(shelf.components(separatedBy: "page(shown)").count == 2, "the page is made in one place")
-        let gate = try #require(shelf.range(of: "if shown == section {"))
-        let made = try #require(shelf.range(of: "page(shown)"))
-        let other = try #require(shelf.range(of: "} else {\n                closing(shown)"))
-        #expect(gate.upperBound < made.lowerBound && made.upperBound < other.lowerBound)
+        #expect(shelf.contains("if shown == section {\n                page(shown)"), "only for the section picked")
+        #expect(shelf.contains("if let left = leaving ?? (shown == section ? nil : shown) {\n                closing(left)"),
+                "the book being left is the empty one from the very update its tab is left")
 
         let hub = try RepoRoot.source("App/Fernlet/PrivateHubView.swift")
         #expect(hub.contains("PrivateBookShell(cover: left.bookCover)"), "the book being left is drawn empty")
         for section in PrivateHubSection.allCases {
             #expect(String(describing: section.bookCover) == String(describing: section), "each tab closes in its own colour")
         }
+    }
+
+    /// The tab change is one unbroken motion (owner, 2026-12-12: "very jerky", "very rushed"): each step starts
+    /// before the one ahead of it has come to rest, the next cover never opens before its book is nearly in
+    /// place, and the cover swings at the passport's own pace.
+    @Test func theTabChangeRunsTogetherAndIsNotRushed() {
+        #expect(PrivateBookMotion.slideStart < PrivateBookMotion.swing, "the slide starts as the cover closes")
+        let slideEnd = PrivateBookMotion.slideStart + PrivateBookMotion.slideTime
+        #expect(PrivateBookMotion.openStart < slideEnd, "the next cover starts to open as its book arrives")
+        #expect(PrivateBookMotion.openStart > PrivateBookMotion.slideStart + PrivateBookMotion.slideTime / 2)
+        #expect(PrivateBookMotion.swing >= 0.3)
+        #expect((0.8...1.0).contains(PrivateBookMotion.total))
+        #expect(!PrivateBookMotion.waiting.isOpen)
+        var arriving = PrivateBookMotion.open
+        arriving.isMoving = true
+        #expect(!arriving.isOpen, "the page takes no touches until the change is over")
     }
 }

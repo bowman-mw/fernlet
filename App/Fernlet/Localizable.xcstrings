@@ -72467,6 +72467,7 @@
       }
     },
     "Share summary…" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
