@@ -110,6 +110,7 @@ struct HouseholdCatchUpStoreTests {
         #expect(scene.app.proximityRunVerdict?.householdCatchUp == .stop)
         #expect(try scene.runtime.store?.loadToday() == nil, "and no board was written")
         #expect(await scene.app.setHouseholdCatchUp(isOn: false) == false, "there is nothing to turn off")
+        #expect(scene.app.household.model.catchUpIsOn == nil, "nor a switch to show")
     }
 
     /// A shipped build reads the constant and nothing else: both ways a Debug build has are compiled out of it, and nothing
@@ -390,9 +391,31 @@ struct HouseholdCatchUpStoreTests {
         #expect(!again.switchIsOn)
         #expect(await scene.app.setHouseholdCatchUp(isOn: true))
         #expect(await HouseholdAppRig.wait { radio.isListening })
+        // The page: its switch says so, and turns it.
+        #expect(await HouseholdAppRig.wait { scene.app.household.model.catchUpIsOn == true })
+        #expect(await scene.app.household.actions.setCatchUp(false))
+        #expect(await HouseholdAppRig.wait { scene.app.household.model.catchUpIsOn == false })
+        #expect(!radio.isListening)
+        #expect(await scene.app.household.actions.setCatchUp(true))
+        #expect(await HouseholdAppRig.wait { radio.isListening })
         scene.app.duressSessionActive = true
         #expect(await scene.app.setHouseholdCatchUp(isOn: false) == false, "not in a decoy")
         #expect(await scene.app.householdCatchUp?.desk.board.isOn == true)
+    }
+
+    /// Settings search names the switch only where the household's page has it.
+    @Test func theSearchFindsTheSwitchOnlyWhereThereIsOne() async throws {
+        func found(_ query: String, _ app: FernletStore, _ languages: InputLanguages = InputLanguages([])) -> [String] {
+            SettingsSearchIndex.results(for: query, languages: languages, met: app.settingsSearchRequirementsMet).map(\.title)
+        }
+        let off = try await maple(isOn: false)
+        #expect(!found("catch up in person", off.app).contains("Catch up in person"))
+        #expect(!found("leftovers", off.app).contains("Catch up in person"))
+        let scene = try await maple()
+        #expect(found("catch up in person", scene.app).contains("Catch up in person"))
+        #expect(found("ponerse al día", scene.app, InputLanguages([.spanish])).contains("Catch up in person"))
+        scene.app.duressSessionActive = true
+        #expect(!found("catch up in person", scene.app).contains("Catch up in person"), "nothing of a household in a decoy")
     }
 
     // MARK: - Cooking

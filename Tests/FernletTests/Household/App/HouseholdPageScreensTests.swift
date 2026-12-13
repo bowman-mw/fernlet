@@ -27,6 +27,13 @@ import Testing
         #expect(HouseholdPageTestScenes.scene(named: "notes-waiting")?.model.notice == .changesWaiting(3))
     }
 
+    /// "When you're close" (step 3a) is on the page only where the model has its switch: in no build yet.
+    @Test func thePagesOwnSceneHasNoCatchUpSwitchUntilTheBuildDoes() {
+        #expect(HouseholdPageTestScenes.scene(named: "page")?.model.catchUpIsOn == nil)
+        #expect(HouseholdPageTestScenes.scene(named: "page-close")?.model.catchUpIsOn == true)
+        #expect(HouseholdPageTestScenes.scene(named: "page-close-off")?.model.catchUpIsOn == false)
+    }
+
     // MARK: - Words
 
     @Test func theWordsAreTheApprovedEnglish() {
@@ -50,6 +57,10 @@ import Testing
         #expect(String(localized: HouseholdPageCopy.copyRecipes(15)) == "Copy 15 recipes to my book")
         #expect(String(localized: HouseholdPageCopy.changesWaitingTitle(3)) == "3 changes are waiting")
         #expect(String(localized: HouseholdPageCopy.staysWith("Maple Street")) == "Stays with Maple Street")
+        #expect(String(localized: HouseholdPageCopy.whenClose) == "When you're close")
+        #expect(String(localized: HouseholdPageCopy.catchUpInPerson) == "Catch up in person")
+        #expect(String(localized: HouseholdPageCopy.catchUpInPersonDetail)
+            == "Passes dishes and leftovers between your devices while Fernlet is open")
     }
 
     @Test func everyPageKeyIsAHouseholdPageKey() {

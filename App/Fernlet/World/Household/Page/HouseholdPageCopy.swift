@@ -165,6 +165,16 @@ nonisolated enum HouseholdPageCopy {
         "household.page.parts.house", defaultValue: "The house",
         comment: "Household page, Shared on this device: the switch for the house, its plants and pets")
 
+    static let whenClose = LocalizedStringResource(
+        "household.page.close.title", defaultValue: "When you're close",
+        comment: "Household page: the heading of the one switch for what this household's devices do when they are near each other; 'you' is everyone who lives there")
+    static let catchUpInPerson = LocalizedStringResource(
+        "household.page.close.catchUp", defaultValue: "Catch up in person",
+        comment: "Household page, When you're close: the switch, for this device only; the household's devices swap what's new when they are near each other")
+    static let catchUpInPersonDetail = LocalizedStringResource(
+        "household.page.close.catchUp.detail", defaultValue: "Passes dishes and leftovers between your devices while Fernlet is open",
+        comment: "Household page, under 'Catch up in person': what it does; 'your devices' are the devices of everyone who lives there")
+
     static let yourDevices = LocalizedStringResource(
         "household.page.devices.title", defaultValue: "Your devices",
         comment: "Household page: the heading of this person's own devices in the household, and the title of their page")

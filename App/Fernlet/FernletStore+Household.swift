@@ -202,7 +202,8 @@ extension FernletStore {
         let kind = HouseholdDeviceKind.current
         return HouseholdLocalFacts(deviceKind: kind, canMeetPeople: householdCanMeetPeople,
                                    agePause: householdGateInputs.agePause,
-                                   iCloudSyncIsOn: StoragePreferencesStore.currentPreferences().iCloudSyncEnabled)
+                                   iCloudSyncIsOn: StoragePreferencesStore.currentPreferences().iCloudSyncEnabled,
+                                   catchUpIsOn: householdCatchUp?.switchIsOn)
     }
 
     // MARK: - Delete Everything

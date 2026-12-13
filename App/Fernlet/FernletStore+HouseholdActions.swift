@@ -64,6 +64,7 @@ extension FernletStore {
         actions.setPart = { [weak self] part, isOn in
             await self?.editHousehold("part") { session in try await session.edit { $0.setPart(part, on: isOn) } } ?? false
         }
+        actions.setCatchUp = { [weak self] isOn in await self?.setHouseholdCatchUp(isOn: isOn) ?? false }
         actions.closeLine = { [weak self] id in self?.household.closeLine(id) }
         actions.markLinesSeen = { [weak self] ids in self?.household.markLinesSeen(ids) }
         actions.copyRecipes = { [weak self] in Task { await self?.copyOthersHouseholdRecipes() } }

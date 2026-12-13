@@ -49,11 +49,13 @@ extension FernletStore {
         return capabilities
     }
 
-    /// What Settings search may list (``SettingsSearchRequirement``), from the same two readings.
+    /// What Settings search may list (``SettingsSearchRequirement``), from the same two readings, and from whether the
+    /// household's page shows "Catch up in person".
     var settingsSearchRequirementsMet: Set<SettingsSearchRequirement> {
         var met: Set<SettingsSearchRequirement> = []
         if mayNameIntimacyTracking { met.insert(.mayNameIntimacy) }
         if isIntimateLoggingAllowed { met.insert(.intimacyAge) }
+        if householdCatchUp != nil, !duressSessionActive { met.insert(.householdCatchUp) }
         return met
     }
 }
