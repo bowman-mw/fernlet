@@ -396,7 +396,7 @@ final class HouseholdFoodScenesUITests: XCTestCase {
             XCTAssertTrue(app.buttons.firstMatch.waitForExistence(timeout: 20))
             try app.performAccessibilityAudit(for: [.sufficientElementDescription, .hitRegion, .trait]) { issue in
                 // The page's address, as Confirm product has always shown it.
-                if scene == "f_web", issue.auditType == .sufficientElementDescription, issue.element?.label.contains("northfieldmills.example") == true { return true }
+                if scene == "f_web", issue.auditType == .sufficientElementDescription, issue.element?.label.contains("example.com") == true { return true }
                 // Words are no target.
                 if issue.auditType == .hitRegion, issue.element?.elementType == .staticText { return true }
                 XCTFail("\(scene): \(issue.compactDescription): \(issue.element.map { "\($0)" } ?? "no element")")

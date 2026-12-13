@@ -154,7 +154,7 @@ enum HouseholdFoodWording {
             let said = (was: was.map { FoodNames.shown($0) } ?? "", now: FoodNames.shown(now))
             return (plain(HouseholdRecipeCopy.nameSentence(said.now)), String(localized: "Name"), said.was.isEmpty ? said.now : row(said))
         case .serving:
-            guard let before = was.flatMap(serving), let after = serving(now), before != after else {
+            guard let before = was.flatMap({ serving($0) }), let after = serving(now), before != after else {
                 return (unknown, String(localized: "Serving size"), changed)
             }
             return (plain(HouseholdFoodCopy.servingSentence(before, now: after)), String(localized: "Serving size"), row((before, after)))
@@ -168,7 +168,7 @@ enum HouseholdFoodWording {
             let said = grams(\.fat)
             return (plain(HouseholdFoodCopy.fatSentence(said.was, now: said.now)), String(localized: "Fat"), row(said))
         case .brand:
-            guard let before = was.flatMap(brand), let after = brand(now) else { return (unknown, plain(HouseholdFoodCopy.brandRow), changed) }
+            guard let before = was.flatMap({ brand($0) }), let after = brand(now) else { return (unknown, plain(HouseholdFoodCopy.brandRow), changed) }
             return (unknown, plain(HouseholdFoodCopy.brandRow), row((before, after)))
         case .barcode: return (unknown, plain(HouseholdFoodCopy.barcodeRow), changed)
         case .alcohol, .nutrients, .portions: return (unknown, plain(HouseholdFoodCopy.nutritionRow), changed)
