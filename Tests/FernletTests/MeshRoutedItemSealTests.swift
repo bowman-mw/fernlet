@@ -596,7 +596,9 @@ struct MeshRoutedItemSealGoldenTests {
         // `Hash.householdDeviceCodeV1`), none of which an item seal touches.
         // 2026-12-11 household step 2d: 123 → 124. Shared recipes registered one (`Hash.householdRecipeV1`, the
         // digests of their words), which no item seal touches.
-        #expect(CryptographicDomainSeparationTests.allDomains.count == 124)
+        // 2026-12-12 hangout round: 124 → 125. The unanswered keep-as-friends offer registered one
+        // (`AEAD.privatePendingSessionFriendOfferV1`, sealed beside the pending photos), which no item seal touches.
+        #expect(CryptographicDomainSeparationTests.allDomains.count == 125)
         let rows = CryptographicDomainSeparationTests.allDomains.filter {
             $0.purpose.rawValue == FernletCryptoPurpose.AEAD.meshRoutedItemV1.rawValue
         }
