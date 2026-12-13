@@ -72,16 +72,16 @@ extension FernletStore {
             return
         }
         // Read, put, send: what was done here goes up only after a refresh of this opening.
-        runtime.recipes?.cameToFront()
+        runtime.desksCameToFront()
         runtime.setSync(isOn: StoragePreferencesStore.currentPreferences().iCloudSyncEnabled)
         runtime.refresher.cameToFront()
     }
 
     /// After a refresh: the recipes' acts go up and the book is looked at, once this person's own shelf was read
-    /// (never offline); and a person who is out on every device gets their copies.
+    /// (never offline), then the products' and foods'; and a person who is out on every device gets their copies.
     private func householdRecipesAfterRefresh(_ report: HouseholdRefreshReport) {
         guard let desk = householdRecipes, report.ran else { return }
-        if report.ownShelfWasRead { desk.refreshFinished() } else { desk.householdChanged() }
+        householdRuntime?.desksRefreshed(ownShelfWasRead: report.ownShelfWasRead)
         guard report.personIsOut else { return }
         Task { [weak self] in
             await desk.settled()
@@ -132,6 +132,10 @@ extension FernletStore {
             self?.publishHouseholdFoods()
             self?.refreshHouseholdRecipeBoard()
         }
+        runtime.foods?.onChanged = { [weak self] in
+            self?.publishHouseholdFoods()
+            self?.refreshHouseholdFoodBoard()
+        }
         runtime.refresher.onRefreshed = { [weak self] report in
             self?.refreshHouseholdSnapshot()
             self?.refreshHouseholdBlocks()
@@ -156,7 +160,7 @@ extension FernletStore {
     /// The person changed something in the household on this device, and it is written down.
     func householdDidEdit() {
         householdRuntime?.refresher.didEdit()
-        householdRecipes?.householdChanged()
+        if householdRecipes != nil { householdRuntime?.desksHouseholdChanged() }
         refreshHouseholdSnapshot()
     }
 

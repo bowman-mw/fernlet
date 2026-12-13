@@ -100,8 +100,14 @@ public final class DiaryStore {
     /// Written only by this type's own methods, so that each writer is named as an act of the person's or as
     /// background work (household step 2d; `HouseholdActsOnlyWallTests`).
     public private(set) var foodItems: [FoodItem] {
-        didSet { foodCatalog.setUserItems(foodItems) }
+        didSet {
+            foodCatalog.setUserItems(foodItems)
+            foodItemsChanged()
+        }
     }
+    /// Told after every change of ``foodItems``, whoever made it: what a household shows beside them is worked out again.
+    /// It must write nothing here. Does nothing without a household. The app sets it.
+    @ObservationIgnored public var foodItemsChanged: () -> Void = {}
     /// The licence attribution `meal` must carry wherever it is shown or exported (tracker §2.6,
     /// 2026-10-18), resolved against ``foodItems``: "Data from Open Food Facts (ODbL)" when a component
     /// was logged from an Open Food Facts import, or nil when no component's food carries an
@@ -111,9 +117,10 @@ public final class DiaryStore {
         return lines.isEmpty ? nil : lines.joined(separator: " · ")
     }
     /// The subset of ``foodItems`` that arrived through the web-nutrition import path
-    /// (tagged `web-import`).
+    /// (tagged `web-import`). Not a copy of a household food that only a recipe took (`FoodItem.isHouseholdCopy`): that
+    /// one is no product the person saved.
     public var webImportedFoodItems: [FoodItem] {
-        foodItems.filter { $0.tags.contains("web-import") }
+        foodItems.filter { $0.tags.contains("web-import") && !$0.isHouseholdCopy }
     }
     /// Whether the web nutrition lookup may run. The settings model owns the fail-closed consent
     /// predicate so every caller sees the same result after a rejection or revocation.
@@ -1946,6 +1953,16 @@ public final class DiaryStore {
                 if let index = items.firstIndex(where: { $0.id == food.id }) { items[index] = food } else { items.append(food) }
             }
             foodItems = items
+        }
+    }
+
+    /// Removes a food of the person's own by id and persists. The store then writes a deletion mark for it, as for a recipe
+    /// (`CoreDataFernletRepository`), so it stays deleted on the person's other devices. The stand-in food of a recipe is
+    /// left alone: it goes with its recipe. Recipes that use the food are the caller's to look after first.
+    public func deleteFood(_ id: UUID) {
+        guard foodItems.contains(where: { $0.id == id && !$0.isRecipeFood }) else { return }
+        batchSnapshotPersistence {
+            foodItems.removeAll { $0.id == id }
         }
     }
 

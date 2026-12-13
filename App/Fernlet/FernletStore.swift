@@ -3203,7 +3203,7 @@ final class FernletStore {
         // `insertRecipe` schedules the save itself, so a resolution with created recipes but no meals keeps them.
         if !resolution.createdRecipes.isEmpty { takeHouseholdWords() }
         for newRecipe in resolution.createdRecipes {
-            diary.insertRecipe(newRecipe.savingHouseholdAsGrams(using: mintedFoods))
+            diary.insertRecipe(adoptingHouseholdFoods(in: newRecipe.savingHouseholdAsGrams(using: mintedFoods)))
         }
         noteBookAct(.created(resolution.createdRecipes.map(\.id)))
         resolution.meals.forEach { diary.appendMeal($0, date: targetDate) }
@@ -6754,9 +6754,11 @@ final class FernletStore {
     }
 
     /// Saves a food typed or scanned in an editor. One typed under the name of a food the person has rewrites that
-    /// food (`CustomIngredientUpsert`): an act on every shared recipe that uses it.
-    func saveCustomIngredient(_ ingredient: ManualRecipeIngredientInput) -> FoodItem? {
-        notingCorrectedFoods { diary.saveCustomIngredient(ingredient) }
+    /// food (`CustomIngredientUpsert`): an act on every shared recipe that uses it. `start` says whether a new one starts in
+    /// the household: an ingredient typed into a recipe or a meal does not, unless the caller says it was scanned or added
+    /// by hand as a food of its own.
+    func saveCustomIngredient(_ ingredient: ManualRecipeIngredientInput, start: HouseholdFoodStart = .justMine) -> FoodItem? {
+        notingNewFood(start) { notingCorrectedFoods { diary.saveCustomIngredient(ingredient) } }
     }
 
     /// A saved web product for `query` that is still fresh at `now` (roadmap G1); nil sends the caller
@@ -6815,7 +6817,9 @@ final class FernletStore {
         FoodSearchCorrectionMemory.count(defaults: foodSearchCorrectionDefaults)
     }
 
-    @discardableResult func saveWebImportedFoodProduct(_ product: ImportedFoodProduct) -> FoodItem {
+    /// Saves a product read from a web page, as a food of the person's own. `start` says whether a new one starts in the
+    /// household.
+    @discardableResult func saveWebImportedFoodProduct(_ product: ImportedFoodProduct, start: HouseholdFoodStart = .shared()) -> FoodItem {
         let normalizedQuery = product.lookupQuery.map(FoodItemSearch.normalized)
         let queryTags = normalizedQuery.map { ["web-query:\($0)"] } ?? []
         var foodItem = FoodItem(
@@ -6835,10 +6839,16 @@ final class FernletStore {
         )
         // Looked up again under its name: the row is refreshed in place, so what points at it goes on doing so.
         let normalizedName = FoodItemSearch.normalized(foodItem.name)
-        if let held = foodItems.first(where: { $0.source == .aiResolved && FoodItemSearch.normalized($0.name) == normalizedName }) {
+        // Not a copy a recipe took of somebody else's: that recipe keeps its numbers.
+        if let held = foodItems.first(where: {
+            $0.source == .aiResolved && !$0.isHouseholdCopy && FoodItemSearch.normalized($0.name) == normalizedName
+        }) {
             foodItem.id = held.id
         }
-        notingCorrectedFoods { diary.storeFoods([foodItem]) }
+        notingNewFood(start) {
+            notingCorrectedFoods { diary.storeFoods([foodItem]) }
+            return foodItem
+        }
         return foodItem
     }
 
@@ -9394,6 +9404,7 @@ final class FernletStore {
         // Recipe foods follow whatever recipes the sync brought in (recipes as building blocks), and a
         // multipart recipe from an older device becomes separate recipes.
         migrateRecipePartsAndSync()
+        followDeletedFoods()
         householdBookWasSynced()
         // Credit any newly active synced day (and reconcile milestones over the synced-in history).
         // Idempotent — re-running never double-grants.

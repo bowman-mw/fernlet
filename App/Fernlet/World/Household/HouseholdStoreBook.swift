@@ -17,9 +17,9 @@ import StoreCore
 import UIKit
 #endif
 
-/// The store's recipes, read.
+/// The store's recipes and foods, read.
 @MainActor
-final class HouseholdStoreBook: HouseholdRecipeBookReading {
+final class HouseholdStoreBook: HouseholdRecipeBookReading, HouseholdFoodBookReading {
     private weak var store: FernletStore?
     /// Where each recipe was last found in its list: every refresh asks for all of them. Checked at each use, since the lists move.
     private var places: (recipes: [UUID: Int], saved: [UUID: Int]) = ([:], [:])

@@ -24,6 +24,7 @@ extension FernletStore {
     func wireHouseholdActions() {
         household.actions = makeHouseholdActions()
         household.recipeActions = makeHouseholdRecipeActions()
+        household.foodActions = makeHouseholdFoodActions()
         wireHouseholdFoods()
     }
 
@@ -151,6 +152,8 @@ extension FernletStore {
             // (review fix 6); the carrier is what knows of the account, so it is asked now.
             let anotherAccount = await runtime.health().waiting == .anotherAccount
             try await runtime.refresher.leave(carrierSaysAnotherAccount: anotherAccount)
+            // Out on every device: from now on a scan finds the person's own foods alone.
+            householdFoods?.householdChanged()
             refreshHouseholdSnapshot()
             // The device the person left on makes the copies, at once: the household's own go after this.
             await makeHouseholdCopiesIfOut()

@@ -16,7 +16,8 @@ import FernletUI
 /// Scan a product barcode and resolve it to a food item as one pushable flow:
 /// user items (a previously paired product) → bundled catalog (when a future database carries UPC
 /// data) → gentle not-found path that creates a user food item WITH the barcode remembered, so the
-/// next scan of the same product hits instantly. Calls `onResolved` exactly once.
+/// next scan of the same product hits instantly. Calls `onResolved` exactly once, with whose the food is and the others of the
+/// person's household with the same barcode (`FoodScan`).
 struct BarcodeResolveFlowView: View {
     var store: FernletStore
     /// The page Back returns to ("Log meal"), already resolved; nil says "Back".
@@ -24,20 +25,20 @@ struct BarcodeResolveFlowView: View {
     /// When set, a photo added on the camera-off page goes here (the meal sheet's capture front door)
     /// instead of being searched for a barcode only.
     var onPhoto: ((UIImage) -> Void)? = nil
-    var onResolved: (FoodItem) -> Void
+    var onResolved: (FoodScan) -> Void
     @State private var notFound: ScannedBarcode?
 
     var body: some View {
         BarcodeScanView(backTitle: backTitle, onPhoto: onPhoto) { code in
-            if let item = store.foodCatalog.item(forBarcode: code) {
-                onResolved(item)
+            if let scan = store.foodCatalog.scan(code) {
+                onResolved(scan)
             } else {
                 notFound = ScannedBarcode(code: code)
             }
         }
         .navigationDestination(item: $notFound) { scanned in
             BarcodeNotFoundView(store: store, barcode: scanned.code, backTitle: String(localized: "Scan a food"),
-                                onCreated: onResolved)
+                                onCreated: { onResolved(FoodScan(food: $0, place: .own)) })
         }
     }
 }
@@ -1079,7 +1080,8 @@ struct BarcodeNotFoundView: View {
         let input = Self.manualInput(
             named: trimmedName, scan: scanResult, barcode: barcode, confirmedAlcoholGrams: alcoholGrams
         )
-        guard let item = store.saveCustomIngredient(input) else {
+        // Scanned, or added by hand on this page: a food of its own, so it starts in the household (owner, 2026-12-12).
+        guard let item = store.saveCustomIngredient(input, start: .shared()) else {
             // Recovery: tell the user rather than swallowing the failed save silently.
             reportSaveFailure(String(localized: "barcode.rememberFood.saveFailed",
                                      defaultValue: "Fernlet couldn't save that food — give it a name and try again.",

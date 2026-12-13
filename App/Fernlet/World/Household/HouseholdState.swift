@@ -27,6 +27,8 @@ final class HouseholdState {
     private(set) var model = HouseholdScreenModel.notInOne(device: .unknown, canMeetPeople: true)
     /// What the recipe screens read (step 2d).
     private(set) var recipes = HouseholdRecipeBoard()
+    /// What the products and foods screens read (step 2e).
+    private(set) var foods = HouseholdFoodBoard()
     /// Whether ``model`` is a DEBUG test scene's fixture, which nothing real replaces.
     @ObservationIgnored private(set) var isStaged = false
     /// Whether the carrier last found another Apple Account signed in: the account's switch stays off then.
@@ -57,6 +59,8 @@ final class HouseholdState {
     @ObservationIgnored var actions = HouseholdActions.inert
     /// What the recipe screens can do with the household (step 2d). The store sets it once.
     @ObservationIgnored var recipeActions = HouseholdRecipeActions.inert
+    /// What the products and foods screens can do with the household (step 2e). The store sets it once.
+    @ObservationIgnored var foodActions = HouseholdFoodActions.inert
     /// The flows in progress: founding, joining and the device codes.
     @ObservationIgnored let flows = HouseholdFlows()
 
@@ -254,16 +258,23 @@ final class HouseholdState {
     // MARK: - Test scenes and forgetting
 
     /// Shows a DEBUG test scene's fixture, which nothing real replaces until ``forget()``.
-    func stage(_ fixture: HouseholdScreenModel, recipes: HouseholdRecipeBoard = HouseholdRecipeBoard()) {
+    func stage(_ fixture: HouseholdScreenModel, recipes: HouseholdRecipeBoard = HouseholdRecipeBoard(),
+               foods: HouseholdFoodBoard = HouseholdFoodBoard()) {
         buildTask?.cancel()
         isStaged = true
         model = fixture
         self.recipes = recipes
+        self.foods = foods
     }
 
     /// Puts the recipes' board on the screens; one like the last changes nothing.
     func showRecipes(_ board: HouseholdRecipeBoard) {
         if recipes != board { recipes = board }
+    }
+
+    /// Puts the products' and foods' board on the screens; one like the last changes nothing.
+    func showFoods(_ board: HouseholdFoodBoard) {
+        if foods != board { foods = board }
     }
 
     /// Something opened over the page of the recipe `id` (the editor of a version, the cooking cover, a report): the page, and
@@ -298,6 +309,7 @@ final class HouseholdState {
         justJoined = nil
         flows.forget()
         recipes = HouseholdRecipeBoard()
+        foods = HouseholdFoodBoard()
         model = .notInOne(device: model.thisDevice, canMeetPeople: model.canMeetPeople)
     }
 }

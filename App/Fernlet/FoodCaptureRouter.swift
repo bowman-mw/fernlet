@@ -158,16 +158,17 @@ struct BarcodePayloadResolveView: View {
     let payload: String
     /// The page Back returns to on the naming screen, already resolved; nil says "Back".
     var backTitle: String? = nil
-    var onResolved: (FoodItem) -> Void
+    var onResolved: (FoodScan) -> Void
 
     var body: some View {
         Group {
-            if let item = store.foodCatalog.item(forBarcode: payload) {
+            if let scan = store.foodCatalog.scan(payload) {
                 // Known product — hand it straight back; the naming screen would be redundant.
                 Color.clear
-                    .onAppear { onResolved(item) }
+                    .onAppear { onResolved(scan) }
             } else {
-                BarcodeNotFoundView(store: store, barcode: payload, backTitle: backTitle, onCreated: onResolved)
+                BarcodeNotFoundView(store: store, barcode: payload, backTitle: backTitle,
+                                    onCreated: { onResolved(FoodScan(food: $0, place: .own)) })
             }
         }
         .foodSheetBackground()

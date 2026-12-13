@@ -1904,9 +1904,9 @@ struct RecipeSheet: View {
                                            onCount: countLabelScanAlcohol))
         #if canImport(UIKit)
         .navigationDestination(isPresented: $showingBarcodeScanner) {
-            BarcodeResolveFlowView(store: store) { foodItem in
+            BarcodeResolveFlowView(store: store) { scan in
                 showingBarcodeScanner = false
-                appendIngredient(for: foodItem)
+                appendIngredient(for: scan.food)
             }
         }
         #endif
@@ -3411,8 +3411,11 @@ private struct PendingScannedFood: Identifiable {
     /// `logLabelScannedFoodItem` so the meal's provenance stays truthful.
     enum Kind { case barcode, label }
     let id = UUID()
-    let item: FoodItem
+    /// What the scan found: the food, whose it is, and the household's others with the same barcode.
+    let scan: FoodScan
     let kind: Kind
+    /// The food to log.
+    var item: FoodItem { scan.food }
 }
 
 /// What Log meal's camera handed back (or the "Nothing to read here" fallback asked for), held until
@@ -3687,8 +3690,8 @@ struct MealSheet: View {
             BarcodeResolveFlowView(store: store, backTitle: String(localized: "Log meal"), onPhoto: { image in
                 if !path.isEmpty { path.removeLast() }
                 handleCapturedPhoto(image)
-            }) { foodItem in
-                pendingScannedFood = PendingScannedFood(item: foodItem, kind: .barcode)
+            }) { scan in
+                pendingScannedFood = PendingScannedFood(scan: scan, kind: .barcode)
             }
             #else
             EmptyView()
@@ -3732,20 +3735,20 @@ struct MealSheet: View {
         case .captureBarcode(let payload):
             // Resolve the read barcode through the same catalog-hit / name-&-remember path as a live
             // scan.
-            BarcodePayloadResolveView(store: store, payload: payload, backTitle: String(localized: "Log meal")) { foodItem in
-                pendingScannedFood = PendingScannedFood(item: foodItem, kind: .barcode)
+            BarcodePayloadResolveView(store: store, payload: payload, backTitle: String(localized: "Log meal")) { scan in
+                pendingScannedFood = PendingScannedFood(scan: scan, kind: .barcode)
             }
         case .captureLabel(let result):
             // A read nutrition label opens the name-it-&-remember screen with the macros filled in.
             // Logged through the label-scan path so provenance is truthful; the serving step confirms.
             BarcodeNotFoundView(store: store, barcode: "", prefilledScan: result,
                                 backTitle: String(localized: "Log meal")) { foodItem in
-                pendingScannedFood = PendingScannedFood(item: foodItem, kind: .label)
+                pendingScannedFood = PendingScannedFood(scan: FoodScan(food: foodItem, place: .own), kind: .label)
             }
         default:
             // The camera's "Add by hand": today's scanner hand entry (no barcode, a barcode-kind log).
             BarcodeNotFoundView(store: store, barcode: "", backTitle: String(localized: "Log meal")) { foodItem in
-                pendingScannedFood = PendingScannedFood(item: foodItem, kind: .barcode)
+                pendingScannedFood = PendingScannedFood(scan: FoodScan(food: foodItem, place: .own), kind: .barcode)
             }
         }
         #else

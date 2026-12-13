@@ -7,15 +7,38 @@ import Testing
 /// and a `recipe` row is written in one file, which is handed acts and never a book.
 ///
 /// **When this fails:** you added something that writes recipes, foods or a recipe's photo. Ask who did it. If the
-/// person did, call `noteBookAct(_:)` after the save and list the function under ``acts``. If nobody did (a sync, a
-/// migration, a reload, a fetched picture), list it under ``background`` and call nothing.
+/// person did, call `noteBookAct(_:)` (a recipe) or `noteFoodAct(_:)` (a product or food, step 2e) after the save and list
+/// the function under ``acts``. If nobody did (a sync, a migration, a reload, a fetched picture), list it under
+/// ``background`` and call nothing. Every act that can make a new food also says in ``newFoods`` how it starts.
 @Suite struct HouseholdActsOnlyWallTests {
     /// The store's functions that write the person's recipes, foods or recipe photos because the person did
     /// something. Each one notes it.
     static let acts: Set<String> = [
         "addRecipe", "updateRecipe", "setRecipeMakes", "addForkedRecipe", "addForkedSavedRecipe", "addSavedRecipe",
         "deleteRecipe", "deleteSavedRecipe", "saveCustomIngredient", "saveWebImportedFoodProduct", "saveOpenFoodFactsFood",
-        "saveRecipePhoto", "deleteRecipePhoto", "applyReimportedRecipe", "importRecipe", "commitResolution"
+        "saveRecipePhoto", "deleteRecipePhoto", "applyReimportedRecipe", "importRecipe", "commitResolution",
+        "saveEditedFood", "saveFoodVersion", "takeFoodOriginal", "deleteFood"
+    ]
+
+    /// How a new food starts in the household, by the act that makes it (the owner's pick 6 of 2026-12-12).
+    enum Start: Equatable {
+        /// Shared, whatever the household's setting says: the function says so.
+        case shared
+        /// Just the person's, unless its caller says it was scanned or added by hand.
+        case asTheCallerSays
+        /// Just the person's: it came along with a recipe. The function never says a food was added.
+        case withItsRecipe
+        /// It makes none.
+        case none
+    }
+
+    static let newFoods: [String: Start] = [
+        "saveWebImportedFoodProduct": .shared, "saveOpenFoodFactsFood": .shared, "saveFoodVersion": .shared,
+        "saveCustomIngredient": .asTheCallerSays,
+        "addRecipe": .withItsRecipe, "updateRecipe": .withItsRecipe, "addForkedRecipe": .withItsRecipe, "importRecipe": .withItsRecipe,
+        "commitResolution": .withItsRecipe, "addForkedSavedRecipe": .none, "addSavedRecipe": .none, "setRecipeMakes": .none,
+        "deleteRecipe": .none, "deleteSavedRecipe": .none, "saveRecipePhoto": .none, "deleteRecipePhoto": .none,
+        "applyReimportedRecipe": .none, "saveEditedFood": .none, "takeFoodOriginal": .none, "deleteFood": .none
     ]
 
     /// The ones nobody did, or that are only a note, each with why it publishes nothing.
@@ -40,6 +63,9 @@ import Testing
         "writeHouseholdCopy": "a copy from the household; whoever asked for it notes what it was",
         "addRecipesFromHousehold": "a piece of the two above",
         "adoptingHouseholdFoods": "a food the household supplied becomes the person's own, as part of a save that notes itself",
+        "takeHouseholdFoods": "the household's newer copies of own foods, brought as the first part of a save that notes itself",
+        "putHouseholdFoodBack": "an own food only the household had, put back before a save that notes itself",
+        "pointLines": "the lines of recipes whose food was deleted, moved to its copy by `deleteFood` or after a sync",
         "markingTheirWords": "a piece of `addRecipe`, which notes it",
         "write": "the copies of a person who is out, or alone, and what points at them",
         "setBookForTesting": "tests"
@@ -47,7 +73,7 @@ import Testing
 
     /// What writing looks like, in the app target: the diary's and the saved recipes' writers, and the photo store's.
     static let writes = [
-        #"diary\.(addRecipe|updateRecipe|insertRecipe|deleteRecipe|setRecipeMakes|updateRecipeNotes|rewriteRecipes|replaceRecipe|storeFoods|saveCustomIngredient|syncRecipeFoods|ensureRecipeFoods|migrateRecipeParts|repointRecipes|setBookForTesting)\("#,
+        #"diary\.(addRecipe|updateRecipe|insertRecipe|deleteRecipe|setRecipeMakes|updateRecipeNotes|rewriteRecipes|replaceRecipe|storeFoods|deleteFood|saveCustomIngredient|syncRecipeFoods|ensureRecipeFoods|migrateRecipeParts|repointRecipes|setBookForTesting)\("#,
         #"savedRecipeService\.(add|addBeside|update|delete|reset)\("#,
         #"recipePhotoStore\.(save|delete|deleteAll)\("#
     ]
@@ -109,10 +135,10 @@ import Testing
         var noted: Set<String> = []
         for source in try Self.appSources() {
             for function in Self.functions(in: source.text, file: source.path) {
-                let notes = Self.matches([#"noteBookAct\("#, #"notingCorrectedFoods[ (\{]"#], in: function.body)
+                let notes = Self.matches([#"note(Book|Food)Act\("#, #"notingCorrectedFoods[ (\{]"#, #"notingNewFood\("#], in: function.body)
                 if notes, Self.acts.contains(function.name) { noted.insert(function.name) }
                 guard notes, !Self.acts.contains(function.name) else { continue }
-                #expect(["noteBookAct", "notingCorrectedFoods"].contains(function.name),
+                #expect(["noteBookAct", "noteFoodAct", "notingCorrectedFoods", "notingNewFood"].contains(function.name),
                         "\(function.file): \(function.name) notes an act and is not listed as one")
             }
         }
@@ -146,6 +172,38 @@ import Testing
         let stops = try Self.appSources().flatMap { Self.functions(in: $0.text, file: $0.path) }
             .filter { $0.body.contains("householdRecipes?.stopSharing(") }.map(\.name)
         #expect(stops == ["stopSharingRecipe"])
+        let foodStops = try Self.appSources().flatMap { Self.functions(in: $0.text, file: $0.path) }
+            .filter { Self.matches([#"(householdFoods|desk)\??\.stopSharing\("#], in: $0.body) && !$0.body.contains("householdRecipes") }
+        #expect(foodStops.map(\.name) == ["setFoodShared"])
+        #expect(foodStops.allSatisfy { $0.body.contains("takeHouseholdWords()") })
+        // The household's own words of a food are part of the same first step, as brought and not as an edit.
+        let take = try #require(Self.functions(in: try RepoRoot.source("App/Fernlet/FernletStore+HouseholdRecipes.swift"), file: "")
+            .first { $0.name == "takeHouseholdWords" })
+        #expect(take.body.contains("takeHouseholdFoods()"))
+        let foods = try #require(Self.functions(in: try RepoRoot.source("App/Fernlet/FernletStore+HouseholdFoods.swift"), file: "")
+            .first { $0.name == "takeHouseholdFoods" })
+        #expect(foods.body.contains("itemsAreBrought(recipes: [], foods: foods)"))
+    }
+
+    /// Pick 6 of 2026-12-12: what starts shared is a scan, a web product and a food added by hand, and nothing else. Each act
+    /// is listed in ``newFoods``; only the naming screen of a scan says that what it saves was scanned or added by hand.
+    @Test func everyNewFoodSaysHowItStarts() throws {
+        #expect(Set(Self.newFoods.keys) == Self.acts, "an act nobody said it of: \(Self.acts.symmetricDifference(Self.newFoods.keys).sorted())")
+        let adds = [#"notingNewFood\("#, #"noteFoodAct\(\.added"#]
+        var callers: Set<String> = []
+        for source in try Self.appSources() {
+            for function in Self.functions(in: source.text, file: source.path) {
+                if Self.matches([#"saveCustomIngredient\(.*start:"#], in: function.body), function.name != "saveCustomIngredient" {
+                    callers.insert("\(source.path): \(function.name)")
+                }
+                guard let start = Self.newFoods[function.name] else { continue }
+                let says = Self.matches(adds, in: function.body)
+                #expect(says == (start == .shared || start == .asTheCallerSays), "\(function.file): \(function.name)")
+            }
+        }
+        #expect(callers == ["BarcodeScanView.swift: rememberFood"])
+        let store = try RepoRoot.source("App/Fernlet/FernletStore.swift")
+        #expect(store.contains("start: HouseholdFoodStart = .justMine") && store.contains("start: HouseholdFoodStart = .shared()"))
     }
 
     /// A `recipe` row is written in `HouseholdRecipePublishing.swift` and nowhere else.
@@ -204,6 +262,18 @@ import Testing
                 #expect(!source.text.contains("import FernletHousehold"), "\(module)/\(source.path)")
             }
         }
+    }
+
+    /// Both desks keep the person's answers in one drawer, which the recipe desk reads, one reading at a time: after a refresh
+    /// the food desk has its turn once the recipe desk has settled.
+    @Test func theFoodDeskWaitsForTheRecipeDesk() throws {
+        let runtime = try RepoRoot.source("App/Fernlet/World/Household/HouseholdRuntime.swift")
+        let turn = try #require(Self.functions(in: runtime, file: "").first { $0.name == "desksRefreshed" }).body
+        let wait = try #require(turn.range(of: "await recipes.settled()")), foods = try #require(turn.range(of: "foods.refreshFinished()"))
+        #expect(wait.upperBound < foods.lowerBound)
+        let finishers = try Self.appSources().flatMap { Self.functions(in: $0.text, file: $0.path) }
+            .filter { $0.body.contains(".refreshFinished()") }.map(\.name)
+        #expect(finishers == ["desksRefreshed"])
     }
 
     /// The scan sees what it is meant to see.
