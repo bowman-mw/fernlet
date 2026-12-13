@@ -18,7 +18,7 @@ public nonisolated enum FoodSearchContext: Sendable, Equatable {
 /// ``setUserItems(_:)``. Search runs the existing `FoodItemSearch` scorer over (SQLite candidates +
 /// user items), preserving all of the preparation / form / data-type ranking; point lookups resolve
 /// ingredient IDs straight from SQLite. A second ``BundledFoodSource`` — the ~364k-product branded
-/// catalog delivered as a purgeable On-Demand Resource — can be attached and detached at runtime
+/// catalog delivered as an asset pack Apple hosts — can be attached and detached at runtime
 /// (``attachBrandedSource(_:)`` / ``detachBrandedSource()``); every read unions base + branded +
 /// user items with source priority user > base > branded.
 ///
@@ -58,8 +58,8 @@ public nonisolated final class FoodCatalog: @unchecked Sendable {
     private var _userItems: [FoodItem] = []
     /// `_userItems` without recipe foods, kept beside it at every set (see ``userItems``).
     private var _searchableUserItems: [FoodItem] = []
-    /// Optional secondary bundled source — the full branded catalog delivered later via On-Demand
-    /// Resource and purgeable at runtime. Guarded by the SAME `lock` as `_userItems`; every read
+    /// Optional secondary bundled source — the full branded catalog delivered later as an
+    /// asset pack and removable at runtime. Guarded by the SAME `lock` as `_userItems`; every read
     /// snapshots it into a local `let` so a concurrent `detachBrandedSource()` mid-query is safe.
     private var _brandedSource: BundledFoodSource?
     /// Research §26 fix 1.10's snapshot: normalized query → the food id the user themselves chose
@@ -287,13 +287,13 @@ public nonisolated final class FoodCatalog: @unchecked Sendable {
         return FoodIngredientPersonalization(corrections: _searchAliases, history: _searchHistory)
     }
 
-    /// Attaches the optional branded catalog (e.g. once the On-Demand Resource has downloaded).
+    /// Attaches the optional branded catalog (e.g. once its asset pack has downloaded).
     /// Replaces any previously attached source. Every read unions base + branded + user items.
     public func attachBrandedSource(_ source: BundledFoodSource) {
         lock.lock(); _brandedSource = source; _searchVocabulary = nil; lock.unlock()
     }
 
-    /// Drops the branded catalog (e.g. when the ODR is purged). Reads fall back to base + user items.
+    /// Drops the branded catalog (e.g. when its pack is removed). Reads fall back to base + user items.
     public func detachBrandedSource() {
         lock.lock(); _brandedSource = nil; _searchVocabulary = nil; lock.unlock()
     }
@@ -841,7 +841,7 @@ public nonisolated final class FoodCatalog: @unchecked Sendable {
     /// Inert in three cases, all silent by design: no alias for this query, a query below
     /// `minimumQueryLength` (the searcher itself returns nothing there, so a two-letter key must not
     /// become a back door into the catalog), and an alias whose food no longer resolves — a branded
-    /// row whose On-Demand Resource has been purged, or a user item since deleted.
+    /// row whose asset pack has been removed, or a user item since deleted.
     ///
     /// **A recipe pick (F9b) is promoted the same way, for `FoodSearchRanking.ingredientIdentity`
     /// only**, and only when the query has no correction: a correction is the explicit statement and

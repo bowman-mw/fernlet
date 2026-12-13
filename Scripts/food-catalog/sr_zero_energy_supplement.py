@@ -39,8 +39,9 @@ import hashlib
 import json
 import os
 import re
-import sqlite3
 import sys
+
+from compact_catalog import open_catalog
 
 REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 CATALOG = os.path.join(REPO, "FernletKit/Sources/FoodCatalog/Resources/FoodCatalog.sqlite")
@@ -119,7 +120,7 @@ def compact_record(food, tags_by_category):
 
 
 def catalog_fdc_ids():
-    con = sqlite3.connect(f"file:{CATALOG}?mode=ro", uri=True)
+    con = open_catalog(CATALOG)
     ids = set()
     for (text,) in con.execute("select id from food"):
         match = re.fullmatch(r"00000000-0000-5000-8000-0*(\d+)", text)

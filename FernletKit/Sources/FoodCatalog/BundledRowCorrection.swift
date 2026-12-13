@@ -29,12 +29,12 @@ import FernletDomainModel
 /// bare count logs 100 ml per count — the same nutrition a count logged before, now with an honest
 /// amount.
 ///
-/// The attachable branded On-Demand-Resource catalog (`ODRAssets/FoodCatalogBranded.sqlite`) was
+/// The attachable branded catalog (`BrandedFoodPack/`) was
 /// MEASURED on the label basis (its "String Cheese" says P8 for 28 g; 0.14% of its gram rows exceed
 /// 900 kcal per 100 g, against 49% of the rows rebased here) and carries none of these ids, so the
 /// id guard leaves it untouched.
 ///
-/// **Raw FDC unit codes (F1(a)).** 14,600 rows (and 86,651 in the On-Demand-Resource catalog) carry
+/// **Raw FDC unit codes (F1(a)).** 14,600 rows (and 86,651 in the branded pack) carry
 /// USDA's raw serving-unit codes — `GRM` and `GM` for grams, `MLT` for milliliters — which
 /// `RecipeUnit.normalized` does not read, so those rows converted nothing, not even grams, and failed
 /// the moment they were tapped. They are rewritten to the canonical `g` / `ml` tokens at load. `IU`,

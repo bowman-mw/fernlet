@@ -77,6 +77,8 @@ import sys
 import unicodedata
 import zipfile
 
+from compact_catalog import open_catalog
+
 REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 RESOURCES = os.path.join(REPO, "FernletKit/Sources/FoodCatalog/Resources")
 BASE = os.path.join(RESOURCES, "FoodCatalog.sqlite")
@@ -420,7 +422,7 @@ def main():
     survey, cnf = manifest["layers"]["survey"], manifest["layers"]["cnf"]
     artifact = verified(sys.argv[1] if len(sys.argv) > 1 else DEFAULT_ARTIFACT, survey["input"])
     archive = verified(sys.argv[2] if len(sys.argv) > 2 else DEFAULT_CNF, cnf["input"])
-    base = sqlite3.connect(f"file:{BASE}?mode=ro", uri=True)
+    base = open_catalog(BASE)
     checked = check_normalizer(base)
     base_ids = {i for (i,) in base.execute("select id from food")}
     survey_list = survey_rows(artifact, base_ids, survey)

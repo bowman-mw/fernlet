@@ -27,9 +27,10 @@ import io
 import json
 import os
 import re
-import sqlite3
 import sys
 import zipfile
+
+from compact_catalog import open_catalog
 
 REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 CATALOG = os.path.join(REPO, "FernletKit/Sources/FoodCatalog/Resources/FoodCatalog.sqlite")
@@ -76,7 +77,7 @@ def rule_inputs():
 
 
 def catalog_sr_rows():
-    con = sqlite3.connect(f"file:{CATALOG}?mode=ro", uri=True)
+    con = open_catalog(CATALOG)
     rows = {}
     for text, category, size in con.execute("select id, category, serving_size from food where data_type = 'srLegacy'"):
         match = COMPACT_ID.fullmatch(text)

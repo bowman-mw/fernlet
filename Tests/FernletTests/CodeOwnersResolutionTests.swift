@@ -116,12 +116,13 @@ struct CodeOwnersResolutionTests {
         "/Fernlet.xcworkspace/",
         "/.github/workflows/s3-wall.yml",
         "/.github/workflows/power-of-10.yml",
-        // All four privacy manifests — the public App Store claim NoTrackingBoundaryTests pins. The
+        // All five privacy manifests — the public App Store claim NoTrackingBoundaryTests pins. The
         // Messages extension's was missing from CODEOWNERS until 2026-09-23.
         "/App/Fernlet/PrivacyInfo.xcprivacy",
         "/App/FernletWidgets/PrivacyInfo.xcprivacy",
         "/App/FernletShareExtension/PrivacyInfo.xcprivacy",
         "/App/FernletMessagesExtension/PrivacyInfo.xcprivacy",
+        "/App/FernletFoodDownloader/PrivacyInfo.xcprivacy",
     ]
 
     /// The wall files named in Docs/Verifiability.md and Docs/Release-Process.md stay covered, and

@@ -50,7 +50,7 @@ struct TypicalPortionTableTests {
         sqliteBindText(stmt, 1, name)
         var ids: [UUID] = []
         while sqlite3_step(stmt) == SQLITE_ROW {
-            if let text = sqliteColumnText(stmt, 0), let id = UUID(uuidString: text) { ids.append(id) }
+            if let id = sqliteColumnFoodID(stmt, 0) { ids.append(id) }
         }
         return catalog.items(ids: ids)
     }

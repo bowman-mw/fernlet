@@ -19,6 +19,7 @@ import unicodedata
 import uuid
 import zipfile
 
+from compact_catalog import open_catalog
 from xlsx_stream import XLSXError, iter_sheet_rows, workbook_sheets
 
 
@@ -1543,7 +1544,7 @@ def load_shipping_uuid_map(committed_catalog: Path, expected: dict) -> dict[str,
     expected_hash = text(expected.get("shippingCatalogSHA256"))
     if expected_hash and sha256_file(committed_catalog) != expected_hash:
         raise PipelineError("committed catalog hash differs from curated branded compatibility contract")
-    connection = sqlite3.connect(f"file:{committed_catalog}?mode=ro", uri=True)
+    connection = open_catalog(committed_catalog)
     mapping: dict[str, str] = {}
     try:
         rows = connection.execute("SELECT gtin_upc,id FROM food WHERE gtin_upc IS NOT NULL ORDER BY gtin_upc,id")

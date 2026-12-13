@@ -5,14 +5,16 @@ import SQLite3
 ///
 /// An ordinary read-only connection takes a POSIX lock on the file for as long as a query runs. iOS
 /// ends an app that is suspended holding a lock on a file outside its own container (`0xdead10cc`),
-/// and the branded catalog is such a file: an On-Demand Resource lives in the system's asset folder,
-/// not in the app's. Sharing a recipe and switching away while its ingredients were still being
+/// and the branded catalog is such a file: an asset pack lives in the system's own folder, not in
+/// the app's. Sharing a recipe and switching away while its ingredients were still being
 /// looked up killed the app that way (the owner's crash log of 2026-12-03: suspended inside
 /// `sqlite3_step` on the catalog queue). `immutable=1` tells SQLite the file cannot change while it is
 /// open, so it takes no lock and looks for no journal.
 ///
 /// Invariant: every file opened here is one nothing writes to. The bundled databases are signed into
-/// the app, and the On-Demand Resource pack is held by its request for as long as it is attached.
+/// the app, and a published pack database never changes: a new one has a new file name
+/// (`BrandedFoodPack/README.md`). A pack replaced while its file is open goes on being read; a file the
+/// system deletes while open fails its reads (``SQLiteBundledFoodSource/stillAnswers()``).
 /// Never open a database the app writes through this.
 nonisolated enum CatalogDatabaseFile {
     /// A read-only, lock-free connection to the database at `url`, or nil when it cannot be opened.
