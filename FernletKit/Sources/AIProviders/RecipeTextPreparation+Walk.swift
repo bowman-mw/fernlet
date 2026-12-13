@@ -83,12 +83,17 @@ nonisolated extension RecipeTextPreparation {
         }
         let lists = kinds.indices.filter { kinds[$0] == .ingredients }
         guard lists.count >= 2, let last = lists.last else { return [] }
-        let holdsFood = { (range: Range<Int>) -> Bool in range.contains { !lines[$0].isBlank && !lines[$0].isNote && RecipeMethodSteps.isListLine(lines[$0].text, languages: languages) } }
+        let holdsFood = { (range: Range<Int>) -> Bool in range.contains { !lines[$0].isBlank && !lines[$0].isNote && (RecipeMethodSteps.isListLine(lines[$0].text, languages: languages) || listsFoods(lines[$0].text, languages: languages)) } }
         var hollow: Set<Int> = []
         for (position, start) in lists.enumerated() where position + 1 < lists.count && !holdsFood(start..<lists[position + 1]) { hollow.insert(start) }
         // "How to Make It" in the talk above the list.
         for index in kinds.indices where kinds[index] == .steps && index < last && !holdsFood(0..<index) { hollow.insert(index) }
         return hollow
+    }
+
+    /// Whether a line is a whole list with commas ("2 lb chicken, 1/4 cup oil, 1 tbsp oregano"), however long.
+    private static func listsFoods(_ text: String, languages: InputLanguages) -> Bool {
+        RecipeWebImporter.startsWithAmount(text) && PastedRecipeReader.numberedStep(text) == nil && RecipeLineSeveral.amountPieces(text, languages: languages).count >= fewestInline
     }
 
     // MARK: - One line

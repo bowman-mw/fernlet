@@ -86,6 +86,7 @@ nonisolated struct RunOnCaption {
 
     /// The caption's lines.
     func lines() -> [String] {
+        if !text.contains(where: \.isNewline), let told = RecipeToldParagraph.lines(of: text, languages: languages) { return told }
         // A star that is the list's bullet goes first: "* Salt *" is no decorated name.
         var broken = text.components(separatedBy: " * ").count - 1 >= Self.fewestBullets
             ? RecipeLineText.replacing(#"\s\*\s+(?=\S)"#, in: text, with: "\n", caseless: false) : text
@@ -358,7 +359,8 @@ nonisolated struct RunOnCaption {
                 lines.append(contentsOf: listLines(piece, place: place, hasSteps: hasSteps))
             }
         }
-        return (lines + method(steps)).map { trimmed($0) }.filter { !$0.isEmpty }
+        let cut = (lines + method(steps)).map { trimmed($0) }.filter { !$0.isEmpty }
+        return hasSteps ? cut : RecipeToldParagraph.withTakenFoods(cut, languages: languages)
     }
 
     /// A run-on method as its steps: one paragraph of several sentences has lost its breaks, so each is a step.
@@ -574,8 +576,8 @@ nonisolated struct RunOnCaption {
         guard let ended, ended + 1 < index, let last = tokens[..<index].last else { return false }
         let opener = LanguagePack.folded(tokens[ended + 1]).trimmingCharacters(in: .punctuationCharacters)
         let verb = LanguagePack.folded(last).trimmingCharacters(in: .punctuationCharacters)
-        // "uncover 15 more": a step's verb straight before it, and no food's word.
-        let isTold = (RecipeLineKind.opensStep(verb) || RecipeLineKind.instructionVerbs.contains(verb)) && !RecipeLineKind.eitherVerbs.contains(verb)
+        // "uncover 15 more": a step's verb straight before a figure of nothing measured, and no food's word.
+        let isTold = !RecipePostCaption.isMeasured(tokens, at: index, units: units) && (RecipeLineKind.opensStep(verb) || RecipeLineKind.instructionVerbs.contains(verb)) && !RecipeLineKind.eitherVerbs.contains(verb)
         return isTold || RecipeLineKind.opensStep(opener) || Self.sayingWords.contains(RecipePostCaption.bare(last))
     }
 
