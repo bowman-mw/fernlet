@@ -76,6 +76,8 @@ nonisolated enum SubjectiveMeasure: String, CaseIterable, Sendable {
     ]
     /// Words that join a measure to its food.
     static let joiners: Set<String> = ["of", "de"]
+    /// What stands behind "or" in a loose count ("a pinch or two of", "a handful or so of").
+    static let looseCounts: Set<String> = ["two", "three", "so", "more"]
     /// Fruits a squeeze names the juice of ("squeeze of lime").
     static let squeezedFruits: Set<String> = ["lemon", "lime", "orange"]
     /// Most words read at the start of a line (R2).
@@ -115,6 +117,8 @@ nonisolated enum SubjectiveMeasure: String, CaseIterable, Sendable {
         guard index < folded.count, let measure = Self.words[folded[index]] ?? listWords[folded[index]] else { return nil }
         let measureWord = folded[index]
         index += 1
+        // "Pinch or two of chilli flakes": the first of the two counts.
+        if index + 2 < folded.count, folded[index] == "or", looseCounts.contains(folded[index + 1]), joiners.contains(folded[index + 2]) { index += 2 }
         let isJoined = index < folded.count && joiners.contains(folded[index])
         if isJoined { index += 1 }
         let isVerb = verbWords.contains(measureWord) || listWords[measureWord] != nil

@@ -321,7 +321,7 @@ nonisolated enum RecipeLineKind: Equatable {
     /// The word that makes a cooking verb before it a measure ("drizzle of"). A FROZEN matching input.
     static let measureJoiner = "of"
     /// Words a "makes" line opens with, and the hedges that may follow. FROZEN matching inputs.
-    static let makesPattern = #"^(makes|yields?|rinde)\s*:?\s+(about|approximately|approx\.?|around|roughly|unos|unas|aprox\.?)?\s*"#
+    static let makesPattern = #"^(makes|yields?|rinde|cantidad)\s*:?\s+(about|approximately|approx\.?|around|roughly|unos|unas|aprox\.?)?\s*"#
 
     init(_ line: String, languages: InputLanguages) {
         if RecipeLineText.isNote(line) {
@@ -380,6 +380,7 @@ nonisolated enum RecipeLineKind: Equatable {
         if let byEye = SubjectiveMeasure.reading(of: line) {
             return byEye.isCounted
         }
+        if RecipeEyeAmount.isCounted(line) { return true }
         guard RecipeLineAmounts.wordsAsDigits(line, languages: languages) != line || RecipeLineAmounts.withoutHedge(line) != line else { return false }
         return RecipeWebImporter.parseIngredientLine(line, languages: languages)?.unitReading.isMeasured ?? false
     }
@@ -548,7 +549,8 @@ nonisolated struct RecipeBlockOutline: Equatable {
         for index in kinds.indices.prefix(RecipePartsReader.maxTitleScan) {
             switch kinds[index] {
             case .phrase, .heading:
-                guard PastedRecipeReader.wordCount(lines[index]) <= RecipePartsReader.maxTitleWords else { return nil }
+                // "Glug of olive oil" over the list is a food of it.
+                guard PastedRecipeReader.wordCount(lines[index]) <= RecipePartsReader.maxTitleWords, !RecipeEyeAmount.opens(lines[index]) else { return nil }
                 return index
             case .servings, .makes, .note:
                 continue

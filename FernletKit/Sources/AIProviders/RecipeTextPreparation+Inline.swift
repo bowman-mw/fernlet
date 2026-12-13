@@ -17,8 +17,8 @@ nonisolated extension RecipeTextPreparation {
 
     /// The marks a list along a line is bulleted with. FROZEN.
     static let inlineBullet = #"\s*[•·▪‣◦●▢□☑✅✔➡👉🔸🔹▫◾◽✳➤►▶→➜★☆✦❖◆🟢🔴🟠🟡🟣⚪⚫🔘☐✓][\x{FE0F}\x{1F3FB}-\x{1F3FF}]*\s+(?=\S)"#
-    /// A step's number along a line. FROZEN.
-    static let inlineNumber = #"(?:^|(?<=\s))(?:(?i:step|paso)\s+)?(\d{1,2})(?:\s?[.):]|-(?=\s))\s*(?=[\p{L}¿¡\d¼½¾⅓⅔⅛])"#
+    /// A step's number along a line, never an oven's mark ("gas 6. Glaze"). FROZEN.
+    static let inlineNumber = #"(?:^|(?<=\s))(?<!\b(?i:gas|mark)\s)(?:(?i:step|paso)\s+)?(\d{1,2})(?:\s?[.):]|-(?=\s))\s*(?=[\p{L}¿¡\d¼½¾⅓⅔⅛])"#
 
     /// `text` as the steps or items marked along it; itself when none are.
     static func inlineApart(_ text: String) -> [String] {
