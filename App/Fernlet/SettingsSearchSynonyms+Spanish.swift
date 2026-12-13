@@ -81,6 +81,8 @@ extension SettingsSearchSynonyms {
         "Turn AI off": ["desactivar la ia", "apagar la ia", "ia apagada", "sin ia", "modo manual"],
         "Web nutrition lookup": ["búsqueda de nutrición en la web", "internet", "en línea", "web", "buscador",
                                  "alimentos empacados", "cadenas de comida", "código de barras"],
+        "Packaged foods": ["alimentos envasados", "alimentos empacados", "lista de alimentos", "lista completa", "descargar", "quitar",
+                           "espacio", "almacenamiento", "código de barras"],
         "Weather-aware recovery prompts": ["sugerencias de recuperación según el clima", "clima", "tiempo",
                                            "recuperación", "lluvia", "nublado", "ubicación"],
         "Notice body tension": ["notar tensión en el cuerpo", "estrés", "tensión", "tensión corporal",

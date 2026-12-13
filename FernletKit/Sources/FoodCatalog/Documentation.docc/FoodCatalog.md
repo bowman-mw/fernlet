@@ -64,16 +64,16 @@ the same query still answers first, and quick-log, the meal composer, Adjust mea
 recipes. The app keeps picks and corrections in the same device-local memory under one cap, so the
 same wipe and "Forget corrected searches" clear both.
 
-A second, much larger branded catalog (~364k products) is delivered as a purgeable
-On-Demand Resource and attached at runtime as an additional ``BundledFoodSource``
+A second, much larger branded catalog (~364k products) is delivered as an
+asset pack Apple hosts and attached at runtime as an additional ``BundledFoodSource``
 (`FoodCatalog.attachBrandedSource(_:)` / `detachBrandedSource()`, driven by the app's
 `BrandedCatalogResourceLoader`). Every read unions base + branded + user items with
 source priority user > base > branded, and the whole feature degrades gracefully: a
-missing or purged database simply narrows results back to the bundled floor.
+missing database simply narrows results back to the bundled floor.
 
 Every food database is opened by one internal helper, `CatalogDatabaseFile`, read-only and with no lock
 on the file. A locking reader suspended in the middle of a search gets the app killed (`0xdead10cc`)
-when the file is outside the app's own container, and the On-Demand Resource pack is. The invariant
+when the file is outside the app's own container, and the asset pack is. The invariant
 that makes it safe: nothing ever writes to a file opened there.
 
 The SQLite file itself is generated at build/test time, not authored: the repo-only
@@ -81,9 +81,12 @@ source JSON under `FoodDataSource/` is decoded by ``FoodDataCatalog`` (whose
 `USDAFoodItemRecord` workhorse accepts both the compact bundled schema and raw USDA FDC
 envelopes, including branded-label per-serving rescaling and deterministic
 FDC-id-derived UUIDs) and written out by the app-target `FoodCatalogDatabaseBuilder`.
-``FoodCatalogSchema`` is the single source of truth both sides share; the shipped file is
-schema v1, and the read path feature-detects the v2 `gtin_upc` barcode column at open so
-one code path serves both. The private `FDC*` structs in FoodDataCatalog.swift are the
+``FoodCatalogSchema`` is the single source of truth both sides share for the plain layout it
+writes. The two large files, this one and the branded pack, are then rewritten in the compact
+layout (``FoodCatalogLayout``, `Scripts/food-catalog/compact_catalog.py`): ids and barcodes as
+numbers or bytes, and a normalized name only where the name does not give it back. Every
+``FoodItem/id`` and the full-text index are unchanged. One read path serves both layouts, chosen
+from the file's `user_version` at open; a file in a later layout is not opened. The private `FDC*` structs in FoodDataCatalog.swift are the
 raw-envelope decoding helpers, and the free functions ``sqliteBindText(_:_:_:)`` /
 ``sqliteColumnText(_:_:)`` are the C-interop glue shared by generator and reader.
 

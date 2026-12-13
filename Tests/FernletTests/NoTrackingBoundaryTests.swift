@@ -64,7 +64,7 @@ struct NoTrackingBoundaryTests {
 
     // MARK: - Scan roots & floors
 
-    /// Every root holding Swift source in this repo — app, package modules, all three extensions, and
+    /// Every root holding Swift source in this repo — app, package modules, all four extensions, and
     /// both test targets. Test code is included deliberately: an analytics SDK linked "only for tests"
     /// is still a dependency in the project file and still a thing a contributor can promote later.
     /// (ProximityKit's package tests, under `FernletKit/Tests` from plan step A0.8, left with the
@@ -79,7 +79,7 @@ struct NoTrackingBoundaryTests {
         "FernletKit/Sources",
         "App/FernletWidgets",
         "App/FernletShareExtension",
-        "App/FernletMessagesExtension",
+        "App/FernletMessagesExtension", "App/FernletFoodDownloader",
         "Tests/FernletTests",
         "Tests/FernletUITests"
     ]
@@ -92,7 +92,7 @@ struct NoTrackingBoundaryTests {
         "FernletKit/Sources",
         "App/FernletWidgets",
         "App/FernletShareExtension",
-        "App/FernletMessagesExtension"
+        "App/FernletMessagesExtension", "App/FernletFoodDownloader"
     ]
 
     /// Floor for the all-target Swift scan (536 files at the time of writing). Set well below the real
@@ -103,14 +103,14 @@ struct NoTrackingBoundaryTests {
     /// Floor for the shipping-only Swift scan (345 files at the time of writing).
     private static let minimumShippingFilesScanned = 250
 
-    /// The four bundle roots that carry an Info.plist / entitlements / privacy manifest. A subset of
+    /// The five bundle roots that carry an Info.plist / entitlements / privacy manifest. A subset of
     /// ``shippingSwiftRoots`` (the package sources ship no bundle of their own).
     private static let bundleRoots = [
-        "App/Fernlet", "App/FernletWidgets", "App/FernletShareExtension", "App/FernletMessagesExtension"
+        "App/Fernlet", "App/FernletWidgets", "App/FernletShareExtension", "App/FernletMessagesExtension", "App/FernletFoodDownloader"
     ]
 
-    /// Floor for the plist-family scan (12 files at the time of writing: 4 Info.plist, 4
-    /// entitlements, 4 PrivacyInfo.xcprivacy).
+    /// Floor for the plist-family scan (15 files at the time of writing: 5 Info.plist, 5
+    /// entitlements, 5 PrivacyInfo.xcprivacy).
     private static let minimumPlistFamilyFilesScanned = 8
 
     // MARK: - Banned SDKs & symbols
@@ -518,7 +518,8 @@ struct NoTrackingBoundaryTests {
         "App/Fernlet/PrivacyInfo.xcprivacy",
         "App/FernletShareExtension/PrivacyInfo.xcprivacy",
         "App/FernletWidgets/PrivacyInfo.xcprivacy",
-        "App/FernletMessagesExtension/PrivacyInfo.xcprivacy"
+        "App/FernletMessagesExtension/PrivacyInfo.xcprivacy",
+        "App/FernletFoodDownloader/PrivacyInfo.xcprivacy"
     ]
 
     /// Declared-purpose values that mean "this data feeds advertising or developer-side measurement".

@@ -53,12 +53,12 @@ struct TestHookBoundaryTests {
 
     // MARK: - Scope and floors
 
-    /// The five shipping roots — same set as the Power-of-10 scanner's `SHIPPING_ROOTS`, which
+    /// The six shipping roots — same set as the Power-of-10 scanner's `SHIPPING_ROOTS`, which
     /// `PowerOfTenBoundaryTests.everyShippingCodeWallScansEveryShippingRoot()` now enforces (the
     /// Messages extension was missing here until 2026-09-23).
     static let shippingRoots = [
         "FernletKit/Sources", "App/Fernlet", "App/FernletWidgets", "App/FernletShareExtension",
-        "App/FernletMessagesExtension"
+        "App/FernletMessagesExtension", "App/FernletFoodDownloader"
     ]
 
     /// Floor for the shipping scan (367 files when it was written, 552 since plan step A1.1.15 left
@@ -133,7 +133,7 @@ struct TestHookBoundaryTests {
 
     static let sharedScan: TreeScan = scan(repoRoot: RepoRoot.url)
 
-    /// Scans the five shipping roots. ProximityKit's reads are its own package suite's,
+    /// Scans the six shipping roots. ProximityKit's reads are its own package suite's,
     /// `ProximitySourceWallTests`, which holds them to the same rule. Never throws or traps: unreadable
     /// files are listed for the enforcement tests to fail on.
     static func scan(repoRoot: URL) -> TreeScan {

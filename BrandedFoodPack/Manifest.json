@@ -1,0 +1,6 @@
+{
+  "assetPackID": "branded-foods",
+  "downloadPolicy": { "onDemand": {} },
+  "fileSelectors": [ { "file": "Foods/BrandedFoods-v1.sqlite" } ],
+  "platforms": [ "iOS" ]
+}
