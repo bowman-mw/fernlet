@@ -46,6 +46,48 @@ import Testing
         #expect(pantry.row(food.id)?.shown.lastVerified == nil)
     }
 
+    /// What was searched for leaves in no link either: a shop puts it in the address of the product. What names the item stays,
+    /// when it looks like a number or a code; her own link keeps all of it, and is no change made anywhere.
+    @Test func searchWordsLeaveInNoLink() async throws {
+        let pantry = try await SimPantry.make()
+        let link = "https://rae:secret@shop.example/Oat-Bar/dp/B000?crid=2X&Keywords=low+sodium+diabetic+oat+bar&qid=1799000123&productID=77-a&v=oat%20bar#diabetic"
+        var food = PantryFixtures.scanned("Oat bar", sourceURL: link)
+        food.tags = ["web-import"]
+        await pantry.make("rae", food)
+        await pantry.refresh()
+        let row = try #require(await pantry.house.phone("mike").session.replica.visibleRows(of: .product).first)
+        let text = String(decoding: row.row.body, as: UTF8.self)
+        for word in ["diabetic", "sodium+", "1799000123", "secret", "crid", "oat%20bar"] { #expect(!text.contains(word), "\(word)") }
+        let clean = "https://shop.example/Oat-Bar/dp/B000?productID=77-a"
+        #expect(pantry.row(food.id)?.shown.sourceURL?.absoluteString == clean)
+        pantry.sync("rae", to: "pad")
+        for _ in 0 ..< 3 {
+            await pantry.advance(86_400 * 2)
+            await pantry.refresh()
+        }
+        #expect(pantry.desk("rae").questions.isEmpty && pantry.desk("pad").questions.isEmpty, "nobody is asked about it")
+        #expect(pantry.desk("rae").index.ownAsShown.isEmpty)
+        // Changed on the iPad, what she sees on the phone still opens the page she saved.
+        await pantry.save("pad", food.id) { $0.macros.protein = 9 }
+        await pantry.refresh()
+        pantry.takeWords("rae")
+        #expect(pantry.book("rae").food(food.id)?.macros.protein == 9 && pantry.book("rae").food(food.id)?.sourceURL?.absoluteString == link)
+        // A link a changed app sends is cleaned as it is read.
+        let read = try #require(theirs(try json(["sourceURL": link]))?.food)
+        #expect(read.sourceURL?.absoluteString == clean)
+    }
+
+    @Test(arguments: [
+        ("https://shop.example/a", "https://shop.example/a"), ("https://shop.example/a?", "https://shop.example/a"),
+        ("https://shop.example/?ID=5&q=oats&sku=A_1-2", "https://shop.example/?ID=5&sku=A_1-2"), ("https://shop.example/?p=12&p=low-sodium", "https://shop.example/?p=12"),
+        ("https://shop.example/?id=low+sodium&item=\(String(repeating: "x", count: 41))&variant=", "https://shop.example/"),
+        ("https://shop.example/?utm_source=x&page=2#top", "https://shop.example/"), ("not a link", "not a link"), ("https://[bad?q=oats", "https://[bad")
+    ]) func aHouseholdLinkSaysWhichItemAndNoMore(_ link: String, _ clean: String) {
+        #expect(HouseholdLinkCleaning.cleaned(link) == clean)
+        #expect(HouseholdLinkCleaning.cleaned(clean) == clean, "cleaned twice is cleaned once")
+        #expect(SharedLinkCleaning.cleaned("https://shop.example/?q=oats&igsh=1") == "https://shop.example/?q=oats", "the rest of the app keeps its links as before")
+    }
+
     // MARK: - Somebody else's
 
     @Test func wildNumbersAndLengthsAreBounded() throws {
@@ -93,8 +135,10 @@ import Testing
     /// Marks that mean something on the person's own devices are never taken from anybody else: a food of Rae's can't answer for
     /// what Mike once searched for, or keep his own from scanning.
     @Test func somebodyElsesPrivateMarksAreLeftOut() throws {
-        let food = try #require(theirs(try json(["tags": ["web-query:banana", "household-copy:\(UUID().uuidString)", "web-import"]]))?.food)
-        #expect(food.tags == ["web-import"])
+        for hidden in ["", "\u{200B}", " ", "\u{0007}\u{2060}"] {
+            let food = try #require(theirs(try json(["tags": [hidden + "web-query:banana", hidden + "household-copy:\(UUID().uuidString)", "web-import", "\u{200B}"]]))?.food)
+            #expect(food.tags == ["web-import"] && !food.isHouseholdCopy, "behind \(hidden.unicodeScalars.map(\.value))")
+        }
     }
 
     @Test func aWildDateOrLinkIsNone() throws {

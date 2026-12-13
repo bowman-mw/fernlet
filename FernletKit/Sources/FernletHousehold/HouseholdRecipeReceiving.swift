@@ -21,13 +21,14 @@ nonisolated enum HouseholdRecipeSending {
     }
 
     /// A food as it leaves this device, in a recipe or by itself: without what was searched for, the mark of a copy only this
-    /// person's own devices read, and when its label was last looked at.
+    /// person's own devices read, and when its label was last looked at. Its link says which page it came from and no more
+    /// (``HouseholdLinkCleaning``): a shop's link can hold the words searched for.
     static func outgoing(_ food: FoodItem) -> FoodItem {
         var food = food.withoutHouseholdCopyMark()
         food.tags.removeAll(where: isPrivate)
         // To the second, when the person stood with it in their hand.
         food.lastVerified = nil
-        food.sourceURL = food.sourceURL.map { SharedLinkCleaning.cleaned($0) }
+        food.sourceURL = food.sourceURL.map { HouseholdLinkCleaning.cleaned($0) }
         return food
     }
 
@@ -46,9 +47,20 @@ nonisolated enum HouseholdRecipeSending {
         recipe.updatedAt = Date(timeIntervalSince1970: max(0, at.timeIntervalSince1970.rounded(.down)))
         recipe.webImport?.imageURLString = nil
         recipe.webImport?.webImageSuppressed = nil
-        // Who shared the link with them is not the household's.
-        if let link = recipe.webImport?.sourceURLString { recipe.webImport?.sourceURLString = SharedLinkCleaning.cleaned(link) }
+        // Who shared the link with them, and what was searched for, is not the household's.
+        if let link = recipe.webImport?.sourceURLString { recipe.webImport?.sourceURLString = HouseholdLinkCleaning.cleaned(link) }
         return recipe
+    }
+}
+
+nonisolated extension FoodItem {
+    /// The link this food of the person's own goes on with once the household's `theirs` is taken into it: as they saved it
+    /// where it is the same page, since theirs came without what may not travel.
+    func ownLink(whereSameAs theirs: FoodItem) -> URL? { isFromSamePage(as: theirs) ? sourceURL : theirs.sourceURL }
+
+    /// Whether the two came from one page, as far as a household is told of it; or neither from any.
+    func isFromSamePage(as other: FoodItem) -> Bool {
+        sourceURL.map(HouseholdLinkCleaning.cleaned) == other.sourceURL.map(HouseholdLinkCleaning.cleaned)
     }
 }
 
@@ -127,9 +139,15 @@ nonisolated enum HouseholdRecipeReceiving {
             sourceURL: food.sourceURL.flatMap { webLink($0.absoluteString) }.flatMap { URL(string: $0) },
             servingDescription: food.servingDescription.map { line($0, SharedRecipeLimits.maxNameCharacters) },
             verificationPolicyDays: food.verificationPolicyDays, lastVerified: food.lastVerified,
-            tags: food.tags.prefix(maxTags).filter { !HouseholdRecipeSending.isPrivate($0) }.map { line($0, SharedRecipeLimits.maxNameCharacters) },
+            tags: tags(food.tags),
             portions: food.portions.prefix(maxPortions).compactMap(checked), barcode: FoodBarcode.normalized(food.barcode),
             preciseMacros: food.preciseMacros)
+    }
+
+    /// Somebody else's marks. Cleaned first, and told apart after that: one with an invisible character in front would pass for
+    /// another and then be the private one it hid.
+    private static func tags(_ tags: [String]) -> [String] {
+        tags.prefix(maxTags).map { line($0, SharedRecipeLimits.maxNameCharacters) }.filter { !$0.isEmpty && !HouseholdRecipeSending.isPrivate($0) }
     }
 
     /// The most marks and portions one food is read with.
@@ -155,11 +173,11 @@ nonisolated enum HouseholdRecipeReceiving {
         ItemNameModeration.sanitizedName(text, maxLength: limit)
     }
 
-    /// An ordinary web address, or `nil`.
+    /// An ordinary web address with no more in it than goes out of this device, or `nil`.
     private static func webLink(_ text: String) -> String? {
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty, trimmed.count <= SharedRecipeLimits.maxSourceURLCharacters, let url = URL(string: trimmed),
               let scheme = url.scheme?.lowercased(), scheme == "https" || scheme == "http", url.host() != nil else { return nil }
-        return trimmed
+        return HouseholdLinkCleaning.cleaned(trimmed)
     }
 }

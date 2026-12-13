@@ -114,7 +114,7 @@ nonisolated enum HouseholdFoodComparison {
         return FoodItem(
             id: mine.id, name: pick(.name).name, brandSource: pick(.brand).brandSource, servingSize: pick(.serving).servingSize,
             servingUnit: pick(.serving).servingUnit, macros: macros, micronutrients: pick(.nutrients).micronutrients, category: mine.category,
-            source: mine.source, dataType: mine.dataType, sourceURL: mine.sourceURL == kept.sourceURL ? now.sourceURL : mine.sourceURL,
+            source: mine.source, dataType: mine.dataType, sourceURL: mine.isFromSamePage(as: kept) ? mine.ownLink(whereSameAs: now) : mine.sourceURL,
             servingDescription: pick(.serving).servingDescription, verificationPolicyDays: mine.verificationPolicyDays,
             lastVerified: mine.lastVerified, tags: mine.tags, portions: pick(.portions).portions, barcode: pick(.barcode).barcode,
             preciseMacros: precise)

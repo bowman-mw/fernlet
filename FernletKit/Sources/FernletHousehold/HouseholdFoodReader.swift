@@ -151,3 +151,4 @@ nonisolated struct HouseholdFoodReader {
         return out
     }
 }
+        out.sourceURL = mine.ownLink(whereSameAs: theirs)

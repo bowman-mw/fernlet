@@ -273,7 +273,7 @@ extension HouseholdRecipeParts {
     private static func page(_ page: RecipeWebImport?) -> HouseholdPartDigest {
         guard let page else { return .plain(Data()) }
         var loose = HouseholdByteWriter()
-        loose.appendData(folded(SharedLinkCleaning.cleaned(page.sourceURLString)))
+        loose.appendData(folded(HouseholdLinkCleaning.cleaned(page.sourceURLString)))
         for line in page.ingredientLines { loose.appendData(folded(line)) }
         loose.appendData(grams(page.macros))
         loose.appendData(json(page.micronutrients))
@@ -292,7 +292,7 @@ extension HouseholdRecipeParts {
         loose.appendData(grams(food.macros))
         loose.appendData(json(food.micronutrients))
         loose.appendData(folded(food.brandSource ?? ""))
-        loose.appendData(folded(food.sourceURL.map { SharedLinkCleaning.cleaned($0).absoluteString } ?? ""))
+        loose.appendData(folded(food.sourceURL.map { HouseholdLinkCleaning.cleaned($0).absoluteString } ?? ""))
         var whole = loose
         whole.appendData(number(Double(food.macros.alcohol)))
         whole.appendData(json(food.preciseMacros))
