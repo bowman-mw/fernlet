@@ -1256,6 +1256,7 @@ struct SettingsSheet: View {
     private var aiDataSourcesTab: some View {
         VStack(alignment: .leading, spacing: 14) {
             aiSection
+            SettingsPackagedFoodsSection(store: store, pendingDestructiveAction: $pendingDestructiveAction)
             bodySignalsSection
             memoryAndSignalsLinks
         }

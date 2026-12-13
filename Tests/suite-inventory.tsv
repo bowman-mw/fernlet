@@ -30,7 +30,7 @@ BackupExclusionLaunchGateTests	Tests/FernletTests/BackupExclusionLaunchGateTests
 BarcodeScanTests	Tests/FernletTests/BarcodeScanTests.swift	-
 BarcodeServingStepTests	Tests/FernletTests/BarcodeServingStepTests.swift	-
 BodyMeasurementEntryTests	Tests/FernletTests/LocaleCorrectnessTests.swift	-
-BrandedODRCatalogTests	Tests/FernletTests/BrandedODRCatalogTests.swift	-
+BrandedFoodPackTests	Tests/FernletTests/BrandedFoodPackTests.swift	-
 BundledRowCorrectionTests	Tests/FernletTests/BundledRowCorrectionTests.swift	food-search
 CIGateSelectorBoundaryTests	Tests/FernletTests/CIGateSelectorBoundaryTests.swift	mesh-batteries,s3-grep
 CaptureOcclusionGatingTests	Tests/FernletTests/CaptureProtectionTests.swift	-

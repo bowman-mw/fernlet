@@ -2,9 +2,9 @@
 """Scan Swift sources for type declarations lacking an adjacent /// doc comment.
 
 Usage: Scripts/doc-coverage-scan.py [<root> ...]
-With no arguments, scans the five shipping roots: FernletKit/Sources, App/Fernlet,
-App/FernletWidgets, App/FernletShareExtension, App/FernletMessagesExtension (relative
-to the repo root, which is resolved from this script's location).
+With no arguments, scans the six shipping roots: FernletKit/Sources, App/Fernlet,
+App/FernletWidgets, App/FernletShareExtension, App/FernletMessagesExtension,
+App/FernletFoodDownloader (relative to the repo root, which is resolved from this script's location).
 
 Prints one line per undocumented declaration (path:line:TypeName: decl) and a
 TOTAL to stderr; exits 1 if any are found. The enforced baseline is zero — every
@@ -90,7 +90,7 @@ def main():
         roots = [
             os.path.join(repo, d)
             for d in ("FernletKit/Sources", "App/Fernlet", "App/FernletWidgets",
-                      "App/FernletShareExtension", "App/FernletMessagesExtension")
+                      "App/FernletShareExtension", "App/FernletMessagesExtension", "App/FernletFoodDownloader")
         ]
     total = 0
     for root in roots:

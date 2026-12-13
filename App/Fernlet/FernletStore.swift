@@ -667,9 +667,10 @@ final class FernletStore {
     /// Read-only SQLite-backed bundled food store + user-item snapshot. Replaces the old in-memory
     /// `bundledFoodItems` array; see FoodCatalog.swift. Forwarded to DiaryStore (it owns it).
     var foodCatalog: FoodCatalog { diary.foodCatalog }
-    /// Loads the full branded catalog (On-Demand Resource) and attaches it to `foodCatalog` at launch;
-    /// held so its ODR access isn't reclaimed for the app session. See BrandedCatalogResourceLoader.
-    @ObservationIgnored private let brandedCatalogLoader = BrandedCatalogResourceLoader()
+    /// Loads the full branded catalog (an asset pack Apple hosts) and attaches it to `foodCatalog` at launch;
+    /// held for the app session. See BrandedCatalogResourceLoader.
+    /// Settings' "Packaged foods" box reads its state and drives its buttons.
+    @ObservationIgnored let brandedCatalogLoader = BrandedCatalogResourceLoader()
     @ObservationIgnored private var isReloadingFromRepository = false
     /// A change came in while a reload was running: that reload takes another round.
     @ObservationIgnored private var reloadAskedForAgain = false
@@ -8697,6 +8698,9 @@ final class FernletStore {
         // (`@AppStorage` in `WardrobeView`). A trace of how the closet was used; a wiped install opens it as new.
         webImageAttemptDefaults.removeObject(forKey: "fernlet.closet.sort")
         webImageAttemptDefaults.removeObject(forKey: "fernlet.closet.folded")
+        // "Remove from this iPhone" on the full packaged-food list (2026-12-12): a choice, cleared so a wiped
+        // install gets the list at its next launch as a new one does.
+        brandedCatalogLoader.forgetRemoval()
     }
 
     /// The guided-workout leg of ``resetAll()``, split out of it for the 60-line rule (R4) when
@@ -9035,9 +9039,9 @@ final class FernletStore {
         // Catches the async-load path (whose private init reconciled against a possibly-cold cache) and
         // any day that became active since launch. Idempotent, so a second pass is cheap and safe.
         reconcileCoinLedger()
-        // Best-effort: bring up the full branded food catalog (On-Demand Resource) and attach it to the
-        // live catalog for barcode + search. Non-blocking and failure-tolerant — the base catalog serves
-        // until (and if) this attaches; a missing/purged asset just leaves us on base coverage.
+        // Best-effort: bring up the full branded food catalog (an asset pack Apple hosts) and attach it to
+        // the live catalog for barcode + search. Non-blocking and failure-tolerant — the base catalog serves
+        // until (and if) this attaches; a missing pack just leaves us on base coverage.
         let catalog = foodCatalog
         Task { [brandedCatalogLoader] in await brandedCatalogLoader.loadBrandedCatalog(into: catalog) }
         migrateAndBindOwnPhotoKey()

@@ -1215,7 +1215,7 @@ struct FoodSearchCorpusTests {
         ("SELECT COUNT(*) FROM food WHERE portions IS NOT NULL AND portions NOT IN ('', '[]')", 7_985),
         ("SELECT COUNT(DISTINCT brand_source) FROM food WHERE data_type = 'branded' AND brand_source IS NOT NULL AND brand_source <> ''", 14_392),
         ("SELECT COUNT(DISTINCT category) FROM food", 331),
-        ("PRAGMA user_version", 2)
+        ("PRAGMA user_version", 3)
     ]
 
     /// Pins the shipped catalog's composition, and ties the repo file to the bundled resource so a

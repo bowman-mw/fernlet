@@ -36,11 +36,11 @@ import csv
 import io
 import json
 import os
-import sqlite3
 import sys
 import zipfile
 
 import generic_layers as layers
+from compact_catalog import open_catalog
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 RESOURCES = os.path.join(ROOT, "FernletKit", "Sources", "FoodCatalog", "Resources")
@@ -97,7 +97,7 @@ def read_fdc(path):
 
 
 def shipped_rows(resource):
-    con = sqlite3.connect(f"file:{os.path.join(RESOURCES, resource)}?mode=ro", uri=True)
+    con = open_catalog(os.path.join(RESOURCES, resource))
     return {row[0]: row[1:] for row in con.execute("select id, name, serving_size, serving_unit, data_type from food")}
 
 
@@ -234,7 +234,7 @@ def build(fdc_path, cnf_path):
     supplement_ids = [r["fdcId"] for r in json.load(open(os.path.join(RESOURCES, "FoodCatalogSupplement.json")))]
     shipped_ids = set(base) | set(survey) | set(cnf_layer) | {layers.FDC_ID_PREFIX + "%012d" % i for i in supplement_ids}
 
-    base_con = sqlite3.connect(f"file:{os.path.join(RESOURCES, 'FoodCatalog.sqlite')}?mode=ro", uri=True)
+    base_con = open_catalog(os.path.join(RESOURCES, 'FoodCatalog.sqlite'))
     sr_tags = layers.sr_tags_by_group(base_con)
     table = alcohol_table(fdc, cnf_values, base, supplement_ids, survey, cnf_layer)
     restored = restored_fdc(fdc, sr_groups, wweia, shipped_ids, sr_tags,

@@ -40,11 +40,10 @@ public nonisolated func sqliteColumnText(_ stmt: OpaquePointer?, _ index: Int32)
 /// SELECT column list must both agree with these names; ``selectColumns``, the reader's `hydrate`,
 /// and the generator's insert routine change in lockstep.
 public nonisolated enum FoodCatalogSchema {
-    /// v2 adds the nullable `gtin_upc` barcode column (+ index). The SHIPPED FoodCatalog.sqlite is
-    /// still v1 content (the compact source JSON carries no UPC data yet), so the read path
-    /// feature-detects the column at open (`SQLiteBundledFoodSource.hasBarcodeColumn`) and must keep
-    /// tolerating v1 files. Regenerating the bundled database from raw USDA branded data is a
-    /// separate decision — do not assume bundled barcode coverage.
+    /// The plain layout the generators write: v2 added the nullable `gtin_upc` barcode column (+ index),
+    /// which the read path feature-detects at open (`SQLiteBundledFoodSource.hasBarcodeColumn`), so a v1
+    /// file still reads. The shipped base catalog and the branded one are then rewritten as v3, the
+    /// compact layout (``FoodCatalogLayout``).
     public static let userVersion: Int32 = 2
     public static let resourceName = "FoodCatalog"
     public static let resourceExtension = "sqlite"
@@ -113,7 +112,7 @@ public nonisolated enum FoodCatalogSchema {
 /// The read-only bundled food set (the ~13k USDA/curated foods) behind ``FoodCatalog``.
 ///
 /// Backed by ``SQLiteBundledFoodSource`` in production (both the base catalog and the attachable
-/// branded/ODR catalog) and by ``InMemoryBundledFoodSource`` in tests. Conformers return candidate
+/// branded catalog) and by ``InMemoryBundledFoodSource`` in tests. Conformers return candidate
 /// rows for a query plus point lookups; ranking is left to `FoodItemSearch` via ``FoodCatalog``.
 /// Conformers must be `Sendable` and safe to query from any actor — ``FoodCatalog`` calls them off
 /// the main actor on the AI meal-resolution path.
@@ -220,12 +219,12 @@ public extension BundledFoodSource {
 ///
 /// The production ``BundledFoodSource``. One instance serves the base catalog (the `Bundle.module`
 /// resource); a second, tuned via `skipPriorityOrder`/`candidateCap`, serves the attachable branded
-/// On-Demand-Resource catalog. Candidate retrieval runs an FTS5 prefix-AND match that mirrors
+/// catalog. Candidate retrieval runs an FTS5 prefix-AND match that mirrors
 /// `FoodItemSearch`'s hard gate, de-biased by a data-type priority `ORDER BY` so the fetch cap never
 /// silently drops the top-priority rows; hydration decodes the JSON-blob columns
-/// (micronutrients/tags/portions) back into `FoodItem`s. The v2 `gtin_upc` barcode column is
-/// feature-detected once at open, so the same read path serves both the shipped v1 file and a
-/// future v2 regeneration. All access is serialized on a private queue so the single connection is
+/// (micronutrients/tags/portions) back into `FoodItem`s. The file's layout (``FoodCatalogLayout``) and
+/// the v2 `gtin_upc` barcode column are read once at open, so the same read path serves the compact
+/// files the app ships and the plain ones the generators write. All access is serialized on a private queue so the single connection is
 /// safe to share across actors (`@unchecked Sendable`); open failures return nil from init, and any
 /// query failure degrades to an empty result rather than throwing.
 public nonisolated final class SQLiteBundledFoodSource: BundledFoodSource, @unchecked Sendable {
@@ -233,11 +232,13 @@ public nonisolated final class SQLiteBundledFoodSource: BundledFoodSource, @unch
     private let queue = DispatchQueue(label: "com.fernlet.foodcatalog.sqlite")
     public let count: Int
     /// Whether the opened file carries the v2 `gtin_upc` column. Feature-detected once at open
-    /// (PRAGMA table_info) so the same read path serves both the shipped v1 database and a future
-    /// v2 regeneration — v1 statements never reference the missing column.
+    /// (PRAGMA table_info) so the same read path serves a v1 file — its statements never reference the
+    /// missing column.
     let hasBarcodeColumn: Bool
+    /// How the opened file stores ids, barcodes and normalized names.
+    private let layout: FoodCatalogLayout
     /// When true, `candidates(forQuery:)` omits the data-type priority `ORDER BY`. Set for the
-    /// attachable branded/ODR database, which is 100% one `data_type` — the sort would be a wasted
+    /// attachable branded database, which is 100% one `data_type` — the sort would be a wasted
     /// O(matchset) pass over an identical key. The base catalog keeps it (see `candidates`).
     private let skipPriorityOrder: Bool
     /// Row cap applied to `candidates(forQuery:)`. Defaults to `candidateFetchLimit` (the base
@@ -262,14 +263,15 @@ public nonisolated final class SQLiteBundledFoodSource: BundledFoodSource, @unch
         self.init(url: url, skipPriorityOrder: skipPriorityOrder, candidateCap: candidateCap)
     }
 
-    /// Opens the database file at `url` read-only; returns nil when it cannot be opened.
+    /// Opens the database file at `url` read-only; returns nil when it cannot be opened, or when a later
+    /// build wrote it in a layout this one does not know (``FoodCatalogLayout``).
     ///
     /// The connection holds no lock on the file (``CatalogDatabaseFile``), so a query still running
     /// when the app is suspended never gets the app killed.
     ///
     /// - Parameters:
     ///   - url: The SQLite catalog file to open read-only.
-    ///   - skipPriorityOrder: Pass true for a single-`data_type` file (the branded/ODR catalog) to
+    ///   - skipPriorityOrder: Pass true for a single-`data_type` file (the branded catalog) to
     ///     skip the wasted priority sort in `candidates(forQuery:)`.
     ///   - candidateCap: Row cap for `candidates(forQuery:)`; defaults to the base catalog's tuned
     ///     `FoodCatalogSchema.candidateFetchLimit`.
@@ -282,7 +284,12 @@ public nonisolated final class SQLiteBundledFoodSource: BundledFoodSource, @unch
         // opposite of what the parameter means.
         guard candidateCap > 0 else { return nil }
         guard let handle = CatalogDatabaseFile.open(url) else { return nil }
+        guard let layout = FoodCatalogLayout(userVersion: Self.userVersion(handle)) else {
+            sqlite3_close(handle)
+            return nil
+        }
         self.db = handle
+        self.layout = layout
         self.count = Self.scalarCount(handle)
         self.hasBarcodeColumn = Self.columnExists(handle, table: "food", column: "gtin_upc")
         self.skipPriorityOrder = skipPriorityOrder
@@ -311,7 +318,7 @@ public nonisolated final class SQLiteBundledFoodSource: BundledFoodSource, @unch
     ///   wanted 182.
     ///
     ///   Over-fetching is normally harmless because the scorer trims — but not against a CAP. The
-    ///   branded On-Demand-Resource source attaches ~364k rows with `candidateCap = 600` and
+    ///   branded pack attaches ~364k rows with `candidateCap = 600` and
     ///   `skipPriorityOrder: true`, which means no `ORDER BY` at all and truncation in rowid order:
     ///   an 8,982-row fetch capped at 600 keeps whichever rows happen to have low `food_id`, and the
     ///   rows carrying BOTH typed words survive only by accident, while the 182-row AND set would
@@ -345,7 +352,7 @@ public nonisolated final class SQLiteBundledFoodSource: BundledFoodSource, @unch
         // *generic* prefixes (brand queries match too few rows to overflow), so the non-brand ordering
         // is the correct de-bias; the scorer still applies the final, brand-aware ranking.
         //
-        // `skipPriorityOrder` OMITS that ORDER BY: the branded/ODR database is 100% one `data_type`,
+        // `skipPriorityOrder` OMITS that ORDER BY: the branded database is 100% one `data_type`,
         // so the CASE key is identical for every matched row and the sort is a wasted O(matchset)
         // pass — dropping it takes a broad-prefix branded query from ~29ms to ~5ms. The scorer still
         // applies the final, brand-aware ranking over the hydrated candidates.
@@ -451,7 +458,7 @@ public nonisolated final class SQLiteBundledFoodSource: BundledFoodSource, @unch
             defer { sqlite3_finalize(stmt) }
             var names: [FoodReferenceName] = []
             while names.count < limit, sqlite3_step(stmt) == SQLITE_ROW {
-                guard let id = sqliteColumnText(stmt, 0).flatMap(UUID.init(uuidString:)), let name = sqliteColumnText(stmt, 1) else { continue }
+                guard let id = sqliteColumnFoodID(stmt, 0), let name = sqliteColumnText(stmt, 1) else { continue }
                 let category = sqliteColumnText(stmt, 2) ?? ""
                 let dataType = sqliteColumnText(stmt, 4).flatMap(FoodDataType.init(rawValue:)) ?? .srLegacy
                 guard !BundledRowCorrection.isMisfiledBrandedProduct(id: id, category: category, dataType: dataType) else { continue }
@@ -515,6 +522,7 @@ public nonisolated final class SQLiteBundledFoodSource: BundledFoodSource, @unch
     /// SQLite's own order, not the caller's `ids` order.
     public func items(ids: [UUID]) -> [FoodItem] {
         guard !ids.isEmpty else { return [] }
+        if layout == .compact { return compactItems(ids: ids) }
         var results: [FoodItem] = []
         var remaining = ids.flatMap(Self.storedSpellings(of:))[...]
         while !remaining.isEmpty {
@@ -531,17 +539,66 @@ public nonisolated final class SQLiteBundledFoodSource: BundledFoodSource, @unch
         return results
     }
 
+    /// The compact layout's id lookup: the ids are written into the statement as they are stored.
+    private func compactItems(ids: [UUID]) -> [FoodItem] {
+        var results: [FoodItem] = []
+        var remaining = ids[...]
+        while !remaining.isEmpty {
+            let chunk = remaining.prefix(Self.maxIDsPerQuery)
+            remaining = remaining.dropFirst(chunk.count)
+            let listed = chunk.map(CompactCatalogRow.sqlLiteral(of:)).joined(separator: ", ")
+            results += fetchRows("SELECT \(selectColumns) FROM food WHERE id IN (\(listed));") { _ in }
+        }
+        return results
+    }
+
+    /// The compact layout's exact-name lookup. No index holds the normalized names, but the full-text
+    /// index holds their words: a name that opens with exactly these words, in order, is a candidate,
+    /// and the row's own name then decides. Same answer as the plain layout's query: the first by name,
+    /// in SQLite's byte order, and by row among equal names.
+    private func compactExactMatch(_ normalizedName: String) -> FoodItem? {
+        guard !normalizedName.isEmpty, !normalizedName.contains("\"") else { return nil }
+        let found: Int64? = queue.sync {
+            guard let db else { return nil }
+            var stmt: OpaquePointer?
+            let sql = """
+            SELECT food_id, name, normalized_name FROM food \
+            WHERE food_id IN (SELECT rowid FROM food_fts WHERE food_fts MATCH ?);
+            """
+            guard sqlite3_prepare_v2(db, sql, -1, &stmt, nil) == SQLITE_OK else { return nil }
+            defer { sqlite3_finalize(stmt) }
+            sqliteBindText(stmt, 1, "name : ^ \"\(normalizedName)\"")
+            var first: (row: Int64, name: String)?
+            while sqlite3_step(stmt) == SQLITE_ROW {
+                guard let name = sqliteColumnText(stmt, 1) else { continue }
+                let matches = sqliteColumnText(stmt, 2).map { $0 == normalizedName }
+                    ?? CompactCatalogRow.plainlyNormalizes(name, to: normalizedName)
+                guard matches else { continue }
+                if let first, !name.utf8.lexicographicallyPrecedes(first.name.utf8) { continue }
+                first = (sqlite3_column_int64(stmt, 0), name)
+            }
+            return first?.row
+        }
+        guard let found else { return nil }
+        return fetchRows("SELECT \(selectColumns) FROM food WHERE food_id = \(found);") { _ in }.first
+    }
+
     /// The alphabetically first row whose `normalized_name` equals `normalizedName` (deterministic
     /// tie-break), or nil.
     public func exactMatch(normalizedName: String) -> FoodItem? {
+        if layout == .compact { return compactExactMatch(normalizedName) }
         let sql = "SELECT \(selectColumns) FROM food WHERE normalized_name = ? ORDER BY name LIMIT 1;"
         return fetchRows(sql) { stmt in sqliteBindText(stmt, 1, normalizedName) }.first
     }
 
     /// Point lookup by normalized GTIN; always nil on a v1 file, which has no `gtin_upc` column.
     public func item(barcode: String) -> FoodItem? {
-        // v1 files (the shipped database) have no gtin_upc column — never reference it there.
+        // v1 files have no gtin_upc column — never reference it there.
         guard hasBarcodeColumn else { return nil }
+        if layout == .compact {
+            guard let number = CompactCatalogRow.number(ofBarcode: barcode) else { return nil }
+            return fetchRows("SELECT \(selectColumns) FROM food WHERE gtin_upc = \(number) ORDER BY name LIMIT 1;") { _ in }.first
+        }
         let sql = "SELECT \(selectColumns) FROM food WHERE gtin_upc = ? ORDER BY name LIMIT 1;"
         return fetchRows(sql) { stmt in sqliteBindText(stmt, 1, barcode) }.first
     }
@@ -588,6 +645,29 @@ public nonisolated final class SQLiteBundledFoodSource: BundledFoodSource, @unch
         return sqlite3_step(stmt) == SQLITE_ROW ? Int(sqlite3_column_int64(stmt, 0)) : 0
     }
 
+    /// Whether the file can still be read: one row picked at random, so it is seldom one SQLite holds in
+    /// memory. A downloaded file the system deletes while it is open fails every later read, and a failed
+    /// read is an empty answer (measured 2026-12-13), so without asking it looks like "no such food".
+    /// The generators number `food_id` from 1 without gaps.
+    public func stillAnswers() -> Bool {
+        queue.sync {
+            guard let db, count > 0 else { return false }
+            var stmt: OpaquePointer?
+            let sql = "SELECT name FROM food WHERE food_id = \(Int.random(in: 1...count));"
+            guard sqlite3_prepare_v2(db, sql, -1, &stmt, nil) == SQLITE_OK else { return false }
+            defer { sqlite3_finalize(stmt) }
+            return sqlite3_step(stmt) == SQLITE_ROW
+        }
+    }
+
+    /// The file's `PRAGMA user_version`; 0 when it cannot be read (the row count is 0 then too).
+    private static func userVersion(_ db: OpaquePointer?) -> Int32 {
+        var stmt: OpaquePointer?
+        guard sqlite3_prepare_v2(db, "PRAGMA user_version;", -1, &stmt, nil) == SQLITE_OK else { return 0 }
+        defer { sqlite3_finalize(stmt) }
+        return sqlite3_step(stmt) == SQLITE_ROW ? sqlite3_column_int(stmt, 0) : 0
+    }
+
     /// One-time open-time feature detection so v1 files never see queries against v2-only columns.
     private static func columnExists(_ db: OpaquePointer?, table: String, column: String) -> Bool {
         var stmt: OpaquePointer?
@@ -604,7 +684,7 @@ public nonisolated final class SQLiteBundledFoodSource: BundledFoodSource, @unch
     /// (+ trailing `gtin_upc` at index 17 when `includesBarcode`). The row then passes through
     /// ``BundledRowCorrection`` — the load-time fixes for defects in the committed file.
     private static func hydrate(_ stmt: OpaquePointer?, includesBarcode: Bool, decoder: JSONDecoder) -> FoodItem? {
-        guard let idString = sqliteColumnText(stmt, 0), let id = UUID(uuidString: idString) else { return nil }
+        guard let id = sqliteColumnFoodID(stmt, 0) else { return nil }
         func decodeJSON<T: Decodable>(_ type: T.Type, _ index: Int32) -> T? {
             guard let text = sqliteColumnText(stmt, index), let data = text.data(using: .utf8) else { return nil }
             return try? decoder.decode(type, from: data)
@@ -631,7 +711,7 @@ public nonisolated final class SQLiteBundledFoodSource: BundledFoodSource, @unch
             verificationPolicyDays: Int(sqlite3_column_int(stmt, 12)),
             tags: decodeJSON([String].self, 15) ?? [],
             portions: decodeJSON([FoodPortion].self, 16) ?? [],
-            barcode: includesBarcode ? sqliteColumnText(stmt, 17) : nil
+            barcode: includesBarcode ? sqliteColumnBarcode(stmt, 17) : nil
         )
         return BundledRowCorrection.corrected(item)
     }

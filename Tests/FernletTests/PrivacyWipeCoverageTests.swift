@@ -215,6 +215,8 @@ struct PrivacyWipeCoverageTests {
         // Game feel item 1 (2026-12-02): the "Sprout talks in panels" switch and the day's record of
         // which panels Sprout has already spoken on. Nothing about what was logged.
         "WorldPlateVoice.clearAll",
+        // Packaged foods (2026-12-12): that the full list was removed on this iPhone. Nothing about what was logged.
+        "brandedCatalogLoader.forgetRemoval",
         // G8 (2026-11-15): the gentle reminders' device-local record (calm finish dates, card schedule).
         "AmbientReminderMemory.clearAll",
         // The daily check-in's repeat history (2026-12-11): which line went to which day.

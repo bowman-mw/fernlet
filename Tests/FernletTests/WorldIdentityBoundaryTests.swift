@@ -42,20 +42,22 @@ struct WorldIdentityBoundaryTests {
         "MBO.Fernlet.FernletWidgets",
         "MBO.Fernlet.ShareExtension",
         "MBO.Fernlet.MessagesExtension",
+        "MBO.Fernlet.FoodDownloader",
     ]
 
-    /// The four entitlements files, the app's first.
+    /// The five entitlements files, the app's first.
     static let entitlementsPaths = [
         "App/Fernlet/Fernlet.entitlements",
         "App/FernletWidgets/FernletWidgets.entitlements",
         "App/FernletShareExtension/FernletShareExtension.entitlements",
         "App/FernletMessagesExtension/FernletMessagesExtension.entitlements",
+        "App/FernletFoodDownloader/FernletFoodDownloader.entitlements",
     ]
 
-    /// The shipping Swift roots (the same five every code wall scans).
+    /// The shipping Swift roots (the same six every code wall scans).
     static let shippingRoots = [
         "App/Fernlet", "App/FernletWidgets", "App/FernletShareExtension",
-        "App/FernletMessagesExtension", "FernletKit/Sources",
+        "App/FernletMessagesExtension", "App/FernletFoodDownloader", "FernletKit/Sources",
     ]
 
     /// Every installable target carries its shipping bundle ID, in every configuration, and the app
