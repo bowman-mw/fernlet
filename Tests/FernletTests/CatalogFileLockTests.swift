@@ -8,7 +8,7 @@ import FernletDomainModel
 /// The food databases are read without a lock on their file.
 ///
 /// iOS ends an app that is suspended holding a file lock outside its own container (`0xdead10cc`), and
-/// the branded catalog, an On-Demand Resource, is outside it. The owner's phone did this on 2026-12-03,
+/// the branded catalog, an asset pack, is outside it. The owner's phone did this on 2026-12-03,
 /// suspended in the middle of a recipe import's catalog search.
 struct CatalogFileLockTests {
     /// A catalog of one food, in a folder whose name a URI would misread unencoded.

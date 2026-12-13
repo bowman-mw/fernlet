@@ -22,11 +22,11 @@ Usage (from the repo root): python3 -I Scripts/food-catalog/regional_layer.py
 """
 import json
 import os
-import sqlite3
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import generic_layers as layers  # noqa: E402
+from compact_catalog import open_catalog  # noqa: E402
 
 DEFINITIONS = os.path.join(layers.REPO, "FoodDataSource/RegionalFoods.json")
 OUT = os.path.join(layers.RESOURCES, "FoodCatalogRegional.sqlite")
@@ -79,7 +79,7 @@ def dish_row(food, catalog):
 def catalog_rows():
     rows = {}
     for path in (layers.BASE, layers.SURVEY_OUT):
-        con = sqlite3.connect(f"file:{path}?mode=ro", uri=True)
+        con = open_catalog(path)
         for i, name, protein, carbs, fat in con.execute("select id, name, protein, carbs, fat from food"):
             rows[i] = {"name": name, "protein": protein, "carbs": carbs, "fat": fat}
     for item in json.load(open(os.path.join(layers.RESOURCES, "FoodCatalogSupplement.json"), encoding="utf-8")):

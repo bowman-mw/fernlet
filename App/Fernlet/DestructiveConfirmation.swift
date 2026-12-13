@@ -55,6 +55,9 @@ struct DestructiveConfirmation: Identifiable {
     let message: Text
     /// The destructive button's label, e.g. "Turn off", "Exclude", "Delete".
     let confirmLabel: LocalizedStringKey
+    /// The button that changes nothing. "Cancel" unless the question reads better answered in its own
+    /// words ("Keep" beside "Remove").
+    let cancelLabel: LocalizedStringKey
     /// Audit event logged (with `confirmed=true`) when the user confirms. Optional but encouraged so
     /// every destructive path leaves a `FernletAuditLog` trail.
     let auditEvent: String?
@@ -78,13 +81,14 @@ struct DestructiveConfirmation: Identifiable {
         title: LocalizedStringKey,
         message: LocalizedStringKey,
         confirmLabel: LocalizedStringKey,
+        cancelLabel: LocalizedStringKey = "Cancel",
         auditEvent: String? = nil,
         secondaryConfirm: SecondaryConfirm? = nil,
         tone: FernletPromptTone = .serious,
         perform: @escaping () async -> Void
     ) {
         self.init(
-            title: title, message: Text(message), confirmLabel: confirmLabel,
+            title: title, message: Text(message), confirmLabel: confirmLabel, cancelLabel: cancelLabel,
             auditEvent: auditEvent, secondaryConfirm: secondaryConfirm, tone: tone, perform: perform
         )
     }
@@ -108,7 +112,7 @@ struct DestructiveConfirmation: Identifiable {
         perform: @escaping () async -> Void
     ) {
         self.init(
-            title: title, message: Text(verbatim: verbatimMessage), confirmLabel: confirmLabel,
+            title: title, message: Text(verbatim: verbatimMessage), confirmLabel: confirmLabel, cancelLabel: "Cancel",
             auditEvent: auditEvent, secondaryConfirm: secondaryConfirm, tone: tone, perform: perform
         )
     }
@@ -118,6 +122,7 @@ struct DestructiveConfirmation: Identifiable {
         title: LocalizedStringKey,
         message: Text,
         confirmLabel: LocalizedStringKey,
+        cancelLabel: LocalizedStringKey,
         auditEvent: String?,
         secondaryConfirm: SecondaryConfirm?,
         tone: FernletPromptTone,
@@ -127,6 +132,7 @@ struct DestructiveConfirmation: Identifiable {
         self.title = title
         self.message = message
         self.confirmLabel = confirmLabel
+        self.cancelLabel = cancelLabel
         self.auditEvent = auditEvent
         self.secondaryConfirm = secondaryConfirm
         self.perform = perform
@@ -149,7 +155,7 @@ extension View {
             presenting: pending.wrappedValue,
             tone: pending.wrappedValue?.tone ?? .serious
         ) { action in
-            FernletPromptButton("Cancel", role: .cancel) { pending.wrappedValue = nil }  // app target: Bundle.main is right
+            FernletPromptButton(action.cancelLabel, role: .cancel) { pending.wrappedValue = nil }  // app target: Bundle.main is right
             FernletPromptButton(action.confirmLabel, role: .destructive) {
                 commitDestructive(action.auditEvent, action.perform, clearing: pending)
             }

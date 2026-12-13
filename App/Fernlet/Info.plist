@@ -2,6 +2,13 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<!-- Background Assets: the full packaged-food list is a pack Apple hosts (BrandedFoodPack/README.md). -->
+	<key>BAAppGroupID</key>
+	<string>group.MBO.Fernlet</string>
+	<key>BAHasManagedAssetPacks</key>
+	<true/>
+	<key>BAUsesAppleHosting</key>
+	<true/>
 	<key>LSMinimumSystemVersion</key>
 	<string>26.5</string>
 	<key>CFBundleURLTypes</key>

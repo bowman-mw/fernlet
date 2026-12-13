@@ -22,7 +22,7 @@ database. Output: <out>/audit.json and <out>/audit.md.
 
     python3 -I Scripts/food-search-baseline/audit.py \
         --base FernletKit/Sources/FoodCatalog/Resources/FoodCatalog.sqlite \
-        --branded ODRAssets/FoodCatalogBranded.sqlite \
+        --branded BrandedFoodPack/Foods/BrandedFoods-v1.sqlite \
         --panel Tests/FoodSearchBaseline/brand-panel.json --out /abs/out
 
 A missing --branded file is reported as such, never as zero branded coverage.
@@ -36,6 +36,9 @@ import sqlite3
 import sys
 import unicodedata
 from collections import Counter, defaultdict
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "../food-catalog"))
+from compact_catalog import open_catalog  # noqa: E402
 
 GENERIC_TYPES = {"foundation", "srLegacy", "survey"}
 CORPORATE_SUFFIX = re.compile(r"\b(inc|llc|ltd|co|corp|corporation|company|companies|foods?|usa|us|operations|holdings|group|brands?|assn|association)\b")
@@ -342,7 +345,7 @@ def main():
     args = parser.parse_args()
 
     def open_ro(path):
-        return sqlite3.connect(f"file:{os.path.abspath(path)}?mode=ro", uri=True)
+        return open_catalog(os.path.abspath(path))
 
     dbs = {"base": open_ro(args.base)}
     branded_ok = bool(args.branded) and os.path.isfile(args.branded) and os.path.getsize(args.branded) > 0

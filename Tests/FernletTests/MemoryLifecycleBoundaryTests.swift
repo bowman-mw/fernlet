@@ -44,7 +44,7 @@
 //       are held to the same rule. ProximityKit's own package tests hold its two holders'
 //       constructions in their tests (`PackageTestTreeWallTests`), so that half travels with the package.
 //
-// ML1-ML4 read the five shipping roots; ProximityKit is a package dependency, not one of them (plan
+// ML1-ML4 read the six shipping roots; ProximityKit is a package dependency, not one of them (plan
 // step A1.3): its package suite `ProximityMemoryLifecycleTests` holds its code to the same four rules
 // (since ProximityKit plan step A1.1.17), its one sanctioned `withObservationTracking` home and its two
 // `unowned` host holders, the mesh manager and the pair session, among them, so that half travels with
@@ -57,19 +57,19 @@
 import Foundation
 import Testing
 
-/// Grep-wall for the five memory-lifecycle disciplines (ML1-ML5). Scans the five shipping roots whole
+/// Grep-wall for the five memory-lifecycle disciplines (ML1-ML5). Scans the six shipping roots whole
 /// once (``sharedScan``), none of which holds ProximityKit's sources since ProximityKit plan step A1.3;
 /// every enforcement test reads from that immutable value.
 struct MemoryLifecycleBoundaryTests {
 
     // MARK: - Scope, floors, allowlist
 
-    /// The five shipping roots — same set as the Power-of-10 scanner's `SHIPPING_ROOTS`, which
+    /// The six shipping roots — same set as the Power-of-10 scanner's `SHIPPING_ROOTS`, which
     /// `PowerOfTenBoundaryTests.everyShippingCodeWallScansEveryShippingRoot()` now enforces (the
     /// Messages extension was missing here until 2026-09-23).
     static let shippingRoots = [
         "FernletKit/Sources", "App/Fernlet", "App/FernletWidgets", "App/FernletShareExtension",
-        "App/FernletMessagesExtension"
+        "App/FernletMessagesExtension", "App/FernletFoodDownloader"
     ]
 
     /// Floor for the shipping scan (366 files at the time of writing, 552 with ProximityKit's folder left
@@ -140,7 +140,7 @@ struct MemoryLifecycleBoundaryTests {
             invariant: "A process-lifetime `shared` singleton; the three request tasks capture [weak self] and each completes on its own (auth prompt, one location fix, one WeatherKit fetch)."),
         Exemption(
             rule: "ML1", path: "App/Fernlet/BrandedCatalogResourceLoader.swift",
-            invariant: "Owned by the store for the process lifetime; `inFlight` is a single one-shot ODR fetch that the caller awaits to completion and clears."),
+            invariant: "Owned by the store for the process lifetime; `inFlight` is a single one-shot pack load that the caller awaits to completion and clears."),
         Exemption(
             rule: "ML1", path: "FernletKit/Sources/FernletSocial/HeartSharing/HeartDropService.swift",
             invariant: "Owned by the store for the process lifetime; `syncTask` captures [weak self] and runs a bounded number of coalesced sync passes, then finishes."),
@@ -282,12 +282,12 @@ struct MemoryLifecycleBoundaryTests {
         return result
     }
 
-    /// Scans the five shipping roots. ProximityKit's code is its package suite
+    /// Scans the six shipping roots. ProximityKit's code is its package suite
     /// `ProximityMemoryLifecycleTests`' to hold to ML1-ML4 (since plan step A1.1.17).
     /// Never throws or traps: unreadable files are listed for the enforcement tests to fail on.
     static func scan(repoRoot: URL) -> TreeScan {
         var result = TreeScan()
-        // R2: bounded by the five shipping roots.
+        // R2: bounded by the six shipping roots.
         for root in shippingRoots {
             // R2: bounded by the Swift files under the root.
             for path in PowerOfTenBoundaryTests.swiftFiles(under: root, repoRoot: repoRoot) {

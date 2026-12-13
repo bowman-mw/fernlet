@@ -3,7 +3,7 @@
 # fetch-world-shore.sh — put the World map's land and water pack in place.
 #
 # `App/Fernlet/World/Atlas/WorldShore.pack` (30 MB, OpenStreetMap data under the ODbL) is gitignored, kept out of
-# the repository's history the way the branded food catalog is (Scripts/fetch-branded-catalog.sh). A fresh clone
+# the repository's history. A fresh clone
 # therefore has none: a Debug build goes on without it and the map falls back to the atlas's coarser land, while the
 # Fernlet target's "Ensure world shore pack" phase fails any other build rather than ship the app without it. Xcode
 # Cloud clones fresh for every build, so its post-clone hooks run this. Runnable by hand from any checkout.

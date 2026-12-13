@@ -26,7 +26,7 @@
 #     a night. The step is red if any pass is red, restarted, or ran no tests.
 #   * release-build: every other build in CI is Debug. Release compiles the `#else` halves of every
 #     `#if DEBUG` (the test hooks TestHookBoundaryTests holds to DEBUG, the UITestSupport no-ops),
-#     optimizes whole-module, and runs the Release-only "Ensure branded catalog ODR source" phase.
+#     optimizes whole-module, and runs the Release-only "Ensure world shore pack" phase.
 #     Xcode Cloud archives main with the project's warnings-as-errors, but Xcode hides the local
 #     packages' warnings there (`-suppress-warnings`). This job builds Release with the same three
 #     overrides Scripts/spm-wall-check.sh passes for Power-of-10 rule 10 (Docs/Power-of-10-Swift.md
@@ -275,15 +275,9 @@ jobs:
             exit 1
           fi
 
-      # A Release build refuses to ship the branded-food-catalog pack without its database (the
-      # "Ensure branded catalog ODR source" phase), and a fresh clone has none: fetch the pinned
-      # release asset, checksum-verified, exactly as Xcode Cloud's post-clone hook does.
-      - name: Fetch the branded catalog (Scripts/fetch-branded-catalog.sh)
-        run: |
-          set -euo pipefail
-          Scripts/fetch-branded-catalog.sh
-
-      # The same for the map's land and water ("Ensure world shore pack"; Docs/World-Shore-Pack.md).
+      # A Release build refuses to ship without the map's land and water (the "Ensure world shore pack"
+      # phase, Docs/World-Shore-Pack.md), and a fresh clone has none: fetch the pinned release asset,
+      # checksum-verified, exactly as Xcode Cloud's post-clone hook does.
       - name: Fetch the World shore pack (Scripts/fetch-world-shore.sh)
         run: |
           set -euo pipefail

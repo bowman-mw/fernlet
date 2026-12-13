@@ -411,6 +411,9 @@ struct PersistedSurfaceWipeBoundaryTests {
         "fernlet.closet.sort": .cleared(token: "webImageAttemptDefaults.removeObject"),
         "fernlet.closet.folded": .cleared(token: "webImageAttemptDefaults.removeObject"),
 
+        // The full packaged-food list was removed on this iPhone (2026-12-12, `BrandedCatalogResourceLoader`).
+        "fernlet.packagedFoods.removed": .cleared(token: "brandedCatalogLoader.forgetRemoval"),
+
         // ── Survives by design ───────────────────────────────────────────────────────────────────
         // The settings keeper's marker (owner bug 2026-12-01): one bit, "this view of UserDefaults is
         // the real one". It must outlive the wipe, or the next activation reads the cleared domain as
@@ -790,7 +793,7 @@ struct PersistedSurfaceWipeBoundaryTests {
         // The iMessage extension is shipping Swift, and anything it writes to defaults lands in a
         // domain the funnel cannot reach — precisely the thing that must be visible here rather
         // than outside the wall. It persists nothing today (its one key was removed 2026-09-23).
-        "App/FernletMessagesExtension",
+        "App/FernletMessagesExtension", "App/FernletFoodDownloader",
         "FernletKit/Sources"
     ]
 

@@ -115,7 +115,7 @@
       "attribution": "Existing 50,000-row curated branded floor; no wholesale FDC Branded refresh.",
       "expected": {
         "foods": 50000,
-        "shippingCatalogSHA256": "822fb87a1443d3ce7b651231aa855bebfcb12a53f18529050fd05ceb99540b61",
+        "shippingCatalogSHA256": "0aa8de46b82ad65994282fd310ddd8612afc9f5d4bf001f9ca190a2bc0208c7e",
         "legacyFullFdcExceptions": [
           {
             "gtin": "00070074649214",

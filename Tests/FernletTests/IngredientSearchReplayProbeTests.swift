@@ -25,11 +25,11 @@
 // absent or unwritable, the JSON is printed between `===REPLAY-JSON-BEGIN <label>===` and
 // `===REPLAY-JSON-END===` lines instead. The branded On-Demand-Resource catalog is attached for a
 // second pass when `FERNLET_REPLAY_BRANDED` names its absolute path, or when
-// `ODRAssets/FoodCatalogBranded.sqlite` exists under the repo root and is not the build's empty
+// `BrandedFoodPack/Foods/BrandedFoods-v1.sqlite` exists under the repo root and is not the build's empty
 // placeholder; otherwise only the base pass runs.
 //
 //     TEST_RUNNER_FERNLET_REPLAY=1 TEST_RUNNER_FERNLET_REPLAY_OUT=/abs/out \
-//       TEST_RUNNER_FERNLET_REPLAY_BRANDED=/abs/FoodCatalogBranded.sqlite \
+//       TEST_RUNNER_FERNLET_REPLAY_BRANDED=/abs/BrandedFoods-v1.sqlite \
 //       xcodebuild test-without-building … -only-testing:FernletTests/IngredientSearchReplayProbeTests
 
 import Foundation
@@ -234,8 +234,8 @@ struct IngredientSearchReplayProbeTests {
     private static func brandedURL(_ env: [String: String]) -> URL? {
         let named = env["FERNLET_REPLAY_BRANDED"] ?? env["TEST_RUNNER_FERNLET_REPLAY_BRANDED"]
         let candidate = named.map { URL(fileURLWithPath: $0) }
-            ?? RepoRoot.url("ODRAssets/FoodCatalogBranded.sqlite")
-        return BrandedODRCatalogTests.usableBrandedDatabase(at: candidate)
+            ?? RepoRoot.url("BrandedFoodPack/Foods/BrandedFoods-v1.sqlite")
+        return BrandedFoodPackTests.usableBrandedDatabase(at: candidate)
     }
 
     private static func emit(_ run: IngredientReplayRun, to directory: String?) {

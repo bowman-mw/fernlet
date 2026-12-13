@@ -32,7 +32,7 @@
 // Queries are panel text, never user data; nothing is logged elsewhere.
 //
 //     TEST_RUNNER_FERNLET_BRAND_BASELINE=1 TEST_RUNNER_FERNLET_REPLAY_OUT=/abs/out \
-//       TEST_RUNNER_FERNLET_REPLAY_BRANDED=/abs/FoodCatalogBranded.sqlite \
+//       TEST_RUNNER_FERNLET_REPLAY_BRANDED=/abs/BrandedFoods-v1.sqlite \
 //       xcodebuild test-without-building … -only-testing:FernletTests/FoodSearchBrandBaselineProbeTests
 //
 // `TEST_RUNNER_FERNLET_BRAND_PANEL=review-panel-2026-11-09.json` replays the 2026-11-09 review's panel
@@ -502,8 +502,8 @@ struct FoodSearchBrandBaselineProbeTests {
 
     private static func brandedURL(_ env: [String: String]) -> URL? {
         let named = env["FERNLET_REPLAY_BRANDED"] ?? env["TEST_RUNNER_FERNLET_REPLAY_BRANDED"]
-        let candidate = named.map { URL(fileURLWithPath: $0) } ?? RepoRoot.url("ODRAssets/FoodCatalogBranded.sqlite")
-        return BrandedODRCatalogTests.usableBrandedDatabase(at: candidate)
+        let candidate = named.map { URL(fileURLWithPath: $0) } ?? RepoRoot.url("BrandedFoodPack/Foods/BrandedFoods-v1.sqlite")
+        return BrandedFoodPackTests.usableBrandedDatabase(at: candidate)
     }
 
     private static func emit<T: Encodable>(_ value: T, name: String, to directory: String?) {

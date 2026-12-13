@@ -100,7 +100,7 @@ struct IngredientSubstitutionSheet: View {
         .task(id: searchText) {
             // Live manual search — the deterministic path, always available. Skip the initial empty tick
             // before seeding runs. Debounced + run off the main actor: `FoodCatalog` FTS is a synchronous
-            // SQLite query (base + branded ODR sources) and the catalog is thread-safe, so keep keystroke
+            // SQLite query (base + branded sources) and the catalog is thread-safe, so keep keystroke
             // bursts and the query off the render thread (mirrors the debounced food typeahead).
             guard didSeed else { return }
             let trimmed = searchText.trimmingCharacters(in: .whitespacesAndNewlines)

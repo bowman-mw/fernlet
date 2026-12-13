@@ -3613,6 +3613,28 @@
         }
       }
     },
+    "%@. You can leave this page." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@. Puedes salir de esta página."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@. Puedes salir de esta página."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@. Puedes salir de esta página."
+          }
+        }
+      }
+    },
     "%@: %@" : {
       "localizations" : {
         "en" : {
@@ -7108,6 +7130,82 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld oz en total"
+          }
+        }
+      }
+    },
+    "%lld packaged foods for search and barcode scans. Uses %@." : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld packaged food for search and barcode scans. Uses %@."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld packaged foods for search and barcode scans. Uses %@."
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld alimento envasado para búsquedas y códigos de barras. Ocupa %@."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld alimentos envasados para búsquedas y códigos de barras. Ocupa %@."
+                }
+              }
+            }
+          }
+        },
+        "es-419" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld alimento empacado para búsquedas y códigos de barras. Ocupa %@."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld alimentos empacados para búsquedas y códigos de barras. Ocupa %@."
+                }
+              }
+            }
+          }
+        },
+        "es-MX" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld alimento empacado para búsquedas y códigos de barras. Ocupa %@."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld alimentos empacados para búsquedas y códigos de barras. Ocupa %@."
+                }
+              }
+            }
           }
         }
       }
@@ -20683,6 +20781,28 @@
         }
       }
     },
+    "Check your connection. Fernlet also tries again by itself." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Comprueba tu conexión. Fernlet también lo vuelve a intentar por su cuenta."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Revisa tu conexión. Fernlet también lo vuelve a intentar por su cuenta."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Revisa tu conexión. Fernlet también lo vuelve a intentar por su cuenta."
+          }
+        }
+      }
+    },
     "Check “%@” to save." : {
       "localizations" : {
         "es" : {
@@ -23578,6 +23698,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fernlet no pudo enviar ese corazón en este momento."
+          }
+        }
+      }
+    },
+    "Couldn't download the full list" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "No se ha podido descargar la lista completa"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "No se pudo descargar la lista completa"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "No se pudo descargar la lista completa"
           }
         }
       }
@@ -28120,6 +28262,50 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Toca dos veces para escribir una cantidad."
+          }
+        }
+      }
+    },
+    "Download (%@)" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Descargar (%@)"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Descargar (%@)"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Descargar (%@)"
+          }
+        }
+      }
+    },
+    "Downloading the full list" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Descargando la lista completa"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Descargando la lista completa"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Descargando la lista completa"
           }
         }
       }
@@ -37766,6 +37952,50 @@
         }
       }
     },
+    "Full list not on this iPhone" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La lista completa no está en este iPhone"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La lista completa no está en este iPhone"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La lista completa no está en este iPhone"
+          }
+        }
+      }
+    },
+    "Full list on this iPhone" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Lista completa en este iPhone"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Lista completa en este iPhone"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Lista completa en este iPhone"
+          }
+        }
+      }
+    },
     "Fur shininess: +%@ (estimate)." : {
       "comment" : "Silly stat: a made-up fur shininess figure",
       "localizations" : {
@@ -44322,6 +44552,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Solo tú, 1 foto de hoy. Aparece esta noche."
+          }
+        }
+      }
+    },
+    "Keep" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Conservar"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Conservar"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Conservar"
           }
         }
       }
@@ -58652,6 +58904,28 @@
         }
       }
     },
+    "Packaged foods" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Alimentos envasados"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Alimentos empacados"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Alimentos empacados"
+          }
+        }
+      }
+    },
     "PASSPORT" : {
       "comment" : "Sprout's passport: the word on its cover",
       "localizations" : {
@@ -63262,6 +63536,50 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sueño REM de Salud, en películas de dos horas."
+          }
+        }
+      }
+    },
+    "Remove from this iPhone" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Quitar de este iPhone"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Quitar de este iPhone"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Quitar de este iPhone"
+          }
+        }
+      }
+    },
+    "Remove the full list?" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "¿Quitar la lista completa?"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "¿Quitar la lista completa?"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "¿Quitar la lista completa?"
           }
         }
       }
@@ -68960,6 +69278,28 @@
         }
       }
     },
+    "Search and scans still use Fernlet's built-in foods." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Las búsquedas y los escaneos siguen usando los alimentos incluidos en Fernlet."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Las búsquedas y los escaneos siguen usando los alimentos incluidos en Fernlet."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Las búsquedas y los escaneos siguen usando los alimentos incluidos en Fernlet."
+          }
+        }
+      }
+    },
     "SERVING SIZE" : {
       "localizations" : {
         "es" : {
@@ -72482,6 +72822,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Configuración"
+          }
+        }
+      }
+    },
+    "settings.search.title.packagedFoods" : {
+      "comment" : "Settings search result: the name of a setting a search can find, on the AI & data sources page. Short, sentence case, like the row it leads to.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Packaged foods"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Alimentos envasados"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Alimentos empacados"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Alimentos empacados"
           }
         }
       }
@@ -77919,6 +78289,104 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "“Sistema” sigue el modo claro u oscuro de tu teléfono."
+          }
+        }
+      }
+    },
+    "This frees %@. Meals you've logged keep their numbers. %lld of your recipes use foods from this list: those foods will be missing from them until you download it again." : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "This frees %@. Meals you've logged keep their numbers. %lld of your recipes uses foods from this list: those foods will be missing from it until you download it again."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "This frees %@. Meals you've logged keep their numbers. %lld of your recipes use foods from this list: those foods will be missing from them until you download it again."
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "Esto libera %@. Las comidas que has registrado conservan sus números. %lld de tus recetas usa alimentos de esta lista: le faltarán hasta que la descargues de nuevo."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "Esto libera %@. Las comidas que has registrado conservan sus números. %lld de tus recetas usan alimentos de esta lista: les faltarán hasta que la descargues de nuevo."
+                }
+              }
+            }
+          }
+        },
+        "es-419" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "Esto libera %@. Las comidas que registraste conservan sus números. %lld de tus recetas usa alimentos de esta lista: le faltarán hasta que la descargues de nuevo."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "Esto libera %@. Las comidas que registraste conservan sus números. %lld de tus recetas usan alimentos de esta lista: les faltarán hasta que la descargues de nuevo."
+                }
+              }
+            }
+          }
+        },
+        "es-MX" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "Esto libera %@. Las comidas que registraste conservan sus números. %lld de tus recetas usa alimentos de esta lista: le faltarán hasta que la descargues de nuevo."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "Esto libera %@. Las comidas que registraste conservan sus números. %lld de tus recetas usan alimentos de esta lista: les faltarán hasta que la descargues de nuevo."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "This frees %@. Meals you've logged keep their numbers. It stays off until you download it again." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Esto libera %@. Las comidas que has registrado conservan sus números. No volverá hasta que la descargues de nuevo."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Esto libera %@. Las comidas que registraste conservan sus números. No volverá hasta que la descargues de nuevo."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Esto libera %@. Las comidas que registraste conservan sus números. No volverá hasta que la descargues de nuevo."
           }
         }
       }

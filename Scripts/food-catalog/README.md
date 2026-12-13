@@ -159,7 +159,7 @@ foods because it preserves rich nutrient/provenance history. The current base pl
 the 371.75-MiB bundled-size increase. Do not bundle this preservation database. A later design must
 produce a measured compact runtime projection and decide whether rich tables belong in ODR or stay
 generator-only. Existing candidate-cap arithmetic remains 10,000 for base retrieval and 600 for the
-ODR source; adding brand/ingredient FTS must not weaken prefix-AND gating before either cap.
+branded pack; adding brand/ingredient FTS must not weaken prefix-AND gating before either cap.
 
 ## Future product decision (not implemented)
 

@@ -26,7 +26,7 @@ Run them:
 
 ```
 python3 -I Scripts/food-search-baseline/audit.py --base FernletKit/Sources/FoodCatalog/Resources/FoodCatalog.sqlite \
-  --branded ODRAssets/FoodCatalogBranded.sqlite --panel Tests/FoodSearchBaseline/brand-panel.json --out <dir>
+  --branded BrandedFoodPack/Foods/BrandedFoods-v1.sqlite --panel Tests/FoodSearchBaseline/brand-panel.json --out <dir>
 TEST_RUNNER_FERNLET_BRAND_BASELINE=1 TEST_RUNNER_FERNLET_REPLAY_OUT=<dir> TEST_RUNNER_FERNLET_REPLAY_BRANDED=<abs ODR path> \
   xcodebuild test-without-building … -only-testing:FernletTests/FoodSearchBrandBaselineProbeTests
 ```

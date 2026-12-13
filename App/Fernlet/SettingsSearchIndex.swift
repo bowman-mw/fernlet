@@ -649,6 +649,15 @@ nonisolated enum SettingsSearchIndex {
             route: .aiDataSources
         ),
         SettingsSearchEntry(
+            title: "Packaged foods",
+            display: LocalizedStringResource(
+                "settings.search.title.packagedFoods", defaultValue: "Packaged foods",
+                comment: "Settings search result: the name of a setting a search can find, on the AI & data sources page. Short, sentence case, like the row it leads to."),
+            keywords: ["food list", "full list", "food database", "download", "remove", "storage", "space", "branded", "barcode"],
+            breadcrumb: .aiDataSources,
+            route: .aiDataSources
+        ),
+        SettingsSearchEntry(
             title: "Weather-aware recovery prompts",
             display: LocalizedStringResource(
                 "settings.search.title.weatherAwareRecoveryPrompts", defaultValue: "Weather-aware recovery prompts",
