@@ -396,9 +396,9 @@ struct HouseholdStoreGymTests {
         #expect(await garage.app.household.actions.leave())
         #expect(garage.own == Self.garage() && garage.app.trainingSettings.said == garage.app.settings.said && garage.benchLifts().isEmpty)
         #expect(garage.board.left == HouseholdGymLeftNote(household: "Maple Street", place: Self.garageID, things: 2, isCopy: false, leftByChoice: true))
-        #expect(!garage.board.isOn)
+        #expect(garage.board.place == nil)
         await garage.settle()
-        #expect(garage.board.left != nil)
+        #expect(!garage.board.isOn && garage.board.left != nil)
         garage.actions.closeLeft()
         #expect(garage.board.left == nil)
     }
@@ -502,7 +502,9 @@ struct HouseholdStoreGymTests {
         try await garage.mike { $0.gear.remove("weightBench") }
         #expect(garage.board.question != nil)
 
+        // As `FernletStore.load` does it: nothing looks at the question between the two.
         let again = makeTestStore()
+        again.guidedPlanFile = GuidedPlanFile(directory: disk.plans)
         again.openHouseholdGym(at: disk.place)
         Self.prepare(again, [Self.garage()], disk: disk)
         again.restoreTodaysGuidedPlanIfNeeded()
@@ -520,7 +522,9 @@ struct HouseholdStoreGymTests {
         try FileManager.default.setAttributes([.posixPermissions: 0], ofItemAtPath: path)
         try #require((try? Data(contentsOf: disk.place.gymFile)) == nil, "this machine reads a file nobody may read")
 
+        // As `FernletStore.load` does it: nothing looks at the question between the two.
         let again = makeTestStore()
+        again.guidedPlanFile = GuidedPlanFile(directory: disk.plans)
         again.openHouseholdGym(at: disk.place)
         Self.prepare(again, [Self.garage()], disk: disk)
         #expect(!again.readHouseholdGym() && again.trainingSettings.said == again.settings.said)

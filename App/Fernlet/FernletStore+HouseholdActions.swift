@@ -157,6 +157,7 @@ extension FernletStore {
             householdFoods?.householdChanged()
             // The place that used the household's list gets its own back at once: that needs nothing from iCloud.
             endHouseholdGym(leftByChoice: true)
+            runtime.gym?.householdChanged()
             refreshHouseholdSnapshot()
             // The device the person left on makes the copies, at once: the household's own go after this.
             await makeHouseholdCopiesIfOut()
