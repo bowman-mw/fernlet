@@ -61,6 +61,10 @@ struct HouseholdFoodEditor: View {
     /// The save came back empty: the food went meanwhile.
     @State private var failed = false
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    /// Whether the note scrolls with the fields: at the accessibility sizes it would take the room they need.
+    private var notesScroll: Bool { dynamicTypeSize.isAccessibilitySize }
 
     init(store: FernletStore, editing: HouseholdFoodEditing, onSaved: @escaping (FoodItem) -> Void) {
         self.store = store
@@ -78,7 +82,7 @@ struct HouseholdFoodEditor: View {
             VStack(spacing: 0) {
                 fields
                 if failed { failure }
-                HouseholdJoinNoteText(text: Text(note)).padding(.horizontal, 18).padding(.top, 8)
+                if !notesScroll { HouseholdJoinNoteText(text: Text(note)).padding(.horizontal, 18).padding(.top, 8) }
                 SheetSaveBar(verbatim: editing.isOwn ? String(localized: "Save") : AddressedCopy.plain(HouseholdRecipeCopy.saveMyVersion), disabled: draft.food == nil, action: save)
             }
             .foodSheetBackground()
@@ -123,6 +127,7 @@ struct HouseholdFoodEditor: View {
                     }
                 }
                 macros
+                if notesScroll { HouseholdJoinNoteText(text: Text(note)) }
             }
             .padding(.horizontal, 18)
             .padding(.top, 4)

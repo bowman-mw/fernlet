@@ -47,7 +47,8 @@ struct HouseholdFoodPage: View {
             if let entry = live ?? lastKnown { presented(entry) } else { FernletDottedPage().ignoresSafeArea() }
         }
         .onChange(of: live, initial: true) { _, now in if let now { lastKnown = now } }
-        .onChange(of: live == nil && !hasSomethingOpen, initial: true) { _, isOver in if isOver { close() } }
+        // With no household on the screens any more (left, switched off, the duress code) nothing of it stays up, open or not.
+        .onChange(of: live == nil && (!hasSomethingOpen || !board.isOn), initial: true) { _, isOver in if isOver { close() } }
     }
 
     private func presented(_ entry: HouseholdFoodEntry) -> some View {

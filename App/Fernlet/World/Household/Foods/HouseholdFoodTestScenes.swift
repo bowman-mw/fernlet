@@ -16,6 +16,7 @@
 
 #if DEBUG
 import AppServices
+import DiaryStore
 import FernletDomainModel
 import FernletHousehold
 import FernletUI
@@ -177,6 +178,8 @@ enum HouseholdFoodSceneStore {
         if isOn {
             store.household.foodActions = kitchen.actions()
             kitchen.supply()
+            let known = Set(store.foodItems.map(\.id))
+            store.diary.foodItemsChanged = { [weak kitchen] in kitchen?.takeInNewFoods(since: known) }
         }
         return (store, kitchen)
     }

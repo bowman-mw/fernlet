@@ -60,6 +60,7 @@ struct HowMuchSheet: View {
     @State private var isWeighing = false
     /// Log is one-shot, so a fast second tap while the sheet leaves logs nothing again.
     @State private var didSave = false
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     init(question: HowMuchQuestion, saveLabel: LocalizedStringKey = "Log", extras: HowMuchExtras = HowMuchExtras(),
          onWeighed: ((ServingMeasure) -> Void)? = nil, onCancel: @escaping () -> Void,
@@ -95,12 +96,14 @@ struct HowMuchSheet: View {
                         MealTypeSection(selection: $mealPick, inferred: inferred)
                     }
                     if let more = extras.more { more }
+                    // At the accessibility sizes the note scrolls: over Log it would take the room the amount needs.
+                    if dynamicTypeSize.isAccessibilitySize, let note = extras.note { HouseholdJoinNoteText(text: note) }
                 }
                 .padding(.horizontal, 18)
                 .padding(.top, 4)
                 .padding(.bottom, 10)
             }
-            if let note = extras.note { HouseholdJoinNoteText(text: note).padding(.horizontal, 18).padding(.top, 8) }
+            if !dynamicTypeSize.isAccessibilitySize, let note = extras.note { HouseholdJoinNoteText(text: note).padding(.horizontal, 18).padding(.top, 8) }
             SheetSaveBar(label: saveLabel, disabled: isWeighing || !choice.isLoggable(for: subject)) {
                 guard !didSave else { return }
                 didSave = true

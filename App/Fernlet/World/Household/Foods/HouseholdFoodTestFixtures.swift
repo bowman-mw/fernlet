@@ -174,6 +174,13 @@ final class HouseholdFoodSceneKitchen {
         store.foodCatalog.setHouseholdFoods(entries.filter { !$0.isMine }.map(\.food))
     }
 
+    /// A food saved on the scene's own screens is in the household, as a scan's and one added by hand are.
+    func takeInNewFoods(since known: Set<UUID>) {
+        let here = Set(entries.map(\.food.id))
+        let new = (store?.foodItems ?? []).filter { !known.contains($0.id) && !here.contains($0.id) && !$0.source.isBundledReference }
+        if !new.isEmpty { show(entries + new.map { HouseholdFoodFixtures.entry($0, by: HouseholdFoodFixtures.mike) }) }
+    }
+
     private func change(_ id: UUID, _ edit: (inout HouseholdFoodEntry) -> Void) {
         var all = entries
         for index in all.indices where all[index].food.id == id { edit(&all[index]) }

@@ -35,7 +35,8 @@ struct HouseholdFoodSearchRow: View {
         let shape = RoundedRectangle(cornerRadius: 10)
         return Button(action: scan) {
             WorldSpriteView(sprite: WorldSprites.barcode, scale: 2)
-                .frame(minWidth: side, maxHeight: .infinity)
+                // It grows with the text, but leaves the field its width at the accessibility sizes.
+                .frame(minWidth: min(side, 60), maxHeight: .infinity)
                 .frame(minHeight: 44)
                 .background(look?.raised ?? WorldPalette.paperLight, in: shape)
                 .overlay(shape.strokeBorder(look?.ink ?? WorldPalette.ink, lineWidth: FernletFramedLook.frameWidth))

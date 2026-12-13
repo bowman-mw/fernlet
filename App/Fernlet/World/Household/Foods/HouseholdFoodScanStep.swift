@@ -43,17 +43,25 @@ struct HouseholdFoodScanStep: View {
                 }
                 .worldDesignLanguage()
             }
+            // The household is off the screens (left, switched off, the duress code): nothing of somebody else's stays up.
+            .onChange(of: board.isOn) { _, isOn in
+                guard !isOn else { return }
+                version = nil
+                if scan.place == .household { onCancel() }
+            }
     }
 
     private var extras: HowMuchExtras {
         guard board.isOn else { return HowMuchExtras() }
         let theirs = theirs
+        let hasMore = !scan.others.isEmpty || theirs != nil
         return HowMuchExtras(
             tag: theirs.flatMap(\.addedBy).map { person in
                 AnyView(HouseholdRecipeChip(face: board.looks[person.member], text: Text(HouseholdFoodWording.tag(person))).accessibilityIdentifier("howMuch.addedBy"))
             },
-            more: AnyView(HouseholdFoodScanOthers(others: scan.others, board: board, makeAVersion: theirs?.key.map { key in { version = store.household.foodActions.versionDraft(key) } },
-                                                  pick: { scan = Self.scan(scan, pickingAt: $0) })),
+            more: hasMore ? AnyView(HouseholdFoodScanOthers(
+                others: scan.others, board: board, makeAVersion: theirs?.key.map { key in { version = store.household.foodActions.versionDraft(key) } },
+                pick: { scan = Self.scan(scan, pickingAt: $0) })) : nil,
             note: theirs.map { _ in Text(HouseholdFoodCopy.onlyYouSeeHowMuch) })
     }
 

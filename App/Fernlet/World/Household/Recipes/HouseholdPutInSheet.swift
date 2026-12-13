@@ -6,6 +6,7 @@
 // the person's go in with one switch each, both off to begin with (step 2e); one by one, on their own page. Five rows show at first, the rest behind "9 more". Nothing goes before the button, and the sheet that
 // asks once is asked once a person: Not now is an answer.
 
+import FernletDomainModel
 import FernletHousehold
 import FernletUI
 import SwiftUI
@@ -111,12 +112,18 @@ struct HouseholdPutInSheet: View {
             ForEach(offeredKinds, id: \.self) { kind in
                 let count = foods?[kind] ?? 0
                 Toggle(isOn: Binding(get: { kinds.contains(kind) }, set: { if $0 { kinds.insert(kind) } else { kinds.remove(kind) } })) {
-                    HouseholdJoinRowWords(title: Text(kind == .scanned ? HouseholdFoodCopy.putInScanned(count) : HouseholdFoodCopy.putInByHand(count)), bold: false)
+                    HouseholdJoinRowWords(title: Text(verbatim: Self.title(kind, count: count)), bold: false)
                 }
                 .accessibilityIdentifier(kind == .scanned ? "household.putIn.scanned" : "household.putIn.byHand")
             }
         }
         if kind == .more { HouseholdJoinNoteText(text: Text(HouseholdFoodCopy.putInOneByOne)) }
+    }
+
+    /// "Products you've scanned · 14", the number on one line with the word before it.
+    static func title(_ kind: HouseholdFoodKind, count: Int) -> String {
+        AddressedCopy.plain(kind == .scanned ? HouseholdFoodCopy.putInScanned(count) : HouseholdFoodCopy.putInByHand(count))
+            .replacingOccurrences(of: " · ", with: "\u{00A0}·\u{00A0}")
     }
 
     private var inAlready: some View {
