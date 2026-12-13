@@ -275,6 +275,12 @@ final class HouseholdState {
     /// Whether the household page offers Put in more: recipes or products are on here, each with its own list on that sheet.
     var offersPutInMore: Bool { recipes.isOn || foods.isOn }
 
+    /// Whether someone who just joined is asked what to put in: they have a recipe, a product or a food made by hand that is
+    /// just theirs (the owner's yes of 2026-12-13: products alone are asked about too).
+    var hasSomethingToPutIn: Bool {
+        !recipeActions.listing().putIn.isEmpty || (foods.isOn && foods.countsToPutIn.values.contains { $0 > 0 })
+    }
+
     /// How many acts of the person's on their foods are under way, one inside another, and whether the board waits for the end
     /// of the outermost: one act is several saves, and each listing goes through every food (`FernletStore.asOneFoodAct(_:)`).
     @ObservationIgnored var foodActsUnderWay = 0

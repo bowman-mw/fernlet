@@ -53,7 +53,7 @@ struct HouseholdFoodPage: View {
 
     private func presented(_ entry: HouseholdFoodEntry) -> some View {
         page(entry)
-            .fernletPushedPage(entry.kind == .scanned ? "Product" : HouseholdFoodCopy.madeByHand)
+            .fernletPushedPage(entry.kind == .scanned ? "Product" : HouseholdFoodCopy.madeByHandOne)
             .navigationBarTitleDisplayMode(.inline)
             .householdFoodUpdatePrompt($asksToUpdate)
             .householdFoodTakeOutPrompt($asksToTakeOut, food: HouseholdFoodWording.name(entry), household: board.household) {

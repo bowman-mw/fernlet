@@ -120133,7 +120133,7 @@
       }
     },
     "household.foods.page.byHand" : {
-      "comment" : "Sign over the foods made by hand; also the title and a line of such a food's own page",
+      "comment" : "Sign over the foods made by hand: several",
       "extractionState" : "extracted_with_value",
       "localizations" : {
         "en" : {
@@ -120158,6 +120158,36 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Hechos a mano"
+          }
+        }
+      }
+    },
+    "household.foods.page.byHand.one" : {
+      "comment" : "Title and a line of the page of ONE food made by hand (Spanish: singular)",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Made by hand"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hecho a mano"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hecho a mano"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hecho a mano"
           }
         }
       }

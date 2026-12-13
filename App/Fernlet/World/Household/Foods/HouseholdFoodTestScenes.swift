@@ -8,7 +8,7 @@
 //
 // Scenes: `f_book`, `f_bookoff` (no household), `f_shelf`, `f_empty`, `f_long`, `f_rae`, `f_mine`, `f_just`, `f_left`,
 // `f_scan1`, `f_scan2`, `f_scanmine`, `f_scanoff`, `f_search`, `f_version` (v1), `f_later` (v2), `f_change1`, `f_change2`
-// (v3), `f_gone`, `f_new`, `f_newoff`, `f_web`, `f_edit`, `f_granola` (r1), `f_putin`, `f_putmore`, `f_wait1`, `f_wait2`,
+// (v3), `f_gone`, `f_new`, `f_newoff`, `f_web`, `f_edit`, `f_granola` (r1), `f_putin`, `f_putinfoods` (no recipes), `f_putmore`, `f_wait1`, `f_wait2`,
 // `f_wait3`, `f_pause`, `f_newer`, `f_unread`, `f_own`. The questions (`un`, `de1`, `de2`, `nw1`, `rep`) and Just you open
 // with a tap.
 //
@@ -31,6 +31,8 @@ enum HouseholdFoodSceneScreen {
     case edit(HouseholdFoodEditing)
     case recipe(UUID)
     case putIn(HouseholdPutInSheet.Kind)
+    /// Asked after joining, with no recipe to put in.
+    case putInFoods
 }
 
 /// One scene: the screen, and the household's foods behind it.
@@ -47,7 +49,7 @@ enum HouseholdFoodTestScenes {
     /// Every scene's name.
     nonisolated static let names = [
         "f_book", "f_bookoff", "f_shelf", "f_empty", "f_long", "f_rae", "f_mine", "f_just", "f_left", "f_scan1", "f_scan2", "f_scanmine", "f_scanoff",
-        "f_search", "f_version", "f_later", "f_change1", "f_change2", "f_gone", "f_new", "f_newoff", "f_web", "f_edit", "f_granola", "f_putin", "f_putmore",
+        "f_search", "f_version", "f_later", "f_change1", "f_change2", "f_gone", "f_new", "f_newoff", "f_web", "f_edit", "f_granola", "f_putin", "f_putinfoods", "f_putmore",
         "f_wait1", "f_wait2", "f_wait3", "f_pause", "f_newer", "f_unread", "f_own"
     ]
 
@@ -151,6 +153,7 @@ enum HouseholdFoodTestScenes {
         case "f_web": HouseholdFoodScene(screen: .webProduct, board: board)
         case "f_granola": HouseholdFoodScene(screen: .recipe(granola.id), board: board)
         case "f_putin": HouseholdFoodScene(screen: .putIn(.afterJoining(sharing: .mostMeals)), board: board)
+        case "f_putinfoods": HouseholdFoodScene(screen: .putInFoods, board: board)
         case "f_putmore": HouseholdFoodScene(screen: .putIn(.more), board: board)
         default: nil
         }
@@ -251,6 +254,11 @@ struct HouseholdFoodTestSceneHost: View {
                     .fernletSheet()
             }
         case .recipeSearch: over { RecipeSheet(store: store) }
+        case .putInFoods:
+            over {
+                HouseholdPutInSheet(kind: .afterJoining(sharing: .basics), household: "Maple Street", candidates: [], foods: store.household.foods.countsToPutIn,
+                                    onPutIn: { recipes, kinds in said = "put in \(recipes.count) \(kinds.map(\.rawValue).sorted())" })
+            }
         case .putIn(let kind):
             over {
                 HouseholdPutInSheet(kind: kind, household: "Maple Street", candidates: HouseholdRecipeFixtures.toPutIn,

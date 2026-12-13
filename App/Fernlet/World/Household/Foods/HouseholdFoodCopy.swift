@@ -49,7 +49,11 @@ nonisolated enum HouseholdFoodCopy {
     /// "Made by hand"
     static let madeByHand = LocalizedStringResource(
         "household.foods.page.byHand", defaultValue: "Made by hand",
-        comment: "Sign over the foods made by hand; also the title and a line of such a food's own page")
+        comment: "Sign over the foods made by hand: several")
+    /// "Made by hand", of one food.
+    static let madeByHandOne = LocalizedStringResource(
+        "household.foods.page.byHand.one", defaultValue: "Made by hand",
+        comment: "Title and a line of the page of ONE food made by hand (Spanish: singular)")
     /// "Nothing here yet. Scan a product, or add a food by hand."
     static let empty = LocalizedStringResource(
         "household.foods.page.empty", defaultValue: "Nothing here yet. Scan a product, or add a food by hand.",

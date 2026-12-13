@@ -168,4 +168,39 @@ struct HouseholdStoreFoodReviewTests {
         #expect(!app.household.offersPutInMore)
         #expect(!HouseholdState().offersPutInMore, "and with no household")
     }
+
+    /// Someone with products and no recipe is asked what to put in after joining; with nothing of their own, or with products
+    /// switched off here, they are not.
+    @Test func joiningWithProductsAloneAsksWhatToPutIn() async throws {
+        let pantry = try await pantry(), app = pantry.app
+        app.setBookForTesting(recipes: [], foodItems: [])
+        await pantry.turn()
+        #expect(!app.household.hasSomethingToPutIn, "nothing to put in")
+        app.setBookForTesting(foodItems: [PantryFixtures.scanned("Cereal")])
+        #expect(app.household.recipeActions.listing().putIn.isEmpty && app.household.hasSomethingToPutIn)
+        #expect(await app.household.actions.setPart(.products, false))
+        await pantry.turn()
+        #expect(!app.household.hasSomethingToPutIn, "products are off here")
+        #expect(!HouseholdState().hasSomethingToPutIn, "and with no household")
+    }
+
+    /// With no recipe to put in, the sheet after joining names none, and says how products start: shared, always.
+    @Test func thePutInSheetNamesRecipesOnlyWhereThereAreSome() {
+        typealias Sheet = HouseholdPutInSheet
+        #expect(Sheet.heading(.afterJoining(sharing: .basics), hasRecipes: true).key == "household.recipes.putIn.title")
+        #expect(Sheet.heading(.afterJoining(sharing: .basics), hasRecipes: false).key == "household.recipes.joined.choose")
+        #expect(Sheet.heading(.more, hasRecipes: false).key == "household.recipes.putMore.title")
+        #expect(Sheet.askedOnce(.basics, hasRecipes: true).key == "household.recipes.putIn.askedOnce.basics")
+        #expect(Sheet.askedOnce(.basics, hasRecipes: false).key == "household.recipes.putIn.askedOnce")
+        #expect(Sheet.askedOnce(.mostMeals, hasRecipes: true).key == "household.recipes.putIn.askedOnce")
+    }
+
+    /// One food's page says it in the singular where a language tells them apart.
+    @Test func onePageOfAFoodMadeByHandIsSingularInSpanish() {
+        for language in ["es", "es-MX"] {
+            var one = HouseholdFoodCopy.madeByHandOne, several = HouseholdFoodCopy.madeByHand
+            (one.locale, several.locale) = (Locale(identifier: language), Locale(identifier: language))
+            #expect(String(localized: one) == "Hecho a mano" && String(localized: several) == "Hechos a mano")
+        }
+    }
 }

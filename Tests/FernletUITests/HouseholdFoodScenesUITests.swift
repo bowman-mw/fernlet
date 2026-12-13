@@ -327,6 +327,20 @@ final class HouseholdFoodScenesUITests: XCTestCase {
         XCTAssertEqual(element("scene.said", in: app).label, "put in 3 [\"scanned\"]")
     }
 
+    @MainActor func testSomeoneWithProductsAloneIsAskedAboutThem() {
+        let app = open("f_putinfoods")
+        let go = element("household.putIn.go", in: app)
+        XCTAssertTrue(go.waitForExistence(timeout: 20))
+        XCTAssertFalse(go.isEnabled)
+        XCTAssertTrue(app.staticTexts["Choose what to put in"].exists)
+        XCTAssertFalse(app.staticTexts["Put in your recipes?"].exists)
+        keepPicture("putin-foods", app)
+        tap("household.putIn.scanned", in: app)
+        go.tap()
+        XCTAssertTrue(element("scene.said", in: app).waitForExistence(timeout: 6))
+        XCTAssertEqual(element("scene.said", in: app).label, "put in 0 [\"scanned\"]")
+    }
+
     // MARK: - The book's card
 
     @MainActor func testASavedProductsCardOpensItsPage() {

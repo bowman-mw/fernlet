@@ -60,16 +60,28 @@ struct HouseholdPutInSheet: View {
             if !candidates.isEmpty { toPutIn }
             if !offeredKinds.isEmpty { also }
             if !alreadyIn.isEmpty { inAlready }
-            if kind != .more { HouseholdJoinNoteText(text: Text(HouseholdRecipeCopy.putInNote)) }
+            if kind != .more, !candidates.isEmpty { HouseholdJoinNoteText(text: Text(HouseholdRecipeCopy.putInNote)) }
         } footer: {
             footer
         }
         .safeAreaInset(edge: .top, spacing: 0) {
-            SheetHeader(title: Text(kind == .more ? HouseholdRecipeCopy.putInMore : HouseholdRecipeCopy.putInTitle), onCancel: { dismiss() })
+            SheetHeader(title: Text(Self.heading(kind, hasRecipes: !candidates.isEmpty)), onCancel: { dismiss() })
         }
         .fernletSheet()
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("household.putIn")
+    }
+
+    /// The sheet's title. Asked after joining, it names recipes only where there are some.
+    static func heading(_ kind: Kind, hasRecipes: Bool) -> LocalizedStringResource {
+        if kind == .more { return HouseholdRecipeCopy.putInMore }
+        return hasRecipes ? HouseholdRecipeCopy.putInTitle : HouseholdRecipeCopy.choosePutIn
+    }
+
+    /// The line over the buttons after joining: how new ones start. Recipes start as the household shares; products and foods
+    /// always start shared, so with no recipe in the sheet that is what it says.
+    static func askedOnce(_ sharing: HouseholdSharing, hasRecipes: Bool) -> LocalizedStringResource {
+        hasRecipes && sharing == .basics ? HouseholdRecipeCopy.putInAskedOnceBasics : HouseholdRecipeCopy.putInAskedOnce
     }
 
     private var toPutIn: some View {
@@ -144,7 +156,7 @@ struct HouseholdPutInSheet: View {
     @ViewBuilder private var footer: some View {
         switch kind {
         case .afterJoining(let sharing):
-            HouseholdJoinNoteText(text: Text(sharing == .basics ? HouseholdRecipeCopy.putInAskedOnceBasics : HouseholdRecipeCopy.putInAskedOnce))
+            HouseholdJoinNoteText(text: Text(Self.askedOnce(sharing, hasRecipes: !candidates.isEmpty)))
             EqualColumnsOrStackLayout(spacing: 10) {
                 HouseholdJoinWideButton(title: Text(HouseholdJoinCopy.notNow), isMain: false, identifier: "household.putIn.notNow") { dismiss() }
                 putInButton

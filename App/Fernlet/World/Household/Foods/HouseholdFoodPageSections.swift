@@ -43,7 +43,7 @@ struct HouseholdFoodHeaderCard: View {
     }
 
     private var lines: [String] {
-        let first = entry.kind == .byHand ? AddressedCopy.plain(HouseholdFoodCopy.madeByHand) : HouseholdFoodWording.brand(entry.food)
+        let first = entry.kind == .byHand ? AddressedCopy.plain(HouseholdFoodCopy.madeByHandOne) : HouseholdFoodWording.brand(entry.food)
         return [first, HouseholdFoodWording.serving(entry.food).map { String(localized: "Serving: \($0)") }].compactMap { $0 }
     }
 
