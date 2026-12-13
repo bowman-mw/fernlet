@@ -452,8 +452,9 @@ struct FoodSearchHistoryCatalogTests {
     /// Recipe ingredient names are parser-produced machine queries. A warm profile may change the
     /// interactive result, but must not change the importer's macro estimate.
     @Test func recipeImportEstimationStaysCold() throws {
-        var alpha = FoodSearchHistoryRankingTests.food("Flour Alpha")
-        var bravo = FoodSearchHistoryRankingTests.food("Flour Bravo")
+        // Names the importer reads as flour: it refuses a row saying a word the line does not (2026-12-03).
+        var alpha = FoodSearchHistoryRankingTests.food("Flour, bleached")
+        var bravo = FoodSearchHistoryRankingTests.food("Flour, enriched")
         alpha.macros = Macros(protein: 1, carbs: 2, fat: 3)
         bravo.macros = Macros(protein: 90, carbs: 80, fat: 70)
         let catalog = FoodCatalog(source: InMemoryBundledFoodSource([alpha, bravo]))
