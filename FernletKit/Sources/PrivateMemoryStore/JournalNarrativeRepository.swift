@@ -87,6 +87,9 @@ public protocol JournalNarrativeStoring: AnyObject {
     /// - Returns: How many rows opened under `oldKey` but could not be re-sealed; they stay readable
     ///   under `oldKey`, so the caller keeps that key and retries on a later open.
     func reencryptAll(from oldKey: SymmetricKey, to newKey: SymmetricKey) throws -> Int
+    /// The ids of every stored entry on these days. Keyless: it decrypts nothing, so it answers while
+    /// the journal is closed.
+    func ids(onDays dayKeys: Set<String>) throws -> Set<UUID>
 }
 
 /// How the rows of one sealed table answer a key, classified without keeping any plaintext: the

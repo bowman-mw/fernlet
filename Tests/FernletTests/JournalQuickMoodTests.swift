@@ -171,4 +171,5 @@ private final class RecordingNarrativeStore: JournalNarrativeStoring {
     func reencryptAll(from oldKey: SymmetricKey, to newKey: SymmetricKey) throws -> Int {
         try wrapped.reencryptAll(from: oldKey, to: newKey)
     }
+    func ids(onDays dayKeys: Set<String>) throws -> Set<UUID> { try wrapped.ids(onDays: dayKeys) }
 }

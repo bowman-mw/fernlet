@@ -479,6 +479,8 @@ struct ContentView: View {
         // `duressSessionActive` are — and then the policy re-run, which is what arms or stands down
         // the Friends radios and the two listeners now (`ProximityRunSeams.swift`).
         store.selectedTab = newTab
+        // Leaving Private unopened (a cancelled unlock) forgets the page the looking-back card asked for.
+        if newTab != .personal { store.lookBackRequest = nil }
         if oldTab == .personal || newTab == .personal {
             updatePrivateDataActivation(section: privateHubSection, lockState: lockService.state)
         }

@@ -233,6 +233,10 @@ final class FernletStore {
         set { diary.companionThought = newValue }
     }
 
+    /// The journal page Home's looking-back card asked Private to open, until the Journal book takes it
+    /// (``takeLookBackRequest(isDecoy:)``), Private is left, or a decoy starts. A day, never any words.
+    var lookBackRequest: LookBackPage?
+
     // MARK: - App-only state
     var connectionSessionLogs: [ConnectionSessionLog]
     var showConnectionInspector = false
@@ -297,6 +301,8 @@ final class FernletStore {
             // fail-closed on the engaging edge — the page's own refusal is the second half.
             if duressSessionActive { clearPhase3Evidence() }
             #endif
+            // A page asked for from Home's looking-back card is the real journal's: a decoy opens at today.
+            if duressSessionActive { lookBackRequest = nil }
             // The World map's fog follows the decoy on the same flag: history hidden, nothing written.
             worldFog.setDecoy(duressSessionActive)
             // A road trip's invite, catch-up note and short hangout are the real person's: neither side keeps the other's.
@@ -2915,13 +2921,13 @@ final class FernletStore {
         refreshShareNameDisclosure()   // SEC-L29: the friend tags follow the vault too
         snapshotSaveCoordinator.schedule()
         askHangoutToRemoveBlockedPerson(signingPublicKey: signingPublicKey)
+        meshFeatures.photos.dropFromFriendOffer(signingPublicKey: signingPublicKey)
         // Someone you live with is blocked in the household too, on all of their devices (step 2c).
         householdPeerBlockChanged(signingPublicKey: signingPublicKey)
     }
 
     func unblockProximityPeer(signingPublicKey: Data) {
         proximityTrustVault.unblock(signingPublicKey: signingPublicKey)
-        meshFeatures.photos.dropFromFriendOffer(signingPublicKey: signingPublicKey)
         presenceManager.refreshRoster()
         refreshShareNameDisclosure()   // SEC-L29: the friend tags follow the vault too
         snapshotSaveCoordinator.schedule()
@@ -2944,13 +2950,13 @@ final class FernletStore {
         refreshShareNameDisclosure()   // SEC-L29: the friend tags follow the vault too
         snapshotSaveCoordinator.schedule()
         askHangoutToRemoveBlockedPerson(signingPublicKey: signingPublicKey)
+        meshFeatures.photos.dropFromFriendOffer(signingPublicKey: signingPublicKey)
         // A report blocks: in the household too ("Reporting Sam blocks them, in Maple Street too").
         householdPeerBlockChanged(signingPublicKey: signingPublicKey)
     }
 
     /// Withdraws this device's report of a person (Friends & Blocks' "Withdraw report"). The report
     /// only: a block stays, so nothing here touches the roster or the name disclosure the block set.
-        meshFeatures.photos.dropFromFriendOffer(signingPublicKey: signingPublicKey)
     func withdrawProximityPeerReport(signingPublicKey: Data) {
         proximityTrustVault.withdrawReport(signingPublicKey: signingPublicKey)
         snapshotSaveCoordinator.schedule()
@@ -9495,14 +9501,13 @@ extension FernletStore: JournalSealingContext {
     }
     func deactivateSealedJournals() { journalSealingCoordinator.deactivateSealedJournals() }
 
-    /// The first written journal entry of `dateKey`, for Home's looking-back card — or nil while the
-    /// Private tab's journal is closed (CAP-2, G3 2026-11-13). Home is not behind the lock, so it
-    /// never decrypts sealed text on its own, and never shows a day's blob text either: with the
-    /// journal closed, text in the blob can only be an entry the seal failed to take.
-    func lookBackJournalText(for dateKey: String) -> String? {
-        guard journalSealingCoordinator.canIdentifyTagOnlyEntries else { return nil }
-        let day = loadDayWithDecryptedJournals(for: dateKey)
-        return day.journals.first { !$0.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }?.text
+    /// Whether `dateKey` has a written journal entry this iPhone holds, for Home's looking-back card
+    /// (``lookBackPage(now:)``). Asked without a key: the day's unsealed entry ids against the sealed
+    /// store's keyless ones, so no words are opened (CAP-2) and an entry whose words never reached this
+    /// iPhone does not count. A one-tap mood check-in is not a page.
+    func hasWrittenJournalPage(on dateKey: String) -> Bool {
+        let written = Set(loadDay(for: dateKey).journals.filter { !$0.isQuickMood }.map(\.id))
+        return journalSealingCoordinator.holdsSealedEntry(among: written, dayKey: dateKey)
     }
 
     /// A sealed journal row was written, re-sealed or deleted (`JournalSealingContext`): the journal

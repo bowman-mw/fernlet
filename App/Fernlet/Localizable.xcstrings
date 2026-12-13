@@ -57937,6 +57937,29 @@
         }
       }
     },
+    "Opens Private, then your journal at that day." : {
+      "comment" : "Home looking-back card: VoiceOver hint.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre Privado y luego tu diario por ese día."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre Privado y luego tu diario en ese día."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre Privado y luego tu diario en ese día."
+          }
+        }
+      }
+    },
     "Opens the app and keeps your passcode, profile and entries as they are." : {
       "localizations" : {
         "es" : {
@@ -60501,29 +60524,6 @@
         }
       }
     },
-    "Photos, messages and activities" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fotos, mensajes y actividades"
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fotos, mensajes y actividades"
-          }
-        },
-        "es-MX" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fotos, mensajes y actividades"
-          }
-        }
-      }
-    },
-    "Piano Mover" : {
     "Photos waiting" : {
       "comment" : "Delete Everything, 'Kept on purpose': VoiceOver rotor name of the hangout photos nobody has chosen yet.",
       "localizations" : {
@@ -60547,6 +60547,29 @@
         }
       }
     },
+    "Photos, messages and activities" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fotos, mensajes y actividades"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fotos, mensajes y actividades"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fotos, mensajes y actividades"
+          }
+        }
+      }
+    },
+    "Piano Mover" : {
       "comment" : "Silly stats stamp name, earned when Total Tonnage (weight lifted) first appears",
       "localizations" : {
         "es" : {
@@ -77896,6 +77919,52 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "“Sistema” sigue el modo claro u oscuro de tu teléfono."
+          }
+        }
+      }
+    },
+    "Tap to read" : {
+      "comment" : "Home looking-back card: the action. It opens Private, which asks for its usual unlock, and then the journal at that day. 'It' is the journal page.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toca para leerla"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toca para leerla"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toca para leerla"
+          }
+        }
+      }
+    },
+    "There's a page from that day in your journal." : {
+      "comment" : "Home looking-back card: a journal entry exists from the day named above it (a year, six months or three months ago). It says only that the page exists, never what is on it.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En tu diario hay una página de ese día."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En tu diario hay una página de ese día."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En tu diario hay una página de ese día."
           }
         }
       }

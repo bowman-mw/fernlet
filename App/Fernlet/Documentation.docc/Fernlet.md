@@ -125,6 +125,9 @@ The app's front door and its conscience: first-run onboarding, the Settings hub 
 - ``AIStatusPresentation``
 - ``HomeView``
 - ``AmbientCardsView``
+- ``LookingBackCard``
+- ``LookBackPage``
+- ``LookBackWindow``
 - ``GentleOfferEngine``
 - ``UITestSupport``
 
