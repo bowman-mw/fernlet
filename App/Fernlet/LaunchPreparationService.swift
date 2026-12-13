@@ -648,15 +648,6 @@ final class LaunchPreparationService {
         )
     }
 
-    /// The companion thought's session instructions, with the reply-language line outside English
-    /// (see ``daySummaryInstructions(for:)``): the thought is drawn on Home.
-    nonisolated static func thoughtInstructions(for payload: CompanionThoughtPayload) -> String {
-        AIPromptLanguage.joined(
-            "You write one-sentence gentle observations for a wellness companion called Fernlet. Under 20 words. No advice. Just warm noticing. You have honest behavioral context about the user — use it to write something that resonates, not something generic.",
-            payload.promptLanguage.replyInstruction
-        )
-    }
-
     #if canImport(FoundationModels)
     /// Day summary is an AMBIENT/background task (`standard` tier, runs at launch) → `userInvoked:
     /// false`. In the sleepy band it takes the deterministic path (an empty slot, per spec).
@@ -740,37 +731,23 @@ final class LaunchPreparationService {
         // Prompt vocabulary — the frozen token, never the localized label (see the day-summary
         // payload above for why).
         let journalTag = store.day.journals.last?.tag.rawValue.lowercased() ?? ""
-        let filteredMemory = MemoryAgent.filteredContext(
-            from: store.tierTwoMemories,
-            destinedFor: "companion-thought",
-            maxChars: 400
-        )
         let payload = CompanionThoughtPayload(
+            companionName: store.worldCompanionName,
             signalSummaries: Array(signalSummaries),
             journalTagLabel: journalTag.isEmpty ? nil : journalTag,
-            filteredMemorySummary: filteredMemory,
             promptLanguage: AIPromptLanguage.forApp(addressing: store.effectiveUserProfile.sex.termOfAddress)
         )
+        // The tokens are put into words at the prompt; signals with no plain words ask nothing.
+        guard let prompt = CompanionThoughtPrompt.prompt(for: payload) else { return nil }
         let auditKind = payload.payloadKind; let auditFields = payload.includedFieldNames
-        let auditMemoryChars = filteredMemory.count
 
-        // Thought bubble is an AMBIENT, memory-adjacent `light` task (journal/memory context stays
-        // on-device — `light` never escalates) → `userInvoked: false`. In the sleepy band it takes the
+        // Thought bubble is an AMBIENT `light` task (what it says of the person stays on-device — `light`
+        // never escalates) → `userInvoked: false`. In the sleepy band it takes the
         // deterministic thought path.
         guard let destination = store.aiGate.dispatch(tier: .light, userInvoked: false) else { return nil }
 
-        let signalLine = signalSummaries.map { "\($0.signalName): \($0.value)" }.joined(separator: ", ")
-        var contextParts = [signalLine]
-        if let tag = payload.journalTagLabel { contextParts.append("today feeling: \(tag)") }
-        if !payload.filteredMemorySummary.isEmpty { contextParts.append("user pattern: \(payload.filteredMemorySummary)") }
-
-        let prompt = """
-        Write one brief gentle observation (under 20 words) for a wellness companion called Fernlet.
-        Context: \(contextParts.joined(separator: "; ")).
-        Write only the observation — no quotes, no attribution. Warm and honest.
-        """
         do {
-            let session = LanguageModelSession(instructions: Self.thoughtInstructions(for: payload))
+            let session = LanguageModelSession(instructions: CompanionThoughtPrompt.instructions(for: payload))
             let response = try await session.respond(to: prompt)
             // launch-ai#1 (owner's pick 2026-12-01): at most 140 characters and no diagnostic words,
             // else the fixed thought; a rejected reply is audited as a fallback.
@@ -780,7 +757,6 @@ final class LaunchPreparationService {
                 destination: destination,
                 modelIdentifier: AIAuditEntry.onDeviceFoundationModel,
                 includedFields: auditFields,
-                memorySummaryCharCount: auditMemoryChars,
                 outcome: text == nil ? .fellBack : .succeeded
             )
             return text
@@ -790,7 +766,6 @@ final class LaunchPreparationService {
                 destination: destination,
                 modelIdentifier: AIAuditEntry.onDeviceFoundationModel,
                 includedFields: auditFields,
-                memorySummaryCharCount: auditMemoryChars,
                 outcome: AIAuditOutcome.fromModelError(error)
             )
             return nil

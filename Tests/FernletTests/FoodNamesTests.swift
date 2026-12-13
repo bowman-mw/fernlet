@@ -263,7 +263,7 @@ struct FoodNamesTests {
             ("App/Fernlet/CookingMode.swift", "artName: item?.name", 1, "cooking mode's art stays English"),
             ("App/Fernlet/World/Food/FoodMealPieces.swift", "FoodNames.shown(foodItem)", 3, "Log meal's match row"),
             ("App/Fernlet/World/Food/FoodMealPieces.swift", "FoodNames.shown(component.name)", 3, "the matched item card"),
-            ("App/Fernlet/IngredientSubstitutionSheet.swift", "ingredientName: originalFoodItem.name", 1, "the model reads the English"),
+            ("App/Fernlet/FernletStore.swift", "let ingredient = PlainFoodName.plain(food)", 1, "the swap's model reads the English"),
             ("App/Fernlet/IngredientSubstitutionSheet.swift", "FoodNames.shown(", 6, "the swap sheet"),
             ("App/Fernlet/BarcodeScanView.swift", "FoodNames.shown(item)", 3, "Remembered"),
             ("App/Fernlet/BarcodeServingStepView.swift", "FoodNames.shown(foodItem)", 1, "the serving step"),

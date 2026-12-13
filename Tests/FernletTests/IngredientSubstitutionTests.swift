@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 import AIContext
-import AIProviders
+@testable import AIProviders
 import FernletDomainModel
 @testable import Fernlet
 
@@ -18,7 +18,8 @@ import FernletDomainModel
         servingSize: Double = 100,
         servingUnit: String = "g",
         macros: Macros = Macros(protein: 5, carbs: 10, fat: 2),
-        portions: [FoodPortion] = []
+        portions: [FoodPortion] = [],
+        source: FoodItemSource = .manual
     ) -> FoodItem {
         FoodItem(
             id: id,
@@ -28,7 +29,7 @@ import FernletDomainModel
             macros: macros,
             micronutrients: Micronutrients(),
             category: "test",
-            source: .manual,
+            source: source,
             tags: [],
             portions: portions
         )
@@ -154,6 +155,61 @@ import FernletDomainModel
             resolve: { _ in [FoodSelectionCandidate(id: 1, foodItem: best), FoodSelectionCandidate(id: 2, foodItem: worse)] }
         )
         #expect(bound.map(\.foodItem.name) == ["Greek yogurt"])
+    }
+
+    /// The food being replaced is no swap for itself, by its name or by the row a name resolves to.
+    @Test func bindNamesDropsTheFoodBeingReplaced() {
+        let egg = food(name: "Egg, whole, raw", source: .usda), applesauce = food(name: "Applesauce"), white = food(name: "Egg, white, raw")
+        let table = ["eggs": food(name: "Eggs, NFS"), "hen fruit": egg, "applesauce": applesauce, "egg whites": white]
+        let bound = FoundationIngredientSubstitutionModel.bindNames(
+            picks: [(name: "eggs", reason: nil), (name: "hen fruit", reason: nil), (name: "applesauce", reason: nil), (name: "egg whites", reason: nil)],
+            replacing: egg,
+            resolve: { name in table[name.lowercased()].map { [FoodSelectionCandidate(id: 1, foodItem: $0)] } ?? [] }
+        )
+        #expect(bound.map(\.foodItem.name) == ["Applesauce", "Egg, white, raw"])
+    }
+
+    // MARK: - The ingredient in plain words
+
+    @Test func aCatalogNameIsSaidAsACookWould() {
+        let names = [
+            "Egg, whole, raw": "egg", "Eggs, Grade A, Large, egg whole": "eggs", "Egg, yolk, raw, fresh": "egg yolk", "Egg, white, raw, fresh": "egg white",
+            "Butter, salted": "butter", "Milk, whole, 3.25% milkfat, with added vitamin D": "milk", "Milk, buttermilk, fluid, cultured, lowfat": "buttermilk",
+            "Cheese, cheddar": "cheddar cheese", "Spices, pepper, black": "black pepper", "Oil, olive, salad or cooking": "olive oil",
+            "Fish, salmon, raw": "salmon", "Chicken, broilers or fryers, breast, meat only, raw": "chicken breast",
+            "Beef, ground, 80% lean meat / 20% fat, raw": "ground beef", "Anchovies, canned": "anchovies", "Beans, black, mature seeds, raw": "black beans",
+            "Yogurt, Greek, plain, nonfat": "greek yogurt", "Apricots, dried": "dried apricots", "Rice, white, long-grain, regular, raw": "white rice",
+            "Fish sauce": "Fish sauce", "  Butter ": "Butter", "": ""
+        ]
+        for (name, said) in names { #expect(PlainFoodName.plain(food(name: name, source: .usda)) == said, "\(name)") }
+    }
+
+    /// A packaged or home-made food's name already reads forwards: it keeps its order.
+    @Test func aPackagedNameKeepsItsOrder() {
+        let names = [
+            "Monterey Jack Cheese, Monterey Jack": "Monterey Jack Cheese", "Hannaford, Waffles, Blueberry, Blueberry": "Hannaford Waffles Blueberry",
+            "Amore Pesto Paste, 2.8 Oz": "Amore Pesto Paste", "Mum's jam": "Mum's jam", "Jam, the good one": "Jam the good one"
+        ]
+        for (name, said) in names { #expect(PlainFoodName.plain(food(name: name)) == said, "\(name)") }
+    }
+
+    @Test func anotherWordingOfTheFoodIsTheSameFood() {
+        let egg = food(name: "Egg, whole, raw", source: .usda)
+        for proposed in ["eggs", "Large egg", "whole egg", "Egg, whole, raw"] {
+            #expect(PlainFoodName.isSameFood(proposed, as: egg), "\(proposed)")
+        }
+        for proposed in ["egg whites", "flax egg", "applesauce", ""] {
+            #expect(!PlainFoodName.isSameFood(proposed, as: egg), "\(proposed)")
+        }
+        #expect(PlainFoodName.isSameFood("unsalted butter", as: food(name: "Butter, salted", source: .usda)))
+        #expect(!PlainFoodName.isSameFood("oat milk", as: food(name: "Milk, whole", source: .usda)))
+        #expect(!PlainFoodName.isSameFood("", as: food(name: "")))
+    }
+
+    /// The store names the ingredient that way; the recipe's own name is untouched.
+    @Test @MainActor func theStoreSendsThePlainName() {
+        let names = FernletStore.substitutionNames(in: recipe(ingredients: []), replacing: food(name: "Egg, whole, raw", source: .usda))
+        #expect(names?.ingredient == "egg" && names?.recipe == "Weeknight Pasta")
     }
 
     // MARK: - Deterministic fallback

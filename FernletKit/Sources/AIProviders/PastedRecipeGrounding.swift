@@ -94,10 +94,11 @@ extension PastedRecipeReader {
         "portion", "portions", "people", "person", "feeds", "persons", "personas", "persone", "porzioni", "portionen", "personen"
     ]
 
-    /// Whether `text` states `count` near a serving word ("serves 4", "4 servings", "para 4 personas").
+    /// Whether `text` states `count` near a serving word ("serves 4", "4 servings", "para 4 personas",
+    /// "serves two").
     nonisolated static func statesServings(_ count: Int, in text: String) -> Bool {
         let words = LanguagePack.folded(text).split { !$0.isLetter && !$0.isNumber }.map(String.init)
-        let counted = words.indices.filter { words[$0] == String(count) }
+        let counted = words.indices.filter { words[$0] == String(count) || RecipeLineAmounts.numberWords[words[$0]] == count }
         return counted.contains { position in
             let near = words[max(0, position - servingNumberDistance)...min(words.count - 1, position + servingNumberDistance)]
             return near.contains { servingWords.contains($0) || servingNumberWords.contains($0) }
