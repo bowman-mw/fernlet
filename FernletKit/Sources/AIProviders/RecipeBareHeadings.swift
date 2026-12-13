@@ -212,7 +212,7 @@ nonisolated enum RecipeBareHeadings {
     /// Whether a line could be a part's name: a short phrase with letters only.
     private static func isCandidate(_ line: RecipeTextPreparation.Line, kind: RecipeLineKind) -> Bool {
         guard !line.isBlank, !line.isDecorated, kind == .phrase || kind == .step, let last = line.text.last, !".!?:,;".contains(last),
-              !line.text.contains(where: { $0.isNumber || ",/&+".contains($0) }) || isOpener(line.text) || isJoined(line.text) else { return false }
+              !line.text.contains(where: { $0.isNumber || ",/&+".contains($0) }) || isOpener(line.text) || isJoined(line.text), !RecipeEyeAmount.opens(line.text) else { return false }
         return PastedRecipeReader.wordCount(line.text) <= (isOpener(line.text) ? RecipePartsReader.maxTitleWords : maxWords)
             && RecipeLineText.withoutEmoji(line.text).contains(where: \.isLetter)
     }

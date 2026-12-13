@@ -193,7 +193,7 @@ struct RecipeImportWeighingTests {
     @Test func anAmountlessLineKeepsNoAmountAndAnInstructionIsAStep() throws {
         let catalog = try Self.catalog()
         for (line, name) in [("some olive oil", "olive oil"), ("un poco de mantequilla", "mantequilla"),
-                             ("a handful of walnuts", "walnuts"), ("oil for frying", "oil"), ("sherry vinegar, to taste", "sherry vinegar")] {
+                             ("a handful of cheddar", "cheddar"), ("oil for frying", "oil"), ("sherry vinegar, to taste", "sherry vinegar")] {
             let (row, food) = try Self.bound(line, catalog)
             #expect(food == nil && row.match == .noMatch && row.input.name == name, "\(line): \(row.input.name)")
             #expect(row.input.quantity == 1 && row.input.unit == "serving" && !row.isEstimatedAmount)

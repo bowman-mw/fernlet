@@ -109,7 +109,7 @@ nonisolated struct RecipeLineReading {
         }
         guard !shares.isEmpty else {
             // "ICE" over "1 scoop protein", under the title: a food with no amount.
-            if opensListUnamounted(text, next: next), let line = PastedRecipeReader.unparsedIngredient(text) {
+            if opensListUnamounted(text, next: next), let line = PastedRecipeReader.ingredientLine(text, inList: true, languages: languages) {
                 ingredients.append(line)
                 section = .ingredients
                 return
@@ -165,9 +165,12 @@ nonisolated struct RecipeLineReading {
     /// Foods a list with no heading opens on with no amount. FROZEN (`LocalizationBoundaryTests.frozenRecipeLineReading`).
     static let plainFirstFoods: Set<String> = ["ice", "salt", "pepper", "oil", "butter", "water", "eggs", "cooking spray", "olive oil", "salt and pepper", "bread", "rice"]
 
-    /// Whether a line under the title is a plain food straight above the first amount.
+    /// Whether a line under the title is a plain food straight above the first amount, or a food by eye above another.
     private func opensListUnamounted(_ text: String, next: String?) -> Bool {
-        guard section == .opening, !opening.isEmpty, let next, RecipeWebImporter.startsWithAmount(next), !RecipeLineNoise.isTime(next) else { return false }
+        guard section == .opening, let next, (RecipeWebImporter.startsWithAmount(next) && !RecipeLineNoise.isTime(next)) || RecipeEyeAmount.opens(next) else { return false }
+        // "Glug of olive oil" over "1/2 onion, sliced".
+        if RecipeEyeAmount.opens(text), PastedRecipeReader.looksLikeIngredient(text) { return true }
+        guard !opening.isEmpty, RecipeWebImporter.startsWithAmount(next) else { return false }
         return Self.plainFirstFoods.contains(RecipeLineNoise.bare(text))
     }
 
@@ -248,7 +251,7 @@ nonisolated struct RecipeLineReading {
     private func beginsSecondList(_ text: String, next: String?) -> Bool {
         guard RecipeMethodSteps.isListLine(text, languages: languages) else { return false }
         if let last = steps.last, RecipeLineText.has(RecipeMethodSteps.hanging, in: last) { return true }
-        return next.map { RecipeMethodSteps.isListLine($0, languages: languages) } ?? false
+        return RecipeMethodSteps.isServedList(text, languages: languages) || next.map { RecipeMethodSteps.isListLine($0, languages: languages) } ?? false
     }
 
     /// What foods with no amount are listed under behind the method. FROZEN.

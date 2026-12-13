@@ -146,15 +146,33 @@ nonisolated enum RecipeFoodSpelling {
 
     /// Shortest word that is corrected as any misspelling is.
     static let longLetters = 6
+
+    /// Everyday foods a short word one letter off may be, alone on its line (owner, 2026-12-04: Ingredient picks page 4,
+    /// choice 3): "3 cloves galic" is garlic, "2 egss" eggs, "1 lb shrip" shrimp, "1 union" an onion; always to check, as
+    /// every near spelling is. Foods of three or four letters (oil, rice, salt, lime, milk) are left out: one letter makes
+    /// them too many other words. FROZEN ENGLISH MATCHING INPUTS.
+    static let everydayFoods: Set<String> = [
+        "egg", "eggs", "garlic", "onion", "onions", "shrimp", "basil", "butter", "sugar", "flour", "pepper", "cream", "cheese",
+        "lemon", "lemons", "limes", "honey", "tomato", "potato", "carrot", "celery", "ginger", "bacon", "beans", "yogurt",
+        "water", "cumin", "thyme", "chili", "chilli", "pasta", "bread", "apple", "apples", "banana", "olive", "olives"
+    ]
+
+    /// Real words and names a letter from an everyday food, never read as it ("crema", "floor", "basin"). FROZEN.
+    static let realShortNames: Set<String> = [
+        "crema", "limon", "limas", "oliva", "pasa", "bream", "palta", "patta", "choli", "basin", "floor", "macon"
+    ]
     /// Shortest word, misspelt and right, that two edits may part ("brocolli").
     static let farLetters = 6
 
     /// Whether a word may be this misspelling of `term`. A short word is a name of its own ("smen", "maida", "pisco") unless two
-    /// letters changed places or one was doubled ("onoin", "buter"), or it stands beside a food's word (`isBeside`: "soy sause");
+    /// letters changed places or one was doubled ("onoin", "buter"), it is a letter from an everyday food ("galic"), or it
+    /// stands beside a food's word (`isBeside`: "soy sause");
     /// two edits part only long words of about one length ("Calvados" is no caldo).
     private static func isLikely(_ term: String, documents: Int, distance: Int, for word: String, isBeside: Bool) -> Bool {
         if word.count >= longLetters { return isNear(word, term, distance: distance) }
         if term.first == word.first, isSlip(word, term) { return true }
+        // A slip of one letter in an everyday food is that food, to check (owner, 2026-12-04: "galic", "egss", "shrip").
+        if distance == 1, everydayFoods.contains(term), !realShortNames.contains(word) { return true }
         guard isBeside else { return false }
         if word.count > minimumLetters + 1 { return true }
         let isSwap = term.sorted() == word.sorted()

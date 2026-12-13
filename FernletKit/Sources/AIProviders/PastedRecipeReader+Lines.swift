@@ -21,7 +21,7 @@ extension PastedRecipeReader {
     /// Words a servings line opens with ("Serves 4", "Makes 12", "Raciones: 4"). FROZEN matching inputs.
     nonisolated static let servingWords: [String] = [
         "serves", "servings", "serving", "portions", "makes", "feeds", "yield", "yields",
-        "raciones", "porciones", "comensales", "rinde", "para"
+        "raciones", "porciones", "comensales", "rinde", "cantidad", "para"
     ]
 
     /// Most description lines kept as notes, and their characters.
@@ -96,6 +96,8 @@ extension PastedRecipeReader {
     ///   eggs") and a short line may open on a measure ("Pinch sea salt").
     nonisolated static func ingredientLine(_ line: String, inList: Bool, languages: InputLanguages) -> PastedIngredientLine? {
         let original = String(line.prefix(RecipeWebImporter.maxImportedIngredientLineCharacters))
+        // "a grating of nutmeg": the food, and no amount to weigh.
+        if let food = RecipeEyeAmount.food(of: original) { return PastedIngredientLine(original: original, quantity: nil, unit: nil, food: unamountedFood(food)) }
         if let parsed = RecipeWebImporter.parseIngredientLine(original, languages: languages),
            inList || RecipeWebImporter.startsWithAmount(original) || parsed.unitReading.isMeasured {
             var read = PastedIngredientLine(original: original, quantity: parsed.quantity, unit: parsed.unit, food: parsed.name)

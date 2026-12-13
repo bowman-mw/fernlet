@@ -173,7 +173,9 @@ nonisolated extension RecipeAgreedSize {
         .init("cup", "light mozzarella, low fat mozzarella, reduced fat mozzarella", 113, isOwners: true, cited: 171244),
         .init("cup", "fat free cottage cheese", 226, isOwners: true, cited: 172182),
         .init("cup", "vanilla greek yogurt, flavored greek yogurt, flavoured greek yogurt", 245, isOwners: true, cited: 2705422),
-        .init("cup", "hash brown, frozen hash brown", 210, isOwners: true, cited: 170043),
+        // Loose frozen shreds weigh what their bags say; cooked hash browns keep USDA's cup (owner, 2026-12-04).
+        .init("cup", "frozen hash brown, shredded hash brown, frozen shredded hash brown", 85, isOwners: true),
+        .init("cup", "hash brown", 210, isOwners: true, cited: 170043),
         .init("cup", "kalamata olive", 135, isOwners: true, cited: 2710090),
         .init("cup", "pickled jalapeno", 136, isOwners: true, cited: 169766),
         .init("cup", "pico de gallo, pico gallo", 256, isOwners: true, cited: 2709736),
@@ -207,7 +209,29 @@ nonisolated extension RecipeAgreedSize {
         .init("tsp", "matcha powder, matcha", 2, isOwners: true),
         .init("tsp", "better than bouillon", 6, isOwners: true),
         .init("tbsp", "whipped cream cheese", 10, isOwners: true, cited: 173418),
-        .init("tbsp", "agave, agave syrup, agave nectar", 20, isOwners: true, cited: 2710282)
+        .init("tbsp", "agave, agave syrup, agave nectar", 20, isOwners: true, cited: 2710282),
+        // The owner's picks page 4 (2026-12-04).
+        .init("cup", "freeze dried strawberry", 25, isOwners: true),
+        .init("tbsp", "crispy garlic, crispy fried garlic", 5, isOwners: true),
+        .init("tub can container", "frosting, vanilla frosting, chocolate frosting", 462, isOwners: true, cited: 169620),
+        .init("packet", "au jus, au jus gravy mix, au jus mix", 28, isOwners: true),
+        .init("packet", "ranch seasoning, ranch seasoning mix, ranch dressing mix", 28, isOwners: true),
+        .init("cup", "vital wheat gluten", 120, isOwners: true),
+        .init("cup", "cacao nib", 120, isOwners: true),
+        .init("jar", "maraschino cherry", 140, isOwners: true, net: 283),
+        .init("each", "jumbo scallop, jumbo sea scallop", 30, isOwners: true, cited: 174220),
+        .init("cup", "zucchini noodle, zoodle", 113, isOwners: true, cited: 169291),
+        .init("each", "kiss, hershey kiss, hersheys kiss, chocolate kiss", 4.6, isOwners: true),
+        .init("each", "injera", 127, fdc: 2707796),
+        .init("each", "mars bar", 58, isOwners: true, cited: 168756),
+        .init("each", "bagel thin", 50, isOwners: true, cited: 445318),
+        .init("each", "lumpia wrapper", 25, isOwners: true),
+        .init("each", "pork schnitzel, pork cutlet", 185, fdc: 167839),
+        .init("block cube", "curry roux, japanese curry roux, japanese curry block", 20, isOwners: true, cited: 1862397),
+        .init("can", "gandule", 257, isOwners: true, fdc: 170430),
+        .init("slice", "thick sourdough, thick sourdough bread", 43, isOwners: true, cited: 2707646),
+        .init("handful", "nut, mixed nut, almond, walnut, pecan, cashew, pistachio, hazelnut, peanut, macadamia nut, pine nut", 30, isOwners: true),
+        .init("handful", "berry, mixed berry, blueberry, strawberry, raspberry, blackberry", 80, isOwners: true)
     ]
 
     /// The second list.

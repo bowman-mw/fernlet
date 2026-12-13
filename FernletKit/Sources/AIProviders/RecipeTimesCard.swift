@@ -36,13 +36,17 @@ nonisolated enum RecipeTimesCard {
     }()
     /// Most pieces of a card on one line (R2), and most words in what one states.
     static let maxPieces = 10
+    /// Fewest emoji that part a line's pieces.
+    private static let fewestMarks = 2
     static let maxFactWords = 6
 
     /// The pieces of `line` when it is a card's and at least one states a time, servings among them; nil for any
     /// other line.
     static func pieces(of line: String) -> [String]? {
         guard !RecipeLineText.isProse(line) else { return nil }
-        let text = RecipeLineText.withoutBullet(RecipeLineText.withoutEmoji(line))
+        // "⏲ 45 min 🍽 serves 4 🌱 vegan": an emoji in front of each piece parts them.
+        let marked = line.filter { RecipeLineText.isPictograph($0) }.count >= fewestMarks ? String(line.map { RecipeLineText.isPictograph($0) ? "|" : $0 }) : line
+        let text = RecipeLineText.withoutBullet(RecipeLineText.withoutEmoji(marked))
         let parted = RecipeLineText.replacing(beforeLabel, in: text, with: "\u{1E}")
         let cut = RecipeLineText.replacing(#"\s?[|•·;/]\s?|,\s(?=\p{L})|\s[-–—]\s(?=\p{L})"#, in: parted, with: "\u{1E}")
         let pieces = cut.split(separator: "\u{1E}").map { $0.trimmingCharacters(in: CharacterSet(charactersIn: "-–—•·,;. ").union(.whitespaces)) }.filter { !$0.isEmpty }
@@ -50,7 +54,9 @@ nonisolated enum RecipeTimesCard {
         // another of a card's pieces it is a time.
         let saysMore = pieces.count > 1 && pieces.contains { isTimeAlone($0) || isFact($0) || isLabelledTime($0, isAlone: true) }
         let isTime = { (piece: String) -> Bool in isLabelledTime(piece, isAlone: !saysMore) }
-        guard pieces.count <= maxPieces, !line.hasSuffix(".") || pieces.count > 1, pieces.contains(where: isTime),
+        // "45 min, serves 4": a time with no label before the servings. One that opens on its servings has its own reading.
+        let isPlain = pieces.first.map(isTimeAlone) ?? false && pieces.dropFirst().contains { PastedRecipeReader.servingsCount(in: LanguagePack.folded($0)) != nil }
+        guard pieces.count <= maxPieces, !line.hasSuffix(".") || pieces.count > 1, isPlain || pieces.contains(where: isTime),
               pieces.allSatisfy({ isTime($0) || isFact($0) || isTimeAlone($0) || (pieces.count > 1 && isBareTime($0)) }) else { return nil }
         return pieces
     }
