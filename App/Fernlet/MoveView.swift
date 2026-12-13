@@ -331,7 +331,8 @@ struct MoveView: View {
                             refreshAllDays()
                         },
                         onStart: startAction(for: plannedWorkout),
-                        lineWeights: friendWorkoutWeights[plannedWorkout.id] ?? [:]
+                        lineWeights: friendWorkoutWeights[plannedWorkout.id] ?? [:],
+                        sharing: .init(store: store, dayKey: store.todayKey)
                     )
                 }
                 ForEach(store.day.workouts) { workout in
@@ -5742,7 +5743,8 @@ struct MoveDayDetailView: View {
                 reloadToken += 1
             },
             onStart: startAction(for: workout),
-            lineWeights: friendWorkoutWeights[workout.id] ?? [:]
+            lineWeights: friendWorkoutWeights[workout.id] ?? [:],
+            sharing: .init(store: store, dayKey: dateKey)
         )
     }
 
@@ -5935,6 +5937,17 @@ struct PlannedWorkoutRow: View {
     /// Fernlet's current weight beside a line that has none, by line index ("~135 lb"). Only a friend's
     /// workout has them (`FernletStore.friendWorkoutWeights(in:)`).
     var lineWeights: [Int: String] = [:]
+    /// What Share needs: the store and the plan's day. Nil leaves Share out.
+    var sharing: Sharing?
+
+    /// The store that sends a plan, and the day it is planned for.
+    struct Sharing {
+        let store: FernletStore
+        let dayKey: String
+    }
+
+    /// The plan's share sheet, while it is up.
+    @State private var showShareSheet = false
 
     /// Whether the row says who planned it.
     var showsSourceTag: Bool { showsPlanSourceTag || plannedWorkout.source == .friend }
@@ -6070,10 +6083,26 @@ struct PlannedWorkoutRow: View {
         }
     }
 
-    /// Start (today's plans), Edit, Remove — stacked at accessibility text sizes rather than squeezed.
+    /// Share, for a plan with exercises to send; a run or a swim has none, as on a logged row.
+    @ViewBuilder private var shareButton: some View {
+        if let sharing, let share = PlannedWorkoutShare(plannedWorkout, dayKey: sharing.dayKey, todayKey: sharing.store.todayKey) {
+            Button("Share") { showShareSheet = true }
+                .font(look == nil ? .fernlet(.label) : FernletFramedFont.sheetControl)
+                .foregroundStyle(look?.link ?? Color.moss)
+                .fernletTapTarget()
+                .accessibilityIdentifier("workout.plan.share")
+                .sheet(isPresented: $showShareSheet) {
+                    PlannedWorkoutShareSheet(share: share, store: sharing.store)
+                        .fernletSheet()
+                }
+        }
+    }
+
+    /// Start (today's plans), then Share, Edit and Remove. They wrap where they don't fit on one line.
     private var actionRow: some View {
-        AdaptiveStack(spacing: look == nil ? 10 : 18, horizontalAlignment: .leading) {
+        PassportFlowLayout(spacing: look == nil ? 10 : 18, lineSpacing: 4) {
             startButton
+            shareButton
             Button("Edit", action: onEdit)
                 .font(look == nil ? .fernlet(.label) : FernletFramedFont.sheetControl)
                 .foregroundStyle(look?.link ?? Color.moss)

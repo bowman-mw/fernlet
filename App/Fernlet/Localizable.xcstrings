@@ -90045,6 +90045,28 @@
         }
       }
     },
+    "Weights you wrote in the exercises stay with you. Fernlet works out their own." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Los pesos que hayas escrito en los ejercicios se quedan contigo. Fernlet calcula los de la otra persona."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Los pesos que escribiste en los ejercicios se quedan contigo. Fernlet calcula los de la otra persona."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Los pesos que escribiste en los ejercicios se quedan contigo. Fernlet calcula los de la otra persona."
+          }
+        }
+      }
+    },
     "Welcome back, anytime" : {
       "localizations" : {
         "es" : {
