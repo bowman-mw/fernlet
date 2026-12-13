@@ -4,12 +4,12 @@
 // Leave household (household spec section 15, `leave`): where it happens (this device and the person's other one),
 // that nobody is told, what stays with the household and what goes with the person, then Stay and Leave.
 //
-// Drawn here, built later: the row "Your Just you list, Copy it as text before you go" comes with step 3c,
-// which brings the Just you list.
+// Your Just you list (step 3c) goes when the person leaves, so it is offered as text first: a tap copies it.
 
 import FernletDomainModel
 import FernletUI
 import SwiftUI
+import UniformTypeIdentifiers
 
 /// The Leave sheet.
 struct HouseholdLeaveSheet: View {
@@ -17,6 +17,9 @@ struct HouseholdLeaveSheet: View {
     let model: HouseholdScreenModel
     /// Leave: the person leaves on every one of their devices.
     let leave: () -> Void
+    /// The person's Just you list as text; `nil` while there is nothing on it, or groceries are off here.
+    var justYouList: String?
+    @State private var hasCopied = false
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
@@ -32,12 +35,15 @@ struct HouseholdLeaveSheet: View {
                         thing(WorldSprites.diary, HouseholdPageCopy.recipesPutIn(model.counts.recipesPutIn),
                               detail: HouseholdPageCopy.stillTagged)
                         thing(WorldSprites.doc, HouseholdPageCopy.productsPutIn(model.counts.productsPutIn), detail: nil)
+                        thing(WorldSprites.basket, HouseholdGroceryCopy.listAndGym, detail: nil)
                         thing(YourSpacesSprites.house, HouseholdPageCopy.housePlantsPets, detail: nil)
                     }
-                    if !model.othersRecipesAreNotHere {
+                    if !model.othersRecipesAreNotHere || justYouList != nil {
                         FernletFramedSection(header: Text(HouseholdPageCopy.goesWithYou)) {
-                            thing(WorldSprites.diary, HouseholdPageCopy.copyOfEvery(model.counts.recipesHere), detail: HouseholdPageCopy.tagsStay)
-                            // "Your Just you list · Copy it as text before you go" comes with step 3c.
+                            if !model.othersRecipesAreNotHere {
+                                thing(WorldSprites.diary, HouseholdPageCopy.copyOfEvery(model.counts.recipesHere), detail: HouseholdPageCopy.tagsStay)
+                            }
+                            if let justYouList { copyRow(justYouList) }
                         }
                     }
                 }
@@ -71,6 +77,20 @@ struct HouseholdLeaveSheet: View {
     private var introLine: String {
         let devices = model.otherDevice.map { _ in AddressedCopy.plain(HouseholdPageCopy.leaveDevices(model.thisWord, other: model.otherWord)) }
         return ([devices].compactMap { $0 } + [AddressedCopy.plain(HouseholdPageCopy.leaveLine)]).joined(separator: " ")
+    }
+
+    /// "Your Just you list": a tap copies it as text, for this device alone.
+    private func copyRow(_ text: String) -> some View {
+        HouseholdButtonRow(label: HouseholdRowLabel(icon: .sprite(hasCopied ? WorldSprites.check : WorldSprites.doc), title: Text(HouseholdGroceryCopy.yourJustYouList),
+                                                    detail: Text(hasCopied ? HouseholdGroceryCopy.copied : HouseholdGroceryCopy.copyBeforeYouGo)),
+                           opens: !hasCopied) {
+            // The general pasteboard is shared with the person's other devices: this stays here.
+            UIPasteboard.general.setItems([[UTType.utf8PlainText.identifier: text]], options: [.localOnly: true])
+            hasCopied = true
+            FernletFeedback.system.play(.done)
+            FernletAnnouncer.system.announce(.success, HouseholdGroceryCopy.copied)
+        }
+        .accessibilityIdentifier("household.leave.justYou")
     }
 
     /// One thing that stays or goes: one stop for VoiceOver.

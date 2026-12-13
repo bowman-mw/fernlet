@@ -30,7 +30,7 @@ struct HouseholdDeleteStays: Equatable {
     }
 }
 
-/// The "Stays with Maple Street" card of Delete everything (`del1`): three rows with their pixel icons (dropped at
+/// The "Stays with Maple Street" card of Delete everything (`del1`): four rows with their pixel icons (dropped at
 /// accessibility sizes, as the sheet's own lists drop theirs), then the note.
 struct HouseholdDeleteStaysCard: View {
     let stays: HouseholdDeleteStays
@@ -46,6 +46,7 @@ struct HouseholdDeleteStaysCard: View {
                 row(WorldSprites.diary, HouseholdPageCopy.recipesPutIn(stays.recipesPutIn), detail: HouseholdPageCopy.withYourName)
                 row(WorldSprites.doc, HouseholdPageCopy.productsPutIn(stays.productsPutIn), detail: HouseholdPageCopy.withYourName)
                 row(YourSpacesSprites.house, HouseholdPageCopy.housePlantsPets, detail: nil)
+                row(WorldSprites.basket, HouseholdGroceryCopy.listAndGym, detail: nil)
             }
             .settingsCard()
             note

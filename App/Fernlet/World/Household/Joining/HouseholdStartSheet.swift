@@ -6,6 +6,7 @@
 // with you now (everyone ticked to begin with), how you share food, what a household shares, and Ask Rae and Sam.
 // Nothing is made here: the ask goes out through `onAsk`, and Maple Street starts with the first yes.
 
+import FernletHousehold
 import FernletSocial
 import FernletUI
 import SwiftUI
@@ -136,12 +137,15 @@ struct HouseholdShareFoodSheet: View {
     let onCancel: () -> Void
     /// Hands the choice back.
     let onDone: (HouseholdSharing) -> Void
+    /// The household's basics and the way to them (step 3c), where its groceries show here: a row while the basics are picked.
+    var basics: (held: [HouseholdGroceryBasic], open: () -> Void)?
     @State private var picked: HouseholdSharing
 
     /// The sheet for `householdName`, with `sharing` picked to begin with.
-    init(householdName: String, sharing: HouseholdSharing, onCancel: @escaping () -> Void,
-         onDone: @escaping (HouseholdSharing) -> Void) {
+    init(householdName: String, sharing: HouseholdSharing, basics: (held: [HouseholdGroceryBasic], open: () -> Void)? = nil,
+         onCancel: @escaping () -> Void, onDone: @escaping (HouseholdSharing) -> Void) {
         self.householdName = householdName
+        self.basics = basics
         self.onCancel = onCancel
         self.onDone = onDone
         _picked = State(initialValue: sharing)
@@ -158,6 +162,7 @@ struct HouseholdShareFoodSheet: View {
                                     isOn: picked == .basics) { pick(.basics) }
                     .accessibilityIdentifier("household.share.basics")
             }
+            if let basics, picked == .basics { HouseholdGroceryBasicsRow(basics: basics.held, open: basics.open) }
         } footer: {
             HouseholdJoinNoteText(text: Text(HouseholdJoinCopy.shareNote))
             HouseholdJoinWideButton(title: Text(HouseholdJoinCopy.done), identifier: "household.share.done") { onDone(picked) }

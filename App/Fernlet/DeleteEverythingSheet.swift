@@ -1,3 +1,4 @@
+import FernletDomainModel
 import SwiftUI
 // For `AXCustomContent.Importance` — the `importance:` argument of `.accessibilityCustomContent`.
 // SwiftUI declares the modifier but not the enum, and this target builds with
@@ -144,13 +145,20 @@ struct DeleteEverythingSheet: View {
             WipeClaim(rotorLabel: "Journal", glyph: "book.closed",
                       full: "Journal entries, cycle days, the worry box", short: "Journal, cycle, worry box"),
             WipeClaim(rotorLabel: "Recipes and photos", glyph: "photo",
-                      full: "Recipes, plans, your photos and polaroids", short: "Recipes, plans, your photos"),
+                      full: "Recipes, plans, your photos and polaroids", short: "Recipes, plans, your photos")
+        ]
+        // In a household the person's own grocery list goes too (step 3c).
+        if household != nil {
+            let groceries = LocalizedStringKey(AddressedCopy.plain(HouseholdGroceryCopy.yourJustYouGroceries))
+            claims.append(WipeClaim(rotorLabel: groceries, glyph: "basket", full: groceries, short: nil))
+        }
+        claims += [
             WipeClaim(rotorLabel: "Companion", glyph: "pawprint",
                       full: "Your companion, wardrobe, coins, milestones and stamps",
                       short: "Companion, wardrobe, coins, milestones, stamps"),
             WipeClaim(rotorLabel: "Friends", glyph: "person.2",
                       full: "Your friends list — this phone gets a brand-new Fernlet identity, so friends' phones won't recognize it: you'll add each other again in person, and anyone you blocked is no longer blocked",
-                      short: "Your friends list"),
+                      short: "Your friends list")
         ]
         if hasICloudDayCopy {
             claims.append(WipeClaim(rotorLabel: "iCloud copy", glyph: "icloud",
@@ -361,6 +369,7 @@ struct DeleteEverythingSheet: View {
         case "icloud": WorldSprites.box
         case "hand.raised": WorldSprites.flag
         case "lock": WorldSprites.lock
+        case "basket": WorldSprites.basket
         default: WorldSprites.check
         }
     }
