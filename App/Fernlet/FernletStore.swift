@@ -7057,8 +7057,8 @@ final class FernletStore {
     }
 
     /// `recipe` as the hash-covered shares (Files, Shortcuts, Messages) send it: its sub-recipes' steps
-    /// as labelled leading parts, so every reader sees them; those wires cannot carry the sub-recipes
-    /// themselves, which arrive as fixed ingredients (recipes as building blocks, design §9).
+    /// as labelled leading parts, so every reader sees them. The sub-recipes themselves go beside it
+    /// (``recipeExchangePacket(for:includesNotes:)``; recipes as building blocks, design §9).
     func sharingDefinition(for recipe: RecipeDefinition) -> RecipeDefinition {
         let all = allRecipesForNesting
         return recipe.flattenedForSharing(graph: RecipeNestingGraph(recipes: all), recipesByID: recipesByIDForNesting(all))
@@ -7292,6 +7292,8 @@ final class FernletStore {
               payload.ingredients.allSatisfy({ $0.quantity.isFinite }) else {
             throw RecipeImportError.invalidPayload
         }
+        // A recipe already here under this id stays as it is, so nothing it uses is saved beside it.
+        if let held = recipes.first(where: { $0.id == importedRecipeID }) { return held }
 
         let now = Date()
         // Sub-recipes first, deepest first (recipes as building blocks, pick P09a): each becomes a

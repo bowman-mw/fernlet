@@ -82,9 +82,7 @@ struct FernletMessagesCatalogPublisher {
             guard entries.count < FernletMessagesCatalogLimits.maxRecipes else { break }
             guard recipeIDs.insert(recipe.id).inserted else { continue }
             do {
-                let foods = store.foods(of: recipe)
-                let packet = try RecipeExchangePacket(recipe: store.sharingDefinition(for: recipe), foodItems: foods,
-                                                      includesNotes: true)
+                let packet = try store.recipeExchangePacket(for: recipe, includesNotes: true)
                 entries.append(try FernletMessagesRecipeCatalogEntry(packet: packet))
             } catch {
                 skipped += 1
@@ -163,19 +161,25 @@ struct FernletMessagesCatalogPublisher {
         return (entries, skipped)
     }
 
+    /// The catalog that fits its byte limit. The recipes other recipes use go first (each recipe still
+    /// sends whole), then the furthest workouts, then the last recipes.
     private static func boundedCatalog(
         recipes: [FernletMessagesRecipeCatalogEntry],
         workouts: [FernletMessagesWorkoutCatalogEntry]
     ) throws -> FernletMessagesCatalog {
         var remainingRecipes = recipes
         var remainingWorkouts = workouts
-        for _ in 0..<(FernletMessagesCatalogLimits.maxRecipes + FernletMessagesCatalogLimits.maxWorkouts) {
+        for _ in 0...(FernletMessagesCatalogLimits.maxRecipes + FernletMessagesCatalogLimits.maxWorkouts) {
             let catalog = try FernletMessagesCatalog(recipes: remainingRecipes, workouts: remainingWorkouts)
             do {
                 _ = try catalog.encodedData()
                 return catalog
             } catch ExchangePacketError.tooLarge {
-                if !remainingWorkouts.isEmpty {
+                if remainingRecipes.contains(where: { $0.packet.usedRecipes != nil }) {
+                    remainingRecipes = try remainingRecipes.map {
+                        try FernletMessagesRecipeCatalogEntry(packet: $0.packet.withoutUsedRecipes())
+                    }
+                } else if !remainingWorkouts.isEmpty {
                     remainingWorkouts.removeLast()
                 } else if !remainingRecipes.isEmpty {
                     remainingRecipes.removeLast()

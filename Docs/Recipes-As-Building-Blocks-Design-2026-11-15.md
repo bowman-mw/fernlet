@@ -168,6 +168,12 @@ children ride as a new optional `subRecipes` key on v1 (an older peer ignores it
 (.fernletrecipe, Messages, Shortcuts) takes a version bump for it, as it did for multipart (v2).
 Micronutrients do not travel on any share today, nested or not.
 
+**Built differently, 2026-12-12 (owner: "Yes, send them too").** No version bump: an older build refuses a
+version it does not know, and friends on one must still open the recipe. The children travel beside the
+hashed recipe instead, in the packet's optional `usedRecipes` key with a hash of its own, which an older
+build ignores (`RecipeExchangeUsedRecipes`, the FernletExchange landing page). Until then these wires sent
+the children only as fixed ingredients.
+
 ## 10. Older paired devices and old app versions
 
 - Nothing on `RecipeIngredient` changes, so an older device can never strip the link: the line's
