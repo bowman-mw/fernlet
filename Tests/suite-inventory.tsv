@@ -435,6 +435,7 @@ MessagesFileAttachmentTests	Tests/FernletTests/MessagesFileAttachmentTests.swift
 MessagesInboxCoordinatorTests	Tests/FernletTests/MessagesInboxCoordinatorTests.swift	-
 MessagesReceivedItemTests	Tests/FernletTests/MessagesReceivedItemTests.swift	messages-envelope
 MessagesRecipeCardParityTests	Tests/FernletTests/MessagesRecipeCardParityTests.swift	messages-envelope
+MessagesUsedRecipesTests	Tests/FernletTests/MessagesUsedRecipesTests.swift	-
 MicronutrientBoundsTests	Tests/FernletTests/MicronutrientBoundsTests.swift	-
 MilestoneLedgerTests	Tests/FernletTests/MilestoneLedgerTests.swift	-
 MilestoneLedgerWipeTests	Tests/FernletTests/MilestoneLedgerWipeTests.swift	-

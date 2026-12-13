@@ -114,7 +114,7 @@ struct MessagesRecipeImportReviewSheet: View {
     /// "Notes included" or "No notes", as text that reaches the catalog (a `String` here was spliced
     /// into the line verbatim, English in every language).
     private var notesStatus: Text {
-        record.packet.includesNotes ? Text("Notes included") : Text("No notes")
+        record.packet.carriesNotes ? Text("Notes included") : Text("No notes")
     }
 
     private var duplicatePolicyNote: some View {

@@ -61,6 +61,16 @@ with Fernlet's Messages extension enabled; do not substitute the simulator for t
   build from before 2026-11-30: it must say "This Fernlet item can't be opened" (a format it does not
   know), not "damaged", and a recipe with no alcohol sent from the new build must still open there
   (it is still packet version 1 or 2, byte for byte).
+- [ ] **A recipe that uses other recipes** (2026-12-12). On the sending iPhone save a stock, a sauce that
+  uses the stock and a lasagna that uses the sauce, each with a step, notes on the stock. Send the
+  lasagna from the app's Share screen and again from the iMessage app. On the receiving iPhone, **Review
+  in Fernlet** shows the parts and "Notes included"; Save adds three recipes, the lasagna using the
+  sauce and the sauce using the stock, with the sender's totals. Save it again from the second card: still three. Then
+  turn "Include notes" off and send to a phone with none of them: no notes and no steps on any of the three.
+- [ ] The same lasagna as a file: give the sauce enough long steps that the row says "Too long for a card,
+  so it goes as a Fernlet recipe file.", send it, open the file and save: the same three recipes.
+- [ ] The same card and file on a phone with a Fernlet from before 2026-12-12: both open, as one recipe with
+  the sauce as an ingredient and all the steps, and nothing says it is damaged.
 - [ ] Sender and receiver both have the shipping Fernlet version: send and review one recipe and
   one planned-workout card.
 - [ ] **Send in Messages from the app** (2026-09-30): open a recipe's Share screen (Food › recipe row

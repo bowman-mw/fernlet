@@ -119,7 +119,7 @@ struct RecipeExchangeConfirmation: View {
             Text(verbatim: ExchangeSnippetCopy.servingsAndIngredients(servings: packet.recipe.servings,
                                                                      ingredients: packet.recipe.ingredients.count))
             Text(verbatim: ExchangeSnippetCopy.stepsAndNotes(steps: packet.recipe.steps?.count ?? 0,
-                                                            includesNotes: packet.includesNotes))
+                                                            includesNotes: packet.carriesNotes))
             if let parts = packet.recipe.components, !parts.isEmpty {
                 Text("Parts: \(parts.map(\.name).joined(separator: " · "))")
             }
