@@ -365,4 +365,54 @@ struct RecipeImportNinthRoundTests {
         #expect(try Self.row("1 lime, quartered, pips out, to serve").count == 1)
         #expect(!trifle.steps.contains { $0.contains("raspberries") })
     }
+
+    // MARK: - Told in one paragraph, and several dishes
+
+    @Test func aRecipeToldInOneParagraphKeepsItsFoodsAndItsSentences() throws {
+        let spanish = "Natillas de mi tía: pon a calentar 1 litro de leche con una vaina de vainilla y la cáscara de una naranja. Añade 40 g de maicena disuelta y remueve a fuego suave 10 minutos. Echa 90 g de azúcar, cocina 3 minutos más y reparte en vasitos. Galleta molida por encima."
+        for text in [spanish, RecipePostCaption.lines(fromRunOn: spanish, languages: Self.spanish)] {
+            let read = try Self.draft(text, Self.spanish)
+            #expect(read.name == "Natillas de mi tía")
+            #expect(Self.rows(read.ingredients) == ["1 l leche", "40 g maicena disuelta", "90 g azúcar"])
+            #expect(read.steps.count == 4 && read.steps.last == "Galleta molida por encima.", "\(read.steps)")
+            #expect(read.steps.contains("Echa 90 g de azúcar, cocina 3 minutos más y reparte en vasitos."))
+        }
+        let english = "Nan's semolina pudding: bring 1 litre whole milk to the boil with a strip of lemon peel. Add 90 g semolina and simmer 10 minutes, stirring. Stir in 80 g sugar, cook 3 minutes more and spoon into bowls. Nutmeg on top."
+        for read in [try Self.draft(english), try Self.caption(english)] {
+            #expect(Self.rows(read.ingredients) == ["1 l whole milk", "90 g semolina", "80 g sugar"])
+            #expect(read.steps.count == 4 && read.steps.last == "Nutmeg on top.", "\(read.steps)")
+        }
+    }
+
+    @Test func aFoodOnlyAStepOfARunOnTextStatesIsARow() throws {
+        let stocked = try Self.caption("Quick corn soup 2 cups corn, 1 onion, 2 tbsp butter. Fry the onion in the butter until soft. Add 500 ml stock and the corn and simmer 15 minutes. Blend it and serve.")
+        #expect(Self.rows(stocked.ingredients) == ["2 cup corn", "1 serving onion", "2 tbsp butter", "500 ml stock"])
+        #expect(stocked.steps.contains("Add 500 ml stock and the corn and simmer 15 minutes."))
+        // One the list names is there already.
+        #expect(try Self.caption("Quick corn soup 2 cups corn, 1 onion, 2 tbsp butter. Melt 1 tbsp butter in a pan and fry the onion. Add the corn and simmer 15 minutes. Blend it and serve.").ingredients.count == 3)
+    }
+
+    @Test func numberedRecipesWithTheirListsOnOneLineAreDishes() throws {
+        let text = """
+            Sunday batch cook (3 recipes)
+
+            Recipe 1: Smoky Pork
+            Ingredients: 2 lb pork loin, 1/4 cup olive oil, 2 tbsp lime juice, 1 tbsp cumin, 3 garlic cloves
+            Method: Marinate 2 hours. Roast at 400F for 25 minutes.
+
+            Recipe 2: Herby Couscous
+            Ingredients: 1 1/2 cups couscous, 2 cups vegetable broth, 1 lemon, 1/2 cup parsley
+            Method: Pour the hot broth over the couscous. Stir in the lemon juice and parsley.
+
+            Recipe 3: Charred Carrots
+            Ingredients: 2 lb carrots, 2 tbsp olive oil, 1/2 tsp salt
+            Method: Toss and roast at 425F for 20 minutes.
+            """
+        for written in [text, RecipePostCaption.lines(fromRunOn: text, languages: Self.english)] {
+            let split = try #require(RecipeDishSplitter.split(text: written, languages: Self.english))
+            #expect(split.dishes.map(\.title) == ["Smoky Pork", "Herby Couscous", "Charred Carrots"])
+            let counts = try split.dishes.map { dish in try Self.draft(dish.blocks.flatMap(\.lines).joined(separator: "\n")).ingredients.count }
+            #expect(counts == [5, 4, 3])
+        }
+    }
 }

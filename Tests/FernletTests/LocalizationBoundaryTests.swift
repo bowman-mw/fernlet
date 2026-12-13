@@ -2811,6 +2811,10 @@ struct LocalizationBoundaryTests {
             #"^\d{1,2}(?!\d)\s*(?:\(|x\s*\d|(?<=\s)\d+(?:\.\d+)?[\s-]?(?:g|ml|oz|ounces?|lbs?|cl|l)\b|(?:half[\s-])?(?:pint|quart|cup|litre|liter|ounce|oz)s?[\s-](?:jars?|bottles?|portions?|servings?|pots?|containers?|loaves|rolls?|bowls?|patties)\b)"#,
             #"^(?:(?:finely\s+)?grated\s+)?(?:zest|juice|rind|peel)(?:\s+(?:and|&|\+)\s+(?:zest|juice))?\s+of\s"#
         ], "V series")
+        expectFrozenPatterns([RecipeToldParagraph.named, RecipeToldParagraph.foodEnds], [
+            #"^([^.!?:]{3,80}?)(?::\s+|\s+[-–—]\s+|[.!]\s+|\s*[\p{Extended_Pictographic}][\p{Extended_Pictographic}\x{FE0F}\x{200D}]*\s+)(\p{L}.+)$"#,
+            #"\s+(?:y|con|en|hasta|durante|por|para|al|a\s+fuego)\s+"#
+        ], "V told")
     }
 
     /// What opens a line whose last number is no amount.
@@ -3185,8 +3189,8 @@ struct LocalizationBoundaryTests {
     @Test func frozenRecipeInstruction() {
         expectFrozen(RecipeLineKind.instructionVerbs.sorted(), [
             "adjust|agrega|amasa|anade|bake|baste|bate|blend|boil|butterfly|calienta|caramelize|check|cocina|coloca|cook|core|corta|crimp|crumble|cubre|decorate|",
-            "deja|dock|dredge|drop|ensure|escurre|flatten|fluff|frie|frost|fry|glaze|grill|halve|hierve|hornea|hull|ice|incorpora|invert|licua|lower|mark|mezcla|",
-            "monitor|pela|pica|pon|position|pound|precalienta|prick|process|proof|prove|pulse|punch|push|quarter|raise|refrigerate|reheat|rehydrate|remueve|",
+            "deja|dock|dredge|drop|echa|ensure|escurre|flatten|fluff|frie|frost|fry|glaze|grill|halve|hierve|hornea|hull|ice|incorpora|invert|licua|lower|mark|mezcla|",
+            "monitor|pela|pica|pon|position|pound|precalienta|prick|process|proof|prove|pulse|punch|push|quarter|raise|refrigerate|reheat|rehydrate|remueve|reparte|",
             "reserva|reserve|retira|rise|rub|score|seal|shake|sift|sirve|skewer|smear|smooth|soak|sofrie|spatchcock|split|sprinkle|stack|steep|stretch|stuff|",
             "submerge|take|temper|tenderize|thread|tie|tip|tritura|truss|tuck|turn|twist|uncover|unmold|vierte|wait|watch|"
         ], "instructionVerbs")

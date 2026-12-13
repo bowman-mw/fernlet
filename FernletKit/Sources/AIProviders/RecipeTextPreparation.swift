@@ -55,7 +55,10 @@ nonisolated enum RecipeTextPreparation {
     }
 
     /// ``lines(of:languages:)`` for lines already cut.
-    static func lines(of raw: [String], languages: InputLanguages) -> [String] {
+    static func lines(of written: [String], languages: InputLanguages) -> [String] {
+        // A whole recipe told in one paragraph is its foods and its sentences.
+        let filled = written.prefix(maxLines).filter { $0.contains { !$0.isWhitespace } }
+        let raw = filled.count == 1 ? RecipeToldParagraph.lines(of: RecipePostCaption.withoutTrailingTags(filled[0]), languages: languages) ?? written : written
         let plain = RecipeSiteLines.removed(from: raw.prefix(maxLines).flatMap { RecipeLineForms.fields($0) }.map { RecipeCardLines.saidOnce(RecipeLineForms.read(RecipeLineText.line($0))) })
         let raws = RecipeCardLines.vesselsCounted(RecipeCardLines.methodTagsNoted(RecipeTimesCard.joined(plain))).flatMap { headingApart($0) }
         let first = raws.firstIndex { !$0.isEmpty }
@@ -69,6 +72,10 @@ nonisolated enum RecipeTextPreparation {
         lines = withoutListNumbers(lines)
         let isList = listZones(lines, languages: languages, isStyle: isStyle)
         lines = zip(lines, isList).flatMap { line, isList in isList ? labelled(line, languages: languages, isStyle: isStyle) : [line] }.flatMap { listApart($0, languages: languages) }
+        if filled.count == 1, !lines.contains(where: { $0.isNote || RecipeSectionHeadings.reading(of: $0.text) != nil }) {
+            let written = lines.map(\.text), whole = RecipeToldParagraph.withTakenFoods(written, languages: languages)
+            if whole.count > written.count { lines = whole.map { Line(text: $0) } }
+        }
         lines = withoutNoise(RecipeMethodGroups.opened(lines, languages: languages), languages: languages)
         // Notes keep their place; nothing below looks at one.
         lines = apartFromNotes(lines) { rest in
