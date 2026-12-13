@@ -106,7 +106,9 @@ nonisolated extension RecipeApprovedFoods {
         .init(175199, "dried pinto bean, dry pinto bean"),
         .init(173745, "dried white bean, dried navy bean, dry navy bean, dried haricot bean, dry white bean"),
         .init(173758, "dried black eyed pea, dry black eyed pea, dried black eyed bean"),
-        .init(172428, "split pea, yellow split pea, dried split pea"),
+        .init(172428, "split pea, dried split pea"),
+        // The Canadian row names no colour (owner, 2026-12-04: Check; same energy as the green row).
+        .init(row: "00000000-0000-5000-8002-000000003394", "yellow split pea", isStandIn: true),
         .init(172436, "toor dal, tur dal, arhar dal, toovar dal, toor daal"),
         .init(167932, "shortcrust pastry, shortcrust, pie crust, refrigerated pie crust, shortcrust pastry sheet, "
             + "sweet shortcrust pastry, ready rolled shortcrust pastry, premade pie crust"),
@@ -129,7 +131,7 @@ nonisolated extension RecipeApprovedFoods {
         .init(2708455, "rice krispies, rice krispie, crisped rice cereal, puffed rice cereal, rice crispy"),
         .init(167959, "popcorn, plain popcorn"),
         .init(168784, "pudding mix, instant pudding mix, instant vanilla pudding mix, vanilla instant pudding mix, vanilla pudding"),
-        .init(172437, "pigeon pea, gungo pea, gandule, canned pigeon pea"),
+        .init(172437, "pigeon pea, gungo pea, canned pigeon pea"),
         .init(170684, "arrowroot, arrowroot powder, arrowroot starch"),
         .init(172718, "oreo, oreo cookie, oreo biscuit"),
         .init(2708166, "rice paper wrapper, rice paper sheet, spring roll rice paper, rice paper spring roll wrapper, summer roll wrapper"),
@@ -151,7 +153,8 @@ nonisolated extension RecipeApprovedFoods {
         .init(167535, "street taco tortilla, mini flour tortilla, mini tortilla"),
         .init(row: "B63C0093-57B9-4FF4-A498-3165BDDB95FA", "bisquick, all purpose baking mix, baking mix, bisquick mix", isStandIn: true),
         .init(2710289, "nutella"),
-        .init(453935, "biscoff spread, cookie butter, lotus biscoff spread, speculoos spread, biscoff cookie butter", isStandIn: true),
+        // Lotus's own spread, which ships with the app (owner, 2026-12-04: picks page 4 choice 2).
+        .init(1884413, "biscoff spread, cookie butter, lotus biscoff spread, speculoos spread, biscoff cookie butter", isStandIn: true),
         .init(173756, "chana dal, channa dal, chana daal, kala chana, split chickpea"),
         .init(174256, "moong dal, mung dal, yellow moong dal, moong daal, split moong dal"),
         .init(2708453, "corn flake, cornflake, crushed cornflake, kellogg corn flake"),

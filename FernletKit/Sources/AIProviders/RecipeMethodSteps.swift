@@ -145,6 +145,18 @@ nonisolated enum RecipeMethodSteps {
         return !LanguagePack.folded(text).split { !$0.isLetter }.contains { ["until", "minutes", "mins", "min", "then", "more", "hours"].contains($0) }
     }
 
+    /// What the foods of a last line are for, at its end ("… kiwi for top", "… to serve"). FROZEN.
+    static let servedLast = #"\b(?:for\s+(?:the\s+)?(?:top|topping|serving|garnish|decoration|decorating)|to\s+(?:serve|top|garnish|decorate|finish)|on\s+top|para\s+(?:servir|decorar))\W*$"#
+    /// Fewest commas of a line that lists its foods.
+    private static let fewestCommas = 2
+
+    /// Whether a line behind the method lists foods that go on the dish ("300 ml cream, strawberries, kiwi for top"): it opens
+    /// on a measured food, says what they are for or lists several, and tells the cook nothing.
+    static func isServedList(_ line: String, languages: InputLanguages) -> Bool {
+        guard isListLine(line, languages: languages), line.contains(","), RecipeLineText.has(servedLast, in: line) || line.filter({ $0 == "," }).count >= fewestCommas else { return false }
+        return !LanguagePack.folded(line).split { !$0.isLetter }.map(String.init).contains { RecipeLineKind.plainVerbs.contains($0) }
+    }
+
     // MARK: - Sentences
 
     /// `text` as its sentences, every character of it kept but the space between them.

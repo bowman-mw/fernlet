@@ -432,9 +432,11 @@ nonisolated extension RecipeApprovedFoods {
             piel de limon, corteza de limon
             """),
         .init(173471, """
-            vanilla paste, pure vanilla, mexican vanilla, madagascar vanilla extract, bourbon vanilla extract, vanila, \
-            vanila extract, vainilla, vainilla liquida, extracto de vainilla, esencia de vainilla, pasta de vainilla
+            pure vanilla, mexican vanilla, madagascar vanilla extract, bourbon vanilla extract, vanila, \
+            vanila extract, vainilla, vainilla liquida, extracto de vainilla, esencia de vainilla
             """),
+        // A paste is another product (owner, 2026-12-04: Check).
+        .init(173471, "vanilla paste, pasta de vainilla", isStandIn: true),
         .init(171332, """
             pumpkin spice, pumpkin pie seasoning, pumpkin pie spice mix, pumpkin pie spice blend, pumpkin spice mix, \
             pumpkin spice blend, ground pumpkin pie spice, especias para pay de calabaza, especias de calabaza

@@ -217,8 +217,8 @@ line stays unbound. The amount is weighed by `RecipeLineWeight` on the food's ow
 other USDA row); a count nothing weighs stays a count of "each" and is never servings of 100 g. The
 typed search and the editor's typeahead read none of this.
 
-The owner's picks come before any search (2026-12-03): `RecipeApprovedFoods` holds the words of three approved lists
-and the owner's own few, 2,843 of them, 2,753 of which name a row ("courgette", "chickpeas", "rice"; 90 count nothing), which a state the line says
+The owner's picks come before any search (2026-12-03): `RecipeApprovedFoods` holds the words of four approved lists
+and the owner's own few, 3,035 of them, 2,945 of which name a row ("courgette", "chickpeas", "rice"; 90 count nothing), which a state the line says
 still overrides, and
 `RecipeAgreedSize` (FernletDomainModel) what one of a thing weighs that the row states no weight for ("1 head
 garlic"), always a row to check. Mussels, clams, wings, ribs, oxtail and a whole chicken bought by weight count the

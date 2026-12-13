@@ -209,7 +209,8 @@ nonisolated enum RecipeTwoAmounts {
 
     /// Whether what stands behind a weight is no food: nothing, a comma, or what is done with it.
     private static func endsWeight(_ rest: String) -> Bool {
-        let text = rest.trimmingCharacters(in: .whitespaces)
+        // "7g (1 packet) instant yeast": behind its other amount in a bracket.
+        let text = RecipeLineText.replacing(#"^\s*\([^()]*\)"#, in: rest, with: "").trimmingCharacters(in: .whitespaces)
         guard let first = text.first, first != ",", first != ";" else { return true }
         let words = LanguagePack.folded(String(text.prefix { $0 != "," && $0 != "(" })).split { !$0.isLetter && $0 != "-" }.map(String.init)
         guard let word = words.first else { return true }

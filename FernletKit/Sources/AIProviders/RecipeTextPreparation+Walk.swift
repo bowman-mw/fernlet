@@ -83,12 +83,17 @@ nonisolated extension RecipeTextPreparation {
         }
         let lists = kinds.indices.filter { kinds[$0] == .ingredients }
         guard lists.count >= 2, let last = lists.last else { return [] }
-        let holdsFood = { (range: Range<Int>) -> Bool in range.contains { !lines[$0].isBlank && !lines[$0].isNote && RecipeMethodSteps.isListLine(lines[$0].text, languages: languages) } }
+        let holdsFood = { (range: Range<Int>) -> Bool in range.contains { !lines[$0].isBlank && !lines[$0].isNote && (RecipeMethodSteps.isListLine(lines[$0].text, languages: languages) || listsFoods(lines[$0].text, languages: languages)) } }
         var hollow: Set<Int> = []
         for (position, start) in lists.enumerated() where position + 1 < lists.count && !holdsFood(start..<lists[position + 1]) { hollow.insert(start) }
         // "How to Make It" in the talk above the list.
         for index in kinds.indices where kinds[index] == .steps && index < last && !holdsFood(0..<index) { hollow.insert(index) }
         return hollow
+    }
+
+    /// Whether a line is a whole list with commas ("2 lb chicken, 1/4 cup oil, 1 tbsp oregano"), however long.
+    private static func listsFoods(_ text: String, languages: InputLanguages) -> Bool {
+        RecipeWebImporter.startsWithAmount(text) && PastedRecipeReader.numberedStep(text) == nil && RecipeLineSeveral.amountPieces(text, languages: languages).count >= fewestInline
     }
 
     // MARK: - One line
@@ -150,7 +155,7 @@ nonisolated extension RecipeTextPreparation {
     private static func returnToList(_ line: Line, next: Line?, languages: InputLanguages, walk: inout Walk) {
         guard walk.section == .steps, !line.isNote, RecipeMethodSteps.isListLine(line.text, languages: languages) else { return }
         let last = walk.kept.last { !$0.isBlank && !$0.isNote }
-        guard last.map({ RecipeLineText.has(RecipeMethodSteps.hanging, in: $0.text) }) ?? false || next.map({ RecipeMethodSteps.isListLine($0.text, languages: languages) }) ?? false else { return }
+        guard last.map({ RecipeLineText.has(RecipeMethodSteps.hanging, in: $0.text) }) ?? false || RecipeMethodSteps.isServedList(line.text, languages: languages) || next.map({ RecipeMethodSteps.isListLine($0.text, languages: languages) }) ?? false else { return }
         walk.section = .ingredients
         guard let above = walk.kept.lastIndex(where: { !$0.isBlank && !$0.isNote }), walk.kept[above].section == .steps, PastedRecipeReader.numberedStep(walk.kept[above].text) == nil,
               !RecipeLineKind.isInstruction(walk.kept[above].text), PastedRecipeReader.wordCount(walk.kept[above].text) <= RecipeBareHeadings.maxWords, walk.kept[above].text.last != "." else { return }

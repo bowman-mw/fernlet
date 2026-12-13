@@ -42,7 +42,7 @@ struct RecipeApprovedSecondListTests {
 
     @Test func everyRowIsInTheShippedCatalog() throws {
         let catalog = try Self.catalog()
-        #expect(RecipeApprovedFoods.secondList.count == 165)
+        #expect(RecipeApprovedFoods.secondList.count == 166)
         for pick in RecipeApprovedFoods.secondList {
             let id = try #require(pick.rowID, "\(pick.words)")
             #expect(catalog.item(id: id) != nil, "\(pick.words): no row \(id)")
@@ -88,7 +88,7 @@ struct RecipeApprovedSecondListTests {
     private static let unreached: Set<String> = [
         "media crema", "boursin", "hake", "smoked mackerel", "pizza base", "kodiak", "chili oil", "chilli oil", "chili crisp", "chilli crisp",
         "gochujang", "harissa", "chili garlic sauce", "chilli garlic sauce", "balsamic glaze", "stir fry vegetable", "young jackfruit",
-        "labneh", "paneer", "chipotle paste", "furikake", "tamarind paste", "matcha powder", "sambal oelek"
+        "labneh", "paneer", "chipotle paste", "furikake", "tamarind paste", "matcha powder", "sambal oelek", "crispy garlic", "crispy fried garlic", "lumpia wrapper"
     ]
 
     @Test func everyWeightGivesItsGrams() throws {

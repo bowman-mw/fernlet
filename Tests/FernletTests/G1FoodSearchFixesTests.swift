@@ -54,7 +54,7 @@ struct G1FoodSearchFixesTests {
     /// Frozen English matching input (localization wall): the tables never change by translation.
     @Test func theShortQueryTablesAreFrozen() {
         #expect(FoodShortQuery.expansionsForTesting == ["pb": "peanut butter", "oj": "orange juice", "eg": "egg"])
-        #expect(FoodShortQuery.shortWordsForTesting == ["v8"])
+        #expect(FoodShortQuery.shortWordsForTesting == ["v8", "a1"])
     }
 
     // MARK: - Lone digit

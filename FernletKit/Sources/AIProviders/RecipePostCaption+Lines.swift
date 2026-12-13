@@ -91,7 +91,8 @@ nonisolated extension RecipePostCaption {
         if RecipeCardLines.isTagline(line) { return [line] }
         for mark in listMarks {
             let pieces = line.components(separatedBy: mark).map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
-            let amounts = pieces.filter { RecipeWebImporter.startsWithAmount($0) }
+            // "200°C / 180°C fan / 400°F": an oven's heat in three ways.
+            let amounts = pieces.filter { RecipeWebImporter.startsWithAmount($0) && !RecipeLineNoise.isHeat($0) }
             // "2 cups rice / 2 tazas de arroz 1 onion / …" is two languages, not a list.
             let crowded = pieces.filter { amountStarts($0.split(separator: " ").map(String.init)).count > 1 }.count
             // "1 cup / 240 ml / 8 oz milk" is one food's amounts.
@@ -159,7 +160,7 @@ nonisolated extension RecipePostCaption {
             // "20 minutes", "180C", "350°F", "2hrs": a time or a heat, glued on or as the next word.
             let glued = bare(String(token.drop(while: { isNumberCharacter($0) })))
             let opens = depth == 0 && opensWithNumber(token) && !token.contains(where: { degreeMarks.contains($0) }) && !token.contains("%") && !isLeanRatio(token)
-                && !isNotAmount(next, after: token) && !(notAmountFollowers.contains(glued) && !["c", "x"].contains(glued)) && !isHeat(token, glued: glued) && !isStepNumber(token)
+                && !isNotAmount(next, after: token) && !(notAmountFollowers.contains(glued) && !["c", "x"].contains(glued)) && !isHeat(token, glued: glued) && !isStepNumber(token) && !isPanSize(token, next: next)
             if opens && !continuesAmount { starts.insert(index) }
             depth = max(0, depth + token.reduce(0) { $0 + ($1 == "(" ? 1 : ($1 == ")" ? -1 : 0)) })
             let isMultiple = RecipeLineText.range(of: #"^\d+[x×]$"#, in: token, caseless: false) != nil
@@ -194,6 +195,12 @@ nonisolated extension RecipePostCaption {
         guard glued == "c" || glued == "f" else { return false }
         // "12c water" is cups; an oven's heat has three figures, or the sixty or more of a low one.
         return (Int(token.prefix { $0.isNumber }) ?? 0) >= 60
+    }
+
+    /// "an oiled 9x13 pan": a pan's two sides, where no unit follows ("2x14 oz cans" is an amount).
+    private static func isPanSize(_ token: String, next: String) -> Bool {
+        let sides = bare(token).split(whereSeparator: { "x×".contains($0) }).compactMap { Int($0) }
+        return sides.count == 2 && sides.allSatisfy { (5...18).contains($0) } && RecipeUnit.englishSpellings[next] == nil
     }
 
     /// "93/7", "80/20": how lean a meat is.

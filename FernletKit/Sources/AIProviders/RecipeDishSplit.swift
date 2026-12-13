@@ -253,9 +253,9 @@ public nonisolated enum RecipeDishSplitter {
     }
 
     /// Whether a short phrase can be a recipe's name: at most a title's words, and not a clause left
-    /// hanging on a comma.
+    /// hanging on a comma, nor a food by eye ("Glug of olive oil").
     static func isName(_ text: String) -> Bool {
-        guard let last = text.last, !",;:".contains(last), !RecipeLineText.has(#"[.!?]\s"#, in: text), !text.contains(":"), !RecipeCardLines.isFurniture(text), !RecipeCardLines.isFact(text) else { return false }
+        guard let last = text.last, !",;:".contains(last), !RecipeLineText.has(#"[.!?]\s"#, in: text), !text.contains(":"), !RecipeCardLines.isFurniture(text), !RecipeCardLines.isFact(text), !RecipeEyeAmount.opens(text) else { return false }
         return PastedRecipeReader.wordCount(text) <= RecipePartsReader.maxTitleWords
     }
 

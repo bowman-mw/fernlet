@@ -90,6 +90,16 @@ nonisolated enum RecipeFoodWords {
     /// Foods whose name is joined by a joiner.
     static let fixedNames: [[String]] = [["half", "and", "half"]]
 
+    /// "M&M's", whose every word is one letter and so none of a name's, and the word it is matched by (owner, 2026-12-04:
+    /// Ingredient picks page 4). FROZEN ENGLISH MATCHING INPUTS.
+    static let letterName = (pattern: #"\bm\s?&\s?m(?:['’]?s)?\b"#, word: "mms")
+
+    /// `text` with a brand of single letters as the one word it is matched by.
+    static func withLetterNames(_ text: String) -> String {
+        guard text.utf8.contains(UInt8(ascii: "&")) else { return text }
+        return RecipeLineText.replacing(letterName.pattern, in: text, with: letterName.word)
+    }
+
     /// Words a recipe adds to a food without changing what it is: how big, how good, how cold, how it is
     /// cut. One of these may be left unsaid by the row that matches; the match is then one to check.
     static let descriptors: Set<String> = [

@@ -157,7 +157,8 @@ nonisolated enum RecipeLineMeasures {
         guard let found = RecipeLineText.groups(pattern, in: line), let quantity = found[1].flatMap(RecipeLineAmounts.value),
               let food = found[2], let word = found[3].map({ LanguagePack.folded($0) }) else { return nil }
         let foods = LanguagePack.folded(food).split(separator: " ").map(String.init)
-        guard let last = foods.last, foods.count <= 4, RecipeUnit.englishSpellings[foods[0]] == nil else { return nil }
+        // "1 lime in wedges": one lime.
+        guard let last = foods.last, !["in", "into", "as"].contains(last), foods.count <= 4, RecipeUnit.englishSpellings[foods[0]] == nil else { return nil }
         let noun: RecipeCountNoun? = word.hasPrefix("stick") ? (RecipeCountNoun.stalkSticks.contains(last) ? .stalk : nil) : RecipeCountNoun.word(word)
         guard let noun, RecipeCountNoun.followingNouns.contains(noun), nounFoods[noun]?.contains(last) ?? true,
               !(noun == .leaf && RecipeCountNoun.leafFoods.contains(last)), noun != .bunch else { return nil }

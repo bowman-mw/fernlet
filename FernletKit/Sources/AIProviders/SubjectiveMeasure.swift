@@ -21,7 +21,7 @@ nonisolated enum SubjectiveMeasure: String, CaseIterable, Sendable {
     enum Weight: Equatable, Sendable {
         /// That much of a unit, weighed on the food's own cup or spoon (the owner's figures, 2026-12-02).
         case volume(Double, RecipeUnit)
-        /// One cup, of a vegetable or a fresh herb only: a handful of nuts is not a cup.
+        /// One cup, of a vegetable or a fresh herb only: a handful of nuts or berries is an agreed weight (`RecipeAgreedSize`).
         case cupOfGreens
         /// The portion of that name the food's own data states (USDA's 5 g pat of butter, its bunch of
         /// spinach); nothing on a food that states none.
@@ -76,6 +76,8 @@ nonisolated enum SubjectiveMeasure: String, CaseIterable, Sendable {
     ]
     /// Words that join a measure to its food.
     static let joiners: Set<String> = ["of", "de"]
+    /// What stands behind "or" in a loose count ("a pinch or two of", "a handful or so of").
+    static let looseCounts: Set<String> = ["two", "three", "so", "more"]
     /// Fruits a squeeze names the juice of ("squeeze of lime").
     static let squeezedFruits: Set<String> = ["lemon", "lime", "orange"]
     /// Most words read at the start of a line (R2).
@@ -115,6 +117,8 @@ nonisolated enum SubjectiveMeasure: String, CaseIterable, Sendable {
         guard index < folded.count, let measure = Self.words[folded[index]] ?? listWords[folded[index]] else { return nil }
         let measureWord = folded[index]
         index += 1
+        // "Pinch or two of chilli flakes": the first of the two counts.
+        if index + 2 < folded.count, folded[index] == "or", looseCounts.contains(folded[index + 1]), joiners.contains(folded[index + 2]) { index += 2 }
         let isJoined = index < folded.count && joiners.contains(folded[index])
         if isJoined { index += 1 }
         let isVerb = verbWords.contains(measureWord) || listWords[measureWord] != nil
