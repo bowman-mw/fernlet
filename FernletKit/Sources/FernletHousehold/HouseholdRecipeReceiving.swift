@@ -16,15 +16,24 @@ nonisolated enum HouseholdRecipeSending {
         var out = content
         out.recipe = outgoing(content.recipe, at: at)
         out.blocks = content.blocks.map { outgoing($0, at: at) }
-        out.foods = content.foods.map { food in
-            var food = food
-            food.tags = food.tags.filter { !$0.hasPrefix(HouseholdRecipePolicy.privateFoodTagPrefix) }
-            // To the second, when the person stood with it in their hand.
-            food.lastVerified = nil
-            food.sourceURL = food.sourceURL.map { SharedLinkCleaning.cleaned($0) }
-            return food
-        }
+        out.foods = content.foods.map(outgoing)
         return out
+    }
+
+    /// A food as it leaves this device, in a recipe or by itself: without what was searched for, the mark of a copy only this
+    /// person's own devices read, and when its label was last looked at.
+    static func outgoing(_ food: FoodItem) -> FoodItem {
+        var food = food.withoutHouseholdCopyMark()
+        food.tags.removeAll(where: isPrivate)
+        // To the second, when the person stood with it in their hand.
+        food.lastVerified = nil
+        food.sourceURL = food.sourceURL.map { SharedLinkCleaning.cleaned($0) }
+        return food
+    }
+
+    /// Whether a food's tag is the person's own business: never sent, and never taken from anybody else.
+    static func isPrivate(_ tag: String) -> Bool {
+        tag.hasPrefix(HouseholdRecipePolicy.privateFoodTagPrefix) || FoodItem.isHouseholdCopyMark(tag)
     }
 
     private static func outgoing(_ recipe: RecipeDefinition, at: Date) -> RecipeDefinition {
@@ -106,7 +115,8 @@ nonisolated enum HouseholdRecipeReceiving {
             estimatedIngredientLines: count(page.estimatedIngredientLines))
     }
 
-    private static func checked(_ food: FoodItem) -> FoodItem? {
+    /// One food, in a recipe or by itself: `nil` for one whose serving is no amount.
+    static func checked(_ food: FoodItem) -> FoodItem? {
         guard food.servingSize.isFinite, food.servingSize > 0 else { return nil }
         return FoodItem(
             id: food.id, name: line(food.name, SharedRecipeLimits.maxIngredientNameCharacters),
@@ -117,7 +127,7 @@ nonisolated enum HouseholdRecipeReceiving {
             sourceURL: food.sourceURL.flatMap { webLink($0.absoluteString) }.flatMap { URL(string: $0) },
             servingDescription: food.servingDescription.map { line($0, SharedRecipeLimits.maxNameCharacters) },
             verificationPolicyDays: food.verificationPolicyDays, lastVerified: food.lastVerified,
-            tags: food.tags.prefix(maxTags).map { line($0, SharedRecipeLimits.maxNameCharacters) },
+            tags: food.tags.prefix(maxTags).filter { !HouseholdRecipeSending.isPrivate($0) }.map { line($0, SharedRecipeLimits.maxNameCharacters) },
             portions: food.portions.prefix(maxPortions).compactMap(checked), barcode: FoodBarcode.normalized(food.barcode),
             preciseMacros: food.preciseMacros)
     }

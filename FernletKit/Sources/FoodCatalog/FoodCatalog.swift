@@ -44,6 +44,10 @@ public nonisolated enum FoodSearchContext: Sendable, Equatable {
 /// asks for `FoodSearchRanking.ingredientIdentity` (the recipe surfaces), and a correction for the
 /// same query answers first; like the others it is empty on any catalog the app has not hydrated.
 ///
+/// A sixth, added for household step 2e, is the **household's foods** (``setHouseholdFoods(_:ownAsShown:)``): what other
+/// people of the person's household put in, found by a scan after the person's own foods and by a TYPED search, and by nothing
+/// else (`HouseholdFoodSupply`). Empty with no household.
+///
 /// Thread-safe: the SQLite source serializes its own access, and the user-items snapshot, the
 /// correction-alias snapshot, the recipe picks, the history profile and the branded-source slot are
 /// guarded by one lock, so the catalog can be queried from any actor (the AI meal-resolution path runs
@@ -138,6 +142,38 @@ public nonisolated final class FoodCatalog: @unchecked Sendable {
     /// `lock`, found by id only and after every other source, and never searched, listed or stored.
     private var _suppliedItems: [UUID: FoodItem] = [:]
 
+    /// The household's foods (household step 2e) and those of them a typed search offers beside the person's own. Guarded by
+    /// the SAME `lock`; see `HouseholdFoodSupply` for who may look.
+    private var _householdFoods = HouseholdFoodSupply()
+    private var _searchableHouseholdFoods: [FoodItem] = []
+
+    private var householdFoods: HouseholdFoodSupply {
+        lock.lock(); defer { lock.unlock() }
+        return _householdFoods
+    }
+
+    /// What a typed search looks through beside the bundled lists: the person's own, as they are shown, and the household's.
+    private var typedItems: [FoodItem] {
+        lock.lock()
+        let own = _searchableUserItems, household = _householdFoods, others = _searchableHouseholdFoods
+        lock.unlock()
+        return household.isEmpty ? own : own.map(household.shown) + others
+    }
+
+    /// Replaces the household's foods; empty takes them all away (no household, a decoy, products switched off).
+    ///
+    /// - Parameters:
+    ///   - foods: Everybody else's, in the order a scan offers them, each under the id a meal points at. One whose id is a
+    ///     bundled food's is left out: it would answer for that one.
+    ///   - ownAsShown: The person's own foods the household has a newer copy of, as they are shown until their next save.
+    public func setHouseholdFoods(_ foods: [FoodItem], ownAsShown: [FoodItem] = []) {
+        let bundled = foods.isEmpty ? [] : Set((source.items(ids: foods.map(\.id)) + (brandedSource?.items(ids: foods.map(\.id)) ?? [])).map(\.id))
+        let supply = HouseholdFoodSupply(foods: foods.filter { !bundled.contains($0.id) }, ownAsShown: ownAsShown)
+        lock.lock(); defer { lock.unlock() }
+        _householdFoods = supply
+        _searchableHouseholdFoods = supply.searchable(beside: _searchableUserItems)
+    }
+
     private var suppliedItems: [UUID: FoodItem] {
         lock.lock(); defer { lock.unlock() }
         return _suppliedItems
@@ -184,7 +220,10 @@ public nonisolated final class FoodCatalog: @unchecked Sendable {
     /// Keeps the catalog's view of user-added foods in sync with `FernletStore.foodItems`.
     public func setUserItems(_ items: [FoodItem]) {
         let searchable = items.filter { !$0.isRecipeFood }
-        lock.lock(); _userItems = items; _searchableUserItems = searchable; lock.unlock()
+        lock.lock(); defer { lock.unlock() }
+        _userItems = items
+        _searchableUserItems = searchable
+        _searchableHouseholdFoods = _householdFoods.searchable(beside: searchable)
     }
 
     /// Publishes the local correction memory (research §26 fix 1.10): normalized query → the food id
@@ -341,12 +380,22 @@ public nonisolated final class FoodCatalog: @unchecked Sendable {
         let typed = context == .userTyped
         // In Spain, Spain's own foods lead the US rows for the same words (owner, 2026-12-02).
         guard typed, let region = homeRegion, limit > 0 else {
-            return languageResults(
+            let rows = languageResults(
                 for: query, limit: limit, stripsStopwords: stripsStopwords, typed: typed, ranking: ranking)
+            return typed ? Self.withoutCopiesOfFound(rows).map(householdFoods.shown) : rows
         }
         let rows = languageResults(
             for: query, limit: limit * Self.regionalFetchFactor, stripsStopwords: stripsStopwords, typed: typed, ranking: ranking)
-        return Array(leadingWithRegionalFoods(rows, for: query, region: region).prefix(limit))
+        return Self.withoutCopiesOfFound(Array(leadingWithRegionalFoods(rows, for: query, region: region).prefix(limit))).map(householdFoods.shown)
+    }
+
+    /// `rows` without each copy of a household food (`FoodItem.isHouseholdCopy`) whose original this same search found: the two
+    /// would stand side by side. Where the original is not found (its person left, took it out or is blocked, a decoy, or it
+    /// has another name now) the copy stays: a food of the person's own recipe is never unfindable.
+    private static func withoutCopiesOfFound(_ rows: [FoodItem]) -> [FoodItem] {
+        guard rows.contains(where: \.isHouseholdCopy) else { return rows }
+        let found = Set(rows.map(\.id))
+        return rows.filter { row in row.householdCopyOriginal.map { !found.contains($0) } ?? true }
     }
 
     /// How many times the asked limit a search fetches where a region's foods may lead, so one ranked below
@@ -358,7 +407,7 @@ public nonisolated final class FoodCatalog: @unchecked Sendable {
     private func leadingWithRegionalFoods(_ rows: [FoodItem], for query: String, region: String) -> [FoodItem] {
         let leads: (FoodItem) -> Bool = { RegionalFoods.leads($0, query: query, inRegion: region) }
         guard rows.contains(where: leads) else { return rows }
-        let ownIDs = Set(userItems.map(\.id))
+        let ownIDs = Set(typedItems.map(\.id))
         let history = searchHistory
         let now = Date()
         let own = rows.prefix { ownIDs.contains($0.id) || history.weight(for: $0.id, now: now) > 0 }
@@ -410,7 +459,7 @@ public nonisolated final class FoodCatalog: @unchecked Sendable {
         guard !isSuperseded(typed) else { return [] }
         let asTyped = search(query)
         if reading.isCompletion { return Self.merged([remembered, Self.interleaved(english, asTyped)], limit: limit) }
-        let ownIDs = Set(userItems.map(\.id))
+        let ownIDs = Set(typedItems.map(\.id))
         let history = searchHistory
         let now = Date()
         let own = asTyped.filter { ownIDs.contains($0.id) || history.weight(for: $0.id, now: now) > 0 }
@@ -462,7 +511,7 @@ public nonisolated final class FoodCatalog: @unchecked Sendable {
                 || FoodShortQuery.isShortWord(normalizedQuery) else { return [] }
         let rankingNow = Date()
         let fetchLimit = typed ? TypeaheadDuplicateCollapse.fetchLimit(for: limit) : limit
-        let candidates = index(for: query, stripsStopwords: stripsStopwords)
+        let candidates = index(for: query, stripsStopwords: stripsStopwords, beside: typed ? typedItems : userItems)
         guard !isSuperseded(typed) else { return [] }
         let pools = typed ? brandFieldPools(for: query, stripsStopwords: stripsStopwords) : []
         guard !isSuperseded(typed) else { return [] }
@@ -482,8 +531,9 @@ public nonisolated final class FoodCatalog: @unchecked Sendable {
             ? typedFallback(for: query, limit: fetchLimit, stripsStopwords: stripsStopwords, now: rankingNow, ranking: ranking)
             : normal
         guard typed else { return promotingCorrection(answered, for: query, limit: limit, ranking: ranking) }
-        let ranked = leadingWithInitialism(answered, for: query, limit: fetchLimit, now: rankingNow, ranking: ranking)
-        let ownIDs = Set(userItems.map(\.id))
+        let ranked = Self.withoutCopiesOfFound(
+            leadingWithInitialism(answered, for: query, limit: fetchLimit, now: rankingNow, ranking: ranking))
+        let ownIDs = Set(typedItems.map(\.id))
         let history = searchHistory
         let isPersonal: (FoodItem) -> Bool = { item in
             ownIDs.contains(item.id) || history.weight(for: item.id, now: rankingNow) > 0
@@ -510,7 +560,7 @@ public nonisolated final class FoodCatalog: @unchecked Sendable {
         let cap = Self.brandFieldCandidateLimit
         let fetched = source.initialismCandidates(letters: reading.letters, productQuery: reading.product, limit: cap)
             + (brandedSource?.initialismCandidates(letters: reading.letters, productQuery: reading.product, limit: cap) ?? [])
-            + userItems
+            + typedItems
         let pool = fetched.filter { FoodBrandAgreement.states(reading.letters, in: FoodItemSearch.normalized($0.name)) }
         guard !pool.isEmpty else { return rows }
         let led = reading.product.isEmpty
@@ -766,7 +816,7 @@ public nonisolated final class FoodCatalog: @unchecked Sendable {
     /// Research §26 fix 1.9's history tier does NOT reach those consumers: resolver and importer
     /// callers explicitly pass `.machineGenerated`. Whether they strip stopwords is independent.
     public func scoredResults(for query: String, limit: Int = 6, stripsStopwords: Bool = true) -> [(item: FoodItem, score: Int)] {
-        FoodItemSearch.scoredResults(for: query, in: index(for: query, stripsStopwords: stripsStopwords), limit: limit, stripsStopwords: stripsStopwords)
+        FoodItemSearch.scoredResults(for: query, in: index(for: query, stripsStopwords: stripsStopwords, beside: userItems), limit: limit, stripsStopwords: stripsStopwords)
     }
 
     /// Puts the user's own remembered answer for `query` at rank 1 (research §26 fix 1.10).
@@ -939,13 +989,15 @@ public nonisolated final class FoodCatalog: @unchecked Sendable {
     ///
     /// A superseded typed search (``TypedSearchScope``) skips the branded fetch and the index build:
     /// its answer is dropped anyway (roadmap G1, F8).
-    private func index(for query: String, stripsStopwords: Bool) -> FoodItemSearch.Index {
+    ///
+    /// `own` are the rows beside the bundled lists: the person's own, and for a typed search the household's too.
+    private func index(for query: String, stripsStopwords: Bool, beside own: [FoodItem]) -> FoodItemSearch.Index {
         let branded = brandedSource
         let base = source.candidates(forQuery: query, stripsStopwords: stripsStopwords)
         guard !TypedSearchScope.isSuperseded else { return .empty }
         let candidates = base + (branded?.candidates(forQuery: query, stripsStopwords: stripsStopwords) ?? [])
         guard !TypedSearchScope.isSuperseded else { return .empty }
-        return FoodItemSearch.Index(foodItems: candidates + defaultReachedByID(for: query, stripsStopwords: stripsStopwords, among: candidates) + userItems)
+        return FoodItemSearch.Index(foodItems: candidates + defaultReachedByID(for: query, stripsStopwords: stripsStopwords, among: candidates) + own)
     }
 
     /// The hand-picked default a query names that the gate cannot retrieve, because its name never
@@ -984,7 +1036,7 @@ public nonisolated final class FoodCatalog: @unchecked Sendable {
         let tokens = FoodItemSearch.searchTokens(in: query, stripsStopwords: stripsStopwords)
         guard !tokens.isEmpty else { return false }
         let branded = brandedSource
-        let user = userItems
+        let user = typedItems
         return tokens.allSatisfy { token in
             if !source.candidates(forQuery: token, stripsStopwords: stripsStopwords, limit: 1).isEmpty {
                 return true
@@ -1017,7 +1069,7 @@ public nonisolated final class FoodCatalog: @unchecked Sendable {
                 selected.append(item)
             }
         }
-        for item in userItems.prefix(Self.partialUserCandidateLimit)
+        for item in typedItems.prefix(Self.partialUserCandidateLimit)
         where !selected.contains(where: { $0.id == item.id }) {
             selected.append(item)
         }
@@ -1032,17 +1084,36 @@ public nonisolated final class FoodCatalog: @unchecked Sendable {
         return allUserItems.first(where: { $0.id == id }) ?? source.item(id: id) ?? branded?.item(id: id)
     }
 
-    /// Resolves a scanned product barcode: user items first (a product the user already paired via
-    /// the label-scan flow — their macros win), then the bundled catalog (only answers when the
-    /// backing file is v2 with barcode data; the shipped v1 file returns nil). `raw` may be any
-    /// scanner rendering (UPC-A/EAN-13/EAN-8/GTIN-14) — comparison is on the normalized GTIN.
-    public func item(forBarcode raw: String) -> FoodItem? {
+    /// Resolves a scanned product barcode: the food ``scan(_:)`` finds.
+    public func item(forBarcode raw: String) -> FoodItem? { scan(raw)?.food }
+
+    /// What a scan of `raw` finds: the person's own food first (a product they already paired via the label-scan flow: their
+    /// numbers win), then the household's in its order, then the bundled lists (which only answer when the backing file is v2
+    /// with barcode data; the shipped v1 file returns nil). `raw` may be any scanner rendering (UPC-A/EAN-13/EAN-8/GTIN-14) —
+    /// comparison is on the normalized GTIN.
+    ///
+    /// A copy of a household food that only a recipe took (`FoodItem.isHouseholdCopy`) is no product the person saved: it
+    /// never answers.
+    public func scan(_ raw: String) -> FoodScan? {
         guard let normalized = FoodBarcode.normalized(raw) else { return nil }
-        let branded = brandedSource
-        if let user = allUserItems.first(where: { FoodBarcode.normalized($0.barcode) == normalized }) {
-            return user
+        let household = householdFoods, branded = brandedSource
+        let theirs = household.foods(withBarcode: normalized)
+        if let user = allUserItems.first(where: { !$0.isHouseholdCopy && FoodBarcode.normalized(household.shown($0).barcode) == normalized }) {
+            let shown = household.shown(user)
+            return FoodScan(food: shown, place: .own, others: Self.saying(otherNumbersThan: shown, theirs))
         }
-        return source.item(barcode: normalized) ?? branded?.item(barcode: normalized)
+        if let first = theirs.first {
+            return FoodScan(food: first, place: .household, others: Self.saying(otherNumbersThan: first, theirs))
+        }
+        return (source.item(barcode: normalized) ?? branded?.item(barcode: normalized)).map { FoodScan(food: $0, place: .catalog) }
+    }
+
+    /// Those of `foods` whose numbers differ from `chosen`'s and from those before them.
+    private static func saying(otherNumbersThan chosen: FoodItem, _ foods: [FoodItem]) -> [FoodItem] {
+        var seen = [chosen]
+        // R2: bounded by the household's foods with one barcode.
+        for food in foods where !seen.contains(where: { $0.hasSameNumbers(as: food) }) { seen.append(food) }
+        return Array(seen.dropFirst())
     }
 
     /// Batch point lookup — each id resolves from the first source that has it (user > base >

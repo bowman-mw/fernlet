@@ -284,7 +284,8 @@ extension HouseholdRecipeParts {
         return HouseholdPartDigest(whole: whole.bytes, withoutDropped: loose.bytes)
     }
 
-    private static func food(_ food: FoodItem) -> HouseholdPartDigest {
+    /// What one food says, in a recipe or by itself (frozen: it is in rows).
+    static func food(_ food: FoodItem) -> HouseholdPartDigest {
         var loose = HouseholdByteWriter()
         loose.appendData(folded(food.name))
         loose.appendData(number(food.servingSize) + folded(food.servingUnit))

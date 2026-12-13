@@ -113,6 +113,10 @@ public nonisolated struct CustomIngredientUpsert {
                updatedFoodItem.servingUnit == foodItems[existingIndex].servingUnit {
                 updatedFoodItem.servingDescription = foodItems[existingIndex].servingDescription
             }
+            // A household food's copy stays one, unless its label was scanned here: typing its name is no saving of it.
+            if FoodBarcode.normalized(ingredient.barcode) == nil {
+                updatedFoodItem = updatedFoodItem.keepingHouseholdCopyMark(of: foodItems[existingIndex])
+            }
             foodItems[existingIndex] = updatedFoodItem
             return updatedFoodItem
         }
