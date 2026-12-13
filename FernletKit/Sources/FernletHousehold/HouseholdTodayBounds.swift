@@ -52,8 +52,40 @@ public nonisolated enum HouseholdTodayBounds {
     /// The most rows a board's block may say it holds.
     static let maxStoredRows = maxShares * (maxItemsPerMember * 2 + maxWaitingStatesPerMember)
 
-    // MARK: - What two phones tell each other
+    // MARK: - The swap
 
+    /// Devices one device looks for: seven people's three each, one's own other two, and one place more.
+    public static let maxPartners = HouseholdBounds.maxMembers * HouseholdBounds.maxDevicesPerMember
     /// Lines in a list of what a phone holds.
     static let maxEntries = 768
+    /// Key wraps passed on for each device that is in: those of the two newest keys.
+    static let maxWrapsPerDevice = 2
+    /// Key wraps in one list and in one swap: 48.
+    static let maxWraps = HouseholdBounds.maxMembers * HouseholdBounds.maxDevicesPerMember * maxWrapsPerDevice
+    /// The largest row with a key wrap in it that is passed on.
+    static let maxWrapRowBytes = 4 * 1024
+    /// Bytes of roster statements in one swap.
+    static let maxStatementBytes = 1024 * 1024
+    /// The largest `who`: the fields and 512 ids.
+    static let maxWhoBytes = 32 + HouseholdBounds.maxRosterStatements * 16
+    /// The largest `statements`: the rows, and a length for each.
+    static let maxStatementsMessageBytes = 16 + maxStatementBytes + HouseholdBounds.maxRosterStatements * 4
+    /// The largest `have`: under 32 KB.
+    static let maxHaveBytes = 16 + maxWraps * 16 + maxEntries * HouseholdTodayEntry.byteCount
+    /// The largest `rows`, the length of each row in it included.
+    public static let maxPartBytes = 256 * 1024
+    /// Bytes of wraps and rows in one swap. What is left over goes in another one.
+    public static let maxSwapBytes = 4 * 1024 * 1024
+    /// Parts of one swap. Every part but the last is filled until the next row does not fit, so 4 MB never
+    /// takes as many.
+    static let maxParts = 32
+    /// Messages that may wait while this device writes down what came before them: the partner is never
+    /// further ahead than its rows and its `done`.
+    static let maxQueuedMessages = maxParts + 1
+    /// How many bytes of them.
+    static let maxQueuedBytes = maxSwapBytes + maxPartBytes
+    /// The largest message of any kind: what a radio should refuse before it hands anything on.
+    public static let maxMessageBytes = maxStatementsMessageBytes
+    /// How long a device that went is still handed the roster, so that one with no iCloud learns of it.
+    public static let goodbyeSeconds: TimeInterval = 7 * 24 * 60 * 60
 }

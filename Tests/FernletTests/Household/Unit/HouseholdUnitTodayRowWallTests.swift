@@ -119,7 +119,9 @@ import Testing
     private static let todayFiles: Set<String> = [
         "HouseholdTodayBoard.swift", "HouseholdTodayBoard+Passing.swift", "HouseholdTodayBoard+Persistence.swift",
         "HouseholdTodayBoard+Shares.swift", "HouseholdTodayBoard+Writing.swift", "HouseholdTodayBounds.swift",
-        "HouseholdTodayKind.swift", "HouseholdTodayName.swift", "HouseholdTodayRoster.swift", "HouseholdTodayRow.swift",
+        "HouseholdTodayDesk.swift", "HouseholdTodayKeys.swift", "HouseholdTodayKind.swift", "HouseholdTodayMessage.swift",
+        "HouseholdTodayName.swift", "HouseholdTodayRoster.swift", "HouseholdTodayRow.swift", "HouseholdTodaySchedule.swift",
+        "HouseholdTodayTalk.swift",
     ]
 
     /// The names of the files in `sources` that name a today row.
