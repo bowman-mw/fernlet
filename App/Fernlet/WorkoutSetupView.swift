@@ -1,5 +1,6 @@
 import SwiftUI
 import FernletDomainModel
+import FernletHousehold
 import FernletUI
 
 /// The "Equipment & limits" setup sheet — captures the durable workout context the suggestion
@@ -303,12 +304,20 @@ struct WorkoutSetupSheet: View {
             // `b3-workout-setup`: a framed card with the pin in a tile, the space, its gear, a chevron.
             VStack(alignment: .leading, spacing: 10) {
                 SectionLabel("Locations & equipment").padding(.horizontal, 4)
-                MoveLinkCard(title: Text(store.settings.activeWorkoutLocation.displayedName), sprite: WorldSprites.pin,
-                             detail: Text("\(store.settings.activeWorkoutLocation.ownedEquipment.count) pieces of equipment"),
+                MoveLinkCard(title: Text(store.trainingSettings.activeWorkoutLocation.displayedName), sprite: WorldSprites.pin,
+                             detail: householdsEquipment ?? Text("\(store.trainingSettings.activeWorkoutLocation.ownedEquipment.count) pieces of equipment"),
                              identifier: "workout.setup.locations") { showingLocations = true }
             }
         } else {
             plainLocationsEntry
+        }
+    }
+
+    /// "9 pieces of equipment · Maple Street", where the space uses the household's list (step 3d); nil for the person's own.
+    private var householdsEquipment: Text? {
+        let gym = store.household.gym
+        return gym.householdName(of: store.trainingSettings.activeWorkoutLocation.id).map { household in
+            Text("\(Text("\(gym.list.thingCount) pieces of equipment")) · \(Text(verbatim: household))")
         }
     }
 
@@ -321,10 +330,10 @@ struct WorkoutSetupSheet: View {
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(Color.moss)
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(store.settings.activeWorkoutLocation.displayedName)
+                        Text(store.trainingSettings.activeWorkoutLocation.displayedName)
                             .font(.fernlet(.headerMedium))
                             .foregroundStyle(Color.bark)
-                        Text("\(store.settings.activeWorkoutLocation.ownedEquipment.count) pieces of equipment")
+                        Text("\(store.trainingSettings.activeWorkoutLocation.ownedEquipment.count) pieces of equipment")
                             .font(.fernlet(.labelSmall))
                             .foregroundStyle(Color.slate)
                     }
