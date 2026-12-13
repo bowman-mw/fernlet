@@ -157,7 +157,12 @@ public nonisolated struct PendingSessionPhotoIndex: Codable, Equatable, Sendable
 ///     Photos/<localID>.jpg                              FMA2 box, privatePendingSessionPhotoImageV1
 ///     Thumbnails/<localID>.jpg                          FMA2 box, privatePendingSessionPhotoThumbnailV1
 ///     PendingSessionPhotoIndex.sealed                   FMA2 box, privatePendingSessionPhotoIndexV1
+///     PendingFriendOffer.sealed                         FMA2 box, privatePendingSessionFriendOfferV1
 /// ```
+///
+/// The last file is the same hangouts' unanswered "keep as friends" question
+/// (`PendingSessionFriendOffer.swift`): same directory, key and backup exclusion, its own rules for
+/// when it goes.
 ///
 /// A subdirectory, never siblings of `MeshPhotos/`: each store sweeps orphans by directory, so a
 /// sibling corpus would be swept by the other's save.
@@ -183,8 +188,10 @@ public nonisolated struct PendingSessionPhotoIndex: Codable, Equatable, Sendable
 /// - The decompression-bomb checks run on every hold (received photos are peer-supplied).
 /// - `PendingSessionPhotos/` carries `isExcludedFromBackup`, set on every write; a write whose
 ///   flag cannot be set fails rather than land a pending photo in a backed-up directory.
-/// - **No timer.** A held photo leaves only through an answer, delete-all (``purgeAll()``), the
-///   duress crypto-erase, or an index whose AEAD open fails under a present key.
+/// - **No timer, and not Delete Everything.** A held photo leaves only through an answer, the duress
+///   silent wipe (its crypto-erase, then ``purgeAll()``), or an index whose AEAD open fails under a
+///   present key. Delete Everything keeps the photos waiting, like the wall (owner, 2026-12-01), and
+///   drops only the tombstones (``forgetAnswers(in:)``) and the friend offer.
 ///
 /// Stateless like ``PrivateMediaStore``: all state is on disk, and the owner holds the mirror.
 ///
@@ -253,10 +260,12 @@ public struct PendingSessionPhotoStore {
         case notPersisted
     }
 
-    private let directory: URL
+    /// The corpus directory. Internal: the friend offer's file lives in it (`PendingSessionFriendOffer.swift`).
+    let directory: URL
     private let indexURL: URL
     private let files: FriendPhotoCorpusFiles
-    private let keyProvider: PrivateMediaKeyProviding
+    /// The at-rest key both halves of the corpus, the photos and the friend offer, are sealed under.
+    let keyProvider: PrivateMediaKeyProviding
     private let encoder = JSONEncoder()
     private let decoder = JSONDecoder()
 
@@ -529,10 +538,25 @@ public struct PendingSessionPhotoStore {
         return photo.payload.withDecryptedImageData(data)
     }
 
-    // MARK: Delete-all
+    // MARK: Delete-all and the silent wipe
+
+    /// Delete Everything's write: the held photos stay exactly as they are and every tombstone goes.
+    /// A tombstone names who sent an answered photo, and after that wipe nothing is left that it could
+    /// refuse (the routed store is gone and the identity rotated).
+    ///
+    /// - Precondition: `index` is a committed mirror (see ``hold(_:imageData:into:)``).
+    /// - Returns: Whether the write committed, and the committed index (`index` unchanged when it did not,
+    ///   or when there is no tombstone to drop).
+    public func forgetAnswers(in index: PendingSessionPhotoIndex) -> (committed: Bool, PendingSessionPhotoIndex) {
+        guard !index.answered.isEmpty else { return (true, index) }
+        let next = PendingSessionPhotoIndex(photos: index.photos, answered: [])
+        guard prepareDirectory(), let committed = writeIndex(next) else { return (false, index) }
+        files.removeOrphanedFiles(keeping: committed.heldLocalIDs)
+        return (true, committed)
+    }
 
     /// Removes the whole `PendingSessionPhotos/` directory — every held photo, thumbnail and
-    /// tombstone. Keyless: it deletes files, it never opens one.
+    /// tombstone, and the friend offer. Keyless: it deletes files, it never opens one.
     ///
     /// - Returns: whether the directory is gone (true when it never existed).
     public func purgeAll() -> Bool {
@@ -553,7 +577,7 @@ public struct PendingSessionPhotoStore {
     /// before a pending byte lands in it.
     /// - Returns: false (audited) when a directory cannot be created or the flag cannot be set; the
     ///   caller then writes nothing.
-    private func prepareDirectory() -> Bool {
+    func prepareDirectory() -> Bool {
         do {
             try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
             var values = URLResourceValues()

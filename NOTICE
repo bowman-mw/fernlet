@@ -20,12 +20,6 @@ Fernlet is a trademark of Michael Bowman Olay. The License grants no
 right to use the Fernlet name, the fern logo or the app icon (Section 6);
 see TRADEMARKS.md for what a fork may and may not call itself.
 
-Exercise demonstrations
-
-The exercise demonstrations licensed from Gym Visual (gymvisual.com)
-are not part of this repository or its license (see
-App/Fernlet/ExerciseMedia/README.md).
-
 Bundled fonts
 
 The fonts in App/Fernlet/Fonts are not covered by the Apache License.

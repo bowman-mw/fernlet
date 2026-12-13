@@ -84,11 +84,11 @@ extension PrivateMediaKeyProviding {
 /// ## Delete-all
 ///
 /// NO row is deleted by "delete everything" (owner decision, Phase 5; extended to the pending row
-/// on 2026-09-30). The friend row must survive because the wall it protects deliberately survives;
-/// the own, pending and solo-camera rows are kept for the same stale-cache reason that made
+/// on 2026-09-30). The friend row must survive because the wall it protects deliberately survives, and
+/// since 2026-12-12 the pending row because the session photos still waiting for their choice do (owner,
+/// 2026-12-01); the own and solo-camera rows are kept for the same stale-cache reason that made
 /// ``deleteKeychainRowForWipe()`` callerless — their STORES are emptied instead
-/// (`MealPhotoStore.deleteAll` / `ProgressPhotoStore.deleteAll` /
-/// ``PendingSessionPhotoStore/purgeAll()`` / ``SoloCameraPhotoStore/purgeAll()``), and a key whose
+/// (`MealPhotoStore.deleteAll` / `ProgressPhotoStore.deleteAll` / ``SoloCameraPhotoStore/purgeAll()``), and a key whose
 /// stores are empty protects nothing.
 /// The duress silent wipe is the exception for all of them: it sweeps the whole service.
 ///
@@ -278,9 +278,10 @@ public final class KeychainPrivateMediaKeyProvider: PrivateMediaKeyProviding {
     ///
     /// The Phase-5 own-photos row (`ownAccount`) and the pending session-photo row
     /// (`pendingAccount`) are deliberately NOT deleted by the wipe either, and have no equivalent
-    /// method: their stores ARE emptied by delete-all, so the keys protect nothing afterwards, and
-    /// deleting them would only re-introduce the same stale-cache hazard for anything captured
-    /// between the wipe and relaunch.
+    /// method. The pending row seals the photos the wipe leaves waiting, so deleting it would shred them
+    /// exactly as above. The own-photos stores ARE emptied, so that key protects nothing afterwards, and
+    /// deleting it would only re-introduce the same stale-cache hazard for anything captured between the
+    /// wipe and relaunch.
     ///
     /// Kept as API only for a future caller that first empties the wall too. A key whose stores are
     /// all empty protects nothing, so leaving the row in place leaks nothing.

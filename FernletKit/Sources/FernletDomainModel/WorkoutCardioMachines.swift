@@ -1,8 +1,8 @@
 // WorkoutCardioMachines.swift
 // FernletDomainModel
 //
-// The cardio machine a planned cardio session names (2026-10-21, the owner's call on the Gym Visual
-// shortlist: the planner schedules the location's machine instead of a generic line).
+// The cardio machine a planned cardio session names (2026-10-21, the owner's call: the planner
+// schedules the location's machine instead of a generic line).
 
 import Foundation
 

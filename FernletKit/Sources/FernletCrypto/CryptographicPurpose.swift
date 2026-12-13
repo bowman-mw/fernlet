@@ -539,6 +539,11 @@ public nonisolated enum FernletCryptoPurpose {
         /// times, plus the answered tombstones that refuse a re-delivery. The durable truth the
         /// review is rebuilt from after a process kill.
         public static let privatePendingSessionPhotoIndexV1 = CryptographicPurpose("fernlet.private-media.pending-session-photo.index.aead.v1")
+        /// **Written since the 2026-12-12 hangout round.** The unanswered "keep as friends" question of a
+        /// finished hangout (`PendingFriendOffer.sealed`, beside the pending photos and under their
+        /// device-bound key): the people it may still ask about. Its own domain, so the offer can never
+        /// open as a photo index or the reverse.
+        public static let privatePendingSessionFriendOfferV1 = CryptographicPurpose("fernlet.private-media.pending-session-friend-offer.aead.v1")
         /// **World build only (branch `world-ui`).** The World Home's lifted fog cells, sealed under the
         /// `WorldMapStore` vault's when-unlocked device key (`WorldMapVault`): a coarse record of where
         /// someone has been, kept on this iPhone only. Its own domain, so a fog file can never open as

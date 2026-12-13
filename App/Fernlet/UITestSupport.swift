@@ -155,6 +155,10 @@ enum UITestSupport {
     /// `b2-private-pin`). Consumed by `UITestPrivateHubSeed`; the PIN lives there.
     static var seedsTestPIN: Bool { env["FERNLET_UI_TEST_SEED_PIN"] == "1" }
 
+    /// `FERNLET_UI_TEST_LOOK_BACK=1` — with the demo seed, write one journal page a year ago and start the
+    /// gentle reminders' record afresh, so Home's looking-back card is due. Consumed by `ContentView`.
+    static var seedsLookBackPage: Bool { env["FERNLET_UI_TEST_LOOK_BACK"] == "1" }
+
     /// `FERNLET_UI_TEST_TODAY_PAGE=trends|bodySignals` — push that page in the World Today panel once
     /// it opens (with `FERNLET_UI_TEST_WORLD_PANEL=today`), for the screenshots of `b2-trends` and
     /// `b2-stress`. Consumed by `HomeView`.
@@ -356,6 +360,7 @@ enum UITestSupport {
     static var initialPrivateHubSection: PrivateHubSection? { nil }
     static var opensPrivateDayPage: Bool { false }
     static var seedsTestPIN: Bool { false }
+    static var seedsLookBackPage: Bool { false }
     static var initialTodayPage: String? { nil }
     static var initialHowToExercise: String? { nil }
     static var shouldOpenCustomize: Bool { false }

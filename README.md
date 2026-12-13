@@ -174,7 +174,3 @@ Everything here is licensed under the [Apache License 2.0](LICENSE), except:
 
 Fernlet is a wellness and self-care companion, not a medical device; it does not provide medical
 advice, diagnosis, or treatment.
-
-The exercise demonstrations licensed from Gym Visual are not part of this repository or its license.
-They are never committed; a build from source shows a placeholder in their place (see
-[`App/Fernlet/ExerciseMedia/README.md`](App/Fernlet/ExerciseMedia/README.md)).

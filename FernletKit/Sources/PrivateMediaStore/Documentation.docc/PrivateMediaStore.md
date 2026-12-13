@@ -118,8 +118,9 @@ into every write.
   sweeping files only after it commits. A tombstone lives 24 h (well past the latest instant a
   routed copy can still arrive) and records no verdict. Capped at 1024; past it the
   soonest-expiring goes, whose worst case is a re-OFFER, never a silent keep.
-- **No timer, ever.** A held photo leaves only through an answer, ``PendingSessionPhotoStore/purgeAll()``
-  (delete-all), the duress crypto-erase, or an index whose AEAD open fails under a present key.
+- **No timer, ever.** A held photo leaves only through an answer, the duress silent wipe (its
+  crypto-erase, then ``PendingSessionPhotoStore/purgeAll()``), or an index whose AEAD open fails under a
+  present key. Delete Everything is not on the list: the photos stay waiting (owner, 2026-12-01).
   `heldAt` orders the review and is never an expiry. The 200-photo cap is a refusal
   (``PendingSessionPhotoStore/Hold/full``), never an eviction.
 - **A read says why it failed.** ``PendingSessionPhotoStore/readImage(for:)`` answers
@@ -138,9 +139,18 @@ into every write.
   ``MediaAtRestFormatMigrator`` do not walk `PendingSessionPhotos/`: it is born sealed in the
   current `FMA2` format by its only writer, it is ephemeral, and nothing in it predates the format.
   It is not an unswept location.
-- **Delete-all and duress.** ``PendingSessionPhotoStore/purgeAll()`` is the delete-all seam (keyless;
-  the whole directory). The key row survives delete-all like the other two (an emptied store's key
-  protects nothing). The duress silent wipe sweeps the whole `com.fernlet.private-media` service,
+- **The friend offer beside them.** `PendingFriendOffer.sealed` holds a ``SessionFriendOffer``: who an
+  ended hangout's "keep as friends" question may still ask about (owner, 2026-12-01, Q5). Same
+  directory, key and backup exclusion, its own AEAD purpose, its own rules: 7 days from the hangout's
+  end (``SessionFriendOffer/lifetime``), at most 64 people, erased from the file on the load that finds
+  them expired, and a record that does not open or decode is REMOVED
+  (``PendingSessionPhotoStore/FriendOfferLoad/unusable(removed:)``), never kept for another build: an
+  unanswered question is not worth keys left on disk past a date nobody can read. Only a file that
+  cannot be read yet is deferred.
+- **Delete-all and duress.** Delete Everything keeps the photos and their key row, drops the tombstones
+  (``PendingSessionPhotoStore/forgetAnswers(in:)``) and removes the friend offer
+  (``PendingSessionPhotoStore/removeFriendOffer()``, keyless); with no photo held the owner removes the
+  whole directory (``PendingSessionPhotoStore/purgeAll()``, keyless). The duress silent wipe sweeps the whole `com.fernlet.private-media` service,
   so the pending row goes with it; a kill before the purge leaves files that the next load finds
   unopenable under the freshly minted key, and removes.
 
@@ -353,14 +363,14 @@ Every store here fails **closed**, and changes must preserve that:
   it and laundering is the caller's obligation to pass bytes that opened from an escrow-sealed
   record whose manifest content hash matched. The image-bounds check it makes is a backstop.
 - **Delete-all coverage.** Meal, recipe, and progress photos are wiped by "delete everything",
-  and the pending corpus has its keyless ``PendingSessionPhotoStore/purgeAll()`` seam for it; the
+  and the pending corpus's friend offer and tombstones with them (its photos stay, like the wall); the
   friend photowall deliberately survives it (friends' photos are the friends' gift, removed one at
   a time) — which is why
   ``KeychainPrivateMediaKeyProvider/deleteKeychainRowForWipe()`` intentionally has no callers.
   **No** keychain row is deleted by the wipe: the friend key because the wall it protects
-  survives, the own and pending keys because their stores are emptied instead (an empty store's
-  key protects nothing, and deleting the row would strand anything captured between the wipe and
-  relaunch).
+  survives, the pending key because the photos still waiting do, the own key because its stores are
+  emptied instead (an empty store's key protects nothing, and deleting the row would strand anything
+  captured between the wipe and relaunch).
   The `invalidateEncryptionKeyCache()` seams drop provider-cached keys after a wipe so RAM
   matches the keychain (see `Docs/PrivacyWipeCoverage.md`).
 
@@ -389,6 +399,8 @@ provider instance across isolation domains.
 - ``HeldSessionPhoto``
 - ``HeldPhotoKey``
 - ``AnsweredSessionPhoto``
+- ``SessionFriendOffer``
+- ``SessionFriendOfferPerson``
 
 ### Solo camera photos
 

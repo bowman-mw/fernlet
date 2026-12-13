@@ -484,6 +484,8 @@ struct HomeView: View {
             AmbientCardsView(
                 store: store,
                 activeSheet: $activeSheet,
+                selectedTab: $selectedTab,
+                privateHubSection: $privateHubSection,
                 periodPrediction: homePeriodPrediction,
                 stressState: store.settings.stressAwarenessEnabled ? stressService?.assessment?.state : nil,
                 onMealsLogged: onMealsLogged

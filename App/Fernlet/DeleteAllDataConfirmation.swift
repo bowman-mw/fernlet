@@ -119,28 +119,28 @@ enum DeleteAllDataConfirmation {
         // step 4b), and each recipe's own photo (`recipePhotoStore`, step 4c). The shared-photo wall is KEPT
         // (see below), so an unqualified "photos" here would contradict the kept list and re-open the exact
         // says-more-than-it-does gap this dialog exists to close. This enumeration is the invariant backstop
-        // (there's no test coupling this text to the funnel) — keep it in step with what step 4/4b/4c/4d delete.
+        // (there's no test coupling this text to the funnel) — keep it in step with what step 4/4b/4c delete.
         //
         // Two 2026-09-30 rounds changed this sentence's meaning, so it carries both under one new key:
         // - "cycle history", not "cycle notes" (period-data design §9.11; review L-U4-2): since the
         //   cutover every period entry — flow, temperature, mucus, ovulation test, first-day and spotting
         //   flags with the note and symptoms — is one sealed record in Fernlet, and the wipe deletes them
         //   all. For a user who never copied cycle data to Apple Health that is the ONLY copy.
-        // - Step 4d deletes the session photos nobody has chosen yet (held apart from the kept wall until
-        //   the person's review), so they are named here.
+        // - Step 4d deleted the session photos nobody had chosen yet, so `.v2` and `.v3` named them. Since
+        //   `.v4` (owner, 2026-12-01, Q1) they stay waiting, like the wall, and the kept paragraph names them.
         // `deleteAll.scope.base` is retired; `.v2` carried both changes (the session-photo round's interim
         // `deleteAll.scope.withUnchosenSessionPhotos` key folded into it when the two rounds merged).
         // - `.v3` (owner's pick AX-milestones, 2026-12-01) also names the milestones and the stamp book's
         //   stamps, which the wipe clears (`resetAll`: the milestone ledger, `SillyStampStore`), so the Stamp
         //   book's "Nothing resets or expires, unless you delete everything." holds here too.
         var scope = String(
-            localized: "deleteAll.scope.base.v3",
+            localized: "deleteAll.scope.base.v4",
             defaultValue: """
                 This deletes your logged days, meals and their photos, gym progress photos, journal \
                 entries, cycle history, intimate logs, Worry Box notes, saved recipes and their photos, \
-                photos from a Friends session you haven't chosen yet, custom items, coins, milestones and stamps.
+                custom items, coins, milestones and stamps.
                 """,
-            comment: "First sentence of the delete-everything dialog. Enumerates every kind of user content the wipe removes; never shorten to a bare 'photos'. 'Cycle history' is every period entry saved in Fernlet (flow, temperature and the other fields, plus notes and symptoms), not only the notes. 'Photos from a Friends session you haven't chosen yet' are the in-person session photos still waiting in the keep-or-delete review; photos already kept stay (see the kept paragraph). 'Milestones and stamps' are the Stamp book's milestone counts and silly-stat stamps."
+            comment: "First sentence of the delete-everything dialog. Enumerates every kind of user content the wipe removes; never shorten to a bare 'photos'. 'Cycle history' is every period entry saved in Fernlet (flow, temperature and the other fields, plus notes and symptoms), not only the notes. 'Milestones and stamps' are the Stamp book's milestone counts and silly-stat stamps."
         )
         // Two INDEPENDENT claims, not one. The day-blob copy in iCloud (a live sync copy or one kept after
         // sync was turned off) and any sealed encrypted backups are removed by different legs of the
@@ -220,10 +220,11 @@ enum DeleteAllDataConfirmation {
         // direction: the wipe now deletes the milestone ledger (delete-everything coverage round),
         // so naming it as a survivor would disclose a survival that no longer happens.
         paragraphs.append(String(
-            localized: "deleteAll.keptOnPurpose",
+            localized: "deleteAll.keptOnPurpose.v2",
             defaultValue: """
                 Kept on purpose: your shared photos — both the ones friends sent you and the ones you \
-                shared with them — and any restriction on sharing your own designs. You remove photos \
+                shared with them — and any restriction on sharing your own designs. Hangout photos you haven't \
+                chosen yet stay too, waiting for you to keep or delete them. You remove photos \
                 one at a time from the photo itself; there's no bulk delete. Your app lock stays set up. \
                 This phone gets a brand-new Fernlet identity, so friends' phones won't recognize it: \
                 you'll need to add each other again in person, and anyone you blocked will no longer be \

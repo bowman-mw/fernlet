@@ -53,9 +53,7 @@ final class ExchangeIntentService: @unchecked Sendable {
     func exportRecipe(_ entity: RecipeEntity, includesNotes: Bool) async throws -> IntentFile {
         let store = try await storeAccess.load()
         guard let recipe = recipe(in: store, id: entity.id) else { throw ExchangeIntentServiceError.notFound }
-        let packet = try RecipeExchangePacket(recipe: store.sharingDefinition(for: recipe),
-                                              foodItems: store.foods(of: recipe),
-                                               includesNotes: includesNotes)
+        let packet = try store.recipeExchangePacket(for: recipe, includesNotes: includesNotes)
         let data = try packet.encodedData()
         return IntentFile(data: data, filename: ExchangeMessageFile.filename(for: recipe.name, pathExtension: ExchangeMessageFile.recipeFilenameExtension), type: .fernletRecipe)
     }
@@ -65,7 +63,10 @@ final class ExchangeIntentService: @unchecked Sendable {
         if let existing = try existingRecipe(for: packet, store: store, policy: policy) {
             return RecipeEntity(recipe: existing)
         }
-        let payloadData = try JSONEncoder().encode(packet.recipe)
+        // With the recipes it uses, when the packet brought them: the importer saves each on its own.
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = [.withoutEscapingSlashes]
+        let payloadData = try encoder.encode(packet.importPayload)
         guard let payloadText = String(data: payloadData, encoding: .utf8) else {
             throw ExchangeIntentServiceError.invalidPacket
         }

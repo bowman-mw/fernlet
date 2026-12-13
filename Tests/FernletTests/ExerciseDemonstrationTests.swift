@@ -5,16 +5,12 @@ import Testing
 import FernletDomainModel
 @testable import Fernlet
 
-/// Exercise demonstration media (comparison report idea 8), built for media the repository never
-/// holds.
+/// The legacy exercise media fallback (comparison report idea 8), which no build carries files for.
 ///
-/// The Gym Visual files are licensed (N-CRFL: no redistribution, no AI use) and the repository is
-/// public, so they live only in the gitignored drop folder on the owner's machine. Pinned here: the
-/// resolver's order across sex, availability and Reduce Motion; the committed mapping covers every
-/// catalog exercise by its frozen name and holds IDs only; a build without media shows the
-/// placeholder; the drop folder tracks only its README and `.gitignore`, and the project keeps both
-/// out of the bundle; the licence carve-out is stated; and nothing on the AI path can reach the
-/// demonstrations.
+/// Pinned here: the resolver's order across sex, availability and Reduce Motion; the committed mapping
+/// names catalog exercises by their frozen names and holds numeric IDs only; a build without media
+/// shows the placeholder; the legacy folder tracks only its README and `.gitignore`, and the project
+/// keeps both out of the bundle; and nothing on the AI path can reach the demonstrations.
 @MainActor
 struct ExerciseDemonstrationTests {
 
@@ -24,10 +20,9 @@ struct ExerciseDemonstrationTests {
     static let flaggedIDs = ["029213", "037813", "041013", "157613", "209913", "430113", "068413",
                              "394413", "600213", "600313", "086213", "120813", "022813", "088013", "232413"]
 
-    /// The 2026-11-13 and 2026-11-29 additions, whose Gym Visual IDs are still owed: gymvisual.com refused automated
-    /// reads, so no ID was picked rather than one guessed. Each draws the placeholder until the owner
-    /// reads its IDs off Gym Visual and maps it (then it leaves this list). The README lists them too.
-    static let awaitingIDs: Set<String> = [
+    /// The 2026-11-13 and 2026-11-29 additions, which have no legacy fallback IDs and need none (the
+    /// owner, 2026-12-01): each has its own row in the animation catalog.
+    static let withoutFallbackIDs: Set<String> = [
         "Trap-bar deadlift", "Sumo deadlift", "Hamstring slider curl", "Landmine press", "Single-leg hip thrust",
         "Tibialis raise", "Sled push", "Sled pull", "90/90 hip switch",
         "Rotary torso machine", "Squish the bug",
@@ -100,8 +95,8 @@ struct ExerciseDemonstrationTests {
     }
 
     /// Only bundled files count, an exercise the mapping does not know gets the placeholder, and an
-    /// ID that is not a Gym Visual ID can never name a file.
-    @Test func onlyBundledFilesWithGymVisualIDsCount() {
+    /// ID that is not a numeric media ID can never name a file.
+    @Test func onlyBundledFilesWithValidMediaIDsCount() {
         #expect(Self.resolve(nil, .male, reduceMotion: false, ["1113.gif"]) == .placeholder)
         let odd = ExerciseDemonstrationIDs(gifMale: "../x", gifFemale: "", illustrationMale: "12a", illustrationFemale: nil)
         #expect(Self.resolve(odd, .male, reduceMotion: false, ["../x.gif", ".gif", "12a.png"]) == .placeholder)
@@ -119,9 +114,9 @@ struct ExerciseDemonstrationTests {
     @Test func theMappingDecodesAndNamesEveryCatalogExerciseByItsFrozenName() throws {
         let mapping = try Self.committedMapping()
         let names = try Self.catalogRows().map(\.name)
-        #expect(names.count == 210, "the catalog changed size: add the new exercise's Gym Visual IDs")
-        #expect(Self.awaitingIDs.isSubset(of: names) && Self.awaitingIDs.isDisjoint(with: mapping.keys))
-        #expect(Set(mapping.keys) == Set(names).subtracting(Self.awaitingIDs),
+        #expect(names.count == 210, "the catalog changed size: add the new exercise to withoutFallbackIDs")
+        #expect(Self.withoutFallbackIDs.isSubset(of: names) && Self.withoutFallbackIDs.isDisjoint(with: mapping.keys))
+        #expect(Set(mapping.keys) == Set(names).subtracting(Self.withoutFallbackIDs),
                 "unmapped: \(Set(names).subtracting(mapping.keys).sorted()); not in the catalog: \(Set(mapping.keys).subtracting(names).sorted())")
         for (name, ids) in mapping {
             #expect(!ids.gifIDs(preferring: .male).isEmpty, "\(name) has no GIF")
@@ -135,18 +130,18 @@ struct ExerciseDemonstrationTests {
         #expect(femaleOnly == 5)
     }
 
-    /// The committed file holds Gym Visual IDs and nothing else: GIF IDs of 6 or 7 digits,
+    /// The committed file holds numeric media IDs: GIF IDs of 6 or 7 digits,
     /// illustration IDs of 4 or 5, every one used once, the flagged ones among them.
-    @Test func theMappingHoldsOnlyGymVisualIDs() throws {
+    @Test func theMappingHoldsOnlyNumericMediaIDs() throws {
         let mapping = try Self.committedMapping()
         var seen: [String] = []
         for (name, ids) in mapping {
             for gif in [ids.gifMale, ids.gifFemale].compactMap({ $0 }) {
-                #expect(ExerciseDemonstrationResolver.isGymVisualID(gif) && (6...7).contains(gif.count), "\(name): GIF ID \(gif)")
+                #expect(ExerciseDemonstrationResolver.isMediaID(gif) && (6...7).contains(gif.count), "\(name): GIF ID \(gif)")
                 seen.append(gif)
             }
             for still in [ids.illustrationMale, ids.illustrationFemale].compactMap({ $0 }) {
-                #expect(ExerciseDemonstrationResolver.isGymVisualID(still) && (4...5).contains(still.count), "\(name): illustration ID \(still)")
+                #expect(ExerciseDemonstrationResolver.isMediaID(still) && (4...5).contains(still.count), "\(name): illustration ID \(still)")
                 seen.append(still)
             }
         }
@@ -411,15 +406,15 @@ struct ExerciseDemonstrationTests {
         let strays = names.filter { name in
             !["README.md", ".gitignore", ".DS_Store"].contains(name) && !ExerciseDemonstrationResolver.isMediaFileName(name)
         }
-        #expect(strays.isEmpty, "\(strays) in \(Self.dropFolder) are not <GymVisualID>.gif|png|jpg files")
+        #expect(strays.isEmpty, "\(strays) in \(Self.dropFolder) are not <ID>.gif|png|jpg files")
         let rules = try RepoRoot.source("\(Self.dropFolder)/.gitignore")
             .components(separatedBy: "\n")
             .map { $0.trimmingCharacters(in: .whitespaces) }
             .filter { !$0.isEmpty && !$0.hasPrefix("#") }
         #expect(rules == ["*", "!.gitignore", "!README.md"], "the drop folder's .gitignore must ignore everything but itself and the README")
         let readme = try RepoRoot.source("\(Self.dropFolder)/README.md")
-        for needle in ["Never commit", "redistribution", "AI use", "`<GymVisualID>.gif`", "`<GymVisualID>.png`",
-                       "placeholder", "Reduce Motion", "ExerciseDemonstrations.json"] + Self.flaggedIDs {
+        for needle in ["Leave this legacy folder empty", "Never commit", "placeholder", "Reduce Motion",
+                       "../ExerciseAnimations.bundle/", "../ExerciseAnimationStills.bundle/"] {
             #expect(readme.contains(needle), "the drop folder's README lost \"\(needle)\"")
         }
     }
@@ -437,14 +432,15 @@ struct ExerciseDemonstrationTests {
         // Quoted or not: Xcode may rewrite the leading-dot path either way when it saves the project.
         #expect(exceptions.contains("ExerciseMedia/.gitignore"), "the drop folder's .gitignore would ship in the app")
         #expect(project.components(separatedBy: "ExerciseMedia/").count - 1 == 2,
-                "the project names something in the drop folder besides its README and .gitignore; licensed media is never referenced by name")
+                "the project names something in the drop folder besides its README and .gitignore; fallback files are never referenced by name")
     }
 
-    @Test func theLicenceCarveOutIsStated() throws {
-        let notice = try RepoRoot.source("NOTICE")
-        #expect(notice.contains("Gym Visual") && notice.contains("are not part of this repository or its license"))
-        let readme = try RepoRoot.source("README.md")
-        #expect(readme.contains("licensed from Gym Visual are not part of this repository or its license"))
+    /// The app ships its own animations and no third-party ones (owner, 2026-12-01 and 2026-12-13), so the
+    /// licence text carves none out.
+    @Test func theLicenceTextNamesNoThirdPartyDemonstrations() throws {
+        for file in ["NOTICE", "README.md"] {
+            #expect(!(try RepoRoot.source(file)).contains("Gym Visual"), "\(file) still carves out media the app does not ship")
+        }
     }
 
     // MARK: - The AI wall
@@ -458,12 +454,11 @@ struct ExerciseDemonstrationTests {
     /// Known AI-path files that must be found, so a broken root cannot pass by scanning nothing.
     static let aiFloor = ["FoundationWorkoutAdjustment.swift", "CoachExportPromptBuilder.swift", "FernletAIComposition.swift",
                           "FoundationDishDecomposition.swift", "LaunchPreparationService.swift", "AIContextPayload.swift"]
-    /// What reaching the demonstrations looks like: the resolver and library types, the mapping
-    /// resource, the drop folder, the licensor.
-    static let demonstrationTokens = ["ExerciseDemonstration", "ExerciseMedia", "GymVisual", "Gym Visual", "gymvisual"]
+    /// The resolver and library names, the mapping resource and the legacy media folder.
+    static let demonstrationTokens = ["ExerciseDemonstration", "ExerciseMedia"]
     /// The only files that may name the demonstrations. A new caller is a deliberate change here.
     /// The approved animation tile is one: it shares the demonstration's layout, spoken name, pause
-    /// access and corner mark (the owner's own animations, not Gym Visual media).
+    /// access and corner mark (the owner's own animations).
     static let demonstrationFiles: Set<String> = [
         "App/Fernlet/ExerciseDemonstration.swift", "App/Fernlet/ExerciseDemonstrationView.swift",
         "App/Fernlet/ExerciseHowToSheet.swift", "App/Fernlet/ExerciseAnimationTile.swift",
@@ -480,8 +475,7 @@ struct ExerciseDemonstrationTests {
         return out.sorted()
     }
 
-    /// The Gym Visual licence forbids AI use: no prompt builder, on-device model caller or AI module
-    /// may name the demonstration resolver, its library, the mapping or the media folder.
+    /// Keep the legacy demonstration resolver, mapping and media off the AI path.
     @Test func noAIOrPromptBuilderReachesTheDemonstrations() throws {
         var covered: Set<String> = []
         for root in Self.aiScanRoots {
@@ -502,7 +496,7 @@ struct ExerciseDemonstrationTests {
         for path in covered.sorted() {
             guard let source = try? String(contentsOf: RepoRoot.url(path), encoding: .utf8) else { continue }
             for token in Self.demonstrationTokens where source.contains(token) {
-                Issue.record("\(path) names `\(token)`: the Gym Visual licence forbids AI use of the demonstrations")
+                Issue.record("\(path) names `\(token)`: legacy exercise media stays off the AI path")
             }
         }
     }

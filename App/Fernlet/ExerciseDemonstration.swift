@@ -2,28 +2,20 @@
 //  ExerciseDemonstration.swift
 //  Fernlet
 //
-//  Which demonstration the exercise how-to sheet shows (comparison report idea 8): a looping GIF, a
-//  still illustration, a GIF's frozen first frame, or a placeholder tile. The media are licensed from
-//  Gym Visual and are NEVER in the repository: the owner drops them into the gitignored
-//  `App/Fernlet/ExerciseMedia/` folder, the synchronized app target copies whatever is there into the
-//  bundle, and `ExerciseDemonstrations.json` (committed, Gym Visual IDs only) says which file belongs
-//  to which exercise. Only files actually in the bundle count, so a build from a clean clone shows
-//  placeholders everywhere.
-//
-//  The licence forbids AI use. Nothing on the AI path may read this file's types, the mapping or the
-//  media folder; `ExerciseDemonstrationTests` scans every prompt builder and on-device model caller
-//  and fails if one does.
+//  Legacy fallback resolver for bundled GIFs and stills, with a placeholder when no file exists.
+//  ExerciseDemonstrations.json contains the numeric file IDs. Fernlet ships its own animations
+//  and keeps the legacy ExerciseMedia folder empty.
+//  ExerciseDemonstrationTests keeps the fallback media and its mapping off the AI path.
 //
 
 import Foundation
 import FernletDomainModel
 import FernletFoundation
 
-/// One catalog exercise's Gym Visual media IDs, as committed in `ExerciseDemonstrations.json`.
+/// One catalog exercise's legacy fallback IDs, from `ExerciseDemonstrations.json`.
 ///
-/// Each field is the ID Gym Visual sells the file under, or nil when it has no such version (22 of
-/// the 199 mapped exercises exist for one sex only; the 2026-11-13 and 2026-11-29 additions await their IDs). An ID names a file in the drop folder,
-/// `<ID>.gif` for a GIF and `<ID>.png` or `<ID>.jpg` for an illustration; the ID alone is not media.
+/// Each field supplies an optional numeric file stem. GIFs use `<ID>.gif` and still illustrations
+/// use `<ID>.png` or `<ID>.jpg`.
 nonisolated struct ExerciseDemonstrationIDs: Codable, Equatable, Sendable {
     var gifMale: String?
     var gifFemale: String?
@@ -55,7 +47,7 @@ nonisolated enum ExerciseDemonstration: Equatable, Sendable {
     case firstFrame(fileName: String)
     /// A still illustration (PNG or JPEG).
     case illustration(fileName: String)
-    /// Nothing licensed is bundled for this exercise: the calm equipment tile.
+    /// Nothing is bundled for this exercise: the calm equipment tile.
     case placeholder
 
     /// The bundle file this demonstration draws, or nil for the placeholder.
@@ -86,7 +78,7 @@ nonisolated enum ExerciseDemonstrationResolver {
     static let illustrationExtensions = ["png", "jpg"]
     /// Every extension the drop folder takes.
     static let mediaExtensions = [gifExtension] + illustrationExtensions
-    /// Longest Gym Visual ID accepted (the mapping's longest is 7 digits).
+    /// Longest media ID accepted (the mapping's longest is 7 digits).
     static let maxIDLength = 10
 
     static func resolve(
@@ -109,12 +101,12 @@ nonisolated enum ExerciseDemonstrationResolver {
     }
 
     /// The first `<id>.<extension>` in `bundled`, trying the IDs in order and, for each, the
-    /// extensions in order. IDs that are not Gym Visual IDs are skipped, so a malformed mapping
+    /// extensions in order. Invalid numeric IDs are skipped, so a malformed mapping
     /// entry can never name a path.
     static func firstBundled(_ ids: [String], extensions: [String], in bundled: Set<String>) -> String? {
         guard !ids.isEmpty, !extensions.isEmpty else { return nil }
         // Bounded: at most two IDs (one per sex) times the media extensions.
-        for id in ids where isGymVisualID(id) {
+        for id in ids where isMediaID(id) {
             for fileExtension in extensions where bundled.contains("\(id).\(fileExtension)") {
                 return "\(id).\(fileExtension)"
             }
@@ -122,17 +114,17 @@ nonisolated enum ExerciseDemonstrationResolver {
         return nil
     }
 
-    /// Whether `id` looks like a Gym Visual ID: ASCII digits only, 1 to ``maxIDLength`` of them.
-    static func isGymVisualID(_ id: String) -> Bool {
+    /// Whether `id` is a valid media ID: ASCII digits only, 1 to ``maxIDLength`` of them.
+    static func isMediaID(_ id: String) -> Bool {
         guard !id.isEmpty, id.count <= maxIDLength else { return false }
         return id.allSatisfy { $0.isASCII && $0.isNumber }
     }
 
-    /// Whether `fileName` follows the drop folder's naming scheme, `<GymVisualID>.gif|png|jpg`.
+    /// Whether `fileName` follows the drop folder's naming scheme, `<ID>.gif|png|jpg`.
     static func isMediaFileName(_ fileName: String) -> Bool {
         let parts = fileName.split(separator: ".", omittingEmptySubsequences: false)
         guard parts.count == 2 else { return false }
-        return isGymVisualID(String(parts[0])) && mediaExtensions.contains(String(parts[1]))
+        return isMediaID(String(parts[0])) && mediaExtensions.contains(String(parts[1]))
     }
 }
 
@@ -145,7 +137,7 @@ nonisolated enum ExerciseDemonstrationLibrary {
     /// The mapping's bundle resource name (`ExerciseDemonstrations.json`).
     static let mappingResource = "ExerciseDemonstrations"
 
-    /// Gym Visual IDs keyed by the FROZEN catalog exercise name.
+    /// Legacy media IDs keyed by the frozen catalog exercise name.
     static let mapping: [String: ExerciseDemonstrationIDs] = loadMapping()
 
     /// The drop-folder media this build carries, by file name (`002513.gif`). Empty in a build from

@@ -5341,10 +5341,10 @@ extension FernletFeatureGoldenTests {
         photos.applyPhotoAnswers(kept: kept, discarded: discarded, now: Date())
     }
 
-    /// Delete-all's leg for the photos nobody chose yet: today `purgeHeldSessionPhotosForDeleteAll()`,
+    /// The silent wipe's leg for the photos nobody chose yet: today `purgeHeldSessionPhotosForSilentWipe()`,
     /// the session photos' since plan step A0.5.11.
     static func purgeHeldPhotos(on photos: MeshSessionPhotos) -> Bool {
-        photos.purgeHeldSessionPhotosForDeleteAll()
+        photos.purgeHeldSessionPhotosForSilentWipe()
     }
 
     /// Pushes the open routed gate into `manager`: today `applyRoutedAccessGate(_:now:)` through the

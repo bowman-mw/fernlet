@@ -862,6 +862,8 @@ struct SessionPhotoReviewTriggers: ViewModifier {
             }
             .onChange(of: sessionPhotos.pendingFriendReview) { _, _ in coordinator.scheduleEvaluation() }
             .onChange(of: manager.isSessionLive) { _, _ in coordinator.scheduleEvaluation() }
+            // A name disclosed after the commit, or a person asked to leave: the sealed friend offer follows.
+            .onChange(of: manager.sessionRoster) { _, _ in sessionPhotos.refreshFriendOfferRecord() }
             .onChange(of: sessionPhotos.heldPhotosCanBeShown) { _, _ in coordinator.scheduleEvaluation() }
             .onChange(of: manager.isInSession) { _, _ in coordinator.scheduleEvaluation() }
             .onChange(of: store.duressSessionActive) { _, _ in coordinator.scheduleEvaluation() }
