@@ -70,6 +70,11 @@ nonisolated struct HouseholdFoodBoard: Equatable, Sendable {
         listing.entries.filter { !$0.isMine && $0.food.tags.contains("web-import") }
     }
 
+    /// How many of each kind are just the person's: the counts beside the put-in screen's two switches.
+    var countsToPutIn: [HouseholdFoodKind: Int] {
+        Dictionary(uniqueKeysWithValues: HouseholdFoodKind.allCases.map { ($0, listing.justMine($0).count) })
+    }
+
     /// The question of one of the person's own that they changed on another device, by its id.
     func question(_ id: UUID) -> HouseholdFoodQuestion? { entry(id)?.question }
 }

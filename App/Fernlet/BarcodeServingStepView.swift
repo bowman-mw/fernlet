@@ -62,6 +62,8 @@ struct BarcodeServingStepView: View {
     let foodItem: FoodItem
     /// The count the sheet opens on; a remembered half-serving stays a half.
     let initialServings: Double
+    /// What a household adds to the sheet (step 2e); nothing without one.
+    var extras = HowMuchExtras()
     /// Fires when the user abandons the serving step (Cancel). The caller aborts the whole scan-log
     /// flow — clearing the pending food and exiting the scanner — rather than just closing this sheet,
     /// which would strand the user on a now-paused (frozen) viewfinder.
@@ -79,6 +81,7 @@ struct BarcodeServingStepView: View {
                 initial: ChosenAmount(quantity: initialServings, unit: .servings),
                 servingLine: Self.servingLine(of: foodItem)
             ),
+            extras: extras,
             onCancel: onCancel,
             onSave: { amount, _ in onLog(amount) }
         )

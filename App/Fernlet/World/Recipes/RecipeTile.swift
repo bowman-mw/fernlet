@@ -34,13 +34,14 @@ nonisolated extension RecipeTileModel {
                                photoRecipeID: recipe.id)
     }
 
-    /// A saved product's tile: the icon from its name alone, the squares from its own macros.
-    static func product(_ product: FoodItem) -> RecipeTileModel {
+    /// A saved product's tile: the icon from its name alone, the squares from its own macros. `name` is the one to draw where
+    /// somebody else's is hidden; `tag` says whose it is, in a household (step 2e).
+    static func product(_ product: FoodItem, named name: String? = nil, tag: RecipeTileTag? = nil) -> RecipeTileModel {
         let macros = product.macros
         let lit = macros.protein > 0 || macros.carbs > 0 || macros.fat > 0 ? DishMacroLead(macros) : nil
-        return RecipeTileModel(name: product.name, kind: .products,
+        return RecipeTileModel(name: name ?? product.name, kind: .products,
                                icon: DishArt.icon(forDishNamed: product.name, mainIngredient: nil), lead: lit,
-                               photoRecipeID: nil)
+                               photoRecipeID: nil, tag: tag)
     }
 
     /// Every food by id (a duplicate id keeps the first), for resolving recipe lines.

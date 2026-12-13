@@ -70,6 +70,7 @@ struct RecipeIngredientRows: View {
                     recipeSource: recipeSource,
                     boundFoods: { store.recipeEditorFoods(for: [$0]) }
                 )
+                .saysWhoAddedFoods(store.household)
                 .padding(14)
                 .modifier(RecipeEditorCardFrame())
             } else {

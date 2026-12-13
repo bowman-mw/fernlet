@@ -61,8 +61,11 @@ nonisolated struct RecipeBookEntry: Identifiable, Equatable, Sendable {
     var otherTerms: [String] = []
     /// When it was added, for Newest first.
     var addedAt: Date = .distantPast
-    /// Whose it is, in a household (step 2d); nil for what is just the person's, and for a saved product.
+    /// Whose it is, in a household (step 2d); nil for what is just the person's, and for a saved product where the household's
+    /// products don't show (step 2e).
     var author: RecipeBookAuthor?
+    /// A saved product the person's household knows of (step 2e): without an ``author`` it is then really just theirs.
+    var isAHouseholdsProduct = false
     /// The group of copies kept from a household it is in, newest household first.
     var copyGroup: Int?
 }
@@ -199,10 +202,15 @@ nonisolated struct RecipeBookCatalog {
     let foods: [UUID: FoodItem]
     /// The household's recipes (step 2d); empty without one.
     let household: HouseholdRecipeBoard
+    /// Its products and foods (step 2e); empty without one.
+    let sharedFoods: HouseholdFoodBoard
 
     init(recipes: [RecipeDefinition], savedRecipes: [RecipeDefinition], products: [FoodItem], foodItems: [FoodItem],
-         household: HouseholdRecipeBoard = HouseholdRecipeBoard()) {
+         household: HouseholdRecipeBoard = HouseholdRecipeBoard(), sharedFoods: HouseholdFoodBoard = HouseholdFoodBoard()) {
         self.household = household
+        self.sharedFoods = sharedFoods
+        // The person's own as they last left it on any of their devices, and everybody else's beside them.
+        let products = products.map { sharedFoods.entry($0.id)?.food ?? $0 } + sharedFoods.othersImportedProducts.map(\.food)
         let others = household.fromOthers.compactMap { household.shown[$0.recipeID] }
         let foods = RecipeTileModel.foodIndex(foodItems).merging(household.suppliedFoods) { own, _ in own }
         self.foods = foods
@@ -214,11 +222,15 @@ nonisolated struct RecipeBookCatalog {
         self.products = Dictionary(products.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         entries = recipes.map { Self.entry($0, kind: .yours, foods: foods, household: household) }
             + savedRecipes.map { Self.entry($0, kind: .web, foods: foods, household: household) }
-            + products.map { product in
-                RecipeBookEntry(itemID: product.id, kind: .products, name: product.name,
-                                otherTerms: product.brandSource.map { [$0] } ?? [],
-                                addedAt: product.lastVerified ?? .distantPast)
-            }
+            + products.map { Self.entry($0, sharedFoods: sharedFoods) }
+    }
+
+    /// A saved product as an entry, with whose it is.
+    private static func entry(_ product: FoodItem, sharedFoods: HouseholdFoodBoard) -> RecipeBookEntry {
+        let shown = sharedFoods.entry(product.id)
+        return RecipeBookEntry(itemID: product.id, kind: .products, name: shown.map(HouseholdFoodWording.name) ?? product.name,
+                               otherTerms: product.brandSource.map { [$0] } ?? [], addedAt: product.lastVerified ?? .distantPast,
+                               author: sharedFoods.tag(product.id).map { .member($0.member) }, isAHouseholdsProduct: shown != nil)
     }
 
     /// Whether the book holds nothing at all (no recipes, saved recipes or products).

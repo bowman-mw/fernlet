@@ -66,6 +66,10 @@ struct HouseholdFoodDraft: Equatable {
         return out
     }
 
+    /// Whether what is typed as the serving can't be read as an amount, where the food counts in one: the editor says how to
+    /// write it, since Save waits for it.
+    var servingIsNoAmount: Bool { servingSaid == nil }
+
     /// The serving as it would be saved.
     private var servingSaid: (size: Double, unit: String, words: String?)? {
         let words = serving.trimmingCharacters(in: .whitespacesAndNewlines)

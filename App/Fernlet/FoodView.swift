@@ -2806,6 +2806,8 @@ private struct CatalogSuggestionRow: View {
     var foodItem: FoodItem
     var trailingSystemImage = "plus.circle"
     var onSelect: (() -> Void)?
+    /// Whose the food is, in a household (step 2e).
+    @Environment(\.householdOfSearch) private var household
 
     /// The reference serving's grams as a row reads them: a custom food typed as 3.4 g shows "3.4",
     /// and every whole-gram food reads exactly as before. The serving size beside them uses the same
@@ -2840,7 +2842,7 @@ private struct CatalogSuggestionRow: View {
                     Text(verbatim: FoodNames.shown(foodItem))
                         .font(.fernlet(.body))
                         .foregroundStyle(Color.bark)
-                    Text(foodItem.dataSourceLabel)
+                    Text(verbatim: household.sourceLabel(foodItem))
                         .font(.fernlet(.labelSmall))
                         .foregroundStyle(Color.slate)
                         .padding(.horizontal, 6)
@@ -3414,8 +3416,6 @@ private struct PendingScannedFood: Identifiable {
     /// What the scan found: the food, whose it is, and the household's others with the same barcode.
     let scan: FoodScan
     let kind: Kind
-    /// The food to log.
-    var item: FoodItem { scan.food }
 }
 
 /// What Log meal's camera handed back (or the "Nothing to read here" fallback asked for), held until
@@ -3557,6 +3557,7 @@ struct MealSheet: View {
 
     var body: some View {
         mealPresentations(mealNavigation)
+            .saysWhoAddedFoods(store.household)
     }
 
     /// The log-meal stack itself: the composer plus its flow destinations, and the modifiers
@@ -3974,31 +3975,32 @@ struct MealSheet: View {
 
     /// The quick serving-count confirm for a scanned/label-parsed food, before it is logged.
     private func servingStepSheet(_ pending: PendingScannedFood) -> some View {
-        BarcodeServingStepView(
-            foodItem: pending.item,
-            initialServings: BarcodeServingMemory.lastServings(for: pending.item.barcode) ?? 1,
+        HouseholdFoodScanStep(
+            store: store,
+            scan: pending.scan,
             onCancel: {
                 // Abandon the log: drop the pending food. Clearing it dismisses this sheet, and the
                 // sheet's `onDismiss` then exits the scan-log flow.
                 pendingScannedFood = nil
             }
-        ) { amount in
-            logPendingScannedFood(pending, amount: amount)
+        ) { food, amount in
+            logPendingScannedFood(food, kind: pending.kind, amount: amount)
         }
         .fernletSheet()
     }
 
     /// Logs a confirmed scanned food through the path that keeps its provenance truthful (barcode vs
     /// nutrition label), remembers the serving count, and closes the scan-log flow.
-    private func logPendingScannedFood(_ pending: PendingScannedFood, amount: LoggedAmount) {
+    /// `food` is the one on the sheet at Log: another person's of the same barcode may have taken the scanned one's place.
+    private func logPendingScannedFood(_ food: FoodItem, kind: PendingScannedFood.Kind, amount: LoggedAmount) {
         let meal: Meal
-        switch pending.kind {
+        switch kind {
         case .barcode:
-            meal = store.logBarcodeScannedFoodItem(pending.item, mealType: filingMealType, date: dateKey, amount: amount)
+            meal = store.logBarcodeScannedFoodItem(food, mealType: filingMealType, date: dateKey, amount: amount)
         case .label:
-            meal = store.logLabelScannedFoodItem(pending.item, mealType: filingMealType, date: dateKey, amount: amount)
+            meal = store.logLabelScannedFoodItem(food, mealType: filingMealType, date: dateKey, amount: amount)
         }
-        BarcodeServingMemory.setLastServings(amount.servings, for: pending.item.barcode)
+        BarcodeServingMemory.setLastServings(amount.servings, for: food.barcode)
         logReporter([meal])
         // Clearing the pending food dismisses this sheet; the sheet's `onDismiss` then exits the
         // scan-log flow (same net effect as the old explicit `dismiss()` here).
@@ -5087,6 +5089,8 @@ private struct FoodProductPageImportView: View {
     @State private var notice: String?
     @State private var isLoading = false
     @State private var showingProductReview = false
+    /// The switch Share with Maple Street (household step 2e): a product from a web page starts shared.
+    @State private var sharesIt = true
     @State private var didStartInitialLookup = false
     /// One lookup at a time; leaving the screen cancels it (state-map `product-web-search#0`).
     @State private var lookupRun = ProductLookupRun()
@@ -5130,7 +5134,8 @@ private struct FoodProductPageImportView: View {
                     product: importedProduct,
                     showCalories: store.settings.showCalories,
                     onSearchAgain: searchAgain,
-                    onConfirm: saveConfirmedProduct
+                    onConfirm: saveConfirmedProduct,
+                    shareRow: HouseholdNewFoodShareRow(board: store.household.foods, isOn: $sharesIt)
                 )
                 .fernletSheet()
             }
@@ -5284,6 +5289,8 @@ private struct FoodProductPageImportView: View {
                 // A lookup cancelled by leaving the screen opens no review over a page that is gone.
                 if let preview, !Task.isCancelled {
                     var product = try await FoodProductWebImporter.importProduct(from: preview, gate: store.aiGate)
+                    // Each product starts shared, whatever the switch said of the last one looked at.
+                    sharesIt = true
                     product.lookupQuery = lookupText
                     importedProduct = product
                     showingProductReview = true
@@ -5306,7 +5313,8 @@ private struct FoodProductPageImportView: View {
         guard let importedProduct else { return }
         let product = WebProductAlcoholQuestion.counting(confirmedAlcoholGrams, in: importedProduct)
         showingProductReview = false
-        onSaved(store.saveWebImportedFoodProduct(product), product.lookupQuery ?? lookupText)
+        let start = HouseholdFoodStart.shared(store.household.foods.isOn ? sharesIt : nil)
+        onSaved(store.saveWebImportedFoodProduct(product, start: start), product.lookupQuery ?? lookupText)
     }
 
     private func searchAgain() {
@@ -5346,6 +5354,8 @@ struct FoodProductReviewSheet: View {
     /// The confirmed save, with the grams of alcohol the person's "Yes, count the alcohol" counts
     /// (nil when nothing was asked or they said no).
     var onConfirm: (_ confirmedAlcoholGrams: Int?) -> Void
+    /// The switch Share with Maple Street under the product (household step 2e); nil where there is none.
+    var shareRow: HouseholdNewFoodShareRow?
     @State private var showingSafari = false
     /// "Is this an alcoholic drink?", asked from "Confirm & save product" (see the type's note).
     @State private var showingAlcoholQuestion = false
@@ -5366,6 +5376,7 @@ struct FoodProductReviewSheet: View {
                             detail(label: "Source URL", value: preview.sourceURL.absoluteString)
                         }
                     }
+                    if let shareRow { shareRow }
 
                     if let product {
                         nutritionSummary(product)
@@ -5954,7 +5965,7 @@ struct MealCorrectionSheet: View {
                         }
 
                         amountSection
-                        contentsSection(proxy)
+                        contentsSection(proxy).saysWhoAddedFoods(store.household)
                     }
                     .padding(.horizontal, 18)
                     .padding(.top, 6)
@@ -8154,8 +8165,16 @@ struct RecipeBookSheet: View {
     /// The recipes that came in without the editor and started shared, whose line this visit shows.
     @State private var arrivals: [HouseholdCameIn] = []
 
+    /// Whether the Products and foods page is open (household step 2e), and the saved product whose own page is.
+    @State private var showsFoods = false
+    @State private var openedFood: UUID?
+
     /// The household's recipes as the screens read them; empty without one, and the book is then today's.
     private var board: HouseholdRecipeBoard { store.household.recipes }
+    /// Its products and foods, the same way.
+    private var foods: HouseholdFoodBoard { store.household.foods }
+    /// The people Added by offers: those with recipes, then those with web products alone.
+    private var authors: [RecipeBookAuthorChoice] { .merged(board.authors, foods.bookAuthors) }
 
     @ViewBuilder
     var body: some View {
@@ -8218,18 +8237,25 @@ struct RecipeBookSheet: View {
             // something to find.
             let catalog = bookCatalog
             if catalog.isEmpty && searchQuery.isEmpty && board.listing.unreadable.isEmpty {
+                foodsRow
                 RecipeBookEmptyShelf { isCreatingRecipe = true }
             } else {
                 searchRow
                 if bookFilter.isFiltered {
-                    RecipeBookFilterLine(filter: bookFilter, people: board.authors, inHousehold: board.isOn) { setBookFilter(.standard) }
+                    RecipeBookFilterLine(filter: bookFilter, people: authors, inHousehold: board.isOn) { setBookFilter(.standard) }
                 }
+                foodsRow
                 bookGroups(catalog)
             }
         }
         .padding(.horizontal, 18)
         .padding(.top, 14)
         .padding(.bottom, 28)
+    }
+
+    /// "Products and foods · 38", in a household whose products show here (step 2e).
+    @ViewBuilder private var foodsRow: some View {
+        if foods.isOn { HouseholdFoodShelfRow(board: foods) { showsFoods = true } }
     }
 
     /// The search field with its pixel magnifier inside the framed field (`b2-recipe-book`).
@@ -8274,6 +8300,13 @@ struct RecipeBookSheet: View {
             }
         }
         .navigationDestination(item: $openedRecipe) { openedRecipePage($0) }
+        .navigationDestination(isPresented: $showsFoods) {
+            // As for the chooser below: the page has a destination of its own.
+            HouseholdFoodShelf(store: store, onMealsLogged: loggedInBook) { showsFoods = false }.equatable()
+        }
+        .navigationDestination(item: $openedFood) { id in
+            HouseholdFoodPage(store: store, foodID: id, onMealsLogged: loggedInBook, open: { openedFood = $0 }, close: { openedFood = nil }).id(id)
+        }
         .fernletPageBackground()
         .navigationBarTitleDisplayMode(.inline)
         // The search field's keyboard "Done": this content is always a page of a stack (pushed in
@@ -8440,8 +8473,8 @@ struct RecipeBookSheet: View {
         if let recipe = catalog.recipe(for: entry) {
             recipeTile(recipe, entry: entry, foods: catalog.foods)
         } else if entry.kind == .products, let product = catalog.products[entry.itemID] {
-            let model = RecipeTileModel.product(product)
-            let hold = RecipeTileHold(id: entry.id, model: model, item: .product(product))
+            let model = RecipeTileModel.product(product, named: entry.name, tag: foods.tileTag(product.id))
+            let hold = RecipeTileHold(id: entry.id, model: model, item: .product(product), opensAPage: foods.entry(product.id) != nil)
             RecipeTile(model: model, isHeld: heldTile?.id == entry.id, identifier: "recipeBook.product",
                        onOpen: { showHoldCard(hold) }, onHold: { showHoldCard(hold) },
                        onLog: { logProduct(product, mealType: $0, amount: nil) })
@@ -8482,8 +8515,10 @@ struct RecipeBookSheet: View {
     private func chooseOnHoldCard(_ choice: RecipeTileHoldChoice, for hold: RecipeTileHold) {
         withAnimation(.easeOut(duration: 0.15)) { heldTile = nil }
         switch (choice, hold.item) {
-        case (.close, _), (.share, .product), (.open, .product), (_, .planned):
+        case (.close, _), (.share, .product), (_, .planned):
             return
+        case (.open, .product(let product)):
+            openedFood = product.id
         case (.log(let mealType, let amount), .recipe(let recipe, let isSaved)):
             logRecipe(recipe, mealType: mealType, isSaved: isSaved, amount: amount)
             dismissIfPresented()
@@ -8601,12 +8636,12 @@ struct RecipeBookSheet: View {
     /// The book's three stores as entries, read once per drawing.
     private var bookCatalog: RecipeBookCatalog {
         RecipeBookCatalog(recipes: store.recipes, savedRecipes: store.savedRecipes,
-                          products: store.webImportedFoodItems, foodItems: store.foodItems, household: board)
+                          products: store.webImportedFoodItems, foodItems: store.foodItems, household: board, sharedFoods: foods)
     }
 
     /// The remembered Show and Sort.
     private var bookFilter: RecipeBookFilter {
-        RecipeBookFilter(show: bookShow, sort: bookSort, addedBy: addedBy.keeping(board.authors))
+        RecipeBookFilter(show: bookShow, sort: bookSort, addedBy: addedBy.keeping(authors))
     }
 
     private func setBookFilter(_ filter: RecipeBookFilter) {
@@ -8619,7 +8654,7 @@ struct RecipeBookSheet: View {
     private var filterPanel: some View {
         RecipeBookFilterPanel(filter: bookFilter,
                               counts: RecipeBookFilter.counts(of: bookCatalog.entries, query: searchQuery),
-                              people: board.authors, inHousehold: board.isOn) { setBookFilter($0) }
+                              people: authors, inHousehold: board.isOn) { setBookFilter($0) }
     }
 
     /// Whether `kind`'s group is folded away (never while searching: results keep every group open).

@@ -119502,6 +119502,1926 @@
         }
       }
     },
+    "household.foods.amount.onlyYou" : {
+      "comment" : "Amount sheet, for a product somebody else in the household saved",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Only you see how much you had."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Solo tú ves cuánto has tomado."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Solo tú ves cuánto comiste."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Solo tú ves cuánto comiste."
+          }
+        }
+      }
+    },
+    "household.foods.amount.savedToo" : {
+      "comment" : "Row on the amount sheet: somebody else in the household saved the same barcode with other numbers. Switches to theirs",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%@ saved this one too"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ también lo ha guardado"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ también lo guardó"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ también lo guardó"
+          }
+        }
+      }
+    },
+    "household.foods.amount.savedToo.you" : {
+      "comment" : "Row on the amount sheet, after switching to somebody else's: switches back to the person's own. NEW, not on the approved drawings",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "You saved this one too"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tú también lo has guardado"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tú también lo guardaste"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tú también lo guardaste"
+          }
+        }
+      }
+    },
+    "household.foods.book.row" : {
+      "comment" : "Recipe book in a household: the row that opens the page of products and foods, with how many there are",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Products and foods · %lld"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Productos y alimentos · %lld"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Productos y alimentos · %lld"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Productos y alimentos · %lld"
+          }
+        }
+      }
+    },
+    "household.foods.book.row.line" : {
+      "comment" : "Second line of the row 'Products and foods · 38'",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "What you've scanned and made by hand"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Lo que has escaneado y hecho a mano"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Lo que escaneaste e hiciste a mano"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Lo que escaneaste e hiciste a mano"
+          }
+        }
+      }
+    },
+    "household.foods.change.one.carbs" : {
+      "comment" : "Under 'Rae changed the original': grams. NEW: like the approved protein line",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Carbs went from %1$@ to %2$@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Los carbohidratos han pasado de %1$@ a %2$@."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Los carbohidratos pasaron de %1$@ a %2$@."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Los carbohidratos pasaron de %1$@ a %2$@."
+          }
+        }
+      }
+    },
+    "household.foods.change.one.fat" : {
+      "comment" : "Under 'Rae changed the original': grams. NEW: like the approved protein line",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Fat went from %1$@ to %2$@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La grasa ha pasado de %1$@ a %2$@."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La grasa pasó de %1$@ a %2$@."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La grasa pasó de %1$@ a %2$@."
+          }
+        }
+      }
+    },
+    "household.foods.change.one.protein" : {
+      "comment" : "Under 'Rae changed the original': grams, e.g. 4 g and 6 g",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Protein went from %1$@ to %2$@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La proteína ha pasado de %1$@ a %2$@."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La proteína pasó de %1$@ a %2$@."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La proteína pasó de %1$@ a %2$@."
+          }
+        }
+      }
+    },
+    "household.foods.change.one.serving" : {
+      "comment" : "Under 'Rae changed the original': the serving in words. NEW: like the approved protein line",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "The serving went from %1$@ to %2$@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La ración ha pasado de %1$@ a %2$@."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La porción pasó de %1$@ a %2$@."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La porción pasó de %1$@ a %2$@."
+          }
+        }
+      }
+    },
+    "household.foods.change.row.barcode" : {
+      "comment" : "What Rae changed, as a list: the product's barcode. NEW, not on the approved drawings",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Barcode"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Código de barras"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Código de barras"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Código de barras"
+          }
+        }
+      }
+    },
+    "household.foods.change.row.brand" : {
+      "comment" : "What Rae changed, as a list: the product's brand. NEW, not on the approved drawings",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Brand"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Marca"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Marca"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Marca"
+          }
+        }
+      }
+    },
+    "household.foods.change.row.nutrition" : {
+      "comment" : "What Rae changed, as a list: vitamins and the rest of the label. NEW, not on the approved drawings",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Nutrition"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nutrición"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nutrición"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nutrición"
+          }
+        }
+      }
+    },
+    "household.foods.change.title" : {
+      "comment" : "Card on the page of the person's own version of a product",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%@ changed the original"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ ha cambiado el original"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ cambió el original"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ cambió el original"
+          }
+        }
+      }
+    },
+    "household.foods.change.yoursHasnt" : {
+      "comment" : "After what changed in the original of a version of a product",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Yours hasn't changed."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "El tuyo no ha cambiado."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "El tuyo no ha cambiado."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "El tuyo no ha cambiado."
+          }
+        }
+      }
+    },
+    "household.foods.change.yoursStays" : {
+      "comment" : "After what changed in the original, where the person changed the same thing in their version",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Yours is different, so it stays."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "El tuyo es distinto, así que se queda."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "El tuyo es distinto, así que se queda."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "El tuyo es distinto, así que se queda."
+          }
+        }
+      }
+    },
+    "household.foods.delete.line" : {
+      "comment" : "Question before deleting a product or food that is shared",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "It goes for everyone in %@, not just for you. Versions others made stay. So do recipes that use it and meals already logged. Fernlet can't undo this."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Desaparece para todos en %@, no solo para ti. Las versiones de los demás se quedan. Las recetas que lo usan y las comidas ya registradas, también. Fernlet no puede deshacer esto."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Desaparece para todos en %@, no solo para ti. Las versiones de los demás se quedan. Las recetas que lo usan y las comidas ya registradas, también. Fernlet no puede deshacer esto."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Desaparece para todos en %@, no solo para ti. Las versiones de los demás se quedan. Las recetas que lo usan y las comidas ya registradas, también. Fernlet no puede deshacer esto."
+          }
+        }
+      }
+    },
+    "household.foods.delete.mine.line" : {
+      "comment" : "Question before deleting a product or food that is just the person's",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "It goes from your foods. Recipes that use it keep its numbers, and meals already logged stay. Fernlet can't undo this."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Desaparece de tus alimentos. Las recetas que lo usan conservan sus valores, y las comidas ya registradas se quedan. Fernlet no puede deshacer esto."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Desaparece de tus alimentos. Las recetas que lo usan conservan sus valores, y las comidas ya registradas se quedan. Fernlet no puede deshacer esto."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Desaparece de tus alimentos. Las recetas que lo usan conservan sus valores, y las comidas ya registradas se quedan. Fernlet no puede deshacer esto."
+          }
+        }
+      }
+    },
+    "household.foods.edit.note" : {
+      "comment" : "Over Save, in the editor of one's own product or food",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Your recipes that use it change too. Meals you've logged don't."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tus recetas que lo usan también cambian. Las comidas registradas, no."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tus recetas que lo usan también cambian. Las comidas registradas, no."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tus recetas que lo usan también cambian. Las comidas registradas, no."
+          }
+        }
+      }
+    },
+    "household.foods.edit.servingHint" : {
+      "comment" : "Under Serving size, when what is typed can't be read as an amount. NEW, not on the approved drawings",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Write an amount, like 50 g."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Escribe una cantidad, como 50 g."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Escribe una cantidad, como 50 g."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Escribe una cantidad, como 50 g."
+          }
+        }
+      }
+    },
+    "household.foods.newer.change.line" : {
+      "comment" : "Under 'Update Fernlet to change this', for a product or food",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "A newer Fernlet saved this. You can still log it."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Esto se guardó con un Fernlet más nuevo. Puedes seguir registrándolo."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Esto se guardó con un Fernlet más nuevo. Puedes seguir registrándolo."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Esto se guardó con un Fernlet más nuevo. Puedes seguir registrándolo."
+          }
+        }
+      }
+    },
+    "household.foods.own.line" : {
+      "comment" : "Under 'You changed this on another device', for a product or food",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "You have the new one. %@ still has the one from before."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tú tienes el nuevo. %@ sigue con el de antes."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tú tienes el nuevo. %@ sigue con el de antes."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tú tienes el nuevo. %@ sigue con el de antes."
+          }
+        }
+      }
+    },
+    "household.foods.page.byHand" : {
+      "comment" : "Sign over the foods made by hand; also the title and a line of such a food's own page",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Made by hand"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hechos a mano"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hechos a mano"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hechos a mano"
+          }
+        }
+      }
+    },
+    "household.foods.page.chip.all" : {
+      "comment" : "Chip on the page of products and foods: everybody's, with how many",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "All · %lld"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Todo · %lld"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Todo · %lld"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Todo · %lld"
+          }
+        }
+      }
+    },
+    "household.foods.page.chip.household" : {
+      "comment" : "Chip on the page of products and foods: what is shared in the household, by its name, with how many",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ · %2$lld"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ · %2$lld"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ · %2$lld"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ · %2$lld"
+          }
+        }
+      }
+    },
+    "household.foods.page.chip.justYou" : {
+      "comment" : "Chip on the page of products and foods: the person's own that nobody else sees, with how many",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Just you · %lld"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Solo tú · %lld"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Solo tú · %lld"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Solo tú · %lld"
+          }
+        }
+      }
+    },
+    "household.foods.page.delete" : {
+      "comment" : "Last line of the page of one's own product or food",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Delete this food"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Eliminar este alimento"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Eliminar este alimento"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Eliminar este alimento"
+          }
+        }
+      }
+    },
+    "household.foods.page.empty" : {
+      "comment" : "The page of products and foods, or one of its chips, with nothing in it",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Nothing here yet. Scan a product, or add a food by hand."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Todavía no hay nada. Escanea un producto o añade un alimento a mano."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Todavía no hay nada. Escanea un producto o agrega un alimento a mano."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Todavía no hay nada. Escanea un producto o agrega un alimento a mano."
+          }
+        }
+      }
+    },
+    "household.foods.page.labelDifferent" : {
+      "comment" : "Button on somebody else's product: makes the person's own version of it",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "The label looks different"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La etiqueta es distinta"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La etiqueta es distinta"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La etiqueta es distinta"
+          }
+        }
+      }
+    },
+    "household.foods.page.noMatch" : {
+      "comment" : "The page of products and foods: the search found nothing. NEW, not on the approved drawings",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "No products or foods match “%@”."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ningún producto ni alimento coincide con “%@”."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ningún producto ni alimento coincide con “%@”."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ningún producto ni alimento coincide con “%@”."
+          }
+        }
+      }
+    },
+    "household.foods.page.nobody" : {
+      "comment" : "Page of a product or food whose person has left the household",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Nobody can change this now. You can make your own version."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ya nadie puede cambiarlo. Puedes hacer tu propia versión."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ya nadie puede cambiarlo. Puedes hacer tu propia versión."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ya nadie puede cambiarlo. Puedes hacer tu propia versión."
+          }
+        }
+      }
+    },
+    "household.foods.page.onlySharer" : {
+      "comment" : "Page of somebody else's product or food, when their name is not known. NEW, not on the approved drawings",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Only the person who shared it can change this."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Solo la persona que lo compartió puede cambiarlo."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Solo la persona que lo compartió puede cambiarlo."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Solo la persona que lo compartió puede cambiarlo."
+          }
+        }
+      }
+    },
+    "household.foods.page.onlyThey" : {
+      "comment" : "Page of somebody else's product or food",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Only %@ can change this."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Solo %@ puede cambiarlo."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Solo %@ puede cambiarlo."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Solo %@ puede cambiarlo."
+          }
+        }
+      }
+    },
+    "household.foods.page.open" : {
+      "comment" : "Button on the card of a saved product: opens its page",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Open product"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Abrir producto"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Abrir producto"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Abrir producto"
+          }
+        }
+      }
+    },
+    "household.foods.page.paused.line" : {
+      "comment" : "Products and foods, under 'Maple Street is paused'",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "What's already here still scans and logs. Nothing new comes or goes."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Lo que ya está aquí se puede escanear y registrar. No llega ni sale nada nuevo."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Lo que ya está aquí se puede escanear y registrar. No llega ni sale nada nuevo."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Lo que ya está aquí se puede escanear y registrar. No llega ni sale nada nuevo."
+          }
+        }
+      }
+    },
+    "household.foods.page.products" : {
+      "comment" : "Sign over the scanned products on the page of products and foods",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Products"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Productos"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Productos"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Productos"
+          }
+        }
+      }
+    },
+    "household.foods.page.report" : {
+      "comment" : "Last line of the page of somebody else's product or food",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Report this food"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Denunciar este alimento"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Reportar este alimento"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Reportar este alimento"
+          }
+        }
+      }
+    },
+    "household.foods.page.search" : {
+      "comment" : "Placeholder of the search field on the page of products and foods",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Search products and foods"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Buscar productos y alimentos"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Buscar productos y alimentos"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Buscar productos y alimentos"
+          }
+        }
+      }
+    },
+    "household.foods.putIn.also" : {
+      "comment" : "Put-in sheet: heading over the switches for products and foods",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Also"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "También"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "También"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "También"
+          }
+        }
+      }
+    },
+    "household.foods.putIn.byHand" : {
+      "comment" : "Put-in sheet: switch that puts in every food made by hand that is just the person's",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Foods you made by hand · %lld"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Alimentos que has creado a mano · %lld"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Alimentos que creaste a mano · %lld"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Alimentos que creaste a mano · %lld"
+          }
+        }
+      }
+    },
+    "household.foods.putIn.oneByOne" : {
+      "comment" : "Put-in sheet, under the two switches",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "To choose them one by one, open Products and foods."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Para elegirlos uno a uno, abre Productos y alimentos."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Para elegirlos uno por uno, abre Productos y alimentos."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Para elegirlos uno por uno, abre Productos y alimentos."
+          }
+        }
+      }
+    },
+    "household.foods.putIn.scanned" : {
+      "comment" : "Put-in sheet: switch that puts in every scanned product that is just the person's",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Products you've scanned · %lld"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Productos que has escaneado · %lld"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Productos que escaneaste · %lld"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Productos que escaneaste · %lld"
+          }
+        }
+      }
+    },
+    "household.foods.report.title" : {
+      "comment" : "Title of the question before reporting the person who shared a product or food",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Report this food?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "¿Denunciar este alimento?"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "¿Reportar este alimento?"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "¿Reportar este alimento?"
+          }
+        }
+      }
+    },
+    "household.foods.share.off" : {
+      "comment" : "Under the switch 'Share with Maple Street' of a product or food, when it is off",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Only you can see it."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Solo tú puedes verlo."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Solo tú puedes verlo."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Solo tú puedes verlo."
+          }
+        }
+      }
+    },
+    "household.foods.share.on" : {
+      "comment" : "Under the switch 'Share with Maple Street' of a product or food, when it is on",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Anyone here can log it. Only you can change it."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cualquiera de aquí puede registrarlo. Solo tú puedes cambiarlo."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cualquiera de aquí puede registrarlo. Solo tú puedes cambiarlo."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cualquiera de aquí puede registrarlo. Solo tú puedes cambiarlo."
+          }
+        }
+      }
+    },
+    "household.foods.share.out.later" : {
+      "comment" : "Under the share switch, off, of a product the others still have: it goes as soon as it can",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "The others can still see it for now."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Por ahora, los demás todavía pueden verlo."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Por ahora, los demás todavía pueden verlo."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Por ahora, los demás todavía pueden verlo."
+          }
+        }
+      }
+    },
+    "household.foods.share.out.online" : {
+      "comment" : "Under the share switch, off, of a product the others still have: offline",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "The others see it until this %@ is online."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Los demás lo ven hasta que este %@ tenga conexión."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Los demás lo ven hasta que este %@ tenga conexión."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Los demás lo ven hasta que este %@ tenga conexión."
+          }
+        }
+      }
+    },
+    "household.foods.share.out.paused" : {
+      "comment" : "Under the share switch, off, of a product the others still have: the household is paused",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "The others see it until %@ isn't paused."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Los demás lo ven hasta que %@ deje de estar en pausa."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Los demás lo ven hasta que %@ deje de estar en pausa."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Los demás lo ven hasta que %@ deje de estar en pausa."
+          }
+        }
+      }
+    },
+    "household.foods.share.out.signIn" : {
+      "comment" : "Under the share switch, off, of a product the others still have: no iCloud",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "The others see it until you sign in to iCloud."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Los demás lo ven hasta que inicies sesión en iCloud."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Los demás lo ven hasta que inicies sesión en iCloud."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Los demás lo ven hasta que inicies sesión en iCloud."
+          }
+        }
+      }
+    },
+    "household.foods.share.tooLarge" : {
+      "comment" : "Under the share switch of a product or food that a household can't hold. NEW: the recipes' line says 'in your book'",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Too big to share, so it's only in your foods."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Es demasiado grande para compartirlo, así que solo está en tus alimentos."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Es demasiado grande para compartirlo, así que solo está en tus alimentos."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Es demasiado grande para compartirlo, así que solo está en tus alimentos."
+          }
+        }
+      }
+    },
+    "household.foods.share.tooLarge.now" : {
+      "comment" : "Under the share switch of a shared product or food that grew too large",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Too big to share now. The others still have the one from before."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ahora es demasiado grande para compartirlo. Los demás siguen teniendo el de antes."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ahora es demasiado grande para compartirlo. Los demás siguen teniendo el de antes."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ahora es demasiado grande para compartirlo. Los demás siguen teniendo el de antes."
+          }
+        }
+      }
+    },
+    "household.foods.share.waits.noRoom" : {
+      "comment" : "Under the share switch of a product or food: the shared iCloud is full",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Waits: iCloud has no room for it right now."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Espera: ahora mismo iCloud no tiene sitio para él."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Espera: en este momento iCloud no tiene espacio para él."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Espera: en este momento iCloud no tiene espacio para él."
+          }
+        }
+      }
+    },
+    "household.foods.tag.addedBy" : {
+      "comment" : "Tag on a product or food in a household: who shared it. Masculine in Spanish (producto, alimento)",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Added by %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "De %@"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "De %@"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "De %@"
+          }
+        }
+      }
+    },
+    "household.foods.tag.spoken.by" : {
+      "comment" : "VoiceOver, after a product's name: who shared it",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "added by %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "de %@"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "de %@"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "de %@"
+          }
+        }
+      }
+    },
+    "household.foods.tag.spoken.you" : {
+      "comment" : "VoiceOver, after a product's name: the person shared it themself",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "added by you"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "compartido por ti"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "compartido por ti"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "compartido por ti"
+          }
+        }
+      }
+    },
+    "household.foods.takeOut.line" : {
+      "comment" : "Under 'Take Oat crunch cereal out of Maple Street?'",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "It goes for everyone here, and stays in your foods. Versions others made stay. So do recipes that use it and meals already logged."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Desaparece para todos los de aquí, y sigue en tus alimentos. Las versiones de los demás se quedan. Las recetas que lo usan y las comidas ya registradas, también."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Desaparece para todos los de aquí, y sigue en tus alimentos. Las versiones de los demás se quedan. Las recetas que lo usan y las comidas ya registradas, también."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Desaparece para todos los de aquí, y sigue en tus alimentos. Las versiones de los demás se quedan. Las recetas que lo usan y las comidas ya registradas, también."
+          }
+        }
+      }
+    },
+    "household.foods.takeOut.no" : {
+      "comment" : "Button: leaves the product or food shared",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Keep it shared"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Seguir compartiéndolo"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Seguir compartiéndolo"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Seguir compartiéndolo"
+          }
+        }
+      }
+    },
+    "household.foods.takeOut.title" : {
+      "comment" : "Question when the share switch of a product or food is turned off",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Take %1$@ out of %2$@?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "¿Quitar %1$@ de %2$@?"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "¿Quitar %1$@ de %2$@?"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "¿Quitar %1$@ de %2$@?"
+          }
+        }
+      }
+    },
+    "household.foods.takeOut.yes" : {
+      "comment" : "Button: takes the product or food out for everyone",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Take it out"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Quitarlo"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Quitarlo"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Quitarlo"
+          }
+        }
+      }
+    },
+    "household.foods.versions.from" : {
+      "comment" : "Tag over the editor of the person's own version of somebody else's product",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "From %1$@'s %2$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Del %2$@ de %1$@"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Del %2$@ de %1$@"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Del %2$@ de %1$@"
+          }
+        }
+      }
+    },
+    "household.foods.versions.from.noName" : {
+      "comment" : "The same when the product's name is hidden or not known. NEW, not on the approved drawings",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "From %@'s food"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "De un alimento de %@"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "De un alimento de %@"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "De un alimento de %@"
+          }
+        }
+      }
+    },
+    "household.foods.versions.original" : {
+      "comment" : "Second line of the row that opens the product a version was made from",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "The original"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "El original"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "El original"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "El original"
+          }
+        }
+      }
+    },
+    "household.foods.versions.original.gone" : {
+      "comment" : "On a version, when the product it was made from was taken out",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "The original isn't shared anymore."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "El original ya no se comparte."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "El original ya no se comparte."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "El original ya no se comparte."
+          }
+        }
+      }
+    },
+    "household.foods.versions.original.theirs.noName" : {
+      "comment" : "Row that opens the original of a version, when its name is hidden or not known. NEW, not on the approved drawings",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%@'s food"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Alimento de %@"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Alimento de %@"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Alimento de %@"
+          }
+        }
+      }
+    },
+    "household.foods.versions.stays" : {
+      "comment" : "Over Save my version, in the editor of a version of somebody else's product",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%@'s stays as it is."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "El de %@ se queda como está."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "El de %@ se queda como está."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "El de %@ se queda como está."
+          }
+        }
+      }
+    },
     "household.join.add.line" : {
       "comment" : "Add to … sheet: who can add and how many a household holds (8 is the fixed limit)",
       "extractionState" : "extracted_with_value",
