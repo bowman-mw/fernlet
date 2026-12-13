@@ -97,7 +97,9 @@ nonisolated enum RecipeApprovedFoods {
         .init(170919, "ground cardamom, cardamom powder, cardamom pod, green cardamom, black cardamom"),
         .init(172243, "taco seasoning, fajita seasoning, taco mix"),
         .init(nil, RecipeCountsNothing.blends.joined(separator: ", ")),
-        .init(173471, "vanilla, vanilla essence, vanilla bean paste, pure vanilla extract"),
+        .init(173471, "vanilla, vanilla essence, pure vanilla extract"),
+        // A paste is another product; the extract weighs its spoon (owner, 2026-12-04: Check).
+        .init(173471, "vanilla bean paste", isStandIn: true),
         .init(171562, "chicken bouillon, bouillon cube, stock cube, chicken stock cube, bouillon powder, chicken bouillon powder, "
             + "stock powder, better than bouillon")
     ]
@@ -196,7 +198,9 @@ nonisolated enum RecipeApprovedFoods {
             + "lasagna noodle, lasagne sheet, dry pasta"),
         .init(169738, "whole wheat pasta, wholewheat pasta, wholemeal pasta, whole wheat spaghetti"),
         .init(168899, "gluten free pasta"),
-        .init(169742, "rice noodle, rice vermicelli, vermicelli noodle, pad thai noodle, rice stick noodle"),
+        .init(169742, "rice noodle, rice vermicelli, pad thai noodle, rice stick noodle"),
+        // Most "vermicelli noodles" are rice; Lebanese and Turkish ones are wheat (owner, 2026-12-04: Check).
+        .init(169742, "vermicelli noodle", isStandIn: true),
         .init(172802, "wonton wrapper, dumpling wrapper, gyoza wrapper"),
         .init(2707598, "bread, white bread, sandwich bread, toast bread"),
         .init(2707682, "brioche, brioche bread"),
@@ -224,7 +228,10 @@ nonisolated enum RecipeApprovedFoods {
         .init(170189, "tahini, tahini paste"),
         .init(172470, "pb, natural peanut butter, smooth peanut butter, crunchy peanut butter"),
         .init(1896109, "powdered peanut butter, peanut butter powder, pb2", isStandIn: true),
-        .init(1900948, "red curry paste, green curry paste, yellow curry paste, thai curry paste, panang curry paste, massaman curry paste", isStandIn: true),
+        .init(1900948, "red curry paste, thai curry paste, panang curry paste, massaman curry paste", isStandIn: true),
+        // Green and yellow have believable rows of their own (owner, 2026-12-04).
+        .init(1883660, "green curry paste", isStandIn: true),
+        .init(743200, "yellow curry paste", isStandIn: true),
         .init(2710204, "mayo, kewpie mayo, japanese mayo, kewpie, real mayo"),
         .init(2710220, "light mayo, light mayonnaise, lighter mayo, reduced fat mayo"),
         .init(174523, "bbq sauce, bbq, barbeque sauce"),
@@ -272,5 +279,5 @@ nonisolated enum RecipeApprovedFoods {
     ]
 
     /// Every pick.
-    static let all: [RecipeApprovedFood] = vegetables + herbsAndSpices + meatFishAndEggs + dairy + grainsAndBaking + oilsSaucesAndCans + fruitDrinksAndFitness + secondList + spiceList + ownWords
+    static let all: [RecipeApprovedFood] = vegetables + herbsAndSpices + meatFishAndEggs + dairy + grainsAndBaking + oilsSaucesAndCans + fruitDrinksAndFitness + secondList + spiceList + ownWords + fourthList
 }

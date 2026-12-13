@@ -222,7 +222,7 @@ nonisolated enum RecipeFoodMatcher {
     /// where the search keeps it ("2% milk"), and the words that trail the food put before it ("chicken
     /// breast boneless skinless"), so the last word is the food's head noun.
     static func contentWords(_ text: String) -> [String] {
-        let tokens = FoodItemSearch.searchTokens(in: text, stripsStopwords: false)
+        let tokens = FoodItemSearch.searchTokens(in: RecipeFoodWords.withLetterNames(text), stripsStopwords: false)
         if let fixed = RecipeFoodWords.fixedNames.first(where: { $0 == tokens }) { return fixed }
         // What the food is kept in or comes with ("tomatoes in oil") is said before it, so it is not the head.
         let tail = tokens.firstIndex { RecipeFoodWords.tailOpeners.contains($0) } ?? tokens.endIndex

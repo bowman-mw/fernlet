@@ -11,7 +11,8 @@ import Foundation
 /// - **An abbreviation** (`expansions`) searches the words it stands for: "pb" is peanut butter,
 ///   "oj" orange juice, "eg" egg.
 /// - **A short food word** (`shortWords`) searches as typed, below the floor: "v8" is the V8 drinks
-///   the catalog names that way.
+///   the catalog names that way; "a1" is A.1. steak sauce, which the catalog spells "A.1." and the
+///   curated search alias names (owner, 2026-12-04).
 /// - **Anything else** is still too short to search, and ``isAwaitingMoreLetters(_:)`` lets a screen
 ///   say "Keep typing" instead of claiming there is no match. The floor stays: a two-letter prefix
 ///   ("ch") fetches and scores the whole 10,000-row cap.
@@ -28,7 +29,7 @@ public nonisolated enum FoodShortQuery {
     ]
 
     /// Two-character foods searched as typed, below the length floor.
-    nonisolated static let shortWords: Set<String> = ["v8"]
+    nonisolated static let shortWords: Set<String> = ["v8", "a1"]
 
     /// A typed spelling of a food word and the spelling the catalog's names use (food search review
     /// 2026-11-29, F9): "yoghurt" found six of one maker's products and none of the generic yogurt

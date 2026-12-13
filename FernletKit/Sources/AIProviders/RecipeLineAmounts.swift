@@ -265,6 +265,8 @@ nonisolated enum RecipeLineAmounts {
         "puond": ("lb", 1), "puonds": ("lb", 1), "poud": ("lb", 1), "pouds": ("lb", 1), "lbd": ("lb", 1),
         "pt": ("cup", 2), "pts": ("cup", 2), "pint": ("cup", 2), "pints": ("cup", 2), "qt": ("cup", 4), "qts": ("cup", 4), "quart": ("cup", 4), "quarts": ("cup", 4),
         "gal": ("cup", 16), "gallon": ("cup", 16), "gallons": ("cup", 16),
+        // 10 ml (owner, 2026-12-04: Ingredient picks page 4).
+        "dessertspoon": ("tsp", 2), "dessertspoons": ("tsp", 2), "dessertspoonful": ("tsp", 2), "dessertspoonfuls": ("tsp", 2), "dsp": ("tsp", 2),
         "lg": ("large", 1), "lrg": ("large", 1), "med": ("medium", 1), "md": ("medium", 1), "sm": ("small", 1), "xl": ("extra large", 1),
         "clvoes": ("cloves", 1), "cloevs": ("cloves", 1), "colves": ("cloves", 1), "cloes": ("cloves", 1), "silces": ("slices", 1), "slcies": ("slices", 1)
     ]

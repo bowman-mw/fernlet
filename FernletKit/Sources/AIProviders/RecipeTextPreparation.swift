@@ -55,13 +55,16 @@ nonisolated enum RecipeTextPreparation {
     }
 
     /// ``lines(of:languages:)`` for lines already cut.
-    static func lines(of raw: [String], languages: InputLanguages) -> [String] {
+    static func lines(of written: [String], languages: InputLanguages) -> [String] {
+        // A whole recipe told in one paragraph is its foods and its sentences.
+        let filled = written.prefix(maxLines).filter { $0.contains { !$0.isWhitespace } }
+        let raw = filled.count == 1 ? RecipeToldParagraph.lines(of: RecipePostCaption.withoutTrailingTags(filled[0]), languages: languages) ?? written : written
         let plain = RecipeSiteLines.removed(from: raw.prefix(maxLines).flatMap { RecipeLineForms.fields($0) }.map { RecipeCardLines.saidOnce(RecipeLineForms.read(RecipeLineText.line($0))) })
         let raws = RecipeCardLines.vesselsCounted(RecipeCardLines.methodTagsNoted(RecipeTimesCard.joined(plain))).flatMap { headingApart($0) }
         let first = raws.firstIndex { !$0.isEmpty }
         // A text's first line is its title, though it opens as a heading does ("How to make the perfect omelette").
         var lines = titleUndressed(siteApart(raws).enumerated().flatMap { index, raw in
-            index == first && isHowToTitle(raw) ? [Line(text: raw)] : exploded(raw)
+            index == first ? (isHowToTitle(raw) ? [Line(text: raw)] : titleUncolonned(exploded(raw))) : exploded(raw)
         }, languages: languages)
         let isStyle = RecipeLineSeveral.labelsAreStyle(lines.map { $0.isNote ? "" : $0.text }, languages: languages)
         lines = numberedHeadings(numbersOffNames(labelsJoined(oneLanguage(lines))))
@@ -69,6 +72,10 @@ nonisolated enum RecipeTextPreparation {
         lines = withoutListNumbers(lines)
         let isList = listZones(lines, languages: languages, isStyle: isStyle)
         lines = zip(lines, isList).flatMap { line, isList in isList ? labelled(line, languages: languages, isStyle: isStyle) : [line] }.flatMap { listApart($0, languages: languages) }
+        if filled.count == 1, !lines.contains(where: { $0.isNote || RecipeSectionHeadings.reading(of: $0.text) != nil }) {
+            let written = lines.map(\.text), whole = RecipeToldParagraph.withTakenFoods(written, languages: languages)
+            if whole.count > written.count { lines = whole.map { Line(text: $0) } }
+        }
         lines = withoutNoise(RecipeMethodGroups.opened(lines, languages: languages), languages: languages)
         // Notes keep their place; nothing below looks at one.
         lines = apartFromNotes(lines) { rest in
@@ -94,6 +101,15 @@ nonisolated enum RecipeTextPreparation {
         let servings = behind.filter { RecipeCardLines.isServingsLine($0) }
         let rest = behind.filter { !RecipeCardLines.isServingsLine($0) }
         return raws[..<first] + [title] + servings + (rest.isEmpty ? [] : [String(RecipeLineText.noteMark) + rest.joined(separator: " | ")]) + raws[(first + 1)...]
+    }
+
+    /// A text's first line, a title with its servings behind it and no part's name, without the colon it ends with ("Brownies
+    /// (serves 9):").
+    private static func titleUncolonned(_ lines: [Line]) -> [Line] {
+        guard lines.count == 2, !lines[0].isDecorated, lines[0].text.hasSuffix(":"), lines[1].text.hasPrefix("Serves "), RecipeSectionHeadings.reading(of: lines[0].text) == nil else { return lines }
+        var title = lines[0]
+        title.text = String(title.text.dropLast())
+        return [title, lines[1]]
     }
 
     /// Whether a text's first line is a title worded as a method's heading.
@@ -178,6 +194,11 @@ nonisolated enum RecipeTextPreparation {
         guard !plain.isEmpty else { return [Line(text: "")] }
         if RecipeLineText.isNote(plain) { return [Line(text: RecipeLineText.withoutNoteMark(plain), isNote: true)] }
         if let card = RecipeTimesCard.pieces(of: plain) { return cardLines(card) }
+        // "You need 4 things for the dough and 4 for the filling": said of the recipe.
+        if RecipeSectionHeadings.countsThings(plain) { return [Line(text: plain, isNote: true)] }
+        if RecipeCardLines.isCounts(plain) {
+            return (RecipeCardLines.statedServings(plain).map { [Line(text: "Serves \($0)")] } ?? []) + [Line(text: plain, isNote: true)]
+        }
         if let parted = servingsFirst(plain) { return parted }
         var lines: [Line] = []
         var rest = plain
@@ -337,6 +358,8 @@ nonisolated enum RecipeTextPreparation {
         var title = line
         title.text = text[text.startIndex..<range.lowerBound].trimmingCharacters(in: CharacterSet(charactersIn: "-–—|, ").union(.whitespaces))
         guard !title.text.isEmpty else { return [line] }
+        // "Pesto pasta (serves 2):": a heading still.
+        if line.text.hasSuffix(":") { title.text += ":" }
         return [title, Line(text: "Serves " + count)]
     }
 

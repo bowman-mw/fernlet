@@ -75,6 +75,9 @@ nonisolated enum RecipeLineFoods {
         var states: Set<RecipeFoodState>
     }
 
+    /// How a food is cut, said behind it with no comma ("1 lime in wedges", "2 carrots cut into thin strips"). FROZEN.
+    static let cutInto = #"(?<=\p{L})\s+(?:cut\s+)?in(?:to)?\s+(?:(?:thin|thick|small|large|big|long|bite-sized?)\s+)?(?:wedges|slices|strips|chunks|cubes|halves|quarters|rings|rounds|pieces|matchsticks|batons|coins)$"#
+
     /// The food `text` (a line after its amount) names.
     static func reading(_ text: String, languages: InputLanguages) -> Reading {
         // "5 g instant yeast or 12 g cake yeast": the second choice, with an amount of its own, is not this one.
@@ -92,7 +95,7 @@ nonisolated enum RecipeLineFoods {
         name = RecipeLineText.replacing(#"\s+[(\[][^()\[\]]*$"#, in: name, with: "")
         name = RecipeLineText.replacing(#"(?<=\S)\s+[-–—]\s*(?=[\p{L}\d]).*$"#, in: name, with: "")
         name = name.split(separator: " ").joined(separator: " ")
-        name = RecipeWebImporter.foodSegment(of: name)
+        name = RecipeLineText.replacing(cutInto, in: RecipeWebImporter.foodSegment(of: name), with: "")
         if let tail = name.range(of: RecipeWebImporter.suitabilityTail, options: .caseInsensitive) { name = String(name[name.startIndex..<tail.lowerBound]) }
         name = withoutTails(withoutOpeners(name, languages: languages))
         name = RecipeLineText.replacing(#"^(?:boiling|hot|iced?|ice-cold)\s+(?=(?:water|milk|stock|broth|coffee)\b)"#, in: name, with: "")
@@ -299,13 +302,15 @@ nonisolated enum RecipeLineFoods {
     /// Possessives that are the food's own word, not a brand ("baker's chocolate", "goat's cheese"). FROZEN.
     static let ownPossessives: Set<String> = [
         "confectioner", "confectioners", "baker", "bakers", "goat", "goats", "sheep", "cow", "cows", "lady", "farmer", "farmers", "shepherd", "brewer", "brewers", "devil", "hunter", "butcher", "chef",
-        "bird", "birds", "pig", "lamb", "ewe", "buffalo", "dog", "general", "granny", "reese", "mother", "grandma", "bragg", "pot", "elephant", "nature"
+        "bird", "birds", "pig", "lamb", "ewe", "buffalo", "dog", "general", "granny", "reese", "mother", "grandma", "bragg", "pot", "elephant", "nature", "frank"
     ]
 
     /// `name` without a brand's possessive in front ("Corner Shop's smoked cheddar").
     static func withoutBrand(_ name: String) -> String {
         guard let found = RecipeLineText.groups(#"^((?:\p{Lu}[\p{L}&.]*\s+){0,2})(\p{Lu}[\p{L}]*)['’]s\s+(\S.*)$"#, in: name, caseless: false),
               let owner = found[2], let rest = found[3], !ownPossessives.contains(LanguagePack.folded(owner)) else { return name }
+        // A brand the owner picked a food for keeps its name ("Lay's chips", "Hershey's syrup").
+        guard RecipeFoodWording.entries(for: String(name.prefix { $0 != "," && $0 != "(" })).isEmpty else { return name }
         // One made-up word is the brand's product, not a food ("Frank's RedHot").
         guard rest.contains(" ") || !RecipeLineText.has(#"\p{Ll}\p{Lu}"#, in: rest, caseless: false) else { return name }
         return rest

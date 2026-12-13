@@ -105,7 +105,7 @@ public nonisolated enum RecipePostCaption {
     /// the steps before the ingredients and hide every ingredient from the line-by-line reader. Nor
     /// is the number of a servings line ("Serves 2. Enjoy").
     static func breakingBeforeNumberedSteps(_ text: String) -> String {
-        let numbers = RecipeLineText.ranges(of: #"(?:(?<=\s)|^)(\d{1,2})[.)]\s+(?=[\p{Lu}\d¼½¾⅓⅔⅛])"#, group: 1, in: text, limit: maxNumberedSteps)
+        let numbers = RecipeLineText.ranges(of: #"(?:(?<=\s)|^)(?<!\b(?i:gas|mark)\s)(\d{1,2})[.)]\s+(?=[\p{Lu}\d¼½¾⅓⅔⅛])"#, group: 1, in: text, limit: maxNumberedSteps)
         var breaks: [String.Index] = []
         var run: [String.Index] = []
         for digits in numbers {

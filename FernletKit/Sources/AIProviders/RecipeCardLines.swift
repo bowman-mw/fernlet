@@ -122,6 +122,14 @@ nonisolated enum RecipeCardLines {
         }
     }
 
+    /// A page's counts on one line ("Ingredients 8 Servings 4 Dishes 1"), each label before its figure. FROZEN.
+    static let counts = #"^\W*(?:(?:ingredients?|servings?|serves|yields?|dishes|pans|pots|steps|minutes|mins|calories|kcal)\s*:?\s*\d{1,4}\b(?!\s*[/.,½¼¾⅓⅔⅛]?\d)\W*){2,8}$"#
+
+    /// Whether a line is such a row of counts.
+    static func isCounts(_ line: String) -> Bool {
+        line.count <= maxCharacters && RecipeLineText.has(counts, in: LanguagePack.folded(line))
+    }
+
     /// The servings a line of facts states, or nil.
     static func statedServings(_ line: String) -> Int? {
         RecipeLineText.groups(#"\b(?:yields?|serves|servings?|makes|raciones|porciones)\s*:?\s*(?:about\s+)?(\d{1,2})\b(?!\s?(?:x|min|g\b|ml|oz))"#, in: line)?[1].flatMap(Int.init)
@@ -156,6 +164,6 @@ nonisolated enum RecipeCardLines {
 
     /// Whether a line states servings and opens by saying so, or is a count of them ("Servings: 10 biscuits", "4 servings").
     static func isServingsLine(_ line: String) -> Bool {
-        RecipeLineText.has(#"^\W*(?:serves|servings?|yields?|makes|feeds|raciones|porciones|comensales|rinde|para\s+\d+\s+personas|\d{1,2}\s+(?:servings|portions|people|ppl|pax|personas|raciones|porciones))\b"#, in: LanguagePack.folded(line))
+        RecipeLineText.has(#"^\W*(?:serves|servings?|yields?|makes|feeds|raciones|porciones|comensales|rinde|cantidad(?=\s*:\s*\d)|para\s+\d+\s+personas|\d{1,2}\s+(?:servings|portions|people|ppl|pax|personas|raciones|porciones))\b"#, in: LanguagePack.folded(line))
     }
 }

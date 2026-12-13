@@ -71,6 +71,7 @@ nonisolated enum RecipeTrailingAmount {
         guard let found = RecipeLineText.groups(pattern, in: text), let food = found[1]?.trimmingCharacters(in: .whitespaces),
               let between = found[2], let amount = found[3] else { return nil }
         let unit = found[4] ?? "", tail = found[5] ?? ""
+        if let both = countAndMeasure(food, amount: amount, unit: unit, tail: tail, languages: languages) { return both }
         // "Third of the nuts, 3 sheets, third of the nuts, 3 sheets": one amount among several is no food's.
         guard !tail.hasPrefix(",") || !RecipeLineText.replacing(#"\([^()]*\)"#, in: tail, with: "").contains(where: \.isNumber) else { return nil }
         // "ball x2, fridge 24h": what is done with it.
@@ -87,12 +88,27 @@ nonisolated enum RecipeTrailingAmount {
                   (RecipeLineAmounts.value(amount) ?? 0) <= maxBareCount else { return nil }
         } else {
             let first = unit.split(separator: " ").first.map(String.init) ?? unit
-            guard RecipeLineAmounts.isUnit(first, languages: languages) || RecipeWebImporter.bottleWords.contains(first.lowercased()) else { return nil }
+            // "Onion 1 big": a size, as "1 large" is.
+            guard first.lowercased() == "big" || RecipeLineAmounts.isUnit(first, languages: languages) || RecipeWebImporter.bottleWords.contains(first.lowercased()) else { return nil }
         }
         let noted = tail.isEmpty || tail.hasPrefix(",") ? tail : " " + tail.trimmingCharacters(in: .whitespaces)
-        let reordered = [amount, unit, food].filter { !$0.isEmpty }.joined(separator: " ") + noted
+        // "Olive oil - more than you think, about 6 tbsp": what is said of the food goes in a bracket.
+        let named = RecipeLineText.replacing(#"^(\p{L}[^-–—]*?)\s+[-–—]\s+(\p{L}.*)$"#, in: food, with: "$1 ($2)")
+        let reordered = [amount, unit, named].filter { !$0.isEmpty }.joined(separator: " ") + noted
         guard let parsed = RecipeWebImporter.parseIngredientLine(reordered, languages: languages), parsed.name.contains(where: \.isLetter) else { return nil }
         return reordered
+    }
+
+    /// A count's tail that is its measure too ("3 medium, 1 lb", "1/4 head, about 3 cups shredded"). FROZEN.
+    static let measureBehind = #"^,\s*((?:(?:about|around|approx\.?)\s+|~\s*)?\d[\d\s./]*\s?\p{L}+\.?)(?:\s+(\p{L}+))?$"#
+
+    /// "Beets - 3 medium, 1 lb": a count and the measure it comes to, the measure in a bracket; nil for any other.
+    private static func countAndMeasure(_ food: String, amount: String, unit: String, tail: String, languages: InputLanguages) -> String? {
+        guard !unit.isEmpty, unit.lowercased() == "medium" || RecipeLineAmounts.isUnit(unit, languages: languages), ![.mass, .volume].contains(RecipeUnit.normalized(unit)?.dimension),
+              PastedRecipeReader.wordCount(food) <= PastedRecipeReader.maxFoodWords, let found = RecipeLineText.groups(measureBehind, in: tail), let second = found[1],
+              RecipeLineText.has(#"\p{L}"#, in: second), RecipeTwoAmounts.isAmountAlone([RecipeLineAmounts.withoutHedge(second)], languages: languages), !RecipeLineText.has(timed, in: second) else { return nil }
+        guard let done = found[2] else { return [amount, unit, food, "(" + second + ")"].joined(separator: " ") }
+        return RecipeLineFoods.preparation.contains(LanguagePack.folded(done)) ? [amount, unit, food, "(" + second + "),", done].joined(separator: " ") : nil
     }
 
     /// "Pepper, a pinch", "Lime Juice, a dash", "Cilantro - a handful".

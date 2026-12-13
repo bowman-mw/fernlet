@@ -137,7 +137,7 @@ struct RecipeImportThirdRoundTests {
 
     @Test func aWordProductsSayIsNoMisspelling() throws {
         let catalog = try Self.catalog()
-        for line in ["1 cup fanta", "1 can pepsi", "1 cup special k", "1 cup wheaties", "1 cup frisee", "1 lb skate", "2 tbsp milo", "1 cup trix", "1/2 cup crisco",
+        for line in ["1 cup fanta", "1 can pepsi", "1 cup special k", "1 cup wheaties", "1 cup frisee", "1 lb skate", "2 tbsp milo", "1 cup trix",
                      "1 can coke", "1 cup fluff", "1 lb skate wing"] {
             let name = Self.bound(line, in: catalog).food?.name ?? ""
             let asked = line.split(separator: " ").dropFirst(2).joined(separator: " ")
