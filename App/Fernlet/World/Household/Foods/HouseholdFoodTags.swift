@@ -72,4 +72,7 @@ struct HouseholdNewFoodShareRow: View {
             HouseholdShareRow(household: board.household, line: HouseholdFoodWording.startLine(isOn: isOn), isOn: $isOn)
         }
     }
+
+    /// How a food saved under the switch starts: as the switch says, and by itself where none was shown.
+    static func start(_ isOn: Bool, on board: HouseholdFoodBoard) -> HouseholdFoodStart { .shared(board.isOn ? isOn : nil) }
 }

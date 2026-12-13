@@ -234,6 +234,25 @@ import UIKit
         #expect(!HouseholdFoodWording.bringsAnything(stays) && HouseholdFoodWording.changed(stays) == "Carbs went from 28 g to 30 g. Yours is different, so it stays.")
     }
 
+    // MARK: - Saving a new one
+
+    /// What the switch under the name says is what the save does, on the naming screen and for a web product.
+    @Test func aNewFoodStartsAsItsSwitchSays() async throws {
+        let on = Fix.board(), off = HouseholdFoodBoard()
+        #expect(HouseholdNewFoodShareRow.start(true, on: on) == .shared(true) && HouseholdNewFoodShareRow.start(false, on: on) == .shared(false))
+        #expect(HouseholdNewFoodShareRow.start(false, on: off) == .shared(nil), "no switch was shown: it said nothing")
+        let asked = "HouseholdNewFoodShareRow.start(sharesIt, on: store.household.foods)"
+        for file in ["BarcodeScanView.swift", "FoodView.swift"] {
+            let source = try RepoRoot.source("App/Fernlet/" + file)
+            #expect(source.contains(asked) && !source.contains("start: .shared("), "\(file)")
+        }
+        // On the real store: switched off, it stays the person's own.
+        let pantry = try await HouseholdStoreFoodsTests.pantry(), app = pantry.app
+        let curd = ManualRecipeIngredientInput(name: "Lemon curd", quantity: 1, unit: "serving", protein: 1, carbs: 12, fat: 3)
+        let saved = try #require(app.saveCustomIngredient(curd, start: HouseholdNewFoodShareRow.start(false, on: app.household.foods)))
+        #expect(app.household.foods.entry(saved.id)?.isShared == false)
+    }
+
     // MARK: - The editor
 
     @Test func theEditorStartsWhereTheFoodStands() {

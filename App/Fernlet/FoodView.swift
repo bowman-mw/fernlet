@@ -5313,7 +5313,7 @@ private struct FoodProductPageImportView: View {
         guard let importedProduct else { return }
         let product = WebProductAlcoholQuestion.counting(confirmedAlcoholGrams, in: importedProduct)
         showingProductReview = false
-        let start = HouseholdFoodStart.shared(store.household.foods.isOn ? sharesIt : nil)
+        let start = HouseholdNewFoodShareRow.start(sharesIt, on: store.household.foods)
         onSaved(store.saveWebImportedFoodProduct(product, start: start), product.lookupQuery ?? lookupText)
     }
 

@@ -1072,7 +1072,7 @@ struct BarcodeNotFoundView: View {
     }
 
     /// How the food starts in a household: as the switch under its name says, where one was shown.
-    private var startsShared: HouseholdFoodStart { .shared(store.household.foods.isOn ? sharesIt : nil) }
+    private var startsShared: HouseholdFoodStart { HouseholdNewFoodShareRow.start(sharesIt, on: store.household.foods) }
 
     /// The hand-entered food a scanned label is saved as: one serving with the label's three
     /// macros, its micronutrients, the barcode, and the alcohol the person confirmed, if any.
