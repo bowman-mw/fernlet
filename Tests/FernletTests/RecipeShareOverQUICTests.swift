@@ -101,6 +101,8 @@ final class FakeRecipeShareRadioSession: ProximityPairRadioSession, NetworkChann
 
     func dial(_ peer: PeerHandle, helloSID: String) { dials.append((peer, helloSID)) }
     func endTunnel(_ peer: PeerHandle) { endedTunnels.append(peer) }
+    /// ProximityKit 0.3.0: whether this device opened the tunnel. The fake opened each one it was asked to dial.
+    func dialed(_ peer: PeerHandle) -> Bool { dials.contains { $0.peer.isSameEndpoint(as: peer) } }
 
     func hasConnectingPeers(besides peer: PeerHandle?) -> Bool {
         // The production radio's two populations, dials in flight and pending connections whose hello

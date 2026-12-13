@@ -135,7 +135,10 @@ ended (`MeshNetworkManager.leaveHangout()` leaves an ended one quietly), join re
 (`admissionRequestLifetime`), and `removeLocally(_:)` plus `barredSigningPublicKeys` drop a blocked member from
 this phone. **2026-12-12:** Fernlet pins `0.2.2` (no API or wire change): two phones whose tap-rendezvous link
 dropped find each other again after about 5 seconds, and a peer the pair radio lost for a moment is announced when
-it returns. So "that tag" is `0.2.2`.
+it returns. **2026-12-13:** Fernlet pins `0.3.0` (0.2.x and 0.3.0 phones meet): a pair session shows this device's
+own identity only to a friend `ProximityPairSession.resolveFriend` recognizes (`ProximityPairFriend`, every frame
+sealed) or a phone the person picked, and a throwaway identity with no name to any other; its record carries the
+`si` flag, and it measures no distance. So "that tag" is `0.3.0`.
 
 > **Dangling reference, do not go looking:** twenty source files and test suites in this subsystem
 > cite `Docs/Proximity-Mesh-Redesign-2026-07-10.md` for the phase numbering ("Phase 2 friend
@@ -1443,6 +1446,7 @@ run. Its own state is the diagnostics ring and the inbound queue.
 | `applyNameDisclosure(toEveryone:friends:identity:at:)` | SEC-L29 (owner 2026-11-13, option c): derives one `recipeFriendTag` per kept friend (presence's eligibility rule, at most `maxAdvertisedFriendTags`, most recently seen first) for the session to advertise in place of the name, and the matching map, the epoch beside this one on either side, that names a browsed record; hands both and the switch to `ProximityPairSession.setNameDisclosure(toEveryone:friendTags:)`. |
 | `NameDisclosureInputs` / `nameDisclosureInputs` / `refreshNameDisclosure(at:)` | The host's source of the switch, the trust vault and the identity (`FernletStore.recipeNameDisclosureInputs()`), and the re-read the store calls when the switch or the roster changes. A 900 s rotation loop (`maxRotationStepSeconds` 30 s steps) calls it while the radio runs. |
 | `friendName(matching:)` / `advertisesNameToEveryone` | The session's `resolveFriendName`: the kept friend's name one of a record's tags names, or nil; and the session's account of the switch. |
+| `friend(matching:)` | The session's `resolveFriend` (2026-12-13): the kept friend, as the two keys this device holds for them, that one of a record's tags belongs to; only for a friend whose own tag this device advertises, and nil for a record matching two. |
 | `sendRecipeShare(_:to:)` | Hands the session `PayloadType.recipeShare`'s token, the summary `Recipe share` over the recipe's ingredient count (DO NOT LOCALIZE: signed into the canonical bytes and shown in the receiver's inspector), the recipe's title as the subject, and an encoder (a default `JSONEncoder`) the session runs when the pairing verifies. |
 | `dismissRecipeShare(_:)` / `dismissRecipeShare(id:)` | Removes a pending inbound share. |
 | `proximityCoordinator(_:didReceive:plaintext:from:)` | The session's payload handler: accepts `recipeShare` envelopes under a 1 MiB size gate before decoding, the format and version check, the 512 KiB image drop and the review clamps, a 3 s per-sender rate limit (keyed by the raw fingerprint) and an eight-share queue, and records its own four diagnostic lines. |
