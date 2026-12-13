@@ -197,6 +197,9 @@ public final class ProximityRecipeShareManager: ProximityPayloadHandling {
         pairSession.resolveFriendName = { [weak self] tags in
             self?.friendName(matching: tags)
         }
+        pairSession.resolveFriend = { [weak self] tags in
+            self?.friend(matching: tags)
+        }
     }
 
     /// Ends the name-disclosure rotation if the manager is released without `stop()` (the production
@@ -215,6 +218,11 @@ public final class ProximityRecipeShareManager: ProximityPayloadHandling {
     /// The friend-tag tokens this epoch's kept friends may advertise, each to that friend's name, across
     /// the epoch beside this one on either side (a friend's record lags by a rotation, and clocks skew).
     @ObservationIgnored private var friendNamesByTag: [String: String] = [:]
+
+    /// The same tokens to the two keys held for that friend, for the friends whose own tag this device
+    /// advertises and no others: a friend's phone recognizes this one by that tag, so both phones reach the
+    /// same answer and seal what they say to each other (``friend(matching:)``).
+    @ObservationIgnored private var friendsByTag: [String: ProximityPairFriend] = [:]
 
     /// The epoch the friend tags were last derived at.
     @ObservationIgnored private(set) var nameDisclosureEpoch: UInt64?
@@ -244,6 +252,7 @@ public final class ProximityRecipeShareManager: ProximityPayloadHandling {
         let eligible = PresenceManager.eligibleFriends(in: friends)
         var own: Set<String> = []
         var names: [String: String] = [:]
+        var recognized: [String: ProximityPairFriend] = [:]
         // A tag that cannot be derived (an unprovisioned identity, a malformed friend key) leaves that
         // friend unnamed; the failures are counted and logged once per pass (R7), never per friend.
         var failures = 0
@@ -257,11 +266,16 @@ public final class ProximityRecipeShareManager: ProximityPayloadHandling {
                 lastFailure = error
             }
         }
-        for friend in eligible.prefix(Self.maxMatchedFriends) {
+        for (index, friend) in eligible.prefix(Self.maxMatchedFriends).enumerated() {
             for candidate in [epoch &- 1, epoch, epoch &+ 1] {
                 do {
                     let tag = try identity.recipeFriendTag(for: friend.keyAgreementPublicKey, epoch: candidate)
                     names[tag.base64EncodedString()] = friend.displayName
+                    if index < Self.maxAdvertisedFriendTags {
+                        recognized[tag.base64EncodedString()] = ProximityPairFriend(
+                            signingPublicKey: friend.signingPublicKey,
+                            keyAgreementPublicKey: friend.keyAgreementPublicKey)
+                    }
                 } catch {
                     failures += 1
                     lastFailure = error
@@ -276,6 +290,7 @@ public final class ProximityRecipeShareManager: ProximityPayloadHandling {
             )
         }
         friendNamesByTag = names
+        friendsByTag = recognized
         nameDisclosureEpoch = epoch
         pairSession.setNameDisclosure(toEveryone: toEveryone, friendTags: own)
     }
@@ -285,6 +300,16 @@ public final class ProximityRecipeShareManager: ProximityPayloadHandling {
     /// function of the record alone.
     func friendName(matching tags: Set<String>) -> String? {
         tags.sorted().compactMap { friendNamesByTag[$0] }.sorted().first
+    }
+
+    /// The kept friend one of `tags` belongs to, with the keys this device holds for them, or nil. The pair
+    /// session shows this device's lasting identity only to such a friend, sealed, or to a phone the person
+    /// picked; anyone else who connects meets a throwaway one and no name. A record matching two friends is
+    /// neither's (each friend shares one tag with this device), so it is answered as a stranger's.
+    func friend(matching tags: Set<String>) -> ProximityPairFriend? {
+        let matches = tags.compactMap { friendsByTag[$0] }
+        guard let first = matches.first, matches.allSatisfy({ $0 == first }) else { return nil }
+        return first
     }
 
     /// Friend tags the recipe record carries: ProximityKit's own cap on the pair record's tags.
