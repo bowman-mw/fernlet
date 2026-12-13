@@ -221,11 +221,11 @@ struct MessagesUsedRecipesTests {
         #expect(try RecipeExchangePacket.decode(packet.encodedData()) == packet)
     }
 
-    /// An inner recipe a receiver would refuse (a name past the wire's 120 characters) doesn't stop the share.
+    /// An inner recipe a receiver would refuse (notes past the wire's 2,000 characters) doesn't stop the share.
     @Test func anInnerRecipePastTheLimitsLeavesTheFlatRecipe() throws {
         let store = makeTestStore()
-        let longName = String(repeating: "a", count: SharedRecipeLimits.maxNameCharacters + 1)
-        let sauce = store.addRecipe(name: longName, servings: 2, ingredients: [Kitchen.food("Tomato")], steps: [])
+        let longNotes = String(repeating: "a", count: SharedRecipeLimits.maxNotesCharacters + 1)
+        let sauce = store.addRecipe(name: "Sauce", servings: 2, notes: longNotes, ingredients: [Kitchen.food("Tomato")], steps: [])
         let pasta = store.addRecipe(name: "Pasta", servings: 2, ingredients: [Kitchen.use(sauce, servings: 1)], steps: [])
         let packet = try store.recipeExchangePacket(for: pasta, includesNotes: true)
         #expect(packet.usedRecipes == nil)
