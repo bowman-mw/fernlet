@@ -483,8 +483,9 @@ connection log rides too. The body grows only by OPTIONAL keys on `version` 1: t
 the picture, and a multipart recipe's `components` partition on the local arm (the rule is documented
 in `FernletDomainModel`'s `RecipeComponentWire.swift`); an older peer's synthesized decode ignores them
 and still reads a whole recipe. The "Include notes" strip
-(``ProximityRecipeSharePayload/omittingShareNotes()``) withholds a local recipe's steps through
-`SharedRecipePayload.withoutSteps()`, which rewrites the partition to match. `FernletFeatureGoldenTests`
+(``ProximityRecipeSharePayload/omittingShareNotes()``) withholds the notes and steps of a local
+recipe and of every recipe it uses through `SharedRecipePayload.withoutNotesAndSteps()`, which rewrites
+each partition to match. `FernletFeatureGoldenTests`
 group 31 pins the payload's JSON, the pairing's frames, persisted audit rows and status sentences,
 the copy's templates and the profile and constants.
 

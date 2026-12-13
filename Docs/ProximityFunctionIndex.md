@@ -1460,8 +1460,8 @@ run. Its own state is the diagnostics ring and the inbound queue.
 
 | Function | What It Does |
 | --- | --- |
-| `ProximityRecipeSharePayload.hasShareNotes` | Checks local notes or saved summary for nonblank share notes. |
-| `omittingShareNotes()` | Returns a copy with local notes or saved summary removed (a local recipe's steps too). A multipart local recipe's `components` partition is rewritten through `SharedRecipePayload.withoutSteps()` (step counts to zero, steps-only parts dropped), so the stripped share still passes the receiver's strict partition decode. |
+| `ProximityRecipeSharePayload.hasShareNotes` | Checks a local recipe's notes or steps (its own, or those of a recipe it uses) or a saved recipe's summary for share notes. |
+| `omittingShareNotes()` | Returns a copy with local notes or saved summary removed (a local recipe's steps too, and the notes and steps of every recipe it uses). A multipart local recipe's `components` partition is rewritten through `SharedRecipePayload.withoutNotesAndSteps()` (step counts to zero, steps-only parts dropped), so the stripped share still passes the receiver's strict partition decode. |
 | `ProximitySharedRecipe.title` | Returns local or saved recipe title fallback. |
 | `ProximitySharedRecipe.servings` | Returns local or saved servings fallback. |
 | `ProximitySharedRecipe.ingredientCount` | Returns local or saved ingredient count. |
