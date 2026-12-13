@@ -75,6 +75,9 @@ nonisolated enum RecipeLineFoods {
         var states: Set<RecipeFoodState>
     }
 
+    /// How a food is cut, said behind it with no comma ("1 lime in wedges", "2 carrots cut into thin strips"). FROZEN.
+    static let cutInto = #"(?<=\p{L})\s+(?:cut\s+)?in(?:to)?\s+(?:(?:thin|thick|small|large|big|long|bite-sized?)\s+)?(?:wedges|slices|strips|chunks|cubes|halves|quarters|rings|rounds|pieces|matchsticks|batons|coins)$"#
+
     /// The food `text` (a line after its amount) names.
     static func reading(_ text: String, languages: InputLanguages) -> Reading {
         // "5 g instant yeast or 12 g cake yeast": the second choice, with an amount of its own, is not this one.
@@ -92,7 +95,7 @@ nonisolated enum RecipeLineFoods {
         name = RecipeLineText.replacing(#"\s+[(\[][^()\[\]]*$"#, in: name, with: "")
         name = RecipeLineText.replacing(#"(?<=\S)\s+[-–—]\s*(?=[\p{L}\d]).*$"#, in: name, with: "")
         name = name.split(separator: " ").joined(separator: " ")
-        name = RecipeWebImporter.foodSegment(of: name)
+        name = RecipeLineText.replacing(cutInto, in: RecipeWebImporter.foodSegment(of: name), with: "")
         if let tail = name.range(of: RecipeWebImporter.suitabilityTail, options: .caseInsensitive) { name = String(name[name.startIndex..<tail.lowerBound]) }
         name = withoutTails(withoutOpeners(name, languages: languages))
         name = RecipeLineText.replacing(#"^(?:boiling|hot|iced?|ice-cold)\s+(?=(?:water|milk|stock|broth|coffee)\b)"#, in: name, with: "")

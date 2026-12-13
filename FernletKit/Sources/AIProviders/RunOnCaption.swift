@@ -74,12 +74,12 @@ nonisolated struct RunOnCaption {
         (#"(?<![\p{Extended_Pictographic}\x{1F1E6}-\x{1F1FF}])[ \t]*"# + emoji + #"[ \t]*(?="# + amount + ")", "\n"),
         // "Step 3" / "Paso 3". (Plain "1." steps are found by `breakingBeforeNumberedSteps(_:)`.)
         (#"\s+(?=(?i:step|paso)\s+\d{1,2}\b)"#, "\n"),
-        // "… together. Serves 2." / "Makes enough for 5 4 chicken legs": the servings on a line of their
-        // own, cut from the amount that follows them.
+        // "… together. Serves 2." / "Makes enough for 5 4 chicken legs" / "Makes about 2 1/2 cups 2 cups ketchup": the servings,
+        // or the measure it makes, on a line of their own, cut from the amount that follows them.
         // "… 1 tsp salt, makes 12" at the end.
         (#",?\s+(?=(?:makes|yields)\s+(?:about\s+|around\s+)?\d{1,2}(?:\s+\p{Ll}{3,})?\s*(?:[.!]|$|\n|#))"#, "\n"),
         (#"(?<!dish)(?<!recipe)(?<!batch)\s+(?=(?i:serves|feeds|servings?\s*:)\s*:?\s*(?:about\s+|around\s+)?\d|(?:Makes|Yields|Yield|Raciones|Porciones|Rinde)\b(?:\s+(?:about|around|enough|for|roughly|approximately|para|unas|unos))*:?\s+\d)"#, "\n"),
-        (#"((?i:Serves|Makes|Feeds|Servings|Yields|Yield|Raciones|Porciones|Rinde)\b(?:\s+(?:about|around|enough|for|roughly|approximately|para|unas|unos))*:?\s+\d{1,2}(?:\s*[-–]\s*\d{1,2})?)\s*:?\s+(?=[\d¼½¾⅓⅔⅛]|[-•]\s|Ingredients)"#, "$1\n"),
+        (#"((?i:Serves|Makes|Feeds|Servings|Yields|Yield|Raciones|Porciones|Rinde)\b(?:\s+(?:about|around|enough|for|roughly|approximately|para|unas|unos))*:?\s+\d{1,2}(?:\s*[-–]\s*\d{1,2})?(?:(?:\s+\d/\d|\s?[¼½¾⅓⅔⅛])?\s+(?:cups?|quarts?|pints?|jars?|tazas?)(?=\s+[\d¼½¾⅓⅔⅛]))?)\s*:?\s+(?=[\d¼½¾⅓⅔⅛]|[-•]\s|Ingredients)"#, "$1\n"),
         // "…(or whatever you have).Protein: …": a sentence end with no space before the next label.
         (#"(?<=[\p{Ll})])\.(?=\p{Lu}\p{Ll})"#, ".\n")
     ]
@@ -573,7 +573,10 @@ nonisolated struct RunOnCaption {
     private func isSaid(_ tokens: [String], at index: Int, behind ended: Int?) -> Bool {
         guard let ended, ended + 1 < index, let last = tokens[..<index].last else { return false }
         let opener = LanguagePack.folded(tokens[ended + 1]).trimmingCharacters(in: .punctuationCharacters)
-        return RecipeLineKind.opensStep(opener) || Self.sayingWords.contains(RecipePostCaption.bare(last))
+        let verb = LanguagePack.folded(last).trimmingCharacters(in: .punctuationCharacters)
+        // "uncover 15 more": a step's verb straight before it, and no food's word.
+        let isTold = (RecipeLineKind.opensStep(verb) || RecipeLineKind.instructionVerbs.contains(verb)) && !RecipeLineKind.eitherVerbs.contains(verb)
+        return isTold || RecipeLineKind.opensStep(opener) || Self.sayingWords.contains(RecipePostCaption.bare(last))
     }
 
     /// Whether a word ends a sentence: a mark that no unit, figure or abbreviation carries.
@@ -780,7 +783,8 @@ nonisolated struct RunOnCaption {
     private func startsSentence(_ tail: [String], word: String, isWhole: Bool = false) -> Bool {
         let rest = tail.dropFirst()
         let follows = rest.first.map { ($0.first?.isLowercase ?? false) || RecipePostCaption.opensWithNumber($0) } ?? false
-        let isVerb = RecipeLineKind.opensStep(word) && follows && rest.first.map { RecipePostCaption.bare($0) } != "of"
+        // "Shake espresso with the sugar": the verbs of `instructionVerbs` need one of a sentence's words behind them.
+        let isVerb = (RecipeLineKind.opensStep(word) || RecipeLineKind.instructionVerbs.contains(word)) && follows && rest.first.map { RecipePostCaption.bare($0) } != "of"
         if isVerb, RecipeLineKind.plainVerbs.contains(word) || rest.contains(where: { PastedRecipeReader.methodWords.contains(RecipePostCaption.bare($0)) }) { return true }
         let text = tail.joined(separator: " ")
         let isLong = tail.count >= 6 && RecipeLineText.has(#"[.!?](?:\s|$)"#, in: text) && (!isWhole || (RecipeMethodSteps.sentences(text).first.map { PastedRecipeReader.wordCount($0) } ?? 0) >= Self.fewestSentenceWords)

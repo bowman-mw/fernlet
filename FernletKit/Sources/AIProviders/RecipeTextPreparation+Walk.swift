@@ -150,7 +150,7 @@ nonisolated extension RecipeTextPreparation {
     private static func returnToList(_ line: Line, next: Line?, languages: InputLanguages, walk: inout Walk) {
         guard walk.section == .steps, !line.isNote, RecipeMethodSteps.isListLine(line.text, languages: languages) else { return }
         let last = walk.kept.last { !$0.isBlank && !$0.isNote }
-        guard last.map({ RecipeLineText.has(RecipeMethodSteps.hanging, in: $0.text) }) ?? false || next.map({ RecipeMethodSteps.isListLine($0.text, languages: languages) }) ?? false else { return }
+        guard last.map({ RecipeLineText.has(RecipeMethodSteps.hanging, in: $0.text) }) ?? false || RecipeMethodSteps.isServedList(line.text, languages: languages) || next.map({ RecipeMethodSteps.isListLine($0.text, languages: languages) }) ?? false else { return }
         walk.section = .ingredients
         guard let above = walk.kept.lastIndex(where: { !$0.isBlank && !$0.isNote }), walk.kept[above].section == .steps, PastedRecipeReader.numberedStep(walk.kept[above].text) == nil,
               !RecipeLineKind.isInstruction(walk.kept[above].text), PastedRecipeReader.wordCount(walk.kept[above].text) <= RecipeBareHeadings.maxWords, walk.kept[above].text.last != "." else { return }

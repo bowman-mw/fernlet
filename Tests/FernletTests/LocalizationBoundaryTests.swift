@@ -1647,6 +1647,11 @@ struct LocalizationBoundaryTests {
         ])
         #expect(SubjectiveMeasure.verbWords == ["dash", "drizzle", "pat", "pinch", "splash", "sprinkle", "squeeze"])
         #expect(SubjectiveMeasure.joiners == ["of", "de"])
+        #expect(SubjectiveMeasure.looseCounts.sorted() == ["more", "so", "three", "two"])
+        expectFrozenPatterns([RecipeEyeAmount.lead, RecipeEyeAmount.measures], [
+            #"(?:(?:an?|one|another|some|(?:a\s+)?few|a\s+couple(?:\s+of)?)\s+)?(?:(?:small|little|tiny|big|large|huge|generous|good|heaped|heaping|level|scant|light|fine)\s+)?"#,
+            #"(?:spoonfuls?|gratings?|scrapings?|grinds?|grindings?|twists?|shavings?|dustings?|scatterings?|smears?|slugs?|lumps?|blobs?)"#
+        ], "by eye with no figure")
         #expect(SubjectiveMeasure.allCases.map { "\($0.rawValue)=\($0.weight)" }.count == 13)
         #expect(SubjectiveMeasure.pinch.weight == .volume(1.0 / 16, .teaspoon), "the owner's figures (2026-12-02)")
         #expect(SubjectiveMeasure.dash.weight == .volume(1.0 / 8, .teaspoon))
@@ -2442,6 +2447,10 @@ struct LocalizationBoundaryTests {
             #"^\W*(?:prep\s+work|mise\s+en\s+place|before\s+you\s+(?:start|begin)|(?:the\s+)?(?:night|day)\s+before|in\s+the\s+morning|the\s+next\s+(?:day|morning)|preparacion\s+previa|la\s+noche\s+anterior)\s*:\W*$"#,
             #"^(?:baker['’]?s|cook['’]?s|chef['’]?s|author['’]?s|my|our|expert|helpful|extra|quick|recipe|serving|storage|cooking|baking|important|additional|final)\s(?:recipe\s)?(?:notes?|tips?)$|^(?:tips?|tricks?|secrets?)\s(?:for|to)\s[\p{L} ]{2,40}$|^a\snote\s(?:on|about)\s[\p{L} ]{2,40}$|^how\s(?:to|do\si)\s(?:store|keep|freeze|reheat)\b(?:\s\p{L}+){0,4}$|^why\syou[\x27’]?ll\slove\s(?:it|this|these)(?:\s[\p{L} ]{2,30})?$"#
         ], "H morePatterns")
+        expectFrozenPatterns([RecipeSectionHeadings.listedPart, RecipeSectionHeadings.talkedCount], [
+            #"^(?:del|de\s+(?:la|los|las)|para\s+(?:la|el|los|las)|of\s+the)\s+(?!(?:receta|recipe|plato|dish)\b)(\p{L}[\p{L} ]{1,28}?)\s*:?$"#,
+            #"^\W*(?:all\s+)?(?:you(?:['’]ll|\s+will)?\s+)?(?:only\s+)?need(?:\s+is)?\s+(?:only\s+|just\s+)?\d{1,2}\s+(?:\p{L}+\s+)?(?:things?|items?)\b"#
+        ], "H round9")
     }
 
     /// How a line words its amount, and the units it spells another way.
@@ -2646,6 +2655,9 @@ struct LocalizationBoundaryTests {
             #"\s+al\s+gusto$"#,
             #"\s+para\s+(?:servir|decorar|adornar)$"#
         ], "F tails")
+        expectFrozenPatterns([RecipeLineFoods.cutInto], [
+            #"(?<=\p{L})\s+(?:cut\s+)?in(?:to)?\s+(?:(?:thin|thick|small|large|big|long|bite-sized?)\s+)?(?:wedges|slices|strips|chunks|cubes|halves|quarters|rings|rounds|pieces|matchsticks|batons|coins)$"#
+        ], "F cutInto")
         expectFrozenPatterns(RecipeLineFoods.realWordSlips.map(\.pattern), [
             #"^sticks?\s+string cheese"#,
             #"^root\s+ginger"#,
@@ -2727,6 +2739,9 @@ struct LocalizationBoundaryTests {
             #"\d\s?(?:cups?|tbsps?|tsps?|tablespoons?|teaspoons?|oz|ounces?|lbs?|pounds?|kg|ml|tazas?|cucharad(?:it)?as?|g(?=\s+(?!protein|carb|fat|fib|net|of|sugar)\p{L}))\b"#,
             #"(?:\s?,)?\s(?:to taste|for serving|to serve|for garnish|to garnish|as needed|al gusto)\W*+$"#
         ], "S partLabel")
+        expectFrozenPatterns([RecipeLineSeveral.placed], [
+            #"\s(?:in|into|on|onto|over)\s+(?:each|every|the|a|your)\s"#
+        ], "S round9")
     }
 
     /// The names parts are headed by.
@@ -2820,6 +2835,9 @@ struct LocalizationBoundaryTests {
         expectFrozenPatterns([RecipeLineText.keycapUnit], [
             #"^(?:cups?|c\.|tbsps?|tsps?|tablespoons?|teaspoons?|g|grams?|kg|ml|l|litres?|liters?|oz|lbs?|cloves?|cans?|tins?|pinch(?:es)?|handfuls?|slices?|sprigs?)\b"#
         ], "T round8")
+        expectFrozenPatterns([RecipeTrailingAmount.measureBehind], [
+            #"^,\s*((?:(?:about|around|approx\.?)\s+|~\s*)?\d[\d\s./]*\s?\p{L}+\.?)(?:\s+(\p{L}+))?$"#
+        ], "T round9")
     }
 
     /// What joins and follows a number in a run-on caption.
@@ -2908,7 +2926,7 @@ struct LocalizationBoundaryTests {
             #"\s+(?=(?i:step|paso)\s+\d{1,2}\b)"#,
             #",?\s+(?=(?:makes|yields)\s+(?:about\s+|around\s+)?\d{1,2}(?:\s+\p{Ll}{3,})?\s*(?:[.!]|$|\n|#))"#,
             #"(?<!dish)(?<!recipe)(?<!batch)\s+(?=(?i:serves|feeds|servings?\s*:)\s*:?\s*(?:about\s+|around\s+)?\d|(?:Makes|Yields|Yield|Raciones|Porciones|Rinde)\b(?:\s+(?:about|around|enough|for|roughly|approximately|para|unas|unos))*:?\s+\d)"#,
-            #"((?i:Serves|Makes|Feeds|Servings|Yields|Yield|Raciones|Porciones|Rinde)\b(?:\s+(?:about|around|enough|for|roughly|approximately|para|unas|unos))*:?\s+\d{1,2}(?:\s*[-–]\s*\d{1,2})?)\s*:?\s+(?=[\d¼½¾⅓⅔⅛]|[-•]\s|Ingredients)"#,
+            #"((?i:Serves|Makes|Feeds|Servings|Yields|Yield|Raciones|Porciones|Rinde)\b(?:\s+(?:about|around|enough|for|roughly|approximately|para|unas|unos))*:?\s+\d{1,2}(?:\s*[-–]\s*\d{1,2})?(?:(?:\s+\d/\d|\s?[¼½¾⅓⅔⅛])?\s+(?:cups?|quarts?|pints?|jars?|tazas?)(?=\s+[\d¼½¾⅓⅔⅛]))?)\s*:?\s+(?=[\d¼½¾⅓⅔⅛]|[-•]\s|Ingredients)"#,
             #"(?<=[\p{Ll})])\.(?=\p{Lu}\p{Ll})"#
         ], "P breakRules")
         expectFrozenPatterns(RecipePostCaption.linedRules.map(\.pattern), [
@@ -3158,6 +3176,9 @@ struct LocalizationBoundaryTests {
             #"(?:^|\s)(?:add|combine|stir\s+in|toss\s+in|fold\s+in|beat\s+in|whisk\s+in|top\s+with|toss\s+with|mix\s+in|frost\s+with|layer\s+with|(?<!blend\s)(?<!mix\s)together)\s*:$|(?:^|[.!,]\s+|\b(?:meanwhile|then|next|now|and|also|finally|to)\s+)(?<=\S\s)(?:mix|blend|whisk)\s*:$"#,
             #"^(?:at\s+this\s+(?:stage|point)\b|optionally\b|meanwhile\b|afterwards?\b|finally\b,?|once\s+(?:the|it|they|all|your)\b|when\s+(?:the|it|they|your)\b|(?:into|in|on|over|to)\s+(?:the|a|an|your|another)\s[^,.;:]{2,40},\s)"#
         ], "E patterns")
+        expectFrozenPatterns([RecipeMethodSteps.servedLast], [
+            #"\b(?:for\s+(?:the\s+)?(?:top|topping|serving|garnish|decoration|decorating)|to\s+(?:serve|top|garnish|decorate|finish)|on\s+top|para\s+(?:servir|decorar))\W*$"#
+        ], "E round9")
     }
 
     /// How a line that tells the cook to do something opens.
@@ -3291,6 +3312,9 @@ struct LocalizationBoundaryTests {
             #"^\W*(?:(?:one|\d{1,2})[\s-](?:pots?|pans?|bowls?|sheets?(?:[\s-]pans?)?|trays?|skillets?|saucepans?|woks?|dish(?:es)?|ingredients?|steps?)|\d(?:[.,]\d+)?\s*(?:/\s*5|out\s+of\s+5|stars?)(?:\s+stars?)?|\d[\d.,]*k?\s+(?:ratings?|reviews?|votes?|comments?)|(?:serves|servings?|makes|feeds)\s*:?\s*\d{1,2}(?:\s?[-–]\s?\d{1,2})?|\d{1,2}\s+(?:servings?|people|portions?))\W*$"#,
             #"^\W*(?:one|\d{1,2})[\s-](?:pots?|pans?|bowls?|sheet[\s-]pans?|trays?|skillets?|saucepans?|woks?)\W*$"#
         ], "J taglines")
+        expectFrozenPatterns([RecipeCardLines.counts], [
+            #"^\W*(?:(?:ingredients?|servings?|serves|yields?|dishes|pans|pots|steps|minutes|mins|calories|kcal)\s*:?\s*\d{1,4}\b(?!\s*[/.,½¼¾⅓⅔⅛]?\d)\W*){2,8}$"#
+        ], "J counts")
     }
 
     /// The notes Fernlet itself writes onto a meal or a recipe (Spanish round step 2, 2026-10-20).
