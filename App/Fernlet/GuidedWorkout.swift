@@ -228,7 +228,7 @@ struct GuidedWorkoutSheet: View {
     // MARK: Header
 
     private var header: some View {
-        HStack(alignment: .top, spacing: duo.isPhone ? nil : 12) {
+        HStack(alignment: duo.isPhone ? .top : .center, spacing: duo.isPhone ? nil : 12) {
             // On an iPhone Duo the clock has the top right corner, so the way out takes the left one; open, the left half
             // carries it and the words both.
             if duo.isOuter { wayOut }
