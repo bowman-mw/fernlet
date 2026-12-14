@@ -1,50 +1,23 @@
 // RecipeToldParagraph.swift
 // AIProviders
 //
-// A whole recipe told in one paragraph with no line break (2026-12-13): "Gran's rice pudding: bring 1 litre milk to the
-// boil. Add 120 g rice and simmer 45 minutes. Stir in 100 g sugar …". Cut before each amount, as a run-on list is, the
-// verb before it became a food or the food was lost in the step. Here the sentences stay whole as the method, and the
-// foods their verbs take stand above them as the list, under the headings every reader knows.
+// What a recipe told in sentences is read by (2026-12-13): how a text names itself before it tells ("Gran's rice pudding:
+// bring …"), what ends a food in a Spanish sentence, and the measured foods that only a sentence behind a list states
+// ("… Add 120 g rice and simmer"). The telling itself is read by `RecipeToldText`.
 //
-// Only a text that is one line, names its dish first, has no heading, number or list of its own, and takes measured foods
-// in two sentences or more. Every word is a FROZEN matching input: `LocalizationBoundaryTests.frozenRecipeNarrative` pins
-// them.
+// Every word is a FROZEN matching input: `LocalizationBoundaryTests.frozenRecipeNarrative` pins them.
 
 import Foundation
 import FernletDomainModel
 
 /// Reads a recipe told in one paragraph. See the file header.
 nonisolated enum RecipeToldParagraph {
-    /// Fewest sentences that take a measured food.
-    static let fewestTaking = 2
     /// Most words from a sentence's verb to its amount ("pon a hervir 1 litro").
     private static let mostLeadWords = 3
-    /// Most foods one sentence takes: more are a list.
-    private static let mostFoods = 2
     /// A dish's name, the mark behind it, and the sentence that follows.
     static let named = #"^([^.!?:]{3,80}?)(?::\s+|\s+[-–—]\s+|[.!]\s+|\s*[\p{Extended_Pictographic}][\p{Extended_Pictographic}\x{FE0F}\x{200D}]*\s+)(\p{L}.+)$"#
     /// Spanish words that end a food inside a sentence, as English ones do (`RecipeNarrative.stopWords`).
     static let foodEnds = #"\s+(?:y|con|en|hasta|durante|por|para|al|a\s+fuego)\s+"#
-
-    /// `text` as its name, its foods and its sentences, under headings; nil for any other text.
-    static func lines(of text: String, languages: InputLanguages) -> [String]? {
-        let plain = RecipeLineText.line(text)
-        guard plain.count <= RecipeMethodSteps.maxCharacters, let found = RecipeLineText.groups(named, in: plain), let name = found[1]?.trimmingCharacters(in: .whitespaces), let told = found[2],
-              RecipeNameLine.isTitle(name), !RecipeWebImporter.startsWithAmount(name), opensVerb(told), RecipeSectionHeadings.reading(of: name) == nil else { return nil }
-        let sentences = RecipeMethodSteps.sentences(told)
-        guard sentences.count > fewestTaking, !sentences.contains(where: { RecipeWebImporter.startsWithAmount($0) || RecipeSectionHeadings.reading(of: $0) != nil || PastedRecipeReader.numberedStep($0) != nil }) else { return nil }
-        let units = RecipePostCaption.unitWords(languages: languages)
-        var foods: [String] = []
-        var taking = 0
-        for sentence in sentences.prefix(RecipeWebImporter.maxImportedSteps) {
-            let own = Self.foods(of: sentence, languages: languages)
-            guard own.count <= mostFoods else { return nil }
-            if takes(sentence, units: units), !own.isEmpty { taking += 1 }
-            foods += own
-        }
-        guard taking >= fewestTaking else { return nil }
-        return [name, RecipePartsReader.ingredientsHeadingLine] + foods + [RecipePartsReader.stepsHeadingLine] + sentences
-    }
 
     /// Whether a sentence opens on a verb that tells the cook to do something.
     private static func opensVerb(_ sentence: String) -> Bool {

@@ -25,10 +25,12 @@ nonisolated extension RecipePostCaption {
     /// The result is for the recipe readers, not for display: bullets are dropped and a heading with no
     /// colon gains one.
     public static func lines(fromRunOn caption: String, languages: InputLanguages = .current) -> String {
-        let text = withoutTrailingTags(RecipeLineForms.read(text: RecipeLineText.withoutLongGaps(RecipeLineForms.fields(text: RecipeLineText.plain(String(caption.prefix(maxCaptionCharacters).unicodeScalars.prefix(maxCaptionScalars)))))))
+        let spaced = withoutTrailingTags(RecipeLineForms.read(text: RecipeLineText.withoutLongGaps(RecipeLineForms.fields(text: RecipeLineText.plain(String(caption.prefix(maxCaptionCharacters).unicodeScalars.prefix(maxCaptionScalars)))))))
+        let text = RecipeWrappedLines.joined(spaced.split(omittingEmptySubsequences: false, whereSeparator: \.isNewline).map(String.init)).joined(separator: "\n")
+        if let told = RecipeToldText.lines(of: text, languages: languages) { return told.joined(separator: "\n") }
         let isOneLine = !text.trimmingCharacters(in: .whitespacesAndNewlines).contains(where: \.isNewline)
         guard isOneLine || isRunOn(text) else { return linedCaption(text, languages: languages) }
-        return RunOnCaption(text, languages: languages).lines().joined(separator: "\n")
+        return RunOnCaption(RecipeToldText.methodApart(text), languages: languages).lines().joined(separator: "\n")
     }
 
     /// Longest line asked whether it heads the list or the method.

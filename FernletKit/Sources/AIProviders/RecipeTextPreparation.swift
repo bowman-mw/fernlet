@@ -55,10 +55,13 @@ nonisolated enum RecipeTextPreparation {
     }
 
     /// ``lines(of:languages:)`` for lines already cut.
-    static func lines(of written: [String], languages: InputLanguages) -> [String] {
-        // A whole recipe told in one paragraph is its foods and its sentences.
+    /// - Parameter isWhole: false for a block of a text already prepared: a few short lines of it say nothing of a column.
+    static func lines(of printed: [String], languages: InputLanguages, isWhole: Bool = true) -> [String] {
+        // A printed column's lines are whole before anything is asked of one.
+        let written = isWhole ? RecipeWrappedLines.joined(Array(printed.prefix(maxLines))) : printed
+        // A recipe told in sentences is its foods and its sentences.
         let filled = written.prefix(maxLines).filter { $0.contains { !$0.isWhitespace } }
-        let raw = filled.count == 1 ? RecipeToldParagraph.lines(of: RecipePostCaption.withoutTrailingTags(filled[0]), languages: languages) ?? written : written
+        let raw = RecipeToldText.lines(of: RecipePostCaption.withoutTrailingTags(written.joined(separator: "\n")), languages: languages) ?? (written.count == 1 ? [RecipeToldText.methodApart(written[0])] : written)
         let plain = RecipePageEnds.withoutAisles(RecipeSiteLines.removed(from: raw.prefix(maxLines).flatMap { RecipeLineForms.fields($0) }.map { RecipeCardLines.saidOnce(RecipeLineForms.read(RecipeLineText.line($0))) }))
         let raws = RecipeCardLines.vesselsCounted(RecipeCardLines.methodTagsNoted(RecipeTimesCard.joined(plain))).flatMap { headingApart($0) }
         let first = raws.firstIndex { !$0.isEmpty }

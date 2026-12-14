@@ -86,7 +86,6 @@ nonisolated struct RunOnCaption {
 
     /// The caption's lines.
     func lines() -> [String] {
-        if !text.contains(where: \.isNewline), let told = RecipeToldParagraph.lines(of: text, languages: languages) { return told }
         // A star that is the list's bullet goes first: "* Salt *" is no decorated name.
         var broken = text.components(separatedBy: " * ").count - 1 >= Self.fewestBullets
             ? RecipeLineText.replacing(#"\s\*\s+(?=\S)"#, in: text, with: "\n", caseless: false) : text

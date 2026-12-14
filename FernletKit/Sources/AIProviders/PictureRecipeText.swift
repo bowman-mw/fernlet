@@ -296,7 +296,7 @@ public nonisolated enum PictureRecipeText {
             let isLarge = mainHeight > 0 && row.height >= titleHeightRatio * mainHeight
             if var current = paragraphs.last,
                continues(current, with: row, isLarge: isLarge, edge: edge) {
-                current.text += (current.text.hasSuffix("-") ? "" : " ") + row.text
+                current.text = RecipeWrappedLines.together(current.text, row.text)
                 current.last = row
                 paragraphs[paragraphs.count - 1] = current
                 continue
@@ -325,7 +325,11 @@ public nonisolated enum PictureRecipeText {
     static func continues(
         _ paragraph: Paragraph, with row: RecognizedTextLine, isLarge: Bool, edge: TextBlockEdge
     ) -> Bool {
-        guard !startsNewItem(row.text), !row.text.hasSuffix(":"), !paragraph.text.hasSuffix(":"),
+        let isWrapped = edge.wrapped(paragraph.last, before: row.text)
+        // An amount opens a line of its own, unless the line above is full and has not ended ("roast for" / "20 minutes").
+        let goesOn = isWrapped && RecipeWrappedLines.joined(
+            paragraph.text, row.text, isFull: (loose: true, strict: true), isMethod: false) != nil
+        guard goesOn || !startsNewItem(row.text), !row.text.hasSuffix(":"), !paragraph.text.hasSuffix(":"),
               paragraph.text.count + row.text.count < maxJoinedCharacters else { return false }
         guard paragraph.isLargeTitle == isLarge else { return false }
         if paragraph.isLeadingTitle && !paragraph.isLargeTitle { return false }
@@ -334,8 +338,8 @@ public nonisolated enum PictureRecipeText {
         guard gap <= maxLineGapRatio * lineHeight, row.minY > paragraph.last.minY else { return false }
 
         let startsLowercase = row.text.first.map { $0.isLowercase || !$0.isLetter } ?? false
-        if edge.wrapped(paragraph.last, before: row.text) {
-            return paragraph.opensWithAmount ? startsLowercase : true
+        if isWrapped {
+            return goesOn || (paragraph.opensWithAmount ? startsLowercase : true)
         }
         guard !paragraph.opensWithAmount, startsLowercase, !endsSentence(paragraph.text) else { return false }
         // A large title at the top of the picture runs on however short it is; anything else must be
