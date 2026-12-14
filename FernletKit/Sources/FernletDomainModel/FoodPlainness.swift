@@ -657,6 +657,16 @@ public nonisolated enum FoodPlainness {
         return reading.level(of: foodItem, nameTokens: tokens, normalizedName: name) >= food
     }
 
+    /// Whether a list led by `foodItem` has reached the typed food `itemName`: it is the food or a variety
+    /// of it (``isTheFood(_:for:)``), and a generic layer's row (`.supplementalReference`) only when it is
+    /// the plain food (``isPlainAnswer(_:for:)``). The layers fill in where the base has no answer, so a
+    /// layer's variety — "Tacos, barbacoa" for "tacos" — leads only for want of a better row
+    /// (``rank(level:dataType:layersAnswer:)`` says the same of the order).
+    public static func reachesTheFood(_ foodItem: FoodItem, for itemName: String) -> Bool {
+        foodItem.dataType == .supplementalReference
+            ? isPlainAnswer(foodItem, for: itemName) : isTheFood(foodItem, for: itemName)
+    }
+
     /// Whether `name` says every word of the typed food `item` whole, a closed compound counting as
     /// its word (`compoundSpellings`: a "Cheeseburger" says "burger"). What ``OnePickPerItem`` asks
     /// to tell two versions of one typed food from two different foods. Stop words in `item` ("a big
