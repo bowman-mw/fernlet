@@ -50,6 +50,12 @@ protocol HouseholdCatchUpRadioing: AnyObject {
     func start()
     /// Stops at once. Only the seams call it.
     func stop()
+    /// The iPhones of others that a catch-up was finished with and that are still near (step 3b: who is here).
+    var iPhonesHere: Set<Data> { get }
+    /// How many catch-ups in a row failed with each device of somebody else's that is near (step 3b).
+    var failedTalks: [Data: Int] { get }
+    /// Called when ``failedTalks`` changed.
+    var onTroubleChanged: (() -> Void)? { get set }
     /// Reads again whom to look for.
     func refresh()
     /// The person did something here that the others should hear of.
@@ -59,6 +65,18 @@ protocol HouseholdCatchUpRadioing: AnyObject {
 }
 
 extension HouseholdCatchUpRadio: HouseholdCatchUpRadioing {}
+
+extension HouseholdCatchUpRadioing {
+    /// Nobody, of a radio that doesn't say (a test's).
+    var iPhonesHere: Set<Data> { [] }
+    /// None, of a radio that doesn't say.
+    var failedTalks: [Data: Int] { [:] }
+    /// Nobody is told, by a radio that doesn't say.
+    var onTroubleChanged: (() -> Void)? {
+        get { nil }
+        set { _ = newValue }
+    }
+}
 
 /// One open household's catching up in person: its radio, its desk, and whether there is anybody to look for.
 @MainActor
@@ -78,6 +96,8 @@ final class HouseholdCatchUp {
     var onChanged: (() -> Void)?
     /// Called when a catch-up brought news of who is in: the household refreshes, so that what follows from it is done.
     var onRosterLearned: (() -> Void)?
+    /// Called after each tending: what a catch-up brought is there, held to who is in and who is blocked. The table reads again.
+    var onTended: (() -> Void)?
 
     private let session: HouseholdSession
     private let gate: HouseholdRunGate
@@ -96,16 +116,17 @@ final class HouseholdCatchUp {
 
     /// Puts the parts together over the board `store` keeps. It starts nothing and asks nothing of the keychain.
     ///
+    /// `isPhone` is whether this device is an iPhone, which the desk tells the devices it finishes a catch-up with.
     /// - Throws: The store's own error, when it cannot be read now (the phone is locked).
     init(session: HouseholdSession, store: HouseholdLocalStore, seat: HouseholdSeat, gate: HouseholdRunGate,
-         radio: RadioMaker) throws {
+         isPhone: Bool = false, radio: RadioMaker) throws {
         let board = try HouseholdTodayBoard.stored(in: store, household: seat.household, me: seat.person,
                                                    device: seat.device.signing)
         self.session = session
         self.seat = seat
         self.gate = gate
         switchIsOn = board.isOn
-        desk = HouseholdTodayDesk(board: board, session: session, store: store, mayRun: { gate.mayRun })
+        desk = HouseholdTodayDesk(board: board, session: session, store: store, isPhone: isPhone, mayRun: { gate.mayRun })
         self.radio = radio(seat, desk)
         self.radio.onLearned = { [weak self] in self?.catchUpTaught() }
     }
@@ -142,6 +163,7 @@ final class HouseholdCatchUp {
     /// What was asked for while the desk was tended is answered by one tending more.
     private func tendingEnded() {
         tending = nil
+        onTended?()
         if isOwed { tend() }
     }
 
@@ -215,6 +237,8 @@ final class HouseholdCatchUp {
         isOwed = false
         onChanged = nil
         onRosterLearned = nil
+        onTended = nil
+        radio.onTroubleChanged = nil
         radio.onCaughtUp = nil
         radio.onLearned = nil
         tending?.cancel()

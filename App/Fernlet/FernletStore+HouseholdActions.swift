@@ -27,6 +27,7 @@ extension FernletStore {
         household.foodActions = makeHouseholdFoodActions()
         household.groceryActions = makeHouseholdGroceryActions()
         household.gymActions = makeHouseholdGymActions()
+        household.tableActions = makeHouseholdTableActions()
         wireHouseholdFoods()
     }
 
@@ -153,6 +154,8 @@ extension FernletStore {
         do {
             // Under another Apple Account the core refuses a leaving that would end the person's other device too
             // (review fix 6); the carrier is what knows of the account, so it is asked now.
+            // What was said of dishes is written before the household goes.
+            await runtime.table?.settled()
             let anotherAccount = await runtime.health().waiting == .anotherAccount
             try await runtime.refresher.leave(carrierSaysAnotherAccount: anotherAccount)
             // Out on every device: from now on a scan finds the person's own foods alone.

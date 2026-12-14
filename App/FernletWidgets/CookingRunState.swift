@@ -91,6 +91,24 @@ struct CookingRunState: Codable, Hashable {
     /// hours → abandoned), instead of keying off the day — exactly like GuidedWorkoutRunState.
     var updatedAt: Date
 
+    // MARK: The household's shared table (household step 3b)
+
+    /// The id this cook's meal is logged under, by which its dish goes on the household's shared table; only in a run that
+    /// began where there is a table. Nil, and then absent from the file, for every other: such a run is never put on one, and
+    /// its file is what it always was. The three keys here are optional, so a file without them decodes unchanged.
+    var dishMealID: UUID?
+    /// How many servings are cooked, where the recipe could be scaled. Only beside ``dishMealID``.
+    var cookedServings: Int?
+    /// When the cook finished, from whichever place finished it. Only beside ``dishMealID``.
+    var finishedAt: Date?
+
+    /// Lets go of the three: this cook goes on no table, and its file says nothing of one.
+    mutating func letGoOfDish() {
+        dishMealID = nil
+        cookedServings = nil
+        finishedAt = nil
+    }
+
     /// A run untouched for longer than this is treated as abandoned and retired on the next reconcile.
     /// Generous: a real session is touched far more often; only a genuinely left-behind run reaches it.
     static let abandonedAfter: TimeInterval = 6 * 60 * 60
@@ -113,7 +131,10 @@ struct CookingRunState: Codable, Hashable {
         timerStartedAt: Date? = nil,
         timerEndsAt: Date? = nil,
         finished: Bool = false,
-        updatedAt: Date = Date()
+        updatedAt: Date = Date(),
+        dishMealID: UUID? = nil,
+        cookedServings: Int? = nil,
+        finishedAt: Date? = nil
     ) {
         self.recipeID = recipeID
         self.recipeName = recipeName
@@ -125,6 +146,9 @@ struct CookingRunState: Codable, Hashable {
         self.timerEndsAt = timerEndsAt
         self.finished = finished
         self.updatedAt = updatedAt
+        self.dishMealID = dishMealID
+        self.cookedServings = cookedServings
+        self.finishedAt = finishedAt
     }
 
     // MARK: Derived (the task's named "step count" / "current step text" scalars)
@@ -169,13 +193,15 @@ struct CookingRunState: Codable, Hashable {
     // MARK: Transitions (pure — mirror the in-app walker + the GuidedWorkoutRunState idiom)
 
     /// Advance to the next step, or finish when already on the last step. Always clears the timer — a
-    /// per-step timer never carries across a step boundary.
-    mutating func advance() {
+    /// per-step timer never carries across a step boundary. `now` is noted as the finish of a cook whose dish
+    /// may go on the household's table, and of no other.
+    mutating func advance(now: Date = Date()) {
         clearTimer()
         if stepIndex < steps.count - 1 {
             stepIndex += 1
         } else {
             finished = true
+            if dishMealID != nil { finishedAt = now }
         }
     }
 

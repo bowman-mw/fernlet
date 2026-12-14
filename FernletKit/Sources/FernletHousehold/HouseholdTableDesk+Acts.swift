@@ -108,6 +108,9 @@ extension HouseholdTableDesk {
     /// so they aren't asked again. Any meal may be named: one that came from no dish is nothing here.
     public func mealUndone(_ id: UUID) { say(.undone(id)) }
 
+    /// Notes another amount of a meal that is in this person's days, whichever device added it. One from no dish is nothing here.
+    public func mealAdjusted(_ meal: HouseholdTableMeal) { say(.adjusted(meal)) }
+
     /// Notes that this person did have a dish twice: it isn't asked again, on any device.
     public func keepBoth(_ key: HouseholdDishKey) { say(.both(key)) }
 }

@@ -959,13 +959,15 @@ public final class DiaryStore {
     }
 
     /// Logs `amount` of a saved recipe (one serving when nil) as a meal (built by
-    /// `SavedRecipeService.makeMeal`) on `date` (today when nil) and returns it.
+    /// `SavedRecipeService.makeMeal`) on `date` (today when nil) and returns it. `id` is the meal's: a new one, but for a
+    /// dish whose place on the household's table was settled before it was logged.
     @discardableResult public func logSavedRecipe(
-        _ recipe: RecipeDefinition, mealType: MealType? = nil, date: String? = nil, amount: LoggedAmount? = nil
+        _ recipe: RecipeDefinition, mealType: MealType? = nil, date: String? = nil, amount: LoggedAmount? = nil, id: UUID = UUID()
     ) -> Meal {
         let targetDate = date ?? todayKey
         assert(!targetDate.isEmpty, "saved recipe meal date required")
         var meal = SavedRecipeService.makeMeal(from: recipe, mealType: mealType, servings: amount?.servings ?? 1)
+        meal.id = id
         if let amount { meal.loggedAmount = amount }
         appendMeal(meal, date: targetDate)
         return meal

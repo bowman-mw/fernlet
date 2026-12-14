@@ -70,6 +70,8 @@ final class HouseholdState {
     /// Whose each device is, by signing key, every device that was ever in, as the last rebuild read the
     /// roster: who "Lives here" in the hangout's lists.
     @ObservationIgnored private(set) var deviceOwners: [Data: HouseholdMemberID] = [:]
+    /// The names of everyone the rows name, those who left among them: the same rebuild's. For whose a dish is (step 3b).
+    @ObservationIgnored private(set) var memberNames: [HouseholdMemberID: String] = [:]
     /// What the screens can do. The store sets it once (`FernletStore+HouseholdActions.swift`).
     @ObservationIgnored var actions = HouseholdActions.inert
     /// What the recipe screens can do with the household (step 2d). The store sets it once.
@@ -129,7 +131,7 @@ final class HouseholdState {
         let previousNames = shownNames
         buildTask = Task { [weak self] in
             let replica = await runtime.session.replica
-            let owners = Self.owners(in: replica)
+            let owners = Self.owners(in: replica), names = HouseholdRowReading.memberNames(in: replica)
             let health = await runtime.health()
             let inputs = HouseholdSnapshotInputs(replica: replica, health: health, local: local, marks: marks,
                                                  previousNames: previousNames, now: Date())
@@ -137,6 +139,7 @@ final class HouseholdState {
             guard !Task.isCancelled, let self else { return }
             self.carrierSaysAnotherAccount = health.waiting == .anotherAccount
             self.deviceOwners = owners
+            self.memberNames = names
             self.show(built, now: inputs.now)
             onBuilt(health)
         }
@@ -358,6 +361,7 @@ final class HouseholdState {
         nameIsReported = false
         caughtUp = HouseholdCaughtUp()
         deviceOwners = [:]
+        memberNames = [:]
         incomingAsk = nil
         askRound = nil
         refusal = nil

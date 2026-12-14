@@ -145,6 +145,15 @@ nonisolated struct HouseholdDishAnswer: Equatable, Sendable {
         return true
     }
 
+    /// Notes another amount of a meal that is held. Returns whether that changed anything.
+    mutating func adjust(_ meal: HouseholdTableMeal) -> Bool {
+        var held = mealsHeld
+        guard let index = held.firstIndex(where: { Self.meal($0)?.id == meal.id }), held[index] != Self.json(meal) else { return false }
+        held[index] = Self.json(meal)
+        raw[Key.meals.rawValue] = .array(held)
+        return true
+    }
+
     /// The person did have it twice.
     mutating func keepBoth() { raw[Key.both.rawValue] = .bool(true) }
 
@@ -261,6 +270,8 @@ nonisolated enum HouseholdDishWord: Sendable {
     case had(HouseholdDishKey, HouseholdTableMeal, wasAsked: Bool)
     /// This meal is in their days no more.
     case undone(UUID)
+    /// This meal has another amount now.
+    case adjusted(HouseholdTableMeal)
     /// They did have this one twice.
     case both(HouseholdDishKey)
 }
@@ -285,6 +296,11 @@ extension HouseholdDishAnswers {
             changed = byDish.values.flatMap(\.values).compactMap { held in
                 var held = held
                 return held.drop(meal) ? held : nil
+            }
+        case .adjusted(let meal):
+            changed = byDish.values.flatMap(\.values).compactMap { held in
+                var held = held
+                return held.adjust(meal) ? held : nil
             }
         case .both(let dish):
             let answers = byDish[dish] ?? [:]

@@ -40,12 +40,17 @@ extension FernletStore {
     func applyHouseholdGate(force: Bool = false) {
         let inputs = householdGateInputs
         guard force || household.appliedGate != inputs else { return }
-        if inputs.decoy { household.forget() }
+        if inputs.decoy {
+            household.forget()
+            decoyFindsHouseholdCook()
+        }
         household.appliedGate = inputs
         publishHouseholdFoods()
         refreshHouseholdRecipeBoard()
         householdGymWasRead()
         householdAccountSwitch.set(inputs.accountSwitchIsOn(anotherAccount: household.carrierSaysAnotherAccount))
+        // The gate says whether there is a table.
+        defer { refreshHouseholdTableBoard() }
         guard let runtime = householdRuntime else { return }
         if let reason = inputs.stopReason {
             runtime.refresher.stop(reason)
@@ -68,6 +73,8 @@ extension FernletStore {
         #if DEBUG
         if stageHouseholdTestScene() { return }
         #endif
+        householdTableKeeping.isInFront = true
+        householdTableKeeping.lookedAt = []
         guard !duressSessionActive else { return }
         if householdRuntime == nil { openHouseholdIfPresent() }
         applyHouseholdGate()
@@ -84,6 +91,7 @@ extension FernletStore {
         // A store that could not be read when the household opened may be read now.
         openHouseholdCatchUp(for: runtime)
         householdCatchUp?.tend()
+        refreshHouseholdTableBoard()
         // Read, put, send: what was done here goes up only after a refresh of this opening.
         runtime.desksCameToFront()
         runtime.setSync(isOn: StoragePreferencesStore.currentPreferences().iCloudSyncEnabled)
@@ -104,6 +112,9 @@ extension FernletStore {
 
     /// Fernlet left the front: what may still go is sent, then the household stops until it is back.
     func householdLeftFront() {
+        householdTableKeeping.isInFront = false
+        // Asked afresh when Fernlet is back: who is here, and what the other devices know, may be something else by then.
+        refreshHouseholdTableBoard()
         householdCatchUp?.leftFront()
         householdRuntime?.leftFront()
     }
@@ -207,6 +218,7 @@ extension FernletStore {
             // The names, the wait and the household's own name come from the model.
             self.refreshHouseholdRecipeBoard()
             self.refreshHouseholdGymBoard()
+            self.refreshHouseholdTableBoard()
             self.householdAccountSwitch.set(self.householdGateInputs.accountSwitchIsOn(anotherAccount: anotherAccount))
             self.householdCatchUp?.heard(anotherAccount: anotherAccount)
         }

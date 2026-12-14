@@ -301,7 +301,10 @@ struct FoodView: View {
                 alreadyLoggedAt: store.mealAlreadyLogged(sinceCooking: finished)?.loggedAt,
                 tableLine: store.household.tableCookLine(recipe: finished.recipeID),
                 onResume: { resumeCookingRun() },
-                onDiscard: { store.endCookingRun() }
+                onDiscard: {
+                    store.householdCookNotLogged(of: finished.recipeID, showsStrip: false)
+                    store.endCookingRun()
+                }
             )
         }
     }
@@ -498,7 +501,7 @@ struct FoodView: View {
                 if isSaved { store.addForkedSavedRecipe(fork) } else { store.addForkedRecipe(fork) }
             },
             onLog: { current, mealType, amount in
-                logRecipe(current, mealType: mealType, isSaved: isSaved, amount: amount)
+                logRecipe(current, mealType: mealType, isSaved: isSaved, amount: amount, isOnItsPage: true)
             },
             onShare: { current in recipeShareDraft = store.recipeShareDraft(for: current) },
             onCookLog: { current, mealType, day, amount in
@@ -525,12 +528,11 @@ struct FoodView: View {
     /// reports the committed meal to the host's toast path (`onMealsLogged`, FLOW-15). A nil
     /// `mealType` (a slotless legacy plan entry) falls back to the store's by-time "Auto" rule; a nil
     /// `amount` is one serving.
-    private func logRecipe(_ recipe: RecipeDefinition, mealType: MealType?, isSaved: Bool, amount: LoggedAmount? = nil) {
-        if isSaved {
-            onMealsLogged([store.logSavedRecipe(recipe, mealType: mealType, amount: amount)])
-            return
-        }
-        guard let meal = store.logRecipe(recipe, mealType: mealType, amount: amount) else { return }
+    private func logRecipe(_ recipe: RecipeDefinition, mealType: MealType?, isSaved: Bool, amount: LoggedAmount? = nil, isOnItsPage: Bool = false) {
+        let logged = isSaved ? store.logSavedRecipe(recipe, mealType: mealType, amount: amount) : store.logRecipe(recipe, mealType: mealType, amount: amount)
+        guard let meal = logged else { return }
+        // From the recipe's page the strip offers the household's shared table (step 3b).
+        if isOnItsPage { store.mayGoOnHouseholdTable(meal, of: recipe) }
         onMealsLogged([meal])
     }
 
@@ -1123,7 +1125,9 @@ private struct RecipeImportSheet: View {
             onEdit: { editingSavedRecipe = recipe },
             onSaveFork: { store.addForkedSavedRecipe($0) },
             onLog: { current, mealType, amount in
-                onMealsLogged([store.logSavedRecipe(current, mealType: mealType, amount: amount)])
+                let meal = store.logSavedRecipe(current, mealType: mealType, amount: amount)
+                store.mayGoOnHouseholdTable(meal, of: current)
+                onMealsLogged([meal])
             },
             onShare: { current in recipeShareDraft = store.recipeShareDraft(for: current) },
             onCookLog: { current, mealType, day, amount in
@@ -8590,7 +8594,7 @@ struct RecipeBookSheet: View {
                 if isSaved { store.addForkedSavedRecipe(fork) } else { store.addForkedRecipe(fork) }
             },
             onLog: { current, mealType, amount in
-                logRecipe(current, mealType: mealType, isSaved: isSaved, amount: amount)
+                logRecipe(current, mealType: mealType, isSaved: isSaved, amount: amount, isOnItsPage: true)
                 dismissIfPresented()
             },
             onShare: { current in recipeShareDraft = store.recipeShareDraft(for: current) },
@@ -8620,12 +8624,11 @@ struct RecipeBookSheet: View {
     /// reports the committed meal to the host's toast path (`onMealsLogged`, FLOW-15). A nil
     /// `mealType` (a slotless legacy plan entry) falls back to the store's by-time "Auto" rule.
     /// A nil `amount` is one serving.
-    private func logRecipe(_ recipe: RecipeDefinition, mealType: MealType?, isSaved: Bool, amount: LoggedAmount? = nil) {
-        if isSaved {
-            onMealsLogged([store.logSavedRecipe(recipe, mealType: mealType, amount: amount)])
-            return
-        }
-        guard let meal = store.logRecipe(recipe, mealType: mealType, amount: amount) else { return }
+    private func logRecipe(_ recipe: RecipeDefinition, mealType: MealType?, isSaved: Bool, amount: LoggedAmount? = nil, isOnItsPage: Bool = false) {
+        let logged = isSaved ? store.logSavedRecipe(recipe, mealType: mealType, amount: amount) : store.logRecipe(recipe, mealType: mealType, amount: amount)
+        guard let meal = logged else { return }
+        // From the recipe's page the strip offers the household's shared table (step 3b).
+        if isOnItsPage { store.mayGoOnHouseholdTable(meal, of: recipe) }
         onMealsLogged([meal])
     }
 

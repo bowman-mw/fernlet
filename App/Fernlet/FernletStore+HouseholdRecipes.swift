@@ -180,7 +180,7 @@ extension FernletStore {
     /// The licence lines of a meal logged from the household's recipes or products: their foods are not among the person's own.
     func householdDataAttribution(for meal: Meal) -> String? {
         guard let shelf = householdRecipes?.shelf else { return nil }
-        let foods = shelf.recipes.values.flatMap(\.content.foods)
+        let foods = shelf.recipes.values.flatMap(\.content.foods) + household.table.table.dishes.flatMap(\.content.foods)
         let shared = household.foods
         let lines = meal.attributionLines { id in foods.first { $0.id == id }?.source ?? shared.entry(id)?.food.source }
         return lines.isEmpty ? nil : lines.joined(separator: " · ")
