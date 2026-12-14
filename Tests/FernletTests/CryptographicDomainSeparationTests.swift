@@ -97,6 +97,7 @@ struct CryptographicDomainSeparationTests {
         Domain("KeyDerivation.heartDropPairV1", FernletCryptoPurpose.KeyDerivation.heartDropPairV1),
         Domain("KeyDerivation.presencePairV1", FernletCryptoPurpose.KeyDerivation.presencePairV1),
         Domain("KeyDerivation.householdRadioPairV1", FernletCryptoPurpose.KeyDerivation.householdRadioPairV1),
+        Domain("KeyDerivation.householdRadioLineV1", FernletCryptoPurpose.KeyDerivation.householdRadioLineV1),
         Domain("KeyDerivation.meshGroupKeyWrapV1", FernletCryptoPurpose.KeyDerivation.meshGroupKeyWrapV1),
         Domain("KeyDerivation.meshProbeTLSExporterV1", FernletCryptoPurpose.KeyDerivation.meshProbeTLSExporterV1),
         Domain("KeyDerivation.meshTLSExporterV1", FernletCryptoPurpose.KeyDerivation.meshTLSExporterV1),
@@ -168,6 +169,7 @@ struct CryptographicDomainSeparationTests {
         Domain("AEAD.householdPhotoV1", FernletCryptoPurpose.AEAD.householdPhotoV1),
         Domain("AEAD.householdKeyWrapV1", FernletCryptoPurpose.AEAD.householdKeyWrapV1),
         Domain("AEAD.householdDrawerRowV1", FernletCryptoPurpose.AEAD.householdDrawerRowV1),
+        Domain("AEAD.householdRadioFrameV1", FernletCryptoPurpose.AEAD.householdRadioFrameV1),
         // Hash
         Domain("Hash.sealedPhotoContentV2", FernletCryptoPurpose.Hash.sealedPhotoContentV2),
         Domain("Hash.lockVerifierV2", FernletCryptoPurpose.Hash.lockVerifierV2),

@@ -79,16 +79,17 @@ public nonisolated struct CryptographicPurpose: Hashable, Sendable {
 /// existing signature verifies. A new spelling therefore needs an explicit versioned write format
 /// and a legacy read path at its consumer.
 ///
-/// **41 entries are twins.** ProximityKit's 38 protocol labels here — the identity envelope,
+/// **42 entries are twins.** ProximityKit's 38 protocol labels here — the identity envelope,
 /// admission, membership, quorum, key-agreement, channel-introduction, routed and verify-QR
 /// signatures with the verify-only legacy pair, the transport, group-key, routed key-wrap and
 /// TLS-exporter derivations, the two mesh column seals, the five transport and mesh AEAD labels
 /// and the six mesh hashes — and the heart dead-drop's, presence's and (since household step 3a) the household
-/// radio's pair-secret salts (`KeyDerivation.heartDropPairV1`, `.presencePairV1`, `.householdRadioPairV1`)
+/// radio's two pair-secret salts (`KeyDerivation.heartDropPairV1`, `.presencePairV1`, `.householdRadioPairV1`,
+/// `.householdRadioLineV1`)
 /// are not read from here. Every ProximityKit
 /// reader takes its label from the namespace its host hands down, and Fernlet's,
 /// `ProximityNamespace.fernlet` in FernletConnections, spells each of the 38 identically (beside the
-/// epoch-id domain, which this registry never held) and declares the three salts as the feature
+/// epoch-id domain, which this registry never held) and declares the four salts as the feature
 /// purposes ProximityKit's pair-secret door derives under (`FernletFeaturePurposes`, which
 /// FernletSocial passes). They stay as twins until they retire (plan step C1):
 /// `ProximityNamespaceGoldenTests` pins each to its `.fernlet` field (the same spelling and bytes,
@@ -477,6 +478,12 @@ public nonisolated enum FernletCryptoPurpose {
         /// `FernletFeaturePurposes.householdRadioPairV1`. Changing it, and phones of two builds no longer
         /// find each other.
         public static let householdRadioPairV1 = CryptographicPurpose("fernlet.household.radio.pair.v1")
+        /// **Registered 2026-12-13 (household step 3a).** The HKDF-SHA256 salt of the key every frame between two
+        /// devices of a household is sealed under (``FernletCryptoPurpose/AEAD/householdRadioFrameV1``): X25519 between
+        /// their two agreement keys, as for ``householdRadioPairV1``, under a label of its own, so that what seals is
+        /// never what the codes on the air are made with. ProximityKit derives under its twin,
+        /// `FernletFeaturePurposes.householdRadioLineV1`.
+        public static let householdRadioLineV1 = CryptographicPurpose("fernlet.household.radio.line.v1")
     }
 
     /// Domains embedded in HMAC messages.
@@ -641,6 +648,12 @@ public nonisolated enum FernletCryptoPurpose {
         /// drawer row, with the household, the person, the zone it is written to and the record's name, so a
         /// drawer row put on a shelf opens as nothing, and the other way round.
         public static let householdDrawerRowV1 = CryptographicPurpose("fernlet.household.drawer-row.aead.v1")
+        /// **Registered 2026-12-13 (household step 3a).** Authenticated data for one frame between two devices of a
+        /// household (`HouseholdCatchUpSealedChannel`), with the household, the signing key of the device that sends it and
+        /// that of the one it is for. ProximityKit's envelopes carry both public keys and a payload's token in the
+        /// clear; inside this seal nobody who passes frames on between two phones reads them, and a frame opens only
+        /// as that device's to this one, never sent back or moved to another pair.
+        public static let householdRadioFrameV1 = CryptographicPurpose("fernlet.household.radio.frame.v1")
         public static let mealPhotoV2 = CryptographicPurpose("fernlet.private-media.meal-photo.aead.v2")
         public static let recipePhotoV2 = CryptographicPurpose("fernlet.private-media.recipe-photo.aead.v2")
         public static let progressPhotoV2 = CryptographicPurpose("fernlet.private-media.progress-photo.aead.v2")
@@ -784,9 +797,8 @@ public nonisolated enum FernletCryptoPurpose {
         public static let householdRecipeV1 = CryptographicPurpose("fernlet.household.recipe.hash.v1")
         /// **Registered 2026-12-13 (household step 3a).** How two phones that meet say which today rows they
         /// hold without sending them. Under inner tag `0x01` the name of the place a row takes, 16 bytes of the
-        /// digest of the household, the kind, whose thing it is, which one, and (but for a dish's state, which is
-        /// one place for everybody) who wrote it. Under inner tag `0x02` the mark of one very row, 4 bytes of the
-        /// digest of its signed bytes, which tells two rows of one rank and stamp apart.
+        /// digest of the household, the kind, whose thing it is, which one, and who wrote it. Under inner tag `0x02`
+        /// the mark of one very row, 8 bytes of the digest of its signed bytes, which tells two rows of one rank and stamp apart.
         public static let householdTodayKeyV1 = CryptographicPurpose("fernlet.household.today-key.hash.v1")
     }
 }

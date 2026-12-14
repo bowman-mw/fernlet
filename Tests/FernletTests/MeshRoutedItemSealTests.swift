@@ -604,7 +604,9 @@ struct MeshRoutedItemSealGoldenTests {
         // 2026-12-13 household step 3a, the radio: 127 → 129. The codes a household's phones find each other by
         // registered their secret's salt and their label (`KeyDerivation.householdRadioPairV1`,
         // `HMAC.householdRadioTagV1`), neither of which an item seal touches.
-        #expect(CryptographicDomainSeparationTests.allDomains.count == 129)
+        // The same day, its review: 129 → 131. Every frame of that radio is sealed once more (`KeyDerivation.householdRadioLineV1`,
+        // `AEAD.householdRadioFrameV1`), and no item seal is.
+        #expect(CryptographicDomainSeparationTests.allDomains.count == 131)
         let rows = CryptographicDomainSeparationTests.allDomains.filter {
             $0.purpose.rawValue == FernletCryptoPurpose.AEAD.meshRoutedItemV1.rawValue
         }

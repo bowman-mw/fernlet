@@ -39,8 +39,10 @@ struct HouseholdCatchUpTrustTests {
         #expect(await comesTrue { await desks[1].begun.count == 1 })
     }
 
-    /// Whether a frame is an introduction sealed for somebody, and so says nothing to anybody else.
-    private func isSealedIntroduction(_ frame: Data) -> Bool {
+    /// Whether a frame is an introduction sealed for `receiver` inside the line's seal, and so says nothing to anybody else.
+    private func isSealedIntroduction(_ sealed: Data, from sender: CatchUpPhone, to receiver: CatchUpPhone, in home: CatchUpHome) -> Bool {
+        guard (try? JSONSerialization.jsonObject(with: sealed)) == nil,
+              let frame = (try? receiver.line(to: sender, in: home.household))?.open(sealed) else { return false }
         guard let object = try? JSONSerialization.jsonObject(with: frame) as? [String: Any] else { return false }
         return object.count == 1 && (try? JSONDecoder().decode(SealedIntroductionEnvelope.self, from: frame)) != nil
     }
@@ -79,10 +81,11 @@ struct HouseholdCatchUpTrustTests {
         #expect(resolve(try code(of: b, epoch)) == nil)
     }
 
-    /// Somebody who repeats a heard code is connected to, and gets one thing: an introduction sealed for somebody
+    /// Somebody who dials with a heard code is connected to, and gets one thing: an introduction sealed for somebody
     /// else. They can't open it, nothing else comes, not for a heartbeat and not for their own name, and after 25
-    /// seconds the place is free again.
-    @Test func aRepeatedCodeLearnsNothing() async throws {
+    /// seconds the place is free again. (One who passes on what the real device answers is
+    /// `HouseholdCatchUpSealedChannelTests.whoeverPassesTheFramesOnReadsNothingThatLasts`.)
+    @Test func aDiallerWithARepeatedCodeLearnsNothing() async throws {
         let home = CatchUpHome()
         defer { home.forget() }
         let (a, b, desks) = try pair(home)
@@ -106,9 +109,8 @@ struct HouseholdCatchUpTrustTests {
         try await theirs.send(try JSONEncoder().encode(heartbeat), to: me, mode: .reliable)
         await letThingsHappen()
         let said = frames(of: a, in: home)
-        #expect(said.count == 1 && said.allSatisfy(isSealedIntroduction))
-        let sealed = try JSONDecoder().decode(SealedIntroductionEnvelope.self, from: try #require(said.first)).sealedIntroduction
-        #expect(throws: (any Error).self) { try stranger.identity.open(sealed, from: a.keys.agreement) }
+        #expect(said.count == 1 && said.allSatisfy { isSealedIntroduction($0, from: a, to: b, in: home) })
+        #expect(try stranger.line(to: a, in: home.household).open(try #require(said.first)) == nil)
         a.pass(25)
         // Its place is free; this phone may at most have dialled that record by itself meanwhile.
         #expect(a.radio?.connections.allSatisfy { $0.phase == .dialling } == true)
@@ -117,8 +119,31 @@ struct HouseholdCatchUpTrustTests {
         #expect(a.caughtUp.isEmpty && a.radio?.here == [])
     }
 
-    /// An introduction that opens here and names the right agreement key, but is signed by somebody else, ends the
-    /// connection at once. It is not answered, sealed or open, though its sender asks with a heartbeat behind it.
+    /// A stranger who repeats b's code holds a connection that names b. This phone's own dial to b is put off until that
+    /// ends, and it is no failure of b's: it is dialled then, not after the growing wait that follows one.
+    @Test func aStrangerInAPlaceDoesNotCountAgainstTheRealDevice() async throws {
+        let home = CatchUpHome()
+        defer { home.forget() }
+        let (a, b, _) = try pair(home)
+        a.radio?.start()
+        b.radio?.start()
+        #expect(await comesTrue { a.radio?.sightings.count == 1 && b.codes.count == 24 })
+        let claimed = try #require(b.radio?.tags?.own[a.keys.signing])
+        let theirs = CatchUpAirRadio(label: "stranger", air: home.air)
+        theirs.advertise(b.codes, as: "fn-stranger")
+        theirs.dial(try #require(theirs.handle(of: a.up?.advertisedName ?? "")), helloTag: claimed)
+        #expect(await comesTrue { a.radio?.connections.first?.phase == .verifying })
+        a.radio?.tick()
+        a.pass(20)
+        #expect(a.up?.dials.isEmpty == true && a.radio?.connections.count == 1)
+        a.pass(5)
+        #expect(a.up?.dials.count == 1, "as soon as the place is free")
+    }
+
+    /// An introduction sealed to this phone that names the right agreement key, but is signed by somebody else, is not
+    /// answered, sealed or open, though its sender asks with a heartbeat behind it: without the line's key it is dropped.
+    /// And with it, which takes a private key of one of the two, the trust policy ends the connection: the line's seal
+    /// says nothing of who signs.
     @Test func aForgedIntroductionIsRefused() async throws {
         let home = CatchUpHome()
         defer { home.forget() }
@@ -147,9 +172,20 @@ struct HouseholdCatchUpTrustTests {
             return try JSONEncoder().encode(envelope)
         }
         let sealed = try stranger.identity.seal(try forged(vocabulary.identityIntroduction.payloadType), to: a.keys.agreement)
-        try await theirs.send(try JSONEncoder().encode(SealedIntroductionEnvelope(sealedIntroduction: sealed)), to: me, mode: .reliable)
+        let introduction = try JSONEncoder().encode(SealedIntroductionEnvelope(sealedIntroduction: sealed))
+        try await theirs.send(introduction, to: me, mode: .reliable)
+        try await theirs.send(try stranger.line(to: a, in: home.household).seal(introduction), to: me, mode: .reliable)
+        try await theirs.send(try forged(vocabulary.heartbeat.payloadType), to: me, mode: .reliable)
+        await letThingsHappen()
+        #expect(a.radio?.connections.first?.phase == .verifying && frames(of: a, in: home).count == 1, "none of it was heard")
+        let line = try b.line(to: a, in: home.household)
+        try await theirs.send(try line.seal(introduction), to: me, mode: .reliable)
         // Already gone, or refused when it comes.
-        do { try await theirs.send(try forged(vocabulary.heartbeat.payloadType), to: me, mode: .reliable) } catch { #expect(error is PeerTransportError) }
+        do {
+            try await theirs.send(try line.seal(try forged(vocabulary.heartbeat.payloadType)), to: me, mode: .reliable)
+        } catch {
+            #expect(error is PeerTransportError)
+        }
         #expect(await comesTrue { a.radio?.connections.isEmpty == true })
         await letThingsHappen()
         #expect(frames(of: a, in: home).count == 1, "nothing was answered")
@@ -171,7 +207,8 @@ struct HouseholdCatchUpTrustTests {
 
     // MARK: - Every payload is checked again
 
-    /// On a verified connection: an envelope somebody else signed ends it, and its content goes nowhere.
+    /// On a verified connection: an envelope somebody else signed ends it, and its content goes nowhere. Where it does
+    /// not even come under the line's seal it is not heard at all.
     @Test func anotherKeyOnTheSameConnectionEndsIt() async throws {
         let home = CatchUpHome()
         defer { home.forget() }
@@ -185,7 +222,11 @@ struct HouseholdCatchUpTrustTests {
             payloadEncryption: .sealedTo(recipientKeyAgreementPublicKey: a.keys.agreement), payloadSummary: PayloadSummary(title: "Catch-up"),
             payload: try other.identity.seal(body, to: a.keys.agreement, format: .wire2))
         let peer = try #require(b.radio?.connections.first?.peer)
-        try await b.up?.send(try JSONEncoder().encode(envelope), to: peer, mode: .reliable)
+        let frame = try JSONEncoder().encode(envelope)
+        try await b.up?.send(frame, to: peer, mode: .reliable)
+        await letThingsHappen()
+        #expect(a.radio?.connections.first?.phase == .talking)
+        try await b.up?.send(try b.line(to: a, in: home.household).seal(frame), to: peer, mode: .reliable)
         #expect(await comesTrue { a.radio?.connections.isEmpty == true && a.radio?.talks.isEmpty == true })
         #expect(await desks[0].received == [Data([1])], "only what the other phone's desk began with")
         #expect(await desks[0].cuts == [b.keys.signing])
@@ -231,7 +272,7 @@ struct HouseholdCatchUpTrustTests {
         #expect(await comesTrue { a.radio?.connections.isEmpty == true && a.radio?.isOnAir == false })
         await letThingsHappen()
         #expect(await desks[0].begun.isEmpty)
-        #expect(frames(of: a, in: home).allSatisfy(isSealedIntroduction))
+        #expect(frames(of: a, in: home).allSatisfy { isSealedIntroduction($0, from: a, to: b, in: home) })
     }
 
     /// Blocked or no longer looked for while the two talk: the connection ends, and what the desk still answers is
@@ -253,6 +294,31 @@ struct HouseholdCatchUpTrustTests {
         #expect(home.air.frames.count == said)
         #expect(await desks[0].cuts == [b.keys.signing])
         #expect(await desks[1].received.contains(Data([4, 4])) == false)
+    }
+
+    /// Taken out while an answer of many parts is on its way: the part under way goes, and none of the rest. The device is
+    /// still looked for, to be told that it is out.
+    @Test func takenOutInTheMiddleOfAnAnswer() async throws {
+        let home = CatchUpHome()
+        defer { home.forget() }
+        let (a, b, desks) = try pair(home)
+        let parts = (0 ..< 20).map { Data([4, UInt8($0)]) }
+        await desks[0].answer { _ in HouseholdTodayReply(messages: parts) }
+        await desks[0].hold(.receive)
+        await talk(a, b, desks)
+        #expect(await comesTrue { await desks[0].isWaiting })
+        var isHeldUp = true
+        a.up?.beforeSending = { while isHeldUp { try? await Task.sleep(for: .milliseconds(2)) } }
+        await desks[0].letGo()
+        await letThingsHappen()
+        await desks[0].set([b.partner(isIn: false)])
+        a.radio?.refresh()
+        #expect(await comesTrue { a.radio?.partners[b.keys.signing]?.isIn == false })
+        isHeldUp = false
+        #expect(await comesTrue { a.radio?.connections.isEmpty == true && a.radio?.talks.isEmpty == true })
+        #expect(await desks[1].received.filter { $0.first == 4 }.count <= 1)
+        #expect(a.radio?.isOnAir == true, "and a later meeting tells the device")
+        #expect(await desks[0].cuts == [b.keys.signing])
     }
 
     /// The same device under another agreement key is not the one the connection was made for.
@@ -357,9 +423,9 @@ struct HouseholdCatchUpTrustTests {
         #expect(a.radio?.schedule.nextDue == nil)
     }
 
-    /// Stopped and started again at once, while the first talk's desk is still at work: the second waits for it, so
-    /// that the first one's cut cannot end it.
-    @Test func aNewTalkWaitsForTheOldOnesEnd() async throws {
+    /// Stopped and started again at once, while the first talk hangs, as one does whose line ProximityKit never comes back
+    /// from: the second begins all the same, and what the first one still does is told apart by its number.
+    @Test func aNewTalkDoesNotWaitForOneThatHangs() async throws {
         let home = CatchUpHome()
         defer { home.forget() }
         let (a, b, desks) = try pair(home)
@@ -375,10 +441,12 @@ struct HouseholdCatchUpTrustTests {
             await letThingsHappen()
         }
         #expect(await comesTrue { a.radio?.connections.first?.phase == .talking })
-        #expect(await desks[0].begun.count == 1, "the second has not begun")
+        #expect(await comesTrue { await desks[0].begun.count >= 2 }, "while the first still hangs")
+        #expect(a.radio?.talks.count == 2)
         await desks[0].letGo()
-        #expect(await comesTrue { await desks[0].begun.count >= 2 })
+        #expect(await comesTrue { a.radio?.talks.count == 1 })
         #expect(await desks[0].begun.count == 2)
+        #expect(await desks[0].lines == [1, 2], "each under a number of its own")
         #expect(await desks[0].cuts.count == 1)
         #expect(a.radio?.connections.first?.phase == .talking)
     }
@@ -478,12 +546,12 @@ struct HouseholdCatchUpTrustTests {
 
     // MARK: - What is written to a log
 
-    /// The radio's files write three events and the failure's type with two of them. Nothing else is logged: no
+    /// The radio's files write four events, three of them with the failure's type and nothing with the other. Nothing else is logged: no
     /// person, no household, no key and no code.
     @Test func nothingLoggedNamesAnybody() throws {
         let files = HouseholdUnitRepoRoot.swiftSources(under: "FernletKit/Sources/FernletSocial/Household")
             .filter { URL(fileURLWithPath: $0.key).lastPathComponent.hasPrefix("HouseholdCatchUp") }
-        #expect(files.count == 7, "\(files.keys.sorted())")
+        #expect(files.count == 8, "\(files.keys.sorted())")
         var lines: [String] = []
         for (path, text) in files {
             for word in ["print(", "Logger(", "os_log", "NSLog(", "debugPrint(", "recordDiagnostic"] {
@@ -491,9 +559,10 @@ struct HouseholdCatchUpTrustTests {
             }
             lines += text.split(separator: "\n").map(String.init).filter { $0.contains("FernletAuditLog.log(") }
         }
-        #expect(lines.count == 3)
+        #expect(lines.count == 4)
         for line in lines {
-            #expect(line.contains(#", context: ["error": String(describing: type(of: error))])"#), "\(line)")
+            let isBare = line.trimmingCharacters(in: .whitespaces) == #"FernletAuditLog.log("household.catchUp.failedInTheTalk")"#
+            #expect(isBare || line.contains(#", context: ["error": String(describing: type(of: error))])"#), "\(line)")
         }
     }
 }

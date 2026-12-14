@@ -2,7 +2,7 @@
 // FernletConnections
 //
 // Fernlet's feature labels that ProximityKit's doors consume: the heart dead-drop's, presence's and
-// the household radio's pair-secret salts, minted as host feature purposes and declared in `.fernlet`'s family
+// the household radio's two pair-secret salts, minted as host feature purposes and declared in `.fernlet`'s family
 // (`Purposes.fernlet` passes `feature: .fernlet`), so the namespace's one soundness verdict judges them
 // with the 39 protocol labels. One spelling per label on Fernlet's side: a caller of ProximityKit's
 // `IdentityService.pairSecret(with:purpose:)` passes these constants, and the namespace declares the
@@ -13,7 +13,7 @@
 
 import ProximityKit
 
-/// Fernlet's feature labels that a ProximityKit door consumes: the three pair-secret salts.
+/// Fernlet's feature labels that a ProximityKit door consumes: the four pair-secret salts.
 ///
 /// ProximityKit's `IdentityService.pairSecret(with:purpose:)` derives only under a salt its
 /// identity's namespace declares, so each constant is declared in `.fernlet`'s family too
@@ -37,16 +37,21 @@ public nonisolated enum FernletFeaturePurposes {
     /// twin of `FernletCryptoPurpose.KeyDerivation.householdRadioPairV1`.
     public nonisolated static let householdRadioPairV1 =
         ProximityCryptographicPurpose.featureKeyDerivationSalt("fernlet.household.radio.pair.v1")
+    /// The salt of the key the household radio seals every frame under, `fernlet.household.radio.line.v1`
+    /// (household step 3a): the twin of `FernletCryptoPurpose.KeyDerivation.householdRadioLineV1`.
+    public nonisolated static let householdRadioLineV1 =
+        ProximityCryptographicPurpose.featureKeyDerivationSalt("fernlet.household.radio.line.v1")
 }
 
 nonisolated extension ProximityNamespace.FeaturePurposes {
 
     /// The feature salts `.fernlet`'s family declares, in this order: the heart dead-drop's
     /// (`family.purposes.feature.heartDropPairV1`), presence's (`family.purposes.feature.presencePairV1`),
-    /// then the household radio's (`family.purposes.feature.householdRadioPairV1`).
+    /// then the household radio's two (`family.purposes.feature.householdRadioPairV1`, `.householdRadioLineV1`).
     public nonisolated static let fernlet = ProximityNamespace.FeaturePurposes([
         "heartDropPairV1": FernletFeaturePurposes.heartDropPairV1,
         "presencePairV1": FernletFeaturePurposes.presencePairV1,
-        "householdRadioPairV1": FernletFeaturePurposes.householdRadioPairV1
+        "householdRadioPairV1": FernletFeaturePurposes.householdRadioPairV1,
+        "householdRadioLineV1": FernletFeaturePurposes.householdRadioLineV1
     ])
 }

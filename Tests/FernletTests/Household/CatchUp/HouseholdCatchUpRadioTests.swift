@@ -5,6 +5,8 @@
 import FernletConnections
 import FernletDomainModel
 import Foundation
+import Observation
+import Synchronization
 import Testing
 @testable import FernletHousehold
 @testable import FernletSocial
@@ -265,7 +267,10 @@ struct HouseholdCatchUpRadioTests {
         await meet([a, b])
         #expect(await comesTrue { isTalking(a) })
         #expect(await comesTrue { await desks[0].begun.count == 1 })
+        let wasHeard = Mutex(false)
+        withObservationTracking { _ = a.radio?.isListening } onChange: { wasHeard.withLock { $0 = true } }
         a.up?.onTransportError?("The presence listener failed.")
+        #expect(wasHeard.withLock { $0 }, "whoever watches it hears of it")
         #expect(a.radio?.isListening == false && a.radio?.connections.isEmpty == true)
         #expect(await comesTrue { home.air.openEnds == 0 })
         #expect(await comesTrue { a.radio?.talks.isEmpty == true })
@@ -312,8 +317,9 @@ struct HouseholdCatchUpRadioTests {
         #expect(Set(radio.connections.map(\.device)).count == radio.connections.count, "one a device")
     }
 
-    /// Both dial at the same moment and the engine keeps the one that came in: the first is let go, the other goes on.
-    @Test func whereBothDialOneConnectionStays() async throws {
+    /// What this radio does when the engine, of two connections with one device, keeps the one that came in: the first is
+    /// let go, the other goes on. The engine's choice is played by hand here; ProximityKit's own tests run it.
+    @Test func whereTheEngineKeepsTheOtherDialTheRadioGoesWithIt() async throws {
         let home = CatchUpHome()
         defer { home.forget() }
         let (a, b, desks) = try pair(home)

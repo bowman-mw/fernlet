@@ -4,13 +4,15 @@
 // One connection of the household's radio from its first byte to its end (household step 3a):
 //
 //   dialling    the engine was asked for a connection                      12 s
-//   verifying   each side proves who it is, sealed to the other's key      25 s
-//               then the roster is read once more, and only then this side commits
+//   verifying   each side proves who it is, every frame sealed to the     25 s
+//               other device (`HouseholdCatchUpSealedChannel`); then the
+//               roster is read once more, and only then this side commits
 //   talking     the desk's messages go back and forth, in one task         20 s
 //   lingering   over; open a moment longer for the last message            1 s
 //
 // A dialler begins at the second. Whatever happens, a connection ends in `end(_:)`, and there only once.
 
+import CryptoKit
 import FernletConnections
 import FernletDomainModel
 import FernletFoundation
@@ -40,9 +42,18 @@ extension HouseholdCatchUpRadio {
         introduce(connections.count - 1, over: channel)
     }
 
-    /// Begins the introduction: sealed to the one device the code named, on both sides.
-    private func introduce(_ index: Int, over channel: any ProximityPeerChannel) {
+    /// Begins the introduction, over a line on which every frame is sealed to the one device the code named and only
+    /// that device's are heard, on both sides. With no key for such a line nothing is said.
+    private func introduce(_ index: Int, over raw: any ProximityPeerChannel) {
         let device = connections[index].device
+        let key: SymmetricKey
+        do {
+            key = try identity.householdRadioLineKey(with: device.agreement)
+        } catch {
+            return end(connections[index].id)
+        }
+        let channel = HouseholdCatchUpSealedChannel(
+            raw, line: HouseholdCatchUpLineSeal(key: key, household: household, me: me.signing, other: device.signing))
         let policy = HouseholdCatchUpTrustPolicy(device: device.signing) { [weak self] in self?.isPartner(device) ?? false }
         let coordinator = ProximityCoordinator(
             identity: identity, transport: channel, ranging: NoopRangingProvider(), payloadHandler: self, trustPolicy: policy,
@@ -101,7 +112,7 @@ extension HouseholdCatchUpRadio {
     }
 
     /// The other side has proved who it is. The roster is read again, since much can have happened since the dial,
-    /// and only then does this side commit: from there on its envelopes carry its keys.
+    /// and only then does this side commit: from there on its envelopes carry its keys, inside the line's seal.
     private func commit(_ id: UUID, with who: ProximityCoordinator.PeerIdentity) {
         guard let index = index(of: id), let coordinator = connections[index].coordinator else { return }
         guard isTheOne(who, of: connections[index]) else { return end(id) }

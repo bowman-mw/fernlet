@@ -6,9 +6,10 @@
 //
 // ProximityKit asks this of every envelope before it looks at anything in it, the sealed introduction among
 // them. That matters there: a sealed introduction is checked against the expected device's AGREEMENT key, which
-// is a public key its sender merely writes down. Somebody who knows it could sign with a key of their own, and
-// would then be answered, in the clear, as a connected device. Their signing key is not the expected one, so
-// here they are refused before that.
+// is a public key its sender merely writes down. The line's own seal (`HouseholdCatchUpSealedChannel`) lets nobody
+// without one of the two devices' private keys get as far as that, and it says nothing of signing keys: that the
+// connection is with the one signing key the roster has for that device is held here, and in the radio, which asks
+// the same of whoever the coordinator says is there.
 
 import Foundation
 import ProximityKit

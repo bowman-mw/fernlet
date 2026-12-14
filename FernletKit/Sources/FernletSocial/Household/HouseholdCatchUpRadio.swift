@@ -13,9 +13,11 @@
 // from its first byte to its end.
 //
 // What it promises:
-//   - Nobody but the one device a code named learns who this is. The introduction is sealed to that device's
-//     key from the roster, every envelope is checked against its signing key before it is looked at
-//     (`HouseholdCatchUpTrustPolicy`), and nothing is committed before the roster was read again.
+//   - Nobody but the one device a code named learns who this is. Every frame, from the first one on and both ways, is
+//     sealed under a key only the two devices can work out (`HouseholdCatchUpSealedChannel`), every envelope inside is
+//     checked against that device's signing key before it is looked at (`HouseholdCatchUpTrustPolicy`), and nothing is
+//     committed before the roster was read again. Somebody who passes the frames on between two phones, each taking
+//     them for the other, sees how large they are, when they go and that those two belong together.
 //   - One connection a device, at most two dialled by this device at a time and four in all, each with a time
 //     limit for every step. Every way a connection can end goes through `end(_:)`, once.
 //   - One task a connection talks to the desk, so messages are answered in the order they came, and the same
