@@ -255,7 +255,9 @@ struct FriendsView: View {
     /// Switch Control out of the Album until the next peer loss or session end. The celebration's own
     /// flag is deliberately absent: it is what the heal arm is deciding whether to raise.
     private var aPresentationIsUp: Bool {
-        keepFriendsPromptIsUp || isPhotoCoverUp || nearbyTapCue.isQuestionSheetUp
+        // On the open iPhone Duo a photo stands beside the grid and covers nothing.
+        keepFriendsPromptIsUp || nearbyTapCue.isQuestionSheetUp
+            || duo.foldX == nil && (selectedAlbumPostID != nil || openSoloSetID != nil || openRoadTripSet != nil)
     }
 
     /// Whether Friends nearby is the page on top of the panel, with nothing of the app's over it: where phones

@@ -464,6 +464,8 @@ struct ExerciseDemonstrationTests {
     static let demonstrationFiles: Set<String> = [
         "App/Fernlet/ExerciseDemonstration.swift", "App/Fernlet/ExerciseDemonstrationView.swift",
         "App/Fernlet/ExerciseHowToSheet.swift", "App/Fernlet/ExerciseAnimationTile.swift",
+        // The runner's left half on the open iPhone Duo (`duo-prop-runner`, approved 2026-10-24).
+        "App/Fernlet/World/Duo/DuoRunnerLeaf.swift",
     ]
 
     /// Every regular file under `root` (repo-relative), sorted.
@@ -503,7 +505,7 @@ struct ExerciseDemonstrationTests {
         }
     }
 
-    /// The demonstrations are drawn in the how-to sheet and nowhere else, so a new reader anywhere,
+    /// The demonstrations are drawn in the how-to sheet and the open iPhone Duo's runner and nowhere else, so a new reader anywhere,
     /// AI-facing or not, is a deliberate edit to ``demonstrationFiles``.
     @Test func onlyTheHowToSheetReachesTheDemonstrations() throws {
         var readers: Set<String> = []
