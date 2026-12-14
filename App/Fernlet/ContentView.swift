@@ -2820,7 +2820,8 @@ struct MealLogNotificationView: View {
     var body: some View {
         if look != nil {
             // Game feel item 2: the framed strip, with Adjust as a tap on it.
-            FernletToast(notification.strip(onUndo: onUndo, onAdjust: onAdjust, tableLine: tableLine), isUnderCursor: $isUnderCursor)
+            // In a closure of its own: Xcode 26.6 refuses the stored one handed on as it is.
+            FernletToast(notification.strip(onUndo: onUndo, onAdjust: onAdjust, tableLine: { tableLine?() }), isUnderCursor: $isUnderCursor)
         } else {
             plainCard
         }

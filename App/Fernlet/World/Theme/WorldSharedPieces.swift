@@ -112,7 +112,7 @@ extension MealLogNotification {
                 WorldSpriteView(sprite: WorldSprites.onigiri, scale: 2)
             }
         }
-        item.line = tableLine
+        if let tableLine { item.line = { tableLine() } }
         return item
     }
 
