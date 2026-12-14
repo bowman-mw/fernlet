@@ -14,7 +14,7 @@ import ProximityKit
 import FernletConnections
 import FernletFoundation
 import FernletDomainModel
-import FernletSocial
+@testable import FernletSocial
 @testable import Fernlet
 
 @MainActor
@@ -222,9 +222,25 @@ struct SealedPayloadFramingTests {
     /// declared seam whose transport is deferred to the separate coach app (TrainerPayloads.swift), so
     /// there is nothing to encode. `sealedPayloadTypeCoverageIsComplete` fails if a NEW sealed type
     /// joins them without a representative here.
+    ///
+    /// And one whose body is no JSON at all: a household's catch-up (step 3a) carries the core's own binary
+    /// messages behind a byte that is no frame's mark, which ``aCatchUpBodyIsNeverReadAsAFrame()`` holds.
     private static let uncoveredSealedTypes: Set<String> = [
-        "trainerPlan", "trainerPlanDelta", "workoutLiveUpdate"
+        "trainerPlan", "trainerPlanDelta", "workoutLiveUpdate", "householdCatchUp"
     ]
+
+    /// The one sealed body that is not a JSON object begins with a byte of its own, whatever the message, so it is
+    /// never taken for a frame, and it opens again through the tolerant path as it was.
+    @Test func aCatchUpBodyIsNeverReadAsAFrame() throws {
+        for first in UInt8.min ... UInt8.max {
+            let message = Data([first, 1, 2, 3])
+            let body = HouseholdCatchUpWire.payload(message)
+            #expect(!SealedPayloadFraming.hasFrameTag(body), "a message that begins with \(first)")
+            #expect(body.first != 0x7B)
+            #expect(HouseholdCatchUpWire.message(body) == message)
+            #expect(HouseholdCatchUpWire.message(try SealedPayloadFraming.unframe(SealedPayloadFraming.frame(body))) == message)
+        }
+    }
 
     @Test func everySealedPayloadEncodesToAJSONObject() throws {
         for (caseName, payload) in Self.sealedPayloadRepresentatives() {

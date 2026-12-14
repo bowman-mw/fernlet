@@ -154,6 +154,29 @@ import ProximityKit
                 "a hard stop stops both")
     }
 
+    /// The household's radio (household step 3a) is asked for only where one was made, and then by its own account: started
+    /// when the policy wants it and it is down, also where the last verdict already did (it was just made, or stood itself
+    /// down); stopped when it is up and not wanted; after the other radios.
+    @Test func theHouseholdsRadioIsReconciledOnlyWhereThereIsOne() {
+        func actions(_ from: ProximityRunPolicy.Verdict?, _ to: ProximityRunPolicy.Verdict, listening: Bool?) -> [ProximityRunAction] {
+            ProximityRunTransition.actions(from: from, to: to, mesh: ProximityRunTransition.MeshFacts(
+                isSearching: false, isInSession: false, hasCommittedPeer: false, presenceListening: to.presence.isRunning,
+                recipeShareListening: to.recipeShare.isRunning, workoutShareListening: to.workoutShare.isRunning,
+                householdListening: listening))
+        }
+        let home = ProximityRunPolicyProduct.row(tab: .home)
+        let wanted = ProximityRunPolicy.verdict(for: ProximityRunPolicyProduct.copy(home, partners: true))
+        let unwanted = ProximityRunPolicy.verdict(for: home)
+        #expect(actions(unwanted, wanted, listening: nil).isEmpty && actions(wanted, unwanted, listening: nil).isEmpty,
+                "with no such radio nothing is asked of it")
+        #expect(!actions(nil, unwanted, listening: nil).contains(.householdCatchUp(.stop)), "not at the first application either")
+        #expect(actions(unwanted, wanted, listening: false) == [.householdCatchUp(.foregroundOnly)])
+        #expect(actions(wanted, wanted, listening: false) == [.householdCatchUp(.foregroundOnly)])
+        #expect(actions(wanted, wanted, listening: true).isEmpty)
+        #expect(actions(wanted, unwanted, listening: true) == [.householdCatchUp(.stop)])
+        #expect(actions(nil, wanted, listening: false).last == .householdCatchUp(.foregroundOnly), "after the others")
+    }
+
     /// The reconcile runs the other way too: a listener still up under a verdict that says `stop`
     /// is stopped, and a listener the verdict would `hold` is never touched — `hold` keeps what it
     /// has, up or down.
@@ -593,9 +616,13 @@ import ProximityKit
                 "the tap rendezvous is started only by its controller's apply(_:)")
         #expect(Self.homes(of: "rendezvous.stop(", in: sources) == ["TapToConnect.swift"],
                 "the tap rendezvous is stopped only by its controller's apply(_:)")
+        // The household's radio (step 3a): its two verbs are in its seam, once each, and its one caller is the executor.
+        #expect(Self.homes(of: "radio.start(", in: sources) == [seams], "the household's radio is started by the seams alone")
+        #expect(Self.homes(of: "radio.stop(", in: sources) == [seams], "and stopped by the seams alone")
+        #expect(Self.homes(of: "householdCatchUp?.apply(", in: sources) == [seams])
         let applied = Self.homes(of: ".apply(", in: sources)
-        #expect(applied.filter { $0 == seams }.count == 4,
-                "each listener's `apply(_:)` seam (presence, recipe share, workout share, the tap rendezvous) is called exactly once, by the executor")
+        #expect(applied.filter { $0 == seams }.count == 5,
+                "each listener's `apply(_:)` seam (presence, recipe share, workout share, the tap rendezvous, the household) is called exactly once, by the executor")
     }
 
     /// **The zero-count wall.** P7's refusal is gone from the app — the action case, the executor
@@ -654,6 +681,9 @@ import ProximityKit
         let tap = MeshRoutedSourceScan.codeOnly(try RepoRoot.source("App/Fernlet/FernletStore+TapToConnect.swift"))
         let tapEdges = tap.components(separatedBy: "reapplyProximityRunPolicy(").count - 1
         #expect(tapEdges == 4, "the tap's four edges: Home coming to the front or leaving it; Friends nearby doing the same; a match, a hand-off ending or Low Power Mode changing (the controller reports all three); and the hand-off's loop, only while it still owes a fresh search")
+        let household = MeshRoutedSourceScan.codeOnly(try RepoRoot.source("App/Fernlet/FernletStore+HouseholdCatchUp.swift"))
+        #expect(household.components(separatedBy: "reapplyProximityRunPolicy(").count - 1 == 4,
+                "the household's four edges: whom to look for or the switch changing, its gate closing, and the first cooking screen coming and the last one going")
         let wipe = try #require(
             MeshRoutedSourceScan.bracedBody(after: "func deleteAllData(includingHealthKitSamples", in: store),
             "the wipe funnel is gone"

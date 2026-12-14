@@ -615,6 +615,17 @@ struct LocalizationBoundaryTests {
         )
     }
 
+    /// The kinds of row that pass only in person, and what a dish's state says (household step 3a). A token is inside the
+    /// bytes a device signs and inside the short name two phones compare rows by; a state is one byte of the row. A changed
+    /// one is an error nowhere: an older phone would keep the row and show nothing, and the old copy would never be replaced.
+    /// Localize a title beside these; never the token.
+    @Test func frozenHouseholdTodayTokens() {
+        #expect(HouseholdTodayKind.allCases.map(\.rawValue) == ["dish", "dish-state", "walk"])
+        #expect(HouseholdTodayDishState.allCases.map(\.rawValue) == [1, 2, 3, 4])
+        #expect(Set(HouseholdTodayKind.allCases.map(\.rawValue)).isDisjoint(with: HouseholdKnownKind.allCases.map(\.rawValue)),
+                "no token is both a shelf's and one that passes only in person")
+    }
+
     /// The sealed cycle record's at-rest shape (period-data design 2026-09-30, §5.1, §10.7). One
     /// `CycleRecord` is ONE ciphertext blob whose plaintext is this JSON — the same bytes the pending
     /// buffer's v2 payload and the Sealed backup's chunks carry. Every key and every raw value in it is

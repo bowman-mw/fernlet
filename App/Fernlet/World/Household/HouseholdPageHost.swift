@@ -55,6 +55,7 @@ struct HouseholdPageHost: View {
         handlers.rename = { name in run { await actions.setName(name) } }
         handlers.reportName = { actions.reportName($0) }
         handlers.setPart = { part, isOn in run { await actions.setPart(part, isOn) } }
+        handlers.setCatchUp = { isOn in run { await actions.setCatchUp(isOn) } }
         handlers.addSomeone = { sheet = .add(.someoneNew) }
         handlers.addNewDevice = { member in sheet = .add(.newDevice(member)) }
         handlers.copyOthersRecipes = { actions.copyRecipes() }

@@ -166,6 +166,14 @@ engine through its public seams.
   purposes through their ProximityKit twins (``HouseholdSignatureLabels``, one line of its twin table a purpose) and
   opening a key wrap sealed to this phone through the identity's static key agreement. It refuses a purpose with
   no twin, a transcript that does not begin with its purpose, and an identity whose key changed since it was made.
+- ``HouseholdCatchUpRadio`` (`Household/`, household step 3a): the radio by which the devices of one household catch up
+  when they are near each other, with no internet and no iCloud. It finds them by codes that only the two devices of a
+  pair can work out, always 24 whatever the household's size and new every quarter of an hour; dials the one device a
+  code named, over a line on which every frame, from the first one on, is sealed under a key only the two can work out
+  (`HouseholdCatchUpSealedChannel`); refuses everybody else before this phone says who it is, so that somebody who
+  passes the frames on between two phones learns their sizes, their times and that the two belong together; and lets the household core's desk (``HouseholdCatchUpDesk``) do the talking, under one token, always
+  sealed. It says who is here, and who was caught up with. The app starts and stops it by its run policy
+  (`HouseholdCatchUp`), and makes none while `HouseholdBuild.catchesUpInPerson` is off.
 - ``FernletMeshCapabilities`` and ``FernletVouchList`` (`Mesh/`): the capability tokens the mesh
   advertises, composed from the features' switches in their signed order (photos, the namespace's wire2
   token, then away hearts, the shop, messages, moderation, friend state, activities and hearts, each
@@ -709,3 +717,5 @@ decode or a derivation never hops an actor.
 - ``HouseholdJoinIncomingAsk``
 - ``HouseholdProximityIdentity``
 - ``HouseholdSignatureLabels``
+- ``HouseholdCatchUpRadio``
+- ``HouseholdCatchUpDesk``

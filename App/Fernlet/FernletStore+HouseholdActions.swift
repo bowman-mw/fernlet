@@ -65,6 +65,7 @@ extension FernletStore {
         actions.setPart = { [weak self] part, isOn in
             await self?.editHousehold("part") { session in try await session.edit { $0.setPart(part, on: isOn) } } ?? false
         }
+        actions.setCatchUp = { [weak self] isOn in await self?.setHouseholdCatchUp(isOn: isOn) ?? false }
         actions.closeLine = { [weak self] id in self?.household.closeLine(id) }
         actions.markLinesSeen = { [weak self] ids in self?.household.markLinesSeen(ids) }
         actions.copyRecipes = { [weak self] in Task { await self?.copyOthersHouseholdRecipes() } }
@@ -155,6 +156,8 @@ extension FernletStore {
             try await runtime.refresher.leave(carrierSaysAnotherAccount: anotherAccount)
             // Out on every device: from now on a scan finds the person's own foods alone.
             householdFoods?.householdChanged()
+            // From now on the devices near hear of the leaving and of nothing else.
+            householdCatchUp?.tend()
             // The place that used the household's list gets its own back at once: that needs nothing from iCloud.
             endHouseholdGym(leftByChoice: true)
             runtime.gym?.householdChanged()

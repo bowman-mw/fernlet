@@ -76,6 +76,9 @@ nonisolated enum SettingsSearchRequirement: CaseIterable, Sendable {
     case mayNameIntimacy
     /// The intimacy age gate is open (`FernletStore.isIntimateLoggingAllowed`).
     case intimacyAge
+    /// The household's phones catch up in person here: there is such a switch on the household's page, and no decoy
+    /// session is on (`FernletStore.householdCatchUp`, household step 3a).
+    case householdCatchUp
 }
 
 /// One searchable leaf: the frozen English label it is FOUND by, its search synonyms, a breadcrumb
@@ -1233,6 +1236,17 @@ nonisolated enum SettingsSearchIndex {
                        "partner", "house", "shared recipes", "groceries"],
             breadcrumb: .household,
             route: .household
+        ),
+        // The household page's own switch (step 3a), listed only where the page shows it.
+        SettingsSearchEntry(
+            title: "Catch up in person",
+            display: LocalizedStringResource(
+                "settings.search.title.catchUpInPerson", defaultValue: "Catch up in person",
+                comment: "Settings search result: the switch of that name on the Household page (the household's devices swap what's new when they are near each other). Say it as the switch does."),
+            keywords: ["catch up", "when you're close", "household", "nearby", "in person", "dishes", "leftovers"],
+            breadcrumb: .household,
+            route: .household,
+            requirement: .householdCatchUp
         ),
 
         // Period & sensitive content (the visibility gates as a first-class hub page, SETT-14)

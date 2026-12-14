@@ -3,9 +3,11 @@
 //
 // The household page while this device is in one (household spec section 15, `page`, `news`, `noic`, `notes`,
 // `acct`, `acct2`, `age1`, `age2`, `alone`, `bl2`): the house with everyone inside, the lines and the one notice
-// at the top, Who lives here, The household, Shared on this device, Your devices, Add someone and Leave.
+// at the top, Who lives here, The household, Shared on this device, When you're close, Your devices, Add someone and
+// Leave.
 //
-// Drawn here, built later: Catch up in person (3a) is not drawn.
+// When you're close (step 3a) is drawn only where the model says what its switch is: never in a build that does not
+// catch up in person (`HouseholdBuild.catchesUpInPerson`).
 
 import FernletDomainModel
 import FernletHousehold
@@ -53,6 +55,7 @@ struct HouseholdInContent: View {
                 householdSection
                 if !model.isAlone {
                     partsSection
+                    if let isOn = model.catchUpIsOn { closeSection(isOn: isOn) }
                     devicesSection
                 }
                 endButtons
@@ -127,6 +130,20 @@ struct HouseholdInContent: View {
         case .groceries: HouseholdPageCopy.partGroceries
         case .homeGym: HouseholdPageCopy.partHomeGym
         case .house: HouseholdPageCopy.partHouse
+        }
+    }
+
+    // MARK: - When you're close
+
+    /// The one switch for catching up in person, on this device only. VoiceOver reads its two lines as its name and says
+    /// whether it is on, as for the switches above it.
+    private func closeSection(isOn: Bool) -> some View {
+        FernletFramedSection(header: Text(HouseholdPageCopy.whenClose)) {
+            Toggle(isOn: Binding(get: { isOn }, set: { handlers.setCatchUp($0) })) {
+                HouseholdRowLabel(icon: .sprite(WorldSprites.waves), title: Text(HouseholdPageCopy.catchUpInPerson),
+                                  detail: Text(HouseholdPageCopy.catchUpInPersonDetail))
+            }
+            .accessibilityIdentifier("household.catchUp")
         }
     }
 

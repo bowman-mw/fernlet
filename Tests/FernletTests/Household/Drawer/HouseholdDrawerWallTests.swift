@@ -54,6 +54,19 @@ import Testing
         }
     }
 
+    /// Nor does what passes only in person (step 3a) reach for the drawer: a person's private things are in no
+    /// catch-up, and the drawer names none of its rows.
+    @Test func whatPassesOnlyInPersonNamesNothingOfTheDrawer() {
+        let sources = HouseholdUnitRepoRoot.swiftSources(under: "FernletKit/Sources/FernletHousehold")
+        let catchUp = sources.filter { URL(fileURLWithPath: $0.key).lastPathComponent.hasPrefix("HouseholdToday") }
+        #expect(catchUp.count >= 10, "scanned \(catchUp.count) files")
+        for word in [Self.row, Self.sealed, "HouseholdDrawer", "loadDrawer", "saveDrawer"] {
+            #expect(offenders(catchUp, word) { _ in false }.isEmpty, "\(word)")
+        }
+        let drawer = sources.filter { URL(fileURLWithPath: $0.key).lastPathComponent.hasPrefix("HouseholdDrawer") }
+        #expect(drawer.count >= 7 && offenders(drawer, "HouseholdToday") { _ in false }.isEmpty)
+    }
+
     @Test func theScannerFindsAPlantedName() {
         let planted = ["/x/HouseholdReplica+Outbox.swift": "func seal(_ row: HouseholdDrawerRow) {}", "/x/HouseholdDrawer.swift": "HouseholdDrawerRow"]
         #expect(offenders(planted, Self.row) { $0.hasPrefix("HouseholdDrawer") } == ["/x/HouseholdReplica+Outbox.swift"])

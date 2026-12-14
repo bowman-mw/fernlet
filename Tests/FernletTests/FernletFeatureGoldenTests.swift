@@ -1150,27 +1150,32 @@ struct FernletFeatureGoldenTests {
 
     // MARK: Group 13 — the feature salts `.fernlet` declares
 
-    /// `.fernlet`'s family declares exactly the heart dead-drop's and presence's pair salts, in that
+    /// `.fernlet`'s family declares exactly the heart dead-drop's, presence's and the household radio's two pair salts, in that
     /// order, under those names: each a key-derivation salt spelled as its group 1 row's frozen
-    /// literal, byte for byte the FernletCrypto registry entry it twins, and the very value a caller
+    /// literal (the household radio's two, which have no row there, as the literals here), byte for byte the FernletCrypto registry entry it twins, and the very value a caller
     /// of the door passes (`FernletFeaturePurposes`).
-    @Test func fernletDeclaresTheTwoPairSaltsAsItsFeaturePurposes() {
+    @Test func fernletDeclaresTheFourPairSaltsAsItsFeaturePurposes() {
         let entries = ProximityNamespace.fernlet.family.purposes.feature.entries
         let expected: [(name: String, frozen: String, twin: CryptographicPurpose)] = [
             ("heartDropPairV1", Self.frozenLabel("KeyDerivation.heartDropPairV1"),
              FernletCryptoPurpose.KeyDerivation.heartDropPairV1),
             ("presencePairV1", Self.frozenLabel("KeyDerivation.presencePairV1"),
-             FernletCryptoPurpose.KeyDerivation.presencePairV1)
+             FernletCryptoPurpose.KeyDerivation.presencePairV1),
+            ("householdRadioPairV1", "fernlet.household.radio.pair.v1",
+             FernletCryptoPurpose.KeyDerivation.householdRadioPairV1),
+            ("householdRadioLineV1", "fernlet.household.radio.line.v1",
+             FernletCryptoPurpose.KeyDerivation.householdRadioLineV1)
         ]
         #expect(entries.map(\.name) == expected.map(\.name), "`.fernlet` declares \(entries.map(\.name))")
-        // R2: bounded by the two declared salts.
+        // R2: bounded by the four declared salts.
         for (entry, row) in zip(entries, expected) {
             #expect(entry.purpose.rawValue == row.frozen && entry.purpose.data == Data(row.frozen.utf8),
                     "\(entry.name) is \(entry.purpose.rawValue); its frozen spelling is \(row.frozen)")
             #expect(entry.purpose.role == .keyDerivationSalt, "\(entry.name) is declared as \(entry.purpose.role)")
             #expect(entry.purpose.data == row.twin.data, "\(entry.name)'s bytes are not its registry twin's")
         }
-        #expect(entries.map(\.purpose) == [FernletFeaturePurposes.heartDropPairV1, FernletFeaturePurposes.presencePairV1],
+        #expect(entries.map(\.purpose) == [FernletFeaturePurposes.heartDropPairV1, FernletFeaturePurposes.presencePairV1,
+                                            FernletFeaturePurposes.householdRadioPairV1, FernletFeaturePurposes.householdRadioLineV1],
                 "the declared salts and the constants a caller passes are two spellings")
     }
 

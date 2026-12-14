@@ -10,7 +10,7 @@ import FernletHousehold
 import Foundation
 
 /// Why the household's list can't be changed here, where it can't.
-enum HouseholdGymHold: Equatable {
+nonisolated enum HouseholdGymHold: Equatable {
     /// The household is paused, or this device may not write at the moment.
     case paused
     /// The list hasn't been read from iCloud here yet: whether it is empty isn't known.
@@ -42,7 +42,7 @@ nonisolated struct HouseholdGymLeftNote: Equatable, Codable {
 }
 
 /// Everything the place, plan and adding screens show of the home gym.
-struct HouseholdGymBoard: Equatable {
+nonisolated struct HouseholdGymBoard: Equatable {
     /// Whether this device is in a household and its home gym is on here. Off: no switch, no card, no word of it.
     var isOn = false
     /// The household's name as it stands in a sentence, "Maple Street" or the word for one without a name.

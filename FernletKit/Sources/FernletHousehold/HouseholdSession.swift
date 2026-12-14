@@ -60,6 +60,20 @@ public nonisolated struct HouseholdRefreshReport: Equatable, Sendable {
     public var sharesAnotherMembersAccount = false
 }
 
+/// What taking rows handed over in person did.
+public nonisolated struct HouseholdInPersonReport: Equatable, Sendable {
+    /// `false` when the session was told not to run: nothing was taken.
+    public var ran = false
+    /// Rows taken.
+    public var rowsTaken = 0
+    /// Whether the roster holds statements it did not hold before, this device's countersigning included.
+    public var rosterGrew = false
+    /// Keys that a wrap opened to.
+    public var keysGained = 0
+    /// Whether everything is written down. Only then may the other device be told that it was taken.
+    public var isWritten = false
+}
+
 /// One phone's household at work.
 public actor HouseholdSession {
     /// The most times one refresh writes a batch.
@@ -171,6 +185,35 @@ public actor HouseholdSession {
         // The carrier's reading positions move only once what was read is written down here, photos too.
         if persist(), keptEveryPhoto, mayRun() { await transport.settle() }
         finish(&report, now: now)
+        return report
+    }
+
+    /// Takes rows another device handed over in person, as signed: roster statements and key wraps, or only
+    /// those `kinds` names, and nothing else whatever is handed over. Opens every wrap sealed to this device
+    /// and what waited for its key, countersigns a going it learns of, as a refresh does, and writes it all
+    /// down. Nothing goes to a shelf: the next refresh sends what there is to send.
+    public func takeInPerson(_ rows: [Data], only kinds: Set<HouseholdKnownKind> = [.roster, .keyWrap],
+                             now: Date) async -> HouseholdInPersonReport {
+        var report = HouseholdInPersonReport()
+        guard mayRun() else { return report }
+        report.ran = true
+        let statementsBefore = replica.roster.statements.count
+        let allowed = rows.prefix(HouseholdBounds.maxRosterStatements).filter { bytes in
+            // The signature is checked when the row is taken.
+            guard let kind = try? HouseholdLastingRow.decode(bytes, verifying: false).header.kind.known else { return false }
+            return kinds.contains(kind)
+        }
+        if !allowed.isEmpty { report.rowsTaken = replica.take(handedOver: Array(allowed), now: now) }
+        // R2: bounded by maxKeyRounds.
+        for _ in 0 ..< Self.maxKeyRounds {
+            let gained = await openWraps()
+            guard gained > 0, mayRun() else { break }
+            report.keysGained += gained
+            keep(replica.reopenWaiting(now: now).photos)
+        }
+        if mayRun(), replica.status == .active, !sharesAnotherMembersAccount { await countersign(now: now) }
+        report.rosterGrew = replica.roster.statements.count > statementsBefore
+        report.isWritten = persist()
         return report
     }
 

@@ -3,7 +3,7 @@
 //
 // Fernlet's payload vocabulary as ONE `ProximityNamespace.Vocabulary` value, `.fernlet`, which
 // `ProximityNamespace.Family.fernlet` carries: the coordinator's three session messages, every payload
-// token and the twenty whose payload must arrive sealed, the capability tokens, the membership
+// token and the twenty-one whose payload must arrive sealed, the capability tokens, the membership
 // record kinds, the routed-type tokens and the mesh engine's thirty messages. Payload and capability
 // tokens are read off FernletDomainModel's `PayloadType` and `ProximityCapability`, and so are the
 // record kinds (a record kind IS the payload token of the frame that carries its record) and the mesh
@@ -61,18 +61,19 @@ nonisolated extension ProximityNamespace.SessionMessages {
 
 nonisolated extension ProximityNamespace.PayloadRules {
 
-    /// Every `PayloadType` token, and the twenty whose payload must arrive sealed: the verify
+    /// Every `PayloadType` token, and the twenty-one whose payload must arrive sealed: the verify
     /// ceremony, the trainer channel, and the friend features that carry personal content — since
     /// road trip mode (2026-11-10) the road trip's invite, join answer and catch-up too, which carry
     /// where the car went, and since household step 2c (2026-12-04) a household's joining messages,
-    /// whose hand-over carries the household's keys, and since 2026-12-12 a shared workout. Appended last.
+    /// whose hand-over carries the household's keys, since 2026-12-12 a shared workout, and since household
+    /// step 3a (2026-12-13) a catch-up between a household's devices. Appended last.
     public nonisolated static let fernlet = ProximityNamespace.PayloadRules(
         known: Set(PayloadType.allCases.map(\.rawValue)),
         sealingRequired: Set([
             PayloadType.friendPhoto, .recipeShare, .clothingCatalog, .friendHeart, .tempMessage, .itemReport,
             .friendState, .activityOffer, .activityJoinGrant, .activityRosterSnapshot, .activitySync,
             .trainerPlan, .trainerPlanDelta, .workoutCompletion, .workoutLiveUpdate,
-            .verifyChallenge, .verifyResponse, .roadTrip, .householdJoin, .workoutShare
+            .verifyChallenge, .verifyResponse, .roadTrip, .householdJoin, .workoutShare, .householdCatchUp
         ].map(\.rawValue))
     )
 }

@@ -12,7 +12,7 @@
 //   u32+n body            [authored: u16+n signature over the purpose and everything before it]
 //
 // TODAY ROWS ARE NOT LASTING ROWS. Dishes on the table, tubs and walks (step 3) pass only in person.
-// They will be a third Swift type that no function here takes, with class byte 3, which
+// They are a third Swift type (step 3a, in files of its own) that no function here takes, with class byte 3, which
 // `HouseholdLastingRow.decode` refuses; `HouseholdTransporting` carries sealed lasting rows only.
 
 import CryptoKit
