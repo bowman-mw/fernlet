@@ -20,10 +20,7 @@ struct DuoBarSettingsSection: View {
     var body: some View {
         if !duo.isPhone {
             VStack(alignment: .leading, spacing: 14) {
-                Text(Self.title)
-                    .font(.fernlet(.labelSmall).weight(.semibold))
-                    .foregroundStyle(WorldPalette.dim)
-                    .accessibilityAddTraits(.isHeader)
+                SectionLabel(resource: Self.title)
                 VStack(alignment: .leading, spacing: 12) {
                     HStack(alignment: .top, spacing: 8) {
                         ForEach(DuoBarPlacement.allCases) { choice in

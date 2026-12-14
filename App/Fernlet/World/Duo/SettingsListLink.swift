@@ -18,8 +18,12 @@ struct SettingsListLink<Label: View>: View {
             Button {
                 path = NavigationPath([route])
             } label: {
-                label.overlay(alignment: .leading) {
-                    if isOpen { WorldPalette.moss.frame(width: 4) }
+                label
+            }
+            // Round the styled tile or row, so the mark never lies on its words.
+            .overlay {
+                if isOpen {
+                    RoundedRectangle(cornerRadius: 12).strokeBorder(WorldPalette.moss, lineWidth: 4).allowsHitTesting(false)
                 }
             }
             .accessibilityAddTraits(isOpen ? .isSelected : [])

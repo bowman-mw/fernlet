@@ -328,7 +328,7 @@ struct WorldMapHome: View {
         // the overlay below is redrawn to follow the map (perf 2026-10-31: the bedtime asks for the day's score).
         let line = mapLine, pastBedtime = WorldMapCompanion.isPastBedtime(store: store, at: date)
         return ZStack(alignment: .topLeading) {
-            DuoMapReach(extra: duo.mapReach) {
+            DuoMapReach(extra: duo.mapReach, lead: duo.mapLead) {
             WorldMapStack(kind: hasPlace ? .appleMuted : .plain, camera: $camera, ground: ground, phase: phase(at: date),
                           darkMode: colorScheme == .dark, creditInset: duo.homeCreditInset,
                           veiled: isOffline, terrain: terrain, isFrontmost: isMapFrontPage,
@@ -1470,7 +1470,9 @@ extension WorldMapHome {
 
     /// A tap on the map, in global points: when it lands on a drawn worn way (not on a marker or Sprout, whose own
     /// taps win), the way waits out a double-tap's second tap, then opens its sheet (``openPendingWayTap()``).
-    private func tappedMap(at location: CGPoint) {
+    private func tappedMap(at point: CGPoint) {
+        // The closed iPhone Duo's map starts left of the screen (``DuoLayout/mapLead``).
+        let location = CGPoint(x: point.x + duo.mapLead, y: point.y)
         let now = Date()
         defer { lastMapTap = now }
         if let last = lastMapTap, now.timeIntervalSince(last) < 0.35 {

@@ -81,10 +81,9 @@ struct JournalView: View {
         // The open iPhone Duo keeps the month beside the day (`duo-prop-list`): picking a day on the left turns the book on
         // the right, whose stack, page and path stay the same ones when the phone folds.
         HStack(spacing: 0) {
-            if let foldX = duo.foldX { monthPage.frame(width: foldX - DuoLayout.panelFoldGap) }
+            if let foldX = duo.foldX { monthPage.padding(.trailing, DuoLayout.panelFoldGap - 16).frame(width: foldX) }
         NavigationStack(path: $path) {
             book
-                .padding(.leading, duo.foldX == nil ? 0 : DuoLayout.panelFoldGap)
                 .overlay { if showsMonth && duo.foldX == nil { monthSheet } }
                 .fernletPageBackground()
                 .navigationTitle("")

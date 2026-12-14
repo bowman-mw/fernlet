@@ -266,8 +266,16 @@ struct HomeView: View {
             // The open iPhone Duo's two columns (`duo-prop-panels`): the companion card and the first two cards left of the
             // fold, the rest right, in the order the person arranged.
             let widgets = presentation.widgets(from: store.settings.homeWidgets)
-            ForEach(widgets) { widget in
-                homeWidget(widget).duoTrailingColumn(!widgets.prefix(2).contains(widget))
+            if presentation == .quickLog && framedLook != nil {
+                quickLogGrid
+                moodCard.duoTrailingColumn()
+                WorldLogTilesFootnote()
+            } else {
+                // The evening's intent prompt is seldom there, so it does not count as one of the two.
+                let leading = widgets.filter { $0 != .todayIntent }.prefix(2)
+                ForEach(widgets) { widget in
+                    homeWidget(widget).duoTrailingColumn(widget != .todayIntent && !leading.contains(widget))
+                }
             }
             if presentation == .today { arrangeTodayButton.duoTrailingColumn() }
         }
@@ -1481,16 +1489,8 @@ struct HomeView: View {
     /// only one of its kind on Home and is retired.
     private var quickLog: some View {
         VStack(spacing: 16) {
-            if presentation == .quickLog && framedLook != nil {
-                // World Log panel (b2-log): the six framed tiles straight on the page, How today
-                // felt as one card, and where to change the tiles.
-                quickLogGrid
-                moodCard
-                WorldLogTilesFootnote()
-            } else {
-                quickLogCard
-                moodCard
-            }
+            quickLogCard
+            moodCard
         }
     }
 

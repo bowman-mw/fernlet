@@ -24,6 +24,9 @@ extension DuoLayout {
     /// right half and never on the fold. Nothing away from the open screen.
     var mapReach: CGFloat { foldX ?? 0 }
 
+    /// How far the closed screen's map starts left of it, so the person stands in the middle of what the rail leaves free.
+    var mapLead: CGFloat { isOuter ? Self.railWidth + Self.railTrailingGap : 0 }
+
     /// Where the credits go: between the bar and the fold with the bar split, in the free corner with it on one side.
     /// `hasCornerButton`: whether the session or shop button stands bottom left, which the outer screen's credit clears.
     func creditPlace(_ placement: DuoBarPlacement, hasCornerButton: Bool) -> WorldMapCreditPlace {
@@ -31,7 +34,7 @@ extension DuoLayout {
         case .phone:
             return WorldMapCreditPlace()
         case .outer:
-            return WorldMapCreditPlace(leading: hasCornerButton ? 84 : 14, extraTrailing: 88)
+            return WorldMapCreditPlace(leading: mapLead + (hasCornerButton ? 84 : 14), extraTrailing: 88)
         case .inner(let foldX):
             switch placement {
             case .split: return WorldMapCreditPlace(leading: 236, extraTrailing: mapReach + Self.splitTrailingWidth + 12)
@@ -45,18 +48,20 @@ extension DuoLayout {
     var homeCreditInset: CGFloat { foldX == nil ? creditInset : 22 }
 }
 
-/// Lays its one view out wider than the space it takes, from the same left edge.
+/// Lays its one view out wider than the space it takes, past the right edge (`extra`) or the left one (`lead`).
 struct DuoMapReach: Layout {
     /// How much wider; 0 changes nothing.
     var extra: CGFloat
+    /// How far left of the space it starts; 0 changes nothing.
+    var lead: CGFloat = 0
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
         proposal.replacingUnspecifiedDimensions()
     }
 
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-        subviews.first?.place(at: bounds.origin, anchor: .topLeading,
-                              proposal: ProposedViewSize(width: bounds.width + extra, height: bounds.height))
+        subviews.first?.place(at: CGPoint(x: bounds.minX - lead, y: bounds.minY), anchor: .topLeading,
+                              proposal: ProposedViewSize(width: bounds.width + extra + lead, height: bounds.height))
     }
 }
 

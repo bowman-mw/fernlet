@@ -36,11 +36,21 @@ struct PrivateBook<Page: View, Bar: View>: View {
     @State private var turnCount = 0
     @Environment(\.privateBookMotion) private var motion
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// Which iPhone Duo screen this is; the iPhone layout everywhere else.
+    @Environment(\.duoLayout) private var duo
 
     /// Added to `page` for the stage, which shows the facing page's paper only past its page 1: every Private
     /// page, whatever its number, lies well past it.
     private static var stageOffset: Int { 1_000_000 }
     /// Around the book: the passport's, but the trailing edge on the panel's 16 pt gutter.
+    /// Where the open iPhone Duo's book lies: its spine on the fold when the page has both halves, or wholly in the right
+    /// half, its turned pages put away, when something stands on the left (the Journal's month).
+    private func spine(_ proxy: GeometryProxy) -> (leading: CGFloat, showsTurned: Bool) {
+        guard let foldX = duo.foldX else { return (Self.stagePadding.leading, true) }
+        let toFold = foldX - proxy.frame(in: .global).minX
+        return toFold > DuoLayout.foldMargin ? (toFold, true) : (Self.stagePadding.leading, false)
+    }
+
     private static var stagePadding: EdgeInsets { EdgeInsets(top: 6, leading: 30, bottom: 16, trailing: 16) }
 
     init(cover: PrivateBookCover, page: Int, onSwipe: @escaping (PrivateBookSwipe) -> Void = { _ in },
@@ -55,11 +65,15 @@ struct PrivateBook<Page: View, Bar: View>: View {
 
     var body: some View {
         GeometryReader { proxy in
+            let spine = spine(proxy)
             VStack(spacing: 0) {
-                stage
-                    .padding(Self.stagePadding)
+                stage(showsTurned: spine.showsTurned)
+                    .padding(EdgeInsets(top: Self.stagePadding.top, leading: spine.leading,
+                                        bottom: Self.stagePadding.bottom, trailing: Self.stagePadding.trailing))
                     .offset(x: motion.slide * proxy.size.width)
                 bar
+                    // Under the page it turns, never on the open iPhone Duo's fold.
+                    .padding(.leading, duo.foldX != nil && spine.showsTurned ? spine.leading : 0)
                     .opacity(motion.settled)
                     .padding(.bottom, 8)
             }
@@ -71,9 +85,9 @@ struct PrivateBook<Page: View, Bar: View>: View {
     }
 
     /// The passport's stage in this book's colour, on plain paper.
-    private var stage: some View {
+    private func stage(showsTurned: Bool) -> some View {
         PassportBookStage(shown: page + Self.stageOffset, turn: activeTurn, ribbonPage: nil, coverAngle: motion.cover,
-                          turnedPages: motion.settled, onRibbon: { _ in }, onTurnDone: { finishTurn($0) }) { number in
+                          turnedPages: showsTurned ? motion.settled : 0, onRibbon: { _ in }, onTurnDone: { finishTurn($0) }) { number in
             // Its own identity per page: a page turned to starts at its top, not where the last one was scrolled.
             content(number - Self.stageOffset).id(number)
         }
