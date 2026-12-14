@@ -74,6 +74,8 @@ final class HouseholdTableScenesUITests: XCTestCase {
         let all = app.buttons.matching(identifier: "table.dish.allEaten")
         XCTAssertEqual(all.count, 2)
         all.element(boundBy: 1).tap()
+        XCTAssertTrue(element("tableToast.undo", in: app).waitForExistence(timeout: 10))
+        keepPicture("o1", app)
         tap("tableToast.undo", in: app)
         XCTAssertTrue(bread.waitForExistence(timeout: 10))
     }
