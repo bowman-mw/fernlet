@@ -228,6 +228,17 @@ public extension View {
                       message: message)
     }
 
+    /// Raises a framed prompt with a view of the caller's between its words and its buttons ("Add 1 thing you have that it
+    /// doesn't", a tick box). Without the framed look it is the system alert, which can't hold it.
+    ///
+    /// - Parameter accessory: What stands above the buttons; nil for none.
+    func fernletPrompt(_ title: Text, isPresented: Binding<Bool>, tone: FernletPromptTone, accessory: AnyView?,
+                       @FernletPromptButtons actions: @escaping () -> [FernletPromptButton],
+                       message: @escaping () -> Text? = { nil }) -> some View {
+        modifier(FernletPromptModifier(title: title, isPresented: isPresented, tone: tone, field: nil,
+                                       buttons: actions, message: message, accessory: accessory))
+    }
+
     /// Raises a framed prompt with one text field above its buttons.
     ///
     /// - Parameters:
@@ -250,13 +261,14 @@ struct FernletPromptModifier: ViewModifier {
     let field: FernletPromptField?
     let buttons: () -> [FernletPromptButton]
     let message: () -> Text?
+    var accessory: AnyView?
     @Environment(\.fernletFramedLook) private var look
 
     func body(content: Content) -> some View {
         if look != nil {
             content.modifier(FernletClearCover(isPresented: $isPresented) { close in
                 FernletPromptCover(title: title, message: message(), tone: tone, field: field,
-                                   buttons: buttons(), close: close)
+                                   buttons: buttons(), close: close, accessory: accessory)
             })
         } else {
             content.alert(title, isPresented: $isPresented) {
@@ -290,6 +302,7 @@ struct FernletPromptCover: View {
     let field: FernletPromptField?
     let buttons: [FernletPromptButton]
     let close: FernletCoverClose
+    var accessory: AnyView?
     @State private var hasAppeared = false
     /// What the prompt showed while it had something to show. A prompt about an item loses the item
     /// the moment a button is used; it keeps drawing these until it has left, as a system alert does.
@@ -321,7 +334,8 @@ struct FernletPromptCover: View {
                 .ignoresSafeArea()
                 .onTapGesture { use(FernletPromptArrangement.outsideTap(buttons.map(\.role), tone: shownTone), in: buttons) }
                 .accessibilityHidden(true)
-            FernletPromptPanel(title: shown.title, message: shown.message, tone: shownTone, field: field, buttons: buttons, close: close)
+            FernletPromptPanel(title: shown.title, message: shown.message, tone: shownTone, field: field, buttons: buttons, close: close,
+                               accessory: accessory)
                 .frame(maxWidth: 360)
                 .padding(.horizontal, 24)
                 .padding(.vertical, 16)
@@ -353,6 +367,7 @@ struct FernletPromptPanel: View {
     let field: FernletPromptField?
     let buttons: [FernletPromptButton]
     let close: FernletCoverClose
+    var accessory: AnyView?
     @Environment(\.fernletFramedLook) private var look
     @Environment(\.fernletPromptArt) private var art
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -369,6 +384,7 @@ struct FernletPromptPanel: View {
                 ScrollView { words.padding(.top, 8).padding(.bottom, 3) }.scrollBounceBehavior(.basedOnSize)
             }
             if let field { fieldView(field) }
+            if let accessory { accessory }
             buttonStack
         }
         .padding([.horizontal, .bottom], 16)

@@ -541,7 +541,8 @@ extension FernletStore {
     /// `splitIsUserChosen` distinguishes a split the user picked from the one Fernlet recommended —
     /// the same "deliberate choice vs. our arithmetic" distinction the target flags carry.
     private func projectedTrainingSetup() -> TrainerExportBundle.TrainingSetup {
-        let location = settings.activeWorkoutLocation
+        // As training reads them: a place that uses its household's home gym here has that equipment (step 3d).
+        let places = trainingSettings, location = places.activeWorkoutLocation
         let chosenID = settings.workoutProfile.selectedSplitID
         let chosen = chosenID.flatMap { id in WorkoutSplitCatalog.all.first { $0.id == id } }
             ?? recommendedSplits().first
@@ -559,7 +560,7 @@ extension FernletStore {
             splitIsUserChosen: chosenID != nil,
             trainingDaysPerWeek: days > 0 ? days : nil,
             sessionLength: Self.sessionLengthText(settings.workoutSessionLength),
-            weightsOnHand: Self.weightsOnHand(settings.workoutLocations, activeID: location.id),
+            weightsOnHand: Self.weightsOnHand(places.workoutLocations, activeID: location.id),
             poolSwimDaysPerRound: poolDays > 0 ? poolDays : nil,
             poolLength: poolDays > 0 ? Self.poolLengthText(settings.workoutPoolLength) : nil)
     }

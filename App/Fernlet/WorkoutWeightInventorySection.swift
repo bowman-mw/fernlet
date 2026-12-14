@@ -27,6 +27,9 @@ struct WorkoutWeightInventorySection: View {
     let capabilities: Set<Equipment>
     /// The user's unit, used while nothing is set yet.
     let userUnit: LoadUnit
+    /// The household's home gym (step 3d): the list is everybody's, and what is in the other unit stands beside it. `nil` for a
+    /// place's own list.
+    var shared: HouseholdGymOtherWeights?
 
     /// Whether the space has any equipment this section describes.
     static func applies(to location: WorkoutLocation) -> Bool {
@@ -51,7 +54,7 @@ struct WorkoutWeightInventorySection: View {
         FernletCard {
             VStack(alignment: .leading, spacing: 10) {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("Weights I have")
+                    title
                         .font(.custom(FernletFontName.frauncesSemiBold, size: 19, relativeTo: .title3))
                         .foregroundStyle(WorldPalette.bark)
                         .accessibilityAddTraits(.isHeader)
@@ -61,13 +64,16 @@ struct WorkoutWeightInventorySection: View {
                         .foregroundStyle(WorldPalette.dim)
                         .fernletWrappingText()
                 }
-                if capabilities.contains(.dumbbell) { FernletDottedRule(); WeightDumbbellBlock(weights: editable) }
-                if capabilities.contains(.kettlebell) { FernletDottedRule(); WeightKettlebellBlock(weights: editable) }
-                if capabilities.contains(.barbell) { FernletDottedRule(); WeightBarbellBlock(weights: editable) }
+                if capabilities.contains(.dumbbell) { FernletDottedRule(); WeightDumbbellBlock(weights: editable, shared: shared) }
+                if capabilities.contains(.kettlebell) { FernletDottedRule(); WeightKettlebellBlock(weights: editable, shared: shared) }
+                if capabilities.contains(.barbell) { FernletDottedRule(); WeightBarbellBlock(weights: editable, shared: shared) }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
+
+    /// "Weights I have"; "Weights we have" over the household's list.
+    private var title: Text { shared == nil ? Text("Weights I have") : Text(HouseholdGymCopy.weights) }
 }
 
 // MARK: - Formatting
@@ -152,6 +158,8 @@ private struct WeightClearButton: View {
 /// Dumbbells: the three presets, the pairs owned (each chip removes its pair), and a custom weight.
 private struct WeightDumbbellBlock: View {
     @Binding var weights: WorkoutWeightInventory
+    /// The household's list, where it is that.
+    var shared: HouseholdGymOtherWeights?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -174,6 +182,7 @@ private struct WeightDumbbellBlock: View {
                     }
                 }
             }
+            WeightOtherUnitChips(shared: shared, kind: .dumbbells)
             WeightEntryRow(title: "Dumbbell weight", addTitle: "Add dumbbell", unit: weights.unit,
                            identifier: "workout.location.weights.dumbbells.add") { weights.addDumbbell($0) }
             if !weights.dumbbells.isEmpty {
@@ -199,6 +208,8 @@ private struct WeightDumbbellBlock: View {
 /// Kettlebells: the common sizes and any owned ones as on/off chips, and a custom weight.
 private struct WeightKettlebellBlock: View {
     @Binding var weights: WorkoutWeightInventory
+    /// The household's list, where it is that.
+    var shared: HouseholdGymOtherWeights?
 
     /// The standard sizes in this unit plus any owned size that isn't one, lightest first.
     private var sizes: [Double] {
@@ -219,6 +230,7 @@ private struct WeightKettlebellBlock: View {
                     .accessibilityIdentifier("workout.location.weights.kettlebell")
                 }
             }
+            WeightOtherUnitChips(shared: shared, kind: .kettlebells)
             WeightEntryRow(title: "Kettlebell weight", addTitle: "Add kettlebell", unit: weights.unit,
                            identifier: "workout.location.weights.kettlebells.add") { weights.addKettlebell($0) }
             if !weights.kettlebells.isEmpty {
@@ -244,6 +256,8 @@ private struct WeightKettlebellBlock: View {
 /// The barbell: which bar, how many pairs of each plate, and the loads they make.
 private struct WeightBarbellBlock: View {
     @Binding var weights: WorkoutWeightInventory
+    /// The household's list, where it is that.
+    var shared: HouseholdGymOtherWeights?
 
     /// The standard bars in this unit plus the owned one if it isn't one of them.
     private var bars: [Double] {
@@ -270,6 +284,7 @@ private struct WeightBarbellBlock: View {
                     set: { weights.setPairs($0, of: plate) }
                 ))
             }
+            WeightOtherUnitChips(shared: shared, kind: .plates)
             if let low = weights.barbellTotals.first, let high = weights.barbellTotals.last {
                 Text("Loads you can make: \(WeightInventoryText.range(low, high, weights.unit))")
                     .font(.fernlet(.labelSmall))
@@ -326,6 +341,22 @@ private struct WeightRemoveChip: View {
         .accessibilityLabel(Text("Remove \(text)"))
         .accessibilityInputLabels([Text(verbatim: text), Text("Remove \(text)")])
         .accessibilityIdentifier(identifier)
+    }
+}
+
+/// The household's weights of one kind that are in the other unit, each a chip that takes it off; nothing on a place's own list.
+private struct WeightOtherUnitChips: View {
+    let shared: HouseholdGymOtherWeights?
+    let kind: HouseholdGymOtherWeights.Kind
+
+    var body: some View {
+        if let shared, case let chips = shared.chips(kind), !chips.isEmpty {
+            WeightChipFlow {
+                ForEach(chips, id: \.thing) { chip in
+                    WeightRemoveChip(text: chip.text, identifier: "household.gym.weight.other") { shared.remove(chip.thing) }
+                }
+            }
+        }
     }
 }
 

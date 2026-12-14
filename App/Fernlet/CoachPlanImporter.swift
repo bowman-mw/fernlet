@@ -374,13 +374,13 @@ extension FernletStore {
         issues.append(contentsOf: editIssues)
 
         var flags = Self.safetyFlags(for: plan, resolvedByKey: resolvedByKey,
-                                     location: settings.activeWorkoutLocation,
+                                     location: trainingSettings.activeWorkoutLocation,
                                      profile: settings.workoutProfile)
         // An edit's exercises get the SAME safety pass as a new day's. A coach swapping a bodyweight
         // row for a barbell one you can't do — or that hits a muscle you avoid — must be flagged
         // whether it arrives as a new workout or as a change to an old one.
         flags.append(contentsOf: Self.safetyFlags(forEdits: resolvedEdits, resolvedByKey: resolvedByKey,
-                                                  location: settings.activeWorkoutLocation,
+                                                  location: trainingSettings.activeWorkoutLocation,
                                                   profile: settings.workoutProfile))
 
         let collisions = collidingDayKeys(for: plan, startingOn: startDayKey)

@@ -41,6 +41,7 @@ extension FernletStore {
         household.appliedGate = inputs
         publishHouseholdFoods()
         refreshHouseholdRecipeBoard()
+        householdGymWasRead()
         householdAccountSwitch.set(inputs.accountSwitchIsOn(anotherAccount: household.carrierSaysAnotherAccount))
         guard let runtime = householdRuntime else { return }
         if let reason = inputs.stopReason {
@@ -50,6 +51,8 @@ extension FernletStore {
         }
         // What may be changed on the grocery list follows the gate.
         householdGroceries?.householdChanged()
+        // What may be changed in the home gym follows the gate.
+        runtime.gym?.householdChanged()
         if !inputs.decoy, !inputs.deletingEverything { refreshHouseholdSnapshot() }
     }
 
@@ -64,6 +67,7 @@ extension FernletStore {
         guard !duressSessionActive else { return }
         if householdRuntime == nil { openHouseholdIfPresent() }
         applyHouseholdGate()
+        defer { householdGymCameToFront() }
         guard let runtime = householdRuntime else {
             let kind = HouseholdDeviceKind.current
             if household.model.standing != .needsKeys {
@@ -128,6 +132,7 @@ extension FernletStore {
     /// follows what stops the household now.
     func installHouseholdRuntime(_ runtime: HouseholdRuntime) {
         householdRuntime = runtime
+        openHouseholdGym(at: runtime.place)
         runtime.openRecipes(of: self, syncIsOn: StoragePreferencesStore.currentPreferences().iCloudSyncEnabled)
         runtime.recipes?.onChanged = { [weak self] in
             self?.refreshHouseholdSnapshot()
@@ -140,6 +145,11 @@ extension FernletStore {
         }
         runtime.groceries?.onChanged = { [weak self] in self?.refreshHouseholdGroceryBoard() }
         runtime.groceries?.alsoCalled = { [HouseholdGroceryWording.basic($0)] }
+        runtime.gym?.onChanged = { [weak self] in
+            self?.householdGymWasRead()
+            // What waits to be sent is told by the model.
+            self?.refreshHouseholdSnapshot()
+        }
         runtime.refresher.onRefreshed = { [weak self] report in
             self?.refreshHouseholdSnapshot()
             self?.refreshHouseholdBlocks()
@@ -186,6 +196,7 @@ extension FernletStore {
             let anotherAccount = health.waiting == .anotherAccount
             // The names, the wait and the household's own name come from the model.
             self.refreshHouseholdRecipeBoard()
+            self.refreshHouseholdGymBoard()
             self.householdAccountSwitch.set(self.householdGateInputs.accountSwitchIsOn(anotherAccount: anotherAccount))
         }
     }
@@ -207,6 +218,7 @@ extension FernletStore {
     /// `deleteAllData`. Returns whether everything of the open household is gone; `true` with none open.
     func closeHouseholdForWipe() async -> Bool {
         household.forget()
+        forgetHouseholdGymForWipe()
         householdAccountSwitch.set(false)
         guard let runtime = householdRuntime else { return true }
         householdRuntime = nil
