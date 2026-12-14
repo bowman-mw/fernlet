@@ -66,7 +66,7 @@ It operates with **no backend of its own**. Its uses of cryptography are:
 
 Distribution is via the Apple App Store, **free of charge**, with no purchase price, subscription,
 in-app purchase or advertising. The complete source, including all cryptographic source code, is
-published under the Apache License 2.0 at <https://github.com/bowman-mw/fernlet>, and the
+published under the Mozilla Public License 2.0 at <https://github.com/bowman-mw/fernlet>, and the
 peer-to-peer package the app links, ProximityKit, at <https://github.com/bowman-mw/proximitykit>
 (Apache-2.0; the app pins one tagged release, `0.1.1` at the date of revision 2). Both of these are
 permanent product commitments, not launch conditions.
@@ -149,7 +149,7 @@ sealed-sender envelope, the wire framing, the identity and trust ceremony, the m
 introduction bound to the TLS exporter, and the presence-tag derivation — and these are Noise-inspired
 rather than any standards-body protocol. However, they are constructed entirely from published
 primitives, contain no secret or proprietary component, and are **published in full**: the complete
-source of both repositories is public under Apache-2.0, and the wire formats are documented in each
+source of both repositories is public under open-source licences, and the wire formats are documented in each
 repository's DocC documentation. The second prong of the definition is therefore not met, and the item
 is not non-standard cryptography.
 
@@ -166,7 +166,7 @@ available, and that once the mass-market requirement has been satisfied by self-
 step completed **once** — the item is then no longer subject to the EAR.
 
 Independently, the corresponding **source code** — the app's and ProximityKit's — is publicly
-available under Apache-2.0 (§742.15(b)(1)), which extends to the corresponding object code under §734.7(b) and the Note to
+available under open-source licences (§742.15(b)(1)), which extends to the corresponding object code under §734.7(b) and the Note to
 §734.3(b)(2)–(3).
 
 **Ordering.** The Note to §740.17(b) provides that a mass-market item remains subject to the EAR
@@ -253,6 +253,8 @@ these changes:
   `FernletSocial`. `URLSession` TLS is not the only OS-level cryptography.
 - **Source location.** ProximityKit moved to its own public Apache-2.0 repository; §2, §6 and §9 now name
   both repositories.
+- **Source licence** (added 2026-12-13). The app repository moved from Apache-2.0 to the Mozilla Public
+  License 2.0. ProximityKit stays under Apache-2.0. Both remain public in full.
 
 The classification, the authorization and every filing answer in §7 are unchanged. The transport
 change alters none of App Store Connect's four encryption questions: QUIC/TLS is Apple OS encryption,
