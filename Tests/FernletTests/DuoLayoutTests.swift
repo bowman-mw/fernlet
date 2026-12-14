@@ -1,4 +1,6 @@
 import CoreGraphics
+import FernletUI
+import SwiftUI
 import Testing
 @testable import Fernlet
 
@@ -61,5 +63,75 @@ struct DuoLayoutTests {
     func frozenTokens() {
         #expect(DuoBarPlacement.allCases.map(\.rawValue) == ["split", "left", "right"])
         #expect(DuoBarPlacement.storageKey == "fernlet.duo.itemBarPlacement")
+    }
+
+    // MARK: The recipe book, the Album and the camera (2026-12-14)
+
+    @Test func theOpenBookIsCentredOnTheFoldWithItsTabsOnScreen() {
+        let area = CGSize(width: 951, height: 553)
+        let frame = DuoBookFrame.make(size: area, foldX: 475.5, originX: 0)
+        #expect(frame.spineX == 475.5)
+        // Both pages the same width, taller than wide, and the index tabs still inside the screen.
+        #expect(frame.page.width < frame.page.height)
+        #expect(frame.spineX - frame.page.width > 0)
+        #expect(frame.spineX + frame.page.width + DuoBookFrame.tabWidth <= area.width)
+        // The keyboard's shorter page never gives a negative one.
+        #expect(DuoBookFrame.make(size: CGSize(width: 951, height: 10), foldX: 475.5, originX: 0).page.width == 0)
+    }
+
+    @Test func theBooksArrowsFollowTheContentsOrder() {
+        let recipes = ["A", "B", "C"].map {
+            DuoBookNeighbours.Neighbour(target: RecipeBookOpenTarget(id: UUID(), isSaved: false), name: $0)
+        }
+        let first = DuoBookNeighbours.of(recipes[0].target.id, in: recipes)
+        #expect(first.previous == nil && first.next?.name == "B" && first.leftPage == 2)
+        let last = DuoBookNeighbours.of(recipes[2].target.id, in: recipes)
+        #expect(last.previous?.name == "B" && last.next == nil && last.leftPage == 6)
+        // One the search or the filter hides has no neighbours, so no arrow jumps out of sight.
+        #expect(DuoBookNeighbours.of(UUID(), in: recipes) == DuoBookNeighbours())
+    }
+
+    @Test func turningAndTabsMoveTheBook() {
+        let book = DuoBook()
+        let target = RecipeBookOpenTarget(id: UUID(), isSaved: true)
+        book.turn(to: target, forward: false)
+        #expect(book.turnedTo == target && !book.turnsForward && book.turnCount == 1)
+        book.choose(.planner)
+        #expect(book.tool == .planner)
+        book.choose(.recipes)
+        #expect(book.wantsContents)
+    }
+
+    @Test func aPhotoBesideTheGridLeavesItsCardInSight() {
+        let page = CGSize(width: 453, height: 565)
+        #expect(DuoLayout.photoHeight(in: page, besideList: false) == 453 * 1.25)
+        #expect(DuoLayout.photoHeight(in: page, besideList: true) <= page.height - 100)
+        // Never squashed to nothing on a short page.
+        #expect(DuoLayout.photoHeight(in: CGSize(width: 453, height: 200), besideList: true) >= 453 * 0.75)
+    }
+
+    @Test func theSelfieScreenIsOffWheneverAnythingCoversTheCamera() {
+        #expect(DuoSelfieRules.mayShow(isOpen: true, isInFront: true, isCovered: false, canShoot: true))
+        #expect(!DuoSelfieRules.mayShow(isOpen: false, isInFront: true, isCovered: false, canShoot: true))
+        #expect(!DuoSelfieRules.mayShow(isOpen: true, isInFront: false, isCovered: false, canShoot: true))
+        #expect(!DuoSelfieRules.mayShow(isOpen: true, isInFront: true, isCovered: true, canShoot: true))
+        #expect(!DuoSelfieRules.mayShow(isOpen: true, isInFront: true, isCovered: false, canShoot: false))
+    }
+
+    @Test func sharedPiecesHearNothingOnAnOrdinaryIPhone() {
+        #expect(DuoLayout.phone.fold == .none)
+        #expect(!DuoLayout.phone.fold.isFolding)
+        let open = DuoLayout(screen: .inner(foldX: 475.5), size: CGSize(width: 951, height: 669))
+        #expect(open.fold.foldX == 475.5 && open.fold.isFolding && !open.fold.isOuter)
+        #expect(DuoLayout(screen: .outer, size: CGSize(width: 466, height: 678)).fold.isOuter)
+    }
+
+    @Test func theClosedCamerasViewfinderClearsItsControls() {
+        let insets = EdgeInsets(top: 82, leading: 0, bottom: 34, trailing: 0)
+        let size = CGSize(width: 466, height: 562)
+        let window = DisposableCameraView.viewfinderRect(in: size, safeArea: insets, landscape: false, bottomReserve: 44, topReserve: 10)
+        #expect(window.minY == 92)
+        #expect(window.height >= 290)
+        #expect(window.maxY <= insets.top + size.height - 200)
     }
 }
