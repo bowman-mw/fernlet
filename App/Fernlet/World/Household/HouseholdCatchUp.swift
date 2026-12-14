@@ -63,6 +63,9 @@ extension HouseholdCatchUpRadio: HouseholdCatchUpRadioing {}
 /// One open household's catching up in person: its radio, its desk, and whether there is anybody to look for.
 @MainActor
 final class HouseholdCatchUp {
+    /// What makes a household's radio over its desk: the app's own, or a test's.
+    typealias RadioMaker = @MainActor (HouseholdSeat, HouseholdTodayDesk) -> any HouseholdCatchUpRadioing
+
     /// The radio. Started and stopped by the seams alone (`ProximityRunSeams.swift`).
     let radio: any HouseholdCatchUpRadioing
     /// What passes only in person, and the talk with another device.
@@ -95,7 +98,7 @@ final class HouseholdCatchUp {
     ///
     /// - Throws: The store's own error, when it cannot be read now (the phone is locked).
     init(session: HouseholdSession, store: HouseholdLocalStore, seat: HouseholdSeat, gate: HouseholdRunGate,
-         radio: @MainActor (HouseholdSeat, HouseholdTodayDesk) -> any HouseholdCatchUpRadioing) throws {
+         radio: RadioMaker) throws {
         let board = try HouseholdTodayBoard.stored(in: store, household: seat.household, me: seat.person,
                                                    device: seat.device.signing)
         self.session = session
