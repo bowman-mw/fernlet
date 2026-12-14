@@ -25,6 +25,7 @@ extension FernletStore {
         household.actions = makeHouseholdActions()
         household.recipeActions = makeHouseholdRecipeActions()
         household.foodActions = makeHouseholdFoodActions()
+        household.gymActions = makeHouseholdGymActions()
         wireHouseholdFoods()
     }
 
@@ -154,6 +155,9 @@ extension FernletStore {
             try await runtime.refresher.leave(carrierSaysAnotherAccount: anotherAccount)
             // Out on every device: from now on a scan finds the person's own foods alone.
             householdFoods?.householdChanged()
+            // The place that used the household's list gets its own back at once: that needs nothing from iCloud.
+            endHouseholdGym(leftByChoice: true)
+            runtime.gym?.householdChanged()
             refreshHouseholdSnapshot()
             // The device the person left on makes the copies, at once: the household's own go after this.
             await makeHouseholdCopiesIfOut()
@@ -190,11 +194,16 @@ extension FernletStore {
     /// removed. Nothing is signed or sent, and the household goes on on the person's other device.
     func forgetHouseholdHere() async -> Bool {
         guard !duressSessionActive, !deleteAllInProgress else { return false }
+        endHouseholdGym(leftByChoice: false)
+        let note = household.gymKeeping.record
         let emptied = await closeHouseholdForWipe()
+        // The note about the place outlives the household here, until Fernlet is opened again or the next one.
+        household.gymKeeping.record = note
         let placesGone = householdRuntimeMaker.wipePlaces()
         applyHouseholdGate(force: true)
         let kind = HouseholdDeviceKind.current
         household.showNone(device: kind, canMeetPeople: householdCanMeetPeople)
+        refreshHouseholdGymBoard()
         FernletAuditLog.log("household.forgotHere", context: ["emptied": emptied && placesGone ? "true" : "false"])
         return emptied && placesGone
     }

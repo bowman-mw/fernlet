@@ -361,6 +361,9 @@ public actor HouseholdSession {
 
     // MARK: - Edits
 
+    /// Whether an edit would be taken now: nothing stops the household here, and this device is in.
+    var mayEditNow: Bool { mayRun() && replica.mayEdit }
+
     /// Runs an edit that needs no signature (a joint row, a switch) and writes it down.
     public func edit<T: Sendable>(_ body: @Sendable (inout HouseholdReplica) throws -> T) throws -> T {
         guard mayRun() else { throw HouseholdEditError.notIn }

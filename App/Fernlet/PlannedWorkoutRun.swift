@@ -242,7 +242,7 @@ extension FernletStore {
         }
         let load = WorkoutLoadContextBuilder.build(days: loadDays(), today: day, todayKey: todayKey, settings: settings,
                                                    body: effectiveUserProfile, travelDays: workoutTravelDayKeys)
-        let steps = PlannedWorkoutRun.steps(for: planned, location: settings.activeWorkoutLocation, load: load)
+        let steps = PlannedWorkoutRun.steps(for: planned, location: trainingSettings.activeWorkoutLocation, load: load)
         guard !steps.isEmpty else { return nil }
         let session = PlannedWorkoutRun.session(
             for: planned, steps: steps, blocks: PlannedWorkoutRun.addedBlocks(for: planned, settings: settings)

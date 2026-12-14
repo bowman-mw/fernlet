@@ -233,7 +233,7 @@ extension FernletStore {
     func travelDayResetPlan() -> WorkoutProgram.DayPlan {
         // Through the planner's own pool: limits and hidden exercises apply to the reset too (e2).
         let pool = WorkoutProgram.suggestablePool(
-            in: WorkoutExerciseCatalog.allExercises, location: settings.activeWorkoutLocation,
+            in: WorkoutExerciseCatalog.allExercises, location: trainingSettings.activeWorkoutLocation,
             profile: settings.workoutProfile, preferences: settings.workoutExercisePreferences
         )
         return WorkoutPlanner.travelDayPlan(locationName: settings.activeWorkoutLocation.name, pool: pool,

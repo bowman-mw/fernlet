@@ -53,8 +53,8 @@ extension FernletStore {
 
     /// The space, limits and hidden exercises the planner would build from now.
     var currentGuidedPlanBasis: GuidedPlanBasis {
-        GuidedPlanBasis(location: settings.activeWorkoutLocation, limits: settings.workoutProfile.injuryLimits,
-                        hiddenKeys: settings.workoutExercisePreferences.hiddenKeys)
+        GuidedPlanBasis(location: trainingSettings.activeWorkoutLocation, limits: settings.workoutProfile.injuryLimits,
+                        hiddenKeys: settings.workoutExercisePreferences.hiddenKeys, usesHouseholdGym: trainsInHouseholdGym)
     }
 
     /// What `commitTodaysGuidedWorkoutPlan` records about a plan it has just built.
@@ -94,20 +94,58 @@ extension FernletStore {
     /// changed since the plan was built, the sessions not yet started are built again and the plan
     /// pane's line says so. Cheap when nothing changed, and when there is no plan. Called after
     /// every write that can change one of the three, when a plan is asked for, and after a restore.
+    ///
+    /// Nothing is done while it isn't known which list the space uses (the household's home gym, step 3d, on a locked phone). In
+    /// a decoy the space shows its own list: a plan built on the household's is not rebuilt for that difference.
     func refreshTodaysGuidedPlanForChanges() {
-        guard let plan = currentGuidedWorkoutPlan else { return }
-        let now = currentGuidedPlanBasis
+        guard let plan = currentGuidedWorkoutPlan, readHouseholdGym() else { return }
+        var now = currentGuidedPlanBasis
         guard let built = guidedPlanMemo.basis else {
             // A plan with no recorded basis (set by a caller that replaced it whole): today's is it.
             guidedPlanMemo.basis = now
             return
         }
+        let isSpared = duressSessionActive && built.usesHouseholdGym == true && now.spaceID == built.spaceID
+        if isSpared { now.takeEquipment(of: built) }
         guard now != built else { return }
+        guard now.differsInWhatItHas(from: built) else {
+            // The same equipment, now the space's own or now the household's: nothing to build again.
+            guidedPlanMemo.basis = now
+            persistTodaysGuidedPlan()
+            return
+        }
         let reason: GuidedPlanNotice.Reason = now.spaceDiffers(from: built) ? .space
             : (now.limitsDiffer(from: built) ? .limits : .hidden)
         let hidden = reason == .hidden ? Set(now.hidden) : nil
         let stale = plan.sessions.filter { !isGuidedSessionPinned($0) && Self.isStale($0, hiddenOnly: hidden) }
-        guidedPlanMemo.basis = now
+        // Built again in a decoy for another reason, it is on the space's own list: after the decoy it is brought up to date.
+        guidedPlanMemo.basis = isSpared && !stale.isEmpty ? currentGuidedPlanBasis : now
+        rebuild(plan, stale: stale, for: reason)
+    }
+
+    /// Builds what has not been started of today's plan again though nothing has changed since it was built ("Update today's
+    /// plan", `FernletStore+HouseholdGym.swift`).
+    func rebuildTodaysGuidedPlan(for reason: GuidedPlanNotice.Reason) {
+        guard let plan = currentGuidedWorkoutPlan else { return }
+        guidedPlanMemo.basis = currentGuidedPlanBasis
+        rebuild(plan, stale: plan.sessions.filter { !isGuidedSessionPinned($0) }, for: reason)
+    }
+
+    /// Somebody else changed the household's home gym: today's plan stays as it is, and is not rebuilt for that later either. One
+    /// that was built on the space's own list (in a decoy, or while the phone was locked) is brought up to date instead.
+    func moveGuidedPlanBasisToHouseholdGym() {
+        let now = currentGuidedPlanBasis
+        guard let built = guidedPlanMemo.basis, built.spaceID == now.spaceID, now.usesHouseholdGym == true else { return }
+        guard built.usesHouseholdGym == true else {
+            refreshTodaysGuidedPlanForChanges()
+            return
+        }
+        guidedPlanMemo.basis?.takeEquipment(of: now)
+        persistTodaysGuidedPlan()
+    }
+
+    /// Replaces the `stale` sessions of `plan` with fresh ones, says why on the plan pane, and writes it all down.
+    private func rebuild(_ plan: WorkoutProgram.DayPlan, stale: [WorkoutProgram.SessionSuggestion], for reason: GuidedPlanNotice.Reason) {
         guard !stale.isEmpty else {
             persistTodaysGuidedPlan()
             return
@@ -189,6 +227,7 @@ extension FernletStore {
     /// no plan. A store without a file (tests, previews) keeps nothing. A failed write is tried
     /// again at the next change or the next foreground.
     func persistTodaysGuidedPlan() {
+        guidedPlanChangedForHouseholdGym()
         guard let file = guidedPlanFile else { return }
         guard let plan = guidedPlanStorage, let dayKey = guidedPlanDayKey else {
             guidedPlanDisk.needsWrite = !file.clear()

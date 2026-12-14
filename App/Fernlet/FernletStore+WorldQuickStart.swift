@@ -26,7 +26,7 @@ extension FernletStore {
         context.canWalk = worldWalkIsAvailable
         context.isDecoy = duressSessionActive
         context.isResting = needsRestToday || isSick(on: todayKey)
-        if let spaceID, !duressSessionActive, let location = settings.workoutLocations.first(where: { $0.id == spaceID }) {
+        if let spaceID, !duressSessionActive, let location = trainingSettings.workoutLocations.first(where: { $0.id == spaceID }) {
             context.space = Self.quickStartSpace(location)
         }
         context.plannedSession = todaysPlannedGuidedSession?.displayedName
@@ -52,7 +52,7 @@ extension FernletStore {
         // A gym arrived at that stands at one of the person's spaces (the #276 link; owner 2026-12-02): that
         // space's card, with its equipment and its plan, from as far as the offer reaches.
         if context.space == nil, context.arrival == .gym, let arrivalSpaceID,
-           let location = settings.workoutLocations.first(where: { $0.id == arrivalSpaceID }) {
+           let location = trainingSettings.workoutLocations.first(where: { $0.id == arrivalSpaceID }) {
             context.space = Self.quickStartSpace(location)
             context.spaceFromArrival = true
         }

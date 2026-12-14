@@ -181,7 +181,7 @@ extension FernletStore {
     /// The review for a workout a friend shared, or nil when `packet` is a trainer's plan.
     func friendWorkoutReview(for packet: WorkoutPlanExchangePacket) -> FriendWorkoutReview? {
         guard let shared = packet.sharedWorkout else { return nil }
-        let review = FriendWorkoutReview(shared, weights: packet.weights, location: settings.activeWorkoutLocation,
+        let review = FriendWorkoutReview(shared, weights: packet.weights, location: trainingSettings.activeWorkoutLocation,
                                          load: friendWorkoutLoad(), limits: settings.workoutProfile.injuryLimits)
         return review.rows.isEmpty ? nil : review
     }
@@ -204,7 +204,7 @@ extension FernletStore {
     /// guided run does, so they keep up with training.
     func friendWorkoutWeights(for planned: PlannedWorkout) -> [Int: String] {
         guard planned.source == .friend else { return [:] }
-        let steps = PlannedWorkoutRun.steps(for: planned, location: settings.activeWorkoutLocation, load: friendWorkoutLoad())
+        let steps = PlannedWorkoutRun.steps(for: planned, location: trainingSettings.activeWorkoutLocation, load: friendWorkoutLoad())
         var shown: [Int: String] = [:]
         for (index, step) in steps.enumerated() where !step.weightAsWritten {
             guard let prescription = step.exercise.guidance?.prescription, prescription.suggested > 0 else { continue }

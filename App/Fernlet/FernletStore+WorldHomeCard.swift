@@ -36,7 +36,7 @@ extension FernletStore {
         let id = spaceID ?? worldSpaceMarkers(near: nil)
             .filter { $0.point.distance(to: home.point) <= Self.worldHomeSpaceRadius }
             .min { $0.point.distance(to: home.point) < $1.point.distance(to: home.point) }?.id
-        guard let id, let location = settings.workoutLocations.first(where: { $0.id == id }) else { return nil }
+        guard let id, let location = trainingSettings.workoutLocations.first(where: { $0.id == id }) else { return nil }
         return Self.quickStartSpace(location)
     }
 
