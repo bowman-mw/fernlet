@@ -199,6 +199,8 @@ final class HouseholdGroceryScenesUITests: XCTestCase {
         app.buttons["Move Milk to Just you"].firstMatch.tap()
         wait("groceries.refused", in: app)
         XCTAssertTrue(line("Milk, 1", in: app).exists)
+        // Back to the top: the swipe above can leave the button under the title bar, where a tap doesn't reach it.
+        line("Onions, 2, Turkey chili", in: app).swipeDown()
         tap("groceries.pickDinners", in: app)
         tap("groceries.pick.add", in: app)
         wait("groceries.pick.refused", in: app)
