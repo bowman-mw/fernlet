@@ -36,6 +36,8 @@ struct HouseholdInContent: View {
     let now: Date
     /// Whether recipes, or products and foods, are shared on this device, so that Put in more has something to open.
     var offersPutInMore = false
+    /// How many dishes are on the table (step 3b); `nil` where there is no table, and the row isn't there.
+    var tableDishes: Int?
     /// The host's actions.
     let handlers: HouseholdPageHandlers
     /// Opens a person, Your devices, the name, Leave or Add someone.
@@ -57,6 +59,9 @@ struct HouseholdInContent: View {
                     partsSection
                     if let isOn = model.catchUpIsOn { closeSection(isOn: isOn) }
                     devicesSection
+                } else if model.myDevices.count > 1, let isOn = model.catchUpIsOn {
+                    // Alone, with two devices that talk to each other (step 3b): without the switch that couldn't be turned off.
+                    closeSection(isOn: isOn)
                 }
                 endButtons
             }
@@ -101,6 +106,12 @@ struct HouseholdInContent: View {
                                                                                                 : HouseholdPageCopy.sharesBasics)),
                                action: handlers.openSharing)
                 .accessibilityIdentifier("household.sharing")
+            if let tableDishes {
+                HouseholdButtonRow(label: HouseholdRowLabel(icon: .sprite(HouseholdJoinSprites.pot), title: Text(HouseholdTableCopy.title),
+                                                            value: tableDishes > 0 ? Text(HouseholdTableCopy.dishes(tableDishes)) : nil),
+                                   action: handlers.openTable)
+                    .accessibilityIdentifier("household.table")
+            }
             if offersPutInMore {
                 HouseholdButtonRow(label: HouseholdRowLabel(icon: .sprite(WorldSprites.plus), title: Text(HouseholdRecipeCopy.putInMore)),
                                    action: handlers.putInMore)

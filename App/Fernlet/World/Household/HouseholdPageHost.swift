@@ -19,6 +19,8 @@ struct HouseholdPageHost: View {
     let store: FernletStore
     @State private var sheet: HouseholdJoinSheet?
     @State private var checkingAge = false
+    @State private var showsTable = false
+    @Environment(\.mealLogReporter) private var reporter
 
     private var household: HouseholdState { store.household }
     private var actions: HouseholdActions { store.household.actions }
@@ -28,9 +30,12 @@ struct HouseholdPageHost: View {
         HouseholdPage(model: scene?.model ?? household.model, companion: store.settings.companionAppearance,
                       needsKeys: scene?.needsKeys ?? (household.model.standing == .needsKeys),
                       offersPutInMore: scene.map { $0.model.standing == .active } ?? household.offersPutInMore,
+                      tableDishes: scene == nil && household.table.isOn ? household.table.table.dishes.count : nil,
+                      hasOwnDish: scene == nil && household.table.hasOwnDish,
                       justYouList: scene == nil ? HouseholdGroceryWording.justYouList(household.groceries) : nil,
                       handlers: scene == nil ? handlers : HouseholdPageHandlers(), opening: scene?.opening ?? .page)
             .equatable()
+            .navigationDestination(isPresented: $showsTable) { HouseholdTablePage(store: store, reporter: reporter).equatable() }
             .householdJoinSheets(store: store, sheet: $sheet)
             .requestsAgeRange(when: $checkingAge, into: store.ageAssurance) { store.applyHouseholdGate(force: true) }
     }
@@ -52,6 +57,7 @@ struct HouseholdPageHost: View {
         handlers.closed = { actions.screenClosed() }
         handlers.closeLine = { actions.closeLine($0) }
         handlers.openSharing = { sheet = .share }
+        handlers.openTable = { showsTable = true }
         handlers.putInMore = { sheet = .putIn(afterJoining: false) }
         handlers.rename = { name in run { await actions.setName(name) } }
         handlers.reportName = { actions.reportName($0) }

@@ -27,6 +27,106 @@ public struct FernletToastChip {
     }
 }
 
+/// One more line under the strip, over a dotted rule: what else is true of what was logged, why, and one thing to do about it
+/// (a household's "On the table for Maple Street", with Take off).
+public struct FernletToastLine {
+    let icon: AnyView
+    let text: Text
+    let detail: Text?
+    let action: Text?
+    let identifier: String
+    let onAction: () -> Void
+
+    /// - Parameters:
+    ///   - text: What is said.
+    ///   - detail: Why, smaller and under it.
+    ///   - action: The button's word; nil draws none.
+    ///   - identifier: The line's automation identifier; the button's is this plus ".action".
+    ///   - onAction: What the button does.
+    ///   - icon: The pixel icon before it.
+    public init<Icon: View>(text: Text, detail: Text? = nil, action: Text? = nil, identifier: String, onAction: @escaping () -> Void = {},
+                            @ViewBuilder icon: () -> Icon) {
+        self.icon = AnyView(icon())
+        self.text = text
+        self.detail = detail
+        self.action = action
+        self.identifier = identifier
+        self.onAction = onAction
+    }
+}
+
+/// Draws a ``FernletToastLine``, in the strip and by itself: the words are one stop for VoiceOver, the button another. At
+/// accessibility text sizes the button stands under the words.
+public struct FernletToastLineRow: View {
+    let line: FernletToastLine
+    /// Set while VoiceOver's cursor is on the line, so the strip's owner can wait.
+    @Binding var isUnderCursor: Bool
+    @Environment(\.fernletFramedLook) private var look
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @AccessibilityFocusState private var cursor: Part?
+
+    /// The line's accessibility elements, for ``cursor``.
+    private enum Part: Hashable {
+        case words, action
+    }
+
+    /// - Parameters:
+    ///   - line: What it says and does.
+    ///   - isUnderCursor: Written true while VoiceOver's cursor is on it.
+    public init(_ line: FernletToastLine, isUnderCursor: Binding<Bool> = .constant(false)) {
+        self.line = line
+        self._isUnderCursor = isUnderCursor
+    }
+
+    public var body: some View {
+        let stacked = dynamicTypeSize.isAccessibilitySize
+        let layout = stacked ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0)) : AnyLayout(HStackLayout(spacing: 10))
+        layout {
+            words
+            if let action = line.action {
+                Button(action: line.onAction) {
+                    action
+                        .font(FernletFramedFont.buttonSmall)
+                        .foregroundStyle(look?.link ?? Color.moss)
+                        .fernletWrappingText()
+                        .multilineTextAlignment(stacked ? .leading : .trailing)
+                        .frame(minHeight: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .layoutPriority(1)
+                .accessibilityIdentifier(line.identifier + ".action")
+                .accessibilityFocused($cursor, equals: .action)
+            }
+        }
+        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+        .onChange(of: cursor) { _, part in isUnderCursor = part != nil }
+        .onDisappear { isUnderCursor = false }
+    }
+
+    private var words: some View {
+        HStack(spacing: 10) {
+            line.icon.accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 1) {
+                line.text
+                    .font(FernletFramedFont.rowValueBold)
+                    .foregroundStyle(look?.text ?? Color.bark)
+                    .fernletWrappingText()
+                if let detail = line.detail {
+                    detail
+                        .font(FernletFramedFont.rowDetail)
+                        .foregroundStyle(look?.dim ?? Color.slate)
+                        .fernletWrappingText()
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier(line.identifier)
+        .accessibilityFocused($cursor, equals: .words)
+    }
+}
+
 /// What one logged strip shows and does.
 ///
 /// ```swift
@@ -48,6 +148,9 @@ public struct FernletToastItem: Identifiable {
     let tapLabel: Text?
     let tapIdentifier: String?
     private(set) var onTap: (() -> Void)?
+    /// One more line under the strip, asked for each time the strip draws, so it says how things stand now. Nil, or answering
+    /// nil: the strip is the plain one.
+    public var line: (@MainActor @Sendable () -> FernletToastLine?)?
 
     /// - Parameters:
     ///   - title: What was logged ("Snack logged").
@@ -112,6 +215,8 @@ public struct FernletToast: View {
     @Environment(\.fernletFramedLook) private var look
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @AccessibilityFocusState private var cursor: Part?
+    /// Whether the cursor is on the strip's extra line.
+    @State private var isLineUnderCursor = false
 
     /// The strip's accessibility elements, for ``cursor``.
     private enum Part: Hashable {
@@ -128,19 +233,18 @@ public struct FernletToast: View {
 
     public var body: some View {
         let shape = RoundedRectangle(cornerRadius: FernletFramedLook.cardRadius, style: .continuous)
-        let stacked = dynamicTypeSize.isAccessibilitySize
+        let line = item.line?()
         Group {
-            if stacked {
-                VStack(alignment: .leading, spacing: 10) {
-                    words(isButton: false)
-                    tapButton
-                    undoButton(expands: true)
+            if let line {
+                VStack(alignment: .leading, spacing: 8) {
+                    strip
+                    VStack(alignment: .leading, spacing: 4) {
+                        FernletDottedRule()
+                        FernletToastLineRow(line, isUnderCursor: $isLineUnderCursor)
+                    }
                 }
             } else {
-                HStack(spacing: 10) {
-                    words(isButton: item.onTap != nil)
-                    undoButton(expands: false)
-                }
+                strip
             }
         }
         .padding(.leading, 12)
@@ -152,9 +256,27 @@ public struct FernletToast: View {
         .background { if let look { shape.fill(look.shadow).offset(y: 3) } }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier(item.identifier)
-        .onChange(of: cursor) { _, part in isUnderCursor = part != nil }
+        .onChange(of: cursor) { _, part in isUnderCursor = part != nil || isLineUnderCursor }
+        .onChange(of: isLineUnderCursor) { _, isOnLine in isUnderCursor = isOnLine || cursor != nil }
         // The strip can leave while focused (Undo, a newer log); the wait must not outlive it.
         .onDisappear { isUnderCursor = false }
+    }
+
+    /// The words and the buttons, without the extra line.
+    @ViewBuilder
+    private var strip: some View {
+        if dynamicTypeSize.isAccessibilitySize {
+            VStack(alignment: .leading, spacing: 10) {
+                words(isButton: false)
+                tapButton
+                undoButton(expands: true)
+            }
+        } else {
+            HStack(spacing: 10) {
+                words(isButton: item.onTap != nil)
+                undoButton(expands: false)
+            }
+        }
     }
 
     /// The icon and the lines; one button when the strip has a tap and the text is not at an

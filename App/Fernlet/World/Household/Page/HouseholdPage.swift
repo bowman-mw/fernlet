@@ -70,6 +70,10 @@ struct HouseholdPage: View, Equatable {
     var needsKeys = false
     /// Whether Put in more shows: recipes, or products and foods, are shared on this device.
     var offersPutInMore = false
+    /// How many dishes are on the table (step 3b); `nil` where there is no table.
+    var tableDishes: Int?
+    /// Whether one of them is the person's own: the Leave sheet then says what becomes of it.
+    var hasOwnDish = false
     /// The person's Just you list as text, for the Leave sheet; `nil` while there is nothing on it here.
     var justYouList: String?
     /// What the buttons do.
@@ -91,6 +95,7 @@ struct HouseholdPage: View, Equatable {
     static func == (lhs: HouseholdPage, rhs: HouseholdPage) -> Bool {
         lhs.model == rhs.model && lhs.companion == rhs.companion && lhs.needsKeys == rhs.needsKeys
             && lhs.offersPutInMore == rhs.offersPutInMore && lhs.justYouList == rhs.justYouList && lhs.opening == rhs.opening
+            && lhs.tableDishes == rhs.tableDishes && lhs.hasOwnDish == rhs.hasOwnDish
     }
 
     var body: some View {
@@ -119,7 +124,7 @@ struct HouseholdPage: View, Equatable {
     @ViewBuilder
     private var content: some View {
         if model.standing.isIn {
-            HouseholdInContent(model: model, now: Date(), offersPutInMore: offersPutInMore, handlers: handlers, open: open)
+            HouseholdInContent(model: model, now: Date(), offersPutInMore: offersPutInMore, tableDishes: tableDishes, handlers: handlers, open: open)
         } else {
             HouseholdNoneContent(model: model, companion: companion, addThisDevice: handlers.addThisDevice)
         }
@@ -143,7 +148,7 @@ struct HouseholdPage: View, Equatable {
     private func destination(_ route: HouseholdPageRoute) -> some View {
         switch route {
         case .person(let member):
-            HouseholdPersonPage(model: model, member: member, handlers: handlers, justYouList: justYouList, prompt: personPrompt(member),
+            HouseholdPersonPage(model: model, member: member, handlers: handlers, justYouList: justYouList, hasOwnDish: hasOwnDish, prompt: personPrompt(member),
                                 shown: pageShown, hidden: pageHidden)
                 .equatable()
         case .devices:
@@ -160,7 +165,7 @@ struct HouseholdPage: View, Equatable {
             HouseholdNameSheet(name: model.householdWord, asksToReport: opening == .name(reporting: true),
                                rename: handlers.rename, reportName: handlers.reportName)
         case .leave:
-            HouseholdLeaveSheet(model: model, leave: handlers.leave, justYouList: justYouList)
+            HouseholdLeaveSheet(model: model, leave: handlers.leave, justYouList: justYouList, hasOwnDish: hasOwnDish)
         }
     }
 

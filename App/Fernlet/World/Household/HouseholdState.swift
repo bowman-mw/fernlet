@@ -31,6 +31,14 @@ final class HouseholdState {
     private(set) var foods = HouseholdFoodBoard()
     /// What the groceries screens read (step 3c).
     private(set) var groceries = HouseholdGroceryBoard()
+    /// What the table's screens read (step 3b).
+    private(set) var table = HouseholdTableBoard()
+    /// Whether VoiceOver was told that somebody is here, or what is on the table, since the card came up: once, on whichever
+    /// page it shows first.
+    @ObservationIgnored var tableAskWasSaid = false
+    /// Not now, or Close, was tapped on All done, and the dish has a line to show: the app's root raises its strip and sets this
+    /// back. Set it once the cooking screen has gone.
+    var tableNotNow: HouseholdTableNotNow?
     /// The home gym, for the places, the equipment page and today's plan.
     private(set) var gym = HouseholdGymBoard()
     /// What this device remembers of the home gym, and its file (`FernletStore+HouseholdGym.swift`). A decoy leaves it alone and
@@ -70,6 +78,8 @@ final class HouseholdState {
     @ObservationIgnored var foodActions = HouseholdFoodActions.inert
     /// What the groceries screens can do (step 3c). The store sets it once.
     @ObservationIgnored var groceryActions = HouseholdGroceryActions.inert
+    /// What the table's screens can do (step 3b). The store sets it once.
+    @ObservationIgnored var tableActions = HouseholdTableActions.inert
     /// What the home gym's screens can do; made once by the store.
     @ObservationIgnored var gymActions = HouseholdGymActions.inert
     /// The flows in progress: founding, joining and the device codes.
@@ -271,7 +281,7 @@ final class HouseholdState {
     /// Shows a DEBUG test scene's fixture, which nothing real replaces until ``forget()``.
     func stage(_ fixture: HouseholdScreenModel, recipes: HouseholdRecipeBoard = HouseholdRecipeBoard(),
                foods: HouseholdFoodBoard = HouseholdFoodBoard(), groceries: HouseholdGroceryBoard = HouseholdGroceryBoard(),
-               gym: HouseholdGymBoard = HouseholdGymBoard()) {
+               gym: HouseholdGymBoard = HouseholdGymBoard(), table: HouseholdTableBoard = HouseholdTableBoard()) {
         buildTask?.cancel()
         isStaged = true
         model = fixture
@@ -279,6 +289,7 @@ final class HouseholdState {
         self.foods = foods
         self.groceries = groceries
         self.gym = gym
+        showTable(table)
     }
 
     /// Puts the recipes' board on the screens; one like the last changes nothing.
@@ -308,6 +319,12 @@ final class HouseholdState {
     /// Puts the groceries' board on the screens; one like the last changes nothing.
     func showGroceries(_ board: HouseholdGroceryBoard) {
         if groceries != board { groceries = board }
+    }
+
+    /// Puts the table's board on the screens; one like the last changes nothing.
+    func showTable(_ board: HouseholdTableBoard) {
+        if !board.showsAsk { tableAskWasSaid = false }
+        if table != board { table = board }
     }
 
     /// Shows the home gym as it stands now.
@@ -350,6 +367,8 @@ final class HouseholdState {
         foods = HouseholdFoodBoard()
         groceries = HouseholdGroceryBoard()
         gym = HouseholdGymBoard()
+        showTable(HouseholdTableBoard())
+        tableNotNow = nil
         model = .notInOne(device: model.thisDevice, canMeetPeople: model.canMeetPeople)
     }
 }

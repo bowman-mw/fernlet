@@ -248,7 +248,8 @@ extension FernletStore {
         guard !duressSessionActive, let name = HouseholdTestScenes.requested else { return false }
         if household.isStaged { return true }
         guard let fixture = HouseholdTestScenes.fixture(named: name) else { return false }
-        household.stage(fixture)
+        household.stage(fixture, table: name == "table" ? HouseholdTableFixtures.asking() : HouseholdTableBoard())
+        if name == "table" { household.tableActions = HouseholdTableSceneKitchen(household, board: household.table).actions() }
         return true
     }
     #endif

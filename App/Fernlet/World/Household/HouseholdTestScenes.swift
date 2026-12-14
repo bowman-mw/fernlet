@@ -9,7 +9,8 @@
 //
 // Scenes, by the drawings' ids: `nohh`, `nouwb`, `page`, `news`, `noic`, the `notes` board one at a time
 // (`full`, `noroom`, `ready`, `waiting`, `syncoff`, `basics`, `update`), `acct`, `acct2`, `gone`, `every`,
-// `age1`, `age2`, `alone`, `bl2`, `rp2`, `devices`, `ipad`, `o_out`, `o_left`, `o_dev`, `o_keys`.
+// `age1`, `age2`, `alone`, `bl2`, `rp2`, `devices`, `ipad`, `o_out`, `o_left`, `o_dev`, `o_keys`; and `table`, the shared table's
+// card on Home, Food and Move (step 3b, `a1` and `a2`).
 //
 // The whole file is DEBUG only: none of it is in a shipping build.
 
@@ -37,7 +38,7 @@ nonisolated enum HouseholdTestScenes {
     @MainActor static var catchUpIsOn: Bool { requested == catchUpScene }
 
     /// Every scene's name.
-    static let names = ["nohh", "nouwb", "page", "news", "noic", "full", "noroom", "ready", "waiting", "syncoff",
+    static let names = ["table", "nohh", "nouwb", "page", "news", "noic", "full", "noroom", "ready", "waiting", "syncoff",
                         "basics", "update", "acct", "acct2", "gone", "every", "age1", "age2", "alone", "bl2", "rp2",
                         "devices", "ipad", "o_out", "o_left", "o_dev", "o_keys"]
 
@@ -49,7 +50,8 @@ nonisolated enum HouseholdTestScenes {
         if let none = noHousehold(name) { return none }
         var model = page(now: now)
         switch name {
-        case "page": break
+        // `table` adds what Rae's phone asks when Mike is here: Home, Food and Move themselves, with the card (step 3b).
+        case "page", "table": break
         case "news":
             model.lines = [.newDevice(id: "added:fixture", adder: "Rae", owner: "Sam")]
             model.showsDateLine = true

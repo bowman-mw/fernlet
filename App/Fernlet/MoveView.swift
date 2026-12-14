@@ -447,6 +447,7 @@ struct MoveView: View {
     private var scrollContent: some View {
         VStack(alignment: .leading, spacing: look == nil ? 16 : 18) {
             headerRow
+            HouseholdTableAskSlot(household: store.household) { activeSheet = .householdTable(store.household.table.table.toAsk) }
 
             MoveContextStrip(
                 store: store,

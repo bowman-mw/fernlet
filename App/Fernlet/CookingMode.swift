@@ -851,6 +851,9 @@ struct CookingModeView: View {
 
     // MARK: Finish
 
+    /// Where this cook's dish stands on the household's shared table; nil with no table, and until it is put on.
+    private var tableLine: FernletToastLine? { store.household.tableCookLine(recipe: recipe.id) }
+
     /// "All done." under a gold medal (`b3-cook-finish`), centred in the flow, and when the cooked dish is
     /// already in the day's food, when it was logged (``CookLoggedLine``).
     private var finishScreen: some View {
@@ -882,7 +885,9 @@ struct CookingModeView: View {
                 }
             }
             .frame(maxWidth: .infinity)
-            .padding(.top, dynamicTypeSize.isAccessibilitySize ? 12 : 96)
+            .padding(.top, dynamicTypeSize.isAccessibilitySize ? 12 : tableLine == nil ? 96 : 50)
+            // The household's shared table (step 3b), once this page has been up for a minute.
+            if let tableLine { HouseholdTableLineCard(line: tableLine).padding(.top, 14) }
             if dynamicTypeSize.isAccessibilitySize {
                 amountCard
                     .padding(.top, 12)

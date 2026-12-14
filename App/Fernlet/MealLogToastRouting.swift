@@ -23,6 +23,14 @@
 import FernletDomainModel
 import SwiftUI
 
+/// The meals one log put in one day.
+struct MealLogDay: Equatable {
+    /// The day, as the app names its days.
+    let dayKey: String
+    /// The meals, in the order they were logged.
+    let meals: [Meal]
+}
+
 /// The host's meal-logged toast, as the food surfaces that report to it see it.
 ///
 /// Call it with the meals a log just committed. `onMealsLogged([meal])` is a log to today, the common
@@ -38,6 +46,8 @@ import SwiftUI
 /// A value, not a bare closure, so the calls read as what they are and ``none`` can stand in at a
 /// construction site with no toast host.
 struct MealLogReporter {
+    /// The same for one log whose meals went to more than one day (a household's dishes, step 3b).
+    private let reportDays: ([MealLogDay]) -> Void
     /// Hands the meals, the day they were logged to (`nil` = today), and whether they landed with a
     /// caveat, to the toast.
     private let report: ([Meal], String?, Bool) -> Void
@@ -46,8 +56,19 @@ struct MealLogReporter {
     ///
     /// - Parameter report: Receives the logged meals, their day key (`nil` for today), and whether
     ///   they landed with something the person needs to read beside them.
-    init(report: @escaping ([Meal], String?, Bool) -> Void) {
+    /// - Parameter days: Receives one log whose meals went to more than one day; without it each day is reported by itself.
+    init(report: @escaping ([Meal], String?, Bool) -> Void, days: (([MealLogDay]) -> Void)? = nil) {
         self.report = report
+        // R2: a log of a few days at most.
+        reportDays = days ?? { $0.forEach { report($0.meals, $0.dayKey, false) } }
+    }
+
+    /// Reports one log whose meals went to these days: one strip, and one Undo that takes back all of them. With one day it is
+    /// the report it always was.
+    func callAsFunction(days: [MealLogDay]) {
+        let days = days.filter { !$0.meals.isEmpty }
+        guard let first = days.first else { return }
+        if days.count == 1 { report(first.meals, first.dayKey, false) } else { reportDays(days) }
     }
 
     /// A reporter that reports nowhere: the default for a view built outside a toast host.
@@ -77,10 +98,13 @@ struct MealLogReporter {
     /// The recipe book uses it to close itself when it is a sheet: the toast overlays the tab pages,
     /// so a sheet left standing would hide it, and its Undo, from the person who just logged.
     func then(_ after: @escaping () -> Void) -> MealLogReporter {
-        MealLogReporter { meals, dayKey, landedWithCaveat in
+        MealLogReporter(report: { meals, dayKey, landedWithCaveat in
             report(meals, dayKey, landedWithCaveat)
             after()
-        }
+        }, days: { days in
+            reportDays(days)
+            after()
+        })
     }
 
     /// This reporter, with `before` handed the meals and their day key (`nil` for today) first.
@@ -88,10 +112,13 @@ struct MealLogReporter {
     /// Log meal uses it to seal the Bodybuilding goal's Free meal tag for exactly the meals it logged,
     /// on the day they landed, before the toast reports them (`bb-free`).
     func first(_ before: @escaping ([Meal], String?) -> Void) -> MealLogReporter {
-        MealLogReporter { meals, dayKey, landedWithCaveat in
+        MealLogReporter(report: { meals, dayKey, landedWithCaveat in
             before(meals, dayKey)
             report(meals, dayKey, landedWithCaveat)
-        }
+        }, days: { days in
+            days.forEach { before($0.meals, $0.dayKey) }
+            reportDays(days)
+        })
     }
 
     /// This reporter, with a report for "today" (`nil`) passed on as a report for `dayKey`.
@@ -101,9 +128,9 @@ struct MealLogReporter {
     /// beneath it, and the host, hear where the meals went. A `nil` `dayKey` is this reporter as it is.
     func loggedTo(_ dayKey: String?) -> MealLogReporter {
         guard let dayKey else { return self }
-        return MealLogReporter { meals, reportedDay, landedWithCaveat in
+        return MealLogReporter(report: { meals, reportedDay, landedWithCaveat in
             report(meals, reportedDay ?? dayKey, landedWithCaveat)
-        }
+        }, days: reportDays)
     }
 
     /// A reporter that keeps what it is handed in `held`, for a sheet that opens one editor after another
@@ -194,4 +221,10 @@ struct CookedMealHandoff {
         self.meal = nil
         reporter([meal], loggedTo: dayKey)
     }
+}
+
+extension EnvironmentValues {
+    /// The host's meal-logged toast, for a page far from the root that logs a meal now and then: the household's table under
+    /// Settings (step 3b). The app's root sets it; without a host it reports nowhere.
+    @Entry var mealLogReporter = MealLogReporter.none
 }

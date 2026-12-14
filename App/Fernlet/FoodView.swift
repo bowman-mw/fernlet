@@ -84,10 +84,14 @@ struct FoodView: View {
                     // b1-frame-root / b2-cooking-resume order: subtitle, a cook under way, the one
                     // primary, then today's tray above the day's macros (game-feel item 6, Q8).
                     headerRow
+                    HouseholdTableAskSlot(household: store.household) { activeSheet = .householdTable(store.household.table.table.toAsk) }
                     cookingResumeSection
                     sharedRecipesWaitingSection
                     FoodLogMealButton { activeSheet = .meal }
                     todayMealsSection
+                    if store.household.table.showsCard {
+                        HouseholdTableFoodCard(board: store.household.table) { path.append(.householdTable) }
+                    }
 
                     macrosSection
 
@@ -131,6 +135,8 @@ struct FoodView: View {
                 isEmbeddedInNavigationStack: true,
                 onMealsLogged: onMealsLogged
             )
+        case .householdTable:
+            HouseholdTablePage(store: store, reporter: onMealsLogged, openRecipeBook: { path.append(.recipeBook) }).equatable()
         case .recipeDetail(let id, let isSaved):
             #if canImport(UIKit)
             // Resolved live, so an edit made from the detail shows at once. After a delete the page
@@ -293,6 +299,7 @@ struct FoodView: View {
                 recipeName: finished.recipeName,
                 progress: .finished,
                 alreadyLoggedAt: store.mealAlreadyLogged(sinceCooking: finished)?.loggedAt,
+                tableLine: store.household.tableCookLine(recipe: finished.recipeID),
                 onResume: { resumeCookingRun() },
                 onDiscard: { store.endCookingRun() }
             )
@@ -694,6 +701,8 @@ private struct CookingResumeCard: View {
     /// When a finished cook's dish was already logged (``FernletStore/mealAlreadyLogged(sinceCooking:)``),
     /// for the line above its buttons; nil draws no line.
     var alreadyLoggedAt: Date?
+    /// Where the finished dish stands on the household's shared table (step 3b); nil draws no line.
+    var tableLine: FernletToastLine?
     var onResume: () -> Void
     var onDiscard: () -> Void
 
@@ -746,6 +755,13 @@ private struct CookingResumeCard: View {
                     .font(look == nil ? .fernlet(.bubble) : FernletFramedFont.body)
                     .foregroundStyle(look?.dim ?? Color.slate)
                     .fernletWrappingText()
+            }
+            if let tableLine {
+                VStack(spacing: 4) {
+                    FernletDottedRule()
+                    FernletToastLineRow(tableLine)
+                    FernletDottedRule()
+                }
             }
             buttons
         }
@@ -1499,11 +1515,14 @@ nonisolated enum FoodRoute: Hashable {
     case recipeBook
     /// A recent recipe's read-only detail, from the Food page's Recipes card.
     case recipeDetail(id: UUID, isSaved: Bool)
+    /// The household's shared table (step 3b), from its card.
+    case householdTable
 
     /// Whether this route's recipe still exists in its own store half.
     func isLive(manualIDs: Set<UUID>, savedIDs: Set<UUID>) -> Bool {
         switch self {
-        case .recipeBook:
+        // The table's page closes itself once there is no table.
+        case .recipeBook, .householdTable:
             return true
         case .recipeDetail(let id, let isSaved):
             return (isSaved ? savedIDs : manualIDs).contains(id)

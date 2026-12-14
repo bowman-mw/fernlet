@@ -9,6 +9,8 @@ import SwiftUI
 /// "Other…" wraps under the stepper where the two do not share a line (the large text sizes). Where the
 /// amount's words would be wider than the card (the two largest sizes, or a long unit at any accessibility
 /// size), the stepper shows the number and the words follow under it.
+///
+/// With ``isNone``, a dish on the household's table (step 3b) starts at None, which lies below the first step. No other row has it.
 struct AmountRow: View {
     @Binding var choice: ChosenAmount
     let subject: AmountSubject
@@ -16,6 +18,8 @@ struct AmountRow: View {
     var spokenName: LocalizedStringKey = "How much?"
     /// The stepper's words when they are not the amount's own (a meal logged before amounts were kept).
     var spokenValue: String?
+    /// Whether none of it was had; nil for a row that has no None.
+    var isNone: Binding<Bool>?
     /// Opens the amount sheet; nil draws no "Other…".
     var onOther: (() -> Void)?
     @Environment(\.fernletFramedLook) private var look
@@ -36,11 +40,14 @@ struct AmountRow: View {
     }
 
     /// The amount in words.
-    private var words: String { spokenValue ?? AmountText.text(choice) }
+    private var words: String { atNone ? AddressedCopy.plain(HouseholdTableCopy.none) : spokenValue ?? AmountText.text(choice) }
+
+    /// Whether the row is on None now.
+    private var atNone: Bool { isNone?.wrappedValue == true }
 
     /// Whether the stepper shows the number alone.
     private var isCompact: Bool {
-        guard spokenValue == nil, dynamicTypeSize.isAccessibilitySize else { return false }
+        guard spokenValue == nil, !atNone, dynamicTypeSize.isAccessibilitySize else { return false }
         return dynamicTypeSize >= .accessibility4 || choice.unit != .servings
     }
 
@@ -70,13 +77,31 @@ struct AmountRow: View {
     private var stepper: some View {
         FernletStepper(
             spokenName, value: shown,
-            canDecrement: choice.stepped(up: false, of: subject) != nil,
-            canIncrement: choice.stepped(up: true, of: subject) != nil,
-            onDecrement: { choice = choice.stepped(up: false, of: subject) ?? choice },
-            onIncrement: { choice = choice.stepped(up: true, of: subject) ?? choice }
+            canDecrement: !atNone && (isNone != nil || choice.stepped(up: false, of: subject) != nil),
+            canIncrement: atNone || choice.stepped(up: true, of: subject) != nil,
+            onDecrement: { step(up: false) },
+            onIncrement: { step(up: true) }
         )
         .accessibilityValue(Text(verbatim: words))
         .accessibilityIdentifier("amount.stepper")
+    }
+
+    /// One step along the amount's own ladder. Below its first step lies None, where the row has one; and from None the first
+    /// step is the ladder's first.
+    private func step(up: Bool) {
+        guard let isNone else {
+            choice = choice.stepped(up: up, of: subject) ?? choice
+            return
+        }
+        if isNone.wrappedValue {
+            guard up else { return }
+            choice = ChosenAmount(quantity: 0, unit: choice.unit).stepped(up: true, of: subject) ?? .oneServing
+            isNone.wrappedValue = false
+        } else if let stepped = choice.stepped(up: up, of: subject) {
+            choice = stepped
+        } else if !up {
+            isNone.wrappedValue = true
+        }
     }
 }
 

@@ -89,8 +89,9 @@ extension MealLogNotification {
     /// - Parameters:
     ///   - onUndo: Removes the logged meals.
     ///   - onAdjust: Opens the correction sheet; offered only for one meal logged to today.
+    ///   - tableLine: The line about the household's shared table under it, if any (step 3b).
     @MainActor
-    func strip(onUndo: @escaping () -> Void, onAdjust: @escaping () -> Void) -> FernletToastItem {
+    func strip(onUndo: @escaping () -> Void, onAdjust: @escaping () -> Void, tableLine: (@MainActor @Sendable () -> FernletToastLine?)? = nil) -> FernletToastItem {
         let macros = self.macros
         let chips = [
             FernletToastChip(Text("+\(macros.protein) P"), fill: Self.fill(.protein)),
@@ -101,7 +102,7 @@ extension MealLogNotification {
         let title = singleMeal.flatMap(AmountText.text(for:)).map { amount in
             Text("\(logged) \(Text("· \(amount)").font(FernletFramedFont.rowDetail).foregroundStyle(WorldPalette.dim))")
         } ?? logged
-        return FernletToastItem(
+        var item = FernletToastItem(
             title: title, detail: stripDetail, chips: chips, identifier: "mealToast", landing: nil, onUndo: onUndo,
             tapLabel: adjustableMeal == nil ? nil : Text("Adjust"), tapIdentifier: "mealToast.adjust", onTap: onAdjust
         ) {
@@ -111,6 +112,8 @@ extension MealLogNotification {
                 WorldSpriteView(sprite: WorldSprites.onigiri, scale: 2)
             }
         }
+        item.line = tableLine
+        return item
     }
 
     /// The strip's second line: the meal's name, led by the day when the log went to another day.

@@ -1,5 +1,6 @@
 import AppServices
 import FernletDomainModel
+import FernletHousehold
 import FernletFoundation
 import FernletScoring
 import FernletUI
@@ -315,7 +316,16 @@ struct WorldMapHome: View {
                               isNight: phase(at: date) == .night, hint: isHintShowing, onHintEnded: endHint,
                               onOpenPassport: openPassport)
         }
+        .overlay(alignment: .top) {
+            HouseholdTableAskSlot(household: store.household, see: seeTable)
+                .padding(.horizontal, 12)
+                .padding(.top, 6)
+                .opacity(passport?.isPresented == true ? 0 : 1)
+        }
     }
+
+    /// See the table, on the card that asks (household step 3b): the sheet for how much, of what it asked about.
+    private func seeTable() { onSheet(.householdTable(store.household.table.table.toAsk)) }
 
     // MARK: The map
 
@@ -456,6 +466,7 @@ struct WorldMapHome: View {
                         .padding(.trailing, -2)
                 }
             }
+            HouseholdTableAskSlot(household: store.household, see: seeTable)
             // A road trip (`rt-home`, owner-approved 2026-11-10): "Road trip · 3" under the status plate, Trip info on a tap.
             RoadTripChip(store: store)
             // Its catch-up (`rt-catchup`, PR 2): "Rae is here. Catch up the road trip?", asked once, and "Caught up: …".
