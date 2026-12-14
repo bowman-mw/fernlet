@@ -8625,6 +8625,9 @@ final class FernletStore {
         // be offered again — a trace of what the person did on a day, so it goes with the history it
         // was about. Same plain `UserDefaults` removal, no failure signal.
         WorkoutCalibrationDeferral.clear(in: calibrationDeferralDefaults)
+        // The weight steps picked in the workout runner (`fernlet.workoutWeightSteps`): they name the
+        // gear the person trains with. Same plain `UserDefaults` removal, no failure signal.
+        GuidedWeightStep.clearAll()
         // Which recipes this device already spent its one automatic web-image download on — the
         // same class of device-local `UserDefaults` sidecar; clear it with the others so the
         // bookkeeping doesn't outlive the recipes it described.

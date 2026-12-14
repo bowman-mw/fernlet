@@ -208,6 +208,8 @@ struct PrivacyWipeCoverageTests {
         "worryBoxResetHook",
         "BarcodeServingMemory.clearAll",
         "RecentActivityTypeMemory.clearAll",
+        // The workout runner's picked weight steps (2026-12-13), which name the gear a person trains with.
+        "GuidedWeightStep.clearAll",
         // G3 (2026-11-13): the companion-feelings settings (owner: "really means everything") and
         // the three former open gaps — the past-day scores' day key and the journal scrub's
         // latch and retry counter.

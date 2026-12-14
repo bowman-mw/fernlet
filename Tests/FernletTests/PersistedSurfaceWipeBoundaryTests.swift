@@ -332,6 +332,9 @@ struct PersistedSurfaceWipeBoundaryTests {
         // it. The token is the CALL in `resetAll`; `clear(in:)` is declared in
         // WorkoutCalibrationDeferral.swift, outside every registered wipe signature.
         "fernlet.workoutCalibration.askAgainFrom": .cleared(token: "WorkoutCalibrationDeferral.clear"),
+        // The runner's picked weight steps (2026-12-13, GuidedWeightStep): they name the gear a person
+        // trains with, so the funnel clears them.
+        "fernlet.workoutWeightSteps": .cleared(token: "GuidedWeightStep.clearAll"),
         "fernlet.recipeWebImageAttempts.v1": .cleared(token: "RecipeWebImageAttemptMemory.clearAll"),
         // Whose picture a recipe's photo is (household step 2d, 2026-12-11): the same sidecar, the same call.
         "fernlet.recipePhotosPicked.v1": .cleared(token: "RecipeWebImageAttemptMemory.clearAll"),
