@@ -445,7 +445,7 @@ struct MoveView: View {
 
     /// The Move root's scrolling column, in order.
     private var scrollContent: some View {
-        VStack(alignment: .leading, spacing: look == nil ? 16 : 18) {
+        DuoColumns(alignment: .leading, spacing: look == nil ? 16 : 18, margin: 20) {
             headerRow
 
             MoveContextStrip(
@@ -465,15 +465,18 @@ struct MoveView: View {
                 showsPlanSourceTag: showsCoachPlanSourceTag,
                 onDayTapped: { key in path.append(key) }
             )
+            .duoTrailingColumn()
 
-            exerciseHistoryLink
+            exerciseHistoryLink.duoTrailingColumn()
 
             WeeklyTotalsLink { path.append(MoveRoute.weeklyTotals) }
+                .duoTrailingColumn()
 
             if store.isBodybuildingCalendarOn {
                 // The Bodybuilding goal's Day calendar (World round 7, `bb-month`): only with that goal.
                 MoveLinkCard(title: Text(BodybuildingCalendarText.pageTitle), sprite: BodybuildingCalendarSprites.grid,
                              identifier: "move.dayCalendar") { path.append(MoveRoute.dayCalendar) }
+                    .duoTrailingColumn()
             }
 
             todaysMovementSection

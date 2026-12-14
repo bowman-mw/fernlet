@@ -41,6 +41,8 @@ struct WorldMapStack<Overlay: View>: View {
     /// alone, so a sheet's map over Home never follows it.
     var followGlide: WorldFollowGlide? = nil
     @State private var viewport: MapViewport?
+    /// Where the credits stand (the iPhone Duo moves them clear of its bars).
+    @Environment(\.worldMapCreditPlace) private var creditPlace
 
     var body: some View {
         GeometryReader { proxy in
@@ -74,7 +76,7 @@ struct WorldMapStack<Overlay: View>: View {
                     WorldMapCredits(openStreetMap: terrain?.shore != nil, livePlanes: livePlanesCredit)
                         .dynamicTypeSize(...DynamicTypeSize.large)
                         .accessibilityShowsLargeContentViewer()
-                        .padding(.trailing, WorldMapCredits.trailingInset)
+                        .padding(.trailing, WorldMapCredits.trailingInset + creditPlace.extraTrailing)
                         .padding(.bottom, ownCreditInset)
                         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
                 }
@@ -114,6 +116,7 @@ struct WorldMapCreditClearance: View {
 
     let bottomInset: CGFloat
     let active: Bool
+    @Environment(\.worldMapCreditPlace) private var creditPlace
 
     var body: some View {
         GeometryReader { proxy in
@@ -123,7 +126,7 @@ struct WorldMapCreditClearance: View {
                 if active {
                     // The map ignores the safe area, so the inset alone places the credit: its
                     // bottom edge sits on the inset, inside MapKit's own small margin.
-                    path.addRoundedRect(in: CGRect(x: 2, y: proxy.size.height - bottomInset - Self.creditHeight, width: 128, height: 44),
+                    path.addRoundedRect(in: CGRect(x: creditPlace.leading - 6, y: proxy.size.height - bottomInset - Self.creditHeight, width: 128, height: 44),
                                         cornerSize: CGSize(width: 10, height: 10))
                 }
             }

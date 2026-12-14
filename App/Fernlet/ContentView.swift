@@ -182,6 +182,8 @@ struct ContentView: View {
     /// longer fit the medium detent).
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     /// Read by the silly-stats stamp banner: it fades in place of sliding down under Reduce Motion.
+    /// Which iPhone Duo screen this is; the iPhone layout everywhere else.
+    @Environment(\.duoLayout) private var duo
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     init(store: FernletStore, healthKitService: HealthKitService) {
@@ -1101,16 +1103,20 @@ struct ContentView: View {
         ZStack {
             worldOverlayPanel
             mealLogToastOverlay
+                .modifier(DuoHalfPlace(half: .leading))
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
             FernletToastHost(toastPresenter)
                 .padding(.horizontal, 16)
                 .padding(.bottom, 8 + mealLogToastLift)
+                .modifier(DuoHalfPlace(half: .leading))
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
             sillyStampBannerOverlay
+                .modifier(DuoHalfPlace(half: .trailing))
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
             // Round 7: a passport stamp earned just now, in the same slot and by the same rules
             // (World-Passport-Spec §6).
             passportStampBannerOverlay
+                .modifier(DuoHalfPlace(half: .trailing))
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         }
         .modifier(WorldPanelModality(isModal: worldOverlay != nil))
@@ -1120,7 +1126,7 @@ struct ContentView: View {
     /// the map shows it, and nothing once the keyboard reaches over the bar or a panel covers it.
     private var mealLogToastLift: CGFloat {
         FernletTabBarClearance.reservation(
-            clearance: isWorldMapFrontmost ? max(0, WorldItemBar.height + WorldItemBar.bottomGap + 8 - bottomSafeArea) : 0,
+            clearance: isWorldMapFrontmost && !duo.isOuter ? max(0, WorldItemBar.height + duo.barBottomGap + 8 - bottomSafeArea) : 0,
             keyboardOverlap: keyboardOverlap
         )
     }
@@ -1270,11 +1276,11 @@ struct ContentView: View {
                 // button's camera is not over it (one surface for the prompts at a time).
                 WorldSessionButton(store: store, isFrontmost: isWorldMapFrontmost && !isWorldCameraOpen,
                                    onOpenHousehold: { openSettings(at: .household) })
-                    .padding(.bottom, WorldMapHome.bottomLift)
+                    .modifier(DuoCornerButtonPlace())
                 // For the hour after a session the same corner is the gold shop button (b4-mem-home-shop);
                 // it draws nothing during a session, so the two never show together.
                 WorldShopButton(store: store) { openFriends(.friendShop) }
-                    .padding(.bottom, WorldMapHome.bottomLift)
+                    .modifier(DuoCornerButtonPlace())
                 WorldItemBarPlacement(onOpen: openWorldPanel)
             }
             .ignoresSafeArea(edges: .bottom)
@@ -2314,6 +2320,8 @@ struct ContentView: View {
     /// `b1-stamp-banner`), under the wooden title plate in a panel.
     private var stampBannerTop: CGFloat {
         guard isWorldMapFrontmost else { return 72 }
+        // The open iPhone Duo's banner stands beside the plate, over the right half (`duo-home-stamp`).
+        if duo.foldX != nil { return 20 }
         return dynamicTypeSize.isAccessibilitySize ? 150 : 112
     }
 

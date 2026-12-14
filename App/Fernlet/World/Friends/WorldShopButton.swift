@@ -20,15 +20,17 @@ struct WorldShopButton: View {
     var store: FernletStore
     let onOpen: () -> Void
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    /// The bottom corner this button takes.
+    @Environment(\.worldCornerEdge) private var cornerEdge
 
     var body: some View {
         TimelineView(.periodic(from: .now, by: 60)) { context in
-            ZStack(alignment: .bottomLeading) {
+            ZStack(alignment: Alignment(horizontal: cornerEdge == .leading ? .leading : .trailing, vertical: .bottom)) {
                 if let count = Self.openCount(store: store, at: context.date) {
                     button(count: count)
                 }
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: Alignment(horizontal: cornerEdge == .leading ? .leading : .trailing, vertical: .bottom))
         }
     }
 
@@ -64,7 +66,7 @@ struct WorldShopButton: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .padding(.leading, 14)
+        .padding(cornerEdge == .leading ? .leading : .trailing, 14)
         .accessibilityLabel(Text(verbatim: WorldShopCopy.buttonSpoken(open: count)))
         // Voice Control: the shops' name, without the count that changes as shops close.
         .accessibilityInputLabels([Text("Friend shops"), Text("Shops")])

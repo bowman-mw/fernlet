@@ -3,6 +3,7 @@ import Testing
 @testable import Fernlet
 
 /// The iPhone Duo's layout rules (N16), at the sizes measured on the iPhone Duo simulator.
+@MainActor
 struct DuoLayoutTests {
     private static let innerSize = CGSize(width: 951, height: 669)
     private static let outerSize = CGSize(width: 466, height: 678)

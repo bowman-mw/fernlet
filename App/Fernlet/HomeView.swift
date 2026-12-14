@@ -252,7 +252,7 @@ struct HomeView: View {
 
     /// Every section this Home draws, top to bottom.
     private var cardStack: some View {
-        VStack(spacing: 16) {
+        DuoColumns(spacing: 16, margin: 20) {
             if presentation == .page {
                 homeHeader
                 // 3a·AX3: the photowall and thought bubble give way entirely at accessibility
@@ -263,10 +263,13 @@ struct HomeView: View {
                 }
             }
             if presentation == .today { todayHead }
-            ForEach(presentation.widgets(from: store.settings.homeWidgets)) { widget in
-                homeWidget(widget)
+            // The open iPhone Duo's two columns (`duo-prop-panels`): the companion card and the first two cards left of the
+            // fold, the rest right, in the order the person arranged.
+            let widgets = presentation.widgets(from: store.settings.homeWidgets)
+            ForEach(widgets) { widget in
+                homeWidget(widget).duoTrailingColumn(!widgets.prefix(2).contains(widget))
             }
-            if presentation == .today { arrangeTodayButton }
+            if presentation == .today { arrangeTodayButton.duoTrailingColumn() }
         }
     }
 

@@ -39,6 +39,8 @@ private struct AppleMutedMapView: UIViewRepresentable {
     @Binding var camera: WorldCamera
     let darkStyle: Bool
     let bottomInset: CGFloat
+    /// Where Home's credit stands (the iPhone Duo moves it clear of its bars).
+    @Environment(\.worldMapCreditPlace) private var creditPlace
     let onViewport: (MapViewport) -> Void
     @Environment(\.worldTileStatus) private var tileStatus
     /// Sprout's glide (the World Home's), which the camera follows frame by frame while it follows the person.
@@ -95,7 +97,7 @@ private struct AppleMutedMapView: UIViewRepresentable {
     private func apply(to map: MKMapView, coordinator: AppleMutedMapCoordinator) {
         let style: UIUserInterfaceStyle = darkStyle ? .dark : .light
         if map.overrideUserInterfaceStyle != style { map.overrideUserInterfaceStyle = style }
-        let margins = AppleMapGeometry.margins(bottomInset: bottomInset)
+        let margins = AppleMapGeometry.margins(bottomInset: bottomInset, leading: creditPlace.leading)
         if map.layoutMargins != margins { map.layoutMargins = margins }
         let requested = camera.revision != coordinator.revision
         let move = AppleMapGeometry.cameraMove(for: camera, applied: coordinator.revision, showing: map.camera)
@@ -161,8 +163,8 @@ enum AppleMapGeometry {
     }
 
     /// The map's layout margins: the bottom inset lifts MapKit's credit above the item bar.
-    static func margins(bottomInset: CGFloat) -> UIEdgeInsets {
-        UIEdgeInsets(top: 0, left: 8, bottom: bottomInset, right: 8)
+    static func margins(bottomInset: CGFloat, leading: CGFloat = 8) -> UIEdgeInsets {
+        UIEdgeInsets(top: 0, left: leading, bottom: bottomInset, right: 8)
     }
 
     /// MapKit's camera for Fernlet's camera: north-up, flat.

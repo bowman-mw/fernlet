@@ -1,3 +1,4 @@
+import FernletUI
 import SwiftUI
 
 /// Publishes ``DuoLayout`` to everything inside it, from what iOS reports about the window, the fold and the hinge.

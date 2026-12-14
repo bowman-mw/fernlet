@@ -75,6 +75,8 @@ struct SettingsSheet: View {
     /// `colorScheme` (nil for `.system`) to `preferredColorScheme`, so "System" really does follow
     /// the phone; the legacy Dark-mode Bool is migrated once at launch.
     @AppStorage(FernletAppearanceMode.storageKey) private var appearanceMode: FernletAppearanceMode = .system
+    /// Which iPhone Duo screen this is; the iPhone layout everywhere else.
+    @Environment(\.duoLayout) private var duo
     /// The app-wide haptics level, for the Sounds & haptics tile's value (the page itself writes it).
     @AppStorage(FernletHapticsLevel.storageKey) private var hapticsLevel = FernletHapticsLevel.defaultLevel
     /// This screen's own "delete everything" wipe state (busy / success / failure) plus the shared
@@ -151,11 +153,29 @@ struct SettingsSheet: View {
     /// Type-erased, so a page that pushes its own value type keeps working inside the stack.
     @State private var settingsPath = NavigationPath(Self.initialRoutes)
 
+    /// The page open from the list, for the mark it wears on the open iPhone Duo.
+    @State private var openRoute: SettingsRoute?
+    /// Whether the open Duo filled its right half with Appearance, and nobody has picked a page since.
+    @State private var filledDuoPage = false
+
+    /// Unfolding with no page open shows Appearance beside the list (`duo-settings-bar`); folding again goes back to the
+    /// list if nobody picked a page. A page the person opened stays open either way.
+    private func fillDuoPage(isOpen: Bool) {
+        if isOpen, settingsPath.isEmpty {
+            settingsPath.append(SettingsRoute.appearance)
+            openRoute = .appearance
+            filledDuoPage = true
+        } else if !isOpen, filledDuoPage {
+            if settingsPath.count == 1, openRoute == .appearance { settingsPath = NavigationPath() }
+            filledDuoPage = false
+        }
+    }
+
     /// Pushes the page asked for as Settings opens (``requestedRoute``), once.
     private func takeRequestedRoute(_ route: SettingsRoute?) {
         guard let route else { return }
         requestedRoute.wrappedValue = nil
-        settingsPath.append(route)
+        if duo.foldX != nil { settingsPath = NavigationPath([route]) } else { settingsPath.append(route) }
     }
 
     /// The pages a DEBUG screenshot run opens Settings on.
@@ -169,10 +189,19 @@ struct SettingsSheet: View {
     }
 
     var body: some View {
+        // The open iPhone Duo shows the list and its page side by side (`duo-settings-bar`): the list left of the fold, and
+        // the same stack, pages and path right of it. Folding changes only what is beside the stack, so an open page stays.
+        HStack(spacing: 0) {
+            if let foldX = duo.foldX {
+                settingsRoot.frame(width: foldX)
+            }
         NavigationStack(path: $settingsPath) {
-            settingsRoot
+            Group {
+                if duo.foldX == nil { settingsRoot } else { WorldPageBackground().ignoresSafeArea() }
+            }
                 .navigationDestination(for: SettingsRoute.self) { route in
                     destination(for: route)
+                        .onAppear { if settingsPath.count == 1 { openRoute = route } }
                         // Each pushed page's keyboard "Done" (the nutrition targets' number pads,
                         // core memory's search, the care-task field): the sheet chrome's Done sits
                         // outside this stack and reaches no page in it.
@@ -186,6 +215,9 @@ struct SettingsSheet: View {
                     announceSearchResultCount(count)
                 }
         }
+        }
+        .environment(\.settingsOpenRoute, openRoute)
+        .onChange(of: duo.foldX != nil, initial: true) { _, isOpen in fillDuoPage(isOpen: isOpen) }
         .onChange(of: requestedRoute.wrappedValue, initial: true) { _, route in takeRequestedRoute(route) }
         // The Settings sheet is a separate presentation from the tab content, so ContentView's
         // `.tint(Color.moss)` never reached it — every hub Toggle rendered the system green.
@@ -357,7 +389,7 @@ struct SettingsSheet: View {
                     .listRowBackground(Color.cream)
                 } else {
                     ForEach(results) { entry in
-                        NavigationLink(value: entry.route) {
+                        SettingsListLink(route: entry.route, path: $settingsPath) {
                             // Game feel, item 3: each result wears the icon of the tile it lives under.
                             if framedLook != nil {
                                 SettingsIconRowLabel(sprite: SettingsTileArt.sprite(for: entry.route),
@@ -587,7 +619,7 @@ struct SettingsSheet: View {
 
     /// The Household tile (`set1`): its own wide tile, the household's name or "Not in one".
     private var householdTile: some View {
-        NavigationLink(value: SettingsRoute.household) {
+        SettingsListLink(route: .household, path: $settingsPath) {
             SettingsTileFace(sprite: SettingsTileArt.sprite(for: .household), title: Text(HouseholdCopy.title),
                              value: householdTileValue, wide: true)
         }
@@ -652,7 +684,7 @@ struct SettingsSheet: View {
     /// did; label lookups (`buttons["Goal & nutrition"]`) keep working.
     private func hubTile(_ title: LocalizedStringKey, value: Text?, _ route: SettingsRoute,
                          sprite: WorldSprite? = nil, wide: Bool = false) -> some View {
-        NavigationLink(value: route) {
+        SettingsListLink(route: route, path: $settingsPath) {
             SettingsTileFace(sprite: sprite ?? SettingsTileArt.sprite(for: route), title: Text(title), value: value,
                              wide: wide || dynamicTypeSize.isAccessibilitySize)
         }
@@ -663,7 +695,7 @@ struct SettingsSheet: View {
 
     /// A slim row with its icon: a reading page, or a development page.
     private func slimLink(_ title: LocalizedStringKey, _ route: SettingsRoute, value: Text? = nil) -> some View {
-        NavigationLink(value: route) {
+        SettingsListLink(route: route, path: $settingsPath) {
             SettingsIconRowLabel(sprite: SettingsTileArt.sprite(for: route), title: Text(title), value: value)
         }
         .buttonStyle(FernletRowButtonStyle())
@@ -722,7 +754,7 @@ struct SettingsSheet: View {
     /// `verbatim:` sibling rather than a same-label `String` overload (which would win for a plain
     /// literal and quietly re-introduce the bug).
     private func hubLink(_ title: LocalizedStringKey, _ route: SettingsRoute) -> some View {
-        NavigationLink(value: route) {
+        SettingsListLink(route: route, path: $settingsPath) {
             FernletRowLabel(title)
         }
     }
@@ -733,7 +765,7 @@ struct SettingsSheet: View {
     /// call site through `Text`'s `LocalizedStringKey` initializer. Sub-labels drop at
     /// accessibility sizes (5a·AX3: the breadcrumb line is the first casualty).
     private func hubLink(_ title: LocalizedStringKey, subtitle: Text, _ route: SettingsRoute) -> some View {
-        NavigationLink(value: route) {
+        SettingsListLink(route: route, path: $settingsPath) {
             // The framed row's name and second line (`.sl`, `b2-settings-root`).
             FernletRowLabel(title: Text(title), detail: dynamicTypeSize.isAccessibilitySize ? nil : subtitle)
         }
@@ -999,6 +1031,8 @@ struct SettingsSheet: View {
 
     private var appearanceTab: some View {
         VStack(alignment: .leading, spacing: 14) {
+            // First on the page, and on an iPhone Duo only (`duo-settings-bar`, approved 2026-10-24).
+            DuoBarSettingsSection()
             SectionLabel("Appearance")
             appearanceModeCard
             SectionLabel("Companion feelings")

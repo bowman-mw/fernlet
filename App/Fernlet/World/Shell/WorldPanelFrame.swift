@@ -53,6 +53,8 @@ struct WorldPanelFrame<Content: View>: View {
     /// The wood App colors chose: the plate stays on screen while App colors is open, so it reads the
     /// choice from the environment to be redrawn by a pick.
     @Environment(\.worldAppColors) private var appColors
+    /// Which iPhone Duo screen this is; the iPhone layout everywhere else.
+    @Environment(\.duoLayout) private var duo
     @AccessibilityFocusState private var isTitleFocused: Bool
     /// The pages pushed under this plate (their titles and Backs).
     @State private var navigation = FernletPlateNavigation()
@@ -73,6 +75,7 @@ struct WorldPanelFrame<Content: View>: View {
                 .overlay(alignment: .topTrailing) { sproutBubble }
         }
         .background { WorldPageBackground().ignoresSafeArea() }
+        .duoFullWidth()
         .onAppear {
             navigation.rootTitle = plateTitle
             isTitleFocused = showsPlate
@@ -195,7 +198,9 @@ struct WorldPanelFrame<Content: View>: View {
     /// the row is shared out, so its word is never cut: it is drawn whole, or not at all.
     @ViewBuilder
     private var plateLeading: some View {
-        if let page = navigation.top {
+        if let foldX = duo.foldX, panel == .settings, title == nil, let page = navigation.top {
+            duoListPlate(page: page, foldX: foldX)
+        } else if let page = navigation.top {
             let fit = plateFit(back: navigation.topBackTitle, title: page.title)
             FernletBackButton(verbatim: navigation.topBackTitle, compact: !fit.showsBackWord) {
                 navigation.popTop()
@@ -215,6 +220,23 @@ struct WorldPanelFrame<Content: View>: View {
             WorldSpriteView(sprite: icon ?? theme.icon(for: panel), scale: theme.scale(accessibilitySize: dynamicTypeSize.isAccessibilitySize))
             plateText(plateTitle)
         }
+    }
+
+    /// The open iPhone Duo's plate over a list and its page (`duo-settings-bar`): the panel's icon and title over the left
+    /// half, the page's title over the right one, with a Back only from a page opened inside that page.
+    @ViewBuilder
+    private func duoListPlate(page: FernletPlateNavigation.Page, foldX: CGFloat) -> some View {
+        HStack(spacing: Self.rowSpacing) {
+            WorldSpriteView(sprite: icon ?? theme.icon(for: panel), scale: theme.scale(accessibilitySize: dynamicTypeSize.isAccessibilitySize))
+            plateText(plateTitle)
+        }
+        .frame(width: max(0, foldX + DuoLayout.panelFoldGap - Self.plateMargins.leading - Self.rowSpacing), alignment: .leading)
+        if navigation.isTopDeep {
+            FernletBackButton(verbatim: navigation.topBackTitle, compact: dynamicTypeSize > .large) { navigation.popTop() }
+                .disabled(navigation.isHeld)
+                .padding(.trailing, Self.backGap)
+        }
+        plateText(page.title)
     }
 
     /// The plate's title (Fraunces 25): one line; two in the row's same 44 pt where one is too long for it

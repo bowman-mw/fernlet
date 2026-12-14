@@ -22,9 +22,9 @@ struct WorldItemBar: View {
     @Environment(\.worldAppColors) private var appColors
 
     /// The bar's height, for the views that sit above it.
-    static let height: CGFloat = 84
+    nonisolated static let height: CGFloat = 84
     /// How far the bar sits off the bottom of the screen.
-    static let bottomGap: CGFloat = 26
+    nonisolated static let bottomGap: CGFloat = 26
     /// The bar's name for VoiceOver (a container: nothing taps the bar itself).
     static let barLabel = LocalizedStringResource("itemBar.a11y", defaultValue: "Item bar",
                                                   comment: "World Home: the item bar's name for VoiceOver")

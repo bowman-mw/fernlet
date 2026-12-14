@@ -108,6 +108,8 @@ struct PrivateHubView: View {
     @Environment(FernletLockService.self) private var lockService
     /// The World panel's plate navigation: while a day page is pushed, the section tabs step aside.
     @Environment(\.fernletPlateNavigation) private var plateNavigation
+    /// Which iPhone Duo screen this is; the iPhone layout everywhere else.
+    @Environment(\.duoLayout) private var duo
     /// Counts the moments the page under the tabs lands on `section` with no book motion
     /// (``PrivateBookShelf``): the hub appearing, a section that stopped being available, the hub locking.
     @State private var bookSettles = 0
@@ -142,6 +144,9 @@ struct PrivateHubView: View {
                     sections: Array(visibleSections),
                     selection: $section
                 ) { $0.title(visibility: store.sensitiveSurfaceVisibility) }
+                // Over the list, left of the open iPhone Duo's fold (`duo-prop-list`).
+                .frame(maxWidth: duo.foldX.map { $0 - DuoLayout.foldMargin })
+                .frame(maxWidth: duo.foldX == nil ? nil : .infinity, alignment: .leading)
             }
             Group {
                 if isActive {
