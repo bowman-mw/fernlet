@@ -137,11 +137,11 @@ struct MonthCalendarCard<Cell: View, Footer: View>: View {
         let model = MonthGridModel(date: displayedMonth, todayKey: todayKey)
         let isCurrentMonth = cal.isDate(displayedMonth, equalTo: .now, toGranularity: .month)
         let month = VStack(alignment: .leading, spacing: 12) {
-            pagingHeader(model.monthTitle, isCurrentMonth: isCurrentMonth)
+            if !isOnPage { pagingHeader(model.monthTitle, isCurrentMonth: isCurrentMonth) }
             grid(model)
             footer()
         }
-        // Straight on a book's page it needs no card of its own.
+        // Straight on a book's page it needs no card, and the page has the month's name and arrows.
         if isOnPage { month } else { FernletCard { month } }
     }
 

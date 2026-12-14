@@ -36,6 +36,12 @@ struct PrivateBook<Page: View, Bar: View>: View {
     @State private var turnCount = 0
     /// What the left page shows beside a page, on the open iPhone Duo's spread.
     private let leadingPage: ((Int) -> AnyView)?
+    /// What stands at the foot of the left page: the arrows that turn the calendar on it (owner, 2026-12-14). It stays still
+    /// while a page turns.
+    private let leadingFoot: AnyView?
+    /// Whether the arrows go with that foot, and not in the row over the book.
+    private var barIsOnPage: Bool { isSpread && footHoldsBar }
+    private let footHoldsBar: Bool
     @Environment(\.privateBookMotion) private var motion
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     /// Which iPhone Duo screen this is; the iPhone layout everywhere else.
@@ -67,12 +73,14 @@ struct PrivateBook<Page: View, Bar: View>: View {
     private static var stagePadding: EdgeInsets { EdgeInsets(top: 6, leading: 30, bottom: 16, trailing: 16) }
 
     init(cover: PrivateBookCover, page: Int, onSwipe: @escaping (PrivateBookSwipe) -> Void = { _ in },
-         leadingPage: ((Int) -> AnyView)? = nil,
+         leadingPage: ((Int) -> AnyView)? = nil, leadingFoot: AnyView? = nil, footHoldsBar: Bool = false,
          @ViewBuilder bar: () -> Bar, @ViewBuilder content: @escaping (Int) -> Page) {
         self.cover = cover
         self.page = page
         self.onSwipe = onSwipe
         self.leadingPage = leadingPage
+        self.leadingFoot = leadingFoot
+        self.footHoldsBar = footHoldsBar
         self.bar = bar()
         self.content = content
         _lastPage = State(initialValue: page)
@@ -87,9 +95,11 @@ struct PrivateBook<Page: View, Bar: View>: View {
                     // on the book.
                     ZStack(alignment: .trailing) {
                         Color.clear.allowsHitTesting(false)
-                        bar
-                            .opacity(motion.settled)
-                            .padding(.trailing, 16)
+                        if !barIsOnPage {
+                            bar
+                                .opacity(motion.settled)
+                                .padding(.trailing, 16)
+                        }
                     }
                     .frame(height: Self.spreadBarHeight)
                 }
@@ -116,13 +126,23 @@ struct PrivateBook<Page: View, Bar: View>: View {
         GeometryReader { proxy in
             let board = PassportBookStage<Page>.pageInsets
             let width = max(0, proxy.size.width - board.leading - board.trailing)
+            let height = max(0, proxy.size.height - board.top - board.bottom)
+            let footHeight: CGFloat = leadingFoot == nil ? 0 : 58
             if let leadingPage {
                 leadingPage(page)
                     .environment(\.privateBookPageIsLeft, true)
-                    .frame(width: width, height: max(0, proxy.size.height - board.top - board.bottom))
+                    .frame(width: width, height: max(0, height - footHeight))
                     .id(page)
                     .offset(x: board.leading - width, y: board.top)
                     .opacity(activeTurn == nil ? motion.settled : 0)
+            }
+            if let leadingFoot {
+                // Centred between the page's margins, off the spine.
+                leadingFoot
+                    .padding(EdgeInsets(top: 0, leading: 14, bottom: 8, trailing: 23))
+                    .frame(width: width, height: footHeight)
+                    .offset(x: board.leading - width, y: board.top + height - footHeight)
+                    .opacity(motion.settled)
             }
         }
     }
