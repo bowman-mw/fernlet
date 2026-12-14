@@ -79,6 +79,11 @@ nonisolated struct GuidedPlanBasis: Codable, Equatable {
         usesHouseholdGym = other.usesHouseholdGym
     }
 
+    /// Whether anything but whose list the space uses differs from `other`.
+    func differsInWhatItHas(from other: GuidedPlanBasis) -> Bool {
+        spaceDiffers(from: other) || limitsDiffer(from: other) || hidden != other.hidden
+    }
+
     /// Whether the limits differ from `other`'s.
     func limitsDiffer(from other: GuidedPlanBasis) -> Bool {
         severe != other.severe || mild != other.mild || avoided != other.avoided

@@ -47,8 +47,10 @@ public nonisolated struct HouseholdGymShelf: Equatable, Sendable {
         ending = Self.ending(replica.status)
         isOn = isIn && replica.isOn(HouseholdRowKind(.gymItem))
         let shelf = replica.shelves[replica.me]
+        // A device back after a while knew the list before. One whose store began again with its old keys holds its own row after the
+        // first part of a reading, and knows the list only after the whole of it.
         isReady = replica.roster.view.isCurrent(device: replica.device.signing, of: replica.me)
-            && (shelf == nil || !replica.ownShelfIsStale || replica.hasOwnDeviceRow)
+            && (shelf == nil || !replica.ownShelfIsStale || (replica.hasOwnDeviceRow && !replica.needsEverything))
         isWhole = shelf == nil || !replica.needsEverything
         guard isOn else { return }
         mayWrite = mayEdit

@@ -178,8 +178,23 @@ import Testing
         #expect(house.desk("rae").shelf.isWhole && house.list("rae").equipment == [.sled, .yogaMat])
     }
 
-    /// A new device of Rae's that was handed the roster alone: its empty list isn't known to be empty until it has read her shelf.
-    @Test func anEmptyListIsNotBelievedBeforeTheShelfWasRead() async throws {
+    /// A device whose store began again with its old keys holds its own row after the first part of a reading: the list isn't
+    /// believed before the whole of it. One that is only back after a while knew the list before.
+    @Test func aListReadInPartIsNotBelieved() async throws {
+        let house = try await House(["rae", "mike"])
+        await house.save("mike") { $0.gear.insert("sled") }
+        await house.refresh()
+        var replica = await house.house.phone("rae").replica
+        try #require(replica.hasOwnDeviceRow && HouseholdGymShelf(replica, mayEdit: true).isReady)
+        replica.ownShelfIsStale = true
+        replica.needsEverything = true
+        #expect(!HouseholdGymShelf(replica, mayEdit: true).isReady)
+        replica.needsEverything = false
+        #expect(HouseholdGymShelf(replica, mayEdit: true).isReady)
+    }
+
+    /// A new device of Rae's that was handed the roster alone has the list once it has read her shelf.
+    @Test func aDeviceHandedTheRosterAloneReadsTheList() async throws {
         let house = try await House(["rae", "mike"])
         await house.save("rae") { $0.gear.insert("sled") }
         await house.refresh()

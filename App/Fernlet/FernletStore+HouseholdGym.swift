@@ -124,7 +124,7 @@ extension FernletStore {
               settings.workoutLocations.contains(where: { $0.id == place }) else { return }
         var list = board.list
         if case .adding(let own) = start, board.hold == nil {
-            list = list.adding(own)
+            list = list.adding(own).bounded()
             runtime.gym?.add(own)
         }
         var record = household.gymKeeping.record ?? HouseholdGymRecord(household: runtime.household.hex)
@@ -152,13 +152,14 @@ extension FernletStore {
         guard let desk = householdGym, householdGymInUse != nil, householdGymHold == nil, from != to else { return }
         desk.apply(from: from, to: to)
         changeHouseholdGym { record in
-            record.list = HouseholdGymList.merged(to, from: from, onto: record.list)
+            record.list = HouseholdGymList.merged(to, from: from, onto: record.list).bounded()
             record.seen = HouseholdGymList.merged(to, from: from, onto: record.seen).keeping(record.list)
         }
     }
 
     /// "Update today's plan": what hasn't been started is built again on the list as it is now.
     func updatePlanForHouseholdGym() {
+        guard householdGymInUse != nil, readHouseholdGym() else { return }
         changeHouseholdGym(followsPlan: false) { $0.asked = nil }
         rebuildTodaysGuidedPlan(for: .space)
         refreshHouseholdGymBoard()
@@ -181,8 +182,10 @@ extension FernletStore {
     private func keepHouseholdGymAsOwn(_ record: inout HouseholdGymRecord) -> Bool {
         guard !record.hasOwnList, !record.isSuspended, let place = settings.workoutLocations.first(where: { $0.id == record.place }) else { return false }
         record.hasOwnList = true
-        guard HouseholdGymList(place).isEmpty, place.unknownEquipmentTokens.isEmpty else { return false }
+        guard HouseholdGymList(place).isEmpty, place.unknownEquipmentTokens.isEmpty, place.unreadableWeights == nil else { return false }
         diary.upsertWorkoutLocation(record.list.applied(to: place, unit: householdGymUnit))
+        // Saved now, not in a second: the record, which has the only other copy, is written without the place right after this.
+        if !flushPendingSnapshotSave() { FernletAuditLog.log("household.gym.copyNotSavedYet") }
         return true
     }
 
@@ -334,7 +337,7 @@ extension FernletStore {
             board.placeHasOwnList = inUse.hasOwnList || !HouseholdGymList(place).isEmpty
             board.news = inUse.list.putIn(since: inUse.seen)
             let gone = householdGymIsGoneFromPlan()
-            board.question = gone.isEmpty ? nil : HouseholdGymPlanQuestion(dayKey: todayKey, gone: gone)
+            board.question = gone.isEmpty ? nil : HouseholdGymPlanQuestion(dayKey: todayKey, gone: gone, isStillThere: Set(gone).isSubset(of: inUse.list.things))
         }
         household.showGym(board)
     }

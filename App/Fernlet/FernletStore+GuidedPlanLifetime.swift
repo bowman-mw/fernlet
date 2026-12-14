@@ -105,13 +105,21 @@ extension FernletStore {
             guidedPlanMemo.basis = now
             return
         }
-        if duressSessionActive, built.usesHouseholdGym == true, now.spaceID == built.spaceID { now.takeEquipment(of: built) }
+        let isSpared = duressSessionActive && built.usesHouseholdGym == true && now.spaceID == built.spaceID
+        if isSpared { now.takeEquipment(of: built) }
         guard now != built else { return }
+        guard now.differsInWhatItHas(from: built) else {
+            // The same equipment, now the space's own or now the household's: nothing to build again.
+            guidedPlanMemo.basis = now
+            persistTodaysGuidedPlan()
+            return
+        }
         let reason: GuidedPlanNotice.Reason = now.spaceDiffers(from: built) ? .space
             : (now.limitsDiffer(from: built) ? .limits : .hidden)
         let hidden = reason == .hidden ? Set(now.hidden) : nil
         let stale = plan.sessions.filter { !isGuidedSessionPinned($0) && Self.isStale($0, hiddenOnly: hidden) }
-        guidedPlanMemo.basis = now
+        // Built again in a decoy for another reason, it is on the space's own list: after the decoy it is brought up to date.
+        guidedPlanMemo.basis = isSpared && !stale.isEmpty ? currentGuidedPlanBasis : now
         rebuild(plan, stale: stale, for: reason)
     }
 
@@ -123,10 +131,15 @@ extension FernletStore {
         rebuild(plan, stale: plan.sessions.filter { !isGuidedSessionPinned($0) }, for: reason)
     }
 
-    /// Somebody else changed the household's home gym: today's plan stays as it is, and is not rebuilt for that later either.
+    /// Somebody else changed the household's home gym: today's plan stays as it is, and is not rebuilt for that later either. One
+    /// that was built on the space's own list (in a decoy, or while the phone was locked) is brought up to date instead.
     func moveGuidedPlanBasisToHouseholdGym() {
         let now = currentGuidedPlanBasis
         guard let built = guidedPlanMemo.basis, built.spaceID == now.spaceID, now.usesHouseholdGym == true else { return }
+        guard built.usesHouseholdGym == true else {
+            refreshTodaysGuidedPlanForChanges()
+            return
+        }
         guidedPlanMemo.basis?.takeEquipment(of: now)
         persistTodaysGuidedPlan()
     }

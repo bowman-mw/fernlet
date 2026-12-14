@@ -23,6 +23,8 @@ nonisolated struct HouseholdGymPlanQuestion: Equatable {
     var dayKey: String
     /// What is gone and used, at least one, in a fixed order.
     var gone: [HouseholdGymThing]
+    /// All of it is still there, only not as it was: another bar, or fewer pairs of a plate.
+    var isStillThere = false
 }
 
 /// The place that was the household's, after this device left.

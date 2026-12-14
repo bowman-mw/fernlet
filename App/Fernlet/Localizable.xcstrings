@@ -122937,6 +122937,36 @@
         }
       }
     },
+    "household.gym.gone.changed" : {
+      "comment" : "Over today's plan: the bar has another weight, or there are fewer pairs of a plate, and the plan uses a weight that can't be made now. NEW, not on the approved drawings",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "The weights in the home gym are different now"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Las pesas del gimnasio en casa han cambiado"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Las pesas del gimnasio en casa cambiaron"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Las pesas del gimnasio en casa cambiaron"
+          }
+        }
+      }
+    },
     "household.gym.gone.chestPress" : {
       "comment" : "Over today's plan: this piece of equipment was taken off the household's list, and the plan uses it. NEW, after the weight bench's",
       "extractionState" : "extracted_with_value",

@@ -141,7 +141,11 @@ extension FernletStore {
             self?.publishHouseholdFoods()
             self?.refreshHouseholdFoodBoard()
         }
-        runtime.gym?.onChanged = { [weak self] in self?.householdGymWasRead() }
+        runtime.gym?.onChanged = { [weak self] in
+            self?.householdGymWasRead()
+            // What waits to be sent is told by the model.
+            self?.refreshHouseholdSnapshot()
+        }
         runtime.refresher.onRefreshed = { [weak self] report in
             self?.refreshHouseholdSnapshot()
             self?.refreshHouseholdBlocks()

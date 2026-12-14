@@ -302,8 +302,26 @@ struct HouseholdStoreGymTests {
         let garage = try await Self.garage(list: list)
         garage.actions.turnOn(Self.garageID, true, .asItIs)
         _ = garage.app.commitTodaysGuidedWorkoutPlan(intensity: .moderate)
-        try await garage.mike { $0.kettlebells = [] }
-        #expect(garage.board.question == nil && garage.board.list.kettlebells.isEmpty)
+        try await garage.mike { $0.kettlebells = []; $0.gear.remove("foamRoller") }
+        #expect(garage.board.question == nil && garage.board.list.kettlebells.isEmpty && !garage.board.list.gear.contains("foamRoller"))
+    }
+
+    /// Another bar is still a bar: the question says that the weights are different, not that the barbell is gone.
+    @Test func anotherBarIsNotSaidToBeGone() throws {
+        let before = Gym.list([.barbell], bar: Gym.lb(45), plates: [Gym.lb(45): 2]), place = Self.garage([])
+        var now = before
+        now.bar = Gym.lb(35)
+        let exercise = try #require(WorkoutExerciseCatalog.allExercises.first { $0.equipment == .barbell })
+        let guidance = LoadGuidance(targetReps: 8, prescription: WeightPrescription(low: 135, high: 135, suggested: 135, step: 5, unit: .lb, confidence: .high),
+                                    equipment: .barbell, unit: .lb, askReasonOnOverride: false, calibration: nil, easierSession: false, compoundsBefore: 0,
+                                    warmUp: false, harderVariation: nil, loads: nil)
+        let step = PrescribedExercise(name: exercise.name, sets: 3, reps: "8", role: .main, fromCatalog: true, guidance: guidance)
+        let session = WorkoutProgram.SessionSuggestion(title: "Full", timeLabel: "", kind: .fullBody, exercises: [step],
+                                                       suggestion: WorkoutSuggestion(name: "Full", exercises: "", notes: ""))
+        let gone = HouseholdGymPlanUse(before: before, now: now, at: place, unit: .lb).gone(from: [session])
+        #expect(gone == [.bar] && Set(gone).isSubset(of: now.things))
+        #expect(HouseholdGymWording.question(gone, isStillThere: true)
+            == HouseholdGymLines(title: "The weights in the home gym are different now", detail: "Today's plan uses them."))
     }
 
     @Test func aPrescribedWeightThatWentIsUsed() throws {
@@ -338,7 +356,8 @@ struct HouseholdStoreGymTests {
         try #require(garage.app.startGuidedRun(session))
         defer { garage.app.abandonGuidedRun() }
         try await garage.mike { $0.gear.remove("weightBench") }
-        #expect(garage.board.question == nil || plan.sessions.count > 1)
+        let others = plan.sessions.dropFirst().flatMap(\.exercises).filter(\.fromCatalog).compactMap { WorkoutExerciseCatalog.exercise(named: $0.name) }
+        #expect((garage.board.question == nil) == !others.contains { $0.requiredGear.contains(.weightBench) })
         garage.actions.updatePlan()
         #expect(garage.plan()?.sessions.first?.id == session.id)
         var to = garage.board.list
@@ -476,6 +495,47 @@ struct HouseholdStoreGymTests {
         #expect(garage.board.isHouseholds(Self.garageID) && garage.plan()?.sessions.map(\.id) == sessions)
     }
 
+    /// A limit set in the decoy builds the plan again there, on the place's own list. After it, the plan is the household's again.
+    @Test func aPlanBuiltAgainInADecoyIsBroughtBackAfterIt() async throws {
+        let garage = try await Self.garage(), app = garage.app
+        garage.actions.turnOn(Self.garageID, true, .asItIs)
+        _ = app.commitTodaysGuidedWorkoutPlan(intensity: .moderate)
+        try #require(!garage.benchLifts().isEmpty && app.guidedPlanMemo.basis?.usesHouseholdGym == true)
+        app.duressSessionActive = true
+        var profile = app.settings.workoutProfile
+        profile.injuryAreas[.knee] = .severe
+        app.setWorkoutProfile(profile)
+        app.refreshTodaysGuidedPlanForChanges()
+        #expect(garage.benchLifts().isEmpty && app.guidedPlanMemo.basis?.usesHouseholdGym == nil)
+        app.duressSessionActive = false
+        app.applyHouseholdGate(force: true)
+        app.refreshTodaysGuidedPlanForChanges()
+        #expect(app.guidedPlanMemo.basis?.usesHouseholdGym == true && !garage.benchLifts().isEmpty)
+    }
+
+    /// A plan made in the decoy is on the place's own list. Mike's change, read as the decoy ends, must not say it is the household's.
+    @Test func aPlanMadeInADecoyIsNotTakenForTheHouseholds() async throws {
+        let garage = try await Self.garage(), app = garage.app
+        garage.actions.turnOn(Self.garageID, true, .asItIs)
+        app.duressSessionActive = true
+        _ = app.commitTodaysGuidedWorkoutPlan(intensity: .moderate)
+        #expect(garage.benchLifts().isEmpty)
+        app.duressSessionActive = false
+        try await garage.mike { $0.gear.insert("sled") }
+        #expect(app.guidedPlanMemo.basis?.usesHouseholdGym == true && !garage.benchLifts().isEmpty)
+    }
+
+    /// Only whose list it is changed: the same equipment builds nothing again.
+    @Test func aCopyOfTheSameListLeavesThePlanAlone() async throws {
+        let garage = try await Self.garage(Self.garage([]))
+        garage.actions.turnOn(Self.garageID, false, .asItIs)
+        _ = garage.app.commitTodaysGuidedWorkoutPlan(intensity: .moderate)
+        let sessions = garage.plan()?.sessions.map(\.id)
+        garage.actions.turnOff()
+        #expect(garage.own.map(HouseholdGymList.init) == Self.shared && garage.plan()?.sessions.map(\.id) == sessions)
+        #expect(garage.app.todaysGuidedPlanNotice == nil && garage.app.guidedPlanMemo.basis?.usesHouseholdGym == nil)
+    }
+
     /// In a decoy the file is not read, whatever asks.
     @Test func theFileIsNotReadInADecoy() async throws {
         let disk = try Disk()
@@ -502,7 +562,7 @@ struct HouseholdStoreGymTests {
         try await garage.mike { $0.gear.remove("weightBench") }
         #expect(garage.board.question != nil)
 
-        // As `FernletStore.load` does it: nothing looks at the question between the two.
+        // The plan's file first, as `prepare` looks at the question. `FernletStore.load` opens the gym first, and nothing looks there.
         let again = makeTestStore()
         again.guidedPlanFile = GuidedPlanFile(directory: disk.plans)
         again.openHouseholdGym(at: disk.place)
@@ -522,7 +582,7 @@ struct HouseholdStoreGymTests {
         try FileManager.default.setAttributes([.posixPermissions: 0], ofItemAtPath: path)
         try #require((try? Data(contentsOf: disk.place.gymFile)) == nil, "this machine reads a file nobody may read")
 
-        // As `FernletStore.load` does it: nothing looks at the question between the two.
+        // The plan's file first, as `prepare` looks at the question. `FernletStore.load` opens the gym first, and nothing looks there.
         let again = makeTestStore()
         again.guidedPlanFile = GuidedPlanFile(directory: disk.plans)
         again.openHouseholdGym(at: disk.place)

@@ -26,12 +26,24 @@ public nonisolated struct HouseholdGymDraft: Equatable, Sendable {
 
     /// Opens `list`. `unit` is the person's.
     public init(_ list: HouseholdGymList, unit: LoadUnit) {
-        base = list
+        base = HouseholdGymList()
         gear = list.gear
         self.unit = unit
         let main = list.mainUnit(else: unit)
         weights = list.weights(in: main, true).inventory(in: main)
         others = list.weights(in: main, false)
+        base = Self.base(of: list, opened: list, shown: self.list)
+    }
+
+    /// `list` as the person sees it. The editor holds only so many weights, and what it had no room for is nobody's change: where
+    /// the person did not touch a thing (`opened` has it as `list` does), the base has it as it is `shown`, so that saving leaves
+    /// the household's alone.
+    private static func base(of list: HouseholdGymList, opened: HouseholdGymList, shown: HouseholdGymList) -> HouseholdGymList {
+        let given = list.entries, asOpened = opened.entries, seen = shown.entries
+        var out = given
+        // R2: bounded by the things of the two lists.
+        for thing in Set(given.keys).union(seen.keys) where asOpened[thing] == given[thing] { out[thing] = seen[thing] }
+        return HouseholdGymList(entries: out)
     }
 
     /// The list as the person has made it.
@@ -73,10 +85,10 @@ public nonisolated struct HouseholdGymDraft: Equatable, Sendable {
         guard new != base else { return HouseholdGymChanges() }
         let shown = list, result = HouseholdGymList.merged(shown, from: base, onto: new)
         let main = result.mainUnit(else: weights.isEmpty ? unit : weights.unit)
-        base = new
         gear = result.gear
         weights = result.weights(in: main, true).inventory(in: main)
         others = result.weights(in: main, false)
+        base = Self.base(of: new, opened: result, shown: list)
         return HouseholdGymList.changes(from: shown, to: list)
     }
 }

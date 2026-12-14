@@ -241,6 +241,26 @@ import Testing
         #expect(both.rebase(onto: HouseholdGymList()).isEmpty && !both.hasChanges)
     }
 
+    /// More plates or dumbbells than the editor holds: what it had no room for is nobody's change, and saving leaves it alone.
+    @Test func whatTheEditorHasNoRoomForIsNotAChange() {
+        let full = Self.list(bar: Self.lb(45), plates: [Self.lb(45): 6, Self.lb(25): 6, Self.lb(10): 6, Self.lb(5): 6, Self.lb(2.5): 4])
+        var draft = HouseholdGymDraft(full, unit: .lb)
+        #expect(draft.weights.platePairs.count == WorkoutWeightInventory.maxPlatePairs && !draft.hasChanges)
+        draft.toggle(.sled)
+        #expect(draft.changes.added == [.gear("sled")] && draft.changes.removed.isEmpty && draft.changes.changed.isEmpty)
+        // The small ones come in while the list is open, and push the heaviest out of the editor.
+        let opened = Self.list(dumbbells: (1 ... 40).map { Self.lb(Double($0) * 5) }, bar: Self.lb(45), plates: [Self.lb(45): 6, Self.lb(25): 6, Self.lb(10): 6])
+        var mine = HouseholdGymDraft(opened, unit: .lb)
+        mine.weights.setPairs(4, of: 5)
+        var now = opened
+        now.plates[Self.lb(2.5)] = 4
+        now.dumbbells.insert(Self.lb(2))
+        mine.rebase(onto: now)
+        #expect(mine.changes.added == [.plates(Self.lb(5))] && mine.changes.removed.isEmpty && mine.changes.changed.isEmpty)
+        mine.rebase(onto: now)
+        #expect(mine.changes.added == [.plates(Self.lb(5))] && mine.changes.removed.isEmpty && mine.changes.changed.isEmpty, "the same once more")
+    }
+
     @Test func aNewerFernletsEquipmentSurvivesAnEdit() {
         var list = Self.list([.sled])
         list.gear.insert("gravityRing")

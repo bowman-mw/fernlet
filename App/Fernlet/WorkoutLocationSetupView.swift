@@ -800,7 +800,7 @@ private extension WorkoutLocationSetupView {
         switch answer {
         case .on(let start):
             var list = gym.list
-            if case .adding(let more) = start { list = list.adding(more) }
+            if case .adding(let more) = start { list = list.adding(more).bounded() }
             // A place with nothing of its own has no list to go back to: it keeps a copy, as one made from the card does.
             store.household.gymActions.turnOn(location.id, HouseholdGymList(location) != HouseholdGymList() || location.unreadableWeights != nil, start)
             gymDraft = HouseholdGymDraft(list, unit: userUnit)

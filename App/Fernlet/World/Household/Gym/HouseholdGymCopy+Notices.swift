@@ -99,6 +99,10 @@ nonisolated extension HouseholdGymCopy {
     static let goneSeveral = LocalizedStringResource(
         "household.gym.gone.several", defaultValue: "Some things aren't in the home gym now",
         comment: "Over today's plan: several things the plan uses were taken off the household's list. NEW, not on the approved drawings")
+    /// "The weights in the home gym are different now"
+    static let goneChanged = LocalizedStringResource(
+        "household.gym.gone.changed", defaultValue: "The weights in the home gym are different now",
+        comment: "Over today's plan: the bar has another weight, or there are fewer pairs of a plate, and the plan uses a weight that can't be made now. NEW, not on the approved drawings")
     /// "Today's plan uses it.", in the number and gender of what is gone.
     static func goneLine(_ grammar: HouseholdGymGrammar) -> LocalizedStringResource {
         switch grammar {

@@ -161,7 +161,7 @@ extension HouseholdGymList {
     /// The list within what a place's own list holds (`WorkoutWeightInventory`), the same on every device whoever wrote the rows:
     /// the equipment this build knows first, the lightest weights first. Plates need a bar, so where nobody set one it is the
     /// ordinary bar in the unit of the heaviest plate, as on a place's own list.
-    func bounded() -> HouseholdGymList {
+    public func bounded() -> HouseholdGymList {
         var out = HouseholdGymList()
         let known = Set(equipment.map(\.rawValue))
         out.gear = known.union(gear.subtracting(known).sorted().prefix(max(0, Self.maxGear - known.count)))

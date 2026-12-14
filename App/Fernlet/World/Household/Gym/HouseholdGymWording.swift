@@ -132,7 +132,9 @@ enum HouseholdGymWording {
     }
 
     /// "The weight bench isn't in the home gym now" and "Today's plan uses it."
-    static func question(_ gone: [HouseholdGymThing]) -> HouseholdGymLines {
+    /// With everything still there, only lighter or fewer, "The weights in the home gym are different now".
+    static func question(_ gone: [HouseholdGymThing], isStillThere: Bool = false) -> HouseholdGymLines {
+        if isStillThere { return HouseholdGymLines(title: plain(HouseholdGymCopy.goneChanged), detail: plain(HouseholdGymCopy.goneLine(.severalFeminine))) }
         guard gone.count == 1, let only = gone.first else {
             return HouseholdGymLines(title: plain(HouseholdGymCopy.goneSeveral), detail: plain(HouseholdGymCopy.goneLine(.several)))
         }
