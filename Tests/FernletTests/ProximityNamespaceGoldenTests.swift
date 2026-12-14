@@ -35,7 +35,7 @@
 // 5. **`.fernlet` against the table.** Every value it carries equals its frozen literal, every label
 //    has the role ProximityKit fixes for its field, it is sound, the 43 labels FernletCrypto's
 //    registry also declares (39 protocol labels and the four feature salts) are spelled alike and the
-//    signature twins accept the same transcripts, no label of the registry's 131 and its 44 together
+//    signature twins accept the same transcripts, no label of the registry's 132 and its 44 together
 //    is a byte prefix of another (CDST's sealed-backup pair aside), and reflection finds no label
 //    field `labelRows` leaves out, the feature group's declared salts listed after the fixed ones.
 //    And the nine signature labels Fernlet mints outside its namespace with ProximityKit's
@@ -1351,7 +1351,7 @@ struct ProximityNamespaceGoldenTests {
         }
     }
 
-    /// No label of FernletCrypto's 131 and `.fernlet`'s 44 together, deduplicated by bytes, is a byte
+    /// No label of FernletCrypto's 132 and `.fernlet`'s 44 together, deduplicated by bytes, is a byte
     /// prefix of another, but for the one pair CDST already argues safe (the two sealed-backup HKDF
     /// `info` labels). A ProximityKit label and an app label meet at every shared consumer from A0.2's
     /// routing on; this is CDST's rule run over both registries at once.
