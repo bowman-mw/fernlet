@@ -50,6 +50,12 @@ struct GuidedWeightStepChips: View {
     let tracking: GuidedWorkoutRunState.Tracking
     @Binding var picked: Double?
     @Environment(\.fernletFramedLook) private var look
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    /// One centred row, like the weight over it; the chips wrap at accessibility sizes.
+    private var layout: AnyLayout {
+        dynamicTypeSize.isAccessibilitySize ? AnyLayout(FlowLayout(spacing: 8)) : AnyLayout(HStackLayout(spacing: 8))
+    }
 
     var body: some View {
         let finer = GuidedWeightStep.finer(for: tracking)
@@ -60,7 +66,7 @@ struct GuidedWeightStepChips: View {
                     .font(look == nil ? .fernlet(.labelSmall) : FernletFramedFont.body)
                     .foregroundStyle(look?.dim ?? Color.slate)
                     .accessibilityHidden(true)
-                FlowLayout(spacing: 8) {
+                layout {
                     ForEach(finer, id: \.self) { step in
                         chip(Text(verbatim: GuidedLoadFormat.weight(step, unit: GuidedLoadFormat.unit(tracking))),
                              step: step, identifier: "workout.guided.weightStep.\(step)")
