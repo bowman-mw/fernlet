@@ -530,16 +530,16 @@ struct WorkoutProgramTests {
 
     // MARK: - Stale-date budget (orphaned-activity retirement)
 
-    /// A rest goes stale exactly at its end (owner, 2026-12-13): the system redraws the card then, and it
-    /// says "Start next set" without the sleeping app having to wake.
-    @Test func staleDateWhileRestingIsTheRestsEnd() throws {
+    /// While resting, the activity stays fresh until a grace PAST the rest deadline — never stale the
+    /// instant the timer hits 0:00, because over-resting is a designed state.
+    @Test func staleDateWhileRestingIsTheDeadlinePlusAGrace() throws {
         var run = makeRun([ex("Squat", sets: 3, reps: "5")], restSeconds: 90)
         run.markSetDone(now: fixedNow)             // → resting
         let end = try #require(run.restEndsAt)
         // The resting branch keys off the rest deadline, not the posting time, so `postedAt` is moot.
-        #expect(run.staleDate(postedAt: Date(timeIntervalSince1970: 9_999)) == end)
-        let moved = run.adjustRest(by: 15, now: end.addingTimeInterval(20))
-        #expect(moved && run.staleDate(postedAt: fixedNow) == end.addingTimeInterval(35), "+15 s counts again")
+        let stale = run.staleDate(postedAt: Date(timeIntervalSince1970: 9_999))
+        #expect(stale == end.addingTimeInterval(GuidedWorkoutRunState.Staleness.restGrace))
+        #expect(stale > end)                       // a live 0:00 is never treated as stale
     }
 
     /// While working, the activity stays fresh for the set's own time plus the working cap measured
@@ -554,13 +554,20 @@ struct WorkoutProgramTests {
     }
 
     /// State-map risk `guided-workout-run#1` (owner, 2026-12-01): a descriptor line walked as one step
-    /// stays live for the minutes it names plus the cap — "45 min" goes paused 75 minutes in, not 30.
-    @Test func aLongUntimedStepStaysLive() {
+    /// stays live for the minutes it names plus the cap — "45 min" goes paused 75 minutes in, not 30 —
+    /// and a rest stays live half an hour past its end, so a long over-rest keeps its buttons.
+    @Test func aLongUntimedStepOrALongOverRestStaysLive() throws {
         let walk = makeRun([ex("Gentle mobility + walk - 45 min", sets: 0, role: .accessory, reps: "", fromCatalog: false)])
         let posted = Date(timeIntervalSince1970: 5_000)
         #expect(walk.staleDate(postedAt: posted) == posted.addingTimeInterval(75 * 60))
         let unnamed = makeRun([ex("Easy cardio", sets: 0, role: .accessory, reps: "", fromCatalog: false)])
         #expect(unnamed.staleDate(postedAt: posted) == posted.addingTimeInterval(35 * 60), "five minutes without a named length")
+
+        var rest = makeRun([ex("Squat", sets: 3, reps: "5")], restSeconds: 90)
+        rest.markSetDone(now: fixedNow)
+        let end = try #require(rest.restEndsAt)
+        #expect(rest.staleDate(postedAt: fixedNow) == end.addingTimeInterval(30 * 60))
+        #expect(rest.staleDate(postedAt: fixedNow) > end.addingTimeInterval(12 * 60), "a 12-minute over-rest is still live")
     }
 
     /// Defensive: a resting snapshot that is somehow missing its window falls back to the working cap

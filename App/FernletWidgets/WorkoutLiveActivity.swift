@@ -19,7 +19,7 @@
 //
 // LOAD RULE: the set's weight, range and last time's numbers (`ContentState.load`) are DISPLAY ONLY.
 // The Live Activity never edits a weight — its only controls move the run (Done set / Next) or the rest
-// (−15 s / Skip rest / +15 s); the runner's weight panel is the one place a weight is picked. Compact
+// (−15 s / Start next set / +15 s); the runner's weight panel is the one place a weight is picked. Compact
 // and minimal stay as they were: the load lives on the Lock Screen and in the expanded Island only.
 //
 // ZONE RULE: a cardio segment's heart-rate cue (`ContentState.zone`) is one calm line — the live reading
@@ -37,8 +37,8 @@ import WidgetKit
 ///
 /// Registered in ``FernletWidgetsBundle`` alongside ``CookingLiveActivity``. Renders the
 /// ``WorkoutActivityAttributes`` content the app publishes; its interactive controls are the "Done
-/// set" / "Skip rest" buttons (``GuidedWorkoutMarkSetDoneIntent`` / ``GuidedWorkoutSkipRestIntent``)
-/// and, beside "Skip rest", "−15 s" / "+15 s" (``GuidedWorkoutShortenRestIntent`` /
+/// set" / "Start next set" buttons (``GuidedWorkoutMarkSetDoneIntent`` / ``GuidedWorkoutSkipRestIntent``)
+/// and, beside "Start next set", "−15 s" / "+15 s" (``GuidedWorkoutShortenRestIntent`` /
 /// ``GuidedWorkoutAddRestIntent``), which the system executes in the app's process. The set's weight
 /// and last time's numbers are shown, never edited. Stale snapshots (jetsam / force-quit orphans)
 /// degrade to a dimmed "Paused" register instead of a frozen timer or set count.
@@ -47,15 +47,13 @@ struct WorkoutLiveActivity: Widget {
         ActivityConfiguration(for: WorkoutActivityAttributes.self) { context in
             // Lock Screen / banner: paper in an ink frame, light or dark with the Lock Screen.
             LiveActivityCard {
-                WorkoutLockScreenView(attributes: context.attributes, state: context.state,
-                                      isStale: isPaused(context.state, isStale: context.isStale),
-                                      isRestOver: isRestOver(context.state, isStale: context.isStale))
+                WorkoutLockScreenView(attributes: context.attributes, state: context.state, isStale: context.isStale)
             }
         } dynamicIsland: { context in
             let state = context.state
             // Orphaned (jetsammed / force-quit) activities go stale; render a gentle "paused" register
             // instead of a frozen live timer or a stale "Set X of Y".
-            let isStale = isPaused(state, isStale: context.isStale)
+            let isStale = context.isStale
             return DynamicIsland {
                 DynamicIslandExpandedRegion(.leading) {
                     // Both header slots stand clear of the island's rounded corners, which clipped the
@@ -72,8 +70,7 @@ struct WorkoutLiveActivity: Widget {
                     // draws it, rather than centred under the camera.
                     VStack(alignment: .leading, spacing: 3) {
                         WorkoutIslandCenter(state: state, isStale: isStale)
-                        WorkoutIslandBottom(state: state, isStale: isStale,
-                                            isRestOver: isRestOver(state, isStale: context.isStale))
+                        WorkoutIslandBottom(state: state, isStale: isStale)
                     }
                     // A paused island is short, so its last line meets the lower corner's curve.
                     .padding(.leading, isStale ? 10 : 0)
@@ -93,20 +90,6 @@ struct WorkoutLiveActivity: Widget {
             .keylineTint(LiveActivityIslandLook.leaf)
         }
     }
-}
-
-/// Whether the rest's timer has run out. The app sleeps through a rest and can't update the card, so the
-/// rest's end is the snapshot's stale date (`GuidedWorkoutRunState.staleDate(postedAt:)`): the system
-/// redraws the card then, and a stale rest is one that is over (owner, 2026-12-13). iOS marks nothing stale
-/// sooner than two minutes after its last update (iOS 27.2, seen 2026-12-13), so a 75-second rest says
-/// "Skip rest" for another 45 seconds; a rest of two minutes or more changes on time.
-private func isRestOver(_ state: WorkoutActivityAttributes.ContentState, isStale: Bool) -> Bool {
-    isStale && state.phase == .resting && state.restEndsAt != nil
-}
-
-/// Whether a stale snapshot is drawn "Paused". A rest that is over never is: its button still works.
-private func isPaused(_ state: WorkoutActivityAttributes.ContentState, isStale: Bool) -> Bool {
-    isStale && !isRestOver(state, isStale: isStale)
 }
 
 // MARK: - Dynamic Island regions
@@ -183,7 +166,6 @@ private struct WorkoutIslandCenter: View {
 private struct WorkoutIslandBottom: View {
     let state: WorkoutActivityAttributes.ContentState
     let isStale: Bool
-    let isRestOver: Bool
 
     var body: some View {
         if isStale {
@@ -220,7 +202,7 @@ private struct WorkoutIslandBottom: View {
                     WorkoutZoneLine(zone: zone, color: LiveActivityIslandLook.soft)
                 }
             }
-            guidedActionButton(state, isRestOver: isRestOver, onIsland: true)
+            guidedActionButton(state, onIsland: true)
                 .padding(.top, 2)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -518,8 +500,6 @@ private struct WorkoutLockScreenView: View {
     /// The activity outlived its process (jetsam / force-quit) and its snapshot is stale — render a
     /// dimmed, gentle "paused" card rather than a frozen live timer.
     var isStale: Bool = false
-    /// The rest's timer has run out: the button starts the next set.
-    var isRestOver = false
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.liveActivityLook) private var look
 
@@ -544,7 +524,7 @@ private struct WorkoutLockScreenView: View {
                     // however large the text beside it grows.
                     .layoutPriority(1)
             }
-            guidedActionButton(state, isRestOver: isRestOver, onIsland: false)
+            guidedActionButton(state, onIsland: false)
         }
     }
 
@@ -620,17 +600,15 @@ private struct WorkoutLockScreenView: View {
 }
 
 /// The interactive controls shared by the Lock Screen card and the Dynamic Island: "Done set" (or
-/// "Next" / "Finish workout") while working, "−15 s" · "Skip rest" · "+15 s" while resting. Each is a
+/// "Next" / "Finish workout") while working, "−15 s" · "Start next set" · "+15 s" while resting. Each is a
 /// `LiveActivityIntent` the system runs in the app's process, advancing the shared app-group run state
 /// (see GuidedWorkoutLiveActivityIntents). Only ever rendered in a live (non-stale) state, so the run
 /// always exists when a tap lands. The faces are the World's framed buttons (``LiveActivityButtonFace``
 /// on the card with a pixel check, ``LiveActivityIslandButtonFace`` on the island's black).
 @ViewBuilder
-private func guidedActionButton(
-    _ state: WorkoutActivityAttributes.ContentState, isRestOver: Bool, onIsland: Bool
-) -> some View {
+private func guidedActionButton(_ state: WorkoutActivityAttributes.ContentState, onIsland: Bool) -> some View {
     if state.phase == .resting {
-        WorkoutRestControls(isRestOver: isRestOver, onIsland: onIsland)
+        WorkoutRestControls(onIsland: onIsland)
     } else {
         Button(intent: GuidedWorkoutMarkSetDoneIntent()) {
             WorkoutButtonFace(title: doneButtonTitle(state), icon: LiveActivitySprites.check, onIsland: onIsland)
@@ -665,32 +643,31 @@ private struct WorkoutButtonFace: View {
     }
 }
 
-/// "−15 s" · "Skip rest" · "+15 s" — the rest's three controls, in one row so the card grows no taller.
+/// "−15 s" · "Start next set" · "+15 s" — the rest's three controls, in one row so the card grows no taller.
+///
+/// The middle one says "Start next set" for the whole rest (owner, 2026-12-13), where the runner says "Skip
+/// rest" until its timer is over: the sleeping app can't change the card at that moment, and iOS redraws a
+/// stale one no sooner than two minutes after its last update (seen on iOS 27.2). It has no icon, so the
+/// Spanish words fit.
 ///
 /// The two adjusters move only the rest's end (``GuidedWorkoutShortenRestIntent`` /
 /// ``GuidedWorkoutAddRestIntent``: never under five seconds left, never past ten minutes). Their drawn
 /// words are terse; VoiceOver hears the whole action ("Add 15 seconds of rest") and Voice Control
 /// answers to the drawn text spoken ("Plus 15 seconds") as well as plain words.
-///
-/// Once the timer has run out the middle one says "Start next set" and "−15 s", with nothing left to take
-/// off, makes room for it. "+15 s" starts the rest again.
 private struct WorkoutRestControls: View {
-    let isRestOver: Bool
     let onIsland: Bool
 
     var body: some View {
         HStack(spacing: 8) {
-            if !isRestOver {
-                Button(intent: GuidedWorkoutShortenRestIntent()) {
-                    WorkoutButtonFace(title: Text("−15 s"), role: .secondary, fillsWidth: false, onIsland: onIsland)
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(Text("Take 15 seconds off the rest"))
-                .accessibilityInputLabels([Text("Minus 15 seconds"), Text("Minus 15"), Text("Shorter rest")])
+            Button(intent: GuidedWorkoutShortenRestIntent()) {
+                WorkoutButtonFace(title: Text("−15 s"), role: .secondary, fillsWidth: false, onIsland: onIsland)
             }
+            .buttonStyle(.plain)
+            .accessibilityLabel(Text("Take 15 seconds off the rest"))
+            .accessibilityInputLabels([Text("Minus 15 seconds"), Text("Minus 15"), Text("Shorter rest")])
 
             Button(intent: GuidedWorkoutSkipRestIntent()) {
-                WorkoutButtonFace(title: isRestOver ? Text("Start next set") : Text("Skip rest"), icon: LiveActivitySprites.forward, onIsland: onIsland)
+                WorkoutButtonFace(title: Text("Start next set"), onIsland: onIsland)
             }
             .buttonStyle(.plain)
 
