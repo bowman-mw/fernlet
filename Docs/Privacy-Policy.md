@@ -123,7 +123,8 @@
      ends, Fernlet asks Apple Maps which places are nearby, so it can offer things like checking in at
      a hotel, sending only that location. Apple Maps is already the map's destination and the point is
      where the person stopped; the answer is held in memory only, and a hotel is kept only if the person
-     checks in. Nothing new is sent to the developer and no promise is weakened under §13.
+     checks in. The effective date moves from November 10 to November 15, 2026. Nothing new is sent to the
+     developer and no promise is weakened under §13.
      And 2026-11-16 (worn paths and frequent roads, the owner's calls of 2026-11-15, this sentence approved
      word for word): §6 adds that with background mapping on, Fernlet counts how often you pass along
      each part of the map and when you last did, so the roads you use most show and fade, encrypted on
