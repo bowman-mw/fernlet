@@ -583,7 +583,8 @@ Built 2026-12-13 and made by nothing while `HouseholdBuild.catchesUpInPerson` is
 | Function | What it does |
 |---|---|
 | `HouseholdTodayBoard.stored(in:household:me:device:)` / `persisted` | The board as the household's store keeps it (one block, key `today`), and the block to keep. An empty board where the block is damaged or another household's; throws only while the store can't be read. |
-| `HouseholdTodayDesk.begin(with:now:)` / `receive(_:from:now:)` / `cut(_:)` / `cutAll()` | One catch-up with a device whose key was verified: what to send, and how it ended. |
+| `HouseholdTodayDesk.begin(with:line:now:)` / `receive(_:from:line:now:)` / `cut(_:line:)` / `cutAll()` | One catch-up with a device whose key was verified, over the connection `line`: what to send, and how it ended. The board is written down once, at the last part or when it is cut. |
+| `HouseholdTodayBoard.list(for:roster:now:)` / `rows(lackedBy:partner:roster:byteLimit:now:)` / `shown(_:blocked:now:)` | What a phone tells one device it holds (only what that device may have from here, wrote or offered itself), what it hands it, and what a screen may show: of what became of a dish, the newest word of anybody's. |
 | `HouseholdTodayDesk.put(...)` / `say(_:owner:item:now:)` | Puts something of the person's on the board, or says what became of a dish. Called by nothing yet (step 3b). |
 | `HouseholdTodayDesk.applyBlocks(now:)` / `settle(now:)` / `partners(now:)` / `setOn(_:)` | After a block: one's own rows again, so that only one's own devices pass them on. The board held to the roster. Whom to look for. This device's switch. |
 | `HouseholdSession.takeInPerson(_:only:now:)` | Takes statements and key wraps another device handed over, opens the wraps, countersigns, and writes it down. No row of a shelf. |

@@ -42,6 +42,7 @@ CatalogDefaultUnitSweepTests	Tests/FernletTests/CatalogDefaultUnitSweepTests.swi
 CatalogHygieneTests	Tests/FernletTests/CatalogHygieneTests.swift	food-search
 CatalogTypeaheadCancellationTests	Tests/FernletTests/CatalogTypeaheadCancellationTests.swift	-
 CatalogTypeaheadResultSetTests	Tests/FernletTests/CatalogTypeaheadResultSetTests.swift	-
+CatchUpReviewTests	Tests/FernletTests/Household/CatchUp/CatchUpReviewTests.swift	household-in-person
 ClosenessTests	Tests/FernletTests/ClosenessTests.swift	-
 ClothingShareCodecTests	Tests/FernletTests/ClothingShareCodecTests.swift	mesh-features
 CloudKitDataServiceTests	Tests/FernletTests/CloudKitDataServiceTests.swift	-
@@ -185,6 +186,7 @@ HeartDropAppWiringTests	Tests/FernletTests/HeartDropAppWiringTests.swift	mesh-fe
 HeartDropSidecarFormatCensusTests	Tests/FernletTests/HeartDropSidecarFormatCensusTests.swift	-
 HeartDropTests	Tests/FernletTests/HeartDropTests.swift	mesh-features
 HeartShareTests	Tests/FernletTests/HeartShareTests.swift	mesh-features
+HouseholdCatchUpSealedChannelTests	Tests/FernletTests/Household/CatchUp/HouseholdCatchUpSealedChannelTests.swift	household-in-person
 HouseholdCatchUpTagsTests	Tests/FernletTests/Household/CatchUp/HouseholdCatchUpTagsTests.swift	household-in-person
 HouseholdCatchUpTrustTests	Tests/FernletTests/Household/CatchUp/HouseholdCatchUpTrustTests.swift	household-in-person
 HouseholdPortionConversionTests	Tests/FernletTests/HouseholdPortionConversionTests.swift	-

@@ -1502,25 +1502,29 @@ jobs:
           Scripts/run-gated-suites.sh codeowners 2 CodeOwnersResolutionTests
 
       - name: What a household passes only in person (wall, frozen bytes, codes on the air, trust)
-        # Household step 3a (2026-12-13). No household suite ran here before. These six compile clean when
+        # Household step 3a (2026-12-13). No household suite ran here before. These eight compile clean when
         # what they hold goes: HouseholdUnitTodayRowWallTests reads every file that may name a row that
         # passes only in person, so none reaches iCloud; HouseholdTodayRowTests pins the row's bytes, which
         # every later build reads; HouseholdTodayBoardTests and HouseholdTodayTalkTests hold who may write,
         # pass on and be answered; HouseholdCatchUpTagsTests pins the codes a stranger nearby can hear, and
-        # HouseholdCatchUpTrustTests that nobody but the one device a code names is told who this phone is.
+        # HouseholdCatchUpTrustTests that nobody but the one device a code names is told who this phone is;
+        # HouseholdCatchUpSealedChannelTests pins the seal on every frame and that whoever passes frames on between
+        # two phones reads no key of either; CatchUpReviewTests holds what an independent review found.
         # No Bonjour, no network, no keychain of the app's; about five seconds of tests. The radio's and the
         # store's own suites stay off: they wait on tasks, and the line is for what never depends on speed.
-        # Floor = the six suites' measured count (10 + 17 + 32 + 17 + 10 + 20, read off a result bundle, iPhone
-        # Air, iOS 27.2, 2026-12-13); RAISE it when a suite grows.
+        # Floor = the eight suites' measured count (10 + 17 + 40 + 19 + 10 + 22 + 6 + 15, read off a result bundle,
+        # iPhone Air, iOS 27.2, 2026-12-13); RAISE it when a suite grows.
         run: |
           set -euo pipefail
-          Scripts/run-gated-suites.sh household-in-person 106 \
+          Scripts/run-gated-suites.sh household-in-person 139 \
             HouseholdUnitTodayRowWallTests \
             HouseholdTodayRowTests \
             HouseholdTodayBoardTests \
             HouseholdTodayTalkTests \
             HouseholdCatchUpTagsTests \
-            HouseholdCatchUpTrustTests
+            HouseholdCatchUpTrustTests \
+            HouseholdCatchUpSealedChannelTests \
+            CatchUpReviewTests
 
       - name: Food-search measuring stick (ingredient corpus + catalog corrections)
         # Docs/Ingredient-Search-Deep-Research-2026-09-29.md F10: the round's measuring stick, which

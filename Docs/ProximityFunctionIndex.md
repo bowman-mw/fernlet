@@ -609,6 +609,9 @@ accepts the dialer (`NetworkMeshSession.openHellos`).
   `wipeIdentityForDeleteAll()`; `isListening`, `here`, `onCaughtUp`, `onLearned`. `HouseholdCatchUpDesk` is what it talks to.
 - `HouseholdCatchUpTags`: the 24 codes on the air, and which device a heard one names. `HouseholdCatchUpTrustPolicy`: one
   connection trusts the one device its code named. `HouseholdCatchUpWire`: the mark before the core's message.
+- `HouseholdCatchUpSealedChannel` (with `HouseholdCatchUpLineSeal` and `IdentityService.householdRadioLineKey(with:)`):
+  ProximityKit's channel with every frame on it sealed under a key only the two devices can work out; what does not open
+  never reaches the coordinator. ProximityKit's own `sealEveryFrame` (0.3.0) does the like and is internal to it.
 - `ProximityRunPolicy`'s `householdCatchUp` row and the seams' `.householdCatchUp` action (`HouseholdCatchUp.apply(_:)`):
   Home, Food and Move, or any tab under a cooking screen, in front, with somebody to look for; made and let go of by
   `FernletStore+HouseholdCatchUp.swift`. What it carries is in `StoreRepositoryFunctionIndex.md`.

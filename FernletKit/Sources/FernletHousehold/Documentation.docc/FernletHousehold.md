@@ -172,10 +172,13 @@ that wrote it, says itself how long to keep it and who may pass it on (``Househo
 from phone to phone, also through one that knows no such kind.
 
 ``HouseholdTodayBoard`` holds them, as a value: which of two counts, whose share is full, what is over, and what
-the roster says of the device that wrote it. ``HouseholdTodayDesk`` is the board at work: it writes it down in the
+the roster says of the device that wrote it. Every row has a place of its writer's own, so nobody's word takes
+another's place, and every phone ends with the same rows in whatever order they came; what became of a dish is the
+newest word of anybody's. The list a phone sends of what it holds names to each device only what that device may have
+from here, wrote itself or has offered. ``HouseholdTodayDesk`` is the board at work: it writes it down in the
 household's store as one block (``HouseholdTodayStoring``), keeps this device's switch for catching up, and runs
 each catch-up's talk with another device (``HouseholdTodayTalk``) against the session and the board: who is in
-first, then keys, then rows. ``HouseholdTodaySchedule`` says when to dial. The session has one door for it,
+first, then keys, then rows. Somebody who is out is told that they are, and nothing else. ``HouseholdTodaySchedule`` says when to dial. The session has one door for it,
 `HouseholdSession.takeInPerson(_:only:now:)`, which takes statements and keys and no row of a shelf. The radio is
 `FernletSocial`'s, and the app makes none of it while `HouseholdBuild.catchesUpInPerson` is off.
 
