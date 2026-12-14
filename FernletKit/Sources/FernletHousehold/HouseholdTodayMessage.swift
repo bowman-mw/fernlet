@@ -10,11 +10,16 @@
 //   u8 3 have        u16 n: 16 wrap id   u16 n: 45 entry (16 name, u8 rank, 20 stamp, 8 mark)
 //   u8 4 rows        u8 place (0 more parts come, 1 the last, 2 the last and some did not fit)
 //                    u16 n: u32+n wrap row   u16 n: u32+n today row
-//   u8 5 done
+//   u8 5 done        u8 1 "this is an iPhone", 0 not said   anything a later build adds
+//
+// The second byte of `done` is there only in a talk in which both are in (step 3b): a roster-only talk ends with the one byte.
+// It is the one thing a device says of itself, so that a housemate's can tell somebody who is there from an iPad that stayed at
+// home. 0 says nothing: an iPad, and a device that doesn't know, are not told apart. A `done` without it, with another value or
+// with more behind it is as good.
 //
 // `who` is the one message sent before either side knows what the other can read. So it may grow: what a later build
 // puts behind it is ignored, within the size a `who` may have, and from a build this one cannot talk to only the first
-// three fields are read. Every other message is read to its last byte.
+// three fields are read. `done` may grow in the same way. Every other message is read to its last byte.
 
 import Foundation
 
@@ -37,6 +42,8 @@ nonisolated enum HouseholdTodayMessage: Equatable, Sendable {
     case rows(wraps: [Data], rows: [Data], place: Place)
     /// Everything that came is written down. Also the last word where nothing but the roster was said.
     case done
+    /// The same at the end of a whole talk, in which both are in: and this device is an iPhone, or doesn't say.
+    case doneBetweenMembers(isPhone: Bool)
 
     /// The version of the messages this build speaks.
     static let version: UInt16 = 1
@@ -69,11 +76,14 @@ nonisolated enum HouseholdTodayMessage: Equatable, Sendable {
             Self.write(rows, to: &writer)
         case .done:
             writer.appendByte(5)
+        case .doneBetweenMembers(let isPhone):
+            writer.appendByte(5)
+            writer.appendByte(isPhone ? 1 : 0)
         }
         return writer.bytes
     }
 
-    /// Reads a message: every byte of it, and nothing after it but for a `who`.
+    /// Reads a message: every byte of it, and nothing after it but for a `who` and a `done`.
     static func decode(_ bytes: Data) throws(HouseholdDecodingError) -> HouseholdTodayMessage {
         var reader = HouseholdByteReader(bytes)
         let message: HouseholdTodayMessage
@@ -97,7 +107,8 @@ nonisolated enum HouseholdTodayMessage: Equatable, Sendable {
             let rows = try readRows(&reader, limit: HouseholdTodayBounds.maxEntries, rowLimit: HouseholdTodayBounds.maxRowBytes)
             message = .rows(wraps: wraps, rows: rows, place: place)
         case 5:
-            message = .done
+            try check(bytes, HouseholdTodayBounds.maxDoneBytes)
+            return bytes.count == 1 ? .done : .doneBetweenMembers(isPhone: try reader.readByte() == 1)
         default:
             throw .malformed
         }

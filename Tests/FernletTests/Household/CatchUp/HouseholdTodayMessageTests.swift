@@ -23,7 +23,7 @@ import Testing
             .statements([Data([1, 2]), Data()], more: true), .statements([], more: false),
             .have(wraps: [id(3)], entries: [try entry(4), try entry(5)]),
             .rows(wraps: [Data([9])], rows: [Data([8, 8])], place: .moreParts),
-            .rows(wraps: [], rows: [], place: .last), .rows(wraps: [], rows: [], place: .lastAndSomeLeft), .done,
+            .rows(wraps: [], rows: [], place: .last), .rows(wraps: [], rows: [], place: .lastAndSomeLeft),
         ]
         for message in messages {
             let bytes = message.encoded
@@ -47,6 +47,7 @@ import Testing
             == "03" + "0000" + "0001" + "c0c1c2c3c4c5c6c7c8c9cacbcccdcecf" + "02" + "0000000000000005" + "00000006" + "0000000000000007" + "0102030405060708")
         #expect(HouseholdUnitBytes.hex(HouseholdTodayMessage.rows(wraps: [], rows: [Data([7])], place: .last).encoded) == "0401" + "0000" + "0001" + "0000000107")
         #expect(HouseholdTodayMessage.done.encoded == Data([5]))
+        #expect([true, false].map { HouseholdTodayMessage.doneBetweenMembers(isPhone: $0).encoded } == [Data([5, 1]), Data([5, 0])])
     }
 
     @Test func nothingIsReadPastItsBound() throws {
