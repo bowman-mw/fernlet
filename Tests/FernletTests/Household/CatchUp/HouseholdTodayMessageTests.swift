@@ -13,7 +13,7 @@ import Testing
 
     private func entry(_ start: Int) throws -> HouseholdTodayEntry {
         let name = try #require(HouseholdTodayName(HouseholdUnitBytes.run(UInt8(truncatingIfNeeded: start), 16)))
-        return HouseholdTodayEntry(mark: HouseholdTodayMark(name: name, check: Data([1, 2, 3, 4])), rank: 2,
+        return HouseholdTodayEntry(mark: HouseholdTodayMark(name: name, check: Data([1, 2, 3, 4, 5, 6, 7, 8])), rank: 2,
                                    stamp: HouseholdStamp(milliseconds: 5, counter: 6, tieBreak: 7))
     }
 
@@ -28,7 +28,11 @@ import Testing
         for message in messages {
             let bytes = message.encoded
             #expect(try HouseholdTodayMessage.decode(bytes) == message)
-            #expect(throws: HouseholdDecodingError.trailingBytes) { try HouseholdTodayMessage.decode(bytes + Data([0])) }
+            if case .who = message {
+                #expect(try HouseholdTodayMessage.decode(bytes + Data([0, 9])) == message, "what a later build adds is ignored")
+            } else {
+                #expect(throws: HouseholdDecodingError.trailingBytes) { try HouseholdTodayMessage.decode(bytes + Data([0])) }
+            }
             for count in 0 ..< bytes.count {
                 #expect(throws: HouseholdDecodingError.self) { try HouseholdTodayMessage.decode(Data(bytes.prefix(count))) }
             }
@@ -40,7 +44,7 @@ import Testing
             == "0100010001101112131415161718191a1b1c1d1e1f0001b0b1b2b3b4b5b6b7b8b9babbbcbdbebf")
         #expect(HouseholdUnitBytes.hex(HouseholdTodayMessage.statements([Data([7])], more: true).encoded) == "0201" + "0001" + "0000000107")
         #expect(HouseholdUnitBytes.hex(HouseholdTodayMessage.have(wraps: [], entries: [try entry(0xc0)]).encoded)
-            == "03" + "0000" + "0001" + "c0c1c2c3c4c5c6c7c8c9cacbcccdcecf" + "02" + "0000000000000005" + "00000006" + "0000000000000007" + "01020304")
+            == "03" + "0000" + "0001" + "c0c1c2c3c4c5c6c7c8c9cacbcccdcecf" + "02" + "0000000000000005" + "00000006" + "0000000000000007" + "0102030405060708")
         #expect(HouseholdUnitBytes.hex(HouseholdTodayMessage.rows(wraps: [], rows: [Data([7])], place: .last).encoded) == "0401" + "0000" + "0001" + "0000000107")
         #expect(HouseholdTodayMessage.done.encoded == Data([5]))
     }
@@ -75,12 +79,12 @@ import Testing
         #expect(try HouseholdTodayMessage.decode(who) == .who(version: 1, reader: 1, household: household, statements: ids))
         let entries = try (0 ..< HouseholdTodayBounds.maxEntries).map { try entry($0) }
         let have = HouseholdTodayMessage.have(wraps: Array(ids.prefix(HouseholdTodayBounds.maxWraps)), entries: entries).encoded
-        #expect(have.count <= HouseholdTodayBounds.maxHaveBytes && HouseholdTodayBounds.maxHaveBytes <= 32 * 1024)
+        #expect(have.count <= HouseholdTodayBounds.maxHaveBytes && HouseholdTodayBounds.maxHaveBytes <= 56 * 1024)
         #expect(try HouseholdTodayMessage.decode(have).encoded == have)
         #expect(HouseholdTodayBounds.maxWraps == 48 && HouseholdTodayBounds.maxPartners == 24)
         // Everything a board can hold has a line in the list.
-        let held = HouseholdTodayBounds.maxShares * (HouseholdTodayBounds.maxItemsPerMember * 2 + HouseholdTodayBounds.maxWaitingStatesPerMember)
-        #expect(held <= HouseholdTodayBounds.maxEntries)
+        let held = HouseholdTodayBounds.maxShares * (HouseholdTodayBounds.maxItemsPerMember + HouseholdTodayBounds.maxStatesPerMember)
+        #expect(held == HouseholdTodayBounds.maxStoredRows && held <= HouseholdTodayBounds.maxEntries)
     }
 
     /// Four megabytes of rows of any size go in parts that each fit, in fewer than a swap may have.

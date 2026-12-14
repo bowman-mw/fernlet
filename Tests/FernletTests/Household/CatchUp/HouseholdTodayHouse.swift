@@ -44,6 +44,16 @@ struct HouseholdTodayHouse {
         try me.add(person, now: at)
     }
 
+    /// An `added` as a housemate with a changed app writes it: no bound asked, dated as they like, for a phone they made up.
+    func letIn(_ newcomer: HouseholdUnitPerson, by host: HouseholdUnitPerson, at: Date) throws -> Data {
+        let stamp = HouseholdStamp(milliseconds: UInt64(at.timeIntervalSince1970 * 1000), counter: 0, tieBreak: 9)
+        let own = view.memberships.filter { $0.keys.signing == host.device && $0.member == host.member }.map(\.addID)
+        let request = HouseholdAddRequest(household: household, host: host.device, member: newcomer.member, keys: newcomer.keys, access: nil,
+                                          stamp: stamp, after: newcomer.member == host.member ? own : [])
+        let body = HouseholdStatementBody.added(request, consent: try newcomer.signature(over: request.consentTranscript))
+        return try host.sign(try HouseholdStatement.draft(body: body, household: household, author: host.member, device: host.device, stamp: stamp)).bytes
+    }
+
     /// An empty board of my phone.
     func board() -> HouseholdTodayBoard {
         HouseholdTodayBoard(household: household, me: mine.member, device: mine.device)

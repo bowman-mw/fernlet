@@ -111,7 +111,7 @@ public nonisolated struct HouseholdTodaySchedule: Sendable {
     }
 
     /// The devices to dial now, the ones waiting longest first. Each is taken to be connected from here on:
-    /// say how it went with ``finished(_:epoch:again:now:)`` or ``failed(_:now:)``.
+    /// say how it went with ``finished(_:epoch:again:now:)``, ``failed(_:now:)`` or ``putOff(_:until:)``.
     public mutating func takeDue(now: TimeInterval) -> [Data] {
         let connected = neighbours.values.filter(\.isConnected).count
         let due = neighbours.filter { $0.value.isNear && !$0.value.isConnected && ($0.value.due ?? .infinity) <= now }
@@ -168,6 +168,15 @@ public nonisolated struct HouseholdTodaySchedule: Sendable {
         neighbour.notBefore = now + min(Self.longestGap, Self.gap * pow(2, Double(neighbour.failures - 1)))
         neighbour.due = neighbour.isNear ? neighbour.notBefore : nil
         neighbour.lastTouched = now
+        neighbours[device] = neighbour
+    }
+
+    /// The device taken with ``takeDue(now:)`` could not be dialled for a reason that is not its own: it is due again at
+    /// `until`, and nothing is counted against it.
+    public mutating func putOff(_ device: Data, until: TimeInterval) {
+        guard var neighbour = neighbours[device], neighbour.isConnected else { return }
+        neighbour.isConnected = false
+        neighbour.due = neighbour.isNear ? max(neighbour.notBefore, until) : nil
         neighbours[device] = neighbour
     }
 

@@ -4,29 +4,42 @@
 // What a phone tells a housemate's phone it holds, and what it then hands over (household step 3a). It
 // gives everything the board holds and each row's `passing` allows, so one phone brings another what a
 // third wrote though those two never met.
+//
+// THE LIST TELLS NO MORE THAN THE ROWS WOULD. It names a row to a phone only where that phone may have the row from
+// here, or wrote it, or has offered it. Otherwise somebody blocked could read off it, at every housemate's phone,
+// that something is kept from them, whose it is and the very moment it was written. A phone that holds an older
+// copy of what is left out offers it, and is told from then on "not this very row", which it knew.
 
 import Foundation
 
 extension HouseholdTodayBoard {
-    /// The list a swap sends: every row held, then those that are not to be sent again.
-    public func list(roster view: HouseholdRosterView, now: Date) -> [HouseholdTodayEntry] {
+    /// The list a swap sends the device `partner`: the rows held that it may know of, then those it offered that need
+    /// not be offered again.
+    public func list(for partner: Data, roster view: HouseholdRosterView, now: Date) -> [HouseholdTodayEntry] {
         let roster = HouseholdTodayRoster(view)
         var entries: [HouseholdTodayEntry] = []
         for name in held.keys.sorted() {
-            guard let thing = held[name] else { continue }
-            let givesWay = !roster.isCurrent(thing.row.device, of: thing.row.author) || thing.row.header.stamp.isHeld(at: now)
-            entries.append(givesWay ? Self.notThisOne(thing.mark) : HouseholdTodayEntry(
+            guard let thing = held[name], mayTell(of: thing, to: partner, roster) else { continue }
+            let givesWay = thing.row.header.stamp.isHeld(at: now)
+                || (!thing.isState && !roster.isCurrent(thing.row.device, of: thing.row.author))
+            entries.append(givesWay ? .notThisOne(thing.mark) : HouseholdTodayEntry(
                 mark: thing.mark, rank: Self.rank(of: thing.row), stamp: thing.row.header.stamp))
         }
         let listed = Set(entries.map(\.mark))
-        let turnedAway = refused.filter { now < $0.value.until && !listed.contains($0.key) }.keys
+        entries += refused.filter { $0.value.offeredBy.contains(partner) && $0.value.holds(at: now) && !listed.contains($0.key) }.keys
             .sorted { ($0.name, HouseholdHex.string($0.check)) < ($1.name, HouseholdHex.string($1.check)) }
-        entries += turnedAway.map(Self.notThisOne)
+            .map(HouseholdTodayEntry.notThisOne)
         return Array(entries.prefix(HouseholdTodayBounds.maxEntries))
     }
 
-    private static func notThisOne(_ mark: HouseholdTodayMark) -> HouseholdTodayEntry {
-        HouseholdTodayEntry(mark: mark, rank: 0, stamp: HouseholdTodayEntry.noStamp)
+    /// Whether the device `partner` may be told that this row is here: it wrote the row, or could be handed it. What
+    /// became of a dish that is not here is told to nobody but its writer: whether the partner may have the dish is
+    /// not known.
+    func mayTell(of thing: Held, to partner: Data, _ roster: HouseholdTodayRoster) -> Bool {
+        if thing.row.device == partner { return true }
+        guard roster.mayPass(thing.row, from: device, to: partner) else { return false }
+        guard thing.isState else { return true }
+        return held[HouseholdTodayName(dishOf: thing.row.header)].map { roster.mayPass($0.row, from: device, to: partner) } ?? false
     }
 
     /// What to hand the device `partner`, which sent `list`: the rows it lacks or has older and may have,
@@ -53,10 +66,11 @@ extension HouseholdTodayBoard {
 
     /// Whether the partner would take this row in place of what it listed there.
     private func isLacked(_ thing: Held, _ entries: [HouseholdTodayEntry], _ roster: HouseholdTodayRoster) -> Bool {
-        guard !entries.contains(where: { $0.mark.check == thing.mark.check }) else { return false }
-        // Nobody takes a row by a device that is out over anything.
-        guard roster.isCurrent(thing.row.device, of: thing.row.author) else { return entries.isEmpty }
-        return !entries.contains { $0.isBetter(thanRank: Self.rank(of: thing.row), stamp: thing.row.header.stamp) }
+        let rank = Self.rank(of: thing.row), stamp = thing.row.header.stamp
+        guard !entries.contains(where: { $0.isOf(thing.mark, rank: rank, stamp: stamp) }) else { return false }
+        // Nobody takes a dish by a device that is out over anything.
+        guard thing.isState || roster.isCurrent(thing.row.device, of: thing.row.author) else { return entries.isEmpty }
+        return !entries.contains { $0.isBetter(thanRank: rank, stamp: stamp) }
     }
 
     /// A state goes only to a device that may have the dish it speaks of. Where the dish is not here, that is

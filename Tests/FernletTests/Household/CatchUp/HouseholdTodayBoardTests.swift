@@ -13,14 +13,17 @@ import Testing
     private static let day = HouseholdTodayHouse.day
     private var now: Date { Self.start + 3_600 }
 
-    /// Takes rows from Sam's phone in pieces of random size.
+    /// Takes rows from Sam's phone in pieces of random size, and from its writer's what only its writer may hand out.
     private func take(_ rows: [HouseholdTodayRow], into board: inout HouseholdTodayBoard, _ house: HouseholdTodayHouse,
                       now: Date, using random: inout HouseholdUnitSeededGenerator) {
         var left = rows[...]
         while !left.isEmpty {
             let piece = left.prefix(Int.random(in: 1 ... 9, using: &random))
             left = left.dropFirst(piece.count)
-            _ = board.take(piece.map(\.bytes), from: house.sam.device, roster: house.view, now: now)
+            let byHand = Dictionary(grouping: piece) { $0.header.passing == .anyone ? house.sam.device : $0.device }
+            for (hand, rows) in byHand.sorted(by: { $0.key.lexicographicallyPrecedes($1.key) }) {
+                _ = board.take(rows.map(\.bytes), from: hand, roster: house.view, now: now)
+            }
         }
     }
 
@@ -55,12 +58,15 @@ import Testing
         let item = HouseholdItemID(unchecked: HouseholdUnitBytes.run(0xb0, 16))
         let dish = HouseholdTodayName(household: household, kind: HouseholdRowKind(.dish), owner: author, item: item, author: author)
         #expect(HouseholdUnitBytes.hex(dish.bytes) == "88a7e532b23a28dd12e9f6e377af76ff")
-        for writer in [author, other] {
+        for (writer, name) in [(author, "656a7cda971af20631e6c6dac69fcac3"), (other, "9dc0e48e9e195601115d99d75bd39c91")] {
             let state = HouseholdTodayName(household: household, kind: HouseholdRowKind(.dishState), owner: other, item: item, author: writer)
-            #expect(HouseholdUnitBytes.hex(state.bytes) == "08b6ba6111d02ddc90fad2a45edfb760", "one place, whoever says it")
+            #expect(HouseholdUnitBytes.hex(state.bytes) == name, "a place for each who says it")
         }
+        // The mark of the frozen row in HouseholdTodayRowTests.
+        let row = try HouseholdTodayRow.decode(HouseholdUnitBytes.hex(HouseholdTodayRowTests.Frozen.dishRow))
+        #expect(HouseholdTodayMark(row).name == dish && HouseholdUnitBytes.hex(HouseholdTodayMark(row).check) == "bf8df1d9a1af70bc")
         #expect(FernletCryptoPurpose.Hash.householdTodayKeyV1.rawValue == "fernlet.household.today-key.hash.v1")
-        #expect(HouseholdTodayEntry.byteCount == 41)
+        #expect(HouseholdTodayEntry.byteCount == 45)
     }
 
     @Test func aMarkIsOfTheVeryRow() async throws {
@@ -99,7 +105,8 @@ import Testing
         rows.append(try house.row("picnic", by: house.rae, item: picnic, body: Data("hers".utf8)))
         rows.append(try house.row("picnic", by: house.sam, owner: house.rae.member, item: picnic, rank: 255, body: Data("his".utf8)))
         let outcome = expectOneOutcome(rows, house, rounds: 60)
-        #expect(outcome.count == 12 + 12 + 2)
+        let words = Set(rows.filter { $0.header.kind.today == .dishState }.map(HouseholdTodayName.init))
+        #expect(words.count > 12 && outcome.count == 12 + words.count + 2, "every dish, and the newest word of each who said one")
     }
 
     /// Equal rank and stamp, and the very same fields: the bytes decide, the same way everywhere.
@@ -128,7 +135,107 @@ import Testing
         let loud = try house.row("dish-state", by: house.rae, owner: house.sam.member, item: dish.header.item, at: Self.start + 200,
                                  rank: 255, value: 1)
         let gone = try house.state(.gone, of: dish, by: house.ipad, at: Self.start + 300)
-        #expect(expectOneOutcome([dish, loud, gone], house) == [dish.bytes, gone.bytes])
+        #expect(expectOneOutcome([dish, loud, gone], house) == [dish.bytes, loud.bytes, gone.bytes])
+        var board = house.board()
+        _ = board.take([dish, gone, loud].map(\.bytes), from: house.sam.device, roster: house.view, now: now)
+        #expect(board.shown(.dishState, blocked: [], now: now) == [gone])
+        #expect(board.shown(.dishState, blocked: [house.mine.member], now: now) == [loud], "what is left when nobody I blocked is asked")
+    }
+
+    /// What became of one dish, said by everybody: openly, by two who have somebody blocked, by a phone that has gone and
+    /// by the new phone of the same person. Whatever comes first, each one's newest word is kept, and the screen says the
+    /// newest of all.
+    @Test func gonesSurviveBlockersGoingsAndNewPhonesInAnyOrder() async throws {
+        var house = try await HouseholdTodayHouse()
+        let newPhone = HouseholdUnitPerson(member: house.rae.member)
+        let pie = try house.row(by: house.sam, item: HouseholdItemID.random())
+        let rows = [
+            pie, try house.state(.table, of: pie, by: house.sam, at: Self.start + 200),
+            try house.state(.gone, of: pie, by: house.rae, at: Self.start + 900),
+            try house.state(.table, of: pie, by: newPhone, at: Self.start + 300),
+            try house.state(.fridge, of: pie, by: house.ipad, at: Self.start + 700, passing: .writerOnly),
+            try house.state(.off, of: pie, by: house.sam, at: Self.start + 800, passing: .writerOnly),
+        ]
+        // Rae's phone goes; she comes back with another, under her own name.
+        try house.takeOut(house.rae)
+        try house.add(newPhone)
+        #expect(house.view.accepts(device: house.rae.device, member: house.rae.member) && !house.view.isCurrent(device: house.rae.device))
+        let outcome = expectOneOutcome(rows, house, rounds: 40)
+        #expect(outcome == [pie.bytes, rows[2].bytes, rows[4].bytes, rows[5].bytes], "one word of each person's, the newest")
+        var board = house.board()
+        var random = HouseholdUnitSeededGenerator(seed: 3)
+        take(rows.shuffled(using: &random), into: &board, house, now: now, using: &random)
+        #expect(board.shown(.dishState, blocked: [], now: now) == [rows[2]], "gone, though the phone that said it is out")
+    }
+
+    /// Everything at once: blockers, somebody who went, a person over their share, and twenty people made up by Sam, each
+    /// with a dish. Every order ends the same, and nobody who was here before Sam loses anything.
+    @Test func madeUpPeopleAndGoingsEndTheSameInAnyOrder() async throws {
+        var house = try await HouseholdTodayHouse()
+        let before = [house.mine, house.ipad]
+        var rows: [HouseholdTodayRow] = []
+        for (index, cook) in [house.mine, house.ipad, house.sam, house.rae, house.ipad, house.ipad].enumerated() {
+            let dish = try house.row(by: cook, item: HouseholdItemID.random(), at: Self.start + Double(index), passing: index == 4 ? .ownersDevices : .anyone)
+            rows += [dish, try house.state(.fridge, of: dish, by: house.rae, at: Self.start + 100 + Double(index)),
+                     try house.state(.gone, of: dish, by: house.ipad, at: Self.start + 90 + Double(index), passing: .writerOnly)]
+        }
+        rows += try (0 ..< 30).map { try house.row(by: house.sam, item: HouseholdItemID.random(), at: Self.start + 500 + Double($0)) }
+        try house.takeOut(house.rae)
+        for index in 0 ..< 20 {
+            let made = HouseholdUnitPerson()
+            house.me.replica.take(handedOver: [try house.letIn(made, by: house.sam, at: Self.start - Double(index) * 1_000)], now: now)
+            rows.append(try house.row(by: made, item: HouseholdItemID.random(), at: Self.start + 50))
+        }
+        #expect(house.view.currentMembers.count == 22)
+        let outcome = expectOneOutcome(rows, house, rounds: 36)
+        let safe = rows.filter { row in before.contains { $0.member == row.author } }
+        #expect(safe.count == 10 && outcome.isSuperset(of: safe.map(\.bytes)))
+        let people = Set(rows.filter { outcome.contains($0.bytes) }.map(\.author))
+        #expect(people.count == HouseholdTodayBounds.maxShares)
+    }
+
+    // MARK: - Who comes first
+
+    /// A date somebody writes into an `added` puts the newcomer no earlier than themselves, at any length of the line.
+    @Test func nobodyComesBeforeWhoeverLetThemIn() async throws {
+        var house = try await HouseholdTodayHouse()
+        let first = HouseholdUnitPerson(), second = HouseholdUnitPerson()
+        house.me.replica.take(handedOver: [try house.letIn(first, by: house.sam, at: Date(timeIntervalSince1970: 1))], now: now)
+        house.me.replica.take(handedOver: [try house.letIn(second, by: first, at: Date(timeIntervalSince1970: 2))], now: now)
+        let roster = HouseholdTodayRoster(house.view)
+        #expect(roster.members.count == 5 && roster.members.first == house.mine.member, "me, who founded it")
+        #expect(roster.members.last == house.rae.member, "she came after Sam, and the two count as having come with him")
+        #expect(roster.devices.prefix(2) == [house.mine.keys, house.ipad.keys])
+    }
+
+    /// One person's fourth device and any beyond it come behind everybody's first three.
+    @Test func manyDevicesOfOnePersonPushOutOnlyTheirOwn() async throws {
+        var house = try await HouseholdTodayHouse()
+        for index in 0 ..< 30 {
+            let more = HouseholdUnitPerson(member: house.mine.member)
+            house.me.replica.take(handedOver: [try house.letIn(more, by: house.mine, at: Self.start + 10 + Double(index))], now: now)
+        }
+        let roster = HouseholdTodayRoster(house.view)
+        #expect(roster.devices.count == 34)
+        #expect(roster.devices.prefix(5).map(\.signing).contains(house.rae.device) && roster.devices[4] == house.rae.keys)
+    }
+
+    /// Two who let each other in, and one whose host nobody knows: they come last, and the work ends.
+    @Test func aRingOfHostsAndAnUnknownOneComeLast() throws {
+        func time(_ byte: UInt8, host: [UInt8]?, at: UInt64) throws -> HouseholdMembership {
+            let keys = try #require(HouseholdDeviceKeys(signing: Data(repeating: byte, count: 32), agreement: Data(repeating: byte, count: 32)))
+            return HouseholdMembership(addID: HouseholdItemID(unchecked: Data(repeating: byte, count: 16)),
+                                       member: HouseholdMemberID(unchecked: Data(repeating: byte, count: 16)), keys: keys, access: nil,
+                                       addedAt: HouseholdStamp(milliseconds: at, counter: 0, tieBreak: 0), endedAt: nil, endings: [], endedBy: [],
+                                       hostedBy: host?.map { HouseholdItemID(unchecked: Data(repeating: $0, count: 16)) })
+        }
+        let times = [try time(1, host: [2], at: 1), try time(2, host: [1], at: 2), try time(3, host: [9], at: 3), try time(4, host: [], at: 4),
+                     try time(8, host: nil, at: 500), try time(7, host: [8], at: 1), try time(6, host: [7, 1], at: 600), try time(5, host: [6], at: 2)]
+        for seed in 0 ..< 20 {
+            var random = HouseholdUnitSeededGenerator(seed: UInt64(seed))
+            let view = HouseholdRosterView(memberships: times.shuffled(using: &random), validStatements: [], links: [:], endedDigest: Data())
+            #expect(HouseholdTodayRoster(view).members.map { $0.bytes.first } == [7, 8, 5, 6, 1, 2, 3, 4], "by when, then by id")
+        }
     }
 
     // MARK: - At the bounds
@@ -183,7 +290,7 @@ import Testing
         #expect(his.reduce(0) { $0 + $1.row.bytes.count } <= HouseholdTodayBounds.maxBytesPerMember)
     }
 
-    /// States of dishes nobody has: 32 of one person's, and they move no dish and nobody else's state.
+    /// States of dishes nobody has: 64 of one person's, and they move no dish and nobody else's state.
     @Test func aFloodOfStatesMovesNoDishAndNobodyElsesState() async throws {
         let house = try await HouseholdTodayHouse()
         var board = house.board()
@@ -199,11 +306,11 @@ import Testing
         _ = board.take(flood.map(\.bytes), from: house.sam.device, roster: house.view, now: now)
         #expect([dish, fridge, early].allSatisfy(board.holds))
         let his = board.held.values.filter { $0.row.author == house.sam.member }.map(\.row.bytes)
-        #expect(Set(his) == Set(flood.suffix(HouseholdTodayBounds.maxWaitingStatesPerMember).map(\.bytes)), "his newest 32")
+        #expect(Set(his) == Set(flood.suffix(HouseholdTodayBounds.maxStatesPerMember).map(\.bytes)), "his newest 64")
     }
 
-    /// A state of a dish that is here counts against nobody, so Sam can say what became of every dish there is.
-    @Test func aStateOfADishThatIsHereCountsAgainstNobody() async throws {
+    /// Sam clears up after everybody: what he says of their dishes counts against none of them.
+    @Test func whatSomebodySaysOfDishesCountsAgainstNobodyElse() async throws {
         let house = try await HouseholdTodayHouse()
         var board = house.board()
         var rows: [HouseholdTodayRow] = []
@@ -260,7 +367,7 @@ import Testing
                                       milliseconds: milliseconds, keepUntil: keepUntil).bytes)
         }
         #expect(board.take(rows, from: house.sam.device, roster: house.view, now: now).refused == rows.count)
-        #expect(board.list(roster: house.view, now: now).count == rows.count)
+        #expect(board.list(for: house.sam.device, roster: house.view, now: now).count == rows.count)
         // The furthest a stamp may be, with a counter at its end: the next one of my own is above it.
         let last = try house.row(by: house.sam, item: HouseholdItemID.random(), at: now + Self.day - 1, counter: .max, tieBreak: .max)
         #expect(board.take([last.bytes], from: house.sam.device, roster: house.view, now: now).taken == 1)
@@ -447,6 +554,66 @@ import Testing
         #expect(board.heldBytes.isEmpty && his.heldBytes.isEmpty)
     }
 
+    // MARK: - What the list says
+
+    /// Rae holds what I wrote while I have Sam blocked: a dish, what I said of it, and what I said of SAM'S dish. Her list
+    /// tells Sam's phone of none of it, and mine of all of it.
+    @Test func theListNamesOnlyWhatMayBeHandedOver() async throws {
+        let house = try await HouseholdTodayHouse()
+        var hers = house.board(of: house.rae)
+        let his = try house.row(by: house.sam, item: HouseholdItemID.random())
+        let open = try house.row(by: house.rae, item: HouseholdItemID.random())
+        let stew = try house.row(by: house.mine, item: HouseholdItemID.random(), passing: .ownersDevices)
+        let gone = try house.state(.gone, of: his, by: house.mine, at: Self.start + 200, passing: .writerOnly)
+        let ofStew = try house.state(.fridge, of: stew, by: house.rae, at: Self.start + 200)
+        _ = hers.take([his, stew, gone].map(\.bytes), from: house.mine.device, roster: house.view, now: now)
+        hers.held[HouseholdTodayName(open)] = HouseholdTodayBoard.Held(open)
+        hers.held[HouseholdTodayName(ofStew)] = HouseholdTodayBoard.Held(ofStew)
+        #expect(hers.count == 5)
+        func named(to somebody: HouseholdUnitPerson) -> Set<HouseholdTodayMark> {
+            Set(hers.list(for: somebody.device, roster: house.view, now: now).map(\.mark))
+        }
+        #expect(named(to: house.sam) == Set([his, open].map(HouseholdTodayMark.init)))
+        #expect(named(to: house.mine) == Set([his, open, stew, gone, ofStew].map(HouseholdTodayMark.init)))
+        #expect(named(to: house.stranger).isEmpty)
+    }
+
+    /// Where a list may not say that a row is here, the other phone offers it once, and is told from then on.
+    @Test func whatTheListMayNotSayIsOfferedOnce() async throws {
+        let house = try await HouseholdTodayHouse()
+        let soup = HouseholdItemID.random()
+        let before = try house.row(by: house.mine, item: soup)
+        let after = try house.row(by: house.mine, item: soup, counter: 1, passing: .ownersDevices)
+        let fridge = try house.state(.fridge, of: before, by: house.rae, at: Self.start + 200)
+        var hers = house.board(of: house.rae)
+        _ = hers.take([after, fridge].map(\.bytes), from: house.mine.device, roster: house.view, now: now)
+        var his = house.board(of: house.sam)
+        _ = his.take([before, fridge].map(\.bytes), from: house.mine.device, roster: house.view, now: now)
+        func offered() -> [HouseholdTodayRow] {
+            his.rows(lackedBy: hers.list(for: house.sam.device, roster: house.view, now: now), partner: house.rae.device, roster: house.view,
+                     byteLimit: .max, now: now).rows
+        }
+        #expect(hers.list(for: house.sam.device, roster: house.view, now: now).isEmpty && Set(offered()) == [before, fridge])
+        #expect(hers.take(offered().map(\.bytes), from: house.sam.device, roster: house.view, now: now).taken == 0)
+        #expect(offered().isEmpty && hers.heldBytes == [after.bytes, fridge.bytes])
+        #expect(hers.list(for: house.ipad.device, roster: house.view, now: now).count == 2, "and nobody else hears of that")
+        #expect(hers.list(for: house.stranger.device, roster: house.view, now: now).isEmpty)
+    }
+
+    /// A line means a row only where rank and stamp are its own too: the mark alone is enough only in "not this one".
+    @Test func aMarkAloneIsNotARow() async throws {
+        let house = try await HouseholdTodayHouse()
+        var board = house.board()
+        let dish = try house.row(by: house.rae, item: HouseholdItemID.random(), rank: 1)
+        _ = board.take([dish.bytes], from: house.rae.device, roster: house.view, now: now)
+        func offers(_ rank: UInt8, _ stamp: HouseholdStamp) -> Bool {
+            let entry = HouseholdTodayEntry(mark: HouseholdTodayMark(dish), rank: rank, stamp: stamp)
+            return !board.rows(lackedBy: [entry], partner: house.sam.device, roster: house.view, byteLimit: .max, now: now).rows.isEmpty
+        }
+        #expect(!offers(1, dish.header.stamp) && !offers(0, HouseholdTodayEntry.noStamp))
+        #expect(offers(0, dish.header.stamp) && offers(1, HouseholdTodayEntry.noStamp))
+    }
+
     // MARK: - What is not sent again
 
     /// Whatever the reason a row is refused for, the list says so, and the other phone does not offer it again.
@@ -470,11 +637,12 @@ import Testing
         for row in refusedRows { his.held[HouseholdTodayName(row)] = HouseholdTodayBoard.Held(row) }
         let before = his.rows(lackedBy: [], partner: house.mine.device, roster: house.view, byteLimit: .max, now: now)
         #expect(before.rows.contains(noRoom) && before.rows.contains(byOneWhoWent))
-        let list = board.list(roster: house.view, now: now)
+        let list = board.list(for: house.sam.device, roster: house.view, now: now)
         #expect(his.rows(lackedBy: list, partner: house.mine.device, roster: house.view, byteLimit: .max, now: now).rows.isEmpty)
+        let toldTheIPad = board.list(for: house.ipad.device, roster: house.view, now: now)
         for row in refusedRows {
-            let isListed = list.contains { $0.mark == HouseholdTodayMark(row) }
-            #expect(isListed)
+            let mark = HouseholdTodayMark(row)
+            #expect(list.contains { $0.mark == mark } && !toldTheIPad.contains { $0.mark == mark }, "told to whoever offered it, and to nobody else")
         }
     }
 
@@ -490,7 +658,7 @@ import Testing
             try house.row(by: inHerName, item: HouseholdItemID.random(), at: $0)
         }
         _ = board.take((forged + [hers, herWalk]).map(\.bytes), from: house.sam.device, roster: house.view, now: now)
-        #expect(board.heldBytes.isEmpty && board.list(roster: house.view, now: now).isEmpty)
+        #expect(board.heldBytes.isEmpty && board.list(for: house.sam.device, roster: house.view, now: now).isEmpty)
         #expect(board.take([hers.bytes, herWalk.bytes], from: house.rae.device, roster: house.view, now: now).taken == 2)
     }
 
@@ -501,12 +669,12 @@ import Testing
         let ahead = try house.row(by: house.sam, item: item, at: now + 2 * Self.day)
         let right = try house.row(by: house.sam, item: item, at: now)
         var board = house.board()
-        _ = board.take([ahead.bytes], from: house.rae.device, roster: house.view, now: now)
+        _ = board.take([ahead.bytes], from: house.sam.device, roster: house.view, now: now)
         var his = house.board(of: house.sam)
         his.held[HouseholdTodayName(right)] = HouseholdTodayBoard.Held(right)
-        let list = board.list(roster: house.view, now: now)
+        let list = board.list(for: house.sam.device, roster: house.view, now: now)
         #expect(his.rows(lackedBy: list, partner: house.mine.device, roster: house.view, byteLimit: .max, now: now).rows == [right])
-        #expect(list.count == 1 && board.list(roster: house.view, now: now + 7 * 3_600).isEmpty)
+        #expect(list.count == 1 && board.list(for: house.sam.device, roster: house.view, now: now + 7 * 3_600).isEmpty)
     }
 
     /// What had no room is welcome again as soon as something leaves.
@@ -517,10 +685,10 @@ import Testing
         let rest = try (0 ..< 23).map { try house.row(by: house.sam, item: HouseholdItemID.random(), at: Self.start + 500 + Double($0)) }
         let oldest = try house.row(by: house.sam, item: HouseholdItemID.random(), at: Self.start)
         _ = board.take((rest + [short, oldest]).map(\.bytes), from: house.sam.device, roster: house.view, now: now)
-        #expect(!board.holds(oldest) && board.list(roster: house.view, now: now).count == 25)
+        #expect(!board.holds(oldest) && board.list(for: house.sam.device, roster: house.view, now: now).count == 25)
         let later = now + 0.1 * Self.day
         board.settle(roster: house.view, now: later)
-        #expect(board.list(roster: house.view, now: later).count == 23)
+        #expect(board.list(for: house.sam.device, roster: house.view, now: later).count == 23)
         #expect(board.take([oldest.bytes], from: house.sam.device, roster: house.view, now: later).taken == 1)
     }
 
@@ -535,7 +703,7 @@ import Testing
         #expect(board.heldBytes == Set(large.map(\.bytes)))
         let smaller = try house.row(by: house.sam, item: large[0].header.item, at: Self.start + 900)
         _ = board.take([smaller.bytes], from: house.sam.device, roster: house.view, now: now)
-        #expect(board.list(roster: house.view, now: now).count == 9)
+        #expect(board.list(for: house.sam.device, roster: house.view, now: now).count == 9)
         #expect(board.take([oldest.bytes], from: house.sam.device, roster: house.view, now: now).taken == 1)
     }
 
@@ -550,6 +718,10 @@ import Testing
             _ = board.take(rows.map(\.bytes), from: house.sam.device, roster: house.view, now: now)
         }
         #expect(board.refused.count == HouseholdTodayBounds.maxRefused)
-        #expect(board.list(roster: house.view, now: now).count == HouseholdTodayBounds.maxRefused + HouseholdTodayBounds.maxWaitingStatesPerMember)
+        // States of dishes that are not here are told to their writer.
+        #expect(board.list(for: house.sam.device, roster: house.view, now: now).count
+            == HouseholdTodayBounds.maxRefused + HouseholdTodayBounds.maxStatesPerMember)
+        #expect(board.list(for: house.ipad.device, roster: house.view, now: now).isEmpty)
+        #expect(HouseholdTodayBounds.maxStoredRows <= HouseholdTodayBounds.maxEntries)
     }
 }

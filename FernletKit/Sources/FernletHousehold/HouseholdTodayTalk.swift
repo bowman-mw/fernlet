@@ -6,8 +6,9 @@
 // that moment (`HouseholdTodaySide`) and does what it says (`HouseholdTodayStep`).
 //
 //   1. who         each says which household and which roster statements it holds
-//   2. statements  each hands over what the other lacks
-//      BOTH READ THE ROSTER AGAIN. Where either is not in, it stops here and nothing else is sent.
+//   2. statements  each hands over what the other lacks; somebody who is out, only that they are
+//      BOTH READ THE ROSTER AGAIN. Where either is not in, or the roster did not fit, each says `done`, and the
+//      talk is over once both have: neither hangs up before its last word has arrived. Nothing else is sent.
 //   3. have        each says which key wraps and which rows it holds
 //   4. rows        each hands over what the other lacks, the newest first, in parts
 //   5. done        each says that what came is written down
@@ -55,21 +56,23 @@ public nonisolated struct HouseholdTodaySide: Sendable {
         self.now = now
     }
 
-    /// The devices to look for and to answer: everybody's that are in, one's own others among them, then, as
-    /// far as there is room, those that went in the last days, who are handed the roster and nothing else. While
-    /// this person is leaving, all of them for that alone. Nobody's who is blocked, and none where this device
+    /// The devices to look for and to answer: one's own others, then everybody's that are in, in the order the people
+    /// came in (`HouseholdTodayRoster`: nobody can put made-up devices before those of people who were here first),
+    /// then, as far as there is room, those that went in the last days, who are told that they are out and nothing
+    /// else. While this person is leaving, all of them for that alone. Nobody's who is blocked, and none where this device
     /// may not take part.
     public var partners: [HouseholdDeviceKeys] {
-        var current: [HouseholdDeviceKeys] = []
+        let view = replica.roster.view
+        let today = HouseholdTodayRoster(view)
+        let isMine: (HouseholdDeviceKeys) -> Bool = { view.isCurrent(device: $0.signing, of: replica.me) }
+        let current = today.devices.filter { reach(with: $0.signing) != .nothing }
         var went: [HouseholdDeviceKeys] = []
         // R2: bounded by the roster's statements (HouseholdBounds.maxRosterStatements).
-        for membership in replica.roster.view.memberships where reach(with: membership.keys.signing) != .nothing {
-            let isIn = replica.roster.view.isCurrent(device: membership.keys.signing)
-            if isIn, !current.contains(membership.keys) { current.append(membership.keys) }
-            if !isIn, !went.contains(membership.keys) { went.append(membership.keys) }
+        for person in today.inOrder(Set(view.memberships.map(\.member))) {
+            for time in view.memberships where time.member == person && !view.isCurrent(device: time.keys.signing)
+                && !went.contains(time.keys) && reach(with: time.keys.signing) != .nothing { went.append(time.keys) }
         }
-        let order: (HouseholdDeviceKeys, HouseholdDeviceKeys) -> Bool = { $0.signing.lexicographicallyPrecedes($1.signing) }
-        return Array((current.sorted(by: order) + went.sorted(by: order)).prefix(HouseholdTodayBounds.maxPartners))
+        return Array((current.filter(isMine) + current.filter { !isMine($0) } + went).prefix(HouseholdTodayBounds.maxPartners))
     }
 
     /// ``partners``, each with the person it belongs to: the person it is in for, or else the last it was.
@@ -135,7 +138,7 @@ public nonisolated enum HouseholdTodayEnding: Equatable, Sendable {
     case finished(again: Bool)
     /// The roster did not fit into one swap. Another should follow soon; nothing else was sent.
     case moreRoster
-    /// One of the two is not in. They told each other the roster and nothing else.
+    /// One of the two is not in. They told each other so, and nothing else.
     case onlyTheRoster
     /// This device and that one have nothing to say to each other: off, blocked, unknown, or gone too long.
     case notAllowed
@@ -173,8 +176,9 @@ public nonisolated enum HouseholdTodayStep: Equatable, Sendable {
     case send(Data)
     /// Take these roster statements in (`HouseholdSession.takeInPerson`), then say so with ``HouseholdTodayTalk/kept(written:side:)``.
     case keepStatements([Data])
-    /// Take these key wraps in the same way and these rows onto the board, write both down, then say so.
-    case keepRows(wraps: [Data], rows: [Data])
+    /// Take these key wraps in the same way and these rows onto the board, then say so. With the last part the board
+    /// has to be written down first, everything that came before it too: `done` follows.
+    case keepRows(wraps: [Data], rows: [Data], isLast: Bool)
     /// It is over.
     case end(HouseholdTodayEnding)
 }
@@ -192,6 +196,8 @@ public nonisolated struct HouseholdTodayTalk: Sendable {
         case rows
         case keepingRows(isLast: Bool)
         case done
+        /// Nothing more than the roster is said, and this side has said `done`: the partner's is awaited.
+        case lastWord(HouseholdTodayEnding)
         case over
     }
 
@@ -225,7 +231,7 @@ public nonisolated struct HouseholdTodayTalk: Sendable {
         guard case .notBegun = phase else { return end(.outOfTurn) }
         guard side.reach(with: partner) != .nothing else { return end(.notAllowed) }
         phase = .who
-        let ids = side.replica.roster.statements.keys.sorted()
+        let ids = side.replica.statementsToName(to: partner)
         return [.send(HouseholdTodayMessage.who(version: HouseholdTodayMessage.version, reader: HouseholdTodayMessage.reader,
                                                 household: side.replica.household,
                                                 statements: Array(ids.prefix(HouseholdBounds.maxRosterStatements))).encoded)]
@@ -245,12 +251,12 @@ public nonisolated struct HouseholdTodayTalk: Sendable {
             }
             queue.append(message)
             return []
-        case .who, .statements, .have, .rows, .done:
+        case .who, .statements, .have, .rows, .done, .lastWord:
             return answer(message, side)
         }
     }
 
-    /// Says that what the last step handed over was taken, and whether it is written down. `side` is what this
+    /// Says that what the last step handed over was taken, and whether what had to be is written down. `side` is what this
     /// device knows afterwards.
     public mutating func kept(written: Bool, side: HouseholdTodaySide) -> [HouseholdTodayStep] {
         guard written else { return end(.notWritten) }
@@ -261,7 +267,7 @@ public nonisolated struct HouseholdTodayTalk: Sendable {
         case .keepingRows(let isLast):
             phase = isLast ? .done : .rows
             steps = isLast ? [.send(HouseholdTodayMessage.done.encoded)] : []
-        case .notBegun, .who, .statements, .have, .rows, .done, .over:
+        case .notBegun, .who, .statements, .have, .rows, .done, .lastWord, .over:
             return isOver ? [] : end(.outOfTurn)
         }
         // R2: bounded by the queue (maxQueuedMessages), which nothing here adds to.
@@ -274,7 +280,7 @@ public nonisolated struct HouseholdTodayTalk: Sendable {
     /// Whether the next message can be looked at now.
     private var mayAnswer: Bool {
         switch phase {
-        case .who, .statements, .have, .rows, .done: return true
+        case .who, .statements, .have, .rows, .done, .lastWord: return true
         case .notBegun, .keepingStatements, .keepingRows, .over: return false
         }
     }
@@ -305,6 +311,12 @@ public nonisolated struct HouseholdTodayTalk: Sendable {
             return takeRows(wraps: wraps, rows: rows, place: place, side)
         case (.done, .done):
             return end(.finished(again: someLeft))
+        case (.lastWord(let ending), .done), (.lastWord(let ending), .have):
+            // Where the partner still takes both for in, its list says the same: it has taken the statements.
+            return end(ending)
+        case (.have, .done):
+            // The partner knows by now that one of the two is not in, and says nothing more.
+            return end(.onlyTheRoster)
         default:
             return end(.outOfTurn)
         }
@@ -315,7 +327,7 @@ public nonisolated struct HouseholdTodayTalk: Sendable {
         guard household == side.replica.household else { return end(.otherHousehold) }
         guard reader <= HouseholdTodayMessage.version else { return end(.newerFernlet) }
         guard side.reach(with: partner) != .nothing else { return end(.notAllowed) }
-        let lacked = side.replica.statementsLacked(by: statements)
+        let lacked = side.replica.statementsLacked(by: statements, partner: partner)
         rosterIsCut = lacked.more
         phase = .statements
         return [.send(HouseholdTodayMessage.statements(lacked.rows, more: lacked.more).encoded)]
@@ -331,14 +343,26 @@ public nonisolated struct HouseholdTodayTalk: Sendable {
 
     /// The roster is read again, with what the other side knew in it. From here on both have to be in.
     private mutating func afterTheRoster(_ side: HouseholdTodaySide) -> [HouseholdTodayStep] {
-        guard !rosterIsCut else { return end(.moreRoster) }
-        if let stop = stopUnlessBothAreIn(side) { return stop }
+        if rosterIsCut { return sayDone(.moreRoster) }
+        if let stop = stopUnlessBothAreIn(side) {
+            // A last word to a partner that is out or to whom this side says goodbye, and from a device that has just
+            // learned that it is out itself. To somebody blocked meanwhile there is none.
+            if case .takenOut = side.replica.status { return sayDone(.onlyTheRoster) }
+            return side.reach(with: partner) == .rosterOnly ? sayDone(.onlyTheRoster) : stop
+        }
         phase = .have
         let wraps = side.replica.wrapsToPassOn().keys.sorted()
-        let entries = side.board.list(roster: side.replica.roster.view, now: side.now)
+        let entries = side.board.list(for: partner, roster: side.replica.roster.view, now: side.now)
         return [.send(HouseholdTodayMessage.have(wraps: wraps, entries: entries).encoded)]
     }
 
+    /// The last word where nothing but the roster is said: what came of it is written down here.
+    private mutating func sayDone(_ ending: HouseholdTodayEnding) -> [HouseholdTodayStep] {
+        phase = .lastWord(ending)
+        return [.send(HouseholdTodayMessage.done.encoded)]
+    }
+
+    /// Asked again before anything is sent or taken after the lists: either may have gone meanwhile.
     private mutating func stopUnlessBothAreIn(_ side: HouseholdTodaySide) -> [HouseholdTodayStep]? {
         switch side.reach(with: partner) {
         case .everything: return nil
@@ -375,7 +399,8 @@ public nonisolated struct HouseholdTodayTalk: Sendable {
             return end(.tooMuch)
         }
         if place == .lastAndSomeLeft { someLeft = true }
-        phase = .keepingRows(isLast: place != .moreParts)
-        return [.keepRows(wraps: wraps, rows: rows)]
+        let isLast = place != .moreParts
+        phase = .keepingRows(isLast: isLast)
+        return [.keepRows(wraps: wraps, rows: rows, isLast: isLast)]
     }
 }

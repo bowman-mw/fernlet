@@ -97,6 +97,62 @@ import Testing
         #expect(await mine.receive(who, from: sam, now: now) == HouseholdTodayReply())
     }
 
+    /// The board is one block: it is written once a swap, not once for each of its parts.
+    @Test func theBoardIsWrittenOnceASwap() async throws {
+        let room = HouseholdTodayRoom(seed: 5)
+        try await room.found(["me", "sam"])
+        for _ in 0 ..< 9 { try await room.cook("me", "dish", bytes: 100_000) }
+        let before = await room.saves("sam")
+        let swap = await room.swap("me", "sam")
+        #expect((swap.kinds["me"] ?? []).filter { $0 == 4 }.count > 3 && swap.rowsSent == 9)
+        #expect(await room.saves("sam") == before + 1)
+    }
+
+    /// Cut between two parts, by a task that was cancelled as a radio's is: what came is written down all the same, and
+    /// not where the household was stopped.
+    @Test(arguments: [true, false]) func whatCameBeforeACutIsWrittenDown(isOpen: Bool) async throws {
+        let room = HouseholdTodayRoom(seed: 6)
+        try await room.found(["me", "sam"])
+        for _ in 0 ..< 6 { try await room.cook("sam", "stew", bytes: 100_000) }
+        let gate = HouseholdRunGate()
+        gate.open()
+        let (mine, store) = await desk("me", room, gate)
+        let his = await room.desk("sam"), keys = [await room.key("me"), await room.key("sam")], now = await room.now
+        var toMe = await his.begin(with: keys[0], now: now).messages
+        var toHim = await mine.begin(with: keys[1], now: now).messages
+        // R2: bounded by the messages of one swap.
+        for _ in 0 ..< 40 where await mine.board.count == 0 {
+            if !toHim.isEmpty { toMe += await his.receive(toHim.removeFirst(), from: keys[0], now: now).messages }
+            if !toMe.isEmpty { toHim += await mine.receive(toMe.removeFirst(), from: keys[1], now: now).messages }
+        }
+        #expect(await mine.board.count > 0)
+        #expect(store.saves == 0)
+        if !isOpen { gate.close(because: .wipe) }
+        let cut = Task {
+            withUnsafeCurrentTask { $0?.cancel() }
+            await mine.cut(keys[1])
+        }
+        await cut.value
+        // R2: bounded; the write is a task of its own.
+        for _ in 0 ..< 200 where store.saves == 0 { try await Task.sleep(for: .milliseconds(1)) }
+        #expect(store.saves == (isOpen ? 1 : 0))
+    }
+
+    /// A word from an earlier line with the same device, however late, is nothing to the one under way.
+    @Test func aLaterLineIsNotDisturbedByAnEarlierOne() async throws {
+        let room = HouseholdTodayRoom(seed: 7)
+        try await room.found(["me", "sam"])
+        let mine = await room.desk("me"), sam = await room.key("sam"), now = await room.now
+        let who = try #require(await room.desk("sam").begin(with: room.key("me"), now: now).messages.first)
+        #expect(await mine.begin(with: sam, line: 1, now: now).ending == nil)
+        #expect(await mine.begin(with: sam, line: 2, now: now).ending == nil)
+        #expect(await mine.receive(who, from: sam, line: 1, now: now) == HouseholdTodayReply())
+        await mine.cut(sam, line: 1)
+        #expect(await mine.receive(who, from: sam, line: 2, now: now).messages.count == 1)
+        await mine.cut(sam, line: 2)
+        #expect(await mine.receive(who, from: sam, line: 2, now: now) == HouseholdTodayReply())
+    }
+
     @Test func theSwitchIsWrittenDownAndEndsWhatIsUnderWay() async throws {
         let room = HouseholdTodayRoom(seed: 2)
         try await room.found(["me", "sam"])

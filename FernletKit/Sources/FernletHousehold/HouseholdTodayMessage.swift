@@ -5,12 +5,16 @@
 // them seals them to the one device they are for; here they are plain bytes from somebody else's phone,
 // so every length and count is compared with its bound before anything is read by it.
 //
-//   u8 1 who         u16 version  u16 reader  16 household  u16 n: 16 statement id
+//   u8 1 who         u16 version  u16 reader  16 household  u16 n: 16 statement id   anything a later build adds
 //   u8 2 statements  u8 more (0 all, 1 some did not fit)  u16 n: u32+n roster row
-//   u8 3 have        u16 n: 16 wrap id   u16 n: 41 entry (16 name, u8 rank, 20 stamp, 4 mark)
+//   u8 3 have        u16 n: 16 wrap id   u16 n: 45 entry (16 name, u8 rank, 20 stamp, 8 mark)
 //   u8 4 rows        u8 place (0 more parts come, 1 the last, 2 the last and some did not fit)
 //                    u16 n: u32+n wrap row   u16 n: u32+n today row
 //   u8 5 done
+//
+// `who` is the one message sent before either side knows what the other can read. So it may grow: what a later build
+// puts behind it is ignored, within the size a `who` may have, and from a build this one cannot talk to only the first
+// three fields are read. Every other message is read to its last byte.
 
 import Foundation
 
@@ -31,7 +35,7 @@ nonisolated enum HouseholdTodayMessage: Equatable, Sendable {
     case have(wraps: [HouseholdItemID], entries: [HouseholdTodayEntry])
     /// Wraps and rows the other lacks, as signed.
     case rows(wraps: [Data], rows: [Data], place: Place)
-    /// Everything that came is written down.
+    /// Everything that came is written down. Also the last word where nothing but the roster was said.
     case done
 
     /// The version of the messages this build speaks.
@@ -69,18 +73,14 @@ nonisolated enum HouseholdTodayMessage: Equatable, Sendable {
         return writer.bytes
     }
 
-    /// Reads a message: every byte of it, and nothing after it.
+    /// Reads a message: every byte of it, and nothing after it but for a `who`.
     static func decode(_ bytes: Data) throws(HouseholdDecodingError) -> HouseholdTodayMessage {
         var reader = HouseholdByteReader(bytes)
         let message: HouseholdTodayMessage
         switch try reader.readByte() {
         case 1:
             try check(bytes, HouseholdTodayBounds.maxWhoBytes)
-            let version = try reader.readUInt16()
-            let oldest = try reader.readUInt16()
-            guard let household = HouseholdID(try reader.readFixed(HouseholdID.byteCount)) else { throw .malformed }
-            message = .who(version: version, reader: oldest, household: household,
-                           statements: try readIDs(&reader, limit: HouseholdBounds.maxRosterStatements))
+            return try readWho(&reader)
         case 2:
             try check(bytes, HouseholdTodayBounds.maxStatementsMessageBytes)
             let more = try reader.readByte()
@@ -103,6 +103,16 @@ nonisolated enum HouseholdTodayMessage: Equatable, Sendable {
         }
         try reader.finish()
         return message
+    }
+
+    /// Reads a `who`, as much of it as this build knows.
+    private static func readWho(_ reader: inout HouseholdByteReader) throws(HouseholdDecodingError) -> HouseholdTodayMessage {
+        let version = try reader.readUInt16()
+        let oldest = try reader.readUInt16()
+        guard let household = HouseholdID(try reader.readFixed(HouseholdID.byteCount)) else { throw .malformed }
+        guard oldest <= Self.version else { return .who(version: version, reader: oldest, household: household, statements: []) }
+        return .who(version: version, reader: oldest, household: household,
+                    statements: try readIDs(&reader, limit: HouseholdBounds.maxRosterStatements))
     }
 
     private static func check(_ bytes: Data, _ limit: Int) throws(HouseholdDecodingError) {

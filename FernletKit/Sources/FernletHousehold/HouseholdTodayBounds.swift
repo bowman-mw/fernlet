@@ -33,11 +33,13 @@ public nonisolated enum HouseholdTodayBounds {
     /// A person's next thing is still taken while what counts more of theirs is no larger than this, so
     /// the share never passes ``maxBytesPerMember``.
     static let bytesPerMemberBeforeTheLast = maxBytesPerMember - maxRowBytes
-    /// How many people's shares a board holds: everyone who may be in, so 8 MB in all. Someone who has
-    /// gone has one only where a place is free.
-    static let maxShares = HouseholdBounds.maxMembers
-    /// States that wait for their dish, for each person who wrote them: 256 in all.
-    static let maxWaitingStatesPerMember = 32
+    /// How many people's shares a board holds: everyone who may be in, and four more, since two hosts can each
+    /// let an eighth person in at one moment. So 12 MB at the very most, and 8 in a household within its limits.
+    /// Someone who has gone has a share only where a place is free.
+    static let maxShares = HouseholdBounds.maxMembers + 4
+    /// What one person has said became of dishes, the newest: far more dishes than one person clears up in the
+    /// days a dish and its states are kept.
+    static let maxStatesPerMember = 64
     /// Rows by a device the roster never knew that may wait for it to be put in.
     static let maxRowsForTheRoster = 64
     /// How many bytes of them.
@@ -49,15 +51,17 @@ public nonisolated enum HouseholdTodayBounds {
     /// How much longer than its dish a state is kept, in milliseconds: a day, so that a late copy of the
     /// dish cannot come back without its "gone".
     static let stateOutlivesDishMilliseconds: UInt64 = 24 * 60 * 60 * 1000
+    /// The longest a dish is written to be kept, so that its states can be kept that day longer.
+    static let maxDishKeepMilliseconds = maxKeepMilliseconds - stateOutlivesDishMilliseconds
     /// The most rows a board's block may say it holds.
-    static let maxStoredRows = maxShares * (maxItemsPerMember * 2 + maxWaitingStatesPerMember)
+    static let maxStoredRows = maxShares * (maxItemsPerMember + maxStatesPerMember)
 
     // MARK: - The swap
 
     /// Devices one device looks for: seven people's three each, one's own other two, and one place more.
     public static let maxPartners = HouseholdBounds.maxMembers * HouseholdBounds.maxDevicesPerMember
-    /// Lines in a list of what a phone holds.
-    static let maxEntries = 768
+    /// Lines in a list of what a phone holds: every row a board may hold, and room for some it refused.
+    static let maxEntries = 1_200
     /// Key wraps passed on for each device that is in: those of the two newest keys.
     static let maxWrapsPerDevice = 2
     /// Key wraps in one list and in one swap: 48.
@@ -66,11 +70,11 @@ public nonisolated enum HouseholdTodayBounds {
     static let maxWrapRowBytes = 4 * 1024
     /// Bytes of roster statements in one swap.
     static let maxStatementBytes = 1024 * 1024
-    /// The largest `who`: the fields and 512 ids.
-    static let maxWhoBytes = 32 + HouseholdBounds.maxRosterStatements * 16
+    /// The largest `who`: the fields, 512 ids, and a kilobyte less those fields for what a later build adds.
+    static let maxWhoBytes = 1024 + HouseholdBounds.maxRosterStatements * 16
     /// The largest `statements`: the rows, and a length for each.
     static let maxStatementsMessageBytes = 16 + maxStatementBytes + HouseholdBounds.maxRosterStatements * 4
-    /// The largest `have`: under 32 KB.
+    /// The largest `have`: under 56 KB.
     static let maxHaveBytes = 16 + maxWraps * 16 + maxEntries * HouseholdTodayEntry.byteCount
     /// The largest `rows`, the length of each row in it included.
     public static let maxPartBytes = 256 * 1024

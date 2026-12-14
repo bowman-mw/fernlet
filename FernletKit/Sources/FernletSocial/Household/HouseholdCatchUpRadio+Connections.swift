@@ -13,6 +13,7 @@
 
 import FernletConnections
 import FernletDomainModel
+import FernletFoundation
 import FernletHousehold
 import Foundation
 import ProximityKit
@@ -79,10 +80,15 @@ extension HouseholdCatchUpRadio {
                 break
             }
         }
-        // One that failed after it was verified: the talk is cut.
+        // One that failed after it was verified: the talk is cut. Where it happens at every try, the usual reason is two
+        // clocks more than half a minute apart: ProximityKit's heartbeat says when it lapses, 30 seconds after its
+        // sender's clock, and one that comes late fails the connection. Nothing here can tell, so the line says only that.
         for connection in connections where connection.phase == .talking {
             switch connection.coordinator?.state {
-            case .ended, .failed: end(connection.id)
+            case .ended: end(connection.id)
+            case .failed:
+                FernletAuditLog.log("household.catchUp.failedInTheTalk")
+                end(connection.id)
             default: break
             }
         }
@@ -128,22 +134,22 @@ extension HouseholdCatchUpRadio {
             guard schedule.answered(device, now: uptime()) else { return end(id) }
             connections[index].isScheduled = true
         }
+        guard talks.count < Self.maxTalks else { return end(id) }
         connections[index].phase = .talking
+        connections[index].wasIn = partners[device]?.isIn == true
         connections[index].deadline = uptime() + limits.swap
         lastTalk += 1
         let number = lastTalk
+        talks.insert(number)
         let line = Line(
-            desk: desk, partner: device, coordinator: coordinator, inbox: connections[index].inbox, now: nowProvider,
+            desk: desk, partner: device, number: number, coordinator: coordinator, inbox: connections[index].inbox, now: nowProvider,
             mayGoOn: { [weak self] in !Task.isCancelled && self?.mayTalk(id) == true },
             learned: { [weak self] in self?.learned(from: device) })
-        let previous = talks[device]?.task
-        let task = Task { [weak self] in
-            await previous?.value
+        // It waits for no earlier one with this device, which may hang in a line that is gone: the desk knows them apart.
+        connections[index].task = Task { [weak self] in
             let ending = await Self.talk(line)
             self?.talkIsOver(id, device, number: number, ending)
         }
-        talks[device] = Talk(number: number, task: task)
-        connections[index].task = task
         wakeInTime()
     }
 
@@ -151,6 +157,8 @@ extension HouseholdCatchUpRadio {
     private struct Line {
         let desk: any HouseholdCatchUpDesk
         let partner: Data
+        /// Which talk this is, for the desk.
+        let number: Int
         let coordinator: ProximityCoordinator
         let inbox: HouseholdCatchUpInbox
         let now: () -> Date
@@ -163,26 +171,33 @@ extension HouseholdCatchUpRadio {
     private static func talk(_ line: Line) async -> HouseholdTodayEnding? {
         guard line.mayGoOn() else { return nil }
         if let ending = await exchange(line) { return ending }
-        await line.desk.cut(line.partner)
+        await line.desk.cut(line.partner, line: line.number)
         return nil
     }
 
     private static func exchange(_ line: Line) async -> HouseholdTodayEnding? {
-        let begun = await line.desk.begin(with: line.partner, now: line.now())
+        let begun = await line.desk.begin(with: line.partner, line: line.number, now: line.now())
         guard await send(begun, line), begun.ending == nil else { return begun.ending }
         // R2: bounded by the inbox (maxMessages), which ends when the connection does.
         for await message in line.inbox.messages {
             line.inbox.handedOver(message)
             guard line.mayGoOn() else { return nil }
-            let reply = await line.desk.receive(message, from: line.partner, now: line.now())
+            let reply = await line.desk.receive(message, from: line.partner, line: line.number, now: line.now())
             guard await send(reply, line), reply.ending == nil else { return reply.ending }
         }
         return nil
     }
 
-    /// Sends what the desk answered, in order, each sealed to the verified device. Returns whether all of it went.
+    /// Sends what the desk answered, then tells of what it learned: where that is that this device is out, the last word
+    /// has to be on its way before the radio looks for nobody any more. Returns whether all of it went.
     private static func send(_ reply: HouseholdTodayReply, _ line: Line) async -> Bool {
+        let allWent = await sendMessages(of: reply, line)
         if reply.learnedSomething { line.learned() }
+        return allWent
+    }
+
+    /// The messages of a reply, in order, each sealed to the verified device.
+    private static func sendMessages(of reply: HouseholdTodayReply, _ line: Line) async -> Bool {
         // R2: bounded by a talk's messages (its parts, and one of each other kind).
         for message in reply.messages {
             guard line.mayGoOn() else { return false }
@@ -198,9 +213,11 @@ extension HouseholdCatchUpRadio {
         return true
     }
 
+    /// Whether the talk may go on. Asked before every message: an answer may be 32 parts, worked out once. Somebody who was
+    /// in when it began and is not any more gets none of the rest; the next meeting tells them so, and nothing else.
     private func mayTalk(_ id: UUID) -> Bool {
-        guard let index = index(of: id) else { return false }
-        return connections[index].phase == .talking && isPartner(connections[index].device)
+        guard let index = index(of: id), connections[index].phase == .talking, isPartner(connections[index].device) else { return false }
+        return !connections[index].wasIn || partners[connections[index].device.signing]?.isIn == true
     }
 
     /// A catch-up with `device` brought something. Told also where the connection has gone meanwhile: it is here now.
@@ -215,7 +232,7 @@ extension HouseholdCatchUpRadio {
 
     /// The talk's task is done. `ending` is nil where it was cut.
     private func talkIsOver(_ id: UUID, _ device: Data, number: Int, _ ending: HouseholdTodayEnding?) {
-        if talks[device]?.number == number { talks[device] = nil }
+        talks.remove(number)
         guard let index = index(of: id), connections[index].phase == .talking else { return }
         guard let ending, ending.isMet else { return end(id) }
         tellSchedule(index, ending)

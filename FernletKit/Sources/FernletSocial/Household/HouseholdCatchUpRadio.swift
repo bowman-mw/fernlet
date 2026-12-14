@@ -39,12 +39,13 @@ import ProximityKit
 public nonisolated protocol HouseholdCatchUpDesk: Sendable {
     /// The devices to look for and to answer now; nobody while the household may not run.
     func partners(now: Date) async -> [HouseholdTodayPartner]
-    /// Begins a catch-up over a connection on which `partner`'s key was verified.
-    func begin(with partner: Data, now: Date) async -> HouseholdTodayReply
-    /// Takes the partner's next message.
-    func receive(_ message: Data, from partner: Data, now: Date) async -> HouseholdTodayReply
+    /// Begins a catch-up over a connection on which `partner`'s key was verified. `line` is the connection's number: what
+    /// comes late about an earlier one is nothing to a later one.
+    func begin(with partner: Data, line: Int, now: Date) async -> HouseholdTodayReply
+    /// Takes the partner's next message on that connection.
+    func receive(_ message: Data, from partner: Data, line: Int, now: Date) async -> HouseholdTodayReply
     /// The connection is gone before the catch-up had ended.
-    func cut(_ partner: Data) async
+    func cut(_ partner: Data, line: Int) async
 }
 
 nonisolated extension HouseholdTodayDesk: HouseholdCatchUpDesk {}
@@ -99,6 +100,9 @@ public final class HouseholdCatchUpRadio: ProximityPayloadHandling {
     nonisolated static let maxConnections = 4
     /// Records on the air that are remembered, whoever sent them.
     nonisolated static let maxSightings = 128
+    /// Talks whose task is not done. One ends with its connection, but for a send that ProximityKit never comes back
+    /// from once its line is gone; each such one is kept by its own task for good, so there is an end to them.
+    nonisolated static let maxTalks = 16
 
     // MARK: What it is made of
 
@@ -123,7 +127,8 @@ public final class HouseholdCatchUpRadio: ProximityPayloadHandling {
 
     // MARK: State
 
-    @ObservationIgnored private(set) var isRunning = false
+    /// Observed, so that whoever watches ``isListening`` hears of a radio that stopped because its engine failed.
+    private(set) var isRunning = false
     /// Whether the engine is up.
     @ObservationIgnored var isOnAir = false
     /// The devices looked for, by signing key, as last read.
@@ -149,9 +154,8 @@ public final class HouseholdCatchUpRadio: ProximityPayloadHandling {
     @ObservationIgnored var connections: [Connection] = []
     /// Moves when a connection comes, goes or gets a coordinator, for the observation of their states.
     var connectionsRevision = 0
-    /// The last task that talked to the desk about a device, until it is over: the next one waits for it, or its
-    /// cut would end the new catch-up.
-    @ObservationIgnored var talks: [Data: Talk] = [:]
+    /// The talks whose task is not done yet, by number.
+    @ObservationIgnored var talks: Set<Int> = []
     @ObservationIgnored var lastTalk = 0
 
     @ObservationIgnored private var clockTask: Task<Void, Never>?
@@ -179,12 +183,6 @@ public final class HouseholdCatchUpRadio: ProximityPayloadHandling {
         var number: UInt64
     }
 
-    /// A task that talks to the desk.
-    struct Talk {
-        let number: Int
-        let task: Task<Void, Never>
-    }
-
     /// How far a connection has come.
     enum Phase: Equatable {
         case dialling
@@ -208,6 +206,8 @@ public final class HouseholdCatchUpRadio: ProximityPayloadHandling {
         var coordinator: ProximityCoordinator?
         var trustPolicy: HouseholdCatchUpTrustPolicy?
         var isCommitting = false
+        /// Whether the device was in, and not only told that it is out, when the talk began.
+        var wasIn = false
         /// What came and was not handed to the desk yet.
         let inbox = HouseholdCatchUpInbox()
         /// What it is doing now.

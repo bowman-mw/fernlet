@@ -122,6 +122,7 @@ import Testing
         let mine = try #require(board.held.values.first { !$0.isState })
         _ = hers.take([mine.row.bytes, fridge.bytes], from: house.mine.device, roster: house.view, now: now)
         #expect(hers.holds(gone))
+        for phone in [board, hers] { #expect(phone.shown(.dishState, blocked: [], now: now) == [gone]) }
     }
 
     /// Both my devices write the same rows again at once: the copies settle.

@@ -205,6 +205,8 @@ actor ScriptedDesk: HouseholdCatchUpDesk {
     private(set) var begun: [Data] = []
     private(set) var received: [Data] = []
     private(set) var cuts: [Data] = []
+    /// The line each `begin` came with.
+    private(set) var lines: [Int] = []
     /// The most calls of `receive` there were at one time for one device.
     private(set) var mostAtOnce = 0
     private var now: [Data: Int] = [:]
@@ -237,13 +239,14 @@ actor ScriptedDesk: HouseholdCatchUpDesk {
         return list
     }
 
-    func begin(with partner: Data, now: Date) async -> HouseholdTodayReply {
+    func begin(with partner: Data, line: Int, now: Date) async -> HouseholdTodayReply {
         begun.append(partner)
+        lines.append(line)
         await pass(.begin)
         return onBegin
     }
 
-    func receive(_ message: Data, from partner: Data, now date: Date) async -> HouseholdTodayReply {
+    func receive(_ message: Data, from partner: Data, line: Int, now date: Date) async -> HouseholdTodayReply {
         now[partner, default: 0] += 1
         mostAtOnce = max(mostAtOnce, now[partner] ?? 0)
         received.append(message)
@@ -253,7 +256,7 @@ actor ScriptedDesk: HouseholdCatchUpDesk {
         return onReceive(message)
     }
 
-    func cut(_ partner: Data) { cuts.append(partner) }
+    func cut(_ partner: Data, line: Int) { cuts.append(partner) }
 }
 
 // MARK: - Phones

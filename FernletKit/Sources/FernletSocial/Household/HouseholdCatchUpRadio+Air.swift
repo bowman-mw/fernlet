@@ -173,6 +173,10 @@ extension HouseholdCatchUpRadio {
         let now = uptime()
         // R2: bounded by the schedule's two connections at a time.
         for device in schedule.takeDue(now: now) {
+            if let ready = whenThereIsRoom(for: device) {
+                schedule.putOff(device, until: ready)
+                continue
+            }
             guard connections.count < Self.maxConnections, !connections.contains(where: { $0.device.signing == device }),
                   let partner = partners[device], let code = tags?.own[device],
                   let sighting = sighting(of: device, evenIfLost: false) else {
@@ -185,6 +189,15 @@ extension HouseholdCatchUpRadio {
             connectionsRevision += 1
             engine.dial(sighting.peer, helloTag: code)
         }
+    }
+
+    /// When `device` can be dialled, where it can't be now: a connection that names it is open already, or every place is
+    /// taken. Neither is a failure of that device's, whoever is at the other end: somebody who repeats its code could
+    /// else keep this phone from trying the real one.
+    private func whenThereIsRoom(for device: Data) -> TimeInterval? {
+        if let open = connections.first(where: { $0.device.signing == device }) { return open.deadline }
+        guard connections.count >= Self.maxConnections else { return nil }
+        return connections.map(\.deadline).min()
     }
 
     /// Whether somebody who dialled and claims `code` may connect: only the device the code names, only while its

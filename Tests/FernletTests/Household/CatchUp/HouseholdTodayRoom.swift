@@ -1,3 +1,4 @@
+import CryptoKit
 import Foundation
 import Synchronization
 @testable import FernletHousehold
@@ -24,7 +25,10 @@ struct HouseholdTodaySwapLog: Sendable {
 
 /// Where a simulated phone keeps its board: memory, which a test can make fail.
 final class HouseholdTodayMemoryStore: HouseholdTodayStoring {
-    private let state = Mutex<(block: Data?, isBroken: Bool)>((nil, false))
+    private let state = Mutex<(block: Data?, isBroken: Bool, saves: Int)>((nil, false, 0))
+
+    /// How often a block was written.
+    var saves: Int { state.withLock { $0.saves } }
 
     func breakIt(_ isBroken: Bool) { state.withLock { $0.isBroken = isBroken } }
 
@@ -32,7 +36,10 @@ final class HouseholdTodayMemoryStore: HouseholdTodayStoring {
 
     func saveToday(_ block: Data) throws {
         let isBroken = state.withLock { state in
-            if !state.isBroken { state.block = block }
+            if !state.isBroken {
+                state.block = block
+                state.saves += 1
+            }
             return state.isBroken
         }
         if isBroken { throw HouseholdLocalStoreError.storeUnavailable }
@@ -144,6 +151,26 @@ actor HouseholdTodayRoom {
         HouseholdTodaySide(replica: await house.phone(label).session.replica, board: await desk(label).board, now: await house.now(for: label))
     }
 
+    /// How often a phone wrote its board down.
+    func saves(_ label: String) -> Int { stores[label]?.saves ?? 0 }
+
+    /// `label`'s changed app puts people in whom it made up, with a phone each, dated long ago.
+    func letIn(madeUp count: Int, by label: String) async throws {
+        let host = await phone(label), household = await host.session.replica.household
+        var statements: [Data] = []
+        for index in 0 ..< count {
+            let newcomer = HouseholdUnitPerson()
+            let stamp = HouseholdStamp(milliseconds: UInt64(index + 1), counter: 0, tieBreak: 9)
+            let request = HouseholdAddRequest(household: household, host: host.identity.keys.signing, member: newcomer.member, keys: newcomer.keys,
+                                              access: nil, stamp: stamp, after: [])
+            let body = HouseholdStatementBody.added(request, consent: try newcomer.signature(over: request.consentTranscript))
+            let draft = try HouseholdStatement.draft(body: body, household: household, author: host.member, device: host.identity.keys.signing, stamp: stamp)
+            statements.append(try draft.signed(with: try host.identity.signingKey.signature(for: draft.transcript)).bytes)
+        }
+        _ = await host.session.takeInPerson(statements, now: await house.now(for: label))
+        await changed(label)
+    }
+
     func breakStore(_ label: String, _ isBroken: Bool) { stores[label]?.breakIt(isBroken) }
 
     func setNear(_ rule: @escaping @Sendable (String, String) -> Bool) { isNear = rule }
@@ -192,12 +219,12 @@ actor HouseholdTodayRoom {
         Set(await desk(label).board.held.values.filter { $0.row.header.kind.today == .dish }.map(\.row.header.item))
     }
 
-    /// What a phone thinks became of a dish of `cook`'s.
+    /// What a phone's screen says became of a dish of `cook`'s, with nobody left out.
     func state(_ label: String, _ cook: String, _ item: HouseholdItemID) async -> HouseholdTodayDishState? {
         let owner = await phone(cook).member
-        return await desk(label).board.held.values.first {
-            $0.isState && $0.row.header.item == item && $0.row.header.owner == owner
-        }?.row.header.dishState
+        return await desk(label).board.shown(.dishState, blocked: [], now: await house.now(for: label)).first {
+            $0.header.item == item && $0.header.owner == owner
+        }?.header.dishState
     }
 
     /// Every row a phone holds, as bytes.

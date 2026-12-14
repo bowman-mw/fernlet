@@ -7,19 +7,23 @@
 import Foundation
 
 extension HouseholdTodayBoard {
-    /// The people who may have a share: everyone who is in, then, where places are free, those who have gone
-    /// and still have something here, in id order.
+    /// The people who may have a share: everyone who is in, as far as there are shares, in the order they came in;
+    /// then, where places are free, those who have gone and still have something here, in the same order.
     func peopleWithAShare(_ roster: HouseholdTodayRoster) -> Set<HouseholdMemberID> {
         let present = roster.members.prefix(HouseholdTodayBounds.maxShares)
-        let gone = Set(held.values.map(\.row.author)).subtracting(present).sorted()
+        let gone = roster.inOrder(Set(held.values.map(\.row.author)).subtracting(roster.members))
         return Set(present).union(gone.prefix(HouseholdTodayBounds.maxShares - present.count))
     }
 
     /// The names of what a person wrote, apart from states, that is past their share: everything after the
     /// 24th in order, and everything that has more than the allowed bytes above it.
     func namesOverTheShare(of author: HouseholdMemberID, _ roster: HouseholdTodayRoster, now: Date) -> [HouseholdTodayName] {
-        let theirs = held.values.filter { !$0.isState && $0.row.author == author }
-            .map { (weight: weight($0.row, roster, now: now), name: $0.mark.name, size: $0.row.bytes.count) }
+        Self.overTheShare(held.values.filter { $0.row.author == author && !$0.isState }.map(\.self), self, roster, now: now)
+    }
+
+    private static func overTheShare(_ things: [Held], _ board: HouseholdTodayBoard, _ roster: HouseholdTodayRoster,
+                                     now: Date) -> [HouseholdTodayName] {
+        let theirs = things.map { (weight: board.weight($0.row, roster, now: now), name: $0.mark.name, size: $0.row.bytes.count) }
             .sorted { $1.weight < $0.weight }
         var over: [HouseholdTodayName] = []
         var bytesAbove = 0
@@ -32,40 +36,21 @@ extension HouseholdTodayBoard {
         return over
     }
 
-    /// Holds every person's dishes, walks and other things to their share.
+    /// Holds everybody to their share: of dishes, walks and other things, and of what they said became of dishes,
+    /// the newest of it, whoever's the dishes are and whether they are here or not. Somebody with no share has
+    /// nothing here.
     mutating func holdShares(_ roster: HouseholdTodayRoster, now: Date) {
         let people = peopleWithAShare(roster)
-        let authors = Set(held.values.filter { !$0.isState }.map(\.row.author))
         var over: [HouseholdTodayName] = []
-        for author in authors {
-            if people.contains(author) {
-                over += namesOverTheShare(of: author, roster, now: now)
-            } else {
-                over += held.values.filter { !$0.isState && $0.row.author == author }.map(\.mark.name)
+        for (author, things) in Dictionary(grouping: held.values, by: \.row.author) {
+            guard people.contains(author) else {
+                over += things.map(\.mark.name)
+                continue
             }
+            over += Self.overTheShare(things.filter { !$0.isState }, self, roster, now: now)
+            over += things.filter(\.isState).map { (weight: weight($0.row, roster, now: now), name: $0.mark.name) }
+                .sorted { $1.weight < $0.weight }.dropFirst(HouseholdTodayBounds.maxStatesPerMember).map(\.name)
         }
-        turnAway(over, now: now)
-    }
-
-    /// Holds the states that wait for their dish to 32 a person, the newest ones. Those of a dish that is
-    /// here are not counted: there is one to a dish.
-    mutating func holdWaitingStates(_ roster: HouseholdTodayRoster, now: Date) {
-        let people = peopleWithAShare(roster)
-        let waiting = held.values.filter { $0.isState && !holdsDish(of: $0.row.header) }
-        var over: [HouseholdTodayName] = []
-        for (author, states) in Dictionary(grouping: waiting, by: \.row.author) {
-            let ordered = states.map { (weight: weight($0.row, roster, now: now), name: $0.mark.name) }
-                .sorted { $1.weight < $0.weight }
-            let room = people.contains(author) ? HouseholdTodayBounds.maxWaitingStatesPerMember : 0
-            over += ordered.dropFirst(room).map(\.name)
-        }
-        turnAway(over, now: now)
-    }
-
-    private mutating func turnAway(_ names: [HouseholdTodayName], now: Date) {
-        for name in names {
-            guard let thing = held.removeValue(forKey: name) else { continue }
-            refuse(thing, until: now.addingTimeInterval(HouseholdTodayBounds.refusalSeconds), forRoom: true)
-        }
+        for name in over { held[name] = nil }
     }
 }

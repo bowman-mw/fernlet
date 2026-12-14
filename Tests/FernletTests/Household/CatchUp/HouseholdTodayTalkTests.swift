@@ -61,15 +61,27 @@ import Testing
 
     // MARK: - The roster first
 
-    /// Sam was taken out and has not heard. He learns it, and nothing else goes either way.
+    /// Sam was taken out and has not heard. He learns it, and nothing else goes either way: not that Eve came since, with
+    /// her keys and the way in to her shelf, nor the new way in to mine.
     @Test func somebodyWhoIsOutIsToldTheRosterAndNothingElse() async throws {
         let pair = try await pair(["me", "sam", "rae"])
         _ = try await pair.room.cook("me", "soup")
         _ = try await pair.room.cook("sam", "stew")
         try await pair.room.takeOut("sam", by: "me")
+        await pair.room.advance(60)
+        try await pair.room.add("eve", host: "me")
+        _ = await pair.room.swap("me", "rae")
+        let me = await pair.room.phone("me"), at = await pair.room.now
+        let link = try await me.identity.sign(try await me.session.edit { try $0.draftLink(access: Data("moved".utf8), now: at) })
+        try await me.session.edit { try $0.commit(link) }
+        let his = await pair.room.phone("sam"), knew = Set(await his.session.replica.roster.statements.keys)
         let swap = await pair.room.swap("me", "sam")
         #expect(swap.endings == [.onlyTheRoster, .onlyTheRoster])
-        #expect(swap.kinds["me"] == [1, 2] && swap.kinds["sam"] == [1, 2] && swap.rowsSent == 0)
+        let roster = await his.session.replica.roster
+        let news = roster.statements.filter { !knew.contains($0.key) }.values
+        let hisTimes = Set(roster.view.memberships.filter { $0.member == his.member }.map(\.addID))
+        #expect(!news.isEmpty && news.allSatisfy { $0.ending.map { hisTimes.contains($0.target) } ?? false }, "only that he is out")
+        #expect(swap.kinds["me"] == [1, 2, 5] && swap.kinds["sam"] == [1, 2, 5] && swap.rowsSent == 0)
         #expect(await pair.room.items("me").count == 1)
         #expect(await pair.room.items("sam").count == 1)
         #expect(await pair.room.phone("sam").session.replica.status.isTakenOut)
@@ -85,6 +97,56 @@ import Testing
         let swap = await pair.room.swap("rae", "sam")
         #expect(swap.endings == [.onlyTheRoster, .onlyTheRoster] && swap.rowsSent == 0)
         #expect(await pair.room.items("sam").isEmpty)
+    }
+
+    /// What somebody who is out is named and handed, statement by statement: the count of what happened since is nobody's
+    /// business of theirs either, and where they never heard of whoever took them out, that person's `added` comes too.
+    @Test func somebodyWhoIsOutGetsWhatProvesItAndNoMore() async throws {
+        var house = try await HouseholdTodayHouse()
+        let knew = house.me.replica.roster.statements.keys.sorted()
+        let late = HouseholdUnitPerson(), later = HouseholdUnitPerson()
+        try house.add(late, at: HouseholdTodayHouse.start + 60)
+        let rae = try #require(house.view.memberships.first { $0.member == house.rae.member })
+        let stamp = HouseholdStamp(milliseconds: 1_800_000_100_000, counter: 0, tieBreak: 1)
+        let out = try late.sign(try HouseholdStatement.draft(body: HouseholdStatementBody.ending(takenOut: true, target: rae.addID, honored: []),
+                                                             household: house.household, author: late.member, device: late.device, stamp: stamp))
+        house.me.replica.take(handedOver: [out.bytes], now: HouseholdTodayHouse.start + 200)
+        try house.add(later, at: HouseholdTodayHouse.start + 300)
+        #expect(!house.view.isCurrent(device: house.rae.device))
+        let hers = house.me.replica.statementsLacked(by: knew, partner: house.rae.device)
+        var roster = HouseholdRoster(household: house.household)
+        for bytes in house.statements + [] where knew.contains(where: { id in house.me.replica.roster.statements[id]?.row.bytes == bytes }) {
+            guard case .authored(let row) = try HouseholdLastingRow.decode(bytes), let statement = HouseholdStatement(row: row) else { continue }
+            roster.insert([statement])
+        }
+        #expect(roster.view.isCurrent(device: house.rae.device))
+        #expect(hers.rows.count == 2 && !hers.more, "that she is out, and who the one that says so is")
+        for bytes in hers.rows {
+            guard case .authored(let row) = try HouseholdLastingRow.decode(bytes), let statement = HouseholdStatement(row: row) else { continue }
+            roster.insert([statement])
+        }
+        #expect(!roster.view.isCurrent(device: house.rae.device), "and it is enough for her phone to see it")
+        #expect(!roster.view.everMembers.contains(later.member))
+        #expect(house.me.replica.statementsToName(to: house.rae.device).count == knew.count + 2)
+        #expect(house.me.replica.statementsToName(to: house.sam.device).count == knew.count + 3)
+        #expect(house.me.replica.statementsLacked(by: knew, partner: house.sam.device).rows.count == 3, "somebody who is in hears all")
+    }
+
+    /// Where only the roster is said each waits for the other's last word, so nobody hangs up on statements still under way.
+    @Test func nobodyHangsUpBeforeTheOthersLastWord() async throws {
+        let pair = try await pair(["me", "sam", "rae"])
+        try await pair.room.takeOut("sam", by: "me")
+        let side = await pair.room.side("me")
+        for last in [HouseholdTodayMessage.done, .have(wraps: [], entries: [])] {
+            var talk = waiting(for: 2, side, pair.other)
+            let steps = talk.receive(HouseholdTodayMessage.statements([], more: false).encoded, side)
+            #expect(steps == [.send(HouseholdTodayMessage.done.encoded)] && !talk.isOver)
+            #expect(talk.receive(last.encoded, side) == [.end(.onlyTheRoster)])
+        }
+        var talk = waiting(for: 2, await pair.room.side("rae"), pair.other)
+        let cut = talk.receive(HouseholdTodayMessage.statements([], more: true).encoded, await pair.room.side("rae"))
+        #expect(cut == [.send(HouseholdTodayMessage.done.encoded)])
+        #expect(talk.receive(HouseholdTodayMessage.done.encoded, side) == [.end(.moreRoster)])
     }
 
     @Test func aWeekAfterSomebodyWentThereIsNothingToSay() async throws {
@@ -184,7 +246,9 @@ import Testing
                 if index + 1 == step {
                     #expect(result == (step == 5 ? .finished(again: false) : nil), "step \(step)")
                 } else {
-                    #expect(result == .outOfTurn && talk.isOver, "message \(index + 1) at step \(step)")
+                    // `done` in place of the list: the other side knows that one of us is not in.
+                    let want: HouseholdTodayEnding = step == 3 && index == 4 ? .onlyTheRoster : .outOfTurn
+                    #expect(result == want && talk.isOver, "message \(index + 1) at step \(step)")
                     #expect(talk.receive(message.encoded, side).isEmpty, "and nothing more is said")
                 }
             }
@@ -219,8 +283,8 @@ import Testing
         #expect(talk.receive(HouseholdTodayMessage.rows(wraps: [], rows: [], place: .moreParts).encoded, side).isEmpty)
         #expect(talk.receive(HouseholdTodayMessage.rows(wraps: [], rows: [], place: .last).encoded, side).isEmpty)
         let steps = talk.kept(written: true, side: side)
-        #expect(sent(steps).compactMap(decoded).map(\.encoded.first) == [3, 4] && steps.last == .keepRows(wraps: [], rows: []))
-        #expect(talk.kept(written: true, side: side) == [.keepRows(wraps: [], rows: [])])
+        #expect(sent(steps).compactMap(decoded).map(\.encoded.first) == [3, 4] && steps.last == .keepRows(wraps: [], rows: [], isLast: false))
+        #expect(talk.kept(written: true, side: side) == [.keepRows(wraps: [], rows: [], isLast: true)])
         #expect(talk.kept(written: true, side: side) == [.send(HouseholdTodayMessage.done.encoded)])
         #expect(talk.receive(HouseholdTodayMessage.done.encoded, side) == [.end(.finished(again: false))])
     }
@@ -257,7 +321,7 @@ import Testing
         let large = feed(.rows(wraps: [], rows: [Data(count: 100_000), Data(count: 100_000)], place: .moreParts), times: 100)
         #expect(large.taken == HouseholdTodayBounds.maxSwapBytes / 200_000 && large.ending == .tooMuch)
         let many = feed(.rows(wraps: [], rows: Array(repeating: Data(count: 10), count: 400), place: .moreParts), times: 100)
-        #expect(many.taken == 1 && many.ending == .tooMuch)
+        #expect(many.taken == HouseholdTodayBounds.maxEntries / 400 && many.ending == .tooMuch)
         let wraps = feed(.rows(wraps: Array(repeating: Data(count: 10), count: 30), rows: [], place: .moreParts), times: 100)
         #expect(wraps.taken == 1 && wraps.ending == .tooMuch)
     }

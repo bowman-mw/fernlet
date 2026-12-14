@@ -7,22 +7,24 @@
 //
 // EVERY PHONE ENDS WITH THE SAME ROWS, whatever order they came in, however often, and at the bounds too.
 //
-//   - In one place (`HouseholdTodayName`) the row that counts most stays: by a device that is in before
-//     one that is out, then the higher rank, then the newer stamp, then the larger bytes. Of a dish's
-//     state the rank says nothing.
-//   - A person's share is their 24 things that count most, in that same order, and as many of them as fit
-//     in 1 MB counted from the top. "Keep what you have and refuse the rest", the core's rule for shelves,
-//     would depend on what came first, and two phones that met a 25th dish in different orders would offer
-//     each other the missing one for ever. Counted from the top, each ends with the same 24. Nobody can
-//     push out anything but their own things, as with the core's rule.
-//   - A share is by who WROTE a row, never by whose thing it says it is. A state of somebody else's dish
-//     counts against nobody while the dish is here (there is one to a dish); without its dish it waits,
-//     within 32 of its writer's own. So no flood of states moves a dish.
+//   - A place (`HouseholdTodayName`) is one writer's, for one thing. In it the row that counts most stays: by a
+//     device that is in before one that is out, then the higher rank, then the newer stamp, then the larger bytes.
+//     Nobody's row ever takes the place of somebody else's.
+//   - What became of a dish is the newest word of any of them. There neither the rank nor whether the writer's
+//     device is still in says anything: a "gone" stays said when whoever said it leaves, or gets a new phone.
+//     Whoever could carry such a row of a device that is out is in themselves, and could say the same.
+//   - A person's share is their 24 things that count most, in that same order, as many of them as fit in 1 MB
+//     counted from the top, and the newest 64 things they said of dishes. "Keep what you have and refuse the rest",
+//     the core's rule for shelves, would depend on what came first, and two phones that met a 25th dish in different
+//     orders would offer each other the missing one for ever. Counted from the top, each ends with the same 24.
+//   - A share is by who WROTE a row, never by whose thing it says it is. So nobody can push out anything but their
+//     own things, with dishes, with states or with anything a later build adds. Who has a share at all, where there
+//     are more people than shares, goes by when they came in (`HouseholdTodayRoster`).
 //
-// Two things do depend on the order, on purpose. A row by a device that is out never takes the place of
-// anything (a lost phone cannot rewrite what it left), so between two of those the first one stays. And
-// where a person over their share writes a large row again smaller, what had no room comes back at the
-// next swap and not by itself. Both end quiet, because a phone lists what it refused.
+// Two things do depend on the order, on purpose. A dish by a device that is out never takes the place of anything
+// (a lost phone cannot rewrite what it left), so between two of those the first one stays. And where a person over
+// their share writes a large row again smaller, what had no room comes back at the next swap and not by itself.
+// Both end quiet, because a phone remembers what it was offered in vain and tells whoever offered it.
 
 import Foundation
 
@@ -56,11 +58,19 @@ public nonisolated struct HouseholdTodayBoard: Sendable {
         var isState: Bool { row.header.kind.today == .dishState }
     }
 
-    /// Why a row is not wanted, and until when.
+    /// A row that other phones offered and need not offer again, and until when.
     struct Refusal: Sendable {
-        let until: Date
+        var until: Date
         /// It had no room in its writer's share: forgotten as soon as anything leaves the board.
-        let isForRoom: Bool
+        var isForRoom: Bool
+        /// The devices that offered it. Nobody else is told: that a row is known here says that it exists.
+        var offeredBy: Set<Data>
+
+        /// Whether it still holds at `now`. One that would hold for longer than any is made for was made while this
+        /// device's clock was ahead, and says nothing.
+        func holds(at now: Date) -> Bool {
+            now < until && until <= now.addingTimeInterval(HouseholdTodayBounds.refusalSeconds)
+        }
     }
 
     /// The household.
@@ -75,7 +85,7 @@ public nonisolated struct HouseholdTodayBoard: Sendable {
     var held: [HouseholdTodayName: Held] = [:]
     /// Rows by devices the roster never knew, in the order they came.
     var forTheRoster: [Held] = []
-    /// What was turned away and not forgotten yet. Not written down.
+    /// What was offered in vain and not forgotten yet. Not written down.
     var refused: [HouseholdTodayMark: Refusal] = [:]
     /// The board's own clock, so that a wrong clock here cannot reach the shelf.
     var clock = HouseholdClock()
@@ -113,10 +123,12 @@ public nonisolated struct HouseholdTodayBoard: Sendable {
 
     static func rank(of row: HouseholdTodayRow) -> UInt8 { row.header.kind.today == .dishState ? 0 : row.header.rank }
 
+    /// What a row counts. Of what became of a dish only the stamp speaks, and the bytes between two of one stamp: the
+    /// same here, where one takes the other's place, as where a share is cut, or the two would undo each other.
     func weight(_ row: HouseholdTodayRow, _ roster: HouseholdTodayRoster, now: Date) -> Weight {
-        Weight(timely: row.header.stamp.isHeld(at: now) ? 0 : 1,
-               standing: roster.standing(of: row.device, as: row.author).rawValue,
-               rank: Self.rank(of: row), stamp: row.header.stamp, bytes: row.bytes)
+        let standing = row.header.kind.today == .dishState ? .current : roster.standing(of: row.device, as: row.author)
+        return Weight(timely: row.header.stamp.isHeld(at: now) ? 0 : 1, standing: standing.rawValue,
+                      rank: Self.rank(of: row), stamp: row.header.stamp, bytes: row.bytes)
     }
 
     // MARK: - Taking rows
@@ -132,14 +144,27 @@ public nonisolated struct HouseholdTodayBoard: Sendable {
             return report(since: before, of: rows.count)
         }
         var arrivals: [Held] = []
+        // R2: bounded by maxEntries.
         for bytes in rows.prefix(HouseholdTodayBounds.maxEntries) {
             guard let row = try? HouseholdTodayRow.decode(bytes), row.header.household == household else { continue }
             // Not remembered as refused: whoever may hand it over still can, and must not be told "not this one".
             guard roster.mayPass(row, from: partner, to: device) else { continue }
             let arrival = Held(row)
-            if isOfNow(arrival, roster, now: now) { arrivals.append(arrival) }
+            guard let lapse = untimely(arrival.row.header, now: now) else {
+                arrivals.append(arrival)
+                continue
+            }
+            if isKnown(arrival, roster) { remember(arrival, offeredBy: partner, until: lapse) }
         }
         place(arrivals, roster, now: now)
+        // With nothing more to say, the same phone would offer the same row at every swap: one that is not here now,
+        // and one that is, where the list does not say so (``mayTell(of:to:_:)``).
+        for arrival in arrivals where isKnown(arrival, roster) {
+            let here = held[arrival.mark.name]
+            if let here, here.row.bytes == arrival.row.bytes, mayTell(of: here, to: partner, roster) { continue }
+            remember(arrival, offeredBy: partner, until: now.addingTimeInterval(HouseholdTodayBounds.refusalSeconds),
+                     forRoom: here == nil)
+        }
         return report(since: before, of: rows.count)
     }
 
@@ -186,25 +211,25 @@ public nonisolated struct HouseholdTodayBoard: Sendable {
         return report
     }
 
-    /// Whether a row is neither over nor dated more than a day ahead. One that is, is remembered as refused:
-    /// with its sender's clock or this one's wrong it would be sent at every swap. Only where the roster knows
-    /// the device as its author's: nobody can have a row of somebody else's turned away by signing one like it.
-    private mutating func isOfNow(_ arrival: Held, _ roster: HouseholdTodayRoster, now: Date) -> Bool {
-        let header = arrival.row.header
-        let isOver = header.isExpired(at: now)
-        guard isOver || header.stamp.isHeld(at: now) else { return true }
-        switch roster.standing(of: arrival.row.device, as: arrival.row.author) {
-        case .current, .out:
-            let lapse = now.addingTimeInterval(HouseholdTodayBounds.refusalSeconds)
-            let inTime = header.stamp.date.addingTimeInterval(-HouseholdBounds.stampHoldSeconds)
-            refuse(arrival, until: isOver ? lapse : min(lapse, inTime))
-        case .unknown, .somebodyElses:
-            break
-        }
-        return false
+    /// Until when a row that is over, or dated more than a day ahead, is not looked at again; `nil` for one of now.
+    /// With its sender's clock or this one's wrong it would otherwise be sent at every swap.
+    private func untimely(_ header: HouseholdTodayHeader, now: Date) -> Date? {
+        let lapse = now.addingTimeInterval(HouseholdTodayBounds.refusalSeconds)
+        if header.isExpired(at: now) { return lapse }
+        guard header.stamp.isHeld(at: now) else { return nil }
+        return min(lapse, header.stamp.date.addingTimeInterval(-HouseholdBounds.stampHoldSeconds))
     }
 
-    /// Puts rows where they belong: what has a body first, so that a state that came with its dish finds it.
+    /// Whether the roster knows the device as its author's, now or once. Nothing is remembered of any other row:
+    /// anybody can sign one in anybody's name.
+    private func isKnown(_ arrival: Held, _ roster: HouseholdTodayRoster) -> Bool {
+        switch roster.standing(of: arrival.row.device, as: arrival.row.author) {
+        case .current, .out: return true
+        case .unknown, .somebodyElses: return false
+        }
+    }
+
+    /// Puts rows where they belong, and holds every share to its bounds.
     private mutating func place(_ arrivals: [Held], _ roster: HouseholdTodayRoster, now: Date) {
         var known: [Held] = []
         for arrival in arrivals {
@@ -218,17 +243,16 @@ public nonisolated struct HouseholdTodayBoard: Sendable {
         for arrival in bodies where isIn(arrival, roster) { merge(arrival, roster, now: now) }
         holdShares(roster, now: now)
         for arrival in bodies where !isIn(arrival, roster) { takeWhereNothingIs(arrival, roster, now: now) }
-        let states = known.filter(\.isState)
-        for arrival in states where isIn(arrival, roster) { merge(arrival, roster, now: now) }
-        for arrival in states where !isIn(arrival, roster) { takeWhereNothingIs(arrival, roster, now: now) }
-        holdWaitingStates(roster, now: now)
+        for arrival in known where arrival.isState { merge(arrival, roster, now: now) }
+        holdShares(roster, now: now)
     }
 
     private func isIn(_ arrival: Held, _ roster: HouseholdTodayRoster) -> Bool {
         roster.isCurrent(arrival.row.device, of: arrival.row.author)
     }
 
-    /// A row by a device that is in: it stays where it counts more than what is there.
+    /// A row by a device that is in, or what anybody said of a dish: it stays where it counts more than what is
+    /// there.
     private mutating func merge(_ arrival: Held, _ roster: HouseholdTodayRoster, now: Date) {
         if let current = held[arrival.mark.name] {
             guard current.row.bytes != arrival.row.bytes,
@@ -240,24 +264,16 @@ public nonisolated struct HouseholdTodayBoard: Sendable {
         clock.observe(arrival.row.header.stamp)
     }
 
-    /// A row by a device that is out: only where nothing is, and only where it moves nothing.
+    /// A dish or a walk by a device that is out: only where nothing is, and only where it moves nothing.
     private mutating func takeWhereNothingIs(_ arrival: Held, _ roster: HouseholdTodayRoster, now: Date) {
         let name = arrival.mark.name
-        if held[name]?.row.bytes == arrival.row.bytes { return }
-        guard held[name] == nil else {
-            refuse(arrival, until: now.addingTimeInterval(HouseholdTodayBounds.refusalSeconds))
-            return
-        }
-        let people = peopleWithAShare(roster)
+        guard held[name] == nil else { return }
         held[name] = arrival
-        let peopleAfter = peopleWithAShare(roster)
-        let movesSomething = !people.isSubset(of: peopleAfter)
-            || (!arrival.isState && !namesOverTheShare(of: arrival.row.author, roster, now: now).isEmpty)
-        guard !movesSomething, peopleAfter.contains(arrival.row.author) else {
+        guard namesOverTheShare(of: arrival.row.author, roster, now: now).isEmpty else {
             held[name] = nil
-            refuse(arrival, until: now.addingTimeInterval(HouseholdTodayBounds.refusalSeconds), forRoom: true)
             return
         }
+        refused[arrival.mark] = nil
     }
 
     /// Keeps a row until the roster knows its writer, as far as there is room. Bounded apart from everything
@@ -270,14 +286,19 @@ public nonisolated struct HouseholdTodayBoard: Sendable {
         forTheRoster.append(arrival)
     }
 
-    mutating func refuse(_ arrival: Held, until: Date, forRoom: Bool = false) {
+    /// Remembers that `partner` offered a row in vain, so that it is told.
+    private mutating func remember(_ arrival: Held, offeredBy partner: Data, until: Date, forRoom: Bool = false) {
         guard refused[arrival.mark] != nil || refused.count < HouseholdTodayBounds.maxRefused else { return }
-        refused[arrival.mark] = Refusal(until: until, isForRoom: forRoom)
+        var refusal = refused[arrival.mark] ?? Refusal(until: until, isForRoom: forRoom, offeredBy: [])
+        refusal.until = until
+        refusal.isForRoom = forRoom
+        if refusal.offeredBy.count < HouseholdTodayBounds.maxPartners { refusal.offeredBy.insert(partner) }
+        refused[arrival.mark] = refusal
     }
 
     /// Drops every row whose time is over, whatever it is.
     private mutating func dropWhatIsOver(now: Date) {
-        refused = refused.filter { now < $0.value.until }
+        refused = refused.filter { $0.value.holds(at: now) }
         let left = held.filter { !$0.value.row.header.isExpired(at: now) }
         let waiting = forTheRoster.filter { !$0.row.header.isExpired(at: now) }
         guard left.count != held.count || waiting.count != forTheRoster.count else { return }
@@ -286,11 +307,8 @@ public nonisolated struct HouseholdTodayBoard: Sendable {
         forgetWhatHadNoRoom()
     }
 
-    /// There is room again for what had none: it is not listed as refused any more.
+    /// There is room again for what had none: it is welcome once more.
     private mutating func forgetWhatHadNoRoom() {
         refused = refused.filter { !$0.value.isForRoom }
     }
-
-    /// Whether this device holds the dish a state speaks of.
-    func holdsDish(of header: HouseholdTodayHeader) -> Bool { held[HouseholdTodayName(dishOf: header)] != nil }
 }

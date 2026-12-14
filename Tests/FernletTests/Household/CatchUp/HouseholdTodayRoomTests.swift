@@ -81,6 +81,115 @@ import Testing
         #expect(met.count == 24 * 23 / 2, "\(met.count) of 276 pairs met")
     }
 
+    /// Past the limits: a fourth device, and twenty-five people one of them made up and dated long before himself. The
+    /// phones that were there still look for each other, finish their swaps, pass the key on, agree and go quiet.
+    @Test func pastTheLimitsTheOthersGoOn() async throws {
+        let room = HouseholdTodayRoom(seed: 19)
+        let real = ["me", "rae", "me/ipad"]
+        try await room.found(real + ["sam"])
+        for label in real { try await room.cook(label, label) }
+        try await room.letIn(madeUp: 25, by: "sam")
+        _ = await room.swap("sam", "rae")
+        _ = await room.house.refresh(["me"])
+        await room.run(400)
+        await expectAgreement(room, real)
+        #expect(await room.items("rae").count == 3)
+        for label in real {
+            let side = await room.side(label)
+            #expect(side.replica.roster.view.currentMembers.count == 28)
+            for other in real where other != label {
+                let key = await room.key(other)
+                #expect(side.partners.contains { $0.signing == key }, "\(label) does not look for \(other)")
+            }
+        }
+        #expect(await room.swap("me", "rae").endings == [.finished(again: false), .finished(again: false)])
+        await expectQuiet(room)
+    }
+
+    /// Any day in a household of six with two who have blocked somebody: people cook, say what became of things, meet in
+    /// any order and are cut off, one is taken out, and one lets in people he made up. Then, in whatever order they meet,
+    /// every two phones that may speak end with nothing left to say, the same open dishes, and the same last open word
+    /// of each; and nobody blocked holds or is named anything that was written after the block.
+    @Test(arguments: [1, 2, 3, 4, 5, 6] as [UInt64]) func anyDayWithBlockersAndGoingsSettles(seed: UInt64) async throws {
+        let room = HouseholdTodayRoom(seed: seed)
+        var random = HouseholdUnitSeededGenerator(seed: seed &* 77)
+        let labels = ["a", "b", "c", "d", "e", "f", "a/ipad"]
+        try await room.found(labels)
+        try await room.block("c", by: "b")
+        try await room.block("e", by: "d")
+        var dishes: [(cook: String, item: HouseholdItemID)] = []
+        func meet(_ one: String, _ other: String, cut: Bool) async {
+            guard one != other else { return }
+            _ = await room.swap(one, other, cutAfter: cut ? Int.random(in: 1 ... 8, using: &random) : nil)
+        }
+        for step in 0 ..< 90 {
+            await room.advance(Double.random(in: 1 ... 400, using: &random))
+            let who = labels[Int.random(in: 0 ..< labels.count, using: &random)]
+            switch Int.random(in: 0 ..< 10, using: &random) {
+            case 0 where step < 70, 1 where step < 70:
+                dishes.append((String(who.prefix(1)), try await room.cook(who, who)))
+            case 2, 3, 4:
+                guard let dish = dishes.randomElement(using: &random), await room.items(who).contains(dish.item) else { continue }
+                let states: [HouseholdTodayDishState] = [.table, .off, .fridge, .gone]
+                try await room.say(who, states[Int.random(in: 0 ..< 4, using: &random)], dish.cook, dish.item)
+            default:
+                await meet(who, labels[Int.random(in: 0 ..< labels.count, using: &random)], cut: Bool.random(using: &random))
+            }
+            if step == 40 { try await room.takeOut("f", by: "a") }
+            if step == 50 { try await room.letIn(madeUp: 3, by: "c") }
+        }
+        let here = labels.filter { $0 != "f" }
+        // R2: bounded; two rounds in which everybody meets everybody bring all there is to everyone, one more the refusals.
+        for _ in 0 ..< 4 {
+            for one in here.shuffled(using: &random) { for other in here.shuffled(using: &random) { await meet(one, other, cut: false) } }
+        }
+        await room.forgetLogs()
+        for one in here { for other in here { await meet(one, other, cut: false) } }
+        let total = await room.total
+        #expect(total.swaps == 30 && total.rows == 0 && total.statements == 0 && total.wraps == 0, "\(total)")
+        await expectTheSameOpenWords(room, here)
+        await expectNothingFor("c", by: "b", room)
+        await expectNothingFor("e", by: "d", room)
+    }
+
+    /// Open dishes and, of those, the last open word: the same on every phone.
+    private func expectTheSameOpenWords(_ room: HouseholdTodayRoom, _ labels: [String]) async {
+        func words(_ label: String) async -> [Data: Data] {
+            let rows = await room.desk(label).board.held.values.map(\.row).filter { $0.header.passing == .anyone }
+            let dishes = rows.filter { $0.header.kind.today == .dish }
+            var out: [Data: Data] = [:]
+            for dish in dishes {
+                let said = rows.filter { $0.header.kind.today == .dishState && $0.header.item == dish.header.item && $0.header.owner == dish.header.owner }
+                out[dish.bytes] = said.max { $0.header.stamp < $1.header.stamp }?.bytes ?? Data()
+            }
+            return out
+        }
+        let first = await words(labels[0])
+        #expect(!first.isEmpty)
+        for label in labels.dropFirst() {
+            let theirs = await words(label)
+            let isSame = theirs == first
+            #expect(isSame, "\(label) differs from \(labels[0])")
+        }
+    }
+
+    /// Nothing `blocker` wrote is on the phone of somebody they blocked, and no housemate's list names any of it to them.
+    private func expectNothingFor(_ blocked: String, by blocker: String, _ room: HouseholdTodayRoom) async {
+        let writer = await room.phone(blocker).member, key = await room.key(blocked)
+        #expect(await room.desk(blocked).board.held.values.allSatisfy { $0.row.author != writer })
+        for label in await room.labels where label != blocked {
+            // The blocker's own devices send them no list at all: they do not talk to them.
+            guard await room.phone(label).member != writer else {
+                #expect(await !room.side(label).partners.contains { $0.signing == key })
+                continue
+            }
+            let side = await room.side(label)
+            let named = Set(side.board.list(for: key, roster: side.replica.roster.view, now: side.now).map(\.mark))
+            let secret = side.board.held.values.filter { $0.row.author == writer }.map(\.mark)
+            #expect(named.isDisjoint(with: secret), "\(label) names \(blocker)'s things to \(blocked)")
+        }
+    }
+
     // MARK: - One person, two devices
 
     @Test func aPhoneAndAnIPadOfOnePerson() async throws {
@@ -208,11 +317,34 @@ import Testing
         #expect(await room.items("me/ipad") == [before, after, hers])
         #expect(await !room.met.contains(["me", "sam"]))
         await expectQuiet(room)
+        // Nor is he told that there is anything: no list names what he may not have, however old what he holds is.
+        await expectNothingFor("sam", by: "me", room)
+    }
+
+    /// Two say a dish is gone, the cook and somebody who has Sam blocked: everybody hears the cook, and Sam nothing else.
+    @Test func aBlockersWordLiesBesideTheCooks() async throws {
+        let room = HouseholdTodayRoom(seed: 20)
+        try await room.found(["me", "sam", "rae", "ann"])
+        try await room.block("sam", by: "me")
+        let pie = try await room.cook("rae", "pie")
+        await room.run(120)
+        try await room.say("rae", .gone, "rae", pie)
+        _ = await room.swap("rae", "me")
+        try await room.say("me", .fridge, "rae", pie)
+        await room.run(300)
+        for (label, word) in [("me", HouseholdTodayDishState.fridge), ("rae", .fridge), ("ann", .fridge), ("sam", .gone)] {
+            #expect(await room.state(label, "rae", pie) == word, "\(label)")
+        }
+        await expectNothingFor("sam", by: "me", room)
+        await expectQuiet(room)
     }
 
     // MARK: - Clocks
 
-    @Test(arguments: [3 * 3_600.0, -600, -3 * 3_600]) func aClockALittleWrongChangesNothing(offset: TimeInterval) async throws {
+    /// Of the rows and the talk alone: no clock has to be right for them. There is no radio here. A connection bears far
+    /// less, about 30 seconds (ProximityKit's heartbeat says when it lapses, and a late one ends the connection), so two
+    /// phones further apart than that do not get as far as this.
+    @Test(arguments: [3 * 3_600.0, -600, -3 * 3_600]) func theRowsBearAClockALittleWrong(offset: TimeInterval) async throws {
         let room = HouseholdTodayRoom(seed: 14)
         await room.house.setClockOffset("b", seconds: offset)
         try await room.found(["a", "b", "c"])

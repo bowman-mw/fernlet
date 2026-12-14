@@ -21,10 +21,11 @@ extension HouseholdTodayBoard {
     public mutating func draft(_ kind: HouseholdTodayKind, item: HouseholdItemID, body: Data, rank: UInt8 = HouseholdTodayRank.plain,
                                keepUntil: Date, hasBlockedSomeone: Bool, now: Date) throws(HouseholdTodayError) -> HouseholdTodayDraft {
         let stamp = nextStamp(now: now)
-        let passing: HouseholdTodayPassing = kind == .walk ? .writerOnly : (hasBlockedSomeone ? .ownersDevices : .anyone)
+        // A day less for a dish than a row may be kept, or what became of it could not outlive it by that day.
+        let longest = kind == .dish ? HouseholdTodayBounds.maxDishKeepMilliseconds : HouseholdTodayBounds.maxKeepMilliseconds
         let header = HouseholdTodayHeader(household: household, kind: HouseholdRowKind(kind), owner: me, item: item, stamp: stamp,
-                                          keepUntil: Self.keepUntil(Self.milliseconds(keepUntil), stamp: stamp), rank: rank,
-                                          passing: passing)
+                                          keepUntil: Self.keepUntil(Self.milliseconds(keepUntil), stamp: stamp, atMost: longest),
+                                          rank: rank, passing: passing(kind, owner: me, item: item, hasBlockedSomeone: hasBlockedSomeone))
         return try draft(header, body: body)
     }
 
@@ -33,13 +34,13 @@ extension HouseholdTodayBoard {
     /// from this device.
     public mutating func draftState(_ state: HouseholdTodayDishState, owner: HouseholdMemberID, item: HouseholdItemID,
                                     hasBlockedSomeone: Bool, now: Date) throws(HouseholdTodayError) -> HouseholdTodayDraft {
-        let name = HouseholdTodayName(household: household, kind: HouseholdRowKind(.dish), owner: owner, item: item, author: owner)
-        guard let dish = held[name]?.row.header else { throw .noSuchDish }
+        guard let dish = dish(of: owner, item)?.row.header else { throw .noSuchDish }
         let stamp = nextStamp(now: now)
-        let passing = Self.stricter(dish.passing, hasBlockedSomeone ? passingWhileBlocking(owner: owner) : .anyone)
+        let passing = passing(.dishState, owner: owner, item: item, hasBlockedSomeone: hasBlockedSomeone)
         let (longer, overflow) = dish.keepUntil.addingReportingOverflow(HouseholdTodayBounds.stateOutlivesDishMilliseconds)
         let header = HouseholdTodayHeader(household: household, kind: HouseholdRowKind(.dishState), owner: owner, item: item,
-                                          stamp: stamp, keepUntil: Self.keepUntil(overflow ? .max : longer, stamp: stamp),
+                                          stamp: stamp, keepUntil: Self.keepUntil(overflow ? .max : longer, stamp: stamp,
+                                                                    atMost: HouseholdTodayBounds.maxKeepMilliseconds),
                                           value: state.rawValue, passing: passing)
         return try draft(header, body: Data())
     }
@@ -70,6 +71,30 @@ extension HouseholdTodayBoard {
     /// phone would hand it to anyone, so there it is only the device that wrote it.
     private func passingWhileBlocking(owner: HouseholdMemberID) -> HouseholdTodayPassing {
         owner == me ? .ownersDevices : .writerOnly
+    }
+
+    private func dish(of owner: HouseholdMemberID, _ item: HouseholdItemID) -> Held? {
+        held[HouseholdTodayName(household: household, kind: HouseholdRowKind(.dish), owner: owner, item: item, author: owner)]
+    }
+
+    /// Who may pass on what this person writes now: no further than its kind allows, than the dish it speaks of may go,
+    /// and than somebody they have blocked lets it.
+    private func passing(_ kind: HouseholdTodayKind, owner: HouseholdMemberID, item: HouseholdItemID,
+                         hasBlockedSomeone: Bool) -> HouseholdTodayPassing {
+        let whileBlocking: HouseholdTodayPassing = hasBlockedSomeone ? passingWhileBlocking(owner: owner) : .anyone
+        switch kind {
+        case .walk: return .writerOnly
+        case .dish: return whileBlocking
+        case .dishState: return Self.stricter(dish(of: owner, item)?.row.header.passing ?? .anyone, whileBlocking)
+        }
+    }
+
+    /// Whether a draft of this device's would let more devices pass it on than a row drafted now: somebody was blocked,
+    /// or the dish it speaks of written again, since it was drafted. It is then drafted again and never put here.
+    func isTooOpen(_ draft: HouseholdTodayDraft, hasBlockedSomeone: Bool) -> Bool {
+        guard let kind = draft.header.kind.today else { return false }
+        return draft.header.passing.rawValue < passing(kind, owner: draft.header.owner, item: draft.header.item,
+                                                       hasBlockedSomeone: hasBlockedSomeone).rawValue
     }
 
     private static func stricter(_ one: HouseholdTodayPassing, _ other: HouseholdTodayPassing) -> HouseholdTodayPassing {
@@ -104,9 +129,9 @@ extension HouseholdTodayBoard {
         return HouseholdStamp(milliseconds: stamp.milliseconds, counter: stamp.counter + 1, tieBreak: HouseholdRandom.word())
     }
 
-    /// A keep-until no device refuses: at most seven days after the stamp.
-    private static func keepUntil(_ wanted: UInt64, stamp: HouseholdStamp) -> UInt64 {
-        let (last, overflow) = stamp.milliseconds.addingReportingOverflow(HouseholdTodayBounds.maxKeepMilliseconds)
+    /// A keep-until no device refuses: at most `longest` after the stamp, and that at most seven days.
+    private static func keepUntil(_ wanted: UInt64, stamp: HouseholdStamp, atMost longest: UInt64) -> UInt64 {
+        let (last, overflow) = stamp.milliseconds.addingReportingOverflow(longest)
         return min(wanted, overflow ? .max : last)
     }
 
@@ -117,11 +142,21 @@ extension HouseholdTodayBoard {
     // MARK: - What a screen may show
 
     /// The rows of one kind a screen may show: in their time, in a form this build reads, and neither by nor
-    /// of somebody this person blocked. Those are kept and passed on all the same.
+    /// of somebody this person blocked. Those are kept and passed on all the same. Of what became of a dish, one row
+    /// a dish: the newest word of anybody's.
     public func shown(_ kind: HouseholdTodayKind, blocked: Set<HouseholdMemberID>, now: Date) -> [HouseholdTodayRow] {
-        held.values.map(\.row).filter { row in
+        let rows = held.values.map(\.row).filter { row in
             row.header.kind.today == kind && row.header.isReadable && !row.header.isExpired(at: now)
                 && !row.header.stamp.isHeld(at: now) && !blocked.contains(row.author) && !blocked.contains(row.header.owner)
-        }.sorted { ($0.header.owner, $0.header.item) < ($1.header.owner, $1.header.item) }
+        }
+        let one = kind == .dishState ? Dictionary(grouping: rows) { HouseholdTodayName(dishOf: $0.header) }.values.compactMap(Self.newest) : rows
+        return one.sorted { ($0.header.owner, $0.header.item) < ($1.header.owner, $1.header.item) }
+    }
+
+    /// The newest of some rows, by their stamps, and of two with one stamp the one with the larger bytes.
+    private static func newest(_ rows: [HouseholdTodayRow]) -> HouseholdTodayRow? {
+        rows.max {
+            $0.header.stamp == $1.header.stamp ? $0.bytes.lexicographicallyPrecedes($1.bytes) : $0.header.stamp < $1.header.stamp
+        }
     }
 }

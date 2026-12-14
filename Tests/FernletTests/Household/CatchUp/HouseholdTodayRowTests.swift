@@ -31,7 +31,8 @@ import Testing
         }
     }
 
-    private enum Frozen {
+    /// The rows as bytes; their marks are frozen in HouseholdTodayBoardTests.
+    enum Frozen {
         static let dishUnsigned = """
             010001000103101112131415161718191a1b1c1d1e1f0464697368a0a1a2a3a4a5a6a7a8a9aaabacadaeaf79b5562e8f\
             e654f94078b112e8a98ba7901f853ae695bed7e0e3910bad049664a0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4\
