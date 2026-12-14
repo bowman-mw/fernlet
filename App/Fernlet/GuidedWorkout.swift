@@ -149,6 +149,7 @@ struct GuidedWorkoutSheet: View {
             showEndConfirm: $showEndConfirm,
             showReplaceConfirm: $showReplaceConfirm,
             replaceConfirmMessage: replaceConfirmMessage,
+            onCloseForNow: closeForNow,
             onEndWithoutLogging: {
                 store.abandonGuidedRun()
                 dismiss()
@@ -173,8 +174,7 @@ struct GuidedWorkoutSheet: View {
         // the background: reconcile the shared run so this sheet re-renders in step. `.onChange` doesn't
         // fire on first presentation, so `.onAppear` covers the initial sync.
         .onAppear {
-            store.reconcileGuidedRunFromAppGroup()
-            refreshLastWeights()
+            appeared()
         }
         .onChange(of: scenePhase) { _, newPhase in
             guard newPhase == .active else { return }
@@ -325,6 +325,21 @@ struct GuidedWorkoutSheet: View {
         // Voice Control: the button draws only an X, which people name "Close".
         .accessibilityInputLabels([Text("End session"), Text("Close")])
         .accessibilityIdentifier("workout.guided.end")
+    }
+
+    /// First presentation: syncs the run, notes that it is on screen again, and reads last time's weights.
+    private func appeared() {
+        store.reconcileGuidedRunFromAppGroup()
+        if run != nil { store.guidedRunnerOpened() }
+        refreshLastWeights()
+    }
+
+    /// "Close for now": the run goes on and its Resume card brings it back. A presenter this sheet is
+    /// nested in closes too, as for "Go back to it".
+    private func closeForNow() {
+        store.closeGuidedRunForNow()
+        dismiss()
+        onExitToResumeCard?()
     }
 
     /// The close button's action, shared with VoiceOver's escape: mid-run it asks before ending,
@@ -1032,6 +1047,7 @@ private struct GuidedRunnerAlerts: ViewModifier {
     @Binding var showEndConfirm: Bool
     @Binding var showReplaceConfirm: Bool
     let replaceConfirmMessage: String
+    let onCloseForNow: () -> Void
     let onEndWithoutLogging: () -> Void
     let onGoBackToActiveRun: () -> Void
     let onReplaceActiveRun: () -> Void
@@ -1040,9 +1056,10 @@ private struct GuidedRunnerAlerts: ViewModifier {
         content
             .fernletPrompt("End this session?", isPresented: $showEndConfirm, tone: .ask) {
                 FernletPromptButton("Keep going", role: .cancel)
+                FernletPromptButton("Close for now", action: onCloseForNow)
                 FernletPromptButton("End without logging", role: .destructive, action: onEndWithoutLogging)
             } message: {
-                Text("You can always come back and start again — no pressure.")
+                Text("Close for now keeps your sets. Resume workout on Move brings them back.")
             }
             // Starting here would throw away a live run for a different session. Name what's at
             // stake, and let "Go back to it" close the sheet onto the Move-root Resume card that
