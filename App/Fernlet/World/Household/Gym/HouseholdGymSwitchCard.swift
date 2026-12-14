@@ -62,7 +62,7 @@ struct HouseholdGymNoticeCard: View {
                     .accessibilityIdentifier("household.gym.notice.new")
             }
         case .empty:
-            card(YourSpacesSprites.dumbbell, HouseholdGymCopy.emptyTitle, HouseholdGymCopy.emptyLine, id: "empty")
+            card(MealTypeSprite.dumbbell, HouseholdGymCopy.emptyTitle, HouseholdGymCopy.emptyLine, id: "empty")
         }
     }
 

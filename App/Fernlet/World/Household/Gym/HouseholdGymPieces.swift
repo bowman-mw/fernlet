@@ -119,7 +119,7 @@ struct HouseholdGymPlanCard: View {
     var body: some View {
         if household.gym.isOn, let question = household.gym.question {
             let lines = HouseholdGymWording.question(question.gone, isStillThere: question.isStillThere)
-            HouseholdNoticeCard(sprite: YourSpacesSprites.dumbbell, title: Text(verbatim: lines.title), detail: lines.detail.map { Text(verbatim: $0) }, buttons: {
+            HouseholdNoticeCard(sprite: MealTypeSprite.dumbbell, title: Text(verbatim: lines.title), detail: lines.detail.map { Text(verbatim: $0) }, buttons: {
                 HouseholdNoticeButtons(stacks: true) {
                     HouseholdSmallButton(title: Text(HouseholdGymCopy.updatePlan), kind: .primary) { household.gymActions.updatePlan() }
                         .accessibilityIdentifier("household.gym.plan.update")
