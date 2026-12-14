@@ -185,6 +185,9 @@ struct HouseholdStoreGroceriesTests {
         let line = RecipeIngredient(foodItemId: UUID(), quantity: 1, unit: RecipeUnit.serving.rawValue, householdRecipeName: "Somebody's pesto")
         app.addSavedRecipe(RecipeDefinition(name: "Friday pasta", servings: 4, ingredients: [line], source: "manual", createdAt: Date(), updatedAt: Date()))
         let pasta = try #require(app.savedRecipes.first { $0.name == "Friday pasta" }), recipe = chili(in: app), actions = app.household.groceryActions
+        // A new one starts in the household where most meals are shared: this one is hers.
+        app.householdRecipes?.stopSharing(pasta.id)
+        await kitchen.settle()
         for id in [pasta.id, recipe.id] { app.planRecipe(id, date: app.todayKey) }
         let week = app.householdGroceryWeek()
         #expect(week.dinners.map(\.recipe) == [recipe.id] && week.missing == 1)

@@ -118,7 +118,8 @@ enum HouseholdGroceryWording {
         let line = String(text.trimmingCharacters(in: .whitespacesAndNewlines).prefix(maxNameCharacters))
         guard !line.isEmpty else { return nil }
         let all = line.split(separator: " ", omittingEmptySubsequences: true).map(String.init)
-        guard let (count, used) = number(leading: all) else { return (line, .none) }
+        // A number and nothing else ("1 1/2") is what was typed, and no amount of anything.
+        guard AmountNumber.parse(line) == nil, let (count, used) = number(leading: all) else { return (line, .none) }
         let words = Array(all.dropFirst(used))
         if words.count >= 2, packs.contains(words[0].lowercased()) {
             return (name(after: 1, of: words), .text(all.prefix(used + 1).joined(separator: " ")))

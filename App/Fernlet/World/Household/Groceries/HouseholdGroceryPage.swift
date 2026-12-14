@@ -98,6 +98,9 @@ struct HouseholdGroceryPage: View, Equatable {
                 .padding(.horizontal, 18)
                 .padding(.vertical, 10)
                 .background(WorldPalette.page)
+                // A container of its own: the page's identifier would go on the field and the share button instead of theirs.
+                .accessibilityElement(children: .contain)
+                .accessibilityIdentifier("groceries.bottom")
             }
         }
         .fernletPageBackground()
