@@ -15,8 +15,7 @@ import Foundation
 
 /// DEBUG-only: requests one canned Live Activity named by `FERNLET_UI_TEST_LIVE_ACTIVITY`.
 ///
-/// Scenes: `workout-set`, `workout-rest`, `workout-rest-over` (a ten-second rest, stale at its end as a
-/// real one is; iOS redraws it two minutes after it was posted), `workout-cardio`, `workout-hold`, `workout-warmup`,
+/// Scenes: `workout-set`, `workout-rest`, `workout-cardio`, `workout-hold`, `workout-warmup`,
 /// `workout-step`, `workout-paused`, `cook-step`, `cook-notimer`, `cook-last`, `cook-paused`, and `both`
 /// (a rest and a timed step at once, for the minimal island). A paused scene's snapshot goes stale and is
 /// re-posted, which is how an orphaned run looks. Every activity of both kinds is ended first,
@@ -44,8 +43,6 @@ enum LiveActivityDemoHarness {
 
     /// Seconds to let the launch reconcile settle before requesting.
     private static let settleSeconds = 5
-    /// The `workout-rest-over` scene's rest.
-    private static let shortRestSeconds: TimeInterval = 10
 
     /// End every activity of both kinds, then request the scene's.
     private static func requestScene(_ scene: String) {
@@ -57,7 +54,7 @@ enum LiveActivityDemoHarness {
         }
         let now = Date()
         let paused = scene.hasSuffix("-paused")
-        let stale = paused ? now.addingTimeInterval(3) : (scene == "workout-rest-over" ? now.addingTimeInterval(shortRestSeconds) : nil)
+        let stale = paused ? now.addingTimeInterval(3) : nil
         if paused {
             // The system marks an activity stale no sooner than two minutes after it is posted, and refuses
             // a request that is stale already; re-posting the same content once it is stale shows the paused card.
@@ -110,11 +107,11 @@ enum LiveActivityDemoHarness {
         var state = State(exerciseName: "Goblet squat", setNumber: 2, totalSets: 3, reps: "10", phase: .working,
                           restStartedAt: nil, restEndsAt: nil, exerciseIndex: 2, totalExercises: 6, load: load)
         switch scene {
-        case "workout-rest", "workout-rest-over":
+        case "workout-rest":
             state.phase = .resting
             state.setNumber = 3
             state.restStartedAt = now
-            state.restEndsAt = now.addingTimeInterval(scene == "workout-rest" ? 90 : shortRestSeconds)
+            state.restEndsAt = now.addingTimeInterval(90)
         case "workout-warmup":
             state.setNumber = 1
             state.warmUpSet = 1
