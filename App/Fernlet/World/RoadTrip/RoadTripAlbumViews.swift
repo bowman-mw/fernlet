@@ -65,12 +65,15 @@ struct RoadTripAlbumHost: ViewModifier {
     @Binding var sets: [RoadTripAlbumSet]
     /// The set opened full screen, if any.
     @Binding var openSet: RoadTripAlbumSet?
+    /// Which iPhone Duo screen this is: open, the set stands beside the grid instead of over it.
+    @Environment(\.duoLayout) private var duo
 
     func body(content: Content) -> some View {
         content
             .onAppear(perform: read)
             .onChange(of: refreshKey) { _, _ in read() }
-            .fullScreenCover(item: $openSet) { opened in
+            .fullScreenCover(item: Binding(get: { duo.foldX == nil ? openSet : nil },
+                                           set: { if duo.foldX == nil { openSet = $0 } })) { opened in
                 RoadTripPhotoViewer(store: store, photoIDs: opened.photoIDs, origin: .album(title: opened.title)) {
                     openSet = nil
                 }

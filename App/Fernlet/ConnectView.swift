@@ -135,6 +135,12 @@ struct FriendsView: View {
     /// replays the overlay in silence (report B20, ``SessionConnectCue``).
     @State private var connectCue = SessionConnectCue()
     @State private var selectedAlbumPostID: UUID?
+    /// The photo the feed shows now, kept on an iPhone Duo only (``noteShown(post:photo:)``).
+    @State private var shownFeedPhotoID: UUID?
+    /// Which iPhone Duo screen this is; the iPhone layout everywhere else.
+    @Environment(\.duoLayout) private var duo
+    /// The Album's own plate, which names the photo open beside the grid.
+    @Environment(\.fernletPlateNavigation) private var plateNavigation
     /// The photo a print on Home's photo wall asked for, until the album is on screen to open it.
     @State private var wallPhotoRequest: UUID?
     /// The photo the open feed started at, when Home's photo wall opened it (`ref-wall-photo`): the feed
@@ -209,17 +215,31 @@ struct FriendsView: View {
         .onChange(of: connectedPeerName()) { _, name in
             adoptDisclosedPeerName(name)
         }
-        .fullScreenCover(isPresented: $selectedAlbumPostID.isPresent(), onDismiss: { feedOpenedFromWall = nil }) {
-            FriendPhotoFeedView(
-                    posts: shownPhotoWallPosts,
-                    initialPostID: selectedAlbumPostID,
-                    initialPhotoID: feedOpenedFromWall,
-                    photos: features.photos,
-                    store: store,
-                    onBack: feedOpenedFromWall == nil ? nil : { selectedAlbumPostID = nil },
-                    onDismiss: { if feedOpenedFromWall == nil { selectedAlbumPostID = nil } else { closeWallFeedToHome() } }
-                )
+        .fullScreenCover(isPresented: .duoCover(duo, isOpen: selectedAlbumPostID != nil) { selectedAlbumPostID = nil },
+                         onDismiss: { if duo.foldX == nil { feedOpenedFromWall = nil } }) {
+            hangoutFeed(openAt: selectedAlbumPostID)
         }
+    }
+
+    /// The hangouts' photos, opened at one: the full-screen feed, or on the open iPhone Duo the page beside the grid.
+    private func hangoutFeed(openAt postID: UUID?) -> some View {
+        FriendPhotoFeedView(
+            posts: shownPhotoWallPosts,
+            initialPostID: postID,
+            initialPhotoID: shownFeedPhotoID ?? feedOpenedFromWall,
+            photos: features.photos,
+            store: store,
+            onBack: feedOpenedFromWall == nil ? nil : { selectedAlbumPostID = nil },
+            onShow: duo.isPhone ? nil : { noteShown(post: $0, photo: $1) },
+            onDismiss: { if feedOpenedFromWall == nil { selectedAlbumPostID = nil } else { closeWallFeedToHome() } }
+        )
+    }
+
+    /// Where the feed is, so an iPhone Duo folding or unfolding opens it again at the same photo.
+    private func noteShown(post: UUID, photo: UUID?) {
+        guard selectedAlbumPostID != nil else { return }
+        if selectedAlbumPostID != post { selectedAlbumPostID = post }
+        shownFeedPhotoID = photo
     }
 
     /// Whether ANY presenter this surface must not present over is up right now — the one predicate
@@ -235,8 +255,7 @@ struct FriendsView: View {
     /// Switch Control out of the Album until the next peer loss or session end. The celebration's own
     /// flag is deliberately absent: it is what the heal arm is deciding whether to raise.
     private var aPresentationIsUp: Bool {
-        keepFriendsPromptIsUp || selectedAlbumPostID != nil || openSoloSetID != nil || openRoadTripSet != nil
-            || nearbyTapCue.isQuestionSheetUp
+        keepFriendsPromptIsUp || isPhotoCoverUp || nearbyTapCue.isQuestionSheetUp
     }
 
     /// Whether Friends nearby is the page on top of the panel, with nothing of the app's over it: where phones
@@ -247,7 +266,12 @@ struct FriendsView: View {
 
     /// Whether one of this view's own full-screen covers is up (reported to the root's prompt).
     private var albumCoverPresented: Bool {
-        selectedAlbumPostID != nil || openSoloSetID != nil || openRoadTripSet != nil || showConnectionAnimation
+        isPhotoCoverUp || showConnectionAnimation
+    }
+
+    /// Whether an opened photo covers the Album. On the open iPhone Duo it stands beside the grid and covers nothing.
+    private var isPhotoCoverUp: Bool {
+        duo.foldX == nil && (selectedAlbumPostID != nil || openSoloSetID != nil || openRoadTripSet != nil)
     }
 
     /// The **layout** half of the session transition: what surface the Social tab draws.
@@ -447,24 +471,11 @@ struct FriendsView: View {
 
     private var photoAlbumView: some View {
         NavigationStack(path: $path) {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 14) {
-                    albumHeader
-                        .padding(.horizontal, 16)
-                    if features.photos.meshPhotos.isEmpty && soloAlbum.isEmpty && roadTripSets.isEmpty {
-                        // Game feel item 14: the grid it will fill, and a hint pointing at the blue button.
-                        AlbumEmptyGrid()
-                    } else {
-                        albumBubbleRow
-                        // Edge to edge, three across, 2-pt gaps (b2-friends-root draft 3), the
-                        // "Just you" sets among the hangouts (b4-mem-solo-revealed), under month signs.
-                        photoGrid
-                    }
-                }
-                .padding(.top, 10)
-                .fernletTabBarBottomClearance()
+            DuoListAndPage {
+                albumList
+            } page: {
+                openPhotoPage
             }
-            .fernletTabBarCompaction($isTabBarCompact, resetToken: $scrollToTopToken)
             .fernletPageBackground()
             .navigationTitle("")
             .navigationDestination(for: FriendsRoute.self) { friendsDestination($0) }
@@ -516,7 +527,11 @@ struct FriendsView: View {
         // A print on Home's photo wall opens its photo once the album is on screen (`ref-wall-photo`); the bubble
         // row starts on All again each time the Album closes (a photo opening over it is not a close).
         .onChange(of: albumIsVisible) { _, visible in
-            if !visible && !albumCoverPresented { albumFilter = .all }
+            if !visible && !albumCoverPresented {
+                albumFilter = .all
+                // A photo left open beside the grid is not waiting the next time the Album opens.
+                if !duo.isPhone { closeOpenPhotos() }
+            }
             openRequestedWallPhoto()
         }
     }
@@ -701,6 +716,68 @@ struct FriendsView: View {
         }
     }
 
+    /// The album's own scroll: its notices and search, the bubble row, then the grid.
+    private var albumList: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 14) {
+                albumHeader
+                    .padding(.horizontal, 16)
+                if features.photos.meshPhotos.isEmpty && soloAlbum.isEmpty && roadTripSets.isEmpty {
+                    // Game feel item 14: the grid it will fill, and a hint pointing at the blue button.
+                    AlbumEmptyGrid()
+                } else {
+                    albumBubbleRow
+                    // Edge to edge, three across, 2-pt gaps (b2-friends-root draft 3), the
+                    // "Just you" sets among the hangouts (b4-mem-solo-revealed), under month signs.
+                    photoGrid
+                }
+            }
+            .padding(.top, 10)
+            .fernletTabBarBottomClearance()
+        }
+        .fernletTabBarCompaction($isTabBarCompact, resetToken: $scrollToTopToken)
+    }
+
+    // MARK: - The open iPhone Duo's right half
+
+    /// The photos beside the grid: what was tapped, or the newest until something is.
+    @ViewBuilder private var openPhotoPage: some View {
+        switch openEntry {
+        case .post(let post):
+            hangoutFeed(openAt: post.id)
+        case .solo(let photoSet):
+            SoloPhotoFeedView(album: soloAlbum, initialSetID: photoSet.id) { openSoloSetID = nil }
+        case .roadTrip(let photoSet):
+            RoadTripPhotoViewer(store: store, photoIDs: photoSet.photoIDs, origin: .album(title: photoSet.title)) {
+                openRoadTripSet = nil
+            }
+            .id(photoSet.id)
+        case nil:
+            Color.clear.onAppear { plateNavigation?.detailTitle = nil }
+        }
+    }
+
+    /// The tile whose photos stand beside the grid.
+    private var openEntry: FriendsAlbumEntry<FriendPhotoWallPost>? {
+        let entries = albumEntries
+        return entries.first { entry in
+            switch entry {
+            case .post(let post): post.id == selectedAlbumPostID
+            case .solo(let photoSet): photoSet.id == openSoloSetID
+            case .roadTrip(let photoSet): photoSet.id == openRoadTripSet?.id
+            }
+        } ?? entries.first
+    }
+
+    /// Closes whatever photos are open, before another tile's are.
+    private func closeOpenPhotos() {
+        selectedAlbumPostID = nil
+        openSoloSetID = nil
+        openRoadTripSet = nil
+        shownFeedPhotoID = nil
+        feedOpenedFromWall = nil
+    }
+
     // MARK: - Photo grid
 
     /// Three across with 2-pt gaps, square tiles edge to edge, no frames (b2-friends-root draft 3).
@@ -716,6 +793,7 @@ struct FriendsView: View {
     /// in the Album"), newest first. A filter or search that keeps nothing says so in one line.
     @ViewBuilder private var photoGrid: some View {
         let months = albumMonths
+        let openID = duo.foldX == nil ? nil : openEntry?.id
         if months.isEmpty {
             FriendsEmptyNote(text: noMatchLine)
                 .padding(.horizontal, 16)
@@ -724,7 +802,7 @@ struct FriendsView: View {
                 ForEach(months) { month in
                     Section {
                         if month.leadsWithHeldTile { SoloWaitingTile(count: soloAlbum.heldCount) }
-                        ForEach(month.entries) { albumTile($0) }
+                        ForEach(month.entries) { albumTile($0, openID: openID) }
                     } header: {
                         AlbumMonthSign(title: AlbumFriendFilter.monthTitle(month.start, now: .now, calendar: .current))
                     }
@@ -733,13 +811,19 @@ struct FriendsView: View {
         }
     }
 
-    /// One tile of the grid: a hangout's post, a "Just you" set or a road trip's set.
-    @ViewBuilder private func albumTile(_ entry: FriendsAlbumEntry<FriendPhotoWallPost>) -> some View {
+    /// One tile of the grid, marked when its photos stand beside it.
+    private func albumTile(_ entry: FriendsAlbumEntry<FriendPhotoWallPost>, openID: String?) -> some View {
+        albumTileButton(entry).duoOpenMark(entry.id == openID)
+    }
+
+    /// A hangout's post, a "Just you" set or a road trip's set.
+    @ViewBuilder private func albumTileButton(_ entry: FriendsAlbumEntry<FriendPhotoWallPost>) -> some View {
         switch entry {
         case .post(let post):
             postTile(post)
         case .solo(let photoSet):
             Button {
+                if !duo.isPhone { closeOpenPhotos() }
                 openSoloSetID = photoSet.id
             } label: {
                 SoloSetTile(photoSet: photoSet, thumbnail: { soloAlbum.thumbnailData(for: $0) })
@@ -757,6 +841,7 @@ struct FriendsView: View {
     /// names; it opens the trip's photos in the trip photo viewer.
     private func roadTripTile(_ photoSet: RoadTripAlbumSet) -> some View {
         Button {
+            if !duo.isPhone { closeOpenPhotos() }
             openRoadTripSet = photoSet
         } label: {
             RoadTripSetTile(photoSet: photoSet, thumbnail: { store.roadTripPhotoThumbnail($0) })
@@ -835,6 +920,7 @@ struct FriendsView: View {
     /// nor activate the old cells, so the album was unopenable without sight.
     private func postTile(_ post: FriendPhotoWallPost) -> some View {
         Button {
+            if !duo.isPhone { closeOpenPhotos() }
             selectedAlbumPostID = post.id
         } label: {
             albumPhotoCell(post)
@@ -966,10 +1052,14 @@ private struct FriendPhotoFeedView: View {
     /// "‹ Album" on the plate, back to the album's grid: set when Home's photo wall opened the feed, whose
     /// ✕ (``onDismiss``) then goes back to Home.
     var onBack: (() -> Void)? = nil
+    /// Hears which post and photo are on screen; nil on an ordinary iPhone, which never needs to open the feed again.
+    var onShow: ((UUID, UUID?) -> Void)? = nil
     let onDismiss: () -> Void
 
     /// The photo sender the report flow is open for, if any.
     @State private var reportSubject: PeerReportSubject?
+    /// Whether this stands beside the Album's grid (the open iPhone Duo).
+    @Environment(\.duoIsDetailPane) private var isBesideList
     /// The post at the top of the feed now: the plate names its hangout.
     @State private var visiblePostID: UUID?
 
@@ -983,8 +1073,9 @@ private struct FriendPhotoFeedView: View {
                             FriendPhotoCarouselPostView(
                                 post: post,
                                 photos: photos,
-                                width: geometry.size.width,
+                                photoHeight: DuoLayout.photoHeight(in: geometry.size, besideList: isBesideList),
                                 startPhotoID: post.id == initialPostID ? initialPhotoID : nil,
+                                onShowPhoto: { if post.id == visiblePostID { onShow?(post.id, $0) } },
                                 reportSubject: { PeerReportSubject.photo($0, senderKey: store.reportableSenderKey(of: $0)) },
                                 requestReport: { reportSubject = $0 }
                             )
@@ -996,6 +1087,9 @@ private struct FriendPhotoFeedView: View {
                 .scrollIndicators(.hidden)
                 .scrollPosition(id: $visiblePostID, anchor: .top)
                 .onAppear { visiblePostID = initialPostID ?? posts.first?.id }
+                // Another tile tapped while the grid stands beside this (the open iPhone Duo).
+                .onChange(of: initialPostID) { _, post in if let post, post != visiblePostID { visiblePostID = post } }
+                .onChange(of: visiblePostID) { old, post in if let post, old != nil { onShow?(post, nil) } }
             }
         }
         .peerReportFlow($reportSubject) { subject, reason in store.reportWallPhoto(subject, reason: reason) }
@@ -1035,7 +1129,10 @@ private struct FriendPhotoCarouselPostView: View {
     let post: FriendPhotoWallPost
     /// The session photos whose wall holds this post (the composition's `photos`).
     let photos: MeshSessionPhotos
-    let width: CGFloat
+    /// The carousel's height.
+    let photoHeight: CGFloat
+    /// Hears the photo this post shows, each time it changes.
+    var onShowPhoto: (UUID) -> Void = { _ in }
     /// A photo's sender as a report subject; nil for this device's own photo (no flag).
     let reportSubject: (FriendPhotoPayload) -> PeerReportSubject?
     /// Opens the feed's report flow for a subject.
@@ -1051,13 +1148,15 @@ private struct FriendPhotoCarouselPostView: View {
     /// One post's carousel, opened at `startPhotoID` when the post holds it (a print on Home's photo
     /// wall, `ref-wall-photo`), else at its first photo.
     init(
-        post: FriendPhotoWallPost, photos: MeshSessionPhotos, width: CGFloat, startPhotoID: UUID? = nil,
+        post: FriendPhotoWallPost, photos: MeshSessionPhotos, photoHeight: CGFloat, startPhotoID: UUID? = nil,
+        onShowPhoto: @escaping (UUID) -> Void = { _ in },
         reportSubject: @escaping (FriendPhotoPayload) -> PeerReportSubject?,
         requestReport: @escaping (PeerReportSubject) -> Void
     ) {
         self.post = post
         self.photos = photos
-        self.width = width
+        self.photoHeight = photoHeight
+        self.onShowPhoto = onShowPhoto
         self.reportSubject = reportSubject
         self.requestReport = requestReport
         let start = post.photos.first { $0.id == startPhotoID }
@@ -1066,7 +1165,7 @@ private struct FriendPhotoCarouselPostView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            AlbumPostPager(ids: post.photos.map(\.id), selection: $selectedPhotoID, height: width * 1.25) { id in
+            AlbumPostPager(ids: post.photos.map(\.id), selection: $selectedPhotoID, height: photoHeight) { id in
                 if let photo = post.photos.first(where: { $0.id == id }) {
                     carouselPhoto(photo)
                 }
@@ -1076,6 +1175,7 @@ private struct FriendPhotoCarouselPostView: View {
                 .padding(.horizontal, 16)
                 .padding(.vertical, 14)
         }
+        .onChange(of: selectedPhotoID) { _, photo in onShowPhoto(photo) }
         .onChange(of: post.photos) { _, newPhotos in
             // A deleted photo can leave selectedPhotoID pointing at a now-missing page (the post id
             // is stable for aggregated sessions, so this view is reused without re-init). Re-anchor
@@ -1150,7 +1250,7 @@ private struct FriendPhotoCarouselPostView: View {
                 )
             }
             .frame(maxWidth: .infinity)
-            .frame(height: width * 1.25)
+            .frame(height: photoHeight)
     }
 
     /// Save, Favorite (a session's post only), Delete and Report (another person's photo only).
