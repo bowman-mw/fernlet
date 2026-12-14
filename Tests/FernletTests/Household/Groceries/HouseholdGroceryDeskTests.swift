@@ -187,7 +187,7 @@ import Testing
             let milk = try larder.line("mike", "Milk"), saffron = try larder.line("mike", "Saffron")
             await larder.on("mike") { $0.setTicked(milk, true) }
             #expect(larder.list("mike") == ["Saffron", "x Milk"])
-            await larder.on("mike") { isMoved ? $0.move(saffron) : $0.remove(saffron) }
+            await larder.on("mike") { if isMoved { $0.move(saffron) } else { $0.remove(saffron) } }
             #expect(larder.list("mike").isEmpty && larder.list("mike", .mine) == (isMoved ? ["Saffron"] : []))
             // With the page closed nothing is kept of it.
             #expect(larder.desk("mike").carried.isEmpty)

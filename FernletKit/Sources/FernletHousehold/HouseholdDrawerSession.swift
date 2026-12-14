@@ -177,7 +177,7 @@ public actor HouseholdDrawerSession {
         persist()
     }
 
-    /// Runs one more kind of edit (the basket of Just you), and writes it down here.
+    /// Runs one more kind of edit (those of Just you), and writes it down here. What throws must have changed nothing.
     func edit<T: Sendable>(_ body: (inout HouseholdDrawer) throws(HouseholdDrawerError) -> T) throws -> T {
         guard mayRun() else { throw HouseholdDrawerError.notNow }
         let result = try body(&drawer)

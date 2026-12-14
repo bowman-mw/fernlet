@@ -179,11 +179,12 @@ public nonisolated struct HouseholdGroceryNew: Hashable, Sendable {
         public let recipeBookID: UUID
         /// Its item in the household, or ``HouseholdItemID/init(uuid:)`` of its own id for one that is not in it.
         public let recipeItem: HouseholdItemID
-        /// Its name.
+        /// Its name, for Just you and for this device's notes: a row of Everyone's says the household's own name for it.
         public let name: String
         /// How many servings it is added for; `nil` for a recipe that goes on as a page wrote it.
         public let cookFor: Int?
-        /// Whether the recipe is in the household now. When it is not, nothing on Everyone's says which dinner it was.
+        /// Whether the recipe is in the household now, as the app knows it. When it is not, or the household's row says it isn't,
+        /// nothing on Everyone's says which dinner it was.
         public let isShared: Bool
 
         /// Makes a dinner.
@@ -244,7 +245,8 @@ public nonisolated enum HouseholdGroceryChange: Equatable, Sendable {
     case tickedMeanwhile
     /// Somebody took it off meanwhile: ask the same.
     case goneMeanwhile
-    /// It can't be written on this device: paused, a newer Fernlet wrote it, or a list that is full. Nothing changed.
+    /// It can't be written on this device: paused, a newer Fernlet wrote it, or Just you takes nothing more here (full, or it
+    /// could not be read). Nothing changed, and whoever asked keeps what the person typed.
     case refused
 }
 

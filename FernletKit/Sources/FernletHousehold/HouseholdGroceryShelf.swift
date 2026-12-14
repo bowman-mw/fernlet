@@ -32,6 +32,11 @@ public nonisolated struct HouseholdGroceryShelf: Equatable, Sendable {
     /// How many rows of each list a newer Fernlet wrote: kept, never shown here, and never cleared.
     public internal(set) var newerRows: [HouseholdGroceryList: Int] = [:]
 
+    /// How many more rows Just you takes on this device. None without the person's drawer (it could not be read), or with a full one.
+    public internal(set) var justYouRoom = 0
+    /// The lines of Just you while groceries are off here: still in the drawer, shown nowhere, and lost when the person leaves.
+    public internal(set) var mineWhileOff: [HouseholdGroceryLine] = []
+
     /// No household.
     public init() {}
 
@@ -41,6 +46,7 @@ public nonisolated struct HouseholdGroceryShelf: Equatable, Sendable {
         isRead = true
         isIn = true
         isOn = true
+        justYouRoom = HouseholdDrawer.maxRows
         self.mayWrite = mayWrite
         self.basics = basics
         self.dinners = dinners

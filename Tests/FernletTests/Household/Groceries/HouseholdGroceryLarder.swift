@@ -33,6 +33,7 @@ final class SimLarder {
         desks[label]?.stop()
         let desk = HouseholdGroceryDesk(session: session, household: await session.replica.household, filing: filing, drawer: drawers[label]?.session,
                                         now: { [weak self] in self?.now ?? .distantPast })
+        desk.hiddenName = Self.hiddenName
         desks[label] = desk
         await desk.settled()
     }
@@ -60,8 +61,17 @@ final class SimLarder {
         }
     }
 
-    /// Puts recipes in the household, as their author's device does; only that there is a row matters here.
-    func share(_ label: String, _ item: HouseholdItemID) async throws { try await house.put(label, .recipe, item, "{}") }
+    /// What the app says for a name it doesn't show.
+    static let hiddenName = "Hidden name"
+
+    /// Puts a recipe in the household, or writes it anew, as its author's device does: a real row with its name in it.
+    func share(_ label: String, _ item: HouseholdItemID, _ name: String? = nil) async throws {
+        let name = name ?? (item == LarderFixtures.soup ? "Lentil soup" : "Turkey chili")
+        let onions = KitchenFixtures.food("Onions")
+        var body = HouseholdRecipeBody()
+        try body.take(HouseholdRecipeContent(recipe: KitchenFixtures.recipe(name, [onions]), foods: [onions]), at: now)
+        try await house.put(label, .recipe, item, String(decoding: try body.encoded(), as: UTF8.self))
+    }
 
     /// What a device shows: "Onions 3 (Turkey chili, Lentil soup)", a tick for what is in the basket.
     func list(_ label: String, _ list: HouseholdGroceryList = .everyones) -> [String] {

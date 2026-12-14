@@ -29,7 +29,13 @@ public final class HouseholdGroceryDesk {
     /// Called after joint rows were written: the refresher sends them with the person's other edits.
     public var onCarriedOut: (@MainActor () -> Void)?
     /// What else a basic is called here: one Fernlet suggested is kept by its English name, and known by this device's too.
-    public var alsoCalled: @MainActor (HouseholdGroceryBasic) -> [String] = { _ in [] }
+    public var alsoCalled: @MainActor (HouseholdGroceryBasic) -> [String] = { _ in [] } { didSet { basicsRead = nil } }
+    /// The recipes of this person that an act made here takes out of the household, gone up or not. Their rows may still be live:
+    /// nothing written from here names them.
+    public var stoppedRecipes: @MainActor () -> Set<HouseholdItemID> = { [] }
+    /// What stands in for a dinner's name somebody else wrote that holds a word Fernlet doesn't show, as the app says it. Set
+    /// before the first reading.
+    public var hiddenName = ""
 
     let session: HouseholdSession
     let drawer: HouseholdDrawerSession?
@@ -41,8 +47,12 @@ public final class HouseholdGroceryDesk {
     private(set) var rows = HouseholdGroceryRows()
     /// Every row seen since the page was opened, as it was last seen live: what "Put it back" writes again.
     private(set) var seen: [HouseholdGroceryList: [HouseholdItemID: HouseholdGroceryRow]] = [:]
-    /// The last place given out here, so that two dinners added in one minute stay apart.
-    var lastPlace: (minute: Int64, position: Int) = (0, -1)
+    /// The last place given out here on each list, so that two dinners added in one minute stay apart.
+    var lastPlace: [HouseholdGroceryList: (minute: Int64, position: Int)] = [:]
+    /// The basics as names are compared with them, and the basics they were read from.
+    private var basicsRead: (basics: [HouseholdGroceryBasic], read: HouseholdGroceryBasicsRead)?
+    /// Rows of Just you that were promised to acts and are not in ``shelf`` yet, and how many of those acts were done.
+    private var promised = 0, kept = 0
     private var carriedRows: [HouseholdGroceryList: [HouseholdItemID: HouseholdGroceryRow]] = [:]
     private var pageIsOpen = false
     private var acts: [@MainActor (HouseholdGroceryDesk) async -> Void] = []
@@ -131,11 +141,27 @@ public final class HouseholdGroceryDesk {
 
     // MARK: - At work
 
-    /// Does something to the lists when its turn comes: one thing at a time, in the order the person did them.
-    func act(_ act: @escaping @MainActor (HouseholdGroceryDesk) async -> Void) {
+    /// Does something to the lists when its turn comes: one thing at a time, in the order the person did them. `rows` is how many
+    /// new ones it brings to Just you.
+    func act(adding rows: Int = 0, _ act: @escaping @MainActor (HouseholdGroceryDesk) async -> Void) {
         guard !isStopped else { return }
-        acts.append(act)
+        promised += rows
+        acts.append { desk in
+            await act(desk)
+            desk.kept += rows
+        }
         work()
+    }
+
+    /// Whether `rows` more fit on Just you, after what was promised to the acts before.
+    func hasRoom(for rows: Int) -> Bool { rows == 0 || rows <= shelf.justYouRoom - promised }
+
+    /// Whether something known by one of these names is one of the basics. They are read once, until they change.
+    public func matchesBasic(_ names: [String]) -> Bool {
+        if let basicsRead, basicsRead.basics == shelf.basics { return basicsRead.read.matches(names) }
+        let read = HouseholdGroceryBasicsRead(shelf.basics.flatMap { [$0.name] + alsoCalled($0) })
+        basicsRead = (shelf.basics, read)
+        return read.matches(names)
     }
 
     /// One run of the work at a time; what is asked for during it is answered by one more.
@@ -177,11 +203,14 @@ public final class HouseholdGroceryDesk {
 
     /// Reads both lists again, and what went into the house since.
     func read() async {
-        let replica = await session.replica, mayEdit = await session.mayEditNow, drawer = await drawer?.drawer, notes = notes
-        let read = await Task.detached(priority: .userInitiated) {
-            HouseholdGroceryRows(replica, drawer: drawer, notes: notes, mayEdit: mayEdit)
-        }.value
+        let done = kept
+        let replica = await session.replica, mayEdit = await session.mayEditNow, drawer = await drawer?.drawer
+        let reading = HouseholdGroceryAtHand(notes: notes, mayEdit: mayEdit, stopped: stoppedRecipes(), hiddenName: hiddenName, now: now())
+        let read = await Task.detached(priority: .userInitiated) { HouseholdGroceryRows(replica, drawer: drawer, reading: reading) }.value
         guard !Task.isCancelled else { return }
+        // What those acts wrote is in what was read.
+        promised -= done
+        kept -= done
         let before = rows
         rows = read
         shelf = read.shelf

@@ -12,7 +12,7 @@
 //   grams      what it all weighs, where the recipe page says so beside that word
 //   text       the amount as somebody typed it, instead of those three
 //   added      when it was added, in whole MINUTES since 1970, and nothing finer: for the order of the list only
-//   position   its place among what was added with it
+//   position   its place among what was added to the same list in that minute: the numbers of Everyone's say nothing of Just you
 //   ticked     true while it is in the basket; left out otherwise
 //   batch      for a dinner: an id the things of one "add this dinner" share (hex)
 //   dinner     for a dinner: {"recipe": item (hex), "name": its name, "for": servings}
@@ -73,6 +73,21 @@ nonisolated struct HouseholdGroceryBody: Equatable, Sendable {
         guard bytes.count <= Self.maxBytes, let object = try? JSONDecoder().decode([String: JSONValue].self, from: bytes) else { return nil }
         raw = object
         guard !name.isEmpty else { return nil }
+    }
+
+    /// The same thing at `position` of another list, with every key it has: a row of Everyone's as it goes on Just you.
+    func placed(at position: Int) -> HouseholdGroceryBody {
+        var body = self
+        body.raw[Key.position.rawValue] = .integer(Int64(min(max(position, 0), Self.maxPosition)))
+        return body
+    }
+
+    /// The same thing as a row of Everyone's, at `position` there: what this build knows of it and nothing else. A key a later
+    /// Fernlet put on a row of Just you may be private, and this build can't know.
+    func forEveryones(position: Int) -> HouseholdGroceryBody {
+        var body = HouseholdGroceryBody(name: name, amount: amount, minute: minute, position: position, batch: batch, dinner: dinner)
+        body.isTicked = isTicked
+        return body
     }
 
     /// The bytes of the body: sorted keys, so that the same body is the same bytes. `nil` when they are too many to be read.

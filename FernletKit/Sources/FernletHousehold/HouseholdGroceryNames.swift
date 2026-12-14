@@ -44,24 +44,43 @@ public nonisolated enum HouseholdGroceryNames {
     // MARK: - Matching
 
     /// Whether one of `names` is one of `basics`.
-    public static func matches(_ names: [String], basics: [String]) -> Bool {
-        let wanted = basics.prefix(maxCompared).flatMap { basic in lexicons.map { ($0, $0.reading(basic)) } }
-        guard !wanted.isEmpty else { return false }
-        // R2: bounded by the names one thing has, the languages, and the basics.
-        for name in names {
-            for lexicon in lexicons {
-                let readings = lexicon.readings(of: name)
-                if wanted.contains(where: { other, basic in other.id == lexicon.id && readings.contains { $0.isOne(of: basic) } }) { return true }
-            }
-        }
-        return false
-    }
+    public static func matches(_ names: [String], basics: [String]) -> Bool { HouseholdGroceryBasicsRead(basics).matches(names) }
 
     /// The most basics looked through.
     static let maxCompared = 500
 
     /// The languages names are read in.
-    private static let lexicons: [HouseholdGroceryLexicon] = [.english, .spanish]
+    static let lexicons: [HouseholdGroceryLexicon] = [.english, .spanish]
+}
+
+/// The basics read once, for the many names that are compared with them: every thing of a dinner, and every letter typed.
+nonisolated struct HouseholdGroceryBasicsRead: Sendable {
+    /// What each basic says of the sort, by language and by what the thing is.
+    private let sorts: [String: [[String]: [Set<String>]]]
+
+    /// Reads `basics`.
+    init(_ basics: [String]) {
+        var sorts: [String: [[String]: [Set<String>]]] = [:]
+        // R2: bounded by the languages and the most basics looked through.
+        for lexicon in HouseholdGroceryNames.lexicons {
+            for basic in basics.prefix(HouseholdGroceryNames.maxCompared) {
+                let read = lexicon.reading(basic)
+                if !read.core.isEmpty { sorts[lexicon.id, default: [:]][read.core, default: []].append(read.sort) }
+            }
+        }
+        self.sorts = sorts
+    }
+
+    /// Whether one of `names` is one of the basics.
+    func matches(_ names: [String]) -> Bool {
+        guard !sorts.isEmpty else { return false }
+        return HouseholdGroceryNames.lexicons.contains { lexicon in
+            guard let basics = sorts[lexicon.id] else { return false }
+            return names.contains { name in
+                lexicon.readings(of: name).contains { read in basics[read.core]?.contains { $0.isSubset(of: read.all) } == true }
+            }
+        }
+    }
 }
 
 /// A thing's name as it is compared: what it is, and everything said of it.
@@ -72,9 +91,6 @@ nonisolated struct HouseholdGroceryReading: Equatable {
     let sort: Set<String>
     /// Every word of the whole name, in the singular.
     let all: Set<String>
-
-    /// Whether this thing is the basic `basic`.
-    func isOne(of basic: HouseholdGroceryReading) -> Bool { !core.isEmpty && core == basic.core && basic.sort.isSubset(of: all) }
 }
 
 /// The words of one language that matching needs. MATCHING INPUTS, never shown.

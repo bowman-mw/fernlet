@@ -248,51 +248,211 @@ import Testing
         #expect(larder.list("mike") == ["Onions 3 each", "Milk 3 each"] && larder.list("mike", .mine).isEmpty)
     }
 
-    /// A full drawer takes nothing more: the line stays everyone's, and a dinner's basics still go on.
+    /// A full drawer takes nothing more: the line stays everyone's, what was typed is refused, and so is a dinner, its basics too
+    /// (``HouseholdGroceryRoomTests``).
     @Test func aFullDrawerLosesNothing() async throws {
         let larder = try await larder(), session = try #require(larder.drawers["mike"]).session, now = larder.now
         for number in 0 ..< HouseholdDrawer.maxRows { try await session.put(.answer, item: HouseholdDrawerFixed.item(number), body: Data(), now: now) }
         let milk = try larder.line("mike", "Milk")
-        await larder.on("mike") { $0.move(milk) }
-        #expect(larder.list("mike").contains("Milk 3 each") && larder.list("mike", .mine).isEmpty)
+        await larder.on("mike") { $0.addBasic("Olive oil") }
+        await larder.on("mike") { desk in
+            #expect(desk.move(milk) == .refused && desk.addTyped("Tea", to: .mine) == .refused && desk.add(LarderFixtures.chili(), usesBasics: true) == .refused)
+        }
+        #expect(larder.list("mike") == ["Onions 3 each", "Milk 3 each"] && larder.list("mike", .mine).isEmpty)
     }
 
-    /// No Just you without a drawer: nothing is lost there either.
+    /// No Just you without a drawer: what would go there is refused, and nothing is lost there either.
     @Test func withoutADrawer() async throws {
         let larder = try await larder(), session = await larder.house.phone("mike").session
         let desk = HouseholdGroceryDesk(session: session, household: await session.replica.household, filing: HouseholdGroceryMemoryFiling(), drawer: nil)
         await desk.settled()
         let milk = try #require(desk.shelf.everyones.last)
-        desk.move(milk)
-        desk.addTyped("Tea", to: .mine)
+        #expect(desk.move(milk) == .refused && desk.addTyped("Tea", to: .mine) == .refused && desk.addTyped("Salt", to: .everyones) == .done)
+        await desk.settled()
+        desk.remove(try #require(desk.shelf.everyones.last))
         await desk.settled()
         #expect(desk.shelf.everyones.count == 2 && desk.shelf.mine.isEmpty)
     }
 
+    // MARK: - What the desk hasn't read
+
+    /// A refresh brought somebody's tick and their 5 into the replica, and the desk has not been told: the arrow takes the line as
+    /// it is by now, and what somebody has in their basket already stays there.
+    @Test(arguments: [false, true]) func theArrowTakesALineAsItIsByNow(_ isTicked: Bool) async throws {
+        let larder = try await larder(), shown = try larder.line("mike", "Onions")
+        try await amount(larder, "rae", "Onions", 5)
+        if isTicked { try await tick(larder, "rae", "Onions") }
+        await larder.house.refresh(["rae", "mike"])
+        #expect(try larder.line("mike", "Onions") == shown, "the page doesn't show it yet")
+        await larder.on("mike") { $0.move(shown) }
+        #expect(larder.list("mike") == (isTicked ? ["Milk 3 each", "x Onions 5 each"] : ["Milk 3 each"]))
+        #expect(larder.list("mike", .mine) == (isTicked ? [] : ["Onions 5 each"]))
+        await larder.refresh()
+        #expect(larder.list("rae") == larder.list("mike"))
+    }
+
+    /// The same with the line's sheet, saved with the other list.
+    @Test func aSheetSavedForJustYouLeavesWhatWasTicked() async throws {
+        let larder = try await larder(), shown = try larder.line("mike", "Onions")
+        try await tick(larder, "rae", "Onions")
+        await larder.house.refresh(["rae", "mike"])
+        var edit = HouseholdGroceryEdit(shown)
+        (edit.name, edit.list) = ("Shallots for me", .mine)
+        let changed = edit
+        await larder.on("mike") { $0.change(shown, to: changed) }
+        #expect(larder.list("mike") == ["Milk 3 each", "x Onions 3 each"] && larder.list("mike", .mine).isEmpty)
+        #expect(await !larder.jointText("mike").contains("Shallots"))
+    }
+
+    /// A line taken off is gone, also where somebody changed it and the page doesn't show that yet.
+    @Test func takingOffIsMeantWhateverItSaysByNow() async throws {
+        let larder = try await larder(), shown = try larder.line("mike", "Onions")
+        try await amount(larder, "rae", "Onions", 5)
+        await larder.house.refresh(["rae", "mike"])
+        await larder.on("mike") { $0.remove(shown) }
+        await larder.refresh()
+        expect(larder, ["Milk 3 each"])
+    }
+
     // MARK: - Any order
 
-    /// Both people add, tick, move, change, take off and carry in, and refresh, in an order a seed decides: they end with one list,
-    /// it stays so, and no row says who wrote it.
+    /// Both people add, tick, move either way, change, take off and carry in on both lists, and refresh, in an order a seed decides.
+    /// After every act the device shows what ``LarderModel`` says it should, so a line can't go missing on both phones alike; they end with
+    /// one list, and it stays so.
     @Test(arguments: 1 ... 25) func whateverTheOrder(_ seed: UInt64) async throws {
-        var random = SeededNumbers(seed: seed)
+        var random = SeededNumbers(seed: seed), model = LarderModel()
         let larder = try await larder()
-        for step in 1 ... 40 {
+        for label in ["mike", "rae"] { model.start(label, larder.desk(label).shelf) }
+        for step in 1 ... 60 {
             let label = random.next(2) == 0 ? "mike" : "rae", desk = larder.desk(label)
             await larder.advance(Double(1 + random.next(100)))
-            let lines = desk.shelf.everyones + desk.shelf.everyonesBasket, line = lines.isEmpty ? nil : lines[random.next(lines.count)]
-            switch random.next(8) {
-            case 0: desk.addTyped("Thing \(step % 5)", to: .everyones)
-            case 1, 2: if let line { desk.setTicked(line, !line.isTicked) }
-            case 3: if let line { desk.remove(line) }
-            case 4: if let line { desk.move(line) }
-            case 5: desk.carryIn(.everyones, desk.shelf.everyonesBasket)
-            case 6: if let line { _ = desk.change(line, to: HouseholdGroceryEdit(name: "Thing \(step % 3)", amounts: [:], list: .everyones)) }
-            default: await larder.refresh([label], rounds: 1)
+            let list: HouseholdGroceryList = random.next(3) == 0 ? .mine : .everyones
+            let lines = desk.shelf.open(list) + desk.shelf.basket(list), line = lines.isEmpty ? nil : lines[random.next(lines.count)]
+            switch (random.next(9), line) {
+            case (0, _):
+                desk.addTyped("Thing \(step)", to: list)
+                await desk.settled()
+                model.added("Thing \(step)", to: list, on: label, desk.shelf, at: step)
+            case (1, let line?), (2, let line?):
+                desk.setTicked(line, !line.isTicked)
+                model.write(line, on: label, at: step) { $0.isTicked = !line.isTicked }
+            case (3, let line?):
+                desk.remove(line)
+                model.remove(line, on: label, at: step)
+            case (4, let line?), (5, let line?):
+                desk.move(line)
+                model.move(line, on: label, at: step)
+            case (6, _):
+                model.carryIn(desk.shelf.basket(list), list, on: label)
+                desk.carryIn(list, desk.shelf.basket(list))
+            case (7, let line?):
+                let edit = HouseholdGroceryEdit(name: "Changed \(step)", amounts: [:], list: list)
+                #expect(desk.change(line, to: edit) == .done)
+                model.write(line, on: label, at: step) { $0.name = "Changed \(step)" }
+            default:
+                await larder.refresh([label], rounds: 1)
+                model.refresh(label)
             }
             await desk.settled()
+            model.finish(label)
+            #expect(LarderModel.shown(desk.shelf) == model.shown(label), "seed \(seed), step \(step), \(label)")
         }
         await larder.refresh(rounds: 4)
+        for label in ["mike", "rae", "mike", "rae"] { model.refresh(label) }
+        for label in ["mike", "rae"] { #expect(LarderModel.shown(larder.desk(label).shelf) == model.shown(label), "seed \(seed), \(label)") }
         #expect(larder.list("mike") == larder.list("rae"), "seed \(seed)")
         #expect(await larder.house.refresh(["mike", "rae"]) == 0, "seed \(seed)")
+    }
+}
+
+/// What should be on each phone's lists, worked out with none of the desk's code: for every thing, the last one who wrote it
+/// says what it is, a basket takes what it showed and nothing written since, and a list with nothing open on it is carried in.
+struct LarderModel {
+    /// One thing on one list: what it says, or that it is off it, and when that was said. What a basket took keeps the time the
+    /// thing had, and beats it.
+    struct Thing: Equatable {
+        var name = ""
+        var isTicked = false
+        var isThere = true
+        var at = 0
+        var isCarriedIn = false
+
+        func beats(_ other: Thing) -> Bool { (at, isCarriedIn ? 1 : 0) > (other.at, other.isCarriedIn ? 1 : 0) }
+    }
+
+    /// Each phone's two lists.
+    private var phones: [String: [HouseholdGroceryList: [HouseholdItemID: Thing]]] = [:]
+    /// What the household's shelves hold of Everyone's.
+    private var cloud: [HouseholdItemID: Thing] = [:]
+
+    /// What `shelf` shows: every row behind every line.
+    static func shown(_ shelf: HouseholdGroceryShelf) -> Set<String> {
+        Set(HouseholdGroceryList.allCases.flatMap { list in
+            (shelf.open(list) + shelf.basket(list)).flatMap { line in line.parts.map { "\(list) \(line.isTicked ? "x " : "")\(line.name) \($0.item.hex)" } }
+        })
+    }
+
+    func shown(_ label: String) -> Set<String> {
+        Set((phones[label] ?? [:]).flatMap { list, things in
+            things.filter(\.value.isThere).map { "\(list) \($0.value.isTicked ? "x " : "")\($0.value.name) \($0.key.hex)" }
+        })
+    }
+
+    mutating func start(_ label: String, _ shelf: HouseholdGroceryShelf) {
+        phones[label] = [:]
+        for line in shelf.everyones { for part in line.parts { phones[label]?[.everyones, default: [:]][part.item] = Thing(name: line.name) } }
+        cloud = phones[label]?[.everyones] ?? [:]
+    }
+
+    /// The item's id is the desk's to choose: it is the one the model doesn't know.
+    mutating func added(_ name: String, to list: HouseholdGroceryList, on label: String, _ shelf: HouseholdGroceryShelf, at: Int) {
+        for line in shelf.open(list) where line.name == name { for part in line.parts { phones[label]?[list, default: [:]][part.item] = Thing(name: name, at: at) } }
+    }
+
+    mutating func write(_ line: HouseholdGroceryLine, on label: String, at: Int, _ change: (inout Thing) -> Void) {
+        for part in line.parts {
+            guard var thing = phones[label]?[line.list]?[part.item] else { continue }
+            change(&thing)
+            thing.at = at
+            phones[label]?[line.list]?[part.item] = thing
+        }
+    }
+
+    mutating func remove(_ line: HouseholdGroceryLine, on label: String, at: Int) { write(line, on: label, at: at) { $0.isThere = false } }
+
+    mutating func move(_ line: HouseholdGroceryLine, on label: String, at: Int) {
+        for part in line.parts {
+            guard var thing = phones[label]?[line.list]?[part.item] else { continue }
+            thing.at = at
+            phones[label]?[line.list.other, default: [:]][part.item] = thing
+        }
+        remove(line, on: label, at: at)
+    }
+
+    mutating func carryIn(_ lines: [HouseholdGroceryLine], _ list: HouseholdGroceryList, on label: String) {
+        for part in lines.flatMap(\.parts) {
+            phones[label]?[list]?[part.item]?.isThere = false
+            phones[label]?[list]?[part.item]?.isCarriedIn = true
+        }
+    }
+
+    /// Something is ticked and nothing is open: it goes.
+    mutating func finish(_ label: String) {
+        for (list, things) in phones[label] ?? [:] {
+            let there = things.filter(\.value.isThere)
+            guard !there.isEmpty, there.allSatisfy(\.value.isTicked) else { continue }
+            for item in there.keys {
+                phones[label]?[list]?[item]?.isThere = false
+                phones[label]?[list]?[item]?.isCarriedIn = true
+            }
+        }
+    }
+
+    /// The phone reads what the others wrote, finishes, and writes what it has.
+    mutating func refresh(_ label: String) {
+        let newer: (Thing, Thing) -> Thing = { held, other in other.beats(held) ? other : held }
+        phones[label]?[.everyones, default: [:]].merge(cloud, uniquingKeysWith: newer)
+        finish(label)
+        cloud.merge(phones[label]?[.everyones] ?? [:], uniquingKeysWith: newer)
     }
 }
