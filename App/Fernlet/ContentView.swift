@@ -124,6 +124,10 @@ struct ContentView: View {
     /// `.sheet(item:)` slot beside the `activeSheet` router (the toast fires only after the logging
     /// sheet has dismissed, so the two slots never race).
     @State private var adjustingLoggedMeal: Meal?
+    /// The guided workout put back on screen after a launch or a tap on its card (`GuidedRunReopen`).
+    @State private var reopenedWorkout: WorkoutProgram.SessionSuggestion?
+    /// Whether this launch already decided about the workout in progress.
+    @State private var didDecideWorkoutReopen = false
     @State private var editingRecipeFromHome: RecipeDefinition?
     @State private var editingSavedRecipeFromHome: RecipeDefinition?
     /// A Messages packet survives here only while Fernlet's review sheet is visible; its protected
@@ -321,9 +325,10 @@ struct ContentView: View {
             .worldCalendarFlights(store: store, isReady: launcher.isDone)
             // The world view's city tap shows the city on Home: any panel over Home closes.
             .onChange(of: passportPresenter.cityRequest) { _, request in if request != nil { closeWorldPanel() } }
-            .sheet(item: $activeSheet, onDismiss: handleActiveSheetDismiss) { sheet in
-                sheetContent(for: sheet)
-            }
+            .sheet(item: $activeSheet, onDismiss: handleActiveSheetDismiss) { sheetContent(for: $0) }
+            // A workout iOS closed mid-rest comes back by itself (owner, 2026-12-13). What waited behind it
+            // opens at its close, as behind a sheet.
+            .modifier(ReopenedWorkoutCover(store: store, session: $reopenedWorkout, onClosed: handleActiveSheetDismiss))
             .sheet(isPresented: connectionInspectorBinding, onDismiss: presentWaitingSharedRecipe) {
                 // The inspector carries its own sheet frame (`fernletSheet()`, Done top right); a detent or
                 // grabber line here would win over it.
@@ -543,6 +548,7 @@ struct ContentView: View {
             // handler is the primary path, but if a token is present when the scene reactivates
             // (and within its expiry window), honor it here too.
             consumePendingNotificationSheet()
+            reopenWorkoutAfterLaunch()
         }
         // P7 item 3: the radios no longer move here. A scene edge is `FernletApp`'s — its handler
         // hands the phase to the run-policy funnel in the order P5 item 10 fixed (after
@@ -825,6 +831,7 @@ struct ContentView: View {
         // A notification tapped during a cold launch stored its deep-link before this
         // view finished preparing — open it now (live taps arrive via the onReceive handlers).
         consumePendingNotificationSheet()
+        reopenWorkoutAfterLaunch()
         store.meshNetworkManager.injectUITestStateIfNeeded()
         // P7 item 3: the launch edge of the run policy from this view's side. The scene's own edge
         // is `FernletApp`'s launch push; whichever lands second applies with the tab mirror set.
@@ -852,6 +859,14 @@ struct ContentView: View {
         }
     }
 
+    /// Puts a workout iOS closed in the background back on screen, once per launch (`GuidedRunReopen`).
+    /// A sheet something else asked for at this launch goes first; the workout follows at its close.
+    private func reopenWorkoutAfterLaunch() {
+        guard launcher.isDone, scenePhase != .background, !didDecideWorkoutReopen, !rootSheetIsCoveringTabs else { return }
+        didDecideWorkoutReopen = true
+        reopenedWorkout = store.guidedSessionToReopen(tapped: false)
+    }
+
     /// Opens the sheet a notification tap asked for (daily check-in → journal). Skipped while
     /// launch preparation is still running — the startup task consumes the flag afterwards.
     private func consumePendingNotificationSheet() {
@@ -862,7 +877,7 @@ struct ContentView: View {
         // put its sheet in the review's place, and the draft went without a question. Its own close
         // re-consumes the request (`handleSharedRecipeReviewDismiss`). A nearby workout's review holds
         // edits too (2026-12-12), and its close re-consumes it the same way.
-        guard activeSheet == nil, messagesRecipeImport == nil, messagesWorkoutPlanImport == nil,
+        guard activeSheet == nil, reopenedWorkout == nil, messagesRecipeImport == nil, messagesWorkoutPlanImport == nil,
               sharedRecipeReview == nil, shownWorkoutShareID == nil else { return }
         // A foreground App Intent (#6, e.g. "Log a meal in Fernlet") records which sheet it wants; honor
         // it before the notification path so a Siri/Shortcuts open lands on the right screen.
@@ -873,6 +888,7 @@ struct ContentView: View {
             case .water: activeSheet = .water
             case .home: selectedTab = .home
             case .stamps: openStampBookInToday()
+            case .workout: reopenedWorkout = store.guidedSessionToReopen(tapped: true)
             case .trainerPrepareSummary: openTrainerExport(.prepareSummary)
             case .trainerCopySummaryAndPrompt: openTrainerExport(.copySummaryAndPrompt)
             case .trainerPastePlan: openTrainerExport(.pastePlan)
@@ -958,7 +974,7 @@ struct ContentView: View {
     /// Whether a nearby recipe waits for a review that could lose a draft to it: the shared recipe's,
     /// or a Messages card's or opened file's (2026-12-12, when a workout's became editable).
     private var isRecipeShareHeldBack: Bool {
-        activeSheet != nil || sharedRecipeReview != nil || messagesRecipeImport != nil || messagesWorkoutPlanImport != nil
+        activeSheet != nil || reopenedWorkout != nil || sharedRecipeReview != nil || messagesRecipeImport != nil || messagesWorkoutPlanImport != nil
     }
 
     /// Whether a nearby workout waits. One already on screen yields only to what a recipe yields to;
@@ -1147,6 +1163,7 @@ struct ContentView: View {
     /// re-arm the check without bound.
     private var rootPresentationOtherThanKeepPromptIsUp: Bool {
         activeSheet != nil
+            || reopenedWorkout != nil
             || store.showConnectionInspector
             || store.recipeShareManager.pendingRecipeShares.first != nil
             || store.workoutShareManager.pendingWorkoutShares.first != nil
@@ -2396,6 +2413,7 @@ struct ContentView: View {
             consumePendingMessagesRecipeImport()
             // A share held behind this sheet opens now, not at the next foreground (2026-12-03).
             presentWaitingSharedRecipe()
+            reopenWorkoutAfterLaunch()
         }
     }
 

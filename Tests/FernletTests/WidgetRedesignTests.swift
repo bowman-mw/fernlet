@@ -112,7 +112,7 @@ struct WidgetRedesignTests {
     /// A widget tap's URL lands where the widget promised: Home, the Water sheet, or the Stamp book.
     @Test func widgetLinksLandOnHomeAndWater() throws {
         let bundle = try RepoRoot.source(Self.bundlePath)
-        for path in ["home", "water"] {
+        for path in ["home", "water", "workout"] {
             let spelling = "fernlet://widget/\(path)"
             #expect(bundle.contains("URL(string: \"\(spelling)\")"), "the widget no longer writes \(spelling)")
             let url = try #require(URL(string: spelling))
