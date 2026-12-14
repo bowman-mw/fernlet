@@ -272,15 +272,17 @@ import UIKit
         }
     }
 
-    /// Nobody who speaks Spanish has read these yet: every Spanish line says so, and none is missing.
+    /// Nobody who speaks Spanish has read these yet: every Spanish line says so, and none is missing. But for the two the
+    /// owner approved on 2026-12-14.
     @Test func everySpanishLineIsThereAndMarkedForReview() throws {
         let catalog = try Self.catalog()
         let keys = catalog.keys.filter { $0.hasPrefix("household.groceries.") }.map { String($0.dropFirst("household.groceries.".count)) }
         #expect(keys.count > 100)
+        let approved: Set<String> = ["pick.planner.next", "pick.planner.days"]
         for key in keys {
             for language in ["es", "es-MX", "es-419"] {
                 let said = Self.said(key, language, in: catalog)
-                #expect(!said.isEmpty && said.allSatisfy { !$0.value.isEmpty && $0.state == "needs_review" }, "\(key) \(language)")
+                #expect(!said.isEmpty && said.allSatisfy { !$0.value.isEmpty && $0.state == (approved.contains(key) ? "translated" : "needs_review") }, "\(key) \(language)")
             }
         }
     }
