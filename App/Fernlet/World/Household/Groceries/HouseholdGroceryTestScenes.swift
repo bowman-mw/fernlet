@@ -9,7 +9,7 @@
 // Scenes: `g_book`, `g_swl` (the book with groceries off), `g_plan0` (the planner with them off), `g_plan1`, `g_empty`,
 // `g_list`, `g_tick` (one line in the air), `g_back`, `g_done`, `g_stuck`, `g_carry`, `g_carried`, `g_share`, `g_pick`,
 // `g_again`, `g_noplan`, `g_line`, `g_two1`, `g_two2`, `g_bset`, `g_b0`, `g_b1`, `g_bpick`, `g_blist`, `g_me2`, `g_me3`,
-// `g_off`, `g_noic`, `g_full`, `g_newer`, `g_pause`, `g_leave`, `g_del`. The question when a dinner is ticked again
+// `g_off`, `g_noic`, `g_full`, `g_newer`, `g_pause`, `g_leave`, `g_del`, and `g_nomore` (Just you takes nothing more). The question when a dinner is ticked again
 // (`g_twice`) opens with a tap in `g_again`.
 //
 // The whole file is DEBUG only: none of it is in a shipping build.
@@ -33,6 +33,8 @@ struct HouseholdGroceryScene {
     var week = HouseholdGroceryFixtures.week
     /// Whether a ticked line hangs in the air, for its picture.
     var holdsDrops = false
+    /// Whether Just you takes nothing more on this device.
+    var mineIsFull = false
     /// Somebody does this a moment after the screen opened.
     var after: (@MainActor (HouseholdGrocerySceneKitchen, HouseholdGroceryActions) -> Void)?
 }
@@ -46,7 +48,7 @@ enum HouseholdGroceryTestScenes {
     nonisolated static let names = [
         "g_book", "g_swl", "g_plan0", "g_plan1", "g_empty", "g_list", "g_tick", "g_back", "g_done", "g_stuck", "g_carry", "g_carried", "g_share", "g_pick", "g_again",
         "g_noplan", "g_line", "g_two1", "g_two2", "g_bset", "g_b0", "g_b1", "g_bpick", "g_blist", "g_me2", "g_me3", "g_off", "g_noic", "g_full", "g_newer", "g_pause",
-        "g_leave", "g_del"
+        "g_leave", "g_del", "g_nomore"
     ]
 
     typealias Fix = HouseholdGroceryFixtures
@@ -127,6 +129,7 @@ enum HouseholdGroceryTestScenes {
         case "g_b0": HouseholdGroceryScene(screen: .page(.basics), board: Fix.board([], sharing: .basics))
         case "g_b1": HouseholdGroceryScene(screen: .page(.basics), board: board)
         case "g_blist": HouseholdGroceryScene(screen: .page(nil), board: board)
+        case "g_nomore": HouseholdGroceryScene(screen: .page(nil), board: board, week: Fix.roommatesWeek, mineIsFull: true)
         default: nil
         }
     }
@@ -174,6 +177,7 @@ struct HouseholdGroceryTestSceneHost: View {
             let store = HouseholdGrocerySceneStore.make(scene)
             let kitchen = HouseholdGrocerySceneKitchen(store, board: scene.board, week: scene.week)
             kitchen.said = { said = $0 }
+            kitchen.mineIsFull = scene.mineIsFull
             let actions = kitchen.actions()
             store.household.groceryActions = actions
             made = (store, kitchen, scene)

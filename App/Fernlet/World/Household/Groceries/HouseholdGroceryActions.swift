@@ -4,7 +4,7 @@
 // What the groceries screens of step 3c can do, as one value of closures the store makes and hands them
 // (`household.groceryActions`), like `HouseholdFoodActions` for the products. Every closure is safe to call at any moment: in
 // a decoy, while paused, with no household, or for a line that is not there any more, it does nothing and answers `nil`, no
-// or done. A line is handed over as the screen showed it: an act on it is on exactly the rows the person saw.
+// or done. What a list can't take is `.refused`, with nothing written: the screen keeps what was typed and says so. A line is handed over as the screen showed it: an act on it is on exactly the rows the person saw.
 
 import FernletHousehold
 import Foundation
@@ -27,9 +27,11 @@ struct HouseholdGroceryActions {
     /// Pick another recipe: every recipe of the book, by name.
     var recipes: @MainActor () -> [HouseholdGroceryChoice]
     /// Puts what these dinners need on the lists, as the household's setting says.
-    var add: @MainActor (_ dinners: [HouseholdGroceryPick]) -> Void
+    var add: @MainActor (_ dinners: [HouseholdGroceryPick]) -> HouseholdGroceryChange
+    /// Whether everything a recipe needs is known here: one it uses may not be on this device.
+    var isWhole: @MainActor (_ recipe: UUID) -> Bool
     /// Puts one typed thing on a list.
-    var addTyped: @MainActor (_ thing: HouseholdGroceryNew, _ list: HouseholdGroceryList) -> Void
+    var addTyped: @MainActor (_ thing: HouseholdGroceryNew, _ list: HouseholdGroceryList) -> HouseholdGroceryChange
     /// Whether what is typed is one of the basics, under any of these names: the field then goes to Everyone's.
     var isBasic: @MainActor (_ names: [String]) -> Bool
 
@@ -40,7 +42,7 @@ struct HouseholdGroceryActions {
     /// Puts a line back on its list, from the basket or from what was carried in.
     var putBack: @MainActor (HouseholdGroceryLine) -> Void
     /// Moves a line to the other list.
-    var move: @MainActor (HouseholdGroceryLine) -> Void
+    var move: @MainActor (HouseholdGroceryLine) -> HouseholdGroceryChange
     /// Takes a line off the list, for everyone where it is everyone's.
     var remove: @MainActor (HouseholdGroceryLine) -> Void
     /// Saves a line's sheet over the line as it was when the sheet opened.
@@ -65,8 +67,8 @@ struct HouseholdGroceryActions {
     /// Actions that do nothing.
     static var inert: HouseholdGroceryActions {
         HouseholdGroceryActions(
-            pageOpened: {}, pageClosed: {}, refresh: {}, week: { HouseholdGroceryWeek() }, recipes: { [] }, add: { _ in },
-            addTyped: { _, _ in }, isBasic: { _ in false }, tick: { _ in }, putBack: { _ in }, move: { _ in }, remove: { _ in },
+            pageOpened: {}, pageClosed: {}, refresh: {}, week: { HouseholdGroceryWeek() }, recipes: { [] }, add: { _ in .done },
+            isWhole: { _ in true }, addTyped: { _, _ in .done }, isBasic: { _ in false }, tick: { _ in }, putBack: { _ in }, move: { _ in .done }, remove: { _ in },
             save: { _, _ in .done }, putBackWithChange: { _, _ in .done }, readSyncNote: {}, carryIn: { _, _ in }, addBasic: { _ in },
             removeBasic: { _ in })
     }

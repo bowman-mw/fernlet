@@ -15,6 +15,8 @@ struct HouseholdGroceryAddRow: View {
     let board: HouseholdGroceryBoard
     let actions: HouseholdGroceryActions
     let share: () -> Void
+    /// Hears whether what was typed went on its list. What didn't stays in the field.
+    let added: (HouseholdGroceryChange) -> Void
     @State private var text = ""
     /// The side the person picked; `nil` until they do.
     @State private var picked: HouseholdGroceryList?
@@ -51,8 +53,8 @@ struct HouseholdGroceryAddRow: View {
     private var side: HouseholdGroceryList {
         if let picked { return picked }
         guard board.sharing == .basics else { return .everyones }
-        guard let typed = HouseholdGroceryWording.typed(text) else { return .mine }
-        return actions.isBasic(HouseholdGroceryWording.basicNames(typed.name)) ? .everyones : .mine
+        let names = HouseholdGroceryWording.basicNames(inField: text)
+        return !names.isEmpty && actions.isBasic(names) ? .everyones : .mine
     }
 
     private var sides: some View {
@@ -107,9 +109,12 @@ struct HouseholdGroceryAddRow: View {
     /// Puts what was typed on the list, and keeps the keyboard for the next thing.
     private func add() {
         guard let typed = HouseholdGroceryWording.typed(text) else { return }
-        actions.addTyped(HouseholdGroceryNew(name: typed.name, amount: typed.amount, matchNames: HouseholdGroceryWording.basicNames(typed.name)), side)
+        let thing = HouseholdGroceryNew(name: typed.name, amount: typed.amount, matchNames: HouseholdGroceryWording.basicNames(inField: text))
+        let outcome = actions.addTyped(thing, side)
+        added(outcome)
+        isTyping = true
+        guard outcome != .refused else { return }
         FernletFeedback.system.play(.tick)
         text = ""
-        isTyping = true
     }
 }

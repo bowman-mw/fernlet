@@ -31,6 +31,8 @@ struct HouseholdGroceryLineSheet: View {
     @State private var list: HouseholdGroceryList
     /// What Save answered, where the line went meanwhile: the board may say so a moment later.
     @State private var answer = HouseholdGroceryChange.done
+    /// What the sheet said when the person was done with it: what the board says while it slides away is their own doing.
+    @State private var closedAs: HouseholdGroceryChange?
     private let fields: [Field]
     @Environment(\.dismiss) private var dismiss
 
@@ -48,8 +50,14 @@ struct HouseholdGroceryLineSheet: View {
 
     /// What happened to the line while it was open; `.done` while it is still there.
     private var meanwhile: HouseholdGroceryChange {
+        Self.meanwhile(answer: answer, standing: store.household.groceries.standing(of: line), closedAs: closedAs)
+    }
+
+    /// The same, of what Save answered, where the line stands now, and what the sheet said when it was closed.
+    static func meanwhile(answer: HouseholdGroceryChange, standing: HouseholdGroceryBoard.Standing, closedAs: HouseholdGroceryChange?) -> HouseholdGroceryChange {
+        if let closedAs { return closedAs }
         if answer == .tickedMeanwhile || answer == .goneMeanwhile { return answer }
-        return switch store.household.groceries.standing(of: line) {
+        return switch standing {
         case .open: .done
         case .inBasket: .tickedMeanwhile
         case .gone: .goneMeanwhile
@@ -64,6 +72,7 @@ struct HouseholdGroceryLineSheet: View {
             if meanwhile == .done {
                 whoseList
                 HouseholdFoodTextLink(title: HouseholdGroceryCopy.takeItOff, id: "groceries.line.takeOff") {
+                    closedAs = meanwhile
                     actions.remove(line)
                     dismiss()
                 }
@@ -145,6 +154,9 @@ struct HouseholdGroceryLineSheet: View {
     // MARK: - Meanwhile
 
     @ViewBuilder private var notice: some View {
+        if answer == .refused {
+            HouseholdNoticeCard(sprite: FriendsSprites.info, title: Text(HouseholdGroceryCopy.cantSave)).accessibilityIdentifier("groceries.line.cantSave")
+        }
         switch meanwhile {
         case .tickedMeanwhile:
             HouseholdNoticeCard(sprite: WorldSprites.basket, title: Text(HouseholdGroceryCopy.inTheBasketNow), detail: Text(HouseholdGroceryCopy.tickedMeanwhile))
@@ -152,10 +164,7 @@ struct HouseholdGroceryLineSheet: View {
         case .goneMeanwhile:
             HouseholdNoticeCard(sprite: FriendsSprites.info, title: Text(HouseholdGroceryCopy.offTheListNow), detail: Text(HouseholdGroceryCopy.takenOffMeanwhile))
                 .accessibilityIdentifier("groceries.line.gone")
-        case .done, .refused:
-            if answer == .refused {
-                HouseholdNoticeCard(sprite: FriendsSprites.info, title: Text(HouseholdGroceryCopy.cantSave)).accessibilityIdentifier("groceries.line.cantSave")
-            }
+        case .done, .refused: EmptyView()
         }
     }
 
@@ -195,6 +204,8 @@ struct HouseholdGroceryLineSheet: View {
     }
 
     private func finish(_ outcome: HouseholdGroceryChange) {
+        // In one go with the answer: the board says that the line moved a moment later.
+        if outcome == .done { closedAs = meanwhile }
         answer = outcome
         guard outcome == .done else { return }
         if list != line.list { moved(list) }

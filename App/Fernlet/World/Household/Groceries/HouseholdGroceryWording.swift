@@ -81,7 +81,7 @@ enum HouseholdGroceryWording {
         guard !typed.isEmpty else { return .none }
         if let count = AmountNumber.parse(typed) { return .measure(count, unit: RecipeUnit.each.rawValue) }
         let words = typed.split(separator: " ", omittingEmptySubsequences: true).map(String.init)
-        if words.count >= 2, let count = AmountNumber.parse(words[0]), let unit = RecipeUnit.normalized(words.dropFirst().joined(separator: " ")) {
+        if let (count, used) = number(leading: words), let unit = RecipeUnit.normalized(words.dropFirst(used).joined(separator: " ")) {
             return .measure(count, unit: unit.rawValue)
         }
         return .text(String(typed.prefix(maxAmountCharacters)))
@@ -94,33 +94,48 @@ enum HouseholdGroceryWording {
 
     // MARK: - What is typed into Add something
 
-    /// What people buy things in: a number and one of these before a name is its amount ("1 box birthday cookies").
+    /// The number `words` begin with, and how many of them it takes: "1 1/2" is two. `nil` when nothing comes after it.
+    private static func number(leading words: [String]) -> (count: Double, words: Int)? {
+        // R2: two words, or one.
+        for taken in [2, 1] where words.count > taken {
+            if let count = AmountNumber.parse(words.prefix(taken).joined(separator: " ")) { return (count, taken) }
+        }
+        return nil
+    }
+
+    /// What people buy things in: a number and one of these before a name is its amount ("1 box birthday cookies"). And what garlic
+    /// comes in.
     private static let packs: Set<String> = [
         "box", "boxes", "jar", "jars", "can", "cans", "bag", "bags", "pack", "packs", "packet", "packets", "bottle", "bottles", "bunch", "bunches",
-        "loaf", "loaves", "carton", "cartons", "roll", "rolls", "dozen",
+        "loaf", "loaves", "carton", "cartons", "roll", "rolls", "dozen", "clove", "cloves",
         "caja", "cajas", "bote", "botes", "frasco", "frascos", "lata", "latas", "bolsa", "bolsas", "paquete", "paquetes", "botella", "botellas",
-        "manojo", "manojos", "barra", "barras", "rollo", "rollos", "docena", "docenas"
+        "manojo", "manojos", "barra", "barras", "rollo", "rollos", "docena", "docenas", "diente", "dientes"
     ]
 
-    /// "2 cups milk", "3 onions", "1 box birthday cookies", "Milk": a name, and the amount written before it. A number that
+    /// "2 cups milk", "1 1/2 cups flour", "3 onions", "1 box birthday cookies", "Milk": a name, and the amount written before it. A number that
     /// belongs to the name stays there ("2% milk", "7up"); anything it doesn't know is the name as it was typed.
     static func typed(_ text: String) -> (name: String, amount: HouseholdGroceryAmount)? {
         let line = String(text.trimmingCharacters(in: .whitespacesAndNewlines).prefix(maxNameCharacters))
         guard !line.isEmpty else { return nil }
-        var words = line.split(separator: " ", omittingEmptySubsequences: true).map(String.init)
-        guard words.count >= 2, let count = AmountNumber.parse(words[0]) else { return (line, .none) }
-        words.removeFirst()
-        let next = words[0].lowercased()
-        guard words.count >= 2 else { return (name(words), .measure(count, unit: RecipeUnit.each.rawValue)) }
-        if packs.contains(next) { return (name(afterUnit(words)), .text("\(line.split(separator: " ")[0]) \(words[0])")) }
-        if let unit = RecipeUnit.normalized(next) { return (name(afterUnit(words)), .measure(count, unit: unit.rawValue)) }
+        let all = line.split(separator: " ", omittingEmptySubsequences: true).map(String.init)
+        guard let (count, used) = number(leading: all) else { return (line, .none) }
+        let words = Array(all.dropFirst(used))
+        if words.count >= 2, packs.contains(words[0].lowercased()) {
+            return (name(after: 1, of: words), .text(all.prefix(used + 1).joined(separator: " ")))
+        }
+        // R2: a unit of two words ("fl oz"), or of one.
+        for taken in [2, 1] where words.count > taken {
+            if let unit = RecipeUnit.normalized(words.prefix(taken).joined(separator: " ").lowercased()) {
+                return (name(after: taken, of: words), .measure(count, unit: unit.rawValue))
+            }
+        }
         return (name(words), .measure(count, unit: RecipeUnit.each.rawValue))
     }
 
-    /// The words after a unit, without the "of" between them.
-    private static func afterUnit(_ words: [String]) -> [String] {
-        let rest = Array(words.dropFirst())
-        return rest.count >= 2 && ["of", "de"].contains(rest[0].lowercased()) ? Array(rest.dropFirst()) : rest
+    /// The name after a unit of `taken` words, without the "of" between them.
+    private static func name(after taken: Int, of words: [String]) -> String {
+        let rest = Array(words.dropFirst(taken))
+        return name(rest.count >= 2 && ["of", "de"].contains(rest[0].lowercased()) ? Array(rest.dropFirst()) : rest)
     }
 
     /// Words as a name, with a capital first letter as the list's other names have.
@@ -134,6 +149,13 @@ enum HouseholdGroceryWording {
     static func basicNames(_ typed: String) -> [String] {
         let folded = fold(typed)
         return [typed] + HouseholdGrocerySuggestions.all.filter { fold($0.word) == folded && $0.token != typed }.map(\.token)
+    }
+
+    /// The same for a whole field: the name that was read out of it, and the words as they stand, whose own reading may know an
+    /// amount this one doesn't. Nothing typed has none.
+    static func basicNames(inField text: String) -> [String] {
+        guard let typed = typed(text) else { return [] }
+        return basicNames(typed.name) + [text]
     }
 
     // MARK: - The basics
@@ -198,9 +220,9 @@ enum HouseholdGroceryWording {
     }
 
     /// The person's Just you list as text: what Leave offers to copy. Both what is still to get and what is in its basket, since
-    /// both go; `nil` while there is nothing.
+    /// both go; `nil` while there is nothing. With groceries switched off here it is still in the drawer, and goes just the same.
     static func justYouList(_ board: HouseholdGroceryBoard) -> String? {
-        let lines = board.isOn ? board.shelf.mine + board.shelf.mineBasket : []
+        let lines = board.isOn ? board.shelf.mine + board.shelf.mineBasket : board.shelf.mineWhileOff
         return lines.isEmpty ? nil : text(lines)
     }
 

@@ -248,6 +248,8 @@ final class HouseholdRuntime {
     private func openGroceries(of household: HouseholdID) {
         let filing: any HouseholdGroceryFiling = place.map { HouseholdGroceryFiles(place: $0) } ?? HouseholdGroceryMemoryFiling()
         let desk = HouseholdGroceryDesk(session: session, household: household, filing: filing, drawer: drawer)
+        desk.hiddenName = AddressedCopy.plain(HouseholdRecipeCopy.hiddenName)
+        desk.stoppedRecipes = { [weak self] in self?.recipes?.stoppedItems ?? [] }
         desk.onCarriedOut = { [weak self] in self?.refresher.didEdit() }
         groceries = desk
     }
@@ -266,11 +268,13 @@ final class HouseholdRuntime {
     }
 
     /// After a refresh: the recipe desk works first, and the food desk once it has settled, since the answers of both lie in
-    /// the one drawer that the recipe desk reads. `ownShelfWasRead` says whether acts may go up; a food desk whose turn gave
+    /// the one drawer that the recipe desk reads. Everyone's groceries are read at once: the refresh brought them, and the drawer
+    /// may take seconds. `ownShelfWasRead` says whether acts may go up; a food desk whose turn gave
     /// way to a later refresh still hears of it.
     func desksRefreshed(ownShelfWasRead: Bool) {
         guard let recipes else { return }
         if ownShelfWasRead { recipes.refreshFinished() } else { recipes.householdChanged() }
+        groceries?.householdChanged()
         foodsOweAnOwnReading = foodsOweAnOwnReading || ownShelfWasRead
         foodTurn?.cancel()
         foodTurn = Task { [weak self] in

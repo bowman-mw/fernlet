@@ -9,7 +9,8 @@
 //
 // A RECIPE INSIDE A RECIPE is one line on the recipe page ("Pesto, 1 serving"), and so it is here for a dinner the household
 // has. For a dinner that is just the person's that line would name one of their recipes to everybody, so what that recipe needs
-// goes on instead.
+// goes on instead. One that isn't on this device, or lies too deep, can't be worked out: ``Needs/isWhole`` says so, and the sheet
+// counts such a dinner as it counts one whose own recipe isn't here.
 
 import FernletDomainModel
 import FernletHousehold
@@ -28,6 +29,14 @@ struct HouseholdGroceryThings {
         var matchNames: [String]
     }
 
+    /// What a dinner needs.
+    struct Needs: Equatable {
+        /// The things.
+        var things: [Thing] = []
+        /// Whether that is all of it.
+        var isWhole = true
+    }
+
     /// The foods of a recipe's lines.
     let foods: (RecipeDefinition) -> [FoodItem]
     /// A recipe another one uses, by its id.
@@ -35,8 +44,8 @@ struct HouseholdGroceryThings {
 
     /// The things of `dinner`, cooked for `yield` (as the recipe has it, with `nil`). `isShared` says whether the household has
     /// the recipe.
-    func things(of dinner: RecipeDefinition, yield: Int?, isShared: Bool) -> [Thing] {
-        var out: [Thing] = []
+    func needs(of dinner: RecipeDefinition, yield: Int?, isShared: Bool) -> Needs {
+        var out: [Thing] = [], isWhole = true
         var waiting: [(recipe: RecipeDefinition, factor: Double, depth: Int)] = [(dinner, Self.factor(dinner, yield: yield), 0)]
         // R2: bounded: each turn takes one recipe, recipes are nested `RecipeNestingLimits.maxDepth` deep at most, and the things of
         // one dinner are capped.
@@ -51,14 +60,17 @@ struct HouseholdGroceryThings {
             for line in recipe.ingredients {
                 let food = foods[line.foodItemId]
                 if !isShared, food?.isRecipeFood == true || line.householdRecipeName != nil {
-                    guard depth < RecipeNestingLimits.maxDepth, let used = self.recipe(line.foodItemId) else { continue }
+                    guard depth < RecipeNestingLimits.maxDepth, let used = self.recipe(line.foodItemId) else {
+                        isWhole = false
+                        continue
+                    }
                     waiting.append((used, factor * line.quantity / Double(max(used.servings, 1)), depth + 1))
                 } else {
                     Self.add(Self.thing(line, food: food, factor: factor), to: &out)
                 }
             }
         }
-        return Array(out.prefix(Self.maxThings))
+        return Needs(things: Array(out.prefix(Self.maxThings)), isWhole: isWhole)
     }
 
     /// The most things one dinner puts on a list.

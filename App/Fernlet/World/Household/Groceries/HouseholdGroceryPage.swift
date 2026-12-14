@@ -60,6 +60,8 @@ struct HouseholdGroceryPage: View, Equatable {
     @State private var dropping: [HouseholdGroceryLine] = []
     /// The name of what the arrow just moved to Just you with sync off, until the note about it is closed.
     @State private var movedHere: String?
+    /// Whether the last thing that was to go on a list could not: Just you takes nothing more here.
+    @State private var isRefused = false
     @State private var hasOpened = false
     @Environment(\.dismiss) private var dismiss
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -88,7 +90,15 @@ struct HouseholdGroceryPage: View, Equatable {
             .padding(.bottom, 28)
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            if pinsField { field.padding(.horizontal, 18).padding(.vertical, 10).background(WorldPalette.page) }
+            if pinsField || isRefused {
+                VStack(spacing: 10) {
+                    if isRefused { refusal }
+                    if pinsField { field }
+                }
+                .padding(.horizontal, 18)
+                .padding(.vertical, 10)
+                .background(WorldPalette.page)
+            }
         }
         .fernletPageBackground()
         .fernletPushedPage(HouseholdPageCopy.partGroceries)
@@ -259,7 +269,13 @@ struct HouseholdGroceryPage: View, Equatable {
     }
 
     private var field: some View {
-        HouseholdGroceryAddRow(board: board, actions: actions) { sheet = .share }
+        HouseholdGroceryAddRow(board: board, actions: actions, share: { sheet = .share }, added: { note($0) })
+    }
+
+    /// Over the field, where a person who typed or tapped an arrow looks: what they wanted is not there.
+    private var refusal: some View {
+        HouseholdNoticeCard(sprite: FriendsSprites.info, title: Text(HouseholdGroceryCopy.cantSave), onClose: { isRefused = false })
+            .accessibilityIdentifier("groceries.refused")
     }
 
     // MARK: - Acts
@@ -271,9 +287,19 @@ struct HouseholdGroceryPage: View, Equatable {
         FernletAnnouncer.system.announce(.status, resolved: [HouseholdGroceryWording.name(line), AddressedCopy.plain(HouseholdGroceryCopy.dropping)].joined(separator: ", "))
     }
 
+    /// Says that something could not go on its list, or takes that off again.
+    private func note(_ outcome: HouseholdGroceryChange) {
+        isRefused = outcome == .refused
+        guard isRefused else { return }
+        FernletFeedback.system.play(.failed)
+        FernletAnnouncer.system.announce(.error, resolved: AddressedCopy.plain(HouseholdGroceryCopy.cantSave))
+    }
+
     private func move(_ line: HouseholdGroceryLine) {
+        let outcome = actions.move(line)
+        note(outcome)
+        guard outcome != .refused else { return }
         FernletFeedback.system.play(.moved)
-        actions.move(line)
         noteMoved(line, to: line.list.other)
     }
 

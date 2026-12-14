@@ -23,6 +23,12 @@ struct HouseholdGroceryDinnersSheet: View {
     /// The dinner whose second time is being asked about.
     @State private var asking: HouseholdGroceryChoice?
     @State private var showsBook = false
+    /// The recipes picked from the book that need one that isn't on this device: counted with the planned ones that do.
+    @State private var unfound: Set<UUID> = []
+    /// Set by the first tap on Add: a second one while the sheet slides away would put every dinner on twice.
+    @State private var once = HouseholdGroceryOnce()
+    /// Whether the lists could not take them: nothing went on, and the sheet stays as it is.
+    @State private var isRefused = false
     @Environment(\.dismiss) private var dismiss
 
     private var choices: [HouseholdGroceryChoice] { (week?.dinners ?? []) + extra }
@@ -59,15 +65,19 @@ struct HouseholdGroceryDinnersSheet: View {
             HouseholdJoinNoteText(text: Text(HouseholdGroceryCopy.onlyYouSeeYourPlanner))
             if let missing = missingLine { HouseholdJoinNoteText(text: missing) }
         } else {
+            if isRefused {
+                HouseholdNoticeCard(sprite: FriendsSprites.info, title: Text(HouseholdGroceryCopy.cantSave)).accessibilityIdentifier("groceries.pick.refused")
+            }
             HouseholdJoinNoteText(text: missingLine ?? Text(board.sharing == .mostMeals ? HouseholdGroceryCopy.goesToEveryones : HouseholdGroceryCopy.basicsGoToEveryones))
                 .accessibilityIdentifier("groceries.pick.note")
-            HouseholdJoinWideButton(title: Text(HouseholdGroceryWording.addButton(picked)), identifier: "groceries.pick.add", action: add).disabled(picked.isEmpty)
+            HouseholdJoinWideButton(title: Text(HouseholdGroceryWording.addButton(picked)), identifier: "groceries.pick.add", action: add).disabled(picked.isEmpty || once.isDone)
         }
     }
 
     /// "1 dinner isn't counted: its recipe isn't on this iPhone."
     private var missingLine: Text? {
-        guard let missing = week?.missing, missing > 0 else { return nil }
+        let missing = (week?.missing ?? 0) + unfound.count
+        guard missing > 0 else { return nil }
         return Text(HouseholdRecipeCopy.dinnersNotCounted(missing, device: board.device))
     }
 
@@ -95,11 +105,16 @@ struct HouseholdGroceryDinnersSheet: View {
         FernletFeedback.system.play(.tick)
     }
 
-    /// One picked from the book: its card, ticked, or the question when it is on the list. One that is planned is that card.
+    /// One picked from the book: its card, ticked, or the question when it is on the list. One that is planned is that card, and
+    /// one that needs a recipe that isn't on this device is only counted.
     private func take(_ choice: HouseholdGroceryChoice) {
         showsBook = false
         if let there = choices.first(where: { $0.recipe == choice.recipe }) {
             if !ticked.contains(there.id) { toggle(there) }
+            return
+        }
+        guard actions.isWhole(choice.recipe) else {
+            unfound.insert(choice.recipe)
             return
         }
         extra.append(choice)
@@ -107,9 +122,29 @@ struct HouseholdGroceryDinnersSheet: View {
     }
 
     private func add() {
-        actions.add(picked.map { choice in HouseholdGroceryPick(recipe: choice.recipe, cookFor: choice.cookFor.map { cookFor[choice.id] ?? $0 }) })
+        guard once.first() else { return }
+        let picks = picked.map { choice in HouseholdGroceryPick(recipe: choice.recipe, cookFor: choice.cookFor.map { cookFor[choice.id] ?? $0 }) }
+        isRefused = actions.add(picks) == .refused
+        guard !isRefused else {
+            once = HouseholdGroceryOnce()
+            FernletFeedback.system.play(.failed)
+            FernletAnnouncer.system.announce(.error, resolved: AddressedCopy.plain(HouseholdGroceryCopy.cantSave))
+            return
+        }
         FernletFeedback.system.play(.logged)
         dismiss()
+    }
+}
+
+/// Lets the first of several quick taps through.
+nonisolated struct HouseholdGroceryOnce: Equatable {
+    /// Whether one was.
+    private(set) var isDone = false
+
+    /// Whether this is the first.
+    mutating func first() -> Bool {
+        defer { isDone = true }
+        return !isDone
     }
 }
 

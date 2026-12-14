@@ -56,6 +56,13 @@ nonisolated struct HouseholdGroceryBoard: Equatable, Sendable {
     /// Whether nothing is on either list or in either basket.
     var isEmpty: Bool { HouseholdGroceryList.allCases.allSatisfy { shelf.open($0).isEmpty && shelf.basket($0).isEmpty } }
 
+    /// The notice for the top of the list out of those the household page has. Never the one about sync, which Just you's sign says;
+    /// and with none, that Fernlet has to be updated where a newer one wrote something on either list: a basket then stays though
+    /// everything that can be seen is ticked.
+    static func notice(of notices: [HouseholdNotice], shelf: HouseholdGroceryShelf) -> HouseholdNotice? {
+        notices.first { $0 != .syncOff } ?? (shelf.hasNewerRows ? .updateFernlet : nil)
+    }
+
     /// Where `line` stands now. By the rows behind it: what a line shows may have changed while it was open.
     func standing(of line: HouseholdGroceryLine) -> Standing {
         let items = Set(line.parts.map(\.item))
@@ -95,7 +102,7 @@ nonisolated struct HouseholdGroceryChoice: Equatable, Identifiable, Sendable {
 nonisolated struct HouseholdGroceryWeek: Equatable, Sendable {
     /// What is planned from today to the end of the planner's week, in order. Every meal, not only dinners.
     var dinners: [HouseholdGroceryChoice] = []
-    /// How many planned dinners are left out, because their recipe isn't on this device.
+    /// How many planned dinners are left out, because their recipe isn't on this device, or one that recipe uses isn't.
     var missing = 0
 }
 

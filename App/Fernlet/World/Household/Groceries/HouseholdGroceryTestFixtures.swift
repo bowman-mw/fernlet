@@ -76,6 +76,9 @@ enum HouseholdGroceryFixtures {
         line("Onions", count(2), for: [(chili, count(2))], on: .mine, at: 7), typed("Basil", .text("1 bunch"), on: .mine, at: 8, isTicked: true)
     ]
 
+    /// A dinner that needs a recipe that isn't on this device.
+    static let unfound = "Friday pasta"
+
     static let basics = ["Milk", "Olive oil", "Paper towels"].map { HouseholdGroceryBasic(id: HouseholdGroceryNames.basicID($0), name: $0) }
 
     /// Maple Street's board over these lines.
@@ -107,7 +110,8 @@ enum HouseholdGroceryFixtures {
         dinner("Overnight oats", day: 3, meal: .breakfast, things: 3, cookFor: nil)
     ], missing: 1)
     static let roommatesWeek = HouseholdGroceryWeek(dinners: [dinner("Turkey chili", day: 0, things: 5), dinner("Pesto pasta", day: 4, things: 4)])
-    static let book = [dinner("Banana bread", day: nil, things: 2), dinner("Chicken rice bowl", day: nil, things: 2), dinner("Matcha latte", day: nil, things: 1, cookFor: nil)]
+    static let book = [dinner("Banana bread", day: nil, things: 2), dinner("Chicken rice bowl", day: nil, things: 2), dinner("Matcha latte", day: nil, things: 1, cookFor: nil),
+                       dinner(unfound, day: nil, things: 3)]
 }
 
 /// Plays the store's part in a scene: every act changes the staged board, as the household's desk would.
@@ -118,6 +122,10 @@ final class HouseholdGrocerySceneKitchen {
     private var board: HouseholdGroceryBoard
     /// What was done last, for a UI test to read.
     var said: (String) -> Void = { _ in }
+    /// Whether Just you takes nothing more.
+    var mineIsFull = false
+    /// How many times dinners were added.
+    private var addings = 0
 
     init(_ store: FernletStore, board: HouseholdGroceryBoard, week: HouseholdGroceryWeek) {
         self.store = store
@@ -187,6 +195,7 @@ final class HouseholdGrocerySceneKitchen {
         switch board.standing(of: line) {
         case .inBasket: return .tickedMeanwhile
         case .gone: return .goneMeanwhile
+        case .open where mineIsFull && edit.list == .mine && line.list == .everyones: return .refused
         case .open:
             replace(line, with: made(line, name: edit.name, amounts: edit.amounts, list: edit.list))
             said("saved \(edit.name)")
@@ -204,7 +213,11 @@ final class HouseholdGrocerySceneKitchen {
         actions.tick = { [weak self] in self?.tick($0) }
         actions.remove = { [weak self] in self?.remove($0) }
         actions.putBack = { [weak self] in self?.putBack($0) }
-        actions.move = { [weak self] line in self?.replace(line, with: self?.made(line, list: line.list.other)) }
+        actions.move = { [weak self] line in
+            guard let self, !(mineIsFull && line.list == .everyones) else { return .refused }
+            replace(line, with: made(line, list: line.list.other))
+            return .done
+        }
         actions.save = { [weak self] line, edit in self?.save(line, edit) ?? .done }
         actions.putBackWithChange = { [weak self] line, edit in
             self?.replace(line, with: self?.made(line, name: edit.name, amounts: edit.amounts, list: edit.list))
@@ -225,10 +238,17 @@ final class HouseholdGrocerySceneKitchen {
     }
 
     private func wireAdding(_ actions: inout HouseholdGroceryActions) {
-        actions.add = { [weak self] picks in self?.said("added " + picks.map { $0.cookFor.map(String.init) ?? "page" }.joined(separator: " ")) }
+        actions.add = { [weak self] picks in
+            guard let self, !(mineIsFull && board.sharing == .basics) else { return .refused }
+            addings += 1
+            said("added \(addings)x " + picks.map { pick in pick.cookFor.map { "\($0)" } ?? "page" }.joined(separator: " "))
+            return .done
+        }
+        actions.isWhole = { id in HouseholdGroceryFixtures.book.first { $0.recipe == id }?.name != HouseholdGroceryFixtures.unfound }
         actions.addTyped = { [weak self] thing, list in
-            guard let self else { return }
+            guard let self, !(mineIsFull && list == .mine) else { return .refused }
             show(lines + [HouseholdGroceryFixtures.typed(thing.name, thing.amount, on: list, at: 100 + lines.count)])
+            return .done
         }
         actions.addBasic = { [weak self] name in
             guard let self else { return }

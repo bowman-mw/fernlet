@@ -143,6 +143,51 @@ final class HouseholdGroceryScenesUITests: XCTestCase {
         keepPicture("picked", app)
     }
 
+    /// Two quick taps on Add put the dinners on once.
+    @MainActor func testADoubleTapOnAddAddsOnce() {
+        let app = open("g_pick")
+        let button = element("groceries.pick.add", in: app)
+        XCTAssertTrue(button.waitForExistence(timeout: 20))
+        button.doubleTap()
+        let said = element("scene.said", in: app)
+        XCTAssertTrue(said.waitForExistence(timeout: 8))
+        XCTAssertEqual(said.label, "added 1x 4 4 4")
+        XCTAssertFalse(app.staticTexts["added 2x 4 4 4"].waitForExistence(timeout: 2))
+    }
+
+    /// A recipe that needs one that isn't on this device has no card, and is counted as a missing one is.
+    @MainActor func testARecipeThatCanNotGoOnWholeIsCounted() {
+        let app = open("g_noplan")
+        tap("groceries.pick.another", in: app)
+        app.buttons["Friday pasta"].firstMatch.tap()
+        XCTAssertTrue(app.staticTexts["1 dinner isn't counted: its recipe isn't on this iPhone."].waitForExistence(timeout: 8))
+        XCTAssertFalse(app.buttons["Friday pasta, 3 things"].exists)
+    }
+
+    /// Just you takes nothing more here: what was typed stays in the field, the line stays where it is, the sheet stays open, and
+    /// each says so.
+    @MainActor func testWhatJustYouCanNotTakeIsSaidAndNothingIsLost() {
+        let app = open("g_nomore")
+        let field = element("groceries.add", in: app)
+        XCTAssertTrue(field.waitForExistence(timeout: 20))
+        field.tap()
+        field.typeText("3 limes\n")
+        wait("groceries.refused", in: app)
+        XCTAssertEqual(field.value as? String, "3 limes")
+        keepPicture("nomore", app)
+        app.buttons["Close"].firstMatch.tap()
+        XCTAssertFalse(element("groceries.refused", in: app).exists)
+        app.buttons["Done"].firstMatch.tap()
+        app.buttons["Move Milk to Just you"].firstMatch.tap()
+        wait("groceries.refused", in: app)
+        XCTAssertTrue(line("Milk, 1", in: app).exists)
+        tap("groceries.pickDinners", in: app)
+        tap("groceries.pick.add", in: app)
+        wait("groceries.pick.refused", in: app)
+        XCTAssertTrue(element("groceries.pick.add", in: app).isEnabled, "and can be tried again")
+        keepPicture("nomore-dinners", app)
+    }
+
     @MainActor func testTypingAddsToTheLitSide() {
         let app = open("g_blist")
         let field = element("groceries.add", in: app)
@@ -171,6 +216,13 @@ final class HouseholdGroceryScenesUITests: XCTestCase {
         name.typeText(" thighs")
         tap("groceries.line.save", in: app)
         XCTAssertTrue(line("Ground turkey thighs, 1 lb, Turkey chili", in: app).waitForExistence(timeout: 8), "and the hold ticked nothing")
+    }
+
+    @MainActor func testTakingALineOffBlamesNobody() {
+        let app = open("g_line")
+        tap("groceries.line.takeOff", in: app)
+        XCTAssertFalse(element("groceries.line.gone", in: app).waitForExistence(timeout: 2))
+        XCTAssertFalse(line("Onions, 3, Turkey chili, Lentil soup", in: app).exists)
     }
 
     @MainActor func testWhatHappenedMeanwhileIsSaid() {

@@ -95,21 +95,31 @@ import UIKit
 
     @Test(arguments: [
         ("", HouseholdGroceryAmount.none), ("5", .measure(5, unit: "each")), ("1½", .measure(1.5, unit: "each")), ("2 cups", .measure(2, unit: "cup")),
-        ("1 lb", .measure(1, unit: "lb")), ("1 box", .text("1 box")), ("a few", .text("a few"))
+        ("1 lb", .measure(1, unit: "lb")), ("1 box", .text("1 box")), ("a few", .text("a few")), ("1 1/2 cups", .measure(1.5, unit: "cup")), ("2 fl oz", .measure(2, unit: "fl oz"))
     ] as [(String, HouseholdGroceryAmount)])
     func aTypedAmountIsRead(_ typed: String, _ amount: HouseholdGroceryAmount) { #expect(Words.amount(from: typed) == amount) }
 
     @Test(arguments: [
         ("Milk", "Milk", HouseholdGroceryAmount.none), ("2 cups milk", "Milk", .measure(2, unit: "cup")), ("3 onions", "Onions", .measure(3, unit: "each")),
         ("1 box birthday cookies", "Birthday cookies", .text("1 box")), ("2% milk", "2% milk", .none), ("7up", "7up", .none), ("12", "12", .none),
-        ("1 kg de patatas", "Patatas", .measure(1, unit: "kg")), ("2 latas de atún", "Atún", .text("2 latas")), ("6 eggs", "Eggs", .measure(6, unit: "each"))
+        ("1 kg de patatas", "Patatas", .measure(1, unit: "kg")), ("2 latas de atún", "Atún", .text("2 latas")), ("6 eggs", "Eggs", .measure(6, unit: "each")),
+        ("1 1/2 cups flour", "Flour", .measure(1.5, unit: "cup")), ("1½ cups flour", "Flour", .measure(1.5, unit: "cup")), ("1 1/2 onions", "Onions", .measure(1.5, unit: "each")),
+        ("2 fl oz vanilla", "Vanilla", .measure(2, unit: "fl oz")), ("2 fl oz of milk", "Milk", .measure(2, unit: "fl oz")), ("1 1/2 fl oz rum", "Rum", .measure(1.5, unit: "fl oz")),
+        ("3 cloves garlic", "Garlic", .text("3 cloves")), ("2 dientes de ajo", "Ajo", .text("2 dientes")), ("1 1/2 boxes crackers", "Crackers", .text("1 1/2 boxes")),
+        ("1 1/2", "1 1/2", .none), ("2 cups", "Cups", .measure(2, unit: "each")), ("3 cloves", "Cloves", .measure(3, unit: "each"))
     ] as [(String, String, HouseholdGroceryAmount)])
     func whatIsTypedIsANameAndAnAmount(_ text: String, _ name: String, _ amount: HouseholdGroceryAmount) throws {
         let read = try #require(Words.typed(text))
         #expect(read.name == name && read.amount == amount)
     }
 
-    @Test func nothingTypedIsNothing() { #expect(Words.typed("   ") == nil) }
+    @Test func nothingTypedIsNothing() { #expect(Words.typed("   ") == nil && Words.basicNames(inField: "  ").isEmpty) }
+
+    /// What is typed is looked for among the basics as it stands too: the matching may know an amount that the field doesn't.
+    @Test(arguments: [("3 cloves garlic", "Garlic"), ("1 1/2 cups flour", "Flour"), ("a pinch of salt", "Salt"), ("1 head garlic", "Garlic"), ("2 sticks butter", "Butter")])
+    func aTypedBasicIsFoundBehindItsAmount(_ text: String, _ basic: String) {
+        #expect(HouseholdGroceryNames.matches(Words.basicNames(inField: text), basics: [basic]), "\(text)")
+    }
 
     // MARK: - Which dinners?
 
@@ -157,7 +167,34 @@ import UIKit
         #expect(Fix.board([moved]).standing(of: Fix.milk) == .gone, "on somebody's own list it is off this one")
     }
 
+    /// What happened meanwhile is somebody else's doing: never what the person's own Take it off or Save did as the sheet goes.
+    @Test func theSheetBlamesNobodyForWhatThePersonDid() {
+        typealias Sheet = HouseholdGroceryLineSheet
+        #expect(Sheet.meanwhile(answer: .done, standing: .gone, closedAs: nil) == .goneMeanwhile)
+        #expect(Sheet.meanwhile(answer: .done, standing: .inBasket(Fix.milk), closedAs: nil) == .tickedMeanwhile)
+        #expect(Sheet.meanwhile(answer: .tickedMeanwhile, standing: .open(Fix.milk), closedAs: nil) == .tickedMeanwhile)
+        #expect(Sheet.meanwhile(answer: .done, standing: .gone, closedAs: .done) == .done)
+        #expect(Sheet.meanwhile(answer: .done, standing: .open(Fix.milk), closedAs: .goneMeanwhile) == .goneMeanwhile, "and the sheet doesn't change as it goes")
+    }
+
+    /// The second of two quick taps on Add does nothing.
+    @Test func onlyTheFirstTapCounts() {
+        var once = HouseholdGroceryOnce()
+        #expect(!once.isDone && once.first() && once.isDone && !once.first() && !once.first())
+    }
+
     // MARK: - Text and notices
+
+    /// A basket that can't be emptied by itself says why: a newer Fernlet's row on either list is enough, whatever else is noticed.
+    @Test func aNewerFernletsRowIsSaid() {
+        var shelf = HouseholdGroceryShelf(lines: [Fix.milk])
+        #expect(HouseholdGroceryBoard.notice(of: [], shelf: shelf) == nil && HouseholdGroceryBoard.notice(of: [.syncOff], shelf: shelf) == nil)
+        for list in HouseholdGroceryList.allCases {
+            shelf.newerRows = [list: 1]
+            #expect(HouseholdGroceryBoard.notice(of: [.syncOff], shelf: shelf) == .updateFernlet)
+            #expect(HouseholdGroceryBoard.notice(of: [.noICloud], shelf: shelf) == .noICloud)
+        }
+    }
 
     @Test func theTextHasNoDinnerInIt() {
         #expect(Words.text(Fix.everyones) == "Shopping list\n\n- Onions (3)\n- Ground turkey (1 lb)\n- Carrots (3)\n- Milk (1)")
