@@ -58,11 +58,12 @@ extension HouseholdCatchUpRadio {
         let coordinator = ProximityCoordinator(
             identity: identity, transport: channel, ranging: NoopRangingProvider(), payloadHandler: self, trustPolicy: policy,
             replayCache: replayCache, displayName: "", capabilities: [ProximityCapability.wire2.rawValue],
-            sealedIntroductionPeerKeyAgreementKey: device.agreement, timeoutSeconds: limits.verify)
+            sealedIntroductionPeerKeyAgreementKey: device.agreement, timeoutSeconds: limits.coordinatorVerify)
         connections[index].peer = channel.peer
         connections[index].phase = .verifying
         connections[index].deadline = uptime() + limits.verify
         connections[index].coordinator = coordinator
+        connections[index].channel = channel
         connections[index].trustPolicy = policy
         let id = connections[index].id
         connections[index].task = Task { [weak self] in
@@ -112,9 +113,11 @@ extension HouseholdCatchUpRadio {
     }
 
     /// The other side has proved who it is. The roster is read again, since much can have happened since the dial,
-    /// and only then does this side commit: from there on its envelopes carry its keys, inside the line's seal.
+    /// and only then does this side commit: from there on its envelopes carry its keys, inside the line's seal. Until
+    /// then the line lets out nothing but introductions, not even the answer to a heartbeat.
     private func commit(_ id: UUID, with who: ProximityCoordinator.PeerIdentity) {
-        guard let index = index(of: id), let coordinator = connections[index].coordinator else { return }
+        guard let index = index(of: id), let coordinator = connections[index].coordinator,
+              let channel = connections[index].channel else { return }
         guard isTheOne(who, of: connections[index]) else { return end(id) }
         guard !connections[index].isCommitting else { return }
         connections[index].isCommitting = true
@@ -124,6 +127,7 @@ extension HouseholdCatchUpRadio {
         connections[index].task = Task { [weak self] in
             let list = await desk.partners(now: now)
             guard !Task.isCancelled, self?.mayCommit(id, list, reading: reading) == true else { return }
+            channel.isCommitted = true
             await coordinator.commitManualProximity()
         }
     }

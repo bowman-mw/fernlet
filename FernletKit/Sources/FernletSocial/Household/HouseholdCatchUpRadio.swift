@@ -85,6 +85,8 @@ public final class HouseholdCatchUpRadio: ProximityPayloadHandling {
         var connect: TimeInterval = 12
         /// From a connection to knowing who is there.
         var verify: TimeInterval = 25
+        /// The same for ProximityKit's own timer, which goes by real time and not by `uptime`; 0 is none.
+        var coordinatorVerify: TimeInterval = 25
         /// From then to the end of the catch-up.
         var swap: TimeInterval = 20
         /// How long a connection is left open after a finished catch-up, for the last message to arrive.
@@ -206,6 +208,8 @@ public final class HouseholdCatchUpRadio: ProximityPayloadHandling {
         /// Whether the schedule counts it, and has to hear how it went.
         var isScheduled: Bool
         var coordinator: ProximityCoordinator?
+        /// The line the coordinator speaks on.
+        var channel: HouseholdCatchUpSealedChannel?
         var trustPolicy: HouseholdCatchUpTrustPolicy?
         var isCommitting = false
         /// Whether the device was in, and not only told that it is out, when the talk began.
