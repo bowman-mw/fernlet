@@ -663,6 +663,11 @@ struct DisposableCameraView: View {
     /// idiom — it should exemplify Reduce Motion too, not just the isArmed gating it already had.
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dismiss) private var dismiss
+    /// Which iPhone Duo screen this is; the iPhone layout everywhere else.
+    @Environment(\.duoLayout) private var duo
+    @Environment(\.scenePhase) private var scenePhase
+    /// Whether the open iPhone Duo's outer screen is the viewfinder (`duo-camera-selfie`).
+    @State private var isSelfieOn = false
 
     // The camera surface is a standalone "hardware" scene rather than a parchment page, so its
     // colours are its own and the same in light and dark: the near-black housing (#050403), the
@@ -739,6 +744,12 @@ struct DisposableCameraView: View {
             onConfirmEnd: beginDevelop
         ))
         .accessibilityAction(.escape) { close() }
+        .fernletFullWidthOnFold()
+        .duoSelfie(isOn: $isSelfieOn, onCameraControl: { Task { await takePhoto() } }) { selfieScreen }
+        .onChange(of: selfieMayShow) { _, may in if !may { isSelfieOn = false } }
+        .onChange(of: isSelfieOn) { _, isOn in
+            if isOn { FernletAnnouncer.system.announce(.status, DuoCopy.selfieStarted) }
+        }
     }
 
     /// Leaves the camera: the presenter's close, or the cover's dismiss.
@@ -820,7 +831,9 @@ struct DisposableCameraView: View {
             // under the island or the home indicator.
             topControls
 
-            if isLandscape {
+            if duo.foldX != nil {
+                duoControls
+            } else if isLandscape {
                 landscapeControls
             } else {
                 portraitControls
@@ -842,14 +855,23 @@ struct DisposableCameraView: View {
     /// button rule: ✕ always top right).
     private var topControls: some View {
         HStack(alignment: .center, spacing: 12) {
-            titleText
-                .font(FernletFramedFont.button)
-                .foregroundStyle(Self.cream)
-                .lineLimit(2)
-                .accessibilityAddTraits(.isHeader)
+            // The clock has the iPhone Duo's top right corner, so the ✕ takes the left one.
+            if !duo.isPhone { FernletCloseButton(action: close) }
+            if duo.foldX != nil {
+                // Over the picture itself, so on a pill (`duo-prop-camera`).
+                DuoCameraPill(text: titleText)
+                    .accessibilityAddTraits(.isHeader)
+            } else {
+                titleText
+                    .font(FernletFramedFont.button)
+                    .foregroundStyle(Self.cream)
+                    .lineLimit(2)
+                    .accessibilityAddTraits(.isHeader)
+            }
             Spacer(minLength: 8)
-            FernletCloseButton(action: close)
+            if duo.isPhone { FernletCloseButton(action: close) }
         }
+        .fernletTitleRowInStrip(clearsClock: true, trailingInset: 18, topInset: 6)
         .padding(.horizontal, 18)
         .padding(.top, 6)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
@@ -955,6 +977,82 @@ struct DisposableCameraView: View {
         }
     }
 
+    // MARK: The open iPhone Duo
+
+    /// The controls over the whole inner screen's picture (`duo-prop-camera`): one column right of the fold, the bedtime
+    /// line bottom left; in a session, Develop & finish in the line's place.
+    private var duoControls: some View {
+        ZStack {
+            VStack(spacing: 10) {
+                selfieButton
+                shutterButton
+                filmColumn(isLandscape: false)
+            }
+            .padding(.vertical, 12)
+            .frame(width: 124)
+            .background(Self.sceneDark.opacity(0.62), in: RoundedRectangle(cornerRadius: 16))
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .trailing)
+            .padding(.trailing, 16)
+            Group {
+                if manager.isInSession {
+                    developButton
+                } else if !isTripRoll {
+                    soloFooter
+                        .padding(.vertical, 7)
+                        .background(Self.sceneDark.opacity(0.78), in: RoundedRectangle(cornerRadius: 9))
+                        .frame(maxWidth: 400, alignment: .leading)
+                }
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
+            .padding(.leading, 18)
+            .padding(.bottom, 6)
+        }
+    }
+
+    /// Turns the outer screen's viewfinder on and off.
+    private var selfieButton: some View {
+        Button { isSelfieOn.toggle() } label: {
+            VStack(spacing: 4) {
+                Image(systemName: "arrow.triangle.2.circlepath")
+                    .font(.system(size: 20, weight: .semibold))
+                    .foregroundStyle(isSelfieOn ? Self.frameBrown : Self.cream)
+                    .frame(width: 48, height: 48)
+                    .background(isSelfieOn ? Self.filmGold : Color.clear, in: Circle())
+                    .overlay(Circle().strokeBorder(Self.cream, lineWidth: 2))
+                Text(DuoCopy.selfie)
+                    .font(FernletFramedFont.buttonSmall)
+                    .foregroundStyle(Self.cream)
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .disabled(!selfieMayShow)
+        .opacity(selfieMayShow ? 1 : 0.5)
+        .accessibilityLabel(Text(DuoCopy.selfieSpoken))
+        .accessibilityInputLabels([Text(DuoCopy.selfie)])
+        .accessibilityAddTraits(isSelfieOn ? .isSelected : [])
+        .accessibilityIdentifier("camera.selfie")
+    }
+
+    /// Whether the outer screen may be the viewfinder now (``DuoSelfieRules``).
+    private var selfieMayShow: Bool {
+        DuoSelfieRules.mayShow(isOpen: duo.foldX != nil, isInFront: scenePhase == .active,
+                               isCovered: ownPresentationIsUp || reviewCoordinator.isShowing, canShoot: camera.canCapturePhoto)
+    }
+
+    /// The outer screen while it is the viewfinder: the same shutter, film and wind control.
+    private var selfieScreen: some View {
+        DuoSelfieScreen(session: camera.session, openness: camera.isArmed ? 1 : camera.windProgress, onBack: { isSelfieOn = false }) {
+            HStack(alignment: .bottom) {
+                Color.clear.frame(width: 112, height: 1)
+                Spacer(minLength: 0)
+                shutterButton
+                Spacer(minLength: 0)
+                filmColumn(isLandscape: false).frame(width: 112)
+            }
+        }
+    }
+
     /// The gold film badge over the wind control and its caption ("Ready" once wound). Alone, "left
     /// today" sits under the badge (`b3-camera-solo`).
     private func filmColumn(isLandscape: Bool) -> some View {
@@ -976,6 +1074,7 @@ struct DisposableCameraView: View {
         return HStack(spacing: 6) {
             WorldSpriteView(sprite: FriendsSprites.film, scale: 2, tint: Self.frameBrown)
             filmCountText
+                .fixedSize(horizontal: !duo.isPhone, vertical: false)
                 .font(FernletFramedFont.button)
                 .monospacedDigit()
                 .foregroundStyle(Self.frameBrown)
@@ -1028,15 +1127,16 @@ struct DisposableCameraView: View {
     ///   - landscape: Whether the camera is in its landscape layout.
     ///   - bottomReserve: Room kept clear under the window for a line of text (the solo camera's
     ///     "Your photos appear tonight…"); 0 for the session camera.
+    ///   - topReserve: The title row's room in portrait; less on the closed iPhone Duo, whose title lies beside the clock.
     /// - Returns: The window's rectangle.
     static func viewfinderRect(in size: CGSize, safeArea: EdgeInsets, landscape: Bool,
-                               bottomReserve: CGFloat = 0) -> CGRect {
+                               bottomReserve: CGFloat = 0, topReserve: CGFloat = 64) -> CGRect {
         let reserve = max(0, bottomReserve)
         guard landscape else {
             let width = max(0, size.width - 48)
-            let maxHeight = max(0, size.height - 64 - 200 - reserve)
+            let maxHeight = max(0, size.height - topReserve - 200 - reserve)
             let height = min(width * 1.21, maxHeight)
-            return CGRect(x: safeArea.leading + 24, y: safeArea.top + 64, width: width, height: height)
+            return CGRect(x: safeArea.leading + 24, y: safeArea.top + topReserve, width: width, height: height)
         }
         let height = max(0, size.height - 24 - reserve)
         let width = min(height * 4 / 3, max(0, size.width - 260))
@@ -1050,9 +1150,12 @@ struct DisposableCameraView: View {
     /// cream corner marks and the green light, and the permission prompt inside it when needed.
     private func cameraStage(geometry: GeometryProxy) -> some View {
         let openness = camera.isArmed ? 1.0 : camera.windProgress
-        let window = Self.viewfinderRect(in: geometry.size, safeArea: geometry.safeAreaInsets, landscape: isLandscape,
-                                         bottomReserve: isSolo ? Self.soloFooterReserve : 0)
-        let shape = RoundedRectangle(cornerRadius: 16, style: .continuous)
+        let isWhole = duo.foldX != nil
+        // The open iPhone Duo's picture is the whole screen, the fold included (`duo-prop-camera`).
+        let window = isWhole ? CGRect(origin: .zero, size: duo.size)
+            : Self.viewfinderRect(in: geometry.size, safeArea: geometry.safeAreaInsets, landscape: isLandscape,
+                                  bottomReserve: isSolo ? Self.soloFooterReserve : 0, topReserve: duo.isOuter ? 10 : 64)
+        let shape = RoundedRectangle(cornerRadius: isWhole ? 0 : 16, style: .continuous)
         let showsPermissionPrompt = camera.needsCameraPermissionPrompt && (isLandscape || openness > 0.85)
         return ZStack {
             // Decorative hardware — flattened for VoiceOver, kept out of hit testing (the wind
@@ -1066,7 +1169,8 @@ struct DisposableCameraView: View {
                 CameraPreviewView(session: camera.session)
                     .frame(width: window.width, height: window.height)
                     .clipShape(shape)
-                    .opacity(openness)
+                    // Dark inside while the outer screen is the viewfinder.
+                    .opacity(isSelfieOn ? 0.12 : openness)
                     .position(x: window.midX, y: window.midY)
                 viewfinderChrome
                     .frame(width: window.width, height: window.height)
@@ -1081,9 +1185,10 @@ struct DisposableCameraView: View {
             // Open Settings button stays tappable and VoiceOver-reachable.
             if showsPermissionPrompt {
                 cameraPermissionPrompt
-                    .frame(width: window.width, height: window.height)
+                    // On the open iPhone Duo, left of the fold: its button must not lie across it.
+                    .frame(width: duo.foldX ?? window.width, height: window.height)
                     .clipShape(shape)
-                    .position(x: window.midX, y: window.midY)
+                    .position(x: duo.foldX.map { $0 / 2 } ?? window.midX, y: window.midY)
             }
         }
         .animation(.easeOut(duration: 0.25), value: openness)
@@ -1092,13 +1197,20 @@ struct DisposableCameraView: View {
     /// The window's frame: a 4-pt brown frame, cream pixel corner marks, and the green light top
     /// right, which breathes once the film is wound (still under Reduce Motion).
     private var viewfinderChrome: some View {
-        ZStack(alignment: .topTrailing) {
-            RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .strokeBorder(Self.frameBrown, lineWidth: 5)
-            cornerBrackets(color: Self.cream, length: 22, thickness: 4, margin: 24)
+        let isWhole = duo.foldX != nil
+        return ZStack(alignment: .topTrailing) {
+            if !isWhole {
+                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    .strokeBorder(Self.frameBrown, lineWidth: 5)
+            }
+            cornerBrackets(color: Self.cream, length: 22, thickness: 4, margin: isWhole ? 0 : 24)
+                .frame(width: isWhole ? 520 : nil, height: isWhole ? 420 : nil)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .opacity(camera.isArmed ? 1 : 0.55)
+            // Over the whole screen it stands clear of the clock.
             cameraLED
-                .padding(14)
+                .padding(isWhole ? EdgeInsets(top: 39, leading: 0, bottom: 0, trailing: duo.clockWidth + 8)
+                    : EdgeInsets(top: 14, leading: 14, bottom: 14, trailing: 14))
         }
     }
 

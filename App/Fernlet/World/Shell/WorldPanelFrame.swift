@@ -53,6 +53,8 @@ struct WorldPanelFrame<Content: View>: View {
     /// The wood App colors chose: the plate stays on screen while App colors is open, so it reads the
     /// choice from the environment to be redrawn by a pick.
     @Environment(\.worldAppColors) private var appColors
+    /// Which iPhone Duo screen this is; the iPhone layout everywhere else.
+    @Environment(\.duoLayout) private var duo
     @AccessibilityFocusState private var isTitleFocused: Bool
     /// The pages pushed under this plate (their titles and Backs).
     @State private var navigation = FernletPlateNavigation()
@@ -61,9 +63,26 @@ struct WorldPanelFrame<Content: View>: View {
     /// The line in Sprout's bubble, or nil while it is quiet.
     @State private var sproutLine: WorldPlateSaying?
 
+    /// Whether this frame's page stands beside a list on the open iPhone Duo: the panel's own plate names it, and it
+    /// draws none.
+    @Environment(\.duoIsDetailPane) private var isDetailPane
+    /// The plate this page lies under, when it does.
+    @Environment(\.fernletPlateNavigation) private var outerNavigation
+
     var body: some View {
+        if isDetailPane {
+            content
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .onChange(of: plateTitle, initial: true) { _, title in outerNavigation?.detailTitle = title }
+        } else {
+            framed
+        }
+    }
+
+    /// The whole frame: the plate over the page.
+    private var framed: some View {
         VStack(spacing: 0) {
-            if showsPlate { plate }
+            if showsPlate { plate.padding(.top, duo.isPhone ? 0 : -DuoLayout.plateHeight) }
             content
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .environment(\.fernletTabBarClearance, 0)
@@ -73,6 +92,7 @@ struct WorldPanelFrame<Content: View>: View {
                 .overlay(alignment: .topTrailing) { sproutBubble }
         }
         .background { WorldPageBackground().ignoresSafeArea() }
+        .fernletFullWidthOnFold()
         .onAppear {
             navigation.rootTitle = plateTitle
             isTitleFocused = showsPlate
@@ -106,12 +126,12 @@ struct WorldPanelFrame<Content: View>: View {
     }
 
     /// Whether Sprout stands on this plate.
-    private var showsSprout: Bool { plateStore != nil && icon == nil }
+    private var showsSprout: Bool { plateStore != nil && icon == nil && !duo.isOuter }
 
     /// What Back and the title have between them: the plate's width less its margins, the gaps, Sprout and the ✕.
     private var plateRoom: CGFloat {
         let sproutWidth = showsSprout ? WorldPlateSprite.size().width + Self.rowSpacing : 0
-        let margins = Self.plateMargins.leading + Self.plateMargins.trailing
+        let margins = plateMargins.leading + plateMargins.trailing
         return plateWidth - margins - sproutWidth - 44 - 3 * Self.rowSpacing - Self.minimumGap - Self.backGap
     }
 
@@ -132,7 +152,11 @@ struct WorldPanelFrame<Content: View>: View {
     private static var rowSpacing: CGFloat { 10 }
     private static var backGap: CGFloat { 6 }
     private static var minimumGap: CGFloat { 8 }
-    private static var plateMargins: EdgeInsets { EdgeInsets(top: 4, leading: 16, bottom: 13, trailing: 12) }
+    /// On the iPhone Duo the row lies beside the clock, in the strip iOS keeps for it.
+    private var plateMargins: EdgeInsets {
+        duo.isPhone ? EdgeInsets(top: 4, leading: 16, bottom: 13, trailing: 12)
+            : EdgeInsets(top: 23, leading: 16, bottom: 15, trailing: duo.clockWidth)
+    }
 
     /// How far Sprout's layout drops below the plate's row, so its shadow rests on the dark edge.
     private static var sproutDrop: CGFloat { 6 + WorldPlateSprite.scale }
@@ -142,9 +166,9 @@ struct WorldPanelFrame<Content: View>: View {
     @ViewBuilder
     private var sproutBubble: some View {
         if let sproutLine, showsPlate {
-            WorldSpeechBubble(text: sproutLine.text, tailUpFromTrailing: Self.sproutFromTrailing)
+            WorldSpeechBubble(text: sproutLine.text, tailUpFromTrailing: duo.isPhone ? Self.sproutFromTrailing : WorldPlateSprite.size().width / 2)
                 .padding(.top, 14)
-                .padding(.trailing, 12)
+                .padding(.trailing, plateMargins.trailing)
                 .allowsHitTesting(false)
                 .accessibilityHidden(true)
                 .transition(.opacity)
@@ -165,19 +189,16 @@ struct WorldPanelFrame<Content: View>: View {
         let layout = dynamicTypeSize.isAccessibilitySize
             ? AnyLayout(WholeWordsLayout(spacing: Self.rowSpacing, stackSpacing: 10)) : AnyLayout(HStackLayout(spacing: Self.rowSpacing))
         return layout {
+            // On the iPhone Duo the clock has the top right corner, and a ✕ beside it stood lost in the middle of the
+            // plate: there it comes first (owner, 2026-12-14).
+            if !duo.isPhone { wayOut }
             plateLeading
             Spacer(minLength: Self.minimumGap)
             sprout
-            if closesWithDone {
-                WorldDoneButton(action: onClose)
-            } else {
-                // A pushed page holding unsaved work (the Creation Studio's paint) asks first.
-                // Off while a page holds the panel (Delete everything's wipe is running).
-                WorldCloseButton { if navigation.allowsClose() { onClose() } }
-                    .disabled(navigation.isHeld)
-            }
+            if duo.isPhone { wayOut }
         }
-        .padding(Self.plateMargins)
+        .padding(plateMargins)
+        .frame(height: duo.isPhone ? nil : DuoLayout.plateHeight)
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { plateWidth = $0 }
         .background {
             appColors.wood.tones.wood
@@ -191,11 +212,27 @@ struct WorldPanelFrame<Content: View>: View {
         .zIndex(1)
     }
 
+    /// ✕, or Done for an editor.
+    @ViewBuilder private var wayOut: some View {
+        if closesWithDone {
+            WorldDoneButton(action: onClose)
+        } else {
+            // A pushed page holding unsaved work (the Creation Studio's paint) asks first.
+            // Off while a page holds the panel (Delete everything's wipe is running).
+            WorldCloseButton { if navigation.allowsClose() { onClose() } }
+                .disabled(navigation.isHeld)
+        }
+    }
+
     /// What the plate starts with: Back and the page's title, or the panel's icon and title. Back comes first when
     /// the row is shared out, so its word is never cut: it is drawn whole, or not at all.
     @ViewBuilder
     private var plateLeading: some View {
-        if let page = navigation.top {
+        if let foldX = duo.foldX, panel == .settings, title == nil, let page = navigation.top {
+            duoListPlate(pageTitle: page.title, foldX: foldX)
+        } else if let foldX = duo.foldX, title == nil, navigation.top == nil, let detail = navigation.detailTitle {
+            duoListPlate(pageTitle: detail, foldX: foldX)
+        } else if let page = navigation.top {
             let fit = plateFit(back: navigation.topBackTitle, title: page.title)
             FernletBackButton(verbatim: navigation.topBackTitle, compact: !fit.showsBackWord) {
                 navigation.popTop()
@@ -215,6 +252,24 @@ struct WorldPanelFrame<Content: View>: View {
             WorldSpriteView(sprite: icon ?? theme.icon(for: panel), scale: theme.scale(accessibilitySize: dynamicTypeSize.isAccessibilitySize))
             plateText(plateTitle)
         }
+    }
+
+    /// The open iPhone Duo's plate over a list and its page (`duo-settings-bar`): the panel's icon and title over the left
+    /// half, the page's title over the right one, with a Back only from a page opened inside that page.
+    @ViewBuilder
+    private func duoListPlate(pageTitle: String, foldX: CGFloat) -> some View {
+        HStack(spacing: Self.rowSpacing) {
+            WorldSpriteView(sprite: icon ?? theme.icon(for: panel), scale: theme.scale(accessibilitySize: dynamicTypeSize.isAccessibilitySize))
+            plateText(plateTitle)
+        }
+        // Less the ✕ before it, and the gaps either side.
+        .frame(width: max(0, foldX + DuoLayout.panelFoldGap - plateMargins.leading - 44 - 2 * Self.rowSpacing), alignment: .leading)
+        if navigation.isTopDeep {
+            FernletBackButton(verbatim: navigation.topBackTitle, compact: dynamicTypeSize > .large) { navigation.popTop() }
+                .disabled(navigation.isHeld)
+                .padding(.trailing, Self.backGap)
+        }
+        plateText(pageTitle)
     }
 
     /// The plate's title (Fraunces 25): one line; two in the row's same 44 pt where one is too long for it

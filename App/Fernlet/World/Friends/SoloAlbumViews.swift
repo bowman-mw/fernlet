@@ -176,6 +176,8 @@ struct SoloPhotoFeedView: View {
     let placeBar: WorldPhotoPlaceBar?
 
     @State private var visibleSetID: String?
+    /// Whether this stands beside the Album's grid (the open iPhone Duo).
+    @Environment(\.duoIsDetailPane) private var isBesideList
 
     /// The feed over `album`'s sets, opened at `initialSetID`.
     init(album: SoloAlbumModel, initialSetID: String?, fromMap: Bool = false, placeBar: WorldPhotoPlaceBar? = nil,
@@ -196,7 +198,8 @@ struct SoloPhotoFeedView: View {
                 ScrollView(.vertical) {
                     LazyVStack(spacing: 0) {
                         ForEach(album.sets) { entry in
-                            SoloPhotoPostView(photoSet: entry, album: album, width: geometry.size.width)
+                            SoloPhotoPostView(photoSet: entry, album: album,
+                                              photoHeight: DuoLayout.photoHeight(in: geometry.size, besideList: isBesideList))
                                 .id(entry.id)
                         }
                     }
@@ -205,6 +208,8 @@ struct SoloPhotoFeedView: View {
                 .scrollIndicators(.hidden)
                 .scrollPosition(id: $visibleSetID, anchor: .top)
                 .onAppear { visibleSetID = initialSetID ?? album.sets.first?.id }
+                // Another tile tapped while the grid stands beside this (the open iPhone Duo).
+                .onChange(of: initialSetID) { _, set in if let set { visibleSetID = set } }
             }
             }
         }
@@ -225,7 +230,8 @@ struct SoloPhotoFeedView: View {
 struct SoloPhotoPostView: View {
     let photoSet: SoloPhotoSet
     let album: SoloAlbumModel
-    let width: CGFloat
+    /// The carousel's height.
+    let photoHeight: CGFloat
 
     @State private var selectedPhotoID: UUID
     @State private var pendingDeletePhotoID: UUID?
@@ -234,16 +240,16 @@ struct SoloPhotoPostView: View {
     /// Photos with a save running — at most one per photo (R3).
     @State private var inFlightSaveIDs: Set<UUID> = []
 
-    init(photoSet: SoloPhotoSet, album: SoloAlbumModel, width: CGFloat) {
+    init(photoSet: SoloPhotoSet, album: SoloAlbumModel, photoHeight: CGFloat) {
         self.photoSet = photoSet
         self.album = album
-        self.width = width
+        self.photoHeight = photoHeight
         self._selectedPhotoID = State(initialValue: photoSet.photos.first?.id ?? photoSet.cover.id)
     }
 
     var body: some View {
         VStack(spacing: 0) {
-            AlbumPostPager(ids: photoSet.photoIDs, selection: $selectedPhotoID, height: width * 1.25) { id in
+            AlbumPostPager(ids: photoSet.photoIDs, selection: $selectedPhotoID, height: photoHeight) { id in
                 photoPage(id)
             }
             card
@@ -277,7 +283,7 @@ struct SoloPhotoPostView: View {
                                      shouldLoad: abs(index - current) <= 1)
             }
             .frame(maxWidth: .infinity)
-            .frame(height: width * 1.25)
+            .frame(height: photoHeight)
     }
 
     /// The paper card: the title and the day with the actions, then the lock line.
@@ -393,13 +399,15 @@ struct SoloAlbumHost: ViewModifier {
     let refreshKey: [Bool]
     /// The roll to read; nil in a decoy, which shows none of it.
     let roll: () -> SoloCameraRoll?
+    /// Which iPhone Duo screen this is: open, the set stands beside the grid instead of over it.
+    @Environment(\.duoLayout) private var duo
 
     func body(content: Content) -> some View {
         content
             .onAppear { album.refresh(roll: roll()) }
             .onChange(of: refreshKey) { _, _ in album.refresh(roll: roll()) }
             .task(id: album.nextRevealAt) { await refreshWhenDue() }
-            .fullScreenCover(isPresented: $openSetID.isPresent()) {
+            .fullScreenCover(isPresented: .duoCover(duo, isOpen: openSetID != nil) { openSetID = nil }) {
                 SoloPhotoFeedView(album: album, initialSetID: openSetID) { openSetID = nil }
             }
     }

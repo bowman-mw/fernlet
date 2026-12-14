@@ -1390,6 +1390,8 @@ extension FernletLockCopy {
 /// environment-injected.
 public struct FernletLockView: View {
     @Environment(FernletLockService.self) private var lockService
+    /// A folding iPhone's screen.
+    @Environment(\.fernletFold) private var fold
     /// The surface being unlocked. A successful entry here opens THIS screen only — any unlock
     /// another locked screen was holding is revoked by the same call.
     var scope: FernletLockScope
@@ -1490,64 +1492,82 @@ public struct FernletLockView: View {
     /// Extracted from ``body`` when the `ScrollView` went in: the body was already close to the
     /// 60-code-line ceiling (Power of 10 R4), and wrapping in a scroll container plus a geometry
     /// reader would have pushed it over.
+    ///
+    /// On an open folding iPhone the two parts stand either side of the fold, so no key lies on it and the whole pad
+    /// shows; on its short outer screen they stand closer together. The views are the same ones either way, so digits
+    /// already typed survive a fold.
     @ViewBuilder private var unlockStack: some View {
-        VStack(spacing: 28) {
+        let isOpen = fold.foldX != nil
+        let spacing: CGFloat = fold.isOuter ? 12 : 28
+        let layout = isOpen ? AnyLayout(HStackLayout(spacing: 2 * FernletFold.gap)) : AnyLayout(VStackLayout(spacing: spacing))
+        VStack(spacing: spacing) {
             Spacer()
-
-            header
-
-            // Error / cooldown feedback
-            if let msg = errorMessage {
-                Text(msg)
-                    .font(.fernlet(.body))
-                    .foregroundStyle(Color.terracotta)
-                    .multilineTextAlignment(.center)
-                    .padding(.horizontal, 24)
-                    .accessibilityFocused($isErrorFocused)
+            layout {
+                VStack(spacing: spacing) { unlockHead }
+                    .frame(maxWidth: isOpen ? .infinity : nil)
+                VStack(spacing: spacing) { unlockEntry }
+                    .frame(maxWidth: isOpen ? .infinity : nil)
             }
-
-            // Attempt counter
-            let attempts = lockService.currentAttemptCount
-            if attempts > 0 && !isInputDisabled {
-                let remaining = FernletLockService.attemptsPerCooldownBatch - attempts
-                // Terracotta ink, not goldenrod: goldenrod on parchment measured about 2.2:1,
-                // and this line is the warning that the next mistakes cost a lockout.
-                Text(FernletLockCopy.Unlock.attemptsRemaining(remaining))
-                    .font(.fernlet(.labelSmall))
-                    .foregroundStyle(Color.terracottaInk)
-            }
-
-            // Input
-            if contentKeyUnrecoverableCount >= 2 {
-                // Checked FIRST: this state is not a failed attempt (requiresReset is false and
-                // stays false), so nothing else in this branch would ever surface it — and the
-                // reset it prescribes has to be reachable from the very screen that prescribes it.
-                contentKeyUnrecoverableCard
-            } else {
-                // The lockout cards ACCOMPANY the entry surface; they no longer replace it.
-                // `FernletLockService.unlock` runs the duress compare before the `requiresReset`
-                // and cooldown guards precisely because lockout is when coercion is likeliest —
-                // and that property is unreachable if the pad the duress code is typed on has
-                // been swapped out for a countdown. A non-duress entry still refuses exactly as
-                // before (the guards below the compare are untouched) and still costs no attempt,
-                // so nothing here weakens the ladder: the real verifier is never even derived
-                // while a cooldown is in force.
-                if lockService.requiresReset {
-                    resetRequiredCard
-                } else if isInputDisabled {
-                    cooldownCard
-                }
-                inputSection
-            }
-
-            // Biometric button — isBiometricUnlockAvailable is the service's single
-            // offer policy (enabled + usable biometry + one passcode success this
-            // process); never restate its conjunction here.
-            if !lockService.requiresReset && !isInputDisabled && lockService.isBiometricUnlockAvailable {
-                biometricButton
-            }
-
             Spacer()
+        }
+    }
+
+    /// The lock's picture, its words, and what went wrong.
+    @ViewBuilder private var unlockHead: some View {
+        header
+
+        // Error / cooldown feedback
+        if let msg = errorMessage {
+            Text(msg)
+                .font(.fernlet(.body))
+                .foregroundStyle(Color.terracotta)
+                .multilineTextAlignment(.center)
+                .padding(.horizontal, 24)
+                .accessibilityFocused($isErrorFocused)
+        }
+
+        // Attempt counter
+        let attempts = lockService.currentAttemptCount
+        if attempts > 0 && !isInputDisabled {
+            let remaining = FernletLockService.attemptsPerCooldownBatch - attempts
+            // Terracotta ink, not goldenrod: goldenrod on parchment measured about 2.2:1,
+            // and this line is the warning that the next mistakes cost a lockout.
+            Text(FernletLockCopy.Unlock.attemptsRemaining(remaining))
+                .font(.fernlet(.labelSmall))
+                .foregroundStyle(Color.terracottaInk)
+        }
+    }
+
+    /// Where the passcode is entered, and the biometric offer under it.
+    @ViewBuilder private var unlockEntry: some View {
+        // Input
+        if contentKeyUnrecoverableCount >= 2 {
+            // Checked FIRST: this state is not a failed attempt (requiresReset is false and
+            // stays false), so nothing else in this branch would ever surface it — and the
+            // reset it prescribes has to be reachable from the very screen that prescribes it.
+            contentKeyUnrecoverableCard
+        } else {
+            // The lockout cards ACCOMPANY the entry surface; they no longer replace it.
+            // `FernletLockService.unlock` runs the duress compare before the `requiresReset`
+            // and cooldown guards precisely because lockout is when coercion is likeliest —
+            // and that property is unreachable if the pad the duress code is typed on has
+            // been swapped out for a countdown. A non-duress entry still refuses exactly as
+            // before (the guards below the compare are untouched) and still costs no attempt,
+            // so nothing here weakens the ladder: the real verifier is never even derived
+            // while a cooldown is in force.
+            if lockService.requiresReset {
+                resetRequiredCard
+            } else if isInputDisabled {
+                cooldownCard
+            }
+            inputSection
+        }
+
+        // Biometric button — isBiometricUnlockAvailable is the service's single
+        // offer policy (enabled + usable biometry + one passcode success this
+        // process); never restate its conjunction here.
+        if !lockService.requiresReset && !isInputDisabled && lockService.isBiometricUnlockAvailable {
+            biometricButton
         }
     }
 

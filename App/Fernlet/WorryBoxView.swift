@@ -494,6 +494,8 @@ private struct SealedBoxView: View {
 /// the worry exactly once, so no pair of them can delete twice.
 struct WorryBoxView: View {
     var worryBox: WorryBoxService
+    /// Which iPhone Duo screen this is; the iPhone layout everywhere else.
+    @Environment(\.duoLayout) private var duo
     @State private var composeText = ""
     /// The page turned to since this view appeared; nil until the first turn. Read and written through
     /// ``leaf``.
@@ -631,8 +633,11 @@ struct WorryBoxView: View {
         GeometryReader { proxy in
             // Writing with little room (the keyboard up on a small phone): the page takes the bar's.
             let givesBarRoom = isComposeFocused && proxy.size.height < Self.tightBookHeight
-            PrivateBook(cover: .worryBox, page: leaf.number, onSwipe: { turn(by: $0) }) {
-                if !givesBarRoom { bar }
+            // The open iPhone Duo shows both pages at once: write on the left, the box on the right. Nothing turns.
+            let isSpread = duo.foldX != nil
+            PrivateBook(cover: .worryBox, page: isSpread ? WorryBookLeaf.box.number : leaf.number,
+                        onSwipe: { if !isSpread { turn(by: $0) } }, leadingPage: { _ in AnyView(page(.write)) }) {
+                if !givesBarRoom, !isSpread { bar }
             } content: { number in
                 page(WorryBookLeaf(number: number))
             }

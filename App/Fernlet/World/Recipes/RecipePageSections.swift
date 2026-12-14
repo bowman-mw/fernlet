@@ -365,7 +365,9 @@ struct RecipeNotesCard: View {
     let onSave: (String) -> Void
     /// A line under the notes: "Only you see your notes." on a recipe shared with a household (step 2d).
     var footnote: Text?
-    @State private var draft: String?
+    /// What is being typed, nil while nothing is. The page holds it: an iPhone Duo folding moves this card from a book
+    /// page to the single column, and the words must come with it.
+    @Binding var draft: String?
     @Environment(\.fernletFramedLook) private var look
 
     var body: some View {

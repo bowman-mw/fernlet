@@ -74,6 +74,8 @@ struct RoadTripPhotoViewer: View {
     let photoIDs: [UUID]
     let origin: Origin
     let onDismiss: () -> Void
+    /// Whether this stands beside the Album's grid (the open iPhone Duo).
+    @Environment(\.duoIsDetailPane) private var isBesideList
     @State private var details: [RoadTripPhotoDetail] = []
     @State private var selection: UUID
     @State private var pendingDeleteID: UUID?
@@ -113,8 +115,8 @@ struct RoadTripPhotoViewer: View {
             GeometryReader { geometry in
                 ScrollView(.vertical) {
                     VStack(spacing: 0) {
-                        AlbumPostPager(ids: details.map(\.id), selection: $selection, height: geometry.size.width * 1.25) { id in
-                            page(id, width: geometry.size.width)
+                        AlbumPostPager(ids: details.map(\.id), selection: $selection, height: photoHeight(geometry)) { id in
+                            page(id, height: photoHeight(geometry))
                         }
                         card.padding(.horizontal, 16).padding(.vertical, 14)
                     }
@@ -134,13 +136,18 @@ struct RoadTripPhotoViewer: View {
         .accessibilityIdentifier("roadTrip.photoViewer")
     }
 
+    /// The photo's height: 4:5, or less beside the Album's grid (the open iPhone Duo).
+    private func photoHeight(_ geometry: GeometryProxy) -> CGFloat {
+        DuoLayout.photoHeight(in: geometry.size, besideList: isBesideList)
+    }
+
     /// The photo on screen's detail.
     private var shown: RoadTripPhotoDetail? {
         details.first { $0.id == selection } ?? details.first
     }
 
     /// One photo, fitted, with its VoiceOver label.
-    private func page(_ id: UUID, width: CGFloat) -> some View {
+    private func page(_ id: UUID, height: CGFloat) -> some View {
         let index = details.firstIndex { $0.id == id } ?? 0
         let current = details.firstIndex { $0.id == selection } ?? 0
         return Color.clear
@@ -149,7 +156,7 @@ struct RoadTripPhotoViewer: View {
                                      shouldLoad: abs(index - current) <= 1)
             }
             .frame(maxWidth: .infinity)
-            .frame(height: width * 1.25)
+            .frame(height: height)
             .accessibilityElement(children: .ignore)
             .accessibilityAddTraits(.isImage)
             .accessibilityLabel(Text(verbatim: details.first { $0.id == id }?.spoken ?? ""))

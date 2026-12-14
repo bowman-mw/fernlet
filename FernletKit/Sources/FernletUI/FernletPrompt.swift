@@ -309,6 +309,8 @@ struct FernletPromptCover: View {
     @State private var held: Held?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.fernletPromptsArePlain) private var isPlainHere
+    /// On an open folding iPhone the prompt stands right of the fold, so none of its buttons lies across it.
+    @Environment(\.fernletFold) private var fold
 
     /// A prompt's words and buttons, held while it closes.
     private struct Held {
@@ -341,7 +343,9 @@ struct FernletPromptCover: View {
                 .padding(.vertical, 16)
                 .scaleEffect(hasAppeared || reduceMotion ? 1 : 0.94)
                 .opacity(hasAppeared ? 1 : 0)
+                .padding(.leading, fold.foldX ?? 0)
         }
+        .fernletFullWidthOnFold()
         .accessibilityAction(.escape) { use(FernletPromptArrangement.wayOut(buttons.map(\.role)), in: buttons) }
         .onAppear {
             held = Held(title: title, message: message, buttons: self.buttons)

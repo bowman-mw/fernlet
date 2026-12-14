@@ -110,6 +110,11 @@ public struct SectionLabel: View {
         self.text = Text(text)
     }
 
+    /// A label whose words are a resource held elsewhere.
+    public init(resource: LocalizedStringResource) {
+        self.text = Text(resource)
+    }
+
     /// The non-localizing initializer, for text that is *already* final: user data, a formatted
     /// date, a persisted token used as a grouping heading, or a package caller's own
     /// `String(localized:bundle:.module)` result.

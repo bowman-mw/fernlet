@@ -38,6 +38,9 @@ struct WorldPhotoPrints: View {
         /// One row of four under the name, with location off (`b1-home-denied`, draft 4); `compact` at
         /// the largest text sizes.
         case row(compact: Bool)
+        /// Six along the top of the open iPhone Duo (`duo-home`): two left of the fold at `foldX`, four right of it, which
+        /// step aside for a banner (`showsRight`).
+        case wall(foldX: CGFloat, showsRight: Bool)
     }
 
     @Environment(\.scenePhase) private var scenePhase
@@ -59,6 +62,11 @@ struct WorldPhotoPrints: View {
     static let size = CGSize(width: 156, height: 178)
     /// The row's corners and tilts, from the approved location-off design.
     static let rowLayout: [(x: CGFloat, y: CGFloat, angle: Double)] = [(0, 0, -3), (86, 0, 2), (172, 0, -2), (258, 0, 3)]
+    /// The open Duo's prints, from the fold (x), from the top (y) and their tilt, by print. The iPhone's fourth print is the
+    /// fifth along the wall; prints 5 and 6 are the Duo's own.
+    static let wallLayout: [(x: CGFloat, y: CGFloat, angle: Double)] = [
+        (-207, 2, -3), (-127, 10, 4), (21, 4, 3), (205, 8, 2), (113, 0, -4), (297, 2, -3)
+    ]
     /// The empty prints' sprites, in order.
     private static let emptySprites = [WorldSprites.onigiri, WorldSprites.shoe, WorldSprites.photo, WorldSprites.diary]
 
@@ -94,7 +102,7 @@ struct WorldPhotoPrints: View {
     private var strip: some View {
         let isOneButton = seedPhotoIDs.allSatisfy { $0 == nil }
         return ZStack(alignment: .topLeading) {
-            ForEach(0..<positions.count, id: \.self) { index in
+            ForEach(shownPrints, id: \.self) { index in
                 Group {
                     if isOneButton { printTile(at: index) } else { printButton(at: index) }
                 }
@@ -104,7 +112,7 @@ struct WorldPhotoPrints: View {
             }
         }
         .frame(width: frameSize.width, height: frameSize.height, alignment: .topLeading)
-        .contentShape(Rectangle())
+        .contentShape(WorldPrintsShape(prints: isWall ? shownPrints.map { CGRect(x: positions[$0].x, y: positions[$0].y, width: 92, height: 104) } : nil))
     }
 
     /// One print as its own button: its photo in the Album's carousel, or the Album for an empty print.
@@ -119,11 +127,20 @@ struct WorldPhotoPrints: View {
             .accessibilityIdentifier("world.photoWall.print\(index)")
     }
 
+    /// Whether this is the open Duo's wall.
+    private var isWall: Bool { if case .wall = arrangement { true } else { false } }
+
+    /// The prints drawn now: all of them, or only the two left of the fold while a banner has the right half.
+    private var shownPrints: [Int] {
+        if case .wall(_, showsRight: false) = arrangement { [0, 1] } else { Array(positions.indices) }
+    }
+
     /// Where each print lies in this arrangement.
     private var positions: [(x: CGFloat, y: CGFloat, angle: Double)] {
         switch arrangement {
         case .grid: Self.layout
         case .row(let compact): compact ? Self.rowLayout.map { (x: $0.x * 0.78, y: $0.y, angle: $0.angle) } : Self.rowLayout
+        case .wall(let foldX, _): Self.wallLayout.map { (x: foldX + $0.x, y: $0.y, angle: $0.angle) }
         }
     }
 
@@ -132,6 +149,7 @@ struct WorldPhotoPrints: View {
         switch arrangement {
         case .grid: Self.size
         case .row(let compact): compact ? CGSize(width: 290, height: 76) : CGSize(width: 360, height: 98)
+        case .wall(let foldX, _): CGSize(width: foldX + 392, height: 118)
         }
     }
 
@@ -140,6 +158,7 @@ struct WorldPhotoPrints: View {
         switch arrangement {
         case .grid: CGSize(width: 60, height: 62)
         case .row(let compact): compact ? CGSize(width: 62, height: 54) : CGSize(width: 84, height: 74)
+        case .wall: CGSize(width: 76, height: 80)
         }
     }
 
@@ -148,7 +167,7 @@ struct WorldPhotoPrints: View {
         fill(at: index)
             .frame(width: photoSize.width, height: photoSize.height)
             .clipShape(RoundedRectangle(cornerRadius: 1))
-            .padding(EdgeInsets(top: 4, leading: 4, bottom: 11, trailing: 4))
+            .padding(isWall ? EdgeInsets(top: 8, leading: 8, bottom: 16, trailing: 8) : EdgeInsets(top: 4, leading: 4, bottom: 11, trailing: 4))
             .background(WorldPalette.rgb(0xFFFDF8), in: RoundedRectangle(cornerRadius: 2))
             .overlay(RoundedRectangle(cornerRadius: 2).strokeBorder(WorldPalette.ink, lineWidth: 2))
             .background {
@@ -174,7 +193,7 @@ struct WorldPhotoPrints: View {
 
     /// The four prints' photo ids, in order (nil for a print with no photo).
     private var seedPhotoIDs: [UUID?] {
-        (0..<Self.layout.count).map { store.homePrint(at: $0)?.id }
+        positions.indices.map { store.homePrint(at: $0)?.id }
     }
 
     /// Fills the empty prints and drops the photos that are gone, while the photos can be read.
@@ -242,7 +261,7 @@ struct WorldPhotoPrints: View {
     static func idsToRead(wanted: [UUID?], cached: Set<UUID>) -> [UUID] {
         var seen = cached
         var ids: [UUID] = []
-        for id in wanted.prefix(layout.count).compactMap({ $0 }) where !seen.contains(id) {
+        for id in wanted.prefix(wallLayout.count).compactMap({ $0 }) where !seen.contains(id) {
             seen.insert(id)
             ids.append(id)
         }
@@ -285,4 +304,16 @@ struct WorldPhotoPrints: View {
                                                     comment: "World Home, VoiceOver: a print on the photo wall with no photo yet (it opens the Album)")
     static let shortName = LocalizedStringResource("worldPhotos.inputLabel", defaultValue: "Photos",
                                                    comment: "World Home: a short name Voice Control can use for the photo wall")
+}
+
+/// Where the prints take touches: their whole strip, or on the open Duo's wall only the prints, so the map between them
+/// still pans.
+private struct WorldPrintsShape: Shape {
+    /// The prints' frames, or nil for the whole strip.
+    let prints: [CGRect]?
+
+    func path(in rect: CGRect) -> Path {
+        guard let prints else { return Path(rect) }
+        return prints.reduce(into: Path()) { $0.addRect($1) }
+    }
 }
