@@ -446,7 +446,7 @@ private final class PlayedLog {
         let content = try RepoRoot.source("App/Fernlet/ContentView.swift")
         #expect(content.contains("MealSheet(store: store, onLogged: mealLogReporter)"),
                 "the meal sheet no longer reports through the toast's reporter, so its caveat can't reach the toast")
-        let present = try #require(region(content, from: "private func showMealLogNotification(", to: "announceAfterSheetCloses()"))
+        let present = try #require(region(content, from: "private func showMealLogNotification(", to: "announceAfterSheetCloses("))
         #expect(present.contains("landedWithCaveat: landedWithCaveat"), "the toast drops the caveat flag")
         #expect(present.contains("FernletFeedback.system.play(notification.landingEvent)"),
                 "the toast no longer lands with the payload's haptic")

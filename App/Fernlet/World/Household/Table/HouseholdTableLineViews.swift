@@ -82,6 +82,7 @@ struct HouseholdTableLineCard: View {
     let line: FernletToastLine
 
     var body: some View {
-        FernletCard { FernletToastLineRow(line).frame(maxWidth: .infinity, alignment: .leading) }
+        // The row brings its own height for a finger: the section adds little to it.
+        FernletCard { FernletToastLineRow(line).frame(maxWidth: .infinity, alignment: .leading).padding(.vertical, -10) }
     }
 }

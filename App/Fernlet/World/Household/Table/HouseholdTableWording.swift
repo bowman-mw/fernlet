@@ -58,9 +58,9 @@ enum HouseholdTableWording {
     }
 
     /// "Garlic bread, Cooked today, 6:20 PM, Cooked by Sam, You had some": a dish to VoiceOver.
-    static func spoken(_ dish: HouseholdTableDish, in board: HouseholdTableBoard, now: Date, calendar: Calendar = .current, locale: Locale = .current) -> String {
+    static func spoken(_ dish: HouseholdTableDish, in board: HouseholdTableBoard, now: Date, withTags: Bool = true, calendar: Calendar = .current, locale: Locale = .current) -> String {
         ([dish.name, cooked(dish.cookedAt, now: now, calendar: calendar, locale: locale), plain(cookedBy(dish, in: board))]
-            + tags(dish, now: now, calendar: calendar).map { plain($0) }).joined(separator: ", ")
+            + (withTags ? tags(dish, now: now, calendar: calendar).map { plain($0) } : [])).joined(separator: ", ")
     }
 
     /// The picture of a dish where it has no photo: the recipe book's own rule.

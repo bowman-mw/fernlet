@@ -79,7 +79,7 @@ nonisolated struct HouseholdTableBoard: Equatable, Sendable {
     var isOn = false
     /// The household's name as a sentence says it.
     var household = ""
-    /// Everyone who lives here, to draw at the table. Never anybody who is blocked.
+    /// Everyone who lives here, to draw at the table, in the order they sit: the same on every device. Never anybody who is blocked.
     var people: [HouseholdTablePerson] = []
     /// Cooks of dishes that are still here who don't live here any more: for the name under their dish.
     var formerCooks: [HouseholdTablePerson] = []

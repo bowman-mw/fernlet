@@ -153,7 +153,7 @@ import UIKit
     /// A dish's page shows its recipe for what was cooked, and its steps.
     @Test func aDishShowsItsRecipe() {
         let lines = HouseholdTableDishLines.ingredients(of: Fix.samsBread)
-        #expect(lines.map(\.name) == ["Bread", "Garlic", "Butter"] && lines.last?.amount.contains("2") == true)
+        #expect(lines.map(\.name) == ["Bread", "Garlic", "Butter"] && lines.first?.amount == "1" && lines.last?.amount.contains("2") == true)
         #expect(HouseholdTableDishLines.steps(of: Fix.myChili).count == 2 && HouseholdTableDishLines.steps(of: Fix.samsBread).isEmpty)
         let double = HouseholdTableDish(key: Fix.samsBread.key, isMine: false, content: Fix.bread, cookedAt: Fix.now, yield: 8)
         #expect(HouseholdTableDishLines.ingredients(of: double).last?.amount.contains("4") == true)

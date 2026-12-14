@@ -26,22 +26,29 @@ enum HouseholdTableFixtures {
 
     // MARK: - Dishes
 
-    private static func food(_ name: String, _ unit: String, _ protein: Int, _ carbs: Int, _ fat: Int) -> FoodItem {
-        FoodItem(name: name, brandSource: "Custom ingredient", servingSize: 1, servingUnit: unit, macros: Macros(protein: protein, carbs: carbs, fat: fat),
-                 micronutrients: Micronutrients(), category: "custom ingredient", source: .manual, lastVerified: nil, tags: ["recipe", "custom"])
+    /// A food whose macros are those of `grams`, with one `unit` of it weighing `unitGrams`.
+    private static func food(_ name: String, grams: Double, _ macros: (protein: Int, carbs: Int, fat: Int), unit: String = "each", unitGrams: Double) -> FoodItem {
+        FoodItem(name: name, brandSource: "Custom ingredient", servingSize: grams, servingUnit: "g", macros: Macros(protein: macros.protein, carbs: macros.carbs, fat: macros.fat),
+                 micronutrients: Micronutrients(), category: "custom ingredient", source: .manual, lastVerified: nil, tags: ["recipe", "custom"],
+                 portions: [FoodPortion(amount: 1, unit: unit, gramWeight: unitGrams)])
     }
 
     /// A recipe for four with its foods.
-    private static func content(_ name: String, _ lines: [(food: FoodItem, quantity: Double)], steps: [String] = []) -> HouseholdRecipeContent {
-        let recipe = RecipeDefinition(name: name, servings: 4, ingredients: lines.map { RecipeIngredient(foodItemId: $0.food.id, quantity: $0.quantity, unit: $0.food.servingUnit) },
+    private static func content(_ name: String, _ lines: [(food: FoodItem, quantity: Double, unit: String)], steps: [String] = []) -> HouseholdRecipeContent {
+        let recipe = RecipeDefinition(name: name, servings: 4, ingredients: lines.map { RecipeIngredient(foodItemId: $0.food.id, quantity: $0.quantity, unit: $0.unit) },
                                       notes: "", source: "manual", createdAt: now, updatedAt: now, steps: steps.isEmpty ? nil : steps.map { RecipeStep(text: $0) })
         return HouseholdRecipeContent(recipe: recipe, foods: lines.map(\.food))
     }
 
-    static let chili = content("Turkey chili", [(food("Ground turkey", "lb", 90, 0, 38), 1), (food("Kidney beans", "can", 22, 80, 2), 1), (food("Crushed tomatoes", "cup", 4, 16, 0), 2)],
-                               steps: ["Brown the turkey, then add the beans and tomatoes.", "Simmer until thick."])
-    static let bread = content("Garlic bread", [(food("Bread", "each", 40, 220, 10), 1), (food("Garlic", "each", 0, 1, 0), 3), (food("Butter", "tbsp", 0, 0, 12), 2)])
-    static let pesto = content("Pesto pasta", [(food("Pasta", "g", 1, 4, 0), 40)]), lentil = content("Lentil soup", [(food("Lentils", "jar", 60, 120, 4), 1)])
+    static let chili = content("Turkey chili", [
+        (food("Ground turkey", grams: 453.592, (88, 0, 40), unit: "lb", unitGrams: 453.592), 1, "lb"), (food("Kidney beans", grams: 425, (24, 80, 0), unit: "cup", unitGrams: 212.5), 2, "cup"),
+        (food("Crushed tomatoes", grams: 480, (8, 32, 0), unit: "cup", unitGrams: 240), 2, "cup")
+    ], steps: ["Brown the turkey, then add the beans and tomatoes.", "Simmer until thick."])
+    static let bread = content("Garlic bread", [
+        (food("Bread", grams: 400, (40, 220, 10), unitGrams: 400), 1, "each"), (food("Garlic", grams: 9, (1, 3, 0), unitGrams: 3), 3, "each"),
+        (food("Butter", grams: 28, (0, 0, 23), unit: "tbsp", unitGrams: 14), 2, "tbsp")
+    ])
+    static let pesto = content("Pesto pasta", [(food("Pasta", grams: 400, (50, 290, 6), unitGrams: 400), 400, "g")]), lentil = content("Lentil soup", [(food("Lentils", grams: 400, (60, 120, 4), unitGrams: 400), 1, "each")])
 
     /// The meal the chili was cooked as.
     static let chiliMeal = UUID()

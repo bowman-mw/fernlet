@@ -185,8 +185,14 @@ enum HouseholdTableDishLines {
         // R2: bounded by a recipe's lines.
         return cooked.map { line in
             let food = dish.content.food(line.foodItemId)
-            return Line(name: RecipeIngredientLine.displayName(food.map { FoodNames.shown($0) }), amount: line.amountText, artName: food?.name)
+            return Line(name: RecipeIngredientLine.displayName(food.map { FoodNames.shown($0) }), amount: amount(line), artName: food?.name)
         }
+    }
+
+    /// "2 tbsp", and for whole things the number alone: "3" garlic.
+    private static func amount(_ line: RecipeIngredient) -> String {
+        guard line.householdMeasure == nil, RecipeUnit.normalized(line.unit) == .each else { return line.amountText }
+        return AmountNumber.display(line.quantity)
     }
 
     /// How it is made: the steps of the recipes it uses, then its own.

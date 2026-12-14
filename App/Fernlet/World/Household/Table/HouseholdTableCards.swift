@@ -52,6 +52,8 @@ struct HouseholdTableDishRow: View {
     let now: Date
     /// Whether it ends in a chevron: it opens the dish's page.
     var opens = false
+    /// Whether it says that the person had some, and when it leaves: on the table's page, not where the amount is asked.
+    var showsTags = true
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
@@ -96,7 +98,7 @@ struct HouseholdTableDishRow: View {
                     .foregroundStyle(WorldPalette.dim)
                     .fernletWrappingText()
             }
-            let tags = HouseholdTableWording.tags(dish, now: now)
+            let tags = showsTags ? HouseholdTableWording.tags(dish, now: now) : []
             if !tags.isEmpty {
                 FlowLayout(spacing: 6) {
                     // R2: two tags at most.
@@ -165,18 +167,23 @@ struct HouseholdTableDishButtons: View {
         } else if isCleared {
             button(HouseholdTableCopy.addWhatYouHad, "have", isMain: isOnPage) { handlers.have(dish) }
         } else {
-            EqualColumnsOrStackLayout(spacing: 10) {
-                if showsHave {
-                    button(dish.said == .had ? HouseholdTableCopy.haveSomeMore : HouseholdTableCopy.haveSome, "have", isMain: isOnPage) { handlers.have(dish) }
+            VStack(spacing: 10) {
+                // One's own dish has three: having some stands over the two that clear it.
+                if showsHave, dish.isMine { have }
+                EqualColumnsOrStackLayout(spacing: 10) {
+                    if dish.isMine { button(HouseholdTableCopy.takeOff, "takeOff") { handlers.takeOff(dish) } } else { have }
+                    button(HouseholdTableCopy.allEaten, "allEaten") { handlers.allEaten(dish) }
                 }
-                if dish.isMine { button(HouseholdTableCopy.takeOff, "takeOff") { handlers.takeOff(dish) } }
-                button(HouseholdTableCopy.allEaten, "allEaten") { handlers.allEaten(dish) }
             }
         }
     }
 
+    private var have: some View {
+        button(dish.said == .had ? HouseholdTableCopy.haveSomeMore : HouseholdTableCopy.haveSome, "have", isMain: isOnPage) { handlers.have(dish) }
+    }
+
     /// One's own dish that one had some of says so, and has more on its page only.
-    private var showsHave: Bool { isOnPage || !dish.isMine || dish.said != .had }
+    private var showsHave: Bool { isOnPage || dish.said != .had }
 
     private func question(_ twice: HouseholdTableTwice) -> some View {
         VStack(alignment: .leading, spacing: 10) {

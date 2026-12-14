@@ -134,9 +134,9 @@ struct HouseholdTableAmountCard: View {
     var body: some View {
         FernletCard {
             VStack(alignment: .leading, spacing: 10) {
-                HouseholdTableDishRow(dish: dish, board: board, now: now)
+                HouseholdTableDishRow(dish: dish, board: board, now: now, showsTags: false)
                     .accessibilityElement(children: .ignore)
-                    .accessibilityLabel(Text(verbatim: HouseholdTableWording.spoken(dish, in: board, now: now)))
+                    .accessibilityLabel(Text(verbatim: HouseholdTableWording.spoken(dish, in: board, now: now, withTags: false)))
                     .accessibilityIdentifier("table.amounts.dish")
                 FernletDottedRule()
                 Text("How much did you have?")

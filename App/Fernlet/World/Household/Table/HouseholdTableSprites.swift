@@ -32,14 +32,17 @@ nonisolated enum HouseholdTableSprites {
 
 /// The room, everyone at the table, and what is on it. One picture to VoiceOver.
 struct HouseholdTableScene: View {
-    /// Everyone to draw, the person holding the device among them.
+    /// Everyone to draw, the person holding the device among them, in the order they sit.
     let people: [HouseholdTablePerson]
     /// What is on the table, in its order.
     let dishes: [DishArt.Icon]
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.displayScale) private var displayScale
 
     /// The drawing's width in its own pixels.
     private static let columns: CGFloat = 100
+    /// The widest it gets: on an iPad it stays a picture over the cards.
+    private static let widest: CGFloat = 460
 
     var body: some View {
         let rows: CGFloat = dynamicTypeSize.isAccessibilitySize ? 70 : 62
@@ -49,7 +52,9 @@ struct HouseholdTableScene: View {
             .aspectRatio(Self.columns / rows, contentMode: .fit)
             .overlay {
                 GeometryReader { proxy in
-                    let cell = proxy.size.width / Self.columns
+                    // A pixel of the picture is a whole number of the screen's, so no seam shows between two; the little that is
+                    // too wide is cut at the sides.
+                    let cell = (proxy.size.width * displayScale / Self.columns).rounded(.up) / displayScale
                     let top = HouseholdTableRoom.tableTop(rows: rows)
                     ZStack(alignment: .topLeading) {
                         HouseholdTableRoom(rows: rows, part: .wallAndFloor)
@@ -63,6 +68,8 @@ struct HouseholdTableScene: View {
                                 .position(x: places.dishes[index] * cell, y: (top + (icon == .bakery ? -2 : -2.5)) * cell)
                         }
                     }
+                    .frame(width: cell * Self.columns, height: cell * rows)
+                    .offset(x: (proxy.size.width - cell * Self.columns) / 2)
                 }
             }
             .modifier(HouseholdJoinNightDim())
@@ -73,13 +80,12 @@ struct HouseholdTableScene: View {
             .accessibilityLabel(Text(HouseholdTableCopy.scene))
             .accessibilityAddTraits(.isImage)
             .accessibilityIdentifier("table.scene")
+            .frame(maxWidth: Self.widest)
+            .frame(maxWidth: .infinity)
     }
 
-    /// Everyone in their place: the person holding the device second, as drawn.
-    private var seated: [HouseholdTablePerson] {
-        let others = people.filter { !$0.isMe }, me = people.filter(\.isMe)
-        return Array((others.prefix(1) + me + others.dropFirst()).prefix(HouseholdTablePlaces.most))
-    }
+    /// Everyone in their place.
+    private var seated: [HouseholdTablePerson] { Array(people.prefix(HouseholdTablePlaces.most)) }
 
     /// One companion with its feet on the line it is placed at, standing still.
     private func companion(_ person: HouseholdTablePerson, cell: CGFloat) -> some View {

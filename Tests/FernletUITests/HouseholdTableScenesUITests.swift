@@ -117,4 +117,37 @@ final class HouseholdTableScenesUITests: XCTestCase {
         tap("table.dish.keepBoth", in: app)
         XCTAssertTrue(element("table.dish.keepBoth", in: app).waitForNonExistence(timeout: 8))
     }
+
+    @MainActor
+    private func keepPicture(_ name: String, _ app: XCUIApplication) {
+        let picture = XCTAttachment(screenshot: app.screenshot())
+        picture.name = "scene-" + name
+        picture.lifetime = .keepAlways
+        add(picture)
+    }
+
+    /// Alone with two devices, the switch is there; what lies under the fold of the household's page is photographed too.
+    @MainActor func testTheSwitchIsThereForSomebodyAloneWithTwoDevices() {
+        for scene in ["t_d4", "t_s1"] {
+            let app = open(scene)
+            let catchUp = element("household.catchUp", in: app)
+            // R2: the page is shorter than eight swipes.
+            for _ in 0 ..< 8 where !(catchUp.exists && catchUp.isHittable) { app.swipeUp() }
+            XCTAssertTrue(catchUp.isHittable, scene)
+            XCTAssertEqual(element("household.table", in: app).exists, scene == "t_s1", "alone there is no table")
+            keepPicture(scene, app)
+        }
+    }
+
+    /// The app itself on Rae's phone, with the card on Home, and gone from everywhere once it is answered there.
+    @MainActor func testTheCardShowsOnTheRealHome() {
+        let app = UXTestApp.launch(extraEnvironment: ["FERNLET_UI_TEST_HOUSEHOLD": "table"])
+        XCTAssertTrue(element("table.ask", in: app).waitForExistence(timeout: 40))
+        keepPicture("a1", app)
+        tap("table.ask.see", in: app)
+        XCTAssertTrue(element("table.amounts.done", in: app).waitForExistence(timeout: 10))
+        app.buttons["Cancel"].firstMatch.tap()
+        tap("table.ask.notNow", in: app)
+        XCTAssertTrue(element("table.ask", in: app).waitForNonExistence(timeout: 8))
+    }
 }
