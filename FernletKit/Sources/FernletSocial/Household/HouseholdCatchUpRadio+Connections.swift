@@ -159,7 +159,8 @@ extension HouseholdCatchUpRadio {
         let line = Line(
             desk: desk, partner: device, number: number, coordinator: coordinator, inbox: connections[index].inbox, now: nowProvider,
             mayGoOn: { [weak self] in !Task.isCancelled && self?.mayTalk(id) == true },
-            learned: { [weak self] in self?.learned(from: device) })
+            learned: { [weak self] in self?.learned(from: device) },
+            saidKind: { [weak self] in self?.noteKind(of: device, isIPhone: $0) })
         // It waits for no earlier one with this device, which may hang in a line that is gone: the desk knows them apart.
         connections[index].task = Task { [weak self] in
             let ending = await Self.talk(line)
@@ -179,6 +180,7 @@ extension HouseholdCatchUpRadio {
         let now: () -> Date
         let mayGoOn: () -> Bool
         let learned: () -> Void
+        let saidKind: (Bool) -> Void
     }
 
     /// One catch-up over one connection. Returns how the desk ended it. Where it did not, because the connection was
@@ -207,6 +209,7 @@ extension HouseholdCatchUpRadio {
     /// has to be on its way before the radio looks for nobody any more. Returns whether all of it went.
     private static func send(_ reply: HouseholdTodayReply, _ line: Line) async -> Bool {
         let allWent = await sendMessages(of: reply, line)
+        if case .finished = reply.ending { line.saidKind(reply.partnerIsPhone) }
         if reply.learnedSomething { line.learned() }
         return allWent
     }
@@ -250,6 +253,7 @@ extension HouseholdCatchUpRadio {
         talks.remove(number)
         guard let index = index(of: id), connections[index].phase == .talking else { return }
         guard let ending, ending.isMet else { return end(id) }
+        noteSuccess(with: device)
         tellSchedule(index, ending)
         connections[index].phase = .lingering
         connections[index].deadline = uptime() + limits.linger
@@ -297,6 +301,7 @@ extension HouseholdCatchUpRadio {
     /// connection is closed, its place is free, and the schedule knows. Does nothing for one that has ended.
     func end(_ id: UUID) {
         guard let index = index(of: id) else { return }
+        noteFailure(of: connections[index])
         if connections[index].isScheduled { schedule.failed(connections[index].device.signing, now: uptime()) }
         let connection = connections.remove(at: index)
         connectionsRevision += 1

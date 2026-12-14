@@ -73,6 +73,8 @@ public final class HouseholdCatchUpRadio: ProximityPayloadHandling {
     @ObservationIgnored public var onCaughtUp: ((_ person: HouseholdMemberID, _ device: Data) -> Void)?
     /// A catch-up brought something this device did not have: a row, a roster statement or a key.
     @ObservationIgnored public var onLearned: (() -> Void)?
+    /// ``failedTalks`` changed (`HouseholdCatchUpRadio+Door.swift`).
+    @ObservationIgnored public var onTroubleChanged: (() -> Void)?
     /// Whether the radio was started and has not stopped, by its own account. It is also true while there is
     /// nobody to look for, when nothing is on the air.
     public var isListening: Bool { isRunning }
@@ -161,6 +163,11 @@ public final class HouseholdCatchUpRadio: ProximityPayloadHandling {
     /// The talks whose task is not done yet, by number.
     @ObservationIgnored var talks: Set<Int> = []
     @ObservationIgnored var lastTalk = 0
+    /// The catch-ups that failed in a row with each device, and what was last told of them.
+    @ObservationIgnored var failures: [Data: Int] = [:]
+    @ObservationIgnored var failuresTold: [Data: Int] = [:]
+    /// The devices that said they are iPhones, while they are near.
+    @ObservationIgnored var saidIPhone: Set<Data> = []
 
     @ObservationIgnored private var clockTask: Task<Void, Never>?
     @ObservationIgnored private var observationTask: Task<Void, Never>?
@@ -384,6 +391,7 @@ public final class HouseholdCatchUpRadio: ProximityPayloadHandling {
         let met = metInEpoch.filter { epoch <= $0.value + 1 }.keys
         let people = Set(met.compactMap { partners[$0] }.filter { $0.isIn && !$0.isOwn }.map(\.member))
         if people != here { here = people }
+        tellOfTrouble()
     }
 
     // MARK: - From the engine

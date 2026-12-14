@@ -340,6 +340,8 @@ final class CatchUpHome {
     let air = CatchUpAir()
     private(set) var phones: [CatchUpPhone] = []
     var household = HouseholdID.random()
+    /// The phones that say they are iPhones; set before they are opened.
+    var iPhones: Set<String> = []
     private(set) var sessions: [String: HouseholdSession] = [:]
     private(set) var desks: [String: HouseholdTodayDesk] = [:]
     private(set) var gates: [String: HouseholdRunGate] = [:]
@@ -404,7 +406,7 @@ final class CatchUpHome {
         let session = HouseholdSession(replica: replica, identity: identity,
                                        transport: HouseholdFakeTransport(cloud: cloud, member: member.bytes, client: label), gate: gate)
         let board = HouseholdTodayBoard(household: replica.household, me: member, device: phone.keys.signing)
-        let desk = HouseholdTodayDesk(board: board, session: session, store: HouseholdTodayMemoryStore(), mayRun: { gate.mayRun })
+        let desk = HouseholdTodayDesk(board: board, session: session, store: HouseholdTodayMemoryStore(), isPhone: iPhones.contains(label), mayRun: { gate.mayRun })
         sessions[label] = session
         gates[label] = gate
         desks[label] = desk
