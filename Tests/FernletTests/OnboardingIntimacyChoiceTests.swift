@@ -44,18 +44,24 @@ enum ClosedIntimacyGate: String, CaseIterable, Sendable {
     case belowThenDeclined
     /// Placed under the line, then a "sharing" answer with no age in it: still under it.
     case belowThenEmptyAnswer
+    /// Apple says 18 or older (an adult's Apple Account on the phone), the person typed 15.
+    case typedUnderSixteen
+    /// Apple gave no age, the person typed 14.
+    case typedUnderSixteenUnknownAge
 
     /// Whether Apple placed the person under 16, as opposed to never having ruled.
     var isBelow: Bool {
         switch self {
-        case .underThirteen, .thirteenToSixteen, .belowThenDeclined, .belowThenEmptyAnswer: true
+        case .underThirteen, .thirteenToSixteen, .belowThenDeclined, .belowThenEmptyAnswer,
+             .typedUnderSixteen, .typedUnderSixteenUnknownAge: true
         case .neverAsked, .declined, .sixteenPlusWithoutProvenance: false
         }
     }
 
-    /// Puts `ageAssurance` into this state.
+    /// Puts `store` into this state: Apple's answer, and for the typed cases the profile age too.
     @MainActor
-    func apply(to ageAssurance: AgeAssuranceStore) {
+    func apply(to store: FernletStore) {
+        let ageAssurance = store.ageAssurance
         switch self {
         case .neverAsked:
             ageAssurance.clear()
@@ -73,6 +79,12 @@ enum ClosedIntimacyGate: String, CaseIterable, Sendable {
         case .belowThenEmptyAnswer:
             ageAssurance.applyDetermination(lowerBound: 13, upperBound: 15, provenance: .selfDeclared)
             ageAssurance.applyDetermination(lowerBound: nil, upperBound: nil, provenance: nil)
+        case .typedUnderSixteen:
+            store.settings.userProfile.age = 15
+            ageAssurance.applyDetermination(lowerBound: 18, upperBound: nil, provenance: .selfDeclared)
+        case .typedUnderSixteenUnknownAge:
+            store.settings.userProfile.age = 14
+            ageAssurance.applyUndetermined()
         }
     }
 }
@@ -198,7 +210,7 @@ struct OnboardingIntimacyChoiceTests {
     @Test(arguments: ClosedIntimacyGate.allCases)
     func underSixteenAndUndeterminedUsersNeverSeeTheChoice(gate: ClosedIntimacyGate) {
         let store = makeTestStore()
-        gate.apply(to: store.ageAssurance)
+        gate.apply(to: store)
         let model = modelAtPersonalDetails(store)
 
         #expect(!model.offersIntimacyTrackingChoice)
@@ -290,7 +302,7 @@ struct OnboardingIntimacyChoiceTests {
         model.ageCheckFinished()
         #expect(model.isShowingIntimacyChoice)
 
-        ClosedIntimacyGate.thirteenToSixteen.apply(to: store.ageAssurance)
+        ClosedIntimacyGate.thirteenToSixteen.apply(to: store)
 
         #expect(!model.isShowingIntimacyChoice, "the page outlived the verdict that allowed it")
         model.confirmIntimacyTrackingChoice(keep: false)
@@ -324,7 +336,7 @@ struct OnboardingIntimacyChoiceTests {
         answerIntimacyChoice(model, keep: false)
 
         model.back()
-        ClosedIntimacyGate.thirteenToSixteen.apply(to: store.ageAssurance)
+        ClosedIntimacyGate.thirteenToSixteen.apply(to: store)
         model.ageCheckFinished()
         #expect(!model.isShowingIntimacyChoice)
 

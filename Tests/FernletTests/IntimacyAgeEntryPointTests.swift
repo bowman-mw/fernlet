@@ -10,7 +10,9 @@
 // Filter at SUITE level (`-only-testing:FernletTests/IntimacyAgeEntryPointTests`).
 
 import CloudKitSync
+import DiaryStore
 import FernletDomainModel
+import FernletPersistence
 import FernletFoundation
 import FernletLock
 import Foundation
@@ -26,7 +28,7 @@ struct IntimacyAgeEntryPointTests {
         let store = makeTestStore()
         store.settings.intimacyTrackingVisible = true
         store.lockState = .openedWithoutPasscode(scope: .privateHub)
-        gate.apply(to: store.ageAssurance)
+        gate.apply(to: store)
         return store
     }
 
@@ -157,8 +159,9 @@ struct IntimacyAgeEntryPointTests {
     func onlyAnUnknownAgeIsToldTheFeatureExists(gate: ClosedIntimacyGate) {
         let store = closedStore(gate)
         #expect(store.mayNameIntimacyTracking == !gate.isBelow)
-        #expect(store.ageAssurance.mayOfferSelfAttestation(for: .intimacy) == !gate.isBelow)
-        #expect(!store.appleAnswerMeetsIntimacyAge)
+        let offersTheTap = store.showsIntimacySettingsCard && store.ageAssurance.mayOfferSelfAttestation(for: .intimacy)
+        #expect(offersTheTap == !gate.isBelow)
+        #expect(!store.isIntimateLoggingAllowed)
     }
 
     /// A person turning the visibility switch on, or another device syncing it on, opens nothing.
@@ -169,6 +172,37 @@ struct IntimacyAgeEntryPointTests {
         store.setIntimacyTrackingVisible(true)
         #expect(!store.isIntimacyTrackingVisible)
         #expect(!store.sensitiveSurfaceVisibility.intimacy)
+    }
+
+    // MARK: - The person's own age
+
+    /// An age Apple Health gave this device closes the gate as a typed one does, whatever was typed.
+    @Test func anAgeFromAppleHealthUnderSixteenClosesTheGate() {
+        let store = openStore()
+        #expect(store.isIntimateLoggingAllowed)
+        // The import applies for this session whether or not a cache took it.
+        _ = store.diary.recordHealthImportedBodyProfile(DeviceHealthBodyProfile(age: 15))
+        #expect(!store.isIntimateLoggingAllowed)
+        #expect(!store.mayNameIntimacyTracking)
+        #expect(!store.showsIntimacySettingsCard)
+    }
+
+    @Test(arguments: [(5, true), (13, true), (15, true), (16, false), (30, false), (120, false)])
+    func theLineIsSixteen(age: Int, under: Bool) {
+        #expect(FernletStore.isUnderIntimacyAge(age) == under)
+    }
+
+    /// Settings draws no intimacy card at all while the person's own age is under 16.
+    @Test func settingsDrawsTheIntimacyCardOnlyBehindTheTypedAge() throws {
+        let page = try RepoRoot.source("App/Fernlet/PeriodSensitiveSettingsView.swift")
+        #expect(page.contains("if store.showsIntimacySettingsCard { intimacyCard }"))
+        #expect(page.components(separatedBy: "intimacyCard").count - 1 == 2, "the card is drawn somewhere else too")
+    }
+
+    /// The decrypt seam's closure reads the combined gate, not Apple's answer alone.
+    @Test func theAdultVerificationClosureReadsTheCombinedGate() throws {
+        let store = try RepoRoot.source("App/Fernlet/FernletStore.swift")
+        #expect(store.contains("attachAdultVerification { [weak self] in self?.intimacyAgeGateIsOpen ?? false }"))
     }
 
     // MARK: - Source walls
