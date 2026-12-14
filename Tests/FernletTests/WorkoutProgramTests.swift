@@ -195,11 +195,14 @@ struct WorkoutProgramTests {
     }
 
     @Test func granularEquipmentMapsToEngineCapabilities() {
-        // 39 items across 5 categories: the 22 older pieces, then each machine and the three small
+        // 45 items across 5 categories: the 22 older pieces, then each machine and the three small
         // pieces that gained a row of their own (fix e5), then the trap bar and the sled (2026-11-13)
-        // and the rotary torso machine (2026-11-29).
-        #expect(GymEquipment.allCases.count == 39)
-        #expect(GymEquipment.catalogAdditionPieces == [.trapBar, .sled, .rotaryTorso])
+        // and the rotary torso machine (2026-11-29), then the six machines of 2026-12-13.
+        #expect(GymEquipment.allCases.count == 45)
+        #expect(GymEquipment.catalogAdditionPieces == [
+            .trapBar, .sled, .rotaryTorso, .bicepsCurlMachine, .lateralRaiseMachine, .shrugMachine,
+            .highRowMachine, .gluteKickbackMachine, .tricepsExtensionMachine,
+        ])
         #expect(GymEquipment.originalPieces.count == 22 && GymEquipment.itemizedMachines.count == 11)
         for category in EquipmentCategory.allCases {
             #expect(GymEquipment.allCases.contains { $0.category == category })

@@ -1072,3 +1072,115 @@ function r14Sled(e,t){
  return p;
 }
 R7D_MODELS[205]=r14Tibialis;R7D_MODELS[206]=r14Sled;
+
+// Round 15 (Fernlet, 2026-12-13): motions of their own for the owner's seven machine and bench additions. Each lever turns
+// about a fixed pivot and carries its own handle or plate, so the hand or foot and the machine never part.
+// 211 Machine biceps curl, 212 Dumbbell preacher curl, 213 Machine lateral raise, 214 Machine shrug, 215 Machine high row,
+// 216 Machine glute kickback, 217 Machine triceps extension.
+const r15Hand=(p,s)=>p.j[s<0?'lh':'rh'],r15Elbow=(p,s)=>p.j[s<0?'le':'re'];
+function r15Stack(p,x,y,lift){
+ // a weight stack between two guide rods: the pinned half rides up by `lift`, the rest stays down
+ block(p,[x,y,2],[34,20,4],'metal');for(const s of [-1,1])pipe(p,[[x+s*13,y,4],[x+s*13,y,94]],3);
+ block(p,[x,y,96],[32,10,5],'metal');block(p,[x,y,13],[20,12,18],'grip');block(p,[x,y,35+lift],[20,12,22],'machine');
+ for(let z=-6;z<=6;z+=6)for(const s of [-1,1])pipe(p,[[x-10,y+s*6.1,35+lift+z],[x+10,y+s*6.1,35+lift+z]],.7,'grip');
+ pipe(p,[[x,y,46+lift],[x,y,94]],1.3,'cable');
+}
+function r15ArmPad(p,dir,normal,from,to,width){
+ // a pad under the resting upper arms, `from` to `to` along them
+ const o=V.add(p.shoulder,V.mul(dir,(from+to)/2));block(p,V.add(o,V.mul(normal,-6.4)),[width,to-from,4.4],'pad',{right:[1,0,0],forward:dir,up:normal});
+ return V.add(o,V.mul(normal,-8.6));
+}
+function r15ElbowLever(p,x){
+ // the lever turns at the elbows, runs along both forearms and carries the one bar both hands hold
+ for(const s of [-1,1]){
+  const e=r15Elbow(p,s),h=r15Hand(p,s),pivot=[s*x,e[1],e[2]];
+  shape(p,'cylinder',{center:pivot,axis:[1,0,0],length:3,radius:4.6,color:'machine'});pipe(p,[pivot,[s*x,h[1],h[2]]],3);
+ }
+ pipe(p,[[-x,p.j.lh[1],p.j.lh[2]],[x,p.j.rh[1],p.j.rh[2]]],3,'grip');
+}
+function r15Curl(e,t){
+ const q=rep(t),p=model([0,-10,35]);p.view=48;seat(p,-10,28,false);plantedLegs(p,12,17);
+ const dir=[0,.8,-.6],normal=[0,.6,.8],a=(-36.87+14+106*q)*RAD;
+ for(const s of [-1,1])armFK(p,s,dir,[0,Math.cos(a),Math.sin(a)]);
+ const under=r15ArmPad(p,dir,normal,12.5,25,34),elbow=p.j.le;
+ block(p,[0,20,2],[8,80,4],'metal');pipe(p,[[0,18,4],[0,18,44],under],4.5);
+ for(const s of [-1,1])pipe(p,[[0,under[1],under[2]],[s*21,under[1],under[2]],[s*21,elbow[1],elbow[2]]],3);
+ r15ElbowLever(p,21);r15Stack(p,0,56,26*q);return p;
+}
+function r15Preacher(e,t){
+ const q=rep(t),p=model([0,-10,35],[0,.06,1]);p.view=38;seat(p,-10,28,false);plantedLegs(p,15,17);
+ const dir=V.unit([.12,.72,-.69]),pad=V.unit([0,.72,-.69]),normal=V.unit([0,.69,.72]),a=(-43.8+10+106*q)*RAD;
+ armFK(p,-1,dir,[.06,Math.cos(a),Math.sin(a)]);
+ const under=r15ArmPad(p,pad,normal,11.5,31,36);
+ pipe(p,[[0,14,3],[0,14,42],under],4.5);pipe(p,[[-18,34,2],[18,34,2]],4);pipe(p,[[0,-10,3],[0,34,3]],4);
+ // the free hand holds the far corner of the pad
+ arm(p,1,V.add(V.add(p.shoulder,V.add(V.mul(pad,28),V.mul(normal,-1.9))),[14,0,0]),[1,0,.25]);
+ dumbbell(p,p.j.lh,[1,0,0]);return p;
+}
+function r15Lateral(e,t){
+ const q=rep(t),a=(9+75*q)*RAD,p=model([0,-4,35]);p.view=26;seat(p,-4,28,true);plantedLegs(p,12,22);
+ for(const s of [-1,1]){
+  // elbows bent square: the upper arm swings out about the shoulder, the forearm keeps pointing ahead
+  const dir=[s*Math.sin(a),0,-Math.cos(a)],out=[s*Math.cos(a),0,Math.sin(a)];armFK(p,s,dir,[0,1,0]);
+  const o=socket(p,s),e1=r15Elbow(p,s),h=r15Hand(p,s),pivot=[o[0],-26,o[2]],off=V.mul(out,8.4),far=V.add(V.add(e1,off),[0,-22,0]);
+  shape(p,'cylinder',{center:pivot,axis:[0,1,0],length:4,radius:5,color:'machine'});
+  pipe(p,[pivot,far,V.add(h,off)],3);
+  block(p,V.add(V.add(e1,V.mul(out,5.4)),[0,3,0]),[4,15,11],'pad',{right:out,forward:[0,1,0],up:V.mul(dir,-1)});
+  pipe(p,[V.add(h,off),V.add(h,V.mul(out,-3.5))],3,'grip');
+ }
+ pipe(p,[[-14,-28,71],[14,-28,71]],4);r15Stack(p,0,-38,24*q);return p;
+}
+function r15Shrug(e,t){
+ const q=rep(t),p=model([0,0,64]);p.view=42;
+ block(p,[0,0,1.5],[46,34,3],'metal');for(const s of [-1,1])leg(p,s,[s*10,0,7],[0,1,0],0,true);
+ for(const c of p.contacts)c.height=3;
+ p.shoulder=V.add(p.shoulder,[0,0,8*q-2]);p.spine[3]=p.shoulder;p.head=V.add(p.head,[0,0,.6*q]);hangArms(p);
+ for(const s of [-1,1]){
+  const h=r15Hand(p,s),x=s*25,pivot=[x,-46,44],d=V.sub([x,h[1],h[2]],pivot),u=V.unit(d),b=V.sub([x,h[1],h[2]],V.mul(u,9)),load=V.add(pivot,V.mul(u,23));
+  block(p,[x,-46,22],[6,9,44],'machine');shape(p,'cylinder',{center:pivot,axis:[1,0,0],length:8,radius:5,color:'grip'});
+  // the lever steps in behind the hand to the handle it closes round; the plates sit on the lever's pin
+  const root=[h[0],b[1],b[2]];pipe(p,[pivot,b,root],3.6);pipe(p,[root,V.add(h,V.mul(u,8))],3,'grip');
+  for(let i=0;i<2;i++)shape(p,'cylinder',{center:V.add(load,[s*(4+4*i),0,0]),axis:[1,0,0],length:3.4,radius:12,color:i?'machine':'grip'});
+ }
+ block(p,[0,-46,2],[58,12,4],'metal');pipe(p,[[0,-46,3],[0,-16,3]],5);return p;
+}
+function r15HighRow(e,t){
+ const q=rep(t),p=model([0,-12,35],[0,.06,1]);p.view=62;seat(p,-12,28,false);plantedLegs(p,11,15);
+ // the levers turn on the frame ahead: from overhead and forward, down and back to beside the chest
+ const pivot=[0,40,66],r=43,a=mix(117,180,q)*RAD;
+ for(const s of [-1,1]){
+  const h=[s*18,pivot[1]+r*Math.cos(a),pivot[2]+r*Math.sin(a)];arm(p,s,h,[s*.12,-.55,-1]);
+  const x=s*25;shape(p,'cylinder',{center:[x,pivot[1],pivot[2]],axis:[1,0,0],length:4,radius:5.5,color:'grip'});
+  pipe(p,[[x,pivot[1],pivot[2]],[x,h[1],h[2]]],3.6);pipe(p,[[x,h[1],h[2]],[s*13.5,h[1],h[2]]],3,'grip');
+ }
+ // the chest pad on its post, the frame the levers hang on
+ block(p,[0,-3.2,57],[17,4.5,22],'pad');pipe(p,[[0,-1,57],[0,40,57]],4);
+ block(p,[0,16,2],[8,74,4],'metal');pipe(p,[[0,40,4],[0,40,66]],5);pipe(p,[[-25,40,66],[25,40,66]],4);
+ r15Stack(p,0,54,26*q);return p;
+}
+function r15Kickback(e,t){
+ const q=rep(t),p=model([0,0,63],[0,.6,.8],[0,.8,-.6]);p.view=68;p.headUp=V.unit([0,.28,.96]);p.head=V.add(p.shoulder,[0,9,14]);
+ block(p,[0,12,1.5],[40,64,3],'metal');leg(p,1,[7,2,7.3],[0,1,0],0,true);
+ // the near foot rides a plate on a lever that turns beside the hip
+ const pivot=[-21,-12,62],r=45,a=mix(-60,-138,q)*RAD,end=[-7,pivot[1]+r*Math.cos(a),pivot[2]+r*Math.sin(a)];
+ leg(p,-1,end,[0,1,.1]);r4ShinFoot(p,-1);
+ const f=p.feet.find(v=>v.s<0),sole=V.add(end,V.add(V.mul(f.forward,2),V.mul(f.up,-6.2))),edge=V.add(sole,[-14,0,0]);
+ block(p,V.add(sole,[-1,0,0]),[15,18,3],'pad',{right:f.right,forward:f.forward,up:f.up});
+ pipe(p,[pivot,edge,sole],3.4);shape(p,'cylinder',{center:pivot,axis:[1,0,0],length:4,radius:5.5,color:'grip'});
+ pipe(p,[[-21,30,3],[-21,30,60],pivot],4);pipe(p,[[-21,30,3],[0,30,3]],4);
+ // chest pad, its post and the two handles
+ const mid=V.add(p.hip,V.mul(p.up,25));block(p,V.add(mid,V.mul(p.forward,7.8)),[24,24,5],'pad',{right:[1,0,0],forward:p.up,up:p.forward});
+ const under=V.add(mid,V.mul(p.forward,10.4));pipe(p,[under,[0,34,62],[0,34,3]],4.5);
+ pipe(p,[[0,34,62],[0,48,78]],4);pipe(p,[[-17,48,78],[17,48,78]],3,'grip');for(const s of [-1,1])arm(p,s,[s*14,48,78],[s*.6,0,-1]);
+ r15Stack(p,0,64,26*q);return p;
+}
+function r15Triceps(e,t){
+ const q=rep(t),p=model([0,-10,35]);p.view=66;seat(p,-10,28,true);plantedLegs(p,12,17);
+ const dir=V.unit([0,.94,-.34]),normal=V.unit([0,.34,.94]),a=(-19.9+112-106*q)*RAD;
+ for(const s of [-1,1])armFK(p,s,dir,[0,Math.cos(a),Math.sin(a)]);
+ const under=r15ArmPad(p,dir,normal,9.5,25,34),elbow=p.j.le;
+ pipe(p,[[0,22,3],[0,22,48],under],4.5);pipe(p,[[-18,36,2],[18,36,2]],4);pipe(p,[[0,-36,3],[0,36,3]],4.5);
+ for(const s of [-1,1])pipe(p,[[0,under[1],under[2]],[s*21,under[1],under[2]],[s*21,elbow[1],elbow[2]]],3);
+ r15ElbowLever(p,21);r15Stack(p,0,-42,26*q);return p;
+}
+Object.assign(R7D_MODELS,{211:r15Curl,212:r15Preacher,213:r15Lateral,214:r15Shrug,215:r15HighRow,216:r15Kickback,217:r15Triceps});

@@ -5898,7 +5898,7 @@ final class FernletStore {
     /// cardio or mobility line is walked as its countdown segments or stretches
     /// (``WorkoutTimedSessions/expand(_:feasible:)``), the stretches drawn from what this space and
     /// these limits allow, minus the ones the person hid.
-    private func guidedRunExercises(for session: WorkoutProgram.SessionSuggestion) -> [GuidedWorkoutRunState.Exercise] {
+    func guidedRunExercises(for session: WorkoutProgram.SessionSuggestion) -> [GuidedWorkoutRunState.Exercise] {
         guard !session.exercises.isEmpty else { return [] }
         let goal = settings.selectedGoal
         // The planner's own pool, so a hidden stretch stays hidden here too (e6).
@@ -5914,7 +5914,7 @@ final class FernletStore {
         return steps.map { pe in
             let lastTime = GuidedRunLoadLog.showsLastTime(pe)
                 ? lastTimes[WorkoutExerciseCatalog.normalizedName(pe.name)] : nil
-            return GuidedWorkoutRunState.Exercise(
+            var step = GuidedWorkoutRunState.Exercise(
                 id: pe.id,
                 name: pe.name,
                 sets: pe.sets,
@@ -5934,6 +5934,10 @@ final class FernletStore {
                 leadInSeconds: pe.segment?.followsOn == true ? 0 : nil,
                 segment: GuidedRunTimedLog.runSegment(pe.segment)
             )
+            // The gear line and "20 lb each", baked in for the same reason as the name.
+            step.gearName = ExerciseGear.name(forExercise: pe.name, weighedWith: pe.guidance?.equipment)
+            step.perHand = ExerciseGear.isPerHand(pe.name, weighedWith: pe.guidance?.equipment) ? true : nil
+            return step
         }
     }
 
@@ -6061,8 +6065,8 @@ final class FernletStore {
     }
 
     /// Applies an in-app load-tracking edit (a weight pick, edited reps, an effort tap, an override
-    /// reason, a skip mark) to the live run and mirrors it, so a finish from the Lock Screen still
-    /// logs it. No phase change, so the Live Activity is re-synced only when what it shows moved — a
+    /// reason, a skip mark) or a swap, add or remove (`GuidedRunChanges.swift`) to the live run and
+    /// mirrors it, so a finish from the Lock Screen still logs it. It never finishes the run, so the Live Activity is re-synced only when what it shows moved — a
     /// weight pick changes its load line; a missed max attempt drops the attempts after it. No-op once
     /// the run is done.
     func editGuidedRun(_ edit: (inout GuidedWorkoutRunState) -> Void) {
@@ -6202,7 +6206,7 @@ final class FernletStore {
             loggedFromGuidedSession: true, intensity: intensity,
             exerciseResults: loadLog.flatMap { $0.results.isEmpty ? nil : $0.results }
         )
-        if isPlanRun { workout.plannedExercises = state.suggestionExercisesText }
+        if isPlanRun { workout.plannedExercises = state.plannedExercisesText ?? state.suggestionExercisesText }
         // The run's own finish when it falls on the day the workout is filed under, so a Lock Screen
         // finish logged at a later reconcile still ends when it did, and the row and its Health copy
         // span the real session. A finish on another day keeps the noon back-dating below.
@@ -6221,7 +6225,8 @@ final class FernletStore {
         // never counts, as `logPlannedRun` does not.
         if !isPlanRun {
             recordCompletedExercises(state.exercises
-                .filter { $0.fromCatalog && $0.block == GuidedWorkoutRunState.BlockToken.lifting }
+                // A lift swapped out after only its warm-up sets was never done.
+                .filter { $0.fromCatalog && $0.block == GuidedWorkoutRunState.BlockToken.lifting && !$0.isRampSet }
                 .map(\.name))
         }
         markGuidedSessionCompleted(state.sessionID)

@@ -61,12 +61,20 @@ nonisolated enum WorkoutActivityLoadText {
         value.formatted(FloatingPointFormatStyle<Double>(locale: locale).precision(.fractionLength(0...1)))
     }
 
+    /// `weight` as the weight of each dumbbell ("20 lb each"), or unchanged when it is not per hand.
+    static func each(_ weight: String, perHand: Bool, locale: Locale = .current) -> String {
+        guard perHand else { return weight }
+        return String(localized: "\(weight) each", locale: locale,
+                      comment: "The weight of each of two dumbbells, one in each hand, e.g. '20 lb each'. The weight arrives formatted with its unit.")
+    }
+
     // MARK: Drawn
 
     /// The set's weight as the runner shows it — the suggestion until the lifter picks another — or nil.
     static func weightText(_ load: Load, locale: Locale = .current) -> String? {
         guard let value = load.weight, value.isFinite, value > 0 else { return nil }
-        return weight(value, unit: unit(load.unitRaw), width: .abbreviated, locale: locale)
+        return each(weight(value, unit: unit(load.unitRaw), width: .abbreviated, locale: locale),
+                    perHand: load.perHand == true, locale: locale)
     }
 
     /// The engine's range ("95–110 lb"), or nil when it gave none or only one weight.
@@ -118,7 +126,8 @@ nonisolated enum WorkoutActivityLoadText {
     /// once the lifter picked their own; nil without a weight.
     static func spokenWeight(_ load: Load, locale: Locale = .current) -> String? {
         guard let value = load.weight, value.isFinite, value > 0 else { return nil }
-        let words = weight(value, unit: unit(load.unitRaw), width: .wide, locale: locale)
+        let words = each(weight(value, unit: unit(load.unitRaw), width: .wide, locale: locale),
+                         perHand: load.perHand == true, locale: locale)
         guard let suggested = load.suggested, abs(suggested - value) < 0.01 else {
             return String(localized: "Weight \(words)", locale: locale,
                           comment: "VoiceOver, Live Activity: the weight the lifter picked for this set, e.g. 'Weight 110 pounds'.")
@@ -157,6 +166,7 @@ nonisolated enum WorkoutActivityLoadText {
     private static func lastWeightText(_ load: Load, width: Measurement<UnitMass>.FormatStyle.UnitWidth,
                                        locale: Locale) -> String? {
         guard let value = load.lastWeight, value.isFinite, value > 0 else { return nil }
-        return weight(value, unit: unit(load.lastUnitRaw), width: width, locale: locale)
+        return each(weight(value, unit: unit(load.lastUnitRaw), width: width, locale: locale),
+                    perHand: load.perHand == true, locale: locale)
     }
 }

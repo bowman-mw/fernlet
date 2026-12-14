@@ -1,6 +1,29 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "%@ each" : {
+      "comment" : "The weight of each of two dumbbells, one in each hand, e.g. '20 lb each'. The weight arrives formatted with its unit.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ cada una"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ cada una"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ cada una"
+          }
+        }
+      }
+    },
     "%@ is already done. Open Fernlet to log it." : {
       "comment" : "Siri's reply to a cooking command after the cook finished. The name is the recipe's.",
       "localizations" : {

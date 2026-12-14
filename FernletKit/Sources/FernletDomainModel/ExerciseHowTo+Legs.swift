@@ -68,6 +68,7 @@ extension ExerciseHowToCatalog {
             singleLegHipThrust,
             tibialisRaise,
             squishTheBug,
+            machineGluteKickback,
         ]
     }
 
@@ -1366,6 +1367,30 @@ extension ExerciseHowToCatalog {
                             bundle: .module, comment: "Squish the bug: the one common mistake to avoid, as a short phrase"),
             easier: String(localized: "exercise.squishTheBug.easier", defaultValue: "Use a lighter weight and a shallower hinge.",
                            bundle: .module, comment: "Squish the bug: an easier version, as a short instruction")
+        )
+    }
+
+    static var machineGluteKickback: ExerciseHowTo {
+        ExerciseHowTo(
+            name: "Machine glute kickback", keyStem: "machineGluteKickback",
+            displayName: String(localized: "exercise.machineGluteKickback.name", defaultValue: "Machine glute kickback",
+                                bundle: .module, comment: "Exercise name shown on screen (machine exercise)"),
+            cues: [
+                String(localized: "exercise.machineGluteKickback.cue1", defaultValue: "Rest your chest on the pad and hold the handles.",
+                       bundle: .module, comment: "Machine glute kickback: how-to cue 1 of 5, a short imperative step"),
+                String(localized: "exercise.machineGluteKickback.cue2", defaultValue: "Set one foot flat on the moving plate, standing leg soft.",
+                       bundle: .module, comment: "Machine glute kickback: how-to cue 2 of 5, a short imperative step"),
+                String(localized: "exercise.machineGluteKickback.cue3", defaultValue: "Press the plate back by squeezing your glute.",
+                       bundle: .module, comment: "Machine glute kickback: how-to cue 3 of 5, a short imperative step"),
+                String(localized: "exercise.machineGluteKickback.cue4", defaultValue: "Stop before your lower back arches, then return slowly.",
+                       bundle: .module, comment: "Machine glute kickback: how-to cue 4 of 5, a short imperative step"),
+                String(localized: "exercise.machineGluteKickback.cue5", defaultValue: "Finish your reps, then switch sides.",
+                       bundle: .module, comment: "Machine glute kickback: how-to cue 5 of 5, a short imperative step"),
+            ],
+            mistake: String(localized: "exercise.machineGluteKickback.mistake", defaultValue: "Arching the lower back to push the leg higher.",
+                            bundle: .module, comment: "Machine glute kickback: the one common mistake to avoid, as a short phrase"),
+            easier: String(localized: "exercise.machineGluteKickback.easier", defaultValue: "Use a lighter weight, or do donkey kicks on the floor.",
+                           bundle: .module, comment: "Machine glute kickback: an easier version, as a short instruction")
         )
     }
 }

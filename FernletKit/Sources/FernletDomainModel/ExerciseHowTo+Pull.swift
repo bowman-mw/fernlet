@@ -44,6 +44,10 @@ extension ExerciseHowToCatalog {
             tBarRow,
             singleArmLatPulldown,
             cableCurl,
+            machineBicepsCurl,
+            dumbbellPreacherCurl,
+            machineShrug,
+            machineHighRow,
         ]
     }
 
@@ -766,6 +770,96 @@ extension ExerciseHowToCatalog {
                             bundle: .module, comment: "Cable curl: the one common mistake to avoid, as a short phrase"),
             easier: String(localized: "exercise.cableCurl.easier", defaultValue: "Use a lighter weight, or curl one arm at a time.",
                            bundle: .module, comment: "Cable curl: an easier version, as a short instruction")
+        )
+    }
+
+    static var machineBicepsCurl: ExerciseHowTo {
+        ExerciseHowTo(
+            name: "Machine biceps curl", keyStem: "machineBicepsCurl",
+            displayName: String(localized: "exercise.machineBicepsCurl.name", defaultValue: "Machine biceps curl",
+                                bundle: .module, comment: "Exercise name shown on screen (machine exercise)"),
+            cues: [
+                String(localized: "exercise.machineBicepsCurl.cue1", defaultValue: "Set the seat so your upper arms rest flat on the pad.",
+                       bundle: .module, comment: "Machine biceps curl: how-to cue 1 of 4, a short imperative step"),
+                String(localized: "exercise.machineBicepsCurl.cue2", defaultValue: "Line your elbows up with the machine's pivot and hold the handles.",
+                       bundle: .module, comment: "Machine biceps curl: how-to cue 2 of 4, a short imperative step"),
+                String(localized: "exercise.machineBicepsCurl.cue3", defaultValue: "Curl the handles up smoothly without lifting your arms off the pad.",
+                       bundle: .module, comment: "Machine biceps curl: how-to cue 3 of 4, a short imperative step"),
+                String(localized: "exercise.machineBicepsCurl.cue4", defaultValue: "Lower slowly until your arms are almost straight.",
+                       bundle: .module, comment: "Machine biceps curl: how-to cue 4 of 4, a short imperative step"),
+            ],
+            mistake: String(localized: "exercise.machineBicepsCurl.mistake", defaultValue: "Rocking the body back to get the handles moving.",
+                            bundle: .module, comment: "Machine biceps curl: the one common mistake to avoid, as a short phrase"),
+            easier: String(localized: "exercise.machineBicepsCurl.easier", defaultValue: "Use a lighter weight and a shorter range of motion.",
+                           bundle: .module, comment: "Machine biceps curl: an easier version, as a short instruction")
+        )
+    }
+
+    static var dumbbellPreacherCurl: ExerciseHowTo {
+        ExerciseHowTo(
+            name: "Dumbbell preacher curl", keyStem: "dumbbellPreacherCurl",
+            displayName: String(localized: "exercise.dumbbellPreacherCurl.name", defaultValue: "Dumbbell preacher curl",
+                                bundle: .module, comment: "Exercise name shown on screen (dumbbell exercise)"),
+            cues: [
+                String(localized: "exercise.dumbbellPreacherCurl.cue1", defaultValue: "Set the seat so your armpit meets the top of the pad.",
+                       bundle: .module, comment: "Dumbbell preacher curl: how-to cue 1 of 5, a short imperative step"),
+                String(localized: "exercise.dumbbellPreacherCurl.cue2", defaultValue: "Hold one dumbbell, palm up, with that upper arm on the pad.",
+                       bundle: .module, comment: "Dumbbell preacher curl: how-to cue 2 of 5, a short imperative step"),
+                String(localized: "exercise.dumbbellPreacherCurl.cue3", defaultValue: "Curl the weight up smoothly and pause near the top.",
+                       bundle: .module, comment: "Dumbbell preacher curl: how-to cue 3 of 5, a short imperative step"),
+                String(localized: "exercise.dumbbellPreacherCurl.cue4", defaultValue: "Lower slowly, stopping just short of locking your elbow.",
+                       bundle: .module, comment: "Dumbbell preacher curl: how-to cue 4 of 5, a short imperative step"),
+                String(localized: "exercise.dumbbellPreacherCurl.cue5", defaultValue: "Finish your reps, then switch arms.",
+                       bundle: .module, comment: "Dumbbell preacher curl: how-to cue 5 of 5, a short imperative step"),
+            ],
+            mistake: String(localized: "exercise.dumbbellPreacherCurl.mistake", defaultValue: "Dropping fast into the bottom and jolting the straightened elbow.",
+                            bundle: .module, comment: "Dumbbell preacher curl: the one common mistake to avoid, as a short phrase"),
+            easier: String(localized: "exercise.dumbbellPreacherCurl.easier", defaultValue: "Use a lighter dumbbell and stop a little higher at the bottom.",
+                           bundle: .module, comment: "Dumbbell preacher curl: an easier version, as a short instruction")
+        )
+    }
+
+    static var machineShrug: ExerciseHowTo {
+        ExerciseHowTo(
+            name: "Machine shrug", keyStem: "machineShrug",
+            displayName: String(localized: "exercise.machineShrug.name", defaultValue: "Machine shrug",
+                                bundle: .module, comment: "Exercise name shown on screen (machine exercise)"),
+            cues: [
+                String(localized: "exercise.machineShrug.cue1", defaultValue: "Stand tall between the handles with your feet hip-width apart.",
+                       bundle: .module, comment: "Machine shrug: how-to cue 1 of 4, a short imperative step"),
+                String(localized: "exercise.machineShrug.cue2", defaultValue: "Grip the handles and let your arms hang straight.",
+                       bundle: .module, comment: "Machine shrug: how-to cue 2 of 4, a short imperative step"),
+                String(localized: "exercise.machineShrug.cue3", defaultValue: "Lift your shoulders straight up toward your ears, then pause.",
+                       bundle: .module, comment: "Machine shrug: how-to cue 3 of 4, a short imperative step"),
+                String(localized: "exercise.machineShrug.cue4", defaultValue: "Lower slowly all the way down.",
+                       bundle: .module, comment: "Machine shrug: how-to cue 4 of 4, a short imperative step"),
+            ],
+            mistake: String(localized: "exercise.machineShrug.mistake", defaultValue: "Bending the elbows to help pull the handles up.",
+                            bundle: .module, comment: "Machine shrug: the one common mistake to avoid, as a short phrase"),
+            easier: String(localized: "exercise.machineShrug.easier", defaultValue: "Use a lighter weight, or shrug with light dumbbells.",
+                           bundle: .module, comment: "Machine shrug: an easier version, as a short instruction")
+        )
+    }
+
+    static var machineHighRow: ExerciseHowTo {
+        ExerciseHowTo(
+            name: "Machine high row", keyStem: "machineHighRow",
+            displayName: String(localized: "exercise.machineHighRow.name", defaultValue: "Machine high row",
+                                bundle: .module, comment: "Exercise name shown on screen (machine exercise)"),
+            cues: [
+                String(localized: "exercise.machineHighRow.cue1", defaultValue: "Set the seat so you can just reach the handles above you.",
+                       bundle: .module, comment: "Machine high row: how-to cue 1 of 4, a short imperative step"),
+                String(localized: "exercise.machineHighRow.cue2", defaultValue: "Sit tall with your chest against the pad.",
+                       bundle: .module, comment: "Machine high row: how-to cue 2 of 4, a short imperative step"),
+                String(localized: "exercise.machineHighRow.cue3", defaultValue: "Pull your elbows down and back until the handles reach your chest.",
+                       bundle: .module, comment: "Machine high row: how-to cue 3 of 4, a short imperative step"),
+                String(localized: "exercise.machineHighRow.cue4", defaultValue: "Squeeze your shoulder blades, then let your arms return slowly.",
+                       bundle: .module, comment: "Machine high row: how-to cue 4 of 4, a short imperative step"),
+            ],
+            mistake: String(localized: "exercise.machineHighRow.mistake", defaultValue: "Rocking back off the chest pad to yank the handles.",
+                            bundle: .module, comment: "Machine high row: the one common mistake to avoid, as a short phrase"),
+            easier: String(localized: "exercise.machineHighRow.easier", defaultValue: "Use a lighter weight, or do the band lat pulldown.",
+                           bundle: .module, comment: "Machine high row: an easier version, as a short instruction")
         )
     }
 }

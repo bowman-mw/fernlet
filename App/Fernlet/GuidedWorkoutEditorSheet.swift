@@ -137,10 +137,13 @@ struct GuidedWorkoutEditorSheet: View {
     @ViewBuilder private func exerciseCard(index: Int, row: PrescribedExercise) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .top, spacing: 8) {
-                Text(verbatim: row.displayName)
-                    .font(look == nil ? .fernlet(.label) : MoveFont.rowTitle)
-                    .foregroundStyle(look?.text ?? Color.bark)
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(verbatim: row.displayName)
+                        .font(look == nil ? .fernlet(.label) : MoveFont.rowTitle)
+                        .foregroundStyle(look?.text ?? Color.bark)
+                    ExerciseGearLine(gear: ExerciseGear.name(forExercise: row.name, weighedWith: row.guidance?.equipment))
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
                 GuidedEditorRowControls(
                     exerciseName: row.displayName,
                     canMoveUp: index > 0,
@@ -400,7 +403,7 @@ struct GuidedWorkoutEditorSheet: View {
     /// Adds a catalog pick, refusing once the session is at ``maxExercises``.
     private func appendRow(from target: ExerciseTarget) {
         guard rows.count < Self.maxExercises else { return }
-        rows.append(makeRow(from: target))
+        rows.append(Self.row(from: target, goal: goal))
     }
 
     /// Removes a row, keeping at least one exercise and never indexing out of range.
@@ -456,8 +459,9 @@ struct GuidedWorkoutEditorSheet: View {
     }
 
     /// Build a prescribed exercise for a catalog pick, inferring its role from the movement and seeding
-    /// sets/reps from the goal style. Rest is left to its research-based default (override nil).
-    private func makeRow(from target: ExerciseTarget) -> PrescribedExercise {
+    /// sets/reps from the goal style. Rest is left to its research-based default (override nil). The
+    /// runner's "Add exercise" builds its step from the same row.
+    static func row(from target: ExerciseTarget, goal: GoalType) -> PrescribedExercise {
         let role: SlotRole
         if target.bodyRegion == .core {
             role = .core

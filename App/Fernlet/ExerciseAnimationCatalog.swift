@@ -16,7 +16,10 @@
 //  motion-engine.js: exercise-209 Rotary torso machine (kneeling on a swivelling pad) and exercise-210
 //  Squish the bug (a cable hinge and turn on a pivoting back foot). On 2026-12-12 exercise-205
 //  Tibialis raise and exercise-206 Sled push stopped borrowing and got motions of their own too (the
-//  Round 14 block), so seven of the nine still borrow. Also awaiting the owner's look.
+//  Round 14 block), so seven of the nine still borrow. Seven more joined on 2026-12-13 with motions of
+//  their own (the Round 15 block): exercise-211 to exercise-217, the machine biceps curl, dumbbell
+//  preacher curl, and machine lateral raise, shrug, high row, glute kickback and triceps extension.
+//  Also awaiting the owner's look.
 //
 
 import Foundation
@@ -41,8 +44,8 @@ nonisolated enum ExerciseAnimationCharacter: String, CaseIterable, Sendable {
 /// (`exercise-NNN`), the loop length in seconds, whether it is a held pose, and the loop progress
 /// its generated still shows.
 nonisolated struct ExerciseAnimationEntry: Equatable, Sendable {
-    /// The package's stable ID, `exercise-001` through `exercise-210` (200-208: the 2026-11-13
-    /// additions, each an approved motion reused; 209-210: the 2026-11-29 ones, with motions of their own).
+    /// The package's stable ID, `exercise-001` through `exercise-217` (200-208: the 2026-11-13
+    /// additions, each an approved motion reused; 209-210: the 2026-11-29 ones and 211-217: the 2026-12-13 ones, with motions of their own).
     let id: String
     /// The demonstration loop's length in seconds (not a workout prescription).
     let duration: Double

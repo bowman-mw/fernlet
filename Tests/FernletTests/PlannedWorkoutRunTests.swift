@@ -537,6 +537,43 @@ import FernletFoundation
         #expect(restored.exercises == planned.exercises, "the plan as written, cue and all")
     }
 
+    /// Swap, add and remove during the run (2026-12-13): the log says what was done, the plan keeps its
+    /// own lines, and no saved preference moves.
+    @Test func changingAPlansRunLogsWhatWasDoneAndKeepsThePlan() throws {
+        let planned = Self.plan(["Bench press - 3 x 5 @ 135 lb", "Overhead press - 1 x 8"], source: .user)
+        let store = Self.store(planning: planned)
+        let preferences = store.settings.workoutExercisePreferences
+        let run = try Self.startedRun(of: planned, in: store)
+        let bench = try #require(run.currentExercise)
+        store.guidedMarkSetDone()
+
+        let dumbbell = try #require(WorkoutExerciseCatalog.exercise(named: "Dumbbell bench press"))
+        #expect(store.guidedSwapCurrentExercise(bench.id, for: dumbbell))
+        let swapped = try #require(store.guidedRunState)
+        #expect(swapped.exercises.map(\.sets) == [1, 2, 1])
+        #expect(swapped.currentExercise?.name == "Dumbbell bench press")
+        #expect(swapped.currentExercise?.perHand == true)
+        #expect(swapped.currentExercise?.tracking?.equipmentRaw == "dumbbell", "weighed as a dumbbell lift")
+        #expect(swapped.currentExercise?.tracking?.asWritten == nil, "the plan's 135 lb belonged to the barbell")
+
+        let curl = try #require(WorkoutExerciseCatalog.exercise(named: "Biceps curl"))
+        #expect(store.guidedAddExercise(curl))
+        let press = try #require(store.guidedRunState?.exercises.last)
+        #expect(store.guidedRemoveUpcoming(press.id))
+        #expect(store.guidedRunState?.exercises.map(\.name) == ["Bench press", "Dumbbell bench press", "Biceps curl"])
+        #expect(store.guidedRunState?.plannedExercisesText == planned.exercises)
+
+        for _ in 0..<40 where store.guidedRunState?.isDone == false {
+            if store.guidedRunState?.isResting == true { store.guidedSkipRest() } else { store.guidedMarkSetDone() }
+        }
+        let workout = try #require(Self.logs(of: planned, in: store).first)
+        #expect(workout.exercises.hasPrefix("Bench press - 1 x 5 @ 135 lb\nDumbbell bench press - 2 x"))
+        #expect(workout.exercises.contains("Biceps curl - "))
+        #expect(!workout.exercises.contains("Overhead press"))
+        #expect(workout.plannedExercises == planned.exercises, "the plan's own lines ride along")
+        #expect(store.settings.workoutExercisePreferences == preferences)
+    }
+
     @Test func aPlanRemovedDuringTheRunLogsAsThatPlansRun() throws {
         let planned = Self.plan(["Bench press - 1 x 5 @ 135 lb"], source: .user)
         let store = Self.store(planning: planned)

@@ -441,6 +441,11 @@ bug, a one-sided cable glute move), with one gear name (`gymEquipment.rotaryTors
 es, es-MX, fr and de drafts marked `needs_review`; es-MX says "de adelante" and "jalar" where Spain's es says
 "de delante" and "tirar". The new search aliases ("torso rotation", "bug squish"…) stay English, like the rest.
 
+**Addendum (2026-12-13, seven more).** The catalog grows from 210 to 217 (machine biceps curl, dumbbell
+preacher curl, machine lateral raise, shrug, high row, glute kickback and triceps extension), with six gear
+names (`gymEquipment.bicepsCurlMachine` and its five neighbours). Every new key carries es, es-MX, es-419, fr
+and de drafts marked `needs_review`.
+
 ---
 
 ## 4. Phase 2 — Translation pass (es / fr / de)
