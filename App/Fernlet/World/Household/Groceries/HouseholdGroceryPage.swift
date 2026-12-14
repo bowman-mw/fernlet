@@ -106,7 +106,8 @@ struct HouseholdGroceryPage: View, Equatable {
         .fernletPageBackground()
         .fernletPushedPage(HouseholdPageCopy.partGroceries)
         .navigationBarTitleDisplayMode(.inline)
-        .keyboardDoneToolbar()
+        // No floating Done: it would lie over Share, or over the field itself. The return key says Done, and moving the list puts it away.
+        .scrollDismissesKeyboard(.immediately)
         .refreshable { await actions.refresh() }
         .sheet(item: $sheet) { sheetView($0).worldDesignLanguage() }
         .onAppear(perform: opened)
