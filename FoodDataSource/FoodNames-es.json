@@ -16715,9 +16715,9 @@
 }
 ],
 "Burrito bowl, beef or pork": [
-"Bol de burrito, de vacuno o cerdo",
+"Bol de burrito, de vacuno o cerdo, sin arroz ni alubias",
 {
-"mx": "Burrito bowl, de res o cerdo"
+"mx": "Burrito bowl, de res o cerdo, sin arroz ni frijoles"
 }
 ],
 "Burrito bowl, beef or pork, with beans": [
@@ -16739,9 +16739,9 @@
 }
 ],
 "Burrito bowl, chicken": [
-"Bol de burrito, de pollo",
+"Bol de burrito, de pollo, sin arroz ni alubias",
 {
-"mx": "Burrito bowl, de pollo"
+"mx": "Burrito bowl, de pollo, sin arroz ni frijoles"
 }
 ],
 "Burrito bowl, chicken, with beans": [

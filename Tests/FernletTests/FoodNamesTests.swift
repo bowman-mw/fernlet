@@ -106,6 +106,40 @@ struct FoodNamesTests {
         #expect(FoodNames.savedName(editing: Self.rice, drawn: Self.rice, stored: Self.rice) == Self.rice)
     }
 
+    /// USDA's two plain burrito bowls hold no rice and no beans, and a screen says so in every language,
+    /// while the food keeps its catalog name, so a saved meal and a search are as they were.
+    @Test func aBurritoBowlSaysItHasNoRiceOrBeans() throws {
+        let bowls: [(name: String, shown: String, spain: String, mexico: String)] = [
+            ("Burrito bowl, chicken", "Burrito bowl, chicken, no rice or beans",
+             "Bol de burrito, de pollo, sin arroz ni alubias", "Burrito bowl, de pollo, sin arroz ni frijoles"),
+            ("Burrito bowl, beef or pork", "Burrito bowl, beef or pork, no rice or beans",
+             "Bol de burrito, de vacuno o cerdo, sin arroz ni alubias", "Burrito bowl, de res o cerdo, sin arroz ni frijoles")
+        ]
+        let catalog = FoodCatalog.bundled()
+        let rows = catalog.results(for: "burrito bowl", limit: 20, context: .userTyped)
+        let spain = try #require(FoodNames(localization: "es"))
+        let mexico = try #require(FoodNames(localization: "es-MX"))
+        let latinAmerica = try #require(FoodNames(localization: "es-419"))
+        #expect(Set(FoodNames.clearerEnglish.keys) == Set(bowls.map(\.name)))
+        for bowl in bowls {
+            let row = try #require(rows.first { $0.name == bowl.name }, "the catalog's name is unchanged")
+            #expect(row.macros.carbs <= 1 && (row.micronutrients.fiber ?? 0) == 0, "USDA's figures hold no rice and no beans")
+            #expect(FoodNames.shown(row) == bowl.shown)
+            #expect(spain.name(for: bowl.name) == bowl.spain)
+            #expect(mexico.name(for: bowl.name) == bowl.mexico)
+            #expect(latinAmerica.name(for: bowl.name) == bowl.mexico)
+            // A logged bowl reads the clearer name and still stores the catalog's.
+            let logged = Self.meal(bowl.name, components: [bowl.name])
+            #expect(logged.shownName == bowl.shown && logged.name == bowl.name)
+            #expect(FoodNames.savedName(editing: bowl.shown, drawn: bowl.shown, stored: bowl.name) == bowl.name)
+        }
+        #expect(FoodNames.shown("Burrito bowl, chicken, with rice") == "Burrito bowl, chicken, with rice")
+        #expect(FoodNames.shown("Burrito bowl, NFS") == "Burrito bowl, NFS", "USDA's unspecified bowl averages them all")
+        // The words are drawn, never matched: a bowl without rice does not answer a search for one with it.
+        let withRice = catalog.results(for: "burrito bowl with rice", limit: 20, context: .userTyped).map(\.name)
+        #expect(!withRice.contains { FoodNames.clearerEnglish[$0] != nil }, "\(withRice)")
+    }
+
     // MARK: - Fields
 
     @Test func aFieldLeftAsDrawnStoresTheEnglish() throws {

@@ -42,7 +42,7 @@ struct PeriodSensitiveSettingsView: View {
                     titleLineLimit: 3
                 )
                 periodCard
-                intimacyCard
+                if store.showsIntimacySettingsCard { intimacyCard }
                 appLockLink
             }
             .padding(.horizontal, 16)

@@ -1318,10 +1318,11 @@ final class FernletStore {
         self.diary.dropRetiredDaySummaries()
         // Mint the anonymous designer id now (not lazily from a view body) so the first Wardrobe/Studio
         // render is a pure read and never mutates @Observable state mid-update.
-        // The 16+ intimacy gate. A closure rather than a cached `Bool` so it re-reads the observable
-        // record on every call — that is what lets a view consulting `isIntimateLoggingAllowed` in its
-        // body re-render when the verdict changes. `?? false` keeps a deallocated facade fail-closed.
-        self.diary.attachAdultVerification { [weak self] in self?.ageAssurance.allows(.intimacy) ?? false }
+        // The 16+ intimacy gate (`intimacyAgeGateIsOpen`: Apple's answer and the person's own age). A
+        // closure rather than a cached `Bool` so it re-reads the observable record and profile on every
+        // call — that is what lets a view consulting `isIntimateLoggingAllowed` in its body re-render when
+        // either changes. `?? false` keeps a deallocated facade fail-closed.
+        self.diary.attachAdultVerification { [weak self] in self?.intimacyAgeGateIsOpen ?? false }
         self.diary.ensureLocalDesignerID()
         // Apply the one-time period-visibility migration + the mixed-version fail-closed guard against the
         // just-loaded settings, BEFORE any UI reads `isPeriodTrackingVisible` or a save can persist.

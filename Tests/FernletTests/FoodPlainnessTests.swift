@@ -185,6 +185,21 @@ struct FoodPlainnessTests {
         #expect(Self.names("rice", in: rice) == ["Rice, cooked, NFS", "Rice, white, glutinous, unenriched, cooked", "Rice, fried, with beef"])
     }
 
+    /// A layer row that is the typed dish leads base rows that only say its words, and only when no base
+    /// row is the dish.
+    @Test func aLayerDishLeadsOnlyWhereTheBaseHasNone() {
+        let layer = Self.food("Burrito, chicken, cheese", .supplementalReference, category: "Survey (FNDDS) - Burritos and tacos")
+        let bowl = Self.food("Burrito bowl, chicken", .survey, category: "Survey (FNDDS) - Other Mexican mixed dishes")
+        let chain = Self.food("TACO BELL, BURRITO SUPREME with chicken", category: "Fast Foods")
+        #expect(Self.names("chicken burrito", in: [bowl, chain, layer]) == [layer, bowl, chain].map(\.name))
+        let frozen = Self.food("Burrito, chicken and rice, frozen", category: "Meals, Entrees, and Side Dishes")
+        #expect(Self.names("chicken burrito", in: [bowl, layer, frozen]) == [frozen, bowl, layer].map(\.name),
+                "the base has the dish, so the layer fills in below")
+        let fastFood = Self.food("Fast foods, burrito, with chicken", category: "Fast Foods")
+        #expect(Self.names("chicken burrito", in: [bowl, layer, fastFood]).last == layer.name,
+                "a later segment naming the dish is the dish too")
+    }
+
     /// Survey dishes no longer lead SR Legacy foods at the same level: the score orders the two.
     @Test func surveyRowsRankWithSRLegacyRows() {
         let foods = [
@@ -337,6 +352,29 @@ struct FoodPlainnessTests {
             #expect(typed == answer.top, "typed \"\(answer.query)\" leads with \(typed ?? "nothing")")
             #expect(bound == answer.top, "an automatic bind for \"\(answer.query)\" picks \(bound ?? "nothing")")
         }
+    }
+
+    /// A typed dish the base does not hold is answered by the survey layer's row for it. A bowl is not
+    /// a burrito and a chain's product is not the plain dish, so "chicken burrito" leads with USDA's
+    /// chicken burritos. Where the base does hold the dish its rows still lead, and a plain word keeps
+    /// the order it had.
+    @Test func aTypedDishLeadsOverRowsThatOnlySayItsWords() throws {
+        let catalog = FoodCatalog.bundled()
+        try #require(catalog.bundledCount >= FoodSearchCorpusTests.shippedRowCount, "the shipped catalog must be loaded")
+        func typed(_ query: String) -> [String] {
+            catalog.results(for: query, limit: 6, context: .userTyped).map(\.name)
+        }
+        for query in ["chicken burrito", "chicken burritos", "burrito with chicken"] {
+            let rows = typed(query)
+            #expect(rows.first == "Burrito, chicken, cheese", "\(query): \(rows)")
+            #expect(rows.prefix(4).allSatisfy { $0.hasPrefix("Burrito, chicken") }, "\(query): \(rows)")
+        }
+        #expect(typed("pork burrito").first == "Burrito, pork, cheese")
+        #expect(typed("chicken burrito bowl").first?.hasPrefix("Burrito bowl, chicken") == true, "a typed bowl is still a bowl")
+        #expect(typed("burrito bowl").first == "Burrito bowl, NFS")
+        #expect(typed("beef burrito").first == "Burrito, beef, cheese", "the base's own row leads where it has one")
+        #expect(typed("chicken taco").first == "Fast foods, taco with chicken, lettuce and cheese, soft", "USDA's fast-food taco is a taco")
+        #expect(typed("cola").first == "Beverages, carbonated, cola, regular", "one typed word keeps its order")
     }
 
     /// The resolver's toast rewrite ("1 slice toasted white bread") pools the row a typed "toast" leads

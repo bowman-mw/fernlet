@@ -44,18 +44,24 @@ enum ClosedIntimacyGate: String, CaseIterable, Sendable {
     case belowThenDeclined
     /// Placed under the line, then a "sharing" answer with no age in it: still under it.
     case belowThenEmptyAnswer
+    /// Apple says 18 or older (an adult's Apple Account on the phone), the person typed 15.
+    case typedUnderSixteen
+    /// Apple gave no age, the person typed 14.
+    case typedUnderSixteenUnknownAge
 
     /// Whether Apple placed the person under 16, as opposed to never having ruled.
     var isBelow: Bool {
         switch self {
-        case .underThirteen, .thirteenToSixteen, .belowThenDeclined, .belowThenEmptyAnswer: true
+        case .underThirteen, .thirteenToSixteen, .belowThenDeclined, .belowThenEmptyAnswer,
+             .typedUnderSixteen, .typedUnderSixteenUnknownAge: true
         case .neverAsked, .declined, .sixteenPlusWithoutProvenance: false
         }
     }
 
-    /// Puts `ageAssurance` into this state.
+    /// Puts `store` into this state: Apple's answer, and for the typed cases the profile age too.
     @MainActor
-    func apply(to ageAssurance: AgeAssuranceStore) {
+    func apply(to store: FernletStore) {
+        let ageAssurance = store.ageAssurance
         switch self {
         case .neverAsked:
             ageAssurance.clear()
@@ -73,6 +79,12 @@ enum ClosedIntimacyGate: String, CaseIterable, Sendable {
         case .belowThenEmptyAnswer:
             ageAssurance.applyDetermination(lowerBound: 13, upperBound: 15, provenance: .selfDeclared)
             ageAssurance.applyDetermination(lowerBound: nil, upperBound: nil, provenance: nil)
+        case .typedUnderSixteen:
+            store.settings.userProfile.age = 15
+            ageAssurance.applyDetermination(lowerBound: 18, upperBound: nil, provenance: .selfDeclared)
+        case .typedUnderSixteenUnknownAge:
+            store.settings.userProfile.age = 14
+            ageAssurance.applyUndetermined()
         }
     }
 }
@@ -198,7 +210,7 @@ struct OnboardingIntimacyChoiceTests {
     @Test(arguments: ClosedIntimacyGate.allCases)
     func underSixteenAndUndeterminedUsersNeverSeeTheChoice(gate: ClosedIntimacyGate) {
         let store = makeTestStore()
-        gate.apply(to: store.ageAssurance)
+        gate.apply(to: store)
         let model = modelAtPersonalDetails(store)
 
         #expect(!model.offersIntimacyTrackingChoice)
@@ -229,6 +241,25 @@ struct OnboardingIntimacyChoiceTests {
         model.ageCheckFinished()
         #expect(model.isShowingIntimacyChoice == answer.offered)
         #expect(model.step == (answer.offered ? .personalDetails : .dietaryPattern))
+    }
+
+    /// Apple answers from the Apple Account's birth date, and the account on the phone may not be the
+    /// person's own (or may carry an older birth date). The age typed on the same screen is the one
+    /// thing Fernlet hears from the person, so an age under 16 there keeps the page away whatever Apple
+    /// says. It only ever closes: 16 and over typed changes nothing.
+    @Test(arguments: [13, 14, 15, 16, 30], [(lower: 16, upper: 17), (lower: 18, upper: nil)] as [(lower: Int, upper: Int?)])
+    func anAgeTypedUnderSixteenKeepsThePageAwayWhateverAppleSays(typed: Int, apple: (lower: Int, upper: Int?)) {
+        let store = makeTestStore()
+        let model = modelAtPersonalDetails(store)
+        model.profile.age = typed
+        store.ageAssurance.applyDetermination(lowerBound: apple.lower, upperBound: apple.upper, provenance: .selfDeclared)
+
+        model.ageCheckFinished()
+
+        #expect(model.isShowingIntimacyChoice == (typed >= 16), "typed \(typed)")
+        model.complete()
+        #expect(store.isIntimateLoggingAllowed == (typed >= 16), "typed \(typed): the gate after onboarding")
+        #expect(store.isIntimacyTrackingVisible == (typed >= 16), "typed \(typed): intimacy after onboarding")
     }
 
     /// The page follows THIS run's answer from Apple. A confirmation left on the device by whoever set
@@ -271,7 +302,7 @@ struct OnboardingIntimacyChoiceTests {
         model.ageCheckFinished()
         #expect(model.isShowingIntimacyChoice)
 
-        ClosedIntimacyGate.thirteenToSixteen.apply(to: store.ageAssurance)
+        ClosedIntimacyGate.thirteenToSixteen.apply(to: store)
 
         #expect(!model.isShowingIntimacyChoice, "the page outlived the verdict that allowed it")
         model.confirmIntimacyTrackingChoice(keep: false)
@@ -305,7 +336,7 @@ struct OnboardingIntimacyChoiceTests {
         answerIntimacyChoice(model, keep: false)
 
         model.back()
-        ClosedIntimacyGate.thirteenToSixteen.apply(to: store.ageAssurance)
+        ClosedIntimacyGate.thirteenToSixteen.apply(to: store)
         model.ageCheckFinished()
         #expect(!model.isShowingIntimacyChoice)
 

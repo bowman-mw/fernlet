@@ -149,7 +149,10 @@ F1).** The standard order ranks by `FoodPlainness` before data type: the row tha
 food leads, whatever its dataset. Most of those rows are FNDDS's "not further specified" rows — "Milk,
 NFS", "Rice, cooked, NFS", "Beer", "Water, NFS" — which live in the survey layer, while the base names
 its plain foods in long form ("Milk, whole, 3.25% milkfat, with added vitamin D"). So a typed "milk"
-leads with "Milk, NFS", and the layers' other rows still sit beneath every base row. The layers stay
+leads with "Milk, NFS", and the layers' other rows still sit beneath every base row, with one exception
+(2026-12-14): where the base has no row for a dish typed with its kind, a layer row that is that dish leads
+the base rows that only say its words, so "chicken burrito" leads with "Burrito, chicken, cheese" and not a
+burrito bowl. The layers stay
 typed-only (the owner's 2026-11-13 decision: with whole layers in the machine pools "cup of coffee"
 bound to a coffee creamer) with one exception, the owner's call of 2026-11-29: a machine-generated
 candidate fetch — quick-log, the resolver's pool — also reads each layer's BARE

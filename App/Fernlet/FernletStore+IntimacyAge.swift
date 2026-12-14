@@ -1,30 +1,54 @@
+import DiaryStore
 import FernletDomainModel
 import Foundation
 import HealthKitGateway
 
-/// The age half of intimacy tracking (16+, spec §5.1–§5.2) for the places that are not the feature
-/// itself: what may name it, what a layout editor may draw, and what Apple Health may be watched for.
+/// The age half of intimacy tracking (16+, spec §5.1–§5.2): the gate itself, and the places that are
+/// not the feature: what may name it, what a layout editor may draw, what Apple Health may be watched for.
 ///
-/// Every reading here derives from the one record (`AgeAssuranceStore.record`), in two strengths:
+/// Two sources, and the gate needs both. Apple's answer (`AgeAssuranceStore.record`) must open it; the
+/// age the person gave Fernlet (``typedAgeIsUnderIntimacyAge``) can only close it. Apple answers from the
+/// Apple Account's birth date, and the account on a phone is not always the person's own.
 ///
-/// - `isIntimateLoggingAllowed` (and `isIntimacyTrackingVisible`, which adds the person's own switch and
-///   the decoy): the gate is OPEN. Anything that shows, asks about, reads or writes intimacy needs it.
-/// - ``mayNameIntimacyTracking``: Apple has not placed the person BELOW the line. Only the Settings
-///   notice, and the search row that leads to it, need no more than this: they are how someone whose
-///   age Apple has never given gets a check at all.
+/// - ``intimacyAgeGateIsOpen`` (read as `isIntimateLoggingAllowed`, and with the person's own switch and
+///   the decoy as `isIntimacyTrackingVisible`): the gate is OPEN. Anything that shows, asks about,
+///   reads or writes intimacy needs it.
+/// - ``mayNameIntimacyTracking``: neither source says under 16. Only the Settings notice, and the search
+///   row that leads to it, need no more than this: they are how someone whose age Apple has never given
+///   gets a check at all.
 ///
-/// Someone Apple placed under 16 therefore meets neither: nothing asks, offers or names it.
+/// Someone either source puts under 16 therefore meets neither: nothing asks, offers or names it.
 extension FernletStore {
+    /// Whether an age is under the intimacy line (16). The body-profile age is always set (5–120).
+    static func isUnderIntimacyAge(_ age: Int) -> Bool { age < AgeGate.intimacy.minimumAge }
+
+    /// Whether the age the person gave Fernlet is under 16: the one they typed (onboarding or Settings,
+    /// synced with their settings) or the one this device read from Apple Health. Either closes the gate.
+    var typedAgeIsUnderIntimacyAge: Bool {
+        Self.isUnderIntimacyAge(settings.userProfile.age) || Self.isUnderIntimacyAge(diary.effectiveUserProfile.age)
+    }
+
+    /// **The 16+ gate.** Apple's answer allows it, and the person's own age does not say otherwise.
+    /// `DiaryStore`'s adult-verification closure reads this, so `isIntimateLoggingAllowed`, every
+    /// surface and the sealed store's decrypt seam follow it.
+    var intimacyAgeGateIsOpen: Bool { ageAssurance.allows(.intimacy) && !typedAgeIsUnderIntimacyAge }
+
     /// Whether a row may name intimacy tracking to this person though it is not open to them: false
     /// once Apple has placed them under 16, which a decline does not undo
-    /// (`AgeAssuranceRecord.placedBelowAge`).
-    var mayNameIntimacyTracking: Bool { ageAssurance.record.verdict(for: .intimacy) != .below }
-
-    /// Whether Apple itself has just placed this person at 16 or older. Onboarding asks only on this:
-    /// a confirmation made by hand earlier on this phone is nobody's answer to the question now.
-    var appleAnswerMeetsIntimacyAge: Bool {
-        isIntimateLoggingAllowed && ageAssurance.record.verdict(for: .intimacy) == .meets
+    /// (`AgeAssuranceRecord.placedBelowAge`), and while their own age is under 16.
+    var mayNameIntimacyTracking: Bool {
+        !typedAgeIsUnderIntimacyAge && ageAssurance.record.verdict(for: .intimacy) != .below
     }
+
+    /// Whether Settings › Period & sensitive content draws its intimacy card at all. Not while the
+    /// person's own age is under 16: Apple's re-check cannot open the gate then, so the card would be a
+    /// button that does nothing.
+    var showsIntimacySettingsCard: Bool { !typedAgeIsUnderIntimacyAge }
+
+    /// Whether Apple itself has placed this person at 16 or older. Onboarding asks only on this and the
+    /// age typed on its own screen: a confirmation made by hand earlier on this phone is nobody's answer
+    /// to the question now.
+    var appleAnswerMeetsIntimacyAge: Bool { ageAssurance.record.verdict(for: .intimacy) == .meets }
 
     /// The six tiles Settings › Quick-log shortcuts edits: the stored layout with the Bathroom rule, and
     /// without the Intimacy tile while the age gate is shut (a layout saved earlier, or synced from
@@ -39,13 +63,14 @@ extension FernletStore {
     }
 
     /// The Health kinds whose changes Fernlet may watch while it is open: all of the daily-context ones,
-    /// and sexual activity only while the age gate is open. The switch for it is a stored preference
-    /// that outlives a verdict (and a reinstall), so the switch alone never decides.
+    /// and sexual activity only while intimacy is visible (the age gate, the person's switch, no decoy).
+    /// The Health switch for it is a stored preference that outlives a verdict (and a reinstall), so the
+    /// switch alone never decides. `ContentView` registers the set again when the visibility moves.
     var observableHealthCapabilities: Set<HealthCapability> {
         var capabilities: Set<HealthCapability> = [
             .bodyProfile, .cycleTracking, .bodyContext, .activityContext, .mindfulness
         ]
-        if isIntimateLoggingAllowed { capabilities.insert(.intimateLogging) }
+        if isIntimacyTrackingVisible { capabilities.insert(.intimateLogging) }
         return capabilities
     }
 

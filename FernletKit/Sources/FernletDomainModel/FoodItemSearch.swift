@@ -576,12 +576,13 @@ public nonisolated enum FoodItemSearch {
               reading.isFinishedWord(in: rows.map(\.nameTokens)) else { return nil }
         let read = rows.map { reading.level(of: $0.foodItem, nameTokens: $0.nameTokens, normalizedName: $0.normalizedName) }
         let levels = FoodPlainness.liftingDishCap(read, of: rows.map(\.foodItem))
+        let layersAnswer = reading.layersAnswer(levels, of: rows.map(\.foodItem))
         return zip(rows, levels).map { row, level in
             let settled = FoodPlainness.settled(
                 level: level, score: row.score, wordCount: query.tokens.count, confidentScore: confidentBindScore
             )
             var marked = row
-            marked.plainness = FoodPlainness.rank(level: settled, dataType: row.foodItem.dataType)
+            marked.plainness = FoodPlainness.rank(level: settled, dataType: row.foodItem.dataType, layersAnswer: layersAnswer)
             return marked
         }
     }

@@ -279,13 +279,17 @@ Intimate tracking is built as an optional, sealed log. *(Updated 2026-11-12; thi
   answer, whether to keep it or turn it off. *(Owner, 2026-11-13; was "hidden by default and not
   requested during onboarding".)* The page follows Apple's own answer in that run: an age under 16, no
   answer, a failed request or a confirmation made by hand earlier never shows it.
-- Available only at **16 or older**, established by the system age check in Section 5.2 — not by the
-  manual body profile age, which feeds nutrition targets and gates nothing.
-- Below the line nothing lists, draws, asks about or names it: no onboarding page, Settings card or
+- Available only at **16 or older**, established by the system age check in Section 5.2. The body
+  profile age (typed in onboarding or Settings, or read from Apple Health) can only close it: under 16,
+  the gate stays shut whatever Apple answered, because Apple answers for the Apple Account on the phone,
+  which is not always the person's own. It never opens the gate. *(Owner, 2026-12-04; was "gates
+  nothing".)* The onboarding page reads the age typed on its own step.
+- Below the line (Apple's answer, or the person's own age) nothing lists, draws, asks about or names it: no onboarding page, Settings card or
   sentence, search row, quick-log tile (in Log or in its editor), Health row, Health read, request or
   change observer, backup switch, note or found-backup line. Settings keeps only the "Check my age with
-  Apple" button, which names no feature. A person Apple never ruled on keeps the Settings notice and the
-  search row that leads to it.
+  Apple" button, which names no feature, and not even that while the person's own age is under 16 (a
+  re-check could not open it then). A person Apple never ruled on, whose own age is 16 or more, keeps
+  the Settings notice and the search row that leads to it.
 - HealthKit sexual activity access is requested only after the age gate passes and the user explicitly enables the feature.
 - Hidden, under-16 and duress sessions open, decrypt, restore and write nothing (the gate is at the decrypt seam, Section 5.2).
 - Revocation happens through iOS Health permissions; Fernlet guides the user to Settings rather than implying in-app revocation is possible.
@@ -934,8 +938,8 @@ that arrives after Back has left the step is recorded and moves nothing.
 
 Tier 1 onboarding data:
 - Goal required.
-- Age bracket required. The profile age stepper feeds nutrition targets only and gates nothing; the
-  gating bracket comes from the system age check.
+- Age bracket required. The profile age feeds nutrition targets, and an age under 16 also keeps
+  intimate tracking shut (Section 5.1); the bracket that opens a gate comes from the system age check.
 - Biological sex optional.
 - Height optional.
 - Current weight optional and never tracked over time.

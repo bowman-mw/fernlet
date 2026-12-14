@@ -216,10 +216,7 @@ struct ContentView: View {
             // `setPeriodTrackingVisible`. Keying the scrub to the setter left those paths hiding the UI
             // while 240 days of decrypted narratives, the bridge's derived trends, and a persisted
             // `healthContext.cycle` all stayed live. Watching the value covers every writer by construction.
-            .onChange(of: store.sensitiveSurfaceVisibility) { _, visibility in
-                if !visibility.period { store.periodScrubHook?() }
-                store.scrubHiddenHealthContext()
-            }
+            .onChange(of: store.sensitiveSurfaceVisibility) { _, visibility in handleSensitiveVisibilityChange(visibility) }
             // The duress flag needs its OWN observer, not just the lock-state one above: the duress
             // branches of `changeCredential` and `setBiometricEnabled` fire while the user is
             // already standing on an unlocked App-lock settings screen, so they set `state` to the
@@ -259,7 +256,7 @@ struct ContentView: View {
             }
             // The age ruling is a run-policy input (P7 item 3): a final below-the-line verdict, or
             // a guardian's communication limits, stops every radio — and clears the same way.
-            .onChange(of: store.ageAssurance.record) { _, _ in handleAgeRecordChange() }
+            .onChange(of: store.ageAssurance.record) { _, _ in applyProximityRunPolicyFromView() }
             // Session liveness is the poller's predicate (P7 item 4): a session founded or ended
             // between the scene's and this view's edges must start or stop the one timer too, and
             // the policy's session presence moves with it.
@@ -1613,18 +1610,19 @@ struct ContentView: View {
         }
     }
 
-    /// The age record moved: the radios' run policy re-runs on the ruling, and the Health change
-    /// observers are registered again, with or without sexual activity.
-    private func handleAgeRecordChange() {
-        applyProximityRunPolicyFromView()
+    /// A sensitive surface was hidden or shown, by any of its inputs: drop what the hidden one left
+    /// resident, and register the Health change observers again, with or without sexual activity.
+    private func handleSensitiveVisibilityChange(_ visibility: SensitiveSurfaceVisibility) {
+        if !visibility.period { store.periodScrubHook?() }
+        store.scrubHiddenHealthContext()
         configureHealthChangeObservation()
     }
 
     /// Launch performs the initial Health reads. After that, payload-free HealthKit observers are
     /// the only daily-context trigger; tab selection and ordinary view lifecycle never query Health.
     ///
-    /// Sexual activity is in the set only while the 16+ age gate is open
-    /// (`FernletStore.observableHealthCapabilities`); a verdict that moves registers the set again.
+    /// Sexual activity is in the set only while intimacy is visible
+    /// (`FernletStore.observableHealthCapabilities`); a visibility that moves registers the set again.
     private func configureHealthChangeObservation() {
         do {
             try healthKitService.startObservingChanges(for: store.observableHealthCapabilities) { type in
