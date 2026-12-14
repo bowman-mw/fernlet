@@ -119,11 +119,13 @@ extension FernletStore {
     }
 
     /// Blocks in the household whom the blocks zone or Friends & Blocks names, unblocks whom neither does once
-    /// the zone was read to the end, and puts in the zone this device's own blocks it does not hold yet.
+    /// the zone was read to the end, and puts in the zone this device's own blocks it does not hold yet. Of everyone who was
+    /// ever in, as ``followHouseholdBlock(of:)`` has it: a block holds after its person has gone, for what they cooked is on the
+    /// table for 2 days all the same (step 3b).
     func reconcileHouseholdBlocks(zone: Set<HouseholdMemberID>, hasRead: Bool) async {
         guard let runtime = householdRuntime, householdGateInputs.mayRun else { return }
         let replica = await runtime.session.replica
-        let others = Set(replica.roster.view.currentMembers).subtracting([replica.me])
+        let others = Set(replica.roster.view.everMembers).subtracting([replica.me])
         let here = others.filter { householdKeysAreBlocked(of: $0, in: replica) }
         let changes = HouseholdBlocks.changes(zone: zone.intersection(others), zoneHasRead: hasRead, here: here,
                                               replica: replica.blocked)
@@ -133,7 +135,7 @@ extension FernletStore {
                 for member in changes.block { replica.setBlocked(member, true) }
                 for member in changes.unblock { replica.setBlocked(member, false) }
             }
-            // R2: bounded by the members in (HouseholdBounds.maxMembers).
+            // R2: bounded by the people one roster ever names (HouseholdBounds.maxRosterStatements), each put there once.
             for member in changes.keep { try await runtime.keepBlock(member, isBlocked: true) }
         } catch {
             FernletAuditLog.log("household.blocks.reconcileFailed", context: ["errorType": "\(type(of: error))"])
