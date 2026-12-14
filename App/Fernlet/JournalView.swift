@@ -52,6 +52,8 @@ struct JournalView: View {
     @State private var seat = 0
     /// Whether the month sheet is up over the book.
     @State private var showsMonth = false
+    /// Which iPhone Duo screen this is; the iPhone layout everywhere else.
+    @Environment(\.duoLayout) private var duo
     @State private var displayedMonth: Date = .now
     /// The days the week strips and the month sheet read their fills from, by day key: only the
     /// keys ``JournalBookDays/wantedKeys(shown:left:month:todayKey:calendar:)`` names.
@@ -78,7 +80,7 @@ struct JournalView: View {
     var body: some View {
         NavigationStack(path: $path) {
             book
-                .overlay { if showsMonth { monthSheet } }
+                .overlay { if showsMonth && duo.foldX == nil { monthSheet } }
                 .fernletPageBackground()
                 .navigationTitle("")
                 .toolbar(isInHub ? .hidden : .visible, for: .navigationBar)
@@ -86,6 +88,12 @@ struct JournalView: View {
                     DayDetailView(store: store, dateKey: dateKey)
                         .onDisappear { scheduleCalendarRefresh() }
                 }
+        }
+        .onChange(of: duo.foldX != nil, initial: true) { _, isOpen in
+            if isOpen {
+                displayedMonth = shownDate
+                loadBookIfUnlocked(reusingLoaded: true)
+            }
         }
         // Re-tapping Private pops a pushed day back to the Journal.
         .tabReselect(token: $tabResetToken, scrollToTopToken: $scrollToTopToken, isAtRoot: { path.isEmpty }) {
@@ -165,7 +173,7 @@ struct JournalView: View {
     private var book: some View {
         PrivateBook(cover: .journal, page: dayOffset, onSwipe: { swipe in
             step(swipe == .next ? 1 : -1)
-        }) {
+        }, leadingPage: { _ in AnyView(monthPage) }, leadingFoot: AnyView(monthChanger)) {
             bar
         } content: { offset in
             page(at: offset)
@@ -238,6 +246,34 @@ struct JournalView: View {
 
     // MARK: Turning
 
+    /// The month on the left page of the open iPhone Duo's book (`duo-prop-list`), from the same days as the month sheet, so
+    /// a lock or a decoy shows here what it shows there. Picking a day turns the right page to it.
+    private var monthPage: some View {
+        PrivateBookPage(title: Text("Journal"), detail: Text(verbatim: displayedMonth.formatted(.dateTime.month(.wide).year()))) {
+            JournalCalendarCard(displayedMonth: $displayedMonth, allDays: allDays, todayKey: store.todayKey,
+                                shownKey: JournalBookDays.key(at: dayOffset, todayKey: store.todayKey),
+                                onDayTapped: { turn(toKey: $0) })
+                .environment(\.monthCalendarIsOnPage, true)
+        }
+    }
+
+    /// The month's own arrows, under its legend, as the Cycle book has them.
+    private var monthChanger: some View {
+        let isThisMonth = Calendar.current.isDate(displayedMonth, equalTo: .now, toGranularity: .month)
+        return PrivateBookBar(
+            title: Text(verbatim: displayedMonth.formatted(.dateTime.month(.wide).year())),
+            previousLabel: CycleBookCopy.previousMonth,
+            onPrevious: { showMonth(by: -1) },
+            nextLabel: CycleBookCopy.nextMonth,
+            onNext: isThisMonth ? nil : { showMonth(by: 1) }
+        )
+    }
+
+    /// Shows the month `months` on from the one on the left page; the right page keeps its day.
+    private func showMonth(by months: Int) {
+        displayedMonth = Calendar.current.date(byAdding: .month, value: months, to: displayedMonth) ?? displayedMonth
+    }
+
     /// One day on (`days` 1) or back (-1). Forward stops at today.
     private func step(_ days: Int) {
         turn(to: JournalBookDays.stepped(from: dayOffset, by: days))
@@ -258,6 +294,8 @@ struct JournalView: View {
         guard target != dayOffset else { return }
         leftOffset = dayOffset
         dayOffset = target
+        // The month standing beside the book follows it.
+        if duo.foldX != nil { displayedMonth = shownDate }
         loadBookIfUnlocked(reusingLoaded: true)
         scheduleCalendarRefresh(after: Self.turnSettle)
         let date = JournalBookDays.date(at: target, todayKey: store.todayKey)
@@ -300,6 +338,8 @@ struct JournalView: View {
     /// Opens the month on the shown day's month, its fills read in the same update.
     private func openMonth() {
         displayedMonth = shownDate
+        // Already open beside the day on the open iPhone Duo.
+        guard duo.foldX == nil else { return }
         showsMonth = true
         loadBookIfUnlocked(reusingLoaded: true)
     }
@@ -369,7 +409,7 @@ struct JournalView: View {
         }
         let todayKey = store.todayKey
         let wanted = JournalBookDays.wantedKeys(shown: dayOffset, left: leftOffset,
-                                                month: showsMonth ? displayedMonth : nil, todayKey: todayKey)
+                                                month: showsMonth || duo.foldX != nil ? displayedMonth : nil, todayKey: todayKey)
         var days: [String: FernletDay] = [:]
         days.reserveCapacity(wanted.count)
         // At most 45 keys (two weeks and a month). Loading them directly avoids materializing and

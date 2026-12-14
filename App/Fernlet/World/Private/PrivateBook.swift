@@ -34,20 +34,53 @@ struct PrivateBook<Page: View, Bar: View>: View {
     @State private var lastPage: Int
     /// Counts turns, so each leaf has its own identity and a late one ends nothing.
     @State private var turnCount = 0
+    /// What the left page shows beside a page, on the open iPhone Duo's spread.
+    private let leadingPage: ((Int) -> AnyView)?
+    /// What stands at the foot of the left page: the arrows that turn the calendar on it (owner, 2026-12-14). It stays still
+    /// while a page turns.
+    private let leadingFoot: AnyView?
+    /// Whether the arrows go with that foot, and not in the row over the book.
+    private var barIsOnPage: Bool { isSpread && footHoldsBar }
+    private let footHoldsBar: Bool
     @Environment(\.privateBookMotion) private var motion
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// Which iPhone Duo screen this is; the iPhone layout everywhere else.
+    @Environment(\.duoLayout) private var duo
 
     /// Added to `page` for the stage, which shows the facing page's paper only past its page 1: every Private
     /// page, whatever its number, lies well past it.
     private static var stageOffset: Int { 1_000_000 }
     /// Around the book: the passport's, but the trailing edge on the panel's 16 pt gutter.
+    /// Whether the book lies open as a spread: the iPhone Duo unfolded, its spine on the fold.
+    private var isSpread: Bool { duo.foldX != nil }
+
+    /// The page's shape in a spread: a little taller than wide, so the open book looks like a book and not a long board.
+    private static var spreadPageRatio: CGFloat { 0.84 }
+    /// The row over the spread: the area tabs on its left, the book's arrows on its right.
+    static var spreadBarHeight: CGFloat { 52 }
+
+    /// The stage's margins: the iPhone's, or on the open Duo what centres a book-shaped spread on the fold. Its width
+    /// comes from the screen's height, not from the room left now, so the keyboard shortens the book and never narrows it.
+    private func stageMargins(_ proxy: GeometryProxy) -> EdgeInsets {
+        guard let foldX = duo.foldX else { return Self.stagePadding }
+        let board = PassportBookStage<Page>.pageInsets
+        let spine = foldX - proxy.frame(in: .global).minX - board.leading
+        let pageHeight = duo.size.height - DuoLayout.plateHeight - Self.spreadBarHeight - 34 - board.top - board.bottom - 16
+        let width = min(pageHeight * Self.spreadPageRatio + board.leading + board.trailing, proxy.size.width - spine - 12)
+        return EdgeInsets(top: 0, leading: spine, bottom: 16, trailing: max(12, proxy.size.width - spine - width))
+    }
+
     private static var stagePadding: EdgeInsets { EdgeInsets(top: 6, leading: 30, bottom: 16, trailing: 16) }
 
     init(cover: PrivateBookCover, page: Int, onSwipe: @escaping (PrivateBookSwipe) -> Void = { _ in },
+         leadingPage: ((Int) -> AnyView)? = nil, leadingFoot: AnyView? = nil, footHoldsBar: Bool = false,
          @ViewBuilder bar: () -> Bar, @ViewBuilder content: @escaping (Int) -> Page) {
         self.cover = cover
         self.page = page
         self.onSwipe = onSwipe
+        self.leadingPage = leadingPage
+        self.leadingFoot = leadingFoot
+        self.footHoldsBar = footHoldsBar
         self.bar = bar()
         self.content = content
         _lastPage = State(initialValue: page)
@@ -56,12 +89,29 @@ struct PrivateBook<Page: View, Bar: View>: View {
     var body: some View {
         GeometryReader { proxy in
             VStack(spacing: 0) {
+                if isSpread {
+                    // Beside the area tabs, so the book has the height.
+                    // The row keeps its height with no arrows in it (the Worry box shows both its pages), or the tabs would lie
+                    // on the book.
+                    ZStack(alignment: .trailing) {
+                        Color.clear.allowsHitTesting(false)
+                        if !barIsOnPage {
+                            bar
+                                .opacity(motion.settled)
+                                .padding(.trailing, 16)
+                        }
+                    }
+                    .frame(height: Self.spreadBarHeight)
+                }
                 stage
-                    .padding(Self.stagePadding)
+                    .overlay(alignment: .topLeading) { if isSpread { leftPage } }
+                    .padding(stageMargins(proxy))
                     .offset(x: motion.slide * proxy.size.width)
-                bar
-                    .opacity(motion.settled)
-                    .padding(.bottom, 8)
+                if !isSpread {
+                    bar
+                        .opacity(motion.settled)
+                        .padding(.bottom, 8)
+                }
             }
             .frame(width: proxy.size.width, height: proxy.size.height)
         }
@@ -71,6 +121,32 @@ struct PrivateBook<Page: View, Bar: View>: View {
     }
 
     /// The passport's stage in this book's colour, on plain paper.
+    /// The spread's left page, on the turned pages' paper. It steps aside while a page turns over it.
+    private var leftPage: some View {
+        GeometryReader { proxy in
+            let board = PassportBookStage<Page>.pageInsets
+            let width = max(0, proxy.size.width - board.leading - board.trailing)
+            let height = max(0, proxy.size.height - board.top - board.bottom)
+            let footHeight: CGFloat = leadingFoot == nil ? 0 : 58
+            if let leadingPage {
+                leadingPage(page)
+                    .environment(\.privateBookPageIsLeft, true)
+                    .frame(width: width, height: max(0, height - footHeight))
+                    .id(page)
+                    .offset(x: board.leading - width, y: board.top)
+                    .opacity(activeTurn == nil ? motion.settled : 0)
+            }
+            if let leadingFoot {
+                // Centred between the page's margins, off the spine.
+                leadingFoot
+                    .padding(EdgeInsets(top: 0, leading: 14, bottom: 8, trailing: 23))
+                    .frame(width: width, height: footHeight)
+                    .offset(x: board.leading - width, y: board.top + height - footHeight)
+                    .opacity(motion.settled)
+            }
+        }
+    }
+
     private var stage: some View {
         PassportBookStage(shown: page + Self.stageOffset, turn: activeTurn, ribbonPage: nil, coverAngle: motion.cover,
                           turnedPages: motion.settled, onRibbon: { _ in }, onTurnDone: { finishTurn($0) }) { number in
@@ -144,4 +220,9 @@ struct PrivateBookShell: View {
         }
         .accessibilityHidden(true)
     }
+}
+
+extension EnvironmentValues {
+    /// Whether a page lies left of the spine, on the open iPhone Duo's spread: its wide margin goes to the spine's side.
+    @Entry var privateBookPageIsLeft = false
 }

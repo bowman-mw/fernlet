@@ -28717,6 +28717,186 @@
         }
       }
     },
+    "duo.bar.closed" : {
+      "comment" : "Settings › Appearance on an iPhone Duo: the item bar while the phone is folded shut",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Closed, the bar is always a rail on the right."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cerrado, la barra siempre es un riel a la derecha."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cerrado, la barra siempre es un riel a la derecha."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cerrado, la barra siempre es un riel a la derecha."
+          }
+        }
+      }
+    },
+    "duo.bar.explanation" : {
+      "comment" : "Settings › Appearance on an iPhone Duo: what Split, Left and Right do. Food, Move, Log, Album, Private and Settings are the item bar's own names",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Split puts Food, Move and Log under your left thumb, and Album, Private and Settings under your right. Left or Right puts the whole bar on that side, with the blue button above it."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dividida pone Comida, Moverse y Registrar bajo tu pulgar izquierdo, y Álbum, Privado y Ajustes bajo el derecho. Izquierda o Derecha ponen toda la barra en ese lado, con el botón azul encima."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dividida pone Comida, Moverse y Registrar bajo tu pulgar izquierdo, y Álbum, Privado y Ajustes bajo el derecho. Izquierda o Derecha ponen toda la barra en ese lado, con el botón azul encima."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dividida pone Comida, Moverse y Registrar bajo tu pulgar izquierdo, y Álbum, Privado y Ajustes bajo el derecho. Izquierda o Derecha ponen toda la barra en ese lado, con el botón azul encima."
+          }
+        }
+      }
+    },
+    "duo.bar.left" : {
+      "comment" : "Settings › Appearance on an iPhone Duo: the whole item bar in the bottom left corner",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Left"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Izquierda"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Izquierda"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Izquierda"
+          }
+        }
+      }
+    },
+    "duo.bar.right" : {
+      "comment" : "Settings › Appearance on an iPhone Duo: the whole item bar in the bottom right corner",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Right"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Derecha"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Derecha"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Derecha"
+          }
+        }
+      }
+    },
+    "duo.bar.split" : {
+      "comment" : "Settings › Appearance on an iPhone Duo: the item bar in two parts, one in each bottom corner",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Split"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dividida"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dividida"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dividida"
+          }
+        }
+      }
+    },
+    "duo.bar.title" : {
+      "comment" : "Settings › Appearance on an iPhone Duo (the folding iPhone): the heading over where the item bar goes while the phone is unfolded",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Item bar when open"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Barra de objetos al abrir"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Barra de objetos al abrir"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Barra de objetos al abrir"
+          }
+        }
+      }
+    },
     "Duplicate policy" : {
       "localizations" : {
         "es" : {

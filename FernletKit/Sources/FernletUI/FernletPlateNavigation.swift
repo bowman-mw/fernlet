@@ -75,6 +75,10 @@ public final class FernletPlateNavigation {
     }
 
     /// Where the page the plate shows sits in ``pages``: the last one on screen.
+    /// Whether the page on top was opened from another page, not from the panel's first one. A list beside its page (the
+    /// open iPhone Duo) needs no Back to the list, only from deeper pages.
+    public var isTopDeep: Bool { (topIndex ?? 0) > 0 }
+
     private var topIndex: Int? {
         pages.lastIndex { $0.hiddenSince == nil }
     }

@@ -56,18 +56,20 @@ struct WorldSessionButton: View {
     /// At most one in-flight session-message notification post (R3: the trigger is peer-driven).
     @State private var messageNotificationTask: Task<Void, Never>?
     @Environment(\.scenePhase) private var scenePhase
+    /// The bottom corner this button takes.
+    @Environment(\.worldCornerEdge) private var cornerEdge
 
     private var manager: MeshNetworkManager { store.meshNetworkManager }
     private var features: FernletMeshFeatures { store.meshFeatures }
 
     var body: some View {
-        ZStack(alignment: .bottomLeading) {
+        ZStack(alignment: Alignment(horizontal: cornerEdge == .leading ? .leading : .trailing, vertical: .bottom)) {
             if manager.isInSession {
                 if menuOpen { menuLayer }
                 sessionButton
             }
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: Alignment(horizontal: cornerEdge == .leading ? .leading : .trailing, vertical: .bottom))
         .animation(.easeOut(duration: 0.18), value: menuOpen)
         .sheet(isPresented: $showInfo, onDismiss: askToEndIfInfoEnded) {
             SessionInfoSheet(store: store, onEndSession: {
@@ -138,7 +140,7 @@ struct WorldSessionButton: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .padding(.leading, 14)
+        .padding(cornerEdge == .leading ? .leading : .trailing, 14)
         .accessibilityLabel(buttonLabel)
         .accessibilityHint(Text("Messages, hangout info and leave"))
         // Voice Control answers to the new name and still to the old one, as the Album does to Friends.
@@ -171,7 +173,7 @@ struct WorldSessionButton: View {
 
     /// The card above the button, with a light dim behind that closes it.
     private var menuLayer: some View {
-        ZStack(alignment: .bottomLeading) {
+        ZStack(alignment: Alignment(horizontal: cornerEdge == .leading ? .leading : .trailing, vertical: .bottom)) {
             Color.black.opacity(0.12)
                 .contentShape(Rectangle())
                 .onTapGesture { menuOpen = false }

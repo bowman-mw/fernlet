@@ -381,7 +381,7 @@ struct CycleTrackerView: View {
     private var book: some View {
         PrivateBook(cover: .cycle, page: monthOffset, onSwipe: { swipe in
             turnMonth(by: swipe == .next ? 1 : -1)
-        }) {
+        }, leadingPage: { offset in AnyView(page(at: offset)) }, leadingFoot: AnyView(monthBar), footHoldsBar: true) {
             monthBar
         } content: { offset in
             page(at: offset)

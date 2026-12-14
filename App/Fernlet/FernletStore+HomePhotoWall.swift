@@ -83,6 +83,15 @@ extension FernletStore {
         )
     }
 
+    /// Adds the open iPhone Duo's two extra prints, empty, after the iPhone's four (`duo-home`), then fills them. An
+    /// ordinary iPhone never asks, so its four prints and how they are picked stay as they are.
+    func makeRoomForDuoPrints(now: Date = .now) {
+        let missing = WorldPhotoPrints.wallLayout.count - photowallSeeds.count
+        guard !photowallSeeds.isEmpty, missing > 0 else { return }
+        photowallSeeds += (0..<missing).map { PhotowallSeed(caption: "", rotation: 0, colorIndex: $0 % 4) }
+        fillEmptyHomePrints(now: now)
+    }
+
     /// Print `index`'s photo, or nil for an empty print (one of this person's own while a decoy is up).
     func homePrint(at index: Int) -> PhotowallCandidate? {
         guard photowallSeeds.indices.contains(index), let photo = photowallSeeds[index].photo else { return nil }

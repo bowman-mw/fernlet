@@ -166,6 +166,9 @@ struct WorldMapHome: View {
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    /// Which iPhone Duo screen this is, and where its open bar goes; the iPhone layout everywhere else.
+    @Environment(\.duoLayout) private var duo
+    @AppStorage(DuoBarPlacement.storageKey) private var barPlacement: DuoBarPlacement = .split
     @Environment(\.openURL) private var openURL
     /// Reduce Motion: each reading is a jump for Sprout and the camera, not a glide.
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -325,17 +328,22 @@ struct WorldMapHome: View {
         // the overlay below is redrawn to follow the map (perf 2026-10-31: the bedtime asks for the day's score).
         let line = mapLine, pastBedtime = WorldMapCompanion.isPastBedtime(store: store, at: date)
         return ZStack(alignment: .topLeading) {
+            DuoMapReach(extra: duo.mapReach, lead: duo.mapLead) {
             WorldMapStack(kind: hasPlace ? .appleMuted : .plain, camera: $camera, ground: ground, phase: phase(at: date),
-                          darkMode: colorScheme == .dark, creditInset: Self.creditInset,
+                          darkMode: colorScheme == .dark, creditInset: duo.homeCreditInset,
                           veiled: isOffline, terrain: terrain, isFrontmost: isMapFrontPage,
-                          livePlanesCredit: livePlanesOn && !store.duressSessionActive, ownCreditInset: Self.ownCreditInset, overlay: { viewport, size in
+                          livePlanesCredit: livePlanesOn && !store.duressSessionActive, ownCreditInset: duo.isOuter ? 4 : Self.ownCreditInset, overlay: { viewport, size in
                 onMap(viewport: viewport, size: size, line: line, pastBedtime: pastBedtime)
             }, geometry: geometry, followGlide: glide)
+            }
+            .ignoresSafeArea()
+            .environment(\.worldMapCreditPlace, duo.creditPlace(barPlacement, hasCornerButton: hasCornerButton))
             // Simultaneous, so Apple's pans, pinches and double-tap zoom keep working (``tappedMap(at:)``).
             .simultaneousGesture(SpatialTapGesture(coordinateSpace: .global).onEnded { tappedMap(at: $0.location) })
             if let sky, sky == .rain || sky == .snow {
                 WorldWeatherLayer(sky: sky, isActive: isFrontmost).ignoresSafeArea()
             }
+            duoWall.opacity(passport?.isPresented == true ? 0 : 1)
             plates(date: date).opacity(passport?.isPresented == true ? 0 : 1)
         }
         .overlay { bottomControls.opacity(passport?.isPresented == true ? 0 : 1) }
@@ -450,10 +458,14 @@ struct WorldMapHome: View {
                 WorldStatusPlate(status: WorldStatus.current(store: store, date: date)) { onOpen(.today) }
                     .worldHomeGlide(.plate, in: homeGlideSpace)
                 Spacer(minLength: 0)
-                if showsPrints {
+                if showsPrints && duo.foldX == nil {
                     WorldPhotoPrints(store: store, onOpen: openPrint)
                         .worldHomeGlide(.prints, in: homeGlideSpace)
-                        .padding(.trailing, -2)
+                        // The closed Duo's strip is the iPhone's at four fifths, clear of the rail (`duo-outer-home`).
+                        .scaleEffect(duo.isOuter ? 0.8 : 1, anchor: .topTrailing)
+                        .frame(width: duo.isOuter ? WorldPhotoPrints.size.width * 0.8 : nil,
+                               height: duo.isOuter ? WorldPhotoPrints.size.height * 0.8 : nil, alignment: .topTrailing)
+                        .padding(.trailing, duo.isOuter ? 0 : -2)
                 }
             }
             // A road trip (`rt-home`, owner-approved 2026-11-10): "Road trip · 3" under the status plate, Trip info on a tap.
@@ -477,15 +489,37 @@ struct WorldMapHome: View {
         .modifier(RoadTripQuestionRefresh(store: store, isFrontmost: isFrontmost && scenePhase == .active))
         // Its end (`rt-end`, PR 4): a quiet trip ended and the numbers worked out, and the summary card shown once.
         .modifier(RoadTripSummaryPresenter(store: store, isFrontmost: isFrontmost && scenePhase == .active))
-        .padding(.top, 6)
-        .padding(.horizontal, 12)
+        .padding(.top, duo.isPhone ? 6 : 14)
+        .padding(.horizontal, duo.foldX == nil ? 12 : DuoLayout.sideGap)
+        // The open Duo keeps the plate, the walk bar and the notices left of the fold.
+        .frame(maxWidth: duo.foldX.map { $0 - DuoLayout.foldMargin }, alignment: .leading)
     }
+
+    /// The open Duo's six prints along the top, across both halves and off the fold (`duo-home`).
+    @ViewBuilder
+    private var duoWall: some View {
+        if let foldX = duo.foldX, !isWalking {
+            WorldPhotoPrints(store: store, arrangement: .wall(foldX: foldX, showsRight: !stampBannerShowing && airportHome.banner == nil),
+                             onOpen: openPrint)
+                .worldHomeGlide(.prints, in: homeGlideSpace)
+                .padding(.top, 14)
+                .onAppear { store.makeRoomForDuoPrints() }
+        }
+    }
+
+    /// Whether the session or shop button stands bottom left, where the closed Duo's map credit would be.
+    private var hasCornerButton: Bool {
+        store.meshNetworkManager.isInSession || WorldShopButton.openCount(store: store, at: Date()) != nil
+    }
+
+    /// Whether the open Duo's blue button stands bottom left, over a bar on the left (`duo-home-side`).
+    private var controlsLead: Bool { duo.foldX != nil && barPlacement == .left }
 
     /// The blue button and its card bottom right, and the walk's note bottom centre, above the item bar.
     private var bottomControls: some View {
-        ZStack(alignment: .bottomTrailing) {
+        ZStack(alignment: controlsLead ? .bottomLeading : .bottomTrailing) {
             Color.clear
-            VStack(alignment: .trailing, spacing: 14) {
+            VStack(alignment: controlsLead ? .leading : .trailing, spacing: 14) {
                 if let card = cardContext.flatMap(WorldQuickStart.card(for:)) {
                     WorldQuickStartCardView(card: card, onChoose: choose, onClose: closeCard, household: plansHousehold(on: card))
                         .transition(.opacity)
@@ -514,8 +548,8 @@ struct WorldMapHome: View {
                     }
                 }
             }
-            .padding(.trailing, 12)
-            .padding(.bottom, Self.bottomLift)
+            .padding(controlsLead ? .leading : .trailing, duo.cornerTrailing)
+            .padding(.bottom, duo.cornerLift)
             if let loggedWalk {
                 WorldWalkToast(walk: loggedWalk) { undo(loggedWalk) }
                     .padding(.horizontal, 16)
@@ -545,7 +579,9 @@ struct WorldMapHome: View {
                 WorldRideNote(store: store, isFrontmost: isFrontmost && scenePhase == .active)
             }
         }
-        .ignoresSafeArea(edges: .bottom)
+        // One half of the open Duo, so nothing here lies on the fold.
+        .padding(controlsLead ? .trailing : .leading, controlsLead ? duo.size.width - duo.leadingHalf.upperBound : (duo.foldX == nil ? 0 : duo.trailingHalf.lowerBound))
+        .ignoresSafeArea(edges: duo.isPhone ? .bottom : [.bottom, .trailing])
         .animation(.easeOut(duration: 0.18), value: cardContext)
         .animation(.easeOut(duration: 0.18), value: showsRecenter)
         // A walk that ended by itself, or one an earlier launch saved (owner 2026-11-30): its note, as for End.
@@ -1434,7 +1470,9 @@ extension WorldMapHome {
 
     /// A tap on the map, in global points: when it lands on a drawn worn way (not on a marker or Sprout, whose own
     /// taps win), the way waits out a double-tap's second tap, then opens its sheet (``openPendingWayTap()``).
-    private func tappedMap(at location: CGPoint) {
+    private func tappedMap(at point: CGPoint) {
+        // The closed iPhone Duo's map starts left of the screen (``DuoLayout/mapLead``).
+        let location = CGPoint(x: point.x + duo.mapLead, y: point.y)
         let now = Date()
         defer { lastMapTap = now }
         if let last = lastMapTap, now.timeIntervalSince(last) < 0.35 {

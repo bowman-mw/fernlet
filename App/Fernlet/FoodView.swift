@@ -80,7 +80,7 @@ struct FoodView: View {
     private var foodRoot: some View {
         NavigationStack(path: $path) {
             ScrollView {
-                VStack(alignment: .leading, spacing: 16) {
+                DuoColumns(alignment: .leading, spacing: 16, margin: 16) {
                     // b1-frame-root / b2-cooking-resume order: subtitle, a cook under way, the one
                     // primary, then today's tray above the day's macros (game-feel item 6, Q8).
                     headerRow
@@ -89,11 +89,11 @@ struct FoodView: View {
                     FoodLogMealButton { activeSheet = .meal }
                     todayMealsSection
 
-                    macrosSection
+                    macrosSection.duoTrailingColumn()
 
-                    plannedTodaySection
-                    pendingRetrySection
-                    recentRecipesSection
+                    plannedTodaySection.duoTrailingColumn()
+                    pendingRetrySection.duoTrailingColumn()
+                    recentRecipesSection.duoTrailingColumn()
                 }
                 .padding(.horizontal, 16)
                 .padding(.vertical, 18)
