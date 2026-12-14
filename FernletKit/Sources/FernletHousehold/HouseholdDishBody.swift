@@ -7,8 +7,8 @@
 //
 // KEYS (frozen; they are inside signed rows):
 //   recipe     the recipe as it was cooked, in the keys of a shared recipe's body (`HouseholdRecipeBody`) and cleaned as one is:
-//              no private notes, no picture link, no "derived from". Its id is the dish's own and both its dates are when it was
-//              cooked, so a recipe that is just yours gives away nothing of where and when it stands in your book
+//              no private notes, no picture link, no "derived from". Its id is the dish's own, and its dates and those of its
+//              blocks are when it was cooked, so a recipe that is just yours gives away nothing of when it came into your book
 //   foods      the foods its lines and its blocks' lines point at
 //   blocks     the recipes it uses, deepest first: all of them, also those that are in the household themselves
 //   cookedAt   when it was cooked, whole seconds since 1970
@@ -57,6 +57,7 @@ public nonisolated struct HouseholdDishBody: Equatable, Sendable {
         var content = content
         content.recipe.id = item.uuid
         content.recipe.createdAt = cookedAt
+        for index in content.blocks.indices { content.blocks[index].createdAt = cookedAt }
         var recipe = HouseholdRecipeBody()
         try recipe.take(content, at: cookedAt)
         _ = try recipe.encoded()

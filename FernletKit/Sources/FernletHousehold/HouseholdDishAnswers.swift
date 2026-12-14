@@ -309,14 +309,12 @@ extension HouseholdDrawerSession {
     /// Writes what `word` changes, read and written with nothing in between, and that down here once: all of it or, when it
     /// throws, none. Returns whether anything changed.
     func say(_ word: HouseholdDishWord, on device: Data, unwritten: [HouseholdItemID: Data], now: Date) throws -> Bool {
-        try edit { (drawer) throws(HouseholdDrawerError) in
-            let rows = HouseholdDishAnswers(drawer, unwritten: unwritten, now: now).rows(saying: word, on: device)
-            // With them goes what the drawer would not take before.
-            let written = Dictionary(rows.map { ($0.item, $0.body) }, uniquingKeysWith: { first, _ in first })
-            let all = unwritten.merging(written) { _, new in new }.map { (item: $0.key, body: $0.value) }.sorted { $0.item < $1.item }
-            guard !all.isEmpty else { return false }
-            try drawer.put(.dishAnswer, all: all, now: now)
-            return true
-        }
+        let rows = HouseholdDishAnswers(drawer, unwritten: unwritten, now: now).rows(saying: word, on: device)
+        // With them goes what the drawer would not take before.
+        let written = Dictionary(rows.map { ($0.item, $0.body) }, uniquingKeysWith: { first, _ in first })
+        let all = unwritten.merging(written) { _, new in new }.map { (item: $0.key, body: $0.value) }.sorted { $0.item < $1.item }
+        guard !all.isEmpty else { return false }
+        try put(.dishAnswer, all: all, now: now)
+        return true
     }
 }
