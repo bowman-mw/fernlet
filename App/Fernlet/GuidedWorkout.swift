@@ -55,6 +55,11 @@ struct GuidedWorkoutSheet: View {
     /// (MOVE-01). The Move-root presenter leaves it nil — one dismiss already lands there.
     var onFinishedDone: (() -> Void)?
 
+    /// Which iPhone Duo screen this is; the iPhone layout everywhere else.
+    @Environment(\.duoLayout) private var duo
+    /// The how-to figure at half speed, on the open iPhone Duo.
+    @State private var isDuoFigureSlow = false
+
     @State private var showEndConfirm = false
     @State private var showReplaceConfirm = false
     /// The "Last time" recall weights keyed by normalized exercise name — built ONCE per
@@ -102,32 +107,18 @@ struct GuidedWorkoutSheet: View {
     }
 
     var body: some View {
-        VStack(spacing: 0) {
-            header
-            // World build (the Move trail, section B): the trail strip, pinned; it draws nothing on Ready.
-            GuidedRunTrailStrip(run: run, store: store)
-            ScrollView {
-                VStack(alignment: .leading, spacing: 24) {
-                    phaseContent
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(24)
+        HStack(spacing: 0) {
+            // Before the runner, and only on the open iPhone Duo, so a fold never rebuilds the runner.
+            if let foldX = duo.foldX {
+                duoLeaf
+                    .padding(.leading, 18)
+                    // The runner's own 20-pt margin makes the rest of the fold's gap on its side.
+                    .padding(.trailing, DuoLayout.panelFoldGap + 2)
+                    .frame(width: foldX + 2)
             }
-            // The two-finger scrub is the close button: without this, mid-run it hit the swipe block
-            // below and did nothing, where the button asks "Keep going / End without logging". On the
-            // content and the bar — where the cursor sits during a run — not on the whole sheet:
-            // SwiftUI copies an action on a plain container onto every child, and on the header
-            // that made the small progress line read as actionable to the audit (measured
-            // 2026-10-18). The header's own control IS the close button.
-            .accessibilityAction(.escape) { closeTapped() }
-            if isLive {
-                bottomBar
-                    .accessibilityAction(.escape) { closeTapped() }
-            } else if run == nil, look != nil {
-                // `b3-runner-ready`: Start is pinned at the bottom, like the run's own bar.
-                readyBar
-            }
+            runner
         }
+        .fernletFullWidthOnFold()
         .background {
             if look != nil {
                 FernletDottedPage().ignoresSafeArea()
@@ -188,6 +179,36 @@ struct GuidedWorkoutSheet: View {
         }
     }
 
+    /// The runner itself: its header, the trail, the phase's page and the bar. On the open iPhone Duo, the right half.
+    private var runner: some View {
+        VStack(spacing: 0) {
+            header
+            // World build (the Move trail, section B): the trail strip, pinned; it draws nothing on Ready.
+            GuidedRunTrailStrip(run: run, store: store)
+            ScrollView {
+                VStack(alignment: .leading, spacing: 24) {
+                    phaseContent
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(24)
+            }
+            // The two-finger scrub is the close button: without this, mid-run it hit the swipe block
+            // below and did nothing, where the button asks "Keep going / End without logging". On the
+            // content and the bar — where the cursor sits during a run — not on the whole sheet:
+            // SwiftUI copies an action on a plain container onto every child, and on the header
+            // that made the small progress line read as actionable to the audit (measured
+            // 2026-10-18). The header's own control IS the close button.
+            .accessibilityAction(.escape) { closeTapped() }
+            if isLive {
+                bottomBar
+                    .accessibilityAction(.escape) { closeTapped() }
+            } else if run == nil, look != nil {
+                // `b3-runner-ready`: Start is pinned at the bottom, like the run's own bar.
+                readyBar
+            }
+        }
+    }
+
     /// The phase-appropriate scroll content.
     @ViewBuilder private var phaseContent: some View {
         if let run {
@@ -207,30 +228,81 @@ struct GuidedWorkoutSheet: View {
     // MARK: Header
 
     private var header: some View {
-        HStack(alignment: .top) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(session.displayedName)
-                    .font(look == nil ? .fernlet(.headerMedium) : FernletFramedFont.flowTitle)
-                    .foregroundStyle(look?.text ?? Color.bark)
-                    .fernletWrappingText()
-                if let run, run.isWorking || run.isResting {
-                    progressLine(run)
-                }
-            }
-            .padding(.top, look == nil ? 0 : 6)
+        HStack(alignment: .top, spacing: duo.isPhone ? nil : 12) {
+            // On an iPhone Duo the clock has the top right corner, so the way out takes the left one; open, the left half
+            // carries it and the words both.
+            if duo.isOuter { wayOut }
+            if duo.foldX == nil { headerWords }
             Spacer()
-            if look != nil, run?.isDone == true, run?.completedNaturally == true {
-                // `b3-runner-done`: Done top right, by the button rule; the bottom has no button.
-                Button("Done", action: finishDone)
-                    .buttonStyle(ActionPillButtonStyle(.secondary, size: .small))
-                    .accessibilityIdentifier("workout.guided.close")
-            } else {
-                closeButton
+            if duo.isPhone { wayOut }
+        }
+        .fernletTitleRowInStrip(clearsClock: true, trailingInset: 20, topInset: 0)
+        .padding(.horizontal, 20)
+        .padding(.top, look == nil ? 18 : (duo.isPhone ? 8 : 0))
+        .padding(.bottom, 8)
+    }
+
+    /// ✕, or Done once the workout is finished.
+    @ViewBuilder private var wayOut: some View {
+        if look != nil, run?.isDone == true, run?.completedNaturally == true {
+            // `b3-runner-done`: Done top right, by the button rule; the bottom has no button.
+            Button("Done", action: finishDone)
+                .buttonStyle(ActionPillButtonStyle(.secondary, size: .small))
+                .accessibilityIdentifier("workout.guided.close")
+        } else {
+            closeButton
+        }
+    }
+
+    /// The workout's name, and where the run is while it is live. One line each in an iPhone Duo's strip.
+    private var headerWords: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(session.displayedName)
+                .font(look == nil ? .fernlet(.headerMedium) : FernletFramedFont.flowTitle)
+                .foregroundStyle(look?.text ?? Color.bark)
+                .lineLimit(duo.isPhone ? nil : 1)
+                .minimumScaleFactor(duo.isPhone ? 1 : 0.6)
+                .fixedSize(horizontal: false, vertical: duo.isPhone)
+            if let run, run.isWorking || run.isResting {
+                progressLine(run)
+                    .lineLimit(duo.isPhone ? nil : 1)
+                    .minimumScaleFactor(duo.isPhone ? 1 : 0.6)
             }
         }
-        .padding(.horizontal, 20)
-        .padding(.top, look == nil ? 18 : 8)
-        .padding(.bottom, 8)
+        .padding(.top, look == nil || !duo.isPhone ? 0 : 6)
+    }
+
+    // MARK: The open iPhone Duo's left half
+
+    /// The workout's name over what helps with the phase on the right (`duo-prop-runner`): the plan before it starts, the
+    /// exercise's how-to during it, the trail once it is done.
+    private var duoLeaf: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 12) {
+                wayOut
+                headerWords
+            }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .fernletTitleRowInStrip(clearsClock: false, trailingInset: 0, topInset: 0)
+            if let run, let exercise = run.currentExercise, isLive {
+                DuoRunnerHowTo(exerciseName: exercise.name, sex: store.effectiveUserProfile.sex, isSlow: $isDuoFigureSlow)
+            } else {
+                ScrollView {
+                    Group {
+                        if let run { GuidedDoneTrailCard(run: run) } else { readyList }
+                    }
+                    .padding(.vertical, 4)
+                }
+                .scrollBounceBehavior(.basedOnSize)
+            }
+        }
+        .accessibilityElement(children: .contain)
+    }
+
+    /// A planned workout lists its lines as written; the app's own sessions, their steps.
+    private var readyList: some View {
+        GuidedReadyList(exercises: session.exercises, writtenLines: store.plannedRunLink(for: session)?.lines ?? [:],
+                        store: store)
     }
 
     /// Where the live run is, for the how-to sheet opened from it (`b3-howto` draft 2): the set and its
@@ -372,9 +444,7 @@ struct GuidedWorkoutSheet: View {
                 .foregroundStyle(look?.dim ?? Color.slate)
                 .fernletWrappingText()
 
-            // A planned workout lists its lines as written; the app's own sessions, their steps.
-            GuidedReadyList(exercises: session.exercises, writtenLines: store.plannedRunLink(for: session)?.lines ?? [:],
-                            store: store)
+            if duo.foldX == nil { readyList }
 
             // G12: one optional tap before a long, high-volume session, when food logs may be used.
             if WorkoutFuelCheck.asks(session.exercises, goal: store.settings.selectedGoal,
@@ -754,7 +824,7 @@ struct GuidedWorkoutSheet: View {
             if look == nil {
                 primaryButton("Done", identifier: "workout.guided.close", action: finishDone)
                     .padding(.top, 8)
-            } else if let run {
+            } else if let run, duo.foldX == nil {
                 // The Move trail, `b7`: the trail the run walked, under the message.
                 GuidedDoneTrailCard(run: run)
                     .padding(.top, 8)
