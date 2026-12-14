@@ -78,10 +78,6 @@ struct JournalView: View {
     #endif
 
     var body: some View {
-        // The open iPhone Duo keeps the month beside the day (`duo-prop-list`): picking a day on the left turns the book on
-        // the right, whose stack, page and path stay the same ones when the phone folds.
-        HStack(spacing: 0) {
-            if let foldX = duo.foldX { monthPage.padding(.trailing, DuoLayout.panelFoldGap - 16).frame(width: foldX) }
         NavigationStack(path: $path) {
             book
                 .overlay { if showsMonth && duo.foldX == nil { monthSheet } }
@@ -92,7 +88,6 @@ struct JournalView: View {
                     DayDetailView(store: store, dateKey: dateKey)
                         .onDisappear { scheduleCalendarRefresh() }
                 }
-        }
         }
         .onChange(of: duo.foldX != nil, initial: true) { _, isOpen in
             if isOpen {
@@ -178,7 +173,7 @@ struct JournalView: View {
     private var book: some View {
         PrivateBook(cover: .journal, page: dayOffset, onSwipe: { swipe in
             step(swipe == .next ? 1 : -1)
-        }) {
+        }, leadingPage: { _ in AnyView(monthPage) }) {
             bar
         } content: { offset in
             page(at: offset)
@@ -251,15 +246,15 @@ struct JournalView: View {
 
     // MARK: Turning
 
-    /// The month on the left half of the open iPhone Duo (`duo-prop-list`), from the same days as the month sheet, so a
-    /// lock or a decoy shows here what it shows there.
+    /// The month on the left page of the open iPhone Duo's book (`duo-prop-list`), from the same days as the month sheet, so
+    /// a lock or a decoy shows here what it shows there. Picking a day turns the right page to it.
     private var monthPage: some View {
         ScrollView(.vertical) {
             JournalCalendarCard(displayedMonth: $displayedMonth, allDays: allDays, todayKey: store.todayKey,
                                 shownKey: JournalBookDays.key(at: dayOffset, todayKey: store.todayKey),
                                 onDayTapped: { turn(toKey: $0) })
-                .padding(.horizontal, 16)
-                .padding(.vertical, 14)
+                .environment(\.monthCalendarIsOnPage, true)
+                .padding(EdgeInsets(top: 12, leading: 14, bottom: 12, trailing: 23))
         }
         .scrollBounceBehavior(.basedOnSize)
         .scrollIndicators(.hidden)

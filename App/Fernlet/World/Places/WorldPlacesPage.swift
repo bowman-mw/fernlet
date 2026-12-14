@@ -116,7 +116,9 @@ struct WorldPlacesPage: View {
 
     /// The book with its bar, and the contents over it while they are up.
     private func stage(_ book: PlacesBookModel) -> some View {
-        PrivateBook(cover: .places, page: page, onSwipe: { turn($0 == .next ? 1 : -1, in: book) }) {
+        PrivateBook(cover: .places, page: page, onSwipe: { turn($0 == .next ? 1 : -1, in: book) },
+                    // The open iPhone Duo's left page: the page before this one; the first page has plain paper there.
+                    leadingPage: { number in AnyView(Group { if number > 0 { content(number - 1, in: book) } }) }) {
             bar(book)
         } content: { number in
             content(number, in: book)

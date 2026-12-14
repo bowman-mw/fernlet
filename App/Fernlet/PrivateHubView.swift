@@ -136,7 +136,9 @@ struct PrivateHubView: View {
         // out as if the picker were not there and slid under it (the "Journal" title half-hidden,
         // iOS 26.5). Stacked, the page simply starts below the picker; the picker is opaque, so
         // content that used to scroll beneath it looked exactly like content clipped at its edge.
-        VStack(spacing: 0) {
+        // The open iPhone Duo's book keeps a row of its own for its arrows; the tabs lie on that row's left.
+        let layout = duo.foldX == nil ? AnyLayout(VStackLayout(spacing: 0)) : AnyLayout(ZStackLayout(alignment: .topLeading))
+        layout {
             // World (b2-journal-day, b2-cycle-day): a day page pushed under the plate covers the
             // tabs, as the design draws it; Back on the plate returns to them.
             if plateNavigation?.top == nil {
@@ -146,7 +148,7 @@ struct PrivateHubView: View {
                 ) { $0.title(visibility: store.sensitiveSurfaceVisibility) }
                 // Over the list, left of the open iPhone Duo's fold (`duo-prop-list`).
                 .frame(maxWidth: duo.foldX.map { $0 - DuoLayout.foldMargin })
-                .frame(maxWidth: duo.foldX == nil ? nil : .infinity, alignment: .leading)
+                .zIndex(1)
             }
             Group {
                 if isActive {

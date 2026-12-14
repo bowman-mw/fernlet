@@ -76,6 +76,13 @@ nonisolated struct DuoLayout: Equatable, Sendable {
     /// The top-right corner iOS keeps for the camera, clock and battery: nothing tappable goes in it.
     static let statusCorner = CGSize(width: 84, height: 150)
 
+    /// The strip iOS keeps along the top of a panel for the clock: the wooden plate lies in it, not under it (owner,
+    /// 2026-12-14: the header bars were too big).
+    static let plateHeight: CGFloat = 82
+
+    /// What the clock, the battery and (closed) the camera take of that strip from the right: measured, with a gap.
+    var clockWidth: CGFloat { isOuter ? 184 : 132 }
+
     // MARK: Working it out
 
     /// The layout for what iOS reports.
