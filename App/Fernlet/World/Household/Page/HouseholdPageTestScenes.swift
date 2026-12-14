@@ -11,7 +11,8 @@
 // `takeout`, `takeout2`, `o_out`, `o_left`, `o_dev`, `o_keys`, `noic`, the `notes` one at a time (`notes-full`,
 // `notes-noroom`, `notes-ready`, `notes-waiting`, `notes-syncoff`, `notes-basics`, `notes-update`), `acct`,
 // `acct2`, `gone`, `every`, `bl1`, `bl2`, `rp1`, `rp2`, `rp3` (Report Sam?, then any reason), `age1`, `age2`,
-// `alone`, `ipadadd`. Delete everything's card (`del1`) is drawn by that sheet once its host passes it.
+// `alone`, `ipadadd`; and `page-close` and `page-close-off`, the page with "Catch up in person" on and off (step 3a), as it
+// looks once this build has it. Delete everything's card (`del1`) is drawn by that sheet once its host passes it.
 //
 // The whole file is DEBUG only: none of it is in a shipping build.
 
@@ -28,7 +29,7 @@ nonisolated enum HouseholdPageTestScenes {
     static let names = ["nohh", "nouwb", "page", "news", "person", "name", "devices", "rmdev", "leave", "takeout", "takeout2",
                         "o_out", "o_left", "o_dev", "o_keys", "noic", "notes-full", "notes-noroom", "notes-ready",
                         "notes-waiting", "notes-syncoff", "notes-basics", "notes-update", "acct", "acct2", "gone", "every",
-                        "bl1", "bl2", "rp1", "rp2", "rp3", "age1", "age2", "alone", "ipadadd"]
+                        "bl1", "bl2", "rp1", "rp2", "rp3", "age1", "age2", "alone", "ipadadd", "page-close", "page-close-off"]
 
     /// The foundation's fixture each `notes-…` scene draws.
     private static let notes = ["notes-full": "full", "notes-noroom": "noroom", "notes-ready": "ready",
@@ -55,6 +56,10 @@ nonisolated enum HouseholdPageTestScenes {
         let page = HouseholdTestScenes.page(now: now)
         let sam = HouseholdTestScenes.sam
         switch name {
+        case "page-close", "page-close-off":
+            var model = page
+            model.catchUpIsOn = name == "page-close"
+            return HouseholdPageScene(model: model)
         case "person": return HouseholdPageScene(model: page, opening: .person(sam, nil))
         case "takeout": return HouseholdPageScene(model: page, opening: .person(sam, .takeOut))
         case "takeout2": return HouseholdPageScene(model: homeOfTwo(page), opening: .person(sam, .takeOut))

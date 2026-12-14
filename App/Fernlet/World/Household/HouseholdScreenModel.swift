@@ -201,6 +201,9 @@ nonisolated struct HouseholdScreenModel: Equatable, Sendable {
     var myDevices: [HouseholdDevice] = []
     /// This device's part switches, in the page's order.
     var parts: [HouseholdPartSwitch] = []
+    /// Whether "Catch up in person" is on for this device (step 3a); `nil` where there is no such switch: in a build that
+    /// does not catch up in person, and with no household open.
+    var catchUpIsOn: Bool?
     /// The lines at the top of the page, oldest first.
     var lines: [HouseholdLine] = []
     /// Whether "Check the date and time" shows: only while held rows come from two or more shelves.

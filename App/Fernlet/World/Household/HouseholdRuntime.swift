@@ -134,8 +134,11 @@ final class HouseholdRuntime {
     let refresher: HouseholdRefresher
     /// Where the household lives on this device, for the line marks; `nil` for a store in memory.
     let place: HouseholdPlace?
-    /// The open store, emptied by Delete Everything before the folder goes.
-    private let store: HouseholdLocalStore?
+    /// The open store, emptied by Delete Everything before the folder goes. What passes only in person is kept in it
+    /// too (`HouseholdCatchUp`).
+    let store: HouseholdLocalStore?
+    /// Whose device this is, in which household (step 3a: what `HouseholdCatchUp` is made for).
+    let seat: HouseholdSeat
     /// The carrier's health, wipe and joining doors.
     let carrier: HouseholdCarrierHandle
     /// Sends what may still go when Fernlet leaves the front (a refresher wait: its handle is kept).
@@ -148,6 +151,10 @@ final class HouseholdRuntime {
     private(set) var recipes: HouseholdRecipeDesk?
     /// This person's products and foods and the household (step 2e), made beside ``recipes`` and stopped with them.
     private(set) var foods: HouseholdFoodDesk?
+    /// The household's home gym (step 3d), made beside the others.
+    private(set) var gym: HouseholdGymDesk?
+    /// Which household this is.
+    let household: HouseholdID
     /// The food desk's turn after a refresh, once the recipe desk has settled (its handle is kept: the end cancels it).
     private var foodTurn: Task<Void, Never>?
     /// Whether a refresh that reached this person's own shelf finished and the food desk has not heard of it yet.
@@ -183,6 +190,7 @@ final class HouseholdRuntime {
          deviceKind: HouseholdDeviceKind = .current) {
         self.gate = gate
         self.store = store
+        seat = HouseholdSeat(replica)
         self.place = place
         self.carrier = carrier
         // Readers wait for the blocks zone (`HouseholdReadersHold`), and a later way in is never announced on the
@@ -196,6 +204,7 @@ final class HouseholdRuntime {
         blocks = HouseholdRuntime.zoneSession(.blocks, isOn: true, replica: replica, session: session, carrier: carrier,
                                               store: store, gate: gate)
         startingReplica = replica
+        household = replica.household
         held.holdUntilRead(blocks)
     }
 
@@ -209,6 +218,7 @@ final class HouseholdRuntime {
         foodTurn?.cancel()
         recipes?.stop()
         foods?.stop()
+        gym?.stop()
     }
 
     /// Puts this person's recipes (step 2d) and their products and foods (step 2e) to work with the household. `syncIsOn` is
@@ -229,6 +239,14 @@ final class HouseholdRuntime {
         desk.onCarriedOut = { [weak self] in self?.refresher.didEdit() }
         recipes = desk
         openFoods(startingReplica, book: book)
+        openGym()
+    }
+
+    /// The home gym's desk. It knows no place of the person's.
+    private func openGym() {
+        let desk = HouseholdGymDesk(session: session)
+        desk.onCarriedOut = { [weak self] in self?.refresher.didEdit() }
+        gym = desk
     }
 
     /// The food desk, over the same book and the same drawer.
@@ -246,16 +264,18 @@ final class HouseholdRuntime {
         foods?.cameToFront()
     }
 
-    /// The household changed on this device: both desks read it again.
+    /// The household changed on this device: the desks read it again.
     func desksHouseholdChanged() {
         recipes?.householdChanged()
         foods?.householdChanged()
+        gym?.householdChanged()
     }
 
     /// After a refresh: the recipe desk works first, and the food desk once it has settled, since the answers of both lie in
     /// the one drawer that the recipe desk reads. `ownShelfWasRead` says whether acts may go up; a food desk whose turn gave
     /// way to a later refresh still hears of it.
     func desksRefreshed(ownShelfWasRead: Bool) {
+        gym?.householdChanged()
         guard let recipes else { return }
         if ownShelfWasRead { recipes.refreshFinished() } else { recipes.householdChanged() }
         foodsOweAnOwnReading = foodsOweAnOwnReading || ownShelfWasRead
@@ -268,20 +288,23 @@ final class HouseholdRuntime {
         }
     }
 
-    /// Waits until neither desk has anything under way, the food desk's turn after a refresh included.
+    /// Waits until no desk has anything under way, the food desk's turn after a refresh included.
     func desksSettled() async {
         await recipes?.settled()
         await foodTurn?.value
         await foods?.settled()
+        await gym?.settled()
     }
 
-    /// Stops both desks for good.
+    /// Stops the desks for good.
     private func stopDesks() {
         foodTurn?.cancel()
         recipes?.stop()
         foods?.stop()
+        gym?.stop()
         recipes = nil
         foods = nil
+        gym = nil
     }
 
     /// The person turned their iCloud sync on or off on this device: the drawer follows it.
@@ -422,7 +445,7 @@ final class HouseholdRuntime {
         blocksTask?.cancel()
         let marksGone = (place?.removeMarks() ?? true) && (place?.removeNameReport() ?? true)
             && (place?.removeCaughtUp() ?? true) && (place?.removeRecipeActs() ?? true)
-            && (place?.removeFoodActs() ?? true)
+            && (place?.removeFoodActs() ?? true) && (place?.removeGym() ?? true)
         return storeIsEmpty && carrierForgot && marksGone
     }
 }

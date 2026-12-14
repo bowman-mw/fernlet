@@ -61,6 +61,30 @@ nonisolated extension ProximityNamespace {
                 vocabulary: family.vocabulary),
             installation: installation)
     }
+
+    /// This namespace with its presence radio moved to the household catch-up's row (`_fernlet-catchup._udp`,
+    /// `fernlet-catchup-v1`) and everything else the same (household step 3a): labels, vocabulary, keychain
+    /// rows, storage names and the peer-name policy, so the radio signs, seals and is wiped as the same device.
+    ///
+    /// A row of its own, because a presence radio hands its host every record on its row: on presence's own,
+    /// every older Fernlet nearby would read a household's codes as a friend's it doesn't know, and a home's
+    /// codes and friends' hearts would share four connection places. Both spellings are frozen wire tokens,
+    /// the service name the longest Bonjour allows (15 characters), and the app's Info.plist names it.
+    public func forHouseholdCatchUps() -> ProximityNamespace {
+        let radios = family.radios
+        return ProximityNamespace(
+            family: ProximityNamespace.Family(
+                purposes: family.purposes,
+                radios: ProximityNamespace.Radios(
+                    mesh: radios.mesh,
+                    presence: ProximityNamespace.Radio(serviceType: "_fernlet-catchup._udp", alpn: "fernlet-catchup-v1"),
+                    pair: radios.pair, meshHeartbeat: radios.meshHeartbeat,
+                    meshInstanceNamePrefix: radios.meshInstanceNamePrefix,
+                    presenceInstanceNamePrefix: radios.presenceInstanceNamePrefix, tlsCommonName: radios.tlsCommonName),
+                verifyQR: family.verifyQR,
+                vocabulary: family.vocabulary),
+            installation: installation)
+    }
 }
 
 nonisolated extension ProximityTapRendezvousProfile {

@@ -91,7 +91,7 @@ extension HouseholdReplica {
 
     /// Whether the person may edit: while their phone is in. When their own shelf is gone, or every
     /// other shelf is, edits are taken and wait; nothing is written until that is over.
-    private var mayEdit: Bool {
+    var mayEdit: Bool {
         guard roster.view.isCurrent(device: device.signing, of: me) else { return false }
         switch status {
         case .active, .ownShelfGone, .suspended, .askingToLeave: return true

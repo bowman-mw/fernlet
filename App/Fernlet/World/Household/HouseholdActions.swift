@@ -56,6 +56,8 @@ struct HouseholdActions {
     var setSharing: @MainActor (HouseholdSharing) async -> Bool
     /// Turn one part on or off on this device only.
     var setPart: @MainActor (_ part: HouseholdPart, _ isOn: Bool) async -> Bool
+    /// Turn "Catch up in person" on or off on this device only (step 3a).
+    var setCatchUp: @MainActor (_ isOn: Bool) async -> Bool = { _ in false }
     /// Close a line (×), or the sync note.
     var closeLine: @MainActor (String) -> Void
     /// Mark lines seen before they ever show.

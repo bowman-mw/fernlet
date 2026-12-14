@@ -27,8 +27,11 @@ extension FernletStore {
     // MARK: - The gate
 
     /// What stops the household now.
+    /// A decoy counts from whichever says it first, the store's own flag or the edge the radios are stopped on, so the
+    /// gate is closed before any radio of the household's stops.
     var householdGateInputs: HouseholdGateInputs {
-        HouseholdGateInputs(deletingEverything: deleteAllInProgress, decoy: duressSessionActive,
+        HouseholdGateInputs(deletingEverything: deleteAllInProgress,
+                            decoy: duressSessionActive || proximityEdgeFacts?.duressSessionActive == true,
                             agePause: HouseholdAgePause(ageAssurance.record))
     }
 
@@ -41,6 +44,7 @@ extension FernletStore {
         household.appliedGate = inputs
         publishHouseholdFoods()
         refreshHouseholdRecipeBoard()
+        householdGymWasRead()
         householdAccountSwitch.set(inputs.accountSwitchIsOn(anotherAccount: household.carrierSaysAnotherAccount))
         guard let runtime = householdRuntime else { return }
         if let reason = inputs.stopReason {
@@ -48,6 +52,9 @@ extension FernletStore {
         } else {
             runtime.refresher.resume()
         }
+        householdCatchUpFollowsGate()
+        // What may be changed in the home gym follows the gate.
+        runtime.gym?.householdChanged()
         if !inputs.decoy, !inputs.deletingEverything { refreshHouseholdSnapshot() }
     }
 
@@ -62,6 +69,7 @@ extension FernletStore {
         guard !duressSessionActive else { return }
         if householdRuntime == nil { openHouseholdIfPresent() }
         applyHouseholdGate()
+        defer { householdGymCameToFront() }
         guard let runtime = householdRuntime else {
             let kind = HouseholdDeviceKind.current
             if household.model.standing != .needsKeys {
@@ -71,6 +79,9 @@ extension FernletStore {
             refreshHouseholdRecipeBoard()
             return
         }
+        // A store that could not be read when the household opened may be read now.
+        openHouseholdCatchUp(for: runtime)
+        householdCatchUp?.tend()
         // Read, put, send: what was done here goes up only after a refresh of this opening.
         runtime.desksCameToFront()
         runtime.setSync(isOn: StoragePreferencesStore.currentPreferences().iCloudSyncEnabled)
@@ -91,6 +102,7 @@ extension FernletStore {
 
     /// Fernlet left the front: what may still go is sent, then the household stops until it is back.
     func householdLeftFront() {
+        householdCatchUp?.leftFront()
         householdRuntime?.leftFront()
     }
 
@@ -126,6 +138,7 @@ extension FernletStore {
     /// follows what stops the household now.
     func installHouseholdRuntime(_ runtime: HouseholdRuntime) {
         householdRuntime = runtime
+        openHouseholdGym(at: runtime.place)
         runtime.openRecipes(of: self, syncIsOn: StoragePreferencesStore.currentPreferences().iCloudSyncEnabled)
         runtime.recipes?.onChanged = { [weak self] in
             self?.refreshHouseholdSnapshot()
@@ -136,11 +149,17 @@ extension FernletStore {
             self?.publishHouseholdFoods()
             self?.refreshHouseholdFoodBoard()
         }
+        runtime.gym?.onChanged = { [weak self] in
+            self?.householdGymWasRead()
+            // What waits to be sent is told by the model.
+            self?.refreshHouseholdSnapshot()
+        }
         runtime.refresher.onRefreshed = { [weak self] report in
             self?.refreshHouseholdSnapshot()
             self?.refreshHouseholdBlocks()
             self?.householdRecipesAfterRefresh(report)
             self?.refreshHouseholdRecipeBoard(afterARefresh: report.ran)
+            self?.householdCatchUp?.tend()
         }
         applyHouseholdGate(force: true)
     }
@@ -161,6 +180,7 @@ extension FernletStore {
     func householdDidEdit() {
         householdRuntime?.refresher.didEdit()
         if householdRecipes != nil { householdRuntime?.desksHouseholdChanged() }
+        householdCatchUp?.tend()
         refreshHouseholdSnapshot()
     }
 
@@ -182,7 +202,9 @@ extension FernletStore {
             let anotherAccount = health.waiting == .anotherAccount
             // The names, the wait and the household's own name come from the model.
             self.refreshHouseholdRecipeBoard()
+            self.refreshHouseholdGymBoard()
             self.householdAccountSwitch.set(self.householdGateInputs.accountSwitchIsOn(anotherAccount: anotherAccount))
+            self.householdCatchUp?.heard(anotherAccount: anotherAccount)
         }
     }
 
@@ -191,7 +213,8 @@ extension FernletStore {
         let kind = HouseholdDeviceKind.current
         return HouseholdLocalFacts(deviceKind: kind, canMeetPeople: householdCanMeetPeople,
                                    agePause: householdGateInputs.agePause,
-                                   iCloudSyncIsOn: StoragePreferencesStore.currentPreferences().iCloudSyncEnabled)
+                                   iCloudSyncIsOn: StoragePreferencesStore.currentPreferences().iCloudSyncEnabled,
+                                   catchUpIsOn: householdCatchUp?.switchIsOn)
     }
 
     // MARK: - Delete Everything
@@ -203,10 +226,12 @@ extension FernletStore {
     /// `deleteAllData`. Returns whether everything of the open household is gone; `true` with none open.
     func closeHouseholdForWipe() async -> Bool {
         household.forget()
+        forgetHouseholdGymForWipe()
         householdAccountSwitch.set(false)
         guard let runtime = householdRuntime else { return true }
         householdRuntime = nil
         publishHouseholdFoods()
+        await closeHouseholdCatchUp(of: runtime)
         return await runtime.stopForWipe(accountSwitch: householdAccountSwitch)
     }
 

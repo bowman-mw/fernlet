@@ -2,6 +2,7 @@ import SwiftUI
 import LocalPersistence
 import FernletFoundation
 import FernletDomainModel
+import FernletHousehold
 import FernletScoring
 import AIContext
 import AIProviders
@@ -233,6 +234,7 @@ struct MoveView: View {
     /// column's own spacing would put it.
     private var todaysWorkoutBlock: some View {
         VStack(alignment: .leading, spacing: 8) {
+            if case .ready? = guidedCardState { HouseholdGymPlanCard(household: store.household) }
             guidedEntryCard
             if showsEarnedRestLine {
                 MoveEarnedRestLine()
@@ -2253,7 +2255,7 @@ struct WorkoutSuggestionSheet: View {
                     .accessibilityHidden(true)
                     // Localizing interpolation, never a verbatim String build: "items" is display
                     // copy; the location name interpolates as data.
-                    Text("\(store.settings.activeWorkoutLocation.displayedName) · \(store.settings.activeWorkoutLocation.ownedEquipment.count) items")
+                    Text("\(store.trainingSettings.activeWorkoutLocation.displayedName) · \(store.trainingSettings.activeWorkoutLocation.ownedEquipment.count) items")
                         .font(suggestLook == nil ? .fernlet(.label) : MoveFont.rowTitle)
                         .foregroundStyle(suggestLook?.text ?? Color.bark)
                         .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 2)
@@ -2275,6 +2277,20 @@ struct WorkoutSuggestionSheet: View {
         }
     }
 
+    /// ``spaceRow``, or for the household's place (step 3d) its name, how much the household's list has and the household's name.
+    @ViewBuilder private var spaceField: some View {
+        let space = store.trainingSettings.activeWorkoutLocation
+        if let household = store.household.gym.householdName(of: space.id) {
+            SheetField("Space & equipment") {
+                HouseholdGymSpaceRow(place: space.displayedName, count: store.household.gym.list.thingCount, household: household) {
+                    showingSpaces = true
+                }
+            }
+        } else {
+            spaceRow
+        }
+    }
+
     /// The "Equipment & limits" entry — the only app-wide way into `WorkoutSetupSheet` (split,
     /// frequency, experience, injuries). Kept on the committed-plan branch, so the full setup stays
     /// reachable once a plan is pinned: a change to the space, the limits or the hidden exercises
@@ -2284,7 +2300,7 @@ struct WorkoutSuggestionSheet: View {
         if suggestLook != nil {
             // World build: the framed link card the Move pages use (`b2-move-root`'s history link).
             MoveLinkCard(title: Text("Equipment & limits"), sprite: WorldSprites.dumbbell,
-                         detail: Text(verbatim: store.settings.activeWorkoutLocation.displayedName),
+                         detail: Text(verbatim: store.trainingSettings.activeWorkoutLocation.displayedName),
                          inksSprite: true, identifier: "workout.setup.open") { showingSetup = true }
         } else {
             plainEquipmentLimitsButton
@@ -2299,7 +2315,7 @@ struct WorkoutSuggestionSheet: View {
                 Image(systemName: "dumbbell")
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(Color.moss)
-                Text("Equipment & limits · \(store.settings.activeWorkoutLocation.displayedName)")
+                Text("Equipment & limits · \(store.trainingSettings.activeWorkoutLocation.displayedName)")
                     .font(.fernlet(.label))
                     .foregroundStyle(Color.bark)
                     .lineLimit(1)
@@ -2987,6 +3003,7 @@ struct WorkoutSuggestionSheet: View {
     /// and no controls compete with the bottom bar's single green (MOVE-17) — Start now lives there.
     @ViewBuilder private func committedPlanContent(_ dayPlan: WorkoutProgram.DayPlan) -> some View {
         planUpdatedLine
+        HouseholdGymPlanCard(household: store.household)
         if WorkoutPlanner.isTravelDayPlan(dayPlan) {
             travelPlanContent(dayPlan)
         } else {
@@ -3066,7 +3083,7 @@ struct WorkoutSuggestionSheet: View {
     /// interpolate the frozen `rawValue` into display copy. The space is the one the PLAN was built
     /// for (its own `locationName`), never simply the active one (e4).
     private var committedContextLine: some View {
-        let builtFor = dayPlan?.locationName ?? store.settings.activeWorkoutLocation.name
+        let builtFor = dayPlan?.locationName ?? store.trainingSettings.activeWorkoutLocation.name
         let locationName = WorkoutLocationNames.displayed(builtFor) ?? builtFor
         let intensity = (store.committedGuidedIntensity ?? energy).displayWord
         return Text("\(locationName) · built for a \(intensity) day")
@@ -3083,7 +3100,7 @@ struct WorkoutSuggestionSheet: View {
             workoutKindField
             sessionLengthField
         }
-        spaceRow
+        spaceField
         SheetField("Anything else?") {
             TextField("e.g. sore left knee, short on time", text: $context,
                       prompt: .fieldPrompt("e.g. sore left knee, short on time"))
@@ -4207,7 +4224,7 @@ struct MoveContextStrip: View {
         return MoveGoalSummary.text(selectedGoal: store.settings.selectedGoal, goalCount: store.goals.count)
     }
 
-    private var location: WorkoutLocation { store.settings.activeWorkoutLocation }
+    private var location: WorkoutLocation { store.trainingSettings.activeWorkoutLocation }
 
     /// "Full gym · 22 items", shortened to "Full gym · 22" at accessibility sizes where the word
     /// "items" is what pushes the line into an ellipsis. Localized: a bare `String` interpolation

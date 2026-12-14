@@ -1398,7 +1398,8 @@ the household, has a carrier protocol (``HouseholdDrawerCarrying``) and a record
 listens for (``HouseholdListening``), and what a person who is out on every device leaves behind
 (``HouseholdGoing``). The carrier and the keeper are `CloudKitSync`'s (`HouseholdCloudTransport`,
 `HouseholdCloudAccountKeeper`). ``HouseholdBuild`` says whether this build has households at all: it does
-not until step 2e, and nothing in the app makes one.
+not until step 2e, and nothing in the app makes one. Its `catchesUpInPerson` says the same of the radio and the
+switch by which a household's devices catch up nearby (step 3a), off until the table of step 3b.
 
 - ``HouseholdTransporting``
 - ``HouseholdSealedRecord``

@@ -163,6 +163,37 @@ A scanned product is a `product` row, a food made by hand a `food` row; the kind
 
 When something was scanned, what was searched for and how much anyone had are in no row. A link, of a food or of a recipe's page, keeps of its query only what names the item, and is cleaned the same way when it is read (`HouseholdLinkCleaning`); two links count as the same where they are the same cleaned. A copy of somebody's food that a recipe took is the person's own with a mark (`FoodItem.isHouseholdCopy`), answers no scan, never starts shared, and is never what a food saved under its name becomes.
 
+### What step 3a adds here: what passes only in person
+
+A dish on the table, what became of it, and a walk never go to iCloud. They are a third kind of row,
+``HouseholdTodayRow``, which no carrier, sealer or outbox takes: its class byte is one the lasting rows' decoder
+refuses, and `HouseholdUnitTodayRowWallTests` lists every file that may name it. Each is signed by the device
+that wrote it, says itself how long to keep it and who may pass it on (``HouseholdTodayPassing``), and so goes
+from phone to phone, also through one that knows no such kind.
+
+``HouseholdTodayBoard`` holds them, as a value: which of two counts, whose share is full, what is over, and what
+the roster says of the device that wrote it. Every row has a place of its writer's own, so nobody's word takes
+another's place, and every phone ends with the same rows in whatever order they came; what became of a dish is the
+newest word of anybody's. The list a phone sends of what it holds names to each device only what that device may have
+from here, wrote itself or has offered. ``HouseholdTodayDesk`` is the board at work: it writes it down in the
+household's store as one block (``HouseholdTodayStoring``), keeps this device's switch for catching up, and runs
+each catch-up's talk with another device (``HouseholdTodayTalk``) against the session and the board: who is in
+first, then keys, then rows. Somebody who is out is told that they are, and nothing else. ``HouseholdTodaySchedule`` says when to dial. The session has one door for it,
+`HouseholdSession.takeInPerson(_:only:now:)`, which takes statements and keys and no row of a shelf. The radio is
+`FernletSocial`'s, and the app makes none of it while `HouseholdBuild.catchesUpInPerson` is off.
+
+### What step 3d adds here: the home gym
+
+One joint `gym-item` row for each thing in the room: a piece of equipment, a pair of dumbbells, a kettlebell, the bar, the plates of one size. A thing's id is a digest of its token (``HouseholdGymThing``, frozen), so the same bench ticked on two phones is one row and the last change to it stands for everyone. Nothing in a row says who put it in.
+
+- ``HouseholdGymList`` is the rows read into one list, within what a place's own list holds, in the same order on every device whoever wrote them. A row whose item isn't its token's digest, or whose numbers no gym has, is none. Plates without a bar have the ordinary one, as on a place's own list.
+- ``HouseholdGymDesk`` writes only what differs between the list a person saw and the one they left, straight into the replica. `HouseholdReplica.changeGym` is the one door to a row.
+- A weight keeps the unit it was put in with. Laid over a place (``HouseholdGymList/applied(to:unit:)``) a list in both units becomes one inventory; in ``HouseholdGymDraft``, what the equipment page edits, the other unit's weights stay beside it as they are.
+- ``HouseholdGymDraft/rebase(onto:)`` brings somebody else's change into an open draft for everything its person hasn't touched.
+- ``HouseholdGymShelf/isReady`` is false until this device has read its person's shelf once: an empty list is not known to be empty before.
+
+Which place of the person's uses the list is not known here. That is a mark in the app, on the device.
+
 ### Its place on the walls
 
 - **S3 wall.** The target depends on `FernletDomainModel`, `FernletFoundation`, `FernletCrypto` and `FernletConnections`, and on no `Private*` store. `CloudKitSync` and `AIProviders` have no dependency edge to it, so the strict build (`Scripts/spm-wall-check.sh`, `DIAGNOSE_MISSING_TARGET_DEPENDENCIES=YES_ERROR`) fails either of them that imports it: the two walled modules never see a household row or key.
@@ -391,6 +422,43 @@ Every cap is a named constant of ``HouseholdBounds``: 8 members, 3 phones a pers
 - ``HouseholdFoodField``
 - ``HouseholdFoodChange``
 - ``HouseholdFoodOffer``
+
+### What passes only in person
+
+- ``HouseholdTodayRow``
+- ``HouseholdTodayHeader``
+- ``HouseholdTodayDraft``
+- ``HouseholdTodayKind``
+- ``HouseholdTodayDishState``
+- ``HouseholdTodayRank``
+- ``HouseholdTodayPassing``
+- ``HouseholdTodayFormat``
+- ``HouseholdTodayBoard``
+- ``HouseholdTodayName``
+- ``HouseholdTodayEntry``
+- ``HouseholdTodayTaken``
+- ``HouseholdTodayStoring``
+- ``HouseholdTodayDesk``
+- ``HouseholdTodayReply``
+- ``HouseholdTodayPartner``
+- ``HouseholdTodayTalk``
+- ``HouseholdTodaySide``
+- ``HouseholdTodayStep``
+- ``HouseholdTodayEnding``
+- ``HouseholdTodaySchedule``
+- ``HouseholdInPersonReport``
+- ``HouseholdTodayBounds``
+- ``HouseholdTodayError``
+
+### The home gym
+
+- ``HouseholdGymDesk``
+- ``HouseholdGymShelf``
+- ``HouseholdGymList``
+- ``HouseholdGymThing``
+- ``HouseholdGymWeight``
+- ``HouseholdGymChanges``
+- ``HouseholdGymDraft``
 
 ### Bounds and errors
 

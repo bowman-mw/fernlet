@@ -100,7 +100,7 @@ extension FernletStore {
         guard !session.exercises.isEmpty else { return 0 }
         let stretches = WorkoutTimedSessions.needsStretches(session.exercises)
             ? WorkoutProgram.suggestablePool(in: WorkoutExerciseCatalog.allExercises,
-                                             location: settings.activeWorkoutLocation, profile: settings.workoutProfile,
+                                             location: trainingSettings.activeWorkoutLocation, profile: settings.workoutProfile,
                                              preferences: settings.workoutExercisePreferences)
             : []
         return MoveTrailPlan.stopCount(runSteps: WorkoutTimedSessions.expand(session.exercises, feasible: stretches))

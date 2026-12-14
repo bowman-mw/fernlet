@@ -280,7 +280,7 @@ enum UITestSupport {
     /// `FERNLET_UI_TEST_HOUSEHOLD=<scene>` — the household (step 2c, before step 2e switches it on). A page fixture
     /// (`HouseholdTestScenes.names`: `nohh`, `page`, `o_keys` …) is staged as the household's model, drawn by Settings ›
     /// Household (with `FERNLET_UI_TEST_OPEN_SHEET=settings`, which then opens on it); `join` stages nothing and turns
-    /// joining on, so two phones can found, join and add by code; a code screen (`HouseholdCodeTestScenes.names`:
+    /// joining on, so two phones can found, join and add by code, and `join-close` turns catching up in person on too; a code screen (`HouseholdCodeTestScenes.names`:
     /// `c1a` … `f_many`) is drawn on its own with no store load. Consumed by `FernletStore.stageHouseholdTestScene()`,
     /// `HouseholdTestScenes.joiningIsOn`, `SettingsSheet` and `FernletApp`.
     static var householdScene: String? { env["FERNLET_UI_TEST_HOUSEHOLD"] }
@@ -304,6 +304,11 @@ enum UITestSupport {
     /// `HouseholdFoodTestScenes.names`: `f_shelf`, `f_rae`, `f_scan2` …), the app's own screen on a store in memory with the
     /// drawing's foods. Consumed by `FernletApp`.
     static var householdFoodScene: String? { env["FERNLET_UI_TEST_HOUSEHOLD_FOODS"] }
+
+    /// `FERNLET_UI_TEST_HOUSEHOLD_GYM=<scene>` — one screen of the home gym in a household (step 3d;
+    /// `HouseholdGymTestScenes.names`: `h1`, `h6`, `h10` …), the app's own screen on a store in memory with the drawing's places.
+    /// Consumed by `FernletApp`.
+    static var householdGymScene: String? { env["FERNLET_UI_TEST_HOUSEHOLD_GYM"] }
 
     /// Holds ``seededHeldSessionPhotoCount`` generated JPEGs through the session photos' own capture door
     /// with no session live — so each is held AWAITING in the sealed pending corpus exactly as a
@@ -387,6 +392,7 @@ enum UITestSupport {
     static var householdPageScene: String? { nil }
     static var householdRecipeScene: String? { nil }
     static var householdFoodScene: String? { nil }
+    static var householdGymScene: String? { nil }
     static func seedHeldSessionPhotosIfRequested(on photos: MeshSessionPhotos) {}
     static var isTestHarnessActive: Bool { false }
     #endif

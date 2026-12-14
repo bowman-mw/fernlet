@@ -98,7 +98,7 @@ extension FernletStore {
         let hidden = preferences.hiddenKeys
         let pool = WorkoutSafetyFilter.feasibleExercises(
             in: WorkoutExerciseCatalog.allExercises,
-            location: settings.activeWorkoutLocation,
+            location: trainingSettings.activeWorkoutLocation,
             profile: settings.workoutProfile
         ).filter { !hidden.contains(WorkoutExerciseCatalog.normalizedName($0.name)) }
         let options = WorkoutExerciseSwapOptions.options(for: original, in: pool, excluding: names)

@@ -122309,6 +122309,4019 @@
         }
       }
     },
+    "household.gym.amount.both" : {
+      "comment" : "How much a list has: pieces of equipment, and dumbbells, kettlebells, bar and plate sizes. Inside other sentences. Needs plural forms.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@things@ and %#@weights@"
+          },
+          "substitutions" : {
+            "things" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg thing"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg things"
+                    }
+                  }
+                }
+              }
+            },
+            "weights" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg weight"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg weights"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%#@things@ y %#@weights@"
+          },
+          "substitutions" : {
+            "things" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "needs_review",
+                      "value" : "%arg cosa"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "needs_review",
+                      "value" : "%arg cosas"
+                    }
+                  }
+                }
+              }
+            },
+            "weights" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "needs_review",
+                      "value" : "%arg pesa"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "needs_review",
+                      "value" : "%arg pesas"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%#@things@ y %#@weights@"
+          },
+          "substitutions" : {
+            "things" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "needs_review",
+                      "value" : "%arg cosa"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "needs_review",
+                      "value" : "%arg cosas"
+                    }
+                  }
+                }
+              }
+            },
+            "weights" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "needs_review",
+                      "value" : "%arg pesa"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "needs_review",
+                      "value" : "%arg pesas"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%#@things@ y %#@weights@"
+          },
+          "substitutions" : {
+            "things" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "needs_review",
+                      "value" : "%arg cosa"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "needs_review",
+                      "value" : "%arg cosas"
+                    }
+                  }
+                }
+              }
+            },
+            "weights" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "needs_review",
+                      "value" : "%arg pesa"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "needs_review",
+                      "value" : "%arg pesas"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "household.gym.amount.things" : {
+      "comment" : "How much a list has, with no weights on it. Inside other sentences. Needs plural forms.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld thing"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld things"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld cosa"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld cosas"
+                }
+              }
+            }
+          }
+        },
+        "es-419" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld cosa"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld cosas"
+                }
+              }
+            }
+          }
+        },
+        "es-MX" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld cosa"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld cosas"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "household.gym.amount.weights" : {
+      "comment" : "How much a list has, with weights alone on it. Inside other sentences. Needs plural forms.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld weight"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld weights"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld pesa"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld pesas"
+                }
+              }
+            }
+          }
+        },
+        "es-419" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld pesa"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld pesas"
+                }
+              }
+            }
+          }
+        },
+        "es-MX" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld pesa"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld pesas"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "household.gym.card" : {
+      "comment" : "Add a location: the first card, the household's shared home gym; the household's name",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%@'s home gym"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Gimnasio en casa de %@"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Gimnasio en casa de %@"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Gimnasio en casa de %@"
+          }
+        }
+      }
+    },
+    "household.gym.card.line" : {
+      "comment" : "Add a location: under 'Maple Street's home gym', how many pieces of equipment it has. Needs plural forms.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld item, shared here"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld items, shared here"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld elemento, compartido aquí"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld elementos, compartidos aquí"
+                }
+              }
+            }
+          }
+        },
+        "es-419" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld elemento, compartido aquí"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld elementos, compartidos aquí"
+                }
+              }
+            }
+          }
+        },
+        "es-MX" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld elemento, compartido aquí"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld elementos, compartidos aquí"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "household.gym.changed" : {
+      "comment" : "Equipment page: somebody else in the household changed the list while it is open here",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "This list just changed"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Esta lista acaba de cambiar"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Esta lista acaba de cambiar"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Esta lista acaba de cambiar"
+          }
+        }
+      }
+    },
+    "household.gym.changed.off.many" : {
+      "comment" : "Under 'This list just changed': one entry that is a plural, e.g. 'Dumbbells' or '15 lb dumbbells'. NEW, not on the approved drawings",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%@ were taken off."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Se han quitado %@."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Se quitaron %@."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Se quitaron %@."
+          }
+        }
+      }
+    },
+    "household.gym.changed.off.one" : {
+      "comment" : "Under 'This list just changed': one entry, e.g. 'Weight bench'",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%@ was taken off."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Se ha quitado %@."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Se quitó %@."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Se quitó %@."
+          }
+        }
+      }
+    },
+    "household.gym.changed.on.many" : {
+      "comment" : "Under 'This list just changed': one entry that is a plural, e.g. 'Dumbbells'. NEW, not on the approved drawings",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%@ were added."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Se han añadido %@."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Se agregaron %@."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Se agregaron %@."
+          }
+        }
+      }
+    },
+    "household.gym.changed.on.one" : {
+      "comment" : "Under 'This list just changed': one entry, e.g. 'Weight bench'. NEW, not on the approved drawings",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%@ was added."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Se ha añadido %@."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Se agregó %@."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Se agregó %@."
+          }
+        }
+      }
+    },
+    "household.gym.changed.several" : {
+      "comment" : "Under 'This list just changed': more than one entry, or another number of plates. NEW, not on the approved drawings",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "A few things are different now."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Han cambiado varias cosas."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cambiaron varias cosas."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cambiaron varias cosas."
+          }
+        }
+      }
+    },
+    "household.gym.changed.yours" : {
+      "comment" : "Under 'This list just changed', last sentence, when the person has changes of their own that are not saved yet",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "What you've changed is still here."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Lo que has cambiado sigue aquí."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Lo que cambiaste sigue aquí."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Lo que cambiaste sigue aquí."
+          }
+        }
+      }
+    },
+    "household.gym.empty" : {
+      "comment" : "Equipment page: the household's list is empty",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Nothing here yet"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Todavía no hay nada"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Todavía no hay nada"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Todavía no hay nada"
+          }
+        }
+      }
+    },
+    "household.gym.empty.line" : {
+      "comment" : "Equipment page, under 'Nothing here yet'",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Tick what's in the room. Until then, suggestions here use only your body weight."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Marca lo que hay en la sala. Hasta entonces, las sugerencias de aquí usan solo tu peso corporal."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Marca lo que hay en el cuarto. Hasta entonces, las sugerencias de aquí usan solo tu peso corporal."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Marca lo que hay en el cuarto. Hasta entonces, las sugerencias de aquí usan solo tu peso corporal."
+          }
+        }
+      }
+    },
+    "household.gym.gone.abWheel" : {
+      "comment" : "Over today's plan: this piece of equipment was taken off the household's list, and the plan uses it. NEW, after the weight bench's",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "The ab wheel isn't in the home gym now"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La rueda abdominal ya no está en el gimnasio en casa"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La rueda abdominal ya no está en el gimnasio en casa"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La rueda abdominal ya no está en el gimnasio en casa"
+          }
+        }
+      }
+    },
+    "household.gym.gone.assistedPullUpDip" : {
+      "comment" : "Over today's plan: this piece of equipment was taken off the household's list, and the plan uses it. NEW, after the weight bench's",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "The assisted pull-up and dip machine isn't in the home gym now"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La máquina de dominadas y fondos asistidos ya no está en el gimnasio en casa"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La máquina de dominadas y fondos asistidos ya no está en el gimnasio en casa"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La máquina de dominadas y fondos asistidos ya no está en el gimnasio en casa"
+          }
+        }
+      }
+    },
+    "household.gym.gone.barbell" : {
+      "comment" : "Over today's plan: this piece of equipment was taken off the household's list, and the plan uses it. NEW, after the weight bench's",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "The barbell isn't in the home gym now"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La barra ya no está en el gimnasio en casa"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La barra ya no está en el gimnasio en casa"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La barra ya no está en el gimnasio en casa"
+          }
+        }
+      }
+    },
+    "household.gym.gone.battleRopes" : {
+      "comment" : "Over today's plan: this piece of equipment was taken off the household's list, and the plan uses it. NEW, after the weight bench's",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "The battle ropes aren't in the home gym now"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Las cuerdas de batalla ya no están en el gimnasio en casa"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Las cuerdas de batalla ya no están en el gimnasio en casa"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Las cuerdas de batalla ya no están en el gimnasio en casa"
+          }
+        }
+      }
+    },
+    "household.gym.gone.cableMachine" : {
+      "comment" : "Over today's plan: this piece of equipment was taken off the household's list, and the plan uses it. NEW, after the weight bench's",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "The cable machine isn't in the home gym now"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La máquina de poleas ya no está en el gimnasio en casa"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La máquina de poleas ya no está en el gimnasio en casa"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La máquina de poleas ya no está en el gimnasio en casa"
+          }
+        }
+      }
+    },
+    "household.gym.gone.changed" : {
+      "comment" : "Over today's plan: the bar has another weight, or there are fewer pairs of a plate, and the plan uses a weight that can't be made now. NEW, not on the approved drawings",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "The weights in the home gym are different now"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Las pesas del gimnasio en casa han cambiado"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Las pesas del gimnasio en casa cambiaron"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Las pesas del gimnasio en casa cambiaron"
+          }
+        }
+      }
+    },
+    "household.gym.gone.chestPress" : {
+      "comment" : "Over today's plan: this piece of equipment was taken off the household's list, and the plan uses it. NEW, after the weight bench's",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "The chest press machine isn't in the home gym now"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La máquina de press de pecho ya no está en el gimnasio en casa"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La máquina de press de pecho ya no está en el gimnasio en casa"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La máquina de press de pecho ya no está en el gimnasio en casa"
+          }
+        }
+      }
+    },
+    "household.gym.gone.dipBars" : {
+      "comment" : "Over today's plan: this piece of equipment was taken off the household's list, and the plan uses it. NEW, after the weight bench's",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "The dip bars aren't in the home gym now"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Las barras paralelas ya no están en el gimnasio en casa"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Las barras paralelas ya no están en el gimnasio en casa"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Las barras paralelas ya no están en el gimnasio en casa"
+          }
+        }
+      }
+    },
+    "household.gym.gone.dumbbells" : {
+      "comment" : "Over today's plan: this piece of equipment was taken off the household's list, and the plan uses it. NEW, after the weight bench's",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "The dumbbells aren't in the home gym now"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Las mancuernas ya no están en el gimnasio en casa"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Las mancuernas ya no están en el gimnasio en casa"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Las mancuernas ya no están en el gimnasio en casa"
+          }
+        }
+      }
+    },
+    "household.gym.gone.elliptical" : {
+      "comment" : "Over today's plan: this piece of equipment was taken off the household's list, and the plan uses it. NEW, after the weight bench's",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "The elliptical isn't in the home gym now"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La elíptica ya no está en el gimnasio en casa"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La elíptica ya no está en el gimnasio en casa"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La elíptica ya no está en el gimnasio en casa"
+          }
+        }
+      }
+    },
+    "household.gym.gone.exerciseBike" : {
+      "comment" : "Over today's plan: this piece of equipment was taken off the household's list, and the plan uses it. NEW, after the weight bench's",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "The exercise bike isn't in the home gym now"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La bicicleta estática ya no está en el gimnasio en casa"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La bicicleta estática ya no está en el gimnasio en casa"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La bicicleta estática ya no está en el gimnasio en casa"
+          }
+        }
+      }
+    },
+    "household.gym.gone.foamRoller" : {
+      "comment" : "Over today's plan: this piece of equipment was taken off the household's list, and the plan uses it. NEW, after the weight bench's",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "The foam roller isn't in the home gym now"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "El rodillo de espuma ya no está en el gimnasio en casa"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "El rodillo de espuma ya no está en el gimnasio en casa"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "El rodillo de espuma ya no está en el gimnasio en casa"
+          }
+        }
+      }
+    },
+    "household.gym.gone.hackSquat" : {
+      "comment" : "Over today's plan: this piece of equipment was taken off the household's list, and the plan uses it. NEW, after the weight bench's",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "The hack squat machine isn't in the home gym now"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La máquina de sentadilla hack ya no está en el gimnasio en casa"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La máquina de sentadilla hack ya no está en el gimnasio en casa"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La máquina de sentadilla hack ya no está en el gimnasio en casa"
+          }
+        }
+      }
+    },
+    "household.gym.gone.hipAbductionAdduction" : {
+      "comment" : "Over today's plan: this piece of equipment was taken off the household's list, and the plan uses it. NEW, after the weight bench's",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "The hip abduction and adduction machine isn't in the home gym now"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La máquina de abductores y aductores ya no está en el gimnasio en casa"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La máquina de abductores y aductores ya no está en el gimnasio en casa"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La máquina de abductores y aductores ya no está en el gimnasio en casa"
+          }
+        }
+      }
+    },
+    "household.gym.gone.keep" : {
+      "comment" : "Button: today's plan stays, though something it uses is gone",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Leave it as it is"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Dejarlo como está"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Dejarlo como está"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Dejarlo como está"
+          }
+        }
+      }
+    },
+    "household.gym.gone.kettlebells" : {
+      "comment" : "Over today's plan: this piece of equipment was taken off the household's list, and the plan uses it. NEW, after the weight bench's",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "The kettlebells aren't in the home gym now"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Las kettlebells ya no están en el gimnasio en casa"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Las kettlebells ya no están en el gimnasio en casa"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Las kettlebells ya no están en el gimnasio en casa"
+          }
+        }
+      }
+    },
+    "household.gym.gone.latPulldown" : {
+      "comment" : "Over today's plan: this piece of equipment was taken off the household's list, and the plan uses it. NEW, after the weight bench's",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "The lat pulldown machine isn't in the home gym now"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La máquina de jalón ya no está en el gimnasio en casa"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La máquina de jalón ya no está en el gimnasio en casa"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La máquina de jalón ya no está en el gimnasio en casa"
+          }
+        }
+      }
+    },
+    "household.gym.gone.legCurl" : {
+      "comment" : "Over today's plan: this piece of equipment was taken off the household's list, and the plan uses it. NEW, after the weight bench's",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "The leg curl machine isn't in the home gym now"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La máquina de curl femoral ya no está en el gimnasio en casa"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La máquina de curl femoral ya no está en el gimnasio en casa"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La máquina de curl femoral ya no está en el gimnasio en casa"
+          }
+        }
+      }
+    },
+    "household.gym.gone.legExtension" : {
+      "comment" : "Over today's plan: this piece of equipment was taken off the household's list, and the plan uses it. NEW, after the weight bench's",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "The leg extension machine isn't in the home gym now"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La máquina de extensión de piernas ya no está en el gimnasio en casa"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La máquina de extensión de piernas ya no está en el gimnasio en casa"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La máquina de extensión de piernas ya no está en el gimnasio en casa"
+          }
+        }
+      }
+    },
+    "household.gym.gone.legPress" : {
+      "comment" : "Over today's plan: this piece of equipment was taken off the household's list, and the plan uses it. NEW, after the weight bench's",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "The leg press isn't in the home gym now"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La prensa de piernas ya no está en el gimnasio en casa"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La prensa de piernas ya no está en el gimnasio en casa"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La prensa de piernas ya no está en el gimnasio en casa"
+          }
+        }
+      }
+    },
+    "household.gym.gone.line.it" : {
+      "comment" : "Under 'The weight bench isn't in the home gym now', one thing, masculine in Spanish",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Today's plan uses it."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "El plan de hoy lo usa."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "El plan de hoy lo usa."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "El plan de hoy lo usa."
+          }
+        }
+      }
+    },
+    "household.gym.gone.line.it.feminine" : {
+      "comment" : "Under 'The exercise bike isn't in the home gym now', one thing, feminine in Spanish. NEW in Spanish",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Today's plan uses it."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "El plan de hoy la usa."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "El plan de hoy la usa."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "El plan de hoy la usa."
+          }
+        }
+      }
+    },
+    "household.gym.gone.line.it.mat" : {
+      "comment" : "Under 'The yoga mat isn't in the home gym now': feminine in Spain (la esterilla), masculine in Mexico (el mat). NEW in Spanish",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Today's plan uses it."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "El plan de hoy la usa."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "El plan de hoy lo usa."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "El plan de hoy lo usa."
+          }
+        }
+      }
+    },
+    "household.gym.gone.line.them" : {
+      "comment" : "Under 'Some things aren't in the home gym now', several, masculine in Spanish. NEW, not on the approved drawings",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Today's plan uses them."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "El plan de hoy los usa."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "El plan de hoy los usa."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "El plan de hoy los usa."
+          }
+        }
+      }
+    },
+    "household.gym.gone.line.them.feminine" : {
+      "comment" : "Under 'The dumbbells aren't in the home gym now', several, feminine in Spanish. NEW, not on the approved drawings",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Today's plan uses them."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "El plan de hoy las usa."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "El plan de hoy las usa."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "El plan de hoy las usa."
+          }
+        }
+      }
+    },
+    "household.gym.gone.lowBar" : {
+      "comment" : "Over today's plan: this piece of equipment was taken off the household's list, and the plan uses it. NEW, after the weight bench's",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "The low bar isn't in the home gym now"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La barra baja ya no está en el gimnasio en casa"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La barra baja ya no está en el gimnasio en casa"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La barra baja ya no está en el gimnasio en casa"
+          }
+        }
+      }
+    },
+    "household.gym.gone.medicineBall" : {
+      "comment" : "Over today's plan: this piece of equipment was taken off the household's list, and the plan uses it. NEW, after the weight bench's",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "The medicine ball isn't in the home gym now"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "El balón medicinal ya no está en el gimnasio en casa"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "El balón medicinal ya no está en el gimnasio en casa"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "El balón medicinal ya no está en el gimnasio en casa"
+          }
+        }
+      }
+    },
+    "household.gym.gone.pecDeck" : {
+      "comment" : "Over today's plan: this piece of equipment was taken off the household's list, and the plan uses it. NEW, after the weight bench's",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "The pec deck isn't in the home gym now"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La máquina de aperturas (pec deck) ya no está en el gimnasio en casa"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La máquina de aperturas (pec deck) ya no está en el gimnasio en casa"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La máquina de aperturas (pec deck) ya no está en el gimnasio en casa"
+          }
+        }
+      }
+    },
+    "household.gym.gone.preacherCurl" : {
+      "comment" : "Over today's plan: this piece of equipment was taken off the household's list, and the plan uses it. NEW, after the weight bench's",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "The preacher curl machine isn't in the home gym now"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La máquina de curl predicador ya no está en el gimnasio en casa"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La máquina de curl predicador ya no está en el gimnasio en casa"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La máquina de curl predicador ya no está en el gimnasio en casa"
+          }
+        }
+      }
+    },
+    "household.gym.gone.pullUpBar" : {
+      "comment" : "Over today's plan: this piece of equipment was taken off the household's list, and the plan uses it. NEW, after the weight bench's",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "The pull-up bar isn't in the home gym now"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La barra de dominadas ya no está en el gimnasio en casa"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La barra de dominadas ya no está en el gimnasio en casa"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La barra de dominadas ya no está en el gimnasio en casa"
+          }
+        }
+      }
+    },
+    "household.gym.gone.resistanceBands" : {
+      "comment" : "Over today's plan: this piece of equipment was taken off the household's list, and the plan uses it. NEW, after the weight bench's",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "The resistance bands aren't in the home gym now"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Las bandas elásticas ya no están en el gimnasio en casa"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Las bandas elásticas ya no están en el gimnasio en casa"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Las bandas elásticas ya no están en el gimnasio en casa"
+          }
+        }
+      }
+    },
+    "household.gym.gone.rotaryTorso" : {
+      "comment" : "Over today's plan: this piece of equipment was taken off the household's list, and the plan uses it. NEW, after the weight bench's",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "The rotary torso machine isn't in the home gym now"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La máquina de rotación de tronco ya no está en el gimnasio en casa"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La máquina de rotación de tronco ya no está en el gimnasio en casa"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La máquina de rotación de tronco ya no está en el gimnasio en casa"
+          }
+        }
+      }
+    },
+    "household.gym.gone.rowingMachine" : {
+      "comment" : "Over today's plan: this piece of equipment was taken off the household's list, and the plan uses it. NEW, after the weight bench's",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "The rowing machine isn't in the home gym now"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La máquina de remo ya no está en el gimnasio en casa"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La máquina de remo ya no está en el gimnasio en casa"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La máquina de remo ya no está en el gimnasio en casa"
+          }
+        }
+      }
+    },
+    "household.gym.gone.seatedCalfRaise" : {
+      "comment" : "Over today's plan: this piece of equipment was taken off the household's list, and the plan uses it. NEW, after the weight bench's",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "The seated calf raise machine isn't in the home gym now"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La máquina de gemelos sentado ya no está en el gimnasio en casa"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La máquina de pantorrillas sentado ya no está en el gimnasio en casa"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La máquina de pantorrillas sentado ya no está en el gimnasio en casa"
+          }
+        }
+      }
+    },
+    "household.gym.gone.seatedRowMachine" : {
+      "comment" : "Over today's plan: this piece of equipment was taken off the household's list, and the plan uses it. NEW, after the weight bench's",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "The seated row machine isn't in the home gym now"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La máquina de remo sentado ya no está en el gimnasio en casa"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La máquina de remo sentado ya no está en el gimnasio en casa"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La máquina de remo sentado ya no está en el gimnasio en casa"
+          }
+        }
+      }
+    },
+    "household.gym.gone.several" : {
+      "comment" : "Over today's plan: several things the plan uses were taken off the household's list. NEW, not on the approved drawings",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Some things aren't in the home gym now"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Algunas cosas ya no están en el gimnasio en casa"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Algunas cosas ya no están en el gimnasio en casa"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Algunas cosas ya no están en el gimnasio en casa"
+          }
+        }
+      }
+    },
+    "household.gym.gone.shoulderPressMachine" : {
+      "comment" : "Over today's plan: this piece of equipment was taken off the household's list, and the plan uses it. NEW, after the weight bench's",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "The shoulder press machine isn't in the home gym now"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La máquina de press de hombros ya no está en el gimnasio en casa"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La máquina de press de hombros ya no está en el gimnasio en casa"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La máquina de press de hombros ya no está en el gimnasio en casa"
+          }
+        }
+      }
+    },
+    "household.gym.gone.sled" : {
+      "comment" : "Over today's plan: this piece of equipment was taken off the household's list, and the plan uses it. NEW, after the weight bench's",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "The sled isn't in the home gym now"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "El trineo ya no está en el gimnasio en casa"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "El trineo ya no está en el gimnasio en casa"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "El trineo ya no está en el gimnasio en casa"
+          }
+        }
+      }
+    },
+    "household.gym.gone.smithMachine" : {
+      "comment" : "Over today's plan: this piece of equipment was taken off the household's list, and the plan uses it. NEW, after the weight bench's",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "The Smith machine isn't in the home gym now"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La máquina Smith ya no está en el gimnasio en casa"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La máquina Smith ya no está en el gimnasio en casa"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La máquina Smith ya no está en el gimnasio en casa"
+          }
+        }
+      }
+    },
+    "household.gym.gone.squatRack" : {
+      "comment" : "Over today's plan: this piece of equipment was taken off the household's list, and the plan uses it. NEW, after the weight bench's",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "The squat rack isn't in the home gym now"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "El rack de sentadillas ya no está en el gimnasio en casa"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "El rack de sentadillas ya no está en el gimnasio en casa"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "El rack de sentadillas ya no está en el gimnasio en casa"
+          }
+        }
+      }
+    },
+    "household.gym.gone.stairClimber" : {
+      "comment" : "Over today's plan: this piece of equipment was taken off the household's list, and the plan uses it. NEW, after the weight bench's",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "The stair climber isn't in the home gym now"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La escaladora ya no está en el gimnasio en casa"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La escaladora ya no está en el gimnasio en casa"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La escaladora ya no está en el gimnasio en casa"
+          }
+        }
+      }
+    },
+    "household.gym.gone.standingCalfRaise" : {
+      "comment" : "Over today's plan: this piece of equipment was taken off the household's list, and the plan uses it. NEW, after the weight bench's",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "The standing calf raise machine isn't in the home gym now"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La máquina de gemelos de pie ya no está en el gimnasio en casa"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La máquina de pantorrillas de pie ya no está en el gimnasio en casa"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La máquina de pantorrillas de pie ya no está en el gimnasio en casa"
+          }
+        }
+      }
+    },
+    "household.gym.gone.trapBar" : {
+      "comment" : "Over today's plan: this piece of equipment was taken off the household's list, and the plan uses it. NEW, after the weight bench's",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "The trap bar isn't in the home gym now"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La barra hexagonal ya no está en el gimnasio en casa"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La barra hexagonal ya no está en el gimnasio en casa"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La barra hexagonal ya no está en el gimnasio en casa"
+          }
+        }
+      }
+    },
+    "household.gym.gone.treadmill" : {
+      "comment" : "Over today's plan: this piece of equipment was taken off the household's list, and the plan uses it. NEW, after the weight bench's",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "The treadmill isn't in the home gym now"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La cinta de correr ya no está en el gimnasio en casa"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La caminadora ya no está en el gimnasio en casa"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La caminadora ya no está en el gimnasio en casa"
+          }
+        }
+      }
+    },
+    "household.gym.gone.update" : {
+      "comment" : "Button: rebuilds the workouts of today's plan that haven't started",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Update today's plan"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Actualizar el plan de hoy"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Actualizar el plan de hoy"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Actualizar el plan de hoy"
+          }
+        }
+      }
+    },
+    "household.gym.gone.weight" : {
+      "comment" : "Over today's plan: a weight the plan uses was taken off the household's list, e.g. 'a 53 lb kettlebell'. NEW, not on the approved drawings",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "The home gym doesn't have %@ now"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "El gimnasio en casa ya no tiene %@"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "El gimnasio en casa ya no tiene %@"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "El gimnasio en casa ya no tiene %@"
+          }
+        }
+      }
+    },
+    "household.gym.gone.weightBench" : {
+      "comment" : "Over today's plan: this piece of equipment was taken off the household's list, and the plan uses it.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "The weight bench isn't in the home gym now"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "El banco de pesas ya no está en el gimnasio en casa"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "El banco de pesas ya no está en el gimnasio en casa"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "El banco de pesas ya no está en el gimnasio en casa"
+          }
+        }
+      }
+    },
+    "household.gym.gone.weightPlates" : {
+      "comment" : "Over today's plan: this piece of equipment was taken off the household's list, and the plan uses it. NEW, after the weight bench's",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "The weight plates aren't in the home gym now"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Los discos ya no están en el gimnasio en casa"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Los discos ya no están en el gimnasio en casa"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Los discos ya no están en el gimnasio en casa"
+          }
+        }
+      }
+    },
+    "household.gym.gone.yogaMat" : {
+      "comment" : "Over today's plan: this piece of equipment was taken off the household's list, and the plan uses it. NEW, after the weight bench's",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "The yoga mat isn't in the home gym now"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La esterilla de yoga ya no está en el gimnasio en casa"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "El mat de yoga ya no está en el gimnasio en casa"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "El mat de yoga ya no está en el gimnasio en casa"
+          }
+        }
+      }
+    },
+    "household.gym.left" : {
+      "comment" : "Your spaces, after leaving a household: the place that used the household's list",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%@ uses your own list again"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ vuelve a usar tu lista"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ vuelve a usar tu lista"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ vuelve a usar tu lista"
+          }
+        }
+      }
+    },
+    "household.gym.left.copy" : {
+      "comment" : "Your spaces, after leaving a household: the place never had a list of its own. NEW, not on the approved drawings",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%@ has a list of its own now"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ ya tiene su propia lista"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ ya tiene su propia lista"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ ya tiene su propia lista"
+          }
+        }
+      }
+    },
+    "household.gym.left.copy.line" : {
+      "comment" : "Under 'Home setup has a list of its own now', second sentence. NEW, not on the approved drawings",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "It keeps a copy of the household's list, yours to change."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Se queda con una copia de la lista del hogar, y la puedes cambiar."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Se queda con una copia de la lista del hogar, y la puedes cambiar."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Se queda con una copia de la lista del hogar, y la puedes cambiar."
+          }
+        }
+      }
+    },
+    "household.gym.left.out" : {
+      "comment" : "Under 'Home setup uses your own list again', first sentence, when the person didn't leave by themself. NEW, not on the approved drawings",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "You're not in %@ any more."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ya no estás en %@."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ya no estás en %@."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ya no estás en %@."
+          }
+        }
+      }
+    },
+    "household.gym.left.things" : {
+      "comment" : "Under 'Home setup uses your own list again', second sentence: how many pieces of equipment the place has. Needs plural forms.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "It has the %lld thing you had before."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "It has the %lld things you had before."
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "Tiene la %lld cosa que tenías antes."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "Tiene las %lld cosas que tenías antes."
+                }
+              }
+            }
+          }
+        },
+        "es-419" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "Tiene la %lld cosa que tenías antes."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "Tiene las %lld cosas que tenías antes."
+                }
+              }
+            }
+          }
+        },
+        "es-MX" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "Tiene la %lld cosa que tenías antes."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "Tiene las %lld cosas que tenías antes."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "household.gym.left.you" : {
+      "comment" : "Under 'Home setup uses your own list again', first sentence; the household's name",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "You left %@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Has salido de %@."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Saliste de %@."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Saliste de %@."
+          }
+        }
+      }
+    },
+    "household.gym.list.everyone" : {
+      "comment" : "Equipment page, under the switch, while the place uses the household's list",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Anyone here can change this list, and it changes for everyone."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cualquiera de aquí puede cambiar esta lista, y cambia para todos."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cualquiera de aquí puede cambiar esta lista, y cambia para todos."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cualquiera de aquí puede cambiar esta lista, y cambia para todos."
+          }
+        }
+      }
+    },
+    "household.gym.list.private" : {
+      "comment" : "Equipment page, at the end of the household's list",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Your plan, workouts and weights lifted stay yours. Only what's in the room is shared."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tu plan, tus entrenos y los pesos que levantas siguen siendo solo tuyos. Solo se comparte lo que hay en la sala."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tu plan, tus entrenamientos y los pesos que levantas siguen siendo solo tuyos. Solo se comparte lo que hay en el cuarto."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tu plan, tus entrenamientos y los pesos que levantas siguen siendo solo tuyos. Solo se comparte lo que hay en el cuarto."
+          }
+        }
+      }
+    },
+    "household.gym.list.weights" : {
+      "comment" : "Equipment page: the title over the household's dumbbells, kettlebells, bar and plates (the person's own says 'Weights I have')",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Weights we have"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Pesas que tenemos"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Pesas que tenemos"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Pesas que tenemos"
+          }
+        }
+      }
+    },
+    "household.gym.new" : {
+      "comment" : "Equipment page: what somebody in the household put on the list, e.g. 'Weight bench' or 'a 53 lb kettlebell'",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "New here: %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nuevo aquí: %@"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nuevo aquí: %@"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nuevo aquí: %@"
+          }
+        }
+      }
+    },
+    "household.gym.new.line.it" : {
+      "comment" : "Under 'New here: …', one thing, masculine in Spanish (el banco). NEW in Spanish: the drawing has the feminine",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Your next plan can use it."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tu próximo plan puede usarlo."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tu próximo plan puede usarlo."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tu próximo plan puede usarlo."
+          }
+        }
+      }
+    },
+    "household.gym.new.line.it.feminine" : {
+      "comment" : "Under 'New here: …', one thing, feminine in Spanish (una kettlebell)",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Your next plan can use it."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tu próximo plan puede usarla."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tu próximo plan puede usarla."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tu próximo plan puede usarla."
+          }
+        }
+      }
+    },
+    "household.gym.new.line.it.mat" : {
+      "comment" : "Under 'New here: Yoga mat': feminine in Spain (la esterilla), masculine in Mexico (el mat). NEW in Spanish",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Your next plan can use it."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tu próximo plan puede usarla."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tu próximo plan puede usarlo."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tu próximo plan puede usarlo."
+          }
+        }
+      }
+    },
+    "household.gym.new.line.them" : {
+      "comment" : "Under 'New here: …', several things, masculine in Spanish. NEW, not on the approved drawings",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Your next plan can use them."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tu próximo plan puede usarlos."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tu próximo plan puede usarlos."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tu próximo plan puede usarlos."
+          }
+        }
+      }
+    },
+    "household.gym.new.line.them.feminine" : {
+      "comment" : "Under 'New here: …', several things, feminine in Spanish (las mancuernas). NEW, not on the approved drawings",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Your next plan can use them."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tu próximo plan puede usarlas."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tu próximo plan puede usarlas."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tu próximo plan puede usarlas."
+          }
+        }
+      }
+    },
+    "household.gym.noICloud.line" : {
+      "comment" : "Equipment page, under 'No iCloud on this iPhone'. 'the Settings app' is Apple's Settings app.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Your changes to the home gym wait here until you sign in to iCloud in the Settings app."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tus cambios en el gimnasio en casa esperan aquí hasta que inicies sesión en iCloud en la app Ajustes."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tus cambios en el gimnasio en casa esperan aquí hasta que inicies sesión en iCloud en la app Configuración."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tus cambios en el gimnasio en casa esperan aquí hasta que inicies sesión en iCloud en la app Configuración."
+          }
+        }
+      }
+    },
+    "household.gym.own" : {
+      "comment" : "Title of the question when a place stops being the household's",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Use your own list here again?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "¿Volver a usar aquí tu lista?"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "¿Volver a usar aquí tu lista?"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "¿Volver a usar aquí tu lista?"
+          }
+        }
+      }
+    },
+    "household.gym.own.line.both" : {
+      "comment" : "Under 'Use your own list here again?': the place, the equipment and the weights on the person's own list, the household's name. Needs plural forms.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ goes back to the %#@things@ and %#@weights@ you had. %4$@'s list stays as it is for the others."
+          },
+          "substitutions" : {
+            "things" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg thing"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg things"
+                    }
+                  }
+                }
+              }
+            },
+            "weights" : {
+              "argNum" : 3,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg weight"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg weights"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ vuelve a %#@things@ y %#@weights@ que tenías. La lista de %4$@ sigue igual para los demás."
+          },
+          "substitutions" : {
+            "things" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "needs_review",
+                      "value" : "la %arg cosa"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "needs_review",
+                      "value" : "las %arg cosas"
+                    }
+                  }
+                }
+              }
+            },
+            "weights" : {
+              "argNum" : 3,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "needs_review",
+                      "value" : "%arg pesa"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "needs_review",
+                      "value" : "%arg pesas"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ vuelve a %#@things@ y %#@weights@ que tenías. La lista de %4$@ sigue igual para los demás."
+          },
+          "substitutions" : {
+            "things" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "needs_review",
+                      "value" : "la %arg cosa"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "needs_review",
+                      "value" : "las %arg cosas"
+                    }
+                  }
+                }
+              }
+            },
+            "weights" : {
+              "argNum" : 3,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "needs_review",
+                      "value" : "%arg pesa"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "needs_review",
+                      "value" : "%arg pesas"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ vuelve a %#@things@ y %#@weights@ que tenías. La lista de %4$@ sigue igual para los demás."
+          },
+          "substitutions" : {
+            "things" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "needs_review",
+                      "value" : "la %arg cosa"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "needs_review",
+                      "value" : "las %arg cosas"
+                    }
+                  }
+                }
+              }
+            },
+            "weights" : {
+              "argNum" : 3,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "needs_review",
+                      "value" : "%arg pesa"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "needs_review",
+                      "value" : "%arg pesas"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "household.gym.own.line.things" : {
+      "comment" : "Under 'Use your own list here again?', with no weights on the person's own list. Needs plural forms.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ goes back to the %#@things@ you had. %3$@'s list stays as it is for the others."
+          },
+          "substitutions" : {
+            "things" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg thing"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg things"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ vuelve a %#@things@ que tenías. La lista de %3$@ sigue igual para los demás."
+          },
+          "substitutions" : {
+            "things" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "needs_review",
+                      "value" : "la %arg cosa"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "needs_review",
+                      "value" : "las %arg cosas"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ vuelve a %#@things@ que tenías. La lista de %3$@ sigue igual para los demás."
+          },
+          "substitutions" : {
+            "things" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "needs_review",
+                      "value" : "la %arg cosa"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "needs_review",
+                      "value" : "las %arg cosas"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ vuelve a %#@things@ que tenías. La lista de %3$@ sigue igual para los demás."
+          },
+          "substitutions" : {
+            "things" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "needs_review",
+                      "value" : "la %arg cosa"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "needs_review",
+                      "value" : "las %arg cosas"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "household.gym.own.line.weights" : {
+      "comment" : "Under 'Use your own list here again?', with weights alone on the person's own list. Needs plural forms.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ goes back to the %#@weights@ you had. %3$@'s list stays as it is for the others."
+          },
+          "substitutions" : {
+            "weights" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg weight"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg weights"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ vuelve a %#@weights@ que tenías. La lista de %3$@ sigue igual para los demás."
+          },
+          "substitutions" : {
+            "weights" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "needs_review",
+                      "value" : "la %arg pesa"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "needs_review",
+                      "value" : "las %arg pesas"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ vuelve a %#@weights@ que tenías. La lista de %3$@ sigue igual para los demás."
+          },
+          "substitutions" : {
+            "weights" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "needs_review",
+                      "value" : "la %arg pesa"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "needs_review",
+                      "value" : "las %arg pesas"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ vuelve a %#@weights@ que tenías. La lista de %3$@ sigue igual para los demás."
+          },
+          "substitutions" : {
+            "weights" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "needs_review",
+                      "value" : "la %arg pesa"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "needs_review",
+                      "value" : "las %arg pesas"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "household.gym.own.no" : {
+      "comment" : "Button under 'Use your own list here again?': the place goes on with the household's list; the household's name",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Keep %@'s"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Seguir con la de %@"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Seguir con la de %@"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Seguir con la de %@"
+          }
+        }
+      }
+    },
+    "household.gym.own.yes" : {
+      "comment" : "Button under 'Use your own list here again?' (the list: feminine in Spanish)",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Use mine"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Usar la mía"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Usar la mía"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Usar la mía"
+          }
+        }
+      }
+    },
+    "household.gym.paused.line" : {
+      "comment" : "Equipment page, under 'Maple Street is paused'",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Suggestions still use this list, but you can't change it."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Las sugerencias siguen usando esta lista, pero no puedes cambiarla."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Las sugerencias siguen usando esta lista, pero no puedes cambiarla."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Las sugerencias siguen usando esta lista, pero no puedes cambiarla."
+          }
+        }
+      }
+    },
+    "household.gym.putIn" : {
+      "comment" : "Title of the question when a place becomes the household's and the household's list is still empty",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Put your list in?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "¿Compartir tu lista?"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "¿Compartir tu lista?"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "¿Compartir tu lista?"
+          }
+        }
+      }
+    },
+    "household.gym.putIn.empty" : {
+      "comment" : "Button under 'Put your list in?': the household's list stays empty for now",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Start empty"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Empezar vacía"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Empezar vacía"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Empezar vacía"
+          }
+        }
+      }
+    },
+    "household.gym.putIn.line" : {
+      "comment" : "Under 'Put your list in?': the household's name, then how much, e.g. '5 things and 4 weights'",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@'s home gym is empty. Put in what you ticked here: %2$@. Anyone here can change it after that."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "El gimnasio en casa de %1$@ está vacío. Comparte lo que has marcado aquí: %2$@. Después, cualquiera de aquí puede cambiarlo."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "El gimnasio en casa de %1$@ está vacío. Comparte lo que marcaste aquí: %2$@. Después, cualquiera de aquí puede cambiarlo."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "El gimnasio en casa de %1$@ está vacío. Comparte lo que marcaste aquí: %2$@. Después, cualquiera de aquí puede cambiarlo."
+          }
+        }
+      }
+    },
+    "household.gym.putIn.mine" : {
+      "comment" : "Button under 'Put your list in?': the person's own list goes into the household's",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Put in mine"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Compartir la mía"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Compartir la mía"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Compartir la mía"
+          }
+        }
+      }
+    },
+    "household.gym.stop" : {
+      "comment" : "Title of the question when a place that never had a list of its own stops being the household's; the household's name",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Stop using %@'s list here?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "¿Dejar de usar aquí la lista de %@?"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "¿Dejar de usar aquí la lista de %@?"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "¿Dejar de usar aquí la lista de %@?"
+          }
+        }
+      }
+    },
+    "household.gym.stop.line" : {
+      "comment" : "Under 'Stop using Maple Street's list here?': the place, then the household's name",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ never had a list of its own, so it keeps a copy of %2$@'s, yours to change."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ nunca tuvo lista propia, así que se queda con una copia de la de %2$@, y la puedes cambiar."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ nunca tuvo lista propia, así que se queda con una copia de la de %2$@, y la puedes cambiar."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ nunca tuvo lista propia, así que se queda con una copia de la de %2$@, y la puedes cambiar."
+          }
+        }
+      }
+    },
+    "household.gym.stop.yes" : {
+      "comment" : "Button under 'Stop using Maple Street's list here?'",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Keep a copy"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Quedarme una copia"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Quedarme con una copia"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Quedarme con una copia"
+          }
+        }
+      }
+    },
+    "household.gym.switch" : {
+      "comment" : "Equipment page of a workout place, in a household: a switch. On, the place uses the household's shared equipment list",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "This place is the household's"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Este lugar es del hogar"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Este lugar es del hogar"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Este lugar es del hogar"
+          }
+        }
+      }
+    },
+    "household.gym.switch.off" : {
+      "comment" : "Under the switch 'This place is the household's', when it is off; the household's name",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Use %@'s list here. Yours is kept."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Usa aquí la lista de %@. La tuya se guarda."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Usa aquí la lista de %@. La tuya se guarda."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Usa aquí la lista de %@. La tuya se guarda."
+          }
+        }
+      }
+    },
+    "household.gym.switch.on" : {
+      "comment" : "Under the switch 'This place is the household's', when it is on; the household's name",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%@'s list. Yours is kept for later."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La lista de %@. La tuya se guarda para después."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La lista de %@. La tuya se guarda para después."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La lista de %@. La tuya se guarda para después."
+          }
+        }
+      }
+    },
+    "household.gym.switch.on.alone" : {
+      "comment" : "Under the switch 'This place is the household's', when it is on and the place never had a list of its own. NEW, not on the approved drawings",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%@'s list."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La lista de %@."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La lista de %@."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La lista de %@."
+          }
+        }
+      }
+    },
+    "household.gym.thing.bar" : {
+      "comment" : "A barbell's bar inside a sentence: 'New here: a 45 lb bar'. NEW, not on the approved drawings",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "a %@ bar"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "una barra de %@"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "una barra de %@"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "una barra de %@"
+          }
+        }
+      }
+    },
+    "household.gym.thing.bar.an" : {
+      "comment" : "A barbell's bar inside a sentence, for a weight that starts with a vowel sound in English. NEW, not on the approved drawings",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "an %@ bar"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "una barra de %@"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "una barra de %@"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "una barra de %@"
+          }
+        }
+      }
+    },
+    "household.gym.thing.dumbbells" : {
+      "comment" : "A pair of dumbbells by the weight of one, inside a sentence: 'New here: 15 lb dumbbells'. NEW, not on the approved drawings",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%@ dumbbells"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "mancuernas de %@"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "mancuernas de %@"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "mancuernas de %@"
+          }
+        }
+      }
+    },
+    "household.gym.thing.kettlebell" : {
+      "comment" : "A kettlebell inside a sentence: 'New here: a 53 lb kettlebell'",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "a %@ kettlebell"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "una kettlebell de %@"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "una kettlebell de %@"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "una kettlebell de %@"
+          }
+        }
+      }
+    },
+    "household.gym.thing.kettlebell.an" : {
+      "comment" : "A kettlebell inside a sentence, for a weight that starts with a vowel sound in English (8, 11, 18, 80 lb)",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "an %@ kettlebell"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "una kettlebell de %@"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "una kettlebell de %@"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "una kettlebell de %@"
+          }
+        }
+      }
+    },
+    "household.gym.thing.plates" : {
+      "comment" : "Weight plates of one size, inside a sentence: 'New here: 45 lb plates'. NEW, not on the approved drawings",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%@ plates"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "discos de %@"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "discos de %@"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "discos de %@"
+          }
+        }
+      }
+    },
+    "household.gym.use" : {
+      "comment" : "Title of the question when a place becomes the household's and the household has a list; the household's name",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Use %@'s list here?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "¿Usar aquí la lista de %@?"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "¿Usar aquí la lista de %@?"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "¿Usar aquí la lista de %@?"
+          }
+        }
+      }
+    },
+    "household.gym.use.add" : {
+      "comment" : "Tick box under 'Use Maple Street's list here?': puts what only the person's own list has into the household's. Needs plural forms.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Add %lld thing you have that it doesn't"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Add %lld things you have that it doesn't"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "Añadir %lld cosa que tú tienes y en ella falta"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "Añadir %lld cosas que tú tienes y en ella faltan"
+                }
+              }
+            }
+          }
+        },
+        "es-419" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "Agregar %lld cosa que tú tienes y en ella falta"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "Agregar %lld cosas que tú tienes y en ella faltan"
+                }
+              }
+            }
+          }
+        },
+        "es-MX" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "Agregar %lld cosa que tú tienes y en ella falta"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "Agregar %lld cosas que tú tienes y en ella faltan"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "household.gym.use.has" : {
+      "comment" : "Under 'Use Maple Street's list here?', first sentence: how much is on the list, e.g. '9 things and 7 weights'",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "It has %@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tiene %@."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tiene %@."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tiene %@."
+          }
+        }
+      }
+    },
+    "household.gym.use.yes" : {
+      "comment" : "Button under 'Use Maple Street's list here?' (the list: feminine in Spanish)",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Use it"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Usarla"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Usarla"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Usarla"
+          }
+        }
+      }
+    },
+    "household.gym.use.yours" : {
+      "comment" : "Under 'Use Maple Street's list here?', second sentence",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Your own list for this place stays saved on your devices, and nothing on it changes."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tu lista de este lugar sigue guardada en tus dispositivos, y nada cambia en ella."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tu lista de este lugar sigue guardada en tus dispositivos, y nada cambia en ella."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tu lista de este lugar sigue guardada en tus dispositivos, y nada cambia en ella."
+          }
+        }
+      }
+    },
+    "household.gym.waiting.one" : {
+      "comment" : "Equipment page, under '1 change is waiting'; the device's word, e.g. 'this iPhone'",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "It goes when this %@ is online."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Se enviará cuando este %@ tenga conexión."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Se enviará cuando este %@ tenga conexión."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Se enviará cuando este %@ tenga conexión."
+          }
+        }
+      }
+    },
     "household.join.add.line" : {
       "comment" : "Add to … sheet: who can add and how many a household holds (8 is the fixed limit)",
       "extractionState" : "extracted_with_value",
@@ -125395,6 +129408,96 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Este %@ no puede conocer a nadie"
+          }
+        }
+      }
+    },
+    "household.page.close.catchUp" : {
+      "comment" : "Household page, When you're close: the switch, for this device only; the household's devices swap what's new when they are near each other",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Catch up in person"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ponerse al día en persona"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ponerse al día en persona"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ponerse al día en persona"
+          }
+        }
+      }
+    },
+    "household.page.close.catchUp.detail" : {
+      "comment" : "Household page, under 'Catch up in person': what it does; 'your devices' are the devices of everyone who lives there",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Passes dishes and leftovers between your devices while Fernlet is open"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Pasa platos y sobras entre vuestros dispositivos mientras Fernlet está abierto"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Pasa platillos y sobras entre sus dispositivos mientras Fernlet está abierto"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Pasa platillos y sobras entre sus dispositivos mientras Fernlet está abierto"
+          }
+        }
+      }
+    },
+    "household.page.close.title" : {
+      "comment" : "Household page: the heading of the one switch for what this household's devices do when they are near each other; 'you' is everyone who lives there",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "When you're close"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cuando estáis cerca"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cuando están cerca"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cuando están cerca"
           }
         }
       }
@@ -154089,6 +158192,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Déficit calórico"
+          }
+        }
+      }
+    },
+    "settings.search.title.catchUpInPerson" : {
+      "comment" : "Settings search result: the switch of that name on the Household page (the household's devices swap what's new when they are near each other). Say it as the switch does.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Catch up in person"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ponerse al día en persona"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ponerse al día en persona"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ponerse al día en persona"
           }
         }
       }

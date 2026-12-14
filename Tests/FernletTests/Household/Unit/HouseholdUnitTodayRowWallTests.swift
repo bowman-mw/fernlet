@@ -114,6 +114,58 @@ import Testing
         #expect(live.filter { $0.value.contains(Self.banned) }.isEmpty)
     }
 
+    /// The files of the core that name a today row: all of them, named here one by one, so that a further one
+    /// has to edit this list in view of a reviewer. No lasting row's file is among them.
+    private static let todayFiles: Set<String> = [
+        "HouseholdTodayBoard.swift", "HouseholdTodayBoard+Passing.swift", "HouseholdTodayBoard+Persistence.swift",
+        "HouseholdTodayBoard+Shares.swift", "HouseholdTodayBoard+Writing.swift", "HouseholdTodayBounds.swift",
+        "HouseholdTodayDesk.swift", "HouseholdTodayKeys.swift", "HouseholdTodayKind.swift", "HouseholdTodayMessage.swift",
+        "HouseholdTodayName.swift", "HouseholdTodayRoster.swift", "HouseholdTodayRow.swift", "HouseholdTodaySchedule.swift",
+        "HouseholdTodayTalk.swift",
+    ]
+
+    /// The names of the files in `sources` that name a today row.
+    private func filesNamingOne(_ sources: [String: String]) -> Set<String> {
+        Set(sources.filter { $0.value.contains(Self.banned) }.map { URL(fileURLWithPath: $0.key).lastPathComponent })
+    }
+
+    @Test func onlyTheListedFilesOfTheCoreNameATodayRow() {
+        let core = HouseholdUnitRepoRoot.swiftSources(under: "FernletKit/Sources/FernletHousehold")
+        #expect(core.count >= 60, "scanned \(core.count) files")
+        #expect(filesNamingOne(core) == Self.todayFiles)
+        #expect(filesNamingOne(["/x/HouseholdReplica+Outbox.swift": "take(_ row: HouseholdTodayRow)", "/x/HouseholdRow.swift": "today"])
+            == ["HouseholdReplica+Outbox.swift"], "the scan finds a planted one")
+    }
+
+    @Test func noFileThatNamesATodayRowNamesWhatFillsAShelf() {
+        let today = HouseholdUnitRepoRoot.swiftSources(under: "FernletKit/Sources/FernletHousehold")
+            .filter { Self.todayFiles.contains(URL(fileURLWithPath: $0.key).lastPathComponent) }
+        #expect(today.count == Self.todayFiles.count)
+        for word in ["HouseholdTransporting", "HouseholdSealedRecord", "HouseholdSealer", "HouseholdOutbox", "CloudKit", "CKRecord"] {
+            let offenders = today.filter { $0.value.contains(word) }.keys.sorted()
+            #expect(offenders.isEmpty, "\(word) in \(offenders)")
+        }
+    }
+
+    /// The radio's files (step 3a), the only ones of FernletSocial that name a today row: they carry what the
+    /// core's desk says from one phone to another and know no shelf, no drawer and no carrier.
+    private static let radioFiles: Set<String> = [
+        "HouseholdCatchUpInbox.swift", "HouseholdCatchUpRadio.swift", "HouseholdCatchUpRadio+Air.swift",
+        "HouseholdCatchUpRadio+Connections.swift", "HouseholdCatchUpTags.swift", "HouseholdCatchUpWire.swift",
+    ]
+
+    @Test func onlyTheRadioNamesATodayRowInFernletSocialAndItKnowsNoShelf() {
+        let social = HouseholdUnitRepoRoot.swiftSources(under: "FernletKit/Sources/FernletSocial")
+        #expect(social.count >= 60, "scanned \(social.count) files")
+        #expect(filesNamingOne(social) == Self.radioFiles)
+        let radio = social.filter { Self.radioFiles.contains(URL(fileURLWithPath: $0.key).lastPathComponent) }
+        for word in ["HouseholdTransporting", "HouseholdSealedRecord", "HouseholdSealer", "HouseholdOutbox", "HouseholdDrawer",
+                     "HouseholdLocalStore", "CloudKit", "CKRecord"] {
+            let offenders = radio.filter { $0.value.contains(word) }.keys.sorted()
+            #expect(offenders.isEmpty, "\(word) in \(offenders)")
+        }
+    }
+
     @Test func theScannerFindsTheBannedWordWhenItIsThere() {
         // The wall's own negative test: the extraction and the search do find a planted symbol.
         let planted = """

@@ -25,22 +25,32 @@ enum GuidedWeightStep {
     /// The finer step picked for this lift's gear, or nil for the gear's own step (and the weights the
     /// location has, when it knows them).
     static func picked(for tracking: GuidedWorkoutRunState.Tracking, in defaults: UserDefaults = .standard) -> Double? {
-        let stored = defaults.double(forKey: key(for: tracking))
+        guard let stored = steps(in: defaults)[gear(of: tracking)] else { return nil }
         return finer(for: tracking).first { abs($0 - stored) < 0.01 }
     }
 
     /// Remembers `step` for this lift's gear; nil goes back to the gear's own.
     static func pick(_ step: Double?, for tracking: GuidedWorkoutRunState.Tracking, in defaults: UserDefaults = .standard) {
-        if let step {
-            defaults.set(step, forKey: key(for: tracking))
-        } else {
-            defaults.removeObject(forKey: key(for: tracking))
-        }
+        var kept = steps(in: defaults)
+        kept[gear(of: tracking)] = step
+        defaults.set(kept, forKey: defaultsKey)
     }
 
-    /// One defaults key per gear and unit, so 2.5 lb dumbbells never change the barbell's plates.
-    private static func key(for tracking: GuidedWorkoutRunState.Tracking) -> String {
-        "fernlet.workoutWeightStep.\(tracking.equipmentRaw ?? "other").\(tracking.unitRaw ?? "lb")"
+    /// Forgets every picked step: "Delete everything" (`FernletStore.resetAll`).
+    static func clearAll(in defaults: UserDefaults = .standard) {
+        defaults.removeObject(forKey: defaultsKey)
+    }
+
+    /// Where every gear's step is kept, under one fixed name so the wipe can clear it: gear and unit → step.
+    static let defaultsKey = "fernlet.workoutWeightSteps"
+
+    private static func steps(in defaults: UserDefaults) -> [String: Double] {
+        defaults.dictionary(forKey: defaultsKey) as? [String: Double] ?? [:]
+    }
+
+    /// One entry per gear and unit, so 2.5 lb dumbbells never change the barbell's plates.
+    private static func gear(of tracking: GuidedWorkoutRunState.Tracking) -> String {
+        "\(tracking.equipmentRaw ?? "other").\(tracking.unitRaw ?? "lb")"
     }
 }
 

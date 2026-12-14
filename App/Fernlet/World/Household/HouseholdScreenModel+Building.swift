@@ -31,6 +31,8 @@ nonisolated struct HouseholdLocalFacts: Equatable, Sendable {
     var lastCaughtUp: [HouseholdMemberID: Date] = [:]
     /// The companion looks this device knows, by person.
     var looks: [HouseholdMemberID: CompanionAppearance] = [:]
+    /// Whether "Catch up in person" is on for this device; `nil` where there is no such switch.
+    var catchUpIsOn: Bool?
 }
 
 /// Everything ``HouseholdScreenModel/build(_:)`` reads.
@@ -64,6 +66,7 @@ nonisolated extension HouseholdScreenModel {
         model.myDevices = devices(inputs)
         model.mayRemoveThisDevice = replica.anotherDeviceHasOpened && model.myDevices.contains(where: \.isThisDevice)
         model.parts = HouseholdPart.allCases.map { HouseholdPartSwitch(part: $0, isOn: !replica.disabledParts.contains($0)) }
+        model.catchUpIsOn = inputs.local.catchUpIsOn
         model.counts = counts(replica, now: inputs.now)
         guard model.standing.isIn else { return model }
         model.lines = lines(inputs, names: names)
