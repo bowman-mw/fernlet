@@ -47,6 +47,9 @@ struct ShoppingListBuilderView: View {
     /// re-seeds on every `onAppear` — so deselecting everything, pushing a detail, and popping back would
     /// resurrect the whole week's plan. A one-shot flag makes an empty selection a stable user choice.
     @State private var didSeed = false
+    /// Which iPhone Duo screen this is, and the open recipe book this page is in there.
+    @Environment(\.duoLayout) private var duo
+    @Environment(\.duoBook) private var duoBook
 
     /// Both recipe stores unioned, exactly as the recipe-book UI does (manual/peer + web-import).
     private var allRecipes: [RecipeDefinition] {
@@ -76,43 +79,7 @@ struct ShoppingListBuilderView: View {
     /// World build (`b2-shopping`, approved 2026-10-23): pushed under the wooden plate, the line, the
     /// search field, the recipes with framed checkboxes, then the preview and Share once any is picked.
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 14) {
-                // A pushed page: the plate carries the title.
-                Text("Pick recipes, then share the combined list to Notes.")
-                    .font(FernletFramedFont.body)
-                    .foregroundStyle(WorldPalette.dim)
-                    .fernletWrappingText()
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .accessibilityIdentifier("screen.shoppingList")
-
-                if let missingLine { HouseholdNote(text: Text(verbatim: missingLine)).accessibilityIdentifier("shoppingList.missing") }
-
-                if allRecipes.isEmpty {
-                    EmptyState(text: "No recipes yet. Create one in the recipe book first.")
-                        .frame(maxWidth: .infinity)
-                } else {
-                    HStack(spacing: 9) {
-                        FernletIcon(.search, scale: 2)
-                        TextField("Search recipes", text: $searchText, prompt: .fieldPrompt("Search recipes"))
-                    }
-                    .sheetTextInput()
-
-                    FernletCard {
-                        VStack(spacing: 0) {
-                            ForEach(Array(filteredRecipes.enumerated()), id: \.element.id) { index, recipe in
-                                if index > 0 { FernletDottedRule() }
-                                recipeSelectRow(recipe)
-                            }
-                        }
-                    }
-                    selectionFooter
-                }
-            }
-            .padding(.horizontal, 18)
-            .padding(.top, 14)
-            .padding(.bottom, 28)
-        }
+        page
         .fernletPageBackground()
         .fernletPushedPage("Shopping list")
         .navigationBarTitleDisplayMode(.inline)
@@ -123,6 +90,67 @@ struct ShoppingListBuilderView: View {
             if !didSeed {
                 didSeed = true
                 selectedIDs = Set(initialSelection)
+            }
+        }
+    }
+
+    /// One column, or on the open iPhone Duo the picking left and the list right (`duo-book-shopping`).
+    @ViewBuilder private var page: some View {
+        if let foldX = duo.foldX, duoBook != nil {
+            DuoBookSpread(tab: .list, foldX: foldX) {
+                DuoBookHeading(DuoCopy.pickRecipes)
+                picking
+            } right: {
+                DuoBookHeading(DuoCopy.yourList)
+                if !selections.isEmpty {
+                    Text(DuoCopy.fromRecipes(selections.count))
+                        .font(FernletFramedFont.body)
+                        .foregroundStyle(WorldPalette.dim)
+                }
+                selectionFooter
+            }
+        } else {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 14) {
+                    picking
+                    if !allRecipes.isEmpty { selectionFooter }
+                }
+                .padding(.horizontal, 18)
+                .padding(.top, 14)
+                .padding(.bottom, 28)
+            }
+        }
+    }
+
+    /// The line, the search and the recipes with their boxes.
+    @ViewBuilder private var picking: some View {
+        // A pushed page: the plate carries the title.
+        Text("Pick recipes, then share the combined list to Notes.")
+            .font(FernletFramedFont.body)
+            .foregroundStyle(WorldPalette.dim)
+            .fernletWrappingText()
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityIdentifier("screen.shoppingList")
+
+        if let missingLine { HouseholdNote(text: Text(verbatim: missingLine)).accessibilityIdentifier("shoppingList.missing") }
+
+        if allRecipes.isEmpty {
+            EmptyState(text: "No recipes yet. Create one in the recipe book first.")
+                .frame(maxWidth: .infinity)
+        } else {
+            HStack(spacing: 9) {
+                FernletIcon(.search, scale: 2)
+                TextField("Search recipes", text: $searchText, prompt: .fieldPrompt("Search recipes"))
+            }
+            .sheetTextInput()
+
+            FernletCard {
+                VStack(spacing: 0) {
+                    ForEach(Array(filteredRecipes.enumerated()), id: \.element.id) { index, recipe in
+                        if index > 0 { FernletDottedRule() }
+                        recipeSelectRow(recipe)
+                    }
+                }
             }
         }
     }
@@ -252,7 +280,12 @@ struct WeeklyMealPlannerView: View {
     /// The planned dinners this device has no recipe for, by day, kept with ``plannedByDay`` (household step 2d).
     @State private var elsewhereByDay: [String: [PlannedDinner]] = [:]
     @State private var pickingForDay: DayPick?
+    /// What is being picked for that day. Held here, so an iPhone Duo folding keeps it between the book page and the sheet.
+    @State private var picker = RecipePickerDraft()
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    /// Which iPhone Duo screen this is, and the open recipe book this page is in there.
+    @Environment(\.duoLayout) private var duo
+    @Environment(\.duoBook) private var duoBook
 
     private let calendar = Calendar.current
 
@@ -278,46 +311,85 @@ struct WeeklyMealPlannerView: View {
     private var todayKey: String { FernletDate.dayKey(for: Date()) }
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 14) {
-                // Pushed page: the plate carries the title, so the body keeps only the line that says
-                // what this screen is for.
-                Text("Assign recipes to your week, then build one shopping list.")
-                    .font(FernletFramedFont.body)
-                    .foregroundStyle(WorldPalette.dim)
-                    .fernletWrappingText()
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .accessibilityIdentifier("screen.mealPlanner")
-
-                weekSwitcher
-
-                ForEach(weekDayKeys, id: \.self) { key in
-                    dayCard(key)
-                }
-
-                if store.household.groceries.isOn { addToGroceries } else { createList }
-            }
-            .padding(.horizontal, 18)
-            .padding(.top, 14)
-            .padding(.bottom, 28)
-        }
+        page
         .fernletPageBackground()
         .fernletPushedPage("Meal planner")
         .navigationBarTitleDisplayMode(.inline)
         .onAppear(perform: reload)
-        .sheet(item: $pickingForDay) { pick in
-            RecipePickerSheet(store: store) { recipeID, mealType in
-                store.planRecipe(recipeID, mealType: mealType, date: pick.id)
-                reload()
+        .sheet(item: Binding(get: { isSpread ? nil : pickingForDay }, set: { if !isSpread { pickingForDay = $0 } }),
+               onDismiss: { if !isSpread { picker = RecipePickerDraft() } }) { pick in
+            RecipePickerSheet(store: store, draft: $picker) { recipeID, mealType in
+                plan(recipeID, mealType, on: pick.id)
             }
             .fernletSheet()
         }
+    }
+
+    /// Whether the week and the picker stand on two pages: the recipe book on the open iPhone Duo.
+    private var isSpread: Bool { duo.foldX != nil && duoBook != nil }
+
+    private func plan(_ recipeID: UUID, _ mealType: MealType, on day: String) {
+        store.planRecipe(recipeID, mealType: mealType, date: day)
+        reload()
+    }
+
+    /// One column, or on the open iPhone Duo the week left and the picker for a day right (`duo-book-planner`).
+    @ViewBuilder private var page: some View {
+        if let foldX = duo.foldX, isSpread {
+            let day = pickingForDay?.id ?? todayKey
+            DuoBookSpread(tab: .planner, foldX: foldX) {
+                week
+            } right: {
+                Text("Add to \(spokenWeekday(day))")
+                    .font(RecipeType.cardTitle)
+                    .foregroundStyle(WorldPalette.bark)
+                    .accessibilityAddTraits(.isHeader)
+                RecipePickerSteps(store: store, draft: $picker) { recipeID, mealType in
+                    plan(recipeID, mealType, on: day)
+                    picker.pending = nil
+                }
+                listButton
+            }
+        } else {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 14) {
+                    week
+                    listButton
+                }
+                .padding(.horizontal, 18)
+                .padding(.top, 14)
+                .padding(.bottom, 28)
+            }
+        }
+    }
+
+    /// The line, the week's arrows and its days.
+    @ViewBuilder private var week: some View {
+        // Pushed page: the plate carries the title, so the body keeps only the line that says
+        // what this screen is for.
+        Text("Assign recipes to your week, then build one shopping list.")
+            .font(FernletFramedFont.body)
+            .foregroundStyle(WorldPalette.dim)
+            .fernletWrappingText()
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityIdentifier("screen.mealPlanner")
+
+        weekSwitcher
+
+        ForEach(weekDayKeys, id: \.self) { key in
+            dayCard(key)
+        }
+    }
+
+    @ViewBuilder private var listButton: some View {
+        if store.household.groceries.isOn { addToGroceries } else { createList }
     }
 
     /// Create shopping list: the week's plan, as one text to share.
     private var createList: some View {
         NavigationLink {
             ShoppingListBuilderView(store: store, initialSelection: plannedIDsThisWeek, missingDinners: missingDinners)
+                .environment(\.duoBook, duoBook)
         } label: {
             HStack(spacing: 8) {
                 WorldSpriteView(sprite: WorldSprites.box, scale: 2, tint: WorldPalette.onAccent)
@@ -579,17 +651,8 @@ struct WeeklyMealPlannerView: View {
 private struct RecipePickerSheet: View {
     @Environment(\.dismiss) private var dismiss
     var store: FernletStore
+    @Binding var draft: RecipePickerDraft
     var onPick: (UUID, MealType) -> Void
-
-    @State private var searchText = ""
-    /// The recipe awaiting its meal-slot choice — non-nil switches the sheet to the chip step.
-    @State private var pendingRecipe: RecipeDefinition?
-
-    private var recipes: [RecipeDefinition] {
-        let all = store.recipesToPlan
-        guard !searchText.isEmpty else { return all }
-        return all.filter { $0.name.localizedCaseInsensitiveContains(searchText) }
-    }
 
     /// World build (`b3-planner-picker`, approved 2026-10-24): the sheet frame with Done top right and
     /// the title inside, the search field, the recipes with framed +, and once one is tapped, its card
@@ -598,10 +661,7 @@ private struct RecipePickerSheet: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
-                    recipeListStep
-                    if let pendingRecipe {
-                        mealTypeStep(pendingRecipe)
-                    }
+                    RecipePickerSteps(store: store, draft: $draft) { onPick($0, $1); dismiss() }
                 }
                 .padding(.horizontal, 18)
                 .padding(.top, 6)
@@ -614,12 +674,39 @@ private struct RecipePickerSheet: View {
             .keyboardDoneToolbar()
         }
     }
+}
+
+/// What is being picked for a day: the search, and the recipe awaiting its meal.
+private struct RecipePickerDraft {
+    var searchText = ""
+    /// The recipe awaiting its meal-slot choice; non-nil shows the chip step.
+    var pending: RecipeDefinition?
+}
+
+/// The picker's two steps, in its sheet or on the right page of the open iPhone Duo's book.
+private struct RecipePickerSteps: View {
+    var store: FernletStore
+    @Binding var draft: RecipePickerDraft
+    var onPick: (UUID, MealType) -> Void
+
+    private var recipes: [RecipeDefinition] {
+        let all = store.recipesToPlan
+        guard !draft.searchText.isEmpty else { return all }
+        return all.filter { $0.name.localizedCaseInsensitiveContains(draft.searchText) }
+    }
+
+    var body: some View {
+        recipeListStep
+        if let pending = draft.pending {
+            mealTypeStep(pending)
+        }
+    }
 
     /// Step 1: the searchable A–Z recipe list. Tapping a row opens the meal-slot step under it.
     @ViewBuilder private var recipeListStep: some View {
         HStack(spacing: 9) {
             FernletIcon(.search, scale: 2)
-            TextField("Search recipes", text: $searchText, prompt: .fieldPrompt("Search recipes"))
+            TextField("Search recipes", text: $draft.searchText, prompt: .fieldPrompt("Search recipes"))
         }
         .sheetTextInput()
         if recipes.isEmpty {
@@ -639,7 +726,7 @@ private struct RecipePickerSheet: View {
 
     private func recipeRow(_ recipe: RecipeDefinition) -> some View {
         Button {
-            pendingRecipe = recipe
+            draft.pending = recipe
         } label: {
             HStack(spacing: 10) {
                 Text(recipe.name)
@@ -652,7 +739,7 @@ private struct RecipePickerSheet: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityAddTraits(pendingRecipe?.id == recipe.id ? .isSelected : [])
+        .accessibilityAddTraits(draft.pending?.id == recipe.id ? .isSelected : [])
     }
 
     /// Step 2: the meal-slot chips for the chosen recipe — the choice the plan carries so logging
@@ -666,13 +753,13 @@ private struct RecipePickerSheet: View {
                 SectionLabel("Plan it for")
                 FlowLayout(spacing: 8) {
                     ForEach(MealType.allCases) { type in
-                        Button { onPick(recipe.id, type); dismiss() } label: {
+                        Button { onPick(recipe.id, type) } label: {
                             Text(verbatim: type.displayName)
                         }
                         .buttonStyle(ChipButtonStyle(selected: false))
                     }
                 }
-                Button("Back to recipes") { pendingRecipe = nil }
+                Button("Back to recipes") { draft.pending = nil }
                     .buttonStyle(.plain)
                     .font(FernletFramedFont.sheetControl)
                     .foregroundStyle(WorldPalette.mossInk)
