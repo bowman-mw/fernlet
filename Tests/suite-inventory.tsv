@@ -624,6 +624,7 @@ TierTwoDeviceLocalTests	Tests/FernletTests/TierTwoDeviceLocalTests.swift	-
 TrainerExportTests	Tests/FernletTests/TrainerExportTests.swift	-
 TrainerProximityServiceTests	Tests/FernletTests/TrainerProximityServiceTests.swift	-
 TransportNeutralityBoundaryTests	Tests/FernletTests/TransportNeutralityBoundaryTests.swift	mesh-batteries
+TypedPluralSearchTests	Tests/FernletTests/TypedPluralSearchTests.swift	food-search
 TypicalPortionTableTests	Tests/FernletTests/TypicalPortionTableTests.swift	food-search
 VouchListBroadcastGateTests	Tests/FernletTests/FriendMintingTests.swift	mesh-features
 WeatherComfortTests	Tests/FernletTests/GentleOffersTests.swift	-

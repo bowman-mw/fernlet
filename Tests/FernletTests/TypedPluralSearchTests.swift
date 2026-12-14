@@ -32,6 +32,7 @@ struct TypedPluralSearchTests {
         ("quesadillas", "Quesadilla, NFS"),
         ("sausages", "Sausage, NFS"),
         ("cheeses", "Cheese, NFS"),
+        ("mangoes", "Mangos, raw"),              // the typed list led with a toddler food
         ("margaritas", "Margarita"),             // found nothing: no catalog name says "margaritas"
         ("vodkas", "Vodka"),
         ("martinis", "Martini"),
@@ -56,6 +57,33 @@ struct TypedPluralSearchTests {
     ])
     func aPluralThatReachesItsFoodIsLeftAlone(typed: String, leader: String) throws {
         #expect(try Self.leaders(typed).logged == leader)
+    }
+
+    /// A regional dish asked for by name still leads the typed list: only the bare plural belongs to the
+    /// plain food, above the regional rows that say it.
+    @Test(arguments: [
+        ("tacos de barbacoa", "Tacos, barbacoa ("), ("tacos al pastor", "Tacos al pastor ("),
+        ("salmorejo", "Salmorejo ("), ("chorizo", "Chorizo")
+    ])
+    func aNamedRegionalFoodKeepsTheLead(typed: String, leader: String) throws {
+        let listed = try Self.leaders(typed).listed ?? "nothing"
+        #expect(listed.hasPrefix(leader), "\(typed) => \(listed)")
+    }
+
+    /// A generic layer's variety is not the food reached; a base row's is, and so is a layer's plain row.
+    @Test func aLayersVarietyDoesNotAnswerThePlural() {
+        let plain = Self.food("Taco, NFS")
+        let regional = Self.food("Tacos, barbacoa (slow-cooked lamb)")
+        let base = Self.food("Tacos, barbacoa (slow-cooked lamb)", dataType: .srLegacy)
+        let leader = { (foods: [FoodItem]) in
+            FoodItemSearch.scoredResults(for: "tacos", in: FoodItemSearch.Index(foodItems: foods), limit: 1).first?.item.id
+        }
+        #expect(leader([regional, plain]) == plain.id)
+        #expect(leader([base, plain]) == base.id, "which variety leads is not this rule's question")
+        #expect(leader([regional]) == regional.id, "no plain row, so the layer still fills in")
+        #expect(FoodPlainness.reachesTheFood(plain, for: "tacos"))
+        #expect(!FoodPlainness.reachesTheFood(regional, for: "tacos"))
+        #expect(FoodPlainness.isTheFood(regional, for: "tacos"), "it is a taco, only not the plain one")
     }
 
     private static func food(_ name: String, source: FoodItemSource = .usda, dataType: FoodDataType = .supplementalReference) -> FoodItem {

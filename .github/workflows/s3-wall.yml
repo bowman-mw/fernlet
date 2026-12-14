@@ -1580,9 +1580,16 @@ jobs:
         # lookup while the resolver's pool keeps the sub-phrases alone, and a swap pick teaching only a
         # row that says the words (pure and live) — the same thirteen suites, same reading, 165 tests,
         # 0 failed, 0 skipped, no restart line.
+        # RE-MEASURED 165 → 174 on 2026-12-14, which adds `TypedPluralSearchTests` (a typed plural leads
+        # with the plain food of its singular: "tacos" is "Taco, NFS", never a regional "Tacos, barbacoa").
+        # It rode no line, so the regional foods of 2026-12-02 broke two of its words and CI stayed
+        # green. Five of the nine are its own; the other four had joined the thirteen suites since the
+        # last measure. The fourteen suites as written, read off their own result bundle after a
+        # build-for-testing (Xcode 27.2, iPhone 17, iOS 27.2): 174 tests, 0 failed, 0 skipped, no
+        # restart line.
         run: |
           set -euo pipefail
-          Scripts/run-gated-suites.sh food-search 165 \
+          Scripts/run-gated-suites.sh food-search 174 \
             IngredientSearchCorpusTests \
             CatalogDefaultUnitSweepTests \
             RecipeImportIngredientLineTests \
@@ -1595,7 +1602,8 @@ jobs:
             FoodSearchCorrectionMemoryTests \
             FoodSearchCorrectionCatalogTests \
             FoodSearchCorrectionWipeTests \
-            FoodSearchCorrectionResolverFirewallTests
+            FoodSearchCorrectionResolverFirewallTests \
+            TypedPluralSearchTests
 
       # The two exchange-wire lines below are the 2026-09-24 round's (the version-2 Messages card, and
       # recipes made in parts). Each pins a WIRE — bytes that an older build, or a card already sitting

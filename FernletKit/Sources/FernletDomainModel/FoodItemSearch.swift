@@ -351,18 +351,20 @@ public nonisolated enum FoodItemSearch {
         /// Narrow on purpose. It reads the standard order of a query that names no brand, whether or
         /// not the plural reads as a finished word: no catalog name says "margaritas", so that word
         /// looked half typed and the plain order was off for it. It does nothing when the plural already leads with its food or a
-        /// variety of it (`FoodPlainness.isTheFood`: "eggs" keeps "Eggs, Grade A, Large", "bagels"
+        /// variety of it (`FoodPlainness.reachesTheFood`: "eggs" keeps "Eggs, Grade A, Large", "bagels"
         /// its egg bagel, "potatoes" its baked potato; which variety should lead a plural is not this
-        /// rule's question), or with the person's own or logged food. And it takes the singular's
-        /// LEADING row only when that row is the plain answer for the singular
-        /// (`FoodPlainness.isPlainAnswer`). The row comes first with the score its singular reading
+        /// rule's question), or with the person's own or logged food. A generic layer's variety is not
+        /// the food reached: a regional row written in the plural ("Tacos, barbacoa", "Frankfurter-type
+        /// pork sausages, Spain") led "tacos" and "sausages" only because the plain row is singular.
+        /// And it takes the singular's LEADING row only when that row is the plain answer for the
+        /// singular (`FoodPlainness.isPlainAnswer`). The row comes first with the score its singular reading
         /// earned; the rest of the list is unchanged.
         /// R2: at most ``SearchQuery/maximumSingularReadings`` more scoring passes over this index.
         private func leadingWithTheSingularsPlainRow(
             _ ranked: [(foodItem: FoodItem, score: Int)], leaderIsThePersonsOwn: Bool, query: SearchQuery, standardOrder: Bool
         ) -> [(foodItem: FoodItem, score: Int)] {
             guard standardOrder, !leaderIsThePersonsOwn, !query.singularReadings.isEmpty else { return ranked }
-            if let leader = ranked.first, FoodPlainness.isTheFood(leader.foodItem, for: query.effective) { return ranked }
+            if let leader = ranked.first, FoodPlainness.reachesTheFood(leader.foodItem, for: query.effective) { return ranked }
             for reading in query.singularReadings {
                 let lead = scoredMatches(
                     reading, limit: 1, history: .empty, now: Date(timeIntervalSince1970: 0), ranking: .standard, brandAware: false
