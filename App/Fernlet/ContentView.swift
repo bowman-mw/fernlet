@@ -1275,9 +1275,7 @@ struct ContentView: View {
                 // it draws nothing during a session, so the two never show together.
                 WorldShopButton(store: store) { openFriends(.friendShop) }
                     .padding(.bottom, WorldMapHome.bottomLift)
-                WorldItemBar(onOpen: openWorldPanel)
-                    .padding(.horizontal, 9)
-                    .padding(.bottom, WorldItemBar.bottomGap)
+                WorldItemBarPlacement(onOpen: openWorldPanel)
             }
             .ignoresSafeArea(edges: .bottom)
             .transition(.opacity)

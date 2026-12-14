@@ -12,6 +12,10 @@ import SwiftUI
 struct WorldItemBar: View {
     /// The panel to open.
     let onOpen: (WorldPanel) -> Void
+    /// The slots this bar holds: all six, or one part of the open iPhone Duo's split bar.
+    var panels: [WorldPanel] = WorldPanel.itemBar
+    /// Whether the slots stand one over another, as the closed iPhone Duo's rail does.
+    var isRail = false
     @Environment(\.worldTheme) private var theme
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     /// The wood App colors chose (``WorldAppColors``), read here so a pick redraws the bar.
@@ -27,21 +31,42 @@ struct WorldItemBar: View {
 
     var body: some View {
         GeometryReader { proxy in
-            // The design's columns: 1, 1, 1.15 (Log), 1, 1, 1.
-            let unit = max(0, proxy.size.width - 8) / 6.15
-            HStack(spacing: 0) {
-                ForEach(WorldPanel.itemBar) { panel in
-                    slot(panel).frame(width: unit * (panel == .log ? 1.15 : 1))
-                }
-            }
-            .padding(.horizontal, 4)
-            .frame(maxHeight: .infinity)
+            if isRail { rail(height: proxy.size.height) } else { row(width: proxy.size.width) }
         }
-        .frame(height: Self.height)
+        .frame(height: isRail ? nil : Self.height)
         .background { barWood }
         .accessibilityElement(children: .contain)
         .accessibilityLabel(Text(Self.barLabel))
         .accessibilityIdentifier("world.itemBar")
+    }
+
+    /// The slots side by side in the design's columns: 1 each, and 1.15 for Log.
+    private func row(width: CGFloat) -> some View {
+        let shares = panels.reduce(CGFloat(0)) { $0 + ($1 == .log ? 1.15 : 1) }
+        let unit = max(0, width - 8) / max(1, shares)
+        return HStack(spacing: 0) {
+            ForEach(panels) { panel in
+                slot(panel).frame(width: unit * (panel == .log ? 1.15 : 1))
+            }
+        }
+        .padding(.horizontal, 4)
+        .frame(maxHeight: .infinity)
+    }
+
+    /// The slots one over another (`duo-outer-home`): 1 each, and 1.3 for Log, whose disc leans left off the rail.
+    private func rail(height: CGFloat) -> some View {
+        let shares = panels.reduce(CGFloat(0)) { $0 + ($1 == .log ? 1.3 : 1) }
+        let unit = max(0, height - 8) / max(1, shares)
+        return VStack(spacing: 0) {
+            ForEach(panels) { panel in
+                slot(panel)
+                    .frame(height: unit * (panel == .log ? 1.3 : 1))
+                    .padding(.leading, panel == .log ? -30 : 5)
+                    .padding(.trailing, 5)
+            }
+        }
+        .padding(.vertical, 4)
+        .frame(maxWidth: .infinity)
     }
 
     /// One slot: its pixel icon (Log's on a raised paper disc) over its name.
@@ -62,7 +87,7 @@ struct WorldItemBar: View {
                         .overlay(alignment: .bottom) { logDiscShade }
                         .overlay(Circle().strokeBorder(WorldPalette.ink, lineWidth: 4))
                         .background { Circle().fill(Color(.sRGB, red: 40 / 255, green: 20 / 255, blue: 8 / 255, opacity: 0.35)).offset(y: 4) }
-                        .padding(.top, -34)
+                        .padding(.top, isRail ? 0 : -34)
                 } else {
                     WorldSpriteView(sprite: theme.icon(for: panel), scale: scale)
                         .frame(height: accessibility ? 48 : 36, alignment: .bottom)
