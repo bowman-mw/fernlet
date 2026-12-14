@@ -177,6 +177,25 @@ Everyone's list is joint `grocery` rows and the basics are joint `basic` rows; J
 
 Nothing in a row says who put it on or ticked it, and the time it was added is kept in whole minutes, for the order of the list.
 
+### What step 3a adds here: what passes only in person
+
+A dish on the table, what became of it, and a walk never go to iCloud. They are a third kind of row,
+``HouseholdTodayRow``, which no carrier, sealer or outbox takes: its class byte is one the lasting rows' decoder
+refuses, and `HouseholdUnitTodayRowWallTests` lists every file that may name it. Each is signed by the device
+that wrote it, says itself how long to keep it and who may pass it on (``HouseholdTodayPassing``), and so goes
+from phone to phone, also through one that knows no such kind.
+
+``HouseholdTodayBoard`` holds them, as a value: which of two counts, whose share is full, what is over, and what
+the roster says of the device that wrote it. Every row has a place of its writer's own, so nobody's word takes
+another's place, and every phone ends with the same rows in whatever order they came; what became of a dish is the
+newest word of anybody's. The list a phone sends of what it holds names to each device only what that device may have
+from here, wrote itself or has offered. ``HouseholdTodayDesk`` is the board at work: it writes it down in the
+household's store as one block (``HouseholdTodayStoring``), keeps this device's switch for catching up, and runs
+each catch-up's talk with another device (``HouseholdTodayTalk``) against the session and the board: who is in
+first, then keys, then rows. Somebody who is out is told that they are, and nothing else. ``HouseholdTodaySchedule`` says when to dial. The session has one door for it,
+`HouseholdSession.takeInPerson(_:only:now:)`, which takes statements and keys and no row of a shelf. The radio is
+`FernletSocial`'s, and the app makes none of it while `HouseholdBuild.catchesUpInPerson` is off.
+
 ### What step 3d adds here: the home gym
 
 One joint `gym-item` row for each thing in the room: a piece of equipment, a pair of dumbbells, a kettlebell, the bar, the plates of one size. A thing's id is a digest of its token (``HouseholdGymThing``, frozen), so the same bench ticked on two phones is one row and the last change to it stands for everyone. Nothing in a row says who put it in.
@@ -438,6 +457,33 @@ Every cap is a named constant of ``HouseholdBounds``: 8 members, 3 phones a pers
 - ``HouseholdGroceryNotes``
 - ``HouseholdGroceryFiling``
 - ``HouseholdGroceryMemoryFiling``
+
+### What passes only in person
+
+- ``HouseholdTodayRow``
+- ``HouseholdTodayHeader``
+- ``HouseholdTodayDraft``
+- ``HouseholdTodayKind``
+- ``HouseholdTodayDishState``
+- ``HouseholdTodayRank``
+- ``HouseholdTodayPassing``
+- ``HouseholdTodayFormat``
+- ``HouseholdTodayBoard``
+- ``HouseholdTodayName``
+- ``HouseholdTodayEntry``
+- ``HouseholdTodayTaken``
+- ``HouseholdTodayStoring``
+- ``HouseholdTodayDesk``
+- ``HouseholdTodayReply``
+- ``HouseholdTodayPartner``
+- ``HouseholdTodayTalk``
+- ``HouseholdTodaySide``
+- ``HouseholdTodayStep``
+- ``HouseholdTodayEnding``
+- ``HouseholdTodaySchedule``
+- ``HouseholdInPersonReport``
+- ``HouseholdTodayBounds``
+- ``HouseholdTodayError``
 
 ### The home gym
 

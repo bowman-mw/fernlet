@@ -36,13 +36,14 @@ struct HouseholdIdentityAdapterTests {
         #expect(HouseholdProximityIdentity(identity: bare) == nil, "no keys, no adapter")
     }
 
-    /// Each twin is its purpose's spelling and framing, and the table maps exactly the core's four.
+    /// Each twin is its purpose's spelling and framing, and the table maps exactly the core's five.
     @Test func eachTwinIsItsPurpose() {
         typealias Signature = FernletCryptoPurpose.Signature
         let twins = HouseholdSignatureLabels.twins
         #expect(twins.map(\.purpose) == [Signature.householdRowV1, Signature.householdRosterV1,
-                                         Signature.householdKeyCertificateV1, Signature.householdDeviceCodeV1])
-        // R2: bounded by the four twins.
+                                         Signature.householdKeyCertificateV1, Signature.householdDeviceCodeV1,
+                                         Signature.householdTodayRowV1])
+        // R2: bounded by the five twins.
         for twin in twins {
             #expect(twin.label.rawValue == twin.purpose.rawValue && twin.label.data == twin.purpose.data)
             #expect(twin.label.role == .signature(.lengthPrefixed))
@@ -60,6 +61,22 @@ struct HouseholdIdentityAdapterTests {
         #expect(HouseholdSignature.isValid(row.signature, over: draft.statement.transcript, by: adapter.keys.signing,
                                            purpose: FernletCryptoPurpose.Signature.householdRowV1))
         #expect((try? HouseholdLastingRow.decode(row.bytes)) != nil, "the core reads it back")
+    }
+
+    /// A today row signs through the real adapter, and the core reads it back: with no twin for its purpose a
+    /// phone could write no dish at all.
+    @Test func aTodayRowSignedThroughTheAdapterVerifiesInTheCore() async throws {
+        let (_, adapter, service) = try adapter()
+        defer { KeychainItem.deleteAll(service: service) }
+        let cook = HouseholdMemberID(firstPhone: adapter.keys.signing)
+        let stamp = HouseholdStamp(milliseconds: 1_800_000_000_000, counter: 0, tieBreak: 7)
+        let header = HouseholdTodayHeader(household: HouseholdID.random(), kind: HouseholdRowKind(.dish), owner: cook,
+                                          item: HouseholdItemID.random(), stamp: stamp,
+                                          keepUntil: stamp.milliseconds + 86_400_000)
+        let draft = try HouseholdTodayDraft(header: header, author: cook, device: adapter.keys.signing, body: Data("soup".utf8))
+        let row = try await adapter.sign(draft)
+        #expect(try HouseholdTodayRow.decode(row.bytes) == row)
+        #expect(throws: HouseholdDecodingError.malformed) { try HouseholdLastingRow.decode(row.bytes) }
     }
 
     /// A key certificate signed through the adapter verifies with the core's verifier, and founds a household.

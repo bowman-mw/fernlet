@@ -112,10 +112,11 @@ enum MeshP9Acceptance {
         "_fernlet-friend._tcp", "_fernlet-friend._udp"
     ]
 
-    /// The four a shipping radio advertises or browses: the mesh, presence, recipe and (2026-12-12)
-    /// workout QUIC radios, and nothing else.
+    /// The five a radio advertises or browses: the mesh, presence, recipe and (2026-12-12) workout QUIC radios,
+    /// the household catch-up's (step 3a, 2026-12-13, which nothing starts yet), and nothing else.
     static let liveBonjour: Set<String> = [
-        "_fernlet-mesh2._udp", "_fernlet-near2._udp", "_fernlet-recipe2._udp", "_fernlet-workout._udp"
+        "_fernlet-mesh2._udp", "_fernlet-near2._udp", "_fernlet-recipe2._udp", "_fernlet-workout._udp",
+        "_fernlet-catchup._udp"
     ]
 
     /// Declared, backed by no radio, plan §18 decision 4 still the owner's: pinned in neither
@@ -492,8 +493,12 @@ struct MeshP9PresenceSwapAcceptanceTests {
         #expect(MeshP7Acceptance.homes(of: "PresenceEpochPosture.minted", in: social).isEmpty,
                 "and no FernletSocial file mints the posture: the engine the manager's epoch tick asks does")
         let app = try MeshP7Acceptance.sources(under: "App")
-        #expect(MeshP7Acceptance.homes(of: "ProximityPresenceSession(", in: social + app) == ["PresenceManager.swift"],
-                "one presence engine per process: the manager's. A second engine on the same namespace would read the first one's advertisements as a stranger's")
+        #expect(MeshP7Acceptance.homes(of: "ProximityPresenceSession(", in: social + app).sorted()
+                    == ["HouseholdCatchUpRadio.swift", "PresenceManager.swift"], """
+                one presence engine per radio row: the manager's on Fernlet's own, and the household's (step 3a, switched \
+                off) on the row `forHouseholdCatchUps()` gives it. A second engine on the same row would read the first \
+                one's advertisements as a stranger's
+                """)
     }
 
     /// The order the presence engine's move kept in the manager, read off the code: the manager's

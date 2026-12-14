@@ -132785,6 +132785,96 @@
         }
       }
     },
+    "household.page.close.catchUp" : {
+      "comment" : "Household page, When you're close: the switch, for this device only; the household's devices swap what's new when they are near each other",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Catch up in person"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ponerse al día en persona"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ponerse al día en persona"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ponerse al día en persona"
+          }
+        }
+      }
+    },
+    "household.page.close.catchUp.detail" : {
+      "comment" : "Household page, under 'Catch up in person': what it does; 'your devices' are the devices of everyone who lives there",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Passes dishes and leftovers between your devices while Fernlet is open"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Pasa platos y sobras entre vuestros dispositivos mientras Fernlet está abierto"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Pasa platillos y sobras entre sus dispositivos mientras Fernlet está abierto"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Pasa platillos y sobras entre sus dispositivos mientras Fernlet está abierto"
+          }
+        }
+      }
+    },
+    "household.page.close.title" : {
+      "comment" : "Household page: the heading of the one switch for what this household's devices do when they are near each other; 'you' is everyone who lives there",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "When you're close"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cuando estáis cerca"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cuando están cerca"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cuando están cerca"
+          }
+        }
+      }
+    },
     "household.page.delete.otherDevice" : {
       "comment" : "Delete everything, in a household, with another of the person's devices in: that device's word, e.g. 'On your iPad, …'",
       "extractionState" : "extracted_with_value",
@@ -161475,6 +161565,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Déficit calórico"
+          }
+        }
+      }
+    },
+    "settings.search.title.catchUpInPerson" : {
+      "comment" : "Settings search result: the switch of that name on the Household page (the household's devices swap what's new when they are near each other). Say it as the switch does.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Catch up in person"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ponerse al día en persona"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ponerse al día en persona"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ponerse al día en persona"
           }
         }
       }

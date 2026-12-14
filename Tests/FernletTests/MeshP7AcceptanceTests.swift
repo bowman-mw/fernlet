@@ -344,7 +344,7 @@ struct MeshP7RadioSeamsAcceptanceTests {
                 record already ended (ProximityKit 0.2.1, #264) — the same two homes ProximityRunSeamsTests names
                 """)
         let listeners = ["presenceManager.start(", "presenceManager.stop(", "recipeShareManager.start(", "recipeShareManager.stop(",
-                         "workoutShareManager.start(", "workoutShareManager.stop("]
+                         "workoutShareManager.start(", "workoutShareManager.stop(", "householdCatchUp?.radio.start(", "householdCatchUp?.radio.stop("]
         let noQualifiedListenerCall = listeners.allSatisfy { MeshP7Acceptance.homes(of: $0, in: sources).isEmpty }
         #expect(noQualifiedListenerCall, "no listener is started or stopped by a qualified call anywhere")
         let view = MeshRoutedSourceScan.codeOnly(try RepoRoot.source("App/Fernlet/ContentView.swift"))

@@ -1300,7 +1300,8 @@ struct NoTrackingBoundaryTests {
     /// the deletion round (2026-09-22), in the same commit that removed `MeshMultipeerSession.swift`
     /// and the plist entries — the rule this docstring had carried since the cutover, kept to the
     /// letter. The live set is now the QUIC types and nothing else (a fourth, `_fernlet-workout._udp`, since
-    /// finished workouts nearby, 2026-12-12); deleting one of those is
+    /// finished workouts nearby, 2026-12-12, and a fifth, `_fernlet-catchup._udp`, with a household's phones
+    /// catching up nearby, step 3a, 2026-12-13, whose radio nothing starts yet); deleting one of those is
     /// exactly the silent death this cell's presence half exists to catch — no log, no observable
     /// state, no other test.
     ///
@@ -1352,14 +1353,15 @@ struct NoTrackingBoundaryTests {
         "_fernlet-friend._udp"
     ]
 
-    /// The service types that must stay declared: the four QUIC radios (mesh, presence, recipe
-    /// share, workout share), and nothing else since the deletion round. Frozen automation tokens, never display
+    /// The service types that must stay declared: the five QUIC radios (mesh, presence, recipe
+    /// share, workout share, household catch-up), and nothing else since the deletion round. Frozen automation tokens, never display
     /// strings.
     private static let liveBonjourServiceTypes: Set<String> = [
         "_fernlet-mesh2._udp",
         "_fernlet-near2._udp",
         "_fernlet-recipe2._udp",
-        "_fernlet-workout._udp"
+        "_fernlet-workout._udp",
+        "_fernlet-catchup._udp"
     ]
 
     /// Declared, but backed by no radio in this app: the coach channel's pair (plan §18 decision 4,

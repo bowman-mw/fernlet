@@ -323,6 +323,7 @@ extension FernletStore {
         guard let runtime = householdRuntime else { return }
         endHouseholdGym(leftByChoice: false)
         householdRuntime = nil
+        await closeHouseholdCatchUp(of: runtime)
         let emptied = await runtime.stopForWipe(accountSwitch: householdAccountSwitch)
         FernletAuditLog.log("household.retired", context: ["emptied": emptied ? "true" : "false"])
     }

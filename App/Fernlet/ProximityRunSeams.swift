@@ -113,6 +113,9 @@ nonisolated enum ProximityRunAction: Equatable, Sendable {
 
     /// Apply the tap rendezvous's state (World Friends §1.4): `start()` or `stop()` on the rendezvous.
     case tapRendezvous(ProximityRunState)
+    /// `HouseholdCatchUp.apply(_:)` with the household radio's verdict (household step 3a). Asked for only where there is
+    /// such a radio.
+    case householdCatchUp(ProximityRunState)
 }
 
 // MARK: - ProximityRunTransition
@@ -157,11 +160,13 @@ nonisolated enum ProximityRunTransition {
         /// `TapToConnectController.owesFreshSearch(in:)`: a tap just matched, and its hand-off still needs a
         /// search that starts over.
         let handOffOwesFreshSearch: Bool
+        /// `HouseholdCatchUpRadio.isListening`, or `nil` where no household's radio was made: then nothing is asked of it.
+        let householdListening: Bool?
 
         init(
             isSearching: Bool, isInSession: Bool, hasCommittedPeer: Bool,
             presenceListening: Bool, recipeShareListening: Bool, workoutShareListening: Bool, tapRendezvousListening: Bool = false,
-            handOffOwesFreshSearch: Bool = false
+            handOffOwesFreshSearch: Bool = false, householdListening: Bool? = nil
         ) {
             self.isSearching = isSearching
             self.isInSession = isInSession
@@ -171,6 +176,7 @@ nonisolated enum ProximityRunTransition {
             self.workoutShareListening = workoutShareListening
             self.tapRendezvousListening = tapRendezvousListening
             self.handOffOwesFreshSearch = handOffOwesFreshSearch
+            self.householdListening = householdListening
         }
     }
 
@@ -205,6 +211,11 @@ nonisolated enum ProximityRunTransition {
         if previous?.tapRendezvous != verdict.tapRendezvous
             || listenerNeedsReconciling(verdict.tapRendezvous, listening: mesh.tapRendezvousListening) {
             actions.append(.tapRendezvous(verdict.tapRendezvous))
+        }
+        // Against the radio alone: one that was just made has no last verdict, and one that does not exist is asked nothing.
+        if let listening = mesh.householdListening,
+           listenerNeedsReconciling(verdict.householdCatchUp, listening: listening) {
+            actions.append(.householdCatchUp(verdict.householdCatchUp))
         }
         return actions
     }
@@ -359,6 +370,8 @@ extension FernletStore {
                 workoutShareManager.apply(state)
             case .tapRendezvous(let state):
                 tapToConnect.apply(state)
+            case .householdCatchUp(let state):
+                householdCatchUp?.apply(state)
             }
         }
     }
@@ -471,6 +484,20 @@ extension ProximityRecipeShareManager {
         case .run, .foregroundOnly: start()
         case .hold: break
         case .stop: stop()
+        }
+    }
+}
+
+extension HouseholdCatchUp {
+    /// The household radio's one seam, on the same terms as ``PresenceManager/apply(_:)``. Under every hard stop the
+    /// household's gate was closed before this is called.
+    ///
+    /// - Parameter state: The household radio's verdict.
+    func apply(_ state: ProximityRunState) {
+        switch state {
+        case .run, .foregroundOnly: radio.start()
+        case .hold: break
+        case .stop: radio.stop()
         }
     }
 }

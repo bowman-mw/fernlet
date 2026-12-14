@@ -488,7 +488,22 @@ final class FernletStore {
     /// How a household that begins on this device gets its carrier and store: CloudKit and the ordinary place.
     /// A test hands its own, in memory.
     @ObservationIgnored var householdRuntimeMaker = HouseholdRuntimeMaker.cloud
+    /// Catching up in person with the household's devices nearby (step 3a): its radio and its desk, for the household open
+    /// here; `nil` without one, and always in a build whose `HouseholdBuild.catchesUpInPerson` is off. Only
+    /// `FernletStore+HouseholdCatchUp.swift` sets it.
+    @ObservationIgnored var householdCatchUp: HouseholdCatchUp?
+    /// The household's stopped radio, between the household's step of Delete Everything and the radios' identities'.
+    @ObservationIgnored var householdRadioToForget: (any HouseholdCatchUpRadioing)?
+    /// Makes the household's radio. A test hands its own.
+    @ObservationIgnored var householdCatchUpRadioMaker: HouseholdCatchUp.RadioMaker = {
+        FernletStore.householdCatchUpRadio(seat: $0, desk: $1)
+    }
+    /// The cooking screens that are open, by their claims (``CookingScreenClaim``). Memory only.
+    @ObservationIgnored var cookingScreens: Set<UUID> = []
     #if DEBUG
+    /// Test hook: turns catching up in person on for a unit test. Read only inside `#if DEBUG`
+    /// (`householdCatchesUpInPerson`).
+    @ObservationIgnored var householdCatchUpForTesting = false
     /// Test hook: turns household joining on for a unit test, as the DEBUG `join` scene does for a launch.
     /// Read only inside `#if DEBUG` (`householdJoiningIsOn`).
     @ObservationIgnored var householdJoiningForTesting = false
@@ -2511,12 +2526,12 @@ final class FernletStore {
 
     /// The three scene-side facts of the last edge, retained so the view's and the store's own edges
     /// can re-run the policy without a scene (P7 item 3).
-    @ObservationIgnored private var proximityEdgeFacts: ProximityEdgeFacts?
+    @ObservationIgnored private(set) var proximityEdgeFacts: ProximityEdgeFacts?
 
     /// The scene-side facts of one edge: what only `FernletApp` samples (the phase and the
     /// protected-data fact) and what the lock service says about duress at that instant. Fernlet's
     /// own app lock was a fourth until P9-3-A's fix (2026-09-22) retired it from the policy.
-    private struct ProximityEdgeFacts {
+    struct ProximityEdgeFacts {
 
         /// The scene phase at the edge.
         let scenePhase: ScenePhase
@@ -2575,6 +2590,8 @@ final class FernletStore {
         // below then diffs an identical verdict and touches no radio — the same deliberate doubling
         // `setAllowNearbyPresence` and `ContentView`'s observer of the same value already have.
         meshContinuationHost.appForegroundDidChange(ProximityRunPolicy.isForeground(scenePhase))
+        // A decoy closes the household's gate before its radio stops.
+        applyHouseholdGate()
         return runProximityPolicy(facts, now: now)
     }
 
@@ -2691,7 +2708,10 @@ final class FernletStore {
                 // ceiling, must not be revived by a foreground return.
                 searchOwedAfterBackgroundHold: meshSearchHeldInBackground && meshNetworkManager.isSessionLive,
                 nearbySearchGaveUp: nearbySearchGaveUp,
-                openShareSheets: Set(nearbyShareSheets.values)
+                openShareSheets: Set(nearbyShareSheets.values),
+                householdHasPartners: householdCatchUp?.hasSomebodyToFind ?? false,
+                cookingScreenIsUp: !cookingScreens.isEmpty,
+                householdIsStopped: householdCatchUp?.isStopped ?? false
             )
         }
         let gate = ProximityRunPolicy.verdict(for: sampledInput()).routedAccessGate
@@ -2707,7 +2727,8 @@ final class FernletStore {
             recipeShareListening: recipeShareManager.isListening,
             workoutShareListening: workoutShareManager.isListening,
             tapRendezvousListening: tapToConnect.isListening,
-            handOffOwesFreshSearch: tapToConnect.owesFreshSearch(in: meshNetworkManager)
+            handOffOwesFreshSearch: tapToConnect.owesFreshSearch(in: meshNetworkManager),
+            householdListening: householdCatchUp?.radio.isListening
         )
         // World Friends P1: the join doors admit kept friends and the people a tap matched, no one else.
         meshNetworkManager.admissibleStrangerSigningKeys = tapToConnect.meshDoorKeys(friends: trustedProximityPeers)
@@ -8374,6 +8395,11 @@ final class FernletStore {
         } catch {
             outcome.noteIncomplete("your nearby-friends identity")
         }
+        do {
+            try wipeHouseholdRadioIdentity()
+        } catch {
+            outcome.noteIncomplete("your nearby-friends identity")
+        }
         // The identity this wipe just rotated is the SENDER key a duress recovery blob is sealed
         // under (`FernletLockService` keeps `com.fernlet.lock` through a delete-all by design, so the
         // enrollment outlives the key that makes it openable). Unreconciled, the lock would keep
@@ -8599,6 +8625,9 @@ final class FernletStore {
         // be offered again — a trace of what the person did on a day, so it goes with the history it
         // was about. Same plain `UserDefaults` removal, no failure signal.
         WorkoutCalibrationDeferral.clear(in: calibrationDeferralDefaults)
+        // The weight steps picked in the workout runner (`fernlet.workoutWeightSteps`): they name the
+        // gear the person trains with. Same plain `UserDefaults` removal, no failure signal.
+        GuidedWeightStep.clearAll()
         // Which recipes this device already spent its one automatic web-image download on — the
         // same class of device-local `UserDefaults` sidecar; clear it with the others so the
         // bookkeeping doesn't outlive the recipes it described.

@@ -177,6 +177,8 @@ extension SettingsSearchSynonyms {
         // Household (step 2c, DEBUG only until 2e): the owner's word for it is "hogar".
         "Household": ["hogar", "casa", "vivir juntos", "convivir", "compañeros de piso", "familia", "pareja",
                       "recetas compartidas", "compra"],
+        "Catch up in person": ["ponerse al día en persona", "hogar", "cuando estáis cerca", "cuando están cerca", "cerca", "en persona",
+                               "platos", "platillos", "sobras"],
         "Share your vibe": ["compartir tu ánimo", "ánimo", "estado de ánimo", "compartir ánimo", "amigos"],
         "Nearby hearts": ["corazones con amigos cerca", "corazones", "corazón", "enviar corazón", "amigos"],
         "Deliver hearts when apart": ["entregar corazones después", "corazones", "lejos", "separados", "entregar",

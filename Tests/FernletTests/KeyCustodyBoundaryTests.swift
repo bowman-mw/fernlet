@@ -8,6 +8,7 @@ import Security
 import Testing
 import FernletFoundation
 @testable import Fernlet
+@testable import FernletHousehold
 @testable import FernletCrypto
 @testable import FernletLock
 
@@ -833,8 +834,11 @@ struct KeyCustodyBoundaryTests {
     /// that session's `identity`, two hops); a manager that stops keeping one under that path fails
     /// here by name.
     @MainActor
-    @Test func theStoresManagersHoldIdentitiesCarryingTheEscrowKey() throws {
+    @Test func theStoresManagersHoldIdentitiesCarryingTheEscrowKey() async throws {
         let store = makeTestStore()
+        // The household's radio (step 3a) is made with a household only, and only where the build has it: made here as the
+        // store's own maker makes it. Nothing is provisioned and no radio is started.
+        let house = try await openHouseholdRadio(in: store)
         let host: any ProximityHost = store
         #expect(host.makeProximityIdentity().provisioningParticipant is SealedBackupEscrowKey,
                 "the store's host door answers an identity without the sealed-backup escrow key")
@@ -842,10 +846,11 @@ struct KeyCustodyBoundaryTests {
             ("mesh", store.meshNetworkManager, ["identity"]),
             ("recipe-share", store.recipeShareManager, ["pairSession", "identity"]),
             ("workout-share", store.workoutShareManager, ["pairSession", "identity"]),
-            ("presence", store.presenceManager, ["identity"])
+            ("presence", store.presenceManager, ["identity"]),
+            ("household", house, ["identity"])
         ]
         var participants: Set<ObjectIdentifier> = []
-        // R2: bounded by the four managers.
+        // R2: bounded by the five managers.
         for (name, manager, path) in managers {
             let identity = try #require(Self.heldIdentity(of: manager, through: path),
                                         "the \(name) manager keeps no `\(path.joined(separator: "."))`")
@@ -854,6 +859,19 @@ struct KeyCustodyBoundaryTests {
             participants.insert(ObjectIdentifier(participant))
         }
         #expect(participants.count == managers.count, "two managers' identities share one escrow key")
+    }
+
+    /// The household's radio as the store's own maker makes it, over a household that is only in memory.
+    @MainActor
+    private func openHouseholdRadio(in store: FernletStore) async throws -> AnyObject {
+        let identity = TestHouseholdIdentity()
+        let replica = try await identity.found(try HouseholdFoundingDraft(keys: identity.keys, access: Data("rae".utf8), now: Date()))
+        let transport = HouseholdFakeTransport(cloud: HouseholdFakeCloud(), member: replica.me.bytes, client: "custody")
+        let session = HouseholdSession(replica: replica, identity: identity, transport: transport)
+        let catchUp = try HouseholdCatchUp(session: session, store: try HouseholdLocalStore(inMemory: true), seat: HouseholdSeat(replica),
+                                           gate: HouseholdRunGate(), radio: store.householdCatchUpRadioMaker)
+        #expect(catchUp.radio is HouseholdCatchUpRadio && !catchUp.radio.isListening)
+        return catchUp.radio
     }
 
     /// The `IdentityService` a manager keeps at `path`, its stored properties' labels hop by hop (its

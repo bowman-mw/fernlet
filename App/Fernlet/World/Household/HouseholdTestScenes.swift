@@ -26,8 +26,15 @@ nonisolated enum HouseholdTestScenes {
     /// or phones can found, join and add by code before step 2e. A real household is made in it.
     static let joiningScene = "join"
 
+    /// The same, with catching up in person on too (`FERNLET_UI_TEST_HOUSEHOLD=join-close`, step 3a), so that two phones
+    /// can try the radio before `HouseholdBuild.catchesUpInPerson` turns it on.
+    static let catchUpScene = "join-close"
+
     /// Whether this launch turns joining on.
-    @MainActor static var joiningIsOn: Bool { requested == joiningScene }
+    @MainActor static var joiningIsOn: Bool { requested == joiningScene || catchUpIsOn }
+
+    /// Whether this launch turns catching up in person on.
+    @MainActor static var catchUpIsOn: Bool { requested == catchUpScene }
 
     /// Every scene's name.
     static let names = ["nohh", "nouwb", "page", "news", "noic", "full", "noroom", "ready", "waiting", "syncoff",
