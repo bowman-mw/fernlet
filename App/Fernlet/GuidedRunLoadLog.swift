@@ -173,6 +173,15 @@ enum GuidedRunLoadLog {
         return (WorkoutSessionBlocks.planText(for: steps, loggedLines: lines), results)
     }
 
+    /// The run's steps as plain text, the form a session's exercise list is kept in: what the log falls
+    /// back to when nothing was tracked, rewritten when the person changes the workout during the run. A
+    /// planned workout's written lines stay as written.
+    static func planText(for state: GuidedWorkoutRunState) -> String {
+        var lines: [UUID: String] = [:]
+        for exercise in state.exercises { lines[exercise.id] = exercise.writtenLine }
+        return WorkoutSessionBlocks.planText(for: state.exercises.map { prescribed($0) }, loggedLines: lines)
+    }
+
     /// Whether the step at `index` is a skipped max attempt straight after another skipped attempt of
     /// the same lift — which the log folds into the one "skipped" line before it.
     static func repeatsSkippedAttempt(at index: Int, in exercises: [GuidedWorkoutRunState.Exercise]) -> Bool {

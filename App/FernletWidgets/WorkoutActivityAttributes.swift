@@ -183,6 +183,8 @@ nonisolated struct WorkoutActivityAttributes: ActivityAttributes {
             var lastWeight: Double?
             /// "lb" | "kg" for `lastWeight`, or nil when the logged line never said.
             var lastUnitRaw: String?
+            /// A dumbbell in each hand: the weights read "20 lb each". Nil otherwise, and from an older app.
+            var perHand: Bool?
 
             /// Nothing to draw: no weight, no range and no last-time numbers.
             var isEmpty: Bool {

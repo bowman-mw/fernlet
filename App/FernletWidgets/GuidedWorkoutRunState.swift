@@ -91,6 +91,13 @@ struct GuidedWorkoutRunState: Codable, Hashable {
         /// A planned workout's line exactly as written, when it says more than this step shows (a coach's
         /// cue, "each side") — drawn under the name. Nil on every other step, and in an older run.
         var writtenLine: String?
+        /// The gear this step is done with, in the user's language ("Dumbbell", "Machine"), baked in by the
+        /// app as ``displayName`` is. Display only. Nil for a step with no gear worth naming, and in an
+        /// older run.
+        var gearName: String?
+        /// The step is done with a dumbbell in each hand, so its weights read "20 lb each". Display only:
+        /// every stored weight is one dumbbell's, with or without it. Nil otherwise, and in an older run.
+        var perHand: Bool?
 
         init(
             id: UUID = UUID(), name: String, sets: Int, reps: String, roleRaw: String, fromCatalog: Bool,
@@ -394,6 +401,8 @@ struct GuidedWorkoutRunState: Codable, Hashable {
     /// The workout title (also the Live Activity title).
     var title: String
     /// The suggestion's human-readable exercise list + notes (what the logged `Workout` records).
+    /// Follows the steps when the person swaps, adds or removes an exercise during the run: the app
+    /// rewrites it with the change, and ``plannedExercisesText`` keeps a planned workout's own lines.
     var suggestionExercisesText: String
     var suggestionNotes: String
     /// `SessionKind` raw value — picks the logged `Workout`'s mode/type.
@@ -405,6 +414,10 @@ struct GuidedWorkoutRunState: Codable, Hashable {
     /// calendar — which a natural finish completes, as "log it" does. Nil for the app's own sessions,
     /// and in a run persisted before planned workouts could be guided.
     var plannedWorkoutID: UUID?
+    /// A planned workout's lines as planned, kept by the first swap, add or remove during its run, so the
+    /// plan can be put back as written. Nil while nothing was changed, for every other run, and in an
+    /// older run.
+    var plannedExercisesText: String?
 
     /// True when the lifter answered "no" to the Ready screen's optional "Eaten in the last few
     /// hours?" (G12, `WorkoutFuelCheck`). Every tracked lift's result carries it, so a shortfall in the
@@ -1125,7 +1138,8 @@ struct GuidedWorkoutRunState: Codable, Hashable {
         let load = WorkoutActivityAttributes.ContentState.Load(
             weight: tracking?.selected, suggested: tracking?.suggested,
             rangeLow: tracking?.rangeLow, rangeHigh: tracking?.rangeHigh, unitRaw: tracking?.unitRaw,
-            lastSets: last?.sets, lastReps: last?.reps, lastWeight: last?.weight, lastUnitRaw: last?.unitRaw
+            lastSets: last?.sets, lastReps: last?.reps, lastWeight: last?.weight, lastUnitRaw: last?.unitRaw,
+            perHand: exercise.perHand
         )
         return load.isEmpty ? nil : load
     }
@@ -1167,5 +1181,137 @@ struct GuidedWorkoutRunState: Codable, Hashable {
         guard let exercise = currentExercise else { return 0 }
         guard exercise.sets < 1 else { return Self.workSecondsPerSet }
         return Self.descriptorSeconds(named: exercise.name, fallback: 300)
+    }
+}
+
+// MARK: - Changing the workout while doing it
+
+/// Swap, add and remove during a run (owner, 2026-12-13). Pure transitions like the rest of the state,
+/// so the Lock Screen card, the log and a relaunch all read the same steps. They change this run only:
+/// no later plan and no saved preference.
+extension GuidedWorkoutRunState {
+    /// Steps a run may hold at most. A whole session with its stretches is well under it; past it, an
+    /// added exercise is refused.
+    static let maxSteps = 150
+
+    /// The steps that belong to one exercise around `index`: its warm-up sets, its strength check and its
+    /// working sets, a stretch's two sides, or one cardio line's parts. They are changed together.
+    /// Bounded: each walk moves one step inside `exercises`.
+    func exerciseSteps(around index: Int) -> ClosedRange<Int>? {
+        guard exercises.indices.contains(index) else { return nil }
+        var start = index
+        while start > 0, isSameExercise(start - 1, index) { start -= 1 }
+        var end = index
+        while end + 1 < exercises.count, isSameExercise(end + 1, index) { end += 1 }
+        return start...end
+    }
+
+    /// Whether two steps are the same exercise in the same part of the session. A cardio line's parts go
+    /// by the line they were read from.
+    private func isSameExercise(_ first: Int, _ second: Int) -> Bool {
+        let one = exercises[first], other = exercises[second]
+        return one.block == other.block && one.name == other.name && one.segment?.descriptor == other.segment?.descriptor
+    }
+
+    /// Whether the current step is a lift, the only kind of step the card offers Swap and Add on.
+    var canChangeCurrentExercise: Bool {
+        (isWorking || isResting) && currentExercise?.block == BlockToken.lifting
+    }
+
+    /// Whether one more exercise fits.
+    var canAddExercise: Bool { canChangeCurrentExercise && exercises.count < Self.maxSteps }
+
+    /// Sets of the current exercise not done yet, the one in progress included: what a swapped-in exercise
+    /// takes over. Warm-up sets do not count. A strength check counts as the working sets it replaced
+    /// (``Tracking/usual``). Nil when only `fallback` can say (a check from an older run, a line with no sets).
+    var setsLeftForCurrentExercise: Int? {
+        guard let steps = exerciseSteps(around: exerciseIndex) else { return nil }
+        let ahead = exercises[exerciseIndex...steps.upperBound]
+        if let usual = ahead.lazy.compactMap({ $0.tracking?.usual }).first { return min(max(1, usual.sets), Tracking.maxSets) }
+        let working = ahead.filter { $0.tracking?.calibrationRaw == nil }
+        let sets = working.reduce(0) { $0 + max(0, $1.sets) }
+        let done = currentExercise?.tracking?.calibrationRaw == nil ? setsCompletedForCurrent : 0
+        guard sets - done > 0 else { return nil }
+        return min(sets - done, Tracking.maxSets)
+    }
+
+    /// Puts `replacement` in place of the current exercise (`id`). Sets already done stay under the old
+    /// exercise, which keeps only those; the new one gets only the sets that were left, and starts at its
+    /// first. Warm-up sets and strength-check steps still ahead leave with the old exercise; those already
+    /// done stay. Returns whether it changed: never when the run moved on from `id`, or for the same exercise.
+    mutating func swapCurrentExercise(_ id: UUID, for replacement: Exercise, now: Date) -> Bool {
+        guard canChangeCurrentExercise, let current = currentExercise, current.id == id,
+              current.name != replacement.name, let steps = exerciseSteps(around: exerciseIndex) else { return false }
+        var next = replacement
+        next.sets = setsLeftForCurrentExercise ?? min(max(1, replacement.sets), Tracking.maxSets)
+        let done = setsCompletedForCurrent
+        let firstReplaced = done > 0 ? exerciseIndex + 1 : exerciseIndex
+        if done > 0 { keepOnlyDoneSets(done, at: exerciseIndex) }
+        exercises.replaceSubrange(firstReplaced..<(steps.upperBound + 1), with: [next])
+        exerciseIndex = firstReplaced
+        currentSet = 1
+        restStartedAt = nil
+        restEndsAt = nil
+        setStartedAt = now
+        phase = .working
+        return true
+    }
+
+    /// Puts `exercise` right after the current one, its warm-up sets and check included. The run stays on
+    /// the set it is on. Returns whether it was added.
+    mutating func addExerciseAfterCurrent(_ exercise: Exercise) -> Bool {
+        guard canAddExercise, let steps = exerciseSteps(around: exerciseIndex) else { return false }
+        exercises.insert(exercise, at: steps.upperBound + 1)
+        return true
+    }
+
+    /// Whether the step `id` can be removed: it is still ahead and is not part of the current exercise.
+    func canRemoveUpcoming(_ id: UUID) -> Bool { upcomingSteps(of: id) != nil }
+
+    /// Takes the exercise that step `id` belongs to out of this run, its warm-up sets with it. Only an
+    /// exercise still ahead can go, so nothing done is ever lost. Returns whether it was removed.
+    mutating func removeUpcomingExercise(_ id: UUID) -> Bool {
+        guard let steps = upcomingSteps(of: id) else { return false }
+        exercises.removeSubrange(steps)
+        return true
+    }
+
+    /// The steps of the exercise holding `id` when all of them are still ahead; nil otherwise.
+    private func upcomingSteps(of id: UUID) -> ClosedRange<Int>? {
+        guard isWorking || isResting, let index = exercises.firstIndex(where: { $0.id == id }),
+              let steps = exerciseSteps(around: index), steps.lowerBound > exerciseIndex else { return nil }
+        return steps
+    }
+
+    /// Cuts the step at `index` to its first `done` sets, with their edited reps and weights. It is marked
+    /// as an easier session, because sets left out by a swap say nothing about the weight: the load
+    /// engine neither raises nor lowers it on them. A plan's written line goes, since it names the sets planned.
+    private mutating func keepOnlyDoneSets(_ done: Int, at index: Int) {
+        guard exercises.indices.contains(index), done > 0 else { return }
+        exercises[index].sets = done
+        exercises[index].writtenLine = nil
+        guard var tracking = exercises[index].tracking else { return }
+        let rows = Self.editedRows(covering: done, drops: tracking.actualDrops)
+        tracking.actualReps = tracking.actualReps.map { Array($0.prefix(rows)) }
+        tracking.actualWeights = tracking.actualWeights.map { Array($0.prefix(rows)) }
+        tracking.actualDrops = tracking.actualDrops.map { Array($0.prefix(rows)) }
+        if tracking.actualReps == Array(repeating: tracking.targetReps, count: done), tracking.actualWeights == nil {
+            tracking.actualReps = nil
+        }
+        tracking.doneWeights = tracking.doneWeights.map { Array($0.prefix(done)) }
+        tracking.easierSession = true
+        exercises[index].tracking = tracking
+    }
+
+    /// How many rows of the reps editor hold the first `done` sets: a drop set is one more row, kept with
+    /// the set it follows. Bounded by the editor's own cap.
+    private static func editedRows(covering done: Int, drops: [Bool]?) -> Int {
+        guard let drops else { return done }
+        var sets = 0
+        for (row, isDrop) in drops.prefix(Tracking.maxSets).enumerated() where !isDrop {
+            sets += 1
+            if sets > done { return row }
+        }
+        return min(drops.count, Tracking.maxSets)
     }
 }

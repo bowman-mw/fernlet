@@ -2845,12 +2845,14 @@ struct WorkoutSuggestionSheet: View {
             : nil
         // A descriptor step's name is frozen plan text ("Easy cardio - 20 min"), drawn localized.
         let drawnName = exercise.fromCatalog ? exercise.displayName : WorkoutPlanLine.displayed(exercise.name)
+        let gear = ExerciseGear.name(forExercise: exercise.name, weighedWith: exercise.guidance?.equipment)
         if dynamicTypeSize.isAccessibilitySize {
             HStack(alignment: .top, spacing: 8) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(verbatim: drawnName)
                         .font(.fernlet(.body))
                         .foregroundStyle(Color.bark)
+                    ExerciseGearLine(gear: gear)
                     if let side = GuidedSideLabel(raw: exercise.side?.rawValue) {
                         side.text
                             .font(.fernlet(.labelSmall))
@@ -2867,9 +2869,12 @@ struct WorkoutSuggestionSheet: View {
             }
         } else {
             HStack(alignment: suggestLook == nil ? .firstTextBaseline : .center, spacing: 10) {
-                Text(verbatim: drawnName)
-                    .font(sessionNameFont)
-                    .foregroundStyle(suggestLook?.text ?? Color.bark)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(verbatim: drawnName)
+                        .font(sessionNameFont)
+                        .foregroundStyle(suggestLook?.text ?? Color.bark)
+                    ExerciseGearLine(gear: gear)
+                }
                 if let side = GuidedSideLabel(raw: exercise.side?.rawValue) {
                     side.text
                         .font(.fernlet(.labelSmall))
@@ -4802,6 +4807,9 @@ struct ExerciseSearchPicker: View {
     /// Offers the typed text itself as the exercise when no catalog name matches it — the Log sheet's
     /// set-by-set entry, where a lift outside the catalog can still be recorded. Off everywhere else.
     var allowsTypedExercise = false
+    /// The only exercises to show, by normalized name; nil shows the whole catalog. The guided workout
+    /// passes what the location has the gear for.
+    var onlyNames: Set<String>?
     @FocusState private var searchFocused: Bool
     /// One in-flight result-count announcement at a time (T2-14) — the debounce itself. Held as
     /// state so a newer keystroke can cancel the pending one; see ``announceResultCount(_:)``.
@@ -4811,7 +4819,9 @@ struct ExerciseSearchPicker: View {
     static let maxTypedNameLength = 80
 
     private var results: [ExerciseTarget] {
-        Array(WorkoutExerciseCatalog.search(query).prefix(8))
+        let found = WorkoutExerciseCatalog.search(query)
+        guard let onlyNames else { return Array(found.prefix(8)) }
+        return Array(found.filter { onlyNames.contains(WorkoutExerciseCatalog.normalizedName($0.name)) }.prefix(8))
     }
 
     /// The typed text as an exercise of its own, when typed names are allowed and the text names no
@@ -5001,6 +5011,7 @@ struct ExerciseSearchResultRow: View {
                     Text(verbatim: exercise.displayName)
                         .font(look == nil ? .fernlet(.body) : MoveFont.rowTitle)
                         .foregroundStyle(look?.text ?? Color.bark)
+                    ExerciseGearLine(gear: ExerciseGear.name(exercise.equipment))
                     // `displayName`, not `rawValue` — the seventh site of this class in this file.
                     // The harvested key here is "%@ - %@", so the row LOOKS localized while its
                     // first argument is the frozen persisted category token.

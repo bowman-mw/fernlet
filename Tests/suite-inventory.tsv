@@ -170,6 +170,7 @@ GoalSelectionPersistenceTests	Tests/FernletTests/GoalSelectionPersistenceTests.s
 GroceryAggregationTests	Tests/FernletTests/GroceryAggregationTests.swift	-
 GroceryListComposerTests	Tests/FernletTests/GroceryListComposerTests.swift	-
 GuidedEditorLastTimeTests	Tests/FernletTests/GuidedEditorLastTimeTests.swift	-
+GuidedRunChangesTests	Tests/FernletTests/GuidedRunChangesTests.swift	-
 GuidedRunReopenTests	Tests/FernletTests/GuidedRunReopenTests.swift	-
 GuidedWorkoutRunStoreTests	Tests/FernletTests/GuidedWorkoutRunStoreTests.swift	-
 HealthAvailabilityMessageTests	Tests/FernletTests/HealthAvailabilityMessageTests.swift	-

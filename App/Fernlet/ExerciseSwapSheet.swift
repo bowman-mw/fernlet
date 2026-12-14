@@ -17,6 +17,9 @@ struct ExerciseSwapSheet: View {
     /// The frozen name of the exercise being swapped out, drawn in the header.
     let originalName: String
     let options: [ExerciseTarget]
+    /// The only exercises the search shows, by normalized name: what the location has the gear for, during
+    /// a workout. Nil in the plan editor, whose search covers the whole catalog.
+    var searchedNames: Set<String>?
     let onPick: (ExerciseTarget) -> Void
 
     @State private var searchSelection: ExerciseTarget?
@@ -35,7 +38,8 @@ struct ExerciseSwapSheet: View {
                         selectedExercise: $searchSelection,
                         resetToken: $searchResetToken,
                         title: "Or search",
-                        placeholder: "Search exercise or muscle"
+                        placeholder: "Search exercise or muscle",
+                        onlyNames: searchedNames
                     )
                 }
                 .padding(20)

@@ -20,10 +20,13 @@ import FernletUI
 /// 2026-08-21 redesign (MOVE-26): the primary control lives in a FIXED bottom bar above the safe
 /// area — "Done set" while working ("Finish workout" on the last set), "Skip rest" while resting —
 /// with a quiet "Skip to next exercise" secondary beneath it. Everything else (set strip, rest
-/// preview, Up-next list) scrolls and is never a control — save the rest timer's quiet "−15 s" /
+/// preview) scrolls and is never a control — save the rest timer's quiet "−15 s" /
 /// "+15 s" chips (idea 7, the Live Activity's same adjustment). At accessibility sizes the labels
-/// abbreviate ("1 of 5", "1/4") so the numerals stay large, and the Last-time pill and Up-next
-/// list give way (1e·AX3).
+/// abbreviate ("1 of 5", "1/4") so the numerals stay large, and the Last-time pill gives
+/// way (1e·AX3).
+///
+/// Since 2026-12-13 the workout can be changed here (`GuidedRunChanges.swift`): Swap and Add exercise on
+/// the exercise card, and a remove button on each Up-next row.
 struct GuidedWorkoutSheet: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.scenePhase) private var scenePhase
@@ -64,6 +67,8 @@ struct GuidedWorkoutSheet: View {
     @State private var finishedRestEnd: Date?
     /// The Ready screen's optional "Eaten in the last few hours?" (G12): nil until answered.
     @State private var fuelAnswer: Bool?
+    /// The swap or add sheet opened from the exercise card; nil when none is.
+    @State private var changeRequest: GuidedRunChangeRequest?
 
     init(
         store: FernletStore,
@@ -145,6 +150,7 @@ struct GuidedWorkoutSheet: View {
         .exerciseHowToSheet($howTo, sex: store.effectiveUserProfile.sex, preferences: store)
         // `b3-howto` draft 2: the how-to keeps where the run is at its foot, with the runner's primary.
         .environment(\.exerciseHowToRunFooter, howToFooter)
+        .modifier(GuidedRunChangeSheet(store: store, request: $changeRequest))
         .modifier(GuidedRunnerAlerts(
             showEndConfirm: $showEndConfirm,
             showReplaceConfirm: $showReplaceConfirm,
@@ -424,12 +430,9 @@ struct GuidedWorkoutSheet: View {
                     restPreview(run, exercise)
                 }
 
-                // The read-ahead list gives way at accessibility sizes (3a·AX3) — and a view that is
-                // never drawn is never in the accessibility tree, so ``exerciseTitle(_:_:)`` re-hangs
-                // it there as custom content (T2-2).
-                if !dynamicTypeSize.isAccessibilitySize {
-                    GuidedUpNextList(exercises: upcomingExercises(run))
-                }
+                // Drawn at every text size since each row can be taken out (2026-12-13): a control
+                // may not disappear with larger text, as the read-ahead list alone once did (3a·AX3).
+                GuidedUpNextList(store: store, run: run, exercises: upcomingExercises(run))
 
                 encouragement(run)
                     .font(look == nil ? .fernlet(.bubble) : FernletFramedFont.body)
@@ -516,7 +519,7 @@ struct GuidedWorkoutSheet: View {
                     // 1e·AX3: the Last-time pill is the first thing to go at accessibility sizes.
                     // ``exerciseTitle(_:_:)`` puts it back on the rotor there (T2-2).
                     if !dynamicTypeSize.isAccessibilitySize, exercise.holdSeconds == nil,
-                       let lastWeight = lastWeightByName[WorkoutExerciseCatalog.normalizedName(exercise.name)] {
+                       let lastWeight = lastWeightText(exercise) {
                         metricPill(title: "Last time", value: lastWeight)
                     }
                 }
@@ -525,6 +528,7 @@ struct GuidedWorkoutSheet: View {
                     .font(.fernlet(.body))
                     .foregroundStyle(look?.dim ?? Color.slate)
             }
+            GuidedChangeButtons(store: store, run: run, request: $changeRequest)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(look == nil ? 20 : 16)
@@ -537,8 +541,11 @@ struct GuidedWorkoutSheet: View {
     @ViewBuilder
     private func exerciseCardHeader(_ run: GuidedWorkoutRunState, _ exercise: GuidedWorkoutRunState.Exercise) -> some View {
         HStack(alignment: .top, spacing: 8) {
-            exerciseTitle(run, exercise)
-                .frame(maxWidth: .infinity, alignment: .leading)
+            VStack(alignment: .leading, spacing: 2) {
+                exerciseTitle(run, exercise)
+                ExerciseGearLine(gear: exercise.gearName)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
             if ExerciseHowToCatalog.entry(for: exercise.name) != nil {
                 ExerciseHowToButton(exerciseName: exercise.name) {
                     howTo = ExerciseHowToRequest(name: exercise.name)
@@ -553,8 +560,8 @@ struct GuidedWorkoutSheet: View {
         }
     }
 
-    /// The exercise name — and, at accessibility text sizes only, the two things the layout drops
-    /// around it, re-hung on this element as VoiceOver custom content (T2-2).
+    /// The exercise name — and, at accessibility text sizes only, the "Last time" pill the layout
+    /// drops and what comes next, re-hung on this element as VoiceOver custom content (T2-2).
     ///
     /// **The custom-content convention.** A view that is never *drawn* never enters the accessibility
     /// tree, so an `if !dynamicTypeSize.isAccessibilitySize` that removes real content removes it from
@@ -579,16 +586,22 @@ struct GuidedWorkoutSheet: View {
         }
     }
 
+    /// Last time's weight for this exercise ("20 lb each" with a dumbbell in each hand), or nil.
+    private func lastWeightText(_ exercise: GuidedWorkoutRunState.Exercise) -> String? {
+        lastWeightByName[WorkoutExerciseCatalog.normalizedName(exercise.name)]
+            .map { WorkoutActivityLoadText.each($0, perHand: exercise.perHand == true) }
+    }
+
     /// The dropped "Last time" pill as one spoken value (`GuidedWorkout.swift` 1e·AX3 drop site).
     /// The no-history case is stated rather than omitted — a silent rotor entry would read as a bug.
     private func lastWeightValue(_ exercise: GuidedWorkoutRunState.Exercise) -> Text {
-        guard let weight = lastWeightByName[WorkoutExerciseCatalog.normalizedName(exercise.name)] else {
+        guard let weight = lastWeightText(exercise) else {
             return Text("Not logged yet")
         }
         return Text(verbatim: weight)
     }
 
-    /// The dropped `GuidedUpNextList` as one spoken value. `formatted(.list(type: .and))` rather than
+    /// The `GuidedUpNextList` as one spoken value, so large text need not travel down to it. `formatted(.list(type: .and))` rather than
     /// a hand-joined string: the separator and the final conjunction are locale-dependent.
     private func upNextValue(_ run: GuidedWorkoutRunState) -> Text {
         let names = upcomingExercises(run).map(GuidedSegmentWords.upNextName)
@@ -672,6 +685,7 @@ struct GuidedWorkoutSheet: View {
                     Text(verbatim: exercise.displayedName)
                         .font(look == nil ? .fernlet(.body) : MoveFont.rowTitle)
                         .foregroundStyle(look?.text ?? Color.bark)
+                    ExerciseGearLine(gear: exercise.gearName)
                     if exercise.fromCatalog && exercise.sets >= 1 {
                         restingSetLine(run)
                             .font(.fernlet(.labelSmall))
@@ -1186,12 +1200,30 @@ private struct GuidedSetStrip: View {
 
 /// The read-ahead list of the next two exercises under the runner's working card (MOVE-26).
 ///
-/// Rows are name + prescription only — never tappable. Renders nothing when the current exercise
-/// is the last one.
+/// Each row is a name, its gear and its prescription, with a button that takes the exercise out of this
+/// workout (owner, 2026-12-13). A lift's warm-up sets go with it, so a lift gets one button, on its first
+/// row, and the current exercise's own later steps get none. Renders nothing when the current exercise is
+/// the last one. At accessibility sizes the prescription and the button sit under the name.
 private struct GuidedUpNextList: View {
+    var store: FernletStore
+    let run: GuidedWorkoutRunState
     let exercises: [GuidedWorkoutRunState.Exercise]
     /// World build (`b3-runner-hold`): a section label and framed rows with a moss marker.
     @Environment(\.fernletFramedLook) private var look
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    /// The row: side by side, or stacked when the text is large.
+    private var rowLayout: AnyLayout {
+        dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout(spacing: 10))
+    }
+
+    /// Whether this row carries its exercise's remove button: the exercise is still ahead, and this is the
+    /// first of its rows.
+    private func canRemove(_ exercise: GuidedWorkoutRunState.Exercise) -> Bool {
+        guard run.canRemoveUpcoming(exercise.id) else { return false }
+        return exercises.first { $0.name == exercise.name }?.id == exercise.id
+    }
 
     var body: some View {
         if !exercises.isEmpty {
@@ -1206,12 +1238,13 @@ private struct GuidedUpNextList: View {
                         .foregroundStyle(Color.slate)
                 }
                 ForEach(exercises) { exercise in
-                    HStack(spacing: 10) {
+                    rowLayout {
                         if look != nil { MoveSwatch(color: WorldPalette.moss.opacity(0.6), size: 14) }
                         VStack(alignment: .leading, spacing: 2) {
                             Text(verbatim: exercise.displayedName)
                                 .font(look == nil ? .fernlet(.body) : MoveFont.rowTitle)
                                 .foregroundStyle(look?.text ?? Color.bark)
+                            ExerciseGearLine(gear: exercise.gearName)
                             if let side = GuidedSideLabel(raw: exercise.sideRaw) {
                                 side.text
                                     .font(.fernlet(.labelSmall))
@@ -1229,9 +1262,11 @@ private struct GuidedUpNextList: View {
                                     .foregroundStyle(Color.slate)
                             }
                         }
-                        Spacer(minLength: 8)
+                        if !dynamicTypeSize.isAccessibilitySize { Spacer(minLength: 8) }
                         prescription(exercise)
+                        if canRemove(exercise) { GuidedRemoveUpcomingButton(store: store, exercise: exercise) }
                     }
+                    .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(look == nil ? 12 : 14)
                     .modifier(RunnerCardFrame(isFramed: look != nil))
                     .background { if look == nil { RoundedRectangle(cornerRadius: 12).fill(Color.cream.opacity(0.7)) } }
@@ -1371,6 +1406,7 @@ private struct GuidedReadyList: View {
                 ? GuidedWarmUpWords.summary(name: item.step.displayName, count: item.warmUpCount)
                 : Text(verbatim: writtenLines[item.step.id] ?? item.step.displayLine),
                 above: stop.warmUps.map { GuidedWarmUpWords.summary(name: $0.step.displayName, count: $0.warmUpCount) },
+                gear: ExerciseGear.name(forExercise: item.step.name, weighedWith: item.step.guidance?.equipment),
                 kind: stop.kind)
         }
         if !coolDown.isEmpty {
@@ -1382,11 +1418,12 @@ private struct GuidedReadyList: View {
     @Environment(\.fernletFramedLook) private var look
 
     /// One row: `text`, under `above` when the stop also holds its lift's warm-up sets (World build only).
-    @ViewBuilder private func row(_ text: Text, above: Text? = nil, kind: MoveTrailStopKind) -> some View {
+    @ViewBuilder private func row(_ text: Text, above: Text? = nil, gear: String? = nil, kind: MoveTrailStopKind) -> some View {
         if look != nil {
             VStack(alignment: .leading, spacing: 0) {
                 if let above { GuidedTrailRowText(text: above) }
                 GuidedTrailRowText(text: text)
+                ExerciseGearLine(gear: gear)
             }
             .moveTrailStop(kind)
         } else {
@@ -1396,10 +1433,13 @@ private struct GuidedReadyList: View {
                     .frame(width: 7, height: 7)
                     .padding(.top, 7)
                     .accessibilityHidden(true)
-                text
-                    .font(.fernlet(.body))
-                    .foregroundStyle(Color.bark)
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                VStack(alignment: .leading, spacing: 2) {
+                    text
+                        .font(.fernlet(.body))
+                        .foregroundStyle(Color.bark)
+                    ExerciseGearLine(gear: gear)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
             .padding(12)
             .background(Color.cream, in: RoundedRectangle(cornerRadius: 12))

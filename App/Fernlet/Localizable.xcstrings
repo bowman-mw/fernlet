@@ -580,6 +580,29 @@
         }
       }
     },
+    "%@ each" : {
+      "comment" : "The weight of each of two dumbbells, one in each hand, e.g. '20 lb each'. The weight arrives formatted with its unit.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ cada una"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ cada una"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ cada una"
+          }
+        }
+      }
+    },
     "%@ grams" : {
       "localizations" : {
         "es" : {
@@ -806,6 +829,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Se registró %@. El resto del plan de hoy te espera cuando quieras."
+          }
+        }
+      }
+    },
+    "%@ is next." : {
+      "comment" : "VoiceOver, guided workout: said after an exercise was added. The argument is the exercise that now follows the current one.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Después viene %@."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Sigue %@."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Sigue %@."
           }
         }
       }
@@ -1165,6 +1211,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Las plantillas %@ están disponibles en Agregar."
+          }
+        }
+      }
+    },
+    "%@ removed from this workout." : {
+      "comment" : "VoiceOver, guided workout: said after an upcoming exercise was taken out. The argument is the exercise.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ ya no está en este entrenamiento."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ ya no está en este entrenamiento."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ ya no está en este entrenamiento."
           }
         }
       }
@@ -38673,6 +38742,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Los objetivos se crean por completo en tu dispositivo: tus datos de salud nunca salen de tu teléfono."
+          }
+        }
+      }
+    },
+    "Goes right after %@" : {
+      "comment" : "Guided workout, the Add exercise sheet: where the picked exercise will go. The argument is the exercise being done now.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Irá justo después de %@"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Irá justo después de %@"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Irá justo después de %@"
           }
         }
       }
@@ -78148,6 +78240,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Reemplaza a %@."
+          }
+        }
+      }
+    },
+    "Swapped to %@." : {
+      "comment" : "VoiceOver, guided workout: said after the current exercise was swapped. The argument is the new exercise.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cambiado por %@."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cambiado por %@."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cambiado por %@."
           }
         }
       }

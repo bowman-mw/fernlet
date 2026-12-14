@@ -274,7 +274,13 @@ struct GuidedWeightPicker: View {
 
     private var selectedText: Text {
         guard let selected = tracking.selected else { return Text("Not set") }
-        return Text(verbatim: GuidedLoadFormat.weight(selected, unit: GuidedLoadFormat.unit(tracking)))
+        return Text(verbatim: WorkoutActivityLoadText.each(
+            GuidedLoadFormat.weight(selected, unit: GuidedLoadFormat.unit(tracking)), perHand: isPerHand))
+    }
+
+    /// A dumbbell in each hand: the weight reads "20 lb each".
+    private var isPerHand: Bool {
+        store.guidedRunState?.exercises.first { $0.id == exerciseID }?.perHand == true
     }
 
     /// The weight the run holds for this lift right now.

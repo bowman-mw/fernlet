@@ -144,6 +144,9 @@ enum PlannedWorkoutRun {
         if let log = GuidedRunLoadLog.log(for: state) {
             workout.exercises = log.text
             workout.exerciseResults = log.results.isEmpty ? nil : log.results
+        } else if state.plannedExercisesText != nil {
+            // Nothing tracked, but the person swapped, added or removed an exercise: log the changed list.
+            workout.exercises = state.suggestionExercisesText
         }
         if let held = GuidedRunTimedLog.heldMinutes(for: state) {
             workout.duration = held
