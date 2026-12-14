@@ -220,6 +220,40 @@ private final class PlayedLog {
         #expect(notification.adjustableMeal == nil)
     }
 
+    /// One log to two days (a household's dishes, step 3b): one strip that counts them all, names no day and offers no Adjust,
+    /// and knows the day of each. One day's log is the payload it always was.
+    @Test func aLogToTwoDaysIsOneStripThatKnowsEachDay() {
+        let older = meal("Chili"), newer = meal("Bread")
+        let days = [MealLogDay(dayKey: "2026-10-19", meals: [older]), MealLogDay(dayKey: "2026-10-20", meals: [newer])]
+        let both = MealLogNotification(days: days, todayKey: "2026-10-20")
+        #expect(both.meals == [older, newer] && both.days == days && both.singleMeal == nil && both.adjustableMeal == nil && both.otherLoggedDay == nil)
+        let one = MealLogNotification(meals: [newer], dayKey: "2026-10-20", todayKey: "2026-10-20")
+        #expect(one.days == [MealLogDay(dayKey: "2026-10-20", meals: [newer])] && one.adjustableMeal == newer && one.isLoggedToToday)
+    }
+
+    /// Two days reach a host as one report, also through the wrappers; one day is the plain report; a host that only knows
+    /// plain reports hears each day.
+    @Test func twoDaysAreOneReport() {
+        let days = [MealLogDay(dayKey: "2026-10-19", meals: [meal("A")]), MealLogDay(dayKey: "2026-10-20", meals: [meal("B")])]
+        var plain: [String?] = [], whole: [[MealLogDay]] = [], after = 0, before: [String?] = []
+        let host = MealLogReporter(report: { _, day, _ in plain.append(day) }, days: { whole.append($0) })
+        host.then { after += 1 }.first { _, day in before.append(day) }.loggedTo("2026-10-01")(days: days)
+        #expect(whole == [days] && plain.isEmpty && after == 1 && before == ["2026-10-19", "2026-10-20"])
+        host(days: [days[0], MealLogDay(dayKey: "2026-10-20", meals: [])])
+        #expect(plain == ["2026-10-19"] && whole.count == 1, "a day with nothing in it is no day")
+        MealLogReporter { _, day, _ in plain.append(day) }(days: days)
+        #expect(plain == ["2026-10-19", "2026-10-19", "2026-10-20"])
+        host(days: [])
+        #expect(plain.count == 3 && whole.count == 1)
+    }
+
+    /// The host's Undo takes each meal from the day it went to.
+    @Test func theToastsUndoGoesThroughEveryDay() throws {
+        let content = try RepoRoot.source("App/Fernlet/ContentView.swift")
+        let undo = try #require(region(content, from: "private func undoLoggedMeals(", to: "\n    }\n"))
+        #expect(undo.contains("for day in notification.days") && undo.contains("store.deleteMeal(meal, loggedTo: day.dayKey)"))
+    }
+
     // MARK: The store's day-aware Undo
 
     private func stewRecipe(in store: FernletStore) -> RecipeDefinition {
