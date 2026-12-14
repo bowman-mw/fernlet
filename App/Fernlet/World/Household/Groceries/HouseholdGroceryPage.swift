@@ -49,11 +49,13 @@ struct HouseholdGroceryPage: View, Equatable {
     var store: FernletStore
     /// Opens Which dinners? with the page: the planner's button.
     var startsPicking = false
+    /// A day of the week Which dinners? offers: the one the planner showed, or with `nil` this one.
+    var plannerWeek: Date?
     /// What opens with the page in a DEBUG test scene, and whether a ticked line hangs in the air there.
     var opening: HouseholdGrocerySheet?
     var holdsDrops = false
 
-    static func == (lhs: Self, rhs: Self) -> Bool { lhs.store === rhs.store && lhs.startsPicking == rhs.startsPicking }
+    static func == (lhs: Self, rhs: Self) -> Bool { lhs.store === rhs.store && lhs.startsPicking == rhs.startsPicking && lhs.plannerWeek == rhs.plannerWeek }
 
     @State private var sheet: HouseholdGrocerySheet?
     /// The lines that were just ticked, here or by somebody else, on their way into a basket.
@@ -317,7 +319,7 @@ struct HouseholdGroceryPage: View, Equatable {
 
     @ViewBuilder private func sheetView(_ shown: HouseholdGrocerySheet) -> some View {
         switch shown {
-        case .dinners: HouseholdGroceryDinnersSheet(board: board, actions: actions)
+        case .dinners: HouseholdGroceryDinnersSheet(board: board, actions: actions, plannerWeek: plannerWeek)
         case .line(let line): HouseholdGroceryLineSheet(store: store, line: line) { noteMoved(line, to: $0) }
         case .basket(let list): HouseholdGroceryBasketSheet(store: store, list: list, showsCarried: false)
         case .carried(let list): HouseholdGroceryBasketSheet(store: store, list: list, showsCarried: true)

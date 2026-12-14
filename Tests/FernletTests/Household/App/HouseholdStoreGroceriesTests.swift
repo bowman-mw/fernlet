@@ -137,6 +137,67 @@ struct HouseholdStoreGroceriesTests {
         #expect(rows.allSatisfy { !$0.contains("Turkey chili") && !$0.contains(item.hex) })
     }
 
+    /// The owner's decision of 2026-12-13: a recipe inside a shared dinner is what it needs too, never "Pesto, 1 serving". As much
+    /// of it as the dinner uses, for as many as it is cooked for, also one inside the one inside; the dinner keeps its name.
+    @Test func aRecipeInsideASharedDinnerIsWhatItNeeds() async throws {
+        let kitchen = try await kitchen(), app = kitchen.app, actions = app.household.groceryActions
+        let oil = app.addRecipe(name: "Garlic oil", servings: 10, ingredients: [input("Olive oil", 100, "g"), input("Garlic", 20, "g")], startsShared: true)
+        let pesto = app.addRecipe(name: "Pesto", servings: 4, ingredients: [input("Basil", 80, "g"), try line(of: oil, 2, in: app)], startsShared: false)
+        let pasta = app.addRecipe(name: "Friday pasta", servings: 2, ingredients: [input("Spaghetti", 200, "g"), input("Garlic", 5, "g"), try line(of: pesto, 1, in: app)],
+                                  startsShared: true)
+        await kitchen.turn()
+        await add(kitchen, pasta.id, cookFor: 4)
+        // Twice the pasta, so two of the pesto's four servings: half of it, and with it one of the oil's ten.
+        #expect(kitchen.said(kitchen.shelf.everyones) == ["Spaghetti 400 g (Friday pasta)", "Garlic 12 g (Friday pasta)", "Basil 40 g (Friday pasta)", "Olive oil 10 g (Friday pasta)"])
+        #expect(actions.recipes().first { $0.recipe == pasta.id }?.things == 4, "the card counts what goes on")
+        app.planRecipe(pasta.id, date: app.todayKey)
+        #expect(actions.week(nil).dinners.map(\.things) == [4])
+        await kitchen.turn()
+        let rows = await kitchen.mikesRows()
+        #expect(rows.contains("Friday pasta") && !rows.lowercased().contains("pesto") && !rows.contains("Garlic oil") && !rows.contains("serving"))
+    }
+
+    /// Somebody else's dinner brings the recipe inside it along: it is on no other shelf and in nobody's book here.
+    @Test func whatSomebodyElsesDinnerBringsAlongIsWorkedOut() async throws {
+        let kitchen = try await kitchen(), basil = KitchenFixtures.food("Mike's basil"), noodles = KitchenFixtures.food("Mike's noodles")
+        func of(_ id: UUID, _ quantity: Double, _ unit: String) -> RecipeIngredient { RecipeIngredient(foodItemId: id, quantity: quantity, unit: unit) }
+        func recipe(_ name: String, _ servings: Int, _ lines: [RecipeIngredient]) -> RecipeDefinition {
+            RecipeDefinition(name: name, servings: servings, ingredients: lines, source: "manual", createdAt: Date(), updatedAt: Date())
+        }
+        let pesto = recipe("Mike's pesto", 4, [of(basil.id, 80, "g")]), stand = try #require(RecipeFood.make(for: pesto, foodItems: [basil]))
+        let pasta = recipe("Mike's pasta", 2, [of(noodles.id, 200, "g"), of(pesto.id, 1, RecipeUnit.serving.rawValue)])
+        var body = HouseholdRecipeBody()
+        try body.take(HouseholdRecipeContent(recipe: pasta, foods: [basil, noodles, stand], blocks: [pesto]), at: Date())
+        try await kitchen.house.phone("mike").session.put(.recipe, item: HouseholdItemID(uuid: pasta.id), body: try body.encoded(), now: Date())
+        await kitchen.house.refresh(["mike"])
+        await kitchen.turn()
+        #expect(kitchen.app.recipeShown(pesto.id) == nil, "it can only be found in the dinner")
+        #expect(kitchen.app.household.groceryActions.recipes().first { $0.recipe == pasta.id }?.things == 2)
+        await add(kitchen, pasta.id, cookFor: 4)
+        #expect(kitchen.said(kitchen.shelf.everyones) == ["Mike's noodles 400 g (Mike's pasta)", "Mike's basil 40 g (Mike's pasta)"])
+    }
+
+    /// A web recipe inside a dinner stays as its page wrote it. Where the dinner takes more or less than one batch of it, how many
+    /// stands beside every line, "one onion" too: the page's own amount would be wrong.
+    @Test func aWebRecipeInsideADinnerSaysHowManyTimes() async throws {
+        let page = RecipeWebImport(sourceURLString: "https://example.com/dough", ingredientLines: ["2 cups flour", "\u{00BD} cup water", "one onion"])
+        let dough = RecipeDefinition(name: "Dough", servings: 2, ingredients: [], source: "web", createdAt: Date(), updatedAt: Date(), webImport: page)
+        let line = RecipeIngredient(foodItemId: dough.id, quantity: 2, unit: RecipeUnit.serving.rawValue, householdRecipeName: "Dough")
+        let pizza = RecipeDefinition(name: "Pizza", servings: 2, ingredients: [line], source: "manual", createdAt: Date(), updatedAt: Date())
+        let things = HouseholdGroceryThings(foods: { _ in [] }, recipe: { $0 == dough.id ? HouseholdRecipeContent(recipe: dough) : nil })
+        func amounts(_ yield: Int?) -> [HouseholdGroceryAmount] { things.needs(of: HouseholdRecipeContent(recipe: pizza), yield: yield).things.map(\.amount) }
+        #expect(amounts(nil) == [.none, .none, .none])
+        #expect(amounts(4) == Array(repeating: .text("\u{00D7} 2"), count: 3))
+        #expect(amounts(1) == Array(repeating: .text("\u{00D7} \u{00BD}"), count: 3))
+    }
+
+    /// The line that uses `servings` of `recipe`.
+    private func line(of recipe: RecipeDefinition, _ servings: Double, in app: FernletStore) throws -> ManualRecipeIngredientInput {
+        var line = input(recipe.name, servings, RecipeUnit.serving.rawValue)
+        line.selectedFoodItemId = try #require(app.prepareRecipeFood(for: recipe)).id
+        return line
+    }
+
     @Test func withTheBasicsTheRestIsHersWithItsName() async throws {
         let kitchen = try await kitchen(.basics), app = kitchen.app, recipe = chili(in: app), actions = app.household.groceryActions
         actions.addBasic("Olive oil")
@@ -178,8 +239,27 @@ struct HouseholdStoreGroceriesTests {
         #expect(Set(offered.dinners.map(\.id)).count == 2 && offered.missing == 1)
     }
 
-    /// A recipe that is hers and uses one that isn't on this device can't go on whole: it is counted as one whose own recipe is
-    /// missing is.
+    /// The planner's button offers the week it shows: the next one whole, with what is missing of that week only, and one that has
+    /// passed too. This week stays what it is.
+    @Test func anotherWeekOfThePlannerIsOfferedWhole() async throws {
+        let kitchen = try await kitchen(), app = kitchen.app, recipe = chili(in: app), calendar = Calendar.current, actions = app.household.groceryActions
+        let week = try #require(calendar.dateInterval(of: .weekOfYear, for: Date()))
+        func key(_ offset: Int) throws -> String { FernletDate.dayKey(for: try #require(calendar.date(byAdding: .day, value: offset, to: week.start))) }
+        for offset in [-7, -1, 7, 10, 13, 14] { app.planRecipe(recipe.id, date: try key(offset)) }
+        app.diary.planRecipe(UUID(), date: try key(8), householdRecipeName: "Somebody's soup")
+        func shown(_ weeks: Int) -> Date? { calendar.date(byAdding: .weekOfYear, value: weeks, to: Date()) }
+        func offered(_ weeks: Int) -> [String] { actions.week(shown(weeks)).dinners.compactMap(\.day).map { FernletDate.dayKey(for: $0) } }
+        let next = [try key(7), try key(10), try key(13)], last = [try key(-7), try key(-1)], later = [try key(14)]
+        #expect(offered(1) == next && offered(-1) == last && offered(2) == later && offered(0).isEmpty)
+        #expect(actions.week(shown(1)).missing == 1 && actions.week(nil).missing == 0 && actions.week(shown(2)).missing == 0)
+        // Open since before the week turned, the planner still shows the days it was drawn with: those are offered, whole.
+        let turned = try #require(calendar.date(byAdding: .minute, value: 5, to: week.end))
+        #expect(app.householdGroceryWeek(Date(), now: turned).dinners.isEmpty && app.householdGroceryWeek(shown(1), now: turned).dinners.count == 3)
+        #expect(app.householdGroceryWeek(shown(-1), now: turned).dinners.count == 2)
+    }
+
+    /// A recipe that uses one that isn't on this device can't go on whole, whoever's it is: it is counted as one whose own recipe
+    /// is missing is.
     @Test func aDinnerThatCanNotGoOnWholeIsCounted() async throws {
         let kitchen = try await kitchen(), app = kitchen.app
         let line = RecipeIngredient(foodItemId: UUID(), quantity: 1, unit: RecipeUnit.serving.rawValue, householdRecipeName: "Somebody's pesto")
@@ -192,16 +272,42 @@ struct HouseholdStoreGroceriesTests {
         let week = app.householdGroceryWeek()
         #expect(week.dinners.map(\.recipe) == [recipe.id] && week.missing == 1)
         #expect(!actions.isWhole(pasta.id) && actions.isWhole(recipe.id))
-        let needs = HouseholdGroceryThings(foods: { _ in [] }, recipe: { _ in nil }).needs(of: pasta, yield: nil, isShared: true)
-        #expect(needs.isWhole && needs.things.map(\.name) == ["Somebody's pesto"], "one the household has goes on as its page says it")
+        // The sheet was open when that went: nothing of the dinner goes on, nor of the one beside it.
+        let picks = [recipe.id, pasta.id].map { HouseholdGroceryPick(recipe: $0, cookFor: nil) }
+        #expect(actions.add(picks) == .refused)
+        await kitchen.settle()
+        #expect(kitchen.shelf.everyones.isEmpty)
+        app.householdRecipes?.share([pasta.id])
+        await kitchen.settle()
+        #expect(!actions.isWhole(pasta.id) && app.householdGroceryWeek().missing == 1, "one the household has says no recipe's name in its place either")
     }
 
     /// A recipe that uses itself, or nests deeper than it may, ends, and says that it isn't whole.
     @Test func aRecipeThatLiesTooDeepIsNotWhole() {
         let id = UUID(), line = RecipeIngredient(foodItemId: id, quantity: 1, unit: RecipeUnit.serving.rawValue, householdRecipeName: "Itself")
         let recipe = RecipeDefinition(id: id, name: "Itself", servings: 1, ingredients: [line], source: "manual", createdAt: Date(), updatedAt: Date())
-        let needs = HouseholdGroceryThings(foods: { _ in [] }, recipe: { _ in recipe }).needs(of: recipe, yield: nil, isShared: false)
+        let needs = HouseholdGroceryThings(foods: { _ in [] }, recipe: { _ in HouseholdRecipeContent(recipe: recipe) }).needs(of: HouseholdRecipeContent(recipe: recipe), yield: nil)
         #expect(!needs.isWhole && needs.things.isEmpty)
+    }
+
+    /// One that uses itself a hundred times over on every level ends too, and one whose line is not in servings is never guessed at.
+    @Test func whatCanNotBeWorkedOutIsNotGuessedAt() {
+        let id = UUID()
+        func recipe(_ lines: Int, unit: String) -> HouseholdRecipeContent {
+            let line = (0 ..< lines).map { _ in RecipeIngredient(foodItemId: id, quantity: 1, unit: unit, householdRecipeName: "Itself") }
+            return HouseholdRecipeContent(recipe: RecipeDefinition(id: id, name: "Itself", servings: 1, ingredients: line, source: "manual", createdAt: Date(), updatedAt: Date()))
+        }
+        var asked = 0
+        let many = recipe(100, unit: "serving"), things = HouseholdGroceryThings(foods: { _ in [] }, recipe: { _ in
+            asked += 1
+            return many
+        })
+        let needs = things.needs(of: many, yield: nil)
+        #expect(!needs.isWhole && needs.things.isEmpty && asked <= HouseholdGroceryThings.maxRecipes)
+        asked = 0
+        #expect(!things.needs(of: recipe(1, unit: "g"), yield: nil).isWhole && asked == 0)
+        let empty = HouseholdGroceryThings(foods: { _ in [] }, recipe: { _ in recipe(0, unit: "") }).needs(of: recipe(1, unit: "serving"), yield: nil)
+        #expect(!empty.isWhole, "a recipe inside that has no ingredients")
     }
 
     // MARK: - What a refresh brought
@@ -258,6 +364,39 @@ struct HouseholdStoreGroceriesTests {
         #expect(HouseholdGroceryWording.justYouList(app.household.groceries) == nil)
     }
 
+    /// The data export has the person's own list, its basket too, as plain lines, and nothing of Everyone's. Without a household
+    /// and after the duress code there is no such part of it, nor a word about one.
+    @Test func theExportHasTheirOwnListAndNeverEveryones() async throws {
+        func json(_ app: FernletStore) throws -> String { String(decoding: try FernletStore.makeExportJSONEncoder().encode(app.buildDataExport()), as: UTF8.self) }
+        let alone = makeTestStore()
+        #expect(alone.buildDataExport().justYouList == nil && alone.buildDataExport().about.includes.count == 3)
+        let without = try json(alone)
+        #expect(!without.contains("justYouList"))
+
+        let kitchen = try await kitchen(), app = kitchen.app, actions = app.household.groceryActions
+        _ = actions.addTyped(HouseholdGroceryNew(name: "Milk"), .everyones)
+        await kitchen.settle()
+        #expect(app.buildDataExport().justYouList == nil && app.buildDataExport().about.includes.count == 3, "nothing on their own list")
+        _ = actions.addTyped(HouseholdGroceryNew(name: "Onions", amount: .measure(3, unit: "each")), .mine)
+        _ = actions.addTyped(HouseholdGroceryNew(name: "Tea"), .mine)
+        await kitchen.settle()
+        actions.tick(try #require(kitchen.shelf.mine.first { $0.name == "Onions" }))
+        await kitchen.settle()
+        let lines = ["- Tea", "- Onions (3)"], export = app.buildDataExport()
+        #expect(export.justYouList == lines && export.about.includes.count == 4)
+        let written = try json(app)
+        #expect(written.contains("- Onions (3)") && !written.contains("Milk"))
+        // Off here it is still theirs, and still in their drawer.
+        #expect(await app.household.actions.setPart(.groceries, false))
+        await kitchen.settle()
+        #expect(app.buildDataExport().justYouList?.sorted() == lines.sorted())
+
+        app.duressSessionActive = true
+        #expect(app.buildDataExport().justYouList == nil && app.buildDataExport().about.includes.count == 3)
+        let decoy = try json(app)
+        #expect(!decoy.contains("Onions") && !decoy.contains("justYouList"))
+    }
+
     @Test func theActionsReachTheLists() async throws {
         let kitchen = try await kitchen(), app = kitchen.app, actions = app.household.groceryActions
         actions.pageOpened()
@@ -305,7 +444,7 @@ struct HouseholdStoreGroceriesTests {
         let actions = alone.household.groceryActions
         _ = actions.add([HouseholdGroceryPick(recipe: recipe.id, cookFor: nil)])
         actions.addBasic("Milk")
-        #expect(actions.week() == HouseholdGroceryWeek() && actions.recipes().isEmpty && !actions.isBasic(["Milk"]))
+        #expect(actions.week(nil) == HouseholdGroceryWeek() && actions.recipes().isEmpty && !actions.isBasic(["Milk"]))
 
         let kitchen = try await kitchen(), app = kitchen.app, hers = chili(in: app)
         app.planRecipe(hers.id, date: app.todayKey)
@@ -339,7 +478,7 @@ struct HouseholdStoreGroceriesTests {
         _ = actions.addTyped(HouseholdGroceryNew(name: "Eggs"), .mine)
         actions.addBasic("Milk")
         actions.readSyncNote()
-        #expect(actions.save(milk, HouseholdGroceryEdit(milk)) == .done && actions.week() == HouseholdGroceryWeek())
+        #expect(actions.save(milk, HouseholdGroceryEdit(milk)) == .done && actions.week(nil) == HouseholdGroceryWeek())
         await kitchen.settle()
         app.refreshHouseholdGroceryBoard()
         app.refreshHouseholdRecipeBoard()

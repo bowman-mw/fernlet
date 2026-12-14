@@ -330,10 +330,12 @@ struct WeeklyMealPlannerView: View {
         .accessibilityIdentifier("mealPlanner.createList")
     }
 
-    /// The same place in a household (step 3c): the shared list, with Which dinners? over it.
+    /// The same place in a household (step 3c): the shared list, with Which dinners? over it, for the week that shows here.
     private var addToGroceries: some View {
-        NavigationLink {
-            HouseholdGroceryPage(store: store, startsPicking: true).equatable()
+        // Taken as the page is drawn: by the time of the tap the days on it may be last week's.
+        let shown = calendar.date(byAdding: .weekOfYear, value: weekOffset, to: calendar.startOfDay(for: Date()))
+        return NavigationLink {
+            HouseholdGroceryPage(store: store, startsPicking: true, plannerWeek: shown).equatable()
         } label: {
             Text(HouseholdGroceryCopy.addToGroceries).frame(maxWidth: .infinity)
         }

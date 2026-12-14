@@ -70,6 +70,22 @@ final class HouseholdGroceryScenesUITests: XCTestCase {
         keepPicture("plan1", app)
         button.tap()
         wait("groceries.pick", in: app)
+        XCTAssertTrue(app.staticTexts["From the planner, this week."].exists)
+    }
+
+    /// It offers the week that shows, and says which.
+    @MainActor func testThePlannersButtonOffersTheWeekThatShows() {
+        let app = open("g_plan1")
+        let next = app.buttons["Next week"].firstMatch
+        XCTAssertTrue(next.waitForExistence(timeout: 20))
+        next.tap()
+        let button = element("mealPlanner.addToGroceries", in: app)
+        // R2: a week is shorter than eight swipes.
+        for _ in 0 ..< 8 where !button.isHittable { app.swipeUp() }
+        button.tap()
+        wait("groceries.pick", in: app)
+        XCTAssertTrue(app.staticTexts["From the planner, next week."].waitForExistence(timeout: 5))
+        keepPicture("plan1-next", app)
     }
 
     // MARK: - Ticking and the basket

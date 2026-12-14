@@ -131,6 +131,24 @@ import UIKit
         #expect(Words.detail(Fix.dinner("Banana bread", day: nil, things: 2), locale: english) == "2 things")
     }
 
+    /// The line under the title says which week is offered: this one, the next one, or the days of any other.
+    @Test func theSheetSaysWhichWeekItOffers() throws {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.firstWeekday = 1
+        calendar.timeZone = .current
+        let now = try #require(calendar.date(from: DateComponents(year: 2026, month: 12, day: 16, hour: 9)))
+        func said(_ weeks: Int, isEmpty: Bool = false) -> [String] {
+            let shown = calendar.date(byAdding: .weekOfYear, value: weeks, to: now)
+            return Words.planned(shown, isEmpty: isEmpty, now: now, calendar: calendar, locale: Locale(identifier: "en_US")).map { $0.replacingOccurrences(of: "\u{2009}", with: " ") }
+        }
+        #expect(said(0) == ["From the planner, this week."] && said(0, isEmpty: true) == ["Nothing planned this week."])
+        #expect(Words.planned(nil, isEmpty: false, now: now) == said(0))
+        #expect(said(1) == ["From the planner, next week."] && said(1, isEmpty: true) == ["From the planner, next week.", "Nothing planned."])
+        #expect(said(-1) == ["From the planner, Dec 6 \u{2013} 12."] && said(2) == ["From the planner, Dec 27, 2026 \u{2013} Jan 2, 2027."])
+        let store = HouseholdGrocerySceneStore.make(try #require(HouseholdGroceryTestScenes.scene(named: "g_list")))
+        #expect(HouseholdGroceryPage(store: store, plannerWeek: now) != HouseholdGroceryPage(store: store), "the page is drawn again for another week")
+    }
+
     @Test func theButtonCountsDinnersUnlessAnotherMealIsAmongThem() {
         let week = Fix.weekWithOneOn.dinners
         #expect(Self.plain(Words.addButton(Fix.week.dinners)) == "Add 3 dinners")
