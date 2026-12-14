@@ -9,7 +9,8 @@ import Testing
 @Suite struct HouseholdGroceryNamingTests {
     private static let chili = LarderFixtures.chili
 
-    private func isSilent(_ larder: SimLarder, _ secrets: [String] = ["Turkey chili", chili.hex]) async -> Bool {
+    private func isSilent(_ larder: SimLarder, _ secrets: [String]? = nil) async -> Bool {
+        let secrets = secrets ?? ["Turkey chili", Self.chili.hex]
         let text = await larder.jointText("mike") + larder.jointText("rae")
         return !secrets.contains { text.contains($0) }
     }

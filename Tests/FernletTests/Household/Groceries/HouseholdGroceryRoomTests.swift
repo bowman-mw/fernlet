@@ -74,7 +74,7 @@ import Testing
     @Test func aDinnerIsOneWriteOfTheDrawer() async throws {
         let larder = try await SimLarder.make(), device = try #require(larder.drawers["mike"])
         let things = LarderFixtures.dinner(LarderFixtures.soup, "Lentil soup", (0 ..< 20).map { ("Thing \($0)", 1, "each") })
-        try await device.carrier.setUnreachable(true)
+        await device.carrier.setUnreachable(true)
         let before = device.store.writeCount
         await larder.on("mike") { $0.add(things, usesBasics: true) }
         #expect(larder.list("mike", .mine).count == 20)

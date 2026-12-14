@@ -299,7 +299,7 @@ import Testing
         var edit = HouseholdGroceryEdit(shown)
         (edit.name, edit.list) = ("Shallots for me", .mine)
         let changed = edit
-        await larder.on("mike") { $0.change(shown, to: changed) }
+        await larder.on("mike") { #expect($0.change(shown, to: changed) == .done) }
         #expect(larder.list("mike") == ["Milk 3 each", "x Onions 3 each"] && larder.list("mike", .mine).isEmpty)
         #expect(await !larder.jointText("mike").contains("Shallots"))
     }
