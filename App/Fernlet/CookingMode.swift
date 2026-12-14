@@ -381,6 +381,10 @@ struct CookingModeView: View {
     @State private var recipeStepsForTags: [RecipeStep]
     /// How much the finish screen logs: one serving until it is changed (owner, 2026-12-03).
     @State private var amount = ChosenAmount.oneServing
+    /// The ingredients ticked off on the open iPhone Duo. For the cook's eyes only: never saved, and nothing reads it.
+    @State private var tickedIngredients: Set<String> = []
+    /// Which iPhone Duo screen this is; the iPhone layout everywhere else.
+    @Environment(\.duoLayout) private var duo
     /// The amount sheet, when the finish screen's "Other…" asked for it.
     @State private var otherAmount: AmountRequest?
 
@@ -456,6 +460,8 @@ struct CookingModeView: View {
         } footer: {
             footer
         }
+        .leadingHalf(title: Text(verbatim: recipe.name),
+                     subtitle: isScalable ? Text(DuoCopy.servings(cookYield)) : nil) { cookingLeaf }
         .keepsScreenAwake(true)
         .destructiveConfirmation($pendingDestructiveAction)
         .sheet(item: $otherAmount) { request in
@@ -519,10 +525,10 @@ struct CookingModeView: View {
     // MARK: Header
 
     /// The header's title: the recipe's name, or the step position while walking. `Text`: as a
-    /// `String` "Step 3 of 8" was drawn verbatim.
-    private var stageTitle: Text {
+    /// `String` "Step 3 of 8" was drawn verbatim. On the open iPhone Duo the left half carries the name.
+    private var stageTitle: Text? {
         switch stage {
-        case .mise, .finished: return Text(verbatim: recipe.name)
+        case .mise, .finished: return duo.foldX == nil ? Text(verbatim: recipe.name) : nil
         case .cooking: return Text("Step \(stepIndex + 1) of \(steps.count)")
         }
     }
@@ -578,14 +584,17 @@ struct CookingModeView: View {
                     }
                 }
                 if isScalable { cookForCard }
-                FernletCard {
-                    VStack(alignment: .leading, spacing: 6) {
-                        SectionLabel("Ingredients")
-                        ingredientList
+                // On the open iPhone Duo they stand on the left half, with boxes to tick.
+                if duo.foldX == nil {
+                    FernletCard {
+                        VStack(alignment: .leading, spacing: 6) {
+                            SectionLabel("Ingredients")
+                            ingredientList
+                        }
+                        // FernletCard hugs its content when nothing inside stretches, which left this
+                        // card visibly narrower than the "Cook for" card above it.
+                        .frame(maxWidth: .infinity, alignment: .leading)
                     }
-                    // FernletCard hugs its content when nothing inside stretches, which left this
-                    // card visibly narrower than the "Cook for" card above it.
-                    .frame(maxWidth: .infinity, alignment: .leading)
                 }
             }
             .padding(.top, 8)
@@ -641,13 +650,39 @@ struct CookingModeView: View {
     /// One ingredient as the recipe page's compact row (icon, name, amount); a household amount read
     /// from the curated table keeps its "USDA typical size, estimate" note (F4b fix round 1, finding
     /// s2-L-F4b-DT-2).
-    private func ingredientRow(_ ingredient: RecipeIngredient) -> some View {
+    private func ingredientRow(_ ingredient: RecipeIngredient) -> RecipeIngredientRow<EmptyView> {
         let item = resolvedItems[ingredient.foodItemId]
         return RecipeIngredientRow(
             name: RecipeIngredientLine.displayName(item.map { FoodNames.shown($0) }),
             amount: ingredient.amountText, artName: item?.name,
             note: RecipeSizeEstimate.note(for: ingredient, of: item)
         ) { EmptyView() }
+    }
+
+    // MARK: The open iPhone Duo's left half
+
+    /// The ingredients to tick and all the steps, beside whatever the flow is showing (`duo-prop-cooking`).
+    private var cookingLeaf: some View {
+        DuoCookingLeaf(items: leafItems, steps: steps, currentStep: stage == .cooking ? stepIndex : nil,
+                       ticked: $tickedIngredients)
+    }
+
+    /// The same rows as mise en place, each with its words for VoiceOver; a part's first row carries its name.
+    private var leafItems: [DuoCookingLeaf<RecipeIngredientRow<EmptyView>>.Item] {
+        if let lines = recipe.webImport?.ingredientLines, !lines.isEmpty {
+            return lines.enumerated().map { index, line in
+                .init(id: "line-\(index)", spoken: line, row: RecipeIngredientRow(name: line, amount: ""))
+            }
+        }
+        guard miseParts.count > 1 else { return displayIngredients.map { leafItem($0, heading: nil) } }
+        return miseParts.flatMap { part in
+            part.ingredients.enumerated().map { index, ingredient in leafItem(ingredient, heading: index == 0 ? part.name : nil) }
+        }
+    }
+
+    private func leafItem(_ ingredient: RecipeIngredient, heading: String?) -> DuoCookingLeaf<RecipeIngredientRow<EmptyView>>.Item {
+        let row = ingredientRow(ingredient)
+        return .init(id: ingredient.id.uuidString, heading: heading, spoken: "\(row.name), \(row.amount)", row: row)
     }
 
     // MARK: Cooking walker
