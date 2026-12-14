@@ -363,6 +363,10 @@ struct WorkoutExerciseSelectionTests {
         #expect(extension_.requiredGear == [.legExtension])
         #expect(!WorkoutSafetyFilter.hasEquipment(for: extension_, at: WorkoutLocation(name: "Room", ownedEquipment: [.legPress])))
         #expect(traits("Band leg curl", [.hamstrings], .band, .isolation).requiredGear.isEmpty)
+        // The six machines of 2026-12-13 read the same way.
+        #expect(traits("Single-arm shrug", [.traps], .machine, .isolation).requiredGear == [.shrugMachine])
+        #expect(traits("Iso-lateral high row", [.lats], .machine, .pull).requiredGear == [.highRowMachine])
+        #expect(traits("Wide lateral raise", [.sideDelts], .cable, .isolation).requiredGear.isEmpty)
         #expect(traits("Ab wheel rollout", [.abs], .bodyweight, .isolation).requiredGear == [.abWheel])
 
         let plain = traits("Hammer curl", [.biceps], .dumbbell, .isolation)

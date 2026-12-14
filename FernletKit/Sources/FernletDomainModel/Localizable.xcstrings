@@ -32454,6 +32454,342 @@
         }
       }
     },
+    "exercise.dumbbellPreacherCurl.cue1" : {
+      "comment" : "Dumbbell preacher curl: how-to cue 1 of 5, a short imperative step",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Stell den Sitz so ein, dass die Achsel an der Oberkante des Polsters liegt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Set the seat so your armpit meets the top of the pad."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ajusta el asiento para que la axila quede en el borde superior de la almohadilla."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ajusta el asiento para que la axila quede en el borde superior de la almohadilla."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ajusta el asiento para que la axila quede en el borde superior de la almohadilla."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Règle le siège pour que l'aisselle arrive au bord supérieur du pupitre."
+          }
+        }
+      }
+    },
+    "exercise.dumbbellPreacherCurl.cue2" : {
+      "comment" : "Dumbbell preacher curl: how-to cue 2 of 5, a short imperative step",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Halte eine Kurzhantel, Handfläche nach oben, diesen Oberarm auf dem Polster."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Hold one dumbbell, palm up, with that upper arm on the pad."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Sujeta una mancuerna con la palma hacia arriba y ese brazo apoyado en la almohadilla."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Sujeta una mancuerna con la palma hacia arriba y ese brazo apoyado en la almohadilla."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Sujeta una mancuerna con la palma hacia arriba y ese brazo apoyado en la almohadilla."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tiens un haltère, paume vers le haut, ce bras posé sur le pupitre."
+          }
+        }
+      }
+    },
+    "exercise.dumbbellPreacherCurl.cue3" : {
+      "comment" : "Dumbbell preacher curl: how-to cue 3 of 5, a short imperative step",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Beug den Arm gleichmäßig und halte kurz vor dem oberen Punkt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Curl the weight up smoothly and pause near the top."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Sube la pesa con suavidad y haz una pausa cerca de arriba."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Sube la pesa con suavidad y haz una pausa cerca de arriba."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Sube la pesa con suavidad y haz una pausa cerca de arriba."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Monte l'haltère en douceur et marque une pause près du haut."
+          }
+        }
+      }
+    },
+    "exercise.dumbbellPreacherCurl.cue4" : {
+      "comment" : "Dumbbell preacher curl: how-to cue 4 of 5, a short imperative step",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Senk langsam ab und stopp kurz bevor der Ellbogen durchgestreckt ist."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Lower slowly, stopping just short of locking your elbow."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Baja despacio y detente justo antes de bloquear el codo."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Baja despacio y para justo antes de bloquear el codo."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Baja despacio y para justo antes de bloquear el codo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Redescends lentement, en t'arrêtant juste avant de verrouiller le coude."
+          }
+        }
+      }
+    },
+    "exercise.dumbbellPreacherCurl.cue5" : {
+      "comment" : "Dumbbell preacher curl: how-to cue 5 of 5, a short imperative step",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mach deine Wiederholungen fertig, dann Arm wechseln."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Finish your reps, then switch arms."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Termina tus repeticiones y cambia de brazo."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Termina tus repeticiones y cambia de brazo."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Termina tus repeticiones y cambia de brazo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Termine tes répétitions, puis change de bras."
+          }
+        }
+      }
+    },
+    "exercise.dumbbellPreacherCurl.easier" : {
+      "comment" : "Dumbbell preacher curl: an easier version, as a short instruction",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nimm eine leichtere Kurzhantel und stopp unten etwas früher."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Use a lighter dumbbell and stop a little higher at the bottom."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Usa una mancuerna más ligera y no bajes del todo."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Usa una mancuerna más ligera y no bajes del todo."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Usa una mancuerna más ligera y no bajes del todo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Prends un haltère plus léger et arrête-toi un peu plus haut en bas."
+          }
+        }
+      }
+    },
+    "exercise.dumbbellPreacherCurl.mistake" : {
+      "comment" : "Dumbbell preacher curl: the one common mistake to avoid, as a short phrase",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Schnell nach unten fallen und den gestreckten Ellbogen ruckartig belasten."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Dropping fast into the bottom and jolting the straightened elbow."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Dejarse caer rápido abajo y dar un tirón al codo estirado."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Dejarse caer rápido abajo y dar un jalón con el codo estirado."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Dejarse caer rápido abajo y dar un jalón con el codo estirado."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Redescendre vite en bas et donner un à-coup au coude tendu."
+          }
+        }
+      }
+    },
+    "exercise.dumbbellPreacherCurl.name" : {
+      "comment" : "Exercise name shown on screen (dumbbell exercise)",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Scottcurl mit Kurzhantel"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Dumbbell preacher curl"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Curl predicador con mancuerna"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Curl predicador con mancuerna"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Curl predicador con mancuerna"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Curl pupitre haltère"
+          }
+        }
+      }
+    },
     "exercise.dumbbellPullover.cue1" : {
       "comment" : "Dumbbell pullover: how-to cue 1 of 5, a short imperative step",
       "extractionState" : "extracted_with_value",
@@ -49464,6 +49800,1224 @@
         }
       }
     },
+    "exercise.machineBicepsCurl.cue1" : {
+      "comment" : "Machine biceps curl: how-to cue 1 of 4, a short imperative step",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Stell den Sitz so ein, dass die Oberarme flach auf dem Polster liegen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Set the seat so your upper arms rest flat on the pad."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ajusta el asiento para que los brazos descansen planos sobre la almohadilla."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ajusta el asiento para que los brazos descansen planos sobre la almohadilla."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ajusta el asiento para que los brazos descansen planos sobre la almohadilla."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Règle le siège pour que le haut des bras repose à plat sur le pupitre."
+          }
+        }
+      }
+    },
+    "exercise.machineBicepsCurl.cue2" : {
+      "comment" : "Machine biceps curl: how-to cue 2 of 4, a short imperative step",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Richte die Ellbogen an der Drehachse aus und halte die Griffe."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Line your elbows up with the machine's pivot and hold the handles."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Alinea los codos con el eje de la máquina y sujeta los agarres."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Alinea los codos con el eje de la máquina y sujeta los agarres."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Alinea los codos con el eje de la máquina y sujeta los agarres."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Aligne les coudes avec l'axe de la machine et tiens les poignées."
+          }
+        }
+      }
+    },
+    "exercise.machineBicepsCurl.cue3" : {
+      "comment" : "Machine biceps curl: how-to cue 3 of 4, a short imperative step",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Beug die Arme gleichmäßig, ohne sie vom Polster abzuheben."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Curl the handles up smoothly without lifting your arms off the pad."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Sube los agarres con suavidad sin separar los brazos de la almohadilla."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Sube los agarres con suavidad sin separar los brazos de la almohadilla."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Sube los agarres con suavidad sin separar los brazos de la almohadilla."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Monte les poignées en douceur sans décoller les bras du pupitre."
+          }
+        }
+      }
+    },
+    "exercise.machineBicepsCurl.cue4" : {
+      "comment" : "Machine biceps curl: how-to cue 4 of 4, a short imperative step",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Senk langsam ab, bis die Arme fast gestreckt sind."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Lower slowly until your arms are almost straight."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Baja despacio hasta casi estirar los brazos."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Baja despacio hasta casi estirar los brazos."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Baja despacio hasta casi estirar los brazos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Redescends lentement jusqu'à presque tendre les bras."
+          }
+        }
+      }
+    },
+    "exercise.machineBicepsCurl.easier" : {
+      "comment" : "Machine biceps curl: an easier version, as a short instruction",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nimm weniger Gewicht und einen kleineren Bewegungsumfang."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Use a lighter weight and a shorter range of motion."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Usa menos peso y un recorrido más corto."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Usa menos peso y un recorrido más corto."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Usa menos peso y un recorrido más corto."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Prends une charge plus légère et réduis l'amplitude."
+          }
+        }
+      }
+    },
+    "exercise.machineBicepsCurl.mistake" : {
+      "comment" : "Machine biceps curl: the one common mistake to avoid, as a short phrase",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Den Oberkörper zurückschaukeln, um die Griffe in Bewegung zu bringen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Rocking the body back to get the handles moving."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Echar el cuerpo atrás para que los agarres empiecen a moverse."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Echar el cuerpo hacia atrás para que los agarres empiecen a moverse."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Echar el cuerpo hacia atrás para que los agarres empiecen a moverse."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Basculer le buste en arrière pour lancer les poignées."
+          }
+        }
+      }
+    },
+    "exercise.machineBicepsCurl.name" : {
+      "comment" : "Exercise name shown on screen (machine exercise)",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bizepscurl an der Maschine"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Machine biceps curl"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Curl de bíceps en máquina"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Curl de bíceps en máquina"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Curl de bíceps en máquina"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Curl biceps à la machine"
+          }
+        }
+      }
+    },
+    "exercise.machineGluteKickback.cue1" : {
+      "comment" : "Machine glute kickback: how-to cue 1 of 5, a short imperative step",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Leg die Brust aufs Polster und halte die Griffe."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Rest your chest on the pad and hold the handles."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Apoya el pecho en la almohadilla y sujeta los agarres."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Apoya el pecho en la almohadilla y sujeta los agarres."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Apoya el pecho en la almohadilla y sujeta los agarres."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Pose la poitrine sur le coussin et tiens les poignées."
+          }
+        }
+      }
+    },
+    "exercise.machineGluteKickback.cue2" : {
+      "comment" : "Machine glute kickback: how-to cue 2 of 5, a short imperative step",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Stell einen Fuß flach auf die bewegliche Platte, das Standbein locker."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Set one foot flat on the moving plate, standing leg soft."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Apoya un pie entero en la plataforma móvil, con la otra pierna algo flexionada."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Apoya un pie entero en la plataforma móvil, con la otra pierna algo flexionada."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Apoya un pie entero en la plataforma móvil, con la otra pierna algo flexionada."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Pose un pied à plat sur le plateau mobile, jambe d'appui souple."
+          }
+        }
+      }
+    },
+    "exercise.machineGluteKickback.cue3" : {
+      "comment" : "Machine glute kickback: how-to cue 3 of 5, a short imperative step",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Drück die Platte nach hinten, indem du das Gesäß anspannst."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Press the plate back by squeezing your glute."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Empuja la plataforma hacia atrás apretando el glúteo."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Empuja la plataforma hacia atrás apretando el glúteo."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Empuja la plataforma hacia atrás apretando el glúteo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Pousse le plateau vers l'arrière en serrant le fessier."
+          }
+        }
+      }
+    },
+    "exercise.machineGluteKickback.cue4" : {
+      "comment" : "Machine glute kickback: how-to cue 4 of 5, a short imperative step",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Stopp, bevor du ins Hohlkreuz gehst, und komm dann langsam zurück."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Stop before your lower back arches, then return slowly."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Para antes de que la zona lumbar se arquee y vuelve despacio."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Para antes de que la zona lumbar se arquee y vuelve despacio."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Para antes de que la zona lumbar se arquee y vuelve despacio."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Arrête-toi avant que le bas du dos ne se cambre, puis reviens lentement."
+          }
+        }
+      }
+    },
+    "exercise.machineGluteKickback.cue5" : {
+      "comment" : "Machine glute kickback: how-to cue 5 of 5, a short imperative step",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mach deine Wiederholungen fertig, dann Seite wechseln."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Finish your reps, then switch sides."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Termina tus repeticiones y cambia de lado."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Termina tus repeticiones y cambia de lado."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Termina tus repeticiones y cambia de lado."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Termine tes répétitions, puis change de côté."
+          }
+        }
+      }
+    },
+    "exercise.machineGluteKickback.easier" : {
+      "comment" : "Machine glute kickback: an easier version, as a short instruction",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nimm weniger Gewicht oder mach Donkey Kicks auf dem Boden."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Use a lighter weight, or do donkey kicks on the floor."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Usa menos peso o haz patadas de burro en el suelo."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Usa menos peso o haz patadas de burro en el suelo."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Usa menos peso o haz patadas de burro en el suelo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Prends une charge plus légère, ou fais des donkey kicks au sol."
+          }
+        }
+      }
+    },
+    "exercise.machineGluteKickback.mistake" : {
+      "comment" : "Machine glute kickback: the one common mistake to avoid, as a short phrase",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ins Hohlkreuz gehen, um das Bein höher zu drücken."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Arching the lower back to push the leg higher."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Arquear la zona lumbar para empujar la pierna más alto."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Arquear la zona lumbar para empujar la pierna más alto."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Arquear la zona lumbar para empujar la pierna más alto."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cambrer le bas du dos pour pousser la jambe plus haut."
+          }
+        }
+      }
+    },
+    "exercise.machineGluteKickback.name" : {
+      "comment" : "Exercise name shown on screen (machine exercise)",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Gesäß-Kickback an der Maschine"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Machine glute kickback"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Patada de glúteo en máquina"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Patada de glúteo en máquina"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Patada de glúteo en máquina"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Kickback fessier à la machine"
+          }
+        }
+      }
+    },
+    "exercise.machineHighRow.cue1" : {
+      "comment" : "Machine high row: how-to cue 1 of 4, a short imperative step",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Stell den Sitz so ein, dass du die Griffe über dir gerade noch erreichst."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Set the seat so you can just reach the handles above you."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ajusta el asiento para que llegues justo a los agarres de arriba."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ajusta el asiento para que llegues justo a los agarres de arriba."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ajusta el asiento para que llegues justo a los agarres de arriba."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Règle le siège pour atteindre tout juste les poignées au-dessus de toi."
+          }
+        }
+      }
+    },
+    "exercise.machineHighRow.cue2" : {
+      "comment" : "Machine high row: how-to cue 2 of 4, a short imperative step",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Sitz aufrecht, Brust am Polster."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Sit tall with your chest against the pad."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Siéntate con la espalda recta y el pecho contra el apoyo."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Siéntate con la espalda recta y el pecho contra el apoyo."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Siéntate con la espalda recta y el pecho contra el apoyo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Assieds-toi le dos droit, poitrine contre le coussin."
+          }
+        }
+      }
+    },
+    "exercise.machineHighRow.cue3" : {
+      "comment" : "Machine high row: how-to cue 3 of 4, a short imperative step",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Zieh die Ellbogen nach unten und hinten, bis die Griffe auf Brusthöhe sind."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Pull your elbows down and back until the handles reach your chest."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Lleva los codos abajo y atrás hasta que los agarres lleguen al pecho."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Lleva los codos abajo y atrás hasta que los agarres lleguen al pecho."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Lleva los codos abajo y atrás hasta que los agarres lleguen al pecho."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tire les coudes vers le bas et l'arrière, poignées à hauteur de poitrine."
+          }
+        }
+      }
+    },
+    "exercise.machineHighRow.cue4" : {
+      "comment" : "Machine high row: how-to cue 4 of 4, a short imperative step",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Drück die Schulterblätter zusammen und lass die Arme langsam zurück."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Squeeze your shoulder blades, then let your arms return slowly."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Junta los omóplatos y deja que los brazos vuelvan despacio."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Junta los omóplatos y deja que los brazos vuelvan despacio."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Junta los omóplatos y deja que los brazos vuelvan despacio."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Serre les omoplates, puis laisse revenir les bras lentement."
+          }
+        }
+      }
+    },
+    "exercise.machineHighRow.easier" : {
+      "comment" : "Machine high row: an easier version, as a short instruction",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nimm weniger Gewicht oder mach Latziehen mit Band."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Use a lighter weight, or do the band lat pulldown."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Usa menos peso o haz el jalón con banda."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Usa menos peso o haz el jalón con banda."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Usa menos peso o haz el jalón con banda."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Prends une charge plus légère, ou fais le tirage vertical à l'élastique."
+          }
+        }
+      }
+    },
+    "exercise.machineHighRow.mistake" : {
+      "comment" : "Machine high row: the one common mistake to avoid, as a short phrase",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Sich vom Brustpolster nach hinten wegschaukeln, um an den Griffen zu reißen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Rocking back off the chest pad to yank the handles."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Echarse atrás, separándose del apoyo, para tirar de los agarres de golpe."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Echarse atrás, separándose del apoyo, para jalar los agarres de golpe."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Echarse atrás, separándose del apoyo, para jalar los agarres de golpe."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Basculer en arrière, loin du coussin, pour arracher les poignées."
+          }
+        }
+      }
+    },
+    "exercise.machineHighRow.name" : {
+      "comment" : "Exercise name shown on screen (machine exercise)",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hohes Rudern an der Maschine"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Machine high row"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Remo alto en máquina"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Remo alto en máquina"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Remo alto en máquina"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Rowing haut à la machine"
+          }
+        }
+      }
+    },
+    "exercise.machineLateralRaise.cue1" : {
+      "comment" : "Machine lateral raise: how-to cue 1 of 4, a short imperative step",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Stell den Sitz so ein, dass die Schultern auf Höhe der Drehachsen sind."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Set the seat so your shoulders line up with the machine's pivots."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ajusta el asiento para que los hombros queden a la altura de los ejes de la máquina."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ajusta el asiento para que los hombros queden a la altura de los ejes de la máquina."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ajusta el asiento para que los hombros queden a la altura de los ejes de la máquina."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Règle le siège pour aligner les épaules avec les axes de la machine."
+          }
+        }
+      }
+    },
+    "exercise.machineLateralRaise.cue2" : {
+      "comment" : "Machine lateral raise: how-to cue 2 of 4, a short imperative step",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Leg die gebeugten Arme an die Polster und halte die Griffe locker."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Rest your bent arms against the pads and hold the handles lightly."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Apoya los brazos flexionados contra las almohadillas y sujeta los agarres sin apretar."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Apoya los brazos flexionados contra las almohadillas y sujeta los agarres sin apretar."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Apoya los brazos flexionados contra las almohadillas y sujeta los agarres sin apretar."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cale les bras fléchis contre les coussins et tiens les poignées sans serrer."
+          }
+        }
+      }
+    },
+    "exercise.machineLateralRaise.cue3" : {
+      "comment" : "Machine lateral raise: how-to cue 3 of 4, a short imperative step",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Drück die Polster mit den Armen nach außen und oben, nicht mit den Händen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Push the pads out and up with your arms, not your hands."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Empuja las almohadillas hacia fuera y arriba con los brazos, no con las manos."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Empuja las almohadillas hacia afuera y arriba con los brazos, no con las manos."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Empuja las almohadillas hacia afuera y arriba con los brazos, no con las manos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Pousse les coussins vers l'extérieur et le haut avec les bras, pas les mains."
+          }
+        }
+      }
+    },
+    "exercise.machineLateralRaise.cue4" : {
+      "comment" : "Machine lateral raise: how-to cue 4 of 4, a short imperative step",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Stopp etwa auf Schulterhöhe und senk dann langsam ab."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Stop at about shoulder height, then lower slowly."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Para cerca de la altura del hombro y baja despacio."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Para cerca de la altura del hombro y baja despacio."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Para cerca de la altura del hombro y baja despacio."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Arrête-toi vers la hauteur de l'épaule, puis redescends lentement."
+          }
+        }
+      }
+    },
+    "exercise.machineLateralRaise.easier" : {
+      "comment" : "Machine lateral raise: an easier version, as a short instruction",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nimm weniger Gewicht oder mach Seitheben mit Band."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Use a lighter weight, or do the band lateral raise."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Usa menos peso o haz la elevación lateral con banda."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Usa menos peso o haz la elevación lateral con banda."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Usa menos peso o haz la elevación lateral con banda."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Prends une charge plus légère, ou fais l'élévation latérale à l'élastique."
+          }
+        }
+      }
+    },
+    "exercise.machineLateralRaise.mistake" : {
+      "comment" : "Machine lateral raise: the one common mistake to avoid, as a short phrase",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Die Schultern hochziehen, weil das Gewicht zu schwer ist."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Shrugging the shoulders to lift a weight that is too heavy."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Encoger los hombros para subir un peso excesivo."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Encoger los hombros para subir un peso excesivo."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Encoger los hombros para subir un peso excesivo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hausser les épaules pour soulever une charge trop lourde."
+          }
+        }
+      }
+    },
+    "exercise.machineLateralRaise.name" : {
+      "comment" : "Exercise name shown on screen (machine exercise)",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Seitheben an der Maschine"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Machine lateral raise"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Elevación lateral en máquina"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Elevación lateral en máquina"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Elevación lateral en máquina"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Élévation latérale à la machine"
+          }
+        }
+      }
+    },
     "exercise.machineShoulderPress.cue1" : {
       "comment" : "Machine shoulder press: how-to cue 1 of 4, a short imperative step",
       "extractionState" : "extracted_with_value",
@@ -49754,6 +51308,594 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Développé épaules à la machine"
+          }
+        }
+      }
+    },
+    "exercise.machineShrug.cue1" : {
+      "comment" : "Machine shrug: how-to cue 1 of 4, a short imperative step",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Steh aufrecht zwischen den Griffen, Füße hüftbreit."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Stand tall between the handles with your feet hip-width apart."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ponte de pie entre los agarres, espalda recta y pies a la anchura de la cadera."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ponte de pie entre los agarres, espalda recta y pies a la anchura de la cadera."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ponte de pie entre los agarres, espalda recta y pies a la anchura de la cadera."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Debout entre les poignées, dos droit, pieds écartés à la largeur des hanches."
+          }
+        }
+      }
+    },
+    "exercise.machineShrug.cue2" : {
+      "comment" : "Machine shrug: how-to cue 2 of 4, a short imperative step",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Greif die Griffe und lass die Arme gestreckt hängen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Grip the handles and let your arms hang straight."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Sujeta los agarres y deja los brazos estirados hacia abajo."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Sujeta los agarres y deja los brazos estirados hacia abajo."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Sujeta los agarres y deja los brazos estirados hacia abajo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Saisis les poignées et laisse pendre les bras, tendus."
+          }
+        }
+      }
+    },
+    "exercise.machineShrug.cue3" : {
+      "comment" : "Machine shrug: how-to cue 3 of 4, a short imperative step",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Zieh die Schultern gerade nach oben zu den Ohren und halte kurz."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Lift your shoulders straight up toward your ears, then pause."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Sube los hombros en vertical hacia las orejas y haz una pausa."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Sube los hombros en vertical hacia las orejas y haz una pausa."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Sube los hombros en vertical hacia las orejas y haz una pausa."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Monte les épaules droit vers les oreilles, puis marque une pause."
+          }
+        }
+      }
+    },
+    "exercise.machineShrug.cue4" : {
+      "comment" : "Machine shrug: how-to cue 4 of 4, a short imperative step",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Senk sie langsam ganz ab."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Lower slowly all the way down."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Baja despacio del todo."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Baja despacio del todo."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Baja despacio del todo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Redescends lentement, jusqu'en bas."
+          }
+        }
+      }
+    },
+    "exercise.machineShrug.easier" : {
+      "comment" : "Machine shrug: an easier version, as a short instruction",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nimm weniger Gewicht oder mach es mit leichten Kurzhanteln."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Use a lighter weight, or shrug with light dumbbells."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Usa menos peso o hazlo con mancuernas ligeras."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Usa menos peso o hazlo con mancuernas ligeras."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Usa menos peso o hazlo con mancuernas ligeras."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Prends une charge plus légère, ou fais-le avec des haltères légers."
+          }
+        }
+      }
+    },
+    "exercise.machineShrug.mistake" : {
+      "comment" : "Machine shrug: the one common mistake to avoid, as a short phrase",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Die Ellbogen beugen, um die Griffe mit hochzuziehen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Bending the elbows to help pull the handles up."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Doblar los codos para ayudar a subir los agarres."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Doblar los codos para ayudar a subir los agarres."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Doblar los codos para ayudar a subir los agarres."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Plier les coudes pour aider à monter les poignées."
+          }
+        }
+      }
+    },
+    "exercise.machineShrug.name" : {
+      "comment" : "Exercise name shown on screen (machine exercise)",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Schulterheben an der Maschine"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Machine shrug"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Encogimiento de hombros en máquina"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Encogimiento de hombros en máquina"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Encogimiento de hombros en máquina"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Haussement d'épaules à la machine"
+          }
+        }
+      }
+    },
+    "exercise.machineTricepsExtension.cue1" : {
+      "comment" : "Machine triceps extension: how-to cue 1 of 4, a short imperative step",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Stell den Sitz so ein, dass die Oberarme flach auf dem Polster liegen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Set the seat so your upper arms rest flat on the pad."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ajusta el asiento para que los brazos descansen planos sobre la almohadilla."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ajusta el asiento para que los brazos descansen planos sobre la almohadilla."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ajusta el asiento para que los brazos descansen planos sobre la almohadilla."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Règle le siège pour que le haut des bras repose à plat sur le coussin."
+          }
+        }
+      }
+    },
+    "exercise.machineTricepsExtension.cue2" : {
+      "comment" : "Machine triceps extension: how-to cue 2 of 4, a short imperative step",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Halte die Griffe, Ellbogen gebeugt und auf Höhe der Drehachse."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Hold the handles with your elbows bent, in line with the pivot."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Sujeta los agarres con los codos doblados y alineados con el eje."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Sujeta los agarres con los codos doblados y alineados con el eje."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Sujeta los agarres con los codos doblados y alineados con el eje."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tiens les poignées, coudes pliés et alignés avec l'axe."
+          }
+        }
+      }
+    },
+    "exercise.machineTricepsExtension.cue3" : {
+      "comment" : "Machine triceps extension: how-to cue 3 of 4, a short imperative step",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Drück die Griffe weg, bis die Arme gestreckt sind, und halte kurz."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Press the handles away until your arms are straight, then pause."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Empuja los agarres hasta estirar los brazos y haz una pausa."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Empuja los agarres hasta estirar los brazos y haz una pausa."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Empuja los agarres hasta estirar los brazos y haz una pausa."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Pousse les poignées jusqu'à tendre les bras, puis marque une pause."
+          }
+        }
+      }
+    },
+    "exercise.machineTricepsExtension.cue4" : {
+      "comment" : "Machine triceps extension: how-to cue 4 of 4, a short imperative step",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Lass die Griffe langsam zurückkommen, die Oberarme bleiben auf dem Polster."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Let the handles come back slowly, upper arms still on the pad."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Deja que los agarres vuelvan despacio, sin separar los brazos de la almohadilla."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Deja que los agarres vuelvan despacio, sin separar los brazos de la almohadilla."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Deja que los agarres vuelvan despacio, sin separar los brazos de la almohadilla."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Laisse revenir les poignées lentement, sans décoller les bras du coussin."
+          }
+        }
+      }
+    },
+    "exercise.machineTricepsExtension.easier" : {
+      "comment" : "Machine triceps extension: an easier version, as a short instruction",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nimm weniger Gewicht oder mach Trizepsdrücken mit Band."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Use a lighter weight, or do the band triceps pushdown."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Usa menos peso o haz la extensión de tríceps con banda."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Usa menos peso o haz la extensión de tríceps con banda."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Usa menos peso o haz la extensión de tríceps con banda."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Prends une charge plus légère, ou fais l'extension triceps à l'élastique."
+          }
+        }
+      }
+    },
+    "exercise.machineTricepsExtension.mistake" : {
+      "comment" : "Machine triceps extension: the one common mistake to avoid, as a short phrase",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Die Ellbogen vom Polster heben, um mehr Gewicht zu schaffen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Lifting the elbows off the pad to push more weight."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Levantar los codos de la almohadilla para mover más peso."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Levantar los codos de la almohadilla para mover más peso."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Levantar los codos de la almohadilla para mover más peso."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Décoller les coudes du coussin pour pousser plus lourd."
+          }
+        }
+      }
+    },
+    "exercise.machineTricepsExtension.name" : {
+      "comment" : "Exercise name shown on screen (machine exercise)",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Trizepsstrecken an der Maschine"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Machine triceps extension"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Extensión de tríceps en máquina"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Extensión de tríceps en máquina"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Extensión de tríceps en máquina"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Extension triceps à la machine"
           }
         }
       }
@@ -76374,6 +78516,48 @@
         }
       }
     },
+    "gymEquipment.bicepsCurlMachine" : {
+      "comment" : "Gym equipment: a seated machine for curling the arms up, with a pad under the upper arms",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bizepsmaschine"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Biceps curl machine"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Máquina de curl de bíceps"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Máquina de curl de bíceps"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Máquina de curl de bíceps"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Machine à curl biceps"
+          }
+        }
+      }
+    },
     "gymEquipment.cableMachine" : {
       "comment" : "Gym equipment: a cable machine",
       "extractionState" : "extracted_with_value",
@@ -76584,6 +78768,48 @@
         }
       }
     },
+    "gymEquipment.gluteKickbackMachine" : {
+      "comment" : "Gym equipment: a standing machine with a plate one foot pushes back, to work the glutes",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Gesäß-Kickback-Maschine"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Glute kickback machine"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Máquina de patada de glúteo"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Máquina de patada de glúteo"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Máquina de patada de glúteo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Machine à kickback fessier"
+          }
+        }
+      }
+    },
     "gymEquipment.hackSquat" : {
       "comment" : "Gym equipment: a hack squat machine",
       "extractionState" : "extracted_with_value",
@@ -76610,6 +78836,48 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Máquina de sentadilla hack"
+          }
+        }
+      }
+    },
+    "gymEquipment.highRowMachine" : {
+      "comment" : "Gym equipment: a seated machine with overhead handles pulled down and back to the chest",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Maschine für hohes Rudern"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "High row machine"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Máquina de remo alto"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Máquina de remo alto"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Máquina de remo alto"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Machine à rowing haut"
           }
         }
       }
@@ -76700,6 +78968,48 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Máquina de jalón"
+          }
+        }
+      }
+    },
+    "gymEquipment.lateralRaiseMachine" : {
+      "comment" : "Gym equipment: a seated machine with pads the arms push out to the sides, to work the side shoulders",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Seithebemaschine"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Lateral raise machine"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Máquina de elevación lateral"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Máquina de elevación lateral"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Máquina de elevación lateral"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Machine à élévations latérales"
           }
         }
       }
@@ -77136,6 +79446,48 @@
         }
       }
     },
+    "gymEquipment.shrugMachine" : {
+      "comment" : "Gym equipment: a standing machine with a handle at each side, for shrugging the shoulders up",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Shrug-Maschine"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Shrug machine"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Máquina de encogimiento de hombros"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Máquina de encogimiento de hombros"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Máquina de encogimiento de hombros"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Machine à haussements d'épaules"
+          }
+        }
+      }
+    },
     "gymEquipment.sled" : {
       "comment" : "Gym equipment: a weighted sled pushed or pulled along the floor",
       "extractionState" : "extracted_with_value",
@@ -77366,6 +79718,48 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Caminadora"
+          }
+        }
+      }
+    },
+    "gymEquipment.tricepsExtensionMachine" : {
+      "comment" : "Gym equipment: a seated machine for straightening the arms against a weight, with a pad under the upper arms",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Trizepsmaschine"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Triceps extension machine"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Máquina de extensión de tríceps"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Máquina de extensión de tríceps"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Máquina de extensión de tríceps"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Machine à extension triceps"
           }
         }
       }

@@ -106,6 +106,7 @@
       "frontDelts"
     ],
     "equipment": "dumbbell",
+    "perHand": true,
     "movementPattern": "push",
     "inputKind": "strength",
     "plane": "horizontal",
@@ -216,6 +217,7 @@
       "traps"
     ],
     "equipment": "dumbbell",
+    "perHand": true,
     "movementPattern": "isolation",
     "inputKind": "strength",
     "difficulty": 1,
@@ -239,6 +241,7 @@
     ],
     "secondaryMuscles": [],
     "equipment": "dumbbell",
+    "perHand": true,
     "movementPattern": "isolation",
     "inputKind": "strength",
     "difficulty": 1,
@@ -558,6 +561,7 @@
       "forearms"
     ],
     "equipment": "dumbbell",
+    "perHand": true,
     "movementPattern": "isolation",
     "inputKind": "strength",
     "difficulty": 1,
@@ -578,6 +582,7 @@
     ],
     "secondaryMuscles": [],
     "equipment": "dumbbell",
+    "perHand": true,
     "movementPattern": "isolation",
     "inputKind": "strength",
     "difficulty": 1,
@@ -623,6 +628,7 @@
       "upperBack"
     ],
     "equipment": "dumbbell",
+    "perHand": true,
     "movementPattern": "isolation",
     "inputKind": "strength",
     "difficulty": 1,
@@ -652,6 +658,7 @@
       "forearms"
     ],
     "equipment": "dumbbell",
+    "perHand": true,
     "movementPattern": "isolation",
     "inputKind": "strength",
     "difficulty": 1,
@@ -866,6 +873,7 @@
       "adductors"
     ],
     "equipment": "dumbbell",
+    "perHand": true,
     "movementPattern": "lunge",
     "inputKind": "strength",
     "difficulty": 2,
@@ -899,6 +907,7 @@
       "adductors"
     ],
     "equipment": "dumbbell",
+    "perHand": true,
     "movementPattern": "lunge",
     "inputKind": "strength",
     "difficulty": 1,
@@ -2313,6 +2322,7 @@
       "triceps"
     ],
     "equipment": "dumbbell",
+    "perHand": true,
     "movementPattern": "push",
     "inputKind": "strength",
     "plane": "vertical",
@@ -2344,6 +2354,7 @@
       "triceps"
     ],
     "equipment": "dumbbell",
+    "perHand": true,
     "movementPattern": "push",
     "inputKind": "strength",
     "plane": "vertical",
@@ -2375,6 +2386,7 @@
       "triceps"
     ],
     "equipment": "dumbbell",
+    "perHand": true,
     "movementPattern": "push",
     "inputKind": "strength",
     "plane": "horizontal",
@@ -2403,6 +2415,7 @@
       "lowerBack"
     ],
     "equipment": "dumbbell",
+    "perHand": true,
     "movementPattern": "hinge",
     "inputKind": "strength",
     "difficulty": 1,
@@ -2667,6 +2680,7 @@
       "obliques"
     ],
     "equipment": "dumbbell",
+    "perHand": true,
     "movementPattern": "carry",
     "inputKind": "strength",
     "difficulty": 1,
@@ -2767,6 +2781,7 @@
       "frontDelts"
     ],
     "equipment": "dumbbell",
+    "perHand": true,
     "movementPattern": "push",
     "inputKind": "strength",
     "plane": "horizontal",
@@ -2861,6 +2876,7 @@
       "frontDelts"
     ],
     "equipment": "dumbbell",
+    "perHand": true,
     "movementPattern": "isolation",
     "inputKind": "strength",
     "difficulty": 1,
@@ -3799,6 +3815,7 @@
       "biceps"
     ],
     "equipment": "dumbbell",
+    "perHand": true,
     "movementPattern": "pull",
     "inputKind": "strength",
     "plane": "horizontal",
@@ -4081,6 +4098,7 @@
       "upperBack"
     ],
     "equipment": "dumbbell",
+    "perHand": true,
     "movementPattern": "squat",
     "inputKind": "strength",
     "difficulty": 2,
@@ -4236,6 +4254,7 @@
       "adductors"
     ],
     "equipment": "dumbbell",
+    "perHand": true,
     "movementPattern": "lunge",
     "inputKind": "strength",
     "difficulty": 2,
@@ -6008,6 +6027,206 @@
       "hip": "front hip hinges and turns under load",
       "knee": "front knee holds a soft bend",
       "ankleFoot": "back foot pivots on its ball"
+    }
+  },
+  {
+    "name": "Machine biceps curl",
+    "primaryMuscles": [
+      "biceps"
+    ],
+    "secondaryMuscles": [
+      "forearms"
+    ],
+    "equipment": "machine",
+    "movementPattern": "isolation",
+    "inputKind": "strength",
+    "difficulty": 1,
+    "requiredGear": [
+      "bicepsCurlMachine"
+    ],
+    "variation": true,
+    "areaLoads": {
+      "elbow": "light",
+      "wristHand": "light"
+    },
+    "areaLoadNotes": {
+      "elbow": "elbows curl on the pad",
+      "wristHand": "machine handles gripped"
+    }
+  },
+  {
+    "name": "Dumbbell preacher curl",
+    "primaryMuscles": [
+      "biceps"
+    ],
+    "secondaryMuscles": [
+      "forearms"
+    ],
+    "equipment": "dumbbell",
+    "movementPattern": "isolation",
+    "inputKind": "strength",
+    "difficulty": 1,
+    "requiredGear": [
+      "preacherCurl"
+    ],
+    "unilateral": true,
+    "variation": true,
+    "areaLoads": {
+      "elbow": "light",
+      "wristHand": "light"
+    },
+    "areaLoadNotes": {
+      "elbow": "elbow curls a dumbbell on the pad",
+      "wristHand": "dumbbell held in the hand"
+    }
+  },
+  {
+    "name": "Machine lateral raise",
+    "primaryMuscles": [
+      "sideDelts"
+    ],
+    "secondaryMuscles": [
+      "traps"
+    ],
+    "equipment": "machine",
+    "movementPattern": "isolation",
+    "inputKind": "strength",
+    "difficulty": 1,
+    "requiredGear": [
+      "lateralRaiseMachine"
+    ],
+    "variation": true,
+    "areaLoads": {
+      "neck": "light",
+      "shoulder": "light",
+      "elbow": "light",
+      "wristHand": "light"
+    },
+    "areaLoadNotes": {
+      "neck": "upper traps help lift",
+      "shoulder": "direct shoulder work on a guided machine",
+      "elbow": "pads press on the bent arms",
+      "wristHand": "machine handles held lightly"
+    }
+  },
+  {
+    "name": "Machine shrug",
+    "primaryMuscles": [
+      "traps"
+    ],
+    "secondaryMuscles": [
+      "forearms"
+    ],
+    "equipment": "machine",
+    "movementPattern": "isolation",
+    "inputKind": "strength",
+    "difficulty": 1,
+    "requiredGear": [
+      "shrugMachine"
+    ],
+    "variation": true,
+    "areaLoads": {
+      "neck": "light",
+      "shoulder": "light",
+      "elbow": "light",
+      "wristHand": "hard",
+      "upperBack": "light",
+      "lowerBack": "light",
+      "ankleFoot": "light"
+    },
+    "areaLoadNotes": {
+      "neck": "heavy load hangs from the upper traps",
+      "shoulder": "heavy load hangs from the shoulders",
+      "elbow": "arms hang under a heavy load",
+      "wristHand": "hard grip on heavy handles",
+      "upperBack": "upper back holds the load",
+      "lowerBack": "standing under a heavy held load",
+      "ankleFoot": "standing under a heavy load"
+    }
+  },
+  {
+    "name": "Machine high row",
+    "primaryMuscles": [
+      "lats",
+      "upperBack"
+    ],
+    "secondaryMuscles": [
+      "biceps",
+      "rearDelts"
+    ],
+    "equipment": "machine",
+    "movementPattern": "pull",
+    "inputKind": "strength",
+    "plane": "horizontal",
+    "difficulty": 1,
+    "requiredGear": [
+      "highRowMachine"
+    ],
+    "variation": true,
+    "areaLoads": {
+      "shoulder": "light",
+      "elbow": "light",
+      "wristHand": "light",
+      "upperBack": "light"
+    },
+    "areaLoadNotes": {
+      "shoulder": "arms reach overhead, then pull the load in",
+      "elbow": "elbows bend under the load",
+      "wristHand": "machine handles gripped",
+      "upperBack": "upper back pulls the load in"
+    }
+  },
+  {
+    "name": "Machine glute kickback",
+    "primaryMuscles": [
+      "glutes"
+    ],
+    "secondaryMuscles": [
+      "hamstrings"
+    ],
+    "equipment": "machine",
+    "movementPattern": "isolation",
+    "inputKind": "strength",
+    "difficulty": 1,
+    "requiredGear": [
+      "gluteKickbackMachine"
+    ],
+    "unilateral": true,
+    "variation": true,
+    "areaLoads": {
+      "lowerBack": "light",
+      "hip": "light",
+      "knee": "light",
+      "ankleFoot": "light"
+    },
+    "areaLoadNotes": {
+      "lowerBack": "lower back tends to arch as the leg presses back",
+      "hip": "hips work through the move",
+      "knee": "knee straightens as the foot presses back",
+      "ankleFoot": "foot presses the plate"
+    }
+  },
+  {
+    "name": "Machine triceps extension",
+    "primaryMuscles": [
+      "triceps"
+    ],
+    "secondaryMuscles": [],
+    "equipment": "machine",
+    "movementPattern": "isolation",
+    "inputKind": "strength",
+    "difficulty": 1,
+    "requiredGear": [
+      "tricepsExtensionMachine"
+    ],
+    "variation": true,
+    "areaLoads": {
+      "elbow": "light",
+      "wristHand": "light"
+    },
+    "areaLoadNotes": {
+      "elbow": "elbows straighten against the machine",
+      "wristHand": "machine handles gripped"
     }
   }
 ]

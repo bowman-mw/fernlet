@@ -266,8 +266,8 @@ public nonisolated enum EquipmentCategory: String, CaseIterable, Identifiable, S
 /// ``dipBars``, ``lowBar`` and ``abWheel``. FROZEN tokens: a location persists them and the
 /// catalog names them. The 22 pieces before that fix are ``originalPieces``; the machines added
 /// by it are ``itemizedMachines``. The trap bar and the sled came with the exercises that need them
-/// (2026-11-13), and the rotary torso machine with its own (2026-11-29), all ``catalogAdditionPieces``:
-/// only a space that ticks one gets those exercises.
+/// (2026-11-13), the rotary torso machine with its own (2026-11-29), and six more machines with theirs
+/// (2026-12-13), all ``catalogAdditionPieces``: only a space that ticks one gets those exercises.
 public nonisolated enum GymEquipment: String, Codable, CaseIterable, Identifiable, Sendable {
     case treadmill, exerciseBike, rowingMachine, elliptical, stairClimber
     case dumbbells, barbell, kettlebells, weightPlates, weightBench
@@ -283,6 +283,9 @@ public nonisolated enum GymEquipment: String, Codable, CaseIterable, Identifiabl
     case trapBar, sled
     // Added 2026-11-29 with the Rotary torso machine exercise. Appended, like the rest.
     case rotaryTorso
+    // Added 2026-12-13 with the six machine exercises that need them. Appended, like the rest.
+    case bicepsCurlMachine, lateralRaiseMachine, shrugMachine
+    case highRowMachine, gluteKickbackMachine, tricepsExtensionMachine
 
     /// The machines that gained a row of their own on 2026-11-10 (e5). Before that one leg press
     /// or chest press stood for all of them (``WorkoutLocation/legacyGearGrant(for:)``).
@@ -296,9 +299,14 @@ public nonisolated enum GymEquipment: String, Codable, CaseIterable, Identifiabl
     public static let itemizedSmallPieces: Set<GymEquipment> = [.dipBars, .lowBar, .abWheel]
 
     /// The pieces that came with the exercises that need them: the trap bar (Trap-bar deadlift) and
-    /// the sled (Sled push, Sled pull) on 2026-11-13, and the rotary torso machine (its exercise) on
-    /// 2026-11-29. Only the Full gym preset ticks them.
-    public static let catalogAdditionPieces: Set<GymEquipment> = [.trapBar, .sled, .rotaryTorso]
+    /// the sled (Sled push, Sled pull) on 2026-11-13, the rotary torso machine (its exercise) on
+    /// 2026-11-29, and the biceps curl, lateral raise, shrug, high row, glute kickback and triceps
+    /// extension machines (one exercise each) on 2026-12-13. Only the Full gym preset ticks them.
+    public static let catalogAdditionPieces: Set<GymEquipment> = [
+        .trapBar, .sled, .rotaryTorso,
+        .bicepsCurlMachine, .lateralRaiseMachine, .shrugMachine,
+        .highRowMachine, .gluteKickbackMachine, .tricepsExtensionMachine,
+    ]
 
     /// The 22 pieces a location could tick before 2026-11-10.
     public static let originalPieces: Set<GymEquipment> =
@@ -314,6 +322,8 @@ public nonisolated enum GymEquipment: String, Codable, CaseIterable, Identifiabl
         case .legExtension, .legCurl, .hackSquat, .standingCalfRaise, .seatedCalfRaise: .machines
         case .shoulderPressMachine, .seatedRowMachine, .pecDeck, .preacherCurl: .machines
         case .assistedPullUpDip, .hipAbductionAdduction, .rotaryTorso: .machines
+        case .bicepsCurlMachine, .lateralRaiseMachine, .shrugMachine: .machines
+        case .highRowMachine, .gluteKickbackMachine, .tricepsExtensionMachine: .machines
         case .pullUpBar, .squatRack, .resistanceBands, .medicineBall, .battleRopes: .functional
         case .dipBars, .lowBar, .abWheel, .sled: .functional
         case .yogaMat, .foamRoller: .recovery
@@ -351,7 +361,7 @@ public nonisolated enum GymEquipment: String, Codable, CaseIterable, Identifiabl
         }
     }
 
-    /// ``displayName`` for the pieces added on 2026-11-10 (e5), 2026-11-13 and 2026-11-29; an older piece falls back to its
+    /// ``displayName`` for the pieces added on 2026-11-10 (e5), 2026-11-13, 2026-11-29 and 2026-12-13; an older piece falls back to its
     /// token, which ``displayName`` never asks for.
     private var itemizedDisplayName: String {
         switch self {
@@ -372,6 +382,20 @@ public nonisolated enum GymEquipment: String, Codable, CaseIterable, Identifiabl
         case .trapBar: String(localized: "gymEquipment.trapBar", defaultValue: "Trap bar", bundle: .module, comment: "Gym equipment: a hexagonal trap bar (hex bar) you stand inside to deadlift")
         case .sled: String(localized: "gymEquipment.sled", defaultValue: "Sled", bundle: .module, comment: "Gym equipment: a weighted sled pushed or pulled along the floor")
         case .rotaryTorso: String(localized: "gymEquipment.rotaryTorso", defaultValue: "Rotary torso", bundle: .module, comment: "Gym equipment: a machine you kneel on, its pad swivelling as you turn your hips side to side, to work the obliques")
+        default: machineDisplayName
+        }
+    }
+
+    /// ``displayName`` for the six machines added on 2026-12-13, kept apart so neither switch grows too
+    /// long to read; any other piece falls back to its token, which ``displayName`` never asks for.
+    private var machineDisplayName: String {
+        switch self {
+        case .bicepsCurlMachine: String(localized: "gymEquipment.bicepsCurlMachine", defaultValue: "Biceps curl machine", bundle: .module, comment: "Gym equipment: a seated machine for curling the arms up, with a pad under the upper arms")
+        case .lateralRaiseMachine: String(localized: "gymEquipment.lateralRaiseMachine", defaultValue: "Lateral raise machine", bundle: .module, comment: "Gym equipment: a seated machine with pads the arms push out to the sides, to work the side shoulders")
+        case .shrugMachine: String(localized: "gymEquipment.shrugMachine", defaultValue: "Shrug machine", bundle: .module, comment: "Gym equipment: a standing machine with a handle at each side, for shrugging the shoulders up")
+        case .highRowMachine: String(localized: "gymEquipment.highRowMachine", defaultValue: "High row machine", bundle: .module, comment: "Gym equipment: a seated machine with overhead handles pulled down and back to the chest")
+        case .gluteKickbackMachine: String(localized: "gymEquipment.gluteKickbackMachine", defaultValue: "Glute kickback machine", bundle: .module, comment: "Gym equipment: a standing machine with a plate one foot pushes back, to work the glutes")
+        case .tricepsExtensionMachine: String(localized: "gymEquipment.tricepsExtensionMachine", defaultValue: "Triceps extension machine", bundle: .module, comment: "Gym equipment: a seated machine for straightening the arms against a weight, with a pad under the upper arms")
         default: rawValue
         }
     }
@@ -404,6 +428,8 @@ public nonisolated enum GymEquipment: String, Codable, CaseIterable, Identifiabl
         case .legExtension, .legCurl, .hackSquat, .standingCalfRaise, .seatedCalfRaise: "figure.strengthtraining.traditional"
         case .shoulderPressMachine, .seatedRowMachine, .pecDeck, .preacherCurl: "figure.strengthtraining.traditional"
         case .assistedPullUpDip, .hipAbductionAdduction, .rotaryTorso: "figure.strengthtraining.traditional"
+        case .bicepsCurlMachine, .lateralRaiseMachine, .shrugMachine: "figure.strengthtraining.traditional"
+        case .highRowMachine, .gluteKickbackMachine, .tricepsExtensionMachine: "figure.strengthtraining.traditional"
         case .dipBars: "pause"
         case .lowBar: "minus"
         case .abWheel: "circle.circle"
@@ -431,6 +457,8 @@ public nonisolated enum GymEquipment: String, Codable, CaseIterable, Identifiabl
         case .legExtension, .legCurl, .hackSquat, .standingCalfRaise, .seatedCalfRaise: .machine
         case .shoulderPressMachine, .seatedRowMachine, .pecDeck, .preacherCurl: .machine
         case .assistedPullUpDip, .hipAbductionAdduction, .rotaryTorso: .machine
+        case .bicepsCurlMachine, .lateralRaiseMachine, .shrugMachine: .machine
+        case .highRowMachine, .gluteKickbackMachine, .tricepsExtensionMachine: .machine
         case .resistanceBands: .band
         case .pullUpBar, .medicineBall, .yogaMat, .foamRoller: .bodyweight
         case .weightPlates, .squatRack, .dipBars, .lowBar, .abWheel: .bodyweight

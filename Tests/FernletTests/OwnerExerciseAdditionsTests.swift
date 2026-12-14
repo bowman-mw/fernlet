@@ -305,3 +305,98 @@ struct CatalogAdditions20261129Tests {
         #expect(!WorkoutExerciseCatalog.search("squish").map(\.name).contains("Dead bug"))
     }
 }
+
+/// The owner's additions of 2026-12-13: six machine exercises, each on a machine that is gear of its own, and
+/// the one-arm Dumbbell preacher curl on the preacher pad; all seven variations, logged set by set, and the
+/// names people call them by for search.
+@MainActor
+struct CatalogAdditions20261213Tests {
+
+    /// Each machine exercise with its machine, and the machine's English name on screen.
+    static let machines: [(name: String, gear: GymEquipment, label: String)] = [
+        ("Machine biceps curl", .bicepsCurlMachine, "Biceps curl machine"),
+        ("Machine lateral raise", .lateralRaiseMachine, "Lateral raise machine"),
+        ("Machine shrug", .shrugMachine, "Shrug machine"),
+        ("Machine high row", .highRowMachine, "High row machine"),
+        ("Machine glute kickback", .gluteKickbackMachine, "Glute kickback machine"),
+        ("Machine triceps extension", .tricepsExtensionMachine, "Triceps extension machine"),
+    ]
+    static let added = machines.map(\.name) + ["Dumbbell preacher curl"]
+
+    @Test func everyAdditionIsAVariationLiftWithItsHowToAndAnimation() throws {
+        for name in Self.added {
+            let row = try #require(WorkoutExerciseCatalog.baseExercises.first { $0.name == name }, "\(name) is not bundled")
+            #expect(row.variation, "\(name) would compete with the staples")
+            #expect(row.modality == .strength && row.inputKind == .strength, "\(name) is not logged set by set")
+            #expect(!row.perHand, "\(name) is not done with a dumbbell in each hand")
+            #expect(row.unilateral == ["Dumbbell preacher curl", "Machine glute kickback"].contains(name), "\(name)")
+            #expect(ExerciseHowToCatalog.entry(for: name) != nil, "\(name) has no how-to page")
+            #expect(ExerciseAnimationCatalog.entry(forExerciseName: name) != nil, "\(name) has no animation")
+        }
+        let preacher = try #require(WorkoutExerciseCatalog.baseExercises.first { $0.name == "Dumbbell preacher curl" })
+        #expect(preacher.equipment == .dumbbell && preacher.requiredGear == [.preacherCurl])
+    }
+
+    /// Each machine is gear only a full gym ticks, and only it unlocks its exercise.
+    @Test func eachMachineIsGearOfItsOwn() throws {
+        for (name, gear, label) in Self.machines {
+            let row = try #require(WorkoutExerciseCatalog.baseExercises.first { $0.name == name })
+            #expect(row.equipment == .machine && row.requiredGear == [gear], "\(name)")
+            #expect(gear.category == .machines && gear.capability == .machine && gear.displayName == label)
+            #expect(GymEquipment.catalogAdditionPieces.contains(gear))
+            #expect(WorkoutSafetyFilter.hasEquipment(for: row, at: .fullGym))
+            let others = WorkoutLocation(name: "Every other machine", ownedEquipment: Set(GymEquipment.allCases).subtracting([gear]))
+            #expect(!WorkoutSafetyFilter.hasEquipment(for: row, at: others), "\(name) is unlocked without its machine")
+            #expect(LocationTemplate.all.filter { $0.equipment.contains(gear) }.map(\.id) == ["full-gym"])
+        }
+    }
+
+    /// Without an injury the additions never move a plan that had no gap, and a full gym's plans never
+    /// change (see the 2026-11-13 suite).
+    @Test func withoutAnInjuryTheAdditionsOnlyFillDroppedSlots() {
+        let all = WorkoutExerciseCatalog.allExercises
+        let before = all.filter { !Self.added.contains($0.name) }
+        let locations = LocationTemplate.all.map { $0.makeLocation() } + [
+            WorkoutLocation(name: "New machines", ownedEquipment: Set(Self.machines.map(\.gear))),
+            WorkoutLocation(name: "Preacher", ownedEquipment: [.dumbbells, .preacherCurl]),
+        ]
+        for split in WorkoutSplitCatalog.all {
+            for location in locations {
+                for experience in ExperienceLevel.allCases {
+                    for rotation in 0..<max(split.days.count, 1) {
+                        let profile = WorkoutProfile(trainingDaysPerWeek: 4, experience: experience)
+                        let plans = [before, all].map { catalog in
+                            WorkoutProgram.dayPlan(goal: .strength, intensity: .moderate, profile: profile, location: location,
+                                                   context: "", split: split, rotationIndex: rotation, catalog: catalog)
+                        }
+                        let old = plans[0].sessions.flatMap(\.exercises).map(\.name)
+                        let new = plans[1].sessions.flatMap(\.exercises).map(\.name)
+                        guard old != new else { continue }
+                        let what = "\(split.name), \(location.name), \(experience), day \(rotation)"
+                        #expect(location.name != "Full gym", "\(what): \(old) became \(new)")
+                        #expect(plans[1].droppedSlots.count < plans[0].droppedSlots.count, "\(what): \(old) became \(new)")
+                    }
+                }
+            }
+        }
+    }
+
+    /// Each exercise is found by its own name and by what people call it, in any case.
+    @Test func eachNamePeopleUseFindsItsExercise() {
+        let meant = [
+            "seated curl machine": "Machine biceps curl", "biceps curl machine": "Machine biceps curl",
+            "preacher curl dumbbell": "Dumbbell preacher curl", "preacher curl": "Dumbbell preacher curl",
+            "lateral raise machine": "Machine lateral raise", "shrug machine": "Machine shrug",
+            "high row": "Machine high row", "glute kickback machine": "Machine glute kickback",
+            "triceps extension machine": "Machine triceps extension",
+        ]
+        for (query, name) in meant {
+            #expect(WorkoutExerciseCatalog.search(query).map(\.name).contains(name), "\"\(query)\" does not find \(name)")
+            #expect(WorkoutExerciseCatalog.search(" \(query.uppercased()) ").map(\.name).contains(name),
+                    "\"\(query)\" in capitals does not find \(name)")
+        }
+        // The older exercises still come first for the names they share.
+        #expect(WorkoutExerciseCatalog.search("preacher curl").first?.name == "Preacher curl")
+        #expect(WorkoutExerciseCatalog.search("shrug").first?.name == "Shrug")
+    }
+}

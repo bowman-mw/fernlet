@@ -63,6 +63,9 @@ struct WorkoutLocationGearTests {
         "Smith machine squat": .smithMachine,
         "Hip abduction machine": .hipAbductionAdduction, "Hip adduction machine": .hipAbductionAdduction,
         "Rotary torso machine": .rotaryTorso,
+        "Machine biceps curl": .bicepsCurlMachine, "Machine lateral raise": .lateralRaiseMachine,
+        "Machine shrug": .shrugMachine, "Machine high row": .highRowMachine,
+        "Machine glute kickback": .gluteKickbackMachine, "Machine triceps extension": .tricepsExtensionMachine,
     ]
 
     // MARK: - The catalog names each exercise's gear
@@ -118,6 +121,10 @@ struct WorkoutLocationGearTests {
         #expect(Self.added(by: [.trapBar]).isEmpty)
         // The 2026-11-29 piece adds its one exercise.
         #expect(Self.added(by: [.rotaryTorso]) == ["Rotary torso machine"])
+        // The 2026-12-13 dumbbell preacher curl needs the dumbbell and the preacher pad, and neither alone.
+        #expect(Self.added(by: [.preacherCurl]) == ["Preacher curl"])
+        #expect(!Self.added(by: [.dumbbells]).contains("Dumbbell preacher curl"))
+        #expect(Self.added(by: [.dumbbells, .preacherCurl]).subtracting(Self.added(by: [.dumbbells])) == ["Preacher curl", "Dumbbell preacher curl"])
         #expect(Self.added(by: [.barbell, .weightPlates, .trapBar]).subtracting(Self.added(by: [.barbell, .weightPlates])) == ["Trap-bar deadlift"])
     }
 

@@ -1418,6 +1418,11 @@ public nonisolated struct ExerciseTarget: Identifiable, Codable, Equatable, Send
     /// Adding variations to the catalog (2026-10-21) therefore leaves the plans people already follow,
     /// and the weight history behind them, as they were.
     public var variation: Bool
+    /// Done with a dumbbell in each hand, so its weight is per hand and screens draw "20 lb each"
+    /// (owner, 2026-12-13: a 20 lb curl per arm against a machine's 40 lb for both). Display only: the
+    /// stored weight was always one dumbbell's, and nothing in the load engine reads this. A lift done
+    /// with one dumbbell (a row, a pullover, a suitcase carry) leaves it false.
+    public var perHand: Bool
 
     public var bodyRegion: BodyRegion {
         let regions = Set(primaryMuscles.map { $0.region })
@@ -1478,7 +1483,8 @@ public nonisolated struct ExerciseTarget: Identifiable, Codable, Equatable, Send
         alternativeEquipment: [Equipment] = [],
         requiredGear: [GymEquipment] = [],
         unilateral: Bool = false,
-        variation: Bool = false
+        variation: Bool = false,
+        perHand: Bool = false
     ) {
         self.name = name
         self.primaryMuscles = primaryMuscles
@@ -1494,6 +1500,7 @@ public nonisolated struct ExerciseTarget: Identifiable, Codable, Equatable, Send
         self.requiredGear = requiredGear
         self.unilateral = unilateral
         self.variation = variation
+        self.perHand = perHand
     }
 
     public init(from decoder: Decoder) throws {
@@ -1527,6 +1534,7 @@ public nonisolated struct ExerciseTarget: Identifiable, Codable, Equatable, Send
         requiredGear = gear.compactMap(GymEquipment.init(rawValue:))
         unilateral = try container.decodeIfPresent(Bool.self, forKey: .unilateral) ?? false
         variation = try container.decodeIfPresent(Bool.self, forKey: .variation) ?? false
+        perHand = try container.decodeIfPresent(Bool.self, forKey: .perHand) ?? false
     }
 
     public func encode(to encoder: Encoder) throws {
@@ -1546,6 +1554,7 @@ public nonisolated struct ExerciseTarget: Identifiable, Codable, Equatable, Send
         if !requiredGear.isEmpty { try container.encode(requiredGear, forKey: .requiredGear) }
         if unilateral { try container.encode(unilateral, forKey: .unilateral) }
         if variation { try container.encode(variation, forKey: .variation) }
+        if perHand { try container.encode(perHand, forKey: .perHand) }
     }
 
     /// Persisted JSON keys for an ``ExerciseTarget`` catalog row (`id` is derived from `name`, so
@@ -1554,7 +1563,7 @@ public nonisolated struct ExerciseTarget: Identifiable, Codable, Equatable, Send
     /// `legacyMuscles` maps the old `muscles` string-array key so pre-split rows still decode.
     private enum CodingKeys: String, CodingKey {
         case name, primaryMuscles, secondaryMuscles, equipment, movementPattern, inputKind
-        case plane, modality, difficulty, measure, alternativeEquipment, requiredGear, unilateral, variation
+        case plane, modality, difficulty, measure, alternativeEquipment, requiredGear, unilateral, variation, perHand
         case legacyMuscles = "muscles"
     }
 }
@@ -1716,6 +1725,14 @@ public nonisolated enum WorkoutExerciseCatalog {
         // 2026-11-29, the owner's picks.
         "Rotary torso machine": ["rotary torso", "torso rotation", "oblique machine"],
         "Squish the bug": ["bug squish", "squash the bug"],
+        // 2026-12-13, with the owner's seven machine and bench additions.
+        "Machine biceps curl": ["biceps curl machine", "seated curl machine", "machine bicep curl"],
+        "Dumbbell preacher curl": ["preacher curl dumbbell", "single-arm preacher curl", "one-arm preacher curl"],
+        "Machine lateral raise": ["lateral raise machine", "side raise machine"],
+        "Machine shrug": ["shrug machine"],
+        "Machine high row": ["high row machine"],
+        "Machine glute kickback": ["glute kickback machine", "glute machine"],
+        "Machine triceps extension": ["triceps extension machine", "seated triceps extension", "machine tricep extension"],
     ]
 
     /// The exercises a picker query finds. An alias only ever adds results after every exercise the

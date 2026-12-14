@@ -106,6 +106,9 @@ public nonisolated enum CoachExerciseTraits {
         ("chest press", .chestPress), ("shoulder press", .shoulderPressMachine), ("pec deck", .pecDeck),
         ("seated row", .seatedRowMachine), ("standing calf", .standingCalfRaise), ("seated calf", .seatedCalfRaise),
         ("hip abduction", .hipAbductionAdduction), ("hip adduction", .hipAbductionAdduction),
+        ("biceps curl", .bicepsCurlMachine), ("lateral raise", .lateralRaiseMachine), ("shrug", .shrugMachine),
+        ("high row", .highRowMachine), ("glute kickback", .gluteKickbackMachine),
+        ("triceps extension", .tricepsExtensionMachine),
     ]
 
     /// The specific gear the movement cannot be done without: a weight bench for a bench exercise,

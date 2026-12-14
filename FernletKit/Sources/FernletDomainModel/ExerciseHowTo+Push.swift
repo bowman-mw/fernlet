@@ -49,6 +49,8 @@ extension ExerciseHowToCatalog {
             pecDeck,
             cableLateralRaise,
             landminePress,
+            machineLateralRaise,
+            machineTricepsExtension,
         ]
     }
 
@@ -887,6 +889,50 @@ extension ExerciseHowToCatalog {
                             bundle: .module, comment: "Landmine press: the one common mistake to avoid, as a short phrase"),
             easier: String(localized: "exercise.landminePress.easier", defaultValue: "Press from a half-kneeling position with a lighter load.",
                            bundle: .module, comment: "Landmine press: an easier version, as a short instruction")
+        )
+    }
+
+    static var machineLateralRaise: ExerciseHowTo {
+        ExerciseHowTo(
+            name: "Machine lateral raise", keyStem: "machineLateralRaise",
+            displayName: String(localized: "exercise.machineLateralRaise.name", defaultValue: "Machine lateral raise",
+                                bundle: .module, comment: "Exercise name shown on screen (machine exercise)"),
+            cues: [
+                String(localized: "exercise.machineLateralRaise.cue1", defaultValue: "Set the seat so your shoulders line up with the machine's pivots.",
+                       bundle: .module, comment: "Machine lateral raise: how-to cue 1 of 4, a short imperative step"),
+                String(localized: "exercise.machineLateralRaise.cue2", defaultValue: "Rest your bent arms against the pads and hold the handles lightly.",
+                       bundle: .module, comment: "Machine lateral raise: how-to cue 2 of 4, a short imperative step"),
+                String(localized: "exercise.machineLateralRaise.cue3", defaultValue: "Push the pads out and up with your arms, not your hands.",
+                       bundle: .module, comment: "Machine lateral raise: how-to cue 3 of 4, a short imperative step"),
+                String(localized: "exercise.machineLateralRaise.cue4", defaultValue: "Stop at about shoulder height, then lower slowly.",
+                       bundle: .module, comment: "Machine lateral raise: how-to cue 4 of 4, a short imperative step"),
+            ],
+            mistake: String(localized: "exercise.machineLateralRaise.mistake", defaultValue: "Shrugging the shoulders to lift a weight that is too heavy.",
+                            bundle: .module, comment: "Machine lateral raise: the one common mistake to avoid, as a short phrase"),
+            easier: String(localized: "exercise.machineLateralRaise.easier", defaultValue: "Use a lighter weight, or do the band lateral raise.",
+                           bundle: .module, comment: "Machine lateral raise: an easier version, as a short instruction")
+        )
+    }
+
+    static var machineTricepsExtension: ExerciseHowTo {
+        ExerciseHowTo(
+            name: "Machine triceps extension", keyStem: "machineTricepsExtension",
+            displayName: String(localized: "exercise.machineTricepsExtension.name", defaultValue: "Machine triceps extension",
+                                bundle: .module, comment: "Exercise name shown on screen (machine exercise)"),
+            cues: [
+                String(localized: "exercise.machineTricepsExtension.cue1", defaultValue: "Set the seat so your upper arms rest flat on the pad.",
+                       bundle: .module, comment: "Machine triceps extension: how-to cue 1 of 4, a short imperative step"),
+                String(localized: "exercise.machineTricepsExtension.cue2", defaultValue: "Hold the handles with your elbows bent, in line with the pivot.",
+                       bundle: .module, comment: "Machine triceps extension: how-to cue 2 of 4, a short imperative step"),
+                String(localized: "exercise.machineTricepsExtension.cue3", defaultValue: "Press the handles away until your arms are straight, then pause.",
+                       bundle: .module, comment: "Machine triceps extension: how-to cue 3 of 4, a short imperative step"),
+                String(localized: "exercise.machineTricepsExtension.cue4", defaultValue: "Let the handles come back slowly, upper arms still on the pad.",
+                       bundle: .module, comment: "Machine triceps extension: how-to cue 4 of 4, a short imperative step"),
+            ],
+            mistake: String(localized: "exercise.machineTricepsExtension.mistake", defaultValue: "Lifting the elbows off the pad to push more weight.",
+                            bundle: .module, comment: "Machine triceps extension: the one common mistake to avoid, as a short phrase"),
+            easier: String(localized: "exercise.machineTricepsExtension.easier", defaultValue: "Use a lighter weight, or do the band triceps pushdown.",
+                           bundle: .module, comment: "Machine triceps extension: an easier version, as a short instruction")
         )
     }
 }
