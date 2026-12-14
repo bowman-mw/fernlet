@@ -8,6 +8,7 @@ import DiaryStore
 import FernletDomainModel
 import Foundation
 import SwiftUI
+import Synchronization
 import Testing
 @testable import Fernlet
 @testable import FernletHousehold
@@ -41,7 +42,17 @@ final class HouseholdTableHome {
     private var phones: [String: SimPhone] = [:]
     /// Whether a minute on All done is over, for whoever waits for one.
     var aMinutePassed = false
+    /// Whether iCloud says that another Apple Account is signed in, on every device.
+    let account = AccountBox()
     private var line = 0
+
+    final class AccountBox: Sendable {
+        private let held = Mutex(false)
+        var isAnother: Bool {
+            get { held.withLock { $0 } }
+            set { held.withLock { $0 = newValue } }
+        }
+    }
 
     static let me = "mike"
 
@@ -91,10 +102,16 @@ final class HouseholdTableHome {
         clouds[person(label)] = cloud
         (apps[label], radios[label]) = (app, radio)
         let carrier = HouseholdAppRig.carrier(cloud: house.cloud, member: phone.member, client: "\(label)-app-\(UUID().uuidString)", drawers: cloud)
+        var handle = carrier.handle
+        handle.health = { [account] in
+            var health = HouseholdCloudHealth()
+            if account.isAnother { health.waiting = .anotherAccount }
+            return health
+        }
         var held: HouseholdReplica
         if let replica { held = replica } else { held = await phone.replica }
         try local.apply(held.drainChanges())
-        let runtime = HouseholdRuntime(replica: held, identity: phone.identity, transport: carrier.transport, carrier: carrier.handle, store: local,
+        let runtime = HouseholdRuntime(replica: held, identity: phone.identity, transport: carrier.transport, carrier: handle, store: local,
                                        place: nil, account: nil, gate: carrier.gate, deviceKind: label.hasSuffix("/pad") ? .iPad : .iPhone)
         app.installHouseholdRuntime(runtime)
         runtime.refresher.cameToFront()

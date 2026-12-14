@@ -285,6 +285,12 @@ struct HouseholdTableHavingStoreTests {
         app.ageAssurance.applyDetermination(lowerBound: 18, upperBound: nil, provenance: nil, hasCommunicationLimits: false)
         app.applyHouseholdGate()
         #expect(await HouseholdAppRig.wait { home.board(rae).isOn })
+        home.account.isAnother = true
+        app.refreshHouseholdSnapshot()
+        #expect(await HouseholdAppRig.wait { isGone() }, "another Apple Account is signed in")
+        home.account.isAnother = false
+        app.refreshHouseholdSnapshot()
+        #expect(await HouseholdAppRig.wait { home.board(rae).isOn })
     }
 
     @Test func deleteEverythingLeavesNothingOfIt() async throws {
