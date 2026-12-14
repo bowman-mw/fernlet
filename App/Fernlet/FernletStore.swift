@@ -495,7 +495,9 @@ final class FernletStore {
     /// The household's stopped radio, between the household's step of Delete Everything and the radios' identities'.
     @ObservationIgnored var householdRadioToForget: (any HouseholdCatchUpRadioing)?
     /// Makes the household's radio. A test hands its own.
-    @ObservationIgnored var householdCatchUpRadioMaker = FernletStore.householdCatchUpRadio(seat:desk:)
+    @ObservationIgnored var householdCatchUpRadioMaker: @MainActor (HouseholdSeat, HouseholdTodayDesk) -> any HouseholdCatchUpRadioing = {
+        FernletStore.householdCatchUpRadio(seat: $0, desk: $1)
+    }
     /// The cooking screens that are open, by their claims (``CookingScreenClaim``). Memory only.
     @ObservationIgnored var cookingScreens: Set<UUID> = []
     #if DEBUG

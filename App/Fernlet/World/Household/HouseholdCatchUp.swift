@@ -95,7 +95,7 @@ final class HouseholdCatchUp {
     ///
     /// - Throws: The store's own error, when it cannot be read now (the phone is locked).
     init(session: HouseholdSession, store: HouseholdLocalStore, seat: HouseholdSeat, gate: HouseholdRunGate,
-         radio: (HouseholdSeat, HouseholdTodayDesk) -> any HouseholdCatchUpRadioing) throws {
+         radio: @MainActor (HouseholdSeat, HouseholdTodayDesk) -> any HouseholdCatchUpRadioing) throws {
         let board = try HouseholdTodayBoard.stored(in: store, household: seat.household, me: seat.person,
                                                    device: seat.device.signing)
         self.session = session
