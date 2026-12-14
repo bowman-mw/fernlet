@@ -265,7 +265,7 @@ nonisolated enum PictureRecipeColumns {
                 let startsLowercase = row.text.first.map { $0.isLowercase || !$0.isLetter } ?? false
                 let awaitsFood = opensWithAmount(current.text) && RecipePartLinker.contentWords(current.text).isEmpty
                 if capitals || (tightTop && tightBottom) || ((tightTop || tightBottom) && (startsLowercase || awaitsFood)) {
-                    current.text += " " + row.text
+                    current.text = RecipeWrappedLines.together(current.text, row.text)
                     current.last = row
                     paragraphs[paragraphs.count - 1] = current
                     continue
@@ -292,7 +292,7 @@ nonisolated enum PictureRecipeColumns {
                 let isFull = current.last.maxX - left >= fullLineShare * width
                 let runsOn = (row.text.first?.isLowercase ?? false) && !PictureRecipeText.endsSentence(current.text)
                 if isFull || runsOn {
-                    current.text += (current.text.hasSuffix("-") ? "" : " ") + row.text
+                    current.text = RecipeWrappedLines.together(current.text, row.text)
                     current.last = row
                     paragraphs[paragraphs.count - 1] = current
                     continue

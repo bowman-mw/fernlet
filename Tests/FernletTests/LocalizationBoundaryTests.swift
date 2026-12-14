@@ -2293,6 +2293,112 @@ struct LocalizationBoundaryTests {
         for (one, other) in zip(live, pinned) { #expect(one == other, "\(name)", sourceLocation: sourceLocation) }
     }
 
+    // MARK: The two readers redesigned on 2026-12-13 (genpins.py)
+
+    /// What says a printed line goes on, and the words a hyphen stays in.
+    @Test func frozenRecipeWrappedLines() {
+        expectFrozen(RecipeWrappedLines.openEnds.sorted(), [
+            "&|+|a|about|al|an|and|another|any|approx|are|as|at|by|con|de|del|durante|each|el|en|for|from|hasta|if|in|into|is|it|la|las|los|o|of|on|onto|or|over|",
+            "para|per|plus|por|roughly|sin|some|than|the|then|through|to|un|una|unas|unos|until|when|while|with|y|your|"
+        ], "openEnds")
+        expectFrozen(RecipeWrappedLines.keptHalves.sorted(), [
+            "air|all|bite|boil|bone|cold|corn|dairy|day|deep|dry|egg|eight|extra|fat|fine|finely|firm|five|five-spice|flat|four|free|freshly|full|gluten|good|half|",
+            "hard|heavy|home|hot|long|low|medium|no|non|one|oven|pan|pea|pre|quick|ready|salt|sea|self|semi|short|six|skin|slow|soft|stir|stone|store|sugar|sun|ten|",
+            "thick|thin|three|two|well|whole|"
+        ], "keptHalves")
+        expectFrozen(RecipeWrappedLines.bylines.sorted(), [
+            "by|courtesy|de|from|makes|por|receta|recipe|serves|"
+        ], "bylines")
+        expectFrozenPatterns([RecipeWrappedLines.label, RecipeWrappedLines.pageHead, RecipeWrappedLines.pageFoot, RecipeWrappedLines.bareStep], [
+            #"^\p{L}[\p{L} ]{1,24}:\s"#,
+            #"^(?:\d{1,3}|(?:[3-9]\d|[1-9]\d\d)\s+\p{Lu}[\p{Lu}&' -]{3,40}|\p{Lu}[\p{Lu}&' -]{3,40}\s+[1-9]\d{1,2})$"#,
+            #"^(?:\d{1,3}|\d{1,3}\s+[|•·-]?\s*\p{Lu}[\p{Lu}&' -]{3,40}|\p{Lu}[\p{Lu}&' -]{3,40}\s+[|•·-]?\s*\d{1,3}|(?i:page|p\.)\s*\d{1,3})$"#,
+            #"^(\d{1,2})\s+(\p{Lu}\p{Ll}+,?\s.+)$"#
+        ], "patterns")
+    }
+
+    /// What a recipe told in sentences is told by.
+    @Test func frozenRecipeToldText() {
+        expectFrozen(RecipeToldText.links.sorted(), [
+            "about|also|anade|anades|and|another|are|around|bate|bates|buy|by|con|cueces|de|did|do|echa|echas|en|from|get|go|goes|got|grab|has|have|i|in|into|is|",
+            "just|like|lleva|llevan|luego|maybe|mezcla|mezclas|my|necesitas|need|needs|of|on|only|or|over|plus|pon|pones|put|roughly|say|son|take|takes|the|then|",
+            "through|to|unas|unos|usa|use|used|using|uso|want|was|with|y|you|"
+        ], "links")
+        expectFrozen(RecipeToldText.listing.sorted(), [
+            "are|buy|dressing|get|go|goes|got|grab|have|is|lleva|llevan|marinade|necesitas|need|needs|sauce|take|takes|use|used|uses|using|uso|want|was|"
+        ], "listing")
+        expectFrozen(RecipeToldText.countsNoFood.sorted(), [
+            "and|another|at|batch|batches|bit|bowl|bowls|by|day|days|de|degrees|direction|fan|gas|go|half|halves|horas|hour|hours|in|inch|inches|is|lados|last|",
+            "layer|layers|min|mins|minute|minutes|minutos|more|of|ones|or|pan|pans|part|partes|parts|people|personas|piece|pieces|pot|quarter|quarters|side|sides|",
+            "spoonful|stages|tandas|thing|things|time|times|tin|tins|to|veces|ways|weeks|whistle|whistles|with|"
+        ], "countsNoFood")
+        expectFrozen(RecipeToldText.noNames.sorted(), [
+            "base|best|breakfast|dinner|dough|dressing|easy|filling|first|it|lunch|marinade|masa|me|now|one|pov|receta|recipe|rest|salsa|sauce|simple|that|there|",
+            "thing|this|topping|us|way|you|"
+        ], "noNames")
+        expectFrozen(RecipeToldText.toldVerbs.sorted(), [
+            "agrega|agregas|anade|anades|bate|bates|blitz|boil|brew|brown|bung|calienta|calientas|chop|chuck|corta|cortas|crack|cubre|cuece|cueces|deja|dejas|dice|",
+            "dissolve|dora|doras|dump|echa|echas|echo|freeze|frie|fries|fry|hervir|hierve|hierves|hornea|horneas|incorpora|knead|lava|lob|mash|mete|metes|mezcla|",
+            "mezclas|mince|muddle|peel|pela|pelas|pica|picas|poach|pon|pones|remueve|rinse|rub|salpimenta|scatter|scramble|sift|sirve|slice|soak|sofrie|sofries|",
+            "soften|spoon|spread|steep|stick|strain|sweat|tip|tritura|trituras|vierte|warm|whizz|wilt|"
+        ], "toldVerbs")
+        expectFrozen(RecipeToldText.peels.sorted(), [
+            "peel|rind|skin|skins|zest|"
+        ], "peels")
+        expectFrozen(RecipeToldText.pressed.sorted(), [
+            "juice|zest|"
+        ], "pressed")
+        expectFrozen(RecipeToldText.timesAndSides.sorted(), [
+            "day|days|dedos|degrees|dias|fan|grados|hora|horas|hour|hours|inches|lados|min|mins|minute|minutes|minuto|minutos|people|personas|sides|times|veces|",
+            "whistles|"
+        ], "timesAndSides")
+        expectFrozen(RecipeToldText.tellers.sorted(), [
+            "he|i|i've|she|we|we've|you|you'll|"
+        ], "tellers")
+        expectFrozen(RecipeToldText.fillers.sorted(), [
+            "a|all|also|an|as|base|basically|bit|bueno|chopped|diced|dough|dressing|eh|el|filling|finely|first|for|hey|hi|i|ingredients|it|it's|its|la|ll|marinade|",
+            "masa|my|ok|okay|only|para|pues|right|rub|salsa|sauce|sliced|so|some|that|the|then|this|topping|um|we|well|will|you|you'll|your|"
+        ], "fillers")
+        expectFrozen(RecipeToldText.shortForms.sorted(), [
+            "approx|ca|cda|cdta|dr|e.g|hr|hrs|i.e|lb|lbs|min|mins|mr|mrs|no|oz|pkg|st|tbsp|temp|tsp|vs|"
+        ], "shortForms")
+        expectFrozenPatterns([RecipeToldText.vessels, RecipeToldText.listLabel, RecipeToldText.greeting], [
+            #"(?:big |large |small |good |generous |little |whole |nice |heaped |level |scant |fat )?(?:(?:can|tin|jar|bottle|head|bag|packet|pack|package|block|mug|carton|box|tub|bote|vaso|lata)(?=\s+(?:of|de)\b)|bunch|stick|knob|splash|pinch|handful|glug|drizzle|dash|clove|cup|tablespoon|teaspoon|tbsp|tsp|pound|lb|pint|litre|liter|quart|kilo|slice|sprig|squeeze|dollop|thumb|stalk|rasher|pizca|chorrito|chorro|punado|manojo|taza|cucharada|cucharadita|diente)"#,
+            #"\p{L}{3,}\)?\s*(?::|=|\s[–—-]|\p{Extended_Pictographic}\x{FE0F}?)\s*(?:about\s+)?[\d½¼¾⅓⅔]"#,
+            #"^(?:hey|hi|hiya|hello|dear|morning|hola|querid[oa]s?)\b[^.:]{0,24}[,!]*$"#
+        ], "patterns")
+        expectFrozenPatterns(RecipeToldText.toldAmounts.map(\.pattern), [
+            #"\b(?:three|3)[\s-]quarters\s+(?:of\s+an?\s+)?(?=\p{L})"#,
+            #"\b(?:an?|one)\s+(teaspoon|tablespoon|cup|pound|kilo|pint|litre|liter)\s+and\s+a\s+(?:half|quarter)\b"#,
+            #"\b(?:an?|one)\s+quarter\s+(?:of\s+an?\s+)?(?=(?:cup|pound|teaspoon|tsp|onion|pint|kilo|lemon|cabbage)\b)"#,
+            #"\b(?:un\s+)?cuarto\s+de\s+(?!hora)"#,
+            #"\bkilo\s+y\s+medio\b"#,
+            #"\b(?:an?|one|un|una)\s+(\d+(?:\.\d+)?)[\s-]?(lb|pounds?|kg|kilo|g|ml|oz|ounces?)\s+(?:(?:pot|tub|carton|bottle)\s+of\s+)?(?!\w*\s?(?:tin|can|jar|packet|bag|block|pan|pot|dish|tray)s?\b|of\b)"#,
+            #"\b(?:an?|one|1)\s+(\d+(?:\.\d+)?)[\s-]?(g|ml|oz|ounces?)\s+(tin|can|jar|packet|bag|block)\b"#,
+            #"\b(?:two|2)\s+(\d+(?:\.\d+)?)[\s-]?(g|ml|oz|ounces?)\s+(tins|cans|jars|packets|bags|blocks)\b"#,
+            #"\b(?:a\s+)?couple\s+(?:of\s+)?(?!min|hour|day|of\s+(?:min|hour|day|time))"#,
+            #"\b(?:a\s+)?half\s+(?:a\s+|an\s+)?dozen\b"#,
+            #"\ba\s+dozen\b"#,
+            #"\b(?:a|one)\s+(cup|pound|teaspoon|tablespoon|tsp|tbsp|litre|liter|pint|lb)\s+and\s+a\s+half\b"#,
+            #"\b(\d+)\s+and\s+a\s+half\b"#,
+            #"\b(?:a\s+)?half\s+(?:a\s+|an\s+|of\s+an?\s+)(?=\p{L})(?!hour|inch|minute)"#,
+            #"\bhalf\s+(?=(?:tsp|tbsp|cup|teaspoon|tablespoon|pint|pound|lb|litre)\b)"#,
+            #"\bmedi[oa]\s+(?=\p{L})(?!hora|minuto)"#,
+            #"\bun\s+par\s+de\s+(?!min|hora)"#
+        ], "toldAmounts")
+        expectFrozenPatterns(RecipeToldText.toldAmounts.map(\.template), ["3/4 ", "1 1/2 $1", "1/4 ", "1/4 ", "1 1/2 kg", "$1 $2 ", "1 ($1 $2) $3", "2 ($1 $2) $3", "2 ", "6", "12", "1 1/2 $1", "$1 1/2", "1/2 ", "1/2 ", "1/2 ", "2 "], "templates")
+        expectFrozenPatterns(RecipeToldText.sayings, [
+            #"^(?:.{0,40}?\b)?(?:how\s+(?:i|you|to|we|my\s+\p{L}+)\s+(?:always\s+)?(?:make|makes|do|does|cook|cooks)|here['’]?s|this\s+is|recipe\s+(?:for|is)|making|receta\s+de(?:l)?|te\s+(?:paso|cuento|dejo)\s+(?:la\s+receta\s+de(?:l)?)?|as[ií]\s+hago)\s+(?:(?:the|my|our|that|this|a|an|some|it|la|el|las|los|mi|mis|unas|unos)\s+)*(?:recipe\s+for\s+(?:the\s+|my\s+)?)?(\p{L}[\p{L}'’& -]{2,44}?)(?=\s*(?:[,.:;!(–—-]\s|$|\s(?:recipe|i|you|we|that|which|from|so|for|like|que|para)\b))"#,
+            #"^(?:(?:hey|hi|ok|okay|so|right|well|alright|hola|bueno|vale|oye|pues)[\s,!.]+)*(?:for|para)\s+(?:(?:the|my|that|a|la|el|las|los|mi)\s+)?(\p{L}[\p{L}'’& -]{2,34}?)(?=\s*,|\s+(?:you|i|we|just|it|necesitas|pones|echas|cortas|coges)\b)"#,
+            #"^(?:(?:hey|hi|ok|okay|so|right|well|alright)[\s,!.]+)*(?:the|that|my)\s+(\p{L}[\p{L}'’& -]{2,34}?)\s+(?:(?:recipe\s+)?(?:i|you|we)\s|recipe\b)"#,
+            #"^(?:(?:right|ok|okay|so|well|hey|hi|alright|now|bueno|pues|vale)[\s,!.]+)+(?:(?:the|my|some|our|el|la|los|las)\s+)?(\p{L}[\p{L}'’& -]{2,34}?)[.!]*$"#,
+            #"^(?:(?:the|my|our)\s+)?(\p{L}[\p{L}'’& -]{3,34}?),?\s+(?:because|since|the\s+lazy|the\s+way|is\s+the|is\s+my|for\s+anyone)\b"#
+        ], "sayings")
+        expectFrozenPatterns([RecipeToldText.methodObjects], ["it|them|all|everything|together|well|until|till|til|for|w|with"], "methodObjects")
+        expectFrozen(RecipeToldText.numbers.map { "\($0.key)=\($0.value)" }.sorted(), ["cinco=5|cuatro=4|diez=10|doce=12|dos=2|eight=8|five=5|four=4|nine=9|ocho=8|one=1|seis=6|seven=7|six=6|ten=10|three=3|tres=3|twelve=12|two=2|"], "numbers")
+    }
+    // MARK: end of the redesigned readers
+
     /// What a page prints around its recipe: the shop's aisles, its buttons and its end.
     @Test func frozenRecipePageEnds() {
         expectFrozen(RecipePageEnds.aisles.sorted(), [

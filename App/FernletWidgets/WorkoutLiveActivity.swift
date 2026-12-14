@@ -19,7 +19,7 @@
 //
 // LOAD RULE: the set's weight, range and last time's numbers (`ContentState.load`) are DISPLAY ONLY.
 // The Live Activity never edits a weight — its only controls move the run (Done set / Next) or the rest
-// (−15 s / Skip rest / +15 s); the runner's weight panel is the one place a weight is picked. Compact
+// (−15 s / Start next set / +15 s); the runner's weight panel is the one place a weight is picked. Compact
 // and minimal stay as they were: the load lives on the Lock Screen and in the expanded Island only.
 //
 // ZONE RULE: a cardio segment's heart-rate cue (`ContentState.zone`) is one calm line — the live reading
@@ -37,8 +37,8 @@ import WidgetKit
 ///
 /// Registered in ``FernletWidgetsBundle`` alongside ``CookingLiveActivity``. Renders the
 /// ``WorkoutActivityAttributes`` content the app publishes; its interactive controls are the "Done
-/// set" / "Skip rest" buttons (``GuidedWorkoutMarkSetDoneIntent`` / ``GuidedWorkoutSkipRestIntent``)
-/// and, beside "Skip rest", "−15 s" / "+15 s" (``GuidedWorkoutShortenRestIntent`` /
+/// set" / "Start next set" buttons (``GuidedWorkoutMarkSetDoneIntent`` / ``GuidedWorkoutSkipRestIntent``)
+/// and, beside "Start next set", "−15 s" / "+15 s" (``GuidedWorkoutShortenRestIntent`` /
 /// ``GuidedWorkoutAddRestIntent``), which the system executes in the app's process. The set's weight
 /// and last time's numbers are shown, never edited. Stale snapshots (jetsam / force-quit orphans)
 /// degrade to a dimmed "Paused" register instead of a frozen timer or set count.
@@ -600,7 +600,7 @@ private struct WorkoutLockScreenView: View {
 }
 
 /// The interactive controls shared by the Lock Screen card and the Dynamic Island: "Done set" (or
-/// "Next" / "Finish workout") while working, "−15 s" · "Skip rest" · "+15 s" while resting. Each is a
+/// "Next" / "Finish workout") while working, "−15 s" · "Start next set" · "+15 s" while resting. Each is a
 /// `LiveActivityIntent` the system runs in the app's process, advancing the shared app-group run state
 /// (see GuidedWorkoutLiveActivityIntents). Only ever rendered in a live (non-stale) state, so the run
 /// always exists when a tap lands. The faces are the World's framed buttons (``LiveActivityButtonFace``
@@ -643,7 +643,12 @@ private struct WorkoutButtonFace: View {
     }
 }
 
-/// "−15 s" · "Skip rest" · "+15 s" — the rest's three controls, in one row so the card grows no taller.
+/// "−15 s" · "Start next set" · "+15 s" — the rest's three controls, in one row so the card grows no taller.
+///
+/// The middle one says "Start next set" for the whole rest (owner, 2026-12-13), where the runner says "Skip
+/// rest" until its timer is over: the sleeping app can't change the card at that moment, and iOS redraws a
+/// stale one no sooner than two minutes after its last update (seen on iOS 27.2). It has no icon, so the
+/// Spanish words fit.
 ///
 /// The two adjusters move only the rest's end (``GuidedWorkoutShortenRestIntent`` /
 /// ``GuidedWorkoutAddRestIntent``: never under five seconds left, never past ten minutes). Their drawn
@@ -662,7 +667,7 @@ private struct WorkoutRestControls: View {
             .accessibilityInputLabels([Text("Minus 15 seconds"), Text("Minus 15"), Text("Shorter rest")])
 
             Button(intent: GuidedWorkoutSkipRestIntent()) {
-                WorkoutButtonFace(title: Text("Skip rest"), icon: LiveActivitySprites.forward, onIsland: onIsland)
+                WorkoutButtonFace(title: Text("Start next set"), onIsland: onIsland)
             }
             .buttonStyle(.plain)
 

@@ -177,14 +177,15 @@ nonisolated enum RecipeNarrative {
     }
 
     /// The amount and food at the start of `tokens`, up to the word that ends the food; nil when no food is named.
-    private static func phrase(_ tokens: [String], languages: InputLanguages) -> String? {
+    static func phrase(_ tokens: [String], languages: InputLanguages) -> String? {
         var kept: [String] = []
         var hasFood = false
         for token in tokens {
             let word = LanguagePack.folded(token).trimmingCharacters(in: .punctuationCharacters)
             let opensAmount = kept.isEmpty || token.first?.isNumber == true || token == "to" && kept.count == 1
             let isJoin = word == "of"
-            if !opensAmount, !isJoin, stopWords.contains(word) || (hasFood && RecipeLineKind.cookingVerbs.contains(word) && word != "dressing") { break }
+            // "12 ounces of mixed dried fruit": only behind a food does it end one.
+            if !opensAmount, !isJoin, stopWords.contains(word) && (hasFood || word != "mixed") || (hasFood && RecipeLineKind.cookingVerbs.contains(word) && word != "dressing") { break }
             // A capital after a food starts a sentence that lost its mark.
             if hasFood, token.first?.isUppercase == true, RecipeLineKind.opensStep(word) { break }
             kept.append(token)

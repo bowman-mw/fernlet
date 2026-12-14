@@ -42,11 +42,31 @@ extension PastedRecipeReader {
     /// that reading is kept when it finds measured foods: a list the first reading swallowed is not lost.
     nonisolated public static func readLineByLine(_ text: String, languages: InputLanguages = .current) -> PastedRecipeDraft? {
         let lines = RecipeTextPreparation.lines(of: text, languages: languages).filter { !$0.isEmpty }.prefix(maxLinesRead)
-        if let draft = readLines(lines, languages: languages) { return draft }
+        if let draft = readLines(lines, languages: languages) {
+            // "50g oats 150ml milk …, shake it, fridge": foods and no method, where the told reading has both.
+            guard draft.steps.isEmpty, text.split(whereSeparator: \.isNewline).count <= mostToldLines, var told = readToldText(text, languages: languages), !told.steps.isEmpty,
+                  told.ingredients.count >= draft.ingredients.count else { return draft }
+            if told.name.isEmpty { told.name = draft.name }
+            return told
+        }
         // A text with no figure in it states no amount to find another way.
-        guard text.contains(where: \.isNumber) else { return nil }
+        guard text.contains(where: \.isNumber) else { return readToldText(text, languages: languages) }
         if let told = readTold(lines, languages: languages) { return told }
-        guard statesMeasures(text, languages: languages) else { return nil }
+        return (statesMeasures(text, languages: languages) ? readBroken(text, languages: languages) : nil) ?? readToldText(text, languages: languages)
+    }
+
+    /// Most lines of a text whose method may be told in the one that lists its foods.
+    nonisolated private static let mostToldLines = 2
+
+    /// The last resort, for a text no other reader finds a food in: one told in sentences, its figures words or few ("a pound
+    /// of ground pork and two cups of cabbage").
+    nonisolated private static func readToldText(_ text: String, languages: InputLanguages) -> PastedRecipeDraft? {
+        guard let told = RecipeToldText.lines(of: text, languages: languages, isLastResort: true) else { return nil }
+        return readLines(RecipeTextPreparation.lines(of: told, languages: languages).filter { !$0.isEmpty }.prefix(maxLinesRead), languages: languages)
+    }
+
+    /// A text read as one that lost its line breaks; nil when that finds no two measured foods.
+    nonisolated private static func readBroken(_ text: String, languages: InputLanguages) -> PastedRecipeDraft? {
         let broken = RunOnCaption(String(text.prefix(RecipePostCaption.maxCaptionCharacters).unicodeScalars.prefix(RecipePostCaption.maxCaptionScalars)), languages: languages).lines()
         guard broken.count >= 2, let draft = readLines(RecipeTextPreparation.lines(of: broken, languages: languages).filter { !$0.isEmpty }.prefix(maxLinesRead), languages: languages),
               draft.ingredients.filter({ ($0.unit.flatMap { RecipeUnit.normalized($0) }).map { $0.dimension == .mass || $0.dimension == .volume } ?? false }).count >= fewestMeasured else { return nil }
