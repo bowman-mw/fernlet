@@ -1509,7 +1509,7 @@ struct LocalizationBoundaryTests {
             "orange juice", "peanut butter"
         ], "each short form is typed English and names a food the catalog's English names say")
         #expect(FoodPlainness.joinerWords == ["and", "with", "or"])
-        #expect(FoodPlainness.analogWords == ["meatless", "imitation", "substitute", "substitutes", "vegetarian", "vegan"])
+        #expect(FoodPlainness.analogWords == ["meatless", "imitation", "substitute", "substitutes", "vegetarian", "vegan", "veggie"])
     }
 
     /// The English words `SavedRecipeMatch` reads around a saved recipe's name (food search review
