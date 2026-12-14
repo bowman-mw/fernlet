@@ -154,7 +154,8 @@ struct HouseholdTableCookingStoreTests {
         home.cook(me, long)
         for _ in 0 ..< 100 { app.cookingAdvanceStep() }
         let meal = try #require(await home.log(me, long))
-        #expect(home.onTable(me).isEmpty && home.line(me, meal)?.isTooLong == true)
+        #expect(await HouseholdAppRig.wait { home.line(me, meal)?.isTooLong == true })
+        #expect(home.onTable(me).isEmpty)
     }
 
     // MARK: - The recipe is gone, or Fernlet was
