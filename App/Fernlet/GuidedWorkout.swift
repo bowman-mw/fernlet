@@ -270,6 +270,8 @@ struct GuidedWorkoutSheet: View {
             }
         }
         .padding(.top, look == nil || !duo.isPhone ? 0 : 6)
+        // One height beside an iPhone Duo's clock, so the words stop growing there, as a panel's title does.
+        .dynamicTypeSize(...(duo.isPhone ? DynamicTypeSize.accessibility5 : .xxxLarge))
     }
 
     // MARK: The open iPhone Duo's left half

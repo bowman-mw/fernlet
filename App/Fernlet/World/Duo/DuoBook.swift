@@ -21,8 +21,10 @@ final class DuoBook {
         self.isWhole = isWhole
     }
 
-    /// The planner or the list, pushed over the contents; nil at the contents and on a recipe.
-    var tool: DuoBookTab?
+    /// Whether the planner or the list is open over the contents, and which. One pushed page shows either, so a tab turns
+    /// it from one to the other under the same Back.
+    var isToolOpen = false
+    private(set) var tool = DuoBookTab.planner
     /// The recipe the arrows have turned to from the one that was opened; nil until they do. The pushed page reads it
     /// itself: swapping the stack's own item under a pushed page does not draw it again.
     var turnedTo: RecipeBookOpenTarget?
@@ -41,13 +43,17 @@ final class DuoBook {
 
     /// A tab: the planner or the list takes the place of whatever page is open; Recipes goes back to the contents.
     func choose(_ tab: DuoBookTab) {
-        if tab == .recipes { wantsContents = true } else if tool != tab { tool = tab }
+        guard tab != .recipes else { return wantsContents = true }
+        tool = tab
+        isToolOpen = true
     }
 }
 
 extension EnvironmentValues {
     /// The open recipe book, for the pages inside it.
     @Entry var duoBook: DuoBook?
+    /// Whether this page is the book's planner or list, whose title the book gives.
+    @Entry var duoIsToolPage = false
     /// What lies either side of the recipe on screen, for its arrows.
     @Entry var duoBookNeighbours = DuoBookNeighbours()
 }
@@ -386,13 +392,37 @@ struct DuoBookFollower: ViewModifier {
             .onChange(of: book.wantsContents) { _, wants in
                 guard wants else { return }
                 book.wantsContents = false
-                book.tool = nil
+                book.isToolOpen = false
                 openedRecipe = nil
             }
             // The planner or the list takes the recipe's place, so Back from it is the contents.
-            .onChange(of: book.tool) { _, tool in if tool != nil { openedRecipe = nil } }
+            .onChange(of: book.isToolOpen) { _, isOpen in if isOpen { openedRecipe = nil } }
             // A recipe opened afresh starts at itself.
             .onChange(of: openedRecipe) { _, _ in book.turnedTo = nil }
+    }
+}
+
+/// The pushed planner or list, whichever tab is open.
+struct DuoBookToolPage<Page: View>: View {
+    let book: DuoBook
+    @ViewBuilder let page: (DuoBookTab) -> Page
+
+    var body: some View {
+        page(book.tool)
+            .environment(\.duoBook, book)
+            .environment(\.duoIsToolPage, true)
+            .fernletPushedPage(book.tool == .planner ? "Meal planner" : "Shopping list")
+    }
+}
+
+/// A planner's or list's own title for the panel's plate, except where ``DuoBookToolPage`` gives it.
+struct DuoToolTitle: ViewModifier {
+    let title: LocalizedStringResource
+    @Environment(\.duoIsToolPage) private var isToolPage
+
+    @ViewBuilder
+    func body(content: Content) -> some View {
+        if isToolPage { content } else { content.fernletPushedPage(title) }
     }
 }
 

@@ -1445,6 +1445,16 @@ private struct SourceLinkRow: View {
     }
 }
 
+/// A recipe's page telling the panel's plate its title, or leaving that to the page around it.
+private struct RecipePageOnPlate: ViewModifier {
+    let isTold: Bool
+
+    @ViewBuilder
+    func body(content: Content) -> some View {
+        if isTold { content.fernletPushedPage("Recipe") } else { content }
+    }
+}
+
 /// A pushed recipe page that keeps drawing the last definition it resolved once that recipe is gone.
 ///
 /// ``FoodRoute/recipeDetail(id:isSaved:)`` carries only an id and resolves the definition live, so
@@ -7295,7 +7305,9 @@ struct RecipeDetailView: View {
     private var detailScroll: some View {
         loading(detailPage
             .fernletPageBackground()
-            .fernletPushedPage("Recipe")
+            // In an iPhone Duo's book the page around this one tells the plate: turning puts a new recipe here, and the
+            // plate would take it for a page pushed over the last.
+            .modifier(RecipePageOnPlate(isTold: duoBook?.isWhole != true))
             .navigationBarTitleDisplayMode(.inline))
     }
 
@@ -8420,12 +8432,12 @@ struct RecipeBookSheet: View {
     @ViewBuilder private func duoTool(_ tool: DuoBookTab) -> some View {
         switch tool {
         case .recipes: EmptyView()
-        case .planner: WeeklyMealPlannerView(store: store, onMealsLogged: loggedInBook).environment(\.duoBook, duoBook)
+        case .planner: WeeklyMealPlannerView(store: store, onMealsLogged: loggedInBook)
         case .list:
             if store.household.groceries.isOn {
                 HouseholdGroceryPage(store: store).equatable()
             } else {
-                ShoppingListBuilderView(store: store).environment(\.duoBook, duoBook)
+                ShoppingListBuilderView(store: store)
             }
         }
     }
@@ -8447,8 +8459,9 @@ struct RecipeBookSheet: View {
         }
         .navigationDestination(item: $openedRecipe) { opened in
             DuoBookRecipePage(book: duoBook, opened: opened) { openedRecipePage($0) }
+                .modifier(RecipePageOnPlate(isTold: isDuoBook))
         }
-        .navigationDestination(item: $duoBook.tool) { duoTool($0) }
+        .navigationDestination(isPresented: $duoBook.isToolOpen) { DuoBookToolPage(book: duoBook) { duoTool($0) } }
         .modifier(followDuoBook())
         .navigationDestination(isPresented: $showsFoods) {
             // As for the chooser below: the page has a destination of its own.

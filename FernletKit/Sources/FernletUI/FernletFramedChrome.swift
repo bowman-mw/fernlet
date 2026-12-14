@@ -575,6 +575,8 @@ private struct FocusedFlowHeader: View {
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
+            // In a folding iPhone's strip the row is one height, so its words stop growing there, as a panel's title does.
+            .dynamicTypeSize(...(fold.isFolding ? DynamicTypeSize.xxxLarge : .accessibility5))
             if !fold.isFolding { wayOut }
         }
         .frame(minHeight: 44)

@@ -988,7 +988,7 @@ struct DisposableCameraView: View {
                 shutterButton
                 filmColumn(isLandscape: false)
             }
-            .padding(12)
+            .padding(.vertical, 12)
             .frame(width: 124)
             .background(Self.sceneDark.opacity(0.62), in: RoundedRectangle(cornerRadius: 16))
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .trailing)
@@ -1074,6 +1074,7 @@ struct DisposableCameraView: View {
         return HStack(spacing: 6) {
             WorldSpriteView(sprite: FriendsSprites.film, scale: 2, tint: Self.frameBrown)
             filmCountText
+                .fixedSize(horizontal: !duo.isPhone, vertical: false)
                 .font(FernletFramedFont.button)
                 .monospacedDigit()
                 .foregroundStyle(Self.frameBrown)

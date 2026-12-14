@@ -81,7 +81,7 @@ struct ShoppingListBuilderView: View {
     var body: some View {
         page
         .fernletPageBackground()
-        .fernletPushedPage("Shopping list")
+        .modifier(DuoToolTitle(title: "Shopping list"))
         .navigationBarTitleDisplayMode(.inline)
         // Always pushed (the recipe book or the planner), so the page declares its own keyboard
         // "Done": one declared outside the stack never reaches a page inside it.
@@ -313,7 +313,7 @@ struct WeeklyMealPlannerView: View {
     var body: some View {
         page
         .fernletPageBackground()
-        .fernletPushedPage("Meal planner")
+        .modifier(DuoToolTitle(title: "Meal planner"))
         .navigationBarTitleDisplayMode(.inline)
         .onAppear(perform: reload)
         .sheet(item: Binding(get: { isSpread ? nil : pickingForDay }, set: { if !isSpread { pickingForDay = $0 } }),
@@ -390,6 +390,8 @@ struct WeeklyMealPlannerView: View {
         NavigationLink {
             ShoppingListBuilderView(store: store, initialSelection: plannedIDsThisWeek, missingDinners: missingDinners)
                 .environment(\.duoBook, duoBook)
+                // Pushed over the planner, so its title is its own.
+                .environment(\.duoIsToolPage, false)
         } label: {
             HStack(spacing: 8) {
                 WorldSpriteView(sprite: WorldSprites.box, scale: 2, tint: WorldPalette.onAccent)

@@ -114,6 +114,14 @@ public final class FernletPlateNavigation {
         if pages.count > Self.capacity { pages.removeFirst(pages.count - Self.capacity) }
     }
 
+    /// A page on record changed its title (the iPhone Duo's recipe book turning from the planner to the list). Whether it is
+    /// showing stays as it was.
+    public func rename(id: UUID, title: String, backTitle: String? = nil) {
+        guard let index = pages.firstIndex(where: { $0.id == id }) else { return }
+        pages[index].title = title
+        pages[index].backTitle = backTitle
+    }
+
     /// A page disappeared: popped when a page under it is showing (it goes), else covered (it stays).
     public func hide(id: UUID) {
         guard let index = pages.firstIndex(where: { $0.id == id }) else { return }
@@ -221,6 +229,7 @@ struct FernletPushedPageModifier: ViewModifier {
                 .fernletEdgeSwipeBack()
                 .environment(\.fernletPageTitleOnPlate, true)
                 .onAppear { plate.show(id: id, title: title, backTitle: backTitle, pop: { [dismiss] in dismiss() }) }
+                .onChange(of: title) { _, title in plate.rename(id: id, title: title, backTitle: backTitle) }
                 .onDisappear { plate.hide(id: id) }
         } else {
             content.navigationTitle(Text(verbatim: title))

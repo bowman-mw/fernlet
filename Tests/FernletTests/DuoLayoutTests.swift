@@ -97,9 +97,24 @@ struct DuoLayoutTests {
         book.turn(to: target, forward: false)
         #expect(book.turnedTo == target && !book.turnsForward && book.turnCount == 1)
         book.choose(.planner)
-        #expect(book.tool == .planner)
+        #expect(book.isToolOpen && book.tool == .planner)
+        book.choose(.list)
+        #expect(book.isToolOpen && book.tool == .list)
         book.choose(.recipes)
         #expect(book.wantsContents)
+    }
+
+    @Test func aPageThatChangesItsTitleKeepsItsBack() {
+        let plate = FernletPlateNavigation(rootTitle: "Food")
+        let book = UUID(), tool = UUID()
+        plate.show(id: book, title: "Recipe book", pop: {})
+        plate.show(id: tool, title: "Meal planner", pop: {})
+        plate.hide(id: book)
+        plate.rename(id: tool, title: "Shopping list")
+        #expect(plate.top?.title == "Shopping list" && plate.topBackTitle == "Recipe book")
+        // A page covered by another stays covered when its title changes.
+        plate.rename(id: book, title: "Book")
+        #expect(plate.top?.title == "Shopping list" && plate.topBackTitle == "Book")
     }
 
     @Test func aPhotoBesideTheGridLeavesItsCardInSight() {
