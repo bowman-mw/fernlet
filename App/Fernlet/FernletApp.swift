@@ -527,7 +527,8 @@ struct FernletApp: App {
             worldMapHarnessContent
         } else if let scene = UITestSupport.worldFoundationGallery {
             worldFoundationGalleryContent(scene: scene)
-        } else if let scene = UITestSupport.householdJoinScene ?? UITestSupport.householdRecipeScene ?? UITestSupport.householdFoodScene ?? UITestSupport.householdGymScene ?? UITestSupport.householdScene, householdSceneStandsAlone(scene) {
+        } else if let scene = UITestSupport.householdJoinScene ?? UITestSupport.householdRecipeScene ?? UITestSupport.householdFoodScene ?? UITestSupport.householdGroceryScene
+                    ?? UITestSupport.householdGymScene ?? UITestSupport.householdScene, householdSceneStandsAlone(scene) {
             householdSceneContent(scene: scene)
         } else if shouldOpenPrivacyDataForUITest {
             privacyDataTestContent
@@ -602,7 +603,7 @@ struct FernletApp: App {
     private func householdSceneStandsAlone(_ scene: String) -> Bool {
         #if DEBUG
         HouseholdJoinTestScenes.requested == scene || HouseholdRecipeTestScenes.requested == scene || HouseholdFoodTestScenes.requested == scene
-            || HouseholdGymTestScenes.requested == scene || HouseholdCodeTestScenes.requested == scene
+            || HouseholdGroceryTestScenes.requested == scene || HouseholdGymTestScenes.requested == scene || HouseholdCodeTestScenes.requested == scene
         #else
         false
         #endif
@@ -618,6 +619,8 @@ struct FernletApp: App {
             HouseholdRecipeTestSceneHost(name: scene).worldDesignLanguage()
         } else if HouseholdFoodTestScenes.requested == scene {
             HouseholdFoodTestSceneHost(name: scene).worldDesignLanguage()
+        } else if HouseholdGroceryTestScenes.requested == scene {
+            HouseholdGroceryTestSceneHost(name: scene).worldDesignLanguage()
         } else if HouseholdGymTestScenes.requested == scene {
             HouseholdGymTestSceneHost(name: scene).worldDesignLanguage()
         } else {

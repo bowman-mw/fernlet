@@ -200,9 +200,10 @@ extension FernletStore {
         return householdIsBeingRead ? dinners.filter(\.isOnThisDevice) : dinners
     }
 
-    /// How many dinners planned on these days are not on this device: the shopping list says they aren't counted.
+    /// How many dinners planned on these days are not on this device: the shopping list says they aren't counted. None in a decoy:
+    /// the list would say that there is a household.
     func missingDinnerCount(on dateKeys: [String]) -> Int {
-        householdIsBeingRead ? 0 : planReading.missingCount(dateKeys.flatMap { loadDay(for: $0).plannedMealEntries })
+        duressSessionActive || householdIsBeingRead ? 0 : planReading.missingCount(dateKeys.flatMap { loadDay(for: $0).plannedMealEntries })
     }
 
     private var householdIsBeingRead: Bool { householdRecipes.map { !$0.shelf.isRead } ?? false }

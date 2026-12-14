@@ -63,6 +63,8 @@ struct HouseholdJoinSheets: ViewModifier {
     var mayPrompt = true
     @State private var problem: HouseholdJoinProblem?
     @State private var pendingStart: HouseholdPendingStart?
+    /// What are the basics?, over How does Maple Street share food? (step 3c).
+    @State private var showsBasics = false
 
     private var household: HouseholdState { store.household }
     private var actions: HouseholdActions { store.household.actions }
@@ -98,10 +100,13 @@ struct HouseholdJoinSheets: ViewModifier {
             HouseholdAskedSheet(householdName: household.flows.plan?.name ?? model.title.sentenceName, isStarting: isStarting,
                                 seats: store.householdAskedSeats(), you: store.householdOwnFace, onDone: close)
         case .share:
-            HouseholdShareFoodSheet(householdName: model.householdWord, sharing: model.sharing, onCancel: close) { sharing in
+            HouseholdShareFoodSheet(householdName: model.householdWord, sharing: model.sharing,
+                                    basics: household.groceries.isOn ? (household.groceries.shelf.basics, { showsBasics = true }) : nil,
+                                    onCancel: close) { sharing in
                 close()
                 Task { _ = await actions.setSharing(sharing) }
             }
+            .sheet(isPresented: $showsBasics) { HouseholdGroceryBasicsSheet(store: store).worldDesignLanguage() }
         case .putIn(let afterJoining):
             let listing = household.recipeActions.listing(), foods = household.foods
             HouseholdPutInSheet(kind: afterJoining ? .afterJoining(sharing: model.sharing) : .more, household: model.householdWord,

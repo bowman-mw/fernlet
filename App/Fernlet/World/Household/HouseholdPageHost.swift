@@ -28,6 +28,7 @@ struct HouseholdPageHost: View {
         HouseholdPage(model: scene?.model ?? household.model, companion: store.settings.companionAppearance,
                       needsKeys: scene?.needsKeys ?? (household.model.standing == .needsKeys),
                       offersPutInMore: scene.map { $0.model.standing == .active } ?? household.offersPutInMore,
+                      justYouList: scene == nil ? HouseholdGroceryWording.justYouList(household.groceries) : nil,
                       handlers: scene == nil ? handlers : HouseholdPageHandlers(), opening: scene?.opening ?? .page)
             .equatable()
             .householdJoinSheets(store: store, sheet: $sheet)

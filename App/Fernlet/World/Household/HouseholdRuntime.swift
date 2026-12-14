@@ -151,6 +151,8 @@ final class HouseholdRuntime {
     private(set) var recipes: HouseholdRecipeDesk?
     /// This person's products and foods and the household (step 2e), made beside ``recipes`` and stopped with them.
     private(set) var foods: HouseholdFoodDesk?
+    /// The household's groceries and the person's Just you list (step 3c), made beside the others over the same drawer.
+    private(set) var groceries: HouseholdGroceryDesk?
     /// The household's home gym (step 3d), made beside the others.
     private(set) var gym: HouseholdGymDesk?
     /// Which household this is.
@@ -218,6 +220,7 @@ final class HouseholdRuntime {
         foodTurn?.cancel()
         recipes?.stop()
         foods?.stop()
+        groceries?.stop()
         gym?.stop()
     }
 
@@ -239,6 +242,7 @@ final class HouseholdRuntime {
         desk.onCarriedOut = { [weak self] in self?.refresher.didEdit() }
         recipes = desk
         openFoods(startingReplica, book: book)
+        openGroceries(of: startingReplica.household)
         openGym()
     }
 
@@ -258,6 +262,16 @@ final class HouseholdRuntime {
         foods = desk
     }
 
+    /// The grocery desk, over the same drawer.
+    private func openGroceries(of household: HouseholdID) {
+        let filing: any HouseholdGroceryFiling = place.map { HouseholdGroceryFiles(place: $0) } ?? HouseholdGroceryMemoryFiling()
+        let desk = HouseholdGroceryDesk(session: session, household: household, filing: filing, drawer: drawer)
+        desk.hiddenName = AddressedCopy.plain(HouseholdRecipeCopy.hiddenName)
+        desk.stoppedRecipes = { [weak self] in self?.recipes?.stoppedItems ?? [] }
+        desk.onCarriedOut = { [weak self] in self?.refresher.didEdit() }
+        groceries = desk
+    }
+
     /// Fernlet came to the front: neither desk puts anything up before a refresh of this opening.
     func desksCameToFront() {
         recipes?.cameToFront()
@@ -268,16 +282,19 @@ final class HouseholdRuntime {
     func desksHouseholdChanged() {
         recipes?.householdChanged()
         foods?.householdChanged()
+        groceries?.householdChanged()
         gym?.householdChanged()
     }
 
     /// After a refresh: the recipe desk works first, and the food desk once it has settled, since the answers of both lie in
-    /// the one drawer that the recipe desk reads. `ownShelfWasRead` says whether acts may go up; a food desk whose turn gave
+    /// the one drawer that the recipe desk reads. Everyone's groceries are read at once: the refresh brought them, and the drawer
+    /// may take seconds. `ownShelfWasRead` says whether acts may go up; a food desk whose turn gave
     /// way to a later refresh still hears of it.
     func desksRefreshed(ownShelfWasRead: Bool) {
         gym?.householdChanged()
         guard let recipes else { return }
         if ownShelfWasRead { recipes.refreshFinished() } else { recipes.householdChanged() }
+        groceries?.householdChanged()
         foodsOweAnOwnReading = foodsOweAnOwnReading || ownShelfWasRead
         foodTurn?.cancel()
         foodTurn = Task { [weak self] in
@@ -285,6 +302,8 @@ final class HouseholdRuntime {
             guard !Task.isCancelled, let self, let foods = self.foods else { return }
             if self.foodsOweAnOwnReading { foods.refreshFinished() } else { foods.householdChanged() }
             self.foodsOweAnOwnReading = false
+            // The recipe desk has read the drawer by now, Just you with it.
+            self.groceries?.refreshFinished()
         }
     }
 
@@ -293,6 +312,7 @@ final class HouseholdRuntime {
         await recipes?.settled()
         await foodTurn?.value
         await foods?.settled()
+        await groceries?.settled()
         await gym?.settled()
     }
 
@@ -301,9 +321,11 @@ final class HouseholdRuntime {
         foodTurn?.cancel()
         recipes?.stop()
         foods?.stop()
+        groceries?.stop()
         gym?.stop()
         recipes = nil
         foods = nil
+        groceries = nil
         gym = nil
     }
 
@@ -445,7 +467,7 @@ final class HouseholdRuntime {
         blocksTask?.cancel()
         let marksGone = (place?.removeMarks() ?? true) && (place?.removeNameReport() ?? true)
             && (place?.removeCaughtUp() ?? true) && (place?.removeRecipeActs() ?? true)
-            && (place?.removeFoodActs() ?? true) && (place?.removeGym() ?? true)
+            && (place?.removeFoodActs() ?? true) && (place?.removeGroceryNotes() ?? true) && (place?.removeGym() ?? true)
         return storeIsEmpty && carrierForgot && marksGone
     }
 }

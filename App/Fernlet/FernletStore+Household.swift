@@ -52,6 +52,8 @@ extension FernletStore {
         } else {
             runtime.refresher.resume()
         }
+        // What may be changed on the grocery list follows the gate.
+        householdGroceries?.householdChanged()
         householdCatchUpFollowsGate()
         // What may be changed in the home gym follows the gate.
         runtime.gym?.householdChanged()
@@ -149,6 +151,8 @@ extension FernletStore {
             self?.publishHouseholdFoods()
             self?.refreshHouseholdFoodBoard()
         }
+        runtime.groceries?.onChanged = { [weak self] in self?.refreshHouseholdGroceryBoard() }
+        runtime.groceries?.alsoCalled = { [HouseholdGroceryWording.basic($0)] }
         runtime.gym?.onChanged = { [weak self] in
             self?.householdGymWasRead()
             // What waits to be sent is told by the model.

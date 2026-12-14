@@ -8418,10 +8418,20 @@ struct RecipeBookSheet: View {
             } label: {
                 RecipeBookToolButtonLabel(title: Text("Planner"), sprite: WorldSprites.diary)
             }
-            NavigationLink {
-                ShoppingListBuilderView(store: store)
-            } label: {
-                RecipeBookToolButtonLabel(title: Text("List"), sprite: WorldSprites.box)
+            if store.household.groceries.isOn {
+                // In a household the list is the shared one (step 3c); its share button makes today's text.
+                NavigationLink {
+                    HouseholdGroceryPage(store: store).equatable()
+                } label: {
+                    RecipeBookToolButtonLabel(title: Text(HouseholdPageCopy.partGroceries), sprite: nil)
+                }
+                .accessibilityIdentifier("recipeBook.groceries")
+            } else {
+                NavigationLink {
+                    ShoppingListBuilderView(store: store)
+                } label: {
+                    RecipeBookToolButtonLabel(title: Text("List"), sprite: WorldSprites.box)
+                }
             }
         }
         .buttonStyle(ActionPillButtonStyle(.secondary, size: .small))

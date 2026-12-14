@@ -65,6 +65,15 @@ extension HouseholdRecipeDesk {
     /// Whether a recipe of the book is in the household, or an act here says it will be.
     public func isShared(_ id: UUID) -> Bool { isSharedOrOnItsWay(shelf.item(ofBook: id)) }
 
+    /// The recipes of this person that an act made here takes out of the household: it may still be waiting for a refresh, with
+    /// the row live meanwhile. The grocery lists name none of them.
+    public var stoppedItems: Set<HouseholdItemID> {
+        Set(Set(ledger.waiting.keys).union(ledger.carried.keys).compactMap { hex in
+            guard (ledger.waiting[hex]?.sharing?.shares ?? ledger.carried[hex]?.acts.sharing?.shares) == false else { return nil }
+            return HouseholdHex.bytes(hex).flatMap { HouseholdItemID($0) }
+        })
+    }
+
     private func isSharedOrOnItsWay(_ item: HouseholdItemID) -> Bool {
         resolver?.isIn(item) ?? false
     }

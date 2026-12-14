@@ -114,8 +114,7 @@ public nonisolated struct HouseholdDrawerRow: Hashable, Sendable {
     public let item: HouseholdItemID
     /// When it was written.
     public let stamp: HouseholdStamp
-    /// Whether it is there. `cleared` is read and kept for the lists of a later step; this build
-    /// writes `live` and `removed`.
+    /// Whether it is there. `cleared` is a thing of the basket that was carried in (`HouseholdDrawer+Clearing.swift`).
     public let state: HouseholdRowState
     /// The body, byte for byte.
     public let body: Data

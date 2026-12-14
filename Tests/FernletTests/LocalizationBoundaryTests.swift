@@ -615,6 +615,19 @@ struct LocalizationBoundaryTests {
         )
     }
 
+    /// The sixteen suggested basics (household step 3c) are saved under these English names, and a basic's item is a digest of
+    /// its name: a token that follows the language would make "Leche" and "Milk" two basics of one household, and a changed one
+    /// leaves the old basic on the list beside the new. Localize a suggestion's `title`; never its `token`.
+    @Test func frozenSuggestedBasics() {
+        #expect(HouseholdGrocerySuggestions.all.map(\.token) == [
+            "Milk", "Olive oil", "Paper towels", "Eggs", "Butter", "Bread", "Salt", "Pepper", "Sugar", "Flour", "Rice", "Onions", "Garlic",
+            "Coffee", "Dish soap", "Toilet paper"
+        ])
+        #expect(Set(HouseholdGrocerySuggestions.all.map { HouseholdGroceryNames.basicID($0.token) }).count == 16)
+        // Told apart by what is in a row, not by what a screen says of it.
+        #expect(HouseholdGroceryList.allCases.map(\.rawValue) == ["everyones", "mine"])
+    }
+
     /// The kinds of row that pass only in person, and what a dish's state says (household step 3a). A token is inside the
     /// bytes a device signs and inside the short name two phones compare rows by; a state is one byte of the row. A changed
     /// one is an error nowhere: an older phone would keep the row and show nothing, and the old copy would never be replaced.

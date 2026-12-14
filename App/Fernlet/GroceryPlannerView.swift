@@ -295,18 +295,7 @@ struct WeeklyMealPlannerView: View {
                     dayCard(key)
                 }
 
-                NavigationLink {
-                    ShoppingListBuilderView(store: store, initialSelection: plannedIDsThisWeek, missingDinners: missingDinners)
-                } label: {
-                    HStack(spacing: 8) {
-                        WorldSpriteView(sprite: WorldSprites.box, scale: 2, tint: WorldPalette.onAccent)
-                        Text("Create shopping list")
-                    }
-                    .frame(maxWidth: .infinity)
-                }
-                .buttonStyle(ActionPillButtonStyle(.primary))
-                .disabled(plannedIDsThisWeek.isEmpty)
-                .accessibilityIdentifier("mealPlanner.createList")
+                if store.household.groceries.isOn { addToGroceries } else { createList }
             }
             .padding(.horizontal, 18)
             .padding(.top, 14)
@@ -323,6 +312,33 @@ struct WeeklyMealPlannerView: View {
             }
             .fernletSheet()
         }
+    }
+
+    /// Create shopping list: the week's plan, as one text to share.
+    private var createList: some View {
+        NavigationLink {
+            ShoppingListBuilderView(store: store, initialSelection: plannedIDsThisWeek, missingDinners: missingDinners)
+        } label: {
+            HStack(spacing: 8) {
+                WorldSpriteView(sprite: WorldSprites.box, scale: 2, tint: WorldPalette.onAccent)
+                Text("Create shopping list")
+            }
+            .frame(maxWidth: .infinity)
+        }
+        .buttonStyle(ActionPillButtonStyle(.primary))
+        .disabled(plannedIDsThisWeek.isEmpty)
+        .accessibilityIdentifier("mealPlanner.createList")
+    }
+
+    /// The same place in a household (step 3c): the shared list, with Which dinners? over it.
+    private var addToGroceries: some View {
+        NavigationLink {
+            HouseholdGroceryPage(store: store, startsPicking: true).equatable()
+        } label: {
+            Text(HouseholdGroceryCopy.addToGroceries).frame(maxWidth: .infinity)
+        }
+        .buttonStyle(ActionPillButtonStyle(.primary))
+        .accessibilityIdentifier("mealPlanner.addToGroceries")
     }
 
     /// "‹ This week ›" (`b2-planner`): pixel arrows either side of the week's name in Fraunces.

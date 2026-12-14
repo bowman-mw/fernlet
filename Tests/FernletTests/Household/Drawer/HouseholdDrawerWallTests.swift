@@ -54,6 +54,18 @@ import Testing
         }
     }
 
+    /// Just you groceries (step 3c): the desk alone puts a line there or takes one out, and nothing of it is on the way to a shelf,
+    /// a hand-over or a catch-up.
+    @Test func onlyTheGroceryDeskTouchesJustYou() {
+        let sources = HouseholdUnitRepoRoot.swiftSources(under: "FernletKit/Sources")
+        let desk: (String) -> Bool = { $0.hasPrefix("HouseholdDrawer") || $0.hasPrefix("HouseholdGroceryDesk") || $0 == "HouseholdGroceryRows.swift" }
+        #expect(offenders(sources, ".justYou", except: desk).isEmpty)
+        #expect(sources.contains { $0.key.hasSuffix("HouseholdGroceryDesk+Acts.swift") && $0.value.contains("put(.justYou") })
+        let app = HouseholdUnitRepoRoot.swiftSources(under: "App/Fernlet")
+        #expect(app.count >= 200, "scanned \(app.count) files")
+        for word in ["put(.justYou", "visible(.justYou"] { #expect(offenders(app, word) { _ in false }.isEmpty, "\(word)") }
+    }
+
     /// Nor does what passes only in person (step 3a) reach for the drawer: a person's private things are in no
     /// catch-up, and the drawer names none of its rows.
     @Test func whatPassesOnlyInPersonNamesNothingOfTheDrawer() {

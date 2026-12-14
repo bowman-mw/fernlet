@@ -70,6 +70,8 @@ struct HouseholdPage: View, Equatable {
     var needsKeys = false
     /// Whether Put in more shows: recipes, or products and foods, are shared on this device.
     var offersPutInMore = false
+    /// The person's Just you list as text, for the Leave sheet; `nil` while there is nothing on it here.
+    var justYouList: String?
     /// What the buttons do.
     var handlers = HouseholdPageHandlers()
     /// What opens with the page (DEBUG test scenes).
@@ -88,7 +90,7 @@ struct HouseholdPage: View, Equatable {
     /// Equal on what it draws; the closures are the host's and do not count.
     static func == (lhs: HouseholdPage, rhs: HouseholdPage) -> Bool {
         lhs.model == rhs.model && lhs.companion == rhs.companion && lhs.needsKeys == rhs.needsKeys
-            && lhs.offersPutInMore == rhs.offersPutInMore && lhs.opening == rhs.opening
+            && lhs.offersPutInMore == rhs.offersPutInMore && lhs.justYouList == rhs.justYouList && lhs.opening == rhs.opening
     }
 
     var body: some View {
@@ -141,7 +143,7 @@ struct HouseholdPage: View, Equatable {
     private func destination(_ route: HouseholdPageRoute) -> some View {
         switch route {
         case .person(let member):
-            HouseholdPersonPage(model: model, member: member, handlers: handlers, prompt: personPrompt(member),
+            HouseholdPersonPage(model: model, member: member, handlers: handlers, justYouList: justYouList, prompt: personPrompt(member),
                                 shown: pageShown, hidden: pageHidden)
                 .equatable()
         case .devices:
@@ -158,7 +160,7 @@ struct HouseholdPage: View, Equatable {
             HouseholdNameSheet(name: model.householdWord, asksToReport: opening == .name(reporting: true),
                                rename: handlers.rename, reportName: handlers.reportName)
         case .leave:
-            HouseholdLeaveSheet(model: model, leave: handlers.leave)
+            HouseholdLeaveSheet(model: model, leave: handlers.leave, justYouList: justYouList)
         }
     }
 

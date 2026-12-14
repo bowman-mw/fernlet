@@ -29,6 +29,8 @@ struct HouseholdPersonPage: View, Equatable {
     let member: HouseholdMemberID
     /// What the buttons do.
     let handlers: HouseholdPageHandlers
+    /// The person's Just you list as text, for the Leave sheet.
+    var justYouList: String?
     /// The prompt a test scene opens with the page.
     var prompt: HouseholdPersonPrompt?
     /// The page came on screen, and went.
@@ -44,7 +46,7 @@ struct HouseholdPersonPage: View, Equatable {
 
     /// Equal on what it draws.
     static func == (lhs: HouseholdPersonPage, rhs: HouseholdPersonPage) -> Bool {
-        lhs.model == rhs.model && lhs.member == rhs.member && lhs.prompt == rhs.prompt
+        lhs.model == rhs.model && lhs.member == rhs.member && lhs.justYouList == rhs.justYouList && lhs.prompt == rhs.prompt
     }
 
     var body: some View {
@@ -86,7 +88,7 @@ struct HouseholdPersonPage: View, Equatable {
         .householdBlockPrompt($blocking, block: handlers.block, blockAndLeave: handlers.blockAndLeave)
         .peerReportFlow($reporting, onReport: { _, reason in handlers.report(member, reason) },
                         onLeaveHousehold: { leaving = true })
-        .sheet(isPresented: $leaving) { HouseholdLeaveSheet(model: model, leave: handlers.leave) }
+        .sheet(isPresented: $leaving) { HouseholdLeaveSheet(model: model, leave: handlers.leave, justYouList: justYouList) }
     }
 
     /// The face, the name and when your device last met one of theirs.

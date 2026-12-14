@@ -25,6 +25,7 @@ extension FernletStore {
         household.actions = makeHouseholdActions()
         household.recipeActions = makeHouseholdRecipeActions()
         household.foodActions = makeHouseholdFoodActions()
+        household.groceryActions = makeHouseholdGroceryActions()
         household.gymActions = makeHouseholdGymActions()
         wireHouseholdFoods()
     }
@@ -156,6 +157,7 @@ extension FernletStore {
             try await runtime.refresher.leave(carrierSaysAnotherAccount: anotherAccount)
             // Out on every device: from now on a scan finds the person's own foods alone.
             householdFoods?.householdChanged()
+            householdGroceries?.householdChanged()
             // From now on the devices near hear of the leaving and of nothing else.
             householdCatchUp?.tend()
             // The place that used the household's list gets its own back at once: that needs nothing from iCloud.
