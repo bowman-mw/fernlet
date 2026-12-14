@@ -74,11 +74,15 @@ public final class FernletPlateNavigation {
         self.now = now
     }
 
-    /// Where the page the plate shows sits in ``pages``: the last one on screen.
+    /// The title of what is open beside the panel's first page, on an open folding iPhone (the Album's photo beside its
+    /// grid): the plate names it over the right half. Nil when nothing is.
+    public var detailTitle: String?
+
     /// Whether the page on top was opened from another page, not from the panel's first one. A list beside its page (the
     /// open iPhone Duo) needs no Back to the list, only from deeper pages.
     public var isTopDeep: Bool { (topIndex ?? 0) > 0 }
 
+    /// Where the page the plate shows sits in ``pages``: the last one on screen.
     private var topIndex: Int? {
         pages.lastIndex { $0.hiddenSince == nil }
     }

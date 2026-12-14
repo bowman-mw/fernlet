@@ -4,21 +4,6 @@ import SwiftUI
 // How panels use the iPhone Duo's screens (`duo-prop-panels`, `duo-outer-panel`). An ordinary iPhone is untouched.
 
 extension View {
-    /// Gives a panel the Duo's whole width. iOS otherwise keeps an 84-pt strip on the right for a vertical toolbar, which
-    /// Fernlet has none of; without it the clock goes into a strip along the top, over the wooden plate, as drawn.
-    @ViewBuilder
-    func duoFullWidth() -> some View {
-        #if compiler(>=6.4)
-        if #available(iOS 27.1, *) {
-            toolbarVerticalBehavior(.disabled)
-        } else {
-            self
-        }
-        #else
-        self
-        #endif
-    }
-
     /// Puts this card in the right-hand column of a ``DuoColumns`` page. Cards without it go left.
     func duoTrailingColumn(_ isTrailing: Bool = true) -> some View {
         layoutValue(key: DuoTrailingColumnKey.self, value: isTrailing)
@@ -91,4 +76,64 @@ private struct DuoColumnsLayout: Layout {
     private func height(of card: LayoutSubview, trailing: Bool, width: CGFloat) -> CGFloat {
         card.sizeThatFits(ProposedViewSize(width: columnWidth(trailing, in: width), height: nil)).height
     }
+}
+
+/// A panel's list beside what is open from it on the open iPhone Duo: the list left of the fold, the page right of it.
+/// Anywhere else it is the list alone, the same view, so folding keeps its scroll and its search.
+struct DuoListAndPage<List: View, Page: View>: View {
+    @ViewBuilder let list: List
+    @ViewBuilder let page: () -> Page
+    @Environment(\.duoLayout) private var duo
+
+    var body: some View {
+        HStack(spacing: 0) {
+            list
+                .padding(.trailing, duo.foldX == nil ? 0 : DuoLayout.panelFoldGap)
+                .frame(width: duo.foldX)
+            if duo.foldX != nil {
+                page()
+                    .environment(\.duoIsDetailPane, true)
+                    .padding(.leading, DuoLayout.panelFoldGap)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .accessibilityElement(children: .contain)
+            }
+        }
+    }
+}
+
+extension View {
+    /// Marks the tile or row whose page stands beside the list: a moss ring, and "selected" to VoiceOver.
+    func duoOpenMark(_ isOpen: Bool, cornerRadius: CGFloat = 0) -> some View {
+        overlay {
+            if isOpen {
+                RoundedRectangle(cornerRadius: cornerRadius).strokeBorder(WorldPalette.moss, lineWidth: 4).allowsHitTesting(false)
+            }
+        }
+        .accessibilityAddTraits(isOpen ? .isSelected : [])
+    }
+}
+
+extension EnvironmentValues {
+    /// Whether a page stands beside its list on the open iPhone Duo, under the list's own plate.
+    @Entry var duoIsDetailPane = false
+}
+
+extension Binding where Value == Bool {
+    /// Whether a page opened from a list is up as a full-screen cover: only where the list does not stand beside it. An
+    /// iPhone Duo unfolding takes the cover down without closing the page.
+    static func duoCover(_ duo: DuoLayout, isOpen: Bool, close: @escaping () -> Void) -> Binding<Bool> {
+        Binding(get: { isOpen && duo.foldX == nil }, set: { if !$0, duo.foldX == nil { close() } })
+    }
+}
+
+extension DuoLayout {
+    /// How tall an Album photo is drawn: 4:5 of its width, or, beside the grid on the open iPhone Duo, what leaves its card
+    /// (who, when, Save, Favorite, Delete) in sight under it.
+    static func photoHeight(in page: CGSize, besideList: Bool) -> CGFloat {
+        let full = page.width * 1.25
+        return besideList ? min(full, max(page.width * 0.75, page.height - photoCardRoom)) : full
+    }
+
+    /// The card under an Album photo, its margins included.
+    private static let photoCardRoom: CGFloat = 150
 }

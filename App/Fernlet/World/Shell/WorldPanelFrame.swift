@@ -63,7 +63,24 @@ struct WorldPanelFrame<Content: View>: View {
     /// The line in Sprout's bubble, or nil while it is quiet.
     @State private var sproutLine: WorldPlateSaying?
 
+    /// Whether this frame's page stands beside a list on the open iPhone Duo: the panel's own plate names it, and it
+    /// draws none.
+    @Environment(\.duoIsDetailPane) private var isDetailPane
+    /// The plate this page lies under, when it does.
+    @Environment(\.fernletPlateNavigation) private var outerNavigation
+
     var body: some View {
+        if isDetailPane {
+            content
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .onChange(of: plateTitle, initial: true) { _, title in outerNavigation?.detailTitle = title }
+        } else {
+            framed
+        }
+    }
+
+    /// The whole frame: the plate over the page.
+    private var framed: some View {
         VStack(spacing: 0) {
             if showsPlate { plate.padding(.top, duo.isPhone ? 0 : -DuoLayout.plateHeight) }
             content
@@ -75,7 +92,7 @@ struct WorldPanelFrame<Content: View>: View {
                 .overlay(alignment: .topTrailing) { sproutBubble }
         }
         .background { WorldPageBackground().ignoresSafeArea() }
-        .duoFullWidth()
+        .fernletFullWidthOnFold()
         .onAppear {
             navigation.rootTitle = plateTitle
             isTitleFocused = showsPlate
@@ -149,7 +166,7 @@ struct WorldPanelFrame<Content: View>: View {
     @ViewBuilder
     private var sproutBubble: some View {
         if let sproutLine, showsPlate {
-            WorldSpeechBubble(text: sproutLine.text, tailUpFromTrailing: Self.sproutFromTrailing)
+            WorldSpeechBubble(text: sproutLine.text, tailUpFromTrailing: duo.isPhone ? Self.sproutFromTrailing : WorldPlateSprite.size().width / 2)
                 .padding(.top, 14)
                 .padding(.trailing, plateMargins.trailing)
                 .allowsHitTesting(false)
@@ -172,17 +189,13 @@ struct WorldPanelFrame<Content: View>: View {
         let layout = dynamicTypeSize.isAccessibilitySize
             ? AnyLayout(WholeWordsLayout(spacing: Self.rowSpacing, stackSpacing: 10)) : AnyLayout(HStackLayout(spacing: Self.rowSpacing))
         return layout {
+            // On the iPhone Duo the clock has the top right corner, and a ✕ beside it stood lost in the middle of the
+            // plate: there it comes first (owner, 2026-12-14).
+            if !duo.isPhone { wayOut }
             plateLeading
             Spacer(minLength: Self.minimumGap)
             sprout
-            if closesWithDone {
-                WorldDoneButton(action: onClose)
-            } else {
-                // A pushed page holding unsaved work (the Creation Studio's paint) asks first.
-                // Off while a page holds the panel (Delete everything's wipe is running).
-                WorldCloseButton { if navigation.allowsClose() { onClose() } }
-                    .disabled(navigation.isHeld)
-            }
+            if duo.isPhone { wayOut }
         }
         .padding(plateMargins)
         .frame(height: duo.isPhone ? nil : DuoLayout.plateHeight)
@@ -199,12 +212,26 @@ struct WorldPanelFrame<Content: View>: View {
         .zIndex(1)
     }
 
+    /// ✕, or Done for an editor.
+    @ViewBuilder private var wayOut: some View {
+        if closesWithDone {
+            WorldDoneButton(action: onClose)
+        } else {
+            // A pushed page holding unsaved work (the Creation Studio's paint) asks first.
+            // Off while a page holds the panel (Delete everything's wipe is running).
+            WorldCloseButton { if navigation.allowsClose() { onClose() } }
+                .disabled(navigation.isHeld)
+        }
+    }
+
     /// What the plate starts with: Back and the page's title, or the panel's icon and title. Back comes first when
     /// the row is shared out, so its word is never cut: it is drawn whole, or not at all.
     @ViewBuilder
     private var plateLeading: some View {
         if let foldX = duo.foldX, panel == .settings, title == nil, let page = navigation.top {
-            duoListPlate(page: page, foldX: foldX)
+            duoListPlate(pageTitle: page.title, foldX: foldX)
+        } else if let foldX = duo.foldX, title == nil, navigation.top == nil, let detail = navigation.detailTitle {
+            duoListPlate(pageTitle: detail, foldX: foldX)
         } else if let page = navigation.top {
             let fit = plateFit(back: navigation.topBackTitle, title: page.title)
             FernletBackButton(verbatim: navigation.topBackTitle, compact: !fit.showsBackWord) {
@@ -230,18 +257,19 @@ struct WorldPanelFrame<Content: View>: View {
     /// The open iPhone Duo's plate over a list and its page (`duo-settings-bar`): the panel's icon and title over the left
     /// half, the page's title over the right one, with a Back only from a page opened inside that page.
     @ViewBuilder
-    private func duoListPlate(page: FernletPlateNavigation.Page, foldX: CGFloat) -> some View {
+    private func duoListPlate(pageTitle: String, foldX: CGFloat) -> some View {
         HStack(spacing: Self.rowSpacing) {
             WorldSpriteView(sprite: icon ?? theme.icon(for: panel), scale: theme.scale(accessibilitySize: dynamicTypeSize.isAccessibilitySize))
             plateText(plateTitle)
         }
-        .frame(width: max(0, foldX + DuoLayout.panelFoldGap - plateMargins.leading - Self.rowSpacing), alignment: .leading)
+        // Less the ✕ before it, and the gaps either side.
+        .frame(width: max(0, foldX + DuoLayout.panelFoldGap - plateMargins.leading - 44 - 2 * Self.rowSpacing), alignment: .leading)
         if navigation.isTopDeep {
             FernletBackButton(verbatim: navigation.topBackTitle, compact: dynamicTypeSize > .large) { navigation.popTop() }
                 .disabled(navigation.isHeld)
                 .padding(.trailing, Self.backGap)
         }
-        plateText(page.title)
+        plateText(pageTitle)
     }
 
     /// The plate's title (Fraunces 25): one line; two in the row's same 44 pt where one is too long for it

@@ -597,6 +597,10 @@ public struct CaptureProtectedModifier: ViewModifier {
 /// it — and keeps the window itself so the cover's arrival can resign keyboard focus in the
 /// window that owns the focused field. The callback is deferred one hop so state never mutates
 /// mid-view-update.
+///
+/// An iPhone Duo hands the same window a NEW `UIScreen` every time it folds or unfolds (measured on iOS 27.2) and calls
+/// no `didMoveToWindow` for it, so the probe also looks again whenever it is laid out: a surface left asking about the
+/// old screen would never be covered while the new one is recorded.
 private struct CaptureScreenProbe: UIViewRepresentable {
     /// Receives the resolved window (nil when the view left the window hierarchy).
     var onResolve: (UIWindow?) -> Void
@@ -618,6 +622,8 @@ private struct CaptureScreenProbe: UIViewRepresentable {
     final class ProbeView: UIView {
         /// Forwarded to on every window move; kept current by `updateUIView`.
         var onResolve: (UIWindow?) -> Void
+        /// The screen last reported, to tell when the window has been given another.
+        private weak var reportedScreen: UIScreen?
 
         /// Creates the probe with its initial callback; the view never draws or hit-tests.
         init(onResolve: @escaping (UIWindow?) -> Void) {
@@ -638,7 +644,21 @@ private struct CaptureScreenProbe: UIViewRepresentable {
         /// main-actor hop so SwiftUI state is never mutated during a view update.
         override func didMoveToWindow() {
             super.didMoveToWindow()
+            report()
+        }
+
+        /// Reports again when the window now stands on another screen: an iPhone Duo folded or unfolded. The probe fills
+        /// the surface, so the new size always lays it out.
+        override func layoutSubviews() {
+            super.layoutSubviews()
+            guard let screen = window?.windowScene?.screen, screen !== reportedScreen else { return }
+            report()
+        }
+
+        /// Hands the window up, one main-actor hop later.
+        private func report() {
             let window = self.window
+            reportedScreen = window?.windowScene?.screen
             let callback = onResolve
             Task { @MainActor in callback(window) }
         }
