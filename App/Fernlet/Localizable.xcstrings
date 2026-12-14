@@ -76565,6 +76565,28 @@
         }
       }
     },
+    "Start next set" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Empezar la siguiente serie"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Empezar la siguiente serie"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Empezar la siguiente serie"
+          }
+        }
+      }
+    },
     "Start now" : {
       "localizations" : {
         "es" : {
@@ -90041,6 +90063,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Los pesos salen de tus propios entrenamientos. Toca un ejercicio para cambiarlo."
+          }
+        }
+      }
+    },
+    "Weights you wrote in the exercises stay with you. Fernlet works out their own." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los pesos que hayas escrito en los ejercicios se quedan contigo. Fernlet calcula los de la otra persona."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los pesos que escribiste en los ejercicios se quedan contigo. Fernlet calcula los de la otra persona."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los pesos que escribiste en los ejercicios se quedan contigo. Fernlet calcula los de la otra persona."
           }
         }
       }

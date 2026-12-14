@@ -56,8 +56,8 @@ enum LiveActivityDemoHarness {
         let paused = scene.hasSuffix("-paused")
         let stale = paused ? now.addingTimeInterval(3) : nil
         if paused {
-            // The system does not redraw an activity when its stale date passes, and refuses a request
-            // that is stale already; re-posting the same content once it is stale shows the paused card.
+            // The system marks an activity stale no sooner than two minutes after it is posted, and refuses
+            // a request that is stale already; re-posting the same content once it is stale shows the paused card.
             Task { @MainActor in
                 do {
                     try await Task.sleep(for: .seconds(settleSeconds))

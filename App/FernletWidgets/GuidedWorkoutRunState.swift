@@ -767,6 +767,13 @@ struct GuidedWorkoutRunState: Codable, Hashable {
         }
     }
 
+    /// Whether the current rest's timer has run out, when `finishedEnd` is the end of the last one seen to
+    /// reach zero. "+15 s" moves the end, so a lengthened rest is running again.
+    func isRestOver(finishedEnd: Date?) -> Bool {
+        guard phase == .resting, let restEndsAt, let finishedEnd else { return false }
+        return restEndsAt == finishedEnd
+    }
+
     /// Move the current rest's end by `seconds` — the "−15 s" / "+15 s" buttons. Returns whether it moved.
     ///
     /// A shorter rest never ends sooner than ``minimumRestLeftSeconds`` from `now` (a rest already

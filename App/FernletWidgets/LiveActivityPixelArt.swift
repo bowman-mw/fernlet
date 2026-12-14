@@ -46,9 +46,6 @@ enum LiveActivitySprites {
     /// Done set, Finish.
     static let check = LiveActivitySprite(
         rows: ["......k", ".....kk", "k...kk.", "kk.kk..", ".kkk...", "..k...."], palette: ["k": ink])
-    /// Skip rest.
-    static let forward = LiveActivitySprite(
-        rows: ["k..k...", "kk.kk..", "kkkkkk.", "kk.kk..", "k..k..."], palette: ["k": ink])
     /// Next step.
     static let chevronRight = LiveActivitySprite(
         rows: ["k...", "kk..", ".kk.", "..kk", ".kk.", "kk..", "k..."], palette: ["k": ink])
