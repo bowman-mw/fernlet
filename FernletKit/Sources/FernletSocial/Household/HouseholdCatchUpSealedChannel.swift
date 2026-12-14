@@ -102,6 +102,11 @@ nonisolated struct HouseholdCatchUpLineSeal: Sendable {
 final class HouseholdCatchUpSealedChannel: ProximityPeerChannel {
     private let channel: any ProximityPeerChannel
     private let line: HouseholdCatchUpLineSeal
+    /// Whether the radio has read the roster again and commits. Until then only introductions go out: a coordinator
+    /// answers a heartbeat as soon as it knows who sends it, and the other side may commit first, so somebody blocked
+    /// since the dial would be told once more that this phone is there. The answer is not owed: a heartbeat is sent as best
+    /// effort, as nothing else is before the commit.
+    var isCommitted = false
 
     /// `channel` with everything on it sealed by `line`.
     init(_ channel: any ProximityPeerChannel, line: HouseholdCatchUpLineSeal) {
@@ -124,6 +129,7 @@ final class HouseholdCatchUpSealedChannel: ProximityPeerChannel {
     }
 
     func send(_ data: Data, to peer: PeerHandle, mode: PeerDeliveryMode) async throws {
+        guard isCommitted || mode == .reliable else { return }
         try await channel.send(try line.seal(data), to: peer, mode: mode)
     }
 

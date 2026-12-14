@@ -11,9 +11,10 @@ import Synchronization
 @testable import FernletSocial
 @testable import ProximityKit
 
-/// Waits until `condition` holds, for what runs in tasks of its own. Returns whether it came to hold.
+/// Waits until `condition` holds, for what runs in tasks of its own. Returns whether it came to hold. The wait is long
+/// because GitHub's machine runs a thousand tests beside these and can be busy for half a minute; one that holds costs nothing.
 @MainActor
-func comesTrue(within seconds: Double = 8, _ condition: () async -> Bool) async -> Bool {
+func comesTrue(within seconds: Double = 120, _ condition: () async -> Bool) async -> Bool {
     let end = ContinuousClock.now + .seconds(seconds)
     while ContinuousClock.now < end {
         if await condition() { return true }
@@ -304,6 +305,8 @@ final class CatchUpPhone {
         let radio = HouseholdCatchUpRadio(namespace: .fernlet, identity: identity, household: household, device: keys, desk: desk)
         radio.nowProvider = { [weak self] in self?.date ?? CatchUpPhone.start }
         radio.uptime = { [weak self] in self?.seconds ?? 0 }
+        // Time here is the test's, and a slow machine may take longer over an introduction than a phone would.
+        radio.limits.coordinatorVerify = 0
         // The test calls tick() itself.
         radio.sleep = { _ in try await Task.sleep(for: .seconds(3600)) }
         radio.engine.makeRadio = { [unowned self] in

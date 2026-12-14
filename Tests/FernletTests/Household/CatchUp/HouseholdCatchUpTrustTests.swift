@@ -275,6 +275,30 @@ struct HouseholdCatchUpTrustTests {
         #expect(frames(of: a, in: home).allSatisfy { isSealedIntroduction($0, from: a, to: b, in: home) })
     }
 
+    /// The other side commits first and asks whether this phone is there, while this one still reads its roster. It gets
+    /// no answer: until that is read, all this phone has sent is its introduction. Read without them, nothing follows.
+    @Test func nothingIsAnsweredBeforeTheRosterIsRead() async throws {
+        let home = CatchUpHome()
+        defer { home.forget() }
+        let (a, b, desks) = try pair(home)
+        a.radio?.start()
+        b.radio?.start()
+        #expect(await comesTrue { a.radio?.sightings.count == 1 && b.radio?.sightings.count == 1 })
+        await desks[0].hold(.partners)
+        a.radio?.tick()
+        #expect(await comesTrue { await desks[0].isWaiting && a.radio?.connections.first?.isCommitting == true })
+        // Its heartbeat, and what its desk begins with.
+        #expect(await comesTrue { frames(of: b, in: home).filter { !isSealedIntroduction($0, from: b, to: a, in: home) }.count >= 2 })
+        await letThingsHappen()
+        #expect(frames(of: a, in: home).allSatisfy { isSealedIntroduction($0, from: a, to: b, in: home) })
+        await desks[0].set([])
+        await desks[0].letGo()
+        #expect(await comesTrue { a.radio?.connections.isEmpty == true })
+        await letThingsHappen()
+        #expect(await desks[0].begun.isEmpty)
+        #expect(frames(of: a, in: home).allSatisfy { isSealedIntroduction($0, from: a, to: b, in: home) })
+    }
+
     /// Blocked or no longer looked for while the two talk: the connection ends, and what the desk still answers is
     /// not sent.
     @Test func blockedInTheMiddleOfTheTalk() async throws {
