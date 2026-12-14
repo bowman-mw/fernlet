@@ -480,7 +480,7 @@ nonisolated struct RecipeBlockOutline: Equatable {
     var asides: [String] = []
 
     init(block: RecipeTextBlock, languages: InputLanguages) {
-        let prepared = RecipeTextPreparation.lines(of: Array(block.lines.prefix(RecipePartsReader.maxBlockLines)), languages: languages)
+        let prepared = RecipeTextPreparation.lines(of: Array(block.lines.prefix(RecipePartsReader.maxBlockLines)), languages: languages, isWhole: false)
             .filter { !$0.isEmpty }
         let lines = block.pictureIndex == nil ? prepared : Self.titleJoined(prepared)
         let kinds = lines.map { RecipeLineKind($0, languages: languages) }
