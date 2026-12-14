@@ -493,8 +493,12 @@ struct MeshP9PresenceSwapAcceptanceTests {
         #expect(MeshP7Acceptance.homes(of: "PresenceEpochPosture.minted", in: social).isEmpty,
                 "and no FernletSocial file mints the posture: the engine the manager's epoch tick asks does")
         let app = try MeshP7Acceptance.sources(under: "App")
-        #expect(MeshP7Acceptance.homes(of: "ProximityPresenceSession(", in: social + app) == ["PresenceManager.swift"],
-                "one presence engine per process: the manager's. A second engine on the same namespace would read the first one's advertisements as a stranger's")
+        #expect(MeshP7Acceptance.homes(of: "ProximityPresenceSession(", in: social + app).sorted()
+                    == ["HouseholdCatchUpRadio.swift", "PresenceManager.swift"], """
+                one presence engine per radio row: the manager's on Fernlet's own, and the household's (step 3a, switched \
+                off) on the row `forHouseholdCatchUps()` gives it. A second engine on the same row would read the first \
+                one's advertisements as a stranger's
+                """)
     }
 
     /// The order the presence engine's move kept in the manager, read off the code: the manager's

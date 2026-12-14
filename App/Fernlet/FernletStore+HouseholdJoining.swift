@@ -321,6 +321,7 @@ extension FernletStore {
     /// progress stay.
     func retireHouseholdHere() async {
         guard let runtime = householdRuntime else { return }
+        endHouseholdGym(leftByChoice: false)
         householdRuntime = nil
         await closeHouseholdCatchUp(of: runtime)
         let emptied = await runtime.stopForWipe(accountSwitch: householdAccountSwitch)

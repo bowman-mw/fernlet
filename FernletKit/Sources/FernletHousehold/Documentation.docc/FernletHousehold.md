@@ -182,6 +182,18 @@ first, then keys, then rows. Somebody who is out is told that they are, and noth
 `HouseholdSession.takeInPerson(_:only:now:)`, which takes statements and keys and no row of a shelf. The radio is
 `FernletSocial`'s, and the app makes none of it while `HouseholdBuild.catchesUpInPerson` is off.
 
+### What step 3d adds here: the home gym
+
+One joint `gym-item` row for each thing in the room: a piece of equipment, a pair of dumbbells, a kettlebell, the bar, the plates of one size. A thing's id is a digest of its token (``HouseholdGymThing``, frozen), so the same bench ticked on two phones is one row and the last change to it stands for everyone. Nothing in a row says who put it in.
+
+- ``HouseholdGymList`` is the rows read into one list, within what a place's own list holds, in the same order on every device whoever wrote them. A row whose item isn't its token's digest, or whose numbers no gym has, is none. Plates without a bar have the ordinary one, as on a place's own list.
+- ``HouseholdGymDesk`` writes only what differs between the list a person saw and the one they left, straight into the replica. `HouseholdReplica.changeGym` is the one door to a row.
+- A weight keeps the unit it was put in with. Laid over a place (``HouseholdGymList/applied(to:unit:)``) a list in both units becomes one inventory; in ``HouseholdGymDraft``, what the equipment page edits, the other unit's weights stay beside it as they are.
+- ``HouseholdGymDraft/rebase(onto:)`` brings somebody else's change into an open draft for everything its person hasn't touched.
+- ``HouseholdGymShelf/isReady`` is false until this device has read its person's shelf once: an empty list is not known to be empty before.
+
+Which place of the person's uses the list is not known here. That is a mark in the app, on the device.
+
 ### Its place on the walls
 
 - **S3 wall.** The target depends on `FernletDomainModel`, `FernletFoundation`, `FernletCrypto` and `FernletConnections`, and on no `Private*` store. `CloudKitSync` and `AIProviders` have no dependency edge to it, so the strict build (`Scripts/spm-wall-check.sh`, `DIAGNOSE_MISSING_TARGET_DEPENDENCIES=YES_ERROR`) fails either of them that imports it: the two walled modules never see a household row or key.
@@ -437,6 +449,16 @@ Every cap is a named constant of ``HouseholdBounds``: 8 members, 3 phones a pers
 - ``HouseholdInPersonReport``
 - ``HouseholdTodayBounds``
 - ``HouseholdTodayError``
+
+### The home gym
+
+- ``HouseholdGymDesk``
+- ``HouseholdGymShelf``
+- ``HouseholdGymList``
+- ``HouseholdGymThing``
+- ``HouseholdGymWeight``
+- ``HouseholdGymChanges``
+- ``HouseholdGymDraft``
 
 ### Bounds and errors
 

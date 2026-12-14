@@ -95,6 +95,8 @@ struct WorldQuickStartCardView: View {
     let card: WorldQuickStartCard
     let onChoose: (WorldQuickStartOption) -> Void
     let onClose: () -> Void
+    /// The household whose home gym today's plan is for, where the card starts that plan (step 3d).
+    var household: HouseholdState?
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
@@ -134,6 +136,7 @@ struct WorldQuickStartCardView: View {
                     .foregroundStyle(note == .restingCounts ? WorldPalette.bark : WorldPalette.dim)
                     .fernletWrappingText()
             }
+            if let household { HouseholdGymPlanCard(household: household) }
             ForEach(Array(card.options.enumerated()), id: \.element) { index, option in
                 WorldQuickStartOptionRow(option: option, leads: index == 0) { onChoose(option) }
             }

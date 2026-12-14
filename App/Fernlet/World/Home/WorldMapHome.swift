@@ -487,7 +487,7 @@ struct WorldMapHome: View {
             Color.clear
             VStack(alignment: .trailing, spacing: 14) {
                 if let card = cardContext.flatMap(WorldQuickStart.card(for:)) {
-                    WorldQuickStartCardView(card: card, onChoose: choose, onClose: closeCard)
+                    WorldQuickStartCardView(card: card, onChoose: choose, onClose: closeCard, household: plansHousehold(on: card))
                         .transition(.opacity)
                 } else if showsRecenter {
                     // `ref-recenter`: right 18, its bottom 206 pt up (the blue button's top plus the 14-pt gap).
@@ -843,6 +843,15 @@ struct WorldMapHome: View {
 
     private func closeCard() {
         cardContext = nil
+    }
+
+    /// The household whose home gym the plan this card starts is for (step 3d), so that the card can ask what today's plan should do
+    /// about something that is gone; nil for every other card.
+    private func plansHousehold(on card: WorldQuickStartCard) -> HouseholdState? {
+        guard store.household.gym.question != nil, let space = cardContext?.actingSpace?.id ?? cardContext?.homeSpace?.id,
+              store.household.gym.isHouseholds(space),
+              card.options.contains(where: { if case .todaysPlan = $0 { true } else { false } }) else { return nil }
+        return store.household
     }
 
     /// Does what a choice says, then closes the card.

@@ -13,6 +13,9 @@ import HealthKitGateway
 @MainActor
 protocol WorkoutPlanningContext: AnyObject {
     var settings: FernletSettings { get }
+    /// ``settings`` as training reads them: a place that uses its household's home gym here has that list (step 3d). Read for what
+    /// a place has, never saved.
+    var trainingSettings: FernletSettings { get }
     /// The body profile in effect on this device (typed, with this device's Health import laid over
     /// it), for the load pass's expected strength curve.
     var effectiveUserProfile: UserNutritionProfile { get }
@@ -165,7 +168,7 @@ final class WorkoutPlanningService {
             goal: host.settings.selectedGoal,
             intensity: intensity,
             profile: host.settings.workoutProfile,
-            location: host.settings.activeWorkoutLocation,
+            location: host.trainingSettings.activeWorkoutLocation,
             context: context,
             split: split,
             rotationIndex: rotation,
@@ -267,7 +270,7 @@ final class WorkoutPlanningService {
         )
         return WorkoutPlanFinisher.context(
             goal: host.settings.selectedGoal, intensity: inputs?.intensity ?? host.committedGuidedIntensity,
-            profile: host.settings.workoutProfile, location: host.settings.activeWorkoutLocation,
+            profile: host.settings.workoutProfile, location: host.trainingSettings.activeWorkoutLocation,
             note: inputs?.context ?? "", split: split, rotationIndex: rotation, load: load,
             recent: recent, options: options, noteMayShorten: inputs?.sessionLength == nil
         )

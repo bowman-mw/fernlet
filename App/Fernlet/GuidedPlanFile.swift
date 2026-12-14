@@ -49,9 +49,14 @@ nonisolated struct GuidedPlanBasis: Codable, Equatable {
     var avoided: [String]
     /// The hidden exercises' comparison keys, sorted.
     var hidden: [String]
+    /// `true` when the space used the household's home gym (step 3d); left out otherwise, and in every record written before it.
+    /// In a decoy the space shows its own list, and a plan with this is not rebuilt for that: the rebuild would be saved over the
+    /// real one. Stays on this device with the plan.
+    var usesHouseholdGym: Bool?
 
     /// The basis the planner would build from now.
-    init(location: WorkoutLocation, limits: InjuryLimits, hiddenKeys: Set<String>) {
+    init(location: WorkoutLocation, limits: InjuryLimits, hiddenKeys: Set<String>, usesHouseholdGym: Bool = false) {
+        self.usesHouseholdGym = usesHouseholdGym ? true : nil
         spaceID = location.id
         equipment = (location.ownedEquipment.map(\.rawValue) + location.unknownEquipmentTokens).sorted()
         let owned = location.weights
@@ -65,6 +70,18 @@ nonisolated struct GuidedPlanBasis: Codable, Equatable {
     /// Whether the space, or what it owns, differs from `other`'s.
     func spaceDiffers(from other: GuidedPlanBasis) -> Bool {
         spaceID != other.spaceID || equipment != other.equipment || weights != other.weights
+    }
+
+    /// Takes what `other` says the space owns, and whose list that is: nothing of it is a difference any more.
+    mutating func takeEquipment(of other: GuidedPlanBasis) {
+        equipment = other.equipment
+        weights = other.weights
+        usesHouseholdGym = other.usesHouseholdGym
+    }
+
+    /// Whether anything but whose list the space uses differs from `other`.
+    func differsInWhatItHas(from other: GuidedPlanBasis) -> Bool {
+        spaceDiffers(from: other) || limitsDiffer(from: other) || hidden != other.hidden
     }
 
     /// Whether the limits differ from `other`'s.
