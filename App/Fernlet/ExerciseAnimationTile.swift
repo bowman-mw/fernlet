@@ -43,6 +43,8 @@ struct ExerciseAnimationTile: View {
 
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// How fast the loop runs (the open iPhone Duo's Slow).
+    @Environment(\.exerciseAnimationPace) private var pace
     /// The generated still, loaded once the tile first shows.
     @State private var still: CGImage?
     /// The last live frame; it stays on screen through a pause.
@@ -69,7 +71,8 @@ struct ExerciseAnimationTile: View {
         ExerciseAnimationTilePlayback(
             exerciseID: entry.id, character: character,
             loops: ExerciseAnimationPlayback.loops(
-                animates: animates, isOnScreen: isOnScreen, isActive: scenePhase == .active, isPaused: isPaused))
+                animates: animates, isOnScreen: isOnScreen, isActive: scenePhase == .active, isPaused: isPaused),
+            pace: pace)
     }
 
     var body: some View {
@@ -117,7 +120,9 @@ struct ExerciseAnimationTile: View {
         }
         guard playback.loops else { return }
         let start = ExerciseAnimationPlayback.startProgress(saved: savedProgress, stillProgress: entry.stillProgress)
-        let end = await ExerciseAnimationFrameSource.shared.play(entry, character: character, from: start) { frame, progress in
+        let paced = ExerciseAnimationEntry(id: entry.id, duration: entry.duration / playback.pace, hold: entry.hold,
+                                           stillProgress: entry.stillProgress)
+        let end = await ExerciseAnimationFrameSource.shared.play(paced, character: character, from: start) { frame, progress in
             liveFrame = frame
             savedProgress = progress
         }
@@ -139,4 +144,6 @@ struct ExerciseAnimationTilePlayback: Equatable {
     let character: ExerciseAnimationCharacter
     /// Loop live frames; false holds the frame on screen (a still, paused, off screen, inactive).
     let loops: Bool
+    /// How fast: 1 as approved, 0.5 for half speed. A change carries on from the frame on screen.
+    var pace: Double = 1
 }

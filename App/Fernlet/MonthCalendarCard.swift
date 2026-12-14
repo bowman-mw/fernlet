@@ -109,6 +109,8 @@ struct MonthCalendarCard<Cell: View, Footer: View>: View {
 
     private var cal: Calendar { .current }
     /// The World look (`b2-journal`, `b2-cycle`): pixel chevrons, a Fraunces month and framed cells.
+    /// Whether it is drawn on a book's page, with no card round it (the open iPhone Duo's Journal).
+    @Environment(\.monthCalendarIsOnPage) private var isOnPage
     @Environment(\.fernletFramedLook) private var look
 
     /// One rendered grid slot: a leading blank (`day == nil`) or a real day. Freshly identified
@@ -134,13 +136,13 @@ struct MonthCalendarCard<Cell: View, Footer: View>: View {
     var body: some View {
         let model = MonthGridModel(date: displayedMonth, todayKey: todayKey)
         let isCurrentMonth = cal.isDate(displayedMonth, equalTo: .now, toGranularity: .month)
-        FernletCard {
-            VStack(alignment: .leading, spacing: 12) {
-                pagingHeader(model.monthTitle, isCurrentMonth: isCurrentMonth)
-                grid(model)
-                footer()
-            }
+        let month = VStack(alignment: .leading, spacing: 12) {
+            if !isOnPage { pagingHeader(model.monthTitle, isCurrentMonth: isCurrentMonth) }
+            grid(model)
+            footer()
         }
+        // Straight on a book's page it needs no card, and the page has the month's name and arrows.
+        if isOnPage { month } else { FernletCard { month } }
     }
 
     /// The month title flanked by the two paging chevrons.
@@ -276,4 +278,9 @@ extension MonthCalendarCard where Footer == EmptyView {
     ) {
         self.init(displayedMonth: displayedMonth, todayKey: todayKey, cell: cell, footer: { EmptyView() })
     }
+}
+
+extension EnvironmentValues {
+    /// Draws a month straight on the page it stands on, with no card round it.
+    @Entry var monthCalendarIsOnPage = false
 }

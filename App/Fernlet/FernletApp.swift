@@ -744,6 +744,8 @@ struct FernletApp: App {
                 .environment(lockService)
                 .environment(storagePreferencesStore)
                 .environment(captureProtection)
+                // The iPhone Duo's screens (N16): `\.duoLayout` for everything inside, the iPhone layout elsewhere.
+                .modifier(DuoLayoutReader())
                 .onAppear { store.setOnboardingInProgress(false) }
         case .onboarding(let existingSetup)?:
             OnboardingCoordinator(

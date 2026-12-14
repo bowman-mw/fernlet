@@ -12,13 +12,15 @@ struct WorldRoundSixFixesTests {
 
     // MARK: W-04 · the prints read each thumbnail once
 
-    /// A wall reads only the photos its cache doesn't hold, each once, and never more than four.
+    /// A wall reads only the photos its cache doesn't hold, each once, and never more than the open iPhone Duo's six
+    /// (an iPhone's wall asks for its four).
     @Test func thePrintsReadOnlyWhatTheyLack() {
-        let a = UUID(), b = UUID(), c = UUID(), d = UUID(), e = UUID()
+        let a = UUID(), b = UUID(), c = UUID(), d = UUID(), e = UUID(), f = UUID(), g = UUID()
         #expect(WorldPhotoPrints.idsToRead(wanted: [a, b, nil, c], cached: []) == [a, b, c])
         #expect(WorldPhotoPrints.idsToRead(wanted: [a, b, nil, c], cached: [a, c]) == [b])
         #expect(WorldPhotoPrints.idsToRead(wanted: [a, a, b, b], cached: []) == [a, b], "a photo twice is read once")
-        #expect(WorldPhotoPrints.idsToRead(wanted: [a, b, c, d, e], cached: []) == [a, b, c, d], "four prints at most")
+        #expect(WorldPhotoPrints.idsToRead(wanted: [a, b, c, d], cached: []) == [a, b, c, d])
+        #expect(WorldPhotoPrints.idsToRead(wanted: [a, b, c, d, e, f, g], cached: []) == [a, b, c, d, e, f], "six prints at most")
         #expect(WorldPhotoPrints.idsToRead(wanted: [nil, nil, nil, nil], cached: []).isEmpty, "an empty wall reads nothing")
     }
 
@@ -55,7 +57,7 @@ struct WorldRoundSixFixesTests {
         #expect(FriendsRoute.closingShop([.wallPhoto(id)]) == [.wallPhoto(id)])
         let album = try RepoRoot.source("App/Fernlet/ConnectView.swift")
         #expect(album.contains("if case .wallPhoto(let photoID) = route"), "the album takes it as a cover, not a page")
-        #expect(album.contains("initialPhotoID: feedOpenedFromWall"), "the carousel opens at that photo")
+        #expect(album.contains("initialPhotoID: shownFeedPhotoID ?? feedOpenedFromWall"), "the carousel opens at that photo")
         #expect(album.contains("onBack: feedOpenedFromWall == nil ? nil"), "‹ Album only when the wall opened it")
     }
 

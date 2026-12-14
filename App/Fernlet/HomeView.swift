@@ -252,7 +252,7 @@ struct HomeView: View {
 
     /// Every section this Home draws, top to bottom.
     private var cardStack: some View {
-        VStack(spacing: 16) {
+        DuoColumns(spacing: 16, margin: 20) {
             if presentation == .page {
                 homeHeader
                 // 3a·AX3: the photowall and thought bubble give way entirely at accessibility
@@ -263,10 +263,22 @@ struct HomeView: View {
                 }
             }
             if presentation == .today { todayHead }
-            ForEach(presentation.widgets(from: store.settings.homeWidgets)) { widget in
-                homeWidget(widget)
+            // The open iPhone Duo's two columns (`duo-prop-panels`): the companion card and the first two cards left of the
+            // fold, the rest right, in the order the person arranged.
+            let widgets = presentation.widgets(from: store.settings.homeWidgets)
+            if presentation == .quickLog && framedLook != nil {
+                quickLogGrid
+                moodCard.duoTrailingColumn()
+                WorldLogTilesFootnote()
+            } else {
+                // The intent prompt and the ambient card are often not there at all, so neither counts as one of the two.
+                let seldom: [HomeWidget] = [.todayIntent, .ambient]
+                let leading = widgets.filter { !seldom.contains($0) }.prefix(2)
+                ForEach(widgets) { widget in
+                    homeWidget(widget).duoTrailingColumn(!seldom.contains(widget) && !leading.contains(widget))
+                }
             }
-            if presentation == .today { arrangeTodayButton }
+            if presentation == .today { arrangeTodayButton.duoTrailingColumn() }
         }
     }
 
@@ -1478,16 +1490,8 @@ struct HomeView: View {
     /// only one of its kind on Home and is retired.
     private var quickLog: some View {
         VStack(spacing: 16) {
-            if presentation == .quickLog && framedLook != nil {
-                // World Log panel (b2-log): the six framed tiles straight on the page, How today
-                // felt as one card, and where to change the tiles.
-                quickLogGrid
-                moodCard
-                WorldLogTilesFootnote()
-            } else {
-                quickLogCard
-                moodCard
-            }
+            quickLogCard
+            moodCard
         }
     }
 

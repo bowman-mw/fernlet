@@ -21,6 +21,8 @@ struct PrivateBookPage<Content: View, Foot: View>: View {
     /// Whether content lies below the scroll's lower edge (the fade shows then).
     @State private var hasMoreBelow = false
     @Environment(\.dynamicTypeSize) private var typeSize
+    /// Whether this page lies left of the spine (the open iPhone Duo).
+    @Environment(\.privateBookPageIsLeft) private var isLeft
 
     /// Between the header, the middle's parts and the foot.
     private static var gap: CGFloat { 9 }
@@ -43,7 +45,7 @@ struct PrivateBookPage<Content: View, Foot: View>: View {
             }
         }
         // The passport page's own padding, with its foot's 12 pt (no page number to clear).
-        .padding(EdgeInsets(top: 12, leading: 23, bottom: 12, trailing: 12))
+        .padding(EdgeInsets(top: 12, leading: isLeft ? 14 : 23, bottom: 12, trailing: isLeft ? 23 : 12))
     }
 
     /// The header row and its hairline; side by side while both fit, else stacked. One child set in one layout,

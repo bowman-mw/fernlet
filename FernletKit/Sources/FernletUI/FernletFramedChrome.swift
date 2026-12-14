@@ -235,7 +235,8 @@ struct FernletSheetModifier: ViewModifier {
         // A stack, not a safe-area inset: a NavigationStack whose bar is hidden lays its pages out from
         // the top of its own frame and ignores an inset above it, so the band must sit above that frame.
         VStack(spacing: 0) {
-            if let look { FernletSheetTopBand(look: look) }
+            // Across the whole sheet: a closed folding iPhone keeps a strip down the right for its clock.
+            if let look { FernletSheetTopBand(look: look).ignoresSafeArea(edges: .horizontal) }
             content
                 // A sheet is its own surface: no panel plate above it, no plate title to defer to.
                 .environment(\.fernletPlateNavigation, nil)
@@ -434,6 +435,9 @@ public struct FernletFocusedFlow<Content: View, Footer: View>: View {
     let onClose: () -> Void
     let content: Content
     let footer: Footer
+    /// What stands left of the fold on an open folding iPhone (``leadingHalf(title:subtitle:_:)``).
+    var leading: FernletFlowLeadingHalf?
+    @Environment(\.fernletFold) private var fold
 
     /// The full initializer, for a title that is runtime data or absent (the camera has none).
     public init(title: Text?, subtitle: Text? = nil, closeLabel: Text? = nil, onClose: @escaping () -> Void,
@@ -454,8 +458,32 @@ public struct FernletFocusedFlow<Content: View, Footer: View>: View {
     }
 
     public var body: some View {
+        HStack(spacing: 0) {
+            // Before the flow, and only when open, so the flow itself keeps its place and everything typed in it.
+            if let foldX = fold.foldX, let leading {
+                leadingHalf(leading)
+                    .frame(width: max(0, foldX - FernletFold.gap - 18), alignment: .leading)
+                    .padding(.trailing, 2 * FernletFold.gap)
+            }
+            flow
+        }
+        .padding(.horizontal, 18)
+        .background { FernletDottedPage().ignoresSafeArea() }
+        .fernletFullWidthOnFold()
+        .environment(\.fernletPlateNavigation, nil)
+        .environment(\.fernletTitleOnPlate, false)
+        .environment(\.fernletPageTitleOnPlate, false)
+        .environment(\.fernletInFramedSection, false)
+        .accessibilityAction(.escape) { onClose() }
+    }
+
+    /// The flow: its header, its content and its bottom row. On an open folding iPhone, the right half.
+    private var flow: some View {
         VStack(alignment: .leading, spacing: 12) {
-            FocusedFlowHeader(title: title, subtitle: subtitle, closeLabel: closeLabel, onClose: onClose)
+            // On an open folding iPhone with a left half, that half has the corner and so the way out.
+            FocusedFlowHeader(title: title, subtitle: subtitle, closeLabel: closeLabel,
+                              onClose: fold.foldX != nil && leading != nil ? nil : onClose)
+                .fernletTitleRowInStrip(clearsClock: true, trailingInset: 18, topInset: 4)
             content
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
             if Footer.self != EmptyView.self {
@@ -465,14 +493,36 @@ public struct FernletFocusedFlow<Content: View, Footer: View>: View {
                     .padding(.bottom, 6)
             }
         }
-        .padding(.horizontal, 18)
         .padding(.top, 4)
-        .background { FernletDottedPage().ignoresSafeArea() }
-        .environment(\.fernletPlateNavigation, nil)
-        .environment(\.fernletTitleOnPlate, false)
-        .environment(\.fernletPageTitleOnPlate, false)
-        .environment(\.fernletInFramedSection, false)
-        .accessibilityAction(.escape) { onClose() }
+    }
+
+    /// The left half: its own title beside the flow's, then its page.
+    private func leadingHalf(_ leading: FernletFlowLeadingHalf) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
+            FocusedFlowHeader(title: leading.title, subtitle: leading.subtitle, closeLabel: closeLabel, onClose: onClose)
+                .fernletTitleRowInStrip(clearsClock: false, trailingInset: 0, topInset: 4)
+            leading.content
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        }
+        .padding(.top, 4)
+        .accessibilityElement(children: .contain)
+    }
+}
+
+/// What a focused flow shows left of the fold on an open folding iPhone.
+struct FernletFlowLeadingHalf {
+    let title: Text?
+    let subtitle: Text?
+    let content: AnyView
+}
+
+public extension FernletFocusedFlow {
+    /// Gives the flow a left half for an open folding iPhone (cooking's ingredients and steps, the runner's how-to). It
+    /// is not drawn anywhere else, so it may only repeat or add to what the flow itself holds.
+    func leadingHalf(title: Text?, subtitle: Text? = nil, @ViewBuilder _ content: () -> some View) -> Self {
+        var copy = self
+        copy.leading = FernletFlowLeadingHalf(title: title, subtitle: subtitle, content: AnyView(content()))
+        return copy
     }
 }
 
@@ -497,17 +547,24 @@ private struct FocusedFlowHeader: View {
     let title: Text?
     let subtitle: Text?
     let closeLabel: Text?
-    let onClose: () -> Void
+    /// Nil for a half with nothing to close.
+    let onClose: (() -> Void)?
     @Environment(\.fernletFramedLook) private var look
+    @Environment(\.fernletFold) private var fold
 
     var body: some View {
         HStack(alignment: .center, spacing: 12) {
+            // A folding iPhone's clock has the top right corner, so the way out takes the left one.
+            if fold.isFolding { wayOut }
             VStack(alignment: .leading, spacing: 2) {
                 if let title {
                     title
                         .font(FernletFramedFont.flowTitle)
                         .foregroundStyle(look?.text ?? Color.bark)
-                        .fixedSize(horizontal: false, vertical: true)
+                        // In a folding iPhone's strip the row has one height, so a long title shrinks to it.
+                        .lineLimit(fold.isFolding ? (subtitle == nil ? 2 : 1) : nil)
+                        .minimumScaleFactor(fold.isFolding ? 0.6 : 1)
+                        .fixedSize(horizontal: false, vertical: !fold.isFolding)
                         .accessibilityAddTraits(.isHeader)
                 }
                 if let subtitle {
@@ -518,15 +575,22 @@ private struct FocusedFlowHeader: View {
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            if let closeLabel {
-                Button(action: onClose) { closeLabel }
-                    .buttonStyle(ActionPillButtonStyle(.secondary, size: .small))
-                    .keyboardShortcut(.cancelAction)
-                    .accessibilityIdentifier("focus.close")
-            } else {
-                FernletCloseButton(action: onClose)
-            }
+            // In a folding iPhone's strip the row is one height, so its words stop growing there, as a panel's title does.
+            .dynamicTypeSize(...(fold.isFolding ? DynamicTypeSize.xxxLarge : .accessibility5))
+            if !fold.isFolding { wayOut }
         }
         .frame(minHeight: 44)
+    }
+
+    /// ✕, or the caller's close word; nothing for a half with nothing to close.
+    @ViewBuilder private var wayOut: some View {
+        if let onClose, let closeLabel {
+            Button(action: onClose) { closeLabel }
+                .buttonStyle(ActionPillButtonStyle(.secondary, size: .small))
+                .keyboardShortcut(.cancelAction)
+                .accessibilityIdentifier("focus.close")
+        } else if let onClose {
+            FernletCloseButton(action: onClose)
+        }
     }
 }

@@ -71,6 +71,9 @@ struct FoodView: View {
     /// The World's framed look (set at the app root); nil draws today's Food page.
     @Environment(\.fernletFramedLook) private var look
 
+    /// The open iPhone Duo's two pages for a recipe opened straight from this page.
+    @State private var duoRecentBook = DuoBook(isWhole: false)
+
     var body: some View {
         foodLifecycle(foodSheets(foodRoot))
     }
@@ -80,7 +83,7 @@ struct FoodView: View {
     private var foodRoot: some View {
         NavigationStack(path: $path) {
             ScrollView {
-                VStack(alignment: .leading, spacing: 16) {
+                DuoColumns(alignment: .leading, spacing: 16, margin: 16) {
                     // b1-frame-root / b2-cooking-resume order: subtitle, a cook under way, the one
                     // primary, then today's tray above the day's macros (game-feel item 6, Q8).
                     headerRow
@@ -93,11 +96,11 @@ struct FoodView: View {
                         HouseholdTableFoodCard(board: store.household.table) { path.append(.householdTable) }
                     }
 
-                    macrosSection
+                    macrosSection.duoTrailingColumn()
 
-                    plannedTodaySection
-                    pendingRetrySection
-                    recentRecipesSection
+                    plannedTodaySection.duoTrailingColumn()
+                    pendingRetrySection.duoTrailingColumn()
+                    recentRecipesSection.duoTrailingColumn()
                 }
                 .padding(.horizontal, 16)
                 .padding(.vertical, 18)
@@ -145,6 +148,7 @@ struct FoodView: View {
             LastKnownRecipePage(live: store.recipeOnScreen(id, isSaved: isSaved)) {
                 recipeDetail(for: $0, isSaved: isSaved)
             }
+            .environment(\.duoBook, duoRecentBook)
             #else
             EmptyView()
             #endif
@@ -1458,6 +1462,16 @@ private struct SourceLinkRow: View {
                 .foregroundStyle(Color.slate)
                 .lineLimit(1)
         }
+    }
+}
+
+/// A recipe's page telling the panel's plate its title, or leaving that to the page around it.
+private struct RecipePageOnPlate: ViewModifier {
+    let isTold: Bool
+
+    @ViewBuilder
+    func body(content: Content) -> some View {
+        if isTold { content.fernletPushedPage("Recipe") } else { content }
     }
 }
 
@@ -7131,6 +7145,14 @@ struct RecipeDetailView: View {
     var onMealsLogged: MealLogReporter = .none
     /// Opens another recipe of the household in place of, or over, this one (step 2d): the original, or a version.
     var onOpenLinked: (UUID) -> Void = { _ in }
+    /// Draws the first of its two book pages alone: the contents' right page on the open iPhone Duo.
+    var showsFirstPageOnly = false
+    /// Which iPhone Duo screen this is, the recipe book this page is in, and the recipes either side of it there.
+    @Environment(\.duoLayout) private var duo
+    @Environment(\.duoBook) private var duoBook
+    @Environment(\.duoBookNeighbours) private var neighbours
+    /// The Notes card's words while they are being typed.
+    @State private var notesDraft: String?
 
     /// Creates the detail. Mirrors the old memberwise init exactly (same labels, same defaults) —
     /// it exists only because `initialRecipe` is private, which hides the memberwise init.
@@ -7293,53 +7315,28 @@ struct RecipeDetailView: View {
     }
 
     var body: some View {
-        detailPresentations(detailScroll)
+        if showsFirstPageOnly {
+            detailPresentations(loading(VStack(alignment: .leading, spacing: 14) { firstPage }))
+        } else {
+            detailPresentations(detailScroll)
+        }
     }
 
     /// One page (`b2-recipe-detail` draft 3 on top, `b3-recipe-notes` draft 2 at the bottom, approved
     /// 2026-10-24): the photo and name, what a serving gives, the ingredients with Cook for, the
     /// wooden Start cooking, Log it / Share / Edit, then the steps, the notes and where it came from.
     private var detailScroll: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 14) {
-                noticeLines
-                if let household, household.isOthers, household.isPaused { HouseholdPausedNotice(household: household.household) }
-                headerCard
-                if let household {
-                    HouseholdRecipePageTop(page: household, recipeID: recipe.id, actions: store.household.recipeActions, open: openLinked)
-                }
-                macrosCard
-                ingredientsCard
-                if CookingModeAvailability.canCook(recipe) { cookButton }
-                RecipePageActions(
-                    subject: store.amountSubject(of: recipe),
-                    onLog: { onLog(recipe, $0, LoggedAmount($1, of: store.amountSubject(of: recipe))) },
-                    // Scaled, the dish on the stove is not the size the weight would be divided by.
-                    onOther: { otherAmount = .recipe(recipe, initial: $0, asksWeight: !isScaled) },
-                    onShare: { onShare(recipe) }, onEdit: editOrMakeAVersion, makesAVersion: household?.isOthers == true
-                )
-                if let household {
-                    HouseholdRecipePageMiddle(page: household, recipeID: recipe.id, name: recipe.name,
-                                              isUsedByAnother: store.sharedRecipeUses(recipe.id),
-                                              actions: store.household.recipeActions, open: openLinked)
-                }
-                stepsCard
-                if household?.isInTheBook != false {
-                    RecipeNotesCard(notes: StoredFoodNote.displayedRecipeNotes(recipe.notes), onSave: saveNotes,
-                                    footnote: household?.standing?.isShared == true ? Text(HouseholdRecipeCopy.onlyYourNotes) : nil)
-                }
-                sourceCard
-                if let household, household.isOthers, household.tag?.hasLeft != true {
-                    HouseholdRecipeReportLink(page: household) { reportSubject = $0 }
-                }
-            }
-            .padding(.horizontal, 18)
-            .padding(.top, 14)
-            .padding(.bottom, 28)
-        }
-        .fernletPageBackground()
-        .fernletPushedPage("Recipe")
-        .navigationBarTitleDisplayMode(.inline)
+        loading(detailPage
+            .fernletPageBackground()
+            // In an iPhone Duo's book the page around this one tells the plate: turning puts a new recipe here, and the
+            // plate would take it for a page pushed over the last.
+            .modifier(RecipePageOnPlate(isTold: duoBook?.isWhole != true))
+            .navigationBarTitleDisplayMode(.inline))
+    }
+
+    /// What the page reads as it appears: the foods its ingredients name, its photo, and its source's connection.
+    private func loading<V: View>(_ content: V) -> some View {
+        content
         // A6: a recipe photo that couldn't be sealed is a failure the person should feel, not only
         // read in the italic notice line.
         .fernletFeedback(.failed, trigger: photoNotice) { _, notice in notice != nil }
@@ -7358,6 +7355,102 @@ struct RecipeDetailView: View {
         }
         .task(id: store.household.recipes.photoVersion(recipe.id)) {
             await loadPhotoIfNeeded()
+        }
+    }
+
+    /// The page's parts: one column, or two book pages on the open iPhone Duo (`duo-book-recipe`).
+    @ViewBuilder private var detailPage: some View {
+        if let foldX = duo.foldX, duoBook != nil {
+            let isWhole = duoBook?.isWhole == true
+            DuoBookSpread(tab: .recipes, leftPage: isWhole ? neighbours.leftPage : nil, previous: isWhole ? turnBack : nil,
+                          next: isWhole ? turnOn : nil, foldX: foldX,
+                          pinned: CookingModeAvailability.canCook(recipe) ? AnyView(cookButton) : nil) {
+                firstPage
+            } right: {
+                ingredientsCard
+                stepsCard
+                sourceCard
+            }
+        } else {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 14) {
+                    nameAndServing
+                    ingredientsCard
+                    if CookingModeAvailability.canCook(recipe) { cookButton }
+                    pageActions
+                    stepsCard
+                    notesCard
+                    sourceCard
+                    reportLink
+                }
+                .padding(.horizontal, 18)
+                .padding(.top, 14)
+                .padding(.bottom, 28)
+            }
+        }
+    }
+
+    /// The left page: what the recipe is, what it gives, what to do with it, and the notes.
+    @ViewBuilder private var firstPage: some View {
+        nameAndServing
+        pageActions
+        notesCard
+        reportLink
+    }
+
+    /// The notices, the photo and name, and what a serving gives.
+    @ViewBuilder private var nameAndServing: some View {
+        noticeLines
+        if let household, household.isOthers, household.isPaused { HouseholdPausedNotice(household: household.household) }
+        headerCard
+        if let household {
+            HouseholdRecipePageTop(page: household, recipeID: recipe.id, actions: store.household.recipeActions, open: openLinked)
+        }
+        macrosCard
+    }
+
+    /// Log it, Share and Edit, then the household's own part.
+    @ViewBuilder private var pageActions: some View {
+        RecipePageActions(
+            subject: store.amountSubject(of: recipe),
+            onLog: { onLog(recipe, $0, LoggedAmount($1, of: store.amountSubject(of: recipe))) },
+            // Scaled, the dish on the stove is not the size the weight would be divided by.
+            onOther: { otherAmount = .recipe(recipe, initial: $0, asksWeight: !isScaled) },
+            onShare: { onShare(recipe) }, onEdit: editOrMakeAVersion, makesAVersion: household?.isOthers == true
+        )
+        if let household {
+            HouseholdRecipePageMiddle(page: household, recipeID: recipe.id, name: recipe.name,
+                                      isUsedByAnother: store.sharedRecipeUses(recipe.id),
+                                      actions: store.household.recipeActions, open: openLinked)
+        }
+    }
+
+    @ViewBuilder private var notesCard: some View {
+        if household?.isInTheBook != false {
+            RecipeNotesCard(notes: StoredFoodNote.displayedRecipeNotes(recipe.notes), onSave: saveNotes,
+                            footnote: household?.standing?.isShared == true ? Text(HouseholdRecipeCopy.onlyYourNotes) : nil,
+                            draft: $notesDraft)
+        }
+    }
+
+    @ViewBuilder private var reportLink: some View {
+        if let household, household.isOthers, household.tag?.hasLeft != true {
+            HouseholdRecipeReportLink(page: household) { reportSubject = $0 }
+        }
+    }
+
+    /// The left arrow: the recipe before, or the contents from the first one.
+    private var turnBack: DuoBookTurnAction {
+        guard let previous = neighbours.previous else {
+            return DuoBookTurnAction(label: DuoCopy.previousPage(AddressedCopy.plain(DuoCopy.contents))) { duoBook?.wantsContents = true }
+        }
+        return DuoBookTurnAction(label: DuoCopy.previousPage(previous.name)) { duoBook?.turn(to: previous.target, forward: false) }
+    }
+
+    /// The right arrow: the recipe after; none on the last.
+    private var turnOn: DuoBookTurnAction? {
+        neighbours.next.map { next in
+            DuoBookTurnAction(label: DuoCopy.nextPage(next.name)) { duoBook?.turn(to: next.target, forward: true) }
         }
     }
 
@@ -8192,6 +8285,10 @@ struct RecipeBookSheet: View {
     @State private var showsFoods = false
     @State private var openedFood: HouseholdFoodAddress?
 
+    /// Which iPhone Duo screen this is, and what its open book shares with the pages pushed inside it.
+    @Environment(\.duoLayout) private var duo
+    @State private var duoBook = DuoBook()
+
     /// The household's recipes as the screens read them; empty without one, and the book is then today's.
     private var board: HouseholdRecipeBoard { store.household.recipes }
     /// Its products and foods, the same way.
@@ -8231,49 +8328,51 @@ struct RecipeBookSheet: View {
     /// Header line, toolbar, search row and the tile groups (or the empty shelf) — the scrolling half
     /// of ``bookContent``.
     private var bookScrollContent: some View {
-        LazyVStack(alignment: .leading, spacing: 14) {
-            // Pushed: the plate carries the title. Presented: the pinned SheetHeader above the
-            // scroll carries it, so only the pushed mode draws its subtitle here.
-            if isEmbeddedInNavigationStack {
-                Text("Recipes and saved products, A\u{2013}Z.")
-                    .font(FernletFramedFont.body)
-                    .foregroundStyle(WorldPalette.dim)
-                    .fernletWrappingText()
-            }
-            if let createdNotice {
-                Text(createdNotice)
-                    .font(FernletFramedFont.note)
-                    .foregroundStyle(WorldPalette.mossInk)
-                    .fernletWrappingText()
-                    .accessibilityIdentifier("recipeBook.createdNotice")
-            }
-            if partsNotePending {
-                RecipePartsMigratedNote {
-                    store.dismissRecipePartsMigratedNote()
-                    partsNotePending = false
-                }
-            }
-            HouseholdBookNotices(store: store, arrivals: $arrivals)
-            createAndPlannerButtons
-            // Game-feel item 5 (draft 3): today's top plus a filter button, then tiles. An empty
-            // book shows the dotted shelf instead, with no search or filter until there is
-            // something to find.
-            let catalog = bookCatalog
-            if catalog.isEmpty && searchQuery.isEmpty && board.listing.unreadable.isEmpty {
-                foodsRow
-                RecipeBookEmptyShelf { isCreatingRecipe = true }
-            } else {
-                searchRow
-                if bookFilter.isFiltered {
-                    RecipeBookFilterLine(filter: bookFilter, people: authors, inHousehold: board.isOn) { setBookFilter(.standard) }
-                }
-                foodsRow
-                bookGroups(catalog)
+        LazyVStack(alignment: .leading, spacing: 14) { bookParts }
+            .padding(.horizontal, 18)
+            .padding(.top, 14)
+            .padding(.bottom, 28)
+    }
+
+    @ViewBuilder private var bookParts: some View {
+        // Pushed: the plate carries the title. Presented: the pinned SheetHeader above the
+        // scroll carries it, so only the pushed mode draws its subtitle here.
+        if isEmbeddedInNavigationStack {
+            Text("Recipes and saved products, A\u{2013}Z.")
+                .font(FernletFramedFont.body)
+                .foregroundStyle(WorldPalette.dim)
+                .fernletWrappingText()
+        }
+        if let createdNotice {
+            Text(createdNotice)
+                .font(FernletFramedFont.note)
+                .foregroundStyle(WorldPalette.mossInk)
+                .fernletWrappingText()
+                .accessibilityIdentifier("recipeBook.createdNotice")
+        }
+        if partsNotePending {
+            RecipePartsMigratedNote {
+                store.dismissRecipePartsMigratedNote()
+                partsNotePending = false
             }
         }
-        .padding(.horizontal, 18)
-        .padding(.top, 14)
-        .padding(.bottom, 28)
+        HouseholdBookNotices(store: store, arrivals: $arrivals)
+        createAndPlannerButtons
+        // Game-feel item 5 (draft 3): today's top plus a filter button, then tiles. An empty
+        // book shows the dotted shelf instead, with no search or filter until there is
+        // something to find.
+        let catalog = bookCatalog
+        if catalog.isEmpty && searchQuery.isEmpty && board.listing.unreadable.isEmpty {
+            foodsRow
+            RecipeBookEmptyShelf { isCreatingRecipe = true }
+        } else {
+            searchRow
+            if bookFilter.isFiltered {
+                RecipeBookFilterLine(filter: bookFilter, people: authors, inHousehold: board.isOn) { setBookFilter(.standard) }
+            }
+            foodsRow
+            bookGroups(catalog)
+        }
     }
 
     /// "Products and foods · 38", in a household whose products show here (step 2e).
@@ -8310,10 +8409,69 @@ struct RecipeBookSheet: View {
         }
     }
 
-    private var bookPage: some View {
-        ScrollView {
-            bookScrollContent
+    /// The contents: one column, or two book pages on the open iPhone Duo (`duo-book-contents`). The book Home presents as
+    /// a sheet stays one column there: a sheet has no fold of its own.
+    @ViewBuilder private var contentsPage: some View {
+        if let foldX = duo.foldX, isEmbeddedInNavigationStack {
+            let recipes = duoRecipes
+            DuoBookSpread(tab: .recipes, leftPage: 1, next: recipes.first.map(turnTo), foldX: foldX) {
+                DuoBookHeading(DuoCopy.contents)
+                bookParts
+            } right: {
+                firstRecipePreview(recipes.first)
+            }
+            .environment(\.duoBook, duoBook)
+        } else {
+            ScrollView {
+                bookScrollContent
+            }
         }
+    }
+
+    /// The right page of the contents: the first recipe, as its own left page shows it.
+    @ViewBuilder private func firstRecipePreview(_ first: DuoBookNeighbours.Neighbour?) -> some View {
+        #if canImport(UIKit)
+        if let target = first?.target, let recipe = store.recipeOnScreen(target.id, isSaved: target.isSaved) {
+            recipeDetail(for: recipe, isSaved: target.isSaved, showsFirstPageOnly: true)
+        }
+        #endif
+    }
+
+    private func turnTo(_ recipe: DuoBookNeighbours.Neighbour) -> DuoBookTurnAction {
+        DuoBookTurnAction(label: DuoCopy.nextPage(recipe.name)) { openedRecipe = recipe.target }
+    }
+
+    /// The recipes the contents show, in their order: what the book's arrows turn through.
+    private var duoRecipes: [DuoBookNeighbours.Neighbour] {
+        let catalog = bookCatalog
+        return bookFilter.groups(of: catalog.entries, query: searchQuery).flatMap(\.entries).compactMap { entry in
+            guard let recipe = catalog.recipe(for: entry) else { return nil }
+            return DuoBookNeighbours.Neighbour(target: openTarget(recipe.id, isSaved: entry.kind == .web), name: entry.name)
+        }
+    }
+
+    /// The planner or the list, pushed by a tab or (on an iPhone Duo) by the contents' buttons, so a tab can swap one for
+    /// the other and a fold keeps it open.
+    @ViewBuilder private func duoTool(_ tool: DuoBookTab) -> some View {
+        switch tool {
+        case .recipes: EmptyView()
+        case .planner: WeeklyMealPlannerView(store: store, onMealsLogged: loggedInBook)
+        case .list:
+            if store.household.groceries.isOn {
+                HouseholdGroceryPage(store: store).equatable()
+            } else {
+                ShoppingListBuilderView(store: store)
+            }
+        }
+    }
+
+    /// Acts on what a page inside the book asked for: the contents, or a tab.
+    private func followDuoBook() -> some ViewModifier {
+        DuoBookFollower(book: duoBook, openedRecipe: $openedRecipe)
+    }
+
+    private var bookPage: some View {
+        contentsPage
         // The filter panel drops from its button; the hold card dims the page under it.
         .recipeBookFilterPanel(isPresented: $showingFilterPanel) { filterPanel }
         .overlay {
@@ -8322,7 +8480,12 @@ struct RecipeBookSheet: View {
                     .transition(.opacity)
             }
         }
-        .navigationDestination(item: $openedRecipe) { openedRecipePage($0) }
+        .navigationDestination(item: $openedRecipe) { opened in
+            DuoBookRecipePage(book: duoBook, opened: opened) { openedRecipePage($0) }
+                .modifier(RecipePageOnPlate(isTold: isDuoBook))
+        }
+        .navigationDestination(isPresented: $duoBook.isToolOpen) { DuoBookToolPage(book: duoBook) { duoTool($0) } }
+        .modifier(followDuoBook())
         .navigationDestination(isPresented: $showsFoods) {
             // As for the chooser below: the page has a destination of its own.
             HouseholdFoodShelf(store: store, onMealsLogged: loggedInBook) { showsFoods = false }.equatable()
@@ -8436,6 +8599,9 @@ struct RecipeBookSheet: View {
                 RecipeBookToolButtonLabel(title: Text("Create"), sprite: nil, usesPlusIcon: true)
             }
             .accessibilityIdentifier("recipeBook.create")
+            if isDuoBook {
+                if duo.foldX == nil { duoToolButtons }
+            } else {
             NavigationLink {
                 WeeklyMealPlannerView(store: store, onMealsLogged: loggedInBook)
             } label: {
@@ -8456,8 +8622,26 @@ struct RecipeBookSheet: View {
                     RecipeBookToolButtonLabel(title: Text("List"), sprite: WorldSprites.box)
                 }
             }
+            }
         }
         .buttonStyle(ActionPillButtonStyle(.secondary, size: .small))
+    }
+
+    /// Whether this is an iPhone Duo's own book: open it has tabs, closed the same two buttons push through ``DuoBook``.
+    private var isDuoBook: Bool { !duo.isPhone && isEmbeddedInNavigationStack }
+
+    /// Planner and List on the closed iPhone Duo; open, the index tabs take their place.
+    @ViewBuilder private var duoToolButtons: some View {
+        Button { duoBook.choose(.planner) } label: {
+            RecipeBookToolButtonLabel(title: Text("Planner"), sprite: WorldSprites.diary)
+        }
+        Button { duoBook.choose(.list) } label: {
+            if store.household.groceries.isOn {
+                RecipeBookToolButtonLabel(title: Text(HouseholdPageCopy.partGroceries), sprite: nil)
+            } else {
+                RecipeBookToolButtonLabel(title: Text("List"), sprite: WorldSprites.box)
+            }
+        }
     }
 
     /// The book's runs of tiles: on All by type a wooden sign per kind that folds its group (open while
@@ -8583,8 +8767,8 @@ struct RecipeBookSheet: View {
 
     #if canImport(UIKit)
     /// The read-only detail for a recipe-book row, wired to the store half the row came from.
-    private func recipeDetail(for recipe: RecipeDefinition, isSaved: Bool) -> some View {
-        RecipeDetailView(
+    private func recipeDetail(for recipe: RecipeDefinition, isSaved: Bool, showsFirstPageOnly: Bool = false) -> some View {
+        var page = RecipeDetailView(
             store: store,
             recipe: recipe,
             // Pushed inside the Food stack the editor presents OVER this detail and returns to it on
@@ -8608,10 +8792,12 @@ struct RecipeBookSheet: View {
             // The other recipe takes this one's place on the same page: Back is the book either way.
             onOpenLinked: { id in
                 guard let linked = store.recipeOnScreen(id, isSaved: false) else { return }
-                openedRecipe = openTarget(id, isSaved: store.isSavedKind(linked))
+                let target = openTarget(id, isSaved: store.isSavedKind(linked))
+                if isDuoBook, openedRecipe != nil { duoBook.turn(to: target, forward: true) } else { openedRecipe = target }
             }
         )
-        .id(recipe.id)
+        page.showsFirstPageOnly = showsFirstPageOnly
+        return page.id(recipe.id)
     }
     #endif
 
@@ -8647,6 +8833,8 @@ struct RecipeBookSheet: View {
         LastKnownRecipePage(live: live) {
             recipeDetail(for: $0, isSaved: target.isSaved)
         }
+        .environment(\.duoBook, isDuoBook ? duoBook : nil)
+        .environment(\.duoBookNeighbours, duo.foldX == nil ? DuoBookNeighbours() : .of(target.id, in: duoRecipes))
         .onChange(of: target.closes(isThere: live != nil, on: board)) { _, closes in if closes { openedRecipe = nil } }
         #else
         EmptyView()

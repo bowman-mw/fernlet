@@ -382,7 +382,10 @@ says the words whole; and last a row that only holds a typed word inside a longe
 product the query did not name ("PAPA JOHN'S 14\" Pepperoni Pizza"). At equal levels survey rows rank
 with SR Legacy's, so the score orders them. A generic layer's row that is not bare stays beneath the
 base's, except when no base row is the typed dish (``FoodPlainness/rank(level:dataType:layersAnswer:)``,
-"chicken burrito"). The score itself is unchanged, so
+"chicken burrito"). A typed plural leads with the plain food of its singular unless its own leader is
+already the food; a generic layer's variety does not count as that
+(``FoodPlainness/reachesTheFood(_:for:)``), so "tacos" leads with "Taco, NFS" and not a regional
+"Tacos, barbacoa". The score itself is unchanged, so
 ``FoodItemSearch/confidentBindScore`` and every confidence gate mean what they did. The key is off
 for a brand query, for ``FoodSearchRanking/ingredientIdentity`` and while the last word is still being
 typed, where the order is the one before F1.

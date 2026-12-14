@@ -74,6 +74,14 @@ public final class FernletPlateNavigation {
         self.now = now
     }
 
+    /// The title of what is open beside the panel's first page, on an open folding iPhone (the Album's photo beside its
+    /// grid): the plate names it over the right half. Nil when nothing is.
+    public var detailTitle: String?
+
+    /// Whether the page on top was opened from another page, not from the panel's first one. A list beside its page (the
+    /// open iPhone Duo) needs no Back to the list, only from deeper pages.
+    public var isTopDeep: Bool { (topIndex ?? 0) > 0 }
+
     /// Where the page the plate shows sits in ``pages``: the last one on screen.
     private var topIndex: Int? {
         pages.lastIndex { $0.hiddenSince == nil }
@@ -104,6 +112,14 @@ public final class FernletPlateNavigation {
         dropStale()
         pages.append(Page(id: id, title: title, backTitle: backTitle, pop: pop, hiddenSince: nil))
         if pages.count > Self.capacity { pages.removeFirst(pages.count - Self.capacity) }
+    }
+
+    /// A page on record changed its title (the iPhone Duo's recipe book turning from the planner to the list). Whether it is
+    /// showing stays as it was.
+    public func rename(id: UUID, title: String, backTitle: String? = nil) {
+        guard let index = pages.firstIndex(where: { $0.id == id }) else { return }
+        pages[index].title = title
+        pages[index].backTitle = backTitle
     }
 
     /// A page disappeared: popped when a page under it is showing (it goes), else covered (it stays).
@@ -213,6 +229,7 @@ struct FernletPushedPageModifier: ViewModifier {
                 .fernletEdgeSwipeBack()
                 .environment(\.fernletPageTitleOnPlate, true)
                 .onAppear { plate.show(id: id, title: title, backTitle: backTitle, pop: { [dismiss] in dismiss() }) }
+                .onChange(of: title) { _, title in plate.rename(id: id, title: title, backTitle: backTitle) }
                 .onDisappear { plate.hide(id: id) }
         } else {
             content.navigationTitle(Text(verbatim: title))

@@ -67,6 +67,10 @@ struct CycleBookPage<Log: View>: View {
     private let content: CycleBookPageContent
     private let actions: CycleBookActions
     private let log: Log
+    /// Which iPhone Duo screen this is; the iPhone layout everywhere else.
+    @Environment(\.duoLayout) private var duo
+    /// Whether this is the spread's left page.
+    @Environment(\.privateBookPageIsLeft) private var isLeft
 
     init(content: CycleBookPageContent, actions: CycleBookActions, @ViewBuilder log: () -> Log) {
         self.content = content
@@ -75,26 +79,39 @@ struct CycleBookPage<Log: View>: View {
     }
 
     var body: some View {
+        // The open iPhone Duo's spread (owner, 2026-12-14): the whole month on the left page, the rest on the right.
+        let drawsMonth = duo.foldX == nil || isLeft, drawsRest = duo.foldX == nil || !isLeft
         PrivateBookPage(title: Text(verbatim: content.bookTitle), detail: Text(verbatim: content.month.title)) {
-            lead
-            if shows(.earlierNotes) { earlierNotes }
-            CycleBookMonthGrid(model: content.grid, onDayTapped: actions.openDay)
-            CycleBookLegend(showsFlow: shows(.flowLegend), showsIntimacy: shows(.intimacyLegend))
-            if shows(.predictionHint) { line(Text("Log at least 3 cycles to see predictions.")) }
-            if shows(.primer) { primer }
-            if shows(.phaseTrends) { trends }
-            if shows(.recentEvents) { recent }
-            if shows(.monthEvents) { logged }
-            if shows(.averages), let prediction = content.prediction {
-                CycleBookAverages(prediction: prediction)
+            if drawsMonth { lead }
+            if drawsRest, shows(.earlierNotes) { earlierNotes }
+            if drawsMonth {
+                CycleBookMonthGrid(model: content.grid, onDayTapped: actions.openDay)
+                CycleBookLegend(showsFlow: shows(.flowLegend), showsIntimacy: shows(.intimacyLegend))
             }
-            line(content.privacy)
+            if drawsRest { rest }
         } foot: {
-            // The Log control keeps its own width at the trailing edge, as Write does in the journal.
-            log
-                .fixedSize(horizontal: true, vertical: false)
-                .frame(maxWidth: .infinity, alignment: .trailing)
+            // The Log control keeps its own width at the trailing edge, as Write does in the journal; on a spread it is
+            // the right page's.
+            if drawsRest {
+                log
+                    .fixedSize(horizontal: true, vertical: false)
+                    .frame(maxWidth: .infinity, alignment: .trailing)
+            }
         }
+    }
+
+    /// Everything under the month: hints, trends, what was logged, the averages, and who sees it.
+    @ViewBuilder
+    private var rest: some View {
+        if shows(.predictionHint) { line(Text("Log at least 3 cycles to see predictions.")) }
+        if shows(.primer) { primer }
+        if shows(.phaseTrends) { trends }
+        if shows(.recentEvents) { recent }
+        if shows(.monthEvents) { logged }
+        if shows(.averages), let prediction = content.prediction {
+            CycleBookAverages(prediction: prediction)
+        }
+        line(content.privacy)
     }
 
     private func shows(_ part: CycleBookPart) -> Bool {

@@ -38,14 +38,19 @@ struct JournalBookDayPage: View {
     var ribbon: LookBackWindow?
     let actions: JournalBookPageActions
     @Environment(\.passportPageIsLeafCopy) private var isLeafCopy
+    /// Which iPhone Duo screen this is; the iPhone layout everywhere else.
+    @Environment(\.duoLayout) private var duo
 
     var body: some View {
         let date = JournalBookDays.date(at: offset, todayKey: todayKey)
         let isToday = offset == 0
         PrivateBookPage(title: Text("Journal"), detail: Text(verbatim: date.formatted(.dateTime.month(.wide).year()))) {
             if let ribbon { LookBackRibbon(window: ribbon) }
-            JournalBookWeekStrip(week: JournalBookWeek(shownDate: date, days: days, todayKey: todayKey),
-                                 onPick: actions.turnTo)
+            // The open iPhone Duo has the whole month on the left page.
+            if duo.foldX == nil {
+                JournalBookWeekStrip(week: JournalBookWeek(shownDate: date, days: days, todayKey: todayKey),
+                                     onPick: actions.turnTo)
+            }
             dateTitle(date)
             if isToday {
                 // One-tap mood check-in, straight on the paper: a tag-only entry, no writing required.
