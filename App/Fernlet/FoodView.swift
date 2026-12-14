@@ -7419,7 +7419,7 @@ struct RecipeDetailView: View {
     /// The left arrow: the recipe before, or the contents from the first one.
     private var turnBack: DuoBookTurnAction {
         guard let previous = neighbours.previous else {
-            return DuoBookTurnAction(label: DuoCopy.previousPage(String(localized: DuoCopy.contents))) { duoBook?.wantsContents = true }
+            return DuoBookTurnAction(label: DuoCopy.previousPage(AddressedCopy.plain(DuoCopy.contents))) { duoBook?.wantsContents = true }
         }
         return DuoBookTurnAction(label: DuoCopy.previousPage(previous.name)) { duoBook?.turn(to: previous.target, forward: false) }
     }

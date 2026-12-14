@@ -598,6 +598,18 @@ struct PersistedSurfaceWipeBoundaryTests {
         // rows above; these rows exist so the seams themselves cannot disappear unnoticed, and each is
         // named in the doc's exceptions section with the key it really is. The token carries the WHOLE
         // key expression, so a second, different seam in the same file cannot inherit this row.
+        "unresolved:DuoBarPlacement.storageKey@App/Fernlet/World/Duo/DuoBarSettingsSection.swift": .kept(
+            reason: "@AppStorage(DuoBarPlacement.storageKey) — which side of an open iPhone Duo the item bar stands on, `fernlet.duo.itemBarPlacement`, the picker in Settings > Appearance. Kept as app chrome, as the appearance mode is; the constant lives in DuoLayout.swift."
+        ),
+        "unresolved:DuoBarPlacement.storageKey@App/Fernlet/World/Duo/DuoHomePieces.swift": .kept(
+            reason: "@AppStorage(DuoBarPlacement.storageKey) — which side of an open iPhone Duo the item bar stands on, `fernlet.duo.itemBarPlacement`, read by Home's corner buttons. Kept as app chrome, as the appearance mode is; the constant lives in DuoLayout.swift."
+        ),
+        "unresolved:DuoBarPlacement.storageKey@App/Fernlet/World/Duo/WorldItemBarPlacement.swift": .kept(
+            reason: "@AppStorage(DuoBarPlacement.storageKey) — which side of an open iPhone Duo the item bar stands on, `fernlet.duo.itemBarPlacement`, read by the item bar. Kept as app chrome, as the appearance mode is; the constant lives in DuoLayout.swift."
+        ),
+        "unresolved:DuoBarPlacement.storageKey@App/Fernlet/World/Home/WorldMapHome.swift": .kept(
+            reason: "@AppStorage(DuoBarPlacement.storageKey) — which side of an open iPhone Duo the item bar stands on, `fernlet.duo.itemBarPlacement`, read by Home's map credit. Kept as app chrome, as the appearance mode is; the constant lives in DuoLayout.swift."
+        ),
         "unresolved:FernletAppearanceMode.storageKey@App/Fernlet/FernletApp.swift": .kept(
             reason: "@AppStorage(FernletAppearanceMode.storageKey) — the appearance mode `fernletAppearanceMode`, kept as app chrome. The constant lives in FernletNavigation.swift, so the key resolves in neither direction from here."
         ),
@@ -696,6 +708,10 @@ struct PersistedSurfaceWipeBoundaryTests {
         "unresolved:CompanionEmotionPreferences.wakeMinuteKey@App/Fernlet/CompanionFeelingsSettingsCard.swift": 1,
         "unresolved:CompanionEmotionPreferences.wakeMinuteKey@App/Fernlet/HomeView.swift": 1,
         "unresolved:WorldPlateVoice.enabledKey@App/Fernlet/CompanionFeelingsSettingsCard.swift": 1,
+        "unresolved:DuoBarPlacement.storageKey@App/Fernlet/World/Duo/DuoBarSettingsSection.swift": 1,
+        "unresolved:DuoBarPlacement.storageKey@App/Fernlet/World/Duo/DuoHomePieces.swift": 1,
+        "unresolved:DuoBarPlacement.storageKey@App/Fernlet/World/Duo/WorldItemBarPlacement.swift": 1,
+        "unresolved:DuoBarPlacement.storageKey@App/Fernlet/World/Home/WorldMapHome.swift": 1,
         "unresolved:FernletAppearanceMode.storageKey@App/Fernlet/FernletApp.swift": 1,
         "unresolved:FernletAppearanceMode.storageKey@App/Fernlet/SettingsSheet.swift": 1,
         "unresolved:FernletGameSounds.storageKey@App/Fernlet/SoundsHapticsSettingsView.swift": 1,

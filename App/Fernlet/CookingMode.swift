@@ -455,7 +455,8 @@ struct CookingModeView: View {
     /// 2026-10-24): full screen on dotted parchment with no grabber, the recipe's name (or "Step N of M")
     /// top left and the framed ✕ top right, the stage below and its buttons at the bottom.
     var body: some View {
-        FernletFocusedFlow(title: stageTitle, onClose: { closeCooking() }) {
+        // On the open iPhone Duo the left half carries the recipe's name.
+        FernletFocusedFlow(title: duo.foldX != nil && stage != .cooking ? nil : stageTitle, onClose: { closeCooking() }) {
             content
         } footer: {
             footer
@@ -525,10 +526,10 @@ struct CookingModeView: View {
     // MARK: Header
 
     /// The header's title: the recipe's name, or the step position while walking. `Text`: as a
-    /// `String` "Step 3 of 8" was drawn verbatim. On the open iPhone Duo the left half carries the name.
-    private var stageTitle: Text? {
+    /// `String` "Step 3 of 8" was drawn verbatim.
+    private var stageTitle: Text {
         switch stage {
-        case .mise, .finished: return duo.foldX == nil ? Text(verbatim: recipe.name) : nil
+        case .mise, .finished: return Text(verbatim: recipe.name)
         case .cooking: return Text("Step \(stepIndex + 1) of \(steps.count)")
         }
     }
