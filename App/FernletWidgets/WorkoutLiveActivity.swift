@@ -49,6 +49,7 @@ struct WorkoutLiveActivity: Widget {
             LiveActivityCard {
                 WorkoutLockScreenView(attributes: context.attributes, state: context.state, isStale: context.isStale)
             }
+            .widgetURL(FernletWidgetLink.workout)
         } dynamicIsland: { context in
             let state = context.state
             // Orphaned (jetsammed / force-quit) activities go stale; render a gentle "paused" register
@@ -88,6 +89,7 @@ struct WorkoutLiveActivity: Widget {
                 WorkoutIslandMinimal(state: state, isStale: isStale)
             }
             .keylineTint(LiveActivityIslandLook.leaf)
+            .widgetURL(FernletWidgetLink.workout)
         }
     }
 }

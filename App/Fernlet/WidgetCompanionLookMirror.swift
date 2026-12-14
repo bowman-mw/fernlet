@@ -126,6 +126,7 @@ nonisolated enum FernletWidgetLinkRouter {
         case "/home": return .home
         case "/stamps": return .stamps
         case "/water": return .water
+        case "/workout": return .workout
         default: return nil
         }
     }

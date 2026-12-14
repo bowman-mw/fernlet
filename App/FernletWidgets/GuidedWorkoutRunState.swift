@@ -268,6 +268,17 @@ struct GuidedWorkoutRunState: Codable, Hashable {
             return byStep
         }
 
+        /// The next weight one tap away when the lifter picked a finer step than the gear's own (12.5 lb,
+        /// or a pound at a time): the next multiple of `fine` past the selected weight, so 12.5 goes to 13
+        /// by ones and 11 to 12.5 by halves of five. Never under one step. With nothing picked yet it
+        /// starts where ``steppedWeight(direction:start:)`` does.
+        func finelyStepped(direction: Int, by fine: Double, start: Double?) -> Double? {
+            guard fine > 0, let selected else { return steppedWeight(direction: direction, start: start) }
+            let place = selected / fine
+            let next = direction > 0 ? (place + 0.001).rounded(.down) + 1 : (place - 0.001).rounded(.up) - 1
+            return max(fine, next * fine)
+        }
+
         /// Owned loads the planner carries into a run at most — the domain's
         /// `LoadGuidance.maxRunnerLoads`, spelled here because this shared file cannot import the
         /// domain (a test pins the two equal).
@@ -400,6 +411,9 @@ struct GuidedWorkoutRunState: Codable, Hashable {
     /// later sets is held rather than counted as a miss; it never changes a weight. Nil when not asked,
     /// answered "yes", or in a run persisted before the question existed — which decodes unchanged.
     var unfueled: Bool?
+    /// The person closed the runner with "Close for now" while the run went on, so a launch leaves it to
+    /// the Resume card (`GuidedRunReopen`). Nil otherwise, and in a run persisted before it was kept.
+    var closedForNow: Bool?
 
     /// The person's term of address when the run started, as a FROZEN ``AddressToken``: the form the
     /// background rest-over alert is worded in when a Lock Screen tap cold-launches the app before its
@@ -967,9 +981,13 @@ struct GuidedWorkoutRunState: Codable, Hashable {
     /// sets still to do only (s4): a finished set keeps the weight it was done at
     /// (``Tracking/doneWeights``), and where the reps editor already listed each set's weight, only the
     /// sets not yet done follow the new pick — never a finished set, never a drop set.
-    mutating func selectWeight(_ weight: Double?, forExercise id: UUID) {
+    ///
+    /// `asPicked` keeps the weight where the lifter put it, to the half unit: a finer step than the
+    /// gear's own (``Tracking/finelyStepped(direction:by:start:)``) would otherwise be pulled back.
+    mutating func selectWeight(_ weight: Double?, forExercise id: UUID, asPicked: Bool = false) {
         guard let index = index(of: id), var tracking = exercises[index].tracking, tracking.isLoadable else { return }
-        if let weight, weight.isFinite, let placed = tracking.snapped(weight) {
+        if let weight, weight.isFinite,
+           let placed = asPicked ? max(0.5, (weight * 2).rounded() / 2) : tracking.snapped(weight) {
             tracking.selected = placed
             if var edited = tracking.actualWeights {
                 let drops = tracking.actualDrops ?? []

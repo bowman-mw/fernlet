@@ -316,6 +316,8 @@ nonisolated enum PendingIntentSheet {
         /// The Today panel with the Stamp book pushed at its stamps — a tap on the stamp widget, landing
         /// as the stamp banner's tap does.
         case stamps
+        /// The guided workout in progress — a tap on its Lock Screen card or its rest-over notification.
+        case workout
         case trainerPrepareSummary
         case trainerCopySummaryAndPrompt
         case trainerPastePlan

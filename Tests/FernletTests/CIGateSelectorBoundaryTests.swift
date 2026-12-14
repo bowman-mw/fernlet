@@ -1383,9 +1383,10 @@ import Testing
     /// `MealPlacesTests`, `MealPlacesBoundaryTests`, `PlaceMealBookTests`, `CarePinBoardTests`,
     /// `LogSheetSlotsTests`, `LogSheetFitHeightTests`, `LogPeriodTickBoxTests`, `WorkoutSheetChipsTests`.
     /// 623 → 624 on 2026-12-12 for `MessagesUsedRecipesTests` (on no line).
-    /// 624 → 630 on 2026-12-13 for the six household suites the new `household-in-person` line names (step 3a).
-    /// 630 → 632 the same day for the two the line gained with the review's fixes.
-    static let measuredInventoryRows = 632
+    /// 624 → 625 on 2026-12-13 for `GuidedRunReopenTests` (on no line).
+    /// 625 → 631 the same day for the six household suites the new `household-in-person` line names (step 3a), and
+    /// 631 → 633 for the two the line gained with the review's fixes.
+    static let measuredInventoryRows = 633
 
     /// Reads the inventory's text into its rows and its format problems by line (rule I1): `#` lines
     /// are comments; the first other line is exactly ``inventoryHeader``; every data line has three

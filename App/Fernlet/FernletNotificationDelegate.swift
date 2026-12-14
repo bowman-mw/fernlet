@@ -98,6 +98,9 @@ final class FernletNotificationDelegate: NSObject, UNUserNotificationCenterDeleg
                 // The check-in invites a small note of care → deep-link to the journal sheet.
                 FernletNotificationDelegate.shared.pendingSheetID = "journal"
                 NotificationCenter.default.post(name: Self.pendingSheetRequestNotification, object: nil)
+            } else if NotificationService.isWorkoutCue(identifier) {
+                // "Rest's over" → the runner it belongs to.
+                PendingIntentSheet.request(.workout)
             }
             completionHandler()
         }
