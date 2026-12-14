@@ -16,10 +16,22 @@ nonisolated extension HouseholdGroceryCopy {
     static let fromThePlanner = LocalizedStringResource(
         "household.groceries.pick.planner", defaultValue: "From the planner, this week.",
         comment: "Which dinners?: the line under the title")
+    /// "From the planner, next week."
+    static let fromThePlannerNextWeek = LocalizedStringResource(
+        "household.groceries.pick.planner.next", defaultValue: "From the planner, next week.",
+        comment: "NEW: not on the approved drawings. Which dinners?: the line under the title when the planner showed next week")
+    /// "From the planner, days."
+    static func fromThePlanner(_ days: String) -> LocalizedStringResource {
+        LocalizedStringResource(
+            "household.groceries.pick.planner.days", defaultValue: "From the planner, \(days).",
+            comment: "NEW: not on the approved drawings. Which dinners?: the line under the title when the planner showed any other week: its days, as in 'Dec 6 – 12'")
+    }
     /// "Nothing planned this week."
     static let nothingPlanned = LocalizedStringResource(
         "household.groceries.pick.none", defaultValue: "Nothing planned this week.",
         comment: "Which dinners?: the line under the title when the planner is empty")
+    /// "Nothing planned." The planner's own words on a day with no meal.
+    static let nothingPlannedThen = LocalizedStringResource("Nothing planned.")
     /// "Pick another recipe"
     static let pickAnother = LocalizedStringResource(
         "household.groceries.pick.another", defaultValue: "Pick another recipe",

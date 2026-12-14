@@ -15,6 +15,7 @@
 import FernletDomainModel
 import FernletFoundation
 import FernletHousehold
+import FoodCatalog
 import Foundation
 
 extension FernletStore {
@@ -48,25 +49,36 @@ extension FernletStore {
         household.showGroceries(board)
     }
 
+    /// The lines of the person's own list for their data export, or `nil` for none. There is no desk in a decoy and while everything
+    /// is deleted, so neither can write one; ``FernletDataExport/justYouList`` says what is in it.
+    func justYouLinesToExport() -> [String]? {
+        guard let shelf = householdGroceries?.shelf else { return nil }
+        let lines = HouseholdGroceryWording.justYouLines(shelf)
+        return lines.isEmpty ? nil : lines.map { HouseholdGroceryWording.asText($0) }
+    }
+
     // MARK: - Dinners
 
-    /// What the person has planned from today to the end of the planner's week, every meal of it, and how many dinners are left
-    /// out because their recipe, or one that it uses, isn't on this device.
-    func householdGroceryWeek(now: Date = Date(), calendar: Calendar = .current) -> HouseholdGroceryWeek {
+    /// What the person has planned in the planner's week with `shown` in it, every meal of it, and how many dinners are left out
+    /// because their recipe, or one that it uses, isn't on this device. This week, also with `nil`, is from today on; any other
+    /// is whole. It is a day and not a count of weeks: the planner may have been open since before the week turned.
+    func householdGroceryWeek(_ shown: Date? = nil, now: Date = Date(), calendar: Calendar = .current) -> HouseholdGroceryWeek {
         let today = calendar.startOfDay(for: now)
-        guard householdGroceries != nil, let end = calendar.dateInterval(of: .weekOfYear, for: today)?.end else { return HouseholdGroceryWeek() }
+        guard householdGroceries != nil, let days = HouseholdGroceryWeek.interval(of: shown ?? now, calendar: calendar) else { return HouseholdGroceryWeek() }
+        let first = days.start <= today && today < days.end ? today : days.start
         let recipes = Dictionary(recipesToPlan.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         var week = HouseholdGroceryWeek(), keys: [String] = []
         // R2: bounded by the days of one week.
-        for offset in 0 ..< 7 {
-            guard let day = calendar.date(byAdding: .day, value: offset, to: today), day < end else { break }
+        for later in 0 ..< 7 {
+            guard let day = calendar.date(byAdding: .day, value: later, to: first), day < days.end else { break }
             let key = FernletDate.dayKey(for: day)
             keys.append(key)
             // R2: bounded by the meals of one day.
             for dinner in plannedDinners(on: key) where dinner.isOnThisDevice {
                 guard let recipe = recipes[dinner.id] else { continue }
-                if householdGroceryIsWhole(recipe.id) {
-                    week.dinners.append(householdGroceryChoice(recipe, id: "\(key)/\(dinner.id.uuidString)", day: day, meal: dinner.entry.mealType))
+                if householdGroceryNeeds(recipe.id)?.isWhole == true {
+                    week.dinners.append(householdGroceryChoice(recipe, id: "\(key)/\(dinner.id.uuidString)", things: householdGroceryCount(recipe, known: Set(recipes.keys)),
+                                                               day: day, meal: dinner.entry.mealType))
                 } else {
                     week.missing += 1
                 }
@@ -79,15 +91,24 @@ extension FernletStore {
     /// Every recipe of the person's book and of the household, by name: Pick another recipe.
     func householdGroceryRecipes() -> [HouseholdGroceryChoice] {
         guard householdGroceries != nil else { return [] }
-        return recipesToPlan.map { householdGroceryChoice($0, id: "book/\($0.id.uuidString)") }
+        let recipes = recipesToPlan, known = Set(recipes.map(\.id))
+        return recipes.map { householdGroceryChoice($0, id: "book/\($0.id.uuidString)", things: householdGroceryCount($0, known: known)) }
     }
 
-    private func householdGroceryChoice(_ recipe: RecipeDefinition, id: String, day: Date? = nil, meal: MealType? = nil) -> HouseholdGroceryChoice {
-        let lines = recipe.webImport?.ingredientLines ?? []
-        return HouseholdGroceryChoice(id: id, recipe: recipe.id, name: recipe.name, day: day, meal: meal,
-                                      things: lines.isEmpty ? Set(recipe.ingredients.map(\.foodItemId)).count : lines.count,
-                                      cookFor: RecipeScaling.isScalable(recipe) ? RecipeScaling.clampedYield(recipe.servings) : nil,
-                                      alreadyOn: householdGroceries?.shelf.dinner(householdRecipeItem(recipe.id).item))
+    /// How many things a recipe of the book needs. Only one that uses another is worked out for it: the list is made of every
+    /// recipe there is.
+    private func householdGroceryCount(_ recipe: RecipeDefinition, known: Set<UUID>) -> Int {
+        if let lines = recipe.webImport?.ingredientLines, !lines.isEmpty { return lines.count }
+        let used = Set(recipe.ingredients.map(\.foodItemId))
+        let usesAnother = !used.isDisjoint(with: known) || recipe.ingredients.contains { $0.householdRecipeName != nil }
+            || household.recipes.resolved(recipe.id)?.content.blocks.isEmpty == false
+        return usesAnother ? householdGroceryNeeds(recipe.id)?.things.count ?? used.count : used.count
+    }
+
+    private func householdGroceryChoice(_ recipe: RecipeDefinition, id: String, things: Int, day: Date? = nil, meal: MealType? = nil) -> HouseholdGroceryChoice {
+        HouseholdGroceryChoice(id: id, recipe: recipe.id, name: recipe.name, day: day, meal: meal, things: things,
+                               cookFor: RecipeScaling.isScalable(recipe) ? RecipeScaling.clampedYield(recipe.servings) : nil,
+                               alreadyOn: householdGroceries?.shelf.dinner(householdRecipeItem(recipe.id).item))
     }
 
     /// The item a recipe has in the household, or would have, and whether it is in it.
@@ -97,29 +118,24 @@ extension FernletStore {
         return (desk.shelf.item(ofBook: id), desk.isShared(id))
     }
 
-    private var householdGroceryThings: HouseholdGroceryThings {
-        HouseholdGroceryThings(foods: { self.foods(of: $0) }, recipe: { self.recipeShown($0)?.recipe })
-    }
-
-    /// Whether everything a recipe needs is known here. One that isn't the household's goes on with what the recipes it uses need,
-    /// and one of those may not be on this device.
-    private func householdGroceryIsWhole(_ id: UUID) -> Bool {
-        guard let recipe = recipeShown(id)?.recipe else { return false }
-        return householdGroceryThings.needs(of: recipe, yield: nil, isShared: householdRecipeItem(id).isShared).isWhole
+    /// What a recipe needs, cooked for `yield`, with what the recipes it uses need; `nil` for one that isn't on this device.
+    private func householdGroceryNeeds(_ id: UUID, yield: Int? = nil) -> HouseholdGroceryThings.Needs? {
+        let things = HouseholdGroceryThings(foods: { self.foodCatalog.items(ids: $0) }, recipe: { self.recipeShown($0)?.content })
+        return recipeShown(id).map { things.needs(of: $0.content, yield: yield) }
     }
 
     /// Puts what these dinners need on the lists, each an adding of its own, as the household's setting says: all of them, or none.
+    /// Refused too where one can't be worked out whole any more: the household may have changed while the sheet was open.
     func addToHouseholdGroceries(_ picks: [HouseholdGroceryPick]) -> HouseholdGroceryChange {
         guard let desk = householdGroceries else { return .done }
         var dinners: [[HouseholdGroceryNew]] = []
         // R2: bounded by the cards of one sheet.
         for pick in picks {
-            guard let recipe = recipeShown(pick.recipe)?.recipe else { continue }
+            guard let recipe = recipeShown(pick.recipe)?.recipe, let needs = householdGroceryNeeds(pick.recipe, yield: pick.cookFor), needs.isWhole else { return .refused }
             let (item, isShared) = householdRecipeItem(pick.recipe)
-            let things = householdGroceryThings.needs(of: recipe, yield: pick.cookFor, isShared: isShared).things
             let cookFor = RecipeScaling.isScalable(recipe) ? RecipeScaling.clampedYield(pick.cookFor ?? recipe.servings) : nil
             let dinner = HouseholdGroceryNew.Dinner(recipeBookID: pick.recipe, recipeItem: item, name: recipe.name, cookFor: cookFor, isShared: isShared)
-            dinners.append(things.map { HouseholdGroceryNew(name: $0.name, amount: $0.amount, matchNames: $0.matchNames, dinner: dinner) })
+            dinners.append(needs.things.map { HouseholdGroceryNew(name: $0.name, amount: $0.amount, matchNames: $0.matchNames, dinner: dinner) })
         }
         return desk.add(dinners: dinners, usesBasics: household.model.sharing == .basics)
     }
@@ -138,10 +154,10 @@ extension FernletStore {
             self?.householdScreenClosed()
         }
         actions.refresh = { [weak self] in await self?.householdPulledDown() }
-        actions.week = { [weak self] in self?.householdGroceryWeek() ?? HouseholdGroceryWeek() }
+        actions.week = { [weak self] in self?.householdGroceryWeek($0) ?? HouseholdGroceryWeek() }
         actions.recipes = { [weak self] in self?.householdGroceryRecipes() ?? [] }
         actions.add = { [weak self] in self?.addToHouseholdGroceries($0) ?? .done }
-        actions.isWhole = { [weak self] in self?.householdGroceryIsWhole($0) ?? true }
+        actions.isWhole = { [weak self] id in self.map { $0.householdGroceryNeeds(id)?.isWhole == true } ?? true }
         actions.addTyped = { [weak self] thing, list in self?.householdGroceries?.addTyped(thing.name, amount: thing.amount, to: list) ?? .done }
         actions.isBasic = { [weak self] names in self?.householdGroceries?.matchesBasic(names) ?? false }
         wireHouseholdGroceryLines(&actions)

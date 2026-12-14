@@ -105,7 +105,7 @@ public nonisolated struct HouseholdGroceryLine: Hashable, Sendable, Identifiable
     public let id: String
     /// Which list it is on.
     public let list: HouseholdGroceryList
-    /// Its name as it was saved: a catalog food's frozen name (draw it with `FoodNames.shown`), or what somebody typed.
+    /// Its name as it was saved: a catalog food's frozen name (draw it with the food-name lookup), or what somebody typed.
     public let name: String
     /// How much in all.
     public let amount: HouseholdGroceryAmount

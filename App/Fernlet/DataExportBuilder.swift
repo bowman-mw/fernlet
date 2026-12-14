@@ -43,6 +43,10 @@ struct FernletDataExport: Codable {
     var recipes: [RecipeExport]
     var wardrobe: Wardrobe
     var friends: [FriendExport]
+    /// The person's own grocery list in a household, Just you, as the lines its text has: "- Onions (3)", what is still to get
+    /// and then what is in its basket. Everyone's list is the household's and never here. Omitted without a household, in a decoy
+    /// session, and while the list is empty.
+    var justYouList: [String]?
 
     /// The export's self-describing preamble: app name, export date, and explicit includes/excludes
     /// lists.
@@ -264,10 +268,11 @@ struct FernletDataExport: Codable {
 extension FernletStore {
     /// Assembles the readable export from live in-memory state. Excludes sealed/sensitive data.
     func buildDataExport() -> FernletDataExport {
-        FernletDataExport(
+        let justYou = justYouLinesToExport()
+        return FernletDataExport(
             about: FernletDataExport.About(
                 exportedOn: todayKey,
-                includes: Self.exportIncludes,
+                includes: Self.exportIncludes + (justYou == nil ? [] : [Self.exportIncludesJustYou]),
                 excludes: Self.exportExcludes),
             you: FernletDataExport.Profile(
                 goal: settings.selectedGoal.rawValue,
@@ -279,7 +284,8 @@ extension FernletStore {
             goals: exportGoals(),
             recipes: exportRecipes(),
             wardrobe: exportWardrobe(),
-            friends: exportFriends())
+            friends: exportFriends(),
+            justYouList: justYou)
     }
 
     /// What the export contains, as shown in its own About preamble, in the device's language.
@@ -293,6 +299,12 @@ extension FernletStore {
             String(localized: "dataExport.about.includes.rest", defaultValue: "Your wellbeing scores, core memories, goals, recipes, wardrobe, coins, and friends",
                    comment: "Data export file readme, what it includes"),
         ]
+    }
+
+    /// The line about the Just you list, only in an export that has one: to everybody else it would speak of a list they don't have.
+    private static var exportIncludesJustYou: String {
+        String(localized: "dataExport.about.includes.justYou", defaultValue: "Your Just you grocery list, never the household's",
+               comment: "NEW. Data export file readme, what it includes. Only for somebody in a household with something on their own list. 'Just you' is that list's name, keep its translated name.")
     }
 
     /// What the export deliberately leaves out (the sealed/sensitive exclusion list).

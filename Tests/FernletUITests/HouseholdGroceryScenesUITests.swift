@@ -70,6 +70,22 @@ final class HouseholdGroceryScenesUITests: XCTestCase {
         keepPicture("plan1", app)
         button.tap()
         wait("groceries.pick", in: app)
+        XCTAssertTrue(app.staticTexts["From the planner, this week."].exists)
+    }
+
+    /// It offers the week that shows, and says which.
+    @MainActor func testThePlannersButtonOffersTheWeekThatShows() {
+        let app = open("g_plan1")
+        let next = app.buttons["Next week"].firstMatch
+        XCTAssertTrue(next.waitForExistence(timeout: 20))
+        next.tap()
+        let button = element("mealPlanner.addToGroceries", in: app)
+        // R2: a week is shorter than eight swipes.
+        for _ in 0 ..< 8 where !button.isHittable { app.swipeUp() }
+        button.tap()
+        wait("groceries.pick", in: app)
+        XCTAssertTrue(app.staticTexts["From the planner, next week."].waitForExistence(timeout: 5))
+        keepPicture("plan1-next", app)
     }
 
     // MARK: - Ticking and the basket
@@ -183,6 +199,8 @@ final class HouseholdGroceryScenesUITests: XCTestCase {
         app.buttons["Move Milk to Just you"].firstMatch.tap()
         wait("groceries.refused", in: app)
         XCTAssertTrue(line("Milk, 1", in: app).exists)
+        // Back to the top: the swipe above can leave the button under the title bar, where a tap doesn't reach it.
+        line("Onions, 2, Turkey chili", in: app).swipeDown()
         tap("groceries.pickDinners", in: app)
         tap("groceries.pick.add", in: app)
         wait("groceries.pick.refused", in: app)

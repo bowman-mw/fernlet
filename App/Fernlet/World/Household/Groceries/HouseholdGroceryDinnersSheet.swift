@@ -1,8 +1,8 @@
 // HouseholdGroceryDinnersSheet.swift
 // Fernlet
 //
-// Which dinners? (step 3c): what the person has planned from today to the end of the planner's week, and any recipe of the
-// book. Each has its Cook for; a web recipe goes on as its page wrote it. One that is on the list already starts without a tick,
+// Which dinners? (step 3c): what the person has planned in the week the planner showed (this week's from today on), and any recipe
+// of the book. Each has its Cook for; a web recipe goes on as its page wrote it. One that is on the list already starts without a tick,
 // and ticking it asks first, so the list never gets a dinner twice by accident. The planner is the person's own: the others see
 // what is added from it, never what is planned.
 
@@ -15,6 +15,10 @@ import SwiftUI
 struct HouseholdGroceryDinnersSheet: View {
     let board: HouseholdGroceryBoard
     let actions: HouseholdGroceryActions
+    /// A day of the week the planner showed; `nil` is this week.
+    var plannerWeek: Date?
+    /// When the sheet opened: the week it read is named as it was then.
+    @State private var openedAt = Date()
     @State private var week: HouseholdGroceryWeek?
     /// The recipes picked from the book here, after the planned ones.
     @State private var extra: [HouseholdGroceryChoice] = []
@@ -37,7 +41,10 @@ struct HouseholdGroceryDinnersSheet: View {
 
     var body: some View {
         HouseholdJoinSheetBody(pinsFooter: true) {
-            HouseholdJoinBodyText(text: Text(week?.dinners.isEmpty == false || week == nil ? HouseholdGroceryCopy.fromThePlanner : HouseholdGroceryCopy.nothingPlanned))
+            // R2: one or two lines.
+            ForEach(HouseholdGroceryWording.planned(plannerWeek, isEmpty: week?.dinners.isEmpty == true, now: openedAt), id: \.self) { line in
+                HouseholdJoinBodyText(text: Text(verbatim: line))
+            }
             // R2: a week's meals, and what is picked here.
             ForEach(choices) { choice in
                 HouseholdGroceryDinnerCard(choice: choice, isOn: ticked.contains(choice.id), cookFor: cookForBinding(choice)) { toggle(choice) }
@@ -84,9 +91,17 @@ struct HouseholdGroceryDinnersSheet: View {
     /// Reads the plan once, when the sheet opens: everything that isn't on the list yet starts ticked.
     private func load() {
         guard week == nil else { return }
-        let read = actions.week()
+        let read = actions.week(plannerWeek)
         week = read
         ticked = Set(read.dinners.filter { $0.alreadyOn == nil }.map(\.id))
+    }
+
+    /// After a refusal: what can't go on any more, because the household changed under the open sheet, is counted and has no card.
+    private func readAgain() {
+        week = actions.week(plannerWeek)
+        unfound.formUnion(extra.map(\.recipe).filter { !actions.isWhole($0) })
+        extra.removeAll { unfound.contains($0.recipe) }
+        ticked.formIntersection(choices.map(\.id))
     }
 
     private func cookForBinding(_ choice: HouseholdGroceryChoice) -> Binding<Int>? {
@@ -127,6 +142,7 @@ struct HouseholdGroceryDinnersSheet: View {
         isRefused = actions.add(picks) == .refused
         guard !isRefused else {
             once = HouseholdGroceryOnce()
+            readAgain()
             FernletFeedback.system.play(.failed)
             FernletAnnouncer.system.announce(.error, resolved: AddressedCopy.plain(HouseholdGroceryCopy.cantSave))
             return

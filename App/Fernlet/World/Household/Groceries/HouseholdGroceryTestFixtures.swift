@@ -207,7 +207,7 @@ final class HouseholdGrocerySceneKitchen {
     func actions() -> HouseholdGroceryActions {
         var actions = HouseholdGroceryActions.inert
         let week = week
-        actions.week = { week }
+        actions.week = { _ in week }
         actions.recipes = { HouseholdGroceryFixtures.book }
         actions.isBasic = { [weak self] names in HouseholdGroceryNames.matches(names, basics: self?.board.shelf.basics.map(\.name) ?? []) }
         actions.tick = { [weak self] in self?.tick($0) }

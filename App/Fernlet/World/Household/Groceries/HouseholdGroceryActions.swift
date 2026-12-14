@@ -22,8 +22,8 @@ struct HouseholdGroceryActions {
 
     // MARK: Adding
 
-    /// What the person has planned from today to the end of the planner's week.
-    var week: @MainActor () -> HouseholdGroceryWeek
+    /// What the person has planned in the planner's week with this day in it: in this week, also with `nil`, from today on.
+    var week: @MainActor (_ day: Date?) -> HouseholdGroceryWeek
     /// Pick another recipe: every recipe of the book, by name.
     var recipes: @MainActor () -> [HouseholdGroceryChoice]
     /// Puts what these dinners need on the lists, as the household's setting says.
@@ -67,7 +67,7 @@ struct HouseholdGroceryActions {
     /// Actions that do nothing.
     static var inert: HouseholdGroceryActions {
         HouseholdGroceryActions(
-            pageOpened: {}, pageClosed: {}, refresh: {}, week: { HouseholdGroceryWeek() }, recipes: { [] }, add: { _ in .done },
+            pageOpened: {}, pageClosed: {}, refresh: {}, week: { _ in HouseholdGroceryWeek() }, recipes: { [] }, add: { _ in .done },
             isWhole: { _ in true }, addTyped: { _, _ in .done }, isBasic: { _ in false }, tick: { _ in }, putBack: { _ in }, move: { _ in .done }, remove: { _ in },
             save: { _, _ in .done }, putBackWithChange: { _, _ in .done }, readSyncNote: {}, carryIn: { _, _ in }, addBasic: { _ in },
             removeBasic: { _ in })

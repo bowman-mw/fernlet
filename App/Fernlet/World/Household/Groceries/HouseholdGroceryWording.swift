@@ -188,6 +188,21 @@ enum HouseholdGroceryWording {
 
     // MARK: - Which dinners?
 
+    /// The lines under the title: "From the planner, this week.", "… next week.", or "From the planner, Dec 6 – 12.", and that nothing
+    /// is planned then. `shown` is a day of the planner's week, `nil` for this one.
+    static func planned(_ shown: Date?, isEmpty: Bool, now: Date, calendar: Calendar = .current, locale: Locale = .current) -> [String] {
+        let week = HouseholdGroceryWeek.interval(of: shown ?? now, calendar: calendar)
+        guard let week, week != HouseholdGroceryWeek.interval(of: now, calendar: calendar) else {
+            return [plain(isEmpty ? HouseholdGroceryCopy.nothingPlanned : HouseholdGroceryCopy.fromThePlanner)]
+        }
+        var line = plain(HouseholdGroceryCopy.fromThePlannerNextWeek)
+        if week != HouseholdGroceryWeek.interval(of: now, later: 1, calendar: calendar), let last = calendar.date(byAdding: .day, value: 6, to: week.start) {
+            let days = Date.IntervalFormatStyle(locale: locale, calendar: calendar, timeZone: calendar.timeZone).month(.abbreviated).day()
+            line = plain(HouseholdGroceryCopy.fromThePlanner(days.format(week.start ..< last)))
+        }
+        return isEmpty ? [line, plain(HouseholdGroceryCopy.nothingPlannedThen)] : [line]
+    }
+
     /// "Monday · 5 things", "Thursday, breakfast · 3 things"; "5 things" for one picked from the recipe book.
     static func detail(_ dinner: HouseholdGroceryChoice, locale: Locale = .current) -> String {
         guard let day = dinner.day else { return plain(HouseholdGroceryCopy.things(dinner.things)) }
@@ -223,14 +238,22 @@ enum HouseholdGroceryWording {
     /// The person's Just you list as text: what Leave offers to copy. Both what is still to get and what is in its basket, since
     /// both go; `nil` while there is nothing. With groceries switched off here it is still in the drawer, and goes just the same.
     static func justYouList(_ board: HouseholdGroceryBoard) -> String? {
-        let lines = board.isOn ? board.shelf.mine + board.shelf.mineBasket : board.shelf.mineWhileOff
+        let lines = justYouLines(board.shelf)
         return lines.isEmpty ? nil : text(lines)
+    }
+
+    /// Every line of Just you, what is still to get and then what is in its basket, also with groceries switched off here.
+    static func justYouLines(_ shelf: HouseholdGroceryShelf) -> [HouseholdGroceryLine] {
+        shelf.isOn ? shelf.mine + shelf.mineBasket : shelf.mineWhileOff
     }
 
     /// The text that is shared or copied: the heading, then "- Onions (3)" for each line. No dinner and no household in it.
     static func text(_ lines: [HouseholdGroceryLine]) -> String {
         let heading = String(localized: "grocery.shareText.title", defaultValue: "Shopping list",
                              comment: "First line of the shopping list Fernlet shares to Notes or another app")
-        return ([heading, ""] + lines.map { line in "- " + name(line) + (amount(line.amount).map { " (\($0))" } ?? "") }).joined(separator: "\n")
+        return ([heading, ""] + lines.map { asText($0) }).joined(separator: "\n")
     }
+
+    /// "- Onions (3)".
+    static func asText(_ line: HouseholdGroceryLine) -> String { "- " + name(line) + (amount(line.amount).map { " (\($0))" } ?? "") }
 }

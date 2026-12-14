@@ -100,10 +100,15 @@ nonisolated struct HouseholdGroceryChoice: Equatable, Identifiable, Sendable {
 
 /// What Which dinners? opens with.
 nonisolated struct HouseholdGroceryWeek: Equatable, Sendable {
-    /// What is planned from today to the end of the planner's week, in order. Every meal, not only dinners.
+    /// What is planned in that week, in order: this week's from today on. Every meal, not only dinners.
     var dinners: [HouseholdGroceryChoice] = []
     /// How many planned dinners are left out, because their recipe isn't on this device, or one that recipe uses isn't.
     var missing = 0
+
+    /// The planner's week with `day` in it, `later` weeks on.
+    static func interval(of day: Date, later: Int = 0, calendar: Calendar = .current) -> DateInterval? {
+        calendar.date(byAdding: .weekOfYear, value: later, to: calendar.startOfDay(for: day)).flatMap { calendar.dateInterval(of: .weekOfYear, for: $0) }
+    }
 }
 
 /// One dinner to add, as the person left its card.

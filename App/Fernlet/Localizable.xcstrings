@@ -108506,6 +108506,36 @@
         }
       }
     },
+    "dataExport.about.includes.justYou" : {
+      "comment" : "NEW. Data export file readme, what it includes. Only for somebody in a household with something on their own list. 'Just you' is that list's name, keep its translated name.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Your Just you grocery list, never the household's"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tu lista de la compra «Solo tú», nunca la del hogar"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tu lista de compras «Solo tú», nunca la del hogar"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tu lista de compras «Solo tú», nunca la del hogar"
+          }
+        }
+      }
+    },
     "dataExport.about.includes.logs" : {
       "comment" : "Data export file readme, what it includes",
       "extractionState" : "extracted_with_value",
@@ -128684,6 +128714,66 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Del planificador, esta semana."
+          }
+        }
+      }
+    },
+    "household.groceries.pick.planner.days" : {
+      "comment" : "NEW: not on the approved drawings. Which dinners?: the line under the title when the planner showed any other week: its days, as in 'Dec 6 – 12'",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "From the planner, %@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Del planificador, %@."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Del planificador, %@."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Del planificador, %@."
+          }
+        }
+      }
+    },
+    "household.groceries.pick.planner.next" : {
+      "comment" : "NEW: not on the approved drawings. Which dinners?: the line under the title when the planner showed next week",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "From the planner, next week."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Del planificador, la semana que viene."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Del planificador, la próxima semana."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Del planificador, la próxima semana."
           }
         }
       }
