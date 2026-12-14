@@ -271,10 +271,11 @@ struct HomeView: View {
                 moodCard.duoTrailingColumn()
                 WorldLogTilesFootnote()
             } else {
-                // The evening's intent prompt is seldom there, so it does not count as one of the two.
-                let leading = widgets.filter { $0 != .todayIntent }.prefix(2)
+                // The intent prompt and the ambient card are often not there at all, so neither counts as one of the two.
+                let seldom: [HomeWidget] = [.todayIntent, .ambient]
+                let leading = widgets.filter { !seldom.contains($0) }.prefix(2)
                 ForEach(widgets) { widget in
-                    homeWidget(widget).duoTrailingColumn(widget != .todayIntent && !leading.contains(widget))
+                    homeWidget(widget).duoTrailingColumn(!seldom.contains(widget) && !leading.contains(widget))
                 }
             }
             if presentation == .today { arrangeTodayButton.duoTrailingColumn() }

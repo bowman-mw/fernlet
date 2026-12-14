@@ -83,11 +83,15 @@ struct PrivateBook<Page: View, Bar: View>: View {
             VStack(spacing: 0) {
                 if isSpread {
                     // Beside the area tabs, so the book has the height.
-                    bar
-                        .opacity(motion.settled)
-                        .padding(.trailing, 16)
-                        .frame(maxWidth: .infinity, alignment: .trailing)
-                        .frame(height: Self.spreadBarHeight)
+                    // The row keeps its height with no arrows in it (the Worry box shows both its pages), or the tabs would lie
+                    // on the book.
+                    ZStack(alignment: .trailing) {
+                        Color.clear.allowsHitTesting(false)
+                        bar
+                            .opacity(motion.settled)
+                            .padding(.trailing, 16)
+                    }
+                    .frame(height: Self.spreadBarHeight)
                 }
                 stage
                     .overlay(alignment: .topLeading) { if isSpread { leftPage } }

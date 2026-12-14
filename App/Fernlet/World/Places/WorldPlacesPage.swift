@@ -36,6 +36,7 @@ import WorldMapStore
 /// the log and the names are dropped, the contents close and the book is back at its opening page.
 struct WorldPlacesPage: View {
     var store: FernletStore
+    @Environment(\.duoLayout) private var duo
     @State private var log: PlaceLog?
     /// The names Apple Maps gave again for this look, by place id (in memory only).
     @State private var names: [UUID: WorldPlaceName] = [:]
@@ -116,9 +117,11 @@ struct WorldPlacesPage: View {
 
     /// The book with its bar, and the contents over it while they are up.
     private func stage(_ book: PlacesBookModel) -> some View {
-        PrivateBook(cover: .places, page: page, onSwipe: { turn($0 == .next ? 1 : -1, in: book) },
-                    // The open iPhone Duo's left page: the page before this one; the first page has plain paper there.
-                    leadingPage: { number in AnyView(Group { if number > 0 { content(number - 1, in: book) } }) }) {
+        // The open iPhone Duo shows this page on the left and the next one on the right, so neither is ever blank: the book
+        // always ends with the places returned to.
+        let shown = duo.foldX == nil ? page : min(page + 1, book.returnedPage)
+        return PrivateBook(cover: .places, page: shown, onSwipe: { turn($0 == .next ? 1 : -1, in: book) },
+                           leadingPage: { number in AnyView(content(number - 1, in: book)) }) {
             bar(book)
         } content: { number in
             content(number, in: book)
@@ -169,7 +172,7 @@ struct WorldPlacesPage: View {
                               previousLabel: PassportBookCopy.previousPage,
                               onPrevious: page > 0 ? { turn(-1, in: book) } : nil,
                               nextLabel: PassportBookCopy.nextPage,
-                              onNext: page < book.returnedPage ? { turn(1, in: book) } : nil,
+                              onNext: page < book.returnedPage - (duo.foldX == nil ? 0 : 1) ? { turn(1, in: book) } : nil,
                               menu: isEmpty ? nil : contents)
     }
 }

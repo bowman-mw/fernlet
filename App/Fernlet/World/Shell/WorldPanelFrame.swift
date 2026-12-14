@@ -138,7 +138,7 @@ struct WorldPanelFrame<Content: View>: View {
     /// On the iPhone Duo the row lies beside the clock, in the strip iOS keeps for it.
     private var plateMargins: EdgeInsets {
         duo.isPhone ? EdgeInsets(top: 4, leading: 16, bottom: 13, trailing: 12)
-            : EdgeInsets(top: 18, leading: 16, bottom: 20, trailing: duo.clockWidth)
+            : EdgeInsets(top: 23, leading: 16, bottom: 15, trailing: duo.clockWidth)
     }
 
     /// How far Sprout's layout drops below the plate's row, so its shadow rests on the dark edge.
