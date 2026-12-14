@@ -127,7 +127,9 @@ two devices of a household share for the codes they put on the air (`fernlet.hou
 a third feature salt with its twin in `FernletFeaturePurposes`) and the label of such a code
 (`fernlet.household.radio.tag.v1`). Its review added two the same day (**131**): the salt of the key
 every frame between two such devices is sealed under (`fernlet.household.radio.line.v1`, a fourth
-feature salt) and the authenticated data of that seal (`fernlet.household.radio.frame.v1`).
+feature salt) and the authenticated data of that seal (`fernlet.household.radio.frame.v1`). On
+2026-12-14 step 3b registered one more (**132**), the digest the shared table's two ids are made by
+(`fernlet.household.dish-id.hash.v1`).
 
 `CryptographicDomainSeparationTests.theInventoryCoversEveryDeclaredPurpose()` reads the registry off
 disk and requires its own pinned list to match, so a purpose added without a test line fails loudly.
@@ -260,6 +262,7 @@ on the reasoning.
 | `householdDeviceCodeV1` | `fernlet.household.device-code.hash.v1` | `HouseholdDeviceCode`, `HouseholdDeviceCodePieces` (FernletHousehold, step 2c, 2026-12-04): the digest of a device's account for one run, so two devices learn they share an account without a code carrying the id: code 1's over the run's random number, the record id Apple made for the person in this app and the new device's two public keys (inner tag `0x01`), and code 2's over the number, the record id the device that is in is signed in to and the new device's signing key (inner tag `0x03`), so neither can be made from the other; and 16 bytes of the digest of a whole code that each piece of a moving code carries (inner tag `0x02`) |
 | `householdRecipeV1` | `fernlet.household.recipe.hash.v1` | `HouseholdTextDigest`, `HouseholdPartDigest`, `HouseholdKeptOriginal`, `HouseholdRecipeAnswer`, `HouseholdRecipeCopies` (FernletHousehold, step 2d, 2026-12-11): what a shared recipe is recognised by, one inner tag a use: the digest of one part of it (`0x08`, 8 bytes, inside rows), the full digest versions compare (`0x02`, 8 bytes, inside rows), what a version keeps of its original's numbers (`0x07`, 8 bytes, inside rows), which change the person is asked about (`0x09`, 8 bytes), the drawer item of an answer about a recipe (`0x03`), the id of a copy made when the person goes out (`0x04`), the id a deleted recipe comes back under (`0x05`) and the id of a food a copy brings (`0x06`), 16 bytes each |
 | `householdTodayKeyV1` | `fernlet.household.today-key.hash.v1` | `HouseholdTodayName`, `HouseholdTodayMark` (FernletHousehold, step 3a, 2026-12-13): how two phones that meet say which today rows they hold: the name of the place a row takes, 16 bytes over the household, the kind, the owner, the item and the writer (inner tag `0x01`), and the mark of one very row, 8 bytes over its signed bytes (inner tag `0x02`) |
+| `householdDishIDV1` | `fernlet.household.dish-id.hash.v1` | `HouseholdItemID.init(dishOf:meal:)`, `HouseholdItemID.init(answerTo:device:)` (FernletHousehold, step 3b, 2026-12-14): the two ids the shared table is kept by, 16 bytes each: a dish, over the cook's member id and the random id of the cook's meal, which no housemate ever sees (inner tag `0x01`); and what one device of a person said about a dish, in that person's own drawer, over the cook, the dish and the device's signing key (inner tag `0x02`). Neither is ever made from a name, a recipe or a time |
 
 ### A drift note, 2026-09-03 (P5 item 3)
 

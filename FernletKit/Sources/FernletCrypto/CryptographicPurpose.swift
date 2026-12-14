@@ -801,5 +801,10 @@ public nonisolated enum FernletCryptoPurpose {
         /// digest of the household, the kind, whose thing it is, which one, and who wrote it. Under inner tag `0x02`
         /// the mark of one very row, 8 bytes of the digest of its signed bytes, which tells two rows of one rank and stamp apart.
         public static let householdTodayKeyV1 = CryptographicPurpose("fernlet.household.today-key.hash.v1")
+        /// **Registered 2026-12-14 (household step 3b).** The two ids the shared table is kept by, 16 bytes each. Under
+        /// inner tag `0x01` a dish: the cook's member id and the id of the cook's meal, a random one no housemate ever sees,
+        /// so the cook's devices find the dish of a meal and nobody finds the meal of a dish. Under inner tag `0x02` what one
+        /// device of a person said about a dish, in that person's own drawer: the cook, the dish and the device's signing key.
+        public static let householdDishIDV1 = CryptographicPurpose("fernlet.household.dish-id.hash.v1")
     }
 }

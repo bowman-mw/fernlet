@@ -58,6 +58,10 @@ public nonisolated struct HouseholdRecipeBody: Equatable, Sendable {
     /// An empty body, for a recipe shared for the first time.
     init() { raw = [:] }
 
+    /// The recipe's part of an object that was read already and bounded there: a dish on the table carries a recipe in the same
+    /// keys (`HouseholdDishBody`).
+    init(object: [String: JSONValue]) { raw = object }
+
     // MARK: - Reading and writing
 
     /// Reads a body. Bounded: a row is at most ``HouseholdBounds/maxBodyBytes``.
@@ -287,8 +291,10 @@ extension HouseholdRecipeBody {
     /// Somebody else's body, read straight into what this build knows and bounded as it is read. A member's app can be
     /// changed, and a row may be 64 KB of anything: what is unknown is passed over and never made into values, a list is read
     /// no further than a recipe may go, and one entry that is no food or recipe is left out. The row itself keeps every byte.
-    static func readingTheirs(_ bytes: Data, item: HouseholdItemID) -> (body: HouseholdRecipeBody, content: HouseholdRecipeContent)? {
-        guard bytes.count <= HouseholdBounds.maxBodyBytes,
+    /// `limit` is the largest body of the row it is in.
+    static func readingTheirs(_ bytes: Data, item: HouseholdItemID,
+                              upTo limit: Int = HouseholdBounds.maxBodyBytes) -> (body: HouseholdRecipeBody, content: HouseholdRecipeContent)? {
+        guard bytes.count <= limit,
               let read = try? HouseholdRecipeCoding.decoder().decode(HouseholdTheirRecipe.self, from: bytes) else { return nil }
         var content = HouseholdRecipeContent(recipe: read.recipe, foods: read.foods, blocks: read.blocks)
         content.recipe.id = item.uuid

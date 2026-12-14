@@ -145,12 +145,28 @@ extension HouseholdTodayBoard {
     /// of somebody this person blocked. Those are kept and passed on all the same. Of what became of a dish, one row
     /// a dish: the newest word of anybody's.
     public func shown(_ kind: HouseholdTodayKind, blocked: Set<HouseholdMemberID>, now: Date) -> [HouseholdTodayRow] {
-        let rows = held.values.map(\.row).filter { row in
-            row.header.kind.today == kind && row.header.isReadable && !row.header.isExpired(at: now)
-                && !row.header.stamp.isHeld(at: now) && !blocked.contains(row.author) && !blocked.contains(row.header.owner)
-        }
+        let rows = held.values.map(\.row).filter { $0.header.kind.today == kind && mayShow($0, blocked: blocked, now: now) }
         let one = kind == .dishState ? Dictionary(grouping: rows) { HouseholdTodayName(dishOf: $0.header) }.values.compactMap(Self.newest) : rows
         return one.sorted { ($0.header.owner, $0.header.item) < ($1.header.owner, $1.header.item) }
+    }
+
+    /// What became of each dish, as far as it counts: one row a dish, in the order of ``shown(_:blocked:now:)`` and with the same
+    /// rows left out. Two words count from the cook alone, whoever writes them: that a dish is off the table, and that one the
+    /// cook took off is on it again. A housemate's "off" is passed over, and what housemates say of a dish whose cook's own last
+    /// word is "off" changes nothing. Of the rest the newest word counts, anybody's. A word this build doesn't know says nothing.
+    public func wordsThatCount(blocked: Set<HouseholdMemberID>, now: Date) -> [HouseholdTodayRow] {
+        let words = held.values.map(\.row).filter { row in
+            row.header.dishState != nil && mayShow(row, blocked: blocked, now: now) && (row.header.dishState != .off || row.author == row.header.owner)
+        }
+        return Dictionary(grouping: words) { HouseholdTodayName(dishOf: $0.header) }.values.compactMap { words in
+            words.first { $0.header.dishState == .off } ?? Self.newest(words)
+        }.sorted { ($0.header.owner, $0.header.item) < ($1.header.owner, $1.header.item) }
+    }
+
+    /// Whether a screen may show a row: in its time, in a form this build reads, and neither by nor of somebody blocked.
+    private func mayShow(_ row: HouseholdTodayRow, blocked: Set<HouseholdMemberID>, now: Date) -> Bool {
+        row.header.isReadable && !row.header.isExpired(at: now) && !row.header.stamp.isHeld(at: now)
+            && !blocked.contains(row.author) && !blocked.contains(row.header.owner)
     }
 
     /// The newest of some rows, by their stamps, and of two with one stamp the one with the larger bytes.

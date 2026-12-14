@@ -42,6 +42,8 @@ public actor HouseholdTodayDesk {
     /// How often a row is drafted again because more people may not have it than when it was drafted.
     private static let maxDrafts = 3
 
+    /// This person, and this device's signing key.
+    public nonisolated let me: HouseholdMemberID, device: Data
     /// The board.
     public internal(set) var board: HouseholdTodayBoard
     private let session: HouseholdSession
@@ -58,6 +60,8 @@ public actor HouseholdTodayDesk {
     public init(board: HouseholdTodayBoard, session: HouseholdSession, store: (any HouseholdTodayStoring)?,
                 mayRun: @escaping @Sendable () -> Bool) {
         self.board = board
+        me = board.me
+        device = board.device
         self.session = session
         self.store = store
         self.mayRun = mayRun
@@ -247,6 +251,9 @@ public actor HouseholdTodayDesk {
             return false
         }
     }
+
+    /// Writes down what an earlier call could not, if there is any. Returns whether nothing is left unwritten.
+    public func writeDown() -> Bool { mayRun() && save() }
 
     /// Drops what is over and holds the board to the roster as it is now: after a refresh that changed the
     /// roster, and when Fernlet comes to the front. Returns whether anything changed.
