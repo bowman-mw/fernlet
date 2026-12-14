@@ -48,6 +48,8 @@ struct AmountRow: View {
     /// Whether the stepper shows the number alone.
     private var isCompact: Bool {
         guard spokenValue == nil, !atNone, dynamicTypeSize.isAccessibilitySize else { return false }
+        // On a dish of the household's table, inside a sheet's card, more than one already is too wide a step earlier.
+        if isNone != nil, dynamicTypeSize >= .accessibility3, choice.quantity > 1 { return true }
         return dynamicTypeSize >= .accessibility4 || choice.unit != .servings
     }
 

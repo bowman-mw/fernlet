@@ -12,6 +12,9 @@ import FernletUI
 import SwiftUI
 
 extension HouseholdState {
+    /// What a strip that is only about a dish is known by.
+    static let tableStripIdentifier = "tableToast"
+
     /// The strip's extra line for a meal that was just logged; `nil` without one.
     func tableToastLine(meal: UUID, type: MealType?) -> FernletToastLine? {
         guard table.isOn, let line = tableActions.line(meal, type) else { return nil }
@@ -56,7 +59,7 @@ extension HouseholdState {
     func tableNotNowStrip(_ dish: HouseholdTableNotNow) -> FernletToastItem? {
         guard table.isOn, let line = tableActions.line(dish.mealID, nil) else { return nil }
         let spoken = [dish.dish, HouseholdTableWording.spoken(line, in: table)].joined(separator: ", ")
-        var item = FernletToastItem(title: Text(verbatim: dish.dish), spoken: spoken, identifier: "tableToast", landing: nil) {
+        var item = FernletToastItem(title: Text(verbatim: dish.dish), spoken: spoken, identifier: Self.tableStripIdentifier, landing: nil) {
             WorldSpriteView(sprite: dish.icon.sprite, scale: 3)
         }
         item.line = { [weak self] in self?.tableToastLine(meal: dish.mealID, type: nil) }
@@ -67,13 +70,20 @@ extension HouseholdState {
     func tableStrip(_ words: LocalizedStringResource, dish: HouseholdTableDish) -> FernletToastItem {
         let actions = tableActions
         return FernletToastItem(title: Text(words), detail: Text(verbatim: dish.name), spoken: [AddressedCopy.plain(words), dish.name].joined(separator: ", "),
-                                identifier: "tableToast", landing: .moved, onUndo: {
+                                identifier: Self.tableStripIdentifier, landing: .moved, onUndo: {
             Task { @MainActor in
                 if await !actions.putBack(dish.key) { FernletFeedback.system.play(.failed) }
             }
         }) {
             WorldSpriteView(sprite: HouseholdTableWording.icon(dish).sprite, scale: 3)
         }
+    }
+}
+
+extension FernletToastPresenter {
+    /// Takes down a strip about a dish on the table, whoever holds it up; any other stays.
+    func takeDownTableStrip() {
+        if current?.identifier == HouseholdState.tableStripIdentifier { dismiss() }
     }
 }
 

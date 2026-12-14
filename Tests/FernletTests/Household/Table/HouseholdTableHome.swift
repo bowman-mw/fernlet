@@ -57,7 +57,8 @@ final class HouseholdTableHome {
     static let me = "mike"
 
     /// A household of these people's devices, sharing as said, each with Fernlet in front.
-    static func make(_ labels: [String] = ["mike", "rae"], sharing: HouseholdSharing = .mostMeals, isOn: Bool = true) async throws -> HouseholdTableHome {
+    static func make(_ labels: [String] = ["mike", "rae"], sharing: HouseholdSharing = .mostMeals, isOn: Bool = true,
+                     names: [String: String] = [:]) async throws -> HouseholdTableHome {
         let home = HouseholdTableHome()
         await home.house.advance(Date().timeIntervalSince(await home.house.now) - 3_600)
         for label in labels { await home.house.setKind(label, label.hasSuffix("/pad") ? .iPad : .iPhone) }
@@ -67,7 +68,7 @@ final class HouseholdTableHome {
         let at = await home.house.now
         try await home.house.phone(people[0]).session.edit { try $0.putJoint(.sharingSetting, item: HouseholdRowReading.sharingItem, body: body, now: at) }
         for label in people {
-            let phone = await home.house.phone(label), name = try #require(HouseholdRowReading.body(name: label.capitalized))
+            let phone = await home.house.phone(label), name = try #require(HouseholdRowReading.body(name: names[label] ?? label.capitalized))
             try await phone.session.put(.member, item: HouseholdRowReading.memberItem(phone.member), body: name, now: at)
         }
         for label in labels where label.contains("/") {

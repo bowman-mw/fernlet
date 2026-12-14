@@ -230,6 +230,44 @@ struct HouseholdTableCookingStoreTests {
         #expect(home.app(me).cookingRunState == nil && home.onTable(me) == (after.goesOn ? ["Turkey chili"] : []))
     }
 
+    /// A finished cook of 10 hours ago, in the file as it would be.
+    private func agedRun(_ run: CookingRunState, in folder: URL) throws {
+        var run = run
+        let then = Date().addingTimeInterval(-10 * 3_600)
+        (run.finishedAt, run.updatedAt) = (then, then)
+        let encoder = JSONEncoder()
+        encoder.dateEncodingStrategy = .iso8601
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        try encoder.encode(run).write(to: folder.appendingPathComponent("CookingRunState.json"))
+    }
+
+    /// With no household, or out of it, the file of an abandoned cook goes after its 6 hours; paused, it waits.
+    @Test func noFileWaitsForATableThereIsNot() async throws {
+        let home = try await HouseholdTableHome.make(), app = home.app(me), chili = home.recipe(me)
+        home.cook(me, chili)
+        let run = try #require(home.runFile(me)), folder = try #require(home.folders[me])
+        app.endCookingRun()
+        // Paused for age: there is a household, and it may go on.
+        app.ageAssurance.applyDetermination(lowerBound: nil, upperBound: nil, provenance: nil, hasCommunicationLimits: true)
+        app.applyHouseholdGate()
+        try agedRun(run, in: folder)
+        home.toFront(me)
+        await home.settle(me)
+        #expect(home.fileBytes(me) != nil)
+        app.ageAssurance.applyDetermination(lowerBound: 18, upperBound: nil, provenance: nil, hasCommunicationLimits: false)
+        app.applyHouseholdGate()
+        #expect(await app.leaveHousehold())
+        try agedRun(run, in: folder)
+        home.toFront(me)
+        #expect(await HouseholdAppRig.wait { home.fileBytes(me) == nil }, "out of it")
+
+        let elsewhere = uniqueAppGroupDirectory(), alone = makeTestStore(appGroupDirectory: elsewhere)
+        try agedRun(run, in: elsewhere)
+        alone.reconcileCookingRunFromAppGroup()
+        alone.householdCameToFront()
+        #expect(CookingRunStateStore(directory: elsewhere).read() == nil, "none here")
+    }
+
     @Test func killedAtEachPointTheDishIsThereOnceOrNotAtAll() async throws {
         let home = try await HouseholdTableHome.make(), chili = home.recipe(me, steps: 2)
         // While it is cooked: the run goes on, with its dish.

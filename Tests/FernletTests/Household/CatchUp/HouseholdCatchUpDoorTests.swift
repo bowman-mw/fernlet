@@ -78,7 +78,22 @@ struct HouseholdCatchUpDoorTests {
         #expect(await comesTrue { self.isTalking(a) })
         await home.pass(21)
         #expect(a.radio?.failures[b.keys.signing] == 1 && a.radio?.failedTalks.isEmpty == true, "it is counted and not told")
+    }
+
+    /// Put away and opened again, the radio says nothing fails before it has tried.
+    @Test func startedAgainItCountsAfresh() async throws {
+        let home = CatchUpHome()
+        defer { home.forget() }
+        let (a, b, _) = try pair(home)
+        await meet([a, b])
+        #expect(await comesTrue { self.isTalking(a) })
+        await home.pass(21)
+        #expect(a.radio?.failedTalks == [b.keys.signing: 1])
+        #expect(await comesTrue { await home.pass(5); return self.isTalking(a) })
         a.radio?.stop()
-        #expect(a.radio?.failures[b.keys.signing] == 1, "stopping fails nothing")
+        #expect(a.radio?.failures.isEmpty == true, "neither those before, nor the talk that stopping ended")
+        a.radio?.start()
+        #expect(await comesTrue { a.radio?.meetings.isEmpty == false })
+        #expect(a.radio?.failedTalks.isEmpty == true)
     }
 }

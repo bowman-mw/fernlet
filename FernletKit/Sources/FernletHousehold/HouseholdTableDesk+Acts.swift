@@ -44,8 +44,14 @@ extension HouseholdTableDesk {
     /// The bytes of a dish, or `nil` for one that is too large, or that the others could not read.
     private static func body(_ content: HouseholdRecipeContent, _ key: HouseholdDishKey, cookedAt: Date, yield: Int?) async -> Data? {
         await Task.detached(priority: .userInitiated) {
-            guard let bytes = try? HouseholdDishBody(content, item: key.item, cookedAt: cookedAt, yield: yield).encoded(),
-                  HouseholdDishReading(theirs: bytes, item: key.item, hiddenName: "") != nil else { return nil }
+            guard let bytes = try? HouseholdDishBody(content, item: key.item, cookedAt: cookedAt, yield: yield).encoded() else {
+                FernletAuditLog.log("household.table.dishRefused", context: ["why": "tooLarge"])
+                return nil
+            }
+            guard HouseholdDishReading(theirs: bytes, item: key.item, hiddenName: "") != nil else {
+                FernletAuditLog.log("household.table.dishRefused", context: ["why": "notReadable"])
+                return nil
+            }
             return bytes
         }.value
     }

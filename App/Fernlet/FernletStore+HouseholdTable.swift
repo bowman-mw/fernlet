@@ -77,7 +77,7 @@ extension FernletStore {
         board.lineNotice = desk.table.isOn ? nil : .switchIsOff
         board.notice = householdTableNotice(desk)
         board.isAsking = householdTableKeeping.asking == .up
-        board.hereNames = householdTableKeeping.hereNames
+        board.hereNames = householdTableKeeping.here.compactMap { member in householdHousemates.first { $0.member == member }?.name }
         if !StoragePreferencesStore.currentPreferences().iCloudSyncEnabled {
             board.alsoAsking = model.myDevices.first { !$0.isThisDevice }.map { HouseholdPageCopy.deviceWord($0.kind) }
         }
@@ -122,9 +122,9 @@ extension FernletStore {
             guard let twice = dish.twice, !twice.meals.allSatisfy({ householdMealInDay($0) != nil }) else { return dish }
             return HouseholdTableDish(key: dish.key, isMine: dish.isMine, content: dish.content, cookedAt: dish.cookedAt, yield: dish.yield, said: dish.said)
         }
-        table.dishes = table.dishes.map(checked)
+        table.dishes = table.dishes.map { checked($0) }
         // One that waits there only for that question waits for nothing now.
-        table.cleared = table.cleared.map(checked).filter { $0.twice != nil || $0.said != .had }
+        table.cleared = table.cleared.map { checked($0) }.filter { $0.twice != nil || $0.said != .had }
         return table
     }
 
@@ -141,14 +141,14 @@ extension FernletStore {
         guard !desk.table.toAsk.isEmpty, keeping.isInFront, cookingScreens.isEmpty else { return keeping.stopAsking() }
         switch keeping.asking {
         case .reading: return
-        case .up: keeping.isAsking(about: desk.table.toAsk.map(\.key), here: householdNamesHere())
+        case .up: keeping.isAsking(about: desk.table.toAsk.map(\.key), here: householdMembersHere())
         case .no:
             keeping.beginAsking { [weak self] in
                 await desk.readAnswersAgain()
                 await desk.settled()
                 guard let self, !desk.table.toAsk.isEmpty else { return false }
                 // The dish comes a moment before the end of the catch-up that says who brought it.
-                if self.householdNamesHere().isEmpty, self.householdCatchUp?.radio.isListening == true {
+                if self.householdMembersHere().isEmpty, self.householdCatchUp?.radio.isListening == true {
                     do { try await keeping.wait(1) } catch { return false }
                 }
                 return self.householdTable === desk && !desk.table.toAsk.isEmpty
@@ -158,11 +158,14 @@ extension FernletStore {
 
     /// Who may be named as here: people a catch-up was finished with who are still near, by an iPhone of theirs. An iPad often stays
     /// home without its person, and of a device that didn't say what it is nothing is known.
-    private func householdNamesHere() -> [String] {
+    private func householdMembersHere() -> [HouseholdMemberID] {
         guard let radio = householdCatchUp?.radio else { return [] }
-        let people = Dictionary(household.model.people.filter { !$0.isMe && !$0.isBlocked }.map { ($0.member, $0.name) }, uniquingKeysWith: { first, _ in first })
-        return householdTableKeeping.metAndNear(radio.iPhonesHere).compactMap { people[$0.person] ?? nil }
+        let named = Set(householdHousemates.filter { $0.name != nil }.map(\.member))
+        return householdTableKeeping.metAndNear(radio.iPhonesHere).map(\.person).filter { named.contains($0) }
     }
+
+    /// Whoever else lives here and isn't blocked: whom the card may name, also while it is up.
+    private var householdHousemates: [HouseholdPerson] { household.model.people.filter { !$0.isMe && !$0.isBlocked } }
 
     /// Not now: none of what the card asked about is asked again, and all of it stays on the table's page.
     private func householdTableNotNow() {

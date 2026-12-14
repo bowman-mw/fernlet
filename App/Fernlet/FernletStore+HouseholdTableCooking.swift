@@ -182,6 +182,19 @@ extension FernletStore {
         clearCookingRunStateFile()
     }
 
+    /// Fernlet is in front and looked for a household: with none open here, or out of it, the overdue cook's file has nothing to
+    /// wait for. One that can't be read yet, or is paused, is still one.
+    func letGoOfOverdueCookWithoutAHousehold() {
+        guard let dish = householdTableKeeping.overdue?.dishMealID, cookingRunState == nil, householdGateInputs.mayRun else { return }
+        guard let session = householdRuntime?.session else {
+            if HouseholdPlace.standard?.storeExists != true { overdueHouseholdCookIsDone(dish) }
+            return
+        }
+        Task { [weak self] in
+            if await !session.replica.status.isIn { self?.overdueHouseholdCookIsDone(dish) }
+        }
+    }
+
     // MARK: - Putting it on
 
     /// Puts a finished cook on the table where the household shares most meals; with the basics it stays the person's own. Returns

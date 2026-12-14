@@ -47,7 +47,7 @@ extension HouseholdCatchUpRadio {
 
     /// Tells the app when what it reads here is not what it was.
     func tellOfTrouble() {
-        failures = failures.filter { partners[$0.key] != nil || !isRunning }
+        failures = failures.filter { partners[$0.key] != nil }
         // What a device said goes with the sighting it said it in.
         saidIPhone = saidIPhone.filter { meetings[$0] != nil }
         let now = failedTalks

@@ -64,6 +64,38 @@ struct HouseholdTableHavingStoreTests {
         #expect(home.board(rae).hereNames.isEmpty)
     }
 
+    /// Two people of one name are two, and whoever is blocked while the card is up is named no more.
+    @Test func theCardNamesPeopleAndNotNames() async throws {
+        let home = try await HouseholdTableHome.make(["mike", "rae", "sam"], names: ["mike": "Alex", "sam": "Alex"])
+        await home.cooked("mike")
+        try await home.meet("mike", rae)
+        try await home.meet("sam", rae)
+        #expect(await HouseholdAppRig.wait { home.board(rae).showsAsk })
+        #expect(home.board(rae).hereNames == ["Alex", "Alex"])
+        #expect(await home.app(rae).blockHouseholdMember(home.member("sam")))
+        #expect(await HouseholdAppRig.wait { home.board(rae).hereNames == ["Alex"] })
+        #expect(home.board(rae).showsAsk, "Mike's dish is still asked about")
+    }
+
+    @Test func aMealKeepsItsCreditsOnceTheDishIsAllEaten() async throws {
+        let home = try await HouseholdTableHome.make(), app = home.app(rae)
+        var content = DishFixtures.content()
+        content.foods = content.foods.map { food in
+            var food = food
+            food.source = .openFoodFacts
+            return food
+        }
+        let dish = HouseholdTableDish(key: HouseholdDishKey(cook: home.member("mike"), meal: UUID()), isMine: false, content: content, cookedAt: Date())
+        let meal = try #require(MealBuilder.mealFromRecipe(content.recipe, mealType: .dinner, foodItems: content.foods))
+        #expect(app.householdDataAttribution(for: meal) == nil, "precondition: no dish, no credit")
+        for isGone in [false, true] {
+            var board = home.board(rae)
+            (board.table.dishes, board.table.cleared) = isGone ? ([], [dish]) : ([dish], [])
+            app.household.showTable(board)
+            #expect(app.householdDataAttribution(for: meal) != nil)
+        }
+    }
+
     @Test func notNowAsksNoMoreAndKeepsTheDish() async throws {
         let home = try await chiliAtRaes()
         home.actions(rae).notNow()
@@ -188,6 +220,44 @@ struct HouseholdTableHavingStoreTests {
         #expect(told.days.count == 1 && home.board(rae).table.cleared.isEmpty)
     }
 
+    /// All eaten, added by mistake, and taken back: it waits under All eaten to be added again, and nobody asks.
+    @Test func takenBackAfterAllEatenItCanBeAddedAgain() async throws {
+        let home = try await chiliAtRaes(), told = Told(), chili = try #require(home.board(rae).table.toAsk.first)
+        await home.cooked("mike", "Garlic bread")
+        try await home.meet("mike", rae)
+        let bread = try #require(home.board(rae).table.toAsk.first { $0.name == "Garlic bread" })
+        home.actions(rae).hadNone([bread.key])
+        for key in [chili.key, bread.key] { #expect(await home.actions("mike").allEaten(key)) }
+        try await home.meet("mike", rae)
+        #expect(home.board(rae).table.cleared.map(\.key) == [chili.key], "of the bread Rae said none, and that stands")
+        home.actions(rae).add([home.helping(chili, servings: 2)], told.reporter)
+        await home.settle(rae)
+        #expect(home.board(rae).table.cleared.isEmpty)
+        let day = try #require(told.days.first)
+        for meal in day.meals { #expect(home.app(rae).deleteMeal(meal, loggedTo: day.dayKey)) }
+        await home.settle(rae)
+        #expect(home.board(rae).table.cleared.map(\.key) == [chili.key])
+        #expect(home.board(rae).table.toAsk.isEmpty && !home.board(rae).showsAsk)
+        // And then None is said after all: now it goes.
+        home.actions(rae).hadNone([chili.key])
+        await home.settle(rae)
+        #expect(home.board(rae).table.cleared.isEmpty && home.board(rae).table.toAsk.isEmpty)
+    }
+
+    /// The sheet is open on the iPad while the same person adds the dish on the iPhone.
+    @Test func anOpenSheetSaysWhatTheOtherDeviceAdded() async throws {
+        let home = try await HouseholdTableHome.make(["mike", "rae", "rae/pad"])
+        await home.cooked("mike")
+        for device in [rae, "rae/pad"] { try await home.meet("mike", device) }
+        let opened = home.board("rae/pad").table.toAsk
+        func now() -> [HouseholdTableDish] { HouseholdTableAmountsSheet.standing(opened, in: home.board("rae/pad").table) }
+        #expect(now().count == 1 && !HouseholdTableAmountsSheet.wasHadMeanwhile(now()[0], openedWith: opened))
+        home.actions(rae).add([home.helping(opened[0])], .none)
+        await home.sync(rae, "rae/pad")
+        #expect(now().count == 1 && HouseholdTableAmountsSheet.wasHadMeanwhile(now()[0], openedWith: opened))
+        #expect(!HouseholdTableAmountsSheet.wasHadMeanwhile(now()[0], openedWith: now()), "opened for more, it says nothing new")
+    }
+
     @Test func aMealThatGoesInADecoyIsToldAfterIt() async throws {
         let home = try await chiliAtRaes(), told = Told(), app = home.app(rae)
         home.actions(rae).add([home.helping(try #require(home.board(rae).table.toAsk.first))], told.reporter)
@@ -261,6 +331,35 @@ struct HouseholdTableHavingStoreTests {
         #expect(home.app(rae).isBlockedProximitySigningKey(home.key("mike")))
         #expect(await HouseholdAppRig.wait { !home.board(rae).people.contains { $0.member == home.member("mike") } }, "nor is the cook at the table")
         #expect(home.board(rae).isOn)
+    }
+
+    /// Sam cooked, the dish is at Rae's, and Sam is out: what Rae blocks or reports of Sam's stays gone, though iCloud is read again.
+    @Test(arguments: [true, false]) func aBlockHoldsAfterItsPersonHasLeft(_ blocksFirst: Bool) async throws {
+        let home = try await HouseholdTableHome.make(["mike", "rae", "sam"]), app = home.app(rae), sam = home.member("sam")
+        await home.cooked("sam", "Garlic bread")
+        try await home.meet("sam", rae)
+        let dish = try #require(home.board(rae).table.toAsk.first)
+        if blocksFirst { #expect(await app.blockHouseholdMember(sam)) }
+        #expect(await home.app("sam").leaveHousehold())
+        await home.sync("sam", rae)
+        #expect(await HouseholdAppRig.wait { !app.household.model.people.contains { $0.member == sam } }, "precondition: Sam is out here")
+        if !blocksFirst {
+            #expect(home.onTable(rae) == ["Garlic bread"], "precondition: what Sam cooked is here for its 2 days")
+            #expect(await home.actions(rae).report(dish.key))
+        }
+        // The blocks zone is read to the end, more than once.
+        await home.sync(rae, rae)
+        let runtime = try #require(app.householdRuntime)
+        #expect(await HouseholdAppRig.wait { await runtime.blocks?.hasRead == true }, "precondition")
+        await home.sync(rae)
+        #expect(await runtime.session.replica.blocked == [sam])
+        #expect(await runtime.session.replica.readersAreOwed == false, "and this person's own things go on going up")
+        #expect(home.onTable(rae).isEmpty && home.board(rae).table.toAsk.isEmpty && !home.board(rae).showsAsk)
+        let zone = HouseholdBlocks.members(in: await runtime.blocks?.visible(.block) ?? [])
+        #expect(zone == [sam], "kept for Rae's other devices")
+        // It ends where every block ends.
+        app.unblockProximityPeer(signingPublicKey: home.key("sam"))
+        #expect(await HouseholdAppRig.wait { home.onTable(rae) == ["Garlic bread"] })
     }
 
     @Test func leavingTakesTheTableAway() async throws {

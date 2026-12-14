@@ -35,7 +35,7 @@ struct HouseholdPageHost: View {
                       justYouList: scene == nil ? HouseholdGroceryWording.justYouList(household.groceries) : nil,
                       handlers: scene == nil ? handlers : HouseholdPageHandlers(), opening: scene?.opening ?? .page)
             .equatable()
-            .navigationDestination(isPresented: $showsTable) { HouseholdTablePage(store: store, reporter: reporter).equatable() }
+            .navigationDestination(isPresented: $showsTable) { HouseholdTablePage(store: store, reporter: reporter ?? .none).equatable() }
             .householdJoinSheets(store: store, sheet: $sheet)
             .requestsAgeRange(when: $checkingAge, into: store.ageAssurance) { store.applyHouseholdGate(force: true) }
     }

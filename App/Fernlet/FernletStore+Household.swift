@@ -78,7 +78,10 @@ extension FernletStore {
         guard !duressSessionActive else { return }
         if householdRuntime == nil { openHouseholdIfPresent() }
         applyHouseholdGate()
-        defer { householdGymCameToFront() }
+        defer {
+            householdGymCameToFront()
+            letGoOfOverdueCookWithoutAHousehold()
+        }
         guard let runtime = householdRuntime else {
             let kind = HouseholdDeviceKind.current
             if household.model.standing != .needsKeys {

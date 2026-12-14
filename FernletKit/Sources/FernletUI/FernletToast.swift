@@ -142,7 +142,8 @@ public struct FernletToastItem: Identifiable {
     let detail: Text?
     let chips: [FernletToastChip]
     let spoken: String?
-    let identifier: String
+    /// What the strip is known by, to a test and to whoever has to take down one of its own.
+    public let identifier: String
     let landing: FernletFeedbackEvent?
     private(set) var onUndo: (() -> Void)?
     let tapLabel: Text?

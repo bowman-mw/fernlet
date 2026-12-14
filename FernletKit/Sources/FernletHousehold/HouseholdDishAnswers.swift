@@ -127,9 +127,10 @@ nonisolated struct HouseholdDishAnswer: Equatable, Sendable {
         raw[Key.meals.rawValue] = .array(held)
     }
 
-    /// Says "none" after "later". Returns whether that changed anything: what a person had is never unsaid by it.
+    /// Says "none" after "later", or once every meal they had was taken back. Returns whether that changed anything: what a
+    /// person had is never unsaid by it.
     mutating func sayNone() -> Bool {
-        guard word == .later else { return false }
+        guard word == .later || (word == .had && !hadSome) else { return false }
         word = .none
         return true
     }
@@ -238,6 +239,13 @@ nonisolated struct HouseholdDishAnswers: Sendable {
         if answers.contains(where: { $0.word != .later }) { return .none }
         if !answers.isEmpty { return .later }
         return isAnswered(dish, devices: devices) ? .none : .nothing
+    }
+
+    /// Whether the person had added some, on any device, and took all of it back: nothing they said of the dish stands. Not where
+    /// another of their devices said none of it, or not now.
+    func tookItBack(_ dish: HouseholdDishKey) -> Bool {
+        guard let answers = byDish[dish]?.values, !answers.isEmpty else { return false }
+        return answers.allSatisfy { $0.word == .had && !$0.hadSome }
     }
 
     /// The two meals the person is asked about: of two devices that both answered the question with "had", neither knowing of

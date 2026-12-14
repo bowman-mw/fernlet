@@ -225,6 +225,6 @@ struct CookedMealHandoff {
 
 extension EnvironmentValues {
     /// The host's meal-logged toast, for a page far from the root that logs a meal now and then: the household's table under
-    /// Settings (step 3b). The app's root sets it; without a host it reports nowhere.
-    @Entry var mealLogReporter = MealLogReporter.none
+    /// Settings (step 3b). The app's root sets it; `nil` without a host, and then nothing is reported.
+    @Entry var mealLogReporter: MealLogReporter?
 }

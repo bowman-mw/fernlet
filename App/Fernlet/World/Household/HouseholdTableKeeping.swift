@@ -86,8 +86,9 @@ final class HouseholdTableKeeping {
     @ObservationIgnored private(set) var asking = Asking.no
     /// The dishes the card has asked about since it came up.
     @ObservationIgnored private(set) var askedAbout: Set<HouseholdDishKey> = []
-    /// Who was here when it came up, and since: names only come, they don't go while it is up.
-    @ObservationIgnored private(set) var hereNames: [String] = []
+    /// Who was here when it came up, and since, in that order: people only come, they don't go while it is up. People and not their
+    /// names: two may have the same, and one who is blocked meanwhile is named no more.
+    @ObservationIgnored private(set) var here: [HouseholdMemberID] = []
     /// The devices of others that a catch-up was finished with, in the order they came.
     @ObservationIgnored private(set) var met: [(person: HouseholdMemberID, device: Data)] = []
     @ObservationIgnored private var readingTask: Task<Void, Never>?
@@ -190,14 +191,14 @@ final class HouseholdTableKeeping {
         readingTask = nil
         asking = .no
         askedAbout = []
-        hereNames = []
+        here = []
     }
 
     /// The card is up with these dishes, and these people are here.
-    func isAsking(about dishes: [HouseholdDishKey], here names: [String]) {
+    func isAsking(about dishes: [HouseholdDishKey], here people: [HouseholdMemberID]) {
         askedAbout.formUnion(dishes)
         // R2: bounded by the people of a household.
-        for name in names where !hereNames.contains(name) { hereNames.append(name) }
+        for person in people where !here.contains(person) { here.append(person) }
     }
 
     /// A catch-up with this device of somebody else's was finished.

@@ -59,7 +59,7 @@ nonisolated struct HouseholdTableReading: Sendable {
         let mine = view.memberships.filter { $0.member == board.me }.map(\.keys.signing)
         let words = Dictionary(board.wordsThatCount(blocked: replica.blocked, now: now).map { (Self.key($0), $0.header.dishState) },
                                uniquingKeysWith: { first, _ in first })
-        var seen: [(dish: HouseholdTableDish, standing: HouseholdTableStanding)] = []
+        var seen: [Seen] = []
         // R2: bounded by the dishes one board holds (HouseholdTodayBounds).
         for row in board.shown(.dish, blocked: replica.blocked, now: now) {
             let key = Self.key(row), isMine = key.owner == board.me
@@ -69,10 +69,18 @@ nonisolated struct HouseholdTableReading: Sendable {
             guard let read, Self.isInTime(read.cookedAt, now: now) else { continue }
             let standing = Self.standing(words[key] ?? nil)
             standings[key] = standing
-            seen.append((HouseholdTableDish(key: key, isMine: isMine, content: read.content, cookedAt: read.cookedAt, yield: read.yield,
-                                            said: answers.said(of: key, devices: mine), twice: answers.twice(key, on: board.device)), standing))
+            seen.append(Seen(dish: HouseholdTableDish(key: key, isMine: isMine, content: read.content, cookedAt: read.cookedAt, yield: read.yield,
+                                            said: answers.said(of: key, devices: mine), twice: answers.twice(key, on: board.device)),
+                             standing: standing, wasTakenBack: answers.tookItBack(key)))
         }
         sort(seen, today: atHand.calendar.startOfDay(for: now), maySay: drawer != nil)
+    }
+
+    /// A dish that was read, where it stands, and whether this person took back all they had added of it.
+    private struct Seen {
+        let dish: HouseholdTableDish
+        let standing: HouseholdTableStanding
+        let wasTakenBack: Bool
     }
 
     private static func key(_ row: HouseholdTodayRow) -> HouseholdDishKey {
@@ -90,14 +98,17 @@ nonisolated struct HouseholdTableReading: Sendable {
 
     /// Puts the dishes where a screen shows them. `maySay` is whether an answer can be kept at all: where it can't, nobody is
     /// asked, or they would be asked again and again.
-    private mutating func sort(_ seen: [(dish: HouseholdTableDish, standing: HouseholdTableStanding)], today: Date, maySay: Bool) {
+    private mutating func sort(_ seen: [Seen], today: Date, maySay: Bool) {
         let inOrder = seen.sorted { ($0.dish.cookedAt, $0.dish.key) < ($1.dish.cookedAt, $1.dish.key) }
         let on = inOrder.filter { $0.standing == .on }.map(\.dish)
         table.dishes = on.filter { $0.cookedAt >= today } + on.filter { $0.cookedAt < today }
         let others = inOrder.filter { !$0.dish.isMine && $0.standing != .off }
         guard maySay else { return }
         // One that is in the person's days twice waits there too: both devices asked, and by then it is often all eaten.
-        table.cleared = others.filter { $0.standing == .gone && ($0.dish.said == .nothing || $0.dish.said == .later || $0.dish.twice != nil) }.map(\.dish)
+        // So does one they took back again: what they had of it is still to be said, though nobody asks.
+        table.cleared = others.filter { seen in
+            seen.standing == .gone && (seen.dish.said == .nothing || seen.dish.said == .later || seen.dish.twice != nil || seen.wasTakenBack)
+        }.map(\.dish)
         table.toAsk = others.filter { $0.dish.said == .nothing }.map(\.dish)
     }
 }

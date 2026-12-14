@@ -197,6 +197,21 @@ import UIKit
     }
 
     /// Off and on again from the same line.
+    /// After the duress code no strip says that there is a table; one about anything else stays.
+    @Test func aDecoyTakesTheTablesStripDown() throws {
+        let presenter = FernletToastPresenter(), household = HouseholdState()
+        presenter.show(household.tableStrip(HouseholdTableCopy.takenOff, dish: HouseholdTableFixtures.samsBread))
+        #expect(presenter.current != nil)
+        presenter.takeDownTableStrip()
+        #expect(presenter.current == nil)
+        presenter.show(FernletToastItem(title: Text(verbatim: "Saved"), spoken: "Saved", identifier: "another", landing: nil) { EmptyView() })
+        presenter.takeDownTableStrip()
+        #expect(presenter.current?.identifier == "another")
+        let root = try #require(HouseholdUnitRepoRoot.swiftSources(under: "App").first { $0.key.hasSuffix("/ContentView.swift") }?.value)
+        let edge = try #require(root.range(of: "private func handleDuressSessionChange")).lowerBound
+        #expect(root[edge...].prefix(400).contains("if active { toastPresenter.takeDownTableStrip() }"))
+    }
+
     @Test func theLineTurns() async {
         let state = HouseholdState(), mine = Fix.myChili, meal = Fix.chiliMeal
         state.stage(HouseholdTestScenes.page(now: Date()), table: Fix.board([mine]))

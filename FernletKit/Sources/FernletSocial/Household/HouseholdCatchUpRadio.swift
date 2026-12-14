@@ -306,6 +306,8 @@ public final class HouseholdCatchUpRadio: ProximityPayloadHandling {
     public func stop() {
         guard isRunning else { return }
         isRunning = false
+        // Started again, the radio tries afresh before it says that something fails.
+        failures = [:]
         clockTask?.cancel()
         clockTask = nil
         observationTask?.cancel()

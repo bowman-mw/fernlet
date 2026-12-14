@@ -2489,6 +2489,8 @@ struct ContentView: View {
     /// waiting" row goes the moment one starts and is counted again when it ends (2026-12-03).
     private func handleDuressSessionChange(_ active: Bool) {
         store.duressSessionActive = active
+        // A strip about a dish on the household's table says that there is one (step 3b).
+        if active { toastPresenter.takeDownTableStrip() }
         presentWaitingSharedRecipe()
     }
 

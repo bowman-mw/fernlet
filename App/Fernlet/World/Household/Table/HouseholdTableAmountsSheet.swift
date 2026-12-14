@@ -40,7 +40,8 @@ struct HouseholdTableAmountsSheet: View {
 
     private var board: HouseholdTableBoard { household.table }
     /// What is still there to say something about: on the table, or all eaten and not answered.
-    private var shown: [HouseholdTableDish] { dishes.filter { board.table.dish($0.key) != nil } }
+    /// As it stands now: this person may have answered on their other device since.
+    private var shown: [HouseholdTableDish] { Self.standing(dishes, in: board.table) }
     private var helpings: [HouseholdTableHelping] { shown.compactMap { draft($0).helping(of: $0, now: now) } }
 
     var body: some View {
@@ -53,7 +54,8 @@ struct HouseholdTableAmountsSheet: View {
                     HouseholdNoticeCard(sprite: HouseholdJoinSprites.pot, title: Text(HouseholdTableCopy.isAllEaten(dish.name)), detail: Text(HouseholdTableCopy.canStillAdd))
                         .accessibilityIdentifier("table.amounts.allEaten")
                 }
-                HouseholdTableAmountCard(dish: dish, board: board, now: now, draft: binding(dish)) { other = dish }
+                HouseholdTableAmountCard(dish: dish, board: board, now: now, draft: binding(dish),
+                                         wasHadMeanwhile: Self.wasHadMeanwhile(dish, openedWith: dishes)) { other = dish }
             }
         } footer: {
             footer(shown, helpings)
@@ -65,6 +67,16 @@ struct HouseholdTableAmountsSheet: View {
         .sheet(item: $other) { dish in otherAmount(dish).worldDesignLanguage() }
         // The table closed under it (paused, left, the duress code), or its last dish was taken off.
         .onChange(of: board.isOn && !shown.isEmpty, initial: true) { _, isThere in if !isThere { dismiss() } }
+    }
+
+    /// The dishes the sheet opened with, as they are now; one that is there no more is left out.
+    static func standing(_ dishes: [HouseholdTableDish], in table: HouseholdTable) -> [HouseholdTableDish] {
+        dishes.compactMap { table.dish($0.key) }
+    }
+
+    /// Whether this person had some of it since the sheet opened: on their other device.
+    static func wasHadMeanwhile(_ dish: HouseholdTableDish, openedWith dishes: [HouseholdTableDish]) -> Bool {
+        dish.said == .had && dishes.first { $0.key == dish.key }?.said != .had
     }
 
     @ViewBuilder private func footer(_ shown: [HouseholdTableDish], _ helpings: [HouseholdTableHelping]) -> some View {
@@ -128,6 +140,8 @@ struct HouseholdTableAmountCard: View {
     let board: HouseholdTableBoard
     let now: Date
     @Binding var draft: HouseholdTableDraft
+    /// Whether the person had some on their other device since the sheet opened: it says so, so that it isn't added twice.
+    var wasHadMeanwhile = false
     /// Opens the sheet for other amounts.
     let onOther: () -> Void
 
@@ -138,6 +152,8 @@ struct HouseholdTableAmountCard: View {
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel(Text(verbatim: HouseholdTableWording.spoken(dish, in: board, now: now, withTags: false)))
                     .accessibilityIdentifier("table.amounts.dish")
+                // In the dish's own words for VoiceOver already.
+                if wasHadMeanwhile { HouseholdTableTag(text: Text(HouseholdTableCopy.youHadSome)).accessibilityHidden(true) }
                 FernletDottedRule()
                 Text("How much did you have?")
                     .font(FernletFramedFont.bodyBold)
