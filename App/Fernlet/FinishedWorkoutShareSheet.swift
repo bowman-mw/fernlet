@@ -61,8 +61,11 @@ struct FinishedWorkoutShareSheet: View {
                         .foregroundStyle(WorldPalette.dim)
                         .fernletWrappingText()
                         .padding(.horizontal, 6)
-                    FinishedWorkoutShareWays(share: share, name: name, included: included,
-                                             includesWeights: includesWeights, store: store)
+                    WorkoutShareWays(
+                        name: name, hasNothingToSend: included.isEmpty, store: store,
+                        packet: { try share.packet(including: included, includesWeights: includesWeights) },
+                        text: { share.text(named: name, including: included, includesWeights: includesWeights) }
+                    )
                 }
                 .padding(.horizontal, 18)
                 .padding(.top, 6)
@@ -73,8 +76,8 @@ struct FinishedWorkoutShareSheet: View {
         }
     }
 
-    /// "Share Push day".
-    private static func title(for name: String) -> String {
+    /// "Share Push day". The planned workout's sheet (``PlannedWorkoutShareSheet``) is titled with it too.
+    static func title(for name: String) -> String {
         String(localized: "workoutShare.title", defaultValue: "Share \(name)",
                comment: "Title of the sheet that shares a finished workout. Argument: the workout's name, e.g. 'Push day'.")
     }
@@ -188,10 +191,10 @@ enum FinishedWorkoutMessagesOffer: Equatable {
     /// Neither; the row says to share it as text.
     case unavailable
 
-    /// Tries the card by building its URL, then the file.
-    init(_ packet: WorkoutPlanExchangePacket) {
+    /// Tries the card by building its URL, with a planned workout's day in it, then the file.
+    init(_ packet: WorkoutPlanExchangePacket, scheduledStartDayKey: String? = nil) {
         do {
-            _ = try ExchangeMessageEnvelope(workoutPlan: packet).messageURL()
+            _ = try ExchangeMessageEnvelope(workoutPlan: packet, scheduledStartDayKey: scheduledStartDayKey).messageURL()
             self = .card
         } catch ExchangePacketError.tooLarge, ExchangePacketError.invalidMessageURL,
                 ExchangePacketError.invalidCardMetadata {
@@ -208,16 +211,22 @@ enum FinishedWorkoutMessagesOffer: Equatable {
 }
 
 /// The ways out, each a row of one section: a Messages draft, readable text, the workout's file, and a
-/// Fernlet nearby. All four send the same lines, with the weights only when the sheet includes them.
+/// Fernlet nearby. All four send what the sheet above them lists, for a finished workout or a planned one.
 ///
 /// After a Messages draft closes, one line says "Sent in Messages." or that it failed, spoken and felt
 /// as the recipe sheet's is (``RecipeShareElsewhereCard``); a cancelled one says nothing.
-struct FinishedWorkoutShareWays: View {
-    let share: FinishedWorkoutShare
+struct WorkoutShareWays: View {
+    /// The workout's name as the screen draws it.
     let name: String
-    let included: Set<Int>
-    let includesWeights: Bool
+    /// Whether every line is left out, which turns the ways off.
+    var hasNothingToSend = false
+    /// A planned workout's day, which its card suggests; nil for a finished one, whose day never goes.
+    var scheduledStartDayKey: String?
     var store: FernletStore
+    /// The packet every way but text sends.
+    let packet: () throws -> WorkoutPlanExchangePacket
+    /// The same workout as readable text.
+    let text: () -> String
 
     @State private var composing: ComposedRecipeCard?
     @State private var sharingText: RecipeShareTextItemSource?
@@ -253,7 +262,7 @@ struct FinishedWorkoutShareWays: View {
                             .fernletSheet()
                     }
             }
-            .disabled(included.isEmpty)
+            .disabled(hasNothingToSend)
             if let outcome {
                 Text(outcome.message)
                     .font(FernletFramedFont.note)
@@ -263,11 +272,6 @@ struct FinishedWorkoutShareWays: View {
                     .accessibilityIdentifier("workoutShare.outcome")
             }
         }
-    }
-
-    /// The packet every way but text sends.
-    private func packet() throws -> WorkoutPlanExchangePacket {
-        try share.packet(including: included, includesWeights: includesWeights)
     }
 
     // MARK: Messages
@@ -292,9 +296,9 @@ struct FinishedWorkoutShareWays: View {
     /// What Messages can take for the lines that would go. A file this device's Messages won't attach is
     /// no offer. With nothing ticked the row keeps its usual words, dimmed.
     private var messagesOffer: FinishedWorkoutMessagesOffer {
-        guard !included.isEmpty else { return .card }
+        guard !hasNothingToSend else { return .card }
         do {
-            let offer = FinishedWorkoutMessagesOffer(try packet())
+            let offer = FinishedWorkoutMessagesOffer(try packet(), scheduledStartDayKey: scheduledStartDayKey)
             return offer == .file && !Self.canSendFile ? .unavailable : offer
         } catch {
             FernletAuditLog.log("workoutShare.messagesCard.unavailable", context: ["error": String(describing: error)])
@@ -310,7 +314,7 @@ struct FinishedWorkoutShareWays: View {
     /// that can't send throws (``RecipeMessageComposer``).
     private func compose() {
         present(when: RecipeMessageComposer.canSendText) {
-            .card(try FernletMessagesCard.workoutMessage(for: try packet(), scheduledStartDayKey: nil))
+            .card(try FernletMessagesCard.workoutMessage(for: try packet(), scheduledStartDayKey: scheduledStartDayKey))
         }
     }
 
@@ -349,9 +353,7 @@ struct FinishedWorkoutShareWays: View {
     private var textRow: some View {
         wayRow("Share as text", "For someone without Fernlet.", sprite: WorldSprites.doc, identifier: "workoutShare.text") {
             outcome = nil
-            sharingText = RecipeShareTextItemSource(
-                text: share.text(named: name, including: included, includesWeights: includesWeights), title: name
-            )
+            sharingText = RecipeShareTextItemSource(text: text(), title: name)
         }
     }
 

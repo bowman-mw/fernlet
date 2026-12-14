@@ -403,6 +403,7 @@ The app's front door and its conscience: first-run onboarding, the Settings hub 
 - ``ComposedRecipeCard``
 - ``RecipeMessageComposer``
 - ``FinishedWorkoutShareSheet``
+- ``PlannedWorkoutShareSheet``
 - ``WorkoutNearbyShareSheet``
 - ``ProximityWorkoutShareDraft``
 - ``WorkoutShareReviewHost``

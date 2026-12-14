@@ -159,6 +159,20 @@ private final class RestCueRecorder {
         #expect(over.restEndsAt == Self.t0.addingTimeInterval(90))
     }
 
+    /// The runner's button says "Start next set" only for the rest whose timer reached zero: not while it
+    /// runs, not after "+15 s" starts it again, and not once the set has started.
+    @Test func aRestIsOverOnlyWhenItsOwnTimerRanOut() {
+        var state = Self.resting(rest: 90, from: Self.t0)
+        let end = Self.t0.addingTimeInterval(90)
+        #expect(!state.isRestOver(finishedEnd: nil))
+        #expect(!state.isRestOver(finishedEnd: Self.t0), "an earlier rest's end says nothing about this one")
+        #expect(state.isRestOver(finishedEnd: end))
+        let moved = state.adjustRest(by: 15, now: end.addingTimeInterval(20))
+        #expect(moved && !state.isRestOver(finishedEnd: end))
+        state.skipRest(now: end.addingTimeInterval(30))
+        #expect(!state.isRestOver(finishedEnd: end))
+    }
+
     /// "+15 s" stops at ten minutes from the rest's start: short of the cap it lands on the cap.
     @Test func plusFifteenStopsAtTenMinutes() {
         var state = Self.resting(rest: 590, from: Self.t0)
