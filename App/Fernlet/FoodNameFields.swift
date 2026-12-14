@@ -46,8 +46,8 @@ nonisolated extension FoodNames {
 
 extension FoodNames {
     /// The binding of a row's name field: the bound food's shown name, writing the English name back
-    /// while the text is left as drawn. `name` itself when nothing is bound, in English, and for a food
-    /// that keeps its own name.
+    /// while the text is left as drawn. `name` itself when nothing is bound and for a food drawn by its
+    /// own name, as nearly every food is in English.
     ///
     /// The stored text is what decides whether the row is still bound
     /// (`RecipeIngredientEditor.syncSelection`), so a drawn name never unbinds its food, and the first

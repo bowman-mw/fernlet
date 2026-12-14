@@ -448,11 +448,14 @@ final class OnboardingCoordinatorModel {
 
     // MARK: - Intimacy tracking choice (right after the age gate)
 
-    /// Whether the intimacy choice applies to this user: only while the age gate is OPEN for intimacy
-    /// and it is Apple's own answer that opened it (`FernletStore.appleAnswerMeetsIntimacyAge`). A user
-    /// the system placed under 16, or never ruled on, can never be offered it, and neither can someone
-    /// who shares nothing on a phone where a confirmation was made by hand before.
-    var offersIntimacyTrackingChoice: Bool { store.appleAnswerMeetsIntimacyAge }
+    /// Whether the intimacy choice applies to this user: only when Apple's own answer placed them at 16
+    /// or older (`FernletStore.appleAnswerMeetsIntimacyAge`) and the age typed on this step is 16 or
+    /// older too. A user the system placed under 16, or never ruled on, can never be offered it; nor can
+    /// someone who shares nothing on a phone where a confirmation was made by hand before, nor someone
+    /// who typed an age under 16 on a phone whose Apple Account says otherwise.
+    var offersIntimacyTrackingChoice: Bool {
+        store.appleAnswerMeetsIntimacyAge && !FernletStore.isUnderIntimacyAge(profile.age)
+    }
 
     /// What the choice page shows selected: the user's answer once given, else the setting as it
     /// stands — `true` ("keep") on every fresh install, because `intimacyTrackingVisible` defaults on.

@@ -380,7 +380,9 @@ typed words plus USDA's "not further specified" marks or a default-state word ("
 "Apple, raw", "Rice, cooked, NFS"); a row that is the food by its head noun; a dish of it; a row that
 says the words whole; and last a row that only holds a typed word inside a longer one, or is a named
 product the query did not name ("PAPA JOHN'S 14\" Pepperoni Pizza"). At equal levels survey rows rank
-with SR Legacy's, so the score orders them. The score itself is unchanged, so
+with SR Legacy's, so the score orders them. A generic layer's row that is not bare stays beneath the
+base's, except when no base row is the typed dish (``FoodPlainness/rank(level:dataType:layersAnswer:)``,
+"chicken burrito"). The score itself is unchanged, so
 ``FoodItemSearch/confidentBindScore`` and every confidence gate mean what they did. The key is off
 for a brand query, for ``FoodSearchRanking/ingredientIdentity`` and while the last word is still being
 typed, where the order is the one before F1.

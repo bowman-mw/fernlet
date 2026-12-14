@@ -447,6 +447,33 @@ public nonisolated enum FoodPlainness {
             return !wantsDish && FoodPlainness.isDish(foodItem) ? FoodPlainness.dishOfFood : FoodPlainness.food
         }
 
+        /// Whether a base row at `level` answers the typed dish, so the generic layers only fill in below
+        /// it: it is the food (``FoodPlainness/dishOfFood`` and up), or it says every typed word and one of
+        /// its later segments is the food ("Fast foods, taco with chicken" for "chicken taco"). A row that
+        /// only says the words does not: a "Burrito bowl, chicken" is a bowl, and a chain's product (level
+        /// 0) is not the plain dish. R2: at most `FoodPlainness/maxSegments` segments.
+        func isAnswered(by foodItem: FoodItem, level: Int) -> Bool {
+            guard level < FoodPlainness.dishOfFood else { return true }
+            guard level == FoodPlainness.saysWords, FoodIngredientIdentity.followsReferenceNaming(of: foodItem) else { return false }
+            let segments = foodItem.name.split(separator: ",", maxSplits: FoodPlainness.maxSegments, omittingEmptySubsequences: true)
+            return segments.contains { segment in
+                let words = FoodItemSearch.normalized(String(segment)).split(separator: " ").map(String.init)
+                guard let noun = FoodIngredientIdentity.phraseCore(words).last else { return false }
+                return !FoodIngredientIdentity.forms(of: noun).isDisjoint(with: head.forms)
+            }
+        }
+
+        /// Whether the generic layers' rows that are the typed food lead this search: the query names a
+        /// food with its kind (two or more words: one typed word keeps the base's order, where a layer's
+        /// "Rum and diet cola" must not lead "cola") and no base row is that food
+        /// (``isAnswered(by:level:)``). `levels` and `items` are parallel. R2: one bounded pass.
+        func layersAnswer(_ levels: [Int], of items: [FoodItem]) -> Bool {
+            guard wordForms.count > 1 else { return false }
+            return !zip(levels, items).contains { level, item in
+                item.dataType != .supplementalReference && isAnswered(by: item, level: level)
+            }
+        }
+
         /// Whether a name says every typed word whole; the state-named word may be said by its food
         /// and state ("Bread, rye, toasted" says "toast").
         private func saysEveryWord(_ nameTokens: Set<String>, toastedBread: Bool) -> Bool {
@@ -545,7 +572,7 @@ public nonisolated enum FoodPlainness {
     /// "Bacon, meatless", "Cheese, imitation". Such a row is not the typed food unless the word was
     /// typed; "spaghetti and meatballs" auto-logged meatless meatballs because it was the only generic
     /// meatballs row a search led with.
-    static let analogWords: Set<String> = ["meatless", "imitation", "substitute", "substitutes", "vegetarian", "vegan"]
+    static let analogWords: Set<String> = ["meatless", "imitation", "substitute", "substitutes", "vegetarian", "vegan", "veggie"]
 
     /// Words that only join the typed words of a dish: "Biscuit with gravy" is "biscuits and gravy".
     static let joinerWords: Set<String> = ["and", "with", "or"]
@@ -669,8 +696,14 @@ public nonisolated enum FoodPlainness {
     /// base catalog's rows by level; then the generic layers' rows (`.supplementalReference`) by level.
     /// The layers' rows that are not bare stay beneath every base row, as they were before this key:
     /// they fill in where the base has no answer and never reorder the answers it gives.
-    public static func rank(level: Int, dataType: FoodDataType) -> Int {
+    ///
+    /// `layersAnswer` says the base has none for this query (``Reading/layersAnswer(_:of:)``): then a
+    /// layer row that is the food ranks where a base one would, above the base rows that only say its
+    /// words. "Chicken burrito" led with "Burrito bowl, chicken" and a TACO BELL burrito while the
+    /// survey layer's "Burrito, chicken, cheese" waited below both (2026-12-14). Off by default.
+    public static func rank(level: Int, dataType: FoodDataType, layersAnswer: Bool = false) -> Int {
         if level >= bareFloor { return 2 * bareFloor + level }
-        return dataType == .supplementalReference ? level : bareFloor + level
+        guard dataType == .supplementalReference else { return bareFloor + level }
+        return layersAnswer && level >= food ? bareFloor + level : level
     }
 }

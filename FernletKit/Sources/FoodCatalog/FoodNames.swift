@@ -9,7 +9,8 @@ import SQLite3
 ///
 /// A food's identity is its frozen English catalog name and id. Those are what is saved, synced, shared,
 /// exported, matched and handed to the on-device model, in every language; a screen draws
-/// ``shown(_:)`` of the name and nothing else changes. English draws the name itself and opens no file.
+/// ``shown(_:)`` of the name and nothing else changes. English draws the name itself and opens no file,
+/// but for the few names USDA leaves unclear (``clearerEnglish``).
 ///
 /// One small SQLite file per language, `FoodNames-<code>.sqlite`: the English name, the language's base
 /// name (Spain's Spanish for `es`) and, only where it differs, another country's ("MX"). Built by
@@ -96,9 +97,21 @@ public nonisolated final class FoodNames: @unchecked Sendable {
     /// The names of the language the app runs in, opened once; nil in English.
     private static let app: FoodNames? = Bundle.main.preferredLocalizations.first.flatMap { FoodNames(localization: $0) }
 
+    /// The English a screen draws where the catalog's own name leaves something out (the owner,
+    /// 2026-12-14). USDA's two plain burrito bowls hold no rice and no beans (0.6 g of carbohydrate and
+    /// no fiber in a 225 g bowl) and only their siblings say what they hold ("with beans and rice").
+    ///
+    /// Drawn, like a translation, and never a name of its own: a search still matches the catalog's
+    /// name, so "burrito bowl with rice" does not find a bowl for the rice it lacks, and a logged meal
+    /// keeps its food. `FoodNames-es.json` says the same in Spanish. The keys are frozen catalog names.
+    static let clearerEnglish: [String: String] = [
+        "Burrito bowl, beef or pork": "Burrito bowl, beef or pork, no rice or beans",
+        "Burrito bowl, chicken": "Burrito bowl, chicken, no rice or beans"
+    ]
+
     /// `name` as a screen draws it: the app language's name for a built-in food, else `name`.
     public static func shown(_ name: String) -> String {
-        guard let names = testOverride ?? app else { return name }
+        guard let names = testOverride ?? app else { return clearerEnglish[name] ?? name }
         return names.name(for: name)
     }
 
@@ -112,7 +125,7 @@ public nonisolated final class FoodNames: @unchecked Sendable {
     ///
     /// - Parameter components: The meal's food names, in order.
     public static func shownTitle(_ title: String, components: [String]) -> String {
-        guard testOverride ?? app != nil, !components.isEmpty else { return shown(title) }
+        guard !components.isEmpty else { return shown(title) }
         // The merged meal is named by its first three foods (`MealResolutionService.mergedIntoSingleMeal`).
         let named = Array(components.prefix(3))
         if title == named.joined(separator: ", ") { return named.map(shown).joined(separator: ", ") }
