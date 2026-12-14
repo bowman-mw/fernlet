@@ -177,7 +177,8 @@ final class HouseholdGroceryScenesUITests: XCTestCase {
         keepPicture("nomore", app)
         app.buttons["Close"].firstMatch.tap()
         XCTAssertFalse(element("groceries.refused", in: app).exists)
-        app.scrollViews.firstMatch.swipeUp()
+        // On a line: the middle of the list lies under the keyboard.
+        line("Olive oil, 2 tbsp", in: app).swipeUp()
         XCTAssertTrue(app.keyboards.firstMatch.waitForNonExistence(timeout: 8), "moving the list puts the keyboard away")
         app.buttons["Move Milk to Just you"].firstMatch.tap()
         wait("groceries.refused", in: app)
