@@ -716,9 +716,10 @@ struct WorldMapHome: View {
 
     /// Whether the companion's bubble stays down: under the open quick-start card, while riding along (as
     /// `b1-home-car` and `ref-ride-home` draw it), and at accessibility sizes while a notice, the walk bar or
-    /// a stamp's banner fills the top, so the large bubble never runs into them.
+    /// a stamp's banner fills the top, so the large bubble never runs into them. Under the household table's
+    /// card too, which reaches down to where the bubble stands.
     private var isBubbleQuiet: Bool {
-        cardContext != nil || isRiding
+        cardContext != nil || isRiding || store.household.table.showsAsk
             || (dynamicTypeSize.isAccessibilitySize && (notice != nil || isWalking || stampBannerShowing))
     }
 
