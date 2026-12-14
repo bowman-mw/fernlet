@@ -135,7 +135,10 @@ enum ProximityRunPolicyProduct {
         wipe: Bool? = nil,
         continuation: ProximityContinuationState? = nil,
         reviewBlock: Bool? = nil,
-        sheets: Set<ProximityShareLane>? = nil
+        sheets: Set<ProximityShareLane>? = nil,
+        partners: Bool? = nil,
+        cooking: Bool? = nil,
+        stopped: Bool? = nil
     ) -> ProximityRunPolicy.Input {
         ProximityRunPolicy.Input(
             scenePhase: phase ?? r.scenePhase,
@@ -149,7 +152,10 @@ enum ProximityRunPolicyProduct {
             allowNearbyPresence: r.allowNearbyPresence,
             allowNearbyRecipeShares: r.allowNearbyRecipeShares,
             sessionPhotoReviewBlocksDiscovery: reviewBlock ?? r.sessionPhotoReviewBlocksDiscovery,
-            openShareSheets: sheets ?? r.openShareSheets
+            openShareSheets: sheets ?? r.openShareSheets,
+            householdHasPartners: partners ?? r.householdHasPartners,
+            cookingScreenIsUp: cooking ?? r.cookingScreenIsUp,
+            householdIsStopped: stopped ?? r.householdIsStopped
         )
     }
 
@@ -481,6 +487,60 @@ enum ProximityRunPolicyProduct {
         #expect(workoutOnly, "a workout sheet decides the workout lane alone")
         let decoy = Product.verdict(Product.copy(Product.row(tab: .food, duress: true), sheets: [.recipe, .workout]))
         #expect(!decoy.anyRadioRuns, "no sheet brings a radio up in a decoy session")
+    }
+
+    /// The household's radio (household step 3a), by the design's table: in front, with somebody to look for, on Home, Food
+    /// and Move, or on every tab while somebody cooks. A hard stop and the household's own gate stop it, and nothing else
+    /// in the product moves it: not a hangout, not a continued mesh, not the other switches, not the photos' review.
+    @Test func theHouseholdsRadioFollowsItsTable() {
+        let rows = Product.rows()
+        let silentByDefault = rows.allSatisfy { Product.verdict($0).householdCatchUp == .stop }
+        #expect(silentByDefault, "with its facts unsaid there is no such radio")
+        for cooking in [false, true] {
+            let asSaid = rows.allSatisfy { r in
+                let tabIsHome = [FernletTab.home, .food, .move].contains(r.selectedTab)
+                let runs = Product.foreground(r) && !Product.hardStop(r) && (tabIsHome || cooking)
+                return Product.verdict(Product.copy(r, partners: true, cooking: cooking)).householdCatchUp == (runs ? .foregroundOnly : .stop)
+            }
+            #expect(asSaid, "the table, cooking or not")
+        }
+        let nobody = rows.allSatisfy { Product.verdict(Product.copy($0, partners: false, cooking: true)).householdCatchUp == .stop }
+        #expect(nobody, "nobody to look for: off, also under a cooking screen")
+        let stopped = rows.allSatisfy { Product.verdict(Product.copy($0, partners: true, cooking: true, stopped: true)).householdCatchUp == .stop }
+        #expect(stopped, "the household's gate is shut: off")
+    }
+
+    /// The three facts move the household's radio and no other: every other verdict, and the gate, is what it was.
+    @Test func theHouseholdsFactsMoveNoOtherRadio() {
+        let unmoved = Product.rows().allSatisfy { r in
+            let (before, after) = (Product.verdict(r), Product.verdict(Product.copy(r, partners: true, cooking: true)))
+            return after == ProximityRunPolicy.Verdict(
+                mesh: before.mesh, discovery: before.discovery, presence: before.presence, recipeShare: before.recipeShare,
+                routedAccessGate: before.routedAccessGate, tapRendezvous: before.tapRendezvous,
+                workoutShare: before.workoutShare, householdCatchUp: after.householdCatchUp)
+        }
+        #expect(unmoved)
+        let alone = Product.verdict(Product.copy(Product.row(tab: .home, presence: false, recipe: false), partners: true))
+        #expect(alone.householdCatchUp == .foregroundOnly && alone.anyRadioRuns, "it counts as a radio that runs")
+    }
+
+    /// Rows of the design's table that the product has no dimension for: Low Power Mode, an open share sheet, a tap's
+    /// hand-off and a hangout going on all leave it on.
+    @Test func lowPowerSheetsAndHangoutsLeaveTheHouseholdsRadioOn() {
+        func row(lowPower: Bool = false, session: ProximitySessionPresence = .absent, tap: Bool = false,
+                 sheets: Set<ProximityShareLane> = []) -> ProximityRunPolicy.Verdict {
+            Product.verdict(ProximityRunPolicy.Input(
+                scenePhase: .active, selectedTab: .home, duressSessionActive: false, protectedDataAvailable: true,
+                belowMinimumAge: false, deleteAllInProgress: false, continuation: .notRequested, session: session,
+                allowNearbyPresence: true, allowNearbyRecipeShares: true, sessionPhotoReviewBlocksDiscovery: false,
+                allowConnectByTapping: true, lowPowerMode: lowPower, homeIsFrontmost: true, tapHangoutPending: tap,
+                openShareSheets: sheets, householdHasPartners: true))
+        }
+        #expect(row(lowPower: true).householdCatchUp == .foregroundOnly && row(lowPower: true).tapRendezvous == .stop,
+                "Low Power Mode stops only the tap")
+        #expect(row(session: .peerCommitted).householdCatchUp == .foregroundOnly, "a hangout or a road trip going on")
+        #expect(row(tap: true).householdCatchUp == .foregroundOnly)
+        #expect(row(sheets: [.recipe, .workout]).householdCatchUp == .foregroundOnly, "a share sheet open, on its own row")
     }
 
     /// P9-3-A (2026-09-22): Fernlet's own app lock reaches NO radio, so the cell that used to say

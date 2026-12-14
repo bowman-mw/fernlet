@@ -421,6 +421,9 @@ import Testing
     /// red. Its eight cells pin the recovery code's chain byte for byte, entropy → words → recovery
     /// key pair → HPKE-sealed escrow key; a drift there compiles clean and strands every code
     /// already written on paper. Pinned by name in ``wallLines`` too. Counted off the line.
+    ///
+    /// MEASURED 2026-12-13 (household step 3a): a line of its own, `household-in-person` 8 (six, and the same day, with the review's
+    /// fixes, two more), the first that runs a household suite. All eight are pinned by name in ``wallLines`` too. Counted off the line.
     private static let measuredSuiteNameCounts: [String: Int] = [
         "s3-grep": 12,
         "no-tracking": 2,
@@ -434,6 +437,7 @@ import Testing
         "messages-extension": 1,
         "codeowners": 1,
         "messages-envelope": 6,
+        "household-in-person": 8,
         "recipe-wire": 1,
         "food-search": 13,
         "mesh-batteries": 154,
@@ -476,6 +480,9 @@ import Testing
         "messages-envelope": ["ExchangeMessageEnvelopeV2Tests", "ExchangeMultipartRecipeTests",
                               "FernletExchangeTests", "MessagesReceivedItemTests",
                               "MessagesRecipeCardParityTests", "MessagesFileAttachmentTests"],
+        "household-in-person": ["HouseholdUnitTodayRowWallTests", "HouseholdTodayRowTests", "HouseholdTodayBoardTests",
+                                "HouseholdTodayTalkTests", "HouseholdCatchUpTagsTests", "HouseholdCatchUpTrustTests",
+                                "HouseholdCatchUpSealedChannelTests", "CatchUpReviewTests"],
         "recipe-wire": ["RecipeMultipartWireTests"],
         "food-search": ["IngredientSearchCorpusTests", "CatalogDefaultUnitSweepTests", "FoodIngredientIdentityTests",
                         "TypicalPortionTableTests", "RecipePortionPickerTests", "FoodSearchCorrectionMemoryTests",
@@ -1377,7 +1384,9 @@ import Testing
     /// `LogSheetSlotsTests`, `LogSheetFitHeightTests`, `LogPeriodTickBoxTests`, `WorkoutSheetChipsTests`.
     /// 623 → 624 on 2026-12-12 for `MessagesUsedRecipesTests` (on no line).
     /// 624 → 625 on 2026-12-13 for `GuidedRunReopenTests` (on no line).
-    static let measuredInventoryRows = 625
+    /// 625 → 631 the same day for the six household suites the new `household-in-person` line names (step 3a), and
+    /// 631 → 633 for the two the line gained with the review's fixes.
+    static let measuredInventoryRows = 633
 
     /// Reads the inventory's text into its rows and its format problems by line (rule I1): `#` lines
     /// are comments; the first other line is exactly ``inventoryHeader``; every data line has three

@@ -64,6 +64,9 @@ public nonisolated struct HouseholdMembership: Hashable, Sendable {
     /// phone could still pass for one written at the same moment, so another member's phone
     /// countersigns.
     public let endedBy: Set<HouseholdMemberID>
+    /// The valid `added` statements that had put in the phone which signed this one, in id order: who let this
+    /// phone in. `nil` for the founder's first phone, which nobody did.
+    let hostedBy: [HouseholdItemID]?
 }
 
 /// A member's newest valid `link` statement.
@@ -716,12 +719,16 @@ nonisolated struct HouseholdRosterEvaluator {
             if let addition = statement.addition {
                 let ends = (endingsByTarget[statement.id] ?? []).filter { standing[$0] == .counts }
                 let stamps = ends.map { ordered[$0].stamp }
+                var hosts: [HouseholdItemID]?
+                if case .added = statement.content {
+                    hosts = ownAdditions(of: statement).filter { standing[$0] == .counts }.map { ordered[$0].id }
+                }
                 if !ends.isEmpty { ended.append(statement.id) }
                 memberships.append(HouseholdMembership(
                     addID: statement.id, member: addition.member, keys: addition.keys, access: addition.access,
                     addedAt: statement.stamp, endedAt: stamps.min(),
                     endings: ends.map { ordered[$0].id }.sorted(),
-                    endedBy: Set(ends.map { ordered[$0].signerMember }.filter { $0 != addition.member })))
+                    endedBy: Set(ends.map { ordered[$0].signerMember }.filter { $0 != addition.member }), hostedBy: hosts))
             }
             if case .link(let access) = statement.content {
                 links[statement.signerMember, default: []].append(

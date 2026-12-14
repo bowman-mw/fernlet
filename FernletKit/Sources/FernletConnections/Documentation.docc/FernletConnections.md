@@ -331,6 +331,9 @@ recipe-share seam initializer builds it, as `init(store:)` does, on its host's o
 `ProximityPairProfile.workoutShare(in:)` (2026-12-12) is the workout lane's: the mode `workout` and the
 area `workoutShare` on the row `_fernlet-workout._udp` / `fernlet-workout-v1`, which only
 `ProximityNamespace.forWorkoutShares()`, the namespace with that one row changed, holds.
+`ProximityNamespace.forHouseholdCatchUps()` (household step 3a, 2026-12-13) is the same for the household's radio, which
+runs on ProximityKit's presence engine and needs no profile: Fernlet's namespace with the presence row changed to
+`_fernlet-catchup._udp` / `fernlet-catchup-v1`.
 
 **The envelope's typed view.** ProximityKit's `ProximityIdentityEnvelope` carries its payload token
 raw (`payloadTypeToken`, the `payloadType` key on the wire): `verify` parks a token outside its

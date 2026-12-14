@@ -344,6 +344,13 @@ public nonisolated enum PayloadType: String, Codable, CaseIterable, Sendable {
     /// FernletSocial). Always sealed; sent only over the workout lane's own radio, which a Fernlet from
     /// before it never advertises, so one is never sent it. Appended last.
     case workoutShare          = "fernlet.workout.share.v1"
+
+    // A household's phones catching up when they are near each other (household step 3a)
+    /// One message of a catch-up between two devices of one household (`HouseholdCatchUpWire` in
+    /// FernletSocial): who is in, the keys' wraps and what passes only in person, as the household core's own
+    /// binary messages, told apart by a byte inside. Always sealed; sent only over the household radio's own
+    /// row, to the one device its code named, whose key was verified. Appended last.
+    case householdCatchUp      = "fernlet.household.catch-up.v1"
 }
 
 /// Feature capabilities a device advertises in the identity handshake (Proximity Mesh Redesign

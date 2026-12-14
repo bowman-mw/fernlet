@@ -208,6 +208,8 @@ struct PrivacyWipeCoverageTests {
         "worryBoxResetHook",
         "BarcodeServingMemory.clearAll",
         "RecentActivityTypeMemory.clearAll",
+        // The workout runner's picked weight steps (2026-12-13), which name the gear a person trains with.
+        "GuidedWeightStep.clearAll",
         // G3 (2026-11-13): the companion-feelings settings (owner: "really means everything") and
         // the three former open gaps — the past-day scores' day key and the journal scrub's
         // latch and retry counter.
@@ -366,7 +368,9 @@ struct PrivacyWipeCoverageTests {
         (file: "FernletKit/Sources/FernletSocial/Presence/PresenceManager.swift",
          needle: "public func wipeIdentityForDeleteAll() throws {"),
         (file: "FernletKit/Sources/FernletSocial/RecipeSharing/ProximityRecipeShareManager.swift",
-         needle: "pairSession.wipeIdentityForDeleteAll()")
+         needle: "pairSession.wipeIdentityForDeleteAll()"),
+        (file: "FernletKit/Sources/FernletSocial/Household/HouseholdCatchUpRadio.swift",
+         needle: "public func wipeIdentityForDeleteAll() throws {")
     ]
 
     /// The functions that together ARE the wipe path, keyed by a unique substring of their
@@ -893,8 +897,8 @@ struct PrivacyWipeCoverageTests {
     /// Every live identity cache has a wipe seam that delete-all reaches: each row of
     /// ``identitySeams`` spells its declaration or call in code (whole-line comments dropped).
     @Test func everyLiveIdentityCacheHasAWipeSeam() throws {
-        #expect(Self.identitySeams.count == 3, "the identity-holder list holds \(Self.identitySeams.count) rows")
-        // R2: bounded by the three holders.
+        #expect(Self.identitySeams.count == 4, "the identity-holder list holds \(Self.identitySeams.count) rows")
+        // R2: bounded by the four holders.
         for seam in Self.identitySeams {
             let code = MeshRoutedSourceScan.codeOnly(try RepoRoot.source(seam.file))
             #expect(code.contains(seam.needle),
@@ -929,6 +933,10 @@ struct PrivacyWipeCoverageTests {
                 "the key caches drop before the mesh's identity wipe: a throwing mesh wipe no longer skips them")
         #expect(caches.upperBound <= presence.lowerBound,
                 "the key caches drop after presence's identity wipe: a throwing presence wipe now skips them")
+        // The household's radio (household step 3a) has its wipe in a `do` of its own too, so that a failure in another
+        // never keeps it; what it forgets is its own copy of the keys.
+        let household = "try wipeHouseholdRadioIdentity()"
+        #expect(leg.contains(household) && !identity.contains(household), "the household radio's copy of the keys outlives delete-all")
         for manager in ["recipeShareManager", "workoutShareManager"] {
             let wipe = "try \(manager).wipeIdentityForDeleteAll()"
             #expect(leg.contains(wipe), "the funnel no longer wipes \(manager): its identity cache outlives delete-all")

@@ -30,6 +30,8 @@ struct HouseholdPageHandlers {
     var reportName: (ReportReason) -> Void = { _ in }
     /// One part's switch on this device.
     var setPart: (HouseholdPart, Bool) -> Void = { _, _ in }
+    /// "Catch up in person", on this device.
+    var setCatchUp: (Bool) -> Void = { _ in }
     /// Add another device: the other device's half of the codes (`c1b`).
     var addDevice: () -> Void = {}
     /// Add someone, on a device that can meet people (`add1`).

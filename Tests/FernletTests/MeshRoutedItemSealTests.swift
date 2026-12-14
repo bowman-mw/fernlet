@@ -596,9 +596,17 @@ struct MeshRoutedItemSealGoldenTests {
         // `Hash.householdDeviceCodeV1`), none of which an item seal touches.
         // 2026-12-11 household step 2d: 123 → 124. Shared recipes registered one (`Hash.householdRecipeV1`, the
         // digests of their words), which no item seal touches.
-        // 2026-12-12 hangout round: 124 → 125. The unanswered keep-as-friends offer registered one
-        // (`AEAD.privatePendingSessionFriendOfferV1`, sealed beside the pending photos), which no item seal touches.
-        #expect(CryptographicDomainSeparationTests.allDomains.count == 125)
+        // 2026-12-13: 124 → 125. An offer to keep a friend that waits (`AEAD.privatePendingSessionFriendOfferV1`), sealed
+        // at rest, which no item seal touches.
+        // 2026-12-13 household step 3a: 125 → 127. What passes only in person (a dish on the table) registered its
+        // row's signature and the digest two phones compare rows by (`Signature.householdTodayRowV1`,
+        // `Hash.householdTodayKeyV1`), none of which an item seal touches.
+        // 2026-12-13 household step 3a, the radio: 127 → 129. The codes a household's phones find each other by
+        // registered their secret's salt and their label (`KeyDerivation.householdRadioPairV1`,
+        // `HMAC.householdRadioTagV1`), neither of which an item seal touches.
+        // The same day, its review: 129 → 131. Every frame of that radio is sealed once more (`KeyDerivation.householdRadioLineV1`,
+        // `AEAD.householdRadioFrameV1`), and no item seal is.
+        #expect(CryptographicDomainSeparationTests.allDomains.count == 131)
         let rows = CryptographicDomainSeparationTests.allDomains.filter {
             $0.purpose.rawValue == FernletCryptoPurpose.AEAD.meshRoutedItemV1.rawValue
         }

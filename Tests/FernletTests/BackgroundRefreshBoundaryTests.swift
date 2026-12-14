@@ -332,6 +332,7 @@ struct BackgroundRefreshBoundaryTests {
     ///   needles: the factory and the two things it makes.
     /// - `householdRuntime` inside `householdRuntimeMaker`, and `HouseholdRuntime` inside
     ///   `HouseholdRuntimeMaker`, all four needles: the household open here and what makes one that begins.
+    /// - `householdCatchUp` inside `householdCatchUpRadioMaker`, both needles: the household's radio and its maker.
     /// - `removeWorkout` inside `removeWorkoutByHealthKitUUID` (a needle) and inside
     ///   `removeWorkoutFromHealth` (a `HealthSyncCoordinator` method, reached only by naming that
     ///   type, which is its own needle).
@@ -381,6 +382,9 @@ struct BackgroundRefreshBoundaryTests {
         Spelling(token: "presenceManager", why: "hands out the presence listener", isAppDeclaration: true),
         Spelling(token: "recipeShareManager", why: "hands out the recipe-share listener", isAppDeclaration: true),
         Spelling(token: "workoutShareManager", why: "hands out the workout-share listener", isAppDeclaration: true),
+        Spelling(token: "householdCatchUp", why: "hands out the household's radio and the desk it talks through (household step 3a)", isAppDeclaration: true),
+        Spelling(token: "householdCatchUpRadioMaker", why: "makes that radio", isAppDeclaration: true),
+        Spelling(token: "householdRadioToForget", why: "the same radio, between the two steps of a wipe", isAppDeclaration: true),
         Spelling(token: "meshContinuationHost", why: "hands out the `BGContinuedProcessingTask` host — a refresh task is not a continuation task", isAppDeclaration: true),
         Spelling(token: "heartDropService", why: "hands out the heart dead-drop service — proximity delivery and its CloudKit leg", isAppDeclaration: true),
         // The internal writers that FEED or RE-RUN the funnel.
@@ -546,7 +550,10 @@ struct BackgroundRefreshBoundaryTests {
     /// radio spelling unless the app is in front (household plan, section 11, "Background wall").
     /// Until then `NoTrackingBoundaryTests.noOtherWayToShareIdentifyOrBeNotifiedExists` holds that no
     /// such method exists.
-    static let measuredSpellingCount = 99
+    /// **102 at household step 3a** (2026-12-13), which added three app declarations: the household's radio with its desk
+    /// (`householdCatchUp`), what makes it (`householdCatchUpRadioMaker`) and where a wipe keeps it for its last step
+    /// (`householdRadioToForget`).
+    static let measuredSpellingCount = 102
 
     /// MEASURED count of the ``forbiddenSpellings`` rows that name a declaration under
     /// `App/Fernlet/`, pinned for the same reason the verb count is: the drift cell derives its set
@@ -555,8 +562,9 @@ struct BackgroundRefreshBoundaryTests {
     /// 38 at item 4; 37 at its verify fixes, which retired `attachedHealthKitService` along with
     /// the declaration itself — see ``measuredSpellingCount``; 38 again at ProximityKit plan step
     /// A0.5.5, with `meshFeatures`; 40 at household step 2b, with the wipe's two doors; 44 at household step
-    /// 2c, with the household open here and its maker (door and type each); 45 with workout shares (2026-12-12).
-    static let measuredAppDeclarationCount = 45
+    /// 2c, with the household open here and its maker (door and type each); 45 with workout shares (2026-12-12); 48 at
+    /// household step 3a, with the household's radio, its maker and its place in a wipe.
+    static let measuredAppDeclarationCount = 48
 
     /// The app-target root the declaration-drift cell walks.
     static let appTargetRoot = "App/Fernlet"

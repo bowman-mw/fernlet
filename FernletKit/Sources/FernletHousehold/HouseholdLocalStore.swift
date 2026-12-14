@@ -126,7 +126,8 @@ nonisolated enum HouseholdStoreModel {
     static let holdingEntity = "HouseholdHoldingEntity"
     /// The small state. One row at most.
     static let metaEntity = "HouseholdMetaEntity"
-    /// One of the person's private zones, as one block. One row a zone at most.
+    /// One of the person's private zones, as one block, or what passes only in person, as another. One row
+    /// a key at most.
     static let drawerEntity = "HouseholdDrawerEntity"
 
     /// A fresh model. One is made per store: a model belongs to the coordinator it is given to.
@@ -724,21 +725,34 @@ public nonisolated final class HouseholdLocalStore: HouseholdStoring, Sendable {
 extension HouseholdLocalStore: HouseholdDrawerStoring {
     /// The block kept for one of the person's private zones, or `nil` when there is none.
     public func loadDrawer(_ zone: HouseholdDrawerZone) throws -> Data? {
-        try context.performAndWait { () throws -> Data? in
-            try requireStore()
-            defer { context.reset() }
-            return try storedDrawer(zone)?.value(forKey: "state") as? Data
-        }
+        try loadBlock(zone.rawValue)
     }
 
     /// Keeps a block. When it fails what was kept before stays.
     public func saveDrawer(_ data: Data, zone: HouseholdDrawerZone) throws {
+        try saveBlock(data, key: zone.rawValue)
+    }
+
+    // MARK: - Blocks by key
+
+    /// The block kept under a key, or `nil` when there is none. One entity holds them all, so a wipe takes
+    /// every one, whoever keeps it.
+    func loadBlock(_ key: String) throws -> Data? {
+        try context.performAndWait { () throws -> Data? in
+            try requireStore()
+            defer { context.reset() }
+            return try storedBlock(key)?.value(forKey: "state") as? Data
+        }
+    }
+
+    /// Keeps a block under a key. When it fails what was kept before stays.
+    func saveBlock(_ data: Data, key: String) throws {
         try context.performAndWait {
             try requireStore()
             defer { context.reset() }
             do {
-                let object = try storedDrawer(zone) ?? insert(HouseholdStoreModel.drawerEntity)
-                object.setValue(zone.rawValue, forKey: "zone")
+                let object = try storedBlock(key) ?? insert(HouseholdStoreModel.drawerEntity)
+                object.setValue(key, forKey: "zone")
                 object.setValue(data, forKey: "state")
                 try context.save()
             } catch {
@@ -748,9 +762,9 @@ extension HouseholdLocalStore: HouseholdDrawerStoring {
         }
     }
 
-    private func storedDrawer(_ zone: HouseholdDrawerZone) throws -> NSManagedObject? {
+    private func storedBlock(_ key: String) throws -> NSManagedObject? {
         let request = NSFetchRequest<NSManagedObject>(entityName: HouseholdStoreModel.drawerEntity)
-        request.predicate = NSPredicate(format: "zone == %@", zone.rawValue)
+        request.predicate = NSPredicate(format: "zone == %@", key)
         request.fetchLimit = 1
         return try context.fetch(request).first
     }
