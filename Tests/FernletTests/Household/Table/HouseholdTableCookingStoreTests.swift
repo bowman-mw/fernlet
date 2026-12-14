@@ -150,11 +150,12 @@ struct HouseholdTableCookingStoreTests {
     @Test func whatIsTooLongSaysSo() async throws {
         let home = try await HouseholdTableHome.make(), app = home.app(me)
         let long = app.addRecipe(name: "Everything stew", servings: 4, notes: "", ingredients: [ManualRecipeIngredientInput(name: "Turkey", quantity: 1, unit: "each", protein: 1, carbs: 1, fat: 1)],
-                                 steps: (0 ..< 100).map { _ in RecipeStep(text: String(repeating: "Stir and wait. ", count: 130)) })
-        home.cook(me, long)
-        for _ in 0 ..< 100 { app.cookingAdvanceStep() }
+                                 steps: (0 ..< 100).map { _ in RecipeStep(text: String(repeating: "Stir and wait. ", count: 50)) })
+        app.householdCookedWithoutSteps(long, cookedServings: 4)
         let meal = try #require(await home.log(me, long))
-        #expect(await HouseholdAppRig.wait { home.line(me, meal)?.isTooLong == true })
+        // Just over the 64 KB a dish may have. Every step is read for its tags first, which takes a moment for so many.
+        for _ in 0 ..< 5 where home.line(me, meal) == nil { await HouseholdAppRig.wait { home.line(me, meal) != nil } }
+        #expect(home.line(me, meal)?.isTooLong == true)
         #expect(home.onTable(me).isEmpty)
     }
 
