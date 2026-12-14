@@ -84,7 +84,7 @@ nonisolated public extension Font {
 /// Info.plist (this package resolves purely by name), so a renamed or missing file fails
 /// `FernletFontRegistrationTests` rather than silently falling back to the system font.
 ///
-/// The fonts are under the SIL Open Font License 1.1, not Apache-2.0. Each family's license text
+/// The fonts are under the SIL Open Font License 1.1, not the MPL. Each family's license text
 /// lives in `App/Fernlet/Fonts/LICENSES/` and must reach the app bundle beside the font, which the
 /// same test checks — adding a font means adding its family's license in the same commit.
 nonisolated public enum FernletFontName {

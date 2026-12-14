@@ -13,7 +13,7 @@ compliance bullet in `e6a3b48:Docs/RemainingWork-2026-07-19.md` §1.
 >    on 2021-03-29 to cover only encryption *components* and *"executable software"*; a finished
 >    consumer app is neither. The earlier text of this document stated a recurring legal obligation
 >    that does not exist.
-> 2. **The repository is now public** (Apache-2.0, complete crypto source). That opens the
+> 2. **The repository is now public** (Apache-2.0 then, the Mozilla Public License 2.0 since 2026-12-13; complete crypto source). That opens the
 >    publicly-available route in §742.15(b) / §734.7(b) — omitted entirely from the first draft — and
 >    materially strengthens §7, because "non-standard cryptography" is a **conjunctive** test that
 >    publication defeats on its own.
@@ -26,6 +26,11 @@ compliance bullet in `e6a3b48:Docs/RemainingWork-2026-07-19.md` §1.
 > `ITSAppUsesNonExemptEncryption = NO` in both configurations, and has no
 > `ITSEncryptionExportComplianceCode`. This is an Apple documentation determination, not a claim that
 > Fernlet has no cryptography. It supersedes this document's prior `YES` guidance.
+
+> **2026-12-13 licence note — the determination did not change.** The app repository moved from
+> Apache-2.0 to the Mozilla Public License 2.0, and new artwork is reserved (`ARTWORK-LICENSE.md`);
+> ProximityKit stays under Apache-2.0. Every line of the cryptography is still published, and the app is
+> still free. Both routes in §6A rest on those two facts, not on which open-source licence is used.
 
 > **2026-10-17 revision — the transport changed; the determination did not.** The peer-to-peer link is
 > now **QUIC with TLS 1.3** over Apple's Network.framework (the friend mesh cut over on 2026-09-21,
@@ -285,7 +290,7 @@ end up outside the EAR altogether.**
 ### 6A.1 Two routes, one destination — both resting on locked product invariants
 
 > **Product invariants (confirmed 2026-08-19).** Fernlet is **permanently free** — no purchase price,
-> no subscription, no IAP — and **permanently open source** under Apache-2.0 with the complete
+> no subscription, no IAP — and **permanently open source** (under the Mozilla Public License 2.0 since 2026-12-13, Apache-2.0 before) with the complete
 > cryptographic source published. These are product commitments, not current circumstances. Both
 > routes below rest on them, which is what turns this section from a conditional argument into the
 > primary compliance posture. See §9 before changing either.
@@ -315,7 +320,7 @@ the two are independent, and Fernlet satisfies both.
 §742.15(b)(1) puts publicly available 5D002 *source code* outside the EAR; §734.7(b) and the Note to
 §734.3(b)(2)–(3) extend that to *"publicly available encryption object code software … when the
 corresponding source code meets the criteria specified in § 742.15(b)."* The repository is public
-under Apache-2.0 with the complete crypto source — permanently, by the same product commitment — so
+under the Mozilla Public License 2.0 with the complete crypto source — permanently, by the same product commitment — so
 the source-side condition is met and stays met.
 
 Route B also does work Route A cannot: publication is what defeats the second prong of the
@@ -387,7 +392,7 @@ and E2EE consumer apps self-classify as 5D992.c on that basis.
 
 Three things materially strengthen the second reading for Fernlet, and are worth doing regardless:
 
-1. **The source is public and Apache-2.0 licensed** — both `bowman-mw/fernlet` and `bowman-mw/proximitykit`
+1. **The source is public and openly licensed** — both `bowman-mw/fernlet` (MPL-2.0) and `bowman-mw/proximitykit` (Apache-2.0)
    (the package the app has linked since 2026-10-15), which holds the transport, identity and mesh protocols. Nothing about the
    protocol is unpublished — which goes to the "and have not otherwise been published" clause of the
    definition.
@@ -399,7 +404,7 @@ Three things materially strengthen the second reading for Fernlet, and are worth
 definition again: non-standard cryptography requires functionality that is *proprietary or
 unpublished*, including protocols not adopted by a standards body **"and have not otherwise been
 published."** Both prongs must hold. Fernlet's protocols are bespoke framings over published
-primitives, and since the repository went public under Apache-2.0 with the complete crypto source,
+primitives, and since the repository went public under an open-source licence with the complete crypto source,
 **the second prong now fails on its own**. Publishing did more for this question than any argument in
 this section.
 
@@ -526,8 +531,8 @@ factual, no marketing.
 > Wi-Fi, inside a TLS 1.3 channel. There is
 > no developer-operated server and no key escrow: the developer holds no keys and can decrypt nothing.
 >
-> The application source code, and that of its peer-to-peer package, is publicly available under the
-> Apache 2.0 licence, including the wire formats and key-derivation constructions.
+> The application source code is publicly available under the Mozilla Public License 2.0, and that of its
+> peer-to-peer package under the Apache License 2.0, including the wire formats and key-derivation constructions.
 
 ### 10.5 BIS Supplement No. 8 row (CSV)
 

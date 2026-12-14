@@ -1376,7 +1376,8 @@ import Testing
     /// `MealPlacesTests`, `MealPlacesBoundaryTests`, `PlaceMealBookTests`, `CarePinBoardTests`,
     /// `LogSheetSlotsTests`, `LogSheetFitHeightTests`, `LogPeriodTickBoxTests`, `WorkoutSheetChipsTests`.
     /// 623 → 624 on 2026-12-12 for `MessagesUsedRecipesTests` (on no line).
-    /// 624 → 626 on 2026-12-13 for `GuidedRunReopenTests` and `GuidedRunChangesTests` (on no line).
+    /// 624 → 625 on 2026-12-13 for `GuidedRunReopenTests` (on no line).
+    /// 625 → 626 on 2026-12-13 for `GuidedRunChangesTests` (on no line).
     static let measuredInventoryRows = 626
 
     /// Reads the inventory's text into its rows and its format problems by line (rule I1): `#` lines

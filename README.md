@@ -31,13 +31,13 @@ sealed peer-to-peer mesh. There is no friend server, no follow button and no dis
 **Status:** in active development, pre-App-Store.
 
 **Free and open source, permanently.** Fernlet has no purchase price, no subscription, no in-app
-purchases and no ads, and its full source — including every line of the cryptography — is published
-here under Apache-2.0. These are commitments rather than launch pricing: they are load-bearing for
-the app's US export-control position, where being a free, publicly available app is what keeps the
-shipped binary outside the EAR. See [Docs/Export-Compliance-Encryption.md](Docs/Export-Compliance-Encryption.md) §6A.
+purchases and no ads, and its full source code, including every line of the cryptography, is published
+here under the Mozilla Public License 2.0. The artwork has its own terms. These are commitments rather than launch
+pricing, and the app's US export-control assessment relies on them. See [Docs/Export-Compliance-Encryption.md](Docs/Export-Compliance-Encryption.md) §6A.
 
-**The code is open; the name is not.** Fernlet™ is a trademark of Michael Bowman Olay. Forks are
-welcome under Apache-2.0, but they ship under their own name and icon — see [TRADEMARKS.md](TRADEMARKS.md).
+**The code is open; the name and the artwork are not.** Fernlet™ is a trademark of Michael Bowman Olay.
+Forks are welcome under the Mozilla Public License 2.0, but they ship under their own name, icon and artwork. See
+[TRADEMARKS.md](TRADEMARKS.md) and the [artwork terms](ARTWORK-LICENSE.md).
 
 **Requires:** iOS 26 or later. iPhone 15 Pro or newer for the full on-device AI features; the 15 cm
 handshake needs a phone with precise ranging (U1/UWB), with an on-screen confirm as the fallback.
@@ -164,9 +164,19 @@ to use with VoiceOver, Voice Control, a larger text size or any other accessibil
 
 ## License
 
-[Apache License 2.0](LICENSE) — see [`NOTICE`](NOTICE). Fernlet is a wellness and self-care
-companion, not a medical device; it does not provide medical advice, diagnosis, or treatment.
+Everything here is licensed under the [Mozilla Public License 2.0](LICENSE), except:
 
-The fonts in [`App/Fernlet/Fonts/`](App/Fernlet/Fonts) are the exception. They are licensed under
-the SIL Open Font License 1.1, not Apache-2.0, and each family's copyright notice and license are in
-[`App/Fernlet/Fonts/LICENSES/`](App/Fernlet/Fonts/LICENSES).
+- **Fernlet's own artwork and sounds**, which have their own [artwork terms](ARTWORK-LICENSE.md).
+- **The bundled fonts** in [`App/Fernlet/Fonts/`](App/Fernlet/Fonts), which are under the SIL Open Font
+  License 1.1. Each family's copyright notice and license are in
+  [`App/Fernlet/Fonts/LICENSES/`](App/Fernlet/Fonts/LICENSES).
+- **The third-party material** listed in [`NOTICE`](NOTICE).
+
+If you ship an app with Fernlet files you changed, you publish those changed files under the same
+license. Files you write yourself can have any license you like.
+
+Fernlet was under the Apache License 2.0 until December 2026. Versions published under it stay under it,
+artwork included.
+
+Fernlet is a wellness and self-care companion, not a medical device; it does not provide medical
+advice, diagnosis, or treatment.

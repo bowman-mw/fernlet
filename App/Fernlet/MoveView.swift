@@ -6149,7 +6149,8 @@ struct PlannedWorkoutRow: View {
                 stepPreview
                 actionRow
             }
-            Spacer(minLength: 0)
+            // Not a trailing Spacer: it took half the row, and Remove wrapped with room to spare.
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
         .padding(.vertical, 4)
         .destructiveConfirmation($pendingDestructiveAction)
