@@ -40,12 +40,14 @@ struct HouseholdHouseRoomScene: View {
     let room: HouseholdHouseRoom
     /// Everyone drawn, in the order they joined; eight at most are drawn.
     var people: [HouseholdHousePerson] = []
-    /// Pets standing in it (step 4b; none in 4a).
-    var pets: [WorldSprite] = []
+    /// Pets standing in it (step 4b), in the order they were added; six at most are drawn.
+    var pets: [HouseholdPetLook] = []
     /// Whether it is evening: dim, stars in the windows, lamps glowing.
     let isEvening: Bool
     /// Decorate's taps; `nil` draws a picture.
     var editing: HouseholdHouseRoomEditing?
+    /// What VoiceOver hears for the picture: on Pets, "The house, with the pets".
+    var picture = HouseholdHouseCopy.picture
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.displayScale) private var displayScale
@@ -71,7 +73,7 @@ struct HouseholdHouseRoomScene: View {
             .clipShape(shape)
             .overlay(shape.strokeBorder(WorldPalette.ink, lineWidth: FernletFramedLook.frameWidth))
             .background { shape.fill(WorldPalette.ink.opacity(0.25)).offset(y: 3) }
-            .modifier(HouseholdHouseRoomAccessibility(isPicture: editing == nil))
+            .modifier(HouseholdHouseRoomAccessibility(isPicture: editing == nil, picture: picture))
             .frame(maxWidth: Self.widest)
             .frame(maxWidth: .infinity)
     }
@@ -80,7 +82,7 @@ struct HouseholdHouseRoomScene: View {
     private func drawn(_ layout: HouseholdHouseRoomLayout, cell: CGFloat) -> some View {
         ZStack(alignment: .topLeading) {
             HouseholdHouseRoomBackdrop(layout: layout, isEvening: isEvening, grid: editing?.freeSpots ?? [])
-            // R2: bounded by the room's 24 things, eight people and four pets.
+            // R2: bounded by the room's 24 things, eight people and six pets.
             ForEach(stand(layout)) { standing in
                 standing.view(cell: cell)
             }
@@ -101,9 +103,12 @@ struct HouseholdHouseRoomScene: View {
             for (index, person) in people.prefix(spots.count).enumerated() {
                 all.append(HouseholdHouseStanding(id: "p\(index)", kind: .person(person.look, spots[index])))
             }
-            for (index, pet) in pets.prefix(layout.pets.count).enumerated() {
-                let foot = layout.pets[index]
-                let frame = CGRect(x: foot.x - CGFloat(pet.width) / 2, y: foot.y - CGFloat(pet.height), width: CGFloat(pet.width), height: CGFloat(pet.height))
+            for (index, look) in pets.prefix(layout.pets.count).enumerated() {
+                let foot = layout.pets[index], pet = HouseholdPetSprites.sprite(look), size = HouseholdPetSprites.scale(look.size)
+                let width = CGFloat(pet.width) * size, height = CGFloat(pet.height) * size
+                // Kept inside the room: a large pet on the side spots would stick out.
+                let left = min(max(0, foot.x - width / 2), HouseholdHouseRoomLayout.width - width)
+                let frame = CGRect(x: left, y: foot.y - height, width: width, height: height)
                 all.append(HouseholdHouseStanding(id: "a\(index)", kind: .pet(pet, frame)))
             }
         }
@@ -165,7 +170,8 @@ private struct HouseholdHouseStanding: Identifiable {
             WorldSpriteView(sprite: sprite, scale: cell * HouseholdHouseRoomLayout.thingScale)
                 .position(x: frame.midX * cell, y: frame.midY * cell)
         case .pet(let sprite, let frame):
-            WorldSpriteView(sprite: sprite, scale: cell).position(x: frame.midX * cell, y: frame.midY * cell)
+            WorldSpriteView(sprite: sprite, scale: cell * frame.width / CGFloat(max(1, sprite.width)))
+                .position(x: frame.midX * cell, y: frame.midY * cell)
         case .person(let look, let feet):
             ZStack {
                 Ellipse().fill(Color(red: 40 / 255, green: 22 / 255, blue: 8 / 255).opacity(0.28)).frame(width: 10 * cell, height: cell)
@@ -184,12 +190,13 @@ private struct HouseholdHouseStanding: Identifiable {
 /// One VoiceOver stop as a picture; in Decorate a container of the things and spots.
 private struct HouseholdHouseRoomAccessibility: ViewModifier {
     let isPicture: Bool
+    let picture: LocalizedStringResource
 
     func body(content: Content) -> some View {
         if isPicture {
             content
                 .accessibilityElement(children: .ignore)
-                .accessibilityLabel(Text(HouseholdHouseCopy.picture))
+                .accessibilityLabel(Text(picture))
                 .accessibilityAddTraits(.isImage)
                 .accessibilityIdentifier("household.house.room")
         } else {
