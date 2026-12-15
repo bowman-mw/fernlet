@@ -204,12 +204,12 @@ extension FernletStore {
         let shelf = desk.shelf
         let reported = Set(householdPetsRecord?.reported ?? [])
         let shown = shelf.pets.map { (name: Self.shownName($0.look, isReported: reported.contains($0.id.hex)), walked: $0.walkedToday) }
-        let plants = String(localized: HouseholdPlantsCopy.count(shelf.plants.count))
+        let plants = AddressedCopy.plain(HouseholdPlantsCopy.count(shelf.plants.count))
         let pets: String
         if let walked = shown.first(where: \.walked) {
-            pets = String(localized: HouseholdPetsCopy.hadAWalkToday(walked.name))
+            pets = AddressedCopy.plain(HouseholdPetsCopy.hadAWalkToday(walked.name))
         } else if shown.isEmpty {
-            pets = String(localized: HouseholdPetsCopy.add)
+            pets = AddressedCopy.plain(HouseholdPetsCopy.add)
         } else {
             pets = shown.map(\.name).formatted(.list(type: .and))
         }
@@ -218,6 +218,6 @@ extension FernletStore {
 
     /// A pet's name as this device shows it: its kind word ("Dog") once its name was reported here.
     nonisolated static func shownName(_ look: HouseholdPetLook, isReported: Bool) -> String {
-        isReported ? String(localized: HouseholdPetsCopy.kind(look.kind)) : look.name
+        isReported ? AddressedCopy.plain(HouseholdPetsCopy.kind(look.kind)) : look.name
     }
 }

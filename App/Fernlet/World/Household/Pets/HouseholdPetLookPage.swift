@@ -172,7 +172,7 @@ struct HouseholdPetLookPage: View, Equatable {
     private func title(_ look: HouseholdPetLook) -> String {
         if let pet, pet.isReported { return HouseholdPetsCopy.shownName(pet) }
         let name = look.name.trimmingCharacters(in: .whitespacesAndNewlines)
-        return name.isEmpty ? String(localized: HouseholdPetsCopy.kind(look.kind)) : name
+        return name.isEmpty ? AddressedCopy.plain(HouseholdPetsCopy.kind(look.kind)) : name
     }
 
     private func update(_ body: (inout HouseholdPetLookEditing) -> Void) {
@@ -185,7 +185,7 @@ struct HouseholdPetLookPage: View, Equatable {
         VStack(alignment: .leading, spacing: 8) {
             HouseholdPetLookHeading(words: HouseholdPetLookCopy.name).accessibilityHidden(true)
             TextField(text: Binding(get: { visit.look.name }, set: { name in update { $0.change { $0.name = name } } }),
-                      prompt: .fieldPrompt(verbatim: String(localized: HouseholdPetsCopy.kind(visit.look.kind)))) {
+                      prompt: .fieldPrompt(verbatim: AddressedCopy.plain(HouseholdPetsCopy.kind(visit.look.kind)))) {
                 Text(HouseholdPetLookCopy.name)
             }
             .sheetTextInput()

@@ -6,6 +6,7 @@
 // words, full width, as the large-text drawings have it. Each row is one VoiceOver stop: its name and line, with Water or Edit look
 // as its action.
 
+import FernletDomainModel
 import FernletHousehold
 import FernletUI
 import SwiftUI
@@ -139,7 +140,7 @@ struct HouseholdPetRow: View {
             }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text(verbatim: "\(name), \(String(localized: HouseholdPetsCopy.line(pet)))"))
+        .accessibilityLabel(Text(verbatim: "\(name), \(AddressedCopy.plain(HouseholdPetsCopy.line(pet)))"))
         .modifier(HouseholdPetEditAction(editLook: editLook))
         .accessibilityIdentifier("household.pets.row")
     }
