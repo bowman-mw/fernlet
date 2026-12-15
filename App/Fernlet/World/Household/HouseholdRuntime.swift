@@ -141,6 +141,8 @@ final class HouseholdRuntime {
     let seat: HouseholdSeat
     /// The carrier's health, wipe and joining doors.
     let carrier: HouseholdCarrierHandle
+    /// What this device is.
+    let deviceKind: HouseholdDeviceKind
     /// Sends what may still go when Fernlet leaves the front (a refresher wait: its handle is kept).
     private var leaveTask: Task<Void, Never>?
     /// Who this person blocked, kept by person in their own `hb-` zone (`HouseholdBlocks`); `nil` without a
@@ -155,6 +157,8 @@ final class HouseholdRuntime {
     private(set) var groceries: HouseholdGroceryDesk?
     /// The household's home gym (step 3d), made beside the others.
     private(set) var gym: HouseholdGymDesk?
+    /// The household's shared table (step 3b), over the same drawer and over what passes only in person; `nil` without that.
+    private(set) var table: HouseholdTableDesk?
     /// Which household this is.
     let household: HouseholdID
     /// The food desk's turn after a refresh, once the recipe desk has settled (its handle is kept: the end cancels it).
@@ -195,6 +199,7 @@ final class HouseholdRuntime {
         seat = HouseholdSeat(replica)
         self.place = place
         self.carrier = carrier
+        self.deviceKind = deviceKind
         // Readers wait for the blocks zone (`HouseholdReadersHold`), and a later way in is never announced on the
         // account of someone else who is in (review fix 7: every session the app makes compares accounts).
         let held = HouseholdReadersHold(transport)
@@ -222,6 +227,7 @@ final class HouseholdRuntime {
         foods?.stop()
         groceries?.stop()
         gym?.stop()
+        table?.stop()
     }
 
     /// Puts this person's recipes (step 2d) and their products and foods (step 2e) to work with the household. `syncIsOn` is
@@ -272,6 +278,22 @@ final class HouseholdRuntime {
         groceries = desk
     }
 
+    /// The table's desk, which `make` puts over what passes only in person: this file knows nothing of that. Made once, for as
+    /// long as that is open; `nil` where there is one already, or the person's drawer isn't open yet.
+    func openTable(_ make: (HouseholdSession, HouseholdDrawerSession?) -> HouseholdTableDesk) -> HouseholdTableDesk? {
+        guard table == nil, recipes != nil else { return nil }
+        let desk = make(session, drawer)
+        desk.hiddenName = AddressedCopy.plain(HouseholdRecipeCopy.hiddenName)
+        table = desk
+        return desk
+    }
+
+    /// What passes in person closes: the table with it, and first.
+    func closeTable() {
+        table?.stop()
+        table = nil
+    }
+
     /// Fernlet came to the front: neither desk puts anything up before a refresh of this opening.
     func desksCameToFront() {
         recipes?.cameToFront()
@@ -284,6 +306,7 @@ final class HouseholdRuntime {
         foods?.householdChanged()
         groceries?.householdChanged()
         gym?.householdChanged()
+        table?.householdChanged()
     }
 
     /// After a refresh: the recipe desk works first, and the food desk once it has settled, since the answers of both lie in
@@ -304,6 +327,7 @@ final class HouseholdRuntime {
             self.foodsOweAnOwnReading = false
             // The recipe desk has read the drawer by now, Just you with it.
             self.groceries?.refreshFinished()
+            self.table?.refreshFinished()
         }
     }
 
@@ -314,6 +338,7 @@ final class HouseholdRuntime {
         await foods?.settled()
         await groceries?.settled()
         await gym?.settled()
+        await table?.settled()
     }
 
     /// Stops the desks for good.
@@ -323,6 +348,7 @@ final class HouseholdRuntime {
         foods?.stop()
         groceries?.stop()
         gym?.stop()
+        closeTable()
         recipes = nil
         foods = nil
         groceries = nil

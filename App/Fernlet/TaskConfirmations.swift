@@ -115,11 +115,17 @@ enum TaskConfirmation: Equatable {
     /// still honoured — it means the app is going away, and nothing should be said into that.
     ///
     /// - Parameter announcer: Test seam, resolved as in ``announce(using:)``.
+    /// - Parameter line: What stands under the strip by then, said in the same breath (a household's "On the table for Maple
+    ///   Street", step 3b), since a second announcement would cut off the first; nil says nothing more.
     @MainActor
-    func announceAfterSheetCloses(using announcer: FernletAnnouncer? = nil) async {
+    func announceAfterSheetCloses(using announcer: FernletAnnouncer? = nil, line: (@MainActor () -> String?)? = nil) async {
         do {
             try await Task.sleep(for: Self.sheetSettle)
         } catch {
+            return
+        }
+        if let line = line?() {
+            (announcer ?? .system).announce(.success, resolved: [AddressedCopy.plain(sentence), line].joined(separator: " "))
             return
         }
         (announcer ?? .system).announce(.success, sentence)

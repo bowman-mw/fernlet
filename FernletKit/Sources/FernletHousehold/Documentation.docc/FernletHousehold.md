@@ -192,9 +192,32 @@ newest word of anybody's. The list a phone sends of what it holds names to each 
 from here, wrote itself or has offered. ``HouseholdTodayDesk`` is the board at work: it writes it down in the
 household's store as one block (``HouseholdTodayStoring``), keeps this device's switch for catching up, and runs
 each catch-up's talk with another device (``HouseholdTodayTalk``) against the session and the board: who is in
-first, then keys, then rows. Somebody who is out is told that they are, and nothing else. ``HouseholdTodaySchedule`` says when to dial. The session has one door for it,
+first, then keys, then rows. Somebody who is out is told that they are, and nothing else. With its last word a device tells
+one of somebody who is in whether it is an iPhone, since a housemate's `device` row is refused: ``HouseholdTodayReply/partnerIsPhone``
+hands it to whoever drives the talk, and nothing here keeps it or passes it on. ``HouseholdTodaySchedule`` says when to dial. The session has one door for it,
 `HouseholdSession.takeInPerson(_:only:now:)`, which takes statements and keys and no row of a shelf. The radio is
 `FernletSocial`'s, and the app makes none of it while `HouseholdBuild.catchesUpInPerson` is off.
+
+### What step 3b adds here: the shared table
+
+What somebody cooked is a `dish` row, and what became of it is everybody's `dish-state` rows, both of step 3a. What a person said
+about a dish is a `dish-answer` row in their own drawer. Neither goes the other's way: ``HouseholdTableDesk`` is the one place that
+has both at hand, and `HouseholdTableWallTests` keeps it at that.
+
+- A dish's item is a digest of the cook and the cook's meal (``HouseholdItemID/init(dishOf:meal:)``, frozen), so putting one meal on
+  twice is one dish, the cook's devices can find it again, and nobody else learns which meal it was.
+- ``HouseholdDishBody`` is the recipe as it was cooked, in a shared recipe's own keys and cleaned as one is, with when it was cooked
+  and how many servings. The private notes never go along, nor the recipe's own id and dates. A key this build doesn't know stays.
+- A dish is on the table for 2 days after it was cooked, to the second by what the body says, while the newest word that counts is
+  "table" or there is none. Which words count is decided where rows are read (`HouseholdTodayBoard.wordsThatCount(blocked:now:)`):
+  "off" is the cook's alone, and so is taking it back; "all eaten" is anybody's, and the last word of anybody's counts.
+- A person is asked about a dish of somebody else's once, on whichever device first has the chance, also where it was all eaten
+  before they said anything. One row for each dish and device keeps two devices' answers apart (`HouseholdDishAnswers`); where both
+  were told "had" before either knew of the other, ``HouseholdTableTwice`` is asked, and nothing is removed by itself. Just before
+  asking, ``HouseholdTableDesk/readAnswersAgain(upTo:)`` reads the drawer once more, for 3 seconds at most.
+- Alone in a household nothing goes on. What is too large, or too old, is refused; what can't be written down isn't said to be on.
+
+Nothing here makes a table in the app while `HouseholdBuild.catchesUpInPerson` is off.
 
 ### What step 3d adds here: the home gym
 
@@ -484,6 +507,20 @@ Every cap is a named constant of ``HouseholdBounds``: 8 members, 3 phones a pers
 - ``HouseholdInPersonReport``
 - ``HouseholdTodayBounds``
 - ``HouseholdTodayError``
+
+### The shared table
+
+- ``HouseholdTableDesk``
+- ``HouseholdTable``
+- ``HouseholdTableDish``
+- ``HouseholdDishKey``
+- ``HouseholdDishBody``
+- ``HouseholdTableSaid``
+- ``HouseholdTableAnswer``
+- ``HouseholdTableMeal``
+- ``HouseholdTableTwice``
+- ``HouseholdTablePut``
+- ``HouseholdTableStanding``
 
 ### The home gym
 

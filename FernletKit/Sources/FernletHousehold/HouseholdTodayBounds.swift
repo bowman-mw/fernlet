@@ -72,6 +72,8 @@ public nonisolated enum HouseholdTodayBounds {
     static let maxStatementBytes = 1024 * 1024
     /// The largest `who`: the fields, 512 ids, and a kilobyte less those fields for what a later build adds.
     static let maxWhoBytes = 1024 + HouseholdBounds.maxRosterStatements * 16
+    /// The largest `done`: its two bytes, and room for what a later build adds.
+    static let maxDoneBytes = 64
     /// The largest `statements`: the rows, and a length for each.
     static let maxStatementsMessageBytes = 16 + maxStatementBytes + HouseholdBounds.maxRosterStatements * 4
     /// The largest `have`: under 56 KB.

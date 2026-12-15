@@ -447,6 +447,7 @@ struct MoveView: View {
     private var scrollContent: some View {
         DuoColumns(alignment: .leading, spacing: look == nil ? 16 : 18, margin: 20) {
             headerRow
+            HouseholdTableAskSlot(household: store.household) { activeSheet = .householdTable(store.household.table.table.toAsk) }
 
             MoveContextStrip(
                 store: store,

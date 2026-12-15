@@ -500,6 +500,9 @@ final class FernletStore {
     }
     /// The cooking screens that are open, by their claims (``CookingScreenClaim``). Memory only.
     @ObservationIgnored var cookingScreens: Set<UUID> = []
+    /// What this device keeps in memory for the household's shared table (step 3b): the cooks whose dishes may go on it, and
+    /// the question whether the person had some. Only `FernletStore+HouseholdTable….swift` writes it.
+    @ObservationIgnored let householdTableKeeping = HouseholdTableKeeping()
     #if DEBUG
     /// Test hook: turns catching up in person on for a unit test. Read only inside `#if DEBUG`
     /// (`householdCatchesUpInPerson`).
@@ -3254,6 +3257,7 @@ final class FernletStore {
         aiRetryQueueService.clearForSourceID(meal.id)
         // A deleted meal (the toast's Undo above all) leaves no name with the place it was logged at.
         forgetMealLoggedHere(meal.id)
+        householdMealGone(meal.id)
         batchSnapshotPersistence {
             if let photoID = meal.photoID {
                 let stillReferenced = day.meals.contains { $0.id != meal.id && $0.photoID == photoID }
@@ -3298,6 +3302,7 @@ final class FernletStore {
         diary.forgetRecentMeal(id: meal.id)
         aiRetryQueueService.clearForSourceID(meal.id)
         forgetMealLoggedHere(meal.id)
+        householdMealGone(meal.id)
         if let photoID = meal.photoID, !photoStillReferenced {
             mealPhotoStore.delete(id: photoID)
         }
@@ -3352,6 +3357,7 @@ final class FernletStore {
             }
             diary.rescoreSavedDay(for: targetDate)
         }
+        if amount != nil { householdMealAdjusted(mealID, on: targetDate) }
     }
 
     /// A correction's new totals. `micronutrients` is nil when the meal has no components to add up.
@@ -3570,6 +3576,7 @@ final class FernletStore {
             servings: amount?.servings ?? 1
         ) else { return nil }
         if let amount { meal.loggedAmount = amount }
+        if let id = householdTableKeeping.takeMealID() { meal.id = id }
         batchSnapshotPersistence {
             // R7: today's branch always succeeds; a PAST-day repository write can fail, and a
             // dropped meal must not be invisible.
@@ -3588,7 +3595,7 @@ final class FernletStore {
     @discardableResult func logSavedRecipe(
         _ recipe: RecipeDefinition, mealType: MealType? = nil, date: String? = nil, amount: LoggedAmount? = nil
     ) -> Meal {
-        diary.logSavedRecipe(recipe, mealType: mealType, date: date, amount: amount)
+        diary.logSavedRecipe(recipe, mealType: mealType, date: date, amount: amount, id: householdTableKeeping.takeMealID() ?? UUID())
     }
 
     /// Logs `amount` of a saved web product, one serving when nil.
@@ -6281,7 +6288,7 @@ final class FernletStore {
     /// Discardable by design (R7): `nil` means the recipe has no steps — a property of the recipe the
     /// caller already knows (the walker entry point is gated on it), not a failure to report.
     @discardableResult
-    func startCookingRun(_ recipe: RecipeDefinition, startDayKey: String? = nil) -> CookingRunState? {
+    func startCookingRun(_ recipe: RecipeDefinition, startDayKey: String? = nil, cookedServings: Int? = nil) -> CookingRunState? {
         // Making order, part by part (the dressing's steps, then the salad's), each step carrying its
         // part's name for the walker and the Live Activity. A one-part recipe walks exactly as before.
         let domainSteps = cookingSteps(for: recipe)
@@ -6289,12 +6296,17 @@ final class FernletStore {
         let steps = domainSteps.map {
             CookingRunState.Step(text: $0.step.text, durationSeconds: $0.step.durationSeconds, partName: $0.partName)
         }
-        let state = CookingRunState(
+        var state = CookingRunState(
             recipeID: recipe.id,
             recipeName: recipe.name,
             startedDayKey: startDayKey ?? todayKey,
             steps: steps
         )
+        // Where the household has a shared table, this cook's dish may go on it (step 3b); nothing is noted anywhere else.
+        if let dish = beginHouseholdDish(recipe, cookedServings: cookedServings) {
+            state.dishMealID = dish
+            state.cookedServings = cookedServings
+        }
         cookingRunState = state
         mirrorCookingRunState(state)
         CookingLiveActivityController.start(state)
@@ -6367,7 +6379,7 @@ final class FernletStore {
 
     /// Mirrors a cooking-run transition to the app-group file, naming a failed write (R7) — the
     /// cooking twin of ``mirrorGuidedRunState(_:)``, with the same next-event recovery.
-    private func mirrorCookingRunState(_ state: CookingRunState) {
+    func mirrorCookingRunState(_ state: CookingRunState) {
         if !cookingRunStateStore.write(state) {
             FernletAuditLog.log("widget.runstate.write.failed", context: ["file": "cooking"])
         }
@@ -6375,7 +6387,7 @@ final class FernletStore {
 
     /// Clears the cooking run's app-group file, naming a failure (R7): a surviving file is re-adopted
     /// by the next `reconcileCookingRunFromAppGroup`.
-    private func clearCookingRunStateFile() {
+    func clearCookingRunStateFile() {
         if !cookingRunStateStore.clear() {
             FernletAuditLog.log("widget.runstate.clear.failed", context: ["file": "cooking"])
         }
@@ -6388,6 +6400,7 @@ final class FernletStore {
     /// automatic meal log — logging is the cook's explicit choice.
     private func applyCookingTransition(_ state: CookingRunState) {
         cookingRunState = state
+        householdTableKeeping.runWasSeen(state)
         if state.isFinished {
             mirrorCookingRunState(state)
             syncActivity { await CookingActivityBridge.end() }
@@ -6432,6 +6445,7 @@ final class FernletStore {
             return
         }
         cookingRunState = nil
+        householdTableKeeping.runEnded()
         clearCookingRunStateFile()
         syncActivity { await CookingActivityBridge.end() }
     }
@@ -6444,16 +6458,20 @@ final class FernletStore {
     /// recently-touched active run is adopted so the walker/card resume it. No file at all → retire any
     /// orphan activity. Mirrors `reconcileGuidedRunFromAppGroup`.
     func reconcileCookingRunFromAppGroup() {
-        guard let fileState = cookingRunStateStore.read() else {
+        guard let written = cookingRunStateStore.read() else {
             syncActivity { await CookingActivityBridge.end() }
             return
         }
+        // What a decoy finds under way goes on no household's table later (step 3b).
+        let fileState = withoutADishInADecoy(written)
+        householdTableKeeping.runWasSeen(fileState)
         // Abandonment first, for finished runs too: `isAbandoned` counts from the last write or, when
         // later, a step timer's end (a run waiting on an overnight chill is not abandoned, bcde2506); a
         // finished run has no timer, so its "Log this meal" offer lasts `abandonedAfter` from the finish.
         if fileState.isAbandoned(at: Date()) {
             cookingRunState = nil
-            clearCookingRunStateFile()
+            // A dish that still has to go on the household's table is all the file is kept for now.
+            if !householdTableKeeping.isOwedADish(of: fileState, now: Date()) { clearCookingRunStateFile() }
             syncActivity { await CookingActivityBridge.end() }
             return
         }
@@ -8919,6 +8937,8 @@ final class FernletStore {
         if !diary.advanceCurrentDay(to: currentDayKey) {
             FernletAuditLog.log("day.rollover.diaryDeclined", context: ["day": currentDayKey])
         }
+        // Yesterday's dishes are yesterday's on the household's table too.
+        householdTable?.householdChanged()
         // Re-derive the new day's signals/score and refresh the coin ledger + widget mirror for it.
         rebuildDerivedSignals()
         reconcileCoinLedger()

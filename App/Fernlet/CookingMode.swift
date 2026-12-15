@@ -499,6 +499,11 @@ struct CookingModeView: View {
             syncStageWithRun()
             armHaptic(for: run)
         }
+        // A minute on All done puts the dish on the household's shared table, sharing most meals (step 3b); gone before, the
+        // answer did. Nothing without a table.
+        .task(id: stage == .finished) {
+            if stage == .finished { await store.householdAllDoneIsUp(recipe: recipe.id) }
+        }
         // Discrete run transitions (in-app OR Live Activity, while foregrounded): keep stage + haptic
         // in step. The run changes only on step/timer transitions — never per second — so this is cheap.
         .onChange(of: run) { _, newRun in
@@ -887,6 +892,9 @@ struct CookingModeView: View {
 
     // MARK: Finish
 
+    /// Where this cook's dish stands on the household's shared table; nil with no table, and until it is put on.
+    private var tableLine: FernletToastLine? { store.household.tableCookLine(recipe: recipe.id) }
+
     /// "All done." under a gold medal (`b3-cook-finish`), centred in the flow, and when the cooked dish is
     /// already in the day's food, when it was logged (``CookLoggedLine``).
     private var finishScreen: some View {
@@ -918,7 +926,9 @@ struct CookingModeView: View {
                 }
             }
             .frame(maxWidth: .infinity)
-            .padding(.top, dynamicTypeSize.isAccessibilitySize ? 12 : 96)
+            .padding(.top, dynamicTypeSize.isAccessibilitySize ? 12 : tableLine == nil ? 96 : 50)
+            // The household's shared table (step 3b), once this page has been up for a minute.
+            if let tableLine { HouseholdTableLineCard(line: tableLine).padding(.top, 14) }
             if dynamicTypeSize.isAccessibilitySize {
                 amountCard
                     .padding(.top, 12)
@@ -1019,13 +1029,14 @@ struct CookingModeView: View {
         // Start the shared run FIRST (mirrors to the app group + requests the Live Activity), then
         // flip the walker in, but only when a run really started: entering the walker without one
         // showed whatever run the store held, another recipe's included (state-map `cooking-run#1`).
-        if hasSteps, store.startCookingRun(recipe, startDayKey: startDayKey ?? store.todayKey) != nil {
+        if hasSteps, store.startCookingRun(recipe, startDayKey: startDayKey ?? store.todayKey, cookedServings: cookedServings) != nil {
             withAnimation(.easeInOut(duration: 0.3)) { stage = .cooking }
         } else {
             // Mise-only recipe (ingredients but no steps): a single done screen, per §6.4. No run, no
             // Live Activity — there is nothing to walk — and another recipe's live cook is left as it
             // is. "I'm ready" is this cook's whole walk, so the "All done." screen gets the same one
             // `done` as a walked cook's Finish.
+            store.householdCookedWithoutSteps(recipe, cookedServings: cookedServings)
             withAnimation(.easeInOut(duration: 0.3)) { stage = .finished }
             FernletFeedback.system.play(.done)
         }
@@ -1079,7 +1090,8 @@ struct CookingModeView: View {
         // A run's own `startedDayKey` is authoritative (survives a midnight rollover); the local
         // `startDayKey` is the fallback for the mise-only path that never started a run.
         let day = run?.startedDayKey ?? startDayKey ?? store.todayKey
-        onLogToDay(mealType, day, amount)
+        // The meal gets the id its dish goes by on the household's table; with none it is logged as ever (step 3b).
+        store.loggingHouseholdCook(of: recipe.id, on: day) { onLogToDay(mealType, day, amount) }
         store.endCookingRun(ifFor: recipe.id)
         dismiss()
     }
@@ -1093,6 +1105,7 @@ struct CookingModeView: View {
     /// screen have nothing to lose, so they close straight away.
     private func closeCooking() {
         guard stage == .cooking else {
+            if stage == .finished { store.householdCookNotLogged(of: recipe.id, showsStrip: true) }
             endRunAndDismiss()
             return
         }

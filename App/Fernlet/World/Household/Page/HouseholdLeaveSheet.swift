@@ -19,6 +19,8 @@ struct HouseholdLeaveSheet: View {
     let leave: () -> Void
     /// The person's Just you list as text; `nil` while there is nothing on it, or groceries are off here.
     var justYouList: String?
+    /// Whether a dish of the person's own is on the table (step 3b).
+    var hasOwnDish = false
     @State private var hasCopied = false
     @Environment(\.dismiss) private var dismiss
 
@@ -37,6 +39,7 @@ struct HouseholdLeaveSheet: View {
                         thing(WorldSprites.doc, HouseholdPageCopy.productsPutIn(model.counts.productsPutIn), detail: nil)
                         thing(WorldSprites.basket, HouseholdGroceryCopy.listAndGym, detail: nil)
                         thing(YourSpacesSprites.house, HouseholdPageCopy.housePlantsPets, detail: nil)
+                        if hasOwnDish { thing(HouseholdJoinSprites.pot, HouseholdTableCopy.yourDishes, detail: HouseholdTableCopy.yourDishesLine) }
                     }
                     if !model.othersRecipesAreNotHere || justYouList != nil {
                         FernletFramedSection(header: Text(HouseholdPageCopy.goesWithYou)) {

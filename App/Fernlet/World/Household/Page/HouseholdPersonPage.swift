@@ -31,6 +31,8 @@ struct HouseholdPersonPage: View, Equatable {
     let handlers: HouseholdPageHandlers
     /// The person's Just you list as text, for the Leave sheet.
     var justYouList: String?
+    /// Whether a dish of the person's own is on the table (step 3b), for the Leave sheet.
+    var hasOwnDish = false
     /// The prompt a test scene opens with the page.
     var prompt: HouseholdPersonPrompt?
     /// The page came on screen, and went.
@@ -46,7 +48,7 @@ struct HouseholdPersonPage: View, Equatable {
 
     /// Equal on what it draws.
     static func == (lhs: HouseholdPersonPage, rhs: HouseholdPersonPage) -> Bool {
-        lhs.model == rhs.model && lhs.member == rhs.member && lhs.justYouList == rhs.justYouList && lhs.prompt == rhs.prompt
+        lhs.model == rhs.model && lhs.member == rhs.member && lhs.justYouList == rhs.justYouList && lhs.hasOwnDish == rhs.hasOwnDish && lhs.prompt == rhs.prompt
     }
 
     var body: some View {
@@ -88,7 +90,7 @@ struct HouseholdPersonPage: View, Equatable {
         .householdBlockPrompt($blocking, block: handlers.block, blockAndLeave: handlers.blockAndLeave)
         .peerReportFlow($reporting, onReport: { _, reason in handlers.report(member, reason) },
                         onLeaveHousehold: { leaving = true })
-        .sheet(isPresented: $leaving) { HouseholdLeaveSheet(model: model, leave: handlers.leave, justYouList: justYouList) }
+        .sheet(isPresented: $leaving) { HouseholdLeaveSheet(model: model, leave: handlers.leave, justYouList: justYouList, hasOwnDish: hasOwnDish) }
     }
 
     /// The face, the name and when your device last met one of theirs.

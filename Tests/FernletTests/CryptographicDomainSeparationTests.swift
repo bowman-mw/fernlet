@@ -190,6 +190,7 @@ struct CryptographicDomainSeparationTests {
         Domain("Hash.householdDeviceCodeV1", FernletCryptoPurpose.Hash.householdDeviceCodeV1),
         Domain("Hash.householdRecipeV1", FernletCryptoPurpose.Hash.householdRecipeV1),
         Domain("Hash.householdTodayKeyV1", FernletCryptoPurpose.Hash.householdTodayKeyV1),
+        Domain("Hash.householdDishIDV1", FernletCryptoPurpose.Hash.householdDishIDV1),
     ]
 
     /// Fixed, non-secret material. Deterministic on purpose: a failure here must reproduce.

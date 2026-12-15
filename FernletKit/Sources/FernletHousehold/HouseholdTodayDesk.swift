@@ -19,6 +19,9 @@ public nonisolated struct HouseholdTodayReply: Equatable, Sendable {
     /// Whether this device now holds something it did not before, a row, a roster statement or a key's wrap: a reason to
     /// tell the other devices nearby.
     public var learnedSomething = false
+    /// Whether the partner said that it is an iPhone: only with ``ending`` finished, and `false` where it didn't say. For whom a
+    /// screen names as here. In memory only: the desk keeps it nowhere.
+    public var partnerIsPhone = false
 }
 
 /// One device's board at work.
@@ -42,11 +45,15 @@ public actor HouseholdTodayDesk {
     /// How often a row is drafted again because more people may not have it than when it was drafted.
     private static let maxDrafts = 3
 
+    /// This person, and this device's signing key.
+    public nonisolated let me: HouseholdMemberID, device: Data
     /// The board.
     public internal(set) var board: HouseholdTodayBoard
     private let session: HouseholdSession
     private let store: (any HouseholdTodayStoring)?
     private let mayRun: @Sendable () -> Bool
+    /// Whether this device says that it is an iPhone, to a partner that is in.
+    private let isPhone: Bool
     private var running: [Data: Running] = [:]
     private var lastNumber = 0
     /// Whether the board has changed since it was last written down.
@@ -54,12 +61,16 @@ public actor HouseholdTodayDesk {
 
     /// A desk over a board read from `store` (``HouseholdTodayBoard/stored(in:household:me:device:)``).
     /// `mayRun` is asked before every step and every write, as the session's is: after a wipe or in a decoy
-    /// nothing may be written down.
-    public init(board: HouseholdTodayBoard, session: HouseholdSession, store: (any HouseholdTodayStoring)?,
+    /// nothing may be written down. `isPhone` is whether this device is an iPhone, which it tells each member's device it
+    /// finishes a catch-up with, and nobody else; without it nothing is said.
+    public init(board: HouseholdTodayBoard, session: HouseholdSession, store: (any HouseholdTodayStoring)?, isPhone: Bool = false,
                 mayRun: @escaping @Sendable () -> Bool) {
         self.board = board
+        me = board.me
+        device = board.device
         self.session = session
         self.store = store
+        self.isPhone = isPhone
         self.mayRun = mayRun
     }
 
@@ -83,7 +94,7 @@ public actor HouseholdTodayDesk {
         guard running[partner] != nil || running.count < Self.maxTalks else { return HouseholdTodayReply(ending: .notAllowed) }
         lastNumber += 1
         let number = lastNumber
-        running[partner] = Running(number: number, line: line, talk: HouseholdTodayTalk(partner: partner))
+        running[partner] = Running(number: number, line: line, talk: HouseholdTodayTalk(partner: partner, isPhone: isPhone))
         let side = await side(now: now)
         guard mayRun(), running[partner]?.number == number, let steps = running[partner]?.talk.begin(side) else {
             return stop(partner, number: number)
@@ -183,7 +194,11 @@ public actor HouseholdTodayDesk {
                     let isTaken = await keepRows(wraps: wraps, rows: rows, partner, number: number, now: now, reply: &reply)
                     // The whole board is one block: it is written once for all the parts of a swap.
                     isWritten = isTaken && (!isLast || save())
-                case .end(let ending): reply.ending = ending
+                case .end(let ending):
+                    reply.ending = ending
+                    if case .finished = ending, let running = running[partner], running.number == number {
+                        reply.partnerIsPhone = running.talk.partnerIsPhone
+                    }
                 }
             }
             if reply.ending != nil {
@@ -247,6 +262,9 @@ public actor HouseholdTodayDesk {
             return false
         }
     }
+
+    /// Writes down what an earlier call could not, if there is any. Returns whether nothing is left unwritten.
+    public func writeDown() -> Bool { mayRun() && save() }
 
     /// Drops what is over and holds the board to the roster as it is now: after a refresh that changed the
     /// roster, and when Fernlet comes to the front. Returns whether anything changed.

@@ -575,7 +575,8 @@ struct HouseholdCatchUpTrustTests {
     @Test func nothingLoggedNamesAnybody() throws {
         let files = HouseholdUnitRepoRoot.swiftSources(under: "FernletKit/Sources/FernletSocial/Household")
             .filter { URL(fileURLWithPath: $0.key).lastPathComponent.hasPrefix("HouseholdCatchUp") }
-        #expect(files.count == 8, "\(files.keys.sorted())")
+        // The ninth is the table's door (step 3b), which logs nothing.
+        #expect(files.count == 9, "\(files.keys.sorted())")
         var lines: [String] = []
         for (path, text) in files {
             for word in ["print(", "Logger(", "os_log", "NSLog(", "debugPrint(", "recordDiagnostic"] {

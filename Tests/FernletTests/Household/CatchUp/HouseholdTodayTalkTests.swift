@@ -285,7 +285,7 @@ import Testing
         let steps = talk.kept(written: true, side: side)
         #expect(sent(steps).compactMap(decoded).map(\.encoded.first) == [3, 4] && steps.last == .keepRows(wraps: [], rows: [], isLast: false))
         #expect(talk.kept(written: true, side: side) == [.keepRows(wraps: [], rows: [], isLast: true)])
-        #expect(talk.kept(written: true, side: side) == [.send(HouseholdTodayMessage.done.encoded)])
+        #expect(talk.kept(written: true, side: side) == [.send(HouseholdTodayMessage.doneBetweenMembers(isPhone: false).encoded)])
         #expect(talk.receive(HouseholdTodayMessage.done.encoded, side) == [.end(.finished(again: false))])
     }
 

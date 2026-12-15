@@ -50,11 +50,13 @@ extension FernletStore {
               householdGateInputs.mayRun else { return }
         do {
             let catchUp = try HouseholdCatchUp(session: runtime.session, store: store, seat: runtime.seat, gate: runtime.gate,
+                                               isPhone: runtime.deviceKind == .iPhone,
                                                radio: householdCatchUpRadioMaker)
             catchUp.onChanged = { [weak self] in self?.householdCatchUpChanged() }
             catchUp.onRosterLearned = { [weak self] in self?.householdRuntime?.refresher.screenOpened() }
             catchUp.radio.onCaughtUp = { [weak self] person, device in self?.householdCaughtUp(with: person, device: device) }
             householdCatchUp = catchUp
+            openHouseholdTable(for: runtime, over: catchUp)
         } catch {
             FernletAuditLog.log("household.catchUp.notOpened", context: ["errorType": "\(type(of: error))"])
         }
@@ -65,6 +67,8 @@ extension FernletStore {
     /// its last step, the keys. Nothing when there is none.
     func closeHouseholdCatchUp(of runtime: HouseholdRuntime) async {
         guard let catchUp = householdCatchUp else { return }
+        runtime.closeTable()
+        householdTableKeeping.forget()
         runtime.gate.close(because: .wipe)
         executeProximityRunActions([.householdCatchUp(.stop)])
         householdCatchUp = nil
@@ -104,6 +108,8 @@ extension FernletStore {
     private func householdCaughtUp(with person: HouseholdMemberID, device: Data) {
         guard let catchUp = householdCatchUp, !catchUp.isStopped, person != catchUp.seat.person else { return }
         noteHouseholdMeeting(fingerprint: IdentityService.fingerprint(of: device))
+        householdTableKeeping.hasMet(person, device: device)
+        refreshHouseholdTableBoard()
     }
 
     /// "Catch up in person" on the household page, for this device only. Whether it is written down.
@@ -122,13 +128,17 @@ extension FernletStore {
     func cookingScreenAppeared(_ claim: UUID) {
         let wasUp = !cookingScreens.isEmpty
         cookingScreens.insert(claim)
-        if !wasUp, householdCatchUp != nil { reapplyProximityRunPolicy() }
+        guard !wasUp, householdCatchUp != nil else { return }
+        reapplyProximityRunPolicy()
+        refreshHouseholdTableBoard()
     }
 
     /// The cooking screen with `claim` is gone. With another still open nothing changes.
     func cookingScreenDisappeared(_ claim: UUID) {
         guard cookingScreens.remove(claim) != nil, cookingScreens.isEmpty, householdCatchUp != nil else { return }
         reapplyProximityRunPolicy()
+        refreshHouseholdTableBoard()
+        raiseHouseholdNotNowStrip()
     }
 }
 

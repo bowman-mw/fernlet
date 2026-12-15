@@ -11,7 +11,7 @@
 //      talk is over once both have: neither hangs up before its last word has arrived. Nothing else is sent.
 //   3. have        each says which key wraps and which rows it holds
 //   4. rows        each hands over what the other lacks, the newest first, in parts
-//   5. done        each says that what came is written down
+//   5. done        each says that what came is written down, and whether it is an iPhone: only here, where both are in
 //
 // Both send each step and wait for the other's. One may be a step ahead while the other still writes down
 // what came, so what arrives meanwhile waits in a short queue. Anything out of turn, too large or malformed
@@ -213,11 +213,16 @@ public nonisolated struct HouseholdTodayTalk: Sendable {
     private var partsTaken = 0
     private var rowsTaken = 0
     private var wrapsTaken = 0
+    /// Whether this device tells a partner that is in that it is an iPhone.
+    private let isPhone: Bool
+    /// Whether the partner said so, at the end of a whole talk. Its word and no more: for who a screen says is here. Kept here only.
+    public private(set) var partnerIsPhone = false
 
     /// A talk with the device that signs with `partner`. Whoever drives it has made sure that every message
-    /// it hands over came from that device.
-    public init(partner: Data) {
+    /// it hands over came from that device. `isPhone` is whether this device is an iPhone; without it none is said.
+    public init(partner: Data, isPhone: Bool = false) {
         self.partner = Data(partner)
+        self.isPhone = isPhone
     }
 
     /// Whether the talk is over.
@@ -266,7 +271,7 @@ public nonisolated struct HouseholdTodayTalk: Sendable {
             steps = afterTheRoster(side)
         case .keepingRows(let isLast):
             phase = isLast ? .done : .rows
-            steps = isLast ? [.send(HouseholdTodayMessage.done.encoded)] : []
+            steps = isLast ? [.send(lastWord(side).encoded)] : []
         case .notBegun, .who, .statements, .have, .rows, .done, .lastWord, .over:
             return isOver ? [] : end(.outOfTurn)
         }
@@ -275,6 +280,12 @@ public nonisolated struct HouseholdTodayTalk: Sendable {
             steps += answer(queue.removeFirst(), side)
         }
         return steps
+    }
+
+    /// `done` after the rows. Somebody may have gone or been blocked while they were written down: nothing is then said of this
+    /// device.
+    private func lastWord(_ side: HouseholdTodaySide) -> HouseholdTodayMessage {
+        side.reach(with: partner) == .everything ? .doneBetweenMembers(isPhone: isPhone) : .done
     }
 
     /// Whether the next message can be looked at now.
@@ -311,10 +322,13 @@ public nonisolated struct HouseholdTodayTalk: Sendable {
             return takeRows(wraps: wraps, rows: rows, place: place, side)
         case (.done, .done):
             return end(.finished(again: someLeft))
-        case (.lastWord(let ending), .done), (.lastWord(let ending), .have):
+        case (.done, .doneBetweenMembers(let isPhone)):
+            partnerIsPhone = isPhone && side.reach(with: partner) == .everything
+            return end(.finished(again: someLeft))
+        case (.lastWord(let ending), .done), (.lastWord(let ending), .doneBetweenMembers), (.lastWord(let ending), .have):
             // Where the partner still takes both for in, its list says the same: it has taken the statements.
             return end(ending)
-        case (.have, .done):
+        case (.have, .done), (.have, .doneBetweenMembers):
             // The partner knows by now that one of the two is not in, and says nothing more.
             return end(.onlyTheRoster)
         default:

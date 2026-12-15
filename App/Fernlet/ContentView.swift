@@ -1060,6 +1060,7 @@ struct ContentView: View {
 
     private var mainInterface: some View {
         mainTabContent
+            .environment(\.householdAskIsCovered, rootSheetIsCoveringTabs || worldOverlay != nil || passportPresenter.isPresented)
             // World build: the panels cover the whole screen, so nothing under a page needs room for
             // a bar; the item bar shows only over the map, which scrolls nothing.
             .environment(\.fernletTabBarClearance, 0)
@@ -1103,6 +1104,8 @@ struct ContentView: View {
                 .modifier(DuoHalfPlace(half: .leading))
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
             FernletToastHost(toastPresenter)
+                // After Not now on All done (household step 3b): the dish and its line, in the same slot.
+                .onChange(of: store.household.tableNotNow) { _, dish in showNotNowStrip(dish) }
                 .padding(.horizontal, 16)
                 .padding(.bottom, 8 + mealLogToastLift)
                 .modifier(DuoHalfPlace(half: .leading))
@@ -1293,6 +1296,7 @@ struct ContentView: View {
             WorldPanelFrame(panel: panel, onClose: closeWorldPanelByHand) {
                 if panel == .settings {
                     SettingsSheet(store: store, onClose: closeWorldPanel, requestedRoute: $pendingSettingsRoute)
+                        .environment(\.mealLogReporter, mealLogReporter)
                         .environment(lockService)
                         .environment(storagePreferencesStore)
                 } else {
@@ -1391,6 +1395,9 @@ struct ContentView: View {
             privateSheet(for: sheet)
         case .editRecipe, .editSavedRecipe:
             recipeEditorSheet(for: sheet)
+        case .householdTable(let dishes):
+            HouseholdTableAmountsSheet(household: store.household, dishes: dishes, reporter: mealLogReporter)
+                .fernletSheetChrome(anchor: "sheet.householdTable", detents: [.large])
         }
     }
 
@@ -2176,9 +2183,11 @@ struct ContentView: View {
     /// The meal-logged toast as the food surfaces report to it (``MealLogReporter``), so a log made
     /// anywhere on the Food tab, in the recipe book, on Home or in the meal sheet lands on the same toast.
     private var mealLogReporter: MealLogReporter {
-        MealLogReporter { meals, dayKey, landedWithCaveat in
+        MealLogReporter(report: { meals, dayKey, landedWithCaveat in
             showMealLogNotification(meals, loggedTo: dayKey, landedWithCaveat: landedWithCaveat)
-        }
+        }, days: { days in
+            showMealLogNotification(days.flatMap(\.meals), loggedTo: days.first?.dayKey, landedWithCaveat: false, days: days)
+        })
     }
 
     /// Raises the meal-logged toast: Undo, Adjust for a single meal logged to today, and the spoken
@@ -2186,14 +2195,13 @@ struct ContentView: View {
     /// midnight passes the day it began, and the toast names that day and undoes the meals from it.
     /// `landedWithCaveat` is a log that kept something to read beside it (the meal sheet's unsealed
     /// photo); the toast then lands with `caveat` rather than `done`.
-    private func showMealLogNotification(_ meals: [Meal], loggedTo dayKey: String?, landedWithCaveat: Bool) {
+    private func showMealLogNotification(_ meals: [Meal], loggedTo dayKey: String?, landedWithCaveat: Bool, days: [MealLogDay]? = nil) {
         guard meals.isEmpty == false else { return }
         // Usuals by place (owner, 2026-12-02): a meal logged for today, at a place the map already
         // knows, leaves its name with that place. Reads only the map's own latest reading.
-        store.noteMealsLoggedHere(meals, loggedTo: dayKey)
-        let notification = MealLogNotification(
-            meals: meals, dayKey: dayKey ?? store.todayKey, todayKey: store.todayKey,
-            landedWithCaveat: landedWithCaveat)
+        let days = days ?? [MealLogDay(dayKey: dayKey ?? store.todayKey, meals: meals)]
+        for day in days { store.noteMealsLoggedHere(day.meals, loggedTo: day.dayKey) }
+        let notification = MealLogNotification(days: days, todayKey: store.todayKey, landedWithCaveat: landedWithCaveat)
         // Deliberately does NOT switch to Home. The toast overlays the tab pages, so it shows
         // over whichever tab the log started from; jumping to Home meant a meal logged from Food
         // landed the user on another tab and cost them a tab switch to check the match.
@@ -2208,7 +2216,9 @@ struct ContentView: View {
         // The toast appears with no focus change, so without this a VoiceOver user is never told
         // the meal landed or that an Undo exists. Spoken after the logging sheet has settled.
         Task { @MainActor in
-            await TaskConfirmation.mealLogged(count: meals.count).announceAfterSheetCloses()
+            await TaskConfirmation.mealLogged(count: meals.count).announceAfterSheetCloses(line: {
+                notification.singleMeal.flatMap { store.household.spokenTableLine(meal: $0.id, type: $0.mealType) }
+            })
         }
 
         // Read at post time, not at view construction: VoiceOver can be turned on mid-session.
@@ -2257,7 +2267,8 @@ struct ContentView: View {
                 notification: notification,
                 isUnderCursor: $isMealToastUnderCursor,
                 onUndo: { undoLoggedMeals(notification) },
-                onAdjust: { adjustLoggedMeal(notification) }
+                onAdjust: { adjustLoggedMeal(notification) },
+                tableLine: { notification.singleMeal.flatMap { store.household.tableToastLine(meal: $0.id, type: $0.mealType) } }
             )
             .padding(.horizontal, 16)
             .padding(.bottom, 8 + mealLogToastLift)
@@ -2372,14 +2383,24 @@ struct ContentView: View {
         openWorldPanel(.today)
     }
 
+    /// Raises the strip about a dish that was cooked and not logged, once, and takes the request down.
+    private func showNotNowStrip(_ dish: HouseholdTableNotNow?) {
+        guard let dish else { return }
+        store.household.tableNotNow = nil
+        guard let strip = store.household.tableNotNowStrip(dish) else { return }
+        mealLogNotification = nil
+        toastPresenter.show(strip)
+    }
+
     /// The toast's "Undo": removes the just-logged meal(s) from the day they were logged to — for
     /// today exactly as the meal row's X does (`store.deleteMeal`, sealed photo cleanup and AI-retry
     /// clearing included). Only the meals actually removed are announced: a past day's write can
     /// fail, and "removed" must not be said over a meal that is still there.
     private func undoLoggedMeals(_ notification: MealLogNotification) {
         var removedCount = 0
-        for meal in notification.meals {
-            if store.deleteMeal(meal, loggedTo: notification.dayKey) { removedCount += 1 }
+        // Each from the day it went to.
+        for day in notification.days {
+            for meal in day.meals where store.deleteMeal(meal, loggedTo: day.dayKey) { removedCount += 1 }
         }
         if mealLogNotification?.id == notification.id {
             mealLogNotification = nil
@@ -2472,6 +2493,8 @@ struct ContentView: View {
     /// waiting" row goes the moment one starts and is counted again when it ends (2026-12-03).
     private func handleDuressSessionChange(_ active: Bool) {
         store.duressSessionActive = active
+        // A strip about a dish on the household's table says that there is one (step 3b).
+        if active { toastPresenter.takeDownTableStrip() }
         presentWaitingSharedRecipe()
     }
 
@@ -2703,7 +2726,10 @@ struct MealLogNotification: Identifiable, Equatable {
     /// The just-logged meals, in the order the sheet reported them. Never empty (the presenter
     /// guards), and the Undo action deletes each one exactly as the meal row's X does.
     let meals: [Meal]
-    /// The day key the meals were logged to. Undo removes them from this day.
+    /// The same meals by the day each went to: one day, but for a household's dishes added to yesterday and today at once
+    /// (step 3b). Undo removes each from its own.
+    let days: [MealLogDay]
+    /// The day key the meals were logged to; the first of them, where there are more.
     let dayKey: String
     /// Whether ``dayKey`` was today when the meals were logged. False for a back-dated log, which
     /// names its day on the toast and offers no Adjust (the correction sheet edits today's meals).
@@ -2714,9 +2740,15 @@ struct MealLogNotification: Identifiable, Equatable {
 
     /// Creates the payload for meals logged to `dayKey`, judged against today's `todayKey`.
     init(meals: [Meal], dayKey: String, todayKey: String, landedWithCaveat: Bool = false) {
-        self.meals = meals
-        self.dayKey = dayKey
-        self.isLoggedToToday = dayKey == todayKey
+        self.init(days: [MealLogDay(dayKey: dayKey, meals: meals)], todayKey: todayKey, landedWithCaveat: landedWithCaveat)
+    }
+
+    /// Creates the payload for one log whose meals may have gone to more than one day.
+    init(days: [MealLogDay], todayKey: String, landedWithCaveat: Bool = false) {
+        self.days = days
+        meals = days.flatMap(\.meals)
+        dayKey = days.first?.dayKey ?? todayKey
+        isLoggedToToday = days.allSatisfy { $0.dayKey == todayKey }
         self.landedWithCaveat = landedWithCaveat
     }
 
@@ -2739,9 +2771,9 @@ struct MealLogNotification: Identifiable, Equatable {
         isLoggedToToday ? singleMeal : nil
     }
 
-    /// The day the toast names because it is not today, or `nil` for a log to today.
+    /// The day the toast names because it is not today, or `nil` for a log to today, and for one to more than one day.
     var otherLoggedDay: Date? {
-        isLoggedToToday ? nil : FernletDate.date(fromDayKey: dayKey)
+        isLoggedToToday || days.count > 1 ? nil : FernletDate.date(fromDayKey: dayKey)
     }
 
     /// The summed macros across every logged meal, for the toast's detail line.
@@ -2771,6 +2803,9 @@ struct MealLogNotificationView: View {
     /// Opens the correction sheet for ``MealLogNotification/adjustableMeal``; only invoked when the
     /// Adjust pill renders (single-meal logs to today).
     var onAdjust: () -> Void
+    /// The line about the household's shared table (step 3b), read again each time the strip draws. Nil, or answering nil: the
+    /// strip is the plain one.
+    var tableLine: (@MainActor @Sendable () -> FernletToastLine?)?
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.fernletFramedLook) private var look
     /// Which of the toast's three elements VoiceOver's cursor is on, if any. Read, never written:
@@ -2785,7 +2820,8 @@ struct MealLogNotificationView: View {
     var body: some View {
         if look != nil {
             // Game feel item 2: the framed strip, with Adjust as a tap on it.
-            FernletToast(notification.strip(onUndo: onUndo, onAdjust: onAdjust), isUnderCursor: $isUnderCursor)
+            // In a closure of its own: Xcode 26.6 refuses the stored one handed on as it is.
+            FernletToast(notification.strip(onUndo: onUndo, onAdjust: onAdjust, tableLine: { tableLine?() }), isUnderCursor: $isUnderCursor)
         } else {
             plainCard
         }

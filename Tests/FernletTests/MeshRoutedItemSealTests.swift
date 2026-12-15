@@ -606,7 +606,9 @@ struct MeshRoutedItemSealGoldenTests {
         // `HMAC.householdRadioTagV1`), neither of which an item seal touches.
         // The same day, its review: 129 → 131. Every frame of that radio is sealed once more (`KeyDerivation.householdRadioLineV1`,
         // `AEAD.householdRadioFrameV1`), and no item seal is.
-        #expect(CryptographicDomainSeparationTests.allDomains.count == 131)
+        // 2026-12-14 household step 3b: 131 → 132. The shared table registered the digest its two ids are made by
+        // (`Hash.householdDishIDV1`), which no item seal touches.
+        #expect(CryptographicDomainSeparationTests.allDomains.count == 132)
         let rows = CryptographicDomainSeparationTests.allDomains.filter {
             $0.purpose.rawValue == FernletCryptoPurpose.AEAD.meshRoutedItemV1.rawValue
         }
