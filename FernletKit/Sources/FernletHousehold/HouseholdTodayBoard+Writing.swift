@@ -32,17 +32,47 @@ extension HouseholdTodayBoard {
     /// Drafts what became of a dish that is here, whoever cooked it. It may go no further than the dish may,
     /// and while this person has someone blocked, what they say of somebody else's dish goes to nobody but
     /// from this device.
+    ///
+    /// Step 4d: a dish that is a tub outlives its row. Where the dish isn't here, a word may still be said of it while a "fridge"
+    /// state of it is (its Gone, its Undo), or by its cook, who puts it in the fridge; it then goes no further than those words
+    /// may. `body` is a "fridge" state's copy of its dish, and `keepUntil` a tub's own time, kept at least as long as the dish's
+    /// day longer, and never longer than a row may be kept.
     public mutating func draftState(_ state: HouseholdTodayDishState, owner: HouseholdMemberID, item: HouseholdItemID,
-                                    hasBlockedSomeone: Bool, now: Date) throws(HouseholdTodayError) -> HouseholdTodayDraft {
-        guard let dish = dish(of: owner, item)?.row.header else { throw .noSuchDish }
+                                    body: Data = Data(), keepUntil wanted: Date? = nil, hasBlockedSomeone: Bool,
+                                    now: Date) throws(HouseholdTodayError) -> HouseholdTodayDraft {
+        let dish = dish(of: owner, item)?.row.header
+        guard dish != nil || isATub(owner, item, now: now) || (state == .fridge && owner == me) else { throw .noSuchDish }
         let stamp = nextStamp(now: now)
         let passing = passing(.dishState, owner: owner, item: item, hasBlockedSomeone: hasBlockedSomeone)
-        let (longer, overflow) = dish.keepUntil.addingReportingOverflow(HouseholdTodayBounds.stateOutlivesDishMilliseconds)
+        var until = wanted.map { Self.milliseconds($0) } ?? tubKeepUntil(owner, item)
+        if let dish {
+            let (longer, overflow) = dish.keepUntil.addingReportingOverflow(HouseholdTodayBounds.stateOutlivesDishMilliseconds)
+            until = max(until, overflow ? .max : longer)
+        }
         let header = HouseholdTodayHeader(household: household, kind: HouseholdRowKind(.dishState), owner: owner, item: item,
-                                          stamp: stamp, keepUntil: Self.keepUntil(overflow ? .max : longer, stamp: stamp,
+                                          stamp: stamp, keepUntil: Self.keepUntil(until, stamp: stamp,
                                                                     atMost: HouseholdTodayBounds.maxKeepMilliseconds),
                                           value: state.rawValue, passing: passing)
-        return try draft(header, body: Data())
+        return try draft(header, body: body)
+    }
+
+    /// Whether a "fridge" state of a dish is here, whoever said it: the dish is a tub, or was one.
+    private func isATub(_ owner: HouseholdMemberID, _ item: HouseholdItemID, now: Date) -> Bool {
+        held.values.contains { thing in
+            thing.isState && thing.row.header.owner == owner && thing.row.header.item == item && thing.row.header.dishState == .fridge
+                && !thing.row.header.isExpired(at: now)
+        }
+    }
+
+    /// The longest any state of a dish here is kept: what a word of a tub is given when its writer names no time.
+    private func tubKeepUntil(_ owner: HouseholdMemberID, _ item: HouseholdItemID) -> UInt64 {
+        held.values.filter { $0.isState && $0.row.header.owner == owner && $0.row.header.item == item }.map(\.row.header.keepUntil).max() ?? 0
+    }
+
+    /// The strictest passing of the states of a dish that are here: how far a word of a dish whose row is gone may go.
+    private func statesPassing(_ owner: HouseholdMemberID, _ item: HouseholdItemID) -> HouseholdTodayPassing? {
+        held.values.filter { $0.isState && $0.row.header.owner == owner && $0.row.header.item == item }
+            .map(\.row.header.passing).max { $0.rawValue < $1.rawValue }
     }
 
     /// Drafts this person's live rows again, once somebody is blocked, so that only their own devices hand
@@ -85,7 +115,8 @@ extension HouseholdTodayBoard {
         switch kind {
         case .walk: return .writerOnly
         case .dish: return whileBlocking
-        case .dishState: return Self.stricter(dish(of: owner, item)?.row.header.passing ?? .anyone, whileBlocking)
+        case .dishState:
+            return Self.stricter(dish(of: owner, item)?.row.header.passing ?? statesPassing(owner, item) ?? .anyone, whileBlocking)
         }
     }
 
@@ -161,6 +192,16 @@ extension HouseholdTodayBoard {
         return Dictionary(grouping: words) { HouseholdTodayName(dishOf: $0.header) }.values.compactMap { words in
             words.first { $0.header.dishState == .off } ?? Self.newest(words)
         }.sorted { ($0.header.owner, $0.header.item) < ($1.header.owner, $1.header.item) }
+    }
+
+    /// The newest copy of a dish a "fridge" state carries, as a screen may show it (step 4d): what a tub is read from once its dish's
+    /// row is gone. `nil` where no "fridge" state of it carries one.
+    public func tubCopy(owner: HouseholdMemberID, item: HouseholdItemID, blocked: Set<HouseholdMemberID>, now: Date) -> HouseholdTodayRow? {
+        let copies = held.values.map(\.row).filter { row in
+            row.header.owner == owner && row.header.item == item && row.header.dishState == .fridge && !row.body.isEmpty
+                && mayShow(row, blocked: blocked, now: now)
+        }
+        return Self.newest(copies)
     }
 
     /// Whether a screen may show a row: in its time, in a form this build reads, and neither by nor of somebody blocked.

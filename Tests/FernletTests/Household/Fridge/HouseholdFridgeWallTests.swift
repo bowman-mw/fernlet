@@ -45,6 +45,15 @@ import Testing
         #expect(acts.components(separatedBy: "today.put(").count == 2, "one place writes a dish: putDish")
     }
 
+    /// Owner 2026-12-15 (option B): of all states only "fridge" may carry a body, the tub's copy, held to the states' own limit.
+    @Test func onlyAFridgeStateCarriesABodyAndItIsBounded() throws {
+        let row = try #require(HouseholdUnitRepoRoot.source(Self.folder + "/HouseholdTodayRow.swift"))
+        #expect(row.contains("case .dishState: return bodyCount == 0 || (value == HouseholdTodayDishState.fridge.rawValue && bodyCount <= HouseholdTodayBounds.maxStateBodyBytes)"))
+        let body = try #require(HouseholdUnitRepoRoot.source(Self.folder + "/HouseholdDishBody.swift"))
+        let bounds = try #require(HouseholdUnitRepoRoot.source(Self.folder + "/HouseholdTodayBounds.swift"))
+        #expect(body.contains("static let maxCopyBytes = 16 * 1024") && bounds.contains("public static let maxStateBodyBytes = 16 * 1024"))
+    }
+
     /// Nor does a file of the fridge name what fills a shelf or a carrier.
     @Test func theFridgeNamesNoShelfAndNoCarrier() {
         let fridge = core("HouseholdFridge", "HouseholdTableDesk+Fridge")

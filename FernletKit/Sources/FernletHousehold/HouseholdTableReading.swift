@@ -87,8 +87,9 @@ nonisolated struct HouseholdTableReading: Sendable {
         let words = Dictionary(board.wordsThatCount(blocked: replica.blocked, now: now).map { (Self.key($0), $0) },
                                uniquingKeysWith: { first, _ in first })
         var seen: [Seen] = [], tubs: [HouseholdTub] = []
+        let dishes = board.shown(.dish, blocked: replica.blocked, now: now)
         // R2: bounded by the dishes one board holds (HouseholdTodayBounds).
-        for row in board.shown(.dish, blocked: replica.blocked, now: now) {
+        for row in dishes {
             let key = Self.key(row)
             guard let read = read(row, key, looking) else { continue }
             let word = words[key], standing = Self.standing(word?.header.dishState)
@@ -105,6 +106,7 @@ nonisolated struct HouseholdTableReading: Sendable {
                                           said: answers.said(of: key, devices: looking.devices), twice: answers.twice(key, on: board.device))
             seen.append(Seen(dish: dish, standing: standing, wasTakenBack: answers.tookItBack(key)))
         }
+        tubs += readCopies(board, words: words, blocked: replica.blocked, looking, without: Set(dishes.map { Self.key($0) }))
         let mine = readMine(drawer, blocked: replica.blocked, looking, shared: Set(tubs.map(\.key)))
         // What this person keeps as Mine is no longer on their own table: somebody else's Mine says nothing on the board.
         let kept = Set(mine.map(\.key))
@@ -119,6 +121,23 @@ nonisolated struct HouseholdTableReading: Sendable {
             : HouseholdDishReading(theirs: row.body, item: key.item, hiddenName: looking.atHand.hiddenName))
         known[row.signature] = .some(read)
         return read
+    }
+
+    /// The tubs whose dish's row is gone (2 days after it was cooked), read from the copy a "fridge" state carries (step 4d). They
+    /// stand, and can be said Gone of, until the start of day 5.
+    private mutating func readCopies(_ board: HouseholdTodayBoard, words: [HouseholdDishKey: HouseholdTodayRow], blocked: Set<HouseholdMemberID>,
+                                     _ looking: Looking, without dishes: Set<HouseholdDishKey>) -> [HouseholdTub] {
+        let now = looking.atHand.now
+        var tubs: [HouseholdTub] = []
+        // R2: bounded by the states one board holds (HouseholdTodayBounds.maxStoredRows).
+        for (key, word) in words where !dishes.contains(key) {
+            guard let copy = board.tubCopy(owner: key.owner, item: key.item, blocked: blocked, now: now), let read = read(copy, key, looking),
+                  let age = HouseholdFridgeDays.age(of: read.cookedAt, now: now, calendar: looking.atHand.calendar) else { continue }
+            let standing = Self.standing(word.header.dishState)
+            stands[key] = HouseholdDishStand(standing: standing, isInTime: false, saidBy: word.author, body: copy.body, cookedAt: read.cookedAt)
+            if standing == .fridge { tubs.append(looking.tub(key, read, age: age, isPrivate: false, canShare: false)) }
+        }
+        return tubs
     }
 
     /// A dish that was read, where it stands, and whether this person took back all they had added of it.

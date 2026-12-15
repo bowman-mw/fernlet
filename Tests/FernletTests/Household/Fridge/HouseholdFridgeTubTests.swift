@@ -67,7 +67,7 @@ import Testing
         #expect(house.tubs("rae") == ["Turkey chili"] && house.tubs("mike") == ["Turkey chili"])
         await house.advance(1)
         #expect(house.tubs("rae").isEmpty && house.tubs("mike").isEmpty, "the start of day 5")
-        #expect(await house.rows("rae", .dish).count == 1, "its row is kept longer, and the fridge doesn't care")
+        #expect(await house.rows("rae", .dish).isEmpty, "its row went at 2 days; the tub lived on its own copy")
     }
 
     /// The timer: whoever has the fridge open sees a tub go at midnight, with nobody telling the desk anything.
@@ -93,12 +93,19 @@ import Testing
         init(_ now: Date) { self.now = now }
     }
 
-    @Test func aDishRowIsKeptFiveDays() async throws {
+    /// Owner 2026-12-15: a dish's row is kept 2 days, also where it is in the fridge.
+    @Test func aDishRowIsKeptTwoDaysAlsoInTheFridge() async throws {
         let house = try await SimTable.make(["mike", "rae"]), dish = try await house.cook("mike", ago: hour)
         let row = try #require(await house.rows("mike", .dish).first { $0.header.item == dish.item })
         let cookedAt = HouseholdDishBody.wholeSecond(house.now - hour)
-        #expect(row.header.keepUntil == UInt64(cookedAt.addingTimeInterval(5 * day).timeIntervalSince1970 * 1_000))
-        #expect(house.table("mike").dishes.first?.leavesAt == cookedAt + 48 * hour, "the table still shows it 2 days")
+        #expect(row.header.keepUntil == UInt64(cookedAt.addingTimeInterval(48 * hour).timeIntervalSince1970 * 1_000))
+        await house.meetAll()
+        #expect(await house.putAway("rae", dish) == .inFridge(dish))
+        await house.meetAll()
+        await house.advance(47 * hour)
+        let (mikes, raes) = (await house.rows("mike", .dish), await house.rows("rae", .dish))
+        #expect(mikes.isEmpty && raes.isEmpty)
+        #expect(house.tubs("rae") == ["Turkey chili"])
     }
 
     @Test func theNewestIsFirst() async throws {

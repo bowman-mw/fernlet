@@ -225,9 +225,16 @@ A tub is a dish of the table whose newest word that counts is "fridge" (``Househ
 `mine-tub` row in the person's own drawer, which is never a today row and never on the board. ``HouseholdTableDesk/fridge`` is the
 fridge as last read, from the same reading as the table, under the same one timer.
 
-- A dish's row is now kept 5 days (``HouseholdTub/rowKeeps``); the table still shows it 2. A tub's age is the number of days, by
-  this device's calendar, since the day it was cooked: 0 is "Cooked today", 4 is its last day, and it leaves at the start of day 5
-  whatever its row's keep-until says. Newest first.
+- A dish's row is kept its 2 days, also when it is put away (owner, 2026-12-15). The tub lives on its own small copy of the dish
+  (``HouseholdDishBody/tubCopy()``: no steps, foods without tags or portions), which its "fridge" state carries and which is kept to
+  the start of day 5 and a margin. Read from the copy, a tub has no recipe page (``HouseholdTub/hasRecipe``). A tub's age is the
+  number of days, by this device's calendar, since the day it was cooked: 0 is "Cooked today", 4 is its last day, and it leaves at
+  the start of day 5. Newest first.
+- For that, four rules of step 3a are loosened, each kept to its intent: a "fridge" state may carry a body, at most
+  ``HouseholdTodayBounds/maxStateBodyBytes``, and no other state may; a state may be given its own keep-until (never less than its
+  dish's and a day, never more than a row's 7 days); a word of a dish whose row is gone may be said while a "fridge" state of it is
+  here (or by its cook, putting it in); and such a word goes as far as the strictest state of that dish here, or to a phone that holds
+  an older word of the same place.
 - "fridge" is anybody's, from the table (Put away) or from "gone" (Undo of Gone); "gone" is anybody's, from the table or the
   fridge; "table" again is anybody's, from the fridge (Undo of Put away). The cook's "off" still beats every later word. One pot
   makes one tub: what stands in the fridge is never put in again, and ``HouseholdFridgePut/alreadyIn(by:)`` says who put it there.

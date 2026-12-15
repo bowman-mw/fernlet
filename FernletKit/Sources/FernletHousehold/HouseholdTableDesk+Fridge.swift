@@ -29,14 +29,13 @@ extension HouseholdTableDesk {
     /// The most Undos held at once: more than anybody taps in one go.
     static let maxUndos = 64
 
-    /// How far past the start of day 5 a dish's row is kept: a change of the clocks and a little more.
-    nonisolated static let rowMargin: TimeInterval = 6 * 60 * 60
+    /// How far past the start of day 5 a tub's words are kept: a change of the clocks and a little more.
+    nonisolated static let tubMargin: TimeInterval = 6 * 60 * 60
 
-    /// Until when a dish cooked at `cookedAt` is kept on the board: 5 days, and at least to the start of day 5 here and a margin, in
-    /// a week the clocks go back too; never longer than a dish's row may be kept (6 days).
-    nonisolated static func keepUntil(_ cookedAt: Date, calendar: Calendar) -> Date {
-        let wanted = max(cookedAt.addingTimeInterval(HouseholdTub.rowKeeps), HouseholdFridgeDays.leavesAt(cookedAt, calendar: calendar).addingTimeInterval(rowMargin))
-        return min(wanted, cookedAt.addingTimeInterval(Double(HouseholdTodayBounds.maxDishKeepMilliseconds) / 1_000))
+    /// Until when the words about a tub cooked at `cookedAt` are kept on the board: the start of day 5 here and a margin, also in a
+    /// week the clocks go back. The board keeps none longer than a row may be kept. A dish's own row is kept 2 days.
+    nonisolated static func tubKeepUntil(_ cookedAt: Date, calendar: Calendar) -> Date {
+        HouseholdFridgeDays.leavesAt(cookedAt, calendar: calendar).addingTimeInterval(tubMargin)
     }
 
     /// The fridge as last read.
@@ -52,7 +51,7 @@ extension HouseholdTableDesk {
         guard !isStopped, let stand = reading.stands[key] else { return .notNow }
         if stand.standing == .fridge { return alreadyIn(stand) }
         guard stand.isInTime, stand.standing == .on else { return .notNow }
-        return await word(.fridge, key) ? .inFridge(key) : .notNow
+        return await word(.fridge, key, dish: stand.body, cookedAt: stand.cookedAt) ? .inFridge(key) : .notNow
     }
 
     /// Undo of Put away: the dish is on the table again. Returns whether that is written down.
@@ -124,17 +123,19 @@ extension HouseholdTableDesk {
     // MARK: - Mine or anyone's, later
 
     /// Make it anyone's, on a Mine tub that ``HouseholdTub/canShare``: it goes into everybody's fridge. Where this person cooked it
-    /// and the dish has no row here any more, the row is written again from the tub first. Returns whether that is written down.
+    /// and the dish has no row here any more, the row is written again from the tub first while its 2 days aren't up, and the
+    /// "fridge" carries the tub's copy either way. Returns whether that is written down.
     public func makeAnyones(_ key: HouseholdDishKey) async -> Bool {
         guard let tub = fridge.tub(key), tub.isPrivate, tub.canShare, let drawer,
               let row = await drawer.drawer.visible(.mineTub, item: key.item),
               let dish = HouseholdMineTubBody(decoding: row.body)?.dish else { return false }
         if reading.stands[key] == nil {
-            guard key.owner == today.me, await putDish(key, body: dish, cookedAt: tub.cookedAt, now: now()) else { return false }
+            guard key.owner == today.me, await putOwn(key, body: dish, cookedAt: tub.cookedAt, now: now()) else { return false }
+        } else {
+            // Somebody else's "fridge" counts for nothing over the cook's "off": that is asked again here, where it is written.
+            let from: Set<HouseholdTableStanding> = key.owner == today.me ? [.on, .gone, .off] : [.on, .gone]
+            guard await turn(key, to: .fridge, from: from, isAlready: .fridge, onTheTableOnly: false) else { return false }
         }
-        // Somebody else's "fridge" counts for nothing over the cook's "off": that is asked again here, where it is written.
-        let from: Set<HouseholdTableStanding> = key.owner == today.me ? [.on, .gone, .off] : [.on, .gone]
-        guard await turn(key, to: .fridge, from: from, isAlready: .fridge, onTheTableOnly: false) else { return false }
         // The Mine tub goes only once the shared one is there: a word that didn't count would throw the tub away.
         guard reading.stands[key]?.standing == .fridge else { return false }
         return await takeOutMine(key, keeping: false)
@@ -183,19 +184,26 @@ extension HouseholdTableDesk {
 
     /// Leftovers, Anyone's.
     private func share(_ key: HouseholdDishKey, _ stand: HouseholdDishStand?, _ made: Made) async -> HouseholdFridgePut {
-        let undo: HouseholdFridgeUndo
-        if let stand {
-            // Of a dish its cook took off nobody else's word counts.
-            guard stand.standing != .off || key.owner == today.me else { return .notNow }
-            undo = .was(stand.standing)
-        } else {
-            guard key.owner == today.me, let body = await body(key, made), await putDish(key, body: body, cookedAt: made.cookedAt, now: made.now)
+        guard let stand else {
+            guard key.owner == today.me, let body = await body(key, made), await putOwn(key, body: body, cookedAt: made.cookedAt, now: made.now)
             else { return .notNow }
-            undo = .wroteDish
+            remember(.wroteDish, key)
+            return .inFridge(key)
         }
-        guard await word(.fridge, key) else { return .notNow }
-        remember(undo, key)
+        // Of a dish its cook took off nobody else's word counts.
+        guard stand.standing != .off || key.owner == today.me,
+              await word(.fridge, key, dish: stand.body, cookedAt: stand.cookedAt) else { return .notNow }
+        remember(.was(stand.standing), key)
         return .inFridge(key)
+    }
+
+    /// Puts a dish of this person's own in the fridge that has no row here: the row first while its 2 days aren't up, then the
+    /// "fridge" with the tub's copy, which is all there is of it after that.
+    private func putOwn(_ key: HouseholdDishKey, body: Data, cookedAt: Date, now: Date) async -> Bool {
+        if HouseholdTableReading.isInTime(cookedAt, now: now) {
+            guard await putDish(key, body: body, cookedAt: cookedAt, now: now) else { return false }
+        }
+        return await word(.fridge, key, dish: body, cookedAt: cookedAt)
     }
 
     /// Leftovers, Mine: a row in this person's drawer. On the board only the cook's "off", where the cook's dish is there, as Make it
@@ -228,7 +236,7 @@ extension HouseholdTableDesk {
         guard key.owner == today.me, HouseholdDishReading(theirs: body, item: key.item, hiddenName: "") != nil else { return false }
         return await written("leftovers") {
             try await today.put(.dish, item: key.item, body: body, rank: HouseholdTodayRank.loggedMeal,
-                                keepUntil: Self.keepUntil(cookedAt, calendar: calendar()), now: now)
+                                keepUntil: cookedAt.addingTimeInterval(HouseholdTableDish.stays), now: now)
         }
     }
 
@@ -292,12 +300,22 @@ extension HouseholdTableDesk {
         guard !isStopped, let stand = reading.stands[key], stand.isInTime || !onTheTableOnly else { return false }
         if stand.standing == isAlready { return await today.writeDown() }
         guard from.contains(stand.standing), state != .off || key.owner == today.me else { return false }
-        return await word(state, key)
+        return await word(state, key, dish: stand.body, cookedAt: stand.cookedAt)
     }
 
-    /// Writes a word about a dish on the board.
-    private func word(_ state: HouseholdTodayDishState, _ key: HouseholdDishKey) async -> Bool {
-        let at = now()
-        return await written("fridge") { try await today.say(state, owner: key.owner, item: key.item, now: at) }
+    /// Writes a word about a dish or a tub on the board, kept until the tub leaves and a margin. A "fridge" carries the tub's own
+    /// copy of its dish (none where it would be too large: that tub leaves with its dish's row).
+    private func word(_ state: HouseholdTodayDishState, _ key: HouseholdDishKey, dish body: Data, cookedAt: Date) async -> Bool {
+        let at = now(), until = Self.tubKeepUntil(cookedAt, calendar: calendar())
+        let copy = state == .fridge ? Self.copy(of: body) : Data()
+        return await written("fridge") {
+            try await today.say(state, owner: key.owner, item: key.item, body: copy, keepUntil: until, now: at)
+        }
+    }
+
+    /// A tub's copy of a dish's body, or of what is a copy already; empty for one that is too large.
+    private static func copy(of body: Data) -> Data {
+        guard let dish = try? HouseholdDishBody(decoding: body) else { return Data() }
+        return dish.isCopy ? body : dish.tubCopy() ?? Data()
     }
 }

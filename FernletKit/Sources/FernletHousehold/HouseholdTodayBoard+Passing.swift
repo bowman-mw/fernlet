@@ -34,12 +34,24 @@ extension HouseholdTodayBoard {
 
     /// Whether the device `partner` may be told that this row is here: it wrote the row, or could be handed it. What
     /// became of a dish that is not here is told to nobody but its writer: whether the partner may have the dish is
-    /// not known.
+    /// not known. Step 4d: unless the dish is a tub (a "fridge" state of it is here), which outlives its dish's row: then such a
+    /// word goes as far as the strictest state of that dish here may go, which is the dish's own reach when they were written,
+    /// narrowed when its cook blocks someone.
     func mayTell(of thing: Held, to partner: Data, _ roster: HouseholdTodayRoster) -> Bool {
         if thing.row.device == partner { return true }
         guard roster.mayPass(thing.row, from: device, to: partner) else { return false }
         guard thing.isState else { return true }
-        return held[HouseholdTodayName(dishOf: thing.row.header)].map { roster.mayPass($0.row, from: device, to: partner) } ?? false
+        if let dish = held[HouseholdTodayName(dishOf: thing.row.header)] { return roster.mayPass(dish.row, from: device, to: partner) }
+        return mayPassAsATub(thing, to: partner, roster)
+    }
+
+    /// Whether a state of a dish that is not here may go to `partner` (step 4d): as far as the strictest state of the dish here.
+    private func mayPassAsATub(_ thing: Held, to partner: Data, _ roster: HouseholdTodayRoster) -> Bool {
+        let header = thing.row.header
+        let states = held.values.filter { $0.isState && $0.row.header.owner == header.owner && $0.row.header.item == header.item }
+        guard states.contains(where: { $0.row.header.dishState == .fridge }),
+              let strictest = states.max(by: { $0.row.header.passing.rawValue < $1.row.header.passing.rawValue }) else { return false }
+        return roster.mayPass(strictest.row, from: device, to: partner)
     }
 
     /// What to hand the device `partner`, which sent `list`: the rows it lacks or has older and may have,
@@ -74,12 +86,14 @@ extension HouseholdTodayBoard {
     }
 
     /// A state goes only to a device that may have the dish it speaks of. Where the dish is not here, that is
-    /// one that says it has it.
+    /// one that says it has it, or (step 4d) has an older word of this very place, or may have the tub (``mayTell(of:to:_:)``).
     private func mayHaveTheDish(of thing: Held, partner: Data, theirs: [HouseholdTodayName: [HouseholdTodayEntry]],
                                 _ roster: HouseholdTodayRoster) -> Bool {
         guard thing.isState else { return true }
         let dish = HouseholdTodayName(dishOf: thing.row.header)
-        guard let held = held[dish] else { return theirs[dish] != nil }
+        guard let held = held[dish] else {
+            return theirs[dish] != nil || theirs[thing.mark.name] != nil || mayPassAsATub(thing, to: partner, roster)
+        }
         return roster.mayPass(held.row, from: device, to: partner)
     }
 }

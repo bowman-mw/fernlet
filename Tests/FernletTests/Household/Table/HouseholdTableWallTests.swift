@@ -59,9 +59,9 @@ import Testing
     }
 
     /// What is written into a dish has no place for who had some of it. Step 4d added `fromMeal`.
-    @Test func aBodysKeysAreTheSixThereAre() throws {
+    @Test func aBodysKeysAreTheSevenThereAre() throws {
         let body = try #require(HouseholdUnitRepoRoot.source(Self.folder + "/HouseholdDishBody.swift"))
-        #expect(body.contains("case cookedAt, yield, fromMeal\n") && body.components(separatedBy: "\n        case ").count == 2)
+        #expect(body.contains("case cookedAt, yield, fromMeal, copy\n") && body.components(separatedBy: "\n        case ").count == 2)
     }
 
     @Test func theScannerFindsAPlantedName() {

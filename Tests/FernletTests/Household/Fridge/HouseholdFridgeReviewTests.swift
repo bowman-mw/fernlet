@@ -38,7 +38,8 @@ import Testing
 
     /// Finding 2, the store can't be written: the cook's "off" stands on the board all the same, so the Mine row stays with it.
     @Test func aCooksMineWhoseOffIsNotWrittenDownKeepsThePot() async throws {
-        let house = try await SimTable.make(["mike", "rae"]), meal = UUID(), dish = try await house.cook("mike", meal: meal)
+        let house = try await SimTable.make(["mike", "rae"]), meal = UUID()
+        _ = try await house.cook("mike", meal: meal)
         await house.room.breakStore("mike", true)
         #expect(await house.leftovers("mike", meal: meal, mine: true) == .notNow)
         await house.room.breakStore("mike", false)
@@ -86,32 +87,25 @@ import Testing
         for label in ["mike", "sam", "rae"] { #expect(house.tubs(label) == ["Turkey chili"] && house.tub(label, dish)?.isPrivate == false, "\(label)") }
     }
 
-    /// Finding 11: in a week the clocks go back, a dish cooked just after midnight keeps its row past the start of day 5.
-    @Test func aDishRowOutlivesItsTubInAWeekTheClocksGoBack() throws {
-        var york = Calendar(identifier: .gregorian)
-        york.timeZone = try #require(TimeZone(identifier: "America/New_York"))
-        let cooked = try #require(york.date(from: DateComponents(year: 2027, month: 11, day: 6, hour: 0, minute: 30)))
-        let leaves = HouseholdFridgeDays.leavesAt(cooked, calendar: york), until = HouseholdTableDesk.keepUntil(cooked, calendar: york)
-        #expect(cooked.addingTimeInterval(HouseholdTub.rowKeeps) < leaves, "the old 5 days ended before the tub left")
-        #expect(until >= leaves.addingTimeInterval(HouseholdTableDesk.rowMargin))
-        #expect(until <= cooked.addingTimeInterval(Double(HouseholdTodayBounds.maxDishKeepMilliseconds) / 1_000))
-        let utc = SimTable.calendar, now = Date(timeIntervalSince1970: 1_800_000_000)
-        #expect(HouseholdTableDesk.keepUntil(now, calendar: utc) == now.addingTimeInterval(HouseholdTub.rowKeeps), "an ordinary week: 5 days")
-    }
-
-    /// Finding 11, on the desk: put on in New York in that week, the row is kept to past the start of day 5.
-    @Test func theDeskKeepsTheRowPastDayFiveThere() async throws {
+    /// Finding 11, as the owner decided it on 2026-12-15: the dish's row keeps its 2 days, and the "fridge" word is what lasts. In a
+    /// week the clocks go back, it is kept past the start of day 5 for a dish cooked just after midnight.
+    @Test func aFridgeWordOutlivesItsTubInAWeekTheClocksGoBack() async throws {
         let house = try await SimTable.make(["mike", "rae"])
         var york = Calendar(identifier: .gregorian)
         york.timeZone = try #require(TimeZone(identifier: "America/New_York"))
         let cooked = try #require(york.date(from: DateComponents(year: 2027, month: 11, day: 6, hour: 0, minute: 30)))
+        let leaves = HouseholdFridgeDays.leavesAt(cooked, calendar: york)
+        #expect(cooked.addingTimeInterval(5 * day) < leaves, "a fixed 5 days would end before the tub leaves")
         let session = await house.room.phone("mike").session
         let desk = HouseholdTableDesk(today: await house.room.desk("mike"), session: session, drawer: nil, now: { cooked }, calendar: { york })
         let put = await desk.putOn(mealID: UUID(), content: DishFixtures.content(), cookedAt: cooked, yield: nil, now: cooked)
         guard case .on(let dish) = put else { throw SimTable.Refused(put: put) }
-        let row = try #require(await house.room.desk("mike").board.shown(.dish, blocked: [], now: cooked).first { $0.header.item == dish.item })
-        let leaves = HouseholdFridgeDays.leavesAt(cooked, calendar: york)
-        #expect(row.header.keepUntil > UInt64(leaves.timeIntervalSince1970 * 1_000))
+        #expect(await desk.putAway(dish) == .inFridge(dish))
+        let board = await house.room.desk("mike").board
+        let word = try #require(board.shown(.dishState, blocked: [], now: cooked).first { $0.header.item == dish.item })
+        let row = try #require(board.shown(.dish, blocked: [], now: cooked).first { $0.header.item == dish.item })
+        #expect(word.header.keepUntil >= UInt64(leaves.addingTimeInterval(HouseholdTableDesk.tubMargin).timeIntervalSince1970 * 1_000))
+        #expect(row.header.keepUntil == UInt64(cooked.addingTimeInterval(48 * hour).timeIntervalSince1970 * 1_000))
         desk.stop()
     }
 

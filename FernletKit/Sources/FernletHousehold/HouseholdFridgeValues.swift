@@ -14,9 +14,6 @@ public nonisolated struct HouseholdTub: Equatable, Sendable, Identifiable {
     /// The last day a tub is in the fridge: on day 4 after the day it was cooked it says "last day", and at the start of day 5 it
     /// leaves, by this device's calendar.
     public static let lastDay = 4
-    /// How long a dish's row is kept after it was cooked, at least: 5 days, and longer where the start of day 5 here is later (a week
-    /// the clocks go back), so that its tub lives to the end of day 4. The table still shows a dish for ``HouseholdTableDish/stays`` alone.
-    public static let rowKeeps: TimeInterval = 5 * 24 * 60 * 60
 
     /// Which dish it holds.
     public let key: HouseholdDishKey
@@ -36,6 +33,10 @@ public nonisolated struct HouseholdTub: Equatable, Sendable, Identifiable {
     public let leavesAt: Date
     /// Whether it was made from a logged meal that has no recipe page: no Open the recipe, no Add its ingredients.
     public let fromMeal: Bool
+    /// Whether the whole recipe is here: false for a shared tub whose dish's row has gone (2 days after it was cooked), which is read
+    /// from its own small copy, with no steps. Then neither Open the recipe nor Add its ingredients is offered. A Mine tub keeps the
+    /// dish as it was read, unless it was made from such a copy.
+    public let hasRecipe: Bool
     /// What this person said about the dish: ``HouseholdTableSaid/had`` reads "You had some".
     public let said: HouseholdTableSaid
     /// Whether Make it anyone's may be offered: a Mine tub whose dish is on the board, or that this person cooked.
@@ -54,7 +55,7 @@ public nonisolated struct HouseholdTub: Equatable, Sendable, Identifiable {
 
     /// Makes a tub. The desk makes real ones; this one is for tests and for the app's pictures of the page.
     public init(key: HouseholdDishKey, isMine: Bool, isPrivate: Bool, content: HouseholdRecipeContent, cookedAt: Date, yield: Int? = nil,
-                age: Int, leavesAt: Date, fromMeal: Bool, said: HouseholdTableSaid, canShare: Bool, canKeep: Bool) {
+                age: Int, leavesAt: Date, fromMeal: Bool, hasRecipe: Bool = true, said: HouseholdTableSaid, canShare: Bool, canKeep: Bool) {
         self.key = key
         self.isMine = isMine
         self.isPrivate = isPrivate
@@ -64,6 +65,7 @@ public nonisolated struct HouseholdTub: Equatable, Sendable, Identifiable {
         self.age = age
         self.leavesAt = leavesAt
         self.fromMeal = fromMeal
+        self.hasRecipe = hasRecipe
         self.said = said
         self.canShare = canShare
         self.canKeep = canKeep

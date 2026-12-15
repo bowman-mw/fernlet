@@ -32,7 +32,7 @@ nonisolated enum HouseholdFridgeDays {
     /// When a tub leaves: the start of the fifth day after the one it was cooked on.
     static func leavesAt(_ cookedAt: Date, calendar: Calendar) -> Date {
         calendar.date(byAdding: .day, value: HouseholdTub.lastDay + 1, to: calendar.startOfDay(for: cookedAt))
-            ?? cookedAt.addingTimeInterval(HouseholdTub.rowKeeps)
+            ?? cookedAt.addingTimeInterval(TimeInterval(HouseholdTub.lastDay + 1) * 24 * 60 * 60)
     }
 }
 
@@ -55,7 +55,7 @@ nonisolated struct HouseholdTableLooking: Sendable {
     func tub(_ key: HouseholdDishKey, _ read: HouseholdDishReading, age: Int, isPrivate: Bool, canShare: Bool) -> HouseholdTub {
         let isMine = key.owner == me
         return HouseholdTub(key: key, isMine: isMine, isPrivate: isPrivate, content: read.content, cookedAt: read.cookedAt, yield: read.yield, age: age,
-                            leavesAt: HouseholdFridgeDays.leavesAt(read.cookedAt, calendar: atHand.calendar), fromMeal: read.fromMeal,
+                            leavesAt: HouseholdFridgeDays.leavesAt(read.cookedAt, calendar: atHand.calendar), fromMeal: read.fromMeal, hasRecipe: !read.isCopy,
                             said: answers.said(of: key, devices: devices), canShare: canShare, canKeep: !isPrivate && isMine && maySay)
     }
 }

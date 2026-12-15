@@ -51,8 +51,12 @@ import Testing
         #expect(age(now + 24 * 3_600 + 1, now, utc) == nil)
     }
 
-    @Test func theLastDayIsFourAndARowIsKeptFive() {
-        #expect(HouseholdTub.lastDay == 4 && HouseholdTub.rowKeeps == 5 * 24 * 3_600)
-        #expect(UInt64(HouseholdTub.rowKeeps * 1_000) < HouseholdTodayBounds.maxDishKeepMilliseconds, "a dish's row may be kept that long")
+    /// Owner 2026-12-15: a dish's row is kept its 2 days; a tub's words are kept to the start of day 5 and a margin, within a row's 7 days.
+    @Test func theLastDayIsFourAndATubsWordsOutliveIt() throws {
+        #expect(HouseholdTub.lastDay == 4 && HouseholdTableDish.stays == 48 * 3_600)
+        let utc = try Self.calendar("UTC"), cooked = try Self.at(utc, 2027, 1, 15, 0, 1)
+        let until = HouseholdTableDesk.tubKeepUntil(cooked, calendar: utc)
+        #expect(until == (try Self.at(utc, 2027, 1, 20, 6)))
+        #expect(UInt64(until.timeIntervalSince(cooked) * 1_000) < HouseholdTodayBounds.maxKeepMilliseconds)
     }
 }
