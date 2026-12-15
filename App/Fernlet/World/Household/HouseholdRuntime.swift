@@ -157,6 +157,8 @@ final class HouseholdRuntime {
     private(set) var groceries: HouseholdGroceryDesk?
     /// The household's home gym (step 3d), made beside the others.
     private(set) var gym: HouseholdGymDesk?
+    /// The household's house (step 4a), made beside the others.
+    private(set) var house: HouseholdHouseDesk?
     /// The household's shared table (step 3b), over the same drawer and over what passes only in person; `nil` without that.
     private(set) var table: HouseholdTableDesk?
     /// Which household this is.
@@ -227,6 +229,7 @@ final class HouseholdRuntime {
         foods?.stop()
         groceries?.stop()
         gym?.stop()
+        house?.stop()
         table?.stop()
     }
 
@@ -250,6 +253,7 @@ final class HouseholdRuntime {
         openFoods(startingReplica, book: book)
         openGroceries(of: startingReplica.household)
         openGym()
+        openHouse()
     }
 
     /// The home gym's desk. It knows no place of the person's.
@@ -257,6 +261,13 @@ final class HouseholdRuntime {
         let desk = HouseholdGymDesk(session: session)
         desk.onCarriedOut = { [weak self] in self?.refresher.didEdit() }
         gym = desk
+    }
+
+    /// The house's desk. It knows no home of the person's.
+    private func openHouse() {
+        let desk = HouseholdHouseDesk(session: session)
+        desk.onCarriedOut = { [weak self] in self?.refresher.didEdit() }
+        house = desk
     }
 
     /// The food desk, over the same book and the same drawer.
@@ -306,6 +317,7 @@ final class HouseholdRuntime {
         foods?.householdChanged()
         groceries?.householdChanged()
         gym?.householdChanged()
+        house?.householdChanged()
         table?.householdChanged()
     }
 
@@ -315,6 +327,7 @@ final class HouseholdRuntime {
     /// way to a later refresh still hears of it.
     func desksRefreshed(ownShelfWasRead: Bool) {
         gym?.householdChanged()
+        house?.householdChanged()
         guard let recipes else { return }
         if ownShelfWasRead { recipes.refreshFinished() } else { recipes.householdChanged() }
         groceries?.householdChanged()
@@ -338,6 +351,7 @@ final class HouseholdRuntime {
         await foods?.settled()
         await groceries?.settled()
         await gym?.settled()
+        await house?.settled()
         await table?.settled()
     }
 
@@ -348,11 +362,13 @@ final class HouseholdRuntime {
         foods?.stop()
         groceries?.stop()
         gym?.stop()
+        house?.stop()
         closeTable()
         recipes = nil
         foods = nil
         groceries = nil
         gym = nil
+        house = nil
     }
 
     /// The person turned their iCloud sync on or off on this device: the drawer follows it.
@@ -494,6 +510,7 @@ final class HouseholdRuntime {
         let marksGone = (place?.removeMarks() ?? true) && (place?.removeNameReport() ?? true)
             && (place?.removeCaughtUp() ?? true) && (place?.removeRecipeActs() ?? true)
             && (place?.removeFoodActs() ?? true) && (place?.removeGroceryNotes() ?? true) && (place?.removeGym() ?? true)
+            && (place?.removeHouse() ?? true)
         return storeIsEmpty && carrierForgot && marksGone
     }
 }

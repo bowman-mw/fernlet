@@ -139,6 +139,17 @@ nonisolated struct WorldQuickStartContext: Equatable, Sendable {
     /// The kept place whose building was tapped to open this card (owner's pick C1, 2026-12-01): the card ends
     /// with "Customize this place" for it. Nil when the blue button opened the card.
     var customizes: Customizes?
+    /// The household's house whose picture on the map was tapped to open this card (household step 4a): the card is the house's
+    /// alone, "Home. Come in?". Nil when the blue button opened the card, and in a decoy, which has no house.
+    var house: House?
+
+    /// The household's house on the map: the household's name as a sentence says it.
+    struct House: Equatable, Sendable {
+        /// "Maple Street", or the word for a household without a name.
+        let household: String
+        /// The companion's name, for "Sprout's house is here".
+        let companion: String
+    }
 
     /// The place a card opened from its building can customize: its marker's id, its name, and whether it's a
     /// place to eat (else a place to train).
@@ -226,6 +237,8 @@ nonisolated enum WorldQuickStartOption: Equatable, Hashable, Sendable {
     /// "Customize this place" (owner's pick C1, 2026-12-01): last on a card opened from a place's building; opens the
     /// Customize sheet for it.
     case customizePlace
+    /// "Go in" on the household's house card (step 4a): opens the house.
+    case goIntoHouse
 }
 
 /// The choices the blue button offers at a restaurant or gym the person arrived at (owner's picks, 2026-11-27). No
@@ -287,6 +300,8 @@ nonisolated struct WorldQuickStartCard: Equatable, Sendable {
         case driving(WornRideLabel?)
         /// "What are you on?": the drive card's three choices.
         case rideKind
+        /// The household's name, on its house's card (household step 4a).
+        case household(String)
     }
 
     /// The line under the heading.
@@ -307,6 +322,8 @@ nonisolated struct WorldQuickStartCard: Equatable, Sendable {
         case loggedMealsHere(times: Int)
         /// "You're home. Here's what's handy." (`ref-home-blue`)
         case atHome
+        /// "Home. Come in?" on the household's house card (household step 4a).
+        case comeIn
     }
 
     let heading: Heading
@@ -385,6 +402,10 @@ nonisolated enum WorldQuickStartGlyph: Equatable, Sendable {
 nonisolated enum WorldQuickStart {
     /// The card for `context`, or nil when the button has nothing to offer.
     static func card(for context: WorldQuickStartContext) -> WorldQuickStartCard? {
+        // The household's house (step 4a): its card alone, never in a decoy.
+        if let house = context.house, !context.isDecoy {
+            return WorldQuickStartCard(heading: .household(house.household), note: .comeIn, options: [.goIntoHouse])
+        }
         let card = rule(for: context).flatMap { $0.options.isEmpty ? nil : $0 }
         guard let place = context.customizes, !context.isDecoy else { return card }
         // C1: a card opened from a place's building ends with Customize; alone, under the place's own name.
@@ -409,7 +430,7 @@ nonisolated enum WorldQuickStart {
         case .savedLine: return .trail
         case .savedRun: return .run
         case .airport: return .walk
-        case .session, .walk, .walking, .running, .home, .hotel: return .walk
+        case .session, .walk, .walking, .running, .home, .hotel, .household: return .walk
         case .friendNearby, .inPerson: return .friends
         case .eatingPlace, .arrivedToEat: return .eat
         case .driving, .rideKind: return .car

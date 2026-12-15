@@ -317,6 +317,9 @@ enum UITestSupport {
     /// `HouseholdGymTestScenes.names`: `h1`, `h6`, `h10` …), the app's own screen on a store in memory with the drawing's places.
     /// Consumed by `FernletApp`.
     static var householdGymScene: String? { env["FERNLET_UI_TEST_HOUSEHOLD_GYM"] }
+    /// `FERNLET_UI_TEST_HOUSEHOLD_HOUSE=<scene>` — one screen of the household's house (step 4a; `HouseholdHouseTestScenes.names`:
+    /// `house_a2`, `house_d2` …), the house's own screens on the drawing's room. Consumed by `FernletApp`.
+    static var householdHouseScene: String? { env["FERNLET_UI_TEST_HOUSEHOLD_HOUSE"] }
 
     /// Holds ``seededHeldSessionPhotoCount`` generated JPEGs through the session photos' own capture door
     /// with no session live — so each is held AWAITING in the sealed pending corpus exactly as a
@@ -403,6 +406,7 @@ enum UITestSupport {
     static var householdGroceryScene: String? { nil }
     static var householdTableScene: String? { nil }
     static var householdGymScene: String? { nil }
+    static var householdHouseScene: String? { nil }
     static func seedHeldSessionPhotosIfRequested(on photos: MeshSessionPhotos) {}
     static var isTestHarnessActive: Bool { false }
     #endif

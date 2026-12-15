@@ -63,6 +63,7 @@ nonisolated extension HouseholdScreenModel {
         model.title = inputs.local.nameIsReported ? .household : name.map(HouseholdTitle.named) ?? .household
         model.sharing = HouseholdRowReading.sharing(in: replica)?.setting ?? .mostMeals
         model.people = people(inputs, names: names)
+        model.joinedOrder = joinedOrder(replica.roster.view)
         model.myDevices = devices(inputs)
         model.mayRemoveThisDevice = replica.anotherDeviceHasOpened && model.myDevices.contains(where: \.isThisDevice)
         model.parts = HouseholdPart.allCases.map { HouseholdPartSwitch(part: $0, isOn: !replica.disabledParts.contains($0)) }
@@ -124,6 +125,18 @@ nonisolated extension HouseholdScreenModel {
             }
         }
         return everyone.filter(\.isMe) + others
+    }
+
+    /// Everyone who is in, in the order they joined (their first open membership's stamp, then their id): where each stands in
+    /// the house (step 4a), the same on every device.
+    static func joinedOrder(_ roster: HouseholdRosterView) -> [HouseholdMemberID] {
+        var first: [HouseholdMemberID: HouseholdStamp] = [:]
+        // R2: bounded by the roster's memberships.
+        for membership in roster.memberships where membership.endedAt == nil {
+            if let known = first[membership.member], known <= membership.addedAt { continue }
+            first[membership.member] = membership.addedAt
+        }
+        return first.sorted { $0.value != $1.value ? $0.value < $1.value : $0.key < $1.key }.map(\.key)
     }
 
     /// This person's devices that are in, from the core's device rows: this one first, then by when each was

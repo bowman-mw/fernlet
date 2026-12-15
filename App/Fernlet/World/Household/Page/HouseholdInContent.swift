@@ -28,6 +28,14 @@ nonisolated enum HouseholdPageTarget: Hashable {
     case addSomeone
 }
 
+/// The row "The house" in The household (step 4a), where there is a house here.
+nonisolated enum HouseholdHousePageRow: Equatable, Sendable {
+    /// It opens the house.
+    case opens
+    /// No place is a home on the map yet: it says so, with the companion's name, and opens Homes and hotels.
+    case noHome(companion: String)
+}
+
 /// The household page's column while this device is in a household.
 struct HouseholdInContent: View {
     /// The household as the screens read it.
@@ -38,6 +46,8 @@ struct HouseholdInContent: View {
     var offersPutInMore = false
     /// How many dishes are on the table (step 3b); `nil` where there is no table or nothing to open it for, and the row isn't there.
     var tableDishes: Int?
+    /// The row "The house" (step 4a); `nil` where there is no house here, and the row isn't there.
+    var house: HouseholdHousePageRow?
     /// The host's actions.
     let handlers: HouseholdPageHandlers
     /// Opens a person, Your devices, the name, Leave or Add someone.
@@ -101,6 +111,7 @@ struct HouseholdInContent: View {
             HouseholdButtonRow(label: HouseholdRowLabel(icon: .sprite(YourSpacesSprites.house), title: Text(HouseholdPageCopy.name),
                                                         value: model.title.label)) { open(.name) }
                 .accessibilityIdentifier("household.name")
+            if let house { houseRow(house) }
             HouseholdButtonRow(label: HouseholdRowLabel(icon: .sprite(WorldSprites.bowlInk),
                                                         title: Text(model.sharing == .mostMeals ? HouseholdPageCopy.sharesMostMeals
                                                                                                 : HouseholdPageCopy.sharesBasics)),
@@ -118,6 +129,16 @@ struct HouseholdInContent: View {
                     .accessibilityIdentifier("household.putInMore")
             }
         }
+    }
+
+    /// "The house": the house, or with no home on the map yet a line about that, opening Homes and hotels.
+    private func houseRow(_ row: HouseholdHousePageRow) -> some View {
+        var detail: Text?
+        if case .noHome(let companion) = row { detail = Text(HouseholdHouseCopy.noHome(companion)) }
+        return HouseholdButtonRow(label: HouseholdRowLabel(icon: .sprite(YourSpacesSprites.house), title: Text(HouseholdHouseCopy.theHouse),
+                                                           detail: detail),
+                                  action: row == .opens ? handlers.openHouse : handlers.openHomes)
+            .accessibilityIdentifier("household.house")
     }
 
     // MARK: - Shared on this device

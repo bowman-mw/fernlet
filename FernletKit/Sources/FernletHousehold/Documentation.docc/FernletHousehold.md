@@ -231,6 +231,15 @@ One joint `gym-item` row for each thing in the room: a piece of equipment, a pai
 
 Which place of the person's uses the list is not known here. That is a mark in the app, on the device.
 
+### What step 4a adds here: the house
+
+One joint `house-item` row for each thing standing in the household's one room. Its item is 16 random bytes made when the thing is put in, so two sofas are two things; its body (`v` 1, `thing`, `col`, `row`; frozen tokens) is kept as read, so a key a later Fernlet adds survives a move made here. A later `v` or a thing this build doesn't know is kept, passed on, not drawn and never written over. Nothing in a row says who put a thing in, or where anybody's home is.
+
+- ``HouseholdHouseShelf`` reads at most 200 live rows, ordered by stamp, then item, into ``HouseholdHouseRoom/init(arranging:)``: at most 24 things, one on a spot, each on a spot of its kind, the same on every device. A thing on a taken spot or one of the wrong kind is drawn on the nearest free one; nothing is written for it.
+- ``HouseholdHouseDesk`` writes only ``HouseholdHouseRoom/changes(from:to:)``, the difference between the room a person saw and the one they left. `HouseholdReplica.changeHouse` is the one door to a row: nothing where the row says it already, nothing over a newer Fernlet's, no 25th thing, nothing with the part off. The last move of a thing wins.
+
+Which of the person's homes the house stands at is not known here. That is a mark in the app, on the device.
+
 ### Its place on the walls
 
 - **S3 wall.** The target depends on `FernletDomainModel`, `FernletFoundation`, `FernletCrypto` and `FernletConnections`, and on no `Private*` store. `CloudKitSync` and `AIProviders` have no dependency edge to it, so the strict build (`Scripts/spm-wall-check.sh`, `DIAGNOSE_MISSING_TARGET_DEPENDENCIES=YES_ERROR`) fails either of them that imports it: the two walled modules never see a household row or key.
@@ -531,6 +540,16 @@ Every cap is a named constant of ``HouseholdBounds``: 8 members, 3 phones a pers
 - ``HouseholdGymWeight``
 - ``HouseholdGymChanges``
 - ``HouseholdGymDraft``
+
+### The house
+
+- ``HouseholdHouseDesk``
+- ``HouseholdHouseShelf``
+- ``HouseholdHouseRoom``
+- ``HouseholdHousePiece``
+- ``HouseholdHouseSpot``
+- ``HouseholdHouseThing``
+- ``HouseholdHouseCategory``
 
 ### Bounds and errors
 

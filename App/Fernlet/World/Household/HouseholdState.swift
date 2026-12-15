@@ -44,6 +44,12 @@ final class HouseholdState {
     /// What this device remembers of the home gym, and its file (`FernletStore+HouseholdGym.swift`). A decoy leaves it alone and
     /// reads none of it; a wipe drops it.
     var gymKeeping = HouseholdGymKeeping()
+    /// The household's house (step 4a); `nil` where there is none here: no household, the part off, a decoy, the age pause, the gate
+    /// shut. Then the map's house is today's and nothing opens it.
+    private(set) var house: HouseholdHouseBoard?
+    /// Which home is the household's on this device, and its file (`FernletStore+HouseholdHouse.swift`). A decoy reads none of it; a
+    /// wipe drops it.
+    var houseKeeping = HouseholdHouseKeeping()
     /// Whether ``model`` is a DEBUG test scene's fixture, which nothing real replaces.
     @ObservationIgnored private(set) var isStaged = false
     /// Whether the carrier last found another Apple Account signed in: the account's switch stays off then.
@@ -84,6 +90,8 @@ final class HouseholdState {
     @ObservationIgnored var tableActions = HouseholdTableActions.inert
     /// What the home gym's screens can do; made once by the store.
     @ObservationIgnored var gymActions = HouseholdGymActions.inert
+    /// What the house's screens can do (step 4a); made once by the store.
+    @ObservationIgnored var houseActions = HouseholdHouseActions.inert
     /// The flows in progress: founding, joining and the device codes.
     @ObservationIgnored let flows = HouseholdFlows()
 
@@ -284,7 +292,8 @@ final class HouseholdState {
     /// Shows a DEBUG test scene's fixture, which nothing real replaces until ``forget()``.
     func stage(_ fixture: HouseholdScreenModel, recipes: HouseholdRecipeBoard = HouseholdRecipeBoard(),
                foods: HouseholdFoodBoard = HouseholdFoodBoard(), groceries: HouseholdGroceryBoard = HouseholdGroceryBoard(),
-               gym: HouseholdGymBoard = HouseholdGymBoard(), table: HouseholdTableBoard = HouseholdTableBoard()) {
+               gym: HouseholdGymBoard = HouseholdGymBoard(), table: HouseholdTableBoard = HouseholdTableBoard(),
+               house: HouseholdHouseBoard? = nil) {
         buildTask?.cancel()
         isStaged = true
         model = fixture
@@ -292,6 +301,7 @@ final class HouseholdState {
         self.foods = foods
         self.groceries = groceries
         self.gym = gym
+        self.house = house
         showTable(table)
     }
 
@@ -335,6 +345,11 @@ final class HouseholdState {
         if gym != board { gym = board }
     }
 
+    /// Shows the house as it stands now; `nil` for no house here.
+    func showHouse(_ board: HouseholdHouseBoard?) {
+        if house != board { house = board }
+    }
+
     /// Something opened over the page of the recipe `id` (the editor of a version, the cooking cover, a report): the page, and
     /// what it needs to finish, stay until ``letGoOfRecipe(_:)``, though the recipe may be taken out meanwhile. One at a time.
     func holdRecipe(_ id: UUID) {
@@ -371,6 +386,7 @@ final class HouseholdState {
         foods = HouseholdFoodBoard()
         groceries = HouseholdGroceryBoard()
         gym = HouseholdGymBoard()
+        house = nil
         showTable(HouseholdTableBoard())
         tableNotNow = nil
         model = .notInOne(device: model.thisDevice, canMeetPeople: model.canMeetPeople)

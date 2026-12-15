@@ -116,6 +116,9 @@ struct WorldMapHome: View {
     @State private var homeGreeting: String?
     @State private var uncovered: Set<HexCell> = []
     @State private var placeSheet: WorldPlaceSheetMode?
+    /// The household's house (step 4a): "Which home is Maple Street?" up, and Homes and hotels from its card's Manage.
+    @State private var houseAsks = false
+    @State private var managesHomes = false
     @State private var menuSearch: WorldMenuSearch?
     /// The map's last viewport, read back to tell when Sprout walks off the visible map (`ref-recenter-auto`).
     @State private var geometry = WorldMapGeometry()
@@ -203,6 +206,8 @@ struct WorldMapHome: View {
         .onChange(of: store.roadTripPhotos.revision) { if isFrontmost { readTripPhotos() } }
         // Round 6: Remember this place, and a place to eat's menu search.
         .modifier(WorldPlacesPresenter(store: store, placeSheet: $placeSheet, menuSearch: $menuSearch, onMealsLogged: onMealsLogged))
+        // The household's house (step 4a): which home is the household's, asked once, and Homes and hotels.
+        .modifier(WorldHouseholdHousePresenter(store: store, asks: $houseAsks, managesHomes: $managesHomes, onPicked: openHouseCard))
         // Round 7: a found landmark's card and a found city's card (World-Exploration-Spec §2).
         .modifier(WorldExplorePresenter(store: store, explore: explore))
         // Round 7: Sprout's lines on finding somewhere new (World-Exploration-Spec §4).
@@ -371,7 +376,7 @@ struct WorldMapHome: View {
     private func onMap(viewport: MapViewport, size: CGSize, line: String?, pastBedtime: Bool) -> some View {
         let point = companionPoint(viewport: viewport, size: size)
         return ZStack(alignment: .topLeading) {
-            WorldHomesLayer(store: store, viewport: viewport, size: size, isNight: phase(at: Date()) == .night)
+            WorldHomesLayer(store: store, viewport: viewport, size: size, isNight: phase(at: Date()) == .night, onHouse: tappedHouse)
             WorldAirportLayer(store: store, viewport: viewport, size: size, companion: point,
                               onOpenPass: { trip.openPass(store, at: $0) })
             WorldExploreLayer(store: store, explore: explore, viewport: viewport, size: size,
@@ -532,7 +537,8 @@ struct WorldMapHome: View {
             Color.clear
             VStack(alignment: controlsLead ? .leading : .trailing, spacing: 14) {
                 if let card = cardContext.flatMap(WorldQuickStart.card(for:)) {
-                    WorldQuickStartCardView(card: card, onChoose: choose, onClose: closeCard, household: plansHousehold(on: card))
+                    WorldQuickStartCardView(card: card, onChoose: choose, onClose: closeCard, household: plansHousehold(on: card),
+                                            houseRow: cardContext?.house.map { WorldQuickStartHouseRow(companion: $0.companion) { managesHomes = true } })
                         .transition(.opacity)
                 } else if showsRecenter {
                     // `ref-recenter`: right 18, its bottom 206 pt up (the blue button's top plus the 14-pt gap).
@@ -882,6 +888,24 @@ struct WorldMapHome: View {
                                                                     isEatingPlace: marker.kind.isEatingPlace)
     }
 
+    /// A tap on a home that opens the household's house (step 4a): its card, or with two homes and none picked yet the question
+    /// first.
+    private func tappedHouse(_ home: UUID) {
+        switch store.householdHouseHome {
+        case .home(let id) where id == home: openHouseCard()
+        case .asks(let homes) where homes.contains(home): houseAsks = true
+        default: return
+        }
+    }
+
+    /// The household's house's card: "Home. Come in?". None where there is no house here.
+    private func openHouseCard() {
+        guard let house = store.household.house, !store.duressSessionActive else { return }
+        var context = WorldQuickStartContext()
+        context.house = WorldQuickStartContext.House(household: house.household, companion: store.worldCompanionName)
+        cardContext = context
+    }
+
     /// Reads the saved walk that starts where the person stands now (a precise reading only; none while
     /// a walk records).
     private func readSavedLine() {
@@ -911,6 +935,7 @@ struct WorldMapHome: View {
         closeCard()
         switch option {
         case .customizePlace: customizing = markers.first { $0.id == customizeID }
+        case .goIntoHouse: onSheet(.householdHouse)
         case .logUsual:
             // The usual, logged again in one tap; it reaches the toast like any meal log.
             guard let eatingID, let usual = store.worldUsualMeal(at: eatingID) else { return }
@@ -963,10 +988,8 @@ struct WorldMapHome: View {
             placeSheet = store.worldHotelOffer.map(WorldPlaceSheetMode.checkIn)
         case .arrival(let choice):
             chooseOnArrival(choice)
-        case .endRide:
-            store.worldLocation.endDriveByHand()
-        case .rideKind:
-            openRideKinds()
+        case .endRide: store.worldLocation.endDriveByHand()
+        case .rideKind: openRideKinds()
         case .rideIs(let label, let chosen):
             store.labelWorldRide(chosen ? nil : label)
         }
@@ -1502,7 +1525,9 @@ extension WorldMapHome {
         let tallies = store.wornYourWorldTallies()
         guard !tallies.isEmpty || !subwayHops.isEmpty else { return }
         let anchors = shownMarkers.map(\.point) + shownPhotoPlaces.map(\.point) + tripPhotoPlaces.map(\.point)
-        guard !WornWayLookup.isOnMarker(location, markers: anchors.map { viewport.screenPoint(for: $0, in: size) },
+        // The household's house is a button (step 4a): its tap is its own.
+        let houses = WorldHomesLayer.housePoints(store: store, viewport: viewport, size: size)
+        guard !WornWayLookup.isOnMarker(location, markers: anchors.map { viewport.screenPoint(for: $0, in: size) } + houses,
                                         companion: companionPoint(viewport: viewport, size: size)) else { return }
         let ground = viewport.geo(at: location, in: size)
         let reach = WornWayLookup.toleranceMetres(pointsPerMetre: viewport.pointsPerMetre(at: ground.latitude, in: size))

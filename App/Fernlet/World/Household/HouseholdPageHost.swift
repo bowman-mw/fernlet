@@ -20,6 +20,8 @@ struct HouseholdPageHost: View {
     @State private var sheet: HouseholdJoinSheet?
     @State private var checkingAge = false
     @State private var showsTable = false
+    @State private var showsHouse = false
+    @State private var showsHomes = false
     @Environment(\.mealLogReporter) private var reporter
 
     private var household: HouseholdState { store.household }
@@ -31,13 +33,22 @@ struct HouseholdPageHost: View {
                       needsKeys: scene?.needsKeys ?? (household.model.standing == .needsKeys),
                       offersPutInMore: scene.map { $0.model.standing == .active } ?? household.offersPutInMore,
                       tableDishes: scene == nil ? household.table.rowCount : nil,
+                      house: scene == nil ? houseRow : nil,
                       hasOwnDish: scene == nil && household.table.hasOwnDish,
                       justYouList: scene == nil ? HouseholdGroceryWording.justYouList(household.groceries) : nil,
                       handlers: scene == nil ? handlers : HouseholdPageHandlers(), opening: scene?.opening ?? .page)
             .equatable()
             .navigationDestination(isPresented: $showsTable) { HouseholdTablePage(store: store, reporter: reporter ?? .none).equatable() }
+            .navigationDestination(isPresented: $showsHouse) { HouseholdHouseHost(store: store) }
+            .navigationDestination(isPresented: $showsHomes) { HomeMapSettingsView(store: store) }
             .householdJoinSheets(store: store, sheet: $sheet)
             .requestsAgeRange(when: $checkingAge, into: store.ageAssurance) { store.applyHouseholdGate(force: true) }
+    }
+
+    /// The row "The house" (step 4a): none without a house here; with no home on the map, the line that sends to Homes and hotels.
+    private var houseRow: HouseholdHousePageRow? {
+        guard household.house != nil else { return nil }
+        return store.householdHouseHome == .none ? .noHome(companion: store.worldCompanionName) : .opens
     }
 
     /// A DEBUG page test scene's fixture (`FERNLET_UI_TEST_HOUSEHOLD_PAGE`), drawn in place of the model; never in
@@ -58,6 +69,8 @@ struct HouseholdPageHost: View {
         handlers.closeLine = { actions.closeLine($0) }
         handlers.openSharing = { sheet = .share }
         handlers.openTable = { showsTable = true }
+        handlers.openHouse = { showsHouse = true }
+        handlers.openHomes = { showsHomes = true }
         handlers.putInMore = { sheet = .putIn(afterJoining: false) }
         handlers.rename = { name in run { await actions.setName(name) } }
         handlers.reportName = { actions.reportName($0) }

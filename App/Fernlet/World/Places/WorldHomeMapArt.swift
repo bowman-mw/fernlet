@@ -29,14 +29,48 @@ nonisolated enum WorldPlaceSprites {
 /// A home's house or the hotel on the map (`ref-home-arrive`, `ref-hotel`): its pixel building, the house's
 /// windows glowing at night (`ref-home-night`). Decoration with a name: VoiceOver "Sprout's house, at
 /// Home" or "The Ace, your hotel" (the companion's own name in place of Sprout).
+///
+/// In a household with its house here (step 4a) the household's home is a button that opens the house's card: the bigger house
+/// (`house2`), and VoiceOver "Sprout's house, at Maple Street" (the household's name in place of the home's). With two homes and none
+/// picked yet, both are buttons in today's look that ask first. Otherwise it is decoration, as before.
 struct WorldHomeMarkerView: View {
+    /// How a home stands for the household's house.
+    enum House: Equatable {
+        /// The household's home: the bigger house, named for the household.
+        case households(String)
+        /// One of two homes, none picked yet: today's house, a button that asks.
+        case asks
+    }
+
     let place: HomePlace
     let isNight: Bool
     /// The companion's name.
     let companion: String
+    /// How this home stands for the household's house; `nil` for decoration.
+    var house: House?
+    /// A tap, when ``house`` makes it a button.
+    var onTap: () -> Void = {}
 
     var body: some View {
-        WorldSpriteView(sprite: place.kind == .home ? WorldPlaceSprites.house : WorldPlaceSprites.hotel, scale: 4)
+        if house != nil {
+            Button(action: onTap) { picture }
+                .buttonStyle(.plain)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(Text(verbatim: spoken))
+                .accessibilityAddTraits(.isButton)
+                .accessibilityIdentifier("world.home.householdHouse")
+        } else {
+            picture
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(Text(verbatim: spoken))
+                .accessibilityAddTraits(.isImage)
+                .accessibilityIdentifier(place.kind == .home ? "world.home.house" : "world.home.hotel")
+        }
+    }
+
+    /// The house or the hotel, its windows glowing at night.
+    private var picture: some View {
+        WorldSpriteView(sprite: Self.sprite(for: place, house: house), scale: 4)
             .background(alignment: .center) {
                 if isNight && place.kind == .home {
                     // The windows' glow: a warm light behind the house, under the night's tint.
@@ -45,10 +79,25 @@ struct WorldHomeMarkerView: View {
                 }
             }
             .shadow(color: WorldPalette.ink.opacity(0.3), radius: 0, x: 0, y: 3)
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(Text(verbatim: WorldHomeMapCopy.spoken(place, companion: companion)))
-            .accessibilityAddTraits(.isImage)
-            .accessibilityIdentifier(place.kind == .home ? "world.home.house" : "world.home.hotel")
+    }
+
+    /// What VoiceOver says: the household's name in place of the home's on the household's house.
+    private var spoken: String {
+        guard case .households(let household) = house else { return WorldHomeMapCopy.spoken(place, companion: companion) }
+        return WorldHomeMapCopy.spokenHouse(companion: companion, at: household)
+    }
+
+    /// The sprite: the bigger house for the household's home, else today's house or the hotel.
+    static func sprite(for place: HomePlace, house: House?) -> WorldSprite {
+        if case .households = house { return HouseholdHouseSprites.house2 }
+        return place.kind == .home ? WorldPlaceSprites.house : WorldPlaceSprites.hotel
+    }
+
+    /// Where the sprite stands from the home's spot (``WorldPlaceSprites/baseOffset(scale:)``), the bigger house a little bigger.
+    static func baseOffset(house: House?) -> CGSize {
+        guard case .households = house else { return WorldPlaceSprites.baseOffset(scale: 4) }
+        let sprite = HouseholdHouseSprites.house2
+        return CGSize(width: -(CGFloat(sprite.width) * 4) / 2 - 16, height: -(CGFloat(sprite.height) * 4) / 2)
     }
 }
 
@@ -116,6 +165,13 @@ nonisolated enum WorldHomeMapCopy {
             return String(localized: "worldHome.hotel.spoken", defaultValue: "\(name), your hotel",
                           comment: "World Home, VoiceOver: the pixel hotel of the person's stay; the hotel's name")
         }
+    }
+
+    /// "Sprout's house, at Maple Street": the household's house (step 4a), with the household's name in place of the home's, under
+    /// the same words as any home's house.
+    static func spokenHouse(companion: String, at household: String) -> String {
+        String(localized: "worldHome.house.spoken", defaultValue: "\(companion)'s house, at \(household)",
+               comment: "World Home, VoiceOver: the pixel house at one of the person's homes; the companion's name, then the home's name, e.g. 'Sprout's house, at Home'")
     }
 
     /// Sprout's greeting: back home (three lines rotate), or checking in at a hotel.
