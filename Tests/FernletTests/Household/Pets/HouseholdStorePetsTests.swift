@@ -268,6 +268,57 @@ struct HouseholdStorePetsTests {
         #expect(rae.walked(biscuit))
     }
 
+    @Test func aloneOrPausedNoLineGoesUp() async throws {
+        let rae = try await Self.rae()
+        let biscuit = try #require(await rae.addPet("Biscuit"))
+        rae.app.setHouseholdWalkLine(true)
+        let both = rae.app.household.model
+        var alone = both
+        alone.people = Array(alone.people.prefix(1))
+        rae.app.household.show(alone)
+        rae.app.householdWalkNoteEnded(rae.walk(["Biscuit"]))
+        await rae.settle()
+        #expect(!rae.walked(biscuit), "alone: the switch is hidden, so no line")
+        var paused = both
+        paused.recipeWait = .paused
+        rae.app.household.show(paused)
+        rae.app.householdWalkNoteEnded(rae.walk(["Biscuit"]))
+        await rae.settle()
+        #expect(!rae.walked(biscuit), "paused: nothing is written")
+        rae.app.household.show(both)
+        rae.app.householdWalkNoteEnded(rae.walk(["Biscuit"]))
+        await rae.settle()
+        #expect(rae.walked(biscuit))
+    }
+
+    @Test func pastMidnightTheWalkIsGoneWithTheAppOpen() async throws {
+        let rae = try await Self.rae()
+        let biscuit = try #require(await rae.addPet("Biscuit"))
+        rae.app.setHouseholdWalkLine(true)
+        rae.app.householdWalkNoteEnded(rae.walk(["Biscuit"]))
+        await rae.settle()
+        #expect(rae.walked(biscuit) && rae.pets?.pets.first?.walkedToday == true)
+        let tomorrow = try #require(Calendar.current.date(byAdding: .day, value: 1, to: Date()))
+        rae.runtime.petsNow = { tomorrow }
+        #expect(rae.app.refreshCurrentDayIfNeeded(now: tomorrow))
+        await rae.settle()
+        #expect(!rae.walked(biscuit), "the desk read the new day")
+        #expect(rae.pets?.pets.first?.walkedToday == false, "and the board with it")
+    }
+
+    @Test func movesChipsAreOnePerShownName() async throws {
+        let rae = try await Self.rae()
+        let biscuit = try #require(await rae.addPet("Biscuit"))
+        let rex = try #require(await rae.addPet("Rex"))
+        rae.app.household.petsActions.report(biscuit, .offensive)
+        rae.app.household.petsActions.report(rex, .offensive)
+        let walk = FernletStore.walkWorkout(WorldWalkRecorder.Walk(points: [], started: Date(), ended: Date()))
+        let chips = rae.app.householdCameAlongChips(for: walk)
+        let dog = String(localized: HouseholdPetsCopy.kind(.dog))
+        #expect(chips.map(\.name) == [dog], "two dogs shown as the same word are one chip")
+        #expect(Set(chips.map(\.id)).count == chips.count, "ids are unique")
+    }
+
     @Test func movesTickOnTheDayWritesTheLineAndOnAnotherDayDoesnt() async throws {
         let rae = try await Self.rae()
         let biscuit = try #require(await rae.addPet("Biscuit"))

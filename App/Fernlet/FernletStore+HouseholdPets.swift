@@ -87,7 +87,7 @@ extension FernletStore {
     }
 
     /// The desk where it may be written to now; `nil` otherwise.
-    private var writablePets: HouseholdPetsDesk? {
+    var writablePets: HouseholdPetsDesk? {
         guard let desk = householdPets, desk.shelf.mayWrite, desk.shelf.isReady, household.model.recipeWait != .paused else {
             return nil
         }

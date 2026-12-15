@@ -7,6 +7,7 @@
 // change the same screens. None of them shows without pets: no household, the house off here, a decoy, the age pause.
 
 import FernletUI
+import Foundation
 import SwiftUI
 
 /// The card's chips: the pets, and which are ticked (kept by the map, which passes them to the walk's start).
@@ -43,6 +44,47 @@ struct WorldWalkPetsAsk: View {
             .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(WorldPalette.ink, lineWidth: 3))
             .onChange(of: ticked) { _, now in onChange(now) }
             .accessibilityIdentifier("world.walkToast.cameAlong")
+    }
+}
+
+/// How long the walk's note stays (household step 4b): its window from when it came up, from the last tick of "Did someone come
+/// along?" once ticked, so ticking never races the note away; and whether it was undone, the only end that writes no walk line.
+nonisolated struct WorldWalkNoteHold: Equatable, Sendable {
+    /// How many times the window can start again before the note goes anyway.
+    static let maxWaits = 256
+
+    /// The logged walk the note is for.
+    let walkID: UUID
+    /// When the window last started.
+    private(set) var since: ContinuousClock.Instant
+    /// Whether Undo was tapped.
+    private(set) var isUndone = false
+
+    /// A hold for the note of `walkID`, its window starting `since`.
+    init(walkID: UUID, since: ContinuousClock.Instant) {
+        self.walkID = walkID
+        self.since = since
+    }
+
+    /// What is left of `window` at `now` for the note of `id`: nothing for another walk's note.
+    func left(of window: Duration, for id: UUID, now: ContinuousClock.Instant) -> Duration {
+        guard id == walkID else { return .zero }
+        return max(.zero, (since + window) - now)
+    }
+
+    /// A tick on the note's chips: the window starts again.
+    mutating func ticked(at now: ContinuousClock.Instant) {
+        since = now
+    }
+
+    /// Undo: the walk is gone, and no line goes up for it.
+    mutating func undo() {
+        isUndone = true
+    }
+
+    /// Whether the walk line goes up for the note of `id` as its hold ends: always, but after Undo.
+    func writesLine(for id: UUID) -> Bool {
+        id != walkID || !isUndone
     }
 }
 

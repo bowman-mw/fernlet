@@ -120,6 +120,8 @@ struct WorldMapHome: View {
     @State private var houseAsks = false
     /// The pets ticked under "Coming along?" on the card (household step 4b), by chip id, until a walk starts with them.
     @State private var walkPets: Set<String> = []
+    /// How long the walk's note stays, and whether it was undone (household step 4b).
+    @State private var walkHold: WorldWalkNoteHold?
     @State private var managesHomes = false
     @State private var menuSearch: WorldMenuSearch?
     /// The map's last viewport, read back to tell when Sprout walks off the visible map (`ref-recenter-auto`).
@@ -540,10 +542,7 @@ struct WorldMapHome: View {
             Color.clear
             VStack(alignment: controlsLead ? .leading : .trailing, spacing: 14) {
                 if let card = cardContext.flatMap(WorldQuickStart.card(for:)) {
-                    WorldQuickStartCardView(card: card, onChoose: choose, onClose: closeCard, household: plansHousehold(on: card),
-                                            houseRow: cardContext?.house.map { WorldQuickStartHouseRow(companion: $0.companion) { managesHomes = true } },
-                                            comingAlong: comingAlong(on: card))
-                        .transition(.opacity)
+                    quickStartCard(card)
                 } else if showsRecenter {
                     // `ref-recenter`: right 18, its bottom 206 pt up (the blue button's top plus the 14-pt gap).
                     WorldRecenterButton(store: store) { refollow(announce: false) }
@@ -572,14 +571,7 @@ struct WorldMapHome: View {
             .padding(controlsLead ? .leading : .trailing, duo.cornerTrailing)
             .padding(.bottom, duo.cornerLift)
             if let loggedWalk {
-                WorldWalkToast(walk: loggedWalk) { undo(loggedWalk) }
-                    .walkPetsAsk(askedPets(for: loggedWalk)) { store.setCameAlong(workoutID: loggedWalk.id, dayKey: loggedWalk.dayKey,
-                                                                                 names: store.householdWalkNames(ticked: $0)) }
-                    .padding(.horizontal, 16)
-                    .padding(.bottom, WorldWalkToast.bottomLift)
-                    .frame(maxWidth: .infinity)
-                    .transition(.opacity)
-                    .task(id: loggedWalk.id) { await holdToast(loggedWalk) }
+                walkNote(loggedWalk)
             } else if store.worldLocation.rides.loggedRide == nil, cardContext == nil, !isRiding,
                       let question = store.worldLocation.cars.askable {
                 // Is this Bluetooth device your car? (owner 2026-11-09): never while riding along, so never to someone moving.
@@ -864,13 +856,14 @@ struct WorldMapHome: View {
             return
         }
         FernletFeedback.system.play(.quickStart)
-        walkPets = []
         openCard(spaceID: hereSpaceID)
     }
 
     /// Opens the card for `spaceID` (where the person stands, or a tapped marker's space), or for the
     /// place to eat `eatingID` whose icon was tapped.
     private func openCard(spaceID: UUID?, eatingID: UUID? = nil) {
+        // Each opening starts with nobody ticked to come along (household step 4b).
+        walkPets = []
         readSavedLine()
         loopLine = isWalking ? nil : store.worldLoopFromDoor()
         var context = staged(store.worldQuickStartContext(spaceID: spaceID, arrivalSpaceID: arrivalSpaceID, includingPlans: true))
@@ -1060,25 +1053,56 @@ struct WorldMapHome: View {
         FernletAnnouncer.system.announce(.status, resolved: WorldWalkCopy.logged(walk))
     }
 
-    /// The note's Undo: the walk and its line go.
+    /// The note's Undo: the walk and its line go, and no walk line goes up for it.
     private func undo(_ walk: WorldLoggedWalk) {
+        walkHold?.undo()
         loggedWalk = nil
         guard store.undoWorldWalk(walk) else { return }
         FernletAnnouncer.system.announce(.status, resolved: AddressedCopy.plain(walk.kind == .run ? WorldWalkCopy.undoneRun : WorldWalkCopy.undone))
     }
 
-    /// Holds the walk's note for its window (four seconds, or the assistive one), then lets it go.
+    /// Holds the walk's note for its window (four seconds, or the assistive one), the window starting again with each tick of
+    /// "Did someone come along?", then lets it go. However the hold ends (its window, a new walk, the map leaving) but Undo, the
+    /// pets that came along had a walk today (household step 4b); the store writes nothing for a walk that is gone.
     private func holdToast(_ walk: WorldLoggedWalk) async {
         let window = FernletDismissalWindow.system.window(standard: .seconds(4), assistive: FernletDismissalWindow.assistiveActionWindow)
-        do {
-            try await Task.sleep(for: window)
-        } catch {
-            return
+        walkHold = WorldWalkNoteHold(walkID: walk.id, since: .now)
+        // R2: one more wait per tick, at most WorldWalkNoteHold.maxWaits.
+        for _ in 0 ..< WorldWalkNoteHold.maxWaits {
+            let left = walkHold?.left(of: window, for: walk.id, now: .now) ?? .zero
+            guard left > .zero else { break }
+            do {
+                try await Task.sleep(for: left)
+            } catch {
+                break
+            }
         }
-        guard loggedWalk?.id == walk.id else { return }
-        loggedWalk = nil
-        // Undo can no longer be tapped: the pets that came along had a walk today (household step 4b).
+        if loggedWalk?.id == walk.id { loggedWalk = nil }
+        guard walkHold?.writesLine(for: walk.id) ?? true else { return }
         store.householdWalkNoteEnded(walk)
+    }
+
+    /// The blue button's card, with the house's row and "Coming along?" (household steps 4a, 4b).
+    private func quickStartCard(_ card: WorldQuickStartCard) -> some View {
+        WorldQuickStartCardView(card: card, onChoose: choose, onClose: closeCard, household: plansHousehold(on: card),
+                                houseRow: cardContext?.house.map { WorldQuickStartHouseRow(companion: $0.companion) { managesHomes = true } },
+                                comingAlong: comingAlong(on: card))
+            .transition(.opacity)
+    }
+
+    /// The walk's note, with "Did someone come along?" over it: a tick writes the names at once and holds the note again
+    /// (household step 4b).
+    private func walkNote(_ walk: WorldLoggedWalk) -> some View {
+        WorldWalkToast(walk: walk) { undo(walk) }
+            .walkPetsAsk(askedPets(for: walk)) { ticked in
+                store.setCameAlong(workoutID: walk.id, dayKey: walk.dayKey, names: store.householdWalkNames(ticked: ticked))
+                walkHold?.ticked(at: .now)
+            }
+            .padding(.horizontal, 16)
+            .padding(.bottom, WorldWalkToast.bottomLift)
+            .frame(maxWidth: .infinity)
+            .transition(.opacity)
+            .task(id: walk.id) { await holdToast(walk) }
     }
 
     /// "Coming along?" on a card that offers Walk or run together, where there are pets (household step 4b).

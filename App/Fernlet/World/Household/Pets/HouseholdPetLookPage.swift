@@ -2,7 +2,7 @@
 // Fernlet
 //
 // A pet's look (step 4b; the drawings' `q3`, `q4`, `q5`, `q6`): the pet big at the top, the tabs Kind, Coat, Ears, Eyes, Collar and
-// Size, the tab's choices, the Name field, then Undo and Done. A bird has no Ears tab. For a pet already in the house, Size (the
+// Size, the tab's choices, the Name field (none for a pet whose name was reported here), then Undo and Done. A bird has no Ears tab. For a pet already in the house, Size (the
 // last tab) ends with the red "Remove Biscuit" and "Report this name". Remove asks first (`q6`): the pet leaves the house for
 // everyone. Report this name is today's report prompt; it hides the name on this device only.
 //
@@ -137,7 +137,7 @@ struct HouseholdPetLookPage: View, Equatable {
                 .accessibilityIdentifier("household.pets.look.picture")
             HouseholdPetLookTabs(kind: visit.look.kind, open: visit.tab) { tab in update { $0.tab = tab } }
             HouseholdPetLookChoices(editing: visit) { change in update { $0.change(change) } }
-            nameField(visit)
+            if Self.showsName(of: pet) { nameField(visit) }
             EqualColumnsOrStackLayout(spacing: 10) {
                 HouseholdPageButton(title: Text(HouseholdPetLookCopy.undo)) { update { $0.undo() } }
                     .disabled(!visit.canUndo)
@@ -158,6 +158,12 @@ struct HouseholdPetLookPage: View, Equatable {
         }
         .onDisappear(perform: writeOnLeaving)
         .accessibilityIdentifier("household.pets.look")
+    }
+
+    /// Whether the Name field shows: not for a pet whose name was reported here, which shows as its kind word on this device
+    /// (the visit keeps its name as it is).
+    static func showsName(of pet: HouseholdPetEntry?) -> Bool {
+        pet?.isReported != true
     }
 
     private var current: HouseholdPetLookEditing { visit ?? HouseholdPetLookEditing(look: start, tab: tab) }

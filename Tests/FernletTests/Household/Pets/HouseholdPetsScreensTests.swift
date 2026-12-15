@@ -201,6 +201,35 @@ import UIKit
     // MARK: - Words
 
     /// The drawings' words (`words_4b.txt`), and the NEW ones the build gives the owner to check.
+    @Test func aReportedPetsLookHasNoNameField() {
+        let look = HouseholdPetLook.fresh(.dog, name: "Biscuit")
+        let id = HouseholdPetsSample.item(7)
+        #expect(HouseholdPetLookPage.showsName(of: nil), "a new pet is named")
+        #expect(HouseholdPetLookPage.showsName(of: HouseholdPetEntry(id: id, look: look)))
+        #expect(!HouseholdPetLookPage.showsName(of: HouseholdPetEntry(id: id, look: look, isReported: true)),
+                "the reported name never shows on this device")
+    }
+
+    // MARK: - The walk's note
+
+    @Test func eachTickHoldsTheWalksNoteAgain() {
+        let walk = UUID(), start = ContinuousClock.now
+        var hold = WorldWalkNoteHold(walkID: walk, since: start)
+        #expect(hold.left(of: .seconds(4), for: walk, now: start + .seconds(3)) == .seconds(1))
+        hold.ticked(at: start + .seconds(3))
+        #expect(hold.left(of: .seconds(4), for: walk, now: start + .seconds(5)) == .seconds(2), "the window starts again")
+        #expect(hold.left(of: .seconds(4), for: walk, now: start + .seconds(9)) == .zero)
+        #expect(hold.left(of: .seconds(4), for: UUID(), now: start) == .zero, "another walk's note is not held")
+    }
+
+    @Test func onlyUndoKeepsTheWalkLineDown() {
+        let walk = UUID()
+        var hold = WorldWalkNoteHold(walkID: walk, since: .now)
+        #expect(hold.writesLine(for: walk), "the window ending, a new walk or the map leaving write it")
+        hold.undo()
+        #expect(!hold.writesLine(for: walk) && hold.writesLine(for: UUID()))
+    }
+
     @Test func theWordsAreTheDrawingsOnes() throws {
         let data = try Data(contentsOf: RepoRoot.url.appendingPathComponent("App/Fernlet/Localizable.xcstrings"))
         let file = try #require(try JSONSerialization.jsonObject(with: data) as? [String: Any])

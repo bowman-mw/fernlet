@@ -66,6 +66,16 @@ struct WorkoutCameAlongTests {
         #expect(recorder.cameAlong.isEmpty)
     }
 
+    @Test func movesSaveKeepsNamesOnlyOnAWalkOrARun() {
+        let chips = [HouseholdPetChipEntry(id: "Biscuit", name: "Biscuit"), HouseholdPetChipEntry(id: "Mochi", name: "Mochi")]
+        #expect(FernletStore.savedCameAlong(["Biscuit"], chips: chips, ticked: ["Mochi"], activity: .walking) == ["Mochi"])
+        #expect(FernletStore.savedCameAlong(["Biscuit"], chips: [], ticked: [], activity: .running) == ["Biscuit"],
+                "no chips (a decoy): the names stay as they were")
+        #expect(FernletStore.savedCameAlong(["Biscuit"], chips: [], ticked: ["Biscuit"], activity: .cycling) == nil,
+                "a walk changed to a ride keeps no names")
+        #expect(FernletStore.savedCameAlong(["Biscuit"], chips: chips, ticked: [], activity: .walking) == nil)
+    }
+
     @Test func aDecoysWalkHasNobodyAlong() {
         let app = makeTestStore()
         app.duressSessionActive = true

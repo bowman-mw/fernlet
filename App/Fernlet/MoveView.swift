@@ -4028,8 +4028,7 @@ struct EditWorkoutSheet: View {
         updated.notes = notes
         // Only a changed row is written back, so its numbers never override a Duration typed here alone.
         if rowingChanged { updated.applyRowingLog(rowingDraft.log) }
-        let chips = cameAlongChips
-        if !chips.isEmpty { updated.cameAlong = Workout.cameAlongNames(chips.map(\.id).filter(cameAlong.contains)) }
+        updated.cameAlong = FernletStore.savedCameAlong(updated.cameAlong, chips: cameAlongChips, ticked: cameAlong, activity: activity)
         guard store.updateWorkout(updated, date: date) else {
             showHealthRefusalAlert = true
             return

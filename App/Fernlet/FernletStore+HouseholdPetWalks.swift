@@ -35,14 +35,28 @@ extension FernletStore {
 
     /// Move's chips for `workout` ("Came along"): for a walk or a run, the pets there now and the names the workout already has
     /// that are none of them (a pet since removed, drawn with the paw); none for anything else, or with neither, or in a decoy.
+    /// A chip is keyed by its name, as the workout keeps it, so two pets shown with the same word (two reported dogs) are one chip.
     func householdCameAlongChips(for workout: Workout) -> [HouseholdPetChipEntry] {
         guard !duressSessionActive, Self.mayComeAlong(workout.activityType) else { return [] }
-        var chips = householdWalkPets.map { HouseholdPetChipEntry(id: $0.name, name: $0.name, look: $0.look) }
+        var chips: [HouseholdPetChipEntry] = []
+        // R2: bounded by HouseholdBounds.maxPets pets.
+        for pet in householdWalkPets where !chips.contains(where: { $0.id == pet.name }) {
+            chips.append(HouseholdPetChipEntry(id: pet.name, name: pet.name, look: pet.look))
+        }
         // R2: bounded by Workout.maxCameAlong names.
         for name in workout.cameAlong ?? [] where !chips.contains(where: { $0.id == name }) {
             chips.append(HouseholdPetChipEntry(id: name, name: name, look: nil))
         }
         return chips
+    }
+
+    /// Who came along as Move's Save keeps it on a workout of `activity`: the ticked chips' names on a walk or a run (the names it
+    /// had where there are no chips), and none on anything else, so a walk changed to a ride keeps no names.
+    nonisolated static func savedCameAlong(_ kept: [String]?, chips: [HouseholdPetChipEntry], ticked: Set<String>,
+                                           activity: WorkoutActivityType?) -> [String]? {
+        guard mayComeAlong(activity) else { return nil }
+        guard !chips.isEmpty else { return kept }
+        return Workout.cameAlongNames(chips.map(\.id).filter(ticked.contains))
     }
 
     /// Whether pets may come along on a workout of this activity: walks and runs.
@@ -81,10 +95,13 @@ extension FernletStore {
         householdPetsWalked(names: workout.cameAlong ?? [])
     }
 
-    /// The pets named had a walk today: only with this device's switch on and iCloud here, where there are pets here.
+    /// The pets named had a walk today: only where the switch shows and is on here (somebody else lives there, iCloud is here),
+    /// and where the pets may be written to now (not paused, the household writable and read).
     func householdPetsWalked(names: [String]) {
-        guard !names.isEmpty, let desk = householdPets, householdPetsRecord?.walkLine == true,
-              !household.model.notices.contains(.noICloud) else { return }
+        let model = household.model
+        guard !names.isEmpty, let desk = writablePets,
+              Self.walkSwitch(people: model.people.count, notices: model.notices, isOn: householdPetsRecord?.walkLine == true) == .on
+        else { return }
         let reported = Set(householdPetsRecord?.reported ?? [])
         let pets = desk.shelf.pets
         var walked: [HouseholdItemID] = []

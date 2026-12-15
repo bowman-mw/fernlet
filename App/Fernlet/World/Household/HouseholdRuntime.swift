@@ -274,9 +274,14 @@ final class HouseholdRuntime {
         house = desk
     }
 
-    /// The plants' and pets' desk, on this device's calendar: a drink and a walk are of the day where the person is.
+    /// What time it is for the plants' and pets' desk: now (a test moves it past midnight).
+    var petsNow: @MainActor () -> Date = { Date() }
+
+    /// The plants' and pets' desk, on this device's calendar as it changes (a new time zone too): a drink and a walk are of the
+    /// day where the person is.
     private func openPets() {
-        let desk = HouseholdPetsDesk(session: session, now: { Date() }, calendar: .current)
+        let desk = HouseholdPetsDesk(session: session, now: { [weak self] in self?.petsNow() ?? Date() },
+                                     calendar: Calendar.autoupdatingCurrent)
         desk.onCarriedOut = { [weak self] in self?.refresher.didEdit() }
         pets = desk
     }
