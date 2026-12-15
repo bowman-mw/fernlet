@@ -20,6 +20,8 @@ struct WorldWalkBar: View {
     var kind: WorldWalkRecorder.Kind = .walk
     /// Whether precise location is on now (``WorldLocationSource/isPrecise``): off, the walk records nothing.
     var isPrecise = true
+    /// Who came along (household step 4b): "With Biscuit" under the precise line; empty for nobody, and always in a decoy.
+    var cameAlong: [String] = []
     let onEnd: () -> Void
 
     var body: some View {
@@ -41,6 +43,7 @@ struct WorldWalkBar: View {
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(Text(verbatim: WorldWalkCopy.spoken(metres, kind: kind, isPrecise: isPrecise)))
             .accessibilityAddTraits(.updatesFrequently)
+            .withCameAlong(cameAlong)
             Spacer(minLength: 4)
             endButton
         }
@@ -160,6 +163,8 @@ nonisolated struct WorldLoggedWalk: Equatable, Identifiable, Sendable {
     let isKept: Bool
     /// A walk or a run.
     var kind: WorldWalkRecorder.Kind = .walk
+    /// Who came along (household step 4b), as the logged workout has it; empty for nobody.
+    var cameAlong: [String] = []
     /// Whether an earlier launch saved it as Fernlet closed (owner 2026-11-30): its note says so.
     var wasSaved = false
 }

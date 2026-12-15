@@ -1398,6 +1398,9 @@ struct ContentView: View {
         case .householdTable(let dishes):
             HouseholdTableAmountsSheet(household: store.household, dishes: dishes, reporter: mealLogReporter)
                 .fernletSheetChrome(anchor: "sheet.householdTable", detents: [.large])
+        case .householdHouse:
+            HouseholdHouseSheetHost(store: store)
+                .fernletSheetChrome(anchor: "sheet.householdHouse", detents: [.large])
         }
     }
 

@@ -27,6 +27,8 @@ extension FernletStore {
         household.foodActions = makeHouseholdFoodActions()
         household.groceryActions = makeHouseholdGroceryActions()
         household.gymActions = makeHouseholdGymActions()
+        household.houseActions = makeHouseholdHouseActions()
+        household.petsActions = makeHouseholdPetsActions()
         household.tableActions = makeHouseholdTableActions()
         household.fridgeActions = makeHouseholdFridgeActions()
         wireHouseholdFoods()

@@ -46,6 +46,19 @@ final class HouseholdState {
     /// What this device remembers of the home gym, and its file (`FernletStore+HouseholdGym.swift`). A decoy leaves it alone and
     /// reads none of it; a wipe drops it.
     var gymKeeping = HouseholdGymKeeping()
+    /// The household's house (step 4a); `nil` where there is none here: no household, the part off, a decoy, the age pause, the gate
+    /// shut. Then the map's house is today's and nothing opens it.
+    private(set) var house: HouseholdHouseBoard?
+    /// Which home is the household's on this device, and its file (`FernletStore+HouseholdHouse.swift`). A decoy reads none of it; a
+    /// wipe drops it.
+    var houseKeeping = HouseholdHouseKeeping()
+    /// The house's plants (step 4b); `nil` exactly where ``house`` is.
+    private(set) var plants: HouseholdPlantsBoard?
+    /// The household's pets (step 4b); `nil` exactly where ``house`` is. The walk's chips and "With …" read it too.
+    private(set) var pets: HouseholdPetsBoard?
+    /// This device's switch for the walk line and the pets reported here, and its file (`FernletStore+HouseholdPets.swift`). A
+    /// decoy reads none of it; a wipe drops it.
+    var petsKeeping = HouseholdPetsKeeping()
     /// Whether ``model`` is a DEBUG test scene's fixture, which nothing real replaces.
     @ObservationIgnored private(set) var isStaged = false
     /// Whether the carrier last found another Apple Account signed in: the account's switch stays off then.
@@ -88,6 +101,10 @@ final class HouseholdState {
     @ObservationIgnored var fridgeActions = HouseholdFridgeActions.inert
     /// What the home gym's screens can do; made once by the store.
     @ObservationIgnored var gymActions = HouseholdGymActions.inert
+    /// What the house's screens can do (step 4a); made once by the store.
+    @ObservationIgnored var houseActions = HouseholdHouseActions.inert
+    /// What the plants' and pets' screens can do (step 4b); made once by the store.
+    @ObservationIgnored var petsActions = HouseholdPetsActions.inert
     /// The flows in progress: founding, joining and the device codes.
     @ObservationIgnored let flows = HouseholdFlows()
 
@@ -289,7 +306,8 @@ final class HouseholdState {
     func stage(_ fixture: HouseholdScreenModel, recipes: HouseholdRecipeBoard = HouseholdRecipeBoard(),
                foods: HouseholdFoodBoard = HouseholdFoodBoard(), groceries: HouseholdGroceryBoard = HouseholdGroceryBoard(),
                gym: HouseholdGymBoard = HouseholdGymBoard(), table: HouseholdTableBoard = HouseholdTableBoard(),
-               fridge: HouseholdFridgeBoard = HouseholdFridgeBoard()) {
+               fridge: HouseholdFridgeBoard = HouseholdFridgeBoard(),
+               house: HouseholdHouseBoard? = nil, plants: HouseholdPlantsBoard? = nil, pets: HouseholdPetsBoard? = nil) {
         buildTask?.cancel()
         isStaged = true
         model = fixture
@@ -297,6 +315,9 @@ final class HouseholdState {
         self.foods = foods
         self.groceries = groceries
         self.gym = gym
+        self.house = house
+        self.plants = plants
+        self.pets = pets
         showTable(table)
         showFridge(fridge)
     }
@@ -346,6 +367,17 @@ final class HouseholdState {
         if gym != board { gym = board }
     }
 
+    /// Shows the house as it stands now; `nil` for no house here.
+    func showHouse(_ board: HouseholdHouseBoard?) {
+        if house != board { house = board }
+    }
+
+    /// Shows the plants and the pets as they stand now; `nil` for none here (step 4b).
+    func showPlantsAndPets(plants: HouseholdPlantsBoard?, pets: HouseholdPetsBoard?) {
+        if self.plants != plants { self.plants = plants }
+        if self.pets != pets { self.pets = pets }
+    }
+
     /// Something opened over the page of the recipe `id` (the editor of a version, the cooking cover, a report): the page, and
     /// what it needs to finish, stay until ``letGoOfRecipe(_:)``, though the recipe may be taken out meanwhile. One at a time.
     func holdRecipe(_ id: UUID) {
@@ -382,6 +414,9 @@ final class HouseholdState {
         foods = HouseholdFoodBoard()
         groceries = HouseholdGroceryBoard()
         gym = HouseholdGymBoard()
+        house = nil
+        plants = nil
+        pets = nil
         showTable(HouseholdTableBoard())
         tableNotNow = nil
         showFridge(HouseholdFridgeBoard())

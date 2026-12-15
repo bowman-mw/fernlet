@@ -8940,8 +8940,9 @@ final class FernletStore {
         if !diary.advanceCurrentDay(to: currentDayKey) {
             FernletAuditLog.log("day.rollover.diaryDeclined", context: ["day": currentDayKey])
         }
-        // Yesterday's dishes are yesterday's on the household's table too.
+        // Yesterday's dishes are yesterday's on the household's table too, and yesterday's drinks and walks the plants' and pets'.
         householdTable?.householdChanged()
+        householdRuntime?.pets?.householdChanged()
         // Re-derive the new day's signals/score and refresh the coin ledger + widget mirror for it.
         rebuildDerivedSignals()
         reconcileCoinLedger()

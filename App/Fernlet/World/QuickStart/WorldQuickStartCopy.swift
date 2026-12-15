@@ -46,7 +46,7 @@ nonisolated enum WorldQuickStartCopy {
         case .inPerson:
             return String(localized: "worldQuickStart.heading.inPerson", defaultValue: "Together, in person",
                           comment: "World Home quick-start card heading when friends nearby is the only choice")
-        case .eatingPlace(let name), .home(let name), .hotel(let name):
+        case .eatingPlace(let name), .home(let name), .hotel(let name), .household(let name):
             return name
         case .arrivedToEat: return WorldArrivalCopy.eatingOut
         case .arrivedAtGym: return WorldArrivalCopy.atTheGym
@@ -101,6 +101,8 @@ nonisolated enum WorldQuickStartCopy {
         case .atHome:
             return String(localized: "worldQuickStart.note.atHome", defaultValue: "You're home. Here's what's handy.",
                           comment: "World Home quick-start card at one of the person's homes (`ref-home-blue`; Spanish: Estás en casa. Esto tienes a mano.)")
+        case .comeIn:
+            return AddressedCopy.plain(HouseholdHouseCopy.comeIn)
         }
     }
 
@@ -152,8 +154,8 @@ nonisolated enum WorldQuickStartCopy {
         case .loopFromDoor:
             return String(localized: "worldQuickStart.loopFromDoor", defaultValue: "Around the block again",
                           comment: "World Home quick start at home: walk or run the latest loop from the person's door again (Spanish: Otra vuelta a la manzana)")
-        case .customizePlace:
-            return AddressedCopy.plain(WorldCustomizeCopy.cardRow)
+        case .customizePlace: return AddressedCopy.plain(WorldCustomizeCopy.cardRow)
+        case .goIntoHouse: return AddressedCopy.plain(HouseholdHouseCopy.goIn)
         case .cookSomething:
             return String(localized: "worldQuickStart.cookSomething", defaultValue: "Cook something",
                           comment: "World Home quick start at home: opens the recipe book (Spanish: Cocinar algo)")
@@ -225,15 +227,16 @@ nonisolated enum WorldQuickStartCopy {
                                    comment: "World Home quick start at a hotel on a resting day: under 'Suggest a room workout'")
                 : String(localized: "worldQuickStart.roomWorkout.detail", defaultValue: "No equipment · nothing to set up",
                          comment: "World Home quick start at a hotel: under 'Suggest a room workout'; the workout needs no equipment and no workout space")
-        case .checkIn, .customizePlace: return placeDetail(option)
+        case .checkIn, .customizePlace, .goIntoHouse: return placeDetail(option)
         case .arrival(let choice): return WorldArrivalCopy.detail(choice)
         case .endRide, .rideKind, .rideIs: return WorldDriveCopy.detail(option)
         }
     }
 
-    /// The line under "Check in at the Ace", or under "Customize this place".
+    /// The line under "Check in at the Ace", or under "Customize this place"; none under "Go in" (the house's card).
     static func placeDetail(_ option: WorldQuickStartOption) -> String {
         if case .checkIn = option { return checkInDetail }
+        if option == .goIntoHouse { return "" }
         return AddressedCopy.plain(WorldCustomizeCopy.cardDetail)
     }
 

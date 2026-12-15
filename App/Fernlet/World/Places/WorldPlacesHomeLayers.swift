@@ -5,21 +5,49 @@ import WorldMapStore
 /// Round 6 on Home's map, behind the companion (approved 2026-10-25): Sprout's house at each home
 /// (`ref-home-arrive`, its windows glowing at night, `ref-home-night`) and the hotel of the stay
 /// (`ref-hotel`). None in a decoy.
+///
+/// In a household with its house here (step 4a) the household's home draws the bigger house and is a button: a tap opens the house's
+/// card. With two homes and none picked yet both draw today's house, and both are buttons that ask which is the household's first
+/// (``FernletStore/householdHouseHome``). Without a house nothing differs from before.
 struct WorldHomesLayer: View {
     var store: FernletStore
     let viewport: MapViewport
     let size: CGSize
     let isNight: Bool
+    /// A tap on a home that opens the house, by the home's id.
+    var onHouse: (UUID) -> Void = { _ in }
 
     var body: some View {
-        let offset = WorldPlaceSprites.baseOffset(scale: 4)
+        let door = store.householdHouseHome, household = store.household.house?.household ?? ""
         ZStack(alignment: .topLeading) {
             ForEach(store.worldHomes.bases) { place in
                 let at = viewport.screenPoint(for: place.point, in: size)
-                WorldHomeMarkerView(place: place, isNight: isNight, companion: store.worldCompanionName)
+                let house = place.kind == .home ? Self.house(for: place.id, door: door, household: household) : nil
+                let offset = WorldHomeMarkerView.baseOffset(house: house)
+                WorldHomeMarkerView(place: place, isNight: isNight, companion: store.worldCompanionName, house: house) { onHouse(place.id) }
                     .fixedSize()
                     .position(x: at.x + offset.width, y: at.y + offset.height)
             }
+        }
+    }
+
+    /// How the home `id` stands for the household's house: the household's (the bigger house), one of two that asks (today's house,
+    /// a button), or neither.
+    static func house(for id: UUID, door: HouseholdHouseHome, household: String) -> WorldHomeMarkerView.House? {
+        switch door {
+        case .none: nil
+        case .home(let home): home == id ? .households(household) : nil
+        case .asks(let homes): homes.contains(id) ? .asks : nil
+        }
+    }
+
+    /// Where the household's house stands on the screen now, for the map's own taps to leave alone; empty without one.
+    static func housePoints(store: FernletStore, viewport: MapViewport, size: CGSize) -> [CGPoint] {
+        let door = store.householdHouseHome
+        return store.worldHomes.homes.filter { door.opens($0.id) }.map { place in
+            let at = viewport.screenPoint(for: place.point, in: size)
+            let offset = WorldHomeMarkerView.baseOffset(house: house(for: place.id, door: door, household: ""))
+            return CGPoint(x: at.x + offset.width, y: at.y + offset.height)
         }
     }
 }

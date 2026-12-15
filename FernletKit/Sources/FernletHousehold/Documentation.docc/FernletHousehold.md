@@ -259,6 +259,26 @@ One joint `gym-item` row for each thing in the room: a piece of equipment, a pai
 
 Which place of the person's uses the list is not known here. That is a mark in the app, on the device.
 
+### What step 4a adds here: the house
+
+One joint `house-item` row for each thing standing in the household's one room. Its item is 16 random bytes made when the thing is put in, so two sofas are two things; its body (`v` 1, `thing`, `col`, `row`; frozen tokens) is kept as read, so a key a later Fernlet adds survives a move made here. A later `v` or a thing this build doesn't know is kept, passed on, not drawn and never written over. Nothing in a row says who put a thing in, or where anybody's home is.
+
+- ``HouseholdHouseShelf`` reads at most 200 live rows, ordered by stamp, then item, into ``HouseholdHouseRoom/init(arranging:)``: at most 24 things, one on a spot, each on a spot of its kind, the same on every device. A thing on a taken spot or one of the wrong kind is drawn on the nearest free one; nothing is written for it.
+- ``HouseholdHouseDesk`` writes only ``HouseholdHouseRoom/changes(from:to:)``, the difference between the room a person saw and the one they left. `HouseholdReplica.changeHouse` is the one door to a row: nothing where the row says it already, nothing over a newer Fernlet's, no 25th thing, nothing with the part off. The last move of a thing wins.
+
+Which of the person's homes the house stands at is not known here. That is a mark in the app, on the device.
+
+### What step 4b adds here: plants and pets
+
+Plants and pets live inside the house: where the part `.house` is off on a device there are none, and nothing is written from it. No new row kind: `plant-drink`, `pet` and `walk-line` were frozen with the house's part.
+
+- A plant is a thing of the house (``HouseholdHouseThing/isPlant``). Each day it had a drink is one joint `plant-drink` row (body `v` 1, `plant`, `day`; kept raw), whose item is a digest of the plant and the day (``HouseholdDay``), so two people watering one plant on one day write one row: once a day, from anyone. Growth is the days counted, up to 14 (``HouseholdBounds/plantGrownDrinks``); a full-grown plant has one late row that says its last day instead of a row a day. `changeHouse` removes a plant's drink rows in the save that takes it out of the room.
+- A pet is one joint `pet` row, its item 16 random bytes, its body (`v` 1, `name`, `kind`, `coat`, `main`, `second`, `ears`, `eyes`, `collar`, `size`; frozen tokens) kept raw so a later Fernlet's keys survive a change. A later `v` or a token this build doesn't know is kept, passed on, not shown and never written over. At most six live pets (``HouseholdBounds/maxPets``): a 7th is refused in the replica.
+- The walk line is a `walk-line` day flag a pet: `true` only from ``HouseholdPetsDesk/walked(_:)``; every device that reads the pets writes `(today, false)` once a day for each (a cover row, never over a row of today), so a line of today is on every shelf and does not say whose device walked the pet. It is shown on its own day only.
+- ``HouseholdPetsDesk`` acts straight into the replica, as the house's desk, and writes the cover rows after each reading. ``HouseholdPetsShelf`` reads the plants in the room's order and at most 64 pet rows by item.
+
+Nothing in these rows says who gave a drink, added a pet or walked it, at what time of day, or where anybody is. Whether this device may say a pet had a walk (its switch, iCloud) is the app's to decide.
+
 ### Its place on the walls
 
 - **S3 wall.** The target depends on `FernletDomainModel`, `FernletFoundation`, `FernletCrypto` and `FernletConnections`, and on no `Private*` store. `CloudKitSync` and `AIProviders` have no dependency edge to it, so the strict build (`Scripts/spm-wall-check.sh`, `DIAGNOSE_MISSING_TARGET_DEPENDENCIES=YES_ERROR`) fails either of them that imports it: the two walled modules never see a household row or key.
@@ -565,6 +585,29 @@ Every cap is a named constant of ``HouseholdBounds``: 8 members, 3 phones a pers
 - ``HouseholdGymWeight``
 - ``HouseholdGymChanges``
 - ``HouseholdGymDraft``
+
+### The house
+
+- ``HouseholdHouseDesk``
+- ``HouseholdHouseShelf``
+- ``HouseholdHouseRoom``
+- ``HouseholdHousePiece``
+- ``HouseholdHouseSpot``
+- ``HouseholdHouseThing``
+- ``HouseholdHouseCategory``
+
+### Plants and pets
+
+- ``HouseholdPetsDesk``
+- ``HouseholdPetsShelf``
+- ``HouseholdPet``
+- ``HouseholdPetLook``
+- ``HouseholdPetKind``
+- ``HouseholdPetCoat``
+- ``HouseholdPetEars``
+- ``HouseholdPetSize``
+- ``HouseholdPlant``
+- ``HouseholdDay``
 
 ### Bounds and errors
 

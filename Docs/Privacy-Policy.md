@@ -341,7 +341,13 @@
      stay (owner's decision of 2026-12-01), on this iPhone only and out of every backup. The list of records it does
      erase gains the people a hangout's "keep as friends" question is still open about (`SessionFriendOffer`), kept
      for up to 7 days so a force-quit does not lose the question. Nothing new is sent or shared, and no promise is
-     weakened under §13; the effective date stays December 12, 2026. -->
+     weakened under §13; the effective date stays December 12, 2026.
+     And 2026-12-14 (the place as a hint for a meal photo; the owner approved the sentence word for word that day):
+     §5 says that when the person is at a place Fernlet already knows, or a restaurant they just arrived at, that
+     place's name and up to five meals they logged there go with the photo to the on-device model, and stay on the
+     device. Each kind of place follows its own existing switch; the hint is never saved or shown, and the AI log
+     names only the fields. Nothing new is kept, sent or shared, and no promise is weakened under §13; the
+     effective date stays December 12, 2026. -->
 
 **Effective date:** December 12, 2026
 **Developer:** Michael Bowman Olay
@@ -587,8 +593,8 @@ to any AI service. The only analysis of a photo happens on your device, and only
 Apple's Vision framework reads a barcode or a nutrition label in a photo you take or choose for that.
 If the on-device AI helper is on and you ask Fernlet to identify a meal from a photo, Apple's
 on-device AI model (on iOS 27 and later) or its Vision framework suggests what food that one photo
-shows, using the name you typed for it if you gave one. You review the suggestion before anything is
-logged. The photo and the name never leave your device for this, not even to Apple's Private Cloud
+shows, using the name you typed for it if you gave one and, when you are at a place Fernlet already knows or a restaurant you just arrived at, that place's name and up to five meals you logged there. You review the suggestion before anything is
+logged. The photo, the name and the place never leave your device for this, not even to Apple's Private Cloud
 Compute. **By default they are also never uploaded to CloudKit** — they leave
 your phone only inside your standard iCloud **device backup**, through the app container (the same
 way other app files are), unless you turn Fernlet off in your device's iCloud Backup settings. Note
