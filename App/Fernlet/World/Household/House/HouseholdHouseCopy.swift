@@ -5,6 +5,7 @@
 // comment was not on the approved drawings. Words other screens already have ("Groceries", "The house", "Manage", "Undo", "Done")
 // keep those screens' keys, so they read the same everywhere.
 
+import FernletDomainModel
 import FernletHousehold
 import Foundation
 
@@ -124,7 +125,7 @@ nonisolated enum HouseholdHouseCopy {
 
     /// A free spot, to VoiceOver: "left, back".
     static func spot(_ spot: HouseholdHouseSpot) -> LocalizedStringResource {
-        let side = String(localized: side(of: spot)), depth = String(localized: depth(of: spot))
+        let side = AddressedCopy.plain(side(of: spot)), depth = AddressedCopy.plain(depth(of: spot))
         return LocalizedStringResource(
             "household.house.spot", defaultValue: "\(side), \(depth)",
             comment: "VoiceOver, Decorate: a free spot of the room; where it is from left to right, then from the wall to the front. NEW")
@@ -132,7 +133,7 @@ nonisolated enum HouseholdHouseCopy {
 
     /// A thing in the room, to VoiceOver: "Sofa, left, front".
     static func piece(_ piece: HouseholdHousePiece) -> LocalizedStringResource {
-        let name = String(localized: name(piece.thing)), side = String(localized: side(of: piece.spot)), depth = String(localized: depth(of: piece.spot))
+        let name = AddressedCopy.plain(name(piece.thing)), side = AddressedCopy.plain(side(of: piece.spot)), depth = AddressedCopy.plain(depth(of: piece.spot))
         return LocalizedStringResource(
             "household.house.piece", defaultValue: "\(name), \(side), \(depth)",
             comment: "VoiceOver, Decorate: a thing in the room; its name, where it is from left to right, then from the wall to the front. NEW")
