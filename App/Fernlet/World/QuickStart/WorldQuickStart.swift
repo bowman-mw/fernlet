@@ -142,6 +142,9 @@ nonisolated struct WorldQuickStartContext: Equatable, Sendable {
     /// The household's house whose picture on the map was tapped to open this card (household step 4a): the card is the house's
     /// alone, "Home. Come in?". Nil when the blue button opened the card, and in a decoy, which has no house.
     var house: House?
+    /// Walks together (household step 4c): the walks close by to join and the switch "Let people join"; nil without them (no
+    /// household, a decoy, a build without it).
+    var walks: WorldWalksTogether?
 
     /// The household's house on the map: the household's name as a sentence says it.
     struct House: Equatable, Sendable {
@@ -239,6 +242,12 @@ nonisolated enum WorldQuickStartOption: Equatable, Hashable, Sendable {
     case customizePlace
     /// "Go in" on the household's house card (step 4a): opens the house.
     case goIntoHouse
+    /// "Join Mike's walk" (household step 4c): starts one's own walk with Mike, and tells his phone.
+    case joinWalk(WorldWalkOfferRow)
+    /// "Walk with Mike" on one's own walk (household step 4c): adds Mike to it; nothing restarts.
+    case walkWith(WorldWalkOfferRow)
+    /// "Let people join" (household step 4c): this device's switch, after Walk or run together.
+    case letPeopleJoin(HouseholdWalksSwitch)
 }
 
 /// The choices the blue button offers at a restaurant or gym the person arrived at (owner's picks, 2026-11-27). No
@@ -302,6 +311,8 @@ nonisolated struct WorldQuickStartCard: Equatable, Sendable {
         case rideKind
         /// The household's name, on its house's card (household step 4a).
         case household(String)
+        /// "Mike is on a walk", "Mike and Sam are walking" (household step 4c): walks close by to join.
+        case walkers([String])
     }
 
     /// The line under the heading.
@@ -329,6 +340,8 @@ nonisolated struct WorldQuickStartCard: Equatable, Sendable {
     let heading: Heading
     let note: Note?
     let options: [WorldQuickStartOption]
+    /// Walks together's words on the card (household step 4c): a walk that went, on top, or "Yours keeps going", under the rows.
+    var walkNote: WorldWalkCardNote?
 }
 
 /// The blue button's icon.
@@ -406,7 +419,8 @@ nonisolated enum WorldQuickStart {
         if let house = context.house, !context.isDecoy {
             return WorldQuickStartCard(heading: .household(house.household), note: .comeIn, options: [.goIntoHouse])
         }
-        let card = rule(for: context).flatMap { $0.options.isEmpty ? nil : $0 }
+        // Walks together (household step 4c) changes the walk's card, never a decoy's.
+        let card = WorldWalkTogether.card(rule(for: context).flatMap { $0.options.isEmpty ? nil : $0 }, context: context)
         guard let place = context.customizes, !context.isDecoy else { return card }
         // C1: a card opened from a place's building ends with Customize; alone, under the place's own name.
         guard let card else {
@@ -430,7 +444,7 @@ nonisolated enum WorldQuickStart {
         case .savedLine: return .trail
         case .savedRun: return .run
         case .airport: return .walk
-        case .session, .walk, .walking, .running, .home, .hotel, .household: return .walk
+        case .session, .walk, .walking, .running, .home, .hotel, .household, .walkers: return .walk
         case .friendNearby, .inPerson: return .friends
         case .eatingPlace, .arrivedToEat: return .eat
         case .driving, .rideKind: return .car

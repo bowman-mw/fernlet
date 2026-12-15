@@ -53,6 +53,7 @@ extension FernletStore {
         defer {
             refreshHouseholdTableBoard()
             refreshHouseholdHouseBoard()
+            householdWalksFollowGate()
         }
         guard let runtime = householdRuntime else { return }
         if let reason = inputs.stopReason {
@@ -85,6 +86,7 @@ extension FernletStore {
             householdGymCameToFront()
             readHouseholdHouse()
             readHouseholdPets()
+            readHouseholdWalks()
             // A drink and a walk are of a day: past midnight the plants and pets are read again.
             householdRuntime?.pets?.householdChanged()
             letGoOfOverdueCookWithoutAHousehold()
@@ -164,6 +166,7 @@ extension FernletStore {
         openHouseholdGym(at: runtime.place)
         openHouseholdHouse(at: runtime.place)
         openHouseholdPets(at: runtime.place)
+        openHouseholdWalks(at: runtime.place)
         runtime.openRecipes(of: self, syncIsOn: StoragePreferencesStore.currentPreferences().iCloudSyncEnabled)
         runtime.recipes?.onChanged = { [weak self] in
             self?.refreshHouseholdSnapshot()
@@ -242,6 +245,8 @@ extension FernletStore {
             self.refreshHouseholdGymBoard()
             self.refreshHouseholdTableBoard()
             self.refreshHouseholdHouseBoard()
+            // Who lives there, and who is blocked, decide the walks' switch and names (step 4c).
+            self.publishHouseholdWalks()
             self.householdAccountSwitch.set(self.householdGateInputs.accountSwitchIsOn(anotherAccount: anotherAccount))
             self.householdCatchUp?.heard(anotherAccount: anotherAccount)
         }
@@ -268,6 +273,7 @@ extension FernletStore {
         forgetHouseholdGymForWipe()
         forgetHouseholdHouseForWipe()
         forgetHouseholdPetsForWipe()
+        forgetHouseholdWalksForWipe()
         householdAccountSwitch.set(false)
         guard let runtime = householdRuntime else { return true }
         householdRuntime = nil

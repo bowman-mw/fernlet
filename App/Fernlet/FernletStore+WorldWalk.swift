@@ -28,14 +28,18 @@ import WorldMapStore
 extension FernletStore {
     /// Starts recording a walk (or, from a saved run route, a run) at `date`; a no-op while one is already
     /// running. Walk or run together passes `decidesByPace`: the pace logs it as a walk or a run.
-    /// `cameAlong` is who came along (household step 4b): the pets' names ticked on the card; never any in a decoy.
+    /// `cameAlong` is who came along (household step 4b): the pets' names ticked on the card; `walkedWith` whose walk this one
+    /// joins (household step 4c). Never any in a decoy, and no offer item there either.
     func startWorldWalk(at date: Date = Date(), kind: WorldWalkRecorder.Kind = .walk, decidesByPace: Bool = false,
-                        cameAlong: [String] = []) {
+                        cameAlong: [String] = [], walkedWith: [String] = []) {
         guard !worldWalk.isRecording else { return }
         // A walk an earlier launch saved is logged first, so the new walk's checkpoint never writes over it.
         restoreWorldWalkCheckpoint()
-        worldWalk.start(at: date, kind: kind, decidesByPace: decidesByPace, cameAlong: duressSessionActive ? [] : cameAlong)
+        let decoy = duressSessionActive
+        worldWalk.start(at: date, kind: kind, decidesByPace: decidesByPace, cameAlong: decoy ? [] : cameAlong,
+                        walkedWith: decoy ? [] : walkedWith, walkItem: decoy ? nil : HouseholdWalkItem.make())
         worldLocation.startWalk()
+        householdWalkStarted(at: date)
     }
 
     /// Ends the walk at `date`: logs it as a walking (or running) workout, puts it on Where you've been's
@@ -44,6 +48,7 @@ extension FernletStore {
     func finishWorldWalk(at date: Date = Date(), defaults: UserDefaults = .standard) -> Workout? {
         worldLocation.stopWalk()
         guard let walk = worldWalk.finish(at: date) else { return nil }
+        householdWalkEnded(walk.walkItem)
         removeWorldWalkCheckpoint()
         return logWorldWalk(walk, defaults: defaults)
     }
@@ -113,7 +118,9 @@ extension FernletStore {
     /// none kept after `notAfter`, and put on Home's note. A walk with fewer than two points left is dropped.
     func endWorldWalkBySelf(_ end: WorldWalkEnd, notAfter: Date?, defaults: UserDefaults = .standard) {
         worldLocation.stopWalk()
+        let item = worldWalk.walkItem
         let walk = worldWalk.finish(notAfter: notAfter)
+        householdWalkEnded(item)
         removeWorldWalkCheckpoint()
         guard let walk else { return }
         worldWalkEndedBySelf = noteWorldWalk(walk, defaults: defaults)
@@ -131,7 +138,7 @@ extension FernletStore {
         worldFog.flush()
         return WorldLoggedWalk(id: workout.id, dayKey: FernletDate.dayKey(for: workout.completedAt),
                                metres: (workout.distanceMiles ?? 0) * 1_609.344, minutes: workout.duration ?? 1, isKept: true,
-                               kind: kind, cameAlong: workout.cameAlong ?? [])
+                               kind: kind, cameAlong: workout.cameAlong ?? [], walkedWith: workout.walkedWith ?? [])
     }
 
     /// Logs a finished walk as a walking (or running) workout, puts it on Where you've been's timeline, and keeps
@@ -165,12 +172,12 @@ extension FernletStore {
 
     /// A finished walk as Move logs a walk: a light walking activity under the activity's frozen default
     /// name (drawn in the person's language), with its minutes and its distance in miles, ending when it
-    /// ended, and who came along (household step 4b), which changes none of that.
+    /// ended, who came along (household step 4b) and who walked together (step 4c), which change none of that.
     static func walkWorkout(_ walk: WorldWalkRecorder.Walk) -> Workout {
         let activity: WorkoutActivityType = walk.kind == .run ? .running : .walking
         return Workout(name: activity.defaultName, type: .cardio, mode: .activity, activityType: activity,
                        exercises: "", rpe: nil, notes: "", duration: walk.minutes, distanceMiles: walk.metres / 1_609.344,
                        intensity: walk.kind == .run ? .moderate : .light, completedAt: walk.ended, loggedAt: walk.ended,
-                       cameAlong: walk.cameAlong)
+                       cameAlong: walk.cameAlong, walkedWith: walk.walkedWith)
     }
 }

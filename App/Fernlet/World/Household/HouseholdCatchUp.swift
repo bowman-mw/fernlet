@@ -98,6 +98,10 @@ final class HouseholdCatchUp {
     var onRosterLearned: (() -> Void)?
     /// Called after each tending: what a catch-up brought is there, held to who is in and who is blocked. The table reads again.
     var onTended: (() -> Void)?
+    /// Walks together over the same desk (step 4c): made with it, stopped with it.
+    let walks: HouseholdTodayWalkDesk
+    /// Called after each tending too, for walks together (step 4c): who joined may have come with it.
+    var onWalksTended: (() -> Void)?
 
     private let session: HouseholdSession
     private let gate: HouseholdRunGate
@@ -127,8 +131,10 @@ final class HouseholdCatchUp {
         self.gate = gate
         switchIsOn = board.isOn
         desk = HouseholdTodayDesk(board: board, session: session, store: store, isPhone: isPhone, mayRun: { gate.mayRun })
+        walks = HouseholdTodayWalkDesk(today: desk, session: session)
         self.radio = radio(seat, desk)
         self.radio.onLearned = { [weak self] in self?.catchUpTaught() }
+        walks.onWrote = { [weak self] in self?.radio.changedHere() }
     }
 
     isolated deinit {
@@ -164,6 +170,7 @@ final class HouseholdCatchUp {
     private func tendingEnded() {
         tending = nil
         onTended?()
+        onWalksTended?()
         if isOwed { tend() }
     }
 
@@ -238,6 +245,8 @@ final class HouseholdCatchUp {
         onChanged = nil
         onRosterLearned = nil
         onTended = nil
+        onWalksTended = nil
+        walks.stop()
         radio.onTroubleChanged = nil
         radio.onCaughtUp = nil
         radio.onLearned = nil

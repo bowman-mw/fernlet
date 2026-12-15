@@ -122,6 +122,8 @@ struct WorldMapHome: View {
     @State private var walkPets: Set<String> = []
     /// How long the walk's note stays, and whether it was undone (household step 4b).
     @State private var walkHold: WorldWalkNoteHold?
+    /// The walk to join that went while the card showed it, or was gone when tapped (household step 4c).
+    @State private var walkGone: String?
     @State private var managesHomes = false
     @State private var menuSearch: WorldMenuSearch?
     /// The map's last viewport, read back to tell when Sprout walks off the visible map (`ref-recenter-auto`).
@@ -225,6 +227,8 @@ struct WorldMapHome: View {
                                       openCard: { openCard(spaceID: hereSpaceID) }))
         // World Friends §1.2–1.4: the tap's rings, plate, haptic and question; the radio listens only while Home is in front.
         .modifier(TapToConnectLayer(store: store, cue: tapCue, page: .home, isFrontmost: isTapFrontPage))
+        // Walks together (household step 4c): read again while the card or a walk is up.
+        .modifier(WorldWalksWatch(store: store, isUp: cardContext != nil || isWalking, cardIsOpen: cardContext != nil, gone: $walkGone))
         .task(id: cornerLine) { await letCornerLineStand() }
         .environment(\.worldTileStatus, tiles)
         .task { await applyTestScenes() }
@@ -495,7 +499,8 @@ struct WorldMapHome: View {
             if isWalking {
                 // Its line says so while precise location is off (the recorder keeps only precise readings).
                 WorldWalkBar(metres: walkMetres, kind: store.worldWalk.kind, isPrecise: presence != .approximate,
-                             cameAlong: store.duressSessionActive ? [] : store.worldWalk.cameAlong, onEnd: endWalk)
+                             cameAlong: store.duressSessionActive ? [] : store.worldWalk.cameAlong,
+                             together: store.duressSessionActive ? HouseholdWalksBoard() : store.household.walks, onEnd: endWalk)
             }
             if let notice {
                 // A decoy never shows the real session's label (owner, 2026-11-30).
@@ -541,7 +546,7 @@ struct WorldMapHome: View {
         ZStack(alignment: controlsLead ? .bottomLeading : .bottomTrailing) {
             Color.clear
             VStack(alignment: controlsLead ? .leading : .trailing, spacing: 14) {
-                if let card = cardContext.flatMap(WorldQuickStart.card(for:)) {
+                if let card = cardContext.map(withWalks).flatMap(WorldQuickStart.card(for:)) {
                     quickStartCard(card)
                 } else if showsRecenter {
                     // `ref-recenter`: right 18, its bottom 206 pt up (the blue button's top plus the 14-pt gap).
@@ -807,7 +812,7 @@ struct WorldMapHome: View {
 
     /// What the button sees: cheap, for its icon (the space from the markers already read).
     private var buttonContext: WorldQuickStartContext {
-        staged(store.worldQuickStartContext(spaceID: hereSpaceID, arrivalSpaceID: arrivalSpaceID, includingPlans: false))
+        withWalks(staged(store.worldQuickStartContext(spaceID: hereSpaceID, arrivalSpaceID: arrivalSpaceID, includingPlans: false)))
     }
 
     /// Adds what the map holds to the store's reading (the saved walk starting here) and, for DEBUG
@@ -862,8 +867,9 @@ struct WorldMapHome: View {
     /// Opens the card for `spaceID` (where the person stands, or a tapped marker's space), or for the
     /// place to eat `eatingID` whose icon was tapped.
     private func openCard(spaceID: UUID?, eatingID: UUID? = nil) {
-        // Each opening starts with nobody ticked to come along (household step 4b).
+        // Each opening starts with nobody ticked to come along (household step 4b), and no walk that went (step 4c).
         walkPets = []
+        walkGone = nil
         readSavedLine()
         loopLine = isWalking ? nil : store.worldLoopFromDoor()
         var context = staged(store.worldQuickStartContext(spaceID: spaceID, arrivalSpaceID: arrivalSpaceID, includingPlans: true))
@@ -958,8 +964,8 @@ struct WorldMapHome: View {
         case .runSavedLine:
             guideLine = savedLineHere?.points ?? []
             startWalk(kind: .run)
-        case .sessionCamera:
-            cameraMode = .session
+        case .sessionCamera: cameraMode = .session
+        case .joinWalk, .walkWith, .letPeopleJoin: chooseWalkTogether(option)
         case .soloCamera:
             cameraMode = .solo(placeName: placeName)
         case .backToWorkout:
@@ -1023,11 +1029,11 @@ struct WorldMapHome: View {
     // MARK: Walking together
 
     /// Starts Walk or run together (or a saved walk or run again): the recorder, and location for it.
-    private func startWalk(kind: WorldWalkRecorder.Kind = .walk, decidesByPace: Bool = false) {
+    private func startWalk(kind: WorldWalkRecorder.Kind = .walk, decidesByPace: Bool = false, walkedWith: [String] = []) {
         loggedWalk = nil
         let cameAlong = store.householdWalkNames(ticked: walkPets)
         walkPets = []
-        store.startWorldWalk(kind: kind, decidesByPace: decidesByPace, cameAlong: cameAlong)
+        store.startWorldWalk(kind: kind, decidesByPace: decidesByPace, cameAlong: cameAlong, walkedWith: walkedWith)
         follow(store.worldLocation.latest)
     }
 
@@ -1084,7 +1090,7 @@ struct WorldMapHome: View {
 
     /// The blue button's card, with the house's row and "Coming along?" (household steps 4a, 4b).
     private func quickStartCard(_ card: WorldQuickStartCard) -> some View {
-        WorldQuickStartCardView(card: card, onChoose: choose, onClose: closeCard, household: plansHousehold(on: card),
+        WorldQuickStartCardView(card: card, onChoose: chooseOnCard, onClose: closeCard, household: plansHousehold(on: card),
                                 houseRow: cardContext?.house.map { WorldQuickStartHouseRow(companion: $0.companion) { managesHomes = true } },
                                 comingAlong: comingAlong(on: card))
             .transition(.opacity)
@@ -1103,6 +1109,39 @@ struct WorldMapHome: View {
             .frame(maxWidth: .infinity)
             .transition(.opacity)
             .task(id: walk.id) { await holdToast(walk) }
+    }
+
+    /// The card's choice: walks together's own (household step 4c) leave the card up until they are done; the rest are ``choose(_:)``.
+    private func chooseOnCard(_ option: WorldQuickStartOption) {
+        guard option.walker != nil || WorldWalkTogether.isSwitch(option) else { return choose(option) }
+        chooseWalkTogether(option)
+    }
+
+    /// "Let people join" turns this device's switch over, the card staying up; "Join Mike's walk" and "Walk with Mike" join.
+    private func chooseWalkTogether(_ option: WorldQuickStartOption) {
+        if case .letPeopleJoin(let letJoin) = option { store.setHouseholdWalksLetJoin(!letJoin.isOn) }
+        guard let walker = option.walker else { return }
+        Task { await join(walker) }
+    }
+
+    /// Joins `walker`'s walk: not walking, one's own walk starts "With Mike"; walking, Mike is added to it. A walk that is no longer
+    /// close by says so on the card (k3).
+    private func join(_ walker: WorldWalkOfferRow) async {
+        let wasWalking = isWalking
+        guard let name = await store.joinHouseholdWalk(walker.id) else {
+            walkGone = walker.name
+            return
+        }
+        closeCard()
+        if !wasWalking { startWalk(decidesByPace: true, walkedWith: [name]) }
+    }
+
+    /// The card's context with walks together as it stands now (household step 4c); none in a decoy.
+    private func withWalks(_ context: WorldQuickStartContext) -> WorldQuickStartContext {
+        guard !context.isDecoy, store.householdWalksMayRun else { return context }
+        var context = context
+        context.walks = WorldWalksTogether(store.household.walks, gone: walkGone)
+        return context
     }
 
     /// "Coming along?" on a card that offers Walk or run together, where there are pets (household step 4b).

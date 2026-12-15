@@ -57,6 +57,28 @@ final class HouseholdState {
     /// This device's switch for the walk line and the pets reported here, and its file (`FernletStore+HouseholdPets.swift`). A
     /// decoy reads none of it; a wipe drops it.
     var petsKeeping = HouseholdPetsKeeping()
+    /// Walks together (step 4c): the switch, the walks close by to join and who walks with the person now. Empty where there is no
+    /// switch (no household with somebody else and no hangout, a decoy, the age pause, the gate shut).
+    private(set) var walks = HouseholdWalksBoard()
+    /// This device's switch "Let people join", and its file (`FernletStore+HouseholdWalks.swift`). A decoy reads none of it; a wipe
+    /// drops it.
+    @ObservationIgnored var walksKeeping = HouseholdWalksKeeping()
+    /// This phone's own walk and what the radio offered, memory only (`FernletStore+HouseholdWalkOffers.swift`).
+    @ObservationIgnored var walksLive = HouseholdWalksLive()
+    /// The reading of the radio's walks under way (its handle is kept: a decoy or a wipe cancels it), and whether another was asked
+    /// for meanwhile.
+    @ObservationIgnored var walksReading: Task<Void, Never>?
+    @ObservationIgnored var walksReadingOwed = false
+    /// What walks together writes and sends, one after the other (its handle is kept, for tests to wait on).
+    @ObservationIgnored var walksWork: Task<Void, Never>?
+    #if DEBUG
+    /// Test hook: turns walks together on for a unit test or a scene. Read only inside `#if DEBUG` (`householdWalksAreOn`).
+    @ObservationIgnored var walksForTesting = false
+    /// Test hook: the hangout's walk exchange a unit test drives, in place of the mesh's. Read only inside `#if DEBUG`.
+    @ObservationIgnored var walkHangoutForTesting: HouseholdWalkExchange?
+    /// Test hook: whether a hangout is going, in place of the mesh's word. Read only inside `#if DEBUG`.
+    @ObservationIgnored var walkHangoutIsGoingForTesting: Bool?
+    #endif
     /// Whether ``model`` is a DEBUG test scene's fixture, which nothing real replaces.
     @ObservationIgnored private(set) var isStaged = false
     /// Whether the carrier last found another Apple Account signed in: the account's switch stays off then.
@@ -367,6 +389,21 @@ final class HouseholdState {
         if self.pets != pets { self.pets = pets }
     }
 
+    /// Puts walks together as it stands now on the screens (step 4c); an unchanged board redraws nothing.
+    func showWalks(_ walks: HouseholdWalksBoard) {
+        if self.walks != walks { self.walks = walks }
+    }
+
+    /// Walks together forgets everything it held in memory: the board, this phone's walk and what the radio offered (a decoy, a
+    /// wipe). The file's record goes only with a wipe (``walksKeeping``).
+    func forgetWalks() {
+        walksReading?.cancel()
+        walksReading = nil
+        walksReadingOwed = false
+        walksLive = HouseholdWalksLive()
+        showWalks(HouseholdWalksBoard())
+    }
+
     /// Something opened over the page of the recipe `id` (the editor of a version, the cooking cover, a report): the page, and
     /// what it needs to finish, stay until ``letGoOfRecipe(_:)``, though the recipe may be taken out meanwhile. One at a time.
     func holdRecipe(_ id: UUID) {
@@ -406,6 +443,7 @@ final class HouseholdState {
         house = nil
         plants = nil
         pets = nil
+        forgetWalks()
         showTable(HouseholdTableBoard())
         tableNotNow = nil
         model = .notInOne(device: model.thisDevice, canMeetPeople: model.canMeetPeople)

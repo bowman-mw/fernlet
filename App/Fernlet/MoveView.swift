@@ -3683,6 +3683,8 @@ struct WorkoutRow: View {
             metaRow
             // Who came along (household step 4b): "With Biscuit"; never in a decoy.
             if let names = workout.cameAlong, !store.duressSessionActive { HouseholdWalkWithCaption(names: names) }
+            // Who walked together (household step 4c): "With Rae"; not editable, never in a decoy.
+            if let names = workout.walkedWith, !store.duressSessionActive { HouseholdWalkedWithCaption(names: names) }
             detailLines
             footerActions
         }

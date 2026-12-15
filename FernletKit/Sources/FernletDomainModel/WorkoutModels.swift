@@ -107,6 +107,12 @@ public nonisolated struct Workout: Identifiable, Codable, Equatable {
     /// written before it existed and on every workout nobody came along on. Encoded only when set, so other rows stay
     /// byte-identical. At most ``maxCameAlong`` names of at most ``maxCameAlongNameLength`` characters (``cameAlongNames(_:)``).
     public var cameAlong: [String]?
+    /// Who walked together with the person (household step 4c): the people's first names as shown when they joined or were joined,
+    /// never an id, a device or a household. Kept apart from ``cameAlong`` (pets), so a person is never a pet's chip and never marks
+    /// a pet walked. Shown in Move as "With Rae"; it changes no distance, score or coins. Additive optional: nil on every row
+    /// written before it existed and on every walk nobody joined. Encoded only when set, so other rows stay byte-identical. At most
+    /// ``maxWalkedWith`` names of at most ``maxCameAlongNameLength`` characters (``walkedWithNames(_:)``).
+    public var walkedWith: [String]?
 
     /// Results a decoded row may carry at most (R3: the field arrives from synced storage).
     public static let maxExerciseResults = 64
@@ -114,6 +120,8 @@ public nonisolated struct Workout: Identifiable, Codable, Equatable {
     public static let maxCameAlong = 6
     /// Characters a name in ``cameAlong`` has at most.
     public static let maxCameAlongNameLength = 30
+    /// Names a workout's ``walkedWith`` holds at most: eight walk together at most, so seven others.
+    public static let maxWalkedWith = 7
 
     /// The names as a workout keeps them: trimmed, empty ones and repeats left out, each cut to ``maxCameAlongNameLength``
     /// characters, at most ``maxCameAlong``; `nil` for none.
@@ -122,6 +130,19 @@ public nonisolated struct Workout: Identifiable, Codable, Equatable {
         var kept: [String] = []
         // R2: bounded by the names given, stopping at maxCameAlong.
         for name in names.prefix(64) where kept.count < maxCameAlong {
+            let trimmed = String(name.trimmingCharacters(in: .whitespacesAndNewlines).prefix(maxCameAlongNameLength))
+            if !trimmed.isEmpty, !kept.contains(trimmed) { kept.append(trimmed) }
+        }
+        return kept.isEmpty ? nil : kept
+    }
+
+    /// The people's names as a workout keeps them: trimmed, empty ones and repeats left out, each cut to
+    /// ``maxCameAlongNameLength`` characters, at most ``maxWalkedWith``; `nil` for none.
+    public static func walkedWithNames(_ names: [String]?) -> [String]? {
+        guard let names else { return nil }
+        var kept: [String] = []
+        // R2: bounded by the names given, stopping at maxWalkedWith.
+        for name in names.prefix(64) where kept.count < maxWalkedWith {
             let trimmed = String(name.trimmingCharacters(in: .whitespacesAndNewlines).prefix(maxCameAlongNameLength))
             if !trimmed.isEmpty, !kept.contains(trimmed) { kept.append(trimmed) }
         }
@@ -265,7 +286,8 @@ public nonisolated struct Workout: Identifiable, Codable, Equatable {
         healthLevelSource: HealthWorkoutLevelSource? = nil,
         offPlan: Bool? = nil,
         rowingLog: RowingLog? = nil,
-        cameAlong: [String]? = nil
+        cameAlong: [String]? = nil,
+        walkedWith: [String]? = nil
     ) {
         self.id = id
         self.name = name
@@ -293,6 +315,7 @@ public nonisolated struct Workout: Identifiable, Codable, Equatable {
         self.offPlan = offPlan
         self.rowingLog = rowingLog.flatMap { $0.isEmpty ? nil : $0 }
         self.cameAlong = Self.cameAlongNames(cameAlong)
+        self.walkedWith = Self.walkedWithNames(walkedWith)
     }
 
     public init(from decoder: Decoder) throws {
@@ -344,6 +367,7 @@ public nonisolated struct Workout: Identifiable, Codable, Equatable {
         rowingLog = try container.decodeIfPresent(RowingLog.self, forKey: .rowingLog).flatMap { $0.isEmpty ? nil : $0 }
         // R3: the names arrive from synced storage; held to the same bounds as a tick.
         cameAlong = Self.cameAlongNames(try container.decodeIfPresent([String].self, forKey: .cameAlong))
+        walkedWith = Self.walkedWithNames(try container.decodeIfPresent([String].self, forKey: .walkedWith))
     }
 
     public func encode(to encoder: Encoder) throws {
@@ -387,17 +411,20 @@ public nonisolated struct Workout: Identifiable, Codable, Equatable {
         try container.encodeIfPresent(rowingLog, forKey: .rowingLog)
         // Encoded only when set, so every workout nobody came along on stays byte-identical.
         try container.encodeIfPresent(cameAlong, forKey: .cameAlong)
+        // Encoded only when set, so every walk nobody joined stays byte-identical.
+        try container.encodeIfPresent(walkedWith, forKey: .walkedWith)
     }
 
     /// Persisted JSON keys for a logged ``Workout``'s wire format.
     ///
     /// Renaming a case is a data-format break; the optional tag keys (`healthKitAuthored`,
     /// `loggedFromGuidedSession`, `exerciseResults`, `plannedExercises`, `healthLevelSource`,
-    /// `offPlan`, `rowingLog`, `cameAlong`) are encoded only when set so untagged rows stay byte-identical.
+    /// `offPlan`, `rowingLog`, `cameAlong`, `walkedWith`) are encoded only when set so untagged rows stay byte-identical.
     private enum CodingKeys: String, CodingKey {
         case id, name, type, mode, activityType, exercises, rpe, notes, duration
         case distanceMiles, activeEnergyKcal, effort, muscleGroups, healthKitUUID, healthKitAuthored, plannedWorkoutID
         case loggedFromGuidedSession, exerciseResults, plannedExercises, healthLevelSource, offPlan, rowingLog, cameAlong
+        case walkedWith
         case intensity, completedAt, loggedAt
         case unknownTypeToken, unknownModeToken, unknownActivityTypeToken
         case unknownMuscleGroupTokens, unknownIntensityToken

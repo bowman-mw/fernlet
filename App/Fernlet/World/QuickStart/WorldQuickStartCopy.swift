@@ -51,6 +51,7 @@ nonisolated enum WorldQuickStartCopy {
         case .arrivedToEat: return WorldArrivalCopy.eatingOut
         case .arrivedAtGym: return WorldArrivalCopy.atTheGym
         case .driving, .rideKind: return WorldDriveCopy.heading(heading)
+        case .walkers(let names): return HouseholdWalksCopy.heading(names)
         }
     }
 
@@ -166,6 +167,7 @@ nonisolated enum WorldQuickStartCopy {
             return checkIn(at: hotel)
         case .arrival(let choice): return WorldArrivalCopy.title(choice)
         case .endRide, .rideKind, .rideIs: return WorldDriveCopy.title(option)
+        case .joinWalk, .walkWith, .letPeopleJoin: return WorldWalkTogetherCopy.title(option)
         }
     }
 
@@ -227,14 +229,16 @@ nonisolated enum WorldQuickStartCopy {
                                    comment: "World Home quick start at a hotel on a resting day: under 'Suggest a room workout'")
                 : String(localized: "worldQuickStart.roomWorkout.detail", defaultValue: "No equipment · nothing to set up",
                          comment: "World Home quick start at a hotel: under 'Suggest a room workout'; the workout needs no equipment and no workout space")
-        case .checkIn, .customizePlace, .goIntoHouse: return placeDetail(option)
+        case .checkIn, .customizePlace, .goIntoHouse, .joinWalk, .walkWith, .letPeopleJoin: return placeDetail(option)
         case .arrival(let choice): return WorldArrivalCopy.detail(choice)
         case .endRide, .rideKind, .rideIs: return WorldDriveCopy.detail(option)
         }
     }
 
-    /// The line under "Check in at the Ace", or under "Customize this place"; none under "Go in" (the house's card).
+    /// The line under "Check in at the Ace", or under "Customize this place"; none under "Go in" (the house's card); walks together's
+    /// lines (household step 4c) are ``WorldWalkTogetherCopy``'s.
     static func placeDetail(_ option: WorldQuickStartOption) -> String {
+        if option.walker != nil || WorldWalkTogether.isSwitch(option) { return WorldWalkTogetherCopy.detail(option) }
         if case .checkIn = option { return checkInDetail }
         if option == .goIntoHouse { return "" }
         return AddressedCopy.plain(WorldCustomizeCopy.cardDetail)

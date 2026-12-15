@@ -200284,6 +200284,426 @@
           }
         }
       }
+    },
+    "household.walks.areWalking" : {
+      "comment" : "The blue button's card heading: two or more people close by are walking; their names as a list, e.g. 'Mike and Sam are walking'",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%@ are walking"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ están de paseo"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ salieron a caminar"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ salieron a caminar"
+          }
+        }
+      }
+    },
+    "household.walks.cameToo" : {
+      "comment" : "The walk bar: the person named joined this walk (Spanish: ¡Rae también ha venido!)",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%@ came too!"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "¡%@ también ha venido!"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "¡%@ también vino!"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "¡%@ también vino!"
+          }
+        }
+      }
+    },
+    "household.walks.endingYours" : {
+      "comment" : "The walk bar of someone who joined Mike's walk: each phone has its own walk",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Ending yours doesn't end %@'s."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Terminar el tuyo no termina el de %@."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Terminar la tuya no termina la de %@."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Terminar la tuya no termina la de %@."
+          }
+        }
+      }
+    },
+    "household.walks.isOnAWalk" : {
+      "comment" : "The blue button's card heading: one person close by is on a walk this person may join",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%@ is on a walk"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ está de paseo"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ salió a caminar"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ salió a caminar"
+          }
+        }
+      }
+    },
+    "household.walks.join" : {
+      "comment" : "The blue button's card: joins the walk of the person named, by starting one's own walk with them",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Join %@'s walk"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Unirte al paseo de %@"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Unirte a la caminata de %@"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Unirte a la caminata de %@"
+          }
+        }
+      }
+    },
+    "household.walks.justStarted" : {
+      "comment" : "The blue button's card: under 'Join Mike's walk'; the walk began in the last 15 minutes and the person is close by",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Just started, close by"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Acaba de empezar, aquí cerca"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Acaba de empezar, aquí cerca"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Acaba de empezar, aquí cerca"
+          }
+        }
+      }
+    },
+    "household.walks.keepsGoing" : {
+      "comment" : "The blue button's card while on one's own walk, under 'Walk with Mike'",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Yours keeps going. %@ is added to it."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "El tuyo sigue. Se añade %@."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La tuya sigue. Se agrega %@."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La tuya sigue. Se agrega %@."
+          }
+        }
+      }
+    },
+    "household.walks.letPeopleJoin" : {
+      "comment" : "The blue button's walk card: a switch; on, people in the household and friends in the hangout close by may join this walk (Spanish: Dejar que se unan)",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Let people join"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Dejar que se unan"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Dejar que se unan"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Dejar que se unan"
+          }
+        }
+      }
+    },
+    "household.walks.notCloseBy" : {
+      "comment" : "The blue button's card: the walk the person tapped, or was looking at, is no longer offered",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%@'s walk isn't close by anymore"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "El paseo de %@ ya no está cerca"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La caminata de %@ ya no está cerca"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La caminata de %@ ya no está cerca"
+          }
+        }
+      }
+    },
+    "household.walks.reach" : {
+      "comment" : "Under 'Let people join': who can join the walk; the household's name, e.g. 'Maple Street, and friends in your hangout'",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%@, and friends in your hangout"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ y los amigos de tu quedada"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ y los amigos de tu convivio"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ y los amigos de tu convivio"
+          }
+        }
+      }
+    },
+    "household.walks.reach.hangoutOnly" : {
+      "comment" : "Under 'Let people join', when Catch up in person is off on this iPhone; the household's name",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Friends in your hangout. Catch up in person is off, so %@ can't see it."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Amigos de tu quedada. Ponerse al día en persona está desactivado, así que %@ no lo ve."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Amigos de tu convivio. Ponerse al día en persona está desactivado, así que %@ no lo ve."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Amigos de tu convivio. Ponerse al día en persona está desactivado, así que %@ no lo ve."
+          }
+        }
+      }
+    },
+    "household.walks.startYourOwn" : {
+      "comment" : "The blue button's card, under 'Mike's walk isn't close by anymore'",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "You can start your own."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Puedes empezar el tuyo."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Puedes empezar la tuya."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Puedes empezar la tuya."
+          }
+        }
+      }
+    },
+    "household.walks.walkWith" : {
+      "comment" : "The blue button's card while on one's own walk: adds the person named to it; nothing restarts",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Walk with %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Caminar con %@"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Caminar con %@"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Caminar con %@"
+          }
+        }
+      }
+    },
+    "household.walks.with" : {
+      "comment" : "The walk bar and Move: the people who walked together with this person; their names as a list",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "With %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Con %@"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Con %@"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Con %@"
+          }
+        }
+      }
     }
   },
   "version" : "1.1"
