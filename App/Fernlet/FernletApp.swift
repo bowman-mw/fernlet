@@ -528,7 +528,8 @@ struct FernletApp: App {
         } else if let scene = UITestSupport.worldFoundationGallery {
             worldFoundationGalleryContent(scene: scene)
         } else if let scene = UITestSupport.householdJoinScene ?? UITestSupport.householdRecipeScene ?? UITestSupport.householdFoodScene ?? UITestSupport.householdGroceryScene
-                    ?? UITestSupport.householdTableScene ?? UITestSupport.householdGymScene ?? UITestSupport.householdScene, householdSceneStandsAlone(scene) {
+                    ?? UITestSupport.householdTableScene ?? UITestSupport.householdGymScene ?? UITestSupport.householdHouseScene ?? UITestSupport.householdScene,
+                  householdSceneStandsAlone(scene) {
             householdSceneContent(scene: scene)
         } else if shouldOpenPrivacyDataForUITest {
             privacyDataTestContent
@@ -599,11 +600,12 @@ struct FernletApp: App {
 
     /// DEBUG-only: whether a household test scene is drawn on its own, with no store load: a recipe screen
     /// (`FERNLET_UI_TEST_HOUSEHOLD_RECIPES`), a products and foods screen (`FERNLET_UI_TEST_HOUSEHOLD_FOODS`), a screen of the
-    /// home gym (`FERNLET_UI_TEST_HOUSEHOLD_GYM`), one of the shared table (`FERNLET_UI_TEST_HOUSEHOLD_TABLE`), a joining screen (`FERNLET_UI_TEST_HOUSEHOLD_JOIN`) or a code screen (`FERNLET_UI_TEST_HOUSEHOLD=c1a` …). Always false in Release.
+    /// home gym (`FERNLET_UI_TEST_HOUSEHOLD_GYM`), one of the house (`FERNLET_UI_TEST_HOUSEHOLD_HOUSE`), one of the shared table (`FERNLET_UI_TEST_HOUSEHOLD_TABLE`), a joining screen (`FERNLET_UI_TEST_HOUSEHOLD_JOIN`) or a code screen (`FERNLET_UI_TEST_HOUSEHOLD=c1a` …). Always false in Release.
     private func householdSceneStandsAlone(_ scene: String) -> Bool {
         #if DEBUG
         HouseholdJoinTestScenes.requested == scene || HouseholdRecipeTestScenes.requested == scene || HouseholdFoodTestScenes.requested == scene
-            || HouseholdGroceryTestScenes.requested == scene || HouseholdTableTestScenes.requested == scene || HouseholdGymTestScenes.requested == scene || HouseholdCodeTestScenes.requested == scene
+            || HouseholdGroceryTestScenes.requested == scene || HouseholdTableTestScenes.requested == scene || HouseholdGymTestScenes.requested == scene
+            || HouseholdHouseTestScenes.requested == scene || HouseholdCodeTestScenes.requested == scene
         #else
         false
         #endif
@@ -625,6 +627,8 @@ struct FernletApp: App {
             HouseholdTableTestSceneHost(name: scene).worldDesignLanguage()
         } else if HouseholdGymTestScenes.requested == scene {
             HouseholdGymTestSceneHost(name: scene).worldDesignLanguage()
+        } else if HouseholdHouseTestScenes.requested == scene {
+            HouseholdHouseTestSceneHost(name: scene).worldDesignLanguage()
         } else {
             HouseholdCodeTestSceneHost(name: scene).worldDesignLanguage()
         }
