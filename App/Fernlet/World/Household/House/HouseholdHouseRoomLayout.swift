@@ -40,19 +40,29 @@ nonisolated struct HouseholdHouseRoomLayout: Equatable, Sendable {
         return CGRect(x: x, y: floor + CGFloat(spot.row - 1) * band, width: columnWidth, height: band)
     }
 
-    /// Where `sprite` stands on `spot`: its frame in the drawing's pixels. Centred on the column; on the floor its foot on the
-    /// spot's bottom, on the wall its middle in the wall's.
-    func frame(of sprite: WorldSprite, on spot: HouseholdHouseSpot) -> CGRect {
-        let area = rect(spot)
+    /// Where `thing` stands on `spot`: its frame in the drawing's pixels. Centred on the column and kept inside the room; on the
+    /// floor its foot on the spot's bottom; on the wall a shelf stands on the skirting and a picture hangs high, as the drawing has them.
+    func frame(of thing: HouseholdHouseThing, on spot: HouseholdHouseSpot) -> CGRect {
+        let sprite = HouseholdHouseSprites.sprite(thing), area = rect(spot)
         let size = CGSize(width: CGFloat(sprite.width) * Self.thingScale, height: CGFloat(sprite.height) * Self.thingScale)
-        let bottom = spot.isWall ? area.midY + size.height / 2 : area.maxY - 1
-        return CGRect(x: (area.midX - size.width / 2).rounded(), y: (bottom - size.height).rounded(), width: size.width, height: size.height)
+        let top: CGFloat = switch (spot.isWall, thing) {
+        case (true, .shelf): floor - 2 - size.height
+        case (true, _): 8
+        case (false, _): area.maxY - 1 - size.height
+        }
+        let left = min(max(0, area.midX - size.width / 2), Self.width - size.width)
+        return CGRect(x: left.rounded(), y: top.rounded(), width: size.width, height: size.height)
     }
 
     /// Where the people stand, in the order they joined: the middle of each one's feet. The first four as the drawing has them.
     var people: [CGPoint] {
         [CGPoint(x: 16, y: floor + 9), CGPoint(x: 50, y: height - 6), CGPoint(x: 73, y: height - 12), CGPoint(x: 31, y: height - 4),
          CGPoint(x: 89, y: height - 4), CGPoint(x: 60, y: floor + 8), CGPoint(x: 6, y: height - 9), CGPoint(x: 38, y: floor + 11)]
+    }
+
+    /// Where `count` people stand: somebody alone in the middle at the front, as the drawing of living alone has them (`h1`).
+    func people(count: Int) -> [CGPoint] {
+        count == 1 ? [people[1]] : Array(people.prefix(max(0, count)))
     }
 
     /// Where pets stand (step 4b), in the drawing's order.

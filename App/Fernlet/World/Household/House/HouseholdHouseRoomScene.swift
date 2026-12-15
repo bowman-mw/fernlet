@@ -94,10 +94,10 @@ struct HouseholdHouseRoomScene: View {
     private func stand(_ layout: HouseholdHouseRoomLayout) -> [HouseholdHouseStanding] {
         var all = room.pieces.map { piece in
             let sprite = HouseholdHouseSprites.sprite(piece.thing)
-            return HouseholdHouseStanding(id: "t\(piece.id.hex)", kind: .thing(sprite, layout.frame(of: sprite, on: piece.spot)))
+            return HouseholdHouseStanding(id: "t\(piece.id.hex)", kind: .thing(sprite, layout.frame(of: piece.thing, on: piece.spot)))
         }
         if editing == nil {
-            let spots = layout.people
+            let spots = layout.people(count: people.count)
             for (index, person) in people.prefix(spots.count).enumerated() {
                 all.append(HouseholdHouseStanding(id: "p\(index)", kind: .person(person.look, spots[index])))
             }
@@ -115,7 +115,7 @@ struct HouseholdHouseRoomScene: View {
         Canvas { context, _ in
             // R2: bounded by the room's 24 things.
             for piece in room.pieces where piece.thing == .lamp {
-                let frame = layout.frame(of: HouseholdHouseSprites.sprite(.lamp), on: piece.spot)
+                let frame = layout.frame(of: .lamp, on: piece.spot)
                 let centre = CGPoint(x: frame.midX * cell, y: (frame.minY + 4) * cell), radius = 22 * cell
                 context.fill(Path(ellipseIn: CGRect(x: centre.x - radius, y: centre.y - radius, width: radius * 2, height: radius * 2)),
                              with: .color(Color(red: 1, green: 220 / 255, blue: 140 / 255).opacity(0.22)))
@@ -128,7 +128,7 @@ struct HouseholdHouseRoomScene: View {
     private func outline(_ editing: HouseholdHouseRoomEditing, _ layout: HouseholdHouseRoomLayout, cell: CGFloat) -> some View {
         Canvas { context, _ in
             guard let id = editing.picked ?? editing.outlined, let piece = room.piece(id) else { return }
-            let frame = layout.frame(of: HouseholdHouseSprites.sprite(piece.thing), on: piece.spot).insetBy(dx: -2, dy: -2)
+            let frame = layout.frame(of: piece.thing, on: piece.spot).insetBy(dx: -2, dy: -2)
             let box = CGRect(x: frame.minX * cell, y: frame.minY * cell, width: frame.width * cell, height: frame.height * cell)
             context.stroke(Path(box), with: .color(WorldPalette.rgb(0x2F7FC0)), style: StrokeStyle(lineWidth: cell, dash: [2 * cell, 2 * cell]))
         }

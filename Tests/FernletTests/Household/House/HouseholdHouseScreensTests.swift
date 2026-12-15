@@ -33,7 +33,7 @@ import UIKit
         for size in [DynamicTypeSize.large, .accessibility3] {
             let window = UIWindow(windowScene: phone)
             window.frame = CGRect(x: 0, y: 0, width: 375, height: 812)
-            window.rootViewController = UIHostingController(rootView: HouseholdHouseTestSceneHost(name: name).environment(\.dynamicTypeSize, size))
+            window.rootViewController = UIHostingController(rootView: HouseholdHouseTestSceneHost(name: name).worldDesignLanguage().environment(\.dynamicTypeSize, size))
             window.isHidden = false
             defer { window.isHidden = true }
             let isUp = await HouseholdAppRig.wait { Self.pages(in: window).contains { $0.contentSize.height > 200 } }
@@ -109,6 +109,8 @@ import UIKit
         // The drawing's first three, where it puts Rae, the person holding the phone and Sam.
         let first = HouseholdHouseRoomLayout(height: 72).people.prefix(3).map(\.x)
         #expect(first == [16, 50, 73])
+        #expect(HouseholdHouseRoomLayout(height: 72).people(count: 1).map(\.x) == [50], "somebody alone stands in the middle (h1)")
+        #expect(HouseholdHouseRoomLayout(height: 72).people(count: 12).count == HouseholdBounds.maxMembers)
     }
 
     @Test func theSpotsTileTheRoomAndEachIsATapTargetOfAtLeast44Points() {
@@ -122,10 +124,17 @@ import UIKit
             for other in HouseholdHouseSpot.all where other != spot { #expect(area.intersection(layout.rect(other)).isEmpty, "\(spot) \(other)") }
         }
         // A floor thing stands on its spot; a wall thing hangs on the wall.
-        let sofa = layout.frame(of: HouseholdHouseSprites.sofa, on: HouseholdHouseSpot(col: 1, row: 3) ?? HouseholdHouseSpot.all[0])
+        let sofa = layout.frame(of: .sofa, on: HouseholdHouseSpot(col: 1, row: 3) ?? HouseholdHouseSpot.all[0])
         #expect(sofa.maxY == layout.height - 1)
-        let picture = layout.frame(of: HouseholdHouseSprites.sprite(.picture), on: HouseholdHouseSpot(col: 4, row: 0) ?? HouseholdHouseSpot.all[0])
+        let picture = layout.frame(of: .picture, on: HouseholdHouseSpot(col: 4, row: 0) ?? HouseholdHouseSpot.all[0])
         #expect(picture.maxY < layout.floor)
+        // Nothing sticks out of the room at its sides.
+        for spot in HouseholdHouseSpot.all {
+            for thing in HouseholdHouseThing.allCases where spot.takes(thing) {
+                let frame = layout.frame(of: thing, on: spot)
+                #expect(frame.minX >= 0 && frame.maxX <= HouseholdHouseRoomLayout.width, "\(thing) \(spot)")
+            }
+        }
     }
 
     @Test func theEveningLightsTheRoomByTheClockUnlessTheBoardSays() throws {
@@ -149,8 +158,9 @@ import UIKit
         #expect(plain(HouseholdHouseCopy.piece(sofa)) == "Sofa, left, front")
         let picture = HouseholdHousePiece(id: Fix.item(1), thing: .picture, spot: try #require(HouseholdHouseSpot(col: 7, row: 0)))
         #expect(plain(HouseholdHouseCopy.piece(picture)) == "Picture, right, on the wall")
-        #expect(plain(HouseholdHouseCopy.spot(try #require(HouseholdHouseSpot(col: 3, row: 2)))) == "middle, middle")
-        #expect(plain(HouseholdHouseCopy.spot(try #require(HouseholdHouseSpot(col: 5, row: 1)))) == "right, back")
+        let middle = try #require(HouseholdHouseSpot(col: 3, row: 2)), back = try #require(HouseholdHouseSpot(col: 5, row: 1))
+        #expect(plain(HouseholdHouseCopy.spot(middle)) == "middle, middle")
+        #expect(plain(HouseholdHouseCopy.spot(back)) == "right, back")
         #expect([HouseholdHouseStep.left, .right, .back, .front].map { plain(HouseholdHouseRoomTargets.word($0)) }
             == ["Move left", "Move right", "Move back", "Move to the front"])
     }

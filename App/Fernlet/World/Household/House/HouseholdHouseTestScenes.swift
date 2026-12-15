@@ -41,7 +41,7 @@ enum HouseholdHouseFixtures {
 
     /// The drawing's room (`frame,shelf,monstera,rug,sofa,lamp,basil`), with or without its sofa.
     static func room(sofa sofaSpot: HouseholdHouseSpot? = HouseholdHouseSpot(col: 1, row: 1)) -> HouseholdHouseRoom {
-        let wanted: [(UInt8, HouseholdHouseThing, Int, Int)] = [(1, .picture, 4, 0), (2, .shelf, 2, 0), (3, .monstera, 5, 1), (4, .rug, 3, 2),
+        let wanted: [(UInt8, HouseholdHouseThing, Int, Int)] = [(1, .picture, 4, 0), (2, .shelf, 3, 0), (3, .monstera, 5, 1), (4, .rug, 3, 2),
                                                                 (6, .lamp, 7, 1), (7, .basil, 7, 2)]
         var pieces = wanted.compactMap { number, thing, col, row in
             HouseholdHouseSpot(col: col, row: row).map { HouseholdHousePiece(id: item(number), thing: thing, spot: $0) }
