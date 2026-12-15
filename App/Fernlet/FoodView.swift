@@ -92,9 +92,8 @@ struct FoodView: View {
                     sharedRecipesWaitingSection
                     FoodLogMealButton { activeSheet = .meal }
                     todayMealsSection
-                    if store.household.table.showsCard {
-                        HouseholdTableFoodCard(board: store.household.table) { path.append(.householdTable) }
-                    }
+                    // The table and the fridge (step 4d): nothing at all with no household, in a decoy or while deleting.
+                    HouseholdFoodRows(household: store.household, openTable: { path.append(.householdTable) }, openFridge: { path.append(.householdFridge) })
 
                     macrosSection.duoTrailingColumn()
 
@@ -140,6 +139,8 @@ struct FoodView: View {
             )
         case .householdTable:
             HouseholdTablePage(store: store, reporter: onMealsLogged, openRecipeBook: { path.append(.recipeBook) }).equatable()
+        case .householdFridge:
+            HouseholdFridgePage(store: store, reporter: onMealsLogged).equatable()
         case .recipeDetail(let id, let isSaved):
             #if canImport(UIKit)
             // Resolved live, so an edit made from the detail shows at once. After a delete the page
@@ -413,7 +414,7 @@ struct FoodView: View {
                 .fernletSheetChrome(anchor: "sheet.meal", detents: [.large])
         }
         .sheet(item: $traySlotType) { type in
-            FoodTraySlotSheet(store: store, type: type, onMealsLogged: onMealsLogged)
+            FoodTraySlotSheet(store: store, type: type, onMealsLogged: onMealsLogged) { path.append(.householdFridge) }
                 .fernletFoodSheet(anchor: "sheet.foodTraySlot")
         }
     }
@@ -1533,14 +1534,16 @@ nonisolated enum FoodRoute: Hashable {
     case recipeBook
     /// A recent recipe's read-only detail, from the Food page's Recipes card.
     case recipeDetail(id: UUID, isSaved: Bool)
-    /// The household's shared table (step 3b), from its card.
+    /// The household's shared table (step 3b), from its row.
     case householdTable
+    /// The household's fridge (step 4d), from its row.
+    case householdFridge
 
     /// Whether this route's recipe still exists in its own store half.
     func isLive(manualIDs: Set<UUID>, savedIDs: Set<UUID>) -> Bool {
         switch self {
-        // The table's page closes itself once there is no table.
-        case .recipeBook, .householdTable:
+        // The table's page and the fridge's close themselves once there is no table.
+        case .recipeBook, .householdTable, .householdFridge:
             return true
         case .recipeDetail(let id, let isSaved):
             return (isSaved ? savedIDs : manualIDs).contains(id)
@@ -3541,6 +3544,10 @@ struct MealSheet: View {
     /// Set when a repeat was logged FROM the Recent surface, so that sheet's dismissal also closes
     /// this composer — the same deferred-exit pattern as `pendingScannedFood`'s onDismiss.
     @State private var didLogFromRecent = false
+    /// Presents the household fridge's tubs (step 4d) from the capture row, and whether one was eaten from there: then this
+    /// composer closes once that sheet has, as after Recent.
+    @State private var showingFridge = false
+    @State private var didLogFromFridge = false
     /// Every meal cell's usuals (``MealUsuals``), worked out once when the sheet opens and again after
     /// "Don't show here". Never from the typed text: the row for the chosen cell is read from this, so
     /// nothing is ranked or written on a keystroke (see ``MealFieldPick``).
@@ -3816,6 +3823,12 @@ struct MealSheet: View {
                 if didLogFromRecent { dismiss() }
             }) {
                 recentMealsSurface
+            }
+            .sheet(isPresented: $showingFridge, onDismiss: {
+                if didLogFromFridge { dismiss() }
+            }) {
+                HouseholdFridgePickSheet(household: store.household, reporter: onLogged) { didLogFromFridge = true }
+                    .worldDesignLanguage()
             }
             .fernletPrompt("Search the web for nutrition?", isPresented: webNutritionConsentPresented, tone: .serious) {
                 FernletPromptButton("Continue locally", role: .cancel, action: declineWebNutritionLookup)
@@ -4486,6 +4499,7 @@ struct MealSheet: View {
             if !store.recentMeals.isEmpty {
                 FoodHelperButton(title: "Recent", sprite: FoodSprites.clock) { showingRecentMeals = true }
             }
+            HouseholdFridgeHelperButton(household: store.household) { showingFridge = true }
             FoodHelperButton(title: "Import", sprite: FoodSprites.link, action: tapImport)
             FoodHelperButton(title: "By hand", sprite: WorldSprites.pen, isOn: isEnteringMacrosByHand) {
                 withAnimation(FernletMotion.ui) { isEnteringMacrosByHand.toggle() }

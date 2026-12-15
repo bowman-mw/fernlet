@@ -1,0 +1,189 @@
+// HouseholdFridgeStoreTests.swift
+// The fridge inside the app (household step 4d): the board the screens read, Leftovers on a meal of the Food tray, Eat, and the
+// Undo of each, with Fernlet itself on every device and no radio (`HouseholdTableHome`).
+
+import DiaryStore
+import FernletDomainModel
+import FernletFoundation
+import Foundation
+import Testing
+@testable import Fernlet
+@testable import FernletHousehold
+
+@MainActor
+@Suite(.serialized)
+struct HouseholdFridgeStoreTests {
+    private let rae = "rae"
+
+    /// What one log told the strip.
+    @MainActor private final class Told {
+        var days: [MealLogDay] = []
+        var logs = 0
+        lazy var reporter = MealLogReporter(report: { [weak self] meals, day, _ in
+            self?.logs += 1
+            self?.days.append(MealLogDay(dayKey: day ?? "", meals: meals))
+        }, days: { [weak self] days in
+            self?.logs += 1
+            self?.days += days
+        })
+    }
+
+    private func fridge(_ home: HouseholdTableHome, _ label: String) -> HouseholdFridgeBoard { home.app(label).household.fridge }
+    private func actions(_ home: HouseholdTableHome, _ label: String) -> HouseholdFridgeActions { home.app(label).household.fridgeActions }
+
+    /// Mike cooked a chili and put it away; Rae's phone has heard of it.
+    private func chiliInTheFridge() async throws -> (home: HouseholdTableHome, key: HouseholdDishKey) {
+        let home = try await HouseholdTableHome.make()
+        await home.cooked("mike")
+        let dish = try #require(home.board("mike").table.dishes.first)
+        #expect(await actions(home, "mike").putAway(dish.key) == .into(dish.key))
+        try await home.meet("mike", rae)
+        try #require(await HouseholdAppRig.wait { fridge(home, rae).tubs.count == 1 }, "precondition: the tub is at Rae's")
+        return (home, dish.key)
+    }
+
+    /// A meal logged today by hand: no recipe of the book's.
+    @discardableResult
+    private func logSalad(_ home: HouseholdTableHome, _ label: String) -> Meal {
+        var meal = Meal(name: "Big salad", mealType: .lunch, macros: Macros(protein: 21, carbs: 30, fat: 12), quality: .good, confidence: "test", note: "",
+                        source: MealLogSource.manual)
+        meal.loggedAt = Date().addingTimeInterval(-600)
+        home.app(label).diary.appendMeal(meal, date: home.app(label).todayKey)
+        return meal
+    }
+
+    // MARK: - The board
+
+    @Test func aTubIsDrawnWithItsCook() async throws {
+        let (home, key) = try await chiliInTheFridge()
+        let mine = try #require(fridge(home, "mike").tubs.first), theirs = try #require(fridge(home, rae).tubs.first)
+        #expect(fridge(home, "mike").isOn && fridge(home, rae).isOn && !fridge(home, rae).catchUpIsOff)
+        #expect(mine.key == key && mine.cook.isMe && !mine.isPrivate && !mine.fromMeal && mine.name == "Turkey chili")
+        #expect(theirs.key == key && !theirs.cook.isMe && theirs.cook.name == "Mike" && theirs.canKeep == false)
+        #expect(fridge(home, rae).device == "iPhone")
+        #expect(HouseholdFoodRowsShown(table: home.board(rae), fridge: fridge(home, rae)).fridge == 1)
+    }
+
+    /// One pot makes one tub: whoever puts it away again hears who did.
+    @Test func whoPutItAwayIsNamed() async throws {
+        let (home, key) = try await chiliInTheFridge()
+        #expect(await actions(home, rae).putAway(key) == .alreadyIn(by: "Mike"))
+        #expect(await actions(home, "mike").putAway(key) == .alreadyIn(by: nil))
+    }
+
+    @Test func aBlockedCooksTubLeaves() async throws {
+        let (home, _) = try await chiliInTheFridge()
+        #expect(await home.app(rae).blockHouseholdMember(home.member("mike")))
+        #expect(await HouseholdAppRig.wait { fridge(home, rae).tubs.isEmpty })
+        #expect(fridge(home, rae).isOn, "the fridge is there, empty")
+    }
+
+    /// After the duress code there is nothing of the fridge, and Leftovers offers nothing.
+    @Test func nothingInADecoy() async throws {
+        let (home, _) = try await chiliInTheFridge(), app = home.app(rae), meal = logSalad(home, rae)
+        #expect(actions(home, rae).leftoversOffer(meal) != nil, "precondition")
+        app.duressSessionActive = true
+        #expect(!fridge(home, rae).isOn && fridge(home, rae).tubs.isEmpty && !fridge(home, rae).hasTubs)
+        #expect(actions(home, rae).leftoversOffer(meal) == nil)
+        #expect(HouseholdFoodRowsShown(table: home.board(rae), fridge: fridge(home, rae)).isEmpty)
+        #expect(await actions(home, rae).leftovers(meal.id, false) == .notNow)
+        app.duressSessionActive = false
+        home.toFront(rae)
+        #expect(await HouseholdAppRig.wait { fridge(home, rae).tubs.count == 1 })
+    }
+
+    // MARK: - Leftovers
+
+    /// Alone in the household there is no question: the sharing's default goes in. A meal with no recipe makes a tub with no
+    /// recipe page, and one serving of it is the meal as it was logged.
+    @Test func aloneItDoesNotAsk() async throws {
+        let home = try await HouseholdTableHome.make(["mike"]), meal = logSalad(home, "mike")
+        let offer = try #require(actions(home, "mike").leftoversOffer(meal))
+        #expect(!offer.asks && !offer.mineFirst && offer.dish == "Big salad" && offer.mealID == meal.id && offer.mineStaysOn == nil)
+        let put = await actions(home, "mike").leftovers(meal.id, false)
+        let tub = try #require(fridge(home, "mike").tubs.first)
+        #expect(put == .into(tub.key) && tub.fromMeal && tub.cook.isMe && tub.name == "Big salad")
+        #expect(abs(tub.cookedAt.timeIntervalSince(meal.loggedAt)) < 1, "cooked when the meal was had")
+        let told = Told()
+        actions(home, "mike").eat(home.helping(tub.asDish, servings: 1, time: Date()), told.reporter)
+        let eaten = try #require(told.days.first?.meals.first)
+        #expect(eaten.macros == meal.macros, "one serving is the meal")
+    }
+
+    @Test func aloneSharingTheBasicsItIsMine() async throws {
+        let home = try await HouseholdTableHome.make(["mike"], sharing: .basics), meal = logSalad(home, "mike")
+        let offer = try #require(actions(home, "mike").leftoversOffer(meal))
+        #expect(!offer.asks && offer.mineFirst)
+    }
+
+    @Test func withOthersItAsks() async throws {
+        let home = try await HouseholdTableHome.make(), meal = logSalad(home, "mike")
+        let offer = try #require(actions(home, "mike").leftoversOffer(meal))
+        #expect(offer.asks && !offer.mineFirst)
+        let basics = try await HouseholdTableHome.make(sharing: .basics), other = logSalad(basics, "mike")
+        #expect(try #require(actions(basics, "mike").leftoversOffer(other)).mineFirst)
+    }
+
+    /// A meal that isn't in today's day (or never was) can't go in.
+    @Test func onlyTodaysMealsGoIn() async throws {
+        let home = try await HouseholdTableHome.make()
+        #expect(await actions(home, "mike").leftovers(UUID(), false) == .notNow)
+        #expect(fridge(home, "mike").tubs.isEmpty)
+    }
+
+    // MARK: - Eat
+
+    @Test func eatLogsTheAmountAndSaysYouHadSome() async throws {
+        let (home, key) = try await chiliInTheFridge(), told = Told()
+        let tub = try #require(fridge(home, rae).tub(key))
+        actions(home, rae).eat(home.helping(tub.asDish, servings: 1.5, time: Date()), told.reporter)
+        let meal = try #require(home.app(rae).day.meals.first)
+        #expect(told.logs == 1 && told.days.flatMap(\.meals).map(\.id) == [meal.id] && told.days.first?.dayKey == home.app(rae).todayKey)
+        #expect(meal.name == "Turkey chili" && meal.macros == tub.asDish.macros(servings: 1.5) && meal.loggedAmount?.servings == 1.5)
+        #expect(!String(describing: meal).contains("mike"), "it names no cook")
+        await home.settle(rae)
+        #expect(await HouseholdAppRig.wait { fridge(home, rae).tub(key)?.hadSome == true })
+        // Leftovers of what was had: the dish it was had of, cooked when it was, and it is in already.
+        let offer = try #require(actions(home, rae).leftoversOffer(meal))
+        #expect(offer.dish == "Turkey chili" && offer.cookedAt == tub.cookedAt)
+        #expect(await actions(home, rae).leftovers(meal.id, false) == .alreadyIn(by: "Mike"))
+    }
+
+    /// A tub that went while its Eat sheet was open is added all the same.
+    @Test func aTubThatWentCanStillBeEaten() async throws {
+        let (home, key) = try await chiliInTheFridge(), told = Told()
+        let tub = try #require(fridge(home, rae).tub(key))
+        #expect(await actions(home, "mike").gone(key))
+        try await home.meet("mike", rae)
+        #expect(await HouseholdAppRig.wait { fridge(home, rae).tubs.isEmpty })
+        actions(home, rae).eat(home.helping(tub.asDish, time: Date()), told.reporter)
+        #expect(told.logs == 1 && home.app(rae).day.meals.map(\.name) == ["Turkey chili"])
+    }
+
+    // MARK: - Undo
+
+    @Test func undoOfPutAwayAndOfGone() async throws {
+        let (home, key) = try await chiliInTheFridge(), mike = actions(home, "mike")
+        #expect(await mike.undo(.putAway(key)))
+        #expect(fridge(home, "mike").tubs.isEmpty && home.onTable("mike") == ["Turkey chili"])
+        #expect(await mike.putAway(key) == .into(key))
+        #expect(await mike.gone(key))
+        #expect(fridge(home, "mike").tubs.isEmpty && home.onTable("mike").isEmpty)
+        #expect(await mike.undo(.gone(key)))
+        #expect(fridge(home, "mike").tubs.map(\.key) == [key])
+    }
+
+    @Test func undoOfLeftovers() async throws {
+        let home = try await HouseholdTableHome.make(), meal = logSalad(home, "mike"), mike = actions(home, "mike")
+        guard case .into(let key) = await mike.leftovers(meal.id, true) else {
+            Issue.record("not in")
+            return
+        }
+        let tub = try #require(fridge(home, "mike").tub(key))
+        #expect(tub.isPrivate && tub.canShare, "Mine, in this person's own fridge")
+        try await home.meet("mike", rae)
+        #expect(fridge(home, rae).tubs.isEmpty, "Mine reaches nobody else")
+        #expect(await mike.undo(.leftovers(key)))
+        #expect(fridge(home, "mike").tubs.isEmpty)
+    }
+}

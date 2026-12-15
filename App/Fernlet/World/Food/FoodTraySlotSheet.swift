@@ -15,6 +15,8 @@ struct FoodTraySlotSheet: View {
     let type: MealType
     /// The host's meal-logged toast, for meals added from here.
     var onMealsLogged: MealLogReporter = .none
+    /// Opens the household's fridge on Food, from the notice that a dish was in it already (step 4d); `nil` offers no way there.
+    var openFridge: (() -> Void)?
     @State private var correctingMeal: Meal?
     @State private var pendingRemoval: DestructiveConfirmation?
     @State private var isAddingMeal = false
@@ -35,6 +37,8 @@ struct FoodTraySlotSheet: View {
                             onDelete: { pendingRemoval = .removeMeal(meal, from: store) },
                             onCorrect: { correctingMeal = meal }
                         )
+                        // Edit and Leftovers, in a household (step 4d); nothing without a fridge, and the card is today's.
+                        HouseholdLeftoversButtons(household: store.household, meal: meal, onEdit: { correctingMeal = meal }, openFridge: fridgeOpener)
                     }
                     FoodTraySlotTotal(meals: meals, type: type, showsCalories: store.settings.showCalories)
                     addButton
@@ -60,6 +64,15 @@ struct FoodTraySlotSheet: View {
                 .fernletSheetChrome(anchor: "sheet.meal", detents: [.large])
         }
         .destructiveConfirmation($pendingRemoval)
+    }
+
+    /// Closes this sheet, then opens the fridge.
+    private var fridgeOpener: (() -> Void)? {
+        guard let openFridge else { return nil }
+        return {
+            dismiss()
+            openFridge()
+        }
     }
 
     /// "+ Add to lunch": Log a meal with this slot's type already chosen.

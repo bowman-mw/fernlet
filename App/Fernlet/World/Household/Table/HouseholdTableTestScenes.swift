@@ -323,7 +323,10 @@ enum HouseholdTableSceneStore {
         let store = HouseholdRecipeSceneStore.make(HouseholdRecipeScene(screen: .book, model: model, board: HouseholdRecipeBoard(), book: [chili.recipe], saved: []))
         store.setBookForTesting(recipes: [chili.recipe], foodItems: chili.foods)
         if scene.hasFinishedCook { finishACook(of: chili.recipe, in: store) }
-        store.household.stage(model, table: scene.board)
+        // On Food the fridge is there wherever the table is (step 4d): its row stands beside the table's. Elsewhere none, as drawn.
+        var fridge = HouseholdFridgeBoard()
+        if case .food = scene.screen { fridge = HouseholdFridgeBoard(isOn: isOn, device: "iPhone") }
+        store.household.stage(model, table: scene.board, fridge: fridge)
         return store
     }
 

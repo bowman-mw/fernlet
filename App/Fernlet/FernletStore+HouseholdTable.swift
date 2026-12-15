@@ -53,12 +53,14 @@ extension FernletStore {
         guard let desk = householdTable, desk.table.isIn else {
             householdTableKeeping.stopAsking()
             household.showTable(HouseholdTableBoard())
+            showHouseholdFridge(nil, people: household.table)
             return
         }
         tellTableOfMealsGone(desk)
         takeFinishedHouseholdCook(desk)
         followHouseholdAsking(desk)
         household.showTable(householdTableBoard(desk))
+        showHouseholdFridge(desk, people: household.table)
     }
 
     private func householdTableBoard(_ desk: HouseholdTableDesk) -> HouseholdTableBoard {
@@ -174,6 +176,7 @@ extension FernletStore {
         householdTableKeeping.stopAsking()
         desk.answer(asked, as: .later)
         household.showTable(householdTableBoard(desk))
+        showHouseholdFridge(desk, people: household.table)
     }
 
     // MARK: - Having some
@@ -192,6 +195,7 @@ extension FernletStore {
             // A past day's writing can fail: what isn't in a day is neither said nor marked.
             guard loadDay(for: day).meals.contains(where: { $0.id == meal.id }) else { continue }
             desk.had(helping.key, meal: HouseholdTableMeal(meal, dayKey: day), wasAsked: householdTableKeeping.askedAbout.contains(helping.key))
+            householdHadAtTheTable(meal.id, of: dish)
             if let index = days.firstIndex(where: { $0.dayKey == day }) {
                 days[index] = MealLogDay(dayKey: day, meals: days[index].meals + [meal])
             } else {
@@ -202,7 +206,7 @@ extension FernletStore {
     }
 
     /// A meal from a recipe that isn't in the book, worked out from the foods that came with it. It names no cook and no recipe.
-    private func householdMeal(of content: HouseholdRecipeContent, as type: MealType, amount: LoggedAmount) -> Meal? {
+    func householdMeal(of content: HouseholdRecipeContent, as type: MealType, amount: LoggedAmount) -> Meal? {
         var meal = content.recipe.isWebImport
             ? SavedRecipeService.makeMeal(from: content.recipe, mealType: type, servings: amount.servings)
             : MealBuilder.mealFromRecipe(content.recipe, mealType: type, foodItems: content.foods, servings: amount.servings)

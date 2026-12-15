@@ -503,6 +503,9 @@ final class FernletStore {
     /// What this device keeps in memory for the household's shared table (step 3b): the cooks whose dishes may go on it, and
     /// the question whether the person had some. Only `FernletStore+HouseholdTable….swift` writes it.
     @ObservationIgnored let householdTableKeeping = HouseholdTableKeeping()
+    /// What this device keeps in memory for the household's fridge (step 4d): which dish a meal was had of, and the tubs as last
+    /// shown. Only `FernletStore+HouseholdFridge.swift` writes it.
+    @ObservationIgnored let householdFridgeKeeping = HouseholdFridgeKeeping()
     #if DEBUG
     /// Test hook: turns catching up in person on for a unit test. Read only inside `#if DEBUG`
     /// (`householdCatchesUpInPerson`).
