@@ -24,7 +24,6 @@ nonisolated struct HouseholdFridgeSceneTub: Equatable, Sendable {
 struct HouseholdFridgeScene: View {
     /// The tubs, in order; the picture holds ``HouseholdFridgeBoard/mostInThePicture`` of them.
     let tubs: [HouseholdFridgeSceneTub]
-    @Environment(\.displayScale) private var displayScale
 
     /// The drawing's width in its own pixels.
     private static let columns: CGFloat = 100
@@ -42,8 +41,8 @@ struct HouseholdFridgeScene: View {
             .aspectRatio(Self.columns / rows, contentMode: .fit)
             .overlay {
                 GeometryReader { proxy in
-                    // A pixel of the picture is a whole number of the screen's, so no seam shows; the little too wide is cut.
-                    let cell = (proxy.size.width * displayScale / Self.columns).rounded(.up) / displayScale
+                    // The drawing fills the width exactly: every cell of it is in the frame, the teal edge included.
+                    let cell = proxy.size.width / Self.columns
                     Canvas { context, _ in Self.draw(shown, rows: rows, in: context, cell: cell) }
                         .frame(width: cell * Self.columns, height: cell * rows)
                         .offset(x: (proxy.size.width - cell * Self.columns) / 2)

@@ -122,7 +122,7 @@ enum HouseholdFridgeTestScenes {
     /// Alone, switched off, blocked, iCloud sync off, the duress code.
     private static func safetyScene(_ name: String) -> HouseholdFridgeTestScene? {
         switch name {
-        case "fr_y1": HouseholdFridgeTestScene(screen: .tray(isAsking: false), fridge: Fix.board([Fix.chili]), offer: Fix.offer(asks: false),
+        case "fr_y1": HouseholdFridgeTestScene(screen: .fridge(nil), fridge: Fix.board([Fix.chili]), offer: Fix.offer(asks: false),
                                                strip: (HouseholdFridgeCopy.inTheFridge, "Turkey chili"))
         case "fr_y2": HouseholdFridgeTestScene(screen: .fridge(nil), fridge: Fix.board([Fix.chili], catchUpIsOff: true))
         case "fr_y3": HouseholdFridgeTestScene(screen: .fridge(nil), fridge: Fix.board([Fix.chili, Fix.pesto]))
