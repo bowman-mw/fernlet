@@ -4863,7 +4863,7 @@ struct MealSheet: View {
         let capturedPhotoData = mealPhotoData
         let request = MealPhotoRequest(
             photo: photo, typedName: trimmedDescription.isEmpty ? nil : trimmedDescription, mealType: filingMealType,
-            catalog: store.foodCatalog, gate: store.aiGate
+            catalog: store.foodCatalog, gate: store.aiGate, place: store.mealPhotoPlaceHint()
         )
         isIdentifyingPhoto = true
         notice = nil

@@ -236,7 +236,7 @@ extension FernletStore {
     }
 
     /// Whether the switch that covers places of `kind` is on in `defaults`.
-    private func mealPlaceSwitchIsOn(_ kind: MealUsualsContext.Kind, defaults: UserDefaults) -> Bool {
+    func mealPlaceSwitchIsOn(_ kind: MealUsualsContext.Kind, defaults: UserDefaults) -> Bool {
         switch kind {
         case .home, .hotel, .rememberedPlace: WorldMapPreferences.remembersPlaces(in: defaults)
         case .eatingPlace: WorldMapPreferences.remembersEatingOut(in: defaults)
@@ -249,6 +249,13 @@ extension FernletStore {
     /// A meal still in today's or the recent meals is read by its name there (the kept name is cut at 80
     /// characters).
     private func mealNames(at place: MealPlaceHere) -> Set<String> {
+        Set(keptMealNames(at: place).map { MealUsuals.foldedName($0) }).subtracting([""])
+    }
+
+    /// The names of the meals kept at `place`, oldest first: a place to eat's own meals, else the meal book's.
+    /// A meal still in today's or the recent meals goes by its name there (the kept name is cut at 80
+    /// characters). Also read for the meal photo's place hint.
+    func keptMealNames(at place: MealPlaceHere) -> [String] {
         let kept: [EatingMeal]
         if place.kind == .eatingPlace {
             kept = worldPlaces.eatingPlaces.first { $0.id == place.id }?.meals ?? []
@@ -257,7 +264,7 @@ extension FernletStore {
         }
         guard !kept.isEmpty else { return [] }
         let current = Dictionary((day.meals + recentMeals).map { ($0.id, $0.name) }, uniquingKeysWith: { first, _ in first })
-        return Set(kept.map { MealUsuals.foldedName(current[$0.id] ?? $0.name) }).subtracting([""])
+        return kept.map { current[$0.id] ?? $0.name }
     }
 
     /// The after-workout lean at `now`: a workout ended in the last two hours (today's, or yesterday's just

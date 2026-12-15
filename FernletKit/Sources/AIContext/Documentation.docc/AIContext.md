@@ -50,6 +50,9 @@ A meal photo has a tier of its own, ``AICapabilityTier/picture`` (owner, 2026-12
 person asks Fernlet to identify may be read by the on-device model, and by nothing else. Its ladder has
 one rung, so a server rung added later can't reach it, and the router fails closed on it as on `light`.
 ``MealPhotoPayload`` carries the typed name beside the picture; the picture is never a payload field.
+It may also carry a ``MealPhotoPlaceHint`` (owner, 2026-12-14): the name of a place Fernlet knows, or of a
+restaurant the person just arrived at, and up to five meals logged there, as a hint. It is chosen in memory
+for the one call, never saved or shown, and the audit log names only `placeName` and `placeMeals`.
 
 Three hard privacy invariants are enforced in code, not convention. First, the `light` tier
 (journal- and memory-adjacent work) can never resolve to a destination whose `leavesDevice` is true
@@ -129,6 +132,7 @@ and so routes every call site to its deterministic path.
 - ``RecipeExtractionPayload``
 - ``JournalSummaryPayload``
 - ``MealPhotoPayload``
+- ``MealPhotoPlaceHint``
 
 ### Prompt language
 
