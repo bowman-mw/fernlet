@@ -24,6 +24,8 @@ struct HouseholdTableDishHandlers {
     var keepBoth: (HouseholdTableDish) -> Void
     /// Takes one of two meals out.
     var removeMeal: (HouseholdTableMeal) -> Void
+    /// Put away: it becomes a tub in the fridge (step 4d). `nil` where there is no fridge: the buttons are 3b's.
+    var putAway: ((HouseholdTableDish) -> Void)?
 }
 
 /// A dish's picture on its colour, 50 points, 72 at accessibility sizes.
@@ -166,6 +168,8 @@ struct HouseholdTableDishButtons: View {
             question(twice)
         } else if isCleared {
             button(HouseholdTableCopy.addWhatYouHad, "have", isMain: isOnPage) { handlers.have(dish) }
+        } else if let putAway = handlers.putAway {
+            withPutAway(putAway)
         } else {
             VStack(spacing: 10) {
                 // One's own dish has three: having some stands over the two that clear it.
@@ -174,6 +178,20 @@ struct HouseholdTableDishButtons: View {
                     if dish.isMine { button(HouseholdTableCopy.takeOff, "takeOff") { handlers.takeOff(dish) } } else { have }
                     button(HouseholdTableCopy.allEaten, "allEaten") { handlers.allEaten(dish) }
                 }
+            }
+        }
+    }
+
+    /// With a fridge (step 4d): Put away beside All eaten, as drawn, and what stood beside All eaten over the two.
+    private func withPutAway(_ putAway: @escaping (HouseholdTableDish) -> Void) -> some View {
+        VStack(spacing: 10) {
+            EqualColumnsOrStackLayout(spacing: 10) {
+                if showsHave || !dish.isMine { have }
+                if dish.isMine { button(HouseholdTableCopy.takeOff, "takeOff") { handlers.takeOff(dish) } }
+            }
+            EqualColumnsOrStackLayout(spacing: 10) {
+                HouseholdPutAwayButton(isOnPage: isOnPage) { putAway(dish) }
+                button(HouseholdTableCopy.allEaten, "allEaten") { handlers.allEaten(dish) }
             }
         }
     }
