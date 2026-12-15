@@ -51,8 +51,9 @@ struct HouseholdStoreWalksTests {
     }
 
     /// Maple Street with Fernlet on each phone, walks together on, each phone's hangout its own rig.
-    private static func home(_ labels: [String] = ["mike", "rae"]) async throws -> (HouseholdTableHome, [String: WalkRig]) {
-        let home = try await HouseholdTableHome.make(labels)
+    private static func home(_ labels: [String] = ["mike", "rae"],
+                             names: [String: String] = [:]) async throws -> (HouseholdTableHome, [String: WalkRig]) {
+        let home = try await HouseholdTableHome.make(labels, names: names)
         var rigs: [String: WalkRig] = [:]
         for label in labels {
             let app = home.app(label), rig = WalkRig()
@@ -297,6 +298,108 @@ struct HouseholdStoreWalksTests {
         await mike.householdWalksSettled()
         _ = mike.endWorldWalk()
         #expect(rig.sentSlots(.over) == [sam.slotID], "and not told twice")
+    }
+
+    // MARK: - A walk walks together forgot
+
+    @Test func aDecoyMidWalkSendsNothingAndTheWalkIsClosedAfter() async throws {
+        let (home, rigs) = try await Self.home()
+        let mike = home.app("mike"), rae = home.app("rae"), rig = try #require(rigs["mike"])
+        rig.link("Sam")
+        mike.setHouseholdWalksLetJoin(true)
+        await Self.walk(home, "mike")
+        let item = try #require(mike.household.walksLive.own?.item)
+        try await Self.meet(home)
+        #expect(rae.household.walks.offers.count == 1)
+        let changes = home.radios["mike"]?.changes ?? 0, sent = rig.sent.count
+        mike.duressSessionActive = true
+        mike.applyHouseholdGate()
+        await mike.householdWalksSettled()
+        #expect(home.radios["mike"]?.changes == changes && rig.sent.count == sent, "nothing is sent during the decoy")
+        #expect(mike.household.walksToClose == [item], "kept to close")
+        mike.duressSessionActive = false
+        mike.applyHouseholdGate()
+        #expect(await HouseholdAppRig.wait { mike.household.walksToClose.isEmpty })
+        await mike.householdWalksSettled()
+        #expect((home.radios["mike"]?.changes ?? 0) > changes, "written over as over once the household runs")
+        try await Self.meet(home)
+        #expect(rae.household.walks.offers.isEmpty, "the walk's row is over")
+    }
+
+    @Test func aWalkLoggedFromItsCheckpointIsClosed() async throws {
+        let (home, _) = try await Self.home()
+        let mike = home.app("mike"), rae = home.app("rae")
+        mike.setHouseholdWalksLetJoin(true)
+        let start = Date()
+        await Self.walk(home, "mike")
+        // R2: three readings.
+        for step in 0 ..< 3 {
+            mike.recordWorldWalk(WorldFix(point: GeoPoint(47.6, -122.3).offset(east: 0, north: Double(step) * 40), accuracy: 5,
+                                          at: start.addingTimeInterval(Double(step) * 30), isPrecise: true))
+        }
+        try await Self.meet(home)
+        #expect(rae.household.walks.offers.count == 1)
+        // Fernlet is closed mid-walk: nothing in memory survives.
+        mike.worldWalk.cancel()
+        mike.household.walksLive = HouseholdWalksLive()
+        mike.restoreWorldWalkCheckpoint()
+        #expect(mike.worldWalkEndedBySelf != nil, "the walk was logged from its checkpoint")
+        #expect(await HouseholdAppRig.wait { mike.household.walksToClose.isEmpty })
+        await mike.householdWalksSettled()
+        try await Self.meet(home)
+        #expect(rae.household.walks.offers.isEmpty, "and its row is over")
+    }
+
+    @Test func aloneWithTheSwitchOnAFriendWhoLinksLaterIsOffered() async throws {
+        let hangout = WalkRig()
+        let rae = try await Self.rae(hangout: hangout)
+        var model = rae.app.household.model
+        model.people = model.people.filter(\.isMe)
+        rae.app.household.show(model)
+        rae.app.household.walkHangoutIsGoingForTesting = true
+        rae.app.setHouseholdWalksLetJoin(true)
+        rae.app.household.walkHangoutIsGoingForTesting = false
+        rae.app.publishHouseholdWalks()
+        #expect(rae.app.household.walks.letJoin == nil, "no hangout now: no switch shows")
+        rae.app.startWorldWalk(decidesByPace: true)
+        let mia = hangout.link("Mia")
+        hangout.exchange.linked(mia)
+        #expect(hangout.sentSlots(.offer) == [mia.slotID], "the stored switch counts: a friend linking in the first 15 minutes")
+        rae.app.worldWalk.cancel()
+    }
+
+    @Test func aJoinerIsToldOnlyWhenTheirNameIsPutOnTheWalk() async throws {
+        let (home, _) = try await Self.home()
+        let mike = home.app("mike")
+        mike.setHouseholdWalksLetJoin(true)
+        await Self.walk(home, "mike", with: ["Sam"])
+        mike.householdWalkCameToo(name: "Sam", counted: "another-sam")
+        #expect(mike.household.walksLive.told.isEmpty, "the name is on the walk already: no sound, no line")
+        // R2: seven more try.
+        for index in 0 ..< 7 { mike.householdWalkCameToo(name: "Person \(index)", counted: "p\(index)") }
+        #expect(mike.worldWalk.walkedWith.count == Workout.maxWalkedWith)
+        #expect(mike.household.walksLive.told.count == 6, "never told of a name the walk couldn't take")
+        #expect(mike.household.walksLive.own?.isClosed == true, "full: over for everyone else")
+        _ = mike.endWorldWalk()
+    }
+
+    @Test func twoPeopleOfTheSameNameAreToldApart() async throws {
+        let (home, _) = try await Self.home(["mike", "rae", "sam"], names: ["sam": "Mike"])
+        let mike = home.app("mike"), sam = home.app("sam"), rae = home.app("rae")
+        for (label, app) in [("mike", mike), ("sam", sam)] {
+            app.setHouseholdWalksLetJoin(true)
+            await Self.walk(home, label)
+        }
+        try await Self.meet(home, "mike", "rae")
+        try await Self.meet(home, "sam", "rae")
+        #expect(rae.household.walks.offers.map(\.name) == ["Mike", "Mike"])
+        let first = try #require(rae.household.walks.offers.first { $0.id == HouseholdHexText.string(home.key("mike")) })
+        #expect(await rae.joinHouseholdWalk(first.id) == "Mike")
+        await Self.walk(home, "rae", with: ["Mike"])
+        #expect(rae.household.walks.offers.map(\.id) == [HouseholdHexText.string(home.key("sam"))], "the other Mike is still offered")
+        _ = rae.endWorldWalk()
+        _ = mike.endWorldWalk()
+        _ = sam.endWorldWalk()
     }
 
     // MARK: - The hangout

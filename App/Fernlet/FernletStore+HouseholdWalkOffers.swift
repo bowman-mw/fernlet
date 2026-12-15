@@ -30,6 +30,7 @@ extension FernletStore {
             publishHouseholdWalks()
             return
         }
+        closeForgottenHouseholdWalks()
         guard household.walksReading == nil else {
             household.walksReadingOwed = true
             return
@@ -82,11 +83,12 @@ extension FernletStore {
             household.showWalks(HouseholdWalksBoard())
             return
         }
+        closeForgottenHouseholdWalks()
         let live = household.walksLive
         var board = HouseholdWalksBoard()
         board.letJoin = householdWalksSwitch
         board.walkedWith = worldWalk.isRecording ? worldWalk.walkedWith : []
-        board.offers = householdWalkJoinables(skipping: Set(board.walkedWith))
+        board.offers = householdWalkJoinables(skipping: householdWalkingWith)
         board.joined = worldWalk.isRecording ? live.joined : nil
         board.cameToo = live.cameToo.flatMap { worldWalk.isRecording && $0.stands(at: now) ? $0 : nil }
         household.showWalks(board)
@@ -94,7 +96,7 @@ extension FernletStore {
 
     /// The walks to join, one row per walker's device, the earliest first: the radio's while the walker's iPhone is here, the
     /// hangout's while linked; none of somebody blocked, of one's own devices, or of someone already in `names`.
-    func householdWalkJoinables(skipping names: Set<String>) -> [HouseholdWalkJoinable] {
+    func householdWalkJoinables(skipping walking: Set<String>) -> [HouseholdWalkJoinable] {
         var rows: [String: HouseholdWalkJoinable] = [:]
         let here = householdCatchUp?.radio.iPhonesHere ?? []
         // R2: bounded by the radio's offers (one per walker's device on the board).
@@ -102,7 +104,7 @@ extension FernletStore {
             guard let person = household.model.people.first(where: { $0.member == offer.owner }), !person.isMe, !person.isBlocked,
                   let name = person.name, householdWalkMayTalk(offer.device) else { continue }
             let id = HouseholdHexText.string(offer.device)
-            rows[id] = HouseholdWalkJoinable(id: id, name: name, look: person.look, started: offer.started, radio: offer)
+            rows[id] = HouseholdWalkJoinable(id: id, name: name, look: person.look, started: offer.started, member: offer.owner, radio: offer)
         }
         // R2: bounded by HouseholdWalkExchange.maxOffers.
         for offer in householdWalkHangout.offers where householdWalkMayTalk(offer.signingKey) {
@@ -114,9 +116,22 @@ extension FernletStore {
             }
             let person = household.deviceOwners[offer.signingKey].flatMap { owner in household.model.people.first { $0.member == owner } }
             rows[id] = HouseholdWalkJoinable(id: id, name: person?.name ?? offer.name, look: person?.look, started: offer.startedAt,
-                                             hangout: offer)
+                                             member: person?.member, hangout: offer)
         }
-        return rows.values.filter { !names.contains($0.name) }.sorted { ($0.started, $0.id) < ($1.started, $1.id) }
+        return rows.values.filter { Self.identities(of: $0).isDisjoint(with: walking) }
+            .sorted { ($0.started, $0.id) < ($1.started, $1.id) }
+    }
+
+    /// Who walks with the person on the walk recording now, by walker: the walkers this walk joined and those who joined it, by
+    /// device key and person (hex); empty with no walk.
+    var householdWalkingWith: Set<String> {
+        guard worldWalk.isRecording else { return [] }
+        return household.walksLive.joinedIDs.union(household.walksLive.own?.counted ?? [])
+    }
+
+    /// A walk's walker as walks together tells people apart: their device's key and, in the household, the person (hex). Never a name.
+    nonisolated static func identities(of row: HouseholdWalkJoinable) -> Set<String> {
+        Set([row.id] + (row.member.map { [$0.hex] } ?? []))
     }
 
     // MARK: - Joining
@@ -137,6 +152,7 @@ extension FernletStore {
             return nil
         }
         if household.walksLive.joined == nil { household.walksLive.joined = offer.name }
+        if household.walksLive.joinedIDs.count < 2 * Workout.maxWalkedWith { household.walksLive.joinedIDs.formUnion(Self.identities(of: offer)) }
         if worldWalk.isRecording { worldWalk.walked(with: offer.name) }
         publishHouseholdWalks()
         return offer.name
@@ -153,18 +169,20 @@ extension FernletStore {
         publishHouseholdWalks()
     }
 
-    /// `name` joined this phone's open walk: once per person (`counted`), seven at most. The soft sound of a log landing (it follows
-    /// Sounds), VoiceOver once, "Rae came too!" on the bar, and their name on the walk. At seven the walk is over for everyone else.
+    /// `name` joined this phone's open walk: once per person (`counted`), seven at most. Only when their name is put on the walk
+    /// (the walk holds seven names, the walker this one joined among them): the soft sound of a log landing (it follows Sounds),
+    /// VoiceOver once, and "Rae came too!" on the bar. Once seven joined, or the walk's names are full, it is over for everyone else.
     func householdWalkCameToo(name: String, counted key: String) {
         guard var own = household.walksLive.own, !own.isClosed, !own.counted.contains(key),
               own.counted.count < Workout.maxWalkedWith, worldWalk.isRecording else { return }
         own.counted.insert(key)
-        worldWalk.walked(with: name)
-        household.walksLive.cameToo = HouseholdWalkCameToo(name: name, at: Date())
-        household.walksLive.told.append(name)
-        FernletFeedback.system.play(.logLanded)
-        FernletAnnouncer.system.announce(.status, resolved: AddressedCopy.plain(HouseholdWalksCopy.cameToo(name)))
-        if own.counted.count >= Workout.maxWalkedWith {
+        if worldWalk.walked(with: name) {
+            household.walksLive.cameToo = HouseholdWalkCameToo(name: name, at: Date())
+            household.walksLive.told.append(name)
+            FernletFeedback.system.play(.logLanded)
+            FernletAnnouncer.system.announce(.status, resolved: AddressedCopy.plain(HouseholdWalksCopy.cameToo(name)))
+        }
+        if own.counted.count >= Workout.maxWalkedWith || worldWalk.walkedWith.count >= Workout.maxWalkedWith {
             closeHouseholdWalk(own)
             own.isClosed = true
         }

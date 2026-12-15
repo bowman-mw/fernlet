@@ -75,6 +75,8 @@ import UIKit
         #expect(!j3.options.contains { WorldWalkTogether.isSwitch($0) }, "with walks to join, no switch (as drawn)")
         let k1 = try #require(Fix.card("walks_k1"))
         #expect(k1.options.prefix(2) == [.joinWalk(Fix.mike), .joinWalk(Fix.sam)])
+        #expect(k1.options.enumerated().map { WorldQuickStartCardView.leads($1, at: $0) } == [true, true, false, false],
+                "every walk to join is framed, as drawn")
         #expect(WorldQuickStartCopy.heading(k1.heading) == "Mike and Sam are walking")
         #expect(WorldQuickStartCopy.heading(j3.heading) == "Mike is on a walk")
         #expect(WorldQuickStartCopy.heading(.walkers(["Mike", "Sam", "Rae"])) == "Mike, Sam, and Rae are walking")

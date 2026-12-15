@@ -546,7 +546,7 @@ struct WorldMapHome: View {
         ZStack(alignment: controlsLead ? .bottomLeading : .bottomTrailing) {
             Color.clear
             VStack(alignment: controlsLead ? .leading : .trailing, spacing: 14) {
-                if let card = cardContext.map(withWalks).flatMap(WorldQuickStart.card(for:)) {
+                if let card = cardContext.map({ withWalks($0) }).flatMap(WorldQuickStart.card(for:)) {
                     quickStartCard(card)
                 } else if showsRecenter {
                     // `ref-recenter`: right 18, its bottom 206 pt up (the blue button's top plus the 14-pt gap).
@@ -1090,7 +1090,7 @@ struct WorldMapHome: View {
 
     /// The blue button's card, with the house's row and "Coming along?" (household steps 4a, 4b).
     private func quickStartCard(_ card: WorldQuickStartCard) -> some View {
-        WorldQuickStartCardView(card: card, onChoose: chooseOnCard, onClose: closeCard, household: plansHousehold(on: card),
+        WorldQuickStartCardView(card: card, onChoose: { chooseOnCard($0) }, onClose: { closeCard() }, household: plansHousehold(on: card),
                                 houseRow: cardContext?.house.map { WorldQuickStartHouseRow(companion: $0.companion) { managesHomes = true } },
                                 comingAlong: comingAlong(on: card))
             .transition(.opacity)

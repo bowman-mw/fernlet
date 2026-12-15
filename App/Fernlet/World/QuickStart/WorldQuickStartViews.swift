@@ -153,13 +153,19 @@ struct WorldQuickStartCardView: View {
                 } else if case .letPeopleJoin(let letJoin) = option {
                     WorldWalkLetJoinRow(letJoin: letJoin) { _ in onChoose(option) }
                 } else {
-                    WorldQuickStartOptionRow(option: option, leads: index == 0) { onChoose(option) }
+                    WorldQuickStartOptionRow(option: option, leads: Self.leads(option, at: index)) { onChoose(option) }
                 }
                 if case .keepsGoing(let name) = card.walkNote, isLastWalkWith(index) { WorldWalkKeepsGoingNote(name: name) }
             }
             if let comingAlong { WorldWalkPetsCardChips(pick: comingAlong) }
         }
         .padding(12)
+    }
+
+    /// Whether a choice leads (teal): the first, and every walk to join or to walk with, as the drawings frame them (household
+    /// step 4c, k1).
+    nonisolated static func leads(_ option: WorldQuickStartOption, at index: Int) -> Bool {
+        index == 0 || option.walker != nil
     }
 
     /// Whether the row at `index` is the last "Walk with" row (household step 4c), the note's place.

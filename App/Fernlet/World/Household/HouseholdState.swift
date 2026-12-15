@@ -73,6 +73,11 @@ final class HouseholdState {
     @ObservationIgnored var walksReadingOwed = false
     /// What walks together writes and sends, one after the other (its handle is kept, for tests to wait on).
     @ObservationIgnored var walksWork: Task<Void, Never>?
+    /// This phone's walks still open on the household's radio that walks together forgot (a decoy or the gate shut mid-walk, a walk
+    /// logged from where it was saved): written over as over once the household runs again. Not forgotten by a decoy; a wipe empties it.
+    @ObservationIgnored var walksToClose: [HouseholdItemID] = []
+    /// How many such walks are kept at most.
+    static let maxWalksToClose = 8
     #if DEBUG
     /// Test hook: turns walks together on for a unit test or a scene. Read only inside `#if DEBUG` (`householdWalksAreOn`).
     @ObservationIgnored var walksForTesting = false
@@ -405,9 +410,17 @@ final class HouseholdState {
         if self.walks != walks { self.walks = walks }
     }
 
+    /// Keeps `item` to be closed on the radio once the household runs again, the oldest going past ``maxWalksToClose``.
+    func keepToClose(_ item: HouseholdItemID) {
+        guard !walksToClose.contains(item) else { return }
+        walksToClose = Array((walksToClose + [item]).suffix(Self.maxWalksToClose))
+    }
+
     /// Walks together forgets everything it held in memory: the board, this phone's walk and what the radio offered (a decoy, a
-    /// wipe). The file's record goes only with a wipe (``walksKeeping``).
+    /// wipe, the gate shut). The file's record goes only with a wipe (``walksKeeping``). This phone's walk still open on the radio is
+    /// kept to be closed (``walksToClose``): nothing is written now, the household being stopped.
     func forgetWalks() {
+        if let own = walksLive.own, own.onRadio, !own.isClosed { keepToClose(own.item) }
         walksReading?.cancel()
         walksReading = nil
         walksReadingOwed = false

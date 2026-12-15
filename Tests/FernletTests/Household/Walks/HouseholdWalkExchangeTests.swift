@@ -262,6 +262,34 @@ struct HouseholdWalkExchangeTests {
         #expect(walker.joined.count == 1, "a join after over")
     }
 
+    /// A join that comes 15 minutes and more after the walk's start is not heard (15:01).
+    @Test func aJoinAfterFifteenMinutesIsIgnored() {
+        let walker = WalkRig()
+        let start = walker.clock
+        walker.exchange.offer(walk: Self.walkA, startedAt: start)
+        let rae = walker.link("rae"), sam = walker.link("sam")
+        walker.clock = start + 14 * 60 + 59
+        walker.receive(Self.message(.join, at: start), from: rae)
+        #expect(walker.joined.count == 1, "14:59: heard")
+        walker.clock = start + 15 * 60 + 1
+        walker.receive(Self.message(.join, at: start), from: sam)
+        #expect(walker.joined.count == 1, "15:01: not heard")
+    }
+
+    /// The same walk offered again with a later start keeps its first start.
+    @Test func aReSentOfferKeepsItsFirstStart() throws {
+        let rig = WalkRig()
+        let rae = rig.link("rae")
+        let start = rig.clock
+        rig.receive(Self.message(.offer, at: start), from: rae)
+        rig.clock += 300
+        rig.receive(Self.message(.offer, at: start + 300), from: rae)
+        #expect(try #require(rig.exchange.offers.first).startedAt == start)
+        rig.receive(Self.message(.offer, Self.walkB, at: rig.clock), from: rae)
+        #expect(rig.exchange.offers.map(\.walk) == [Self.walkB] && rig.exchange.offers.first?.startedAt == rig.clock,
+                "a new walk of the slot starts afresh")
+    }
+
     // MARK: - A late link
 
     /// Someone who links within 15 minutes of the start is offered the walk; after 15 minutes, or once it is over,

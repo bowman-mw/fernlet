@@ -123,6 +123,7 @@ extension FernletStore {
     func forgetHouseholdWalksForWipe() {
         householdWalkHangout.clear()
         household.forgetWalks()
+        household.walksToClose = []
         household.walksKeeping = HouseholdWalksKeeping()
     }
 
@@ -159,11 +160,13 @@ extension FernletStore {
 
     // MARK: - This phone's walk
 
-    /// A walk began here: with the switch on, it is offered to housemates close by (the radio, when it reaches them) and in the
-    /// hangout (now, and to anyone linking within its first 15 minutes). Nothing with the switch off, hidden, or in a decoy.
+    /// A walk began here: with this device's switch on, it is offered to housemates close by (the radio, when it reaches them) and in
+    /// the hangout (now, and to anyone linking within its first 15 minutes, a hangout begun after the walk too: so the stored switch
+    /// counts, though it shows only once somebody could join). Nothing with the switch off, or where walks together doesn't run.
     func householdWalkStarted(at date: Date) {
         defer { publishHouseholdWalks() }
-        guard let hex = worldWalk.walkItem, let item = HouseholdWalkItem.id(hex: hex), householdWalksSwitch?.isOn == true else { return }
+        guard let hex = worldWalk.walkItem, let item = HouseholdWalkItem.id(hex: hex), householdWalksMayRun,
+              householdWalksRecord?.letJoin == true else { return }
         var own = HouseholdWalksOwnWalk(item: item, startedAt: date)
         own.inHangout = true
         householdWalkHangout.offer(walk: hex, startedAt: date)
@@ -176,15 +179,35 @@ extension FernletStore {
 
     /// The walk with the item `hex` ended here (End, by itself, or logged from where it was saved): it is over for everyone it was
     /// offered to, and nobody else's walk stops. Who walked with whom goes from the bar.
+    /// A walk walks together had forgotten (a decoy or the gate shut mid-walk, a walk logged from where it was saved) is closed on
+    /// the radio as soon as the household runs (``closeForgottenHouseholdWalks()``).
     func householdWalkEnded(_ hex: String?) {
         var live = household.walksLive
-        if let own = live.own, own.item.hex == hex { closeHouseholdWalk(own) }
+        if let own = live.own, own.item.hex == hex {
+            closeHouseholdWalk(own)
+        } else if let item = hex.flatMap(HouseholdWalkItem.id(hex:)) {
+            household.keepToClose(item)
+        }
         live.own = nil
         live.joined = nil
+        live.joinedIDs = []
         live.cameToo = nil
         live.told = []
         household.walksLive = live
+        closeForgottenHouseholdWalks()
         publishHouseholdWalks()
+    }
+
+    /// Writes this phone's forgotten walks over as over on the radio, once the household runs and catching up in person is open here;
+    /// until then they wait. Nothing is written in a decoy or while the gate is shut.
+    func closeForgottenHouseholdWalks() {
+        guard householdWalksMayRun, !household.walksToClose.isEmpty, let desk = householdCatchUp?.walks else { return }
+        let items = household.walksToClose
+        household.walksToClose = []
+        householdWalksDo {
+            // R2: bounded by HouseholdState.maxWalksToClose items.
+            for item in items { _ = await desk.closeWalk(item, now: Date()) }
+        }
     }
 
     /// Says that `own` is over (ended, or seven joined): its row is written again as over, and the hangout is told.

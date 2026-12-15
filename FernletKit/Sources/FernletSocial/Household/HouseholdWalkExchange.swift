@@ -221,11 +221,13 @@ public final class HouseholdWalkExchange {
     }
 
     /// An offer: kept (in place of the slot's earlier one) while less than 15 minutes old by this phone's clock, the
-    /// start capped at now; a new slot's offer is refused when ``maxOffers`` are held.
+    /// start capped at now; a new slot's offer is refused when ``maxOffers`` are held. The same walk offered again keeps
+    /// its first start, so a re-sent offer never makes it "Just started" again.
     private func received(offer message: HouseholdWalkMessage, from link: HouseholdWalkLink) {
         let instant = now()
-        let startedAt = min(message.startedAt, instant)
         held.removeAll { !Self.isFresh($0.startedAt, at: instant) }
+        let earlier = held.first { $0.slotID == link.slotID && $0.walk == message.walk }?.startedAt
+        let startedAt = min(earlier ?? message.startedAt, message.startedAt, instant)
         guard Self.isFresh(startedAt, at: instant) else { return }
         let offer = HouseholdWalkHangoutOffer(slotID: link.slotID, signingKey: link.signingKey, name: link.name,
                                               walk: message.walk, startedAt: startedAt)
@@ -245,9 +247,10 @@ public final class HouseholdWalkExchange {
         if held.count != before { onChanged?() }
     }
 
-    /// A join of this phone's open walk: the app is told once per person.
+    /// A join of this phone's open walk, less than 15 minutes from its start: the app is told once per person.
     private func receivedJoin(_ message: HouseholdWalkMessage, from link: HouseholdWalkLink) {
-        guard let open = ownWalk, open.walk == message.walk, !joiners.contains(link.signingKey),
+        guard let open = ownWalk, open.walk == message.walk, Self.isFresh(open.startedAt, at: now()),
+              !joiners.contains(link.signingKey),
               joiners.count < Self.maxJoinersRemembered else { return }
         joiners.append(link.signingKey)
         onJoined?(link.name, link.signingKey, open.walk)

@@ -108,7 +108,12 @@ extension FernletStore {
             FernletAuditLog.log("worldMap.walk.checkpointUnreadable")
             return
         }
-        guard let walk = WorldWalkRecorder.walk(from: checkpoint) else { return }
+        guard let walk = WorldWalkRecorder.walk(from: checkpoint) else {
+            // Nothing to log, but a walk offered to the household is still closed (household step 4c).
+            householdWalkEnded(checkpoint.walkItem)
+            return
+        }
+        householdWalkEnded(walk.walkItem)
         var logged = noteWorldWalk(walk, defaults: defaults)
         logged.wasSaved = true
         worldWalkEndedBySelf = logged

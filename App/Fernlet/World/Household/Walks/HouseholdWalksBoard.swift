@@ -37,6 +37,8 @@ nonisolated struct HouseholdWalkJoinable: Equatable, Sendable, Identifiable {
     let look: CompanionAppearance?
     /// When the walk began.
     let started: Date
+    /// The walker, when they are somebody in the household.
+    var member: HouseholdMemberID?
     /// The walk as the household's radio offers it, if it does.
     var radio: HouseholdWalkOffer?
     /// The walk as the hangout offers it, if it does.
@@ -101,6 +103,9 @@ nonisolated struct HouseholdWalksLive: Equatable, Sendable {
     var radioJoiners: [HouseholdMemberID] = []
     /// Whose walk the walk recording now joined (its first), for "Ending yours doesn't end Mike's."; `nil` for one's own walk.
     var joined: String?
+    /// Who the walk recording now joined, by walker: their device's key and, in the household, the person (hex), so their walk is
+    /// not offered again whatever their name. At most ``Workout/maxWalkedWith`` walkers.
+    var joinedIDs: Set<String> = []
     /// The latest "Rae came too!".
     var cameToo: HouseholdWalkCameToo?
     /// Each "came too" told on this walk (the sound and VoiceOver), by name, at most ``Workout/maxWalkedWith`` (the radio's seven).
