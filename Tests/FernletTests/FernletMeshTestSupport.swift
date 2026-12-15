@@ -86,12 +86,14 @@ enum FernletMeshRig {
     /// spelled as its feature registers it (`PayloadType.<case>.rawValue`): the clothing catalog and its
     /// request (plan step A0.5.6), the item report and the friend state (A0.5.7), and the activity
     /// offer, join request, join grant, roster snapshot and sync (A0.5.8), the road trip's one token
-    /// (World-RoadTrip-Spec PR 2, 2026-11-10) and a household's joining token (household step 2c).
+    /// (World-RoadTrip-Spec PR 2, 2026-11-10), a household's joining token (household step 2c) and its walks
+    /// together token (household step 4c).
     private static let featurePayloadTokens = [
         PayloadType.clothingCatalog.rawValue, PayloadType.clothingCatalogRequest.rawValue,
         PayloadType.itemReport.rawValue, PayloadType.friendState.rawValue,
         PayloadType.activityOffer.rawValue, PayloadType.activityJoinRequest.rawValue,
         PayloadType.activityJoinGrant.rawValue, PayloadType.activityRosterSnapshot.rawValue,
-        PayloadType.activitySync.rawValue, PayloadType.roadTrip.rawValue, PayloadType.householdJoin.rawValue
+        PayloadType.activitySync.rawValue, PayloadType.roadTrip.rawValue, PayloadType.householdJoin.rawValue,
+        PayloadType.householdWalk.rawValue
     ]
 }

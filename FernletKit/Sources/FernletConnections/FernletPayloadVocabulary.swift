@@ -61,19 +61,21 @@ nonisolated extension ProximityNamespace.SessionMessages {
 
 nonisolated extension ProximityNamespace.PayloadRules {
 
-    /// Every `PayloadType` token, and the twenty-one whose payload must arrive sealed: the verify
+    /// Every `PayloadType` token, and the twenty-two whose payload must arrive sealed: the verify
     /// ceremony, the trainer channel, and the friend features that carry personal content — since
     /// road trip mode (2026-11-10) the road trip's invite, join answer and catch-up too, which carry
     /// where the car went, and since household step 2c (2026-12-04) a household's joining messages,
     /// whose hand-over carries the household's keys, since 2026-12-12 a shared workout, and since household
-    /// step 3a (2026-12-13) a catch-up between a household's devices. Appended last.
+    /// step 3a (2026-12-13) a catch-up between a household's devices, and since household step 4c (2026-12-15) a
+    /// walk offered, over or joined in a hangout. Appended last.
     public nonisolated static let fernlet = ProximityNamespace.PayloadRules(
         known: Set(PayloadType.allCases.map(\.rawValue)),
         sealingRequired: Set([
             PayloadType.friendPhoto, .recipeShare, .clothingCatalog, .friendHeart, .tempMessage, .itemReport,
             .friendState, .activityOffer, .activityJoinGrant, .activityRosterSnapshot, .activitySync,
             .trainerPlan, .trainerPlanDelta, .workoutCompletion, .workoutLiveUpdate,
-            .verifyChallenge, .verifyResponse, .roadTrip, .householdJoin, .workoutShare, .householdCatchUp
+            .verifyChallenge, .verifyResponse, .roadTrip, .householdJoin, .workoutShare, .householdCatchUp,
+            .householdWalk
         ].map(\.rawValue))
     )
 }
