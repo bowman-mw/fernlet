@@ -127,11 +127,24 @@ nonisolated struct HouseholdTodayRoster {
     /// Whether the device `from` may hand this row to the device `to`. The sender asks it, and the receiver
     /// asks it again, since it knows for certain who is at the other end.
     func mayPass(_ row: HouseholdTodayRow, from: Data, to: Data) -> Bool {
-        guard isCurrent(from), isCurrent(to) else { return false }
+        guard isCurrent(from), isCurrent(to), kindLets(row, from: from, to: to) else { return false }
         switch row.header.passing {
         case .anyone: return true
         case .ownersDevices: return isCurrent(from, of: row.header.owner) || isCurrent(to, of: row.header.owner)
         case .writerOnly: return from == row.device
+        }
+    }
+
+    /// What a kind adds to the row's own passing (household step 4c), whatever its passing byte says. A walk never goes to,
+    /// or comes from, a device of the walker's other than the one that wrote it: nobody is asked to join their own walk. That
+    /// somebody joined goes only from the device that wrote it, and only to a device of the walker's.
+    private func kindLets(_ row: HouseholdTodayRow, from: Data, to: Data) -> Bool {
+        switch row.header.kind.today {
+        case .walk:
+            let owner = row.header.owner
+            return !(isCurrent(to, of: owner) && to != row.device) && !(isCurrent(from, of: owner) && from != row.device)
+        case .walkJoin: return from == row.device && isCurrent(to, of: row.header.owner)
+        case .dish, .dishState, nil: return true
         }
     }
 }

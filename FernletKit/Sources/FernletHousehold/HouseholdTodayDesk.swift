@@ -291,12 +291,20 @@ public actor HouseholdTodayDesk {
         return save()
     }
 
-    /// Puts something this person made on the board: a dish or a walk. Returns whether it is there and
-    /// written down.
+    /// Puts something this person made on the board: a dish or a walk. `value` is a walk's open or over. Returns whether it is
+    /// there and written down.
     public func put(_ kind: HouseholdTodayKind, item: HouseholdItemID, body: Data, rank: UInt8 = HouseholdTodayRank.plain,
-                    keepUntil: Date, now: Date) async throws -> Bool {
+                    value: UInt8 = 0, keepUntil: Date, now: Date) async throws -> Bool {
         try await write(now: now) { board, hasBlockedSomeone throws(HouseholdTodayError) in
-            try board.draft(kind, item: item, body: body, rank: rank, keepUntil: keepUntil, hasBlockedSomeone: hasBlockedSomeone, now: now)
+            try board.draft(kind, item: item, body: body, rank: rank, value: value, keepUntil: keepUntil,
+                            hasBlockedSomeone: hasBlockedSomeone, now: now)
+        }
+    }
+
+    /// Puts on the board that this person joined `owner`'s walk (household step 4c). Returns whether it is there and written down.
+    public func join(_ owner: HouseholdMemberID, item: HouseholdItemID, keepUntil: Date, now: Date) async throws -> Bool {
+        try await write(now: now) { board, _ throws(HouseholdTodayError) in
+            try board.draftJoin(owner: owner, item: item, keepUntil: keepUntil, now: now)
         }
     }
 

@@ -98,6 +98,8 @@ public nonisolated struct HouseholdTodayHeader: Hashable, Sendable {
         case .dish: return true
         case .dishState: return bodyCount == 0
         case .walk: return passing == .writerOnly
+        // Nobody joins their own walk.
+        case .walkJoin: return passing == .writerOnly && author != owner
         }
     }
 }

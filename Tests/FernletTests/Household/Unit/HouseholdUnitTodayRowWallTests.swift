@@ -122,6 +122,8 @@ import Testing
         "HouseholdTodayDesk.swift", "HouseholdTodayKeys.swift", "HouseholdTodayKind.swift", "HouseholdTodayMessage.swift",
         "HouseholdTodayName.swift", "HouseholdTodayRoster.swift", "HouseholdTodayRow.swift", "HouseholdTodaySchedule.swift",
         "HouseholdTodayTalk.swift",
+        // Walks together (step 4c): a walk others may join and who joined, on the board.
+        "HouseholdTodayWalks.swift",
         // The table (step 3b) reads the board and writes dishes on it. What a dish says and what somebody said of one are in files
         // of their own, which name neither the board nor, the first of them, the drawer (`HouseholdTableWallTests`).
         "HouseholdTableDesk.swift", "HouseholdTableDesk+Acts.swift", "HouseholdTableReading.swift",

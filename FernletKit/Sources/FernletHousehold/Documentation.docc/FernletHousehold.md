@@ -251,6 +251,16 @@ Plants and pets live inside the house: where the part `.house` is off on a devic
 
 Nothing in these rows says who gave a drink, added a pet or walked it, at what time of day, or where anybody is. Whether this device may say a pet had a walk (its switch, iCloud) is the app's to decide.
 
+### What step 4c adds here: walks together
+
+A walk somebody is on, that housemates close by may join, over the board of step 3a. Each phone records its own walk; the board only says that one is under way and who joined it. Bodies are `{"v":1}`: no place, route, distance, time beyond the stamp, or kind of walk.
+
+- A `walk` row (frozen in 3a) is written by the device that records the walk: value 1 (``HouseholdTodayWalk/open``) while others may join, 2 once it is over or full; any other value reads as over. It is kept until 15 minutes after the start, and offered only within 15 minutes of its stamp whatever it says. Besides `passing` 2 its kind never lets it go to, or come from, a device of the walker's other than the one that wrote it (`HouseholdTodayRoster.mayPass`, asked by sender and receiver).
+- A `walk-join` row (new token, frozen) says somebody joined: owner the walker, author the joiner, never the same person (``HouseholdTodayBoard/draftJoin(owner:item:keepUntil:now:)``); `passing` 2, and only from its writer to a current device of the walker's. Kept 15 minutes. The short name keeps one a joiner.
+- ``HouseholdTodayBoard/walksToJoin(roster:blocked:now:)`` and ``HouseholdTodayBoard/joiners(of:roster:blocked:now:)`` read them: never one's own, never anybody blocked, at most seven joiners (``HouseholdTodayWalk/maxJoiners``). ``HouseholdTodayWalkDesk`` offers, closes and joins through ``HouseholdTodayDesk`` and calls `onWrote` so the radio tells those nearby.
+
+Who is close by, the switch, the hangout leg and the gate are the app's.
+
 ### Its place on the walls
 
 - **S3 wall.** The target depends on `FernletDomainModel`, `FernletFoundation`, `FernletCrypto` and `FernletConnections`, and on no `Private*` store. `CloudKitSync` and `AIProviders` have no dependency edge to it, so the strict build (`Scripts/spm-wall-check.sh`, `DIAGNOSE_MISSING_TARGET_DEPENDENCIES=YES_ERROR`) fails either of them that imports it: the two walled modules never see a household row or key.
@@ -574,6 +584,12 @@ Every cap is a named constant of ``HouseholdBounds``: 8 members, 3 phones a pers
 - ``HouseholdPetSize``
 - ``HouseholdPlant``
 - ``HouseholdDay``
+
+### Walks together
+
+- ``HouseholdTodayWalkDesk``
+- ``HouseholdTodayWalk``
+- ``HouseholdWalkOffer``
 
 ### Bounds and errors
 
