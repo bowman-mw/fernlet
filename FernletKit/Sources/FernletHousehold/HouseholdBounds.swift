@@ -61,4 +61,14 @@ public nonisolated enum HouseholdBounds {
     public static let maxHouseThings = HouseholdHouseRoom.maxPieces
     /// House rows read, the oldest first: what is past them is kept and not drawn.
     public static let maxHouseRowsRead = 200
+    /// Live pets in the household (step 4b): a 7th is not added.
+    public static let maxPets = 6
+    /// Pet rows read, by item: what is past them is kept and not shown.
+    public static let maxPetRowsRead = 64
+    /// The longest pet name, in characters, once trimmed.
+    public static let maxPetNameCharacters = 30
+    /// Plant drink rows read, by item: what is past them is kept and not counted.
+    public static let maxPlantDrinksRead = 1_000
+    /// The days of drinks that make a plant full grown (about two weeks): after them a plant keeps one late row, not one a day.
+    public static let plantGrownDrinks = 14
 }

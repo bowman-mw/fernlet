@@ -240,6 +240,17 @@ One joint `house-item` row for each thing standing in the household's one room. 
 
 Which of the person's homes the house stands at is not known here. That is a mark in the app, on the device.
 
+### What step 4b adds here: plants and pets
+
+Plants and pets live inside the house: where the part `.house` is off on a device there are none, and nothing is written from it. No new row kind: `plant-drink`, `pet` and `walk-line` were frozen with the house's part.
+
+- A plant is a thing of the house (``HouseholdHouseThing/isPlant``). Each day it had a drink is one joint `plant-drink` row (body `v` 1, `plant`, `day`; kept raw), whose item is a digest of the plant and the day (``HouseholdDay``), so two people watering one plant on one day write one row: once a day, from anyone. Growth is the days counted, up to 14 (``HouseholdBounds/plantGrownDrinks``); a full-grown plant has one late row that says its last day instead of a row a day. `changeHouse` removes a plant's drink rows in the save that takes it out of the room.
+- A pet is one joint `pet` row, its item 16 random bytes, its body (`v` 1, `name`, `kind`, `coat`, `main`, `second`, `ears`, `eyes`, `collar`, `size`; frozen tokens) kept raw so a later Fernlet's keys survive a change. A later `v` or a token this build doesn't know is kept, passed on, not shown and never written over. At most six live pets (``HouseholdBounds/maxPets``): a 7th is refused in the replica.
+- The walk line is a `walk-line` day flag a pet: `true` only from ``HouseholdPetsDesk/walked(_:)``; every device that reads the pets writes `(today, false)` once a day for each (a cover row, never over a row of today), so a line of today is on every shelf and does not say whose device walked the pet. It is shown on its own day only.
+- ``HouseholdPetsDesk`` acts straight into the replica, as the house's desk, and writes the cover rows after each reading. ``HouseholdPetsShelf`` reads the plants in the room's order and at most 64 pet rows by item.
+
+Nothing in these rows says who gave a drink, added a pet or walked it, at what time of day, or where anybody is. Whether this device may say a pet had a walk (its switch, iCloud) is the app's to decide.
+
 ### Its place on the walls
 
 - **S3 wall.** The target depends on `FernletDomainModel`, `FernletFoundation`, `FernletCrypto` and `FernletConnections`, and on no `Private*` store. `CloudKitSync` and `AIProviders` have no dependency edge to it, so the strict build (`Scripts/spm-wall-check.sh`, `DIAGNOSE_MISSING_TARGET_DEPENDENCIES=YES_ERROR`) fails either of them that imports it: the two walled modules never see a household row or key.
@@ -550,6 +561,19 @@ Every cap is a named constant of ``HouseholdBounds``: 8 members, 3 phones a pers
 - ``HouseholdHouseSpot``
 - ``HouseholdHouseThing``
 - ``HouseholdHouseCategory``
+
+### Plants and pets
+
+- ``HouseholdPetsDesk``
+- ``HouseholdPetsShelf``
+- ``HouseholdPet``
+- ``HouseholdPetLook``
+- ``HouseholdPetKind``
+- ``HouseholdPetCoat``
+- ``HouseholdPetEars``
+- ``HouseholdPetSize``
+- ``HouseholdPlant``
+- ``HouseholdDay``
 
 ### Bounds and errors
 

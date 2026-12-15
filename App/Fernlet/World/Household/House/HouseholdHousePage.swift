@@ -57,7 +57,8 @@ struct HouseholdHousePage: View, Equatable {
     var body: some View {
         TimelineView(.everyMinute) { timeline in
             HouseholdPageColumn {
-                HouseholdHouseRoomScene(room: room, people: board.people, isEvening: Self.isEvening(board, at: timeline.date))
+                HouseholdHouseRoomScene(room: room, people: board.people, pets: board.petLooks,
+                                        isEvening: Self.isEvening(board, at: timeline.date))
                 notice
                 HouseholdHouseTiles(tiles: tiles)
                 HouseholdNote(text: Text(HouseholdHouseCopy.note)).accessibilityIdentifier("household.house.note")

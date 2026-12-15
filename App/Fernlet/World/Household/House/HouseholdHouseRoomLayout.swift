@@ -75,8 +75,12 @@ nonisolated struct HouseholdHouseRoomLayout: Equatable, Sendable {
         count == 1 ? [people[1]] : Array(people.prefix(max(0, count)))
     }
 
-    /// Where pets stand (step 4b), in the drawing's order.
-    var pets: [CGPoint] { [CGPoint(x: 31, y: height - 3), CGPoint(x: 91, y: height - 3), CGPoint(x: 63, y: height - 3), CGPoint(x: 11, y: height - 3)] }
+    /// Where pets stand (step 4b): the middle of each one's feet, in the order they were added. The first four where the drawing
+    /// has them (`room()`'s `[24, 84, 56, 4]`, 16 wide, on the front row); the fifth and sixth further back, between the people.
+    var pets: [CGPoint] {
+        [CGPoint(x: 32, y: height - 3), CGPoint(x: 92, y: height - 3), CGPoint(x: 64, y: height - 3), CGPoint(x: 12, y: height - 3),
+         CGPoint(x: 84, y: floor + 12), CGPoint(x: 41, y: floor + 13)]
+    }
 
     /// The two windows.
     static let windows = [CGRect(x: 6, y: 6, width: 24, height: 20), CGRect(x: 70, y: 6, width: 24, height: 20)]

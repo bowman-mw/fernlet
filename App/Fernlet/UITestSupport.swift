@@ -320,6 +320,9 @@ enum UITestSupport {
     /// `FERNLET_UI_TEST_HOUSEHOLD_HOUSE=<scene>` — one screen of the household's house (step 4a; `HouseholdHouseTestScenes.names`:
     /// `house_a2`, `house_d2` …), the house's own screens on the drawing's room. Consumed by `FernletApp`.
     static var householdHouseScene: String? { env["FERNLET_UI_TEST_HOUSEHOLD_HOUSE"] }
+    /// `FERNLET_UI_TEST_HOUSEHOLD_PETS=<scene>` — one screen of the household's plants and pets (step 4b;
+    /// `HouseholdPetsTestScenes.names`: `pets_p1`, `pets_q1` …), Plants or Pets on the drawing's room. Consumed by `FernletApp`.
+    static var householdPetsScene: String? { env["FERNLET_UI_TEST_HOUSEHOLD_PETS"] }
 
     /// Holds ``seededHeldSessionPhotoCount`` generated JPEGs through the session photos' own capture door
     /// with no session live — so each is held AWAITING in the sealed pending corpus exactly as a
@@ -407,6 +410,7 @@ enum UITestSupport {
     static var householdTableScene: String? { nil }
     static var householdGymScene: String? { nil }
     static var householdHouseScene: String? { nil }
+    static var householdPetsScene: String? { nil }
     static func seedHeldSessionPhotosIfRequested(on photos: MeshSessionPhotos) {}
     static var isTestHarnessActive: Bool { false }
     #endif

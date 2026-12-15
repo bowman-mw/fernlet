@@ -28,11 +28,13 @@ import WorldMapStore
 extension FernletStore {
     /// Starts recording a walk (or, from a saved run route, a run) at `date`; a no-op while one is already
     /// running. Walk or run together passes `decidesByPace`: the pace logs it as a walk or a run.
-    func startWorldWalk(at date: Date = Date(), kind: WorldWalkRecorder.Kind = .walk, decidesByPace: Bool = false) {
+    /// `cameAlong` is who came along (household step 4b): the pets' names ticked on the card; never any in a decoy.
+    func startWorldWalk(at date: Date = Date(), kind: WorldWalkRecorder.Kind = .walk, decidesByPace: Bool = false,
+                        cameAlong: [String] = []) {
         guard !worldWalk.isRecording else { return }
         // A walk an earlier launch saved is logged first, so the new walk's checkpoint never writes over it.
         restoreWorldWalkCheckpoint()
-        worldWalk.start(at: date, kind: kind, decidesByPace: decidesByPace)
+        worldWalk.start(at: date, kind: kind, decidesByPace: decidesByPace, cameAlong: duressSessionActive ? [] : cameAlong)
         worldLocation.startWalk()
     }
 
@@ -129,7 +131,7 @@ extension FernletStore {
         worldFog.flush()
         return WorldLoggedWalk(id: workout.id, dayKey: FernletDate.dayKey(for: workout.completedAt),
                                metres: (workout.distanceMiles ?? 0) * 1_609.344, minutes: workout.duration ?? 1, isKept: true,
-                               kind: kind)
+                               kind: kind, cameAlong: workout.cameAlong ?? [])
     }
 
     /// Logs a finished walk as a walking (or running) workout, puts it on Where you've been's timeline, and keeps
@@ -163,11 +165,12 @@ extension FernletStore {
 
     /// A finished walk as Move logs a walk: a light walking activity under the activity's frozen default
     /// name (drawn in the person's language), with its minutes and its distance in miles, ending when it
-    /// ended.
+    /// ended, and who came along (household step 4b), which changes none of that.
     static func walkWorkout(_ walk: WorldWalkRecorder.Walk) -> Workout {
         let activity: WorkoutActivityType = walk.kind == .run ? .running : .walking
         return Workout(name: activity.defaultName, type: .cardio, mode: .activity, activityType: activity,
                        exercises: "", rpe: nil, notes: "", duration: walk.minutes, distanceMiles: walk.metres / 1_609.344,
-                       intensity: walk.kind == .run ? .moderate : .light, completedAt: walk.ended, loggedAt: walk.ended)
+                       intensity: walk.kind == .run ? .moderate : .light, completedAt: walk.ended, loggedAt: walk.ended,
+                       cameAlong: walk.cameAlong)
     }
 }

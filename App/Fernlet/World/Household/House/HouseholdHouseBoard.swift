@@ -47,6 +47,8 @@ nonisolated struct HouseholdHouseBoard: Equatable, Sendable {
     var plants: HouseholdHouseTileEntry?
     /// Step 4b's Pets tile; `nil` in 4a (no tile).
     var pets: HouseholdHouseTileEntry?
+    /// The household's pets as the room draws them (step 4b), in their rows' order; names play no part in the picture.
+    var petLooks: [HouseholdPetLook] = []
     /// Whether the room may be changed here: false while the household is paused, before its rows have been read, or where this
     /// device may not write. Then Decorate shows no tile.
     var mayWrite = false

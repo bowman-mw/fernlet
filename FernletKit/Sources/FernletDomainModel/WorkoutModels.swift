@@ -102,9 +102,31 @@ public nonisolated struct Workout: Identifiable, Codable, Equatable {
     /// set, so other rows stay byte-identical. A build that predates it drops it on a re-save and
     /// keeps the minutes and distance filled from its totals (``applyRowingLog(_:)``).
     public var rowingLog: RowingLog?
+    /// Who came along on a walk or a run (household step 4b): the pets' names as they were when ticked, never an id, a household
+    /// or a person. Shown in Move as "With Biscuit"; it changes no distance, score or coins. Additive optional: nil on every row
+    /// written before it existed and on every workout nobody came along on. Encoded only when set, so other rows stay
+    /// byte-identical. At most ``maxCameAlong`` names of at most ``maxCameAlongNameLength`` characters (``cameAlongNames(_:)``).
+    public var cameAlong: [String]?
 
     /// Results a decoded row may carry at most (R3: the field arrives from synced storage).
     public static let maxExerciseResults = 64
+    /// Names a workout's ``cameAlong`` holds at most (a household's pets).
+    public static let maxCameAlong = 6
+    /// Characters a name in ``cameAlong`` has at most.
+    public static let maxCameAlongNameLength = 30
+
+    /// The names as a workout keeps them: trimmed, empty ones and repeats left out, each cut to ``maxCameAlongNameLength``
+    /// characters, at most ``maxCameAlong``; `nil` for none.
+    public static func cameAlongNames(_ names: [String]?) -> [String]? {
+        guard let names else { return nil }
+        var kept: [String] = []
+        // R2: bounded by the names given, stopping at maxCameAlong.
+        for name in names.prefix(64) where kept.count < maxCameAlong {
+            let trimmed = String(name.trimmingCharacters(in: .whitespacesAndNewlines).prefix(maxCameAlongNameLength))
+            if !trimmed.isEmpty, !kept.contains(trimmed) { kept.append(trimmed) }
+        }
+        return kept.isEmpty ? nil : kept
+    }
 
     public var exerciseLines: [String] {
         exercises
@@ -242,7 +264,8 @@ public nonisolated struct Workout: Identifiable, Codable, Equatable {
         plannedExercises: String? = nil,
         healthLevelSource: HealthWorkoutLevelSource? = nil,
         offPlan: Bool? = nil,
-        rowingLog: RowingLog? = nil
+        rowingLog: RowingLog? = nil,
+        cameAlong: [String]? = nil
     ) {
         self.id = id
         self.name = name
@@ -269,6 +292,7 @@ public nonisolated struct Workout: Identifiable, Codable, Equatable {
         self.healthLevelSource = healthLevelSource
         self.offPlan = offPlan
         self.rowingLog = rowingLog.flatMap { $0.isEmpty ? nil : $0 }
+        self.cameAlong = Self.cameAlongNames(cameAlong)
     }
 
     public init(from decoder: Decoder) throws {
@@ -318,6 +342,8 @@ public nonisolated struct Workout: Identifiable, Codable, Equatable {
         offPlan = try container.decodeIfPresent(Bool.self, forKey: .offPlan)
         // An empty log (every piece dropped as invalid) reads as none.
         rowingLog = try container.decodeIfPresent(RowingLog.self, forKey: .rowingLog).flatMap { $0.isEmpty ? nil : $0 }
+        // R3: the names arrive from synced storage; held to the same bounds as a tick.
+        cameAlong = Self.cameAlongNames(try container.decodeIfPresent([String].self, forKey: .cameAlong))
     }
 
     public func encode(to encoder: Encoder) throws {
@@ -359,17 +385,19 @@ public nonisolated struct Workout: Identifiable, Codable, Equatable {
         try container.encodeIfPresent(offPlan, forKey: .offPlan)
         // Encoded only when set, so every row without a row on the erg stays byte-identical.
         try container.encodeIfPresent(rowingLog, forKey: .rowingLog)
+        // Encoded only when set, so every workout nobody came along on stays byte-identical.
+        try container.encodeIfPresent(cameAlong, forKey: .cameAlong)
     }
 
     /// Persisted JSON keys for a logged ``Workout``'s wire format.
     ///
     /// Renaming a case is a data-format break; the optional tag keys (`healthKitAuthored`,
     /// `loggedFromGuidedSession`, `exerciseResults`, `plannedExercises`, `healthLevelSource`,
-    /// `offPlan`, `rowingLog`) are encoded only when set so untagged rows stay byte-identical.
+    /// `offPlan`, `rowingLog`, `cameAlong`) are encoded only when set so untagged rows stay byte-identical.
     private enum CodingKeys: String, CodingKey {
         case id, name, type, mode, activityType, exercises, rpe, notes, duration
         case distanceMiles, activeEnergyKcal, effort, muscleGroups, healthKitUUID, healthKitAuthored, plannedWorkoutID
-        case loggedFromGuidedSession, exerciseResults, plannedExercises, healthLevelSource, offPlan, rowingLog
+        case loggedFromGuidedSession, exerciseResults, plannedExercises, healthLevelSource, offPlan, rowingLog, cameAlong
         case intensity, completedAt, loggedAt
         case unknownTypeToken, unknownModeToken, unknownActivityTypeToken
         case unknownMuscleGroupTokens, unknownIntensityToken

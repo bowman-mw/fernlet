@@ -102,17 +102,21 @@ extension HouseholdReplica {
 
     /// Writes what differs between two rooms, and only that: a thing somebody else moved meanwhile and this person didn't is not
     /// touched, and neither is one whose row says it already, or a newer Fernlet's. A thing new to the room is not put in while the
-    /// room's rows already hold ``HouseholdBounds/maxHouseThings`` things. With the house off on this device nothing is written.
+    /// room's rows already hold ``HouseholdBounds/maxHouseThings`` things. A plant taken out takes its drink rows (step 4b) with it.
+    /// With the house off on this device nothing is written.
     /// Returns how many rows were written.
     mutating func changeHouse(from: HouseholdHouseRoom, to: HouseholdHouseRoom, now: Date) throws(HouseholdEditError) -> Int {
         guard isOn(HouseholdRowKind(.houseItem)) else { return 0 }
         let changes = HouseholdHouseRoom.changes(from: from, to: to)
-        var written = 0
+        var written = 0, gone = Set<HouseholdItemID>()
         // R2: bounded by the things of one room.
         for item in changes.removed where houseRow(item)?.header.state == .live {
             try removeJoint(.houseItem, item: item, now: now)
+            gone.insert(item)
             written += 1
         }
+        // A plant taken out of the room takes its drinks with it (step 4b), in the same save.
+        written += try removeDrinks(ofPlants: gone, now: now)
         var ignored = 0
         var things = liveHouseRows(counting: &ignored).filter { HouseholdHouseShelf.reading($0) != .none }.count
         // R2: bounded by the things of one room.

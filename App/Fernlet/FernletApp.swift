@@ -528,7 +528,8 @@ struct FernletApp: App {
         } else if let scene = UITestSupport.worldFoundationGallery {
             worldFoundationGalleryContent(scene: scene)
         } else if let scene = UITestSupport.householdJoinScene ?? UITestSupport.householdRecipeScene ?? UITestSupport.householdFoodScene ?? UITestSupport.householdGroceryScene
-                    ?? UITestSupport.householdTableScene ?? UITestSupport.householdGymScene ?? UITestSupport.householdHouseScene ?? UITestSupport.householdScene,
+                    ?? UITestSupport.householdTableScene ?? UITestSupport.householdGymScene ?? UITestSupport.householdHouseScene ?? UITestSupport.householdPetsScene
+                    ?? UITestSupport.householdScene,
                   householdSceneStandsAlone(scene) {
             householdSceneContent(scene: scene)
         } else if shouldOpenPrivacyDataForUITest {
@@ -605,7 +606,8 @@ struct FernletApp: App {
         #if DEBUG
         HouseholdJoinTestScenes.requested == scene || HouseholdRecipeTestScenes.requested == scene || HouseholdFoodTestScenes.requested == scene
             || HouseholdGroceryTestScenes.requested == scene || HouseholdTableTestScenes.requested == scene || HouseholdGymTestScenes.requested == scene
-            || HouseholdHouseTestScenes.requested == scene || HouseholdCodeTestScenes.requested == scene
+            || HouseholdHouseTestScenes.requested == scene || HouseholdPetsTestScenes.requested == scene
+            || HouseholdCodeTestScenes.requested == scene
         #else
         false
         #endif
@@ -629,6 +631,8 @@ struct FernletApp: App {
             HouseholdGymTestSceneHost(name: scene).worldDesignLanguage()
         } else if HouseholdHouseTestScenes.requested == scene {
             HouseholdHouseTestSceneHost(name: scene).worldDesignLanguage()
+        } else if HouseholdPetsTestScenes.requested == scene {
+            HouseholdPetsTestSceneHost(name: scene).worldDesignLanguage()
         } else {
             HouseholdCodeTestSceneHost(name: scene).worldDesignLanguage()
         }

@@ -100,6 +100,8 @@ struct WorldQuickStartCardView: View {
     var household: HouseholdState?
     /// The household's house card's row (step 4a): "Sprout's house is here" and Manage; nil on every other card.
     var houseRow: WorldQuickStartHouseRow?
+    /// "Coming along?" and the household's pets (step 4b), on a card that offers Walk or run together; nil without pets.
+    var comingAlong: WorldWalkPetsPick?
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
@@ -151,6 +153,7 @@ struct WorldQuickStartCardView: View {
                     WorldQuickStartOptionRow(option: option, leads: index == 0) { onChoose(option) }
                 }
             }
+            if let comingAlong { WorldWalkPetsCardChips(pick: comingAlong) }
         }
         .padding(12)
     }
