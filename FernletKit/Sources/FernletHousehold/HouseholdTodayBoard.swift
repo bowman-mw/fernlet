@@ -158,10 +158,10 @@ public nonisolated struct HouseholdTodayBoard: Sendable {
         }
         place(arrivals, roster, now: now)
         // With nothing more to say, the same phone would offer the same row at every swap: one that is not here now,
-        // and one that is, where the list does not say so (``mayTell(of:to:_:)``).
+        // and one that is, where the list does not say so (``mayTell(of:to:_:now:)``).
         for arrival in arrivals where isKnown(arrival, roster) {
             let here = held[arrival.mark.name]
-            if let here, here.row.bytes == arrival.row.bytes, mayTell(of: here, to: partner, roster) { continue }
+            if let here, here.row.bytes == arrival.row.bytes, mayTell(of: here, to: partner, roster, now: now) { continue }
             remember(arrival, offeredBy: partner, until: now.addingTimeInterval(HouseholdTodayBounds.refusalSeconds),
                      forRoom: here == nil)
         }

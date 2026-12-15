@@ -1,20 +1,20 @@
 // HouseholdTableDesk.swift
 // FernletHousehold
 //
-// The table on one device (household step 3b), over the desk of what passes only in person, the household's session and the
+// The table and the fridge on one device (household steps 3b and 4d), over the desk of what passes only in person, the household's session and the
 // person's own drawer. Screens read ``table``; what a person does comes in through `HouseholdTableDesk+Acts.swift`.
 //
 // TWO KINDS OF THINGS, TWO PLACES. A dish and what became of it go on the board, and from there to every phone nearby. What this
 // person said about a dish goes into their own drawer, and from there to their other device. Nothing goes from one to the other:
 // an answer never calls ``onWrote``.
 //
-// It reads when told to and by one timer of its own, for the next dish that leaves. It never asks iCloud anything by itself but
+// It reads when told to and by one timer of its own, for the next dish or tub that leaves. It never asks iCloud anything by itself but
 // in ``readAnswersAgain(upTo:)``, which is for the moment before a person is asked.
 
 import FernletFoundation
 import Foundation
 
-/// The shared table at work on one device.
+/// The shared table and the fridge at work on one device (the fridge's acts are in `HouseholdTableDesk+Fridge.swift`).
 @MainActor
 public final class HouseholdTableDesk {
     /// The table as last read.
@@ -30,7 +30,7 @@ public final class HouseholdTableDesk {
     let drawer: HouseholdDrawerSession?
     private let session: HouseholdSession
     let now: @MainActor () -> Date
-    private let calendar: @MainActor () -> Calendar
+    let calendar: @MainActor () -> Calendar
     /// The last reading, and which dishes it read.
     private(set) var reading = HouseholdTableReading()
     private var known: [Data: HouseholdDishReading?] = [:]
@@ -46,6 +46,10 @@ public final class HouseholdTableDesk {
     private var answersTask: Task<Void, Never>?
     private var leavingTask: Task<Void, Never>?
     private(set) var isStopped = false
+    /// What Undo of Leftovers puts back, by dish, while Fernlet runs.
+    var fridgeUndo: [HouseholdDishKey: HouseholdFridgeUndo] = [:]
+    /// The bodies of Mine tubs that went, for Undo of Gone, while Fernlet runs.
+    var goneMine: [HouseholdDishKey: Data] = [:]
 
     /// Makes a desk over an open household. `drawer` is the person's own, the same one the other desks use: without it nobody is
     /// asked whether they had some, since no answer could be kept.
@@ -91,6 +95,7 @@ public final class HouseholdTableDesk {
         for task in [workTask, sendTask, answersTask, leavingTask] { task?.cancel() }
         (workTask, sendTask, answersTask, leavingTask) = (nil, nil, nil, nil)
         words = []
+        (fridgeUndo, goneMine) = ([:], [:])
         onChanged = nil
         onWrote = nil
     }
@@ -176,11 +181,18 @@ public final class HouseholdTableDesk {
         }.value
         guard !isStopped, number > shown else { return }
         shown = number
-        let before = table
+        let before = table, fridgeBefore = reading.fridge
         reading = read
         if atHand.hiddenName == hiddenName { known = read.known }
         waitForTheNextToLeave()
-        if before != table { onChanged?() }
+        // The fridge alone may change: a catch-up, a Mine tub from another device, a Gone, the start of day 5.
+        if before != table || fridgeBefore != reading.fridge { onChanged?() }
+    }
+
+    /// Something was written into the drawer by the fridge: it goes up, and everything is read again.
+    func drawerWritten() {
+        sendIsWanted = true
+        work()
     }
 
     private func forgetWhatWasRead() {
@@ -188,11 +200,12 @@ public final class HouseholdTableDesk {
         work()
     }
 
-    /// One timer, for the next dish that leaves: whoever is looking sees it go.
+    /// One timer, for the next dish or tub that leaves: whoever is looking sees it go.
     private func waitForTheNextToLeave() {
         leavingTask?.cancel()
         leavingTask = nil
-        guard let next = (table.dishes + table.cleared + table.toAsk).map(\.leavesAt).min() else { return }
+        let dishes = (table.dishes + table.cleared + table.toAsk).map(\.leavesAt)
+        guard let next = (dishes + reading.fridge.tubs.map(\.leavesAt)).min() else { return }
         let seconds = max(next.timeIntervalSince(now()), 0.1)
         leavingTask = Task { [weak self] in
             do { try await Task.sleep(for: .seconds(seconds)) } catch { return }
@@ -222,11 +235,12 @@ public final class HouseholdTableDesk {
         }
     }
 
-    /// Takes the answers out whose 7 days are up. Returns whether any went.
+    /// Takes the answers out whose 7 days are up, and the Mine tubs past their last day. Returns whether any went.
     private func removeWhatIsOver() async -> Bool {
-        guard let drawer, !reading.over.isEmpty else { return false }
+        guard let drawer, !reading.over.isEmpty || !reading.overTubs.isEmpty else { return false }
         do {
-            try await drawer.remove(.dishAnswer, all: reading.over, now: now())
+            if !reading.over.isEmpty { try await drawer.remove(.dishAnswer, all: reading.over, now: now()) }
+            if !reading.overTubs.isEmpty { try await drawer.remove(.mineTub, all: reading.overTubs, now: now()) }
             return true
         } catch {
             FernletAuditLog.log("household.table.oldAnswersNotRemoved", context: ["error": "\(error)"])

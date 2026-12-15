@@ -30,6 +30,9 @@ struct HouseholdTableDishPage: View, Equatable {
     @State private var amounts: HouseholdTableAmountsAsk?
     @State private var asksToReport = false
     @State private var hasOpened = false
+    /// One pot makes one tub: somebody else put the dish away first (step 4d).
+    @State private var alreadyIn: HouseholdFridgeAlreadyIn?
+    @State private var showsFridge = false
     @Environment(\.dismiss) private var dismiss
     @Environment(\.fernletToastPresenter) private var toasts
 
@@ -42,6 +45,9 @@ struct HouseholdTableDishPage: View, Equatable {
         let shown = live ?? dish
         HouseholdPageColumn {
             header(shown)
+            if let alreadyIn {
+                HouseholdFridgeAlreadyInCard(notice: alreadyIn) { (self.alreadyIn, showsFridge) = (nil, true) }
+            }
             ingredients(shown)
             steps(shown)
             HouseholdTableDishButtons(dish: shown, isCleared: board.table.cleared.contains { $0.key == dish.key }, isOnPage: true, handlers: handlers)
@@ -59,6 +65,7 @@ struct HouseholdTableDishPage: View, Equatable {
         } message: {
             Text(HouseholdTableCopy.reportLine(HouseholdTableWording.cook(shown, in: board), household: board.household))
         }
+        .navigationDestination(isPresented: $showsFridge) { HouseholdFridgePage(store: store, reporter: reporter, fixedNow: fixedNow).equatable() }
         .onAppear(perform: opened)
         .onChange(of: live == nil, initial: true) { _, hasLeft in if hasLeft { leave() } }
         .accessibilityIdentifier("table.dishPage")
@@ -81,7 +88,7 @@ struct HouseholdTableDishPage: View, Equatable {
     }
 
     private var handlers: HouseholdTableDishHandlers {
-        .over(household, toasts: toasts) { amounts = HouseholdTableAmountsAsk(dishes: [$0]) }
+        .over(household, toasts: toasts, alreadyIn: { alreadyIn = $0 }) { amounts = HouseholdTableAmountsAsk(dishes: [$0]) }
     }
 
     // MARK: - What it is

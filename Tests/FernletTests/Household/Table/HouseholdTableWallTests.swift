@@ -43,7 +43,7 @@ import Testing
     /// Nor does a file of the table name what fills a shelf or a carrier.
     @Test func theTableNamesNoShelfAndNoCarrier() {
         let table = core("HouseholdTable", "HouseholdDish")
-        #expect(table.count == 6, "scanned \(table.count) files")
+        #expect(table.count == 7, "scanned \(table.count) files")
         for word in ["HouseholdTransporting", "HouseholdSealedRecord", "HouseholdOutbox", "HouseholdLastingRow", "HouseholdDrawerCarrying", "CloudKit", "CKRecord",
                      "session.put(", "session.edit", "session.send"] {
             #expect(named(table, word).isEmpty, "\(word)")
@@ -58,10 +58,10 @@ import Testing
         #expect(!desk.contains("onWrote?()") && !desk.contains("today.put") && !desk.contains("today.say"))
     }
 
-    /// What is written into a dish has no place for who had some of it.
-    @Test func aBodysKeysAreTheFiveThereAre() throws {
+    /// What is written into a dish has no place for who had some of it. Step 4d added `fromMeal`.
+    @Test func aBodysKeysAreTheSevenThereAre() throws {
         let body = try #require(HouseholdUnitRepoRoot.source(Self.folder + "/HouseholdDishBody.swift"))
-        #expect(body.contains("case cookedAt, yield\n") && body.components(separatedBy: "\n        case ").count == 2)
+        #expect(body.contains("case cookedAt, yield, fromMeal, copy\n") && body.components(separatedBy: "\n        case ").count == 2)
     }
 
     @Test func theScannerFindsAPlantedName() {

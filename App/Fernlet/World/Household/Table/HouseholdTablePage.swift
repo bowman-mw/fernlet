@@ -46,6 +46,9 @@ struct HouseholdTablePage: View, Equatable {
     @State private var amounts: HouseholdTableAmountsAsk?
     @State private var showsBook = false
     @State private var hasOpened = false
+    /// One pot makes one tub: somebody else put a dish away first (step 4d). And the fridge's page, open from there.
+    @State private var alreadyIn: HouseholdFridgeAlreadyIn?
+    @State private var showsFridge = false
     @Environment(\.dismiss) private var dismiss
     @Environment(\.fernletToastPresenter) private var toasts
 
@@ -62,6 +65,9 @@ struct HouseholdTablePage: View, Equatable {
                         Task { if await !household.tableActions.turnOnCatchUp() { FernletFeedback.system.play(.failed) } }
                     }
                 }
+                if let alreadyIn {
+                    HouseholdFridgeAlreadyInCard(notice: alreadyIn) { (self.alreadyIn, showsFridge) = (nil, true) }
+                }
                 if board.table.dishes.isEmpty, board.table.cleared.isEmpty { nothing } else { dishes(now) }
             }
         }
@@ -75,6 +81,7 @@ struct HouseholdTablePage: View, Equatable {
         .sheet(item: $amounts) { ask in
             HouseholdTableAmountsSheet(household: household, dishes: ask.dishes, reporter: reporter, now: fixedNow ?? Date()).worldDesignLanguage()
         }
+        .navigationDestination(isPresented: $showsFridge) { HouseholdFridgePage(store: store, reporter: reporter, fixedNow: fixedNow).equatable() }
         .modifier(HouseholdTableBookSheets(store: store, isPresented: $showsBook, reporter: reporter))
         .onAppear(perform: opened)
         .onChange(of: board.isOn, initial: true) { _, isOn in if !isOn { leave() } }
@@ -108,6 +115,9 @@ struct HouseholdTablePage: View, Equatable {
     @ViewBuilder private func dishes(_ now: Date) -> some View {
         // R2: bounded by the dishes a household puts on within 2 days.
         ForEach(board.table.dishes) { card($0, now) }
+        if household.fridge.isOn, !board.table.dishes.isEmpty {
+            HouseholdNote(text: Text(HouseholdFridgeCopy.putAwayNote)).accessibilityIdentifier("table.putAwayNote")
+        }
         if board.table.cleared.isEmpty {
             HouseholdNote(text: Text(HouseholdTableCopy.rule)).accessibilityIdentifier("table.rule")
         } else {
@@ -124,7 +134,7 @@ struct HouseholdTablePage: View, Equatable {
     }
 
     private var handlers: HouseholdTableDishHandlers {
-        HouseholdTableDishHandlers.over(household, toasts: toasts) { amounts = HouseholdTableAmountsAsk(dishes: [$0]) }
+        HouseholdTableDishHandlers.over(household, toasts: toasts, alreadyIn: { alreadyIn = $0 }) { amounts = HouseholdTableAmountsAsk(dishes: [$0]) }
     }
 
     // MARK: - Nothing on it
@@ -165,6 +175,7 @@ extension HouseholdTableDishHandlers {
     /// left the table.
     @MainActor
     static func over(_ household: HouseholdState, toasts: FernletToastPresenter?, then: @escaping () -> Void = {},
+                     alreadyIn: @escaping (HouseholdFridgeAlreadyIn) -> Void = { _ in },
                      have: @escaping (HouseholdTableDish) -> Void) -> HouseholdTableDishHandlers {
         func clear(_ dish: HouseholdTableDish, _ words: LocalizedStringResource, _ act: @escaping @MainActor (HouseholdDishKey) async -> Bool) {
             Task { @MainActor in
@@ -181,7 +192,8 @@ extension HouseholdTableDishHandlers {
             takeOff: { clear($0, HouseholdTableCopy.takenOff, household.tableActions.takeOff) },
             allEaten: { clear($0, HouseholdTableCopy.allEaten, household.tableActions.allEaten) },
             keepBoth: { household.tableActions.keepBoth($0.key) },
-            removeMeal: { household.tableActions.removeMeal($0) })
+            removeMeal: { household.tableActions.removeMeal($0) },
+            putAway: household.fridge.isOn ? { household.putAway($0, toasts: toasts, alreadyIn: alreadyIn) } : nil)
     }
 }
 

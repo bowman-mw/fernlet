@@ -4,6 +4,11 @@
 // Makes the table out of the board, the roster and what this person said (household step 3b). Worked out off the main actor,
 // from copies of all three, so that every device that holds the same rows shows the same table.
 //
+// WHEN A DISH IS A TUB (step 4d). Its body is here and can be read, its cook isn't blocked, the newest word that counts is "fridge",
+// it was cooked no more than a day ahead of this device's clock, and this device's calendar day now is 0 to 4 days after the one
+// it was cooked on. It leaves at the start of day 5, whatever its row's keep-until says. Mine tubs are read from the drawer
+// (`HouseholdFridgeReading.swift`).
+//
 // WHEN A DISH IS ON THE TABLE. Its body is here and can be read, it was cooked less than 2 days ago and no more than a day
 // ahead of this device's clock, its cook isn't blocked, and the newest word that counts is "table", or there is none
 // (`HouseholdTodayBoard.wordsThatCount`: "off" is the cook's alone). Who may say what is asked here, where rows are read, and
@@ -25,19 +30,39 @@ nonisolated struct HouseholdTableAtHand: Sendable {
     let known: [Data: HouseholdDishReading?]
 }
 
-/// The table, and what the desk keeps of one reading.
+/// Where a dish stands that is on the table or in reach of the fridge, as the acts need it.
+nonisolated struct HouseholdDishStand: Sendable {
+    /// What became of it.
+    let standing: HouseholdTableStanding
+    /// Whether its 2 days on the table aren't up.
+    let isInTime: Bool
+    /// Who said the word that counts, `nil` where there is none.
+    let saidBy: HouseholdMemberID?
+    /// Its body as it is on the board.
+    let body: Data
+    /// When it was cooked.
+    let cookedAt: Date
+}
+
+/// The table and the fridge, and what the desk keeps of one reading.
 nonisolated struct HouseholdTableReading: Sendable {
     /// How far ahead of this device's clock a dish may have been cooked: as far as a row may be dated (`HouseholdBounds`).
     static let aheadSeconds = HouseholdBounds.stampHoldSeconds
 
     /// What a screen shows.
     private(set) var table = HouseholdTable()
+    /// What a screen of the fridge shows.
+    var fridge = HouseholdFridge()
     /// Where each dish stands whose 2 days aren't up, whoever cooked it.
     private(set) var standings: [HouseholdDishKey: HouseholdTableStanding] = [:]
+    /// Where each dish stands whose 2 days aren't up, or that is in reach of the fridge: cooked no more than 4 days ago.
+    private(set) var stands: [HouseholdDishKey: HouseholdDishStand] = [:]
     /// The dishes that were read, by their rows' signatures: a body is made into a recipe once.
     private(set) var known: [Data: HouseholdDishReading?] = [:]
     /// The drawer's rows that are over.
     private(set) var over: [HouseholdItemID] = []
+    /// The Mine tubs that are past their last day.
+    var overTubs: [HouseholdItemID] = []
 
     /// Whether something cooked at `cookedAt` is on the table at `now`, as far as the time goes: to the second.
     static func isInTime(_ cookedAt: Date, now: Date) -> Bool {
@@ -47,33 +72,72 @@ nonisolated struct HouseholdTableReading: Sendable {
     /// Nothing read yet.
     init() {}
 
-    /// Reads the table.
+    /// Reads the table and the fridge.
     init(board: HouseholdTodayBoard, replica: HouseholdReplica, drawer: HouseholdDrawer?, atHand: HouseholdTableAtHand) {
         let view = replica.roster.view, now = atHand.now
         table.isOn = board.isOn
         table.isIn = replica.status.isIn
         table.othersAreIn = table.isIn && view.currentMembers.contains { $0 != board.me }
+        (fridge.isIn, fridge.othersAreIn, fridge.isOn) = (table.isIn, table.othersAreIn, table.isOn)
         let answers = HouseholdDishAnswers(drawer, unwritten: atHand.unwritten, now: now)
         over = answers.over
         guard table.isIn else { return }
-        let mine = view.memberships.filter { $0.member == board.me }.map(\.keys.signing)
-        let words = Dictionary(board.wordsThatCount(blocked: replica.blocked, now: now).map { (Self.key($0), $0.header.dishState) },
+        let looking = Looking(me: board.me, devices: view.memberships.filter { $0.member == board.me }.map(\.keys.signing),
+                              device: board.device, answers: answers, maySay: drawer != nil, atHand: atHand)
+        let words = Dictionary(board.wordsThatCount(blocked: replica.blocked, now: now).map { (Self.key($0), $0) },
                                uniquingKeysWith: { first, _ in first })
-        var seen: [Seen] = []
+        var seen: [Seen] = [], tubs: [HouseholdTub] = []
+        let dishes = board.shown(.dish, blocked: replica.blocked, now: now)
         // R2: bounded by the dishes one board holds (HouseholdTodayBounds).
-        for row in board.shown(.dish, blocked: replica.blocked, now: now) {
-            let key = Self.key(row), isMine = key.owner == board.me
-            let read = atHand.known[row.signature] ?? (isMine ? HouseholdDishReading(own: row.body, item: key.item)
-                : HouseholdDishReading(theirs: row.body, item: key.item, hiddenName: atHand.hiddenName))
-            known[row.signature] = .some(read)
-            guard let read, Self.isInTime(read.cookedAt, now: now) else { continue }
-            let standing = Self.standing(words[key] ?? nil)
+        for row in dishes {
+            let key = Self.key(row)
+            guard let read = read(row, key, looking) else { continue }
+            let word = words[key], standing = Self.standing(word?.header.dishState)
+            let isInTime = Self.isInTime(read.cookedAt, now: now), age = HouseholdFridgeDays.age(of: read.cookedAt, now: now, calendar: atHand.calendar)
+            guard isInTime || age != nil else { continue }
+            stands[key] = HouseholdDishStand(standing: standing, isInTime: isInTime, saidBy: word?.author, body: row.body, cookedAt: read.cookedAt)
+            if standing == .fridge, let age { tubs.append(looking.tub(key, read, age: age, isPrivate: false, canShare: false)) }
+            guard isInTime else { continue }
             standings[key] = standing
-            seen.append(Seen(dish: HouseholdTableDish(key: key, isMine: isMine, content: read.content, cookedAt: read.cookedAt, yield: read.yield,
-                                            said: answers.said(of: key, devices: mine), twice: answers.twice(key, on: board.device)),
-                             standing: standing, wasTakenBack: answers.tookItBack(key)))
+            // Leftovers of a logged meal never are on the table, whatever stands: nobody is asked about them, nor shown them under All
+            // eaten, also where the word that was to follow the row could not be written.
+            guard row.header.rank != HouseholdTodayRank.loggedMeal else { continue }
+            let dish = HouseholdTableDish(key: key, isMine: key.owner == board.me, content: read.content, cookedAt: read.cookedAt, yield: read.yield,
+                                          said: answers.said(of: key, devices: looking.devices), twice: answers.twice(key, on: board.device))
+            seen.append(Seen(dish: dish, standing: standing, wasTakenBack: answers.tookItBack(key)))
         }
-        sort(seen, today: atHand.calendar.startOfDay(for: now), maySay: drawer != nil)
+        tubs += readCopies(board, words: words, blocked: replica.blocked, looking, without: Set(dishes.map { Self.key($0) }))
+        let mine = readMine(drawer, blocked: replica.blocked, looking, shared: Set(tubs.map(\.key)))
+        // What this person keeps as Mine is no longer on their own table: somebody else's Mine says nothing on the board.
+        let kept = Set(mine.map(\.key))
+        sort(seen.filter { !kept.contains($0.dish.key) }, today: atHand.calendar.startOfDay(for: now), maySay: drawer != nil)
+        tubs += mine
+        fridge.tubs = tubs.sorted { $0.cookedAt != $1.cookedAt ? $0.cookedAt > $1.cookedAt : $0.key < $1.key }
+    }
+
+    /// Reads a dish's body, or takes what was read of the same row before.
+    private mutating func read(_ row: HouseholdTodayRow, _ key: HouseholdDishKey, _ looking: Looking) -> HouseholdDishReading? {
+        let read = looking.atHand.known[row.signature] ?? (key.owner == looking.me ? HouseholdDishReading(own: row.body, item: key.item)
+            : HouseholdDishReading(theirs: row.body, item: key.item, hiddenName: looking.atHand.hiddenName))
+        known[row.signature] = .some(read)
+        return read
+    }
+
+    /// The tubs whose dish's row is gone (2 days after it was cooked), read from the copy a "fridge" state carries (step 4d). They
+    /// stand, and can be said Gone of, until the start of day 5.
+    private mutating func readCopies(_ board: HouseholdTodayBoard, words: [HouseholdDishKey: HouseholdTodayRow], blocked: Set<HouseholdMemberID>,
+                                     _ looking: Looking, without dishes: Set<HouseholdDishKey>) -> [HouseholdTub] {
+        let now = looking.atHand.now
+        var tubs: [HouseholdTub] = []
+        // R2: bounded by the states one board holds (HouseholdTodayBounds.maxStoredRows).
+        for (key, word) in words where !dishes.contains(key) {
+            guard let copy = board.tubCopy(owner: key.owner, item: key.item, blocked: blocked, now: now), let read = read(copy, key, looking),
+                  let age = HouseholdFridgeDays.age(of: read.cookedAt, now: now, calendar: looking.atHand.calendar) else { continue }
+            let standing = Self.standing(word.header.dishState)
+            stands[key] = HouseholdDishStand(standing: standing, isInTime: false, saidBy: word.author, body: copy.body, cookedAt: read.cookedAt)
+            if standing == .fridge { tubs.append(looking.tub(key, read, age: age, isPrivate: false, canShare: false)) }
+        }
+        return tubs
     }
 
     /// A dish that was read, where it stands, and whether this person took back all they had added of it.
@@ -91,8 +155,9 @@ nonisolated struct HouseholdTableReading: Sendable {
         switch word {
         case nil, .table: return .on
         case .gone: return .gone
-        // In the fridge it is off the table; what is in the fridge is step 4d's.
-        case .off, .fridge: return .off
+        case .off: return .off
+        // In the fridge it is off the table, and a tub (step 4d).
+        case .fridge: return .fridge
         }
     }
 

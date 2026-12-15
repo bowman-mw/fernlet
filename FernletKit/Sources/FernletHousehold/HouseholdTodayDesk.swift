@@ -300,10 +300,11 @@ public actor HouseholdTodayDesk {
         }
     }
 
-    /// Says what became of a dish that is here, whoever cooked it.
-    public func say(_ state: HouseholdTodayDishState, owner: HouseholdMemberID, item: HouseholdItemID, now: Date) async throws -> Bool {
+    /// Says what became of a dish that is here, whoever cooked it, or of a tub (``HouseholdTodayBoard/draftState(_:owner:item:body:keepUntil:hasBlockedSomeone:now:)``).
+    public func say(_ state: HouseholdTodayDishState, owner: HouseholdMemberID, item: HouseholdItemID, body: Data = Data(),
+                    keepUntil: Date? = nil, now: Date) async throws -> Bool {
         try await write(now: now) { board, hasBlockedSomeone throws(HouseholdTodayError) in
-            try board.draftState(state, owner: owner, item: item, hasBlockedSomeone: hasBlockedSomeone, now: now)
+            try board.draftState(state, owner: owner, item: item, body: body, keepUntil: keepUntil, hasBlockedSomeone: hasBlockedSomeone, now: now)
         }
     }
 
