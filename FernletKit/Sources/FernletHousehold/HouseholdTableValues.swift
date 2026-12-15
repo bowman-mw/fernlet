@@ -124,14 +124,17 @@ public nonisolated struct HouseholdTableDish: Equatable, Sendable, Identifiable 
 
 /// Where a dish of one's own stands.
 public nonisolated enum HouseholdTableStanding: Hashable, Sendable {
-    /// It is not here: never put on, or its 2 days are up.
+    /// It is not here: never put on, or its 2 days are up and it is no tub.
     case none
     /// On the table.
     case on
     /// Its cook took it off.
     case off
-    /// Somebody said it's all eaten.
+    /// Somebody said it's all eaten, or that its tub is gone.
     case gone
+    /// Somebody put it away: it is a tub in the fridge (``HouseholdFridge``), and off the table. Somebody who hadn't said what they
+    /// had of it is still asked, as after All eaten.
+    case fridge
 }
 
 /// What came of putting a dish on the table.

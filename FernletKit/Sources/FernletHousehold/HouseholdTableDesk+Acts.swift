@@ -35,16 +35,16 @@ extension HouseholdTableDesk {
         await read()
         guard !isStopped, table.isIn, table.othersAreIn else { return .notNow }
         if reading.standings[key] != nil { return await today.writeDown() ? .on(key) : .notNow }
-        guard let body = await Self.body(content, key, cookedAt: cookedAt, yield: yield) else { return .refused }
+        guard let body = await Self.body(content, key, cookedAt: cookedAt, yield: yield, fromMeal: false) else { return .refused }
         let isOn = await written("put") { try await today.put(.dish, item: key.item, body: body, rank: HouseholdTodayRank.allDone,
-                                                              keepUntil: cookedAt.addingTimeInterval(HouseholdTableDish.stays), now: now) }
+                                                              keepUntil: cookedAt.addingTimeInterval(HouseholdTub.rowKeeps), now: now) }
         return isOn ? .on(key) : .notNow
     }
 
     /// The bytes of a dish, or `nil` for one that is too large, or that the others could not read.
-    private static func body(_ content: HouseholdRecipeContent, _ key: HouseholdDishKey, cookedAt: Date, yield: Int?) async -> Data? {
+    static func body(_ content: HouseholdRecipeContent, _ key: HouseholdDishKey, cookedAt: Date, yield: Int?, fromMeal: Bool) async -> Data? {
         await Task.detached(priority: .userInitiated) {
-            guard let bytes = try? HouseholdDishBody(content, item: key.item, cookedAt: cookedAt, yield: yield).encoded() else {
+            guard let bytes = try? HouseholdDishBody(content, item: key.item, cookedAt: cookedAt, yield: yield, fromMeal: fromMeal).encoded() else {
                 FernletAuditLog.log("household.table.dishRefused", context: ["why": "tooLarge"])
                 return nil
             }
@@ -84,7 +84,7 @@ extension HouseholdTableDesk {
     }
 
     /// Writes on the board, tells the radio and reads the table again. Returns whether it is written down.
-    private func written(_ what: String, _ write: () async throws -> Bool) async -> Bool {
+    func written(_ what: String, _ write: () async throws -> Bool) async -> Bool {
         var isWritten = false
         do {
             isWritten = try await write()

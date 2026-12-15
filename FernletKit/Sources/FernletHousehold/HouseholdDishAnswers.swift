@@ -241,6 +241,13 @@ nonisolated struct HouseholdDishAnswers: Sendable {
         return isAnswered(dish, devices: devices) ? .none : .nothing
     }
 
+    /// The dish a meal of this person's was a helping of, on any of their devices: what Leftovers on that meal puts away (step 4d).
+    /// `nil` where it came from no dish, or was taken back. Of two, the first by key, so that every device finds the same one.
+    func dish(had meal: UUID) -> HouseholdDishKey? {
+        // R2: bounded by the rows one drawer holds, and the meals one answer notes (maxMeals).
+        byDish.filter { $0.value.values.contains { $0.meals.contains { $0.id == meal } } }.keys.min()
+    }
+
     /// Whether the person had added some, on any device, and took all of it back: nothing they said of the dish stands. Not where
     /// another of their devices said none of it, or not now.
     func tookItBack(_ dish: HouseholdDishKey) -> Bool {

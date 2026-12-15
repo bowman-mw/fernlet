@@ -13,6 +13,8 @@
 //   blocks     the recipes it uses, deepest first: all of them, also those that are in the household themselves
 //   cookedAt   when it was cooked, whole seconds since 1970
 //   yield      how many servings were cooked; left out when the cook didn't say
+//   fromMeal   true where the dish was made from a meal the cook logged, for its leftovers, and has no recipe page of its own
+//              (step 4d): nobody is offered to open its recipe or add its ingredients. Left out otherwise
 //
 // NOT CARRIED: who had any, how much anybody had, the cook's meal, and whether the recipe is shared.
 
@@ -49,11 +51,13 @@ public nonisolated struct HouseholdDishBody: Equatable, Sendable {
 
     /// The top-level keys of the dish itself; the recipe's are ``HouseholdRecipeBody``'s.
     enum Key: String, CodingKey {
-        case cookedAt, yield
+        case cookedAt, yield, fromMeal
     }
 
-    /// Makes the body of a dish. Refuses a recipe that is too large for one row.
-    public init(_ content: HouseholdRecipeContent, item: HouseholdItemID, cookedAt: Date, yield: Int?) throws(HouseholdRecipeBodyError) {
+    /// Makes the body of a dish. Refuses a recipe that is too large for one row. `fromMeal` says that it was made from a logged meal
+    /// for its leftovers, and that its recipe has no page.
+    public init(_ content: HouseholdRecipeContent, item: HouseholdItemID, cookedAt: Date, yield: Int?,
+                fromMeal: Bool = false) throws(HouseholdRecipeBodyError) {
         var content = content
         content.recipe.id = item.uuid
         content.recipe.createdAt = cookedAt
@@ -65,6 +69,7 @@ public nonisolated struct HouseholdDishBody: Equatable, Sendable {
         raw[HouseholdRecipeBody.Key.at.rawValue] = nil
         raw[Key.cookedAt.rawValue] = .integer(Int64(Self.wholeSecond(cookedAt).timeIntervalSince1970))
         if let yield, Self.yields.contains(yield) { raw[Key.yield.rawValue] = .integer(Int64(yield)) }
+        if fromMeal { raw[Key.fromMeal.rawValue] = .bool(true) }
     }
 
     /// Reads a body. Bounded: never more than a today row may hold.
@@ -94,6 +99,9 @@ public nonisolated struct HouseholdDishBody: Equatable, Sendable {
         return Self.servings(servings)
     }
 
+    /// Whether it was made from a logged meal, and its recipe has no page.
+    public var fromMeal: Bool { raw[Key.fromMeal.rawValue] == .bool(true) }
+
     /// `date` without its fraction of a second: what a body carries.
     static func wholeSecond(_ date: Date) -> Date {
         Date(timeIntervalSince1970: min(max(date.timeIntervalSince1970.rounded(.down), 0), Double(maxSeconds)))
@@ -116,12 +124,14 @@ nonisolated struct HouseholdDishReading: Equatable, Sendable {
     let cookedAt: Date
     /// How many servings.
     let yield: Int?
+    /// Whether it was made from a logged meal.
+    let fromMeal: Bool
 
     /// Reads a dish of this person's own, from this device or their other one; `nil` for what is none.
     init?(own bytes: Data, item: HouseholdItemID) {
         guard let body = try? HouseholdDishBody(decoding: bytes), let cookedAt = body.cookedAt,
               let content = try? HouseholdRecipeBody(object: body.raw).content(item: item, isOwn: true) else { return nil }
-        (self.content, self.cookedAt, yield) = (content, cookedAt, body.yield)
+        (self.content, self.cookedAt, yield, fromMeal) = (content, cookedAt, body.yield, body.fromMeal)
     }
 
     /// Reads somebody else's; `nil` for what is none. It is bounded and cleaned as a recipe of theirs on a shelf is, its numbers
@@ -134,12 +144,14 @@ nonisolated struct HouseholdDishReading: Equatable, Sendable {
         self.content = content
         cookedAt = said.cookedAt
         yield = said.yield
+        fromMeal = said.fromMeal
     }
 
-    /// The two numbers of a body, read with nothing else of it made into values.
+    /// The two numbers of a body and whether it came from a meal, read with nothing else of it made into values.
     private struct Said: Decodable {
         let cookedAt: Date
         let yield: Int?
+        let fromMeal: Bool
 
         init(from decoder: Decoder) throws {
             let container = try decoder.container(keyedBy: HouseholdDishBody.Key.self)
@@ -149,6 +161,7 @@ nonisolated struct HouseholdDishReading: Equatable, Sendable {
                 throw DecodingError.dataCorruptedError(forKey: .cookedAt, in: container, debugDescription: "no date")
             }
             (self.cookedAt, yield) = (cookedAt, body.yield)
+            fromMeal = (try? container.decodeIfPresent(Bool.self, forKey: .fromMeal)) == true
         }
     }
 }
