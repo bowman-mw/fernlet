@@ -37,7 +37,7 @@ extension HouseholdTableDesk {
         if reading.standings[key] != nil { return await today.writeDown() ? .on(key) : .notNow }
         guard let body = await Self.body(content, key, cookedAt: cookedAt, yield: yield, fromMeal: false) else { return .refused }
         let isOn = await written("put") { try await today.put(.dish, item: key.item, body: body, rank: HouseholdTodayRank.allDone,
-                                                              keepUntil: cookedAt.addingTimeInterval(HouseholdTub.rowKeeps), now: now) }
+                                                              keepUntil: Self.keepUntil(cookedAt, calendar: calendar()), now: now) }
         return isOn ? .on(key) : .notNow
     }
 

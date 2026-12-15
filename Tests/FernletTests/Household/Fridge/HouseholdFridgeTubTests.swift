@@ -20,7 +20,7 @@ import Testing
         for label in ["mike", "rae", "sam"] {
             #expect(house.onTable(label).isEmpty && house.tubs(label) == ["Turkey chili"], "\(label)")
             let tub = try #require(house.tub(label, dish))
-            #expect(tub.age == 0 && !tub.isLastDay && !tub.isPrivate && !tub.fromMeal && tub.cook == dish.owner && tub.isMine == (label == "mike"))
+            #expect(tub.age == 0 && tub.yield == 4 && !tub.isLastDay && !tub.isPrivate && !tub.fromMeal && tub.cook == dish.owner && tub.isMine == (label == "mike"))
             #expect(tub.canKeep == (label == "mike") && !tub.canShare && tub.leavesAt == house.now + house.toMidnight + 4 * day)
         }
         #expect(house.desk("mike").standing(of: meal) == .fridge)

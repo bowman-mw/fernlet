@@ -3,8 +3,9 @@
 //
 // What a person does with leftovers (household step 4d): Put away from the table, Leftovers on a meal of their own, Gone, Make it
 // anyone's or mine, and the Undo of each. A shared tub is a dish whose newest word is "fridge", on the board; a Mine tub is a row in
-// the person's own drawer and NEVER a today row: making one writes, on the board, at most "gone" (it was on the table) or "off"
-// (the cook's own tub), and nothing of the tub itself.
+// the person's own drawer and NEVER a today row: making one writes, on the board, at most the cook's "off" (the cook's own pot), and
+// nothing of the tub itself. Somebody else's Mine writes nothing on the board at all: a "gone" of theirs, newer than a Put away they
+// hadn't heard of, would take a shared tub out of everybody's fridge that nobody said was gone. Their Mine dish leaves their own table.
 //
 // WHO MAY SAY WHAT. "fridge" anybody, of a dish on the table or one whose tub was said to be gone (its Undo). "gone" anybody, of a
 // dish on the table or in the fridge. "table" again anybody, of a dish they put away (its Undo). "off" the cook alone, and it
@@ -20,13 +21,23 @@ nonisolated enum HouseholdFridgeUndo: Sendable {
     case wroteDish
     /// The dish stood here before.
     case was(HouseholdTableStanding)
-    /// It became a Mine tub, and said the dish was gone where it was on the table.
-    case mine(wroteGone: Bool)
+    /// It became a Mine tub; where its cook did that, the cook's "off" was written over what stood before (`nil`: no word).
+    case mine(before: HouseholdTableStanding?)
 }
 
 extension HouseholdTableDesk {
     /// The most Undos held at once: more than anybody taps in one go.
     static let maxUndos = 64
+
+    /// How far past the start of day 5 a dish's row is kept: a change of the clocks and a little more.
+    nonisolated static let rowMargin: TimeInterval = 6 * 60 * 60
+
+    /// Until when a dish cooked at `cookedAt` is kept on the board: 5 days, and at least to the start of day 5 here and a margin, in
+    /// a week the clocks go back too; never longer than a dish's row may be kept (6 days).
+    nonisolated static func keepUntil(_ cookedAt: Date, calendar: Calendar) -> Date {
+        let wanted = max(cookedAt.addingTimeInterval(HouseholdTub.rowKeeps), HouseholdFridgeDays.leavesAt(cookedAt, calendar: calendar).addingTimeInterval(rowMargin))
+        return min(wanted, cookedAt.addingTimeInterval(Double(HouseholdTodayBounds.maxDishKeepMilliseconds) / 1_000))
+    }
 
     /// The fridge as last read.
     public var fridge: HouseholdFridge { reading.fridge }
@@ -75,16 +86,19 @@ extension HouseholdTableDesk {
     }
 
     /// Undo of Leftovers: what the dish was is put back, and a Mine tub taken out. Returns whether that is written down.
+    /// The Undo is kept until it is written down, so that the strip can try again.
     public func undoLeftovers(_ key: HouseholdDishKey) async -> Bool {
-        guard let undo = fridgeUndo.removeValue(forKey: key) else { return false }
+        guard let undo = fridgeUndo[key] else { return false }
+        let isDone: Bool
         switch undo {
-        case .wroteDish: return await turn(key, to: .off, from: [.fridge], isAlready: .off, onTheTableOnly: false)
-        case .was(let standing): return await back(key, to: standing)
-        case .mine(let wroteGone):
-            guard await takeOutMine(key, keeping: false) else { return false }
-            if wroteGone { _ = await turn(key, to: .table, from: [.gone], isAlready: .on, onTheTableOnly: true) }
-            return true
+        case .wroteDish: isDone = await turn(key, to: .off, from: [.fridge, .gone], isAlready: .off, onTheTableOnly: false)
+        case .was(let standing): isDone = await back(key, to: standing)
+        case .mine(let before):
+            isDone = await takeOutMine(key, keeping: false)
+            if isDone, let before, before != .off { _ = await back(key, to: before, from: [.off]) }
         }
+        if isDone { fridgeUndo[key] = nil }
+        return isDone
     }
 
     // MARK: - Out again
@@ -92,7 +106,10 @@ extension HouseholdTableDesk {
     /// Gone: a shared tub is gone for everyone; a Mine tub leaves this person's fridge. Returns whether that is written down.
     public func tubGone(_ key: HouseholdDishKey) async -> Bool {
         if fridge.tub(key)?.isPrivate == true { return await takeOutMine(key, keeping: true) }
-        return await turn(key, to: .gone, from: [.fridge], isAlready: .gone, onTheTableOnly: false)
+        guard await turn(key, to: .gone, from: [.fridge], isAlready: .gone, onTheTableOnly: false) else { return false }
+        // The last Gone is the one its Undo puts back: the shared tub, not a Mine tub of the same pot that went before.
+        goneMine[key] = nil
+        return true
     }
 
     /// Undo of Gone: the tub is in the fridge again. Returns whether that is written down.
@@ -115,7 +132,11 @@ extension HouseholdTableDesk {
         if reading.stands[key] == nil {
             guard key.owner == today.me, await putDish(key, body: dish, cookedAt: tub.cookedAt, now: now()) else { return false }
         }
-        guard await turn(key, to: .fridge, from: [.on, .gone, .off], isAlready: .fridge, onTheTableOnly: false) else { return false }
+        // Somebody else's "fridge" counts for nothing over the cook's "off": that is asked again here, where it is written.
+        let from: Set<HouseholdTableStanding> = key.owner == today.me ? [.on, .gone, .off] : [.on, .gone]
+        guard await turn(key, to: .fridge, from: from, isAlready: .fridge, onTheTableOnly: false) else { return false }
+        // The Mine tub goes only once the shared one is there: a word that didn't count would throw the tub away.
+        guard reading.stands[key]?.standing == .fridge else { return false }
         return await takeOutMine(key, keeping: false)
     }
 
@@ -125,10 +146,18 @@ extension HouseholdTableDesk {
         guard let tub = fridge.tub(key), !tub.isPrivate, tub.canKeep, let stand = reading.stands[key], stand.standing == .fridge,
               await putMine(key, row: Self.mine(key, dish: stand.body)) else { return false }
         guard await turn(key, to: .off, from: [.fridge], isAlready: .off, onTheTableOnly: false) else {
-            _ = await takeOutMine(key, keeping: false)
+            await rollBackMine(key)
             return false
         }
         return true
+    }
+
+    /// Takes a Mine row out again whose "off" wasn't written, unless the "off" stands all the same (on the board, and not yet written
+    /// down): the pot would then be in nobody's fridge.
+    private func rollBackMine(_ key: HouseholdDishKey) async {
+        await read()
+        guard reading.stands[key]?.standing != .off else { return }
+        _ = await takeOutMine(key, keeping: false)
     }
 
     // MARK: - Pieces
@@ -169,15 +198,22 @@ extension HouseholdTableDesk {
         return .inFridge(key)
     }
 
-    /// Leftovers, Mine: a row in this person's drawer, and on the board only "gone" where the dish is on the table.
+    /// Leftovers, Mine: a row in this person's drawer. On the board only the cook's "off", where the cook's dish is there, as Make it
+    /// mine writes it: nobody else's Leftovers can then make the pot a shared tub too. Where "off" can't be written the row goes again.
     private func keepMine(_ key: HouseholdDishKey, _ stand: HouseholdDishStand?, _ made: Made) async -> HouseholdFridgePut {
         guard drawer != nil else { return .notNow }
         var dish = stand?.body
         if dish == nil { dish = await body(key, made) }
         guard let dish, await putMine(key, row: Self.mine(key, dish: dish)) else { return .notNow }
-        var wroteGone = false
-        if let stand, stand.isInTime, stand.standing == .on { wroteGone = await word(.gone, key) }
-        remember(.mine(wroteGone: wroteGone), key)
+        guard let stand, key.owner == today.me else {
+            remember(.mine(before: nil), key)
+            return .inFridge(key)
+        }
+        guard await turn(key, to: .off, from: [.on, .gone], isAlready: .off, onTheTableOnly: false) else {
+            await rollBackMine(key)
+            return .notNow
+        }
+        remember(.mine(before: stand.standing), key)
         return .inFridge(key)
     }
 
@@ -192,7 +228,7 @@ extension HouseholdTableDesk {
         guard key.owner == today.me, HouseholdDishReading(theirs: body, item: key.item, hiddenName: "") != nil else { return false }
         return await written("leftovers") {
             try await today.put(.dish, item: key.item, body: body, rank: HouseholdTodayRank.loggedMeal,
-                                keepUntil: cookedAt.addingTimeInterval(HouseholdTub.rowKeeps), now: now)
+                                keepUntil: Self.keepUntil(cookedAt, calendar: calendar()), now: now)
         }
     }
 
@@ -233,12 +269,13 @@ extension HouseholdTableDesk {
         return true
     }
 
-    /// Puts back the word that stood before Leftovers.
-    private func back(_ key: HouseholdDishKey, to standing: HouseholdTableStanding) async -> Bool {
+    /// Puts back the word that stood before Leftovers, over what Leftovers wrote (`from`).
+    private func back(_ key: HouseholdDishKey, to standing: HouseholdTableStanding,
+                      from: Set<HouseholdTableStanding> = [.fridge]) async -> Bool {
         switch standing {
-        case .on: return await turn(key, to: .table, from: [.fridge], isAlready: .on, onTheTableOnly: false)
-        case .gone: return await turn(key, to: .gone, from: [.fridge], isAlready: .gone, onTheTableOnly: false)
-        case .off: return await turn(key, to: .off, from: [.fridge], isAlready: .off, onTheTableOnly: false)
+        case .on: return await turn(key, to: .table, from: from, isAlready: .on, onTheTableOnly: false)
+        case .gone: return await turn(key, to: .gone, from: from, isAlready: .gone, onTheTableOnly: false)
+        case .off: return await turn(key, to: .off, from: from, isAlready: .off, onTheTableOnly: false)
         case .none, .fridge: return false
         }
     }

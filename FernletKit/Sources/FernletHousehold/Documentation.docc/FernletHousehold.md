@@ -235,8 +235,10 @@ fridge as last read, from the same reading as the table, under the same one time
   dish they cooked as it. Where that dish has no row here the cook's device writes one, ranked ``HouseholdTodayRank/loggedMeal`` so
   that All done's body counts more, with the frozen body key `fromMeal` where it has no recipe page (``HouseholdDishBody/fromMeal``).
   Such leftovers never were on the table: nobody is asked about them.
-- Mine: a drawer row whose body is the cook and the dish's body as read. Making one writes on the board at most "gone" (it was on
-  the table) or the cook's "off" (Make it mine). A blocked cook's tubs, shared or Mine, are hidden; Mine tubs past day 4 are removed.
+- Mine: a drawer row whose body is the cook and the dish's body as read. Making one writes on the board only the cook's "off" (the
+  cook's own pot, by Leftovers or Make it mine), so that nobody else's Leftovers makes it a shared tub too. Somebody else's Mine writes
+  nothing on the board, and the dish leaves only their own table: a "gone" of theirs could hide a Put away they hadn't heard of. A
+  blocked cook's tubs, shared or Mine, are hidden; Mine tubs are hidden from the start of day 5 and removed from the drawer a day later.
 
 ### What step 3d adds here: the home gym
 

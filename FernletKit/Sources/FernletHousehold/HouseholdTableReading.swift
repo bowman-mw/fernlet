@@ -98,14 +98,18 @@ nonisolated struct HouseholdTableReading: Sendable {
             if standing == .fridge, let age { tubs.append(looking.tub(key, read, age: age, isPrivate: false, canShare: false)) }
             guard isInTime else { continue }
             standings[key] = standing
-            // Leftovers of a logged meal never were on the table: nobody is asked about them, nor shown them under All eaten.
-            guard row.header.rank != HouseholdTodayRank.loggedMeal || standing == .on else { continue }
+            // Leftovers of a logged meal never are on the table, whatever stands: nobody is asked about them, nor shown them under All
+            // eaten, also where the word that was to follow the row could not be written.
+            guard row.header.rank != HouseholdTodayRank.loggedMeal else { continue }
             let dish = HouseholdTableDish(key: key, isMine: key.owner == board.me, content: read.content, cookedAt: read.cookedAt, yield: read.yield,
                                           said: answers.said(of: key, devices: looking.devices), twice: answers.twice(key, on: board.device))
             seen.append(Seen(dish: dish, standing: standing, wasTakenBack: answers.tookItBack(key)))
         }
-        sort(seen, today: atHand.calendar.startOfDay(for: now), maySay: drawer != nil)
-        tubs += readMine(drawer, blocked: replica.blocked, looking, shared: Set(tubs.map(\.key)))
+        let mine = readMine(drawer, blocked: replica.blocked, looking, shared: Set(tubs.map(\.key)))
+        // What this person keeps as Mine is no longer on their own table: somebody else's Mine says nothing on the board.
+        let kept = Set(mine.map(\.key))
+        sort(seen.filter { !kept.contains($0.dish.key) }, today: atHand.calendar.startOfDay(for: now), maySay: drawer != nil)
+        tubs += mine
         fridge.tubs = tubs.sorted { $0.cookedAt != $1.cookedAt ? $0.cookedAt > $1.cookedAt : $0.key < $1.key }
     }
 

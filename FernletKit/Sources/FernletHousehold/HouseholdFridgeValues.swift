@@ -14,8 +14,8 @@ public nonisolated struct HouseholdTub: Equatable, Sendable, Identifiable {
     /// The last day a tub is in the fridge: on day 4 after the day it was cooked it says "last day", and at the start of day 5 it
     /// leaves, by this device's calendar.
     public static let lastDay = 4
-    /// How long a dish's row is kept after it was cooked, so that its tub can live to the end of day 4 wherever the day ends: 5 days.
-    /// The table still shows a dish for ``HouseholdTableDish/stays`` alone.
+    /// How long a dish's row is kept after it was cooked, at least: 5 days, and longer where the start of day 5 here is later (a week
+    /// the clocks go back), so that its tub lives to the end of day 4. The table still shows a dish for ``HouseholdTableDish/stays`` alone.
     public static let rowKeeps: TimeInterval = 5 * 24 * 60 * 60
 
     /// Which dish it holds.
@@ -28,6 +28,8 @@ public nonisolated struct HouseholdTub: Equatable, Sendable, Identifiable {
     public let content: HouseholdRecipeContent
     /// When it was cooked, to the second.
     public let cookedAt: Date
+    /// How many servings were cooked, where the cook said: Whole dish, as at the table.
+    public let yield: Int?
     /// Days since the day it was cooked, by this device's calendar: 0 ("Cooked today") to ``lastDay``.
     public let age: Int
     /// When it leaves: the start of day 5, local midnight.
@@ -51,13 +53,14 @@ public nonisolated struct HouseholdTub: Equatable, Sendable, Identifiable {
     public var isLastDay: Bool { age >= Self.lastDay }
 
     /// Makes a tub. The desk makes real ones; this one is for tests and for the app's pictures of the page.
-    public init(key: HouseholdDishKey, isMine: Bool, isPrivate: Bool, content: HouseholdRecipeContent, cookedAt: Date, age: Int,
-                leavesAt: Date, fromMeal: Bool, said: HouseholdTableSaid, canShare: Bool, canKeep: Bool) {
+    public init(key: HouseholdDishKey, isMine: Bool, isPrivate: Bool, content: HouseholdRecipeContent, cookedAt: Date, yield: Int? = nil,
+                age: Int, leavesAt: Date, fromMeal: Bool, said: HouseholdTableSaid, canShare: Bool, canKeep: Bool) {
         self.key = key
         self.isMine = isMine
         self.isPrivate = isPrivate
         self.content = content
         self.cookedAt = cookedAt
+        self.yield = yield
         self.age = age
         self.leavesAt = leavesAt
         self.fromMeal = fromMeal

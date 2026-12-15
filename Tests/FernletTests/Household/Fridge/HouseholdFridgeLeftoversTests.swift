@@ -91,20 +91,21 @@ import Testing
 
     // MARK: - Mine
 
-    /// Rae's helping of Mike's dish becomes a Mine tub: in her fridge alone, on the board only "gone", and the others still asked.
-    @Test func mineFromTheTableSaysGoneAndNothingElse() async throws {
+    /// Rae's helping of Mike's dish becomes a Mine tub: in her fridge alone, off her own table, and nothing on the board: the dish is
+    /// still on the others' table, and they are still asked (review finding 3: a "gone" of hers could hide somebody's Put away).
+    @Test func aHousematesMineWritesNothingOnTheBoard() async throws {
         let house = try await SimTable.make(), dish = try await house.cook("mike")
         await house.meetAll()
         let meal = await house.have("rae", dish)
         let before = await house.room.held("rae")
         #expect(await house.leftovers("rae", meal: meal, mine: true) == .inFridge(dish))
         let added = await house.room.held("rae").subtracting(before)
-        #expect(added.count == 1 && house.wrote["rae"] == 1, "one word")
-        #expect(await house.room.state("rae", "mike", dish.item) == .gone)
+        #expect(added.isEmpty && house.wrote["rae"] == nil, "no word")
+        #expect(await house.room.state("rae", "mike", dish.item) == nil && house.onTable("rae").isEmpty)
         let tub = try #require(house.tub("rae", dish))
         #expect(tub.isPrivate && !tub.isMine && tub.canShare && !tub.canKeep && tub.said == .had)
         await house.meetAll()
-        #expect(house.tubs("mike").isEmpty && house.tubs("sam").isEmpty && house.onTable("sam").isEmpty)
+        #expect(house.tubs("mike").isEmpty && house.tubs("sam").isEmpty && house.onTable("sam") == ["Turkey chili"])
         #expect(house.asked("sam") == ["Turkey chili"], "Sam is still asked")
         #expect(house.tubs("rae") == ["Turkey chili"])
     }
@@ -208,12 +209,20 @@ import Testing
         #expect(house.tubs("rae").isEmpty && mine.count == 1)
     }
 
+    /// Hidden from the start of day 5, and removed from the drawer a day later, so that a device whose clock is ahead takes nothing
+    /// from the person's other devices early (review finding 11).
     @Test func mineTubsLeaveTheDrawerAfterDayFour() async throws {
         let house = try await SimTable.make(["mike", "rae"]), meal = UUID()
         _ = await house.leftovers("mike", meal: meal, mine: true)
         await house.advance(house.toMidnight + 4 * day - 1)
         let kept = await house.mineRows("mike")
         #expect(house.fridge("mike").tubs.first?.isLastDay == true && kept.count == 1)
+        await house.advance(1)
+        let hidden = await house.mineRows("mike")
+        #expect(house.tubs("mike").isEmpty && hidden.count == 1, "hidden, not yet removed")
+        await house.advance(day - 1)
+        let still = await house.mineRows("mike")
+        #expect(still.count == 1)
         await house.advance(1)
         let left = await house.mineRows("mike")
         #expect(house.tubs("mike").isEmpty && left.isEmpty)

@@ -32,16 +32,16 @@ import Testing
         #expect(app.count >= 200 && named(app, ".mineTub").isEmpty && named(app, "HouseholdMineTubBody").isEmpty)
     }
 
-    /// A Mine tub's body knows neither the board nor a today row; and on the Mine path the board hears only "gone" or "off".
+    /// A Mine tub's body knows neither the board nor a today row; and on the Mine path the board hears only the cook's "off".
     @Test func theMinePathWritesNothingOfTheTubOnTheBoard() throws {
         let body = try #require(HouseholdUnitRepoRoot.source(Self.folder + "/HouseholdFridgeMineBody.swift"))
         for word in ["HouseholdToday", "today.", "onWrote"] { #expect(!body.contains(word), "\(word)") }
         let acts = try #require(HouseholdUnitRepoRoot.source(Self.folder + "/HouseholdTableDesk+Fridge.swift"))
         let keepMine = try #require(Self.function("keepMine", in: acts)), makeMine = try #require(Self.function("makeMine", in: acts))
         for path in [keepMine, makeMine] {
-            #expect(!path.contains("today.") && !path.contains("putDish") && !path.contains(".fridge, key") && !path.contains("share("))
+            #expect(!path.contains("today.put") && !path.contains("today.say") && !path.contains("putDish") && !path.contains(".fridge, key") && !path.contains("share("))
         }
-        #expect(keepMine.contains("word(.gone, key)") && makeMine.contains("to: .off"))
+        #expect(keepMine.contains("to: .off") && makeMine.contains("to: .off") && !keepMine.contains(".gone, key"))
         #expect(acts.components(separatedBy: "today.put(").count == 2, "one place writes a dish: putDish")
     }
 

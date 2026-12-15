@@ -26,6 +26,9 @@ nonisolated enum HouseholdFridgeDays {
         return age <= HouseholdTub.lastDay ? age : nil
     }
 
+    /// How long after its last day a Mine row is kept in the drawer before it is removed: a day. The reading hides it from the start of
+    /// day 5; a device of the person's whose clock is ahead, or in a later time zone, must not take it from the others before then.
+    static let removalMargin = 1
     /// When a tub leaves: the start of the fifth day after the one it was cooked on.
     static func leavesAt(_ cookedAt: Date, calendar: Calendar) -> Date {
         calendar.date(byAdding: .day, value: HouseholdTub.lastDay + 1, to: calendar.startOfDay(for: cookedAt))
@@ -51,7 +54,7 @@ nonisolated struct HouseholdTableLooking: Sendable {
     /// A tub of a dish that was read.
     func tub(_ key: HouseholdDishKey, _ read: HouseholdDishReading, age: Int, isPrivate: Bool, canShare: Bool) -> HouseholdTub {
         let isMine = key.owner == me
-        return HouseholdTub(key: key, isMine: isMine, isPrivate: isPrivate, content: read.content, cookedAt: read.cookedAt, age: age,
+        return HouseholdTub(key: key, isMine: isMine, isPrivate: isPrivate, content: read.content, cookedAt: read.cookedAt, yield: read.yield, age: age,
                             leavesAt: HouseholdFridgeDays.leavesAt(read.cookedAt, calendar: atHand.calendar), fromMeal: read.fromMeal,
                             said: answers.said(of: key, devices: devices), canShare: canShare, canKeep: !isPrivate && isMine && maySay)
     }
@@ -61,7 +64,8 @@ extension HouseholdTableReading {
     typealias Looking = HouseholdTableLooking
 
     /// The Mine tubs of this person's drawer, but those of a dish that is a shared tub too (that one is shown), those whose cook is
-    /// blocked (hidden, and kept), and those that are none. Those past their last day are noted in ``overTubs``.
+    /// blocked (hidden, and kept), those past their last day (hidden), and those that are none. A day after that they are noted in
+    /// ``overTubs``, to be removed.
     mutating func readMine(_ drawer: HouseholdDrawer?, blocked: Set<HouseholdMemberID>, _ looking: Looking,
                            shared: Set<HouseholdDishKey>) -> [HouseholdTub] {
         guard let drawer else { return [] }
@@ -73,7 +77,7 @@ extension HouseholdTableReading {
             let key = HouseholdDishKey(owner: owner, item: row.item)
             guard let read = owner == looking.me ? HouseholdDishReading(own: dish, item: row.item)
                     : HouseholdDishReading(theirs: dish, item: row.item, hiddenName: looking.atHand.hiddenName) else { continue }
-            if HouseholdFridgeDays.days(since: read.cookedAt, now: now, calendar: calendar) > HouseholdTub.lastDay {
+            if HouseholdFridgeDays.days(since: read.cookedAt, now: now, calendar: calendar) > HouseholdTub.lastDay + HouseholdFridgeDays.removalMargin {
                 overTubs.append(row.item)
                 continue
             }

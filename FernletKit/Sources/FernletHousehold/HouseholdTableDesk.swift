@@ -181,11 +181,12 @@ public final class HouseholdTableDesk {
         }.value
         guard !isStopped, number > shown else { return }
         shown = number
-        let before = table
+        let before = table, fridgeBefore = reading.fridge
         reading = read
         if atHand.hiddenName == hiddenName { known = read.known }
         waitForTheNextToLeave()
-        if before != table { onChanged?() }
+        // The fridge alone may change: a catch-up, a Mine tub from another device, a Gone, the start of day 5.
+        if before != table || fridgeBefore != reading.fridge { onChanged?() }
     }
 
     /// Something was written into the drawer by the fridge: it goes up, and everything is read again.
