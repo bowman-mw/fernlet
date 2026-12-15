@@ -137,6 +137,10 @@ import Testing
     @Test func aPhoneWithThePartOffShowsAndWritesNothing() async throws {
         let rig = try await Rig(["rae", "mike"])
         let biscuit = try #require(await rig.addPet("mike", "Biscuit"))
+        _ = try await rig.plant("mike")
+        // Rae holds the pet and the plant before switching the house off: they stay held, and aren't shown.
+        await rig.refresh()
+        #expect(rig.shelf("rae").pets.count == 1 && rig.shelf("rae").plants.count == 1)
         try await rig.setHouse("rae", on: false)
         await rig.refresh()
         let off = rig.shelf("rae")
