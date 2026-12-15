@@ -219,6 +219,34 @@ has both at hand, and `HouseholdTableWallTests` keeps it at that.
 
 Nothing here makes a table in the app while `HouseholdBuild.catchesUpInPerson` is off.
 
+### What step 4d adds here: leftovers and the fridge
+
+A tub is a dish of the table whose newest word that counts is "fridge" (``HouseholdTableStanding/fridge``), or a Mine tub: a
+`mine-tub` row in the person's own drawer, which is never a today row and never on the board. ``HouseholdTableDesk/fridge`` is the
+fridge as last read, from the same reading as the table, under the same one timer.
+
+- A dish's row is kept its 2 days, also when it is put away (owner, 2026-12-15). The tub lives on its own small copy of the dish
+  (``HouseholdDishBody/tubCopy()``: no steps, foods without tags or portions), which its "fridge" state carries and which is kept to
+  the start of day 5 and a margin. Read from the copy, a tub has no recipe page (``HouseholdTub/hasRecipe``). A tub's age is the
+  number of days, by this device's calendar, since the day it was cooked: 0 is "Cooked today", 4 is its last day, and it leaves at
+  the start of day 5. Newest first.
+- For that, four rules of step 3a are loosened, each kept to its intent: a "fridge" state may carry a body, at most
+  ``HouseholdTodayBounds/maxStateBodyBytes``, and no other state may; a state may be given its own keep-until (never less than its
+  dish's and a day, never more than a row's 7 days); a word of a dish whose row is gone may be said while a "fridge" state of it is
+  here (or by its cook, putting it in); and such a word goes as far as the strictest state of that dish here, or to a phone that holds
+  an older word of the same place.
+- "fridge" is anybody's, from the table (Put away) or from "gone" (Undo of Gone); "gone" is anybody's, from the table or the
+  fridge; "table" again is anybody's, from the fridge (Undo of Put away). The cook's "off" still beats every later word. One pot
+  makes one tub: what stands in the fridge is never put in again, and ``HouseholdFridgePut/alreadyIn(by:)`` says who put it there.
+- Leftovers on a meal of one's own puts away the dish that meal was a helping of (found through the person's drawer), or else the
+  dish they cooked as it. Where that dish has no row here the cook's device writes one, ranked ``HouseholdTodayRank/loggedMeal`` so
+  that All done's body counts more, with the frozen body key `fromMeal` where it has no recipe page (``HouseholdDishBody/fromMeal``).
+  Such leftovers never were on the table: nobody is asked about them.
+- Mine: a drawer row whose body is the cook and the dish's body as read. Making one writes on the board only the cook's "off" (the
+  cook's own pot, by Leftovers or Make it mine), so that nobody else's Leftovers makes it a shared tub too. Somebody else's Mine writes
+  nothing on the board, and the dish leaves only their own table: a "gone" of theirs could hide a Put away they hadn't heard of. A
+  blocked cook's tubs, shared or Mine, are hidden; Mine tubs are hidden from the start of day 5 and removed from the drawer a day later.
+
 ### What step 3d adds here: the home gym
 
 One joint `gym-item` row for each thing in the room: a piece of equipment, a pair of dumbbells, a kettlebell, the bar, the plates of one size. A thing's id is a digest of its token (``HouseholdGymThing``, frozen), so the same bench ticked on two phones is one row and the last change to it stands for everyone. Nothing in a row says who put it in.
@@ -551,6 +579,12 @@ Every cap is a named constant of ``HouseholdBounds``: 8 members, 3 phones a pers
 - ``HouseholdTableTwice``
 - ``HouseholdTablePut``
 - ``HouseholdTableStanding``
+
+### The fridge
+
+- ``HouseholdFridge``
+- ``HouseholdTub``
+- ``HouseholdFridgePut``
 
 ### The home gym
 

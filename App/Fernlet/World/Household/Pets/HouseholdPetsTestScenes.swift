@@ -156,8 +156,8 @@ enum HouseholdPetsTestScenes {
     /// The house with its Pets and Plants tiles (`l3`).
     private static var houseWithTiles: HouseholdHouseBoard {
         var board = HouseholdHouseFixtures.board()
-        board.plants = HouseholdHouseTileEntry(detail: String(localized: HouseholdPlantsCopy.count(4)))
-        board.pets = HouseholdHouseTileEntry(detail: String(localized: HouseholdPetsCopy.hadAWalkToday("Biscuit")))
+        board.plants = HouseholdHouseTileEntry(detail: AddressedCopy.plain(HouseholdPlantsCopy.count(4)))
+        board.pets = HouseholdHouseTileEntry(detail: AddressedCopy.plain(HouseholdPetsCopy.hadAWalkToday("Biscuit")))
         return board
     }
 }

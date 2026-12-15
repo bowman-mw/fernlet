@@ -127,6 +127,9 @@ import Testing
         // The table (step 3b) reads the board and writes dishes on it. What a dish says and what somebody said of one are in files
         // of their own, which name neither the board nor, the first of them, the drawer (`HouseholdTableWallTests`).
         "HouseholdTableDesk.swift", "HouseholdTableDesk+Acts.swift", "HouseholdTableReading.swift",
+        // The fridge (step 4d) writes "fridge", "gone" and the cook's "off", and a dish made from a logged meal. A Mine tub's own
+        // file names neither the board nor a today row (`HouseholdFridgeWallTests`).
+        "HouseholdTableDesk+Fridge.swift",
     ]
 
     /// The names of the files in `sources` that name a today row.

@@ -80,8 +80,8 @@ nonisolated enum HouseholdPlantsCopy {
 
     /// "Basil, Full grown": a plant's row, to VoiceOver; with "Had a drink today" after it when it had one.
     static func spoken(_ plant: HouseholdPlantEntry) -> String {
-        let parts = [String(localized: name(plant.thing)), String(localized: stage(plant.stage))]
-            + (plant.hadDrinkToday ? [String(localized: hadDrink)] : [])
+        let parts = [AddressedCopy.plain(name(plant.thing)), AddressedCopy.plain(stage(plant.stage))]
+            + (plant.hadDrinkToday ? [AddressedCopy.plain(hadDrink)] : [])
         return parts.joined(separator: ", ")
     }
 }
@@ -154,7 +154,7 @@ nonisolated enum HouseholdPetsCopy {
 
     /// The name shown: the pet's own, or its kind's word where its name was reported here.
     static func shownName(_ pet: HouseholdPetEntry) -> String {
-        pet.isReported ? String(localized: kind(pet.look.kind)) : pet.look.name
+        pet.isReported ? AddressedCopy.plain(kind(pet.look.kind)) : pet.look.name
     }
 
     /// The line under a pet's name.
@@ -218,7 +218,7 @@ nonisolated enum HouseholdPetLookCopy {
     static let reportTitle = HouseholdPageCopy.reportNameTitle
     /// "It shows as “Dog” on this device from now on. …"
     static func reportLine(_ kind: HouseholdPetKind) -> LocalizedStringResource {
-        let word = String(localized: HouseholdPetsCopy.kind(kind))
+        let word = AddressedCopy.plain(HouseholdPetsCopy.kind(kind))
         return LocalizedStringResource(
             "household.pets.report.line",
             defaultValue: "It shows as “\(word)” on this device from now on. The others still see it, and the report stays on your device.",

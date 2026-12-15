@@ -13,6 +13,10 @@
 //   blocks     the recipes it uses, deepest first: all of them, also those that are in the household themselves
 //   cookedAt   when it was cooked, whole seconds since 1970
 //   yield      how many servings were cooked; left out when the cook didn't say
+//   fromMeal   true where the dish was made from a meal the cook logged, for its leftovers, and has no recipe page of its own
+//              (step 4d): nobody is offered to open its recipe or add its ingredients. Left out otherwise
+//   copy       true in a tub's own copy of its dish, carried by a "fridge" state once the dish's row is gone (step 4d): the same keys,
+//              with no steps, and foods without tags or portions (or micronutrients, where it would be too large). Left out otherwise
 //
 // NOT CARRIED: who had any, how much anybody had, the cook's meal, and whether the recipe is shared.
 
@@ -49,11 +53,18 @@ public nonisolated struct HouseholdDishBody: Equatable, Sendable {
 
     /// The top-level keys of the dish itself; the recipe's are ``HouseholdRecipeBody``'s.
     enum Key: String, CodingKey {
-        case cookedAt, yield
+        case cookedAt, yield, fromMeal, copy
     }
 
-    /// Makes the body of a dish. Refuses a recipe that is too large for one row.
-    public init(_ content: HouseholdRecipeContent, item: HouseholdItemID, cookedAt: Date, yield: Int?) throws(HouseholdRecipeBodyError) {
+    /// The largest copy a tub carries: what a state's body may be (`maxStateBodyBytes`, `HouseholdFridgeWallTests` keeps them equal).
+    static let maxCopyBytes = 16 * 1024
+    /// The most blocks and foods a copy is made of, beside what the recipe body already bounds.
+    private static let maxCopyParts = 512
+
+    /// Makes the body of a dish. Refuses a recipe that is too large for one row. `fromMeal` says that it was made from a logged meal
+    /// for its leftovers, and that its recipe has no page.
+    public init(_ content: HouseholdRecipeContent, item: HouseholdItemID, cookedAt: Date, yield: Int?,
+                fromMeal: Bool = false) throws(HouseholdRecipeBodyError) {
         var content = content
         content.recipe.id = item.uuid
         content.recipe.createdAt = cookedAt
@@ -65,6 +76,7 @@ public nonisolated struct HouseholdDishBody: Equatable, Sendable {
         raw[HouseholdRecipeBody.Key.at.rawValue] = nil
         raw[Key.cookedAt.rawValue] = .integer(Int64(Self.wholeSecond(cookedAt).timeIntervalSince1970))
         if let yield, Self.yields.contains(yield) { raw[Key.yield.rawValue] = .integer(Int64(yield)) }
+        if fromMeal { raw[Key.fromMeal.rawValue] = .bool(true) }
     }
 
     /// Reads a body. Bounded: never more than a today row may hold.
@@ -94,6 +106,45 @@ public nonisolated struct HouseholdDishBody: Equatable, Sendable {
         return Self.servings(servings)
     }
 
+    /// Whether it was made from a logged meal, and its recipe has no page.
+    public var fromMeal: Bool { raw[Key.fromMeal.rawValue] == .bool(true) }
+
+    /// Whether it is a tub's copy, and not the dish as its cook wrote it: its recipe has no steps.
+    public var isCopy: Bool { raw[Key.copy.rawValue] == .bool(true) }
+
+    /// A tub's own small copy of this dish (step 4d): its name, foods and amounts, yield, when it was cooked and whether it came from a
+    /// meal, with no steps and no food's tags or portions; without micronutrients where it would be larger than ``maxCopyBytes`` with
+    /// them. `nil` for one larger than that all the same.
+    public func tubCopy() -> Data? {
+        // R2: two tries, the second one smaller.
+        for withMicronutrients in [true, false] {
+            var copy = raw
+            copy[Key.copy.rawValue] = .bool(true)
+            copy[HouseholdRecipeBody.Key.recipe.rawValue] = copy[HouseholdRecipeBody.Key.recipe.rawValue].map { Self.withoutSteps($0) }
+            if case .array(let blocks)? = copy[HouseholdRecipeBody.Key.blocks.rawValue] {
+                copy[HouseholdRecipeBody.Key.blocks.rawValue] = .array(blocks.prefix(Self.maxCopyParts).map { Self.withoutSteps($0) })
+            }
+            if case .array(let foods)? = copy[HouseholdRecipeBody.Key.foods.rawValue] {
+                copy[HouseholdRecipeBody.Key.foods.rawValue] = .array(foods.prefix(Self.maxCopyParts).map { Self.small($0, withMicronutrients) })
+            }
+            if let bytes = try? HouseholdRecipeCoding.encoder().encode(copy), bytes.count <= Self.maxCopyBytes { return bytes }
+        }
+        return nil
+    }
+
+    private static func withoutSteps(_ recipe: JSONValue) -> JSONValue {
+        guard case .object(var object) = recipe else { return recipe }
+        object["steps"] = .array([])
+        return .object(object)
+    }
+
+    private static func small(_ food: JSONValue, _ withMicronutrients: Bool) -> JSONValue {
+        guard case .object(var object) = food else { return food }
+        (object["tags"], object["portions"]) = (.array([]), .array([]))
+        if !withMicronutrients { object["micronutrients"] = .object([:]) }
+        return .object(object)
+    }
+
     /// `date` without its fraction of a second: what a body carries.
     static func wholeSecond(_ date: Date) -> Date {
         Date(timeIntervalSince1970: min(max(date.timeIntervalSince1970.rounded(.down), 0), Double(maxSeconds)))
@@ -116,12 +167,16 @@ nonisolated struct HouseholdDishReading: Equatable, Sendable {
     let cookedAt: Date
     /// How many servings.
     let yield: Int?
+    /// Whether it was made from a logged meal.
+    let fromMeal: Bool
+    /// Whether it is a tub's copy: no steps.
+    let isCopy: Bool
 
     /// Reads a dish of this person's own, from this device or their other one; `nil` for what is none.
     init?(own bytes: Data, item: HouseholdItemID) {
         guard let body = try? HouseholdDishBody(decoding: bytes), let cookedAt = body.cookedAt,
               let content = try? HouseholdRecipeBody(object: body.raw).content(item: item, isOwn: true) else { return nil }
-        (self.content, self.cookedAt, yield) = (content, cookedAt, body.yield)
+        (self.content, self.cookedAt, yield, fromMeal, isCopy) = (content, cookedAt, body.yield, body.fromMeal, body.isCopy)
     }
 
     /// Reads somebody else's; `nil` for what is none. It is bounded and cleaned as a recipe of theirs on a shelf is, its numbers
@@ -134,12 +189,16 @@ nonisolated struct HouseholdDishReading: Equatable, Sendable {
         self.content = content
         cookedAt = said.cookedAt
         yield = said.yield
+        fromMeal = said.fromMeal
+        isCopy = said.isCopy
     }
 
-    /// The two numbers of a body, read with nothing else of it made into values.
+    /// The two numbers of a body and whether it came from a meal, read with nothing else of it made into values.
     private struct Said: Decodable {
         let cookedAt: Date
         let yield: Int?
+        let fromMeal: Bool
+        let isCopy: Bool
 
         init(from decoder: Decoder) throws {
             let container = try decoder.container(keyedBy: HouseholdDishBody.Key.self)
@@ -149,6 +208,8 @@ nonisolated struct HouseholdDishReading: Equatable, Sendable {
                 throw DecodingError.dataCorruptedError(forKey: .cookedAt, in: container, debugDescription: "no date")
             }
             (self.cookedAt, yield) = (cookedAt, body.yield)
+            fromMeal = (try? container.decodeIfPresent(Bool.self, forKey: .fromMeal)) == true
+            isCopy = (try? container.decodeIfPresent(Bool.self, forKey: .copy)) == true
         }
     }
 }
