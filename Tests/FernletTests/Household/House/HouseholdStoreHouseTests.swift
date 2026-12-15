@@ -90,7 +90,7 @@ struct HouseholdStoreHouseTests {
         let board = try #require(rae.board)
         #expect(board.household == "Maple Street" && board.people.count == 2)
         #expect(board.people.map(\.member) == rae.app.household.model.joinedOrder)
-        #expect(board.plants == nil && board.pets == nil)
+        #expect(board.plants != nil && board.pets != nil, "step 4b: the Plants and Pets tiles")
     }
 
     @Test func switchedOffHereThereIsNoHouse() async throws {

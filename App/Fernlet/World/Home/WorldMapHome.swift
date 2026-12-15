@@ -118,6 +118,8 @@ struct WorldMapHome: View {
     @State private var placeSheet: WorldPlaceSheetMode?
     /// The household's house (step 4a): "Which home is Maple Street?" up, and Homes and hotels from its card's Manage.
     @State private var houseAsks = false
+    /// The pets ticked under "Coming along?" on the card (household step 4b), by chip id, until a walk starts with them.
+    @State private var walkPets: Set<String> = []
     @State private var managesHomes = false
     @State private var menuSearch: WorldMenuSearch?
     /// The map's last viewport, read back to tell when Sprout walks off the visible map (`ref-recenter-auto`).
@@ -490,7 +492,8 @@ struct WorldMapHome: View {
             RoadTripHomeNotes(store: store)
             if isWalking {
                 // Its line says so while precise location is off (the recorder keeps only precise readings).
-                WorldWalkBar(metres: walkMetres, kind: store.worldWalk.kind, isPrecise: presence != .approximate, onEnd: endWalk)
+                WorldWalkBar(metres: walkMetres, kind: store.worldWalk.kind, isPrecise: presence != .approximate,
+                             cameAlong: store.duressSessionActive ? [] : store.worldWalk.cameAlong, onEnd: endWalk)
             }
             if let notice {
                 // A decoy never shows the real session's label (owner, 2026-11-30).
@@ -538,7 +541,8 @@ struct WorldMapHome: View {
             VStack(alignment: controlsLead ? .leading : .trailing, spacing: 14) {
                 if let card = cardContext.flatMap(WorldQuickStart.card(for:)) {
                     WorldQuickStartCardView(card: card, onChoose: choose, onClose: closeCard, household: plansHousehold(on: card),
-                                            houseRow: cardContext?.house.map { WorldQuickStartHouseRow(companion: $0.companion) { managesHomes = true } })
+                                            houseRow: cardContext?.house.map { WorldQuickStartHouseRow(companion: $0.companion) { managesHomes = true } },
+                                            comingAlong: comingAlong(on: card))
                         .transition(.opacity)
                 } else if showsRecenter {
                     // `ref-recenter`: right 18, its bottom 206 pt up (the blue button's top plus the 14-pt gap).
@@ -569,6 +573,8 @@ struct WorldMapHome: View {
             .padding(.bottom, duo.cornerLift)
             if let loggedWalk {
                 WorldWalkToast(walk: loggedWalk) { undo(loggedWalk) }
+                    .walkPetsAsk(askedPets(for: loggedWalk)) { store.setCameAlong(workoutID: loggedWalk.id, dayKey: loggedWalk.dayKey,
+                                                                                 names: store.householdWalkNames(ticked: $0)) }
                     .padding(.horizontal, 16)
                     .padding(.bottom, WorldWalkToast.bottomLift)
                     .frame(maxWidth: .infinity)
@@ -858,6 +864,7 @@ struct WorldMapHome: View {
             return
         }
         FernletFeedback.system.play(.quickStart)
+        walkPets = []
         openCard(spaceID: hereSpaceID)
     }
 
@@ -1025,7 +1032,9 @@ struct WorldMapHome: View {
     /// Starts Walk or run together (or a saved walk or run again): the recorder, and location for it.
     private func startWalk(kind: WorldWalkRecorder.Kind = .walk, decidesByPace: Bool = false) {
         loggedWalk = nil
-        store.startWorldWalk(kind: kind, decidesByPace: decidesByPace)
+        let cameAlong = store.householdWalkNames(ticked: walkPets)
+        walkPets = []
+        store.startWorldWalk(kind: kind, decidesByPace: decidesByPace, cameAlong: cameAlong)
         follow(store.worldLocation.latest)
     }
 
@@ -1066,7 +1075,24 @@ struct WorldMapHome: View {
         } catch {
             return
         }
-        if loggedWalk?.id == walk.id { loggedWalk = nil }
+        guard loggedWalk?.id == walk.id else { return }
+        loggedWalk = nil
+        // Undo can no longer be tapped: the pets that came along had a walk today (household step 4b).
+        store.householdWalkNoteEnded(walk)
+    }
+
+    /// "Coming along?" on a card that offers Walk or run together, where there are pets (household step 4b).
+    private func comingAlong(on card: WorldQuickStartCard) -> WorldWalkPetsPick? {
+        let pets = store.householdWalkPets
+        guard !pets.isEmpty, card.options.contains(.walkTogether) else { return nil }
+        return WorldWalkPetsPick(pets: pets, ticked: $walkPets)
+    }
+
+    /// The pets to ask "Did someone come along?" about on the walk's note: none when somebody was ticked at the start, or there
+    /// are none (household step 4b).
+    private func askedPets(for walk: WorldLoggedWalk) -> [HouseholdPetChipEntry] {
+        guard walk.isKept, walk.cameAlong.isEmpty else { return [] }
+        return store.householdWalkPets
     }
 }
 

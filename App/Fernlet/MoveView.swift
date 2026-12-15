@@ -3681,6 +3681,8 @@ struct WorkoutRow: View {
         VStack(alignment: .leading, spacing: 8) {
             titleRow
             metaRow
+            // Who came along (household step 4b): "With Biscuit"; never in a decoy.
+            if let names = workout.cameAlong, !store.duressSessionActive { HouseholdWalkWithCaption(names: names) }
             detailLines
             footerActions
         }
@@ -3756,6 +3758,8 @@ struct EditWorkoutSheet: View {
     /// (``Workout/offersRowingLog``), and what they were when the sheet opened.
     @State private var rowingDraft: RowingLogDraft
     private let originalRowingDraft: RowingLogDraft
+    /// Who came along (household step 4b), by name: the chips ticked under "Came along".
+    @State private var cameAlong: Set<String>
     @Environment(\.fernletFramedLook) private var look
 
     init(store: FernletStore, workout: Workout, date: String, onSaved: @escaping () -> Void = {}) {
@@ -3778,6 +3782,7 @@ struct EditWorkoutSheet: View {
         let rowing = RowingLogDraft(log: workout.rowingLog)
         _rowingDraft = State(initialValue: rowing)
         originalRowingDraft = rowing
+        _cameAlong = State(initialValue: Set(workout.cameAlong ?? []))
     }
 
     /// The RPE as the field shows it — "7", not "7.0" — and empty when the row carries none.
@@ -3801,6 +3806,12 @@ struct EditWorkoutSheet: View {
             || notes != workout.notes
             || activity != workout.activityType
             || rowingChanged || (rowingDraft.hasInput && rowingDraft.isIncomplete(allowingTimeOnly: false))
+            || cameAlong != Set(workout.cameAlong ?? [])
+    }
+
+    /// "Came along" (household step 4b): on a walk or a run, where there are pets or the workout already names some.
+    private var cameAlongChips: [HouseholdPetChipEntry] {
+        FernletStore.mayComeAlong(activity) ? store.householdCameAlongChips(for: workout) : []
     }
 
     /// Whether the row's numbers differ from what was saved: the logs compared, not the typed
@@ -4017,10 +4028,14 @@ struct EditWorkoutSheet: View {
         updated.notes = notes
         // Only a changed row is written back, so its numbers never override a Duration typed here alone.
         if rowingChanged { updated.applyRowingLog(rowingDraft.log) }
+        let chips = cameAlongChips
+        if !chips.isEmpty { updated.cameAlong = Workout.cameAlongNames(chips.map(\.id).filter(cameAlong.contains)) }
         guard store.updateWorkout(updated, date: date) else {
             showHealthRefusalAlert = true
             return
         }
+        // A walk of today with pets ticked: the walk line, where this device shows it (household step 4b).
+        store.householdWorkoutSaved(updated, date: date)
         onSaved()
         dismiss()
     }
@@ -4077,6 +4092,9 @@ struct EditWorkoutSheet: View {
                     if workout.offersRowingLog {
                         rowingSection
                     }
+
+                    let chips = cameAlongChips
+                    if !chips.isEmpty { MoveCameAlongField(pets: chips, ticked: $cameAlong) }
 
                     SheetField("Workout notes") {
                         SheetTextEditor(

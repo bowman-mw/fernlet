@@ -101,6 +101,7 @@ extension FernletStore {
         guard !household.isStaged else { return }
         guard let desk = householdHouse else {
             household.showHouse(nil)
+            refreshHouseholdPlantsAndPets(house: nil)
             return
         }
         let model = household.model, shelf = desk.shelf
@@ -113,7 +114,14 @@ extension FernletStore {
         board.gymThings = household.gym.isOn ? household.gym.list.thingCount : nil
         board.mayWrite = shelf.mayWrite && shelf.isReady && model.recipeWait != .paused
         board.notice = Self.houseNotice(model.notices, shelf: shelf)
+        // Step 4b: the Plants and Pets tiles, and their own boards from the same reading.
+        if let tiles = householdPetsTiles() {
+            board.plants = tiles.plants
+            board.pets = tiles.pets
+        }
+        board.petLooks = householdPets?.shelf.pets.map(\.look) ?? []
         household.showHouse(board)
+        refreshHouseholdPlantsAndPets(house: board)
     }
 
     /// Everyone who lives here, in the order they joined, nobody who is blocked.

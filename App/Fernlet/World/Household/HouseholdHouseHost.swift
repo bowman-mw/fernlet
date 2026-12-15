@@ -20,6 +20,9 @@ struct HouseholdHouseHost: View {
     @State private var board: HouseholdHouseBoard?
     @State private var showsGroceries = false
     @State private var gymSetup: HouseholdHouseGymSetup?
+    /// Plants or Pets pushed from their tile (step 4b).
+    @State private var showsPlants = false
+    @State private var showsPets = false
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
@@ -31,8 +34,15 @@ struct HouseholdHouseHost: View {
             }
         }
         .navigationDestination(isPresented: $showsGroceries) { HouseholdGroceryPage(store: store).equatable() }
+        .navigationDestination(isPresented: $showsPlants) { HouseholdPlantsHost(store: store) }
+        .navigationDestination(isPresented: $showsPets) { HouseholdPetsHost(store: store) }
         .sheet(item: $gymSetup) { setup in WorkoutLocationSetupView(store: store, editing: setup.place).fernletSheet() }
         .onAppear(perform: open)
+        // Back from Plants or Pets: their tiles say what the person did there.
+        .onChange(of: showsPlants || showsPets) { _, isOut in
+            guard !isOut, board != nil, let house = store.household.house else { return }
+            board = house
+        }
         .onDisappear { store.householdScreenClosed() }
         // The part switched off here, a pause, a decoy: the house goes.
         .onChange(of: store.household.house == nil) { _, isGone in
@@ -60,6 +70,8 @@ struct HouseholdHouseHost: View {
         }
         actions.openGroceries = { showsGroceries = true }
         actions.openGym = { gymSetup = HouseholdHouseGymSetup(place: store.household.gym.place) }
+        actions.openPlants = { showsPlants = true }
+        actions.openPets = { showsPets = true }
         return actions
     }
 }

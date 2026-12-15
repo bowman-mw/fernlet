@@ -648,6 +648,11 @@ It rides on ``Workout/rowingLog`` as an additive optional, and ``Workout/applyRo
 whole row's minutes and miles from its totals, so scoring, weekly totals and Apple Health read what
 they always read.
 
+Who came along on a walk or a run (household step 4b) rides on ``Workout/cameAlong`` as an additive
+optional: the pets' names as shown when ticked, at most ``Workout/maxCameAlong`` of at most
+``Workout/maxCameAlongNameLength`` characters (``Workout/cameAlongNames(_:)``), encoded only when set.
+It changes no distance, score or coins.
+
 - ``Workout``
 - ``PlannedWorkout``
 - ``WorkoutType``

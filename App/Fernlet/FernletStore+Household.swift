@@ -84,6 +84,9 @@ extension FernletStore {
         defer {
             householdGymCameToFront()
             readHouseholdHouse()
+            readHouseholdPets()
+            // A drink and a walk are of a day: past midnight the plants and pets are read again.
+            householdRuntime?.pets?.householdChanged()
             letGoOfOverdueCookWithoutAHousehold()
         }
         guard let runtime = householdRuntime else {
@@ -160,6 +163,7 @@ extension FernletStore {
         householdRuntime = runtime
         openHouseholdGym(at: runtime.place)
         openHouseholdHouse(at: runtime.place)
+        openHouseholdPets(at: runtime.place)
         runtime.openRecipes(of: self, syncIsOn: StoragePreferencesStore.currentPreferences().iCloudSyncEnabled)
         runtime.recipes?.onChanged = { [weak self] in
             self?.refreshHouseholdSnapshot()
@@ -180,6 +184,11 @@ extension FernletStore {
         runtime.house?.onChanged = { [weak self] in
             self?.refreshHouseholdHouseBoard()
             // What waits to be sent is told by the model.
+            self?.refreshHouseholdSnapshot()
+        }
+        // The plants and pets are on the house's board, and have their own boards made with it (step 4b).
+        runtime.pets?.onChanged = { [weak self] in
+            self?.refreshHouseholdHouseBoard()
             self?.refreshHouseholdSnapshot()
         }
         runtime.refresher.onRefreshed = { [weak self] report in
@@ -258,6 +267,7 @@ extension FernletStore {
         household.forget()
         forgetHouseholdGymForWipe()
         forgetHouseholdHouseForWipe()
+        forgetHouseholdPetsForWipe()
         householdAccountSwitch.set(false)
         guard let runtime = householdRuntime else { return true }
         householdRuntime = nil

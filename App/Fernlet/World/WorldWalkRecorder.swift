@@ -1,3 +1,4 @@
+import FernletDomainModel
 import Foundation
 import WorldMapStore
 
@@ -57,6 +58,8 @@ final class WorldWalkRecorder {
         let points: [GeoPoint]
         /// One entry per point of the line.
         let kept: [Kept]
+        /// Who came along (household step 4b): the pets' names ticked at the start; `nil` in a checkpoint from before it.
+        var cameAlong: [String]?
     }
 
     /// A finished walk or run.
@@ -68,6 +71,8 @@ final class WorldWalkRecorder {
         let ended: Date
         /// A walk or a run.
         var kind: Kind = .walk
+        /// Who came along (household step 4b): the pets' names ticked at the start, as the workout keeps them.
+        var cameAlong: [String] = []
 
         /// The line's length in metres.
         var metres: Double { WorldRouteCodec.length(of: points) }
@@ -110,6 +115,8 @@ final class WorldWalkRecorder {
     private(set) var kind: Kind = .walk
     /// Whether the pace decides walk or run when the recording ends (Walk or run together).
     private(set) var decidesByPace = false
+    /// Who came along (household step 4b): the pets' names ticked on the card, for the bar's "With Biscuit" and the logged workout.
+    private(set) var cameAlong: [String] = []
     /// When each kept point joined the line, with the moving pace up to it; one entry per point.
     private var kept: [Kept] = []
     /// When the walk was last sealed (``checkpoint()``), so the store seals it about once a minute.
@@ -134,12 +141,13 @@ final class WorldWalkRecorder {
 
     /// Starts a walk (or a run) at `date`; a no-op while one is already running. With `decidesByPace`
     /// (Walk or run together) the pace picks walk or run when it ends.
-    func start(at date: Date, kind: Kind = .walk, decidesByPace: Bool = false) {
+    func start(at date: Date, kind: Kind = .walk, decidesByPace: Bool = false, cameAlong: [String] = []) {
         guard started == nil else { return }
         started = date
         points = []
         self.kind = kind
         self.decidesByPace = decidesByPace
+        self.cameAlong = Workout.cameAlongNames(cameAlong) ?? []
         kept = []
         checkpointedAt = nil
         movingSeconds = 0
@@ -188,7 +196,7 @@ final class WorldWalkRecorder {
     func finish(at date: Date) -> Walk? {
         guard let started else { return nil }
         let decided = decidesByPace ? Self.paceKind(metres: movingMetres, seconds: movingSeconds) : kind
-        let walk = Walk(points: points, started: started, ended: max(date, started), kind: decided)
+        let walk = Walk(points: points, started: started, ended: max(date, started), kind: decided, cameAlong: cameAlong)
         cancel()
         return walk
     }
@@ -203,9 +211,10 @@ final class WorldWalkRecorder {
         let last = cut.last
         let decided = decidesByPace
             ? Self.paceKind(metres: last?.movingMetres ?? 0, seconds: last?.movingSeconds ?? 0) : kind
+        let names = cameAlong
         cancel()
         guard line.count >= 2, let last else { return nil }
-        return Walk(points: line, started: started, ended: max(last.at, started), kind: decided)
+        return Walk(points: line, started: started, ended: max(last.at, started), kind: decided, cameAlong: names)
     }
 
     /// The kept entries up to and including `notAfter` (all of them when nil).
@@ -219,7 +228,7 @@ final class WorldWalkRecorder {
     func checkpoint() -> Checkpoint? {
         guard let started else { return nil }
         return Checkpoint(started: started, kind: kind.rawValue, decidesByPace: decidesByPace,
-                          points: points.map(\.point), kept: kept)
+                          points: points.map(\.point), kept: kept, cameAlong: cameAlong.isEmpty ? nil : cameAlong)
     }
 
     /// The walk a checkpoint saved, ending at its last saved point; nil when it holds fewer than two points (nothing
@@ -231,7 +240,8 @@ final class WorldWalkRecorder {
         let points = checkpoint.points.map { RoutePoint($0) }
         let kind = Kind(rawValue: checkpoint.kind) ?? .walk
         let decided = checkpoint.decidesByPace ? paceKind(metres: last.movingMetres, seconds: last.movingSeconds) : kind
-        return Walk(points: points, started: checkpoint.started, ended: max(last.at, checkpoint.started), kind: decided)
+        return Walk(points: points, started: checkpoint.started, ended: max(last.at, checkpoint.started), kind: decided,
+                    cameAlong: Workout.cameAlongNames(checkpoint.cameAlong) ?? [])
     }
 
     /// A run when `metres` covered while moving for `seconds` is a running pace; otherwise, or with too
@@ -247,6 +257,7 @@ final class WorldWalkRecorder {
         points = []
         kind = .walk
         decidesByPace = false
+        cameAlong = []
         kept = []
         checkpointedAt = nil
         movingSeconds = 0
