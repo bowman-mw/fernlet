@@ -159,6 +159,22 @@ import Testing
         for label in ["mike", "rae", "sam"] { #expect(house.tubs(label) == ["Turkey chili"] && house.tub(label, dish)?.isPrivate == false, "\(label)") }
     }
 
+    /// Mike took his dish off: Rae's Mine tub of it can't be made anyone's, since her "fridge" would count for nothing.
+    @Test func aMineTubOfADishItsCookTookOffStaysMine() async throws {
+        let house = try await SimTable.make(["mike", "rae"]), dish = try await house.cook("mike")
+        await house.meetAll()
+        _ = await house.leftovers("rae", meal: await house.have("rae", dish), mine: true)
+        #expect(house.tub("rae", dish)?.canShare == true)
+        await house.meetAll()
+        #expect(await house.desk("mike").takeOff(dish))
+        await house.meetAll()
+        let tub = try #require(house.tub("rae", dish))
+        #expect(tub.isPrivate && !tub.canShare)
+        #expect(await house.desk("rae").makeAnyones(dish) == false)
+        let mine = await house.mineRows("rae")
+        #expect(mine.count == 1 && house.tubs("mike").isEmpty)
+    }
+
     /// A Mine tub of one's own meal whose row is not on the board: Make it anyone's writes the dish from the tub first.
     @Test func makeItAnyonesWritesTheDishFromTheTub() async throws {
         let house = try await SimTable.make(["mike", "rae"]), meal = UUID(), dish = house.desk("mike").key(of: meal)
