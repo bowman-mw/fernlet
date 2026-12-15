@@ -72,6 +72,8 @@ struct HouseholdPage: View, Equatable {
     var offersPutInMore = false
     /// How many dishes are on the table (step 3b); `nil` where there is no table, or somebody is alone with nothing on it.
     var tableDishes: Int?
+    /// The row "The house" (step 4a); `nil` where there is no house here.
+    var house: HouseholdHousePageRow?
     /// Whether one of them is the person's own: the Leave sheet then says what becomes of it.
     var hasOwnDish = false
     /// The person's Just you list as text, for the Leave sheet; `nil` while there is nothing on it here.
@@ -95,7 +97,7 @@ struct HouseholdPage: View, Equatable {
     static func == (lhs: HouseholdPage, rhs: HouseholdPage) -> Bool {
         lhs.model == rhs.model && lhs.companion == rhs.companion && lhs.needsKeys == rhs.needsKeys
             && lhs.offersPutInMore == rhs.offersPutInMore && lhs.justYouList == rhs.justYouList && lhs.opening == rhs.opening
-            && lhs.tableDishes == rhs.tableDishes && lhs.hasOwnDish == rhs.hasOwnDish
+            && lhs.tableDishes == rhs.tableDishes && lhs.hasOwnDish == rhs.hasOwnDish && lhs.house == rhs.house
     }
 
     var body: some View {
@@ -124,7 +126,8 @@ struct HouseholdPage: View, Equatable {
     @ViewBuilder
     private var content: some View {
         if model.standing.isIn {
-            HouseholdInContent(model: model, now: Date(), offersPutInMore: offersPutInMore, tableDishes: tableDishes, handlers: handlers, open: open)
+            HouseholdInContent(model: model, now: Date(), offersPutInMore: offersPutInMore, tableDishes: tableDishes,
+                               house: house, handlers: handlers, open: open)
         } else {
             HouseholdNoneContent(model: model, companion: companion, addThisDevice: handlers.addThisDevice)
         }

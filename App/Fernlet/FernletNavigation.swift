@@ -373,6 +373,8 @@ enum FernletSheet: Identifiable {
     /// How much of the dishes on the household's table (step 3b): See the table, on the card that asks. The dishes it asks
     /// about are those of the moment it was tapped.
     case householdTable([HouseholdTableDish])
+    /// The household's house (step 4a): "Go in" on the card of its house on the map.
+    case householdHouse
 
     /// Stable string identity per case (edit cases append the payload id so distinct edits
     /// re-present). Also the public id space for UI-test and deep-link routing — keep in sync
@@ -400,6 +402,7 @@ enum FernletSheet: Identifiable {
         case .editRecipe(let r): "editRecipe-\(r.id)"
         case .editSavedRecipe(let r): "editSavedRecipe-\(r.id)"
         case .householdTable: "householdTable"
+        case .householdHouse: "householdHouse"
         }
     }
 }

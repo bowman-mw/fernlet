@@ -24,6 +24,10 @@ struct HouseholdPageHandlers {
     var openSharing: () -> Void = {}
     /// The table (step 3b).
     var openTable: () -> Void = {}
+    /// The house (step 4a).
+    var openHouse: () -> Void = {}
+    /// Homes and hotels, from the row "The house" with no home on the map yet (step 4a).
+    var openHomes: () -> Void = {}
     /// Put in more.
     var putInMore: () -> Void = {}
     /// Save on the name sheet, with the new name, trimmed.

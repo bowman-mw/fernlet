@@ -197,6 +197,8 @@ nonisolated struct HouseholdScreenModel: Equatable, Sendable {
     var sharing: HouseholdSharing = .mostMeals
     /// Who lives there: this person first, then the others by name.
     var people: [HouseholdPerson] = []
+    /// Everyone who is in, in the order they joined: the order the house draws them in (step 4a).
+    var joinedOrder: [HouseholdMemberID] = []
     /// This person's devices that are in: this one first, then by when they were added.
     var myDevices: [HouseholdDevice] = []
     /// This device's part switches, in the page's order.

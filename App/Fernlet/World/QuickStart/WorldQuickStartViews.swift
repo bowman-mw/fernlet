@@ -1,3 +1,4 @@
+import FernletDomainModel
 import FernletUI
 import SwiftUI
 import WorldMapStore
@@ -97,6 +98,8 @@ struct WorldQuickStartCardView: View {
     let onClose: () -> Void
     /// The household whose home gym today's plan is for, where the card starts that plan (step 3d).
     var household: HouseholdState?
+    /// The household's house card's row (step 4a): "Sprout's house is here" and Manage; nil on every other card.
+    var houseRow: WorldQuickStartHouseRow?
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
@@ -137,11 +140,49 @@ struct WorldQuickStartCardView: View {
                     .fernletWrappingText()
             }
             if let household { HouseholdGymPlanCard(household: household) }
+            if let houseRow {
+                WorldCloseUpHomeLine(sprite: HouseholdHouseSprites.house2, scale: 2,
+                                     line: AddressedCopy.plain(HouseholdHouseCopy.houseIsHere(houseRow.companion)), onManage: houseRow.onManage)
+            }
             ForEach(Array(card.options.enumerated()), id: \.element) { index, option in
-                WorldQuickStartOptionRow(option: option, leads: index == 0) { onChoose(option) }
+                if option == .goIntoHouse {
+                    WorldQuickStartGoButton(title: WorldQuickStartCopy.title(option)) { onChoose(option) }
+                } else {
+                    WorldQuickStartOptionRow(option: option, leads: index == 0) { onChoose(option) }
+                }
             }
         }
         .padding(12)
+    }
+}
+
+/// The household's house card's row (step 4a): whose house it is, and what Manage does.
+struct WorldQuickStartHouseRow {
+    /// The companion's name, for "Sprout's house is here".
+    let companion: String
+    /// Opens Homes and hotels.
+    let onManage: () -> Void
+}
+
+/// "Go in" on the household's house card (step 4a): one teal button, the house's way in.
+struct WorldQuickStartGoButton: View {
+    let title: String
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Text(verbatim: title)
+                .font(WorldQuickStartType.optionTitle)
+                .foregroundStyle(WorldQuickStartPalette.onTeal)
+                .fernletWrappingText()
+                .frame(maxWidth: .infinity, minHeight: 48)
+                .background(WorldQuickStartPalette.teal, in: RoundedRectangle(cornerRadius: 11))
+                .overlay(alignment: .bottom) { WorldQuickStartPalette.tealLow.frame(height: 4).padding(.horizontal, 3).padding(.bottom, 3) }
+                .overlay(RoundedRectangle(cornerRadius: 11).strokeBorder(WorldPalette.ink, lineWidth: 3))
+                .contentShape(RoundedRectangle(cornerRadius: 11))
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("world.quickStart.goIntoHouse")
     }
 }
 
@@ -201,6 +242,7 @@ struct WorldQuickStartOptionRow: View {
         case .loopFromDoor: WorldSprites.shoe
         case .cookSomething: WorldSprites.bowlInk
         case .customizePlace: WorldSprites.pen
+        case .goIntoHouse: HouseholdHouseSprites.house2
         case .roomWorkout: WorldPlaceSprites.suitcase
         case .checkIn: WorldPlaceSprites.hotel
         case .arrival(let choice): Self.sprite(for: choice)
@@ -240,6 +282,7 @@ struct WorldQuickStartOptionRow: View {
         case .loopFromDoor: "loopFromDoor"
         case .cookSomething: "cookSomething"
         case .customizePlace: "customizePlace"
+        case .goIntoHouse: "goIntoHouse"
         case .roomWorkout: "roomWorkout"
         case .checkIn: "checkIn"
         case .arrival(.logMeal): "arrival.logMeal"
