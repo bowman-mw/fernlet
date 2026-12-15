@@ -97,8 +97,14 @@ public nonisolated struct HouseholdHouseSpot: Hashable, Codable, Sendable {
     /// Whether this is one of the wall's spots.
     public var isWall: Bool { row == 0 }
 
-    /// Whether `thing` may stand here: wall things on the wall, everything else on the floor.
-    public func takes(_ thing: HouseholdHouseThing) -> Bool { isWall == thing.hangsOnWall }
+    /// The wall's columns between the two windows: two spots, so a picture or a shelf never hangs over a window or over another.
+    public static let wallColumns = 3 ... 4
+
+    /// Whether `thing` may stand here: wall things on the wall between the windows, everything else on the floor.
+    public func takes(_ thing: HouseholdHouseThing) -> Bool {
+        guard isWall else { return !thing.hangsOnWall }
+        return thing.hangsOnWall && Self.wallColumns.contains(col)
+    }
 
     /// How far apart two spots are, in steps along the grid.
     func steps(to other: HouseholdHouseSpot) -> Int { abs(col - other.col) + abs(row - other.row) }
@@ -132,7 +138,7 @@ public nonisolated struct HouseholdHouseRoom: Equatable, Sendable {
     /// An empty room.
     public init() {}
 
-    /// Lays out things as rows wanted them, in the order given (the rows' stamps, then items, so every device lays them out alike):
+    /// Lays out things as rows wanted them, in the order given (the rows' items, so every device lays them out alike, and a move changes nobody's place in it):
     /// a thing whose spot is taken, or doesn't take it, stands on the nearest free spot that does; past ``maxPieces``, or with no
     /// such spot left, it isn't drawn. Nothing is written by this: the rows keep what they say.
     public init(arranging wanted: [HouseholdHousePiece]) {

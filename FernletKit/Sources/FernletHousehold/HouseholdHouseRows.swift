@@ -96,7 +96,8 @@ extension HouseholdReplica {
             if pendingOwn.contains(name) { waiting += 1 }
             if row.header.state == .live { live.append(row) }
         }
-        return live.sorted { ($0.header.stamp, $0.header.item) < ($1.header.stamp, $1.header.item) }
+        // By item alone: a move gives a row a new stamp, and it must not change which thing keeps a spot or which are drawn.
+        return live.sorted { $0.header.item < $1.header.item }
     }
 
     /// Writes what differs between two rooms, and only that: a thing somebody else moved meanwhile and this person didn't is not

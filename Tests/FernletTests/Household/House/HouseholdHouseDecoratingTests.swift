@@ -98,7 +98,7 @@ import Testing
         let did10 = visit.move(picture.id, .front)
         #expect(!did10, "a picture stays on the wall")
         let did11 = visit.move(picture.id, .left)
-        #expect(did11 && visit.room.piece(picture.id)?.spot == (spot(2, 0)), "past the shelf, to the next free spot")
+        #expect(!did11 && visit.room.piece(picture.id)?.spot == (spot(4, 0)), "the shelf has the wall's other spot")
     }
 
     @Test func onlyWhatDiffersFromTheRoomAsItOpenedIsWritten() throws {

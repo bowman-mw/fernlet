@@ -106,6 +106,7 @@ extension FernletStore {
         let model = household.model, shelf = desk.shelf
         var board = HouseholdHouseBoard()
         board.household = model.householdWord
+        board.device = model.thisWord
         board.people = Self.housePeople(model)
         board.room = shelf.room
         board.groceriesToGet = household.groceries.isOn ? household.groceries.shelf.open(.everyones).count : nil

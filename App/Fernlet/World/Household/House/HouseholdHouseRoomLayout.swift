@@ -50,8 +50,18 @@ nonisolated struct HouseholdHouseRoomLayout: Equatable, Sendable {
         case (true, _): 8
         case (false, _): area.maxY - 1 - size.height
         }
-        let left = min(max(0, area.midX - size.width / 2), Self.width - size.width)
+        let left = spot.isWall ? Self.wallCentre(of: spot) - size.width / 2 : min(max(0, area.midX - size.width / 2), Self.width - size.width)
         return CGRect(x: left.rounded(), y: top.rounded(), width: size.width, height: size.height)
+    }
+
+    /// The window panes' inner edges in the drawing (`win(6, …)` and `win(70, …)`, 24 wide): wall things hang between them.
+    static let between: ClosedRange<CGFloat> = 30 ... 70
+
+    /// The middle of a wall spot: the wall between the windows shared evenly by its spots, so a picture or a shelf (18 wide)
+    /// covers neither a window nor its neighbour.
+    static func wallCentre(of spot: HouseholdHouseSpot) -> CGFloat {
+        let count = CGFloat(HouseholdHouseSpot.wallColumns.count), index = CGFloat(spot.col - HouseholdHouseSpot.wallColumns.lowerBound)
+        return between.lowerBound + (between.upperBound - between.lowerBound) * (index + 0.5) / count
     }
 
     /// Where the people stand, in the order they joined: the middle of each one's feet. The first four as the drawing has them.

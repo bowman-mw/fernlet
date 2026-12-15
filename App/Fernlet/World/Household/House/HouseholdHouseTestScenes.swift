@@ -54,7 +54,8 @@ enum HouseholdHouseFixtures {
     static var fullRoom: HouseholdHouseRoom {
         let floor: [HouseholdHouseThing] = [.sofa, .basil, .lamp, .cactus, .bench, .daisy, .monstera, .sprig]
         // R2: bounded by the 32 spots.
-        let pieces = HouseholdHouseSpot.all.prefix(24).enumerated().map { index, spot in
+        let spots = HouseholdHouseSpot.all.filter { !$0.isWall || HouseholdHouseSpot.wallColumns.contains($0.col) }
+        let pieces = spots.prefix(24).enumerated().map { index, spot in
             HouseholdHousePiece(id: item(UInt8(40 + index)), thing: spot.isWall ? (index % 2 == 0 ? .picture : .shelf) : floor[index % floor.count], spot: spot)
         }
         return HouseholdHouseRoom(arranging: pieces)

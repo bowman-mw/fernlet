@@ -69,6 +69,14 @@ nonisolated enum HouseholdHouseSample {
         HouseholdHousePiece(id: id, thing: thing, spot: spot(col, row))
     }
 
+    /// An item whose first byte is `first` and whose second is `second`: items sort by their bytes, so tests can say which comes first.
+    static func item(_ first: UInt8, _ second: Int = 0) -> HouseholdItemID {
+        HouseholdItemID(unchecked: Data([first, UInt8(second / 256), UInt8(second % 256)] + [UInt8](repeating: 0, count: 13)))
+    }
+
+    /// The item that sorts after every other.
+    static let last = HouseholdItemID(unchecked: Data(repeating: 0xFF, count: 16))
+
     /// `room` with a new `thing` on a spot, or the room as it was.
     static func adding(_ thing: HouseholdHouseThing, _ col: Int, _ row: Int, to room: HouseholdHouseRoom) -> HouseholdHouseRoom {
         room.adding(thing, at: spot(col, row), id: .random()) ?? room

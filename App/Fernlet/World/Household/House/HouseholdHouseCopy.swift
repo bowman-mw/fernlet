@@ -103,7 +103,9 @@ nonisolated enum HouseholdHouseCopy {
 
     /// Where a column is: "left", "middle", "right".
     static func side(of spot: HouseholdHouseSpot) -> LocalizedStringResource {
-        switch spot.col {
+        // The wall has two spots, between the windows: the left one and the right one.
+        let column = spot.isWall ? (spot.col == HouseholdHouseSpot.wallColumns.lowerBound ? 0 : HouseholdHouseSpot.columns - 1) : spot.col
+        return switch column {
         case ..<3: LocalizedStringResource("household.house.spot.left", defaultValue: "left", comment: "VoiceOver, Decorate: a spot on the left of the room. NEW")
         case 3 ... 4: LocalizedStringResource("household.house.spot.centre", defaultValue: "middle", comment: "VoiceOver, Decorate: a spot in the middle of the room, from left to right. NEW")
         default: LocalizedStringResource("household.house.spot.right", defaultValue: "right", comment: "VoiceOver, Decorate: a spot on the right of the room. NEW")

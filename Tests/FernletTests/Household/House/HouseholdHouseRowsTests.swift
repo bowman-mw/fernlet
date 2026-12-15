@@ -13,12 +13,12 @@ import Testing
         let rig = try await Rig(["rae", "mike"])
         #expect(rig.desk("rae").shelf.isOn && rig.desk("rae").shelf.isReady && rig.desk("rae").shelf.mayWrite && rig.room("rae").pieces.isEmpty)
         await rig.save("rae") { room in
-            room = Sample.adding(.sofa, 1, 1, to: room)
-            room = Sample.adding(.picture, 2, 0, to: room)
+            room = room.adding(.sofa, at: Sample.spot(1, 1), id: Sample.item(0x10)) ?? room
+            room = Sample.adding(.picture, 3, 0, to: room)
         }
         // Mike, who hasn't heard, puts a bench on the sofa's spot a minute later: it stands beside it, on both phones.
         await rig.advance(60)
-        await rig.save("mike") { $0 = Sample.adding(.bench, 1, 1, to: $0) }
+        await rig.save("mike") { $0 = $0.adding(.bench, at: Sample.spot(1, 1), id: Sample.item(0x20)) ?? $0 }
         #expect(rig.desk("mike").shelf.waiting == 1)
         await rig.refresh()
         let room = rig.room("rae")
@@ -117,9 +117,9 @@ import Testing
         let rig = try await Rig(["rae", "mike"])
         await rig.save("rae") { $0 = Sample.benches(23) }
         await rig.refresh()
-        await rig.save("rae") { $0 = Sample.adding(.lamp, 7, 3, to: $0) }
+        await rig.save("rae") { $0 = $0.adding(.lamp, at: Sample.spot(7, 3), id: Sample.item(0x00)) ?? $0 }
         await rig.advance(60)
-        await rig.save("mike") { $0 = Sample.adding(.sofa, 7, 3, to: $0) }
+        await rig.save("mike") { $0 = $0.adding(.sofa, at: Sample.spot(7, 3), id: Sample.last) ?? $0 }
         await rig.refresh()
         #expect(await rig.rows("rae").count == 25)
         #expect(rig.room("rae").pieces.count == 24 && rig.room("rae").piece(at: Sample.spot(7, 3))?.thing == .lamp && rig.room("mike") == rig.room("rae"))
@@ -131,20 +131,42 @@ import Testing
         let first = try #require(rig.room("rae").pieces.first)
         var sent = 0
         rig.desk("rae").onCarriedOut = { sent += 1 }
-        rig.desk("rae").apply(from: HouseholdHouseRoom(), to: Sample.adding(.picture, 0, 0, to: HouseholdHouseRoom()))
+        let twentyFifth = Sample.adding(.picture, 4, 0, to: HouseholdHouseRoom())
+        #expect(twentyFifth.pieces.count == 1, "the put asked for is a real one")
+        rig.desk("rae").apply(from: HouseholdHouseRoom(), to: twentyFifth)
         await rig.desk("rae").settled()
-        #expect(sent == 0 && rig.room("rae").piece(at: Sample.spot(0, 0)) == nil)
+        #expect(sent == 0 && rig.room("rae").piece(at: Sample.spot(4, 0)) == nil)
         await rig.save("rae") { $0 = Sample.adding(.picture, 3, 0, to: $0.removing(first.id)) }
         #expect(rig.room("rae").piece(at: Sample.spot(3, 0))?.thing == .picture && rig.room("rae").piece(first.id) == nil && sent == 1)
     }
 
-    /// At most 200 house rows are read, the oldest first: a thing written after them is kept, not drawn.
+    /// With more rows than fit (two phones each put in a 24th offline), a thing moved later, its row now the newest, is still drawn:
+    /// the rows are laid out by item, never by when they were last written.
+    @Test func aThingMovedInAFullRoomIsStillDrawn() async throws {
+        let rig = try await Rig(["rae", "mike"])
+        let spots = HouseholdHouseSpot.all.filter { !$0.isWall || HouseholdHouseSpot.wallColumns.contains($0.col) }
+        func body(_ spot: HouseholdHouseSpot) -> Data {
+            Data(#"{"col":\#(spot.col),"row":\#(spot.row),"thing":"\#(spot.isWall ? "picture" : "rug")","v":1}"#.utf8)
+        }
+        let at = rig.now, bodies = spots.map(body)
+        try await rig.house.phone("rae").session.edit { replica in
+            for index in 0 ..< 24 {
+                try replica.putJoint(.houseItem, item: Sample.item(0x01, index), body: bodies[index], now: at)
+            }
+            try replica.putJoint(.houseItem, item: Sample.last, body: bodies[24], now: at)
+            try replica.putJoint(.houseItem, item: Sample.item(0x01, 0), body: bodies[25], now: at.addingTimeInterval(60))
+        }
+        let room = HouseholdHouseShelf(await rig.house.phone("rae").replica, mayEdit: true).room
+        #expect(room.pieces.count == 24 && room.piece(Sample.item(0x01, 0))?.spot == spots[25] && room.piece(Sample.last) == nil)
+    }
+
+    /// At most 200 house rows are read, in the order of their items: a thing past them is kept, not drawn.
     @Test func atMostTwoHundredRowsAreRead() async throws {
         let rig = try await Rig(["rae", "mike"])
-        let at = rig.now, sofa = HouseholdItemID.random(), late = HouseholdItemID.random()
+        let at = rig.now, sofa = Sample.item(0xFE), late = Sample.item(0xFF)
         try await rig.house.phone("rae").session.edit { replica in
-            for _ in 0 ..< HouseholdBounds.maxHouseRowsRead - 1 {
-                try replica.putJoint(.houseItem, item: .random(), body: Data(#"{"v":1}"#.utf8), now: at)
+            for index in 0 ..< HouseholdBounds.maxHouseRowsRead - 1 {
+                try replica.putJoint(.houseItem, item: Sample.item(0x01, index), body: Data(#"{"v":1}"#.utf8), now: at)
             }
             try replica.putJoint(.houseItem, item: sofa, body: Data(#"{"col":1,"row":1,"thing":"sofa","v":1}"#.utf8), now: at)
             try replica.putJoint(.houseItem, item: late, body: Data(#"{"col":2,"row":1,"thing":"sofa","v":1}"#.utf8), now: at)

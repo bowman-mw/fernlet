@@ -128,6 +128,11 @@ import UIKit
         #expect(sofa.maxY == layout.height - 1)
         let picture = layout.frame(of: .picture, on: HouseholdHouseSpot(col: 4, row: 0) ?? HouseholdHouseSpot.all[0])
         #expect(picture.maxY < layout.floor)
+        // On the wall, between the windows, and never over one another (the owner's rule: no overlapping).
+        let wall = HouseholdHouseSpot.all.filter { $0.isWall && $0.takes(.picture) }
+        let hung = wall.flatMap { spot in [HouseholdHouseThing.picture, .shelf].map { layout.frame(of: $0, on: spot) } }
+        #expect(wall.count == 2 && hung.allSatisfy { HouseholdHouseRoomLayout.between.contains($0.minX) && HouseholdHouseRoomLayout.between.contains($0.maxX) })
+        #expect(layout.frame(of: .shelf, on: wall[0]).maxX <= layout.frame(of: .picture, on: wall[1]).minX)
         // Nothing sticks out of the room at its sides.
         for spot in HouseholdHouseSpot.all {
             for thing in HouseholdHouseThing.allCases where spot.takes(thing) {
@@ -156,7 +161,7 @@ import UIKit
         #expect(plain(HouseholdHouseCopy.picture) == "The house, with everyone who lives here")
         let sofa = HouseholdHousePiece(id: Fix.sofa, thing: .sofa, spot: try #require(HouseholdHouseSpot(col: 1, row: 3)))
         #expect(plain(HouseholdHouseCopy.piece(sofa)) == "Sofa, left, front")
-        let picture = HouseholdHousePiece(id: Fix.item(1), thing: .picture, spot: try #require(HouseholdHouseSpot(col: 7, row: 0)))
+        let picture = HouseholdHousePiece(id: Fix.item(1), thing: .picture, spot: try #require(HouseholdHouseSpot(col: 4, row: 0)))
         #expect(plain(HouseholdHouseCopy.piece(picture)) == "Picture, right, on the wall")
         let middle = try #require(HouseholdHouseSpot(col: 3, row: 2)), back = try #require(HouseholdHouseSpot(col: 5, row: 1))
         #expect(plain(HouseholdHouseCopy.spot(middle)) == "middle, middle")
@@ -168,7 +173,9 @@ import UIKit
     @Test func aThingOnTheWallOnlyMovesLeftOrRight() throws {
         let visit = HouseholdHouseDecorating(room: Fix.room())
         let picture = try #require(visit.room.pieces.first { $0.thing == .picture })
-        #expect(Set(visit.steps(for: picture)) == [.left, .right])
+        #expect(visit.steps(for: picture).isEmpty, "the shelf has the wall's other spot, and a picture never goes on the floor")
+        let alone = HouseholdHouseDecorating(room: Fix.room().removing(Fix.item(2)))
+        #expect(alone.steps(for: picture) == [.left], "the wall's two spots: left is free, right is the edge of the wall")
         let sofa = try #require(visit.room.piece(Fix.sofa))
         #expect(Set(visit.steps(for: sofa)) == [.left, .right, .front], "the sofa is at the back: there is no further back")
     }

@@ -14,7 +14,16 @@ import Testing
         let room = HouseholdHouseRoom(arranging: more)
         #expect(room.pieces.count == HouseholdBounds.maxHouseThings && room.pieces == wanted && room.isFull)
         #expect(HouseholdBounds.maxHouseThings == 24 && HouseholdHouseRoom.maxPieces == 24)
-        #expect(room.adding(.picture, at: Rig.spot(0, 0), id: .random()) == nil, "a 25th isn't put in")
+        #expect(room.adding(.picture, at: Rig.spot(3, 0), id: .random()) == nil, "a 25th isn't put in")
+    }
+
+    @Test func aPictureOrAShelfNeverHangsOverAWindow() {
+        let over = [0, 1, 2, 5, 6, 7].map { Rig.spot($0, 0) }, between = (3 ... 4).map { Rig.spot($0, 0) }
+        #expect(over.allSatisfy { !$0.takes(.picture) && !$0.takes(.shelf) && !$0.takes(.sofa) })
+        #expect(between.allSatisfy { $0.takes(.picture) && $0.takes(.shelf) && !$0.takes(.lamp) })
+        let room = HouseholdHouseRoom(arranging: [Rig.piece(.picture, 7, 0)])
+        #expect(room.pieces.first?.spot == Rig.spot(4, 0), "a picture a row put over a window hangs beside it")
+        #expect(HouseholdHouseRoom().adding(.shelf, at: Rig.spot(0, 0), id: .random()) == nil)
     }
 
     @Test func aThingOnATakenSpotStandsOnTheNearestFreeOne() {
@@ -30,11 +39,11 @@ import Testing
     @Test func aThingOnASpotOfTheWrongKindStandsOnTheNearestOfItsKind() {
         let picture = Rig.piece(.picture, 5, 3), plant = Rig.piece(.basil, 2, 0)
         let room = HouseholdHouseRoom(arranging: [picture, plant])
-        #expect(room.piece(picture.id)?.spot == Rig.spot(5, 0), "a wall thing on the floor hangs on the wall above")
+        #expect(room.piece(picture.id)?.spot == Rig.spot(4, 0), "a wall thing on the floor hangs on the wall nearest")
         #expect(room.piece(plant.id)?.spot == Rig.spot(2, 1), "a floor thing on the wall stands at the back")
         // A wall full of pictures leaves no spot for another.
-        let wall = (0 ..< 8).map { Rig.piece(.picture, $0, 0) }
-        #expect(HouseholdHouseRoom(arranging: wall + [Rig.piece(.shelf, 0, 0)]).pieces == wall)
+        let wall = (3 ... 4).map { Rig.piece(.picture, $0, 0) }
+        #expect(HouseholdHouseRoom(arranging: wall + [Rig.piece(.shelf, 3, 0)]).pieces == wall)
     }
 
     @Test func changesNameWhatDiffersAndNothingElse() throws {
@@ -59,7 +68,8 @@ import Testing
         #expect(room.adding(.bench, at: Rig.spot(1, 1), id: .random()) == nil)
         #expect(room.adding(.bench, at: Rig.spot(1, 0), id: .random()) == nil)
         #expect(room.adding(.shelf, at: Rig.spot(1, 2), id: .random()) == nil)
-        #expect(room.adding(.shelf, at: Rig.spot(1, 0), id: .random()) != nil)
+        #expect(room.adding(.shelf, at: Rig.spot(1, 0), id: .random()) == nil, "over a window")
+        #expect(room.adding(.shelf, at: Rig.spot(3, 0), id: .random()) != nil)
         #expect(HouseholdHouseSpot(col: 8, row: 0) == nil && HouseholdHouseSpot(col: 0, row: 4) == nil && HouseholdHouseSpot.all.count == 32)
     }
 }
