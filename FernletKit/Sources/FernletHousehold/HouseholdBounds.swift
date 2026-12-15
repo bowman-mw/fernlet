@@ -57,4 +57,8 @@ public nonisolated enum HouseholdBounds {
     public static let allGoneSeconds: TimeInterval = 24 * 60 * 60
     /// How long a leaver's own shelf stays before their phone deletes it.
     public static let leaverShelfSeconds: TimeInterval = 30 * 24 * 60 * 60
+    /// Things standing in the household's house at once (step 4a): a 25th is not put in.
+    public static let maxHouseThings = HouseholdHouseRoom.maxPieces
+    /// House rows read, the oldest first: what is past them is kept and not drawn.
+    public static let maxHouseRowsRead = 200
 }
