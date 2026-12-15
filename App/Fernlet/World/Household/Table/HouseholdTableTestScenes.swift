@@ -273,7 +273,7 @@ struct HouseholdTableTestSceneHost: View {
             pushed { HouseholdTablePage(store: store, openRecipeBook: {}, opening: opening, openingDish: dish?.key, fixedNow: HouseholdTableFixtures.now).equatable() }
         case .household(let model):
             pushed {
-                HouseholdPage(model: model, companion: .standard, offersPutInMore: true, tableDishes: store.household.table.isOn ? store.household.table.table.dishes.count : nil)
+                HouseholdPage(model: model, companion: .standard, offersPutInMore: true, tableDishes: store.household.table.rowCount)
                     .equatable()
             }
         case .leave: over { HouseholdLeaveSheet(model: store.household.model, leave: {}, hasOwnDish: store.household.table.hasOwnDish) }

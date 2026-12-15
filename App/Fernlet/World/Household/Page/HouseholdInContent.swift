@@ -36,7 +36,7 @@ struct HouseholdInContent: View {
     let now: Date
     /// Whether recipes, or products and foods, are shared on this device, so that Put in more has something to open.
     var offersPutInMore = false
-    /// How many dishes are on the table (step 3b); `nil` where there is no table, and the row isn't there.
+    /// How many dishes are on the table (step 3b); `nil` where there is no table or nothing to open it for, and the row isn't there.
     var tableDishes: Int?
     /// The host's actions.
     let handlers: HouseholdPageHandlers

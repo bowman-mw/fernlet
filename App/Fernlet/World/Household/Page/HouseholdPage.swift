@@ -70,7 +70,7 @@ struct HouseholdPage: View, Equatable {
     var needsKeys = false
     /// Whether Put in more shows: recipes, or products and foods, are shared on this device.
     var offersPutInMore = false
-    /// How many dishes are on the table (step 3b); `nil` where there is no table.
+    /// How many dishes are on the table (step 3b); `nil` where there is no table, or somebody is alone with nothing on it.
     var tableDishes: Int?
     /// Whether one of them is the person's own: the Leave sheet then says what becomes of it.
     var hasOwnDish = false

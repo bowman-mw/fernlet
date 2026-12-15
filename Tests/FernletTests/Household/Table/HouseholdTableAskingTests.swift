@@ -119,6 +119,29 @@ import Testing
         #expect(house.cleared("rae").isEmpty && house.asked("rae").isEmpty, "or until its two days are up")
     }
 
+    /// A cook who said Not now when it was done can still add their own once it is all eaten. Nobody asks them, and having had some,
+    /// or none, ends it; so does Take off (owner, 2026-12-14).
+    @Test func aCooksOwnWaitsUnderAllEatenToo() async throws {
+        let (house, dish) = try await dinner()
+        #expect(house.cleared("mike").isEmpty)
+        #expect(await house.desk("rae").allEaten(dish))
+        await house.meetAll()
+        #expect(house.onTable("mike").isEmpty && house.cleared("mike") == ["Turkey chili"] && house.asked("mike").isEmpty)
+        await house.have("mike", dish, wasAsked: false)
+        #expect(house.cleared("mike").isEmpty && house.said("mike", dish) != HouseholdTableSaid.none)
+        let soup = try await house.cook("mike", "Soup"), bread = try await house.cook("mike", "Garlic bread")
+        await house.have("mike", bread, wasAsked: false)
+        for key in [soup, bread] { #expect(await house.desk("mike").allEaten(key)) }
+        #expect(house.cleared("mike") == ["Soup"], "of the bread the cook had some at once")
+        await house.say("mike", .none, soup)
+        #expect(house.cleared("mike").isEmpty)
+        let stew = try await house.cook("mike", "Stew")
+        #expect(await house.desk("mike").allEaten(stew))
+        #expect(house.cleared("mike") == ["Stew"])
+        #expect(await house.desk("mike").takeOff(stew))
+        #expect(house.cleared("mike").isEmpty)
+    }
+
     /// Whoever was away while it was cooked and cleared is asked all the same; whoever was away for both days never is.
     @Test func somebodyWhoWasAwayIsAskedWhileThereIsADish() async throws {
         let house = try await SimTable.make(), dish = try await house.cook("mike")

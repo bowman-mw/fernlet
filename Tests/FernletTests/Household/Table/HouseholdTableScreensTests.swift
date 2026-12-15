@@ -93,6 +93,19 @@ import UIKit
         #expect(state.table == HouseholdTableBoard() && !state.tableAskWasSaid && state.tableNotNow == nil, "a decoy and a wipe leave nothing of it")
     }
 
+    /// The household page's row is there always, but for somebody alone with nothing on the table (owner, 2026-12-14).
+    @Test func aloneWithNothingOnItThereIsNoRow() {
+        var board = Fix.board([])
+        #expect(board.rowCount == 0)
+        board.table.othersAreIn = false
+        #expect(board.rowCount == nil)
+        board.table.cleared = [Fix.breadToRae]
+        #expect(board.rowCount == 0, "there is still something to say of it")
+        (board.table.cleared, board.table.dishes) = ([], [Fix.mikesChili])
+        #expect(board.rowCount == 1, "what is still here can be opened")
+        #expect(HouseholdTableBoard().rowCount == nil)
+    }
+
     /// Once the card has gone, the next one is said again; while it is up, another dish is not.
     @Test func theCardIsSaidOnceWhileItIsUp() {
         let state = HouseholdState()

@@ -138,7 +138,7 @@ final class HouseholdTableSceneKitchen {
         guard let dish = board.table.dish(key) else { return false }
         taken[key] = dish
         board.table.dishes.removeAll { $0.key == key }
-        if isEaten, !dish.isMine, dish.said == .nothing || dish.said == .later { board.table.cleared.append(dish) }
+        if isEaten, dish.said == .nothing || dish.said == .later { board.table.cleared.append(dish) }
         said(isEaten ? "all eaten" : "taken off")
         show()
         return true

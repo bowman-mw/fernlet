@@ -105,6 +105,9 @@ nonisolated struct HouseholdTableBoard: Equatable, Sendable {
 
     /// Whether the card on Food shows: while there is a dish.
     var showsCard: Bool { isOn && !table.dishes.isEmpty }
+    /// How many dishes the household page's row says, 0 being a row without a number; nil: no row. Somebody alone has none while
+    /// there is nothing here: alone, nothing goes on the table (owner, 2026-12-14).
+    var rowCount: Int? { isOn && (table.othersAreIn || !table.dishes.isEmpty || !table.cleared.isEmpty) ? table.dishes.count : nil }
     /// Whether the card that asks shows.
     var showsAsk: Bool { isOn && isAsking && !table.toAsk.isEmpty }
     /// Whether the person has a dish of their own on it.

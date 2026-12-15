@@ -102,13 +102,13 @@ nonisolated struct HouseholdTableReading: Sendable {
         let inOrder = seen.sorted { ($0.dish.cookedAt, $0.dish.key) < ($1.dish.cookedAt, $1.dish.key) }
         let on = inOrder.filter { $0.standing == .on }.map(\.dish)
         table.dishes = on.filter { $0.cookedAt >= today } + on.filter { $0.cookedAt < today }
-        let others = inOrder.filter { !$0.dish.isMine && $0.standing != .off }
         guard maySay else { return }
         // One that is in the person's days twice waits there too: both devices asked, and by then it is often all eaten.
-        // So does one they took back again: what they had of it is still to be said, though nobody asks.
-        table.cleared = others.filter { seen in
+        // So does one they took back again: what they had of it is still to be said, though nobody asks. A cook's own waits there
+        // like anybody's, if they said Not now when it was done; only the others are ever asked.
+        table.cleared = inOrder.filter { seen in
             seen.standing == .gone && (seen.dish.said == .nothing || seen.dish.said == .later || seen.dish.twice != nil || seen.wasTakenBack)
         }.map(\.dish)
-        table.toAsk = others.filter { $0.dish.said == .nothing }.map(\.dish)
+        table.toAsk = inOrder.filter { !$0.dish.isMine && $0.standing != .off && $0.dish.said == .nothing }.map(\.dish)
     }
 }

@@ -30,7 +30,7 @@ struct HouseholdPageHost: View {
         HouseholdPage(model: scene?.model ?? household.model, companion: store.settings.companionAppearance,
                       needsKeys: scene?.needsKeys ?? (household.model.standing == .needsKeys),
                       offersPutInMore: scene.map { $0.model.standing == .active } ?? household.offersPutInMore,
-                      tableDishes: scene == nil && household.table.isOn ? household.table.table.dishes.count : nil,
+                      tableDishes: scene == nil ? household.table.rowCount : nil,
                       hasOwnDish: scene == nil && household.table.hasOwnDish,
                       justYouList: scene == nil ? HouseholdGroceryWording.justYouList(household.groceries) : nil,
                       handlers: scene == nil ? handlers : HouseholdPageHandlers(), opening: scene?.opening ?? .page)
