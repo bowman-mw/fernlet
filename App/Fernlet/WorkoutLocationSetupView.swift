@@ -848,7 +848,8 @@ private extension WorkoutLocationSetupView {
         gymChange.take(changes, bar: list.bar)
         guard !gymChange.isEmpty else { return }
         let said = HouseholdGymWording.changed(gymChange, keepsMine: draft.hasChanges)
-        AccessibilityNotification.Announcement("\(AddressedCopy.plain(HouseholdGymCopy.changedTitle)). \(said)").post()
+        let title = AddressedCopy.plain(HouseholdGymCopy.changedTitle)
+        FernletAnnouncer.system.announce(.status, resolved: "\(title). \(said)")
     }
 
     /// Closes "This list just changed", and New here with it, which would say the same once more.
