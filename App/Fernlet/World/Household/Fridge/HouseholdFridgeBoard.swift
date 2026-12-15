@@ -31,6 +31,9 @@ nonisolated struct HouseholdFridgeTub: Equatable, Sendable, Identifiable {
     var hadSome = false
     /// Made from a logged meal with no recipe: no Open the recipe, no Add its ingredients.
     var fromMeal = false
+    /// Whether it still has its recipe: false for a shared tub read from its own copy once its dish's row has gone (after 2 days).
+    /// No Open the recipe, no Add its ingredients then.
+    var hasRecipe = true
     /// Whether Make it anyone's is offered (on a Mine tub).
     var canShare = false
     /// Whether Make it mine is offered (on a tub of one's own that is anyone's).
@@ -42,6 +45,8 @@ nonisolated struct HouseholdFridgeTub: Equatable, Sendable, Identifiable {
     var name: String { content.recipe.name }
     /// Whether this person cooked it.
     var isMine: Bool { cook.isMe }
+    /// Whether the Eat sheet offers Open the recipe and Add its ingredients: a tub that came with a recipe and still has it.
+    var showsRecipeLinks: Bool { !fromMeal && hasRecipe }
 
     /// The tub as a dish of the table's, for what the two share: its amounts, its macros, its recipe's lines.
     var asDish: HouseholdTableDish {

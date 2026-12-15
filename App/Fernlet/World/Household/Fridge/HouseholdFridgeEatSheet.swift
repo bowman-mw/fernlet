@@ -50,7 +50,7 @@ struct HouseholdFridgeEatSheet: View {
                 mealRow
                 whenRow
             }
-            if !shown.fromMeal { links }
+            if shown.showsRecipeLinks { links }
         } footer: {
             footer
         }

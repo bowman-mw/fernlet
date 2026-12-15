@@ -79,6 +79,37 @@ struct HouseholdFridgeStoreTests {
         #expect(LoggedAmount(whole, of: tub.asDish.amountSubject).servings == LoggedAmount(whole, of: dish.amountSubject).servings)
     }
 
+    /// A shared tub read from its own copy (its dish's row gone after 2 days) has no recipe page: no Open the recipe, no Add its
+    /// ingredients, as for a meal without one. A Mine tub with its recipe keeps both. Eat from the copy logs the right amount.
+    @Test func aTubOnItsOwnCopyHasNoRecipeLinks() async throws {
+        let (home, key) = try await chiliInTheFridge(), app = home.app(rae), table = home.board(rae)
+        let real = try #require(fridge(home, rae).tub(key))
+        #expect(real.hasRecipe && real.showsRecipeLinks, "precondition: with its dish, the recipe is there")
+        var copy = real.content
+        copy.recipe.steps = nil
+        func tub(_ key: HouseholdDishKey, hasRecipe: Bool, isPrivate: Bool) -> HouseholdTub {
+            HouseholdTub(key: key, isMine: false, isPrivate: isPrivate, content: copy, cookedAt: real.cookedAt, yield: real.yield, age: 2,
+                         leavesAt: real.cookedAt.addingTimeInterval(4 * 86_400), fromMeal: false, hasRecipe: hasRecipe, said: .nothing,
+                         canShare: isPrivate, canKeep: false)
+        }
+        let mine = HouseholdDishKey(owner: key.owner, item: HouseholdItemID(uuid: UUID()))
+        let board = app.householdFridgeBoard(HouseholdFridge(isIn: true, othersAreIn: true, isOn: true,
+                                                             tubs: [tub(key, hasRecipe: false, isPrivate: false), tub(mine, hasRecipe: true, isPrivate: true)]),
+                                             people: table)
+        let onCopy = try #require(board.tub(key)), kept = try #require(board.tub(mine))
+        #expect(!onCopy.hasRecipe && !onCopy.showsRecipeLinks && onCopy.yield == real.yield)
+        #expect(kept.hasRecipe && kept.showsRecipeLinks, "Mine keeps both while it has its recipe")
+        // Eat from it, once its tub is only the copy this device last showed.
+        #expect(await actions(home, "mike").gone(key))
+        try await home.meet("mike", rae)
+        #expect(await HouseholdAppRig.wait { fridge(home, rae).tub(key) == nil })
+        app.householdFridgeKeeping.saw([onCopy])
+        let told = Told()
+        actions(home, rae).eat(home.helping(onCopy.asDish, servings: 1.5, time: Date()), told.reporter)
+        let meal = try #require(told.days.first?.meals.first)
+        #expect(meal.macros == onCopy.asDish.macros(servings: 1.5) && meal.loggedAmount?.servings == 1.5 && meal.name == "Turkey chili")
+    }
+
     /// A tub's page stays while its Eat sheet is open, though the tub goes (e5): it closes once the sheet has.
     @Test func aTubsPageWaitsForItsEatSheet() {
         #expect(!HouseholdFridgeTubPage.closes(hasGone: true, isEating: true))

@@ -108,7 +108,7 @@ extension FernletStore {
                 ?? HouseholdTablePerson(member: tub.cook, name: household.memberNames[tub.cook])
             cook.isMe = tub.isMine
             var shown = HouseholdFridgeTub(key: tub.key, cook: cook, content: tub.content, cookedAt: tub.cookedAt, yield: tub.yield)
-            (shown.isPrivate, shown.hadSome, shown.fromMeal) = (tub.isPrivate, tub.said == .had, tub.fromMeal)
+            (shown.isPrivate, shown.hadSome, shown.fromMeal, shown.hasRecipe) = (tub.isPrivate, tub.said == .had, tub.fromMeal, tub.hasRecipe)
             (shown.canShare, shown.canKeep) = (tub.canShare, tub.canKeep)
             return shown
         }
