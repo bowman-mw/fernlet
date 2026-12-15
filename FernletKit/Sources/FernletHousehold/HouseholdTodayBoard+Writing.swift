@@ -93,6 +93,30 @@ extension HouseholdTodayBoard {
                                               keepUntil: old.keepUntil, rank: old.rank, value: old.value, passing: wanted)
             if let draft = try? draft(header, body: row.body) { drafts.append(draft) }
         }
+        return drafts + tubDraftsAfterBlocking(now: now)
+    }
+
+    /// Step 4d. A tub of this person's whose dish row is gone, and of which only others said anything (somebody put it away): nothing
+    /// of theirs is here to narrow how far those words go, and a housemate's phone can't see whom they blocked. So a word of their own
+    /// is drafted, as strict as their dish would be now (their own devices only), saying what the newest word says, with the tub's
+    /// copy. A word of a dish whose row is gone goes no further than the strictest word of it (`HouseholdTodayBoard+Passing.swift`), so
+    /// once this one reaches a housemate their words of the tub go to nobody but this person's devices. It is dated just after the
+    /// newest word, so that it changes nothing that was said.
+    private func tubDraftsAfterBlocking(now: Date) -> [HouseholdTodayDraft] {
+        let words = held.values.filter { thing in
+            thing.isState && thing.row.header.owner == me && !thing.row.header.isExpired(at: now) && !thing.row.header.stamp.isHeld(at: now)
+        }
+        var drafts: [HouseholdTodayDraft] = []
+        // R2: bounded by the states one board holds (HouseholdTodayBounds.maxStoredRows).
+        for (item, said) in Dictionary(grouping: words, by: \.row.header.item).sorted(by: { $0.key < $1.key })
+            where dish(of: me, item).map({ $0.row.header.isExpired(at: now) }) ?? true {
+            guard !said.contains(where: { $0.row.author == me }), let newest = Self.newest(said.map(\.row)) else { continue }
+            let copy = Self.newest(said.map(\.row).filter { $0.header.dishState == .fridge && !$0.body.isEmpty })?.body ?? Data()
+            let header = HouseholdTodayHeader(household: household, kind: HouseholdRowKind(.dishState), owner: me, item: item,
+                                              stamp: Self.justAfter(newest.header.stamp), keepUntil: said.map(\.row.header.keepUntil).max() ?? 0,
+                                              value: newest.header.value, passing: .ownersDevices)
+            if let draft = try? draft(header, body: newest.header.dishState == .fridge ? copy : Data()) { drafts.append(draft) }
+        }
         return drafts
     }
 

@@ -19,7 +19,7 @@ extension HouseholdTodayBoard {
         let roster = HouseholdTodayRoster(view)
         var entries: [HouseholdTodayEntry] = []
         for name in held.keys.sorted() {
-            guard let thing = held[name], mayTell(of: thing, to: partner, roster) else { continue }
+            guard let thing = held[name], mayTell(of: thing, to: partner, roster, now: now) else { continue }
             let givesWay = thing.row.header.stamp.isHeld(at: now)
                 || (!thing.isState && !roster.isCurrent(thing.row.device, of: thing.row.author))
             entries.append(givesWay ? .notThisOne(thing.mark) : HouseholdTodayEntry(
@@ -37,11 +37,13 @@ extension HouseholdTodayBoard {
     /// not known. Step 4d: unless the dish is a tub (a "fridge" state of it is here), which outlives its dish's row: then such a
     /// word goes as far as the strictest state of that dish here may go, which is the dish's own reach when they were written,
     /// narrowed when its cook blocks someone.
-    func mayTell(of thing: Held, to partner: Data, _ roster: HouseholdTodayRoster) -> Bool {
+    func mayTell(of thing: Held, to partner: Data, _ roster: HouseholdTodayRoster, now: Date) -> Bool {
         if thing.row.device == partner { return true }
         guard roster.mayPass(thing.row, from: device, to: partner) else { return false }
         guard thing.isState else { return true }
-        if let dish = held[HouseholdTodayName(dishOf: thing.row.header)] { return roster.mayPass(dish.row, from: device, to: partner) }
+        if let dish = held[HouseholdTodayName(dishOf: thing.row.header)], !dish.row.header.isExpired(at: now) {
+            return roster.mayPass(dish.row, from: device, to: partner)
+        }
         return mayPassAsATub(thing, to: partner, roster)
     }
 
@@ -64,7 +66,7 @@ extension HouseholdTodayBoard {
             !thing.row.header.isExpired(at: now) && !thing.row.header.stamp.isHeld(at: now)
                 && roster.mayPass(thing.row, from: device, to: partner)
                 && isLacked(thing, theirs[thing.mark.name] ?? [], roster)
-                && mayHaveTheDish(of: thing, partner: partner, theirs: theirs, roster)
+                && mayHaveTheDish(of: thing, partner: partner, theirs: theirs, roster, now: now)
         }.sorted { ($1.row.header.stamp, $0.mark.name) < ($0.row.header.stamp, $1.mark.name) }
         var rows: [HouseholdTodayRow] = []
         var bytes = 0
@@ -86,12 +88,12 @@ extension HouseholdTodayBoard {
     }
 
     /// A state goes only to a device that may have the dish it speaks of. Where the dish is not here, that is
-    /// one that says it has it, or (step 4d) has an older word of this very place, or may have the tub (``mayTell(of:to:_:)``).
+    /// one that says it has it, or (step 4d) has an older word of this very place, or may have the tub (``mayTell(of:to:_:now:)``).
     private func mayHaveTheDish(of thing: Held, partner: Data, theirs: [HouseholdTodayName: [HouseholdTodayEntry]],
-                                _ roster: HouseholdTodayRoster) -> Bool {
+                                _ roster: HouseholdTodayRoster, now: Date) -> Bool {
         guard thing.isState else { return true }
         let dish = HouseholdTodayName(dishOf: thing.row.header)
-        guard let held = held[dish] else {
+        guard let held = held[dish], !held.row.header.isExpired(at: now) else {
             return theirs[dish] != nil || theirs[thing.mark.name] != nil || mayPassAsATub(thing, to: partner, roster)
         }
         return roster.mayPass(held.row, from: device, to: partner)

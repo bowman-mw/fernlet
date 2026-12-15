@@ -85,6 +85,25 @@ import Testing
         #expect(await house.desk("rae").tubBack(dish) == false, "off is not gone")
     }
 
+    /// The block rules follow a tub past its dish's row: Rae put Mike's dish away, its row has gone, and Mike blocks Sam, who never had
+    /// it. Mike's phone writes a word of its own as strict as his dish would be now; once Rae has it, she hands Sam nothing of the tub.
+    @Test func aTubNeverReachesSomebodyItsCookBlocked() async throws {
+        let house = try await SimTable.make(), dish = try await house.cook("mike")
+        await house.meet("mike", "rae")
+        #expect(await house.putAway("rae", dish) == .inFridge(dish))
+        await house.meet("mike", "rae")
+        await house.advance(3 * day)
+        try await house.room.block("sam", by: "mike")
+        await house.meet("mike", "rae")
+        #expect(house.tubs("rae") == ["Turkey chili"] && house.tubs("mike") == ["Turkey chili"], "the tub stays for everyone else")
+        await house.meet("rae", "sam")
+        let word = await house.room.state("sam", "mike", dish.item)
+        #expect(word == nil && house.tubs("sam").isEmpty)
+        let held = await house.room.held("sam")
+        let raes = await house.room.held("rae")
+        #expect(held.isDisjoint(with: raes.filter { bytes in (try? HouseholdTodayRow.decode(bytes))?.header.item == dish.item }))
+    }
+
     // MARK: - A tub after its dish
 
     /// The tub still shows, ages, is eaten and goes, read from its copy: the same recipe lines and foods, no steps.
