@@ -120,7 +120,7 @@ struct MealPhotoRecognizer {
     private func modelAnswer(for request: MealPhotoRequest) async -> MealPhotoAnswer? {
         guard let reader, let picture = request.photo.uprightPicture(longestSide: Self.longestSide) else { return nil }
         let payload = MealPhotoPayload(
-            mealName: request.typedName, promptLanguage: AIPromptLanguage(language: request.language)
+            mealName: request.typedName, place: request.place, promptLanguage: AIPromptLanguage(language: request.language)
         )
         do {
             return try await reader.read(picture, payload: payload, gate: request.gate)
@@ -135,8 +135,8 @@ struct MealPhotoRecognizer {
     private static let longestSide: CGFloat = 1280
 }
 
-/// One "Identify from photo" tap: the picture, the name the person gave it, and what the read needs of
-/// the app, all taken at the tap.
+/// One "Identify from photo" tap: the picture, the name the person gave it, the place they are at, and
+/// what the read needs of the app, all taken at the tap.
 struct MealPhotoRequest {
     /// The meal's photo, as Log meal holds it.
     let photo: UIImage
@@ -150,6 +150,9 @@ struct MealPhotoRequest {
     let gate: FernletAIGate
     /// The app's language: what the name may be typed in, and whether the dish's English name may be used.
     var language = FernletLanguage.app
+    /// The place the person is at, as a hint for the model only (owner, 2026-12-14; `FernletStore.mealPhotoPlaceHint`).
+    /// Never shown, never saved, and never given to the Vision path.
+    var place: MealPhotoPlaceHint?
 }
 
 /// How one photo read for "Check this meal" ended.

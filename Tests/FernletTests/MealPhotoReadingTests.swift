@@ -320,6 +320,24 @@ struct MealPhotoReadingTests {
         }
     }
 
+    /// The place hint (owner, 2026-12-14) goes to the model with the typed name, and never to today's reader,
+    /// and the meal's name is still the person's.
+    @Test func thePlaceGoesToTheModelOnlyWithTheTypedName() async throws {
+        let place = try #require(MealPhotoPlaceHint(name: "Hoshi", mealNames: ["gyoza"]))
+        var sent: [MealPhotoPayload] = []
+        var named = try request("ramen")
+        named.place = place
+        let reader = FakeReader(answer: .success(nil), onRead: { payload, _ in sent.append(payload) })
+        let host = FakeHost()
+        guard case .read(let draft) = await MealPhotoRecognizer(classifier: FakeClassifier(), reader: reader).readMeal(named, host: host) else {
+            Issue.record("no draft")
+            return
+        }
+        #expect(sent.count == 1 && sent.first?.place == place && sent.first?.mealName == "ramen")
+        #expect(host.resolved == ["banana"], "today's reader is told nothing of the place")
+        #expect(draft.name == "ramen")
+    }
+
     /// A Vision meal with no foods behind it has nothing to tick: the typed meal's sheet checks it, with no
     /// recipe to save.
     @Test func aVisionMealWithoutFoodsKeepsTodaysSheet() async throws {
