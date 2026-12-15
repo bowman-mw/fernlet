@@ -3,7 +3,8 @@
 //
 // One tub of the household's fridge (step 4d): what it is, how old, who cooked it; Eat; and changing one's mind after dinner.
 // A tub that is Mine can be made anyone's; one this person cooked that is anyone's can be made theirs (NEW, not drawn). Gone,
-// as on the fridge's page. Once the tub has gone, the page closes.
+// as on the fridge's page. Once the tub has gone, the page closes; but an Eat sheet that is open stays, says so (e5), and can still
+// add what the person had: the page closes once the sheet has.
 
 import FernletDomainModel
 import FernletHousehold
@@ -53,10 +54,10 @@ struct HouseholdFridgeTubPage: View, Equatable {
         }
         .fernletPushedPage(verbatim: shown.name)
         .navigationBarTitleDisplayMode(.inline)
-        .sheet(item: $eating) { tub in
+        .sheet(item: $eating, onDismiss: { if live == nil { dismiss() } }) { tub in
             HouseholdFridgeEatSheet(household: household, tub: tub, reporter: reporter, now: fixedNow ?? Date()).worldDesignLanguage()
         }
-        .onChange(of: live == nil, initial: true) { _, hasGone in if hasGone { leave() } }
+        .onChange(of: live == nil, initial: true) { _, hasGone in if Self.closes(hasGone: hasGone, isEating: eating != nil) { dismiss() } }
         .accessibilityIdentifier("fridge.tubPage")
     }
 
@@ -70,8 +71,6 @@ struct HouseholdFridgeTubPage: View, Equatable {
         Task { @MainActor in FernletFeedback.system.play(await act(key) ? .moved : .failed) }
     }
 
-    private func leave() {
-        eating = nil
-        dismiss()
-    }
+    /// Whether the page closes now: its tub has gone and no Eat sheet is open over it. One that is open stays to the end.
+    nonisolated static func closes(hasGone: Bool, isEating: Bool) -> Bool { hasGone && !isEating }
 }

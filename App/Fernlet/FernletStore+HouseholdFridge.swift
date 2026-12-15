@@ -89,7 +89,7 @@ extension FernletStore {
             var cook = table.people.first { $0.member == tub.cook } ?? table.formerCooks.first { $0.member == tub.cook }
                 ?? HouseholdTablePerson(member: tub.cook, name: household.memberNames[tub.cook])
             cook.isMe = tub.isMine
-            var shown = HouseholdFridgeTub(key: tub.key, cook: cook, content: tub.content, cookedAt: tub.cookedAt)
+            var shown = HouseholdFridgeTub(key: tub.key, cook: cook, content: tub.content, cookedAt: tub.cookedAt, yield: tub.yield)
             (shown.isPrivate, shown.hadSome, shown.fromMeal) = (tub.isPrivate, tub.said == .had, tub.fromMeal)
             (shown.canShare, shown.canKeep) = (tub.canShare, tub.canKeep)
             return shown

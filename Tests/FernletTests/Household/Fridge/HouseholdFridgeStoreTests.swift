@@ -64,6 +64,28 @@ struct HouseholdFridgeStoreTests {
         #expect(HouseholdFoodRowsShown(table: home.board(rae), fridge: fridge(home, rae)).fridge == 1)
     }
 
+    /// A tub keeps the servings its cook said, so "Whole dish" from it is what the same choice is at the table.
+    @Test func aTubKeepsTheCooksYield() async throws {
+        let home = try await HouseholdTableHome.make()
+        let recipe = home.recipe("mike")
+        home.cook("mike", recipe, servings: 6)
+        await home.log("mike", recipe)
+        let dish = try #require(home.board("mike").table.dishes.first)
+        #expect(dish.yield == 6, "precondition: a recipe for four, cooked for six")
+        #expect(await actions(home, "mike").putAway(dish.key) == .into(dish.key))
+        let tub = try #require(fridge(home, "mike").tub(dish.key))
+        #expect(tub.yield == 6 && tub.asDish.amountSubject == dish.amountSubject)
+        let whole = ChosenAmount(quantity: 1, unit: .wholeDish)
+        #expect(LoggedAmount(whole, of: tub.asDish.amountSubject).servings == LoggedAmount(whole, of: dish.amountSubject).servings)
+    }
+
+    /// A tub's page stays while its Eat sheet is open, though the tub goes (e5): it closes once the sheet has.
+    @Test func aTubsPageWaitsForItsEatSheet() {
+        #expect(!HouseholdFridgeTubPage.closes(hasGone: true, isEating: true))
+        #expect(HouseholdFridgeTubPage.closes(hasGone: true, isEating: false))
+        #expect(!HouseholdFridgeTubPage.closes(hasGone: false, isEating: false))
+    }
+
     /// One pot makes one tub: whoever puts it away again hears who did.
     @Test func whoPutItAwayIsNamed() async throws {
         let (home, key) = try await chiliInTheFridge()
