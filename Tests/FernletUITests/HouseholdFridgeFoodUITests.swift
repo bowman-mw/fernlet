@@ -34,4 +34,38 @@ final class HouseholdFridgeFoodUITests: XCTestCase {
         XCTAssertTrue(element("fridge.page", in: app).waitForExistence(timeout: 10))
         keepPicture("fridge", app)
     }
+
+    /// Log meal in a household (owner change 2026-12-15): Fridge where Recent stood, and no Recent. It opens the fridge's tubs (e7).
+    @MainActor func testLogMealHasTheFridgeInsteadOfRecent() {
+        continueAfterFailure = false
+        XCUIDevice.shared.orientation = .portrait
+        let app = UXTestApp.launch(extraEnvironment: ["FERNLET_UI_TEST_HOUSEHOLD": "table"])
+        let ask = element("table.ask", in: app)
+        XCTAssertTrue(ask.waitForExistence(timeout: 40))
+        element("table.ask.notNow", in: app).tap()
+        XCTAssertTrue(ask.waitForNonExistence(timeout: 8))
+        app.buttons["Food"].firstMatch.tap()
+        element("food.logMeal", in: app).tap()
+        let fridge = element("meal.fridge", in: app)
+        XCTAssertTrue(fridge.waitForExistence(timeout: 20))
+        XCTAssertFalse(app.buttons["Recent"].exists, "Recent is not shown in a household")
+        keepPicture("e7", app)
+        fridge.tap()
+        XCTAssertTrue(element("fridge.pick", in: app).waitForExistence(timeout: 10))
+        keepPicture("e7-list", app)
+    }
+
+    /// With no household Log meal's Recent is today's, and there is no Fridge.
+    @MainActor func testWithoutAHouseholdRecentIsTodays() {
+        continueAfterFailure = false
+        XCUIDevice.shared.orientation = .portrait
+        let app = UXTestApp.launch()
+        app.buttons["Food"].firstMatch.tap()
+        let log = element("food.logMeal", in: app)
+        XCTAssertTrue(log.waitForExistence(timeout: 40))
+        log.tap()
+        XCTAssertTrue(app.buttons["Recent"].waitForExistence(timeout: 20))
+        XCTAssertFalse(element("meal.fridge", in: app).exists)
+        keepPicture("recent", app)
+    }
 }

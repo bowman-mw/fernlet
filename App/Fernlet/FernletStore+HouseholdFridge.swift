@@ -62,6 +62,24 @@ final class HouseholdFridgeKeeping {
     }
 }
 
+/// What stands in Log meal's helper row where Recent stood. Owner change 2026-12-15: in a household the Fridge takes Recent's place
+/// (also with an empty fridge), and Recent is not shown; with no household, after the duress code, while paused, or with Catch up
+/// in person off on this device, Recent is exactly today's.
+nonisolated enum LogMealPastButton: Equatable, Sendable {
+    /// The household's fridge.
+    case fridge
+    /// Today's Recent.
+    case recent
+    /// Neither: no fridge, and nothing recent.
+    case none
+
+    /// The one for this fridge board, and whether there are recent meals.
+    static func pick(fridge: HouseholdFridgeBoard, hasRecentMeals: Bool) -> Self {
+        if fridge.isOn, !fridge.catchUpIsOff { return .fridge }
+        return hasRecentMeals ? .recent : .none
+    }
+}
+
 extension FernletStore {
     // MARK: - The board
 

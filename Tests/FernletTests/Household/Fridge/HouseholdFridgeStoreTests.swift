@@ -86,6 +86,30 @@ struct HouseholdFridgeStoreTests {
         #expect(!HouseholdFridgeTubPage.closes(hasGone: false, isEating: false))
     }
 
+    // MARK: - Log meal: Fridge in Recent's place (owner change 2026-12-15)
+
+    /// In a household Fridge stands where Recent stood, also with an empty fridge and with recent meals.
+    @Test func inAHouseholdFridgeTakesRecentsPlace() async throws {
+        let home = try await HouseholdTableHome.make()
+        logSalad(home, "mike")
+        #expect(fridge(home, "mike").tubs.isEmpty, "precondition: an empty fridge")
+        #expect(LogMealPastButton.pick(fridge: fridge(home, "mike"), hasRecentMeals: true) == .fridge)
+        #expect(LogMealPastButton.pick(fridge: fridge(home, "mike"), hasRecentMeals: false) == .fridge)
+    }
+
+    /// With no household, after the duress code, or with Catch up in person off here, Recent is today's.
+    @Test func withoutAFridgeRecentIsTodays() async throws {
+        let alone = makeTestStore(appGroupDirectory: uniqueAppGroupDirectory())
+        #expect(LogMealPastButton.pick(fridge: alone.household.fridge, hasRecentMeals: true) == .recent)
+        #expect(LogMealPastButton.pick(fridge: alone.household.fridge, hasRecentMeals: false) == .none)
+        let home = try await HouseholdTableHome.make(), app = home.app(rae)
+        app.duressSessionActive = true
+        #expect(LogMealPastButton.pick(fridge: fridge(home, rae), hasRecentMeals: true) == .recent)
+        app.duressSessionActive = false
+        let off = HouseholdFridgeBoard(isOn: true, device: "iPhone", catchUpIsOff: true)
+        #expect(LogMealPastButton.pick(fridge: off, hasRecentMeals: true) == .recent)
+    }
+
     /// One pot makes one tub: whoever puts it away again hears who did.
     @Test func whoPutItAwayIsNamed() async throws {
         let (home, key) = try await chiliInTheFridge()

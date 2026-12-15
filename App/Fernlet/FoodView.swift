@@ -4491,15 +4491,17 @@ struct MealSheet: View {
     /// Log meal's three small helpers in one row (`b3-meal` draft 2): Recent (its own surface,
     /// FOOD-07; only with recent meals), Import (always since form answer 43: a web lookup end to end,
     /// so with lookup off its tap asks first, ``FoodImportTap``) and By hand (the stated macros path,
-    /// FOOD-24). They stack at the largest sizes.
+    /// FOOD-24). They stack at the largest sizes. In a household Fridge takes Recent's place (owner change 2026-12-15).
     private var helperButtons: some View {
         let layout = dynamicTypeSize.isAccessibilitySize
             ? AnyLayout(VStackLayout(spacing: 8)) : AnyLayout(HStackLayout(spacing: 8))
         return layout {
-            if !store.recentMeals.isEmpty {
-                FoodHelperButton(title: "Recent", sprite: FoodSprites.clock) { showingRecentMeals = true }
+            // Owner change 2026-12-15: in a household the Fridge stands where Recent stood, and Recent is hidden (not removed).
+            switch LogMealPastButton.pick(fridge: store.household.fridge, hasRecentMeals: !store.recentMeals.isEmpty) {
+            case .fridge: HouseholdFridgeHelperButton(household: store.household) { showingFridge = true }
+            case .recent: FoodHelperButton(title: "Recent", sprite: FoodSprites.clock) { showingRecentMeals = true }
+            case .none: EmptyView()
             }
-            HouseholdFridgeHelperButton(household: store.household) { showingFridge = true }
             FoodHelperButton(title: "Import", sprite: FoodSprites.link, action: tapImport)
             FoodHelperButton(title: "By hand", sprite: WorldSprites.pen, isOn: isEnteringMacrosByHand) {
                 withAnimation(FernletMotion.ui) { isEnteringMacrosByHand.toggle() }

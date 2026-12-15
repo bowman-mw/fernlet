@@ -40,13 +40,14 @@ struct HouseholdFoodRows: View {
     }
 }
 
-/// "Fridge", one of Log meal's small helpers (as `FoodHelperButton`), there while the fridge has a tub.
+/// "Fridge", one of Log meal's small helpers (as `FoodHelperButton`). In a household it stands where Recent stood, also with an
+/// empty fridge (owner change 2026-12-15, `LogMealPastButton`); without a fridge it draws nothing.
 struct HouseholdFridgeHelperButton: View {
     let household: HouseholdState
     let action: () -> Void
 
     var body: some View {
-        if household.fridge.hasTubs {
+        if household.fridge.isOn {
             Button(action: action) {
                 HStack(spacing: 8) {
                     WorldSpriteView(sprite: TubArt.fridge, scale: 2)
@@ -82,8 +83,11 @@ struct HouseholdFridgePickSheet: View {
             SheetHeader(title: Text(HouseholdFridgeCopy.title), onCancel: { dismiss() }) { EmptyView() }
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
+                    let tubs = board.shown(at: now)
+                    // An empty fridge says so, and how things get in (owner change 2026-12-15: the button is there all the same).
+                    if tubs.isEmpty { HouseholdFridgeNothing().padding(.top, 24) }
                     // R2: bounded by the tubs a household keeps within 4 days.
-                    ForEach(board.shown(at: now)) { tub in
+                    ForEach(tubs) { tub in
                         HouseholdTubCard(tub: tub, board: board, now: now, hasButtons: false,
                                          handlers: HouseholdTubHandlers(eat: { eating = $0 }, gone: { _ in }, open: { eating = $0 }))
                     }
@@ -101,6 +105,6 @@ struct HouseholdFridgePickSheet: View {
             }
             .worldDesignLanguage()
         }
-        .onChange(of: board.hasTubs, initial: true) { _, has in if !has, eating == nil { dismiss() } }
+        .onChange(of: board.isOn, initial: true) { _, isOn in if !isOn, eating == nil { dismiss() } }
     }
 }
