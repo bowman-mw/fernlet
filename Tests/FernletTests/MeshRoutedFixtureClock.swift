@@ -67,13 +67,16 @@ enum MeshRoutedFixtureClock {
     static let aheadMarginSeconds: TimeInterval = 30 * 24 * 60 * 60
 
     /// The anchor itself: exactly `MeshP3Acceptance.base` while that instant is still more than
-    /// ``aheadMarginSeconds`` away, and `Date()` plus that margin from the crossover on.
+    /// ``aheadMarginSeconds`` away, and `Date()` plus that margin from the crossover on, floored to whole
+    /// seconds. The floor matters: every signed routed stamp (`sentAt`, manifest expiries) is floored into
+    /// its bytes, so an anchor carrying a fraction made `sentAt == now` false in every cell that compares a
+    /// stored stamp with the injected instant — which is what turned the drain suite red at the crossover.
     ///
     /// The crossover is **2026-12-16T08:00:00Z** — one whole margin BEFORE the pinned
     /// 2027-01-15T08:00:00Z instant, not when the wall clock reaches it. Evaluated exactly once per
     /// process, and pinned as an assertion by
     /// `MeshP5DeterminismAcceptanceTests.theRoutedFixtureAnchorHoldsItsContract`.
     static let createdAt: Date = max(
-        MeshP3Acceptance.base, Date().addingTimeInterval(aheadMarginSeconds)
+        MeshP3Acceptance.base, Date(timeIntervalSince1970: (Date().timeIntervalSince1970 + aheadMarginSeconds).rounded(.down))
     )
 }
