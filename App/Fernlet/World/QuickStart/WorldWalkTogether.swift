@@ -101,7 +101,9 @@ nonisolated enum WorldWalkTogether {
     }
 }
 
-extension WorldWalkTogether {
+// `nonisolated` like the type: WorldQuickStartCopy (nonisolated) calls it, and Xcode 26's default MainActor
+// isolation otherwise makes the extension's members main-actor isolated (a hard error there, accepted by Xcode 27).
+nonisolated extension WorldWalkTogether {
     /// Whether `option` is the switch "Let people join".
     static func isSwitch(_ option: WorldQuickStartOption) -> Bool {
         if case .letPeopleJoin = option { return true }
