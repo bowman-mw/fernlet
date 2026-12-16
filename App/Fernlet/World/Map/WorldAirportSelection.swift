@@ -212,3 +212,16 @@ final class WorldAirportMemo {
         return axis
     }
 }
+
+/// How far out Home's map may zoom (owner 2026-12-16: "allow for a further zoom out at the airport so we can see the
+/// planes easier"): out to `WorldCamera.airportFarthest` while the person stands inside an airport's grounds (the
+/// gate's current airport, or the one just landed at) and isn't flying; Home's own `WorldCamera.distanceRange`
+/// everywhere else. Leaving the grounds narrows it again, and the map zooms back in. Nothing in a decoy.
+nonisolated enum WorldAirportZoom {
+    /// The farthest camera height, in metres, for a person at `currentAirport` / `layoverAirport` (gate tokens).
+    static func farthest(currentAirport: String?, layoverAirport: String?, isFlying: Bool, isDecoy: Bool) -> Double {
+        let atAirport = currentAirport != nil || layoverAirport != nil
+        guard atAirport, !isFlying, !isDecoy else { return WorldCamera.distanceRange.upperBound }
+        return WorldCamera.airportFarthest
+    }
+}

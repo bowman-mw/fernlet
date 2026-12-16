@@ -130,8 +130,7 @@ final class LiveAircraftWatch {
 
     /// Fetches `cell` now and every ``LiveAircraftBudget/interval`` after, while the task lives and the switch stays on.
     func watch(_ cell: LiveAircraftCell) async {
-        if cell != self.cell { sky = LiveAircraftSky() }
-        self.cell = cell
+        begin(cell)
         FernletAuditLog.log("liveAircraft.watch.started")
         do {
             try await Task.sleep(for: Self.settle)
@@ -147,6 +146,15 @@ final class LiveAircraftWatch {
         } catch {
             return
         }
+    }
+
+    /// Makes `cell` the one fetched, keeping the planes already in the sky (owner 2026-12-16: a plane on the screen
+    /// vanished on a zoom out). A zoom re-centres the map, and a centre that crosses into the next cell used to empty
+    /// the sky until the new cell's first answer, up to ``LiveAircraftBudget/interval`` later. The 50 NM answer round
+    /// any cell covers the planes near its edge, so they stay drawn and gliding, and the next answer refreshes them; a
+    /// plane no answer sees again fades out after ``LiveAircraftSky/fadeAfter`` as ever.
+    func begin(_ cell: LiveAircraftCell) {
+        self.cell = cell
     }
 
     /// One fetch of `cell`, if the switch is on and the budget allows (the cap, and no rest after a 429 or failed

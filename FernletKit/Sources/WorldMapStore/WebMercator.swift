@@ -129,13 +129,19 @@ public nonisolated struct WorldCamera: Equatable, Sendable {
     /// neighbourhood, so the fog's cells stay at least a few points across on screen).
     public static let distanceRange: ClosedRange<Double> = 300...7_000
 
+    /// The farthest the camera may sit while the person is at an airport, in metres (owner 2026-12-16: room to
+    /// watch the planes come and go). Home widens its upper bound to this only there; everywhere else it stays
+    /// ``distanceRange``.
+    public static let airportFarthest = 20_000.0
+
     /// How far a move must carry the centre, or change the height, in metres, to be a move at all.
     public static let stillMetres = 0.5
 
-    /// A camera over `center` at `distance` metres, following the companion.
+    /// A camera over `center` at `distance` metres, following the companion: no nearer than ``distanceRange``
+    /// allows, nor farther than ``airportFarthest`` (the map itself keeps to the range it is given).
     public init(center: GeoPoint, distance: Double, revision: Int = 0, follows: Bool = true) {
         self.center = center
-        self.distance = min(max(distance, Self.distanceRange.lowerBound), Self.distanceRange.upperBound)
+        self.distance = min(max(distance, Self.distanceRange.lowerBound), Self.airportFarthest)
         self.revision = revision
         self.follows = follows
         revisedDistance = self.distance

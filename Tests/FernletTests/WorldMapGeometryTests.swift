@@ -2,6 +2,7 @@ import CoreGraphics
 import Foundation
 import Testing
 import WorldMapStore
+@testable import Fernlet
 
 /// The World map's geometry (World app plan step 1a): Web Mercator, the viewport contract every layer
 /// places itself from, the global fog grid, lines and the camera.
@@ -115,6 +116,21 @@ struct WorldMapGeometryTests {
         #expect(line.point(at: -5) == start && line.point(at: 9_999) == end)
         #expect(Polyline([]).point(at: 1) == nil)
         #expect(Polyline([start, end]).samples(every: 0.0001).count <= Polyline.maxSamples)
+    }
+
+    /// Owner 2026-12-16: at an airport the map zooms out further, to watch the planes; everywhere else, and flying or
+    /// in a decoy, Home's own range.
+    @Test func theMapZoomsOutFurtherOnlyAtAnAirport() {
+        let home = WorldCamera.distanceRange.upperBound
+        #expect(WorldAirportZoom.farthest(currentAirport: "PDX", layoverAirport: nil, isFlying: false, isDecoy: false)
+            == WorldCamera.airportFarthest)
+        #expect(WorldAirportZoom.farthest(currentAirport: nil, layoverAirport: "LHR", isFlying: false, isDecoy: false)
+            == WorldCamera.airportFarthest)
+        #expect(WorldAirportZoom.farthest(currentAirport: nil, layoverAirport: nil, isFlying: false, isDecoy: false) == home)
+        #expect(WorldAirportZoom.farthest(currentAirport: "PDX", layoverAirport: nil, isFlying: true, isDecoy: false) == home)
+        #expect(WorldAirportZoom.farthest(currentAirport: "PDX", layoverAirport: nil, isFlying: false, isDecoy: true) == home)
+        #expect(WorldCamera.airportFarthest > home)
+        #expect(WorldCamera(center: Self.places[0], distance: 1_000_000).distance == WorldCamera.airportFarthest)
     }
 
     @Test func theCameraClampsItsHeightAndCountsItsOwnMoves() {

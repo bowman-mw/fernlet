@@ -1,7 +1,11 @@
 import Foundation
 import FernletDomainModel
+import FernletFoundation
 
-// MARK: - Repeat a past workout (owner's pick C, 2026-12-15)
+// MARK: - Repeat a past workout (owner's pick C, 2026-12-15; the planner too, 2026-12-16)
+//
+// The Plan workout sheet offers the same menu: there a pick fills the plan for the sheet's day instead,
+// and the person saves it (``WorkoutPlanSheet``).
 //
 // The Suggest sheet's "Repeat a past workout": a recent strength workout, done again. It goes on today
 // as the person's own planned workout and opens in the guided runner, the way a friend's shared workout
@@ -64,6 +68,12 @@ enum WorkoutRepeat {
             }
         }
         return offers
+    }
+
+    /// "Leg day · Mon, Dec 15": the workout's name and the day it was done (both menus' rows).
+    static func menuTitle(_ offer: RepeatableWorkout) -> String {
+        let date = FernletDate.date(fromDayKey: offer.dayKey) ?? .now
+        return "\(offer.workout.displayedName) · \(date.formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day()))"
     }
 
     /// The person's own planned workout `offer` repeats as.

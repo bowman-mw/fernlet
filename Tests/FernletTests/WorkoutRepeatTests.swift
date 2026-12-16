@@ -1,6 +1,7 @@
 import Foundation
 import Testing
 import FernletDomainModel
+import FernletFoundation
 @testable import Fernlet
 
 /// "Repeat a past workout" on the Suggest sheet (owner's pick C, 2026-12-15): which past workouts are
@@ -59,5 +60,29 @@ struct WorkoutRepeatTests {
         #expect(store.planRepeat(of: offer)?.id == planned.id, "repeating twice reuses today's plan")
         #expect(store.loadDay(for: store.todayKey).plannedWorkouts.filter { $0.name == "Upper day" }.count == 1)
         #expect(store.guidedSession(forPlanned: planned, date: store.todayKey) != nil)
+    }
+
+    /// Owner 2026-12-16: a past workout can be reused through the planner too. The Plan workout sheet offers the same
+    /// menu, and a pick fills the plan for the sheet's day (any day, not only today), weights left out.
+    @Test func thePlannerRepeatsAPastWorkoutOnAnyDay() throws {
+        let store = makeTestStore()
+        store.addWorkout(try Self.legDay(name: "Upper day"))
+        let offer = try #require(store.repeatableWorkouts().first)
+        #expect(WorkoutRepeat.menuTitle(offer).hasPrefix("Upper day · "))
+        let planned = WorkoutRepeat.plannedWorkout(for: offer)
+        let later = try #require(FernletDate.date(fromDayKey: store.todayKey)
+            .flatMap { Calendar.current.date(byAdding: .day, value: 3, to: $0) })
+        let laterKey = FernletDate.dayKey(for: later)
+        store.planWorkout(planned, date: laterKey)
+        let saved = try #require(store.loadDay(for: laterKey).plannedWorkouts.first { $0.id == planned.id })
+        #expect(saved.exercises == "Leg extension - 3 x 10\nLeg press - 3 x 10")
+        #expect(PlannedWorkoutRun.canGuide(saved), "the runner takes it on its day (it guides today's plans only)")
+
+        let move = try RepoRoot.source("App/Fernlet/MoveView.swift")
+        let sheet = try #require(move.range(of: "struct WorkoutPlanSheet: View {"))
+        let body = move[sheet.upperBound...]
+        #expect(body.contains("fillPlan(from: WorkoutRepeat.plannedWorkout(for: offer))"))
+        #expect(body.contains("repeatOffers = store.repeatableWorkouts()"))
+        #expect(body.contains(".accessibilityIdentifier(\"plan.repeat\")"))
     }
 }

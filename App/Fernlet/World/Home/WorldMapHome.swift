@@ -361,6 +361,8 @@ struct WorldMapHome: View {
             }
             .ignoresSafeArea()
             .environment(\.worldMapCreditPlace, duo.creditPlace(barPlacement, hasCornerButton: hasCornerButton))
+            // At an airport the map zooms out further, to watch the planes (owner 2026-12-16).
+            .environment(\.worldMapFarthest, mapFarthest)
             // Simultaneous, so Apple's pans, pinches and double-tap zoom keep working (``tappedMap(at:)``).
             .simultaneousGesture(SpatialTapGesture(coordinateSpace: .global).onEnded { tappedMap(at: $0.location) })
             if let sky, sky == .rain || sky == .snow {
@@ -611,6 +613,13 @@ struct WorldMapHome: View {
     /// Whether Back to Sprout shows: the map placed on the person and not following them.
     private var showsRecenter: Bool { hasPlace && !camera.follows && store.worldLocation.latest != nil }
 
+    /// How far out the map may zoom: further while the person is inside an airport's grounds (``WorldAirportZoom``).
+    private var mapFarthest: Double {
+        let flights = store.worldLocation.flights
+        return WorldAirportZoom.farthest(currentAirport: flights.currentAirport, layoverAirport: flights.layoverAirport,
+                                         isFlying: flights.isFlying, isDecoy: store.duressSessionActive)
+    }
+
     /// The blue button's distance off the physical bottom: above the item bar with the design's gap.
     /// The session button bottom left mirrors it.
     static let bottomLift = WorldItemBar.height + WorldItemBar.bottomGap + 22
@@ -679,7 +688,7 @@ struct WorldMapHome: View {
         let wornScene = wornTestScene
         // A worn path replaces the saved trail where they overlap (owner's call 3); the walk's guide line and a ride
         // in progress stay whole. Zoomed out the trodden tier isn't drawn, so the trail isn't cut there either.
-        let zoomedOut = geometry.viewport.map(WorldExploreSelection.isZoomedOut) ?? false
+        let zoomedOut = geometry.viewport.map { WorldExploreSelection.isZoomedOut($0) } ?? false
         let kept = worn.drawing.trails(for: savedLines, stamp: savedLinesStamp, zoomedOut: zoomedOut)
         return WorldGround(lifted: store.worldFog.visibleCells,
                            uncovered: uncovered.union(staged).union(demo ? WorldRoadTestScenes.cells : []).union(wornScene?.cleared ?? []),

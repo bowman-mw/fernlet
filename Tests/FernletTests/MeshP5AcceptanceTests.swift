@@ -1136,7 +1136,7 @@ struct MeshP5DeterminismAcceptanceTests {
     /// expression, fails the wall instead of passing silently behind the exception.
     private static let allowedTokenLines = [
         "Tests/FernletTests/MeshRoutedFixtureClock.swift":
-            "MeshP3Acceptance.base, Date().addingTimeInterval(aheadMarginSeconds)"
+            "MeshP3Acceptance.base, Date(timeIntervalSince1970: (Date().timeIntervalSince1970 + aheadMarginSeconds).rounded(.down))"
     ]
 
     /// Tokens that would make a cell irreproducible. Spelled as they appear in source.
@@ -1254,6 +1254,8 @@ struct MeshP5DeterminismAcceptanceTests {
         let second = MeshRoutedFixtureClock.createdAt
         #expect(first == second, "one instant per process: a static let, never a computed var")
         #expect(MeshRoutedDrainRig.createdAt == first, "and the rig reads that same one instant")
+        #expect(first.timeIntervalSince1970 == first.timeIntervalSince1970.rounded(.down),
+                "whole seconds: signed stamps are floored, so a fractional anchor never equals its own stamp")
         #expect(MeshRoutedFixtureClock.aheadMarginSeconds >= 24 * 60 * 60,
                 "a margin one run could outlive would flip regime halfway through that run")
     }

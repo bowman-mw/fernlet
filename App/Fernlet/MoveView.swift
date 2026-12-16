@@ -2623,11 +2623,11 @@ struct WorkoutSuggestionSheet: View {
             if !repeatOffers.isEmpty, !isSuggesting {
                 Menu {
                     ForEach(repeatOffers) { offer in
-                        Button { startRepeat(offer) } label: { Text(verbatim: repeatTitle(offer)) }
+                        Button { startRepeat(offer) } label: { Text(verbatim: WorkoutRepeat.menuTitle(offer)) }
                             .accessibilityIdentifier("workout.repeat.\(offer.dayKey)")
                     }
                 } label: {
-                    Text("Repeat a past workout", comment: "Suggest sheet: opens a menu of recent workouts to do again today.")
+                    Text("Repeat a past workout", comment: "Suggest sheet and Plan workout sheet: opens a menu of recent workouts to do again.")
                 }
                 .menuStyle(.button)
                 .buttonStyle(ActionPillButtonStyle(.secondary, size: .small))
@@ -2637,12 +2637,6 @@ struct WorkoutSuggestionSheet: View {
         .padding(.horizontal, 20)
         .padding(.top, repeatOffers.isEmpty ? 0 : 12)
         .task { repeatOffers = store.repeatableWorkouts() }
-    }
-
-    /// "Leg day · Mon, Dec 15": the workout's name and the day it was done.
-    private func repeatTitle(_ offer: RepeatableWorkout) -> String {
-        let date = FernletDate.date(fromDayKey: offer.dayKey) ?? .now
-        return "\(offer.workout.displayedName) · \(date.formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day()))"
     }
 
     /// Puts `offer` on today and opens it in the runner (its Ready screen lists the lifts first).
@@ -6279,6 +6273,8 @@ struct WorkoutPlanSheet: View {
     @State private var showingSuggestion = false
     /// The sheet's stack: a planned exercise's own page (`b3-workout-plan` draft 2).
     @State private var liftPath: [WorkoutLiftRoute] = []
+    /// The past workouts "Repeat a past workout" offers (``WorkoutRepeat``), read when the sheet opens.
+    @State private var repeatOffers: [RepeatableWorkout] = []
     @Environment(\.fernletFramedLook) private var look
     private let previousWeekPlan: PlannedWorkout?
     /// The plan the name field was seeded from: the one being edited, or the one "Copy previous week"
@@ -6426,18 +6422,25 @@ struct WorkoutPlanSheet: View {
         editingPlan == nil && dateKey == store.todayKey
     }
 
-    /// Copy last week and Suggest one, side by side (stacked at accessibility sizes), when offered.
+    /// Whether "Repeat a past workout" shows: a new plan, with a past workout to repeat.
+    private var showsRepeatEntry: Bool {
+        editingPlan == nil && !repeatOffers.isEmpty
+    }
+
+    /// Copy last week, Repeat a past workout and Suggest one, side by side (stacked at accessibility sizes), when
+    /// offered.
     @ViewBuilder private var quickStarts: some View {
-        if previousWeekPlan != nil || showsSuggestEntry {
+        if previousWeekPlan != nil || showsRepeatEntry || showsSuggestEntry {
             AdaptiveStack(spacing: 10, horizontalAlignment: .leading) {
                 if let previousWeekPlan {
                     entryCard(icon: "arrow.turn.down.right",
                               title: "Copy last week",
                               subtitle: previousWeekPlan.displayedName) {
-                        copyPreviousWeekPlan(previousWeekPlan)
+                        fillPlan(from: previousWeekPlan)
                     }
                     .accessibilityIdentifier("plan.copyPreviousWeek")
                 }
+                if showsRepeatEntry { repeatCard }
                 if showsSuggestEntry {
                     entryCard(icon: "wand.and.stars",
                               title: "Suggest one",
@@ -6450,6 +6453,33 @@ struct WorkoutPlanSheet: View {
                 }
             }
         }
+    }
+
+    /// "Repeat a past workout" on the planner (owner 2026-12-16, after the Suggest sheet's, pick C of 2026-12-15): a
+    /// menu of the newest workout of each name that can be done again (``WorkoutRepeat``). Picking one fills the plan
+    /// with its lifts' sets and reps, no weights (the runner works them out again from history), for this sheet's
+    /// day, any day; the person can change it before Save.
+    private var repeatCard: some View {
+        Menu {
+            ForEach(repeatOffers) { offer in
+                Button { fillPlan(from: WorkoutRepeat.plannedWorkout(for: offer)) } label: {
+                    Text(verbatim: WorkoutRepeat.menuTitle(offer))
+                }
+                .accessibilityIdentifier("plan.repeat.\(offer.dayKey)")
+            }
+        } label: {
+            HStack(spacing: 8) {
+                Image(systemName: "arrow.counterclockwise")
+                    .font(.caption.weight(.bold))
+                    .accessibilityHidden(true)
+                Text("Repeat a past workout", comment: "Suggest sheet and Plan workout sheet: opens a menu of recent workouts to do again.")
+                    .multilineTextAlignment(.center)
+            }
+            .frame(maxWidth: .infinity)
+        }
+        .menuStyle(.button)
+        .buttonStyle(ActionPillButtonStyle(.secondary))
+        .accessibilityIdentifier("plan.repeat")
     }
 
     /// A planned row's binding by id: reads the row while it is listed (`fallback` once it is gone) and
@@ -6710,6 +6740,7 @@ struct WorkoutPlanSheet: View {
             draft.clear()
             syncSplit(to: mode)
         }
+        .task { if editingPlan == nil { repeatOffers = store.repeatableWorkouts() } }
         .onChange(of: liftPath) { _, path in
             // Back from a new exercise's page drops what it held; Add to plan already took it.
             if path.isEmpty { draft.clear() }
@@ -6749,7 +6780,8 @@ struct WorkoutPlanSheet: View {
             .joined(separator: "\n")
     }
 
-    private func copyPreviousWeekPlan(_ plan: PlannedWorkout) {
+    /// Fills the form from `plan`: last week's ("Copy last week") or a past workout's ("Repeat a past workout").
+    private func fillPlan(from plan: PlannedWorkout) {
         split = plan.split
         logMode = plan.mode
         nameSeedPlan = plan
