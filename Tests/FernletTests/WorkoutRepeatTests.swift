@@ -76,7 +76,7 @@ struct WorkoutRepeatTests {
         store.planWorkout(planned, date: laterKey)
         let saved = try #require(store.loadDay(for: laterKey).plannedWorkouts.first { $0.id == planned.id })
         #expect(saved.exercises == "Leg extension - 3 x 10\nLeg press - 3 x 10")
-        #expect(store.guidedSession(forPlanned: saved, date: laterKey) != nil)
+        #expect(PlannedWorkoutRun.canGuide(saved), "the runner takes it on its day (it guides today's plans only)")
 
         let move = try RepoRoot.source("App/Fernlet/MoveView.swift")
         let sheet = try #require(move.range(of: "struct WorkoutPlanSheet: View {"))
