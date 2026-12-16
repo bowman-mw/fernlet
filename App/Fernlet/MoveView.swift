@@ -2200,6 +2200,8 @@ struct WorkoutSuggestionSheet: View {
     @State private var howTo: ExerciseHowToRequest?
     // Set when the user taps a pool swim card's "Log this swim"; presents the prefilled log. nil = closed.
     @State private var swimLog: PoolSwimLogPrefill?
+    // The past workouts "Repeat a past workout" offers, read once when the configurator shows.
+    @State private var repeatOffers: [RepeatableWorkout] = []
 
     // Today's plan and the set of already-logged sessions live on the store, shared with the Move-root
     // "Start today's workout" card. Reading them here (instead of a private @State) is what lets a
@@ -2609,6 +2611,48 @@ struct WorkoutSuggestionSheet: View {
         }
         dismiss()
         Task { @MainActor in await TaskConfirmation.workoutLogged.announceAfterSheetCloses() }
+    }
+
+    /// "Repeat a past workout" (owner's pick C, 2026-12-15): a menu of the newest workout of each name
+    /// that can be done again (``WorkoutRepeat``), above Suggest. Picking one puts it on today as the
+    /// person's own plan and opens it in the runner, its weights worked out again from history. Absent
+    /// when there is nothing to repeat or a plan is being built.
+    @ViewBuilder private var repeatRow: some View {
+        HStack {
+            Spacer()
+            if !repeatOffers.isEmpty, !isSuggesting {
+                Menu {
+                    ForEach(repeatOffers) { offer in
+                        Button { startRepeat(offer) } label: { Text(verbatim: repeatTitle(offer)) }
+                            .accessibilityIdentifier("workout.repeat.\(offer.dayKey)")
+                    }
+                } label: {
+                    Text("Repeat a past workout", comment: "Suggest sheet: opens a menu of recent workouts to do again today.")
+                }
+                .menuStyle(.button)
+                .buttonStyle(ActionPillButtonStyle(.secondary, size: .small))
+                .accessibilityIdentifier("workout.repeat")
+            }
+        }
+        .padding(.horizontal, 20)
+        .padding(.top, repeatOffers.isEmpty ? 0 : 12)
+        .task { repeatOffers = store.repeatableWorkouts() }
+    }
+
+    /// "Leg day · Mon, Dec 15": the workout's name and the day it was done.
+    private func repeatTitle(_ offer: RepeatableWorkout) -> String {
+        let date = FernletDate.date(fromDayKey: offer.dayKey) ?? .now
+        return "\(offer.workout.displayedName) · \(date.formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day()))"
+    }
+
+    /// Puts `offer` on today and opens it in the runner (its Ready screen lists the lifts first).
+    private func startRepeat(_ offer: RepeatableWorkout) {
+        guard let planned = store.planRepeat(of: offer),
+              let session = store.guidedSession(forPlanned: planned, date: store.todayKey) else {
+            FernletAuditLog.log("workout.repeat.notGuidable")
+            return
+        }
+        guidedSession = session
     }
 
     /// The configurator bottom bar: **Suggest a workout**, with a loading state while the plan is
@@ -3391,6 +3435,7 @@ struct WorkoutSuggestionSheet: View {
                     committedPlanActionBar(dayPlan)
                 }
             } else {
+                repeatRow
                 suggestActionBar
             }
         }
@@ -3742,8 +3787,10 @@ struct EditWorkoutSheet: View {
     @State private var activity: WorkoutActivityType?
     /// Each editable lift's sets (``WorkoutSetEditing/drafts(for:defaultUnit:)``), and what they were
     /// when the sheet opened — the save writes back only the lifts that changed.
+    /// Both kept in state: the row redraws while the sheet is open (a Health re-stamp after a save), which
+    /// runs `init` again; a plain `let` would get fresh draft ids that match none of ``setDrafts``.
     @State private var setDrafts: [ExerciseSetsDraft]
-    private let originalSetDrafts: [ExerciseSetsDraft]
+    @State private var originalSetDrafts: [ExerciseSetsDraft]
     /// The question a typed set weight raised on Save (w2), while its alert is up, and the values
     /// already asked about, which are never asked about again.
     @State private var weightQuestion: SetWeightQuestion?
@@ -3780,7 +3827,7 @@ struct EditWorkoutSheet: View {
         let drafts = WorkoutSetEditing.drafts(
             for: workout, defaultUnit: WorkoutLoadContextBuilder.defaultUnit(for: .current))
         _setDrafts = State(initialValue: drafts)
-        originalSetDrafts = drafts
+        _originalSetDrafts = State(initialValue: drafts)
         let rowing = RowingLogDraft(log: workout.rowingLog)
         _rowingDraft = State(initialValue: rowing)
         originalRowingDraft = rowing

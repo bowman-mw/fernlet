@@ -178,6 +178,26 @@ enum WorkoutSetEditing {
         return drafts
     }
 
+    /// A lift with nothing prescribed behind it: logged by hand (set by set, or added in the Edit sheet as
+    /// you go) on a workout no guided run wrote, with no range, suggestion or calibration. Its "sets"
+    /// count is only how many sets the first save held, not a plan.
+    static func isUnprescribed(_ result: ExerciseResult, in workout: Workout) -> Bool {
+        workout.loggedFromGuidedSession != true && result.rangeLow == nil && result.rangeHigh == nil
+            && result.suggestedWeight == nil && result.calibration == nil
+    }
+
+    /// `result` with its set count following the sets as they are now when it is `unprescribed`, so a lift
+    /// first saved with one set and grown to three reads "3 x 10", not "1 x 10 (did 10, 10, 10)" (owner's
+    /// gym report 2026-12-15). A prescribed lift keeps its plan: that count is history.
+    static func followingSets(_ result: ExerciseResult, sets draft: ExerciseSetsDraft, unprescribed: Bool) -> ExerciseResult {
+        let count = result.repsPerSet.count
+        guard unprescribed, count > 0, count != result.prescribedSets else { return result }
+        var updated = result
+        updated.prescribedSets = count
+        updated.record(draft.loggedSets, unit: draft.unit)
+        return updated
+    }
+
     /// `workout` with every changed draft written back, or unchanged when nothing changed.
     ///
     /// A result is re-recorded in place and its line rewritten from the old `ExerciseResult/loggedLine`
@@ -194,7 +214,7 @@ enum WorkoutSetEditing {
             case .result(let index):
                 guard results.indices.contains(index) else { continue }
                 let old = results[index]
-                let new = draft.applied(to: old)
+                let new = followingSets(draft.applied(to: old), sets: draft, unprescribed: isUnprescribed(old, in: workout))
                 guard new != old else { continue }
                 updated.replaceExerciseLine(old.loggedLine, with: new.loggedLine)
                 results[index] = new

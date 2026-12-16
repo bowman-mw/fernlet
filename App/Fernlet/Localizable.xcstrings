@@ -67693,6 +67693,35 @@
         }
       }
     },
+    "Repeat a past workout" : {
+      "comment" : "Suggest sheet: opens a menu of recent workouts to do again today.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Repeat a past workout"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Repetir un entrenamiento anterior"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Repetir un entrenamiento anterior"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Repetir un entrenamiento anterior"
+          }
+        }
+      }
+    },
     "Repeat cooking step" : {
       "localizations" : {
         "es" : {

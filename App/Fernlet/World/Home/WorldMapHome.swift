@@ -678,8 +678,9 @@ struct WorldMapHome: View {
         let demo = WorldRoadTestScenes.isOn(decoy: store.duressSessionActive)
         let wornScene = wornTestScene
         // A worn path replaces the saved trail where they overlap (owner's call 3); the walk's guide line and a ride
-        // in progress stay whole.
-        let kept = worn.drawing.trails(for: savedLines, stamp: savedLinesStamp)
+        // in progress stay whole. Zoomed out the trodden tier isn't drawn, so the trail isn't cut there either.
+        let zoomedOut = geometry.viewport.map(WorldExploreSelection.isZoomedOut) ?? false
+        let kept = worn.drawing.trails(for: savedLines, stamp: savedLinesStamp, zoomedOut: zoomedOut)
         return WorldGround(lifted: store.worldFog.visibleCells,
                            uncovered: uncovered.union(staged).union(demo ? WorldRoadTestScenes.cells : []).union(wornScene?.cleared ?? []),
                            veils: airportVeils.veils(for: store), driven: store.worldFog.drivenCells,

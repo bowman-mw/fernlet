@@ -42,6 +42,9 @@ nonisolated struct WornWaysDrawing: Equatable, Sendable {
     let ferries: [WornPiece]
     /// The saved trails with the stretches over footpaths at level 1 or more taken out.
     let trails: [[GeoPoint]]
+    /// The saved trails cut only over footpaths at level 2 or more: zoomed out the painter drops the trodden tier
+    /// (``WornWaysPainter``), so the trail stays whole there instead of leaving gaps where nothing is drawn.
+    let zoomedOutTrails: [[GeoPoint]]
     /// Which of Home's trail readings ``trails`` was cut from (Home's own count), so a stale cut is never drawn.
     let trailStamp: Int
     /// A hash of what is drawn (each drawn cell and its level), the same however it was worked out: the map
@@ -57,13 +60,14 @@ nonisolated struct WornWaysDrawing: Equatable, Sendable {
 
     /// A drawing of these pieces and cut trails.
     init(generation: Int, footpaths: [WornPiece], roads: [WornPiece], rails: [WornPiece] = [], ferries: [WornPiece] = [],
-         trails: [[GeoPoint]], trailStamp: Int, contentHash: Int) {
+         trails: [[GeoPoint]], zoomedOutTrails: [[GeoPoint]]? = nil, trailStamp: Int, contentHash: Int) {
         self.generation = generation
         self.footpaths = footpaths
         self.roads = roads
         self.rails = rails
         self.ferries = ferries
         self.trails = trails
+        self.zoomedOutTrails = zoomedOutTrails ?? trails
         self.trailStamp = trailStamp
         self.contentHash = contentHash
         footpathsByLevel = Self.byLevel(footpaths)
@@ -88,9 +92,10 @@ nonisolated struct WornWaysDrawing: Equatable, Sendable {
     static func == (lhs: WornWaysDrawing, rhs: WornWaysDrawing) -> Bool { lhs.generation == rhs.generation }
 
     /// The trails Home draws for its `trails` read under `stamp`: these, cut, when they were cut from that reading,
-    /// else `trails` as they are.
-    func trails(for trails: [[GeoPoint]], stamp: Int) -> [[GeoPoint]] {
-        stamp == trailStamp ? self.trails : trails
+    /// else `trails` as they are. `zoomedOut` picks the cut that matches the tiers the painter draws there.
+    func trails(for trails: [[GeoPoint]], stamp: Int, zoomedOut: Bool = false) -> [[GeoPoint]] {
+        guard stamp == trailStamp else { return trails }
+        return zoomedOut ? zoomedOutTrails : self.trails
     }
 }
 
@@ -105,11 +110,13 @@ nonisolated enum WornWaysBuilder {
         let rails = WornWaysSmoothing.pooledLevels(ways, kind: .rail, today: today)
         let ferries = WornWaysSmoothing.pooledLevels(ways, kind: .ferry, today: today)
         let worn = Set(paths.compactMap { $0.value >= .one ? $0.key : nil })
+        let wornPastTrodden = Set(paths.compactMap { $0.value >= .two ? $0.key : nil })
         return WornWaysDrawing(generation: generation, footpaths: footpathPieces(index, levels: paths),
                                roads: WornWaysSmoothing.smoothedPieces(roads, weights: WornWaysSmoothing.weights(ways, kind: .road)),
                                rails: WornWaysSmoothing.smoothedPieces(rails, weights: WornWaysSmoothing.weights(ways, kind: .rail)),
                                ferries: WornWaysSmoothing.smoothedPieces(ferries, weights: WornWaysSmoothing.weights(ways, kind: .ferry)),
-                               trails: split(trails, over: worn), trailStamp: trailStamp,
+                               trails: split(trails, over: worn), zoomedOutTrails: split(trails, over: wornPastTrodden),
+                               trailStamp: trailStamp,
                                contentHash: hash(paths, salt: 1) &+ hash(roads, salt: 2) &+ hash(rails, salt: 3) &+ hash(ferries, salt: 4))
     }
 
