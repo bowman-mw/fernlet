@@ -18,16 +18,20 @@ final class ExchangeImportLedger {
         self.fileURL = fileURL ?? Self.defaultURL(fileManager: fileManager)
     }
 
-    func result(for packetID: UUID, hash: String) throws -> ExchangeImportLedgerEntry? {
-        try readEntries().first { $0.packetID == packetID && $0.hash == hash }
+    /// The earlier import of this packet: the same identifier and content, and for a workout plan the
+    /// same start day (`nil` for a recipe). The same plan started on another day is a new import.
+    func result(for packetID: UUID, hash: String, startDayKey: String? = nil) throws -> ExchangeImportLedgerEntry? {
+        try readEntries().first { $0.packetID == packetID && $0.hash == hash && $0.startDayKey == startDayKey }
     }
 
-    func record(packetID: UUID, hash: String, resultID: String, kind: ExchangeImportLedgerKind) throws {
+    /// Records an import, replacing an earlier one with the same key (``result(for:hash:startDayKey:)``).
+    func record(packetID: UUID, hash: String, resultID: String, kind: ExchangeImportLedgerKind,
+                startDayKey: String? = nil) throws {
         guard hash.count == 64, !resultID.isEmpty else { throw ExchangeIntentServiceError.invalidPacket }
         var entries = try readEntries()
-        entries.removeAll { $0.packetID == packetID && $0.hash == hash }
+        entries.removeAll { $0.packetID == packetID && $0.hash == hash && $0.startDayKey == startDayKey }
         entries.insert(ExchangeImportLedgerEntry(packetID: packetID, hash: hash, resultID: resultID,
-                                                 kind: kind, importedAt: Date()), at: 0)
+                                                 kind: kind, importedAt: Date(), startDayKey: startDayKey), at: 0)
         try write(Array(entries.prefix(Self.maxEntries)))
     }
 
@@ -69,7 +73,10 @@ final class ExchangeImportLedger {
 ///
 /// The replay key is the **pair** `(packetID, hash)`, never `packetID` alone — an edited packet
 /// keeps its identifier but changes its content hash, so it is correctly treated as a new import
-/// rather than replayed. `resultID` is what makes the retry idempotent: an automation that ran the
+/// rather than replayed. A workout plan's key adds its start day (owner 2026-12-16): a plan someone
+/// sent is reused on another week by adding it again, and keyed on the packet alone that second Add
+/// replayed the first and put nothing on the calendar. An entry written before then has no day, so it
+/// never blocks a plan's import. `resultID` is what makes the retry idempotent: an automation that ran the
 /// write but lost the result gets the original identifier back instead of a duplicate import.
 ///
 /// Metadata only, by design — it holds identifiers and a digest, never recipe text, plan contents,
@@ -80,6 +87,8 @@ nonisolated struct ExchangeImportLedgerEntry: Codable, Equatable, Sendable {
     var resultID: String
     var kind: ExchangeImportLedgerKind
     var importedAt: Date
+    /// The day a workout plan was started on; nil for a recipe and for an entry from before days were kept.
+    var startDayKey: String? = nil
 }
 
 /// Which import funnel an ``ExchangeImportLedgerEntry`` came from, and therefore how its `resultID`
