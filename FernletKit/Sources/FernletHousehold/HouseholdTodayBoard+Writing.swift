@@ -18,15 +18,30 @@ extension HouseholdTodayBoard {
     /// Drafts something this person made: a dish, or a walk. `hasBlockedSomeone` says whether this person has
     /// anyone blocked: only their own devices then hand the row out, or it would reach that person through
     /// a housemate's phone.
+    /// `value` is a walk's open or over (``HouseholdTodayWalk``); 0 for a dish.
     public mutating func draft(_ kind: HouseholdTodayKind, item: HouseholdItemID, body: Data, rank: UInt8 = HouseholdTodayRank.plain,
-                               keepUntil: Date, hasBlockedSomeone: Bool, now: Date) throws(HouseholdTodayError) -> HouseholdTodayDraft {
+                               value: UInt8 = 0, keepUntil: Date, hasBlockedSomeone: Bool, now: Date) throws(HouseholdTodayError) -> HouseholdTodayDraft {
         let stamp = nextStamp(now: now)
         // A day less for a dish than a row may be kept, or what became of it could not outlive it by that day.
         let longest = kind == .dish ? HouseholdTodayBounds.maxDishKeepMilliseconds : HouseholdTodayBounds.maxKeepMilliseconds
         let header = HouseholdTodayHeader(household: household, kind: HouseholdRowKind(kind), owner: me, item: item, stamp: stamp,
                                           keepUntil: Self.keepUntil(Self.milliseconds(keepUntil), stamp: stamp, atMost: longest),
-                                          rank: rank, passing: passing(kind, owner: me, item: item, hasBlockedSomeone: hasBlockedSomeone))
+                                          rank: rank, value: value,
+                                          passing: passing(kind, owner: me, item: item, hasBlockedSomeone: hasBlockedSomeone))
         return try draft(header, body: body)
+    }
+
+    /// Drafts that this person joined `owner`'s walk (household step 4c): only this device hands it out, and only to a device
+    /// of the walker's. Somebody's own walk is no walk to join.
+    public mutating func draftJoin(owner: HouseholdMemberID, item: HouseholdItemID, keepUntil: Date,
+                                   now: Date) throws(HouseholdTodayError) -> HouseholdTodayDraft {
+        guard owner != me else { throw .malformed }
+        let stamp = nextStamp(now: now)
+        let header = HouseholdTodayHeader(household: household, kind: HouseholdRowKind(.walkJoin), owner: owner, item: item, stamp: stamp,
+                                          keepUntil: Self.keepUntil(Self.milliseconds(keepUntil), stamp: stamp,
+                                                                    atMost: HouseholdTodayBounds.maxKeepMilliseconds),
+                                          passing: .writerOnly)
+        return try draft(header, body: HouseholdTodayWalk.body)
     }
 
     /// Drafts what became of a dish that is here, whoever cooked it. It may go no further than the dish may,
@@ -137,7 +152,7 @@ extension HouseholdTodayBoard {
                          hasBlockedSomeone: Bool) -> HouseholdTodayPassing {
         let whileBlocking: HouseholdTodayPassing = hasBlockedSomeone ? passingWhileBlocking(owner: owner) : .anyone
         switch kind {
-        case .walk: return .writerOnly
+        case .walk, .walkJoin: return .writerOnly
         case .dish: return whileBlocking
         case .dishState:
             return Self.stricter(dish(of: owner, item)?.row.header.passing ?? statesPassing(owner, item) ?? .anyone, whileBlocking)

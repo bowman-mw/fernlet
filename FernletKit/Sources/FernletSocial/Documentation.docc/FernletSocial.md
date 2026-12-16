@@ -161,6 +161,17 @@ engine through its public seams.
   device joins as them in place of their old devices (``HouseholdJoinAsk/asMember``), whose take-outs are signed
   and held and kept only with the new device's consent, so nobody is taken out by an ask. The newcomer signs through
   ``HouseholdProximityIdentity``, the host through its household session.
+- ``HouseholdWalkExchange`` (`Household/`, household step 4c, "walks together"): a walk just started, offered to each
+  person linked directly in the hangout and to anyone who links within its first 15 minutes, under the one
+  `.householdWalk` token, sealed, over the captured-slot feature send, never a routed row. Three kinds in
+  ``HouseholdWalkMessage`` (`{"k","w","s"}`, at most 256 bytes, exactly those keys): an offer, the walk being over,
+  and a join, sent only to the one walker's slot. Only an opaque walk id and its start travel, never a place, route,
+  distance or name. Its invariants: only a committed, verified, direct link this phone has not blocked is sent to
+  or heard from (no capability: an older build drops the unknown token), and only when the app's `mayTalk` lets
+  that key and fingerprint through, both ways (blocked people, the person's own devices, a decoy); a finder keeps
+  at most eight ``HouseholdWalkHangoutOffer``s, one per slot, dropped at the walk's over, the slot leaving, the
+  session ending, 15 minutes after the start (by the finder's clock, the start capped at now) or `clear()`; a
+  walker tells the app of each joiner once.
 - ``HouseholdProximityIdentity`` (`Household/HouseholdProximityIdentity.swift`, household step 2c): the household
   core's `HouseholdDeviceIdentity` over the live `IdentityService` (it builds none), signing the household's three
   purposes through their ProximityKit twins (``HouseholdSignatureLabels``, one line of its twin table a purpose) and
@@ -713,6 +724,10 @@ decode or a derivation never hops an actor.
 - ``HouseholdJoinStamp``
 - ``HouseholdJoinLink``
 - ``HouseholdJoinStatus``
+- ``HouseholdWalkExchange``
+- ``HouseholdWalkMessage``
+- ``HouseholdWalkHangoutOffer``
+- ``HouseholdWalkLink``
 - ``HouseholdJoinRefusal``
 - ``HouseholdJoinIncomingAsk``
 - ``HouseholdProximityIdentity``

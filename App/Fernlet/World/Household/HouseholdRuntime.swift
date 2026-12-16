@@ -531,7 +531,7 @@ final class HouseholdRuntime {
         let marksGone = (place?.removeMarks() ?? true) && (place?.removeNameReport() ?? true)
             && (place?.removeCaughtUp() ?? true) && (place?.removeRecipeActs() ?? true)
             && (place?.removeFoodActs() ?? true) && (place?.removeGroceryNotes() ?? true) && (place?.removeGym() ?? true)
-            && (place?.removeHouse() ?? true) && (place?.removePets() ?? true)
+            && (place?.removeHouse() ?? true) && (place?.removePets() ?? true) && (place?.removeWalks() ?? true)
         return storeIsEmpty && carrierForgot && marksGone
     }
 }

@@ -215,6 +215,7 @@ extension FernletStore {
     func endWorldWalk(at date: Date = Date(), defaults: UserDefaults = .standard) -> WorldLoggedWalk? {
         worldLocation.stopWalk()
         guard let walk = worldWalk.finish(at: date) else { return nil }
+        householdWalkEnded(walk.walkItem)
         removeWorldWalkCheckpoint()
         return noteWorldWalk(walk, defaults: defaults)
     }

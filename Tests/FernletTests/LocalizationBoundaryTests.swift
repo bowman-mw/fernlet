@@ -633,7 +633,7 @@ struct LocalizationBoundaryTests {
     /// one is an error nowhere: an older phone would keep the row and show nothing, and the old copy would never be replaced.
     /// Localize a title beside these; never the token.
     @Test func frozenHouseholdTodayTokens() {
-        #expect(HouseholdTodayKind.allCases.map(\.rawValue) == ["dish", "dish-state", "walk"])
+        #expect(HouseholdTodayKind.allCases.map(\.rawValue) == ["dish", "dish-state", "walk", "walk-join"])
         #expect(HouseholdTodayDishState.allCases.map(\.rawValue) == [1, 2, 3, 4])
         #expect(Set(HouseholdTodayKind.allCases.map(\.rawValue)).isDisjoint(with: HouseholdKnownKind.allCases.map(\.rawValue)),
                 "no token is both a shelf's and one that passes only in person")

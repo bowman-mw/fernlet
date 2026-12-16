@@ -99,6 +99,8 @@ public nonisolated struct HouseholdTodayHeader: Hashable, Sendable {
         // Step 4d: a "fridge" state may carry the tub's own small copy of its dish; every other state says only its value.
         case .dishState: return bodyCount == 0 || (value == HouseholdTodayDishState.fridge.rawValue && bodyCount <= HouseholdTodayBounds.maxStateBodyBytes)
         case .walk: return passing == .writerOnly
+        // Nobody joins their own walk.
+        case .walkJoin: return passing == .writerOnly && author != owner
         }
     }
 }

@@ -15,14 +15,18 @@ public nonisolated enum HouseholdTodayKind: String, CaseIterable, Sendable {
     case dish
     /// What became of a dish: on the table, off it, in the fridge, gone. Anybody who is in writes it.
     case dishState = "dish-state"
-    /// A walk somebody is on. Only the walker's own device writes it and hands it out.
+    /// A walk somebody is on. Only the walker's own device writes it and hands it out, and never to another device of the
+    /// walker's own (household step 4c): value 1 while others may join, 2 once it is over.
     case walk
+    /// That somebody joined a walk (household step 4c). The joiner writes it, of the walker's walk: owner the walker, author the
+    /// joiner, never the same person. Only the joiner's device hands it out, and only to a device of the walker's.
+    case walkJoin = "walk-join"
 
     /// Whether only the owner's devices may write rows of this kind.
     var isOwnersAlone: Bool {
         switch self {
         case .dish, .walk: return true
-        case .dishState: return false
+        case .dishState, .walkJoin: return false
         }
     }
 }

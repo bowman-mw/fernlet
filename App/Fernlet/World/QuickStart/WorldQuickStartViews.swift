@@ -146,16 +146,32 @@ struct WorldQuickStartCardView: View {
                 WorldCloseUpHomeLine(sprite: HouseholdHouseSprites.house2, scale: 2,
                                      line: AddressedCopy.plain(HouseholdHouseCopy.houseIsHere(houseRow.companion)), onManage: houseRow.onManage)
             }
+            if case .gone(let name) = card.walkNote { WorldWalkGoneNotice(name: name) }
             ForEach(Array(card.options.enumerated()), id: \.element) { index, option in
                 if option == .goIntoHouse {
                     WorldQuickStartGoButton(title: WorldQuickStartCopy.title(option)) { onChoose(option) }
+                } else if case .letPeopleJoin(let letJoin) = option {
+                    WorldWalkLetJoinRow(letJoin: letJoin) { _ in onChoose(option) }
                 } else {
-                    WorldQuickStartOptionRow(option: option, leads: index == 0) { onChoose(option) }
+                    WorldQuickStartOptionRow(option: option, leads: Self.leads(option, at: index)) { onChoose(option) }
                 }
+                if case .keepsGoing(let name) = card.walkNote, isLastWalkWith(index) { WorldWalkKeepsGoingNote(name: name) }
             }
             if let comingAlong { WorldWalkPetsCardChips(pick: comingAlong) }
         }
         .padding(12)
+    }
+
+    /// Whether a choice leads (teal): the first, and every walk to join or to walk with, as the drawings frame them (household
+    /// step 4c, k1).
+    nonisolated static func leads(_ option: WorldQuickStartOption, at index: Int) -> Bool {
+        index == 0 || option.walker != nil
+    }
+
+    /// Whether the row at `index` is the last "Walk with" row (household step 4c), the note's place.
+    private func isLastWalkWith(_ index: Int) -> Bool {
+        guard case .walkWith = card.options[index] else { return false }
+        return index + 1 == card.options.count || card.options[index + 1].walker == nil
     }
 }
 
@@ -198,10 +214,14 @@ struct WorldQuickStartOptionRow: View {
     var body: some View {
         Button(action: action) {
             HStack(spacing: 11) {
-                WorldSpriteView(sprite: Self.sprite(for: option), scale: 3)
-                    .frame(width: 44, height: 44)
-                    .background(leads ? WorldQuickStartPalette.tileOnTeal : WorldQuickStartPalette.teal,
-                                in: RoundedRectangle(cornerRadius: 9))
+                if let walker = option.walker {
+                    WorldWalkOfferFace(row: walker, leads: leads)
+                } else {
+                    WorldSpriteView(sprite: Self.sprite(for: option), scale: 3)
+                        .frame(width: 44, height: 44)
+                        .background(leads ? WorldQuickStartPalette.tileOnTeal : WorldQuickStartPalette.teal,
+                                    in: RoundedRectangle(cornerRadius: 9))
+                }
                 VStack(alignment: .leading, spacing: 2) {
                     Text(verbatim: WorldQuickStartCopy.title(option))
                         .font(WorldQuickStartType.optionTitle)
@@ -252,6 +272,7 @@ struct WorldQuickStartOptionRow: View {
         case .endRide, .rideKind(nil): WorldDriveSprites.car
         case .rideKind(let label?): WorldDriveSprites.sprite(for: label)
         case .rideIs(let label, _): WorldDriveSprites.sprite(for: label)
+        case .joinWalk, .walkWith, .letPeopleJoin: WorldSprites.pair
         }
     }
 
@@ -296,6 +317,9 @@ struct WorldQuickStartOptionRow: View {
         case .endRide: "endRide"
         case .rideKind: "rideKind"
         case .rideIs(let label, _): "rideIs.\(label)"
+        case .joinWalk: "joinWalk"
+        case .walkWith: "walkWith"
+        case .letPeopleJoin: "letPeopleJoin"
         }
     }
 }

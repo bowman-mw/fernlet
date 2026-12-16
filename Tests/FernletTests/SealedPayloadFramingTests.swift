@@ -214,7 +214,11 @@ struct SealedPayloadFramingTests {
             // Households (household step 2c): the one body every joining kind rides in.
             ("householdJoin", HouseholdJoinPayload.answer(.notYet, id: UUID())),
             // Workout shares (2026-12-12).
-            ("workoutShare", ProximityWorkoutSharePayload(packetData: Data([1, 2, 3])))
+            ("workoutShare", ProximityWorkoutSharePayload(packetData: Data([1, 2, 3]))),
+            // Walks together in a hangout (household step 4c): the one body every walk kind rides in (an Optional
+            // encodes as the message it holds; the walk id is well formed, so it holds one).
+            ("householdWalk", HouseholdWalkMessage(kind: .offer, walk: String(repeating: "a", count: 32),
+                                                   startMilliseconds: 1_780_000_000_000))
         ]
     }
 

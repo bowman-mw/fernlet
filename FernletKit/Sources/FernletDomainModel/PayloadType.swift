@@ -351,6 +351,14 @@ public nonisolated enum PayloadType: String, Codable, CaseIterable, Sendable {
     /// binary messages, told apart by a byte inside. Always sealed; sent only over the household radio's own
     /// row, to the one device its code named, whose key was verified. Appended last.
     case householdCatchUp      = "fernlet.household.catch-up.v1"
+
+    // Walks together in a hangout (household step 4c)
+    /// One walk message, phone to phone in a hangout (`HouseholdWalkMessage` in FernletSocial): a walk just
+    /// started that a linked person may join, that walk being over, or the answer that someone joined it. Only an
+    /// opaque walk id and its start, never a place, route, distance or name. Always sealed; sent only over a
+    /// committed, verified, direct link to a person this phone has not blocked, over the captured-slot feature
+    /// send, never as a routed row. No capability: a build from before it drops the unknown token. Appended last.
+    case householdWalk         = "fernlet.household.walk.v1"
 }
 
 /// Feature capabilities a device advertises in the identity handshake (Proximity Mesh Redesign

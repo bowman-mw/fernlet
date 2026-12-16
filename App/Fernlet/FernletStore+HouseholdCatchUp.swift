@@ -55,6 +55,7 @@ extension FernletStore {
             catchUp.onChanged = { [weak self] in self?.householdCatchUpChanged() }
             catchUp.onRosterLearned = { [weak self] in self?.householdRuntime?.refresher.screenOpened() }
             catchUp.radio.onCaughtUp = { [weak self] person, device in self?.householdCaughtUp(with: person, device: device) }
+            catchUp.onWalksTended = { [weak self] in self?.refreshHouseholdWalks() }
             householdCatchUp = catchUp
             openHouseholdTable(for: runtime, over: catchUp)
         } catch {
