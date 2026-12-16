@@ -67694,7 +67694,7 @@
       }
     },
     "Repeat a past workout" : {
-      "comment" : "Suggest sheet: opens a menu of recent workouts to do again today.",
+      "comment" : "Suggest sheet and Plan workout sheet: opens a menu of recent workouts to do again.",
       "localizations" : {
         "en" : {
           "stringUnit" : {

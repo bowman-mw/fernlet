@@ -32,6 +32,9 @@ struct AppleMutedBaseMap: WorldBaseMap {
 extension EnvironmentValues {
     /// Where the base map reports its tiles' progress (the World Home's), or nil for nowhere.
     @Entry var worldTileStatus: WorldTileStatus? = nil
+    /// The farthest the base map lets the person zoom out, in metres: `WorldCamera.distanceRange`'s upper bound, or
+    /// `WorldCamera.airportFarthest` on Home while the person is at an airport (``WorldAirportZoom``).
+    @Entry var worldMapFarthest: Double = WorldCamera.distanceRange.upperBound
 }
 
 /// The `MKMapView` behind ``AppleMutedBaseMap``.
@@ -47,6 +50,8 @@ private struct AppleMutedMapView: UIViewRepresentable {
     @Environment(\.worldFollowGlide) private var followGlide
     /// Reduce Motion: Fernlet's own camera moves (following, Back to Sprout) jump instead of gliding.
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// How far out the person may zoom (wider at an airport).
+    @Environment(\.worldMapFarthest) private var farthest
 
     func makeCoordinator() -> AppleMutedMapCoordinator {
         AppleMutedMapCoordinator()
@@ -62,8 +67,7 @@ private struct AppleMutedMapView: UIViewRepresentable {
         map.showsCompass = false
         map.showsScale = false
         map.showsUserLocation = false
-        map.cameraZoomRange = MKMapView.CameraZoomRange(minCenterCoordinateDistance: WorldCamera.distanceRange.lowerBound,
-                                                        maxCenterCoordinateDistance: WorldCamera.distanceRange.upperBound)
+        map.cameraZoomRange = Self.zoomRange(farthest: farthest)
         map.insetsLayoutMarginsFromSafeArea = false
         let coordinator = context.coordinator
         coordinator.view = self
@@ -99,6 +103,10 @@ private struct AppleMutedMapView: UIViewRepresentable {
         if map.overrideUserInterfaceStyle != style { map.overrideUserInterfaceStyle = style }
         let margins = AppleMapGeometry.margins(bottomInset: bottomInset, leading: creditPlace.leading)
         if map.layoutMargins != margins { map.layoutMargins = margins }
+        // Leaving an airport narrows the range again: MapKit then brings a camera beyond it back in.
+        if map.cameraZoomRange?.maxCenterCoordinateDistance != Self.farthestDistance(farthest) {
+            map.setCameraZoomRange(Self.zoomRange(farthest: farthest), animated: !reduceMotion)
+        }
         let requested = camera.revision != coordinator.revision
         let move = AppleMapGeometry.cameraMove(for: camera, applied: coordinator.revision, showing: map.camera)
         coordinator.revision = camera.revision
@@ -111,6 +119,17 @@ private struct AppleMutedMapView: UIViewRepresentable {
         guard let move else { return }
         // Only Home's map follows a glide; a map with none (a place sheet's) glides to its own requests as ever.
         map.setCamera(move, animated: !reduceMotion && !(camera.follows && followGlide != nil))
+    }
+
+    /// MapKit's zoom range: `WorldCamera.distanceRange`'s nearest out to ``farthestDistance(_:)``.
+    static func zoomRange(farthest: Double) -> MKMapView.CameraZoomRange? {
+        MKMapView.CameraZoomRange(minCenterCoordinateDistance: WorldCamera.distanceRange.lowerBound,
+                                  maxCenterCoordinateDistance: farthestDistance(farthest))
+    }
+
+    /// `farthest` kept between `WorldCamera.distanceRange`'s own farthest and `WorldCamera.airportFarthest`.
+    static func farthestDistance(_ farthest: Double) -> Double {
+        min(max(farthest, WorldCamera.distanceRange.upperBound), WorldCamera.airportFarthest)
     }
 
     /// The person moved the map (W-10): a pan that moves the centre takes the new place and stops

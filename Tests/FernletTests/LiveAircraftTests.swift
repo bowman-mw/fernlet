@@ -439,6 +439,26 @@ struct LiveAircraftTests {
         #expect(WorldMapPreferences.livePlanesBudget(in: defaults).strikes == 0)
     }
 
+    /// Owner 2026-12-16: a plane on the screen vanished on a zoom out. The zoom moved the map's centre into the next
+    /// cell, and the watch emptied the sky until that cell's first answer. The planes now stay through the change.
+    @Test func movingToTheNextCellKeepsThePlanesOnTheScreen() async throws {
+        let defaults = try #require(UserDefaults(suiteName: "LiveAircraftTests.\(UUID().uuidString)"))
+        WorldMapPreferences.setShowsLivePlanes(true, in: defaults)
+        let first = try #require(LiveAircraftCell(containing: GeoPoint(39.86, -104.67)))
+        let next = try #require(LiveAircraftCell(containing: GeoPoint(40.1, -104.67)))
+        #expect(first != next)
+        let watch = LiveAircraftWatch(transport: CannedLiveAircraftTransport(body: Self.feed), defaults: defaults)
+        watch.begin(first)
+        await watch.fetchOnce(first)
+        let seen = watch.sky.planes.count
+        #expect(seen > 0)
+        watch.begin(next)
+        #expect(watch.sky.planes.count == seen, "the planes stay until the next cell's answer")
+        #expect(watch.cell == next)
+        let source = try RepoRoot.source("App/Fernlet/World/Map/LiveAircraft/LiveAircraftWatch.swift")
+        #expect(!source.contains("if cell != self.cell { sky = LiveAircraftSky() }"))
+    }
+
     /// A fetch cut short because the map left the front (its task cancelled) is no failure of adsb.lol's: no strike.
     @Test func aFetchCancelledWhenTheMapLeavesEarnsNoRest() async throws {
         let defaults = try #require(UserDefaults(suiteName: "LiveAircraftTests.\(UUID().uuidString)"))
