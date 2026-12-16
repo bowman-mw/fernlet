@@ -533,6 +533,32 @@ extension WorkoutSetEditingTests {
         #expect(reopened.map(\.name) == ["Bench press", "Barbell row"])
     }
 
+    /// Logging as you go (owner's gym report 2026-12-15): a lift first saved with one set and grown to three
+    /// in later visits reads "3 x 10", with its one line rewritten in place. A guided lift keeps its plan.
+    @Test func aLiftGrownSetBySetCountsItsSets() throws {
+        let workout = handWorkout("Plank hold")
+        var first = ExerciseSetsDraft.blank(name: "Leg extension", unit: .lb, equipment: nil)
+        first.rows = rows([(10, "120")])
+        let once = WorkoutSetEditing.applying([first], original: [], to: workout)
+        #expect(once.exerciseLines.last == "Leg extension - 1 x 10 @ 120 lb")
+
+        let opened = WorkoutSetEditing.drafts(for: once, defaultUnit: .lb)
+        var grown = opened
+        let at = try #require(grown.firstIndex { $0.name == "Leg extension" })
+        grown[at].rows = rows([(10, "120"), (10, "130"), (10, "140")])
+        let saved = WorkoutSetEditing.applying(grown, original: opened, to: once)
+        let result = try #require(saved.exerciseResults?.last)
+        #expect(result.prescribedSets == 3)
+        #expect(saved.exerciseLines == ["Plank hold", "Leg extension - 3 x 10 @ 140 lb (did 10 @ 120, 10 @ 130, 10 @ 140)"])
+
+        let guided = guidedWorkout(guidedBench())
+        let guidedOpened = WorkoutSetEditing.drafts(for: guided, defaultUnit: .lb)
+        var extra = guidedOpened
+        extra[0].rows = rows([(8, "100"), (8, "100"), (8, "100"), (6, "100")])
+        let guidedSaved = WorkoutSetEditing.applying(extra, original: guidedOpened, to: guided)
+        #expect(guidedSaved.exerciseResults?.first?.prescribedSets == 3, "a guided plan is history")
+    }
+
     /// Adding to a hand-logged row with nothing parseable keeps its lines and appends the new one.
     @Test func addingToAnEmptyHandLogAppendsTheLift() throws {
         let workout = handWorkout("Plank hold")

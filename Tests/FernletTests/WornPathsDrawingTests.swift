@@ -116,6 +116,19 @@ struct WornPathsDrawingTests {
         #expect(drawing.trails(for: [trail], stamp: 8) == [trail], "a stale cut is never drawn")
     }
 
+    /// Zoomed out the painter drops the trodden tier, so the trail is cut only where a darker level still draws:
+    /// a loop walked a few times stays one whole green line instead of scattered pieces (owner's report 2026-12-15).
+    @Test func zoomedOutTrailsStayWholeOverTheTroddenTier() {
+        let worn = Self.line(east: 200)
+        let trail = Self.line(east: 600)
+        let trodden = Self.drawing(Self.index(worn, passes: 3), trails: [trail])
+        #expect(trodden.trails != [trail], "zoomed in, the trodden path replaces the trail")
+        #expect(trodden.trails(for: [trail], stamp: 7, zoomedOut: true) == [trail], "zoomed out, nothing drawn there, so no gap")
+        let beaten = Self.drawing(Self.index(worn, passes: 6), trails: [trail])
+        #expect(beaten.trails(for: [trail], stamp: 7, zoomedOut: true) == beaten.trails, "a darker level still replaces it")
+        #expect(trodden.trails(for: [trail], stamp: 8, zoomedOut: true) == [trail], "a stale cut is never drawn")
+    }
+
     // MARK: The switch
 
     /// "Show worn paths" is on by default and cleared with the other map settings; off, the request shows nothing,
