@@ -66,7 +66,7 @@ Deferred for prototype builds (historical, 2026-05-28; status as of 2026-11-12):
 - Coaching tone profile — still deferred; now Phase 3 AI work (Section 20).
 - Avatar event reactions — partly covered by companion feelings (Section 12a).
 - Historical daily snapshots are stored per day (`DailyHealthScore`); past days are never rewritten by live-only boosts such as gold hearts.
-- Cloud-backed multi-person group sharing — still deferred; friend features stay in person.
+- Cloud-backed multi-person group sharing: only a household's lasting things (Section 10). Everything else stays deferred, and friend features stay in person.
 
 Recommended first ambient subset:
 - Year-ago journal card.
@@ -86,7 +86,7 @@ Design axioms:
 - Privacy by architecture, enforced through module boundaries and types.
 - Friends see fuzzy vibes, never numbers.
 - Gentle gamification: the tamagotchi reacts but does not punish.
-- Friend primitives require physical co-location.
+- Friend primitives require physical co-location. A household is joined in person, and its lasting things may then sync (Section 10).
 - Gentlest exactly when life is hardest: sickness softens scoring and hard journal tags still count.
 
 Platform requirements:
@@ -104,7 +104,7 @@ Explicitly not building:
 - No compare-to-others metrics.
 - No data-gap shaming.
 - No face recognition.
-- No remote-only friend features.
+- No remote-only friend features. A household is not one: nobody can be added from afar, and today's things are shared only in person, apart from a pet's walk line.
 
 ## 2. Identity and Cryptography
 
@@ -770,6 +770,24 @@ Gold hearts (`GoldHeartRules`, `FernletStore+GoldHearts.swift`):
 - Display only: the stored day score, the nearby-friend broadcast, exports and the trainer summary never see the boost, so a friend's visit cannot rewrite history.
 - Drawn after the six hearts (Home's status plate, widgets, Lock Screen).
 - Sprout's feeling follows the lifted band, and both drop back together when a heart fades, in the app and on the widget with the app closed (Section 6).
+
+### Household
+
+A household is up to 8 people who live together. Each joins in person and says yes on their own device. A person can add their own other device by scanning a code between the two. Nobody can be added from afar, and leaving tells nobody.
+
+Lasting things sync through iCloud, sealed so only the household's devices can open them: recipes and their versions, ingredients, scanned products and custom foods, the grocery list, the home gym's equipment, and the house with its plants and pets. Joining shares nothing by itself; a person chooses what to put in.
+
+Today's things pass only in person: dishes on the table, leftovers, and joining a walk.
+
+Never shared: who ate what, amounts, what anyone logged or didn't, goals, scores, hearts, workouts, sleep, mood, journal, cycle, intimacy, map history, and who is home. No serving counts, read receipts, reminders or chores. Nothing is ever logged for someone else.
+
+A household says whether it shares most meals or just the basics (roommates). It only sets where new recipes, dishes, leftovers and groceries start; basics are a list of names the household agrees on. Things marked Just you or Mine are never sent to the household. No cost splitting and no turns.
+
+A recipe carries the name of the person who added it, and only they can change it. Anyone can make a version, which is a recipe of its own linked to the original; a change to the original never changes a version or a meal already logged. A leaver's recipes stay and nobody can change them; the leaver keeps a copy of every recipe.
+
+A pet may show that it had a walk today, with no name, time, distance or route. This line is off until the person who walked turns it on, and it syncs with the pet. It is the one of today's things that does.
+
+One person's Delete Everything never changes what others hold. Recipes, versions and products they put in stay with their name, and the delete screen says so.
 
 ## 11. Photowall
 

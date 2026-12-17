@@ -10919,6 +10919,29 @@
         }
       }
     },
+    "A household's name can be reported from the household page, and a recipe, product or food from its own page. It's hidden on your device and the report stays there. Reporting anything but the name also blocks the person who added it." : {
+      "comment" : "Safety & reporting, Report a shared item: the household sentence (products version, approved 2026-12-12)",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "El nombre de un hogar se puede denunciar desde la página del hogar, y una receta, un producto o un alimento, desde su propia página. Se oculta en tu dispositivo y la denuncia se queda ahí. Denunciar cualquier cosa que no sea el nombre también bloquea a quien la añadió."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "El nombre de un hogar se puede reportar desde la página del hogar, y una receta, un producto o un alimento, desde su propia página. Se oculta en tu dispositivo y el reporte se queda ahí. Reportar cualquier cosa que no sea el nombre también bloquea a quien la agregó."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "El nombre de un hogar se puede reportar desde la página del hogar, y una receta, un producto o un alimento, desde su propia página. Se oculta en tu dispositivo y el reporte se queda ahí. Reportar cualquier cosa que no sea el nombre también bloquea a quien la agregó."
+          }
+        }
+      }
+    },
     "A kind, safe space" : {
       "localizations" : {
         "es" : {
@@ -18306,6 +18329,52 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hora de dormir"
+          }
+        }
+      }
+    },
+    "If you live together in a household, that holds there too: what they put in stops showing on your devices, and nothing new from you reaches them. You can also do it from their page in the household." : {
+      "comment" : "Safety & reporting, Report or block a person: the household sentence (approved 2026-12-03)",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Si vivís juntos en un hogar, también vale allí: lo que esa persona puso deja de verse en tus dispositivos y nada nuevo tuyo le llega. También puedes hacerlo desde su página en el hogar."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Si viven juntos en un hogar, también aplica ahí: lo que esa persona puso deja de verse en tus dispositivos y nada nuevo tuyo le llega. También puedes hacerlo desde su página en el hogar."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Si viven juntos en un hogar, también aplica ahí: lo que esa persona puso deja de verse en tus dispositivos y nada nuevo tuyo le llega. También puedes hacerlo desde su página en el hogar."
+          }
+        }
+      }
+    },
+    "What people you live with put in a household also reaches you through iCloud." : {
+      "comment" : "Safety & reporting, A kind, safe space: the household sentence (approved 2026-12-03)",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Lo que las personas con las que vives ponen en un hogar también te llega a través de iCloud."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Lo que las personas con las que vives ponen en un hogar también te llega a través de iCloud."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Lo que las personas con las que vives ponen en un hogar también te llega a través de iCloud."
           }
         }
       }

@@ -42,15 +42,18 @@ struct SafetyReportingView: View {
 
                 section(
                     "A kind, safe space",
-                    "Everything friends share with you happens in person: custom companion clothing, the photos you take together, messages during a hangout, recipes, and the activities you start. Objectionable content and abusive behavior aren't welcome here.")
+                    "Everything friends share with you happens in person: custom companion clothing, the photos you take together, messages during a hangout, recipes, and the activities you start. Objectionable content and abusive behavior aren't welcome here.",
+                    household: "What people you live with put in a household also reaches you through iCloud.")
 
                 section(
                     "Report a shared item",
-                    "In a friend's shop, tap the ••• on any item and choose “Report item.” The item is hidden from you right away and its sender is blocked on your device.")
+                    "In a friend's shop, tap the ••• on any item and choose “Report item.” The item is hidden from you right away and its sender is blocked on your device.",
+                    household: "A household's name can be reported from the household page, and a recipe, product or food from its own page. It's hidden on your device and the report stays there. Reporting anything but the name also blocks the person who added it.")
 
                 section(
                     "Report or block a person",
-                    "In Friends & Blocks, swipe a person or open their card to Report or Block them. During a hangout, tap the ••• beside someone in the People list to block them there and then. Blocking hides their content from you and yours from them.")
+                    "In Friends & Blocks, swipe a person or open their card to Report or Block them. During a hangout, tap the ••• beside someone in the People list to block them there and then. Blocking hides their content from you and yours from them.",
+                    household: "If you live together in a household, that holds there too: what they put in stops showing on your devices, and nothing new from you reaches them. You can also do it from their page in the household.")
 
                 section(
                     "Report a message or a photo",
@@ -110,9 +113,15 @@ struct SafetyReportingView: View {
         .settingsCard()
     }
 
-    /// One titled paragraph. `LocalizedStringKey`, not `String`: a `String` parameter would hand
-    /// `Text` the verbatim overload and opt every paragraph out of the catalog.
-    private func section(_ title: LocalizedStringKey, _ body: LocalizedStringKey) -> some View {
+    /// One titled paragraph, and optionally a second one saying how it works in a household
+    /// (approved with the household switch-on, 2026-12-17). `LocalizedStringKey`, not `String`: a
+    /// `String` parameter would hand `Text` the verbatim overload and opt every paragraph out of the
+    /// catalog.
+    private func section(
+        _ title: LocalizedStringKey,
+        _ body: LocalizedStringKey,
+        household: LocalizedStringKey? = nil
+    ) -> some View {
         // One framed card per titled paragraph (`b3-safety`).
         VStack(alignment: .leading, spacing: 6) {
             Text(title)
@@ -123,6 +132,12 @@ struct SafetyReportingView: View {
                 .font(FernletFramedFont.body)
                 .foregroundStyle(Color.bark)
                 .fixedSize(horizontal: false, vertical: true)
+            if let household {
+                Text(household)
+                    .font(FernletFramedFont.body)
+                    .foregroundStyle(Color.bark)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
         }
         .settingsCard()
     }
