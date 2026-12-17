@@ -122,11 +122,14 @@ public nonisolated struct HouseholdShelfChanges: Equatable, Sendable {
     /// The names this same whole reading already handed over in earlier parts. Only a complete
     /// report carries any: together with ``changed`` they are everything on the shelf.
     public var namesInEarlierParts: [String]
+    /// The newest date the carrier itself put on a record this report is about, if it keeps any. Never a device's
+    /// clock: it is how a device tells that its own clock is behind.
+    public var newestDate: Date?
 
     /// Makes a report.
     public init(member: Data, state: HouseholdShelfState, isComplete: Bool = false,
                 changed: [HouseholdSealedRecord] = [], removedNames: [String] = [], moreComing: Bool = false,
-                namesInEarlierParts: [String] = []) {
+                namesInEarlierParts: [String] = [], newestDate: Date? = nil) {
         self.member = member
         self.state = state
         self.isComplete = isComplete
@@ -134,6 +137,7 @@ public nonisolated struct HouseholdShelfChanges: Equatable, Sendable {
         self.removedNames = removedNames
         self.moreComing = moreComing
         self.namesInEarlierParts = namesInEarlierParts
+        self.newestDate = newestDate
     }
 }
 
@@ -246,14 +250,18 @@ public nonisolated struct HouseholdSaveOutcome: Equatable, Sendable {
     public var removedNames: [String]
     /// Set when the save stopped early; whatever is not in the lists above was not written.
     public var failure: HouseholdSaveFailure?
+    /// The newest date the carrier itself put on a record this report is about, if it keeps any. Never a device's
+    /// clock: it is how a device tells that its own clock is behind.
+    public var newestDate: Date?
 
     /// Makes an outcome.
     public init(saved: [HouseholdSealedRecord] = [], conflicts: [HouseholdSealedRecord] = [],
-                removedNames: [String] = [], failure: HouseholdSaveFailure? = nil) {
+                removedNames: [String] = [], failure: HouseholdSaveFailure? = nil, newestDate: Date? = nil) {
         self.saved = saved
         self.conflicts = conflicts
         self.removedNames = removedNames
         self.failure = failure
+        self.newestDate = newestDate
     }
 }
 

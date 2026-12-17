@@ -130,14 +130,18 @@ public nonisolated struct HouseholdDrawerChanges: Equatable, Sendable {
     public var changed: [HouseholdSealedDrawerRecord]
     /// Names the zone no longer holds. Never a removal of the row itself.
     public var removedNames: [String]
+    /// The newest date the carrier itself put on a record this report is about, if it keeps any. Never a device's
+    /// clock: it is how a device tells that its own clock is behind.
+    public var newestDate: Date?
 
     /// Makes a report.
     public init(state: HouseholdDrawerState, isComplete: Bool = false, changed: [HouseholdSealedDrawerRecord] = [],
-                removedNames: [String] = []) {
+                removedNames: [String] = [], newestDate: Date? = nil) {
         self.state = state
         self.isComplete = isComplete
         self.changed = changed
         self.removedNames = removedNames
+        self.newestDate = newestDate
     }
 }
 
@@ -151,14 +155,18 @@ public nonisolated struct HouseholdDrawerSaveOutcome: Equatable, Sendable {
     public var removedNames: [String]
     /// Set when the save stopped early. ``HouseholdSaveFailure/shelfGone`` means the drawer zone.
     public var failure: HouseholdSaveFailure?
+    /// The newest date the carrier itself put on a record this report is about, if it keeps any. Never a device's
+    /// clock: it is how a device tells that its own clock is behind.
+    public var newestDate: Date?
 
     /// Makes an outcome.
     public init(saved: [HouseholdSealedDrawerRecord] = [], conflicts: [HouseholdSealedDrawerRecord] = [],
-                removedNames: [String] = [], failure: HouseholdSaveFailure? = nil) {
+                removedNames: [String] = [], failure: HouseholdSaveFailure? = nil, newestDate: Date? = nil) {
         self.saved = saved
         self.conflicts = conflicts
         self.removedNames = removedNames
         self.failure = failure
+        self.newestDate = newestDate
     }
 }
 

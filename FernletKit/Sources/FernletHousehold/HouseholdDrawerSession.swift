@@ -141,6 +141,7 @@ public actor HouseholdDrawerSession {
     /// to write down.
     private func write(_ asked: HouseholdDrawerParts, now: Date, report: inout HouseholdDrawerReport) async -> Bool {
         var hasAsked = false, fruitless = 0
+        drawer.redateWhatIsAhead(now: now)
         // R2: bounded by maxSaveRounds.
         for _ in 0 ..< Self.maxSaveRounds {
             guard mayCall else { return hasAsked }

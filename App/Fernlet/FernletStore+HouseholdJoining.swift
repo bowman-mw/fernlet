@@ -37,12 +37,13 @@ extension FernletStore {
     func wireHouseholdExchange(_ exchange: HouseholdJoiningExchange) {
         exchange.isEnabledProvider = { [weak self] in self?.householdJoiningIsOn ?? false }
         exchange.sessionForYes = { [weak self] round, _, _ in await self?.householdSessionForYes(round: round) }
+        exchange.untilOwnShelfIsLinked = { [weak self] in await self?.waitForHouseholdLink() }
         exchange.accountsMatch = { HouseholdCloudWayIn.isSameAccount($0, $1) }
         exchange.onStatus = { [weak self] round, fingerprint, status in
             if status == .joined { self?.household.noteJoined(fingerprint, in: round) }
         }
         exchange.onRefused = { [weak self] _, _, refusal in self?.household.noteRefusal(refusal) }
-        exchange.isInAHouseholdProvider = { [weak self] in self?.householdAnswersNoAsk ?? true }
+        exchange.isInAHouseholdProvider = { [weak self] in self?.householdTakesNoYes ?? true }
         exchange.onAsked = { [weak self] ask in self?.household.offer(ask) }
         exchange.onAskEnded = { [weak self] ask, _ in self?.household.endAsk(ask) }
         exchange.prepareShelf = { [weak self] replica in await self?.householdPrepareShelf(for: replica) }
@@ -73,6 +74,11 @@ extension FernletStore {
     /// Whether an ask that comes now answers Not yet by itself (`e_in`). Not on a device that only needs its household's
     /// keys: meeting someone who lives there is how it gets them.
     var householdAnswersNoAsk: Bool { householdIsInAHousehold && household.model.standing != .needsKeys }
+
+    /// Whether a yes of this phone's may not go out or go on now: it is in a household, or one is beginning here (its
+    /// first yes is founding it, or the one joined is opening). A household that began after an ask came would
+    /// otherwise be emptied for the one the old ask names, and the others in it never told.
+    var householdTakesNoYes: Bool { householdAnswersNoAsk || household.flows.isBeginning }
 
     /// This phone's person as an ask or a yes carries them: the first name it goes by, and its companion's
     /// look as friends see it.
@@ -111,11 +117,16 @@ extension FernletStore {
     /// Unless `goOnAnyway`, the account is first asked whether it holds a household already (`e_has`).
     func startHousehold(name: String, sharing: HouseholdSharing, people: [String],
                         goOnAnyway: Bool) async -> HouseholdAskOutcome {
-        guard householdJoiningIsOn, !householdIsInAHousehold, let title = HouseholdRowReading.body(name: name),
+        guard householdJoiningIsOn, !householdIsInAHousehold, !household.flows.isBeginning,
+              let title = HouseholdRowReading.body(name: name),
               let carrier = householdRuntimeMaker.carrier() else { return .notNow }
         if !goOnAnyway, await carrier.whileOpen({ await carrier.handle.accountHoldsAShelf() }) == true {
             return .mayAlreadyBeInOne
         }
+        // The account took a while to answer, and a yes this phone gave somebody else's ask is taken back: the newer
+        // choice holds. One signed already cannot be, and that household opens here in a moment.
+        guard householdJoiningIsOn, !householdIsInAHousehold, !household.flows.isBeginning,
+              meshFeatures.household.takeBackYes() else { return .notNow }
         let named = String(decoding: title, as: UTF8.self)
         let ask = householdAsk(name: named, sharing: sharing, residents: [householdMyself], asking: people, asMember: nil)
         guard let ask, let round = meshFeatures.household.ask(ask, to: people) else { return .nobodyToAsk }
@@ -178,7 +189,9 @@ extension FernletStore {
 
     /// The person's answer to the ask shown (`ask`, `new3`). Join asks the account first, unless
     /// `goOnAnyway`, whether it holds a household already (`e_has`), and keeps that carrier for the shelf.
-    /// For `e_in` (in another household) the exchange answered already: this only closes it.
+    /// For `e_in` (in another household) the exchange answered already: this only closes it. So does a Join on a phone
+    /// that has come to be in a household since the ask came, before the account was asked or while it answered. A Join
+    /// that goes out ends this phone's own asking to start a household: the newer choice holds.
     func answerHouseholdAsk(joins: Bool, goOnAnyway: Bool) async -> HouseholdAnswerOutcome {
         guard let incoming = household.incomingAsk else { return .notSent }
         guard householdJoiningIsOn, !incoming.isInAnotherHousehold else {
@@ -190,16 +203,26 @@ extension FernletStore {
             household.endAsk(incoming.id)
             return sent ? .sent : .notSent
         }
+        guard !householdTakesNoYes else {
+            household.endAsk(incoming.id)
+            return .notSent
+        }
         guard let carrier = household.flows.answerCarrier ?? householdRuntimeMaker.carrier() else { return .notSent }
         household.flows.answerCarrier = carrier
         if !goOnAnyway, await carrier.whileOpen({ await carrier.handle.accountHoldsAShelf() }) == true {
             return .mayAlreadyBeInOne
+        }
+        guard !householdTakesNoYes else {
+            household.flows.answerCarrier = nil
+            household.endAsk(incoming.id)
+            return .notSent
         }
         let myself = incoming.ask.asMember.map { HouseholdJoinPerson(name: $0.name, look: householdMyself.look) } ?? householdMyself
         guard meshFeatures.household.answer(incoming.id, joins: true, as: myself, account: nil) else { return .notSent }
         household.flows.noteAnswer(HouseholdJoinAnswerMemory(name: myself.name, householdName: incoming.ask.householdName,
                                                              isForANewDevice: incoming.ask.asMember != nil, at: Date()),
                                    for: incoming.id)
+        if household.flows.plan != nil { stopHouseholdAsking() }
         return .sent
     }
 
@@ -236,6 +259,27 @@ extension FernletStore {
             FernletAuditLog.log("household.found.failed", context: ["errorType": "\(type(of: error))"])
             return nil
         }
+    }
+
+    /// How many tenths of a second a newcomer's statement waits for this phone's own shelf to be made and linked.
+    static let householdLinkTries = 100
+
+    /// Waits until the roster says how this person's shelf is reached, so that the first to join is handed the way to
+    /// it. Ends when the refresh that makes it is over (offline, with iCloud full) and after ten seconds at most.
+    func waitForHouseholdLink() async {
+        guard let runtime = householdRuntime else { return }
+        let refresh = HouseholdRefreshWait()
+        Task {
+            await runtime.refresher.pulledDown()
+            refresh.isOver = true
+        }
+        // R2: bounded by householdLinkTries, a tenth of a second apart.
+        for _ in 0 ..< Self.householdLinkTries {
+            let replica = await runtime.session.replica
+            if replica.roster.view.access(for: replica.me) != nil || refresh.isOver { return }
+            do { try await Task.sleep(for: .milliseconds(100)) } catch { return }
+        }
+        FernletAuditLog.log("household.join.notLinkedYet")
     }
 
     /// Writes the household's name and how it shares food, as its founder chose them.
@@ -281,19 +325,26 @@ extension FernletStore {
 
     /// The signed statement put this phone in: the household opens here, its own name row is written (not
     /// for a new device of someone who lives there), every new-device line the hand-over brought counts as
-    /// seen, and "You're in Maple Street" shows.
+    /// seen, and "You're in Maple Street" shows. Never over a household this phone is in by now: that one stays.
     func householdJoined(_ replica: HouseholdReplica, ask: UUID) {
         let answer = household.flows.takeAnswer(for: ask)
         household.endAsk(ask)
         let kept = household.flows.joinCarrier
         household.flows.joinCarrier = nil
+        guard !householdTakesNoYes else {
+            FernletAuditLog.log("household.join.alreadyInOne")
+            return
+        }
         guard householdJoiningIsOn, let identity = householdIdentityFactory?(), identity.keys == replica.device,
               let carrier = kept?.household == replica.household ? kept?.carrier : householdRuntimeMaker.carrier() else {
             FernletAuditLog.log("household.join.notOpened")
             return
         }
+        stopHouseholdAsking()
+        household.flows.isOpeningJoined = true
         Task { [weak self] in
             guard let self else { return }
+            defer { self.household.flows.isOpeningJoined = false }
             do {
                 let runtime = try await self.beginHouseholdHere(replica, identity: identity, carrier: carrier)
                 self.household.markLinesSeen(HouseholdScreenModel.newDeviceLineIDs(in: replica), at: runtime.place)

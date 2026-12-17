@@ -55,6 +55,7 @@ extension HouseholdCloudTransport {
             HouseholdSealedRecord(name: $0.name, payload: $0.payload, photo: $0.photo, changeTag: $0.changeTag)
         }
         outcome.removedNames = result.removed
+        outcome.newestDate = Self.newestDate(of: result.saved)
         if let failure = result.failure { outcome.failure = outcomeFailure(failure) }
         if outcome.failure == .shelfGone { forgetLostShelf() }
         await showTheWay(records.filter { record in outcome.saved.contains { $0.name == record.name } })
@@ -221,7 +222,8 @@ extension HouseholdCloudTransport: HouseholdDrawerCarrying {
             working?.drawers[zone.rawValue]?.position = position
             let changed = reading.changed.map { HouseholdSealedDrawerRecord(name: $0.name, payload: $0.payload, changeTag: $0.changeTag) }
             return HouseholdDrawerChanges(state: .readable, isComplete: reading.isInOnePart,
-                                          changed: changed, removedNames: reading.removed.sorted())
+                                          changed: changed, removedNames: reading.removed.sorted(),
+                                          newestDate: Self.newestDate(of: reading.changed))
         } catch .zoneLost {
             guard await isStillTheSameAccount() else { return HouseholdDrawerChanges(state: .unreachable) }
             commit { $0.drawers[zone.rawValue]?.position = nil }
@@ -272,7 +274,7 @@ extension HouseholdCloudTransport: HouseholdDrawerCarrying {
         var result = await write(saves, removing: names.filter(Self.isRecordName), zone: name, parent: nil)
         if case .zoneLost = result.failure, await !isStillTheSameAccount() { result.failure = .unreachable }
         let sent = Dictionary(records.map { ($0.name, $0.payload) }, uniquingKeysWith: { first, _ in first })
-        var outcome = HouseholdDrawerSaveOutcome(removedNames: result.removed)
+        var outcome = HouseholdDrawerSaveOutcome(removedNames: result.removed, newestDate: Self.newestDate(of: result.saved))
         outcome.saved = result.saved.compactMap { saved in
             sent[saved.name].map { HouseholdSealedDrawerRecord(name: saved.name, payload: $0, changeTag: saved.changeTag) }
         }

@@ -35,6 +35,10 @@ extension HouseholdJoiningExchange {
             endGuest(id, tell: false)
             return true
         }
+        guard !isInAHousehold else {
+            endGuest(id, tell: false)
+            return false
+        }
         let yes = person.map { HouseholdJoinAnswer.yes($0, account: account) }
         guard let yes, yes.isWellFormed else { return false }
         // The step moves before the message goes, so the hand-over it brings always finds it.
@@ -45,6 +49,25 @@ extension HouseholdJoiningExchange {
         }
         return true
     }
+
+    /// Takes back every yes this phone gave and has not signed yet, because its person began something else. Nothing
+    /// is sent: the asker sees what they see when nobody answers. Whether none is left; a signed one may be in already.
+    public func takeBackYes() -> Bool {
+        sweep()
+        var isSigned = false
+        // R2: bounded by the asks kept (maxGuests).
+        for guest in guests.values {
+            switch guest.step {
+            case .asked: continue
+            case .consented: isSigned = true
+            case .answered, .busy, .ready: endGuest(guest.id, tell: true)
+            }
+        }
+        return !isSigned
+    }
+
+    /// Whether this phone is in a household now, or not wired to say.
+    private var isInAHousehold: Bool { isInAHouseholdProvider?() ?? true }
 
     // MARK: - What the host sends
 
@@ -91,7 +114,7 @@ extension HouseholdJoiningExchange {
         for earlier in guests.values where earlier.host.key == link.key {
             endGuest(earlier.id, tell: true)
         }
-        let isInAnother = isInAHouseholdProvider?() ?? true
+        let isInAnother = isInAHousehold
         let incoming = HouseholdJoinIncomingAsk(id: id, fingerprint: link.fingerprint, ask: ask,
                                                 isInAnotherHousehold: isInAnother)
         guard !isInAnother else {
@@ -133,6 +156,10 @@ extension HouseholdJoiningExchange {
         var access: Data?
         if let prepareShelf { access = await prepareShelf(replica) }
         guard isBusy(id) else { return }
+        guard !isInAHousehold else {
+            endGuest(id, tell: true)
+            return
+        }
         guests[id]?.step = .ready(replica, access)
         guard (access?.count ?? 0) <= HouseholdBounds.maxAccessBytes,
               send(.ready(HouseholdJoinReady(access: access), id: id), to: guest.host) else {
@@ -156,7 +183,7 @@ extension HouseholdJoiningExchange {
     /// in, with the host's stamp and endings; signed; sent.
     private func consent(id: UUID, to request: HouseholdJoinRequest, replica: HouseholdReplica, access: Data?) {
         guard let guest = guests[id], let stamp = request.householdStamp, let after = request.afterIDs,
-              !stamp.isHeld(at: now()), let identity = deviceIdentity(), identity.keys == replica.device else {
+              !isInAHousehold, !stamp.isHeld(at: now()), let identity = deviceIdentity(), identity.keys == replica.device else {
             endGuest(id, tell: true)
             return
         }

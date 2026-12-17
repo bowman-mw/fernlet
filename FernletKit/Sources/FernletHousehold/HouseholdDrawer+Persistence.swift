@@ -56,6 +56,7 @@ extension HouseholdDrawer {
             writer.appendUInt32(UInt32(truncatingIfNeeded: names.count))
             for name in names.sorted() { writer.appendFixed(Data(name.utf8)) }
         }
+        HouseholdMetaCoding.write(carrierDate ?? Date(timeIntervalSince1970: 0), to: &writer)
         return writer.bytes
     }
 
@@ -91,6 +92,8 @@ extension HouseholdDrawer {
         }
         seen = try Self.readNames(&reader)
         pending = try Self.readNames(&reader)
+        let newest = try HouseholdMetaCoding.readDate(&reader)
+        carrierDate = newest.timeIntervalSince1970 > 0 ? newest : nil
         try reader.finish()
     }
 

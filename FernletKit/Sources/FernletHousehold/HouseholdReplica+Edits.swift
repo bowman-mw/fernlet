@@ -56,7 +56,7 @@ extension HouseholdReplica {
         if state != .removed, let held, HouseholdReplica.isFromANewerFernlet(held) { throw .newerFormat }
         guard body.count <= HouseholdBounds.maxBodyBytes else { throw .tooLarge }
         let header = HouseholdRowHeader(household: household, kind: HouseholdRowKind(kind), item: item,
-                                        stamp: clock.tick(now: now), state: state, photoDigest: photoDigest)
+                                        stamp: nextStamp(now: now), state: state, photoDigest: photoDigest)
         return try draft(header: header, body: body)
     }
 
@@ -81,6 +81,10 @@ extension HouseholdReplica {
         let name = namer.name(for: .authored(row))
         if let held = rows[name], held.bytes != row.bytes, isByAPhoneThatIsOut(held), held.header.stamp <= row.header.stamp {
             // This phone's own signature over what a former phone signed: it takes its place.
+            _ = replace(name, with: .authored(row))
+        } else if let held = rows[name], held.author == me, row.header.kind.known != .roster, row.header.kind.known != .keyWrap,
+                  held.header.stamp.isFarAhead(of: row.header.stamp) {
+            // Written while this phone's clock was far ahead, and the clock has begun again since.
             _ = replace(name, with: .authored(row))
         } else {
             store(.authored(row), name: name)
@@ -113,14 +117,14 @@ extension HouseholdReplica {
     public mutating func putJoint(_ kind: HouseholdKnownKind, item: HouseholdItemID, body: Data,
                                   now: Date) throws(HouseholdEditError) {
         guard kind.mergeRule == .newestStamp, kind != .departedRemoval else { throw .notAllowed }
-        try writeJoint(kind, item: item, body: body, stamp: clock.tick(now: now), state: .live)
+        try writeJoint(kind, item: item, body: body, stamp: nextStamp(now: now), state: .live)
     }
 
     /// Removes a row everybody may write. Removing is a value, never an absence.
     public mutating func removeJoint(_ kind: HouseholdKnownKind, item: HouseholdItemID,
                                      now: Date) throws(HouseholdEditError) {
         guard kind.mergeRule == .newestStamp, kind != .departedRemoval else { throw .notAllowed }
-        try writeJoint(kind, item: item, body: Data(), stamp: clock.tick(now: now), state: .removed)
+        try writeJoint(kind, item: item, body: Data(), stamp: nextStamp(now: now), state: .removed)
     }
 
     /// Clears the rows this phone sees, and exactly those: each cleared row carries the stamp of the
@@ -151,7 +155,7 @@ extension HouseholdReplica {
         guard let row = rows[name], let author = row.author else { throw .notFound }
         guard !roster.view.isCurrent(author) else { throw .notAllowed }
         try writeJoint(.departedRemoval, item: HouseholdReplica.removalItem(forRecordNamed: name),
-                       body: Data(name.utf8), stamp: clock.tick(now: now), state: .live)
+                       body: Data(name.utf8), stamp: nextStamp(now: now), state: .live)
     }
 
     private mutating func writeJoint(_ kind: HouseholdKnownKind, item: HouseholdItemID, body: Data,
@@ -169,7 +173,12 @@ extension HouseholdReplica {
         let isAnEdit = state == .live && kind.mergeRule == .newestStamp && kind != .departedRemoval
         if isAnEdit, let held = rows[name], HouseholdReplica.isFromANewerFernlet(held) { throw .newerFormat }
         pendingOwn.insert(name)
-        store(.joint(row), name: name)
+        // A row dated far ahead of a stamp this phone makes is one its own clock dated so (`HouseholdClockReset`).
+        if kind.mergeRule != .dayFlag, let held = rows[name], held.header.stamp.isFarAhead(of: stamp) {
+            _ = replace(name, with: .joint(row))
+        } else {
+            store(.joint(row), name: name)
+        }
         isDirty = true
     }
 
@@ -230,7 +239,7 @@ extension HouseholdReplica {
             after = Array(earlier.compactMap(\.endings.first).sorted().prefix(HouseholdAddRequest.maxAfter))
         }
         return HouseholdAddRequest(household: household, host: device.signing, member: member, keys: keys,
-                                   access: access, stamp: clock.tick(now: now), after: after)
+                                   access: access, stamp: nextStamp(now: now), after: after)
     }
 
     /// Drafts the `added` statement for a request the newcomer's phone has consented to. The seats are
@@ -414,7 +423,7 @@ extension HouseholdReplica {
                                       now: Date) throws(HouseholdEditError) -> HouseholdAuthoredDraft {
         let honored = roster.honoredStatements(signedBy: membership.keys.signing, alsoHonoring: extra)
         let body = HouseholdStatementBody.ending(takenOut: takenOut, target: membership.addID, honored: honored)
-        return try statementDraft(body, stamp: clock.tick(now: now))
+        return try statementDraft(body, stamp: nextStamp(now: now))
     }
 
     private func statementDraft(_ body: Data, stamp: HouseholdStamp) throws(HouseholdEditError) -> HouseholdAuthoredDraft {
@@ -458,7 +467,7 @@ extension HouseholdReplica {
     /// certificate records who this phone sees as gone.
     public mutating func draftKey(now: Date) -> HouseholdKeyDraft {
         HouseholdKeyDraft(number: ring.nextNumber, household: household, makerMember: me,
-                          maker: device.signing, madeAt: clock.tick(now: now), ended: roster.view.endedDigest)
+                          maker: device.signing, madeAt: nextStamp(now: now), ended: roster.view.endedDigest)
     }
 
     /// Notes that a key was made because the person's own edits were waiting for one.
@@ -537,7 +546,7 @@ extension HouseholdReplica {
                 guard !covered.contains(item), drafts.count < HouseholdBounds.maxKeys else { continue }
                 guard let wrap = try? HouseholdKeyWrap.make(key, for: recipient) else { continue }
                 let header = HouseholdRowHeader(household: household, kind: HouseholdRowKind(.keyWrap),
-                                                item: item, stamp: clock.tick(now: now))
+                                                item: item, stamp: nextStamp(now: now))
                 drafts.append(try draft(header: header, body: wrap.body))
             }
         }
@@ -571,15 +580,32 @@ extension HouseholdReplica {
         keyIDsInUse().sorted().compactMap { ring.keys[$0] }
     }
 
-    /// The wrap items some shelf that can be read already holds, and those this phone has written.
+    /// The wrap items that need nothing more from this phone: those its person's phones have written, and those
+    /// others' wraps cover.
     private func coveredWraps() -> Set<HouseholdItemID> {
-        var covered = Set<HouseholdItemID>()
-        for (name, row) in rows where row.header.kind.known == .keyWrap {
-            guard vettedWrap(row) != nil else { continue }
+        var covered = wrapsCoveredByOthers()
+        for row in rows.values where row.author == me && vettedWrap(row) != nil { covered.insert(row.header.item) }
+        return covered
+    }
+
+    /// The wrap items other people's wraps cover on shelves that can be read. Only the phone a wrap is for can tell
+    /// whether it opens, so one person's word is not enough: a changed app could write wraps that open nothing, and
+    /// everybody would take it that the phone has its key. The key maker's own wrap covers (a key whose maker keeps it
+    /// from somebody is replaced when they next write), and so do those of two different people. One is enough for the
+    /// phone that made the key: it has it.
+    func wrapsCoveredByOthers() -> Set<HouseholdItemID> {
+        var covered = Set<HouseholdItemID>(), writers: [HouseholdItemID: HouseholdMemberID] = [:]
+        // R2: bounded by the rows one phone holds.
+        for (name, row) in rows where row.header.kind.known == .keyWrap && row.author != me {
+            guard let wrap = vettedWrap(row), let author = row.author else { continue }
             let onShelf = holdings.contains { shelf, held in
                 shelves[shelf] == .readable && held[name]?.digest == row.digest
             }
-            if onShelf || row.author == me { covered.insert(row.header.item) }
+            guard onShelf else { continue }
+            let item = row.header.item
+            let isFromTwo = writers[item].map { $0 != author } ?? false
+            if isFromTwo || author == wrap.certificate.makerMember || wrap.recipient == wrap.certificate.maker { covered.insert(item) }
+            writers[item] = author
         }
         return covered
     }
@@ -649,7 +675,7 @@ extension HouseholdReplica {
     /// newest way in is the one everybody reads even when a host's clock was ahead at the joining. Not
     /// taken into the clock: one wrong clock must not date everything this device writes after it.
     mutating func linkStamp(now: Date) -> HouseholdStamp {
-        let ticked = clock.tick(now: now)
+        let ticked = nextStamp(now: now)
         var newest = ticked
         for membership in roster.view.memberships where membership.member == me { newest = max(newest, membership.addedAt) }
         for statement in roster.statements.values where statement.signerMember == me {

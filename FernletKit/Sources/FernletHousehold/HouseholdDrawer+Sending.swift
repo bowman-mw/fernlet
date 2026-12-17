@@ -66,6 +66,7 @@ extension HouseholdDrawer {
     public mutating func apply(_ outcome: HouseholdDrawerSaveOutcome, sent: HouseholdDrawerOutbox,
                                now: Date) -> HouseholdDrawerReading {
         var reading = HouseholdDrawerReading()
+        noteCarrierDate(outcome.newestDate)
         for record in outcome.saved {
             guard let row = sent.rows[record.name] else { continue }
             isGone = false

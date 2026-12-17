@@ -94,6 +94,8 @@ public nonisolated struct HouseholdDrawer: Sendable {
     public internal(set) var lastReadAt: Date?
     /// When it was last read whole.
     var lastWholeReadAt: Date?
+    /// The newest date the carrier itself put on a record this device read or wrote: what says that the clock is behind.
+    var carrierDate: Date?
 
     /// An empty drawer.
     public init(sealer: HouseholdDrawerSealer, isOn: Bool) {
@@ -164,10 +166,10 @@ public nonisolated struct HouseholdDrawer: Sendable {
     private mutating func write(_ kind: HouseholdKnownDrawerKind, item: HouseholdItemID, name: String,
                                 state: HouseholdRowState, body: Data, now: Date) throws(HouseholdDrawerError) {
         do {
-            rows[name] = try HouseholdDrawerRow(household: sealer.household, member: sealer.member, zone: zone,
-                                                kind: HouseholdDrawerKind(kind), item: item, stamp: clock.tick(now: now),
+            let row = try HouseholdDrawerRow(household: sealer.household, member: sealer.member, zone: zone,
+                                                kind: HouseholdDrawerKind(kind), item: item, stamp: nextStamp(now: now),
                                                 state: state, body: body)
-            pending.insert(name)
+            replaceOwn(name, with: row)
         } catch {
             throw .tooLarge
         }
