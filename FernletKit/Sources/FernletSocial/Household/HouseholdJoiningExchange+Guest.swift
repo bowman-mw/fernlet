@@ -114,10 +114,18 @@ extension HouseholdJoiningExchange {
             return
         }
         let expected = guest.ask.asMember?.memberID ?? HouseholdMemberID(firstPhone: identity.keys.signing)
-        guard handover.member == expected.bytes,
-              let replica = await Self.replica(from: handover, me: expected, device: identity.keys, now: now()),
-              replica.roster.view.isCurrent(device: guest.host.signingKey),
-              !replica.roster.view.isCurrent(device: identity.keys.signing) else {
+        guard let member = HouseholdMemberID(handover.member),
+              let replica = await Self.replica(from: handover, me: member, device: identity.keys, now: now()),
+              replica.roster.view.isCurrent(device: guest.host.signingKey) else {
+            FernletAuditLog.log("mesh.household.handoverRefused")
+            endGuest(id, tell: true)
+            return
+        }
+        if replica.roster.view.isCurrent(device: identity.keys.signing, of: member) {
+            await resume(id: id, replica: replica)
+            return
+        }
+        guard member == expected, !replica.roster.view.isCurrent(device: identity.keys.signing) else {
             FernletAuditLog.log("mesh.household.handoverRefused")
             endGuest(id, tell: true)
             return
@@ -131,6 +139,17 @@ extension HouseholdJoiningExchange {
             endGuest(id, tell: true)
             return
         }
+    }
+
+    /// The hand-over's roster has this phone in already: it consented, was added, and never heard of it (the roster
+    /// takes no `added` statement without this phone's own signature). Its person's shelf is made as for a newcomer, and
+    /// it is in.
+    private func resume(id: UUID, replica: HouseholdReplica) async {
+        if let prepareShelf { _ = await prepareShelf(replica) }
+        guard isBusy(id), let guest = guests.removeValue(forKey: id) else { return }
+        remember(id)
+        FernletAuditLog.log("mesh.household.joiningResumed")
+        onJoined?(id, guest.host.fingerprint, replica)
     }
 
     /// After the request: the consent transcript written here, from the replica and this phone's own keys and way

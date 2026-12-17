@@ -27,6 +27,9 @@ extension FoodItem {
         tags.first(where: Self.isHouseholdCopyMark).flatMap { UUID(uuidString: String($0.dropFirst(Self.householdCopyPrefix.count))) }
     }
 
+    /// Whether this is the copy of a household RECIPE that a recipe of the person's own uses: its numbers as they were then.
+    public var isCopyOfAHouseholdRecipe: Bool { isHouseholdCopy && category == RecipeFoodSync.frozenCategory }
+
     /// A copy of this household food for a recipe of the person's own: under `id`, marked with the id it has in the household.
     public func householdCopy(id: UUID = UUID()) -> FoodItem {
         var copy = self

@@ -130,6 +130,10 @@ nonisolated extension HouseholdPageCopy {
         "household.page.notice.limits.line",
         defaultValue: "Households are turned off because communication limits are set for this Apple Account. Whoever manages it can change that in Screen Time. Nothing is deleted.",
         comment: "Household page, under 'Maple Street is paused'. 'Screen Time' is Apple's feature of that name.")
+    static let switchedOffLine = LocalizedStringResource(
+        "household.page.notice.switchedOff.line",
+        defaultValue: "Households are turned off in this version of Fernlet. Nothing is deleted, and nothing new is shared or arrives.",
+        comment: "Household page, under 'Maple Street is paused': an update of Fernlet turned households off for everybody")
     static let underAgeTitle = LocalizedStringResource(
         "household.page.notice.age.title", defaultValue: "Households are available at 13 and older",
         comment: "Household page notice: Apple's age ruling for this account is below 13")

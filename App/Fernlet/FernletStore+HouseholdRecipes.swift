@@ -253,8 +253,24 @@ extension FernletStore {
         let desk = householdRecipes, shared = householdFoods?.index ?? HouseholdFoodIndex()
         foodCatalog.setHouseholdFoods(shared.foods, ownAsShown: shared.ownAsShown)
         let foods = desk?.resolver?.suppliedFoods(beside: shared, open: household.recipes.held?.recipe) ?? shared.foods
-        foodCatalog.setSuppliedItems(foods)
+        foodCatalog.setSuppliedItems(foods + keptHouseholdRecipeFoods())
         desk?.foodsWereSupplied(foods)
+    }
+
+    /// The household's recipes that the person's own recipes use, as they were when those were saved, each under the id its line
+    /// points at. A source of last resort: where the household still has the recipe, or another food has the id, that one
+    /// answers. So a line keeps its numbers after somebody took their recipe out or the person left, and on a device of
+    /// theirs that is in no household. The newest copy of each; none in a decoy.
+    private func keptHouseholdRecipeFoods() -> [FoodItem] {
+        guard !duressSessionActive else { return [] }
+        // R2: bounded by the person's own foods.
+        let copies = foodItems.reversed().filter(\.isCopyOfAHouseholdRecipe)
+        return copies.compactMap { copy in
+            guard let original = copy.householdCopyOriginal else { return nil }
+            var food = copy
+            food.id = original
+            return food
+        }
     }
 
     /// Something opened over the page of a household recipe (`HouseholdState.holdRecipe(_:)`): from now until the catalog is
@@ -274,18 +290,23 @@ extension FernletStore {
     /// Editor rows bound to a food only the household supplies (somebody's product found by a search or a scan, or My version
     /// of a recipe with a scanned product), each bound to a copy of the person's own instead: the household's may go or change
     /// at any time, and the recipe keeps the numbers it had. The copy is marked (`FoodItem.householdCopy(id:)`), so it counts
-    /// as nothing the person saved; one that says the same already is used again. A household recipe used as an ingredient
-    /// stays what it is.
+    /// as nothing the person saved; one that says the same already is used again.
+    ///
+    /// A household recipe used as an ingredient stays what it is, with a copy kept beside it for the day it goes
+    /// (``keptHouseholdRecipeFoods()``). A recipe that only travels inside another one (a dish's sauce) has nothing to stay
+    /// linked to: nobody supplies it once that dish's page is closed, so its line is bound to the copy.
     func adoptingHouseholdFoods(_ rows: [ManualRecipeIngredientInput]) -> [ManualRecipeIngredientInput] {
         guard householdRecipes != nil else { return rows }
         var own: [UUID: UUID] = [:]
         return rows.map { row in
-            guard let id = row.selectedFoodItemId, let food = householdFood(of: row, id: id), !food.isRecipeFood else { return row }
+            guard let id = row.selectedFoodItemId, let found = householdFood(of: row, id: id) else { return row }
+            let food = found.isRecipeFood ? RecipeFoodSync.frozen(found) : found
             let adopted = own[id] ?? heldCopy(of: food)?.id ?? UUID()
             if own[id] == nil {
                 if heldCopy(of: food) == nil { diary.storeFoods([food.householdCopy(id: adopted)]) }
                 own[id] = adopted
             }
+            if found.isRecipeFood, householdRecipes?.resolver?.recipe(id)?.key != nil { return row }
             var row = row
             row.selectedFoodItemId = adopted
             return row

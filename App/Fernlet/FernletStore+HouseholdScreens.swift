@@ -40,9 +40,11 @@ extension FernletStore {
         }
     }
 
-    /// How someone here stands: Lives here, Friend, New to this device, or nothing more to say.
+    /// How someone here stands: Lives here, Friend, New to this device, or nothing more to say. Somebody who was added and
+    /// whose phone never heard of it (the link dropped) has not written their name in the household, so they don't say
+    /// Lives here yet and can be asked again.
     private func householdRelation(_ person: HouseholdPersonHere) -> HouseholdJoinRelation {
-        if person.member != nil { return .livesHere }
+        if person.member != nil, person.hasFinishedJoining { return .livesHere }
         if person.isFriend { return .friend }
         return person.hasMetBefore ? .linked : .newToThisDevice
     }

@@ -415,10 +415,10 @@ struct HouseholdStoreRecipesTests {
         groups.add(HouseholdCopyGroup(household: "Maple Street", madeAt: Date(), copies: [.init(id: UUID(), addedBy: "Rae")]))
         #expect(groups.load().first?.copies.first?.addedBy == "Rae")
         #expect(FileManager.default.fileExists(atPath: groups.folder.path))
-        #expect(await HouseholdWipe.run(silently: true))
+        #expect(await HouseholdWipe.run(HouseholdWipe.begin(silently: true)))
         #expect(!FileManager.default.fileExists(atPath: groups.folder.path))
         #expect(groups.load().isEmpty)
-        #expect(await HouseholdWipe.run(silently: true), "and with nothing there it is done already")
+        #expect(await HouseholdWipe.run(HouseholdWipe.begin(silently: true)), "and with nothing there it is done already")
     }
 
     /// A swap in somebody else's recipe tells the model nothing they wrote.

@@ -191,6 +191,8 @@ nonisolated struct HouseholdCounts: Equatable, Sendable {
 nonisolated struct HouseholdScreenModel: Equatable, Sendable {
     /// Where this device stands.
     var standing: HouseholdStanding = .noHousehold
+    /// Whether the person left here and the others have not been told yet.
+    var leavingIsUnsent = false
     /// The household's name, or "Household".
     var title: HouseholdTitle = .household
     /// How the household shares food. Most meals until a setting has arrived.

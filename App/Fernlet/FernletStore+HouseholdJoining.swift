@@ -42,7 +42,7 @@ extension FernletStore {
             if status == .joined { self?.household.noteJoined(fingerprint, in: round) }
         }
         exchange.onRefused = { [weak self] _, _, refusal in self?.household.noteRefusal(refusal) }
-        exchange.isInAHouseholdProvider = { [weak self] in self?.householdIsInAHousehold ?? true }
+        exchange.isInAHouseholdProvider = { [weak self] in self?.householdAnswersNoAsk ?? true }
         exchange.onAsked = { [weak self] ask in self?.household.offer(ask) }
         exchange.onAskEnded = { [weak self] ask, _ in self?.household.endAsk(ask) }
         exchange.prepareShelf = { [weak self] replica in await self?.householdPrepareShelf(for: replica) }
@@ -60,13 +60,19 @@ extension FernletStore {
     }
 
     /// Whether this phone is in a household: one is open here and this device is not out, or it is in
-    /// without its keys (`o_keys`). An ask then answers Not yet by itself (`e_in`).
+    /// without its keys (`o_keys`), or one is here that could not be opened. Also while the person's leaving has not
+    /// reached the others: beginning another household empties this one, and the word that they left with it, so the
+    /// others would keep them for good. That wait ends by itself (`HouseholdReplica.finishLeavingIfNowhereToWrite`).
     var householdIsInAHousehold: Bool {
-        if household.model.standing == .needsKeys { return true }
+        if household.model.standing == .needsKeys || household.couldNotOpen { return true }
         guard householdRuntime != nil else { return false }
-        if case .out = household.model.standing { return false }
+        if case .out = household.model.standing { return household.model.leavingIsUnsent }
         return true
     }
+
+    /// Whether an ask that comes now answers Not yet by itself (`e_in`). Not on a device that only needs its household's
+    /// keys: meeting someone who lives there is how it gets them.
+    var householdAnswersNoAsk: Bool { householdIsInAHousehold && household.model.standing != .needsKeys }
 
     /// This phone's person as an ask or a yes carries them: the first name it goes by, and its companion's
     /// look as friends see it.
@@ -95,7 +101,7 @@ extension FernletStore {
                 fingerprint: fingerprint,
                 name: PeerNameDisplay.firstName(shown ?? "", fingerprint: fingerprint, placeholder: .met, in: .fernlet),
                 isFriend: peer.map { $0.revokedAt == nil && $0.blockedAt == nil } ?? false, hasMetBefore: peer != nil,
-                member: member)
+                hasFinishedJoining: member.map { household.memberNames[$0] != nil } ?? true, member: member)
         }
     }
 
@@ -306,9 +312,14 @@ extension FernletStore {
 
     /// Opens a household that begins on this device (founded, joined, or handed over by code): a household
     /// that was here and is out gives way first, then `replica` is written to a new store and put to work over
-    /// `carrier`, and it reads at once.
+    /// `carrier`, and it reads at once. One that is here and could not be opened goes first too: its old rows and keys
+    /// would stay among the new ones, and one that is damaged would stop the new household from opening.
     func beginHouseholdHere(_ replica: HouseholdReplica, identity: any HouseholdDeviceIdentity,
                             carrier: HouseholdFreshCarrier) async throws -> HouseholdRuntime {
+        if householdRuntime == nil {
+            let isGone = householdRuntimeMaker.wipePlaces()
+            if !isGone { FernletAuditLog.log("household.begin.oldPlacesStay") }
+        }
         await retireHouseholdHere()
         let runtime = try HouseholdRuntime.starting(replica, identity: identity, carrier: carrier, maker: householdRuntimeMaker)
         installHouseholdRuntime(runtime)

@@ -32,7 +32,21 @@ extension FernletStore {
     var householdGateInputs: HouseholdGateInputs {
         HouseholdGateInputs(deletingEverything: deleteAllInProgress,
                             decoy: duressSessionActive || proximityEdgeFacts?.duressSessionActive == true,
-                            agePause: HouseholdAgePause(ageAssurance.record))
+                            agePause: HouseholdAgePause(ageAssurance.record) ?? (householdIsPausedByBuild ? .switchedOff : nil))
+    }
+
+    /// Whether this build has households switched off, so one already here stands still.
+    private var householdIsPausedByBuild: Bool {
+        #if DEBUG
+        if household.isPausedForTesting { return true }
+        #endif
+        return HouseholdBuild.isPaused
+    }
+
+    /// Whether Settings and its search list the household's page: where this build does, and wherever a household is on
+    /// this device, so one can always be left. Never in a decoy.
+    var listsHouseholdInSettings: Bool {
+        !duressSessionActive && (HouseholdBuild.isInSettings || household.model.standing != .noHousehold)
     }
 
     /// Follows the gate's inputs: stops or resumes the household, sets the account's switch, and in a decoy
@@ -154,15 +168,27 @@ extension FernletStore {
                 return false
             }
         } catch {
-            FernletAuditLog.log("household.open.failed", context: ["errorType": "\(type(of: error))"])
+            householdCouldNotOpen(error)
             return false
         }
+    }
+
+    /// A household is here and could not be opened: never "No household yet", from which another could be written over it.
+    /// Where only the keychain could not be read just now, the next opening tries again and the screens stay as they are;
+    /// else they show the keys page (`o_keys`): another device's code, or Leave, which empties this device. A store that
+    /// opens after all takes its place.
+    func householdCouldNotOpen(_ error: any Error) {
+        FernletAuditLog.log("household.open.failed", context: ["errorType": "\(type(of: error))"])
+        household.couldNotOpen = true
+        if error as? HouseholdLocalStoreError == .secretsUnavailable || error as? HouseholdOpeningError == .noCarrier { return }
+        household.showNeedsKeys(device: HouseholdDeviceKind.current, canMeetPeople: householdCanMeetPeople)
     }
 
     /// Makes `runtime` this device's household: its refreshes rebuild the screens' model, and the gate
     /// follows what stops the household now.
     func installHouseholdRuntime(_ runtime: HouseholdRuntime) {
         householdRuntime = runtime
+        household.couldNotOpen = false
         openHouseholdGym(at: runtime.place)
         openHouseholdHouse(at: runtime.place)
         openHouseholdPets(at: runtime.place)
@@ -270,6 +296,7 @@ extension FernletStore {
     /// `deleteAllData`. Returns whether everything of the open household is gone; `true` with none open.
     func closeHouseholdForWipe() async -> Bool {
         household.forget()
+        household.couldNotOpen = false
         forgetHouseholdGymForWipe()
         forgetHouseholdHouseForWipe()
         forgetHouseholdPetsForWipe()

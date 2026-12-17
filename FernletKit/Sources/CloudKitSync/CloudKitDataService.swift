@@ -351,7 +351,7 @@ public final class CloudKitDataService {
     private let accountProvider: CloudKitAccountStatusProviding
     private let database: CloudKitRecordDatabase
     /// The person's private database in the households' container, for their drawer; `nil` while
-    /// households are switched off, so that container is never asked for anything.
+    /// households are switched off and none was ever here, so that container is never asked for anything.
     private let householdDatabase: CloudKitRecordDatabase?
     private let zoneIDOverride: CKRecordZone.ID?
     private let isCloudKitSyncEnabled: () -> Bool
@@ -373,7 +373,7 @@ public final class CloudKitDataService {
     ) {
         self.accountProvider = SystemCloudKitAccountProvider(container: container)
         self.database = SystemCloudKitRecordDatabase(database: container.privateCloudDatabase)
-        self.householdDatabase = HouseholdBuild.isSwitchedOn
+        self.householdDatabase = HouseholdCloud.isNeededHere
             ? SystemCloudKitRecordDatabase(
                 database: CKContainer(identifier: HouseholdCloudKitDatabase.containerIdentifier).privateCloudDatabase)
             : nil

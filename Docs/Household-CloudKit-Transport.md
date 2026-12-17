@@ -145,6 +145,14 @@ only.
 
 Still step 2e's to check: the push method beside the mirror's pushes, since both arrive at one app.
 
+## The off switch
+
+`HouseholdBuild.isSwitchedOn` set back to `false` is the off switch, since 2026-12-16. In a release build it pauses a household
+that is already on a device (`HouseholdBuild.isPaused`, through the one gate, as an age pause does): nothing is read, sent or
+deleted. The household's page stays in Settings there, Leave works (the word of it goes up once a build runs households again),
+and Delete Everything and "Delete iCloud data" still empty the account (`HouseholdCloud.isNeededHere`). A Debug build never
+pauses, since its tests open households while the switch is off; `HouseholdState.isPausedForTesting` stands in.
+
 ## What step 2e must flip
 
 1. After the two-account test: `HouseholdCloud.settings` to what it showed (shape, way in), and the rows

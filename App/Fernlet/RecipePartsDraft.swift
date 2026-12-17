@@ -176,7 +176,8 @@ enum RecipeEditorInputs {
             guard let foodItem = foodItems.first(where: { $0.id == line.foodItemId }) else {
                 return keepsAll || line.householdRecipeName != nil ? kept(line) : nil
             }
-            return foodItem.source == .manual ? typed(line, foodItem, scales: scalesTyped) : bound(line, foodItem)
+            // The copy of a household's recipe is no row somebody typed: it stays bound, in its own serving.
+            return foodItem.source == .manual && !foodItem.isCopyOfAHouseholdRecipe ? typed(line, foodItem, scales: scalesTyped) : bound(line, foodItem)
         }
     }
 

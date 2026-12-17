@@ -21,7 +21,7 @@
 #
 # RUNNER: `xcode-27`, GitHub's arm64 image for Xcode 27 (macOS 27; Xcode 27.0, 27.1 and 27.2 in image
 # 20261123.0387.2; iPhone 17 on iOS 27.0 and 27.2). The image's DEFAULT Xcode is not its newest one,
-# so the job selects the newest, as the macos-26 jobs do. Contents:
+# so the job selects the newest that has its own iPhone 17 simulator. Contents:
 # https://github.com/actions/runner-images/blob/main/images/macos/xcode-27-arm64-Readme.md
 
 name: Xcode 27
@@ -47,13 +47,18 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # The newest Xcode 27+ that is not a beta or release candidate: the shipped builds use a
-      # released one. A missing toolchain fails here, in seconds, never falls back to an older one.
-      - name: Select the newest released Xcode 27+
+      # The newest Xcode 27+ that is not a beta or release candidate (the shipped builds use a released
+      # one) AND has an iPhone 17 running its own SDK's iOS, by id. A new image can carry an Xcode before
+      # its simulators (20261216.0451 had 27.3 with iOS 27.0 to 27.2), so a newer one without is passed
+      # over with a warning. By name alone, xcodebuild chooses the iOS; on an older one the
+      # `@available(iOS 27.0, *)` tests would SKIP, and a skipped test still counts as run in
+      # run-gated-suites.sh. So never another device, never another iOS than the SDK's, never an Xcode
+      # below 27: with no such pair the job fails here, in seconds.
+      - name: Select the newest released Xcode 27+ that has its own iPhone 17 simulator
         run: |
           set -euo pipefail
           shopt -s nullglob nocasematch
-          best_version=""; best_dir=""
+          candidates=""
           for app in /Applications/Xcode*.app; do
             case "$app" in *beta*|*release_candidate*|*_rc*) continue ;; esac
             version="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' \
@@ -61,31 +66,20 @@ jobs:
             major="${version%%.*}"
             case "$major" in ''|*[!0-9]*) continue ;; esac
             [ "$major" -ge 27 ] || continue
-            if [ -z "$best_version" ] || \
-               [ "$(printf '%s\n%s\n' "$best_version" "$version" | sort -V | tail -1)" = "$version" ]; then
-              best_version="$version"; best_dir="$app/Contents/Developer"
-            fi
+            candidates="$candidates$version $app/Contents/Developer"$'\n'
           done
-          if [ -z "$best_dir" ]; then
+          if [ -z "$candidates" ]; then
             echo "::error::No released Xcode 27 or newer on this runner, so the iOS 27-only code cannot be compiled."
             ls -d /Applications/Xcode*.app || true
             exit 1
           fi
-          echo "Selected Xcode $best_version ($best_dir)"
-          echo "DEVELOPER_DIR=$best_dir" >> "$GITHUB_ENV"
-          # Where run-gated-suites.sh leaves its result bundles, for the last step.
-          echo "FERNLET_RESULT_DIR=$RUNNER_TEMP" >> "$GITHUB_ENV"
-          DEVELOPER_DIR="$best_dir" xcodebuild -version
-          DEVELOPER_DIR="$best_dir" swift --version
-
-      # The iPhone 17 running the selected SDK's own iOS, by id. By name alone, xcodebuild chooses the
-      # iOS; on an older one the `@available(iOS 27.0, *)` tests would SKIP, and a skipped test still
-      # counts as run in run-gated-suites.sh. No fallback to another device or iOS.
-      - name: Resolve the iPhone 17 simulator on the SDK's iOS
-        run: |
-          set -euo pipefail
-          sdk="$(xcodebuild -version -sdk iphonesimulator SDKVersion | head -1)"
-          udid="$(xcrun simctl list -j devices available | python3 -c '
+          best_dir=""; udid=""; sdk=""
+          while read -r version dir; do
+            [ -n "$dir" ] || continue
+            export DEVELOPER_DIR="$dir"
+            sdk="$(xcodebuild -version -sdk iphonesimulator SDKVersion </dev/null | head -1)"
+            [ "${sdk%%.*}" -ge 27 ] || continue
+            udid="$(xcrun simctl list -j devices available </dev/null | python3 -c '
           import json, sys
           # Runtime ids read "...SimRuntime.iOS-27-2", some with a device suffix ("-iPhone19-4").
           want = ["iOS", *sys.argv[1].split(".")[:2]]
@@ -94,13 +88,21 @@ jobs:
                    for d in devices if d["name"] == "iPhone 17"]
           print(found[0] if found else "")
           ' "$sdk")"
-          if [ "${sdk%%.*}" -lt 27 ] || [ -z "$udid" ]; then
-            echo "::error::No iPhone 17 simulator on iOS $sdk (27 or newer is required). Do not substitute another device or iOS."
+            if [ -n "$udid" ]; then best_dir="$dir"; break; fi
+            echo "::warning::Passed over Xcode $version: this runner has no iPhone 17 simulator on its iOS $sdk."
+          done < <(printf '%s' "$candidates" | sort -rV)
+          if [ -z "$best_dir" ]; then
+            echo "::error::No Xcode 27 or newer here has an iPhone 17 simulator on its own iOS. Do not substitute another device or iOS."
             xcrun simctl list devices available || true
             exit 1
           fi
-          echo "Using iPhone 17 on iOS $sdk ($udid)"
+          echo "Selected Xcode $version ($best_dir), iPhone 17 on iOS $sdk ($udid)"
+          echo "DEVELOPER_DIR=$best_dir" >> "$GITHUB_ENV"
+          # Where run-gated-suites.sh leaves its result bundles, for the last step.
+          echo "FERNLET_RESULT_DIR=$RUNNER_TEMP" >> "$GITHUB_ENV"
           echo "FERNLET_DESTINATION=platform=iOS Simulator,id=$udid" >> "$GITHUB_ENV"
+          xcodebuild -version
+          swift --version
 
       # Warnings are errors and the S3 dependency flag is on, exactly as on macos-26. Compiles the
       # app, its extensions, FernletKit, ProximityKit's tag and both test bundles.

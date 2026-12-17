@@ -17,6 +17,9 @@ nonisolated enum HouseholdAgePause: Equatable, Sendable {
     case communicationLimits
     /// Apple's age ruling is below 13 (`age2`).
     case belowMinimumAge
+    /// Not age at all: this version of Fernlet has households switched off (`HouseholdBuild.isPaused`). It stops exactly
+    /// what the age pauses stop, and leaves what they leave: the page and Leave.
+    case switchedOff
 
     /// The pause an age record asks for, or `nil` when it asks for none. The radios' rule exactly: an
     /// undetermined verdict keeps the household, as it keeps the radios.

@@ -55,7 +55,7 @@ import Testing
         #expect(account.contains(/isInSettings: Bool \{\s+#if DEBUG\s+true\s+#else\s+isSwitchedOn\s+#endif/), "a release build lists it only once switched on")
         #expect(!HouseholdBuild.isSwitchedOn)
         let index = try RepoRoot.source("App/Fernlet/SettingsSearchIndex.swift")
-        #expect(index.contains("if entry.route == .household, !HouseholdBuild.isInSettings { return false }"),
+        #expect(index.contains("if entry.route == .household, !HouseholdBuild.isInSettings, !met.contains(.householdHere) { return false }"),
                 "release search would find the household before step 2e")
 
         // Every link to the page in the sheet, and every use of its tile, is the first thing inside the question.
@@ -66,7 +66,7 @@ import Testing
             // The tile's own link (the line after its declaration) is asked about where the tile is drawn.
             guard line.contains("SettingsRoute.household)") || line.contains(/\bhouseholdTile\b/) else { continue }
             links += 1
-            #expect(lines[place - 1].hasPrefix("if HouseholdBuild.isInSettings,"), "reached without asking: \(line)")
+            #expect(lines[place - 1].hasPrefix("if store.listsHouseholdInSettings {"), "reached without asking: \(line)")
         }
         #expect(links == 2, "the hub's tile and the list's row")
     }

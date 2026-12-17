@@ -106,6 +106,9 @@ struct PrivacyWipeCoverageTests {
         // and the record of what the iCloud account still owes. The second token pins the wiring.
         "householdWipeHook",
         "HouseholdWipe.run",
+        // Whose account it is, read before the closing deletes the file that says so (2026-12-16).
+        "householdWipeBeginsHook",
+        "HouseholdWipe.begin",
         // A household OPEN on this phone (step 2c, 2026-12-04): its refresher stops for good, the account's
         // switch goes off and its open store is emptied BEFORE `HouseholdWipe.run` removes the folder.
         "closeHouseholdForWipe",

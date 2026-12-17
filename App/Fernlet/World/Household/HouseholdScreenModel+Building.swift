@@ -59,6 +59,7 @@ nonisolated extension HouseholdScreenModel {
         var model = HouseholdScreenModel.notInOne(device: inputs.local.deviceKind,
                                                   canMeetPeople: inputs.local.canMeetPeople)
         model.standing = standing(inputs)
+        model.leavingIsUnsent = replica.status == .leaving
         let name = HouseholdRowReading.householdName(in: replica)
         model.title = inputs.local.nameIsReported ? .household : name.map(HouseholdTitle.named) ?? .household
         model.sharing = HouseholdRowReading.sharing(in: replica)?.setting ?? .mostMeals
