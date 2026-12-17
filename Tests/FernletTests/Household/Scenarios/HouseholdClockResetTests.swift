@@ -144,4 +144,19 @@ import Testing
         #expect(drawer.rows == before.rows)
         #expect(drawer.nextStamp(now: behind) > before.clock.latest)
     }
+
+    /// Blocks that passed only in person carry no carrier date: a clock set back then cannot be told from one that was
+    /// ahead, so nothing is let go, and a block written now still beats the removal it follows (review 2026-12-17).
+    @Test func aDrawerWithNoCarrierDateLetsGoOfNothing() throws {
+        var drawer = drawer()
+        let right = HouseholdDrawerFixed.day(12), behind = HouseholdDrawerFixed.day(2)
+        try drawer.put(.justYou, item: HouseholdDrawerFixed.item(1), body: Data("one".utf8), now: right)
+        #expect(drawer.carrierDate == nil)
+        let before = drawer
+        drawer.redateWhatIsAhead(now: behind)
+        #expect(drawer.rows == before.rows)
+        try drawer.put(.justYou, item: HouseholdDrawerFixed.item(1), body: Data("one, again".utf8), now: behind)
+        #expect(drawer.rows.values.allSatisfy { $0.stamp > before.clock.latest }, "the edit is dated above the old row")
+        #expect(drawer.visible(.justYou).map { String(decoding: $0.body, as: UTF8.self) } == ["one, again"])
+    }
 }

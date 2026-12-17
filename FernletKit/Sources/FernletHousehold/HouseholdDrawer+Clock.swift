@@ -8,9 +8,15 @@ import Foundation
 
 extension HouseholdDrawer {
     /// A stamp above everything the drawer has taken, unless that is only a clock that was far ahead. Everything in a drawer is its person's own, so only the carrier's
-    /// date says that the clock is behind.
+    /// date says that the clock is behind, and with no carrier date at all (blocks that passed only in person) nothing tells, so
+    /// the clock is taken as behind and nothing is let go: a block dated back would lose to an older unblock.
+    func mayBeBehind(now: Date) -> Bool {
+        carrierDate == nil || HouseholdClock.isBehind(now, carrierDate: carrierDate)
+    }
+
+    /// A stamp for something this device writes now (see ``mayBeBehind(now:)``).
     mutating func nextStamp(now: Date) -> HouseholdStamp {
-        if clock.latest.isHeld(at: now), !HouseholdClock.isBehind(now, carrierDate: carrierDate) {
+        if clock.latest.isHeld(at: now), !mayBeBehind(now: now) {
             clock = .beginningAgain(from: rows.values.lazy.map(\.stamp), now: now)
         }
         return clock.tick(now: now)
@@ -25,7 +31,7 @@ extension HouseholdDrawer {
     /// Dates now what this device holds that is dated far ahead, once its clock is right again.
     mutating func redateWhatIsAhead(now: Date) {
         let ahead = rows.filter { $0.value.stamp.isHeld(at: now) && !$0.value.isFromANewerFernlet }
-        guard !ahead.isEmpty, !HouseholdClock.isBehind(now, carrierDate: carrierDate) else { return }
+        guard !ahead.isEmpty, !mayBeBehind(now: now) else { return }
         // R2: bounded by maxRows.
         for (name, row) in ahead.sorted(by: { ($0.value.stamp, $0.key) < ($1.value.stamp, $1.key) }) {
             guard let again = try? HouseholdDrawerRow(household: sealer.household, member: sealer.member, zone: zone, kind: row.kind,
