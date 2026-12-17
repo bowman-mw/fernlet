@@ -670,6 +670,19 @@ struct GuidedWorkoutRunState: Codable, Hashable {
         (isWorking || isResting) && exerciseIndex < exercises.count - 1
     }
 
+    /// Whether the run can skip its LAST lift and finish — the runner's "Skip and finish", in the
+    /// skip-to-next slot where ``canSkipToNextExercise`` has nothing next. Only on a tracked lift, so
+    /// the skip can be marked and the log reads "skipped" rather than the plan's sets as done; never in
+    /// a warm-up, cool-down, cardio or stretch step, which `GuidedBlockSkip` and "Next" already end.
+    var canSkipAndFinish: Bool {
+        guard isWorking || isResting, exerciseIndex == exercises.count - 1,
+              currentExercise?.tracking != nil, !canSkipBlock else { return false }
+        switch currentBlock {
+        case BlockToken.warmUp, BlockToken.coolDown, BlockToken.cardio, BlockToken.mobility: return false
+        default: return true
+        }
+    }
+
     /// A rough time-left estimate for the header ("Exercise 1 of 5 · 38 min left"), in seconds.
     ///
     /// Heuristic, documented so it can be tuned in one place:
@@ -857,6 +870,16 @@ struct GuidedWorkoutRunState: Codable, Hashable {
         restEndsAt = nil
         setStartedAt = now
         phase = .working
+    }
+
+    /// Skip the last lift and finish the run — "Skip and finish", after the person confirms. The lift is
+    /// marked skipped (as "Skip to next exercise" marks one), so the log reads "skipped" and invents no
+    /// sets for it; then the run finishes NATURALLY, as the last "Finish workout" set does, so what was
+    /// done before is logged. Nothing moves unless ``canSkipAndFinish``.
+    mutating func skipAndFinish(now: Date) {
+        guard canSkipAndFinish else { return }
+        markCurrentSkipped()
+        finish(at: now)
     }
 
     /// Skip the current lift's remaining warm-up sets, the current one included, to its first working
