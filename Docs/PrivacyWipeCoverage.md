@@ -638,6 +638,10 @@ preprocessor conditional at all inside the wipe path throws.
   phone, by the home's id (no point, no label). `HouseholdRuntime.stopForWipe` stops the house's desk and removes the file with the
   home gym's, `closeHouseholdForWipe` drops it from memory, and the folder goes with `HouseholdWipe.run`. A decoy never reads or writes
   it. The room's things are the household's rows (kind `house-item`) and stay with it, as the leave sheet says.
+- **2026-12-16, the household's wipe in two steps (switch-on review).** No row added; tokens `householdWipeBeginsHook` and
+  `HouseholdWipe.begin` added. What the account owes is now written down BEFORE `closeHouseholdForWipe` deletes the file that
+  says whose account it is: a silent wipe found no account afterwards, owed nothing, and left the household in iCloud. It is
+  owed whatever `HouseholdBuild.isSwitchedOn` says, wherever a household was on this phone.
 - **2026-12-11, the households' own iCloud container.** No row added, no token added, no key added. The household's zones are in `iCloud.MBO.Fernlet.Household`; the account keeper reaches them there, and "Delete iCloud data" takes the drawer zones from that container instead of Fernlet's (`CloudKitDataService.householdDatabase`), only while households are switched on, so a build without them asks that container nothing.
 - **2026-12-11, what waits of the shared recipes (step 2d).** The household row above names two more things in the
   household's own folder: `RecipeLedger.json` (acts not gone up, digests of old texts, what arrived, what is missing) and

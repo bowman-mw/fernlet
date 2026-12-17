@@ -7759,6 +7759,11 @@ final class FernletStore {
     /// (``HouseholdWipe``). Returns whether everything on this phone is gone. A hook so that a test's
     /// wipe never reaches the simulator's real store or keychain.
     @ObservationIgnored var householdWipeHook: (() async -> Bool)?
+    /// Writes down whose account still holds the household, BEFORE the household open here is closed: closing it deletes
+    /// the file that says so (``HouseholdWipe/begin(silently:)``).
+    @ObservationIgnored var householdWipeBeginsHook: (() -> HouseholdWipeNote)?
+    /// What ``householdWipeBeginsHook`` found, for ``householdWipeHook``; only while a wipe runs.
+    @ObservationIgnored var householdWipeNote: HouseholdWipeNote?
     /// Returns storage preferences to first-launch defaults. A hook because the preferences store is
     /// app-scoped, not owned by `FernletStore`.
     ///
@@ -7932,6 +7937,8 @@ final class FernletStore {
         // here), and the phone's part goes. Nothing of it runs meanwhile: nothing in the app makes a
         // household before step 2e, and the proximity bracket is up. A household open here stops first and
         // its open store is emptied (step 2c), so nothing of it writes behind `HouseholdWipe.run`.
+        householdWipeNote = householdWipeBeginsHook?()
+        defer { householdWipeNote = nil }
         let householdClosed = await closeHouseholdForWipe()
         if await householdWipeHook?() == false || !householdClosed {
             outcome.incompleteStores.append("leftover traces in your local records")

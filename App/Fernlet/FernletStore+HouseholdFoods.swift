@@ -107,7 +107,11 @@ extension FernletStore {
     /// The person's own foods changed, whoever changed them: what a scan and a search find beside them, and what the page
     /// lists, are worked out again. Writes nothing.
     func ownFoodsChanged() {
-        guard householdFoods != nil else { return }
+        guard householdFoods != nil else {
+            // No household here: a copy of one's recipe may have come with the person's own sync.
+            if foodItems.contains(where: \.isCopyOfAHouseholdRecipe) { publishHouseholdFoods() }
+            return
+        }
         publishHouseholdFoods()
         refreshHouseholdFoodBoard()
     }

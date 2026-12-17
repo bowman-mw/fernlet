@@ -17,7 +17,9 @@ import Foundation
 /// Whether this build has households at all.
 ///
 /// `false` until step 2e of the household plan, which gives them a way in after the two-account test.
-/// Nothing makes a household while it is `false`, and Delete Everything asks iCloud nothing for one.
+/// Nothing makes a household while it is `false`. Set back to `false` after households were live, it is the OFF SWITCH:
+/// a household already on a device is paused there (``isPaused``), keeps its page and its Leave, and Delete Everything
+/// still empties its iCloud.
 public nonisolated enum HouseholdBuild {
     /// Whether households are switched on in this build.
     public static let isSwitchedOn = false
@@ -30,8 +32,20 @@ public nonisolated enum HouseholdBuild {
     /// households may go live before it. While it is `false` none of those is made at all.
     public static let catchesUpInPerson = false
 
+    /// Whether a household that is already on this device stands still: in a release build with households switched off.
+    /// Nothing is read, sent or deleted then; leaving and Delete Everything stay. Never in a Debug build, whose tests open
+    /// households while the switch is off.
+    public static var isPaused: Bool {
+        #if DEBUG
+        false
+        #else
+        !isSwitchedOn
+        #endif
+    }
+
     /// Whether Settings lists the household's page: where households are switched on, and in every Debug
-    /// build, where the page can be looked at but no household can be made.
+    /// build, where the page can be looked at but no household can be made. A device with a household lists it whatever
+    /// this says (`FernletStore.listsHouseholdInSettings`).
     public static var isInSettings: Bool {
         #if DEBUG
         true

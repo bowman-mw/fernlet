@@ -56,6 +56,14 @@ public nonisolated enum HouseholdCloud {
                                        mayContinue: mayContinue)
     }
 
+    /// Whether this device has anything to do with a household's iCloud: households are switched on, or a carrier worked
+    /// here before they were switched off.
+    public static var isNeededHere: Bool { HouseholdBuild.isSwitchedOn || knownAccount != nil }
+
+    /// Whether a Delete Everything still owes some account its household. Reads the note alone: no keeper and no
+    /// container are made to ask.
+    public static var wipeIsPending: Bool { !HouseholdWipeDefaults(suiteName: nil).load().isEmpty }
+
     /// The record id the carrier last worked under on this device, if it ever did.
     public static var knownAccount: String? { HouseholdCloudStateFile.standard()?.load()?.account }
 

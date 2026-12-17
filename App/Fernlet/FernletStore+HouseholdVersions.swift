@@ -47,7 +47,8 @@ extension FernletStore {
             draft.ingredients = SharedRecipePageReader.ingredientLines(recipe.webImport?.ingredientLines ?? [])
             rows = PastedRecipeReader.rows(for: draft, catalog: foodCatalog)
         } else {
-            rows = RecipeEditorInputs.inputs(for: recipe.ingredients, foodItems: content.foods)
+            // Their foods are saved for amounts of their own: 200 g of a food saved per 100 g is twice its numbers.
+            rows = RecipeEditorInputs.inputs(for: recipe.ingredients, foodItems: content.foods, scalesTyped: true)
                 .map { PastedIngredientRow(input: $0, match: .confident, original: $0.name) }
         }
         var seed = PastedRecipeSeed(draft: draft, rows: rows)

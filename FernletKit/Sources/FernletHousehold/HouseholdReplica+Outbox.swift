@@ -197,6 +197,9 @@ extension HouseholdReplica {
             droppedNames.remove(name)
         }
         storageIsFull = outcome.failure == .storageFull
+        // Their iCloud is full, so the `left` has nowhere to go either: refused again a day after choosing, they have left
+        // all the same. Told by this refusal and not by an earlier one: there may be room by now.
+        if storageIsFull, status == .leaving, hasWaitedToLeave(now: now) { finishAsOut(now: now) }
         if outcome.failure == .shelfGone {
             shelves[me] = .gone(since: now)
             ownShelfWentAway()
@@ -278,10 +281,15 @@ extension HouseholdReplica {
     /// after choosing, they have left all the same: the statement stays in what this phone holds
     /// and can pass in person.
     private mutating func finishLeavingIfNowhereToWrite(now: Date) {
-        guard status == .leaving, shelves[me] != .readable, let leavingSince,
-              now.timeIntervalSince(leavingSince) >= HouseholdBounds.allGoneSeconds else { return }
+        guard status == .leaving, shelves[me] != .readable, hasWaitedToLeave(now: now) else { return }
         finishAsOut(now: now)
         isDirty = true
+    }
+
+    /// Whether a day has passed since the person chose to leave.
+    private func hasWaitedToLeave(now: Date) -> Bool {
+        guard let leavingSince else { return false }
+        return now.timeIntervalSince(leavingSince) >= HouseholdBounds.allGoneSeconds
     }
 
     // MARK: - What belongs on the shelf

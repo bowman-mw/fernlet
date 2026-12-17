@@ -424,6 +424,33 @@ struct HouseholdJoiningTests {
         #expect(added?.signer == mike.identity.keys.signing, "everyone can read that Mike added it")
     }
 
+    /// Added, and never heard of it (the link dropped, or Fernlet closed, just then): asked again, the yes gets the
+    /// hand-over, and the phone is in by the statement it had signed for. Nothing is signed twice.
+    @Test func somebodyAddedWhoNeverHeardOfItIsAskedAgain() async throws {
+        let (rig, session) = try await mikeAndRae()
+        defer { rig.forget() }
+        let mike = rig.the("mike"), rae = rig.the("rae")
+        let first = try #require(mike.exchange.ask(rig.ask(from: "Mike"), to: [rae.fingerprint]))
+        #expect(await rig.settle { !rae.asked.isEmpty })
+        _ = rae.exchange.answer(first, joins: true, as: HouseholdJoinPerson(name: "Rae", look: nil), account: nil)
+        #expect(await rig.settle { rae.joined != nil && mike.statuses[rae.fingerprint.lowercased()] == .joined })
+        let statements = await session.replica.roster.statements.count
+        // As if the last message never came.
+        rae.joined = nil
+        rig.clock += 600
+        let again = try #require(mike.exchange.ask(rig.ask(from: "Mike"), to: [rae.fingerprint]))
+        #expect(await rig.settle { rae.asked.count == 2 })
+        #expect(rae.exchange.answer(again, joins: true, as: HouseholdJoinPerson(name: "Rae", look: nil), account: nil))
+        #expect(await rig.settle { rae.joined != nil && mike.exchange.status(of: rae.fingerprint, in: again) == .joined })
+        let joined = try #require(rae.joined)
+        #expect(joined.status.isIn && joined.me == rae.member && joined.roster.view.isCurrent(device: rae.identity.keys.signing, of: rae.member))
+        #expect(await session.replica.roster.statements.count == statements && mike.refusals.isEmpty)
+        let replica = await session.replica
+        #expect(HouseholdJoiningExchange.resumes(rae.link, in: replica, asking: rig.ask(from: "Mike",
+            asMember: HouseholdJoinMember(member: .random(), name: "Kim"))) == nil, "never as somebody else")
+        #expect(HouseholdJoiningExchange.resumes(mike.link, in: replica, asking: rig.ask(from: "Mike")) == nil)
+    }
+
     /// A new device is never for this phone's own person (their own devices go by codes), nor for someone the
     /// household never had.
     @Test func aNewDeviceIsOnlyForSomeoneElseWhoLivesThere() async throws {

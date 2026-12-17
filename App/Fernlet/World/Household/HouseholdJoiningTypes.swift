@@ -18,6 +18,9 @@ nonisolated struct HouseholdPersonHere: Equatable, Identifiable, Sendable {
     let isFriend: Bool
     /// Whether this device has met them before, friend or not; "New to this device" when it has not.
     var hasMetBefore = true
+    /// Whether their own things ever arrived here (their name row). Not yet for somebody who was added and whose phone never
+    /// heard of it: they can be asked again.
+    var hasFinishedJoining = true
     /// The person they are in the household open here, when this phone is one of theirs that is in
     /// ("Lives here"); `nil` for someone new, or a device of someone who lives here that is not in yet.
     let member: HouseholdMemberID?

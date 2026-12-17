@@ -61,6 +61,9 @@ struct HouseholdTopNotices: View {
         case .pausedByAge(.communicationLimits):
             HouseholdNoticeCard(sprite: WorldSprites.lock, title: Text(HouseholdPageCopy.pausedTitle(model.householdWord)),
                                 detail: Text(HouseholdPageCopy.limitsLine), warn: true)
+        case .pausedByAge(.switchedOff):
+            HouseholdNoticeCard(sprite: WorldSprites.lock, title: Text(HouseholdPageCopy.pausedTitle(model.householdWord)),
+                                detail: Text(HouseholdPageCopy.switchedOffLine), warn: true)
         case .pausedByAge(.belowMinimumAge):
             HouseholdNoticeCard(sprite: WorldSprites.lock, title: Text(HouseholdPageCopy.underAgeTitle),
                                 detail: Text(HouseholdPageCopy.underAgeLine), warn: true, buttons: {

@@ -79,6 +79,8 @@ nonisolated enum SettingsSearchRequirement: CaseIterable, Sendable {
     /// The household's phones catch up in person here: there is such a switch on the household's page, and no decoy
     /// session is on (`FernletStore.householdCatchUp`, household step 3a).
     case householdCatchUp
+    /// A household is on this device, so its page is listed whatever the build says (`FernletStore.listsHouseholdInSettings`).
+    case householdHere
 }
 
 /// One searchable leaf: the frozen English label it is FOUND by, its search synonyms, a breadcrumb
@@ -202,8 +204,8 @@ nonisolated enum SettingsSearchIndex {
                 return false
             }
             #endif
-            // Households stay unreachable until step 2e switches them on: no tile, no search entry.
-            if entry.route == .household, !HouseholdBuild.isInSettings { return false }
+            // Where households are switched off, only a device that has one finds its page: no tile, no search entry else.
+            if entry.route == .household, !HouseholdBuild.isInSettings, !met.contains(.householdHere) { return false }
             let tokens = entry.matchableTokens(in: languages)
             return queryTokens.allSatisfy { queryToken in
                 tokens.contains { $0 == queryToken || $0.hasPrefix(queryToken) }

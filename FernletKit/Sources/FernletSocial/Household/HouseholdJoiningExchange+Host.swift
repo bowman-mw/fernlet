@@ -8,6 +8,10 @@
 // people and three devices a person are checked here, by the core's own `makeAddRequest`, and the seats before
 // anything is handed over, and again by the core when the consent comes (two yeses at once may not both take the
 // last seat); one iCloud account is never let in twice.
+//
+// ADDED, AND NEVER HEARD OF IT. The `added` statement is sent once. Where the link dropped or the app closed just then, the
+// roster has the device and the device has no household. Asked again, its yes gets the hand-over alone: the roster in
+// it holds the statement it consented to, so it is in at once, and nothing is signed again (`resumes(_:in:asking:)`).
 
 import FernletCrypto
 import FernletFoundation
@@ -130,6 +134,10 @@ extension HouseholdJoiningExchange {
         }
         let replica = await session.replica
         guard isBusy(round: id, key: key) else { return }
+        if let member = Self.resumes(seat.link, in: replica, asking: round.ask) {
+            await handOverAgain(round: id, key: key, replica: replica, member: member)
+            return
+        }
         let member: HouseholdMemberID
         switch plannedMember(for: seat.link, in: replica, asking: round.ask, account: account) {
         case .success(let planned): member = planned
@@ -145,6 +153,30 @@ extension HouseholdJoiningExchange {
         rounds[id]?.seats[key]?.session = session
         setStep(.handedOver(member), round: id, key: key)
         send(.handover(handover, id: id), to: seat.link)
+    }
+
+    /// The hand-over again, to a device that is in by the roster: that is all it lacks.
+    private func handOverAgain(round id: UUID, key: String, replica: HouseholdReplica, member: HouseholdMemberID) async {
+        guard let handover = await Self.handover(of: replica, to: member) else {
+            refuse(.tooLarge, round: id, key: key)
+            return
+        }
+        guard isBusy(round: id, key: key), let seat = rounds[id]?.seats[key] else { return }
+        setStep(.joined, round: id, key: key)
+        send(.handover(handover, id: id), to: seat.link)
+        FernletAuditLog.log("mesh.household.handedOverAgain")
+        onStatus?(id, seat.link.fingerprint, .joined)
+    }
+
+    /// Whom `link`'s phone is in the household as already, when its yes is to be answered with the hand-over again: this
+    /// phone is in, and the ask names nobody else. Its yes says that it holds no household: a phone in one sends none.
+    nonisolated static func resumes(_ link: HouseholdJoinLink, in replica: HouseholdReplica,
+                                    asking ask: HouseholdJoinAsk) -> HouseholdMemberID? {
+        let view = replica.roster.view
+        guard replica.status.isIn, view.isCurrent(device: replica.device.signing, of: replica.me),
+              let member = view.memberships.first(where: { $0.keys.signing == link.signingKey && $0.endedAt == nil })?.member,
+              member != replica.me, ask.asMember == nil || ask.asMember?.memberID == member else { return nil }
+        return member
     }
 
     /// After the way in: the account checked again, and the request made and sent. For a new device of someone

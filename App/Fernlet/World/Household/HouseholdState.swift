@@ -79,6 +79,9 @@ final class HouseholdState {
     /// How many such walks are kept at most.
     static let maxWalksToClose = 8
     #if DEBUG
+    /// Test hook: households are switched off in this build, as a release build's `HouseholdBuild.isPaused` says. Read only
+    /// inside `#if DEBUG` (`householdGateInputs`).
+    @ObservationIgnored var isPausedForTesting = false
     /// Test hook: turns walks together on for a unit test or a scene. Read only inside `#if DEBUG` (`householdWalksAreOn`).
     @ObservationIgnored var walksForTesting = false
     /// Test hook: the hangout's walk exchange a unit test drives, in place of the mesh's. Read only inside `#if DEBUG`.
@@ -90,6 +93,8 @@ final class HouseholdState {
     @ObservationIgnored private(set) var isStaged = false
     /// Whether the carrier last found another Apple Account signed in: the account's switch stays off then.
     @ObservationIgnored private(set) var carrierSaysAnotherAccount = false
+    /// Whether a household is on this device that could not be opened: none may be started or joined over it.
+    @ObservationIgnored var couldNotOpen = false
     /// The gate's inputs last applied (``FernletStore/applyHouseholdGate(force:)``), so an unchanged edge
     /// does nothing.
     @ObservationIgnored var appliedGate: HouseholdGateInputs?

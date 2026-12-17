@@ -578,8 +578,8 @@ struct SettingsSheet: View {
                 hubTile("Nearby friends", value: nearbyFriendsRowSubtitle, .nearbyFriends)
                     .accessibilityIdentifier("settings.row.nearbyFriends")
             }
-            // Household (step 2c, `set1`): its own wide tile under Friends (`HouseholdBuild.isInSettings`); never in a decoy.
-            if HouseholdBuild.isInSettings, !store.duressSessionActive {
+            // Household (step 2c, `set1`): its own wide tile under Friends (`listsHouseholdInSettings`); never in a decoy.
+            if store.listsHouseholdInSettings {
                 tileRow(single: true) { householdTile }
             }
         }
@@ -862,8 +862,8 @@ struct SettingsSheet: View {
                 .accessibilityIdentifier("settings.row.friendsBlocks")
             hubLink("Nearby friends", subtitle: nearbyFriendsRowSubtitle, .nearbyFriends)
                 .accessibilityIdentifier("settings.row.nearbyFriends")
-            // Household (step 2c): where the hub lists it (`HouseholdBuild.isInSettings`); never in a decoy.
-            if HouseholdBuild.isInSettings, !store.duressSessionActive {
+            // Household (step 2c): where the hub lists it (`listsHouseholdInSettings`); never in a decoy.
+            if store.listsHouseholdInSettings {
                 NavigationLink(value: SettingsRoute.household) {
                     SettingsIconRowLabel(sprite: SettingsTileArt.sprite(for: .household), title: Text(HouseholdCopy.title),
                                          value: householdTileValue)

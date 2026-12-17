@@ -2071,7 +2071,10 @@ struct ContentView: View {
         // off, so they alone never named the old phone's backups (bug confirmation 2026-10-15 §2).
         store.sealedBackupPresenceHook = { try await CloudKitDataService().sealedBackupPresence() }
         // The household, on this phone and in the account. A silent wipe runs inside the decoy it opens.
-        store.householdWipeHook = { [weak store] in await HouseholdWipe.run(silently: store?.duressSessionActive ?? true) }
+        store.householdWipeBeginsHook = { [weak store] in HouseholdWipe.begin(silently: store?.duressSessionActive ?? true) }
+        store.householdWipeHook = { [weak store] in
+            await HouseholdWipe.run(store?.householdWipeNote ?? HouseholdWipe.begin(silently: true))
+        }
     }
 
     /// Persists the per-payload re-upload deferral so the obligation survives relaunch. Routed through

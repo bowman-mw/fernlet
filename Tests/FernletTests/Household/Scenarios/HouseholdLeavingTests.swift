@@ -109,6 +109,25 @@ import Testing
         await expectSame(house, Self.others)
     }
 
+    /// With iCloud full the `left` has nowhere to go. It is tried for a day, and goes up if there is room by then; after
+    /// that the person has left all the same, so they can begin another household.
+    @Test(arguments: [false, true]) func leavingWithICloudFullEndsAfterADay(_ roomAgain: Bool) async throws {
+        let (house, _, _) = try await houseWhereCHasRecipes()
+        let c = await house.phone("c")
+        await house.cloud.setFullStorage(c.member.bytes, true)
+        try await house.leave("c")
+        #expect(await c.replica.status == .leaving)
+        await house.advance(3_600)
+        await house.refresh(["c"])
+        #expect(await c.replica.status == .leaving, "still trying")
+        await house.advance(days: 1)
+        if roomAgain { await house.cloud.setFullStorage(c.member.bytes, false) }
+        await house.refresh(["c"])
+        #expect(await c.replica.status != .leaving)
+        await house.refresh(["a"])
+        #expect(await house.phone("a").replica.roster.view.isCurrent(c.member) == !roomAgain, "told only where there was room")
+    }
+
     @Test func aLeaversPhoneWritesNothingMoreAndRefusesEdits() async throws {
         let (house, curry, _) = try await houseWhereCHasRecipes()
         let c = await house.phone("c")

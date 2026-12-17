@@ -139103,6 +139103,36 @@
         }
       }
     },
+    "household.page.notice.switchedOff.line" : {
+      "comment" : "Household page, under 'Maple Street is paused': an update of Fernlet turned households off for everybody",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Households are turned off in this version of Fernlet. Nothing is deleted, and nothing new is shared or arrives."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Los hogares están desactivados en esta versión de Fernlet. No se borra nada, y no se comparte ni llega nada nuevo."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Los hogares están desactivados en esta versión de Fernlet. No se borra nada, y no se comparte ni llega nada nuevo."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Los hogares están desactivados en esta versión de Fernlet. No se borra nada, y no se comparte ni llega nada nuevo."
+          }
+        }
+      }
+    },
     "household.page.notice.syncOff.line" : {
       "comment" : "Household page, under 'iCloud sync is off on this iPhone'. 'Just you' is the private grocery list, 'Mine' the private leftovers; the device's word, e.g. 'this iPhone'",
       "extractionState" : "extracted_with_value",
