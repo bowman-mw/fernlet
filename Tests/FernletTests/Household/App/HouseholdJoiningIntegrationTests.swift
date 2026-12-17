@@ -13,11 +13,11 @@ import Testing
 @MainActor
 @Suite(.serialized)
 struct HouseholdJoiningIntegrationTests {
-    @Test func theExchangeIsWiredAndOffUntilHouseholdsAreSwitchedOn() {
+    @Test func theExchangeIsWiredAndOnSinceHouseholdsAreSwitchedOn() {
         let app = makeTestStore()
         app.householdAccountSwitch = HouseholdCloudSwitch()
         let exchange = app.meshFeatures.household
-        #expect(exchange.isEnabledProvider?() == false, "no way in before step 2e")
+        #expect(exchange.isEnabledProvider?() == true, "switched on in step 2e")
         #expect(exchange.sessionForYes != nil && exchange.accountsMatch != nil && exchange.prepareShelf != nil)
         #expect(exchange.onJoined != nil && exchange.onAsked != nil && exchange.onAskEnded != nil && exchange.onRefused != nil)
         #expect(exchange.isInAHouseholdProvider?() == false)
