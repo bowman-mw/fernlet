@@ -27,7 +27,7 @@ extension FernletStore {
     /// The normalized names of every exercise the active location has the gear for: what the runner's
     /// searches may show.
     func exerciseNamesWithGearHere() -> Set<String> {
-        let location = settings.activeWorkoutLocation
+        let location = trainingSettings.activeWorkoutLocation
         return Set(WorkoutExerciseCatalog.allExercises
             .filter { WorkoutSafetyFilter.hasEquipment(for: $0, at: location) }
             .map { WorkoutExerciseCatalog.normalizedName($0.name) })

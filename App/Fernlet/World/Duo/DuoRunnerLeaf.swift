@@ -74,7 +74,7 @@ private struct DuoChipToggleStyle: ToggleStyle {
         Button { configuration.isOn.toggle() } label: {
             configuration.label
                 .font(FernletFramedFont.buttonSmall)
-                .foregroundStyle(configuration.isOn ? (look?.onAccent ?? Color.white) : (look?.text ?? Color.bark))
+                .foregroundStyle(configuration.isOn ? (look?.onAccent ?? Color.onMoss) : (look?.text ?? Color.bark))
                 .padding(.horizontal, 12)
                 .frame(minHeight: 34)
                 .background(configuration.isOn ? (look?.accent ?? Color.moss) : (look?.raised ?? Color.cream),

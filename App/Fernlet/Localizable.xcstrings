@@ -125275,6 +125275,36 @@
         }
       }
     },
+    "household.gym.gone.bicepsCurlMachine" : {
+      "comment" : "Over today's plan: this piece of equipment was taken off the household's list, and the plan uses it. NEW, after the weight bench's",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "The biceps curl machine isn't in the home gym now"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La máquina de curl de bíceps ya no está en el gimnasio en casa"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La máquina de curl de bíceps ya no está en el gimnasio en casa"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La máquina de curl de bíceps ya no está en el gimnasio en casa"
+          }
+        }
+      }
+    },
     "household.gym.gone.cableMachine" : {
       "comment" : "Over today's plan: this piece of equipment was taken off the household's list, and the plan uses it. NEW, after the weight bench's",
       "extractionState" : "extracted_with_value",
@@ -125515,6 +125545,36 @@
         }
       }
     },
+    "household.gym.gone.gluteKickbackMachine" : {
+      "comment" : "Over today's plan: this piece of equipment was taken off the household's list, and the plan uses it. NEW, after the weight bench's",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "The glute kickback machine isn't in the home gym now"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La máquina de patada de glúteo ya no está en el gimnasio en casa"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La máquina de patada de glúteo ya no está en el gimnasio en casa"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La máquina de patada de glúteo ya no está en el gimnasio en casa"
+          }
+        }
+      }
+    },
     "household.gym.gone.hackSquat" : {
       "comment" : "Over today's plan: this piece of equipment was taken off the household's list, and the plan uses it. NEW, after the weight bench's",
       "extractionState" : "extracted_with_value",
@@ -125541,6 +125601,36 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "La máquina de sentadilla hack ya no está en el gimnasio en casa"
+          }
+        }
+      }
+    },
+    "household.gym.gone.highRowMachine" : {
+      "comment" : "Over today's plan: this piece of equipment was taken off the household's list, and the plan uses it. NEW, after the weight bench's",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "The high row machine isn't in the home gym now"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La máquina de remo alto ya no está en el gimnasio en casa"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La máquina de remo alto ya no está en el gimnasio en casa"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La máquina de remo alto ya no está en el gimnasio en casa"
           }
         }
       }
@@ -125631,6 +125721,36 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Las kettlebells ya no están en el gimnasio en casa"
+          }
+        }
+      }
+    },
+    "household.gym.gone.lateralRaiseMachine" : {
+      "comment" : "Over today's plan: this piece of equipment was taken off the household's list, and the plan uses it. NEW, after the weight bench's",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "The lateral raise machine isn't in the home gym now"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La máquina de elevación lateral ya no está en el gimnasio en casa"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La máquina de elevación lateral ya no está en el gimnasio en casa"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La máquina de elevación lateral ya no está en el gimnasio en casa"
           }
         }
       }
@@ -126265,6 +126385,36 @@
         }
       }
     },
+    "household.gym.gone.shrugMachine" : {
+      "comment" : "Over today's plan: this piece of equipment was taken off the household's list, and the plan uses it. NEW, after the weight bench's",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "The shrug machine isn't in the home gym now"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La máquina de encogimiento de hombros ya no está en el gimnasio en casa"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La máquina de encogimiento de hombros ya no está en el gimnasio en casa"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La máquina de encogimiento de hombros ya no está en el gimnasio en casa"
+          }
+        }
+      }
+    },
     "household.gym.gone.sled" : {
       "comment" : "Over today's plan: this piece of equipment was taken off the household's list, and the plan uses it. NEW, after the weight bench's",
       "extractionState" : "extracted_with_value",
@@ -126471,6 +126621,36 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "La caminadora ya no está en el gimnasio en casa"
+          }
+        }
+      }
+    },
+    "household.gym.gone.tricepsExtensionMachine" : {
+      "comment" : "Over today's plan: this piece of equipment was taken off the household's list, and the plan uses it. NEW, after the weight bench's",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "The triceps extension machine isn't in the home gym now"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La máquina de extensión de tríceps ya no está en el gimnasio en casa"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La máquina de extensión de tríceps ya no está en el gimnasio en casa"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La máquina de extensión de tríceps ya no está en el gimnasio en casa"
           }
         }
       }

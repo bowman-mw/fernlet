@@ -499,7 +499,7 @@ struct BookItemCodecTests {
             "coachExchangeEnabled": .bool(true), "trainerExportIncludesGoal": .bool(true),
             "trainerExportIncludesHydration": .bool(true), "trainerExportIncludesSleep": .bool(true),
             "trainerExportIncludesSickness": .bool(true), "trainerExportIncludesWellbeing": .bool(true),
-            "workoutWarmUpSets": .bool(true), "workoutStrengthFocus": try other(WorkoutStrengthFocus.both),
+            "workoutWarmUpSets": .bool(true), "workoutShareIncludesWeights": .bool(true), "workoutStrengthFocus": try other(WorkoutStrengthFocus.both),
             "unknownWorkoutStrengthFocusToken": .string("futureFocus"), "workoutFoodAware": .bool(false),
             "bodyProfileSaved": .bool(true), "bodybuildingCalendar": try json(calendar),
             "memoryExtractionEnabled": .bool(false), "tierTwoLearnFrom": .string("2026-10-01")
