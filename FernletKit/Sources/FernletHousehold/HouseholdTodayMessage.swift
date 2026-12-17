@@ -1,7 +1,7 @@
 // HouseholdTodayMessage.swift
 // FernletHousehold
 //
-// The five messages of a catch-up (household step 3a), in the core's own binary layout. Whoever carries
+// The six messages of a catch-up (household step 3a), in the core's own binary layout. Whoever carries
 // them seals them to the one device they are for; here they are plain bytes from somebody else's phone,
 // so every length and count is compared with its bound before anything is read by it.
 //
@@ -11,11 +11,16 @@
 //   u8 4 rows        u8 place (0 more parts come, 1 the last, 2 the last and some did not fit)
 //                    u16 n: u32+n wrap row   u16 n: u32+n today row
 //   u8 5 done        u8 1 "this is an iPhone", 0 not said   anything a later build adds
+//   u8 6 blocks      u16 n: u32+n row of the person's own blocks, each block and each unblock as stamped
 //
 // The second byte of `done` is there only in a talk in which both are in (step 3b): a roster-only talk ends with the one byte.
 // It is the one thing a device says of itself, so that a housemate's can tell somebody who is there from an iPad that stayed at
 // home. 0 says nothing: an iPad, and a device that doesn't know, are not told apart. A `done` without it, with another value or
 // with more behind it is as good.
+//
+// `blocks` passes only between two devices of the same person, both in, just before their `have`: whom this person blocked
+// or unblocked on either device, so that a block holds on both without iCloud (spec section 20). It is never sent to anybody
+// else's device, and one that comes from anybody else's ends the talk.
 //
 // `who` is the one message sent before either side knows what the other can read. So it may grow: what a later build
 // puts behind it is ignored, within the size a `who` may have, and from a build this one cannot talk to only the first
@@ -44,6 +49,8 @@ nonisolated enum HouseholdTodayMessage: Equatable, Sendable {
     case done
     /// The same at the end of a whole talk, in which both are in: and this device is an iPhone, or doesn't say.
     case doneBetweenMembers(isPhone: Bool)
+    /// Between two devices of the same person only: the rows of whom this person blocked and unblocked, as stamped.
+    case blocks([Data])
 
     /// The version of the messages this build speaks.
     static let version: UInt16 = 1
@@ -79,6 +86,9 @@ nonisolated enum HouseholdTodayMessage: Equatable, Sendable {
         case .doneBetweenMembers(let isPhone):
             writer.appendByte(5)
             writer.appendByte(isPhone ? 1 : 0)
+        case .blocks(let rows):
+            writer.appendByte(6)
+            Self.write(rows, to: &writer)
         }
         return writer.bytes
     }
@@ -109,6 +119,10 @@ nonisolated enum HouseholdTodayMessage: Equatable, Sendable {
         case 5:
             try check(bytes, HouseholdTodayBounds.maxDoneBytes)
             return bytes.count == 1 ? .done : .doneBetweenMembers(isPhone: try reader.readByte() == 1)
+        case 6:
+            try check(bytes, HouseholdTodayBounds.maxOwnBlocksBytes)
+            message = .blocks(try readRows(&reader, limit: HouseholdTodayBounds.maxOwnBlocks,
+                                           rowLimit: HouseholdTodayBounds.maxOwnBlockRowBytes))
         default:
             throw .malformed
         }

@@ -414,9 +414,9 @@ final class HouseholdRuntime {
         }, mayRun: { gate.mayRun })
     }
 
-    /// Reads and writes the blocks zone (after a household refresh), then hands `reconcile` whom its live rows
-    /// name and whether it was read to the end. Asked while a reading is under way, one more follows it.
-    func refreshBlocks(_ reconcile: @escaping @MainActor (Set<HouseholdMemberID>, Bool) async -> Void) {
+    /// Reads and writes the blocks zone (after a household refresh), then hands `reconcile` whom it holds blocked and
+    /// unblocked and whether it was read to the end. Asked while a reading is under way, one more follows it.
+    func refreshBlocks(_ reconcile: @escaping @MainActor (HouseholdHeldBlocks, Bool) async -> Void) {
         guard let blocks else { return }
         guard blocksTask == nil else {
             blocksWanted = true
@@ -428,12 +428,24 @@ final class HouseholdRuntime {
                 self?.blocksWanted = false
                 let report = await blocks.refresh(now: Date())
                 guard !Task.isCancelled else { return }
-                if report.ran { await reconcile(HouseholdBlocks.members(in: await blocks.visible(.block)), report.hasRead) }
+                if report.ran { await reconcile(await Self.held(in: blocks), report.hasRead) }
                 if report.hasRead { self?.blocksWereRead() }
                 guard self?.blocksWanted == true else { break }
             }
             self?.blocksTask = nil
         }
+    }
+
+    /// Whom the blocks zone, as held here, says this person blocked and unblocked: after another device of theirs handed
+    /// over its blocks in person. Empty without a blocks zone.
+    func heldBlocks() async -> HouseholdHeldBlocks {
+        guard let blocks else { return HouseholdHeldBlocks() }
+        return await Self.held(in: blocks)
+    }
+
+    private static func held(in blocks: HouseholdDrawerSession) async -> HouseholdHeldBlocks {
+        HouseholdHeldBlocks(blocked: HouseholdBlocks.members(in: await blocks.visible(.block)),
+                            unblocked: HouseholdBlocks.unblocked(in: await blocks.removed(.block)))
     }
 
     /// The blocks zone was read to the end: the first time, one refresh, so readers held for it are arranged now.

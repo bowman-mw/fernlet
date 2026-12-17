@@ -11,7 +11,9 @@
 //   nothing goes up until the shelf's readers are arranged without them).
 // - BY PERSON, ON EVERY DEVICE OF MINE. The block is written to this person's own `hb-` zone
 //   (`HouseholdRuntime.keepBlock`), and each of their devices takes the zone's blocks after every refresh
-//   (``reconcileHouseholdBlocks(zone:hasRead:)``), so a block made on the iPhone holds on the iPad.
+//   (``reconcileHouseholdBlocks(_:hasRead:)``), so a block made on the iPhone holds on the iPad. Without iCloud, two of
+//   their devices that meet hand each other the zone's rows in person (spec section 20), and the same reconciling
+//   follows (``reconcileHouseholdBlocksHeldHere()``).
 // - SOMEONE WHO IS NOT A FRIEND can be blocked or reported from the household page too: their device key goes
 //   to Friends & Blocks as any blocked key does, and the same door does the rest.
 // - A REPORTED HOUSEHOLD NAME shows as "Household" on this device from now on; nothing is sent.
@@ -113,22 +115,34 @@ extension FernletStore {
     /// with Friends & Blocks here.
     func refreshHouseholdBlocks() {
         guard let runtime = householdRuntime, !duressSessionActive else { return }
-        runtime.refreshBlocks { [weak self] zone, hasRead in
-            await self?.reconcileHouseholdBlocks(zone: zone, hasRead: hasRead)
+        runtime.refreshBlocks { [weak self] held, hasRead in
+            await self?.reconcileHouseholdBlocks(held, hasRead: hasRead)
+        }
+    }
+
+    /// Another device of this person's own handed over its blocks in person: the household's blocks are brought in line
+    /// with the zone as it is held here now. Returns the work, for a caller that waits; `nil` with no household open.
+    @discardableResult
+    func reconcileHouseholdBlocksHeldHere() -> Task<Void, Never>? {
+        guard let runtime = householdRuntime, !duressSessionActive else { return nil }
+        return Task { [weak self] in
+            let held = await runtime.heldBlocks()
+            await self?.reconcileHouseholdBlocks(held, hasRead: false)
         }
     }
 
     /// Blocks in the household whom the blocks zone or Friends & Blocks names, unblocks whom neither does once
-    /// the zone was read to the end, and puts in the zone this device's own blocks it does not hold yet. Of everyone who was
+    /// the zone was read to the end, or whom the zone holds a removal of, and puts in the zone this device's own blocks
+    /// it does not hold yet. Of everyone who was
     /// ever in, as ``followHouseholdBlock(of:)`` has it: a block holds after its person has gone, for what they cooked is on the
     /// table for 2 days all the same (step 3b).
-    func reconcileHouseholdBlocks(zone: Set<HouseholdMemberID>, hasRead: Bool) async {
+    func reconcileHouseholdBlocks(_ held: HouseholdHeldBlocks, hasRead: Bool) async {
         guard let runtime = householdRuntime, householdGateInputs.mayRun else { return }
         let replica = await runtime.session.replica
         let others = Set(replica.roster.view.everMembers).subtracting([replica.me])
         let here = others.filter { householdKeysAreBlocked(of: $0, in: replica) }
-        let changes = HouseholdBlocks.changes(zone: zone.intersection(others), zoneHasRead: hasRead, here: here,
-                                              replica: replica.blocked)
+        let changes = HouseholdBlocks.changes(zone: held.blocked.intersection(others), zoneHasRead: hasRead,
+                                              unblocked: held.unblocked, here: here, replica: replica.blocked)
         guard !changes.isEmpty else { return }
         do {
             try await runtime.session.edit { replica in

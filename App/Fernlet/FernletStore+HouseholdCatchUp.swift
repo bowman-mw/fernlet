@@ -50,11 +50,12 @@ extension FernletStore {
               householdGateInputs.mayRun else { return }
         do {
             let catchUp = try HouseholdCatchUp(session: runtime.session, store: store, seat: runtime.seat, gate: runtime.gate,
-                                               isPhone: runtime.deviceKind == .iPhone,
+                                               isPhone: runtime.deviceKind == .iPhone, blocks: runtime.blocks,
                                                radio: householdCatchUpRadioMaker)
             catchUp.onChanged = { [weak self] in self?.householdCatchUpChanged() }
             catchUp.onRosterLearned = { [weak self] in self?.householdRuntime?.refresher.screenOpened() }
             catchUp.radio.onCaughtUp = { [weak self] person, device in self?.householdCaughtUp(with: person, device: device) }
+            catchUp.onBlocksLearned = { [weak self] in self?.reconcileHouseholdBlocksHeldHere() }
             catchUp.onWalksTended = { [weak self] in self?.refreshHouseholdWalks() }
             householdCatchUp = catchUp
             openHouseholdTable(for: runtime, over: catchUp)

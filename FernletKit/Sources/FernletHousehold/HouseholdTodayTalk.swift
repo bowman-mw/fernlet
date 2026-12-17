@@ -9,7 +9,8 @@
 //   2. statements  each hands over what the other lacks; somebody who is out, only that they are
 //      BOTH READ THE ROSTER AGAIN. Where either is not in, or the roster did not fit, each says `done`, and the
 //      talk is over once both have: neither hangs up before its last word has arrived. Nothing else is sent.
-//   3. have        each says which key wraps and which rows it holds
+//   3. have        each says which key wraps and which rows it holds. Two devices of the same person each send their
+//                  `blocks` just before it: whom this person blocked and unblocked, taken in without waiting
 //   4. rows        each hands over what the other lacks, the newest first, in parts
 //   5. done        each says that what came is written down, and whether it is an iPhone: only here, where both are in
 //
@@ -48,12 +49,26 @@ public nonisolated struct HouseholdTodaySide: Sendable {
     public let board: HouseholdTodayBoard
     /// The time, by this device's clock.
     public let now: Date
+    /// The rows of whom this person blocked and unblocked, as their blocks zone holds them here: handed to their own other
+    /// devices only.
+    public let ownBlocks: [Data]
 
     /// What this device knows now.
-    public init(replica: HouseholdReplica, board: HouseholdTodayBoard, now: Date) {
+    public init(replica: HouseholdReplica, board: HouseholdTodayBoard, now: Date, ownBlocks: [Data] = []) {
         self.replica = replica
         self.board = board
         self.now = now
+        self.ownBlocks = ownBlocks
+    }
+
+    /// Whether `partner` is another device of this person's own that is in.
+    func isOwnDevice(_ partner: Data) -> Bool {
+        partner != replica.device.signing && replica.roster.view.isCurrent(device: partner, of: replica.me)
+    }
+
+    /// The rows of ``ownBlocks`` that a `blocks` may carry.
+    var ownBlocksToSend: [Data] {
+        Array(ownBlocks.filter { $0.count <= HouseholdTodayBounds.maxOwnBlockRowBytes }.prefix(HouseholdTodayBounds.maxOwnBlocks))
     }
 
     /// The devices to look for and to answer: one's own others, then everybody's that are in, in the order the people
@@ -179,6 +194,9 @@ public nonisolated enum HouseholdTodayStep: Equatable, Sendable {
     /// Take these key wraps in the same way and these rows onto the board, then say so. With the last part the board
     /// has to be written down first, everything that came before it too: `done` follows.
     case keepRows(wraps: [Data], rows: [Data], isLast: Bool)
+    /// Take these rows of whom this person blocked into their blocks zone here. From another device of their own only;
+    /// nothing waits for it, and nothing is said of it.
+    case keepBlocks([Data])
     /// It is over.
     case end(HouseholdTodayEnding)
 }
@@ -209,6 +227,8 @@ public nonisolated struct HouseholdTodayTalk: Sendable {
     private var rosterIsCut = false
     /// Whether either side had more rows than a swap holds.
     private var someLeft = false
+    /// Whether the partner, another device of this person's own, has handed over its blocks.
+    private var blocksTaken = false
     private var bytesTaken = 0
     private var partsTaken = 0
     private var rowsTaken = 0
@@ -325,7 +345,10 @@ public nonisolated struct HouseholdTodayTalk: Sendable {
         case (.done, .doneBetweenMembers(let isPhone)):
             partnerIsPhone = isPhone && side.reach(with: partner) == .everything
             return end(.finished(again: someLeft))
-        case (.lastWord(let ending), .done), (.lastWord(let ending), .doneBetweenMembers), (.lastWord(let ending), .have):
+        case (.have, .blocks(let rows)):
+            return takeBlocks(rows, side)
+        case (.lastWord(let ending), .done), (.lastWord(let ending), .doneBetweenMembers), (.lastWord(let ending), .have),
+             (.lastWord(let ending), .blocks):
             // Where the partner still takes both for in, its list says the same: it has taken the statements.
             return end(ending)
         case (.have, .done), (.have, .doneBetweenMembers):
@@ -367,7 +390,17 @@ public nonisolated struct HouseholdTodayTalk: Sendable {
         phase = .have
         let wraps = side.replica.wrapsToPassOn().keys.sorted()
         let entries = side.board.list(for: partner, roster: side.replica.roster.view, now: side.now)
-        return [.send(HouseholdTodayMessage.have(wraps: wraps, entries: entries).encoded)]
+        let have = HouseholdTodayStep.send(HouseholdTodayMessage.have(wraps: wraps, entries: entries).encoded)
+        guard side.isOwnDevice(partner) else { return [have] }
+        return [.send(HouseholdTodayMessage.blocks(side.ownBlocksToSend).encoded), have]
+    }
+
+    /// The partner's blocks, before its `have`: once, from another device of this person's own that is in, and from nobody else.
+    private mutating func takeBlocks(_ rows: [Data], _ side: HouseholdTodaySide) -> [HouseholdTodayStep] {
+        if let stop = stopUnlessBothAreIn(side) { return stop }
+        guard side.isOwnDevice(partner), !blocksTaken else { return end(.outOfTurn) }
+        blocksTaken = true
+        return rows.isEmpty ? [] : [.keepBlocks(rows)]
     }
 
     /// The last word where nothing but the roster is said: what came of it is written down here.

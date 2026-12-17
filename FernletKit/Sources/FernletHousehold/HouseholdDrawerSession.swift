@@ -203,6 +203,25 @@ public actor HouseholdDrawerSession {
         drawer.visible(kind)
     }
 
+    /// The rows of whom the person blocked and unblocked, for another device of theirs met in person.
+    public func inPersonBlockRows(now: Date) -> [Data] {
+        guard mayRun() else { return [] }
+        return drawer.inPersonBlockRows(now: now)
+    }
+
+    /// Takes in what another device of the person's own handed over in person, and writes it down here. Returns whether
+    /// any row was taken.
+    public func takeInPerson(_ rows: [Data], now: Date) -> Bool {
+        guard mayRun(), drawer.takeInPerson(rows, now: now) > 0 else { return false }
+        persist()
+        return true
+    }
+
+    /// The rows of one kind that say the thing was taken out: for a block, whom the person unblocked.
+    public func removed(_ kind: HouseholdKnownDrawerKind) -> [HouseholdDrawerRow] {
+        drawer.removed(kind)
+    }
+
     /// Writes the drawer down. Returns whether it is written.
     @discardableResult
     private func persist() -> Bool {

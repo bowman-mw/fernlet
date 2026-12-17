@@ -65,6 +65,48 @@ struct HouseholdSafetyTests {
         #expect(await runtime.blocks?.visible(.block).isEmpty == true)
     }
 
+    @Test func theUnblockRowsLetGoWithoutAZoneReadToTheEndAndABlockStillWins() {
+        let sam = HouseholdMemberID(firstPhone: Data(repeating: 1, count: 32))
+        let mia = HouseholdMemberID(firstPhone: Data(repeating: 2, count: 32))
+        let unblocked = HouseholdBlocks.changes(zone: [], zoneHasRead: false, unblocked: [sam], here: [], replica: [sam, mia])
+        #expect(unblocked == HouseholdBlockChanges(block: [], unblock: [sam], keep: []), "Mia, missing from no row, stays")
+        let mine = HouseholdBlocks.changes(zone: [], zoneHasRead: false, unblocked: [sam], here: [sam], replica: [sam])
+        #expect(mine == HouseholdBlockChanges(block: [], unblock: [], keep: [sam]), "blocked here: stays, and the block goes back")
+    }
+
+    /// Spec section 20: Rae's phone and iPad, whose blocks zones never meet in iCloud, hand each other who is blocked in person.
+    @Test func ownDevicesTellEachOtherWhoIsBlockedInPerson() async throws {
+        let (house, app, runtime) = try await raesPhone(HouseholdDrawerFakeCloud())
+        let sam = await house.phone("sam")
+        let ipad = await house.phone("rae-ipad")
+        let tablet = HouseholdAppRig.store(identity: ipad.identity, cloud: house.cloud, client: "rae-ipad-app", member: ipad.member)
+        let other = try await HouseholdAppRig.open("rae-ipad", of: house, in: tablet, drawers: HouseholdDrawerFakeCloud())
+        let handOver = { (from: HouseholdRuntime, to: HouseholdRuntime) async -> Bool in
+            let rows = await from.blocks?.inPersonBlockRows(now: Date()) ?? []
+            return await to.blocks?.takeInPerson(rows, now: Date()) ?? false
+        }
+
+        app.blockProximityPeer(signingPublicKey: sam.identity.keys.signing)
+        #expect(await HouseholdAppRig.wait { await runtime.session.replica.blocked.contains(sam.member) })
+        #expect(await handOver(runtime, other))
+        await tablet.reconcileHouseholdBlocksHeldHere()?.value
+        #expect(await other.session.replica.blocked.contains(sam.member), "blocked on the iPad too")
+
+        app.unblockProximityPeer(signingPublicKey: sam.identity.keys.signing)
+        #expect(await HouseholdAppRig.wait { await runtime.session.replica.blocked.contains(sam.member) == false })
+        #expect(await handOver(runtime, other))
+        await tablet.reconcileHouseholdBlocksHeldHere()?.value
+        #expect(await other.session.replica.blocked.contains(sam.member) == false, "unblocked, with no zone read to the end")
+
+        // Blocked again in the iPad's Friends & Blocks: the phone's older unblock changes nothing there, and the block goes back.
+        tablet.blockProximityPeer(signingPublicKey: sam.identity.keys.signing)
+        #expect(await HouseholdAppRig.wait { await other.session.replica.blocked.contains(sam.member) })
+        #expect(await !handOver(runtime, other))
+        #expect(await handOver(other, runtime))
+        await app.reconcileHouseholdBlocksHeldHere()?.value
+        #expect(await runtime.session.replica.blocked.contains(sam.member))
+    }
+
     @Test func someoneWhoIsNotAFriendIsBlockedOrReportedFromTheHouseholdPage() async throws {
         let (house, app, runtime) = try await raesPhone(HouseholdDrawerFakeCloud())
         let sam = await house.phone("sam")

@@ -89,10 +89,16 @@ public nonisolated enum HouseholdTodayBounds {
     /// takes as many.
     static let maxParts = 32
     /// Messages that may wait while this device writes down what came before them: the partner is never
-    /// further ahead than its rows and its `done`.
-    static let maxQueuedMessages = maxParts + 1
+    /// further ahead than its rows and its `done`, or than its blocks and its `have`.
+    static let maxQueuedMessages = maxParts + 2
     /// How many bytes of them.
     static let maxQueuedBytes = maxSwapBytes + maxPartBytes
+    /// Rows in one `blocks`, between two devices of the same person: one for each person a roster can ever name.
+    static let maxOwnBlocks = HouseholdBounds.maxRosterStatements
+    /// The largest row in a `blocks`: a block's row is under 100 bytes, its body empty.
+    static let maxOwnBlockRowBytes = 256
+    /// The largest `blocks`, the length of each row in it included.
+    static let maxOwnBlocksBytes = 16 + maxOwnBlocks * (4 + maxOwnBlockRowBytes)
     /// The largest message of any kind: what a radio should refuse before it hands anything on.
     public static let maxMessageBytes = maxStatementsMessageBytes
     /// How long a device that went is still handed the roster, so that one with no iCloud learns of it.
