@@ -58,6 +58,69 @@ struct HouseholdJoiningTests {
         #expect(rae.endedAsks.isEmpty, "a join is not an ask that ended")
     }
 
+    /// The founder's shelf is linked only while Rae is joining: the statement waits for it, so she has the way to it.
+    @Test func theStatementWaitsForTheHostsOwnLink() async throws {
+        let rig = JoinRig()
+        defer { rig.forget() }
+        let mike = try rig.phone("mike"), rae = try rig.phone("rae")
+        rig.link("mike", "rae")
+        let replica = try await mike.identity.found(HouseholdFoundingDraft(keys: mike.identity.keys, access: nil, now: rig.clock))
+        let session = rig.makeSession(replica, for: mike)
+        mike.session = session
+        let clock = rig.clock
+        mike.exchange.untilOwnShelfIsLinked = {
+            do {
+                let draft = try await session.edit { try $0.draftLink(access: Data("acct-mike".utf8), now: clock) }
+                let row = try await mike.identity.sign(draft)
+                try await session.edit { try $0.commit(row) }
+            } catch { Issue.record(error) }
+        }
+        let id = try #require(mike.exchange.ask(rig.ask(from: "Mike"), to: [rae.fingerprint]))
+        #expect(await rig.settle { !rae.asked.isEmpty })
+        _ = rae.exchange.answer(id, joins: true, as: HouseholdJoinPerson(name: "Rae", look: nil), account: nil)
+        #expect(await rig.settle { rae.joined != nil })
+        #expect(rae.joined?.roster.view.access(for: mike.member) == Data("acct-mike".utf8))
+    }
+
+    /// Rae said yes, then a household began on her phone: she signs nothing, and Mike sees Not yet.
+    @Test func aHouseholdBegunAfterTheYesEndsTheJoining() async throws {
+        let (rig, session) = try await mikeAndRae()
+        defer { rig.forget() }
+        let mike = rig.the("mike"), rae = rig.the("rae")
+        rae.exchange.prepareShelf = { [weak rae] _ in
+            rae?.saysInAHousehold = true
+            return Data("acct-rae".utf8)
+        }
+        let id = try #require(mike.exchange.ask(rig.ask(from: "Mike"), to: [rae.fingerprint]))
+        #expect(await rig.settle { !rae.asked.isEmpty })
+        #expect(rae.exchange.answer(id, joins: true, as: HouseholdJoinPerson(name: "Rae", look: nil), account: nil))
+        #expect(await rig.settle { rae.endedAsks == [id] })
+        #expect(rae.joined == nil && rae.sentCount(.ready) == 0 && rae.sentCount(.consent) == 0)
+        #expect(mike.exchange.status(of: rae.fingerprint, in: id) == .notYet)
+        #expect(await !session.replica.roster.view.isCurrent(rae.member))
+    }
+
+    /// An ask that came first is not answered once this phone is in a household, and a yes can be taken back.
+    @Test func anOldAskIsNotAnsweredAndAYesIsTakenBack() async throws {
+        let (rig, _) = try await mikeAndRae()
+        defer { rig.forget() }
+        let mike = rig.the("mike"), rae = rig.the("rae")
+        let id = try #require(mike.exchange.ask(rig.ask(from: "Mike"), to: [rae.fingerprint]))
+        #expect(await rig.settle { !rae.asked.isEmpty })
+        #expect(rae.exchange.takeBackYes() && rae.endedAsks.isEmpty, "an ask still open is left")
+        rae.saysInAHousehold = true
+        #expect(!rae.exchange.answer(id, joins: true, as: HouseholdJoinPerson(name: "Rae", look: nil), account: nil))
+        #expect(rae.sent.isEmpty)
+        rae.saysInAHousehold = false
+        rig.clock += HouseholdJoiningExchange.askInterval + 1
+        let next = try #require(mike.exchange.ask(rig.ask(from: "Mike"), to: [rae.fingerprint]))
+        #expect(await rig.settle { rae.asked.count == 2 })
+        #expect(rae.exchange.answer(next, joins: true, as: HouseholdJoinPerson(name: "Rae", look: nil), account: nil))
+        #expect(rae.exchange.takeBackYes() && rae.endedAsks == [next])
+        #expect(await rig.settle { mike.sentCount(.handover) == 1 })
+        #expect(rae.joined == nil && rae.sentCount(.ready) == 0)
+    }
+
     /// The joined replica runs: a session over it reads Mike's shelf and writes Rae's, and Mike reads hers.
     @Test func theJoinedReplicaRunsASession() async throws {
         let (rig, session) = try await mikeAndRae()

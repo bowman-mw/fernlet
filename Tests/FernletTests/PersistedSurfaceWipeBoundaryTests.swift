@@ -499,7 +499,7 @@ struct PersistedSurfaceWipeBoundaryTests {
         ),
         // What a Delete Everything still owes the household zones of an iCloud account (household step 2b,
         // 2026-12-03, `HouseholdCloudPending.swift`). Written BY the wipe, like the ledgers' boundaries
-        // above; nothing writes it while `HouseholdBuild.isSwitchedOn` is false.
+        // above; nothing wrote it before `HouseholdBuild.isSwitchedOn` (step 2e, 2026-12-17).
         "fernlet.household.pendingAccountWipe": .kept(
             reason: "What Delete Everything still owes the account's household zones: when it was tapped and a one-way mark of the Apple Account, nothing else. It must outlive the wipe until iCloud has carried it out, or a wipe done offline would leave the household in iCloud; it is removed when done."
         ),

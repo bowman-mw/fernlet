@@ -610,7 +610,11 @@ import Testing
         #expect(throws: HouseholdDecodingError.unknownLayout) {
             try HouseholdDrawer(restoring: Data([2]) + data.dropFirst(), sealer: Fixed.sealer(), isOn: true)
         }
-        for count in 0 ..< data.count {
+        // A block an earlier build wrote ends before the carrier's date (8 bytes) and still loads (review 2026-12-17);
+        // every other cut is refused.
+        let earlier = data.count - 8
+        #expect(throws: Never.self) { try HouseholdDrawer(restoring: Data(data.prefix(earlier)), sealer: Fixed.sealer(), isOn: true) }
+        for count in 0 ..< data.count where count != earlier {
             #expect(throws: HouseholdDecodingError.self, "\(count) bytes") {
                 try HouseholdDrawer(restoring: Data(data.prefix(count)), sealer: Fixed.sealer(), isOn: true)
             }

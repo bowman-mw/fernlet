@@ -24,11 +24,12 @@ import ProximityKit
 extension FernletStore {
     // MARK: - Whether this build has it
 
-    /// Whether this build catches up in person: `HouseholdBuild.catchesUpInPerson`. In a Debug build a unit test, or the
-    /// `join-close` test scene on two phones, turns it on before the table is ready.
+    /// Whether this build catches up in person: `HouseholdBuild.catchesUpInPerson`. In a Debug build a unit test turns it
+    /// on or off, and the `join-close` test scene on two phones turns it on.
     var householdCatchesUpInPerson: Bool {
         #if DEBUG
-        if householdCatchUpForTesting || HouseholdTestScenes.catchUpIsOn { return true }
+        if let forced = householdCatchUpForTesting { return forced }
+        if HouseholdTestScenes.catchUpIsOn { return true }
         #endif
         return HouseholdBuild.catchesUpInPerson
     }
@@ -50,11 +51,12 @@ extension FernletStore {
               householdGateInputs.mayRun else { return }
         do {
             let catchUp = try HouseholdCatchUp(session: runtime.session, store: store, seat: runtime.seat, gate: runtime.gate,
-                                               isPhone: runtime.deviceKind == .iPhone,
+                                               isPhone: runtime.deviceKind == .iPhone, blocks: runtime.blocks,
                                                radio: householdCatchUpRadioMaker)
             catchUp.onChanged = { [weak self] in self?.householdCatchUpChanged() }
             catchUp.onRosterLearned = { [weak self] in self?.householdRuntime?.refresher.screenOpened() }
             catchUp.radio.onCaughtUp = { [weak self] person, device in self?.householdCaughtUp(with: person, device: device) }
+            catchUp.onBlocksLearned = { [weak self] in self?.reconcileHouseholdBlocksHeldHere() }
             catchUp.onWalksTended = { [weak self] in self?.refreshHouseholdWalks() }
             householdCatchUp = catchUp
             openHouseholdTable(for: runtime, over: catchUp)

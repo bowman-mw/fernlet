@@ -71,7 +71,8 @@ public final class HouseholdJoiningExchange {
     public var onStatus: ((_ askID: UUID, _ fingerprint: String, _ status: HouseholdJoinStatus) -> Void)?
     /// This phone could not add a person who said yes (the host's own prompts); they see the ask end.
     public var onRefused: ((_ askID: UUID, _ fingerprint: String, _ refusal: HouseholdJoinRefusal) -> Void)?
-    /// Whether this phone is in a household already; nil counts as yes (an unwired phone joins nothing).
+    /// Whether this phone is in a household already; nil counts as yes (an unwired phone joins nothing). Asked when an
+    /// ask comes and again at every step of a yes up to its signature: one begun here meanwhile ends the joining.
     public var isInAHouseholdProvider: (() -> Bool)?
     /// An ask came (the ask dialog, or "You're in Cedar House" when ``HouseholdJoinIncomingAsk/isInAnotherHousehold``).
     public var onAsked: ((HouseholdJoinIncomingAsk) -> Void)?
@@ -81,6 +82,9 @@ public final class HouseholdJoiningExchange {
     /// Makes this person's empty shelf for the household just handed over and returns its way in (the app:
     /// `transport.prepareShelf(replica.ownZoneNames)`); nil, or no closure, joins without one.
     public var prepareShelf: (@MainActor (HouseholdReplica) async -> Data?)?
+    /// Waits, a bounded time, until the roster says how this phone's own shelf is reached (the app, after founding: the
+    /// shelf is made by the first refresh). A statement signed before that would hand the newcomer no way to it.
+    public var untilOwnShelfIsLinked: (@MainActor () async -> Void)?
     /// This phone is in: the replica, with the household, its keys, its roster and what was handed over, for the
     /// app to keep and run a session over.
     public var onJoined: ((_ askID: UUID, _ fingerprint: String, _ replica: HouseholdReplica) -> Void)?

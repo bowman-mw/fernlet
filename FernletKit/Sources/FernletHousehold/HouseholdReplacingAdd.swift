@@ -51,7 +51,7 @@ extension HouseholdReplica {
         let earlier = view.memberships.filter { $0.member == member && $0.endedAt != nil }.compactMap(\.endings.first)
         let after = Array((takeOuts.map(\.header.item).sorted() + earlier.sorted()).prefix(HouseholdAddRequest.maxAfter))
         return HouseholdAddRequest(household: household, host: device.signing, member: member, keys: keys,
-                                   access: access, stamp: clock.tick(now: now), after: after)
+                                   access: access, stamp: nextStamp(now: now), after: after)
     }
 
     /// The `added` each of `takeOuts` ends: each must be a take-out this device signed in this household.

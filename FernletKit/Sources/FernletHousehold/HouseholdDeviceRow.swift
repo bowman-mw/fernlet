@@ -96,7 +96,7 @@ extension HouseholdReplica {
         guard roster.view.isCurrent(device: device.signing, of: me), status == .active else { throw .notIn }
         guard !hasOwnDeviceRow else { throw .notAllowed }
         let header = HouseholdRowHeader(household: household, kind: HouseholdRowKind(.device),
-                                        item: HouseholdDeviceRow.item(for: device.signing), stamp: clock.tick(now: now))
+                                        item: HouseholdDeviceRow.item(for: device.signing), stamp: nextStamp(now: now))
         do {
             return try HouseholdAuthoredDraft(header: header, author: me, device: device.signing,
                                               body: HouseholdDeviceRow.body(kind))

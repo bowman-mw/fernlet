@@ -35,6 +35,7 @@ extension HouseholdDrawer {
     public mutating func ingest(_ changes: HouseholdDrawerChanges, now: Date) -> HouseholdDrawerReading {
         var reading = HouseholdDrawerReading()
         guard isActive else { return reading }
+        noteCarrierDate(changes.newestDate)
         switch changes.state {
         case .unreachable:
             break

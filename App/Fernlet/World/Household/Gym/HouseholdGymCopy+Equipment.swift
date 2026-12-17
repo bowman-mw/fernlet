@@ -124,6 +124,30 @@ nonisolated extension HouseholdGymCopy {
         case .rotaryTorso:
             LocalizedStringResource("household.gym.gone.rotaryTorso", defaultValue: "The rotary torso machine isn't in the home gym now",
                                     comment: "Over today's plan: this piece of equipment was taken off the household's list, and the plan uses it. NEW, after the weight bench's")
+        default: goneNewerMachine(item)
+        }
+    }
+
+    private static func goneNewerMachine(_ item: GymEquipment) -> LocalizedStringResource {
+        switch item {
+        case .bicepsCurlMachine:
+            LocalizedStringResource("household.gym.gone.bicepsCurlMachine", defaultValue: "The biceps curl machine isn't in the home gym now",
+                                    comment: "Over today's plan: this piece of equipment was taken off the household's list, and the plan uses it. NEW, after the weight bench's")
+        case .lateralRaiseMachine:
+            LocalizedStringResource("household.gym.gone.lateralRaiseMachine", defaultValue: "The lateral raise machine isn't in the home gym now",
+                                    comment: "Over today's plan: this piece of equipment was taken off the household's list, and the plan uses it. NEW, after the weight bench's")
+        case .shrugMachine:
+            LocalizedStringResource("household.gym.gone.shrugMachine", defaultValue: "The shrug machine isn't in the home gym now",
+                                    comment: "Over today's plan: this piece of equipment was taken off the household's list, and the plan uses it. NEW, after the weight bench's")
+        case .highRowMachine:
+            LocalizedStringResource("household.gym.gone.highRowMachine", defaultValue: "The high row machine isn't in the home gym now",
+                                    comment: "Over today's plan: this piece of equipment was taken off the household's list, and the plan uses it. NEW, after the weight bench's")
+        case .gluteKickbackMachine:
+            LocalizedStringResource("household.gym.gone.gluteKickbackMachine", defaultValue: "The glute kickback machine isn't in the home gym now",
+                                    comment: "Over today's plan: this piece of equipment was taken off the household's list, and the plan uses it. NEW, after the weight bench's")
+        case .tricepsExtensionMachine:
+            LocalizedStringResource("household.gym.gone.tricepsExtensionMachine", defaultValue: "The triceps extension machine isn't in the home gym now",
+                                    comment: "Over today's plan: this piece of equipment was taken off the household's list, and the plan uses it. NEW, after the weight bench's")
         default: goneSeveral
         }
     }

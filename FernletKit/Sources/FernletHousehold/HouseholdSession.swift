@@ -293,6 +293,7 @@ public actor HouseholdSession {
             // time in which the phone that went can still answer it.
             await countersign(now: now)
             await signAgainWhatAFormerPhoneSigned(now: now)
+            await dateAgainWhatIsAhead(now: now)
             await sayDecisionsAgain(now: now)
             let editsNeedKey = replica.outbox(now: now, sending: .editsOnly).needsKey
             let keysAreDue = sending == .everything || (sending == .dueEchoes && replica.echoIsDue(HouseholdReplica.keysEcho, now: now))
@@ -368,6 +369,14 @@ public actor HouseholdSession {
     /// (the roster's rules 2 and 3).
     private func countersign(now: Date) async {
         for draft in replica.draftCountersigns(now: now) {
+            guard let row = try? await identity.sign(draft) else { continue }
+            do { try replica.commit(row) } catch { continue }
+        }
+    }
+
+    /// Dates now what this phone wrote while its clock was far ahead, once the clock is right again.
+    private func dateAgainWhatIsAhead(now: Date) async {
+        for draft in replica.redateWhatIsAhead(now: now) {
             guard let row = try? await identity.sign(draft) else { continue }
             do { try replica.commit(row) } catch { continue }
         }

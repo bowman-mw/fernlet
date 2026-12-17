@@ -53,7 +53,7 @@ import Testing
     @Test func theTileAndTheSearchEntryStayOutOfReleaseBuilds() throws {
         let account = try RepoRoot.source("FernletKit/Sources/FernletDomainModel/HouseholdAccount.swift")
         #expect(account.contains(/isInSettings: Bool \{\s+#if DEBUG\s+true\s+#else\s+isSwitchedOn\s+#endif/), "a release build lists it only once switched on")
-        #expect(!HouseholdBuild.isSwitchedOn)
+        #expect(HouseholdBuild.isSwitchedOn, "switched on (step 2e)")
         let index = try RepoRoot.source("App/Fernlet/SettingsSearchIndex.swift")
         #expect(index.contains("if entry.route == .household, !HouseholdBuild.isInSettings, !met.contains(.householdHere) { return false }"),
                 "release search would find the household before step 2e")

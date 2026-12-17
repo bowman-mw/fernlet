@@ -9,6 +9,7 @@
 //   u32 rows: u32+n row bytes
 //   u32 holdings: 64 name  u8 flags  [32 digest]  [20 stamp]  [u32+n version mark]  u64 since
 //   u32 seen: 64 name      u32 pending: 64 name
+//   [u64 newest iCloud modification date]   (absent in blocks an earlier build wrote)
 
 import FernletDomainModel
 import Foundation
@@ -56,6 +57,7 @@ extension HouseholdDrawer {
             writer.appendUInt32(UInt32(truncatingIfNeeded: names.count))
             for name in names.sorted() { writer.appendFixed(Data(name.utf8)) }
         }
+        HouseholdMetaCoding.write(carrierDate ?? Date(timeIntervalSince1970: 0), to: &writer)
         return writer.bytes
     }
 
@@ -91,6 +93,11 @@ extension HouseholdDrawer {
         }
         seen = try Self.readNames(&reader)
         pending = try Self.readNames(&reader)
+        // Added after layout 1 first shipped in Debug builds: a block that ends at `pending` still loads.
+        if reader.remaining > 0 {
+            let newest = try HouseholdMetaCoding.readDate(&reader)
+            carrierDate = newest.timeIntervalSince1970 > 0 ? newest : nil
+        }
         try reader.finish()
     }
 

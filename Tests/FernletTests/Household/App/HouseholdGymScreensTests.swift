@@ -313,6 +313,5 @@ import UIKit
         #expect(board.shown(Fix.fullGym, unit: .lb) == Fix.fullGym && !board.offersSwitch(for: Fix.fullGym.id) && !board.offersCard)
         #expect(board.householdName(of: id) == "Maple Street" && board.householdName(of: Fix.fullGym.id) == nil)
         #expect(Fix.board().offersCard && !Fix.board(HouseholdGymList()).offersCard, "only once its list has something in it")
-        #expect(!HouseholdBuild.isSwitchedOn, "and an ordinary build has no household")
     }
 }

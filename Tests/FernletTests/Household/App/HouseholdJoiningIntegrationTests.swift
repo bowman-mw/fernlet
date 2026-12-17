@@ -1,6 +1,6 @@
 import CloudKitSync
 import FernletDomainModel
-import FernletSocial
+@testable import FernletSocial
 import Foundation
 import ProximityKit
 import Testing
@@ -13,11 +13,11 @@ import Testing
 @MainActor
 @Suite(.serialized)
 struct HouseholdJoiningIntegrationTests {
-    @Test func theExchangeIsWiredAndOffUntilHouseholdsAreSwitchedOn() {
+    @Test func theExchangeIsWiredAndOnSinceHouseholdsAreSwitchedOn() {
         let app = makeTestStore()
         app.householdAccountSwitch = HouseholdCloudSwitch()
         let exchange = app.meshFeatures.household
-        #expect(exchange.isEnabledProvider?() == false, "no way in before step 2e")
+        #expect(exchange.isEnabledProvider?() == true, "switched on in step 2e")
         #expect(exchange.sessionForYes != nil && exchange.accountsMatch != nil && exchange.prepareShelf != nil)
         #expect(exchange.onJoined != nil && exchange.onAsked != nil && exchange.onAskEnded != nil && exchange.onRefused != nil)
         #expect(exchange.isInAHouseholdProvider?() == false)
@@ -101,5 +101,76 @@ struct HouseholdJoiningIntegrationTests {
         #expect(!first.gate.isOpen, "the old household stopped for good")
         #expect(await second.session.replica.household == fresh.household)
         #expect(second.gate.isOpen && app.householdAccountSwitch.isOn)
+    }
+
+    // MARK: - An old ask and a new household
+
+    /// An ask Rae's phone was shown before her own household began.
+    private func oldAsk(_ name: String = "Cedar House") -> HouseholdJoinIncomingAsk {
+        let host = HouseholdJoinPerson(name: "Mike", look: nil)
+        return HouseholdJoinIncomingAsk(
+            id: UUID(), fingerprint: "aa", ask: HouseholdJoinAsk(householdName: name, host: host, residents: [host], alsoAsked: [],
+                                                                 sharing: .mostMeals, asMember: nil),
+            isInAnotherHousehold: false)
+    }
+
+    @Test func anOldAskNeverReplacesAHouseholdThatBeganSince() async throws {
+        let house = SimHouse()
+        try await house.foundHousehold(["mike", "rae"])
+        let rae = await house.phone("rae")
+        let app = HouseholdAppRig.store(identity: rae.identity, cloud: house.cloud, client: "rae-app", member: rae.member)
+        let incoming = oldAsk()
+        app.household.offer(incoming)
+        let mine = try await HouseholdAppRig.open("rae", of: house, in: app)
+        #expect(await HouseholdAppRig.wait { app.household.model.standing == .active })
+        #expect(await app.answerHouseholdAsk(joins: true, goOnAnyway: true) == .notSent)
+        #expect(app.household.incomingAsk == nil && app.household.flows.answerCarrier == nil, "the ask closes")
+        // The statement of one that was under way comes all the same: the household here stays.
+        let other = try await rae.identity.found(try HouseholdFoundingDraft(keys: rae.identity.keys, access: nil, now: Date()))
+        app.householdJoined(other, ask: incoming.id)
+        #expect(!app.household.flows.isOpeningJoined && app.householdRuntime === mine && mine.gate.isOpen)
+    }
+
+    @Test func whileAHouseholdOpensHereNoOtherBegins() async throws {
+        let app = HouseholdAppRig.store(identity: TestHouseholdIdentity(), cloud: HouseholdFakeCloud(), client: "a")
+        app.household.flows.isOpeningJoined = true
+        #expect(app.meshFeatures.household.isInAHouseholdProvider?() == true)
+        app.household.offer(oldAsk())
+        #expect(await app.answerHouseholdAsk(joins: true, goOnAnyway: true) == .notSent)
+        #expect(await app.startHousehold(name: "New", sharing: .basics, people: [], goOnAnyway: true) == .notNow)
+        app.household.flows.isOpeningJoined = false
+        #expect(app.meshFeatures.household.isInAHouseholdProvider?() == false)
+    }
+
+    // MARK: - The founder's own link
+
+    @Test func theFirstStatementWaitsUntilTheFoundersShelfIsLinked() async throws {
+        let cloud = HouseholdFakeCloud()
+        let identity = TestHouseholdIdentity()
+        let app = HouseholdAppRig.store(identity: identity, cloud: cloud, client: "mike")
+        let me = HouseholdMemberID(firstPhone: identity.keys.signing), round = UUID()
+        #expect(app.meshFeatures.household.untilOwnShelfIsLinked != nil)
+        await cloud.setAccess(me.bytes, Data("mike-shelf".utf8))
+        app.household.flows.plan = HouseholdFoundingPlan(name: "Maple Street", sharing: .basics, round: round,
+                                                         carrier: HouseholdAppRig.carrier(cloud: cloud, member: me, client: "mike"))
+        let session = try #require(await app.householdSessionForYes(round: round))
+        // Fernlet is in front, as it is for whoever is asking somebody in person.
+        await app.waitForHouseholdLink()
+        #expect(await session.replica.roster.view.access(for: me) == Data("mike-shelf".utf8))
+    }
+
+    @Test func withNoWayToTheShelfTheWaitEnds() async throws {
+        let cloud = HouseholdFakeCloud()
+        let identity = TestHouseholdIdentity()
+        let app = HouseholdAppRig.store(identity: identity, cloud: cloud, client: "mike")
+        await app.waitForHouseholdLink()
+        let me = HouseholdMemberID(firstPhone: identity.keys.signing)
+        await cloud.setOffline("mike", true)
+        let replica = try await identity.found(try HouseholdFoundingDraft(keys: identity.keys, access: nil, now: Date()))
+        _ = try await app.beginHouseholdHere(replica, identity: identity,
+                                             carrier: HouseholdAppRig.carrier(cloud: cloud, member: me, client: "mike"))
+        let began = ContinuousClock.now
+        await app.waitForHouseholdLink()
+        #expect(ContinuousClock.now - began < .seconds(8), "offline, joining goes on without it")
     }
 }

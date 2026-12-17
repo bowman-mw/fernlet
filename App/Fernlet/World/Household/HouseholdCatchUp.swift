@@ -98,6 +98,9 @@ final class HouseholdCatchUp {
     var onRosterLearned: (() -> Void)?
     /// Called after each tending: what a catch-up brought is there, held to who is in and who is blocked. The table reads again.
     var onTended: (() -> Void)?
+    /// Called when another device of this person's own handed over blocks in person (spec section 20): who is blocked in the
+    /// household is brought in line with them.
+    var onBlocksLearned: (() -> Void)?
     /// Walks together over the same desk (step 4c): made with it, stopped with it.
     let walks: HouseholdTodayWalkDesk
     /// Called after each tending too, for walks together (step 4c): who joined may have come with it.
@@ -122,15 +125,17 @@ final class HouseholdCatchUp {
     ///
     /// `isPhone` is whether this device is an iPhone, which the desk tells the devices it finishes a catch-up with.
     /// - Throws: The store's own error, when it cannot be read now (the phone is locked).
+    /// `blocks` is this person's blocks zone here, handed to and taken from their own other devices.
     init(session: HouseholdSession, store: HouseholdLocalStore, seat: HouseholdSeat, gate: HouseholdRunGate,
-         isPhone: Bool = false, radio: RadioMaker) throws {
+         isPhone: Bool = false, blocks: (any HouseholdOwnBlocksKeeping)? = nil, radio: RadioMaker) throws {
         let board = try HouseholdTodayBoard.stored(in: store, household: seat.household, me: seat.person,
                                                    device: seat.device.signing)
         self.session = session
         self.seat = seat
         self.gate = gate
         switchIsOn = board.isOn
-        desk = HouseholdTodayDesk(board: board, session: session, store: store, isPhone: isPhone, mayRun: { gate.mayRun })
+        desk = HouseholdTodayDesk(board: board, session: session, store: store, isPhone: isPhone, blocks: blocks,
+                                  mayRun: { gate.mayRun })
         walks = HouseholdTodayWalkDesk(today: desk, session: session)
         self.radio = radio(seat, desk)
         self.radio.onLearned = { [weak self] in self?.catchUpTaught() }
@@ -177,6 +182,7 @@ final class HouseholdCatchUp {
     /// Somebody blocked first: one's own things are written again so that nobody passes them on, and the others near
     /// hear of that. Then the board by the roster, and who is looked for.
     private func tendDesk(now: Date) async {
+        if await desk.takeBlocksArrived(), !Task.isCancelled, gate.isOpen, !isClosed { onBlocksLearned?() }
         do {
             if try await desk.applyBlocks(now: now) { radio.changedHere() }
         } catch {
@@ -244,6 +250,7 @@ final class HouseholdCatchUp {
         isOwed = false
         onChanged = nil
         onRosterLearned = nil
+        onBlocksLearned = nil
         onTended = nil
         onWalksTended = nil
         walks.stop()

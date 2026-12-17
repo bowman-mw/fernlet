@@ -182,6 +182,7 @@ extension HouseholdReplica {
     /// Takes in what a save did.
     public mutating func apply(_ outcome: HouseholdSaveOutcome, sent: HouseholdOutbox, now: Date) {
         let byName = Dictionary(sent.items.map { ($0.name, $0) }, uniquingKeysWith: { first, _ in first })
+        noteCarrierDate(outcome.newestDate)
         for record in outcome.saved {
             guard let item = byName[record.name] else { continue }
             let holding = HouseholdHolding(digest: item.row.digest, stamp: item.row.header.stamp,
@@ -355,7 +356,7 @@ extension HouseholdReplica {
         var wanted = Wanted()
         var kept: [String: HouseholdLastingRow] = [:]
         let view = roster.view
-        let wrapsElsewhere = wrapsHeldByOthers()
+        let wrapsElsewhere = wrapsCoveredByOthers()
         for (name, row) in rows where isOn(row.header.kind) {
             switch row.header.kind.known {
             case .roster:
@@ -443,7 +444,7 @@ extension HouseholdReplica {
     }
 
     /// Whether a wrap this phone made still belongs on its shelf. One that has not gone up yet is
-    /// dropped when another phone's wrap of the same key for the same phone is already on a shelf.
+    /// dropped when others' wraps of the same key for the same phone cover it already.
     private mutating func wantsOwnWrap(name: String, row: HouseholdLastingRow, heldElsewhere: Set<HouseholdItemID>) -> Bool {
         guard wrapIsForCurrentDevice(row) else { return false }
         if holdings[me]?[name] != nil { return true }
@@ -451,19 +452,6 @@ extension HouseholdReplica {
         rows[name] = nil
         dirtyRows.insert(name)
         return false
-    }
-
-    /// The wrap items some other phone's wrap already covers on a shelf that can be read.
-    private func wrapsHeldByOthers() -> Set<HouseholdItemID> {
-        var covered = Set<HouseholdItemID>()
-        for (name, row) in rows where row.header.kind.known == .keyWrap && row.author != me {
-            guard vettedWrap(row) != nil else { continue }
-            let onShelf = holdings.contains { shelf, held in
-                shelves[shelf] == .readable && held[name]?.digest == row.digest
-            }
-            if onShelf { covered.insert(row.header.item) }
-        }
-        return covered
     }
 
     private func wrapIsForCurrentDevice(_ row: HouseholdLastingRow) -> Bool {

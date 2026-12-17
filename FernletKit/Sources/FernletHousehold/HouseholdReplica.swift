@@ -238,6 +238,8 @@ public nonisolated struct HouseholdReplica: Sendable {
     /// names. Written down, so someone who opens Fernlet for ten seconds at a time sends it at their
     /// next opening.
     var echoDue: [String: Date] = [:]
+    /// The newest date the carrier itself put on a record this phone read or wrote: what says that the clock is behind.
+    var carrierDate: Date?
     /// Rows that could not be sealed this time (a photo not held), left out until the next reading.
     var skipped: Set<String> = []
     /// Joint rows this phone wrote that are not on its shelf yet.

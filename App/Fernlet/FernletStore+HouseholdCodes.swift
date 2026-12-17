@@ -123,6 +123,8 @@ extension FernletStore {
     func keepHandedOverHousehold(_ replica: HouseholdReplica) async -> Bool {
         guard householdJoiningIsOn, let identity = householdIdentityFactory?(), identity.keys == replica.device,
               let carrier = householdRuntimeMaker.carrier() else { return false }
+        // Whoever was asked to start another household here is not added to this one by a late yes.
+        stopHouseholdAsking()
         do {
             let runtime = try await beginHouseholdHere(replica, identity: identity, carrier: carrier)
             household.markLinesSeen(HouseholdScreenModel.newDeviceLineIDs(in: replica), at: runtime.place)

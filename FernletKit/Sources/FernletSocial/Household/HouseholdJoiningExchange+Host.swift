@@ -218,7 +218,9 @@ extension HouseholdJoiningExchange {
     /// who lives there), then handed over with every roster statement.
     private func complete(round id: UUID, key: String, request: HouseholdAddRequest, replacing: HouseholdReplacingAdd?,
                           consent: Data) async {
-        guard let seat = rounds[id]?.seats[key], let session = seat.session else { return }
+        // Before anything is signed: if the round ends meanwhile, nobody is in halfway.
+        await untilOwnShelfIsLinked?()
+        guard isBusy(round: id, key: key), let seat = rounds[id]?.seats[key], let session = seat.session else { return }
         do {
             if let replacing {
                 _ = try await session.completeReplacingAdd(replacing, consent: consent)

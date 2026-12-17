@@ -182,11 +182,11 @@ struct HouseholdConnectTests {
 
     // MARK: - What the hosts hand the screens
 
-    @Test func nothingIsOfferedBeforeHouseholdsAreSwitchedOnOrInADecoy() async throws {
+    @Test func onlyAWayInIsOfferedWithoutAHouseholdAndNothingInADecoy() async throws {
         let app = makeTestStore()
         app.householdAccountSwitch = HouseholdCloudSwitch()
-        #expect(app.householdMenuRowKind == nil, "no way in before step 2e")
-        #expect(app.householdCodeCeremony(.addThisDevice) == nil)
+        #expect(app.householdMenuRowKind == (app.householdCanMeetPeople ? .start : nil), "switched on in step 2e: Start a household")
+        #expect(app.householdCodeCeremony(.addThisDevice) != nil, "a device not in one yet may be added by another of its person's")
         #expect(app.householdSafetyContext == nil && app.householdDeleteStays == nil, "no household here")
         let house = SimHouse()
         try await house.foundHousehold(["mike", "rae"])

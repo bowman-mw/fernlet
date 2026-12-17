@@ -192,6 +192,12 @@ struct PrivacyPolicyParityTests {
     /// option A that day, with the wording as proposed on the review page) pin what a meal logged at a known
     /// place keeps: its name with that place, and no time or day.
     private static let substanceMarkers = [
+        // Households (2026-12-17, the switch-on; owner-approved word for word): sealed sync, in person only,
+        // what stays after leaving, and the nearby-tools line.
+        "sealed on your device first so that only the household can open them",
+        "These pass only when you are together, device to device",
+        "which devices near it belong to the same one",
+        "they stay with the household with your name on them",
         // World Friends (2026-10-31): what the tap sends before both say yes, and that the rings tell.
         "only short-lived random codes",
         "can tell you use Fernlet",

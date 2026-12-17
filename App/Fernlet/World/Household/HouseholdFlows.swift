@@ -41,6 +41,10 @@ final class HouseholdFlows {
     var plan: HouseholdFoundingPlan?
     /// The founding under way, which every yes that comes meanwhile waits for.
     var founding: Task<HouseholdSession?, Never>?
+    /// Whether a household this phone joined is being opened here now.
+    var isOpeningJoined = false
+    /// Whether a household is beginning on this device: founded at a first yes, or joined and opening.
+    var isBeginning: Bool { founding != nil || isOpeningJoined }
     /// The name and look this phone said yes with, by ask: written as its own row once it is in.
     private(set) var answers: [UUID: HouseholdJoinAnswerMemory] = [:]
     /// The carrier a newcomer's shelf was made with, for the household being joined.
@@ -71,6 +75,7 @@ final class HouseholdFlows {
     func forget() {
         founding?.cancel()
         founding = nil
+        isOpeningJoined = false
         plan = nil
         answers = [:]
         joinCarrier = nil
@@ -90,4 +95,11 @@ struct HouseholdJoinAnswerMemory {
     let isForANewDevice: Bool
     /// When it was given.
     let at: Date
+}
+
+/// Whether the refresh somebody waits for is over.
+@MainActor
+final class HouseholdRefreshWait {
+    /// Whether it is.
+    var isOver = false
 }

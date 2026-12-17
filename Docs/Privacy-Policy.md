@@ -347,9 +347,16 @@
      place's name and up to five meals they logged there go with the photo to the on-device model, and stay on the
      device. Each kind of place follows its own existing switch; the hint is never saved or shown, and the AI log
      names only the fields. Nothing new is kept, sent or shared, and no promise is weakened under §13; the
-     effective date stays December 12, 2026. -->
+     effective date stays December 12, 2026.
+     And 2026-12-17 (households switched on; every sentence approved by the owner in the household spec, §14,
+     §19's line about somebody nearby, and the products round's two edits): §1 item 2 names a household's
+     sharing; §6 is retitled, its exception now names two, and a new passage, "Living together: households",
+     says what syncs sealed through iCloud, what passes only in person, what the household never sees, and
+     what goes only to one's own devices (blocks also directly between them when near each other, and the
+     recipe-name sentence at the end of "The household never sees…": both placements approved 2026-12-17); §12 says what stays with the household after leaving or Delete
+     Everything. Something new can be shared, so the effective date moves to December 17, 2026. -->
 
-**Effective date:** December 12, 2026
+**Effective date:** December 17, 2026
 **Developer:** Michael Bowman Olay
 **Contact:** fernletapp@gmail.com
 
@@ -373,7 +380,7 @@ This policy explains, in plain language, exactly what data Fernlet handles and w
 Fernlet has no backend that we operate. Your data lives in three places, all under your control:
 
 1. **On your device** — the default home for nearly everything you log.
-2. **Your personal iCloud account** — if you turn on iCloud sync and/or encrypted backup. This is
+2. **Your personal iCloud account** — if you turn on iCloud sync, encrypted backup or a household's sharing (Section 6). This is
    Apple's infrastructure tied to your Apple ID, not ours. We never receive a copy.
 3. **Directly between phones, in person** — for the optional friend features, which work over a
    short-range peer-to-peer connection when two people are physically near each other.
@@ -620,7 +627,7 @@ You may explicitly export an individual photo to your system Photos library with
 action — that is a one-time export you initiate, not automatic sync. Fernlet does **no face
 recognition**, and apart from the food-logging reads above, no analysis of your photos.
 
-## 6. Identity keys and friend features (in-person only)
+## 6. Identity keys, friend features and households
 
 To support optional in-person friend features, Fernlet generates a cryptographic identity for your
 device on first launch. The keys are stored in your device's Keychain and never sync to iCloud
@@ -651,11 +658,23 @@ see your numeric score, your goals, your cycle information, or any raw health da
 device-to-device.
 Fernlet keeps a few records of your time with friends: the hearts you've sent and received, each friend's vibe and look from when you last met, how often you see each of them, the group activities you've hosted or joined, the reports you and your friends have made, who was at your last hangout, and, for up to 7 days after a hangout, the people you haven't yet said whether to keep as friends. These stay on this iPhone, apart from the reports passed on to friends you meet (Section 9): they are never synced or put in a backup, and Delete Everything erases them. Your friends list, your connection log and the names of friends who designed clothes you own are different: they sync to your own iCloud if you turn on iCloud sync (Section 4). Photos friends shared with you stay on your photo wall, and in your device backup, until you delete them, even after Delete Everything. Hangout photos you haven't chosen yet also stay only on this iPhone. They are never synced or put in a backup, and they keep waiting for your choice, even after Delete Everything.
 
-There is one **optional exception**, and it is off unless you turn it on. If you switch on
+There are two **optional exceptions**: hearts delivered later, which is off unless you turn it on, and a household, which exists only if you join one. If you switch on
 **Deliver hearts later**, a heart you send to a friend you already added in person is sealed end to end
 and left in a shared iCloud drop-off area under a rotating, meaningless tag, so their phone can pick
 it up later. Only sealed hearts go there — never your own data, and nothing that names either of you.
 We cannot read them. Turning the setting off deletes the ones still waiting.
+
+**Living together: households.** You can join a household with up to seven people you live with. Everyone joins in person, and nobody can add you from afar. Joining shares nothing by itself: you choose which recipes and products to put in.
+
+These sync between the household's devices through iCloud, sealed on your device first so that only the household can open them: recipes you put in and the versions you share, with your name on them; ingredients, scanned products and foods you made by hand, with your name on them, but not when you scanned them or how much you had; the grocery list and the household's basics, apart from items under Just you; the home gym's equipment; and the house with its plants and pets. We cannot read them, and Apple stores the household's copies only in sealed form. Apple can tell which accounts share a household, and when something changes, but not what it is.
+
+These pass only when you are together, device to device: dishes put on the table, leftovers you don't mark Mine, and joining a walk. A dish shows its recipe, who cooked it and when. A walk you let people join shows your name and that you are walking, to household members and hangout friends close by. While Catch up in person is on and Fernlet is open, someone close by with the right tools could tell that your device is in a household, and for up to 15 minutes which devices near it belong to the same one, but not whose they are, which household it is or what passes between them.
+
+The household never sees what you ate or how much, whether you logged a meal, your goals, scores, workouts, health data, journal, cycle or map, or whether you are home. If you turn it on, a pet can show that it had a walk today. That line syncs through iCloud with the pet, with no name, time or route; in a small home, others may still work out who went. If you plan or cook with a recipe someone else put in, its name is saved with your own data. If you log a product someone else put in, or use it in a recipe, its name and numbers are too.
+
+Your Just you list, your Mine leftovers and whether you've answered "Have some?" go only to your own devices, through your own iCloud, if iCloud sync is on. Who you've blocked in a household goes to your own devices the same way, sealed, even with iCloud sync off, or directly between them when they're near each other.
+
+When you leave, nobody is told. What you put in stays with the household, and you keep a copy of every recipe. Turn any part off for this device in the household's page.
 
 **Separately from the friend features: sharing a recipe or a workout in Messages.** Fernlet
 includes an iMessage app. When you open it in a Messages conversation, it lists the recipes, upcoming planned workouts and workouts you finished in the last two weeks that the Fernlet app has prepared for it — a list Fernlet keeps in storage on
@@ -865,6 +884,8 @@ Hiding never deletes anything you have logged.
 Data is retained on your device until you delete it or delete the app. iCloud copies are retained in
 your iCloud account until you delete them in the app or in your Apple ID storage settings. We hold no
 copy we can read.
+
+Things you put in a household are kept on its members' devices and, sealed, in their iCloud. After you leave, or use Delete Everything, they stay with the household with your name on them, and are the others' to keep or delete. Delete Everything tells you this before it starts.
 
 A recipe or workout you send in Messages stays in that conversation — on your phone, on the
 recipients' phones, and wherever it is forwarded — under Apple's retention, not ours; Fernlet cannot

@@ -39,6 +39,8 @@ extension HouseholdReplica {
     /// Takes in one reading, and tries again everything that was waiting.
     public mutating func ingest(_ result: HouseholdFetchResult, now: Date) -> HouseholdIngestReport {
         var report = HouseholdIngestReport()
+        // R2: bounded by the shelves asked for.
+        for changes in [result.own] + result.others { noteCarrierDate(changes.newestDate) }
         settleTakenOut(now: now)
         noteOwnShelfUse(result.own, now: now)
         guard status.isIn || status == .leaving || isReadingOn(now: now) else { return report }

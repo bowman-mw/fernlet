@@ -65,6 +65,7 @@ actor HouseholdTodayRoom {
     let house = SimHouse()
     private(set) var labels: [String] = []
     private var desks: [String: HouseholdTodayDesk] = [:]
+    private var blockKeepers: [String: any HouseholdOwnBlocksKeeping] = [:]
     private var stores: [String: HouseholdTodayMemoryStore] = [:]
     private var schedules: [String: HouseholdTodaySchedule] = [:]
     private var partners: [String: Set<Data>] = [:]
@@ -135,7 +136,14 @@ actor HouseholdTodayRoom {
         guard let store = stores[label],
               let board = try? HouseholdTodayBoard.stored(in: store, household: household, me: phone.member,
                                                           device: phone.identity.keys.signing) else { return }
-        desks[label] = HouseholdTodayDesk(board: board, session: phone.session, store: store, mayRun: { true })
+        desks[label] = HouseholdTodayDesk(board: board, session: phone.session, store: store, blocks: blockKeepers[label],
+                                          mayRun: { true })
+    }
+
+    /// Gives a phone a blocks zone, which its own other devices are handed in person (spec section 20). Its desk begins again.
+    func giveBlocks(_ keeper: any HouseholdOwnBlocksKeeping, to label: String) async {
+        blockKeepers[label] = keeper
+        await restart(label)
     }
 
     func phone(_ label: String) async -> SimPhone { await house.phone(label) }

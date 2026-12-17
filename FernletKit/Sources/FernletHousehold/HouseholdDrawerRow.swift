@@ -5,7 +5,8 @@
 // groceries, Mine tubs, answers, and who the person has blocked. It follows the person between their
 // own devices and never goes through the household, and that is a property of the types: this is
 // neither a lasting row nor a today row, and nothing that fills a shelf, a hand-over or a catch-up
-// takes one (`HouseholdDrawerWallTests`).
+// takes one (`HouseholdDrawerWallTests`). The one exception is the person's own: a block's row, as bytes,
+// between two devices of theirs that meet (HouseholdDrawer+InPerson.swift, spec section 20).
 //
 // Row bytes, layout 1 (frozen):
 //   u8  layout        u8  format        16  household     16  member        u8 zone (2 drawer, 3 blocks)

@@ -97,8 +97,8 @@ struct HouseholdStoreWalksTests {
 
     @Test func theSwitchShowsWithSomebodyElseOffAtFirstAndIsKeptInTheFile() async throws {
         let disk = try Disk(), rae = try await Self.rae(disk: disk)
-        #expect(rae.app.household.walks.letJoin == HouseholdWalksSwitch(isOn: false, reach: .hangoutOnly("Maple Street")),
-                "off at first; without catching up in person only the hangout can see it (m2)")
+        #expect(rae.app.household.walks.letJoin == HouseholdWalksSwitch(isOn: false, reach: .householdAndHangout("Maple Street")),
+                "off at first; with catching up in person switched on, the household can see it too (m2)")
         rae.app.setHouseholdWalksLetJoin(true)
         #expect(rae.app.household.walks.letJoin?.isOn == true)
         guard case .record(let record) = disk.place.readWalks() else {

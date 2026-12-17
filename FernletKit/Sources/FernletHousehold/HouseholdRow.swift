@@ -66,6 +66,12 @@ public nonisolated struct HouseholdRowHeader: Hashable, Sendable {
 
     /// Whether this build may show the row's body.
     public var isReadable: Bool { minReader <= HouseholdFormat.reader && kind.known != nil }
+
+    /// The same header under another stamp.
+    func dated(_ stamp: HouseholdStamp) -> HouseholdRowHeader {
+        HouseholdRowHeader(format: format, minReader: minReader, household: household, kind: kind, item: item,
+                           stamp: stamp, state: state, photoDigest: photoDigest)
+    }
 }
 
 /// A row one person owns: signed by their phone, and identified by (author, item).

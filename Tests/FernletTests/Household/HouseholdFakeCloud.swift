@@ -62,6 +62,8 @@ actor HouseholdFakeCloud {
     /// How many saves stored or removed something, by shelf owner.
     private var writes: [Data: Int] = [:]
 
+    /// Gives `member`'s shelf a way in, as iCloud does once it is shared.
+    func setAccess(_ member: Data, _ access: Data) { shelves[member, default: Shelf()].access = access }
     func setUnreachable(_ members: Set<Data>) { unreachable = members }
     func setOffline(_ client: String, _ offline: Bool) {
         if offline { offlineClients.insert(client) } else { offlineClients.remove(client) }

@@ -507,9 +507,9 @@ final class FernletStore {
     /// shown. Only `FernletStore+HouseholdFridge.swift` writes it.
     @ObservationIgnored let householdFridgeKeeping = HouseholdFridgeKeeping()
     #if DEBUG
-    /// Test hook: turns catching up in person on for a unit test. Read only inside `#if DEBUG`
-    /// (`householdCatchesUpInPerson`).
-    @ObservationIgnored var householdCatchUpForTesting = false
+    /// Test hook: turns catching up in person on or off for a unit test; `nil` leaves it to the build. Read only inside
+    /// `#if DEBUG` (`householdCatchesUpInPerson`).
+    @ObservationIgnored var householdCatchUpForTesting: Bool?
     /// Test hook: turns household joining on for a unit test, as the DEBUG `join` scene does for a launch.
     /// Read only inside `#if DEBUG` (`householdJoiningIsOn`).
     @ObservationIgnored var householdJoiningForTesting = false

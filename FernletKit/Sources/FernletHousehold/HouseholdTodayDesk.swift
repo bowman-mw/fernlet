@@ -54,6 +54,10 @@ public actor HouseholdTodayDesk {
     private let mayRun: @Sendable () -> Bool
     /// Whether this device says that it is an iPhone, to a partner that is in.
     private let isPhone: Bool
+    /// Whom this person blocked, as their blocks zone holds it here: handed to, and taken from, their own other devices.
+    private let blocks: (any HouseholdOwnBlocksKeeping)?
+    /// Whether another device of this person's own handed over blocks that were taken, since that was last asked.
+    private var blocksArrived = false
     private var running: [Data: Running] = [:]
     private var lastNumber = 0
     /// Whether the board has changed since it was last written down.
@@ -63,15 +67,25 @@ public actor HouseholdTodayDesk {
     /// `mayRun` is asked before every step and every write, as the session's is: after a wipe or in a decoy
     /// nothing may be written down. `isPhone` is whether this device is an iPhone, which it tells each member's device it
     /// finishes a catch-up with, and nobody else; without it nothing is said.
+    /// `blocks` is the person's blocks zone here, which their own other devices are handed and hand over in turn (spec
+    /// section 20); without it nothing of who is blocked passes in person.
     public init(board: HouseholdTodayBoard, session: HouseholdSession, store: (any HouseholdTodayStoring)?, isPhone: Bool = false,
-                mayRun: @escaping @Sendable () -> Bool) {
+                blocks: (any HouseholdOwnBlocksKeeping)? = nil, mayRun: @escaping @Sendable () -> Bool) {
         self.board = board
         me = board.me
         device = board.device
         self.session = session
         self.store = store
         self.isPhone = isPhone
+        self.blocks = blocks
         self.mayRun = mayRun
+    }
+
+    /// Whether another device of this person's own handed over blocks that were taken since this was last asked: who is
+    /// blocked in the household is then brought in line with them.
+    public func takeBlocksArrived() -> Bool {
+        defer { blocksArrived = false }
+        return blocksArrived
     }
 
     // MARK: - Catching up
@@ -129,13 +143,14 @@ public actor HouseholdTodayDesk {
         // R2: bounded by what one talk takes before it ends: its five messages, the rows in at most maxParts.
         for _ in 0 ..< HouseholdTodayBounds.maxParts + 8 {
             guard reply.ending == nil, running[partner]?.number == number, running[partner]?.inbox.isEmpty == false else { break }
+            let ownBlocks = await blocks?.inPersonBlockRows(now: now) ?? []
             let replica = await session.replica
             guard mayRun(), running[partner]?.number == number, let message = running[partner]?.inbox.removeFirst() else {
                 reply.ending = stop(partner, number: number).ending
                 return
             }
             // The board as it is now, with nothing awaited between reading it and answering by it.
-            let side = HouseholdTodaySide(replica: replica, board: board, now: now)
+            let side = HouseholdTodaySide(replica: replica, board: board, now: now, ownBlocks: ownBlocks)
             let steps = running[partner]?.talk.receive(message, side) ?? []
             await carryOut(steps, partner, number: number, now: now, reply: &reply)
         }
@@ -175,8 +190,9 @@ public actor HouseholdTodayDesk {
     }
 
     private func side(now: Date) async -> HouseholdTodaySide {
+        let ownBlocks = await blocks?.inPersonBlockRows(now: now) ?? []
         let replica = await session.replica
-        return HouseholdTodaySide(replica: replica, board: board, now: now)
+        return HouseholdTodaySide(replica: replica, board: board, now: now, ownBlocks: ownBlocks)
     }
 
     /// Does what a talk says, until it waits for the partner or is over.
@@ -194,6 +210,8 @@ public actor HouseholdTodayDesk {
                     let isTaken = await keepRows(wraps: wraps, rows: rows, partner, number: number, now: now, reply: &reply)
                     // The whole board is one block: it is written once for all the parts of a swap.
                     isWritten = isTaken && (!isLast || save())
+                case .keepBlocks(let rows):
+                    await keepBlocks(rows, now: now, reply: &reply)
                 case .end(let ending):
                     reply.ending = ending
                     if case .finished = ending, let running = running[partner], running.number == number {
@@ -223,6 +241,14 @@ public actor HouseholdTodayDesk {
         let view = await session.replica.roster.view
         if board.settle(roster: view, now: now).changed { isUnsaved = true }
         return save()
+    }
+
+    /// Takes another of this person's own devices' blocks into their blocks zone here. Nothing waits for it: where it could
+    /// not be written, the next meeting hands them over again.
+    private func keepBlocks(_ rows: [Data], now: Date, reply: inout HouseholdTodayReply) async {
+        guard mayRun(), let blocks, await blocks.takeInPerson(rows, now: now) else { return }
+        blocksArrived = true
+        reply.learnedSomething = true
     }
 
     /// Takes a part onto the board. Returns `false` where it could not, or the wraps could not be written down.

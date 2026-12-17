@@ -293,7 +293,7 @@ import Testing
 
     /// A row of everyone's list is written in one file, the one that takes the name of a recipe that isn't shared off it; the app
     /// reaches the lists through the desk, and the desk from one file; and what a planned dinner needs goes on a list only from
-    /// the sheet's button.
+    /// the sheet's button, or from a tub's own Add to list.
     @Test func everyonesListHasOneDoorAndOnlyTheButtonPutsADinnerOnIt() throws {
         let core = HouseholdUnitRepoRoot.swiftSources(under: "FernletKit/Sources/FernletHousehold"), app = try Self.appSources()
         func files(_ pattern: String) -> [String] {
@@ -306,9 +306,9 @@ import Testing
         for source in app {
             #expect(!Self.matches([#"Joint\(\.(grocery|basic)\b"#, #"clear\(\.grocery"#], in: source.text), "\(source.path) writes a grocery row itself")
             for function in Self.functions(in: source.text, file: source.path) where Self.matches([#"addToHouseholdGroceries\("#], in: function.body) {
-                #expect(["addToHouseholdGroceries", "makeHouseholdGroceryActions"].contains(function.name), "\(source.path): \(function.name)")
+                #expect(["addToHouseholdGroceries", "makeHouseholdGroceryActions", "addHouseholdTubIngredients"].contains(function.name), "\(source.path): \(function.name)")
             }
-            let isWiring = ["FernletStore+HouseholdGroceries.swift", "HouseholdRuntime.swift", "FernletStore+Household.swift", "FernletStore+HouseholdActions.swift"].contains(source.path)
+            let isWiring = ["FernletStore+HouseholdGroceries.swift", "FernletStore+HouseholdFridge.swift", "HouseholdRuntime.swift", "FernletStore+Household.swift", "FernletStore+HouseholdActions.swift"].contains(source.path)
             #expect(isWiring || !Self.matches([#"householdGroceries\b"#, #"HouseholdGroceryDesk\("#], in: source.text), "\(source.path) reaches past the actions")
         }
     }

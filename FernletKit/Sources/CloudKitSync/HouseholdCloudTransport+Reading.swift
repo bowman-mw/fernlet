@@ -114,14 +114,19 @@ extension HouseholdCloudTransport {
         }
     }
 
-    /// A reading as the core is given it. iCloud's dates stay here.
+    /// A reading as the core is given it. Of iCloud's dates it is told only the newest.
     nonisolated static func report(_ reading: ZoneReading, member: Data) -> HouseholdShelfChanges {
         let changed = reading.changed.map {
             HouseholdSealedRecord(name: $0.name, payload: $0.payload, photo: $0.photo, changeTag: $0.changeTag)
         }
         return HouseholdShelfChanges(member: member, state: .readable, isComplete: reading.isComplete, changed: changed,
                                      removedNames: reading.removed.sorted(), moreComing: reading.moreComing,
-                                     namesInEarlierParts: reading.namesInEarlierParts)
+                                     namesInEarlierParts: reading.namesInEarlierParts, newestDate: newestDate(of: reading.changed))
+    }
+
+    /// The newest date iCloud put on any of `records`; `nil` when none has one.
+    nonisolated static func newestDate(of records: [HouseholdCloudRecord]) -> Date? {
+        records.lazy.map(\.modifiedAt).filter { $0 > .distantPast }.max()
     }
 
     // MARK: - This person's own shelf

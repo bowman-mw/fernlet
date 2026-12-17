@@ -141,6 +141,7 @@ public actor HouseholdDrawerSession {
     /// to write down.
     private func write(_ asked: HouseholdDrawerParts, now: Date, report: inout HouseholdDrawerReport) async -> Bool {
         var hasAsked = false, fruitless = 0
+        drawer.redateWhatIsAhead(now: now)
         // R2: bounded by maxSaveRounds.
         for _ in 0 ..< Self.maxSaveRounds {
             guard mayCall else { return hasAsked }
@@ -200,6 +201,25 @@ public actor HouseholdDrawerSession {
     /// The rows of one kind that are there.
     public func visible(_ kind: HouseholdKnownDrawerKind) -> [HouseholdDrawerRow] {
         drawer.visible(kind)
+    }
+
+    /// The rows of whom the person blocked and unblocked, for another device of theirs met in person.
+    public func inPersonBlockRows(now: Date) -> [Data] {
+        guard mayRun() else { return [] }
+        return drawer.inPersonBlockRows(now: now)
+    }
+
+    /// Takes in what another device of the person's own handed over in person, and writes it down here. Returns whether
+    /// any row was taken.
+    public func takeInPerson(_ rows: [Data], now: Date) -> Bool {
+        guard mayRun(), drawer.takeInPerson(rows, now: now) > 0 else { return false }
+        persist()
+        return true
+    }
+
+    /// The rows of one kind that say the thing was taken out: for a block, whom the person unblocked.
+    public func removed(_ kind: HouseholdKnownDrawerKind) -> [HouseholdDrawerRow] {
+        drawer.removed(kind)
     }
 
     /// Writes the drawer down. Returns whether it is written.
