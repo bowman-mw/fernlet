@@ -16,21 +16,21 @@ import Foundation
 
 /// Whether this build has households at all.
 ///
-/// `false` until step 2e of the household plan, which gives them a way in after the two-account test.
+/// `true` since step 2e of the household plan (2026-12-17), which gives them a way in.
 /// Nothing makes a household while it is `false`. Set back to `false` after households were live, it is the OFF SWITCH:
 /// a household already on a device is paused there (``isPaused``), keeps its page and its Leave, and Delete Everything
 /// still empties its iCloud.
 public nonisolated enum HouseholdBuild {
     /// Whether households are switched on in this build.
-    public static let isSwitchedOn = false
+    public static let isSwitchedOn = true
 
     /// Whether a household's phones and iPads catch up with each other when they are near, without internet or
     /// iCloud (step 3a): the radio, its identity, the board of what passes only in person, and the switch that
     /// turns it off.
     ///
-    /// `false` until the table (step 3b) has something to show, and apart from ``isSwitchedOn`` because
-    /// households may go live before it. While it is `false` none of those is made at all.
-    public static let catchesUpInPerson = false
+    /// `true` since households were switched on with the table (step 3b), and apart from ``isSwitchedOn`` so that it can be
+    /// turned off by itself. While it is `false` none of those is made at all.
+    public static let catchesUpInPerson = true
 
     /// Whether a household that is already on this device stands still: in a release build with households switched off.
     /// Nothing is read, sent or deleted then; leaving and Delete Everything stay. Never in a Debug build, whose tests open

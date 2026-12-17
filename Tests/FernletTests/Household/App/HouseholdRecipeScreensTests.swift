@@ -128,7 +128,6 @@ import UIKit
         #expect(HouseholdRecipeBoard().authors.isEmpty, "no Added by in the filter")
         #expect(HouseholdRecipeBoard().page(Fix.rice.id, isOwn: true) == nil && HouseholdRecipeBoard().deletion(Fix.rice.id) == nil)
         #expect(HouseholdRecipeBoard().photoDeletion(Fix.rice.id) == nil)
-        #expect(!HouseholdBuild.isSwitchedOn, "and an ordinary build has no household")
     }
 
     @Test func copiesAreAGroupOfTheirOwnThatFolds() throws {

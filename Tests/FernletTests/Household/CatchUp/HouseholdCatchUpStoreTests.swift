@@ -94,9 +94,10 @@ struct HouseholdCatchUpStoreTests {
 
     // MARK: - Off
 
-    /// The build has it off: with a household open, at work and in front, nothing of it exists and no edge makes it.
+    /// Turned off (the build's flag, here the Debug hook in its place): with a household open, at work and in front, nothing
+    /// of it exists and no edge makes it.
     @Test func withTheBuildsFlagOffNothingIsMade() async throws {
-        #expect(!HouseholdBuild.catchesUpInPerson, "shown together with the table (step 3b)")
+        #expect(HouseholdBuild.catchesUpInPerson, "switched on with households")
         let scene = try await maple(isOn: false)
         #expect(!scene.app.householdCatchesUpInPerson)
         await scene.runtime.refresher.pulledDown()
@@ -113,11 +114,11 @@ struct HouseholdCatchUpStoreTests {
         #expect(scene.app.household.model.catchUpIsOn == nil, "nor a switch to show")
     }
 
-    /// A shipped build reads the constant and nothing else: both ways a Debug build has are compiled out of it, and nothing
+    /// A shipped build reads the constant and nothing else: the ways a Debug build has are compiled out of it, and nothing
     /// in the app can write the constant.
     @Test func onlyADebugBuildCanTurnItOnBeforeItsTime() throws {
         let source = try RepoRoot.source("App/Fernlet/FernletStore+HouseholdCatchUp.swift")
-        #expect(source.contains(/var householdCatchesUpInPerson: Bool \{\s+#if DEBUG\s+if householdCatchUpForTesting \|\| HouseholdTestScenes\.catchUpIsOn \{ return true \}\s+#endif\s+return HouseholdBuild\.catchesUpInPerson\s+\}/))
+        #expect(source.contains(/var householdCatchesUpInPerson: Bool \{\s+#if DEBUG\s+if let forced = householdCatchUpForTesting \{ return forced \}\s+if HouseholdTestScenes\.catchUpIsOn \{ return true \}\s+#endif\s+return HouseholdBuild\.catchesUpInPerson\s+\}/))
         let store = try RepoRoot.source("App/Fernlet/FernletStore.swift")
         let hook = try #require(store.range(of: "var householdCatchUpForTesting"))
         let opened = store[..<hook.lowerBound].range(of: "#if DEBUG", options: .backwards)?.lowerBound
@@ -127,7 +128,7 @@ struct HouseholdCatchUpStoreTests {
         let guarded = try #require(scenes.range(of: "#if DEBUG")?.lowerBound)
         #expect(guarded < (try #require(scenes.range(of: "catchUpIsOn")?.lowerBound)) && scenes.hasSuffix("#endif\n"))
         let build = try RepoRoot.source("FernletKit/Sources/FernletDomainModel/HouseholdAccount.swift")
-        #expect(build.contains("public static let catchesUpInPerson = false"))
+        #expect(build.contains("public static let catchesUpInPerson = true"))
     }
 
     // MARK: - On and off with the household

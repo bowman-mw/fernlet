@@ -24,11 +24,12 @@ import ProximityKit
 extension FernletStore {
     // MARK: - Whether this build has it
 
-    /// Whether this build catches up in person: `HouseholdBuild.catchesUpInPerson`. In a Debug build a unit test, or the
-    /// `join-close` test scene on two phones, turns it on before the table is ready.
+    /// Whether this build catches up in person: `HouseholdBuild.catchesUpInPerson`. In a Debug build a unit test turns it
+    /// on or off, and the `join-close` test scene on two phones turns it on.
     var householdCatchesUpInPerson: Bool {
         #if DEBUG
-        if householdCatchUpForTesting || HouseholdTestScenes.catchUpIsOn { return true }
+        if let forced = householdCatchUpForTesting { return forced }
+        if HouseholdTestScenes.catchUpIsOn { return true }
         #endif
         return HouseholdBuild.catchesUpInPerson
     }

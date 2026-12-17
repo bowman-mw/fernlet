@@ -241,7 +241,6 @@ struct HouseholdStoreRecipesTests {
         #expect(app.recipeShown(UUID()) == nil)
         #expect(app.householdRecipeListing() == HouseholdRecipeListing())
         #expect(await app.makeHouseholdCopiesIfOut() == false)
-        #expect(HouseholdBuild.isSwitchedOn == false, "nothing of it can be reached")
     }
 
     // MARK: - Versions and copies

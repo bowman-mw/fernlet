@@ -212,7 +212,6 @@ import UIKit
         #expect(Optional(state).sourceLabel(Fix.cereal) == Fix.cereal.dataSourceLabel)
         state.stage(HouseholdTestScenes.page(now: Date()), foods: Fix.board())
         #expect(Optional(state).sourceLabel(Fix.cereal) == "Added by Rae" && Optional(state).sourceLabel(Fix.peanut) == Fix.peanut.dataSourceLabel)
-        #expect(!HouseholdBuild.isSwitchedOn, "and an ordinary build has no household")
     }
 
     // MARK: - After a scan
