@@ -425,6 +425,10 @@ import Testing
     /// MEASURED 2026-12-13 (household step 3a): a line of its own, `household-in-person` 8 (six, and the same day, with the review's
     /// fixes, two more), the first that runs a household suite. All eight are pinned by name in ``wallLines`` too. Counted off the line.
     ///
+    /// MEASURED 2026-12-17 (household step 2e, the switch-on): a line of its own, `household` 207, every household suite
+    /// not on `household-in-person` but `HouseholdRefresherSendingTests` (its "eight open phones" cell flakes about once in
+    /// 40). Households are on, so the rest of their suites guard shipping code. Counted off the line.
+    ///
     /// RE-MEASURED 2026-12-14: `food-search` 13 → 14, for `TypedPluralSearchTests`. It rode no line, so the
     /// regional foods (2026-12-02) took the lead of "tacos" and "sausages" and CI stayed green. Pinned by
     /// name in ``wallLines`` too. Counted off the line.
@@ -442,6 +446,7 @@ import Testing
         "codeowners": 1,
         "messages-envelope": 6,
         "household-in-person": 8,
+        "household": 207,
         "recipe-wire": 1,
         "food-search": 14,
         "mesh-batteries": 154,
@@ -1392,7 +1397,8 @@ import Testing
     /// 631 → 633 for the two the line gained with the review's fixes.
     /// 633 → 634 on 2026-12-14 for `GuidedRunChangesTests` (on no line).
     /// 634 → 635 the same day for `TypedPluralSearchTests`, which joined `food-search`.
-    static let measuredInventoryRows = 635
+    /// 635 → 842 on 2026-12-17 for the 207 suites the new `household` line names (the switch-on).
+    static let measuredInventoryRows = 842
 
     /// Reads the inventory's text into its rows and its format problems by line (rule I1): `#` lines
     /// are comments; the first other line is exactly ``inventoryHeader``; every data line has three
