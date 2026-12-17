@@ -60,6 +60,20 @@ actor HouseholdOwnBlocksFake: HouseholdOwnBlocksKeeping {
         #expect(await ipad.session.visible(.block).map(\.item) == [sam], "a later edit beats a row taken in person")
     }
 
+    /// An unblock is kept past its 60 days in the blocks zone, so another of the person's devices, not met since and
+    /// with no iCloud between them, cannot hand the older block back (review 2026-12-17).
+    @Test func anUnblockOutlastsSixtyDaysSoAnOldBlockStaysUndone() throws {
+        var phone = HouseholdDrawer(sealer: Fixed.sealer(.blocks), isOn: true)
+        _ = phone.ingest(HouseholdDrawerChanges(state: .readable, isComplete: true), now: Fixed.day(0))
+        try phone.put(.block, item: sam, body: Data(), now: Fixed.day(1))
+        let oldBlock = phone.inPersonBlockRows(now: Fixed.day(1, 60))
+        try phone.remove(.block, item: sam, now: Fixed.day(2))
+        #expect(phone.takeInPerson(oldBlock, now: Fixed.day(102)) == 0, "the old block is older than the unblock held")
+        #expect(phone.visible(.block).isEmpty)
+        #expect(phone.removed(.block).map(\.item) == [sam])
+        #expect(phone.inPersonBlockRows(now: Fixed.day(102)).count == 1, "and the unblock still passes on")
+    }
+
     @Test func theNewerRowWinsWhicheverWayItCame() async throws {
         let ipad = try HouseholdDrawerDevice(HouseholdDrawerFakeCloud(), zone: .blocks)
         try await ipad.session.put(.block, item: sam, body: Data(), now: Fixed.day(3))

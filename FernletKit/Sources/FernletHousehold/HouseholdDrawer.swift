@@ -211,11 +211,26 @@ public nonisolated struct HouseholdDrawer: Sendable {
     /// Forgets removals that are 60 days old and under whose name the zone holds nothing: one nobody ever
     /// had to be told of, or one that has been in the zone its 60 days and is out of it again. With the
     /// live row still in the zone, as far as is known, a removal stays however old it is.
+    ///
+    /// The blocks zone keeps its unblocks: they also pass in person, and another of the person's devices that
+    /// has not been met for 60 days may still hand over the older block, which an unblock forgotten here could
+    /// no longer outweigh (review 2026-12-17). Only the oldest beyond ``keptUnblocks`` go, as before.
     mutating func dropOldRemovals(now: Date) {
-        for (name, row) in rows where row.state != .live && holdings[name] == nil && isOld(row, now: now) {
+        let old = rows.filter { $0.value.state != .live && holdings[$0.key] == nil && isOld($0.value, now: now) }
+        guard zone == .blocks else {
+            for name in old.keys { forget(name) }
+            return
+        }
+        let removals = rows.values.filter { $0.state != .live }.count
+        guard removals > Self.keptUnblocks else { return }
+        // R2: bounded by maxRows.
+        for (name, _) in old.sorted(by: { ($0.value.stamp, $0.key) < ($1.value.stamp, $1.key) }).prefix(removals - Self.keptUnblocks) {
             forget(name)
         }
     }
+
+    /// The most unblocks the blocks zone keeps however old they are: one for each person a roster can name.
+    static let keptUnblocks = HouseholdBounds.maxRosterStatements
 
     /// Whether a row was written 60 days ago or longer.
     func isOld(_ row: HouseholdDrawerRow, now: Date) -> Bool {
