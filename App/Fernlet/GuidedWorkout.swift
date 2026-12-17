@@ -62,6 +62,8 @@ struct GuidedWorkoutSheet: View {
 
     @State private var showEndConfirm = false
     @State private var showReplaceConfirm = false
+    /// The "Skip and finish" question on the last lift: the skip also logs the workout, so it asks first.
+    @State private var showSkipAndFinishConfirm = false
     /// The "Last time" recall weights keyed by normalized exercise name — built ONCE per
     /// presentation from `exerciseHistoryEntries()` (one full-history rollup) rather than
     /// re-rolling per exercise.
@@ -885,6 +887,8 @@ struct GuidedWorkoutSheet: View {
                     skipBlockButton(run)
                 } else if run.canSkipWarmUpSets {
                     skipWarmUpSetsButton
+                } else if run.canSkipAndFinish {
+                    skipAndFinishButton
                 } else {
                     skipToNextButton(run)
                 }
@@ -964,6 +968,44 @@ struct GuidedWorkoutSheet: View {
         .buttonStyle(.plain)
         .fernletTapTarget()
         .accessibilityIdentifier(skip.identifier)
+    }
+
+    /// The quiet "Skip and finish" secondary on the last lift, in the skip-to-next slot where "Skip to
+    /// next exercise" has nothing next. It asks first — the skip also finishes and logs the workout —
+    /// then marks the lift skipped and finishes as the last "Finish workout" set does.
+    private var skipAndFinishButton: some View {
+        Button {
+            showSkipAndFinishConfirm = true
+        } label: {
+            Text("Skip and finish", comment: "Guided workout: on the last exercise, skips it and finishes (and logs) the workout. The button and the question's confirm.")
+                .font(look == nil ? .fernlet(.label) : FernletFramedFont.sheetControl)
+                .foregroundStyle(quietInk)
+        }
+        .buttonStyle(.plain)
+        .fernletTapTarget()
+        // Voice Control: the drawn words, plus short forms.
+        .accessibilityInputLabels([
+            Text("Skip and finish", comment: "Guided workout: on the last exercise, skips it and finishes (and logs) the workout. The button and the question's confirm."),
+            Text("Skip last exercise", comment: "Guided workout: a Voice Control name for the Skip and finish button on the last exercise."),
+            Text("Skip exercise")
+        ])
+        .accessibilityIdentifier("workout.guided.skipAndFinish")
+        .fernletPrompt(
+            Text("Skip this exercise and finish?",
+                 comment: "Guided workout: title of the question before Skip and finish on the last exercise."),
+            isPresented: $showSkipAndFinishConfirm, tone: .ask
+        ) {
+            FernletPromptButton("Keep going", role: .cancel)
+            FernletPromptButton(Text("Skip and finish",
+                                     comment: "Guided workout: on the last exercise, skips it and finishes (and logs) the workout. The button and the question's confirm."),
+                                role: .main,
+                                identifier: "workout.guided.skipAndFinish.confirm") {
+                announcingTransition(store.guidedSkipAndFinish, cue: .skip)
+            }
+        } message: {
+            Text("This exercise is logged as skipped. What you did before it is logged too.",
+                 comment: "Guided workout: the line under the Skip and finish question on the last exercise.")
+        }
     }
 
     /// The quiet "Skip warm-up sets" secondary on a lift's warm-up set, in the skip-to-next slot:

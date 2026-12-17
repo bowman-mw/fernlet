@@ -36,7 +36,11 @@ struct MessagesWorkoutPlanImportReviewSheet: View {
         self.record = record
         self.inbox = inbox
         self.onCompleted = onCompleted
-        _startDate = State(initialValue: FernletDate.date(fromDayKey: record.suggestedStartDayKey ?? "") ?? .now)
+        // The sender's day only while it is still ahead; a card opened after it (a plan reused on a later
+        // week) starts today, as a friend's shared workout does, so the plan never lands on past days.
+        let today = FernletDate.dayKey(for: Date())
+        let opening = FriendWorkoutReviewSheet.startDayKey(suggested: record.suggestedStartDayKey, today: today)
+        _startDate = State(initialValue: FernletDate.date(fromDayKey: opening) ?? .now)
     }
 
     var body: some View {

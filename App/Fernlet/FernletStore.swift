@@ -5989,6 +5989,15 @@ final class FernletStore {
         applyGuidedTransition(state)
     }
 
+    /// Skip the last lift and finish from the in-app sheet — the runner's "Skip and finish", once the
+    /// person has confirmed. The lift is logged as skipped and the session is logged through the same
+    /// finish as the last "Finish workout" set: the group file cleared, the activity ended.
+    func guidedSkipAndFinish() {
+        guard var state = guidedRunState, state.canSkipAndFinish else { return }
+        state.skipAndFinish(now: Date())
+        applyGuidedTransition(state)
+    }
+
     /// Skip the current lift's remaining warm-up sets from the in-app sheet — the runner's quiet "Skip
     /// warm-up sets" — straight to its first working set. The skipped sets leave no line in the log.
     func guidedSkipWarmUpSets() {

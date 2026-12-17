@@ -44,6 +44,19 @@ nonisolated enum QuickLogOrder {
     }
 }
 
+/// One-step moves for any reorderable list (the plan sheet's planned exercises): pure, so views and
+/// tests share them.
+nonisolated enum ReorderStep {
+    /// `items` with the element at `index` swapped one place up (-1) or down (+1); unchanged at either
+    /// end or for an index outside the list.
+    static func stepping<Element>(_ items: [Element], at index: Int, by offset: Int) -> [Element] {
+        guard items.indices.contains(index), items.indices.contains(index + offset) else { return items }
+        var updated = items
+        updated.swapAt(index, index + offset)
+        return updated
+    }
+}
+
 /// A Quick-log grip drag in progress (owner, 2026-10-24, question 16: the handle is grabbed at once,
 /// no press-and-hold first). The held row moves one place each time the finger passes half a row
 /// beyond the row's slot, and follows the finger within it. Pure, so the editor and its tests share it.

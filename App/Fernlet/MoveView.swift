@@ -5762,8 +5762,10 @@ struct MoveDayDetailView: View {
     var dateKey: String
     var showsPlanSourceTag: Bool
     @State private var showWorkoutSheet = false
-    @State private var showPlanSheet = false
-    @State private var editingPlannedWorkout: PlannedWorkout?
+    /// The plan sheet open on this day: a new plan, or the planned row being edited. nil = closed.
+    /// One item, not a flag beside a separate "which plan": with the flag the sheet could open before
+    /// the plan was read, and Edit showed a blank planner until something else redrew the page.
+    @State private var planSheet: WorkoutPlanSheetRoute?
     // Past-day reads (`store.loadDay` for a non-today key) aren't observed, so a remove/edit on a past
     // day needs an explicit nudge to re-render. Bumping this re-evaluates the body, re-reading `day`.
     @State private var reloadToken = 0
@@ -5827,8 +5829,7 @@ struct MoveDayDetailView: View {
                 reloadToken += 1
             },
             onEdit: {
-                editingPlannedWorkout = workout
-                showPlanSheet = true
+                planSheet = .edit(workout)
             },
             onDelete: {
                 store.deletePlannedWorkout(workout, date: dateKey)
@@ -5857,8 +5858,7 @@ struct MoveDayDetailView: View {
         MoveCardList(header: Text("Plan")) {
             if day.plannedWorkouts.isEmpty {
                 Button {
-                    editingPlannedWorkout = nil
-                    showPlanSheet = true
+                    planSheet = .new
                 } label: {
                     EmptyState(text: "No workouts planned")
                 }
@@ -5917,8 +5917,7 @@ struct MoveDayDetailView: View {
     private var framedActions: some View {
         AdaptiveStack(spacing: 10, horizontalAlignment: .leading) {
             MoveIconButton(title: Text("Plan"), sprite: WorldSprites.diary) {
-                editingPlannedWorkout = nil
-                showPlanSheet = true
+                planSheet = .new
             }
             .accessibilityIdentifier("move.day.plan")
             if !isFuture {
@@ -5961,8 +5960,7 @@ struct MoveDayDetailView: View {
         ToolbarItem(placement: .topBarTrailing) {
             HStack(spacing: 8) {
                 toolbarCapsule("Plan", systemImage: "calendar.badge.plus") {
-                    editingPlannedWorkout = nil
-                    showPlanSheet = true
+                    planSheet = .new
                 }
                 if !isFuture {
                     toolbarCapsule("Log", systemImage: "plus") { showWorkoutSheet = true }
@@ -5993,12 +5991,13 @@ struct MoveDayDetailView: View {
                 // Duration number pads have no return key of their own.
                 .keyboardDoneToolbar()
         }
-        .sheet(isPresented: $showPlanSheet) {
+        // `onDismiss` re-reads the day: another day's plans aren't observed, so a saved edit shows at once.
+        .sheet(item: $planSheet, onDismiss: { reloadToken += 1 }) { route in
             WorkoutPlanSheet(
                 store: store,
                 dateKey: dateKey,
                 showsPlanSourceTag: showsPlanSourceTag,
-                editingPlan: editingPlannedWorkout
+                editingPlan: route.editingPlan
             )
                 .fernletSheet()
         }
@@ -6007,6 +6006,28 @@ struct MoveDayDetailView: View {
         .fullScreenCover(item: $plannedRunSession, onDismiss: { reloadToken += 1 }) { session in
             GuidedWorkoutSheet(store: store, session: session)
         }
+    }
+}
+
+/// What ``MoveDayDetailView``'s plan sheet opens on: a new plan, or an existing one to edit. The sheet is
+/// presented by this item, so the plan it edits travels with the presentation.
+enum WorkoutPlanSheetRoute: Identifiable {
+    /// Plan a new workout on the day.
+    case new
+    /// Edit this planned workout.
+    case edit(PlannedWorkout)
+
+    var id: String {
+        switch self {
+        case .new: "new"
+        case .edit(let plan): plan.id.uuidString
+        }
+    }
+
+    /// The plan to edit, or nil for a new one.
+    var editingPlan: PlannedWorkout? {
+        if case .edit(let plan) = self { return plan }
+        return nil
     }
 }
 
@@ -6275,6 +6296,14 @@ struct WorkoutPlanSheet: View {
     @State private var liftPath: [WorkoutLiftRoute] = []
     /// The past workouts "Repeat a past workout" offers (``WorkoutRepeat``), read when the sheet opens.
     @State private var repeatOffers: [RepeatableWorkout] = []
+    /// The planned exercise whose grip is being dragged, if any (the Quick-log editor's grip drag).
+    @State private var gripDrag: QuickLogGripDrag?
+    /// The finger's travel down since the grip went down, for the held row's lift.
+    @State private var gripTranslation: CGFloat = 0
+    /// The rows' order when the grip drag began: the drag plays its one cue at the end if it changed.
+    @State private var rowOrderBeforeGripDrag: [UUID] = []
+    /// One planned row's height, measured: how far the finger travels to move a row one place.
+    @State private var liftRowHeight: CGFloat = 60
     @Environment(\.fernletFramedLook) private var look
     private let previousWeekPlan: PlannedWorkout?
     /// The plan the name field was seeded from: the one being edited, or the one "Copy previous week"
@@ -6503,7 +6532,77 @@ struct WorkoutPlanSheet: View {
     /// Takes a planned row off the list, and out of the plan steps it was folded into.
     private func removePlannedRow(_ id: UUID) {
         exerciseRows.removeAll { $0.id == id }
+        foldRowsIntoPlanSteps()
+    }
+
+    /// Writes the planned rows, in their order, back into the free-text plan steps.
+    private func foldRowsIntoPlanSteps() {
         plannedExerciseText = exerciseRows.map(\.summary).joined(separator: "\n")
+    }
+
+    /// One planned row one place up or down (the row's "Move up" / "Move down"), with the layout cue.
+    private func stepPlannedRow(at index: Int, by offset: Int) {
+        let updated = ReorderStep.stepping(exerciseRows, at: index, by: offset)
+        guard updated.map(\.id) != exerciseRows.map(\.id) else { return }
+        exerciseRows = updated
+        foldRowsIntoPlanSteps()
+        FernletFeedback.system.play(.moved)
+    }
+
+    /// The grip's drag: it starts on touch down and moves the row one place each time the finger passes
+    /// half a row beyond it (``QuickLogGripDrag``, as the Quick-log editor's grip does).
+    private func gripGesture(startingAt index: Int) -> some Gesture {
+        DragGesture(minimumDistance: 0, coordinateSpace: .global)
+            .onChanged { value in gripMoved(startingAt: index, translation: value.translation.height) }
+            .onEnded { _ in gripReleased() }
+    }
+
+    /// One step of the grip drag: begins it on the first event, then moves the held row when asked.
+    private func gripMoved(startingAt index: Int, translation: CGFloat) {
+        var drag = gripDrag ?? QuickLogGripDrag(index: index)
+        if gripDrag == nil { rowOrderBeforeGripDrag = exerciseRows.map(\.id) }
+        gripTranslation = translation
+        let offset = drag.step(at: translation, rowHeight: liftRowHeight)
+        let updated = ReorderStep.stepping(exerciseRows, at: drag.index, by: offset)
+        if offset != 0, updated.map(\.id) != exerciseRows.map(\.id) {
+            exerciseRows = updated
+            drag = drag.moved(by: offset, rowHeight: liftRowHeight)
+        }
+        gripDrag = drag
+    }
+
+    /// The grip let go: the plan steps follow the new order, with the layout cue once if it changed.
+    private func gripReleased() {
+        if gripDrag != nil, exerciseRows.map(\.id) != rowOrderBeforeGripDrag {
+            foldRowsIntoPlanSteps()
+            FernletFeedback.system.play(.moved)
+        }
+        gripDrag = nil
+        gripTranslation = 0
+    }
+
+    /// One planned exercise: the row opens its page; with two or more, the ink grip beside it drags it
+    /// into place (owner 2026-12-16: adding or swapping a lift in a plan needs a way to order it), and
+    /// VoiceOver and Voice Control move it with "Move up" and "Move down".
+    private func plannedLiftRow(_ entry: WorkoutExerciseEntry, at index: Int) -> some View {
+        HStack(spacing: 4) {
+            MoveLiftListRow(name: entry.exercise.displayName,
+                            detail: WorkoutMeasurementEntry.displayedSpeeds(in: entry.detailSummary),
+                            color: entry.exercise.category.color,
+                            identifier: "plan.row",
+                            onRemove: { removePlannedRow(entry.id) }) { liftPath = [.row(entry.id)] }
+                .accessibilityAction(named: Text("Move up")) { stepPlannedRow(at: index, by: -1) }
+                .accessibilityAction(named: Text("Move down")) { stepPlannedRow(at: index, by: 1) }
+            if exerciseRows.count > 1 {
+                ReorderGrip()
+                    .highPriorityGesture(gripGesture(startingAt: index))
+            }
+        }
+        .offset(y: gripDrag?.index == index ? gripDrag?.lift(at: gripTranslation, rowHeight: liftRowHeight) ?? 0 : 0)
+        .zIndex(gripDrag?.index == index ? 1 : 0)
+        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height in
+            if gripDrag == nil { liftRowHeight = height }
+        }
     }
 
     /// The exercise page's back word: the plan sheet's own title.
@@ -6534,7 +6633,7 @@ struct WorkoutPlanSheet: View {
                         removePlannedRow(id)
                         liftPath = []
                     } onChange: {
-                        plannedExerciseText = exerciseRows.map(\.summary).joined(separator: "\n")
+                        foldRowsIntoPlanSteps()
                     }
                 }
             }
@@ -6603,12 +6702,8 @@ struct WorkoutPlanSheet: View {
     /// free-text plan steps they stay in sync with.
     @ViewBuilder private var strengthPlanFields: some View {
         MoveLiftCard(header: Text("Planned exercises")) {
-            ForEach(exerciseRows) { entry in
-                MoveLiftListRow(name: entry.exercise.displayName,
-                                detail: WorkoutMeasurementEntry.displayedSpeeds(in: entry.detailSummary),
-                                color: entry.exercise.category.color,
-                                identifier: "plan.row",
-                                onRemove: { removePlannedRow(entry.id) }) { liftPath = [.row(entry.id)] }
+            ForEach(Array(exerciseRows.enumerated()), id: \.element.id) { index, entry in
+                plannedLiftRow(entry, at: index)
             }
         } footer: {
             MoveAddExerciseButton(identifier: "plan.addExercise") {

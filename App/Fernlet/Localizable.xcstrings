@@ -75236,6 +75236,29 @@
         }
       }
     },
+    "Skip and finish" : {
+      "comment" : "Guided workout: on the last exercise, skips it and finishes (and logs) the workout. The button and the question's confirm.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Omitir y terminar"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Omitir y terminar"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Omitir y terminar"
+          }
+        }
+      }
+    },
     "Skip cardio" : {
       "comment" : "Guided workout: the quiet secondary that skips the rest of a timed cardio block and moves on to the cool-down.",
       "localizations" : {
@@ -75353,6 +75376,29 @@
         }
       }
     },
+    "Skip last exercise" : {
+      "comment" : "Guided workout: a Voice Control name for the Skip and finish button on the last exercise.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Omitir último ejercicio"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Omitir último ejercicio"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Omitir último ejercicio"
+          }
+        }
+      }
+    },
     "Skip rest" : {
       "localizations" : {
         "es" : {
@@ -75393,6 +75439,29 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Omitir prueba de fuerza"
+          }
+        }
+      }
+    },
+    "Skip this exercise and finish?" : {
+      "comment" : "Guided workout: title of the question before Skip and finish on the last exercise.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Omitir este ejercicio y terminar?"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Omitir este ejercicio y terminar?"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Omitir este ejercicio y terminar?"
           }
         }
       }
@@ -79265,6 +79334,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "“Sistema” sigue el modo claro u oscuro de tu teléfono."
+          }
+        }
+      }
+    },
+    "This exercise is logged as skipped. What you did before it is logged too." : {
+      "comment" : "Guided workout: the line under the Skip and finish question on the last exercise.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este ejercicio queda registrado como omitido. Lo que has hecho antes también se registra."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este ejercicio queda registrado como omitido. Lo que hiciste antes también se registra."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este ejercicio queda registrado como omitido. Lo que hiciste antes también se registra."
           }
         }
       }

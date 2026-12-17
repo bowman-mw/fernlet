@@ -128,7 +128,8 @@ final class ExchangeIntentService: @unchecked Sendable {
 
     func importWorkoutPlan(_ preview: WorkoutPlanImportPreview) async throws -> WorkoutPlanImportResultEntity {
         let store = try await storeAccess.load()
-        if let ledger = try ExchangeImportLedger.shared.result(for: preview.packet.packetID, hash: preview.packet.contentHash) {
+        if let ledger = try ExchangeImportLedger.shared.result(for: preview.packet.packetID, hash: preview.packet.contentHash,
+                                                               startDayKey: preview.startDayKey) {
             return WorkoutPlanImportResultEntity.replayed(id: ledger.resultID, plan: preview.packet.plan)
         }
         let current = try await workoutPreview(packet: preview.packet, startDate: preview.startDate, policy: preview.policy)
@@ -141,7 +142,8 @@ final class ExchangeIntentService: @unchecked Sendable {
         store.activateMessagesCatalog()
         let resultID = preview.packet.packetID.uuidString
         try ExchangeImportLedger.shared.record(packetID: preview.packet.packetID, hash: preview.packet.contentHash,
-                                               resultID: resultID, kind: .workoutPlan)
+                                               resultID: resultID, kind: .workoutPlan,
+                                               startDayKey: current.startDayKey)
         return WorkoutPlanImportResultEntity(id: resultID, plan: current.review.plan, result: result)
     }
 
@@ -194,10 +196,13 @@ final class ExchangeIntentService: @unchecked Sendable {
         return nil
     }
 
+    /// The day the plan starts: the one asked for, else the plan's own day while it is still ahead, else today
+    /// (a plan opened after its day lands from today, never on days already gone).
     private func resolvedStartDayKey(for plan: CoachPlan, requestedStartDate: Date?) -> String {
         if let requestedStartDate { return FernletDate.dayKey(for: requestedStartDate) }
-        if case .fixedDate(let dayKey) = plan.startPolicy { return dayKey }
-        return FernletDate.dayKey(for: Date())
+        let today = FernletDate.dayKey(for: Date())
+        if case .fixedDate(let dayKey) = plan.startPolicy { return max(dayKey, today) }
+        return today
     }
 
 }
