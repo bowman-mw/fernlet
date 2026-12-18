@@ -144,7 +144,7 @@ struct ProximityRunReasonsTests {
             Policy.Radio.allCases.allSatisfy { radio in
                 let plain = Policy.explanation(of: radio, for: input, setupInProgress: false).reasons
                 let held = Policy.explanation(of: radio, for: input, setupInProgress: true).reasons
-                let listensBehindSetup = radio == .tapRendezvous || radio == .workoutShare || radio == .recipeShare
+                let listensBehindSetup = radio == .tapRendezvous || radio == .recipeShare
                 let expected = listensBehindSetup ? plain.map { $0 == .switchOff ? .setupInProgress : $0 } : plain
                 return held == expected
             }
@@ -191,21 +191,27 @@ struct ProximityRunReasonsTests {
 
     // MARK: The other radios, by hand
 
+    /// Recipes and workouts are one radio since 2026-12-17, so there is one share listener to explain, and a
+    /// sheet open on either lane leaves it nothing to name.
     @Test func aShareListenerNamesItsSwitchAndItsTabUnlessItsSheetIsOpen() {
         typealias Home = ProximityRunReasonsProduct
-        #expect(reasons(.workoutShare, Home.home()).isEmpty, "Home receives workout shares")
-        #expect(reasons(.recipeShare, Home.home(tab: .move, homeFront: false)).isEmpty, "Move receives recipe shares")
-        #expect(reasons(.workoutShare, Home.home(tab: .social)) == [.otherTab], "the Friends tab receives none")
-        #expect(reasons(.workoutShare, Home.home(tab: .personal)) == [.otherTab], "the Private tab receives none")
+        #expect(reasons(.recipeShare, Home.home()).isEmpty, "Home receives shares")
+        #expect(reasons(.recipeShare, Home.home(tab: .move, homeFront: false)).isEmpty, "Move receives shares")
+        #expect(reasons(.recipeShare, Home.home(tab: .social)) == [.otherTab], "the Friends tab receives none")
+        #expect(reasons(.recipeShare, Home.home(tab: .personal)) == [.otherTab], "the Private tab receives none")
         #expect(reasons(.recipeShare, Home.home(shares: false)) == [.switchOff], "the switch off")
         #expect(reasons(.recipeShare, Home.home(shares: false), setup: true) == [.setupInProgress], "setup still up")
+        #expect(reasons(.recipeShare, Home.home(tab: .social, shares: false)) == [.switchOff, .otherTab], "both, with no sheet")
         let sheet = Home.home(tab: .social, shares: false, sheets: [.workout])
-        #expect(reasons(.workoutShare, sheet).isEmpty, "an open workout share sheet runs its lane anywhere")
-        #expect(reasons(.recipeShare, sheet) == [.switchOff, .otherTab], "and not the other lane")
-        #expect(reasons(.workoutShare, Home.home(session: .meshHeld)) == [.hangoutHeld], "a held hangout rests the listener")
+        #expect(reasons(.recipeShare, sheet).isEmpty, "an open workout share sheet runs the share radio anywhere")
+        #expect(reasons(.recipeShare, Home.home(tab: .social, shares: false, sheets: [.recipe])).isEmpty,
+                "and so does a recipe's")
+        #expect(reasons(.recipeShare, Home.home(session: .meshHeld)) == [.hangoutHeld], "a held hangout rests the listener")
         #expect(reasons(.recipeShare, Home.home(session: .peerCommitted)) == [.hangoutLinked], "and so does a linked one")
         #expect(reasons(.recipeShare, Home.home(session: .peerCommitted, sheets: [.recipe])).isEmpty,
-                "an open sheet runs its lane in a hangout too")
+                "an open sheet runs the radio in a hangout too")
+        #expect(reasons(.recipeShare, Home.home(session: .peerCommitted, sheets: [.workout])).isEmpty,
+                "whichever lane the sheet is on")
     }
 
     @Test func presenceNamesItsSwitchAndTheHangoutSearchNamesItsOwnThree() {

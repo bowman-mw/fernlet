@@ -61,7 +61,8 @@
 //     blocked neither by key nor by fingerprint answers each of its three legs as presence's gate does.
 // 15. **The advertised capability array**: the array `localCapabilities()` advertises in each of the
 //     32 states of the five switches it reads, in order, driven through the app's own wiring of each,
-//     and a fresh install's.
+//     and a fresh install's; and the `shares` token closing each state's array only while both of the
+//     hangout shares' gates are open (2026-12-17).
 // 16. **The routed caps and their bounds**: the numbers the photo, text and heart rows' caps are built
 //     from, each row's cap as its terms, and the widest row's cap as the bound the item seal, its open
 //     and the delivery projection's resident guard read, held at the seal's two edges, and held by the
@@ -1285,6 +1286,15 @@ struct FernletFeatureGoldenTests {
     /// **2026-12-04, household step 2c: a wire decision, not a re-pin.** The `household` capability is advertised
     /// unconditionally and APPENDED LAST, after `roadTrip`, by the same rule; each array gained `"household"` at its
     /// end, and no state moved a token. Still 32 states: it reads no switch.
+    ///
+    /// **2026-12-17, recipes and workouts over a hangout's link: a wire decision, not a re-pin.** The `shares`
+    /// capability is APPENDED LAST, after `household`, so no state moves a token, and it is advertised only while
+    /// this device would take a share: both of the hangout shares' gates open (`features.shares.isEnabledProvider`,
+    /// the app's "never in a decoy", and `features.shares.takesSharesProvider`, the person's nearby-shares switch),
+    /// as `hearts` follows its opt-in. Both gates are nil until the app wires them, and nil means no, so the 32
+    /// arrays below are unchanged: they are the gates-closed half. The gates-open half is each array with
+    /// `"shares"` at its end, which ``theSharesTokenClosesEveryStateOnlyWhileBothGatesAreOpen()`` holds by that
+    /// rule over the same table, so the table is not written out twice.
     static let advertisedCapabilityArrays: [(state: String, array: [String])] = [
         ("00000", ["photos", "wire2", "moderation", "activities", "roadTrip", "household"]),
         ("00001", ["photos", "wire2", "moderation", "activities", "hearts", "roadTrip", "household"]),
@@ -1328,11 +1338,15 @@ struct FernletFeatureGoldenTests {
 
     /// Each of the 32 states advertises exactly its frozen array, in order. The states are driven on one
     /// store through the app's own wiring of the five switches, and the table holds 32 distinct states.
+    /// The nearby-shares switch, which the app wires to the `shares` token (2026-12-17) and which is on by
+    /// default, is turned off here, so the table stays the one every device signed before that token;
+    /// `theSharesTokenClosesEveryStateOnlyWhileBothGatesAreOpen` holds the other half.
     @Test func theAdvertisedCapabilityArrayIsFrozenInEveryState() {
         let rows = Self.advertisedCapabilityArrays
         #expect(rows.count == 32 && Set(rows.map(\.state)).count == 32,
                 "the capability table holds \(rows.count) states")
         let store = makeTestStore()
+        store.settings.allowNearbyRecipeShares = false
         // R2: bounded by the 32 states.
         for row in rows {
             Self.setCapabilitySwitches(row.state, on: store)
@@ -1341,12 +1355,49 @@ struct FernletFeatureGoldenTests {
         }
     }
 
-    /// A fresh install advertises state `01000`'s array: clothing-shop sharing defaults on, the other
-    /// three opt-ins default off, and the chat gate stays shut while no age has been determined.
+    /// The `shares` token (2026-12-17, a wire decision, not a re-pin): with both of the hangout shares' gates open
+    /// every state advertises its frozen array with `"shares"` appended last, after `household`, and no other
+    /// token moved; with either gate shut, unwired (nil) or answering no, every state advertises its frozen array
+    /// alone. The gates are set on the store's own composition (`FernletStore.meshFeatures.shares`), where the
+    /// app wires them.
+    @Test func theSharesTokenClosesEveryStateOnlyWhileBothGatesAreOpen() {
+        let rows = Self.advertisedCapabilityArrays
+        #expect(rows.count == 32, "the capability table holds \(rows.count) states")
+        let store = makeTestStore()
+        let shares = store.meshFeatures.shares
+        // (enabled, takes shares): nil is a gate nobody wired.
+        let gates: [(name: String, enabled: Bool?, takes: Bool?, advertised: Bool)] = [
+            ("both open", true, true, true),
+            ("neither wired", nil, nil, false),
+            ("enabled alone", true, nil, false),
+            ("the switch alone", nil, true, false),
+            ("enabled, the switch off", true, false, false),
+            ("a decoy, the switch on", false, true, false),
+            ("both shut", false, false, false)
+        ]
+        // R2: bounded by the seven gate rows × the 32 states.
+        for gate in gates {
+            shares.isEnabledProvider = gate.enabled.map { answer -> (() -> Bool) in { answer } }
+            shares.takesSharesProvider = gate.takes.map { answer -> (() -> Bool) in { answer } }
+            for row in rows {
+                Self.setCapabilitySwitches(row.state, on: store)
+                let advertised = Self.advertisedCapabilities(of: store)
+                let frozen = gate.advertised ? row.array + ["shares"] : row.array
+                #expect(advertised == frozen, "\(gate.name), state \(row.state) advertises \(advertised)")
+            }
+        }
+        #expect(ProximityCapability.shares.rawValue == "shares" && ProximityCapability.allCases.last == .shares,
+                "the token is `shares`, declared last")
+    }
+
+    /// A fresh install advertises state `01000`'s array and, last, `shares`: clothing-shop sharing and the
+    /// nearby-shares switch default on, the other three opt-ins default off, and the chat gate stays shut
+    /// while no age has been determined. `shares` joined it on 2026-12-17, a wire decision and not a re-pin:
+    /// every earlier token keeps its place.
     @Test func aFreshInstallAdvertisesItsFrozenArray() {
         let store = makeTestStore()
         let advertised = Self.advertisedCapabilities(of: store)
-        #expect(advertised == Self.frozenCapabilityArray("01000"), "a fresh install advertises \(advertised)")
+        #expect(advertised == Self.frozenCapabilityArray("01000") + ["shares"], "a fresh install advertises \(advertised)")
     }
 
     // MARK: Group 16 — the routed caps and the bounds built from them
@@ -4278,10 +4329,17 @@ struct FernletFeatureGoldenTests {
     /// 31f's recipe profile: the audit area `recipeShare`, the recipe radio's row
     /// (`_fernlet-recipe2._udp`, `fernlet-recipe-v1`) and the TXT mode `recipe`, the values the recipe
     /// radio and its manager spelled before the profile existed.
+    ///
+    /// **2026-12-17, the one-radio decision: a wire decision, not a re-pin.** Workouts ride the recipe radio,
+    /// and the record says so: the profile lists the feature `workout` (ProximityKit 0.3.1's
+    /// `advertisedFeatures`), which the record carries under the TXT key `f`. The row, the mode and the audit
+    /// area did not move, so a Fernlet from before this reads the record as it always did and ignores the key.
+    /// The workout share's own row (`_fernlet-workout._udp`, 2026-12-12) was retired the same day.
     static let frozenRecipeProfile = ProximityPairProfile(
         auditArea: "recipeShare",
         radio: ProximityNamespace.Radio(serviceType: "_fernlet-recipe2._udp", alpn: "fernlet-recipe-v1"),
-        advertisementMode: "recipe")
+        advertisementMode: "recipe",
+        advertisedFeatures: ["workout"])
 
     /// 31e's frozen templates: every code literal in the recipe share's copy holding a space, each
     /// interpolation read as `\(…)`, the forty the copy census finds there.
@@ -4467,8 +4525,8 @@ struct FernletFeatureGoldenTests {
     }
 
     /// **31f.** The recipe and heart sends keep their constants and spellings: the 12 s connect timeout,
-    /// Fernlet's recipe profile (``frozenRecipeProfile``: the recipe radio's row, the TXT mode and the
-    /// audit area), the radio's one tunnel and two pending inbound connections, and
+    /// Fernlet's recipe profile (``frozenRecipeProfile``: the recipe radio's row, the TXT mode, the
+    /// audit area and, since 2026-12-17, the feature `workout`), the radio's one tunnel and two pending inbound connections, and
     /// ``recipeConstantsPaths``' seven rows, each needle counted exactly in its file or its
     /// brace-matched body (comments dropped): the inbound cap and rate limit, the summary's title and
     /// the payload's encoder; and the heart delivery's token, title and seal. The pair session's rows
@@ -4483,6 +4541,9 @@ struct FernletFeatureGoldenTests {
         #expect(connectTimeout == 12, "the connect timeout is \(connectTimeout) s")
         #expect(Self.recipeProfile(in: .fernlet) == Self.frozenRecipeProfile,
                 "Fernlet's recipe profile is \(Self.recipeProfile(in: .fernlet))")
+        #expect(ProximityPairProfile.takesWorkoutsFeature == "workout"
+                    && Self.recipeProfile(in: .fernlet).advertisedFeatures == ["workout"],
+                "the recipe radio's record lists \(Self.recipeProfile(in: .fernlet).advertisedFeatures.sorted())")
         #expect(NetworkPairSession.maxTunnels == 1, "the recipe radio holds \(NetworkPairSession.maxTunnels) tunnels")
         #expect(NetworkPairSession.maxPendingInbound == 2,
                 "the recipe radio holds \(NetworkPairSession.maxPendingInbound) pending inbound connections")

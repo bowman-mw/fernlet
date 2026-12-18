@@ -24,7 +24,7 @@ engine through its public seams.
   FernletStore's `meshFeatures`. It asks the host for the device identity once, builds the mesh with
   it, builds each feature over the mesh and the same identity, and installs every engine role a
   feature plays before its initializer returns — the capability provider, the vouch-list exchange,
-  ten payload handlers on the engine's payload token door, the activity manager's two mesh seams, the
+  fourteen payload handlers on the engine's payload token door (the hangout shares' two among them since 2026-12-17), the activity manager's two mesh seams, the
   chat's and the photos' projection handlers and the hearts' ledger judge under their rows' tokens,
   and, last, the session observer — so no restore, re-entry or radio start sees a mesh without them.
   It owns the mesh and every feature (the app reaches the mesh as `meshFeatures.mesh`); the mesh
@@ -188,8 +188,9 @@ engine through its public seams.
 - ``FernletMeshCapabilities`` and ``FernletVouchList`` (`Mesh/`): the capability tokens the mesh
   advertises, composed from the features' switches in their signed order (photos, the namespace's wire2
   token, then away hearts, the shop, messages, moderation, friend state, activities and hearts, each
-  switched one in its place, then road trips, unconditionally, since 2026-11-10, and households last, unconditionally,
-  since household step 2c), and the friend vouch list's content — the lists committed peers sent,
+  switched one in its place, then road trips, unconditionally, since 2026-11-10, and households, unconditionally,
+  since household step 2c, and `shares` last since 2026-12-17, only while this device would take a recipe or a
+  workout over a hangout's link: its nearby-shares switch on and no decoy), and the friend vouch list's content — the lists committed peers sent,
   the list this device would send, the receive hygiene and the "Friend of" label the app reads
   (``FernletVouchList/vouchLabel(for:)``).
 - The content layer (`Mesh/MeshContentLedger.swift`, `Mesh/MeshContentIngest.swift`): Fernlet's three
@@ -513,13 +514,34 @@ each partition to match. `FernletFeatureGoldenTests`
 group 31 pins the payload's JSON, the pairing's frames, persisted audit rows and status sentences,
 the copy's templates and the profile and constants.
 
-**Workout sharing (2026-12-12).** A second ``ProximityRecipeShareManager`` on the
-``ProximityShareLane/workout`` lane sends and receives finished workouts
-(``ProximityWorkoutSharePayload``, the packet a Messages card carries; ``PendingProximityWorkoutShare``),
-with the recipe lane's name rule, rate limit and queue. It has a radio row of its own
-(`_fernlet-workout._udp`), because a pair session lists every record on its row whatever its TXT mode:
-its host, `WorkoutShareLaneHost`, is the app's under `ProximityNamespace.forWorkoutShares()`. The app
-answers whether a packet is a workout it can review, since this module doesn't link FernletExchange.
+**Workout sharing (2026-12-12; one radio since 2026-12-17).** The one ``ProximityRecipeShareManager``
+sends and receives finished workouts too (``ProximityShareLane/workout``;
+``ProximityWorkoutSharePayload``, the packet a Messages card carries; ``PendingProximityWorkoutShare``),
+with the recipe lane's name rule and rate limit and a queue of their own. For five days workouts had a
+second manager on a radio row of its own (`_fernlet-workout._udp`, under
+`ProximityNamespace.forWorkoutShares()` and a `WorkoutShareLaneHost`); all three are retired. Workouts
+now ride the recipe radio: its record lists the feature `workout`
+(`ProximityPairProfile.takesWorkoutsFeature`, the TXT key `f`), and
+``ProximityRecipeShareManager/nearbyRecipients(for:)`` offers a workout only to a row that lists it. A
+Fernlet from before this ignores the key and keeps recipes both ways; a nearby workout needs both
+phones updated. The app answers whether a packet is a workout it can review
+(``ProximityRecipeShareManager/acceptsWorkoutPacket``), since this module doesn't link FernletExchange.
+
+**Shares over a hangout's link (2026-12-17).** A hangout rests the nearby share radio, so a recipe or
+a workout shared with a person linked in the hangout goes over the link the hangout already has.
+``HangoutShareExchange`` (`RecipeSharing/HangoutShareExchange.swift`) is the mesh half, in
+``RoadTripExchange``'s shape: two handlers on the payload token door (`fernlet.recipe.share.v1`,
+`fernlet.workout.share.v1`, both sealing-required), who a share can reach
+(``HangoutShareExchange/reachablePeople()``: a committed slot's verified peer that is not blocked and
+advertises `shares`) and the one send, sealed to that slot's verified key, as one envelope. A received
+share passes, in order, the app's gate (never in a decoy), the person's nearby-shares switch, the
+block list, and that its sender is the verified peer of a slot committed now; then the share manager's
+own rules, the ones a radio's share passes, and the same review. `RecipeSharing/ProximityHangoutShares.swift`
+is the manager's half: rows for the linked people, listed first and never twice
+(``ProximityRecipeShareManager/hangoutRows()``), the send and its outcome ("sent" means handed to the
+link, never delivered), and the door a received share comes in by
+(``ProximityRecipeShareManager/receiveHangoutShare(_:senderName:plaintext:from:)``). A person on a
+Fernlet from before this advertises nothing, is not listed, and keeps the radio's route.
 
 **What is still in ProximityKit.** The presence engine, `ProximityPresenceSession`, with the radio it
 wraps (its seam and QUIC conformer, its epoch posture and TXT vocabulary), the mechanism presence
@@ -648,6 +670,7 @@ decode or a derivation never hops an actor.
 
 - ``ProximityRecipeShareManager``
 - ``ProximityShareLane``
+- ``HangoutShareExchange``
 - ``ProximityRecipeSharePayload``
 - ``ProximitySharedRecipe``
 - ``ProximitySharedRecipeKind``

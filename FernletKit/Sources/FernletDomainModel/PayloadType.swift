@@ -401,4 +401,9 @@ public nonisolated enum ProximityCapability: String, Codable, CaseIterable, Send
     /// advertised unconditionally, last in the signed array (after `roadTrip`), so no existing token moves; the
     /// exchange's own gate decides whether anything is sent or taken. Declared last for the same reason.
     case household
+    /// Recipes and workouts over a hangout's own link (2026-12-17): this build takes the `recipeShare` and
+    /// `workoutShare` payloads from a person linked in the hangout, and the person's nearby-shares switch is on.
+    /// Advertised only then, last in the signed array (after `household`), so no existing token moves, and a
+    /// sender lists only people a share would reach. Declared last for the same reason.
+    case shares
 }

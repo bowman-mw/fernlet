@@ -313,8 +313,9 @@ struct RecipeShareConfirmationTests {
 
 // MARK: - The sheet's radio, through the store's funnel
 
-/// What an open share sheet does to its lane's radio, over a real store and its real managers
-/// (2026-12-12): nothing here waits, so no radio meets another phone.
+/// What an open share sheet does to the share radio, over a real store and its real manager
+/// (2026-12-12): nothing here waits, so no radio meets another phone. Recipes and workouts are one radio
+/// and one manager since 2026-12-17, so a sheet on either lane runs `store.recipeShareManager`.
 @MainActor
 @Suite(.serialized)
 struct NearbyShareSheetRadioTests {
@@ -340,11 +341,10 @@ struct NearbyShareSheetRadioTests {
     @Test(arguments: [ProximityShareLane.recipe, .workout])
     func anOpenSheetKeepsItsRadioThroughEdges(lane: ProximityShareLane) {
         let store = makeStore()
-        let (own, other) = lane == .recipe
-            ? (store.recipeShareManager, store.workoutShareManager) : (store.workoutShareManager, store.recipeShareManager)
+        let own = store.recipeShareManager
         #expect(!own.isListening, "precondition: the switch is off, so nothing listens")
         let claim = store.nearbyShareSheetOpened(on: lane, replacing: nil)
-        #expect(own.isListening && !other.isListening, "the sheet brings up its own lane alone")
+        #expect(own.isListening, "the sheet brings up the one share radio, whichever lane it is on")
         edge(store, .inactive)
         edge(store)
         store.selectedTab = .personal
@@ -370,6 +370,23 @@ struct NearbyShareSheetRadioTests {
         store.reapplyProximityRunPolicy()   // "Search again"
         #expect(!store.recipeShareManager.isListening, "a sheet opened in a decoy session started the radio")
         store.nearbyShareSheetClosed(inTheDecoy, on: .recipe)
+    }
+
+    /// Closing a workout sheet stops the share radio as closing a recipe's does (one radio since 2026-12-17),
+    /// and the policy brings it back at once for a recipe sheet that is still open.
+    @Test func closingAWorkoutSheetStopsTheShareRadioUnlessAnotherSheetIsOpen() {
+        let store = makeStore()
+        let manager = store.recipeShareManager
+        let workout = store.nearbyShareSheetOpened(on: .workout, replacing: nil)
+        #expect(manager.isListening, "precondition: the workout sheet runs the share radio")
+        store.nearbyShareSheetClosed(workout, on: .workout)
+        #expect(!manager.isListening && store.nearbyShareSheets.isEmpty, "the closed workout sheet left the share radio up")
+        let recipe = store.nearbyShareSheetOpened(on: .recipe, replacing: nil)
+        let second = store.nearbyShareSheetOpened(on: .workout, replacing: nil)
+        store.nearbyShareSheetClosed(second, on: .workout)
+        #expect(manager.isListening, "a workout sheet closing took the radio from the recipe sheet still open")
+        store.nearbyShareSheetClosed(recipe, on: .recipe)
+        #expect(!manager.isListening, "the last sheet gives the radio back")
     }
 
     /// A sent share's hand back ends while a second sheet is open on the lane: that sheet keeps a radio.

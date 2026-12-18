@@ -22,9 +22,7 @@ nonisolated extension ProximityRunPolicy {
     nonisolated enum Radio: Equatable, Hashable, Sendable, CaseIterable {
         /// ``Verdict/tapRendezvous``: the rings on Home and Friends nearby.
         case tapRendezvous
-        /// ``Verdict/workoutShare``: the listener a nearby workout share arrives on.
-        case workoutShare
-        /// ``Verdict/recipeShare``: the listener a nearby recipe share arrives on.
+        /// ``Verdict/recipeShare``: the listener a nearby recipe or workout share arrives on.
         case recipeShare
         /// ``Verdict/presence``: friends seeing each other nearby, and hearts.
         case presence
@@ -86,7 +84,6 @@ nonisolated extension ProximityRunPolicy {
     static func state(of radio: Radio, in verdict: Verdict) -> ProximityRunState {
         switch radio {
         case .tapRendezvous: verdict.tapRendezvous
-        case .workoutShare: verdict.workoutShare
         case .recipeShare: verdict.recipeShare
         case .presence: verdict.presence
         case .discovery: verdict.discovery
@@ -109,8 +106,7 @@ nonisolated extension ProximityRunPolicy {
         var reasons = sceneReasons(input)
         switch radio {
         case .tapRendezvous: reasons += tapReasons(input, setupInProgress: setupInProgress)
-        case .workoutShare: reasons += shareReasons(input, lane: .workout, setupInProgress: setupInProgress)
-        case .recipeShare: reasons += shareReasons(input, lane: .recipe, setupInProgress: setupInProgress)
+        case .recipeShare: reasons += shareReasons(input, setupInProgress: setupInProgress)
         case .presence: reasons += (input.allowNearbyPresence ? [] : [.switchOff]) + hangoutReasons(input)
         case .discovery: reasons += discoveryReasons(input, stopped: !reasons.isEmpty)
         case .mesh: break
@@ -152,9 +148,9 @@ nonisolated extension ProximityRunPolicy {
         }
     }
 
-    /// A share listener's own conditions. An open share sheet on the lane needs neither the switch nor the tab.
-    private static func shareReasons(_ input: Input, lane: ProximityShareLane, setupInProgress: Bool) -> [StopReason] {
-        guard !input.openShareSheets.contains(lane) else { return [] }
+    /// The share listener's own conditions. An open share sheet needs neither the switch nor the tab.
+    private static func shareReasons(_ input: Input, setupInProgress: Bool) -> [StopReason] {
+        guard input.openShareSheets.isEmpty else { return [] }
         var reasons: [StopReason] = []
         if !input.allowNearbyRecipeShares { reasons.append(setupInProgress ? .setupInProgress : .switchOff) }
         switch input.selectedTab {

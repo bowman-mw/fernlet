@@ -565,7 +565,7 @@ struct MeshP8HoldVerbAcceptanceTests {
                 "the row P7 could only refuse: the mesh runs in the background, discovery never does")
         let live = ProximityRunTransition.MeshFacts(
             isSearching: true, isInSession: true, hasCommittedPeer: true,
-            presenceListening: true, recipeShareListening: false, workoutShareListening: false
+            presenceListening: true, recipeShareListening: false
         )
         #expect(ProximityRunTransition.actions(from: continued, to: background, mesh: live)
                 == [.holdLinks, .presence(.stop)],
@@ -936,7 +936,7 @@ struct MeshP8TaskWiringAcceptanceTests {
         #expect(!host.isEmpty, "the task host is gone")
         let verbs = [".startJoin(", ".stopJoin(", ".holdCommittedLinks(", ".leaveSession()",
                      ".resumeSearchingForPartitionedMesh(", "applyRoutedAccessGate(",
-                     "presenceManager.", "recipeShareManager.", "workoutShareManager.", "stopNetworkOperations("]
+                     "presenceManager.", "recipeShareManager.", "stopNetworkOperations("]
         // R2: bounded by the literal list.
         for verb in verbs {
             #expect(!host.contains(verb), """

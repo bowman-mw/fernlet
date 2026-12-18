@@ -33,7 +33,7 @@ import ProximityKit
 /// then the session photos, whose wall, pending corpus and reconcile load as they are built), then
 /// the installations on the mesh — the
 /// capability provider, the vouch-list exchange, the clothing shop's two payload handlers, the
-/// moderation report's, the friend state's, the road trip's, the household's, the household walks', the activity manager's five and its two mesh seams, the
+/// moderation report's, the friend state's, the road trip's, the household's, the household walks', the hangout shares' two, the activity manager's five and its two mesh seams, the
 /// chat's projection handler, the photos' projection handler, the hearts' ledger judge and, last, the
 /// session observer — all before the initializer returns. The mesh is reachable by no other code until
 /// then.
@@ -41,7 +41,7 @@ import ProximityKit
 /// **Ownership.** This object holds the mesh and every feature strongly, and the session observer, a
 /// private adapter that holds this object `unowned`. The mesh retains only what it calls: the capability
 /// provider's closure, which captures ``capabilities`` alone, the vouch-list exchange, a private adapter
-/// that holds ``vouchList``, the twelve payload handlers, which hold their features weakly (the activity
+/// that holds ``vouchList``, the fourteen payload handlers, which hold their features weakly (the activity
 /// manager's hold the features' host holder too), the chat's and the photos' projection handlers,
 /// private adapters that hold ``chat`` and ``photos``, and the hearts' ledger judge, a private adapter
 /// that holds ``hearts``; it holds the session observer weakly, so the adapter lives exactly as long as
@@ -95,6 +95,11 @@ public final class FernletMeshFeatures {
     /// phone was offered, at most eight. The app wires `mayTalk` and its two sinks; a slot's offer goes when the slot
     /// leaves, every offer when the session ends.
     public let householdWalks: HouseholdWalkExchange
+
+    /// Recipes and workouts over the hangout's own link (2026-12-17): a share to a person linked here goes
+    /// sealed to their seat and arrives at once, and theirs is handed to the app's share manager, which puts
+    /// it through the nearby radio's own rules. The app wires its two gates and its sink.
+    public let shares: HangoutShareExchange
 
     /// Phase 6 (Group Activities): the state + host-authoritative roster/token brain. Rides this friend
     /// mesh (no new radio); constructed first among the features and attached to the mesh in `init`.
@@ -201,6 +206,7 @@ public final class FernletMeshFeatures {
         let roadTrip = RoadTripExchange(mesh: mesh, meshHost: meshHost)
         let household = HouseholdJoiningExchange(mesh: mesh, meshHost: meshHost, identity: identity)
         let householdWalks = HouseholdWalkExchange(mesh: mesh, meshHost: meshHost)
+        let shares = HangoutShareExchange(mesh: mesh, meshHost: meshHost)
         let chat = MeshSessionChat(mesh: mesh, meshHost: meshHost, textToken: routedRows.text.token)
         let hearts = MeshSessionHearts(mesh: mesh, meshHost: meshHost, heartToken: routedRows.heart.token)
         self.identity = identity
@@ -213,12 +219,14 @@ public final class FernletMeshFeatures {
         self.roadTrip = roadTrip
         self.household = household
         self.householdWalks = householdWalks
+        self.shares = shares
         self.activities = activities
         self.chat = chat
         self.hearts = hearts
         self.photos = photos
         self.capabilities = FernletMeshCapabilities(
-            mesh: mesh, meshHost: meshHost, clothingShop: clothingShop, friendState: friendState, chat: chat)
+            mesh: mesh, meshHost: meshHost, clothingShop: clothingShop, friendState: friendState, chat: chat,
+            shares: shares)
         self.vouchList = FernletVouchList(meshHost: meshHost, identity: identity)
         self.shopExchange = ClothingShopExchange(shop: clothingShop, mesh: mesh, meshHost: meshHost)
         installOnMesh()
@@ -227,7 +235,8 @@ public final class FernletMeshFeatures {
     /// Installs every engine role a feature plays on the mesh, before the initializer returns: the
     /// capability provider, in a closure that captures the capability list alone, the vouch-list
     /// exchange, the payload handlers (the clothing shop's two, then the moderation report's, the
-    /// friend state's, the road trip's, the household's, the household walks' and the activity manager's five),
+    /// friend state's, the road trip's, the household's, the household walks', the hangout shares' two and the
+    /// activity manager's five),
     /// the activity manager's two mesh seams, the chat's projection handler under the text row's token
     /// (plan step A0.5.9), the photos' projection handler under the photo row's token (plan step
     /// A0.5.11), the hearts' ledger judge under the heart row's token (plan step A0.5.10) and, last, the
@@ -243,6 +252,7 @@ public final class FernletMeshFeatures {
         roadTrip.registerHandler(on: mesh)
         household.registerHandler(on: mesh)
         householdWalks.registerHandler(on: mesh)
+        shares.registerHandlers(on: mesh)
         activities.attach(to: mesh, meshHost: meshHost)
         registerProjector(chat.makeProjector(), forToken: routedRows.text.token)
         registerProjector(photos.makeProjector(), forToken: routedRows.photo.token)

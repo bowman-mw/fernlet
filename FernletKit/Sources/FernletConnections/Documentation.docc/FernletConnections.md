@@ -328,9 +328,12 @@ recipe-share manager builds its pair session over it; the session checks a profi
 namespace and refuses one that is not of it, so no host's profile runs a radio on a row soundness
 never vetted. `FernletFeatureGoldenTests` 31f pins the profile, and the test target's restored
 recipe-share seam initializer builds it, as `init(store:)` does, on its host's own namespace.
-`ProximityPairProfile.workoutShare(in:)` (2026-12-12) is the workout lane's: the mode `workout` and the
-area `workoutShare` on the row `_fernlet-workout._udp` / `fernlet-workout-v1`, which only
-`ProximityNamespace.forWorkoutShares()`, the namespace with that one row changed, holds.
+Since 2026-12-17 the recipe radio carries workouts too: the profile's record lists
+`ProximityPairProfile.takesWorkoutsFeature` (`workout`, under the TXT key `f`), a frozen wire token that is
+the same for every phone on this build, and a workout is offered only to a row that lists it. A Fernlet from
+before this ignores the key, so recipes go both ways. `ProximityPairProfile.workoutShare(in:)` and
+`ProximityNamespace.forWorkoutShares()` (2026-12-12, the row `_fernlet-workout._udp` /
+`fernlet-workout-v1`) are retired.
 `ProximityNamespace.forHouseholdCatchUps()` (household step 3a, 2026-12-13) is the same for the household's radio, which
 runs on ProximityKit's presence engine and needs no profile: Fernlet's namespace with the presence row changed to
 `_fernlet-catchup._udp` / `fernlet-catchup-v1`.

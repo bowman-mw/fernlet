@@ -21,7 +21,7 @@
 //    the 60 signed unsealed under a real identity is refused exactly when it is one of them, and a
 //    token no build knows verifies unsealed, parked and empty; and the envelope seals and parks by
 //    the payload rules of its identity's namespace.
-// 3. **Capabilities.** The 11 tokens; the coordinator's receive bounds (22 kept, each cut to 32
+// 3. **Capabilities.** The 12 tokens; the coordinator's receive bounds (24 kept, each cut to 32
 //    characters) by driving it; the legacy default (no list means photos alone) where the
 //    coordinator and the mesh's seats decide it; `wire2`'s role, framing sealed bodies; and the
 //    coordinator and the mesh reading all of it off the namespace they hold.
@@ -180,14 +180,14 @@ struct ProximityVocabularyGoldenTests {
             + moderationNumbers
     }
 
-    /// The tables hold every value once, in the shape the design counts: 60 payload tokens, 11
+    /// The tables hold every value once, in the shape the design counts: 60 payload tokens, 12
     /// capabilities, 9 session-enum values, 4 record kinds, 4 routed types, 7 presentation strings,
     /// the trainer format and the name floor, and ten numbers.
     @Test func theTablesHoldEveryValueOnce() {
         let counts = [Self.payloadRows.count, Self.capabilityRows.count, Self.sessionEnumRows.count,
                       Self.recordKindRows.count, Self.routedTypeRows.count, Self.presentationRows.count,
                       Self.trainerExportRows.count, Self.moderationRows.count]
-        #expect(counts == [60, 11, 9, 4, 4, 7, 1, 1], "the tables hold \(counts) rows")
+        #expect(counts == [60, 12, 9, 4, 4, 7, 1, 1], "the tables hold \(counts) rows")
         #expect(Self.allNumbers.count == 10, "the number tables hold \(Self.allNumbers.count) rows")
         let fields = Self.allRows.map(\.field) + Self.allNumbers.map(\.field)
         #expect(Set(fields).count == fields.count, "a field appears twice")
@@ -541,7 +541,7 @@ struct ProximityVocabularyGoldenTests {
 
     // MARK: Group 3 — the capabilities
 
-    /// The eleven capability tokens, implicit case names with no literal in their declaration — so a
+    /// The twelve capability tokens, implicit case names with no literal in their declaration — so a
     /// renamed case silently renames a wire token, which these rows refuse. Today's accessor is each
     /// case's raw value, which the features' gates and advertisements read, but for `wire2`: the
     /// coordinator and the mesh read that token off `.fernlet`'s `family.vocabulary.capabilities`.
@@ -560,17 +560,19 @@ struct ProximityVocabularyGoldenTests {
             // Road trips (World-RoadTrip-Spec PR 2, 2026-11-10): a NEW row.
             capability(.roadTrip, "roadTrip"),
             // Households (household step 2c, 2026-12-04): a NEW row, declared last.
-            capability(.household, "household")
+            capability(.household, "household"),
+            // Recipes and workouts over a hangout's link (2026-12-17): a NEW row, declared last.
+            capability(.shares, "shares")
         ]
     }
 
     /// The coordinator's receive bounds on a peer's capability list: twice the count of
-    /// `.fernlet`'s capability tokens, and its own cut. The count moved 18 -> 20 on 2026-11-10 and 20 -> 22 on
-    /// 2026-12-04, each a decision and not a re-pin: ProximityKit's coordinator keeps twice its host's known tokens,
-    /// road trips made them ten and households eleven.
+    /// `.fernlet`'s capability tokens, and its own cut. The count moved 18 -> 20 on 2026-11-10, 20 -> 22 on
+    /// 2026-12-04 and 22 -> 24 on 2026-12-17, each a decision and not a re-pin: ProximityKit's coordinator keeps twice
+    /// its host's known tokens, road trips made them ten, households eleven, and shares over a hangout's link twelve.
     static var capabilityBoundNumbers: [VocabularyGoldenNumber] {
         [
-            VocabularyGoldenNumber(field: "capability.maxAdvertised", frozen: 22,
+            VocabularyGoldenNumber(field: "capability.maxAdvertised", frozen: 24,
                                    today: ProximityCoordinator.maxAdvertisedCapabilities(
                                        in: ProximityNamespace.fernlet.family.vocabulary.capabilities)),
             VocabularyGoldenNumber(field: "capability.maxTokenLength", frozen: 32,
@@ -588,8 +590,8 @@ struct ProximityVocabularyGoldenTests {
         let rows = Self.capabilityRows
         #expect(rows.count == ProximityCapability.allCases.count, "\(ProximityCapability.allCases.count) capabilities")
         #expect(Set(rows.map(\.frozen)) == Set(ProximityCapability.allCases.map(\.rawValue)))
-        #expect(Self.expectFrozen(rows) == 11)
-        // R2: bounded by the eleven rows.
+        #expect(Self.expectFrozen(rows) == 12)
+        // R2: bounded by the twelve rows.
         for row in rows {
             #expect(ProximityCapability(rawValue: row.frozen).map { "capability.\($0)" } == row.field,
                     "\(row.frozen) does not decode to \(row.field)")
@@ -597,8 +599,8 @@ struct ProximityVocabularyGoldenTests {
     }
 
     /// The bounds' two numbers, and by behaviour the cut: an introduction listing 30 tokens of 40
-    /// characters leaves the coordinator holding the first 22, each cut to its first 32 characters.
-    @Test func theCoordinatorKeepsTwentyTwoTokensEachCutToThirtyTwoCharacters() async throws {
+    /// characters leaves the coordinator holding the first 24, each cut to its first 32 characters.
+    @Test func theCoordinatorKeepsTwentyFourTokensEachCutToThirtyTwoCharacters() async throws {
         #expect(Self.expectFrozen(Self.capabilityBoundNumbers) == 2)
         let kept = Self.frozenNumber("capability.maxAdvertised")
         let length = Self.frozenNumber("capability.maxTokenLength")
@@ -624,7 +626,7 @@ struct ProximityVocabularyGoldenTests {
         let fernlet = ProximityNamespace.fernlet.family.vocabulary.capabilities
         let legacy = Self.peerIdentity(capabilities: nil)
         let empty = Self.peerIdentity(capabilities: [])
-        // R2: bounded by the eleven capabilities.
+        // R2: bounded by the twelve capabilities.
         for capability in ProximityCapability.allCases {
             #expect(legacy.supports(capability, in: fernlet) == (capability.rawValue == photos),
                     "a legacy peer and \(capability)")
@@ -639,7 +641,7 @@ struct ProximityVocabularyGoldenTests {
         #expect(built.capabilities == nil, "an introduction with no list built \(built.capabilities ?? [])")
         let mesh = MeshNameWithholdingRig()
         #expect(!mesh.manager.slots.isEmpty, "the mesh rig seats its peers")
-        // R2: bounded by the rig's three seats × eleven capabilities.
+        // R2: bounded by the rig's three seats × twelve capabilities.
         for slot in mesh.manager.slots {
             #expect(slot.peerCapabilities == nil, "the rig's seats carry no list")
             for capability in ProximityCapability.allCases {
@@ -2328,7 +2330,7 @@ struct ProximityVocabularyGoldenTests {
     }
 
     /// `.fernlet`'s token sets and lists are the frozen tables whole: `known` is the 60 payload tokens,
-    /// exactly `PayloadType`'s cases; the sealing set is the 22; the capabilities are the eleven in
+    /// exactly `PayloadType`'s cases; the sealing set is the 22; the capabilities are the twelve in
     /// declaration order, photos alone assumed for a legacy peer; and twice their count is the
     /// coordinator's receive bound.
     @Test func fernletsTokenSetsAndListsAreTheFrozenTablesWhole() {
@@ -2608,8 +2610,10 @@ struct ProximityVocabularyGoldenTests {
     static let recipeEnvelopeCanonicalSHA256 = "5d826c78080fec0b18ac4a8d1df3589790a46acab45cd346e48b3d916eddc0ef"
 
     /// **15a.** The recipe radio advertises its frozen fields on its own row. The owner's half, through
-    /// the production builder, is exactly `v`, `mode`, `name` and `si` (ProximityKit 0.3.0: this phone reads a
-    /// sealed introduction) for a host named Alex, and the name is
+    /// the production builder, is exactly `v`, `mode`, `name`, `si` (ProximityKit 0.3.0: this phone reads a
+    /// sealed introduction) and `f` (ProximityKit 0.3.1, the one-radio decision of 2026-12-17: workouts ride the
+    /// recipe radio and the record says so with the feature `workout`, a decision and not a re-pin; a Fernlet from
+    /// before it carries the key through and reads nothing from it) for a host named Alex, and the name is
     /// omitted, not cut, for one grapheme wider than a TXT value; the radio joins its own `sid`, withholds
     /// `fp` and keeps at most eight fields, each entry within DNS-SD's 255 bytes; the record's keys and
     /// version are their frozen spellings, which the dial hello's keys equal; the radio a manager builds
@@ -2627,17 +2631,19 @@ struct ProximityVocabularyGoldenTests {
     /// is one grapheme of 81 UTF-8 bytes (`e` under forty U+0301), which no TXT value can carry.
     static func expectRecipeOwnerFields() {
         let named = recipeAdvertisedFields(host: PresentationNamespaceHost(namespace: .fernlet, displayName: "Alex"))
-        #expect(named == ["v": "1", "mode": "recipe", "name": "Alex", "si": "1"], "the owner's fields for Alex are \(named)")
+        #expect(named == ["v": "1", "mode": "recipe", "name": "Alex", "si": "1", "f": "workout"],
+                "the owner's fields for Alex are \(named)")
         let wide = "e" + String(repeating: "\u{0301}", count: 40)
         #expect(wide.count == 1 && wide.utf8.count == 81, "the wide name is \(wide.count) graphemes, \(wide.utf8.count) bytes")
         let unnamed = recipeAdvertisedFields(host: PresentationNamespaceHost(namespace: .fernlet, displayName: wide))
-        #expect(unnamed == ["v": "1", "mode": "recipe", "si": "1"], "a name no TXT value can carry was advertised as \(unnamed)")
+        #expect(unnamed == ["v": "1", "mode": "recipe", "si": "1", "f": "workout"],
+                "a name no TXT value can carry was advertised as \(unnamed)")
         // SEC-L29 (ProximityKit 0.2.0): without the person's opt-in the record names nobody.
         let host = PresentationNamespaceHost(namespace: .fernlet, displayName: "Alex")
         let quiet = withExtendedLifetime(host) {   // the session's `store` is `unowned`
             ProximityRecipeShareManager(store: host).pairSession.discoveryInfoForTesting
         }
-        #expect(quiet == ["v": "1", "mode": "recipe", "si": "1"], "the default record names the device: \(quiet)")
+        #expect(quiet == ["v": "1", "mode": "recipe", "si": "1", "f": "workout"], "the default record names the device: \(quiet)")
     }
 
     /// 15a's join: the radio's published record for Alex's fields plus `fp` is the four fields with its

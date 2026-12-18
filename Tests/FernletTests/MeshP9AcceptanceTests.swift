@@ -107,15 +107,20 @@ enum MeshP9Acceptance {
 
     /// The six MultipeerConnectivity types retired: four by P9 item 4's `[SPLIT: NOW]` half, and the
     /// friend pair by the deletion round (2026-09-22), in the same commit that removed the radio.
+    ///
+    /// A seventh, `_fernlet-workout._udp`, is not a MultipeerConnectivity type: it was the workout share's own QUIC
+    /// radio for five days (2026-12-12) and was retired on 2026-12-17, when workouts moved onto the recipe radio.
     static let retiredBonjour: Set<String> = [
         "_fernlet-near._tcp", "_fernlet-near._udp", "_fernlet-recipe._tcp", "_fernlet-recipe._udp",
-        "_fernlet-friend._tcp", "_fernlet-friend._udp"
+        "_fernlet-friend._tcp", "_fernlet-friend._udp", "_fernlet-workout._udp"
     ]
 
-    /// The five a radio advertises or browses: the mesh, presence, recipe and (2026-12-12) workout QUIC radios,
-    /// the household catch-up's (step 3a, 2026-12-13, which nothing starts yet), and nothing else.
+    /// The four a radio advertises or browses: the mesh, presence and recipe QUIC radios, the household
+    /// catch-up's (step 3a, 2026-12-13, which nothing starts yet), and nothing else. A workout radio,
+    /// `_fernlet-workout._udp`, was a fifth from 2026-12-12 and was retired on 2026-12-17, when workouts moved
+    /// onto the recipe radio.
     static let liveBonjour: Set<String> = [
-        "_fernlet-mesh2._udp", "_fernlet-near2._udp", "_fernlet-recipe2._udp", "_fernlet-workout._udp",
+        "_fernlet-mesh2._udp", "_fernlet-near2._udp", "_fernlet-recipe2._udp",
         "_fernlet-catchup._udp"
     ]
 

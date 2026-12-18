@@ -324,13 +324,14 @@ enum ProximityRunPolicyProduct {
         #expect(committedOffTab.discovery == .hold,
                 "a committed peer's links are kept off-tab, exactly the `hasCommittedPeer` guard today")
         #expect(committedOffTab.mesh == .foregroundOnly, "the session continues")
-        #expect(committedOffTab.presence == .stop && committedOffTab.recipeShare == .stop
-                && committedOffTab.workoutShare == .stop,
+        #expect(committedOffTab.presence == .stop && committedOffTab.recipeShare == .stop,
                 "and the listeners beside it rest until the hangout ends (owner 2026-12-17)")
 
         let sheetInAHangout = Product.verdict(ProximityRunReasonsProduct.home(session: .peerCommitted, sheets: [.recipe]))
-        #expect(sheetInAHangout.recipeShare == .foregroundOnly && sheetInAHangout.workoutShare == .stop,
-                "a share sheet opened in a hangout still runs its own lane, and only that")
+        #expect(sheetInAHangout.recipeShare == .foregroundOnly && sheetInAHangout.presence == .stop,
+                "a share sheet opened in a hangout still runs the share radio, and only that")
+        let workoutSheetInAHangout = Product.verdict(ProximityRunReasonsProduct.home(session: .peerCommitted, sheets: [.workout]))
+        #expect(workoutSheetInAHangout == sheetInAHangout, "a workout's sheet as a recipe's: one radio since 2026-12-17")
 
         let privateTab = Product.verdict(Product.row(tab: .personal, session: .peerCommitted))
         #expect(privateTab.presence == .stop && privateTab.recipeShare == .stop, "the Private tab as Home: the hangout is the radio")
@@ -473,28 +474,31 @@ enum ProximityRunPolicyProduct {
                 "a tab bounce or a scene exit never tears the session down — that is `hold`'s whole job")
     }
 
-    /// An open share sheet (2026-12-12) runs its own lane on every tab, whatever the switch says, in every
+    /// An open share sheet (2026-12-12) runs the share radio on every tab, whatever the switch says, in every
     /// foreground row without a hard stop, and changes nothing else. A decoy session, the age ruling and a
     /// delete-all stop it like any radio (owner, 2026-12-12, for the decoy).
-    @Test func anOpenShareSheetRunsItsOwnLaneAndNothingElse() {
+    ///
+    /// Recipes and workouts are one radio since 2026-12-17 (before, each lane had its own and a sheet ran only
+    /// its own), so a sheet on either lane, or on both, gives the same verdict.
+    @Test func aShareSheetOnEitherLaneRunsTheOneShareRadio() {
         let rows = Product.rows()
-        let alikeWithoutASheet = rows.allSatisfy { Product.verdict($0).workoutShare == Product.verdict($0).recipeShare }
-        #expect(alikeWithoutASheet, "with no sheet open the two lanes are one rule")
-        let recipeOnly = rows.allSatisfy { r in
-            let (before, after) = (Product.verdict(r), Product.verdict(Product.copy(r, sheets: [.recipe])))
-            let wanted: ProximityRunState = Product.foreground(r) && !Product.hardStop(r) ? .foregroundOnly : .stop
-            return after == ProximityRunPolicy.Verdict(
-                mesh: before.mesh, discovery: before.discovery, presence: before.presence, recipeShare: wanted,
-                routedAccessGate: before.routedAccessGate, tapRendezvous: before.tapRendezvous,
-                workoutShare: before.workoutShare)
+        let lanes: [Set<ProximityShareLane>] = [[.recipe], [.workout], [.recipe, .workout]]
+        for sheets in lanes {
+            let shareRadioOnly = rows.allSatisfy { r in
+                let (before, after) = (Product.verdict(r), Product.verdict(Product.copy(r, sheets: sheets)))
+                let wanted: ProximityRunState = Product.foreground(r) && !Product.hardStop(r) ? .foregroundOnly : .stop
+                return after == ProximityRunPolicy.Verdict(
+                    mesh: before.mesh, discovery: before.discovery, presence: before.presence, recipeShare: wanted,
+                    routedAccessGate: before.routedAccessGate, tapRendezvous: before.tapRendezvous)
+            }
+            #expect(shareRadioOnly, "a sheet decides the share radio alone, whichever lane it is on")
         }
-        #expect(recipeOnly, "a recipe sheet decides the recipe lane alone")
-        let workoutOnly = rows.allSatisfy { r in
-            let (before, after) = (Product.verdict(r), Product.verdict(Product.copy(r, sheets: [.workout])))
-            let wanted: ProximityRunState = Product.foreground(r) && !Product.hardStop(r) ? .foregroundOnly : .stop
-            return after.workoutShare == wanted && after.recipeShare == before.recipeShare
-        }
-        #expect(workoutOnly, "a workout sheet decides the workout lane alone")
+        let offTabSwitchOff = Product.row(tab: .social, recipe: false)
+        #expect(Product.verdict(offTabSwitchOff).recipeShare == .stop, "no sheet, switch off, Friends tab: no share radio")
+        #expect(Product.verdict(Product.copy(offTabSwitchOff, sheets: [.workout])).recipeShare == .foregroundOnly,
+                "a workout sheet runs the one share radio there")
+        #expect(Product.verdict(Product.copy(offTabSwitchOff, sheets: [.recipe])).recipeShare == .foregroundOnly,
+                "and so does a recipe sheet")
         let decoy = Product.verdict(Product.copy(Product.row(tab: .food, duress: true), sheets: [.recipe, .workout]))
         #expect(!decoy.anyRadioRuns, "no sheet brings a radio up in a decoy session")
     }
@@ -527,7 +531,7 @@ enum ProximityRunPolicyProduct {
             return after == ProximityRunPolicy.Verdict(
                 mesh: before.mesh, discovery: before.discovery, presence: before.presence, recipeShare: before.recipeShare,
                 routedAccessGate: before.routedAccessGate, tapRendezvous: before.tapRendezvous,
-                workoutShare: before.workoutShare, householdCatchUp: after.householdCatchUp)
+                householdCatchUp: after.householdCatchUp)
         }
         #expect(unmoved)
         let alone = Product.verdict(Product.copy(Product.row(tab: .home, presence: false, recipe: false), partners: true))

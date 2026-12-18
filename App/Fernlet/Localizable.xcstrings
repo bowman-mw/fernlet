@@ -66480,6 +66480,28 @@
         }
       }
     },
+    "Recipe and workout share radio" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Radio de recetas y entrenamientos"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Radio de recetas y entrenamientos"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Radio de recetas y entrenamientos"
+          }
+        }
+      }
+    },
     "Recipe and workout shares" : {
       "localizations" : {
         "es" : {
@@ -66653,50 +66675,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Foto de la receta"
-          }
-        }
-      }
-    },
-    "Recipe share radio" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Radio de recetas"
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Radio de recetas"
-          }
-        },
-        "es-MX" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Radio de recetas"
-          }
-        }
-      }
-    },
-    "Recipe shares" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Compartir recetas"
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Compartir recetas"
-          }
-        },
-        "es-MX" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Compartir recetas"
           }
         }
       }
@@ -94879,50 +94857,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Configuración de entrenamiento"
-          }
-        }
-      }
-    },
-    "Workout share radio" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Radio de entrenamientos"
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Radio de entrenamientos"
-          }
-        },
-        "es-MX" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Radio de entrenamientos"
-          }
-        }
-      }
-    },
-    "Workout shares" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Compartir entrenamientos"
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Compartir entrenamientos"
-          }
-        },
-        "es-MX" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Compartir entrenamientos"
           }
         }
       }

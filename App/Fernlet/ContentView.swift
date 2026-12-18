@@ -1172,7 +1172,7 @@ struct ContentView: View {
             || reopenedWorkout != nil
             || store.showConnectionInspector
             || store.recipeShareManager.pendingRecipeShares.first != nil
-            || store.workoutShareManager.pendingWorkoutShares.first != nil
+            || store.recipeShareManager.pendingWorkoutShares.first != nil
             || adjustingLoggedMeal != nil
             || messagesRecipeImport != nil
             || messagesWorkoutPlanImport != nil

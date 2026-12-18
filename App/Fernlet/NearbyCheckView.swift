@@ -26,8 +26,7 @@ nonisolated enum NearbyCheckCopy {
     static func name(of radio: ProximityRunPolicy.Radio) -> LocalizedStringResource {
         switch radio {
         case .tapRendezvous: "Rings on Home"
-        case .workoutShare: "Workout shares"
-        case .recipeShare: "Recipe shares"
+        case .recipeShare: "Recipe and workout shares"
         case .presence: "Presence"
         case .discovery: "Hangout search"
         case .mesh: "Hangout"
@@ -76,7 +75,7 @@ nonisolated enum NearbyCheckCopy {
     private static func switchOff(for radio: ProximityRunPolicy.Radio) -> LocalizedStringResource {
         switch radio {
         case .tapRendezvous: "“Connect by tapping phones” is off in Privacy & Data."
-        case .workoutShare, .recipeShare: "“Recipe and workout shares” is off in Nearby friends."
+        case .recipeShare: "“Recipe and workout shares” is off in Nearby friends."
         case .presence, .discovery, .mesh: "“Presence” is off in Nearby friends."
         }
     }
@@ -84,7 +83,7 @@ nonisolated enum NearbyCheckCopy {
     private static func otherTab(for radio: ProximityRunPolicy.Radio) -> LocalizedStringResource {
         switch radio {
         case .tapRendezvous: "The open tab isn't Home or Friends."
-        case .workoutShare, .recipeShare: "Shares arrive on Home, Food and Move, not on Friends or Private."
+        case .recipeShare: "Shares arrive on Home, Food and Move, not on Friends or Private."
         case .presence, .discovery, .mesh: "The search runs on the Friends tab."
         }
     }
@@ -251,17 +250,14 @@ struct NearbyCheckView: View {
     /// The radios' own word this second, beside what the policy wants. The share radios keep running under
     /// Settings when Home, Food or Move is the tab behind it, so two phones on this page can watch each other.
     private var liveCard: some View {
-        let workout = store.workoutShareManager
+        // One radio for recipes and workouts since 2026-12-17.
         let recipe = store.recipeShareManager
         return FernletFramedSection(
             "The radios themselves, this second",
             footer: "Workout and recipe shares keep listening under Settings when Home, Food or Move is the tab behind it. Open this page on both phones: each should list the other within a minute. A radio the list above wants on that is not listening here did not start."
         ) {
             row("Setup still in progress", value: yesNo(store.onboardingInProgress), identifier: "nearbyCheck.live.setup")
-            row("Workout share radio", value: listening(workout.isListening), identifier: "nearbyCheck.live.workout")
-            row("Phones it lists now", value: Text(verbatim: workout.nearbyRecipients.count.formatted()),
-                identifier: "nearbyCheck.live.workoutPhones")
-            row("Recipe share radio", value: listening(recipe.isListening), identifier: "nearbyCheck.live.recipe")
+            row("Recipe and workout share radio", value: listening(recipe.isListening), identifier: "nearbyCheck.live.recipe")
             row("Phones it lists now", value: Text(verbatim: recipe.nearbyRecipients.count.formatted()),
                 identifier: "nearbyCheck.live.recipePhones")
             row("Presence radio", value: listening(store.presenceManager.isListening), identifier: "nearbyCheck.live.presence")

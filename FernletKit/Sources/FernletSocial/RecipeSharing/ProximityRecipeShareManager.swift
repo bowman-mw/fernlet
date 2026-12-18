@@ -7,6 +7,9 @@
 // FernletConnections' `ProximityPairProfile.recipeShare(in:)`; what is the recipe's is here: the
 // payload and its signed summary, the inbound rules, and the English the share sheet shows, rendered
 // from the session's typed status and events by the renderer at the foot of this file.
+//
+// Since 2026-12-17 the one manager shares workouts too, over the same radio (`ProximityShareLane.swift`),
+// and sends to a person linked in a hangout over the hangout's own link (`ProximityHangoutShares.swift`).
 
 import FernletConnections
 import FernletDomainModel
@@ -55,8 +58,11 @@ public enum ProximityRecipeShareDiagnostics {
 }
 
 /// Fernlet's recipe sharing over a pair session: sends a recipe to a nearby Fernlet and queues the
-/// recipes nearby Fernlets send, for the user to review. Since 2026-12-12 a second instance does the
-/// same for workouts, on the ``ProximityShareLane/workout`` lane (`ProximityShareLane.swift`).
+/// recipes nearby Fernlets send, for the user to review. It does the same for workouts, on the same
+/// radio (2026-12-17; for five days before that a second instance on a radio of its own): the radio's
+/// record says this phone takes a workout, and a workout is offered only to a row whose record says so
+/// (`ProximityShareLane.swift`). A person linked in a hangout is listed first and sent to over the
+/// hangout's own link, never twice (`ProximityHangoutShares.swift`).
 ///
 /// The mechanism (discovery on the recipe radio, the hard two-device cap, verification, the status
 /// line and its 2.5 s clear, and the send outcome) is its session's, a `ProximityPairSession` under
@@ -99,12 +105,17 @@ public final class ProximityRecipeShareManager: ProximityPayloadHandling {
         case failed(message: String)
     }
 
-    /// The picker's rows: the pair session's nearby peers, sorted by name, each re-filed under its
-    /// verified fingerprint (and the name it disclosed, if it disclosed one) once its pairing verifies.
-    public var nearbyRecipients: [ProximityPairPeer] { pairSession.nearbyPeers }
+    /// The picker's rows for a recipe: the people linked in a hangout first (``hangoutRows()``), then
+    /// the pair session's nearby peers, sorted by name, each re-filed under its verified fingerprint (and
+    /// the name it disclosed, if it disclosed one) once its pairing verifies, leaving out a radio row
+    /// that is a person the hangout already lists. See ``nearbyRecipients(for:)``.
+    public var nearbyRecipients: [ProximityPairPeer] { nearbyRecipients(for: .recipe) }
     /// The status line the share sheet shows: the pair session's typed status rendered (see
-    /// ``SendState``).
-    public var sendState: SendState { Self.sendState(for: pairSession.status, lane: lane) }
+    /// ``SendState``), or "sending" while a share is on its way over a hangout's link.
+    public var sendState: SendState {
+        if let sending = hangoutSending { return .sending(recipientName: sending.displayName) }
+        return Self.sendState(for: pairSession.status, lane: sendLane)
+    }
     /// How the most recent share the user began ended — the value the share sheet's confirmation
     /// is built from: the pair session's last send outcome.
     ///
@@ -114,7 +125,13 @@ public final class ProximityRecipeShareManager: ProximityPayloadHandling {
     /// ``wipeIdentityForDeleteAll()``. A teardown (`stop()`, a search restart) that ends a share still
     /// in flight publishes `interrupted` or `sendIncomplete` here, so an observer that was NOT waiting
     /// on that share (the sheet that is itself closing) must ignore it.
-    public var lastShareOutcome: ProximityPairSendOutcome? { pairSession.lastSendOutcome }
+    ///
+    /// A share that went over a hangout's link publishes here on the same terms, as the same type: `sent`
+    /// once the sealed envelope was handed to the link, `recipientUnavailable` when the person had left
+    /// it, `sendIncomplete` when the hand-over failed.
+    public var lastShareOutcome: ProximityPairSendOutcome? {
+        lastSendWentOverHangout ? hangoutOutcome : pairSession.lastSendOutcome
+    }
     /// The diagnostics list: the pair session's events, rendered, and the receive handler's own lines,
     /// in the order they happened, capped at ``ProximityRecipeShareDiagnostics/maxEvents``.
     public private(set) var diagnosticEvents: [ProximityRecipeShareDiagnosticEvent] = []
@@ -126,7 +143,7 @@ public final class ProximityRecipeShareManager: ProximityPayloadHandling {
     /// The recipient the pair session is currently engaged with — connecting to, sending to, or
     /// holding the (hard-capped, one-at-a-time) verified connection with. The share sheet disables
     /// every other recipient row while this is set; nil when idle.
-    public var engagedRecipientID: UUID? { pairSession.engagedPeerID }
+    public var engagedRecipientID: UUID? { hangoutSending?.id ?? pairSession.engagedPeerID }
     /// Whether the listener is up right now: the pair session's own account (see
     /// `ProximityPairSession/isListening`), which the app's run-policy seam reads.
     public var isListening: Bool { pairSession.isListening }
@@ -137,15 +154,30 @@ public final class ProximityRecipeShareManager: ProximityPayloadHandling {
     /// The host's protocol identity, the pair session's: the receive handler coerces a sender's name
     /// under its peer-name policy. `nonisolated`: inert `Sendable` value data.
     @ObservationIgnored nonisolated let namespace: ProximityNamespace
-    /// What this manager shares. Fixed at construction.
-    @ObservationIgnored public nonisolated let lane: ProximityShareLane
+    /// What the share now under way, or the last one, is: the status line and the diagnostics name it.
+    /// A recipe until a workout is sent.
+    @ObservationIgnored var sendLane: ProximityShareLane = .recipe
     /// Whether a received packet's bytes are a workout the app can review. The app answers: this module
-    /// doesn't link FernletExchange.
-    @ObservationIgnored let acceptsWorkoutPacket: @MainActor (Data) -> Bool
-    /// The workout lane's own host, which the pair session only holds `unowned`, kept alive here. Nil on
-    /// the recipe lane, whose host is the store that owns this manager.
-    @ObservationIgnored let laneHost: WorkoutShareLaneHost?
+    /// doesn't link FernletExchange. Refuses everything until the app sets it.
+    @ObservationIgnored public var acceptsWorkoutPacket: @MainActor (Data) -> Bool = { _ in false }
     @ObservationIgnored private var lastAcceptedBySender: [String: Date] = [:]
+
+    /// The hangout's link, once the app's mesh is built (`ProximityHangoutShares.swift`). Weak: the
+    /// mesh's composition owns it. Nil lists nobody from a hangout.
+    @ObservationIgnored public weak var hangoutShares: HangoutShareExchange?
+    /// The hangout row a share is going to right now, which the sheet shows as engaged.
+    var hangoutSending: ProximityPairPeer?
+    /// How the last share over a hangout's link ended.
+    var hangoutOutcome: ProximityPairSendOutcome?
+    /// Whether the share now under way, or the last one, went over a hangout's link: which of the two
+    /// outcomes ``lastShareOutcome`` reads.
+    var lastSendWentOverHangout = false
+    /// Counts the shares begun over a hangout's link, so an older one's ending is not published over a
+    /// newer one's.
+    @ObservationIgnored var hangoutSendSerial = 0
+    /// The friend-tag tokens of this epoch and its neighbours, each to that kept friend's fingerprint:
+    /// how a radio row is known to be a person a hangout already lists (``isHangoutPerson(_:among:)``).
+    @ObservationIgnored var friendFingerprintsByTag: [String: String] = [:]
 
     private static let maxPendingShares = 8
     private static let perSenderRateLimitSeconds: TimeInterval = 3
@@ -157,42 +189,25 @@ public final class ProximityRecipeShareManager: ProximityPayloadHandling {
             host: store, profile: .recipeShare(in: store.proximityNamespace)))
     }
 
-    /// The workout-share manager for `store`: the same manager on the workout lane, whose radio is the
-    /// lane's own (``WorkoutShareLaneHost``).
+    /// The manager over a built `pairSession`: it becomes the session's payload handler (the recipe
+    /// and workout envelopes its pairings verify come here) and its event sink (each event is rendered
+    /// and appended to the diagnostics list, synchronously, in the order the session acts). The sink
+    /// captures this manager weakly: the manager holds the session.
     ///
     /// - Parameters:
-    ///   - store: The host it runs for, held weakly.
-    ///   - makeIdentity: The app's identity factory, handed the lane's namespace.
+    ///   - pairSession: The session it drives.
     ///   - acceptsWorkoutPacket: Whether a received packet's bytes are a workout the app can review.
     ///     Called after the size, format and version checks; a packet it refuses is never held.
-    public convenience init(
-        workoutsFor store: any ProximityHost,
-        makeIdentity: @escaping @MainActor (ProximityNamespace) -> IdentityService,
-        acceptsWorkoutPacket: @escaping @MainActor (Data) -> Bool
-    ) {
-        let host = WorkoutShareLaneHost(base: store, makeIdentity: makeIdentity)
-        self.init(
-            pairSession: ProximityPairSession(host: host, profile: .workoutShare(in: host.proximityNamespace)),
-            lane: .workout, laneHost: host, acceptsWorkoutPacket: acceptsWorkoutPacket)
-    }
-
-    /// The manager over a built `pairSession`: it becomes the session's payload handler (the recipe
-    /// envelopes its pairings verify come here) and its event sink (each event is rendered and
-    /// appended to the diagnostics list, synchronously, in the order the session acts). The sink
-    /// captures this manager weakly: the manager holds the session.
     init(
-        pairSession: ProximityPairSession, lane: ProximityShareLane = .recipe,
-        laneHost: WorkoutShareLaneHost? = nil, acceptsWorkoutPacket: @escaping @MainActor (Data) -> Bool = { _ in false }
+        pairSession: ProximityPairSession, acceptsWorkoutPacket: @escaping @MainActor (Data) -> Bool = { _ in false }
     ) {
-        self.lane = lane
-        self.laneHost = laneHost
         self.acceptsWorkoutPacket = acceptsWorkoutPacket
         self.pairSession = pairSession
         self.namespace = pairSession.namespace
         pairSession.payloadHandler = self
         pairSession.onEvent = { [weak self] event in
             guard let self else { return }
-            self.recordDiagnostic(Self.diagnostic(for: event, lane: self.lane))
+            self.recordDiagnostic(Self.diagnostic(for: event, lane: self.sendLane))
         }
         pairSession.resolveFriendName = { [weak self] tags in
             self?.friendName(matching: tags)
@@ -252,6 +267,7 @@ public final class ProximityRecipeShareManager: ProximityPayloadHandling {
         let eligible = PresenceManager.eligibleFriends(in: friends)
         var own: Set<String> = []
         var names: [String: String] = [:]
+        var fingerprints: [String: String] = [:]
         var recognized: [String: ProximityPairFriend] = [:]
         // A tag that cannot be derived (an unprovisioned identity, a malformed friend key) leaves that
         // friend unnamed; the failures are counted and logged once per pass (R7), never per friend.
@@ -271,6 +287,7 @@ public final class ProximityRecipeShareManager: ProximityPayloadHandling {
                 do {
                     let tag = try identity.recipeFriendTag(for: friend.keyAgreementPublicKey, epoch: candidate)
                     names[tag.base64EncodedString()] = friend.displayName
+                    fingerprints[tag.base64EncodedString()] = friend.fingerprint
                     if index < Self.maxAdvertisedFriendTags {
                         recognized[tag.base64EncodedString()] = ProximityPairFriend(
                             signingPublicKey: friend.signingPublicKey,
@@ -290,6 +307,7 @@ public final class ProximityRecipeShareManager: ProximityPayloadHandling {
             )
         }
         friendNamesByTag = names
+        friendFingerprintsByTag = fingerprints
         friendsByTag = recognized
         nameDisclosureEpoch = epoch
         pairSession.setNameDisclosure(toEveryone: toEveryone, friendTags: own)
@@ -326,6 +344,8 @@ public final class ProximityRecipeShareManager: ProximityPayloadHandling {
     public func wipeIdentityForDeleteAll() throws {
         pendingRecipeShares.removeAll()
         pendingWorkoutShares.removeAll()
+        forgetHangoutSends()
+        friendFingerprintsByTag.removeAll()
         try pairSession.wipeIdentityForDeleteAll()
     }
 
@@ -413,7 +433,16 @@ public final class ProximityRecipeShareManager: ProximityPayloadHandling {
     ///
     /// Every way this share can end publishes exactly one ``lastShareOutcome``; the previous outcome
     /// is cleared first.
+    ///
+    /// A row that is a person linked in a hangout (``hangoutRows()``) is sent to over the hangout's link
+    /// (``sendOverHangout(_:_:subject:to:)``), on the same terms.
     public func sendRecipeShare(_ payload: ProximityRecipeSharePayload, to recipient: ProximityPairPeer) {
+        sendLane = .recipe
+        if Self.isHangoutRow(recipient) {
+            sendOverHangout(.recipeShare, payload, subject: payload.recipe.title, to: recipient)
+            return
+        }
+        lastSendWentOverHangout = false
         let outgoing = ProximityPairSession.Outgoing(
             payloadTypeToken: PayloadType.recipeShare.rawValue,
             // DO NOT LOCALIZE "Recipe share" — it is signed into the envelope's canonical bytes and
@@ -451,17 +480,30 @@ public final class ProximityRecipeShareManager: ProximityPayloadHandling {
         plaintext: Data,
         from peer: ProximityCoordinator.PeerIdentity?
     ) {
-        // The lane's own payload only: the other lane's is ignored, not read.
-        guard envelope.payloadType == lane.payloadType else { return }
-        switch lane {
-        case .recipe: receiveRecipe(envelope, plaintext: plaintext, from: peer)
-        case .workout: receiveWorkout(envelope, plaintext: plaintext, from: peer)
+        receive(envelope.payloadType, senderName: envelope.senderDisplayName, plaintext: plaintext, from: peer)
+    }
+
+    /// One verified share, from the radio or from a hangout's link, to its lane's inbound rules. Any
+    /// other payload is ignored, not read.
+    ///
+    /// - Parameters:
+    ///   - payloadType: What the envelope was signed as; nil for a token this build doesn't know.
+    ///   - senderName: The sender's name as the envelope signed it, raw.
+    ///   - plaintext: The opened body, not yet read.
+    ///   - peer: The sender's verified identity, when there is one.
+    func receive(
+        _ payloadType: PayloadType?, senderName: String, plaintext: Data, from peer: ProximityCoordinator.PeerIdentity?
+    ) {
+        switch payloadType {
+        case .recipeShare: receiveRecipe(senderName: senderName, plaintext: plaintext, from: peer)
+        case .workoutShare: receiveWorkout(senderName: senderName, plaintext: plaintext, from: peer)
+        default: break
         }
     }
 
     /// The recipe lane's inbound rules.
     private func receiveRecipe(
-        _ envelope: ProximityIdentityEnvelope, plaintext: Data, from peer: ProximityCoordinator.PeerIdentity?
+        senderName rawSenderName: String, plaintext: Data, from peer: ProximityCoordinator.PeerIdentity?
     ) {
         // Size gate BEFORE the decoder: the transport floor is 16 MiB, and JSONDecoder on a
         // multi-megabyte body is itself the denial-of-service. An honest share is far under 1 MiB
@@ -469,7 +511,7 @@ public final class ProximityRecipeShareManager: ProximityPayloadHandling {
         // Peer-supplied name, rendered in the review sheet and every diagnostic below: coerce ONCE
         // here (control/zero-width/bidi out, the host's peer-name cap). Never coerce it before
         // `verify` — the raw field is signature-covered.
-        let senderName = ProximityDisplayName.peerDisplayName(envelope.senderDisplayName, in: namespace)
+        let senderName = ProximityDisplayName.peerDisplayName(rawSenderName, in: namespace)
         guard plaintext.count <= ProximityRecipeSharePayload.maxWireBytes else {
             recordDiagnostic("Dropped an oversized recipe share from \(senderName).")
             return
@@ -484,7 +526,7 @@ public final class ProximityRecipeShareManager: ProximityPayloadHandling {
         let payload = decoded.droppingOversizeImage().clampedForReview()
 
         let now: Date
-        switch admitSender(of: envelope, from: peer, waiting: pendingRecipeShares.count) {
+        switch admitSender(named: rawSenderName, from: peer, waiting: pendingRecipeShares.count) {
         case .accepted(let date):
             now = date
         case .rateLimited:
@@ -508,7 +550,7 @@ public final class ProximityRecipeShareManager: ProximityPayloadHandling {
         recordDiagnostic("Received recipe share from \(senderName).")
     }
 
-    /// What ``admitSender(of:from:waiting:)`` answered.
+    /// What ``admitSender(named:from:waiting:)`` answered.
     enum SenderAdmission: Equatable {
         /// Take the share, accepted at this moment.
         case accepted(Date)
@@ -522,16 +564,16 @@ public final class ProximityRecipeShareManager: ProximityPayloadHandling {
     /// starts the sender's next wait.
     ///
     /// - Parameters:
-    ///   - envelope: The verified envelope.
+    ///   - rawSenderName: The sender's name as the verified envelope signed it.
     ///   - peer: The sender's verified identity, when there is one.
     ///   - waiting: How many shares the lane already holds for review.
     func admitSender(
-        of envelope: ProximityIdentityEnvelope, from peer: ProximityCoordinator.PeerIdentity?, waiting: Int
+        named rawSenderName: String, from peer: ProximityCoordinator.PeerIdentity?, waiting: Int
     ) -> SenderAdmission {
         // DELIBERATELY RAW: this is the per-sender RATE-LIMIT key, never rendered. Sanitizing it
         // would collapse distinct unfingerprinted senders — names differing only by a zero-width
         // character — into one bucket, which is the opposite of what the limiter is for.
-        let senderFP = peer?.fingerprint ?? envelope.senderDisplayName
+        let senderFP = peer?.fingerprint ?? rawSenderName
         let now = Date()
         if let lastAccepted = lastAcceptedBySender[senderFP],
            now.timeIntervalSince(lastAccepted) < Self.perSenderRateLimitSeconds {

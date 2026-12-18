@@ -28,9 +28,10 @@
 // `.containsAtIdentifierBoundary` are reused rather than re-implemented, so the two walls cannot
 // disagree about what an import is or where an identifier ends.
 //
-// The twelve radio verbs are the one thing here that is COPIED rather than reused: nothing in
+// The ten radio verbs are the one thing here that is COPIED rather than reused: nothing in
 // `ProximityRunSeamsTests` exposes them as a constant — six are literals at its own call sites and
-// four live in a local array inside one function — so `theRadioVerbNeedlesAreStillSpokenByTheSeamsWall`
+// four live in a local array inside one function (twelve from 2026-12-12 to 2026-12-17, while workout
+// shares had a listener of their own) — so `theRadioVerbNeedlesAreStillSpokenByTheSeamsWall`
 // checks the copy against that file instead, and a verb renamed out from under this wall reds here.
 
 import Foundation
@@ -351,7 +352,7 @@ struct BackgroundRefreshBoundaryTests {
     /// and `lockKeychainService` are both refused on a flank), so the doors are named instead — the
     /// accessor and the four `SecItem…(` calls under it.
     ///
-    /// The radio-verb rows are the same twelve spellings `ProximityRunSeamsTests`' retirement wall
+    /// The radio-verb rows are the same ten spellings `ProximityRunSeamsTests`' retirement wall
     /// counts, reused deliberately: if the app renames a verb, both walls must be edited together
     /// and neither can drift into naming a verb that no longer exists.
     static let forbiddenSpellings: [Spelling] = [
@@ -381,7 +382,6 @@ struct BackgroundRefreshBoundaryTests {
         Spelling(token: "meshFeatures", why: "hands out the mesh features, and through them the radio manager itself", isAppDeclaration: true),
         Spelling(token: "presenceManager", why: "hands out the presence listener", isAppDeclaration: true),
         Spelling(token: "recipeShareManager", why: "hands out the recipe-share listener", isAppDeclaration: true),
-        Spelling(token: "workoutShareManager", why: "hands out the workout-share listener", isAppDeclaration: true),
         Spelling(token: "householdCatchUp", why: "hands out the household's radio and the desk it talks through (household step 3a)", isAppDeclaration: true),
         Spelling(token: "householdCatchUpRadioMaker", why: "makes that radio", isAppDeclaration: true),
         Spelling(token: "householdRadioToForget", why: "the same radio, between the two steps of a wipe", isAppDeclaration: true),
@@ -397,7 +397,7 @@ struct BackgroundRefreshBoundaryTests {
         Spelling(token: "syncSessionPoller", why: "starts or stops the mesh session poll timer off `meshNetworkManager.isSessionLive`", isAppDeclaration: true),
         Spelling(token: "deleteAllData", why: "the wipe bracket — it drives the manager, the continuation host and the funnel in one call", isAppDeclaration: true),
         Spelling(token: "resetAll", why: "the reset bracket, which reaches the mesh manager the same way", isAppDeclaration: true),
-        // The twelve radio verbs, as `ProximityRunSeamsTests` spells them.
+        // The ten radio verbs, as `ProximityRunSeamsTests` spells them (the workout listener's two went on 2026-12-17).
         Spelling(token: ".startJoin(", why: "radio verb"),
         Spelling(token: ".stopJoin(", why: "radio verb"),
         Spelling(token: ".resumeSearchingForPartitionedMesh(", why: "radio verb"),
@@ -408,8 +408,6 @@ struct BackgroundRefreshBoundaryTests {
         Spelling(token: "presenceManager.stop(", why: "listener verb"),
         Spelling(token: "recipeShareManager.start(", why: "listener verb"),
         Spelling(token: "recipeShareManager.stop(", why: "listener verb"),
-        Spelling(token: "workoutShareManager.start(", why: "listener verb"),
-        Spelling(token: "workoutShareManager.stop(", why: "listener verb"),
         // HealthKit as TYPES (§17.2: never HealthKit).
         Spelling(token: "HKHealthStore", why: "the Health store"),
         Spelling(token: "HealthKitService", why: "the gateway"),
@@ -553,7 +551,11 @@ struct BackgroundRefreshBoundaryTests {
     /// **102 at household step 3a** (2026-12-13), which added three app declarations: the household's radio with its desk
     /// (`householdCatchUp`), what makes it (`householdCatchUpRadioMaker`) and where a wipe keeps it for its last step
     /// (`householdRadioToForget`).
-    static let measuredSpellingCount = 102
+    ///
+    /// **99 on 2026-12-17**, when workouts moved onto the recipe radio: the store's `workoutShareManager` is gone,
+    /// and its three rows with it (the door and its two listener verbs). The door itself is gone, so the rows are
+    /// retired and not renamed; `recipeShareManager`'s three rows now cover both kinds of share.
+    static let measuredSpellingCount = 99
 
     /// MEASURED count of the ``forbiddenSpellings`` rows that name a declaration under
     /// `App/Fernlet/`, pinned for the same reason the verb count is: the drift cell derives its set
@@ -563,8 +565,9 @@ struct BackgroundRefreshBoundaryTests {
     /// the declaration itself — see ``measuredSpellingCount``; 38 again at ProximityKit plan step
     /// A0.5.5, with `meshFeatures`; 40 at household step 2b, with the wipe's two doors; 44 at household step
     /// 2c, with the household open here and its maker (door and type each); 45 with workout shares (2026-12-12); 48 at
-    /// household step 3a, with the household's radio, its maker and its place in a wipe.
-    static let measuredAppDeclarationCount = 48
+    /// household step 3a, with the household's radio, its maker and its place in a wipe; 47 on 2026-12-17, when
+    /// workouts moved onto the recipe radio and `workoutShareManager` was deleted.
+    static let measuredAppDeclarationCount = 47
 
     /// The app-target root the declaration-drift cell walks.
     static let appTargetRoot = "App/Fernlet"
@@ -578,9 +581,9 @@ struct BackgroundRefreshBoundaryTests {
     /// cap exists because an unbounded nesting counter is an unbounded loop by another name.
     static let maximumInterpolationDepth = 8
 
-    /// The retirement wall the twelve radio-verb needles are COPIED from, because there is no shared
+    /// The retirement wall the ten radio-verb needles are COPIED from, because there is no shared
     /// constant to read: `ProximityRunSeamsTests` spells its six manager verbs as literals at its
-    /// own `homes(of:in:)` call sites and keeps its six listener verbs in a local array inside one
+    /// own `homes(of:in:)` call sites and keeps its listener verbs in a local array inside one
     /// function body. ``theRadioVerbNeedlesAreStillSpokenByTheSeamsWall()`` is what makes the copy
     /// self-checking.
     static let seamsWallPath = "Tests/FernletTests/ProximityRunSeamsTests.swift"
@@ -588,8 +591,9 @@ struct BackgroundRefreshBoundaryTests {
     /// MEASURED count of the verb rows in ``forbiddenSpellings`` at P10 item 2: six manager verbs
     /// and four listener verbs, which is exactly what `ProximityRunSeamsTests` counts. Pinned
     /// because the verb rows are derived by their `why`, and a re-worded reason would otherwise
-    /// empty that set without failing anything.
-    static let measuredRadioVerbCount = 12
+    /// empty that set without failing anything. Twelve from 2026-12-12, with the workout listener's two, until
+    /// 2026-12-17, when workouts moved onto the recipe radio.
+    static let measuredRadioVerbCount = 10
 
     // MARK: - Cells
 
@@ -768,7 +772,7 @@ struct BackgroundRefreshBoundaryTests {
         }
     }
 
-    /// The twelve copied radio verbs are still spellings the app actually speaks.
+    /// The ten copied radio verbs are still spellings the app actually speaks.
     ///
     /// A copied needle list has one failure mode that matters, and it is silent: the app renames a
     /// verb, `ProximityRunSeamsTests` reds and is edited with it, and this wall is left holding a
@@ -811,7 +815,7 @@ struct BackgroundRefreshBoundaryTests {
 
     /// Every needle that names an app-target declaration still names one.
     ///
-    /// ``theRadioVerbNeedlesAreStillSpokenByTheSeamsWall()`` generalised: the twelve verbs are not the
+    /// ``theRadioVerbNeedlesAreStillSpokenByTheSeamsWall()`` generalised: the ten verbs are not the
     /// only rows copied out of the app, and a `FernletStore` member renamed in a sweep leaves this
     /// wall holding a spelling nothing can contain — a cell that can never fail, green forever. The
     /// 40 rows flagged ``Spelling/isAppDeclaration`` are checked against the declarations

@@ -821,7 +821,7 @@ struct KeyCustodyBoundaryTests {
     // wall above holds every shipping construction to the app's factory, and ProximityKit's host door
     // has no default, so the store must answer it; this cell holds what the managers hold at run time.
 
-    /// The app's own store (`makeTestStore()`, the real `FernletStore`) hands its mesh, recipe-share, workout-share
+    /// The app's own store (`makeTestStore()`, the real `FernletStore`) hands its mesh, share (recipes and workouts)
     /// and presence managers an identity whose provisioning participant is a `SealedBackupEscrowKey`, one
     /// of its own per identity — the recipe-share and presence managers are built with none and ask
     /// the host door, the mesh is handed the one FernletSocial's mesh composition asked that door
@@ -830,7 +830,7 @@ struct KeyCustodyBoundaryTests {
     /// mint over the synced key-agreement row
     /// without promoting it into the escrow, destroying the user's backup key. Each manager keeps its
     /// identity private, so it is read by reflection: the mesh's and presence's in their own stored
-    /// `identity`, and the recipe-share and workout-share managers' in their pair sessions' (its stored `pairSession`, then
+    /// `identity`, and the share manager's (recipes and workouts, one manager since 2026-12-17) in its pair session's (its stored `pairSession`, then
     /// that session's `identity`, two hops); a manager that stops keeping one under that path fails
     /// here by name.
     @MainActor
@@ -845,12 +845,11 @@ struct KeyCustodyBoundaryTests {
         let managers: [(name: String, manager: AnyObject, path: [String])] = [
             ("mesh", store.meshNetworkManager, ["identity"]),
             ("recipe-share", store.recipeShareManager, ["pairSession", "identity"]),
-            ("workout-share", store.workoutShareManager, ["pairSession", "identity"]),
             ("presence", store.presenceManager, ["identity"]),
             ("household", house, ["identity"])
         ]
         var participants: Set<ObjectIdentifier> = []
-        // R2: bounded by the five managers.
+        // R2: bounded by the four managers.
         for (name, manager, path) in managers {
             let identity = try #require(Self.heldIdentity(of: manager, through: path),
                                         "the \(name) manager keeps no `\(path.joined(separator: "."))`")

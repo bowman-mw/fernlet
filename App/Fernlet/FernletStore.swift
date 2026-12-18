@@ -35,7 +35,7 @@ import AIContext
 /// Composition: the portable diary slice lives in `DiaryStore` (`diary`), with settable
 /// forwarders here so call sites keep working; this facade owns everything app-only — the
 /// per-row ledger services (saved recipes, custom items, coins, milestones), the proximity
-/// subsystem (`meshNetworkManager`, `presenceManager`, `recipeShareManager`, `workoutShareManager`, trust vault, heart
+/// subsystem (`meshNetworkManager`, `presenceManager`, `recipeShareManager`, trust vault, heart
 /// ledger/`heartDropService`, moderation), the coordinators extracted from it
 /// (`SnapshotSaveCoordinator`, `JournalSealingCoordinator`, `SealedBackupCoordinator`,
 /// ``HealthSyncCoordinator``, workout planning / meal resolution), the sealed photo stores, the
@@ -429,6 +429,8 @@ final class FernletStore {
         wireRoadTripExchange(features.roadTrip)
         // Households (step 2c): joining in person; off until households are switched on (2e), never in a decoy.
         wireHouseholdExchange(features.household)
+        // Recipes and workouts over the hangout's own link (2026-12-17), never in a decoy.
+        wireHangoutShares(features.shares)
         return features
     }()
     /// The mesh engine, which ``meshFeatures`` built and owns; reading it builds the features first.
@@ -450,11 +452,11 @@ final class FernletStore {
         // SEC-L29: the radio advertises no name unless the person chose it; kept friends are named by
         // tags derived here. Weak: the store owns the manager.
         manager.nameDisclosureInputs = { [weak self] in self?.recipeNameDisclosureInputs() }
+        // Workouts ride the same radio (2026-12-17): the app says which packets are one
+        // (`FernletStore+WorkoutShare.swift`).
+        manager.acceptsWorkoutPacket = { FernletStore.isSharedWorkoutPacket($0) }
         return manager
     }()
-    /// Finished workouts to and from someone nearby: the recipe manager's twin on a radio of its own
-    /// (`FernletStore+WorkoutShare.swift`). Same switch, same run-policy verdict, same wipe.
-    @ObservationIgnored private(set) lazy var workoutShareManager: ProximityRecipeShareManager = makeWorkoutShareManager()
     /// Meeting someone new by tapping phones (World Friends §1): the tap rendezvous, what Home and Friends
     /// nearby draw for it, and the hand-off to the hangout mesh (`FernletStore+TapToConnect.swift`).
     @ObservationIgnored private(set) lazy var tapToConnect: TapToConnectController = makeTapToConnect()
@@ -2737,7 +2739,6 @@ final class FernletStore {
             hasCommittedPeer: meshNetworkManager.hasCommittedPeer,
             presenceListening: presenceManager.isListening,
             recipeShareListening: recipeShareManager.isListening,
-            workoutShareListening: workoutShareManager.isListening,
             tapRendezvousListening: tapToConnect.isListening,
             handOffOwesFreshSearch: tapToConnect.owesFreshSearch(in: meshNetworkManager),
             householdListening: householdCatchUp?.radio.isListening
@@ -8440,11 +8441,6 @@ final class FernletStore {
         // in another wipe must not keep.
         do {
             try recipeShareManager.wipeIdentityForDeleteAll()
-        } catch {
-            outcome.noteIncomplete("your nearby-friends identity")
-        }
-        do {
-            try workoutShareManager.wipeIdentityForDeleteAll()
         } catch {
             outcome.noteIncomplete("your nearby-friends identity")
         }
