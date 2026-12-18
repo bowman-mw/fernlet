@@ -551,7 +551,7 @@ The production `HeartDropTransporting` conformer — the app's only CloudKit **p
 
 ### `HouseholdReplica.swift` and its extensions / `HouseholdSession.swift` / `HouseholdLocalStore.swift` (FernletHousehold): the household core (step 2a)
 
-The household core (2026-12-03): sealed rows that people who live together share, each person writing only their own shelf. **Nothing in the app makes a household yet**: the module has no entry point, its carrier (`HouseholdCloudTransport`, in `CloudKitSync`, step 2b, below) is made by nothing, and the snapshot and the synced repositories do not know it. `FernletStore` knows one thing of it, the Delete Everything leg (`householdWipeHook`). It is a second, separate store beside the ones above: others' rows are never written into the synced snapshot, `SavedRecipeRecord` or `foodItems`. The rule every function follows: nothing disappears by being absent; a row goes only when someone who may remove it wrote a removal.
+The household core (2026-12-03): sealed rows that people who live together share, each person writing only their own shelf. **Switched on 2026-12-17** (`HouseholdBuild.isSwitchedOn`): a household is started or joined in person, from a hangout. The snapshot and the synced repositories do not know it. It is a second, separate store beside the ones above: others' rows are never written into the synced snapshot, `SavedRecipeRecord` or `foodItems`. The rule every function follows: nothing disappears by being absent; a row goes only when someone who may remove it wrote a removal.
 
 `HouseholdReplica` is a value type with no I/O. A caller hands it what a carrier fetched and asks what to write.
 
@@ -579,14 +579,14 @@ The household core (2026-12-03): sealed rows that people who live together share
 
 ### `HouseholdTodayDesk.swift`, `HouseholdTodayBoard.swift` (FernletHousehold), `FernletStore+HouseholdCatchUp.swift`: what passes only in person (step 3a)
 
-Built 2026-12-13 and made by nothing while `HouseholdBuild.catchesUpInPerson` is `false`. The radio is in `ProximityFunctionIndex.md`.
+Built 2026-12-13, switched on 2026-12-17 (`HouseholdBuild.catchesUpInPerson`); made only where a household is open. The radio is in `ProximityFunctionIndex.md`.
 
 | Function | What it does |
 |---|---|
 | `HouseholdTodayBoard.stored(in:household:me:device:)` / `persisted` | The board as the household's store keeps it (one block, key `today`), and the block to keep. An empty board where the block is damaged or another household's; throws only while the store can't be read. |
 | `HouseholdTodayDesk.begin(with:line:now:)` / `receive(_:from:line:now:)` / `cut(_:line:)` / `cutAll()` | One catch-up with a device whose key was verified, over the connection `line`: what to send, and how it ended. The board is written down once, at the last part or when it is cut. |
 | `HouseholdTodayBoard.list(for:roster:now:)` / `rows(lackedBy:partner:roster:byteLimit:now:)` / `shown(_:blocked:now:)` | What a phone tells one device it holds (only what that device may have from here, wrote or offered itself), what it hands it, and what a screen may show: of what became of a dish, the newest word of anybody's. |
-| `HouseholdTodayDesk.put(...)` / `say(_:owner:item:now:)` | Puts something of the person's on the board, or says what became of a dish. Called by nothing yet (step 3b). |
+| `HouseholdTodayDesk.put(...)` / `say(_:owner:item:now:)` | Puts something of the person's on the board, or says what became of a dish. Called by `HouseholdTableDesk` (step 3b). |
 | `HouseholdTodayDesk.applyBlocks(now:)` / `settle(now:)` / `partners(now:)` / `setOn(_:)` | After a block: one's own rows again, so that only one's own devices pass them on. The board held to the roster. Whom to look for. This device's switch. |
 | `HouseholdSession.takeInPerson(_:only:now:)` | Takes statements and key wraps another device handed over, opens the wraps, countersigns, and writes it down. No row of a shelf. |
 | `HouseholdCatchUp.tend()` / `heard(anotherAccount:)` / `setOn(_:)` / `leftFront()` / `close()` | The app's half: after whatever changed the household the radio reads again whom to meet and the desk is tended, one run at a time; whose account this is; the switch; the end. |
@@ -614,7 +614,7 @@ Built 2026-12-13 and made by nothing while `HouseholdBuild.catchesUpInPerson` is
 
 ### `HouseholdCloudTransport.swift` and its extensions / `HouseholdCloudAccountKeeper.swift` / `HouseholdCloudKitDatabase.swift` (CloudKitSync): the household over iCloud (step 2b)
 
-Built 2026-12-03 and not switched on (`HouseholdBuild.isSwitchedOn`, step 2e): nothing in the app makes a carrier, and Delete Everything asks iCloud nothing for a household until then. How it works: [Household-CloudKit-Transport.md](Household-CloudKit-Transport.md).
+Built 2026-12-03, switched on 2026-12-17 (`HouseholdBuild.isSwitchedOn`): a carrier is made where a household is open, and Delete Everything looks in the account for a household's zones. How it works: [Household-CloudKit-Transport.md](Household-CloudKit-Transport.md).
 
 | Function Or Type | What It Does |
 | --- | --- |
@@ -626,7 +626,7 @@ Built 2026-12-03 and not switched on (`HouseholdBuild.isSwitchedOn`, step 2e): n
 | `HouseholdCloudAccountKeeper.listen(_:isStillIn:)` / `personWentOut(_:now:)` / `finishWhatIsPending(now:)` | What is done once for a whole account: subscriptions, saved at the first refresh of each launch and taken back if the person went meanwhile; after the person is out on every device, no more subscription, the others' shares left, and the dates on the shelf's records noted to tell 30 days on whether it is in use again. |
 | `HouseholdCloudAccountKeeper.noteWipe(now:knownAccount:)` / `runWipe(now:)` / `wipeIsPending` | Delete Everything in the account: noted first (when, and a one-way mark of the account), tried until done, under that account only. Deletes every household zone but one born after the tap, by iCloud's own dates. |
 | `HouseholdCloudKitDatabase` (`HouseholdCloudDatabase`) | The only CloudKit in all of it: zones, pages of changes, record saves, shares, joining by a link that is looked at first, leaving, silent subscriptions. Nothing here tries twice, waits, remembers or decides. |
-| `HouseholdPush.isOurs(_:ownZones:accountRecordName:)` | Whether a silent push is the household's and not the mirror's. Called by nothing until step 2e. |
+| `HouseholdPush.isOurs(_:ownZones:accountRecordName:)` | Whether a silent push is the household's and not the mirror's. Called by nothing in the app: no method is handed a push, and a household is read while Fernlet is in front. |
 
 ### `StoragePreferences.swift`
 
