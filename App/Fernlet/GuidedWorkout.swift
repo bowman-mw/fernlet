@@ -687,7 +687,7 @@ struct GuidedWorkoutSheet: View {
     private func setCounterText(_ run: GuidedWorkoutRunState) -> String {
         dynamicTypeSize.isAccessibilitySize
             ? "\(run.currentSet)/\(run.totalSetsForCurrent)"
-            : "\(run.currentSet) of \(run.totalSetsForCurrent)"
+            : String(localized: "\(run.currentSet) of \(run.totalSetsForCurrent)")
     }
 
     /// The rest screen's "Set 1 of 4" line ("1/4" at accessibility sizes).
