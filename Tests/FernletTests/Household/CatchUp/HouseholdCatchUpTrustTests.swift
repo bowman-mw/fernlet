@@ -590,4 +590,19 @@ struct HouseholdCatchUpTrustTests {
             #expect(isBare || line.contains(#", context: ["error": String(describing: type(of: error))])"#), "\(line)")
         }
     }
+
+    // MARK: - The wait
+
+    /// What the tests here wait by: with no time left at all, as when one turn on a busy machine took all of it, it still
+    /// waits for what needs turns of its own. Last and short, since on such a machine each turn can take minutes.
+    @Test func theWaitGoesByTurnsAndNotByTimeAlone() async {
+        var turns = 0
+        Task {
+            for _ in 0 ..< 3 {
+                await Task.yield()
+                turns += 1
+            }
+        }
+        #expect(await comesTrue(within: 0) { turns == 3 })
+    }
 }

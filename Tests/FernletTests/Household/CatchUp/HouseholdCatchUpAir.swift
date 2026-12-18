@@ -11,13 +11,18 @@ import Synchronization
 @testable import FernletSocial
 @testable import ProximityKit
 
-/// Waits until `condition` holds, for what runs in tasks of its own. Returns whether it came to hold. The wait is long
-/// because GitHub's machine runs a thousand tests beside these and can be busy for half a minute; one that holds costs nothing.
+/// Waits until `condition` holds, for what runs in tasks of its own. Returns whether it came to hold. It gives up only
+/// when `seconds` have gone by and it has looked `leastLooks` times. Time alone says nothing on GitHub's machine: with
+/// thousands of tests waiting for the main actor, one turn there can take longer than `seconds`, and what is waited for
+/// needs a few turns of its own. Each look waits for its turn behind them, so the looks count turns, however long one takes.
 @MainActor
 func comesTrue(within seconds: Double = 120, _ condition: () async -> Bool) async -> Bool {
+    let leastLooks = 500
     let end = ContinuousClock.now + .seconds(seconds)
-    while ContinuousClock.now < end {
+    var looks = 0
+    while looks < leastLooks || ContinuousClock.now < end {
         if await condition() { return true }
+        looks += 1
         do { try await Task.sleep(for: .milliseconds(2)) } catch { return await condition() }
     }
     return await condition()
