@@ -152,23 +152,16 @@ nonisolated enum HouseholdHouseCopy {
     static let moveFront = LocalizedStringResource(
         "household.house.move.front", defaultValue: "Move to the front", comment: "VoiceOver action, Decorate: moves the thing one free spot towards the front. NEW")
 
-    // MARK: - The way in (for the map, the blue button's card and the household page)
+    // MARK: - The way in (for the map and the household page)
 
-    /// "Home. Come in?"
-    static let comeIn = LocalizedStringResource(
-        "household.house.comeIn", defaultValue: "Home. Come in?",
-        comment: "The blue button's card at the household's home, under the household's name")
-    /// "Sprout's house is here" (the companion's own name): Homes and hotels' own words and key.
-    static func houseIsHere(_ companion: String) -> LocalizedStringResource {
-        LocalizedStringResource("homeMap.homes.houseHere", defaultValue: "\(companion)'s house is here",
-                                comment: "Settings, Home map: under a home's row; the companion's name, e.g. 'Sprout's house is here'")
-    }
-    /// "Manage": the close-up's own word.
+    /// "Manage", under the house's tiles: the close-up's own word.
     static let manage = WorldCloseUpHomeCopy.manage
-    /// "Go in"
-    static let goIn = LocalizedStringResource(
-        "household.house.goIn", defaultValue: "Go in",
-        comment: "The blue button's card at the household's home: a button that opens the house")
+    /// "Opens Maple Street's settings", for VoiceOver.
+    static func manageHint(_ household: String) -> LocalizedStringResource {
+        LocalizedStringResource(
+            "household.house.manage.hint", defaultValue: "Opens \(household)'s settings",
+            comment: "VoiceOver: what Manage in the household's house does; the household's name, e.g. 'Opens Maple Street's settings'")
+    }
     /// "The house"
     static let theHouse = HouseholdPageCopy.partHouse
     /// "Make a place home on the map, and Sprout's house there opens it too."

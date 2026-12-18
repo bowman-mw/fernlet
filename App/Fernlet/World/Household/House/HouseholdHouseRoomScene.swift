@@ -63,11 +63,11 @@ struct HouseholdHouseRoomScene: View {
             .overlay {
                 GeometryReader { proxy in
                     // A pixel of the picture is a whole number of the screen's, so no seam shows between two; the little that is too
-                    // wide is cut at the sides.
-                    let cell = (proxy.size.width * displayScale / HouseholdHouseRoomLayout.width).rounded(.up) / displayScale
-                    drawn(layout, cell: cell)
-                        .frame(width: cell * HouseholdHouseRoomLayout.width, height: cell * layout.height, alignment: .topLeading)
-                        .offset(x: (proxy.size.width - cell * HouseholdHouseRoomLayout.width) / 2)
+                    // big is cut at the edges, and everything in the room is kept inside what shows (`view.shown`).
+                    let view = HouseholdHouseRoomView(size: proxy.size, displayScale: displayScale, layout: layout, frame: FernletFramedLook.frameWidth)
+                    drawn(layout, view: view)
+                        .frame(width: view.cell * HouseholdHouseRoomLayout.width, height: view.cell * layout.height, alignment: .topLeading)
+                        .offset(x: -view.cut.width, y: -view.cut.height)
                 }
             }
             .clipShape(shape)
@@ -79,61 +79,64 @@ struct HouseholdHouseRoomScene: View {
     }
 
     /// Everything in the room, back to front.
-    private func drawn(_ layout: HouseholdHouseRoomLayout, cell: CGFloat) -> some View {
-        ZStack(alignment: .topLeading) {
+    private func drawn(_ layout: HouseholdHouseRoomLayout, view: HouseholdHouseRoomView) -> some View {
+        let cell = view.cell
+        return ZStack(alignment: .topLeading) {
             HouseholdHouseRoomBackdrop(layout: layout, isEvening: isEvening, grid: editing?.freeSpots ?? [])
             // R2: bounded by the room's 24 things, eight people and six pets.
-            ForEach(stand(layout)) { standing in
+            ForEach(stand(layout, in: view)) { standing in
                 standing.view(cell: cell)
             }
-            if isEvening { glow(layout, cell: cell) }
-            if let editing { outline(editing, layout, cell: cell) }
+            if isEvening { glow(layout, view: view) }
+            if let editing { outline(editing, layout, view: view) }
             if let editing { HouseholdHouseRoomTargets(room: room, layout: layout, cell: cell, editing: editing) }
         }
     }
 
-    /// The things, people and pets in the order they are drawn: the further back first.
-    private func stand(_ layout: HouseholdHouseRoomLayout) -> [HouseholdHouseStanding] {
-        var all = room.pieces.map { piece in
+    /// The things, then the people and pets, the further back first in each: nothing ever stands in front of somebody
+    /// (owner, 2026-12-17).
+    private func stand(_ layout: HouseholdHouseRoomLayout, in view: HouseholdHouseRoomView) -> [HouseholdHouseStanding] {
+        let things = room.pieces.map { piece in
             let sprite = HouseholdHouseSprites.sprite(piece.thing)
-            return HouseholdHouseStanding(id: "t\(piece.id.hex)", kind: .thing(sprite, layout.frame(of: piece.thing, on: piece.spot)))
+            return HouseholdHouseStanding(id: "t\(piece.id.hex)", kind: .thing(sprite, view.kept(layout.frame(of: piece.thing, on: piece.spot))))
         }
+        var living: [HouseholdHouseStanding] = []
         if editing == nil {
             let spots = layout.people(count: people.count)
             for (index, person) in people.prefix(spots.count).enumerated() {
-                all.append(HouseholdHouseStanding(id: "p\(index)", kind: .person(person.look, spots[index])))
+                living.append(HouseholdHouseStanding(id: "p\(index)", kind: .person(person.look, view.kept(feet: spots[index]))))
             }
             for (index, look) in pets.prefix(layout.pets.count).enumerated() {
-                let foot = layout.pets[index], pet = HouseholdPetSprites.sprite(look), size = HouseholdPetSprites.scale(look.size)
-                let width = CGFloat(pet.width) * size, height = CGFloat(pet.height) * size
-                // Kept inside the room: a large pet on the side spots would stick out.
-                let left = min(max(0, foot.x - width / 2), HouseholdHouseRoomLayout.width - width)
-                let frame = CGRect(x: left, y: foot.y - height, width: width, height: height)
-                all.append(HouseholdHouseStanding(id: "a\(index)", kind: .pet(pet, frame)))
+                let pet = HouseholdPetSprites.sprite(look)
+                let frame = view.petFrame(columns: pet.width, rows: pet.height, size: HouseholdPetSprites.scale(look.size), foot: layout.pets[index])
+                living.append(HouseholdHouseStanding(id: "a\(index)", kind: .pet(pet, frame)))
             }
         }
-        return all.sorted { $0.foot < $1.foot }
+        return things.sorted { $0.foot < $1.foot } + living.sorted { $0.foot < $1.foot }
     }
 
-    /// Each lamp's warm light.
-    private func glow(_ layout: HouseholdHouseRoomLayout, cell: CGFloat) -> some View {
-        Canvas { context, _ in
+    /// Each lamp's warm light, fading out to nothing.
+    private func glow(_ layout: HouseholdHouseRoomLayout, view: HouseholdHouseRoomView) -> some View {
+        let cell = view.cell, light = Color(red: 1, green: 220 / 255, blue: 140 / 255)
+        return Canvas { context, _ in
             // R2: bounded by the room's 24 things.
             for piece in room.pieces where piece.thing == .lamp {
-                let frame = layout.frame(of: .lamp, on: piece.spot)
-                let centre = CGPoint(x: frame.midX * cell, y: (frame.minY + 4) * cell), radius = 22 * cell
+                let frame = view.kept(layout.frame(of: .lamp, on: piece.spot))
+                let centre = CGPoint(x: frame.midX * cell, y: (frame.minY + 4) * cell), radius = 26 * cell
+                let fade = Gradient(colors: [light.opacity(0.42), light.opacity(0.2), light.opacity(0)])
                 context.fill(Path(ellipseIn: CGRect(x: centre.x - radius, y: centre.y - radius, width: radius * 2, height: radius * 2)),
-                             with: .color(Color(red: 1, green: 220 / 255, blue: 140 / 255).opacity(0.22)))
+                             with: .radialGradient(fade, center: centre, startRadius: 0, endRadius: radius))
             }
         }
         .allowsHitTesting(false)
     }
 
     /// The dashed outline on the thing picked, or last moved.
-    private func outline(_ editing: HouseholdHouseRoomEditing, _ layout: HouseholdHouseRoomLayout, cell: CGFloat) -> some View {
-        Canvas { context, _ in
+    private func outline(_ editing: HouseholdHouseRoomEditing, _ layout: HouseholdHouseRoomLayout, view: HouseholdHouseRoomView) -> some View {
+        let cell = view.cell
+        return Canvas { context, _ in
             guard let id = editing.picked ?? editing.outlined, let piece = room.piece(id) else { return }
-            let frame = layout.frame(of: piece.thing, on: piece.spot).insetBy(dx: -2, dy: -2)
+            let frame = view.kept(layout.frame(of: piece.thing, on: piece.spot)).insetBy(dx: -2, dy: -2)
             let box = CGRect(x: frame.minX * cell, y: frame.minY * cell, width: frame.width * cell, height: frame.height * cell)
             context.stroke(Path(box), with: .color(WorldPalette.rgb(0x2F7FC0)), style: StrokeStyle(lineWidth: cell, dash: [2 * cell, 2 * cell]))
         }
@@ -141,7 +144,7 @@ struct HouseholdHouseRoomScene: View {
     }
 }
 
-/// One thing, person or pet in the room, and where its foot is (what is further back is drawn first).
+/// One thing, person or pet in the room, and where its foot is (what is further back is drawn first, people and pets over things).
 private struct HouseholdHouseStanding: Identifiable {
     /// What it is, and where.
     enum Kind {

@@ -72,6 +72,7 @@ extension FernletStore {
     func householdWalksTick() {
         guard householdWalksMayRun else { return }
         householdWalkHangout.sweep()
+        keepHouseholdWalkOpen()
         refreshHouseholdWalks()
     }
 
@@ -87,6 +88,7 @@ extension FernletStore {
         let live = household.walksLive
         var board = HouseholdWalksBoard()
         board.letJoin = householdWalksSwitch
+        board.ownWalk = householdOwnWalkSwitch(at: now)
         board.walkedWith = worldWalk.isRecording ? worldWalk.walkedWith : []
         board.offers = householdWalkJoinables(skipping: householdWalkingWith)
         board.joined = worldWalk.isRecording ? live.joined : nil

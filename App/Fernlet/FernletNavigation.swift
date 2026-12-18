@@ -373,7 +373,7 @@ enum FernletSheet: Identifiable {
     /// How much of the dishes on the household's table (step 3b): See the table, on the card that asks. The dishes it asks
     /// about are those of the moment it was tapped.
     case householdTable([HouseholdTableDish])
-    /// The household's house (step 4a): "Go in" on the card of its house on the map.
+    /// The household's house (step 4a): a tap on its house on the map, or the passport's button.
     case householdHouse
 
     /// Stable string identity per case (edit cases append the payload id so distinct edits

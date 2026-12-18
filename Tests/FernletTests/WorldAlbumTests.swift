@@ -136,7 +136,9 @@ struct WorldAlbumTests {
         var walking = Self.friendly()
         walking.nearbyFriends = ["Sam"]
         walking.activity = .walking
-        #expect(WorldQuickStart.card(for: walking) == nil, "a walk with no camera offers nothing new")
+        #expect(WorldQuickStart.card(for: walking)?.options == [.friendsNearby], "a hangout can begin on the way (owner, 2026-12-17)")
+        walking.canMeetFriends = false
+        #expect(WorldQuickStart.card(for: walking) == nil, "friends not offered, no camera: nothing")
     }
 
     // MARK: Settings (b4-mem-settings-friends)

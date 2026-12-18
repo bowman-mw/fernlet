@@ -86,15 +86,9 @@ extension FernletStore {
         return board
     }
 
-    /// The companion somebody is drawn as: one's own as it is, and a housemate's as the household page or their friend's card has it.
+    /// The companion somebody is drawn as: one's own as it is, and a housemate's as the household page has it.
     private func householdTableLook(_ person: HouseholdPerson) -> CompanionAppearance? {
-        if person.isMe { return settings.companionAppearance.forFriends }
-        if let look = person.look { return look }
-        // R2: bounded by the devices the roster ever held.
-        for (key, member) in household.deviceOwners where member == person.member {
-            if let look = cachedFriendState(fingerprint: IdentityService.fingerprint(of: key))?.appearance { return look }
-        }
-        return nil
+        person.isMe ? settings.companionAppearance.forFriends : person.look
     }
 
     /// The cooks of dishes that are still here who live here no more.

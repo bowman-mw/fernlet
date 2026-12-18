@@ -85,3 +85,56 @@ nonisolated struct HouseholdHouseRoomLayout: Equatable, Sendable {
     /// The two windows.
     static let windows = [CGRect(x: 6, y: 6, width: 24, height: 20), CGRect(x: 70, y: 6, width: 24, height: 20)]
 }
+
+/// The room as one screen draws it: how big one of its pixels is, what is cut at the edges, and what shows. Everything is placed on
+/// whole screen pixels, so no line shows between two of a sprite's (owner, 2026-12-17).
+nonisolated struct HouseholdHouseRoomView: Equatable, Sendable {
+    /// One pixel of the room, in points: a whole number of the screen's pixels.
+    let cell: CGFloat
+    /// What is cut at the left and at the top, in points.
+    let cut: CGSize
+    /// What shows inside the frame, in the room's pixels (whole ones).
+    let shown: CGRect
+    /// The screen's pixels in one of the room's.
+    private let devicePixels: CGFloat
+
+    /// The room over `size` points at `displayScale`, inside a frame `frame` points wide. It is as wide as `size` or a little wider;
+    /// the same is cut left and right, and at the top no more than the bare wall there.
+    init(size: CGSize, displayScale: CGFloat, layout: HouseholdHouseRoomLayout, frame: CGFloat) {
+        let scale = max(1, displayScale)
+        devicePixels = max(1, (size.width * scale / HouseholdHouseRoomLayout.width).rounded(.up))
+        cell = devicePixels / scale
+        let spareWidth = max(0, cell * HouseholdHouseRoomLayout.width - size.width), spareHeight = max(0, cell * layout.height - size.height)
+        func whole(_ points: CGFloat) -> CGFloat { (points * scale).rounded(.down) / scale }
+        cut = CGSize(width: whole(spareWidth / 2), height: whole(min(spareHeight, 3 * cell)))
+        let left = ((cut.width + frame) / cell).rounded(.up), top = ((cut.height + frame) / cell).rounded(.up)
+        let right = ((cut.width + size.width - frame) / cell).rounded(.down)
+        let bottom = ((cut.height + size.height - frame) / cell).rounded(.down)
+        shown = CGRect(x: left, y: top, width: max(0, right - left), height: max(0, bottom - top))
+    }
+
+    /// `frame` moved inside what shows, by whole pixels of the room.
+    func kept(_ frame: CGRect) -> CGRect {
+        var kept = frame
+        kept.origin.x = max(shown.minX, min(frame.minX, shown.maxX - frame.width))
+        kept.origin.y = max(shown.minY, min(frame.minY, shown.maxY - frame.height))
+        return kept
+    }
+
+    /// Half a companion's width, in the room's pixels (its body is 20 wide).
+    private static let halfPerson: CGFloat = 10
+
+    /// The middle of somebody's feet, moved so that the whole of them shows.
+    func kept(feet: CGPoint) -> CGPoint {
+        CGPoint(x: max(shown.minX + Self.halfPerson, min(feet.x, shown.maxX - Self.halfPerson)), y: min(feet.y, shown.maxY - 1))
+    }
+
+    /// Where a pet `columns` by `rows` sprite pixels stands, its feet at `foot`, about `size` of the room's pixels to each of its own:
+    /// drawn and placed on whole screen pixels, whatever its size, and kept inside what shows.
+    func petFrame(columns: Int, rows: Int, size: CGFloat, foot: CGPoint) -> CGRect {
+        let pixel = max(1, (devicePixels * size).rounded()) / devicePixels
+        let width = CGFloat(columns) * pixel, height = CGFloat(rows) * pixel
+        func whole(_ value: CGFloat) -> CGFloat { (value * devicePixels).rounded() / devicePixels }
+        return kept(CGRect(x: whole(foot.x - width / 2), y: whole(foot.y - height), width: width, height: height))
+    }
+}

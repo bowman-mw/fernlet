@@ -276,15 +276,16 @@ struct HouseholdWalkExchangeTests {
         #expect(walker.joined.count == 1, "15:01: not heard")
     }
 
-    /// The same walk offered again with a later start keeps its first start.
-    @Test func aReSentOfferKeepsItsFirstStart() throws {
+    /// The same walk offered again takes the new time: a walk opened on the way stays joinable (owner, 2026-12-17).
+    @Test func aReSentOfferTakesItsNewTime() throws {
         let rig = WalkRig()
         let rae = rig.link("rae")
         let start = rig.clock
         rig.receive(Self.message(.offer, at: start), from: rae)
         rig.clock += 300
         rig.receive(Self.message(.offer, at: start + 300), from: rae)
-        #expect(try #require(rig.exchange.offers.first).startedAt == start)
+        #expect(rig.exchange.offers.count == 1)
+        #expect(try #require(rig.exchange.offers.first).startedAt == start + 300)
         rig.receive(Self.message(.offer, Self.walkB, at: rig.clock), from: rae)
         #expect(rig.exchange.offers.map(\.walk) == [Self.walkB] && rig.exchange.offers.first?.startedAt == rig.clock,
                 "a new walk of the slot starts afresh")

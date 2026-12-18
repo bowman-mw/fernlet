@@ -30,7 +30,7 @@ nonisolated enum WorldPlaceSprites {
 /// windows glowing at night (`ref-home-night`). Decoration with a name: VoiceOver "Sprout's house, at
 /// Home" or "The Ace, your hotel" (the companion's own name in place of Sprout).
 ///
-/// In a household with its house here (step 4a) the household's home is a button that opens the house's card: the bigger house
+/// In a household with its house here (step 4a) the household's home is a button that opens the house: the bigger house
 /// (`house2`), and VoiceOver "Sprout's house, at Maple Street" (the household's name in place of the home's). With two homes and none
 /// picked yet, both are buttons in today's look that ask first. Otherwise it is decoration, as before.
 struct WorldHomeMarkerView: View {

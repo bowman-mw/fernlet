@@ -98,6 +98,8 @@ nonisolated enum PassportSproutAction: Hashable, Sendable {
     case thisIsHome
     /// Manage, at a home or the hotel (`ref-comp-home-at`).
     case manageHomes
+    /// The household's house (owner, 2026-12-17): the way in when Sprout stands on it on the map.
+    case openHousehold
     case appColors
 }
 
@@ -124,6 +126,8 @@ struct PassportSproutModel: Equatable {
     let friendShopMinutes: Int?
     /// Where the person stands, for the bottom row.
     let place: WorldCloseUpPlace
+    /// The household whose house is here, by name; nil without one, and in a decoy.
+    let household: String?
     /// The passport's counts, for the second machine line.
     let counts: PassportSproutCounts
     let isDecoy: Bool
@@ -143,6 +147,7 @@ struct PassportSproutModel: Equatable {
         case .home, .hotel: list.append(.manageHomes)
         case .unknown: break
         }
+        if household != nil { list.append(.openHousehold) }
         list.append(.appColors)
         return list
     }
@@ -150,13 +155,14 @@ struct PassportSproutModel: Equatable {
     /// The page for these readings. A decoy replaces everything that is the person's with a fresh passport's.
     static func make(name: String, feeling: String, state: CompanionState, appearance: CompanionAppearance,
                      status: WorldStatus, listed: Int, coins: Int,
-                     friendShopMinutes: Int?, place: WorldCloseUpPlace, counts: PassportSproutCounts,
+                     friendShopMinutes: Int?, place: WorldCloseUpPlace, household: String? = nil, counts: PassportSproutCounts,
                      isDecoy: Bool) -> PassportSproutModel {
         let look = isDecoy ? CompanionAppearance.standard : appearance
         return PassportSproutModel(
             name: name, feeling: feeling, state: state, appearance: look,
             status: status, listed: isDecoy ? 0 : max(0, listed), coins: isDecoy ? 0 : max(0, coins),
             friendShopMinutes: isDecoy ? nil : friendShopMinutes, place: isDecoy ? .unknown : place,
+            household: isDecoy ? nil : household,
             counts: isDecoy ? .zero : counts, isDecoy: isDecoy)
     }
 }
@@ -167,6 +173,12 @@ nonisolated enum PassportSproutCopy {
     static var passport: String {
         String(localized: "passport.title", defaultValue: "Passport",
                comment: "Sprout's passport: the book's name, shown in capitals on page 1's header and read by Back on the pages it opens. Spanish: Pasaporte")
+    }
+
+    /// "Open Maple Street": the household's house.
+    static func openHousehold(_ name: String) -> String {
+        String(localized: "passport.openHousehold", defaultValue: "Open \(name)",
+               comment: "Sprout's passport, page 1: a button that opens the household's house; the household's name, e.g. 'Open Maple Street'")
     }
 
     /// "Name", "Feeling", "Shape", "Care": the details' labels.

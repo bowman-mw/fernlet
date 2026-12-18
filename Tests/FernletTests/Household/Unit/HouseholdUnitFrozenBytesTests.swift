@@ -559,6 +559,7 @@ import Testing
         #expect(HouseholdKnownKind.allCases.map(\.rawValue) == [
             "roster", "key-wrap", "member", "recipe", "product", "food", "household-name", "sharing-setting",
             "grocery", "basic", "gym-item", "house-item", "plant", "plant-drink", "pet", "walk-line", "departed-removal", "device",
+            "member-look",
         ])
         #expect(HouseholdKnownKind.allCases.allSatisfy { HouseholdRowKind(token: $0.rawValue)?.known == $0 })
     }
@@ -568,7 +569,7 @@ import Testing
     }
 
     @Test func theClassOfEveryKnownKindIsFrozen() {
-        let authored: Set<String> = ["roster", "key-wrap", "member", "recipe", "product", "food", "device"]
+        let authored: Set<String> = ["roster", "key-wrap", "member", "recipe", "product", "food", "device", "member-look"]
         for kind in HouseholdKnownKind.allCases {
             #expect((kind.rowClass == .authored) == authored.contains(kind.rawValue), "\(kind.rawValue)")
         }

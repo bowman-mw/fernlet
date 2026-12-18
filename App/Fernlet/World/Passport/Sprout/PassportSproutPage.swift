@@ -37,6 +37,7 @@ struct PassportSproutPage: View {
     @State private var route: PassportSproutRoute?
     @State private var placeSheet: WorldPlaceSheetMode?
     @State private var managesHomes = false
+    @State private var showsHousehold = false
     @State private var governor = PetInteractionGovernor()
     @State private var reaction = WorldCloseUpReaction.none
     @State private var petCount = 0
@@ -71,6 +72,7 @@ struct PassportSproutPage: View {
             .sheet(isPresented: $managesHomes) {
                 WorldHomesManageSheet(store: store) { managesHomes = false }
             }
+            .sheet(isPresented: $showsHousehold) { HouseholdHouseSheetHost(store: store) }
     }
 
     /// The page's title and pushed pages in the passport's navigation stack; none for a turning leaf's copy.
@@ -216,6 +218,7 @@ struct PassportSproutPage: View {
         case .friendShops: route = .friendShops
         case .appColors: route = .appColors
         case .manageHomes: managesHomes = true
+        case .openHousehold: showsHousehold = true
         case .thisIsHome:
             // ref-comp-home-add: Home picked, the pin where the person stands; with 2 homes the sheet asks
             // which to replace (ref-home-set).
@@ -273,6 +276,7 @@ struct PassportSproutPage: View {
             appearance: store.settings.companionAppearance, status: status,
             listed: store.listedShopItems.count, coins: store.coinBalance,
             friendShopMinutes: WorldShopButton.minutesLeft(store: store, at: date), place: place(),
+            household: store.household.house?.household,
             counts: PassportSproutCounts(progress: library.progress(of: store.worldFog.atlas.book)), isDecoy: decoy)
     }
 }

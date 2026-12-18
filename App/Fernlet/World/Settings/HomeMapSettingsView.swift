@@ -69,7 +69,6 @@ struct HomeMapSettingsView: View {
                 TrackerDiarySection(store: store)
                 HomeMapCarSection(cars: store.worldLocation.cars)
                 mapSection
-                HomesAndHotelsSection(store: store)
                 placesSection
                 historySection
             }

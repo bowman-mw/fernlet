@@ -60,7 +60,8 @@ struct HouseholdStoreWalksTests {
             rig.clock = Date()
             app.household.walksForTesting = true
             app.household.walkHangoutForTesting = rig.exchange
-            app.household.walkHangoutIsGoingForTesting = false
+            // A hangout is going, so the switch shows on every phone; who hears what is the test's own.
+            app.household.walkHangoutIsGoingForTesting = true
             app.openHouseholdWalks(at: nil)
             app.refreshHouseholdWalks()
             await app.householdWalksSettled()
@@ -95,8 +96,11 @@ struct HouseholdStoreWalksTests {
         #expect(app.householdWalksSwitch == nil && app.household.walks == HouseholdWalksBoard(), "4c is part of the household")
     }
 
-    @Test func theSwitchShowsWithSomebodyElseOffAtFirstAndIsKeptInTheFile() async throws {
+    @Test func theSwitchShowsWhereSomebodyCouldJoinOffAtFirstAndIsKeptInTheFile() async throws {
         let disk = try Disk(), rae = try await Self.rae(disk: disk)
+        #expect(rae.app.household.walks.letJoin == nil, "somebody else lives here, but nobody is near: not asked (owner, 2026-12-17)")
+        rae.app.household.walkHangoutIsGoingForTesting = true
+        rae.app.publishHouseholdWalks()
         #expect(rae.app.household.walks.letJoin == HouseholdWalksSwitch(isOn: false, reach: .householdAndHangout("Maple Street")),
                 "off at first; with catching up in person switched on, the household can see it too (m2)")
         rae.app.setHouseholdWalksLetJoin(true)
@@ -130,6 +134,7 @@ struct HouseholdStoreWalksTests {
         let hangout = WalkRig()
         let rae = try await Self.rae(hangout: hangout)
         let mia = hangout.link("Mia")
+        rae.app.household.walkHangoutIsGoingForTesting = true
         rae.app.setHouseholdWalksLetJoin(true)
         hangout.receive(HouseholdWalkExchangeTests.message(.offer, at: hangout.clock), from: mia)
         #expect(rae.app.household.walks.offers.count == 1)
@@ -168,6 +173,7 @@ struct HouseholdStoreWalksTests {
     @Test func deleteEverythingTakesTheFileAndTheOffers() async throws {
         let disk = try Disk(), hangout = WalkRig()
         let rae = try await Self.rae(disk: disk, hangout: hangout)
+        rae.app.household.walkHangoutIsGoingForTesting = true
         rae.app.setHouseholdWalksLetJoin(true)
         hangout.receive(HouseholdWalkExchangeTests.message(.offer, at: hangout.clock), from: hangout.link("Mia"))
         #expect(FileManager.default.fileExists(atPath: disk.place.walksFile.path) && !hangout.exchange.offers.isEmpty)
@@ -200,6 +206,19 @@ struct HouseholdStoreWalksTests {
         rae.publishHouseholdWalks()
         #expect(rae.household.walks.offers.isEmpty, "close by only")
         _ = mike.endWorldWalk()
+    }
+
+    /// With no hangout, a household phone close by is what makes the switch show (owner, 2026-12-17).
+    @Test func aHouseholdPhoneCloseByShowsTheSwitch() async throws {
+        let (home, _) = try await Self.home()
+        let mike = home.app("mike")
+        mike.household.walkHangoutIsGoingForTesting = false
+        try await Self.meet(home)
+        mike.publishHouseholdWalks()
+        #expect(mike.householdWalksHousemateIsNear && mike.household.walks.letJoin != nil)
+        home.radios["mike"]?.iPhonesHere = []
+        mike.publishHouseholdWalks()
+        #expect(mike.household.walks.letJoin == nil, "nobody near: not asked")
     }
 
     @Test func joiningStartsOnesOwnWalkWithMikeAndMikeHearsRaeCameToo() async throws {
@@ -350,7 +369,8 @@ struct HouseholdStoreWalksTests {
         #expect(rae.household.walks.offers.isEmpty, "and its row is over")
     }
 
-    @Test func aloneWithTheSwitchOnAFriendWhoLinksLaterIsOffered() async throws {
+    /// Pick B (owner, 2026-12-17): a switch left on says nothing where it wasn't shown.
+    @Test func aSwitchLeftOnOffersNothingWhereItWasNotShown() async throws {
         let hangout = WalkRig()
         let rae = try await Self.rae(hangout: hangout)
         var model = rae.app.household.model
@@ -364,7 +384,8 @@ struct HouseholdStoreWalksTests {
         rae.app.startWorldWalk(decidesByPace: true)
         let mia = hangout.link("Mia")
         hangout.exchange.linked(mia)
-        #expect(hangout.sentSlots(.offer) == [mia.slotID], "the stored switch counts: a friend linking in the first 15 minutes")
+        #expect(rae.app.householdWalksRecord?.letJoin == true && rae.app.household.walksLive.own == nil)
+        #expect(hangout.sentSlots(.offer).isEmpty, "the walk stays private")
         rae.app.worldWalk.cancel()
     }
 
@@ -400,6 +421,50 @@ struct HouseholdStoreWalksTests {
         _ = rae.endWorldWalk()
         _ = mike.endWorldWalk()
         _ = sam.endWorldWalk()
+    }
+
+    // MARK: - Opening a walk on the way
+
+    /// A private walk is opened to the hangout on the way, offered again while it stays open, and closed by hand.
+    @Test func aPrivateWalkOpensOnTheWayStaysOpenAndCloses() async throws {
+        let hangout = WalkRig()
+        let rae = try await Self.rae(hangout: hangout)
+        rae.app.startWorldWalk(decidesByPace: true)
+        defer { rae.app.worldWalk.cancel() }
+        rae.app.publishHouseholdWalks()
+        #expect(rae.app.household.walksLive.own == nil && rae.app.household.walks.ownWalk?.isOn == false, "private, and it can be opened")
+        let start = Date(), mia = hangout.link("Mia")
+        rae.app.openHouseholdWalk(now: start)
+        #expect(hangout.sentSlots(.offer) == [mia.slotID] && rae.app.household.walks.ownWalk?.isOn == true)
+        #expect(rae.app.householdWalksRecord?.letJoin != true, "the switch kept for the next walk is not touched")
+        rae.app.keepHouseholdWalkOpen(now: start + 5 * 60)
+        #expect(hangout.sentSlots(.offer).count == 1, "not yet")
+        hangout.clock = start + 11 * 60
+        rae.app.keepHouseholdWalkOpen(now: hangout.clock)
+        #expect(hangout.sentSlots(.offer).count == 2 && rae.app.household.walksLive.own?.offeredAt == hangout.clock)
+        #expect(rae.app.householdOwnWalkSwitch(at: start + 20 * 60)?.isOn == true, "past the first 15 minutes")
+        rae.app.stopLettingPeopleJoinWalk()
+        #expect(rae.app.household.walks.ownWalk?.isOn == false && hangout.sentSlots(.over) == [mia.slotID])
+        rae.app.keepHouseholdWalkOpen(now: hangout.clock + 60 * 60)
+        #expect(hangout.sentSlots(.offer).count == 2, "closed stays closed")
+        hangout.clock = Date()
+        rae.app.openHouseholdWalk(now: hangout.clock)
+        #expect(rae.app.household.walks.ownWalk?.isOn == true, "and it can be opened again")
+    }
+
+    @Test func nothingOpensWithoutAWalkOrInADecoy() async throws {
+        let hangout = WalkRig()
+        let rae = try await Self.rae(hangout: hangout)
+        _ = hangout.link("Mia")
+        rae.app.openHouseholdWalk()
+        #expect(rae.app.household.walksLive.own == nil && hangout.sentSlots(.offer).isEmpty, "no walk")
+        rae.app.duressSessionActive = true
+        rae.app.applyHouseholdGate()
+        rae.app.startWorldWalk(decidesByPace: true)
+        rae.app.openHouseholdWalk()
+        #expect(rae.app.household.walksLive.own == nil && hangout.sentSlots(.offer).isEmpty, "a decoy")
+        rae.app.worldWalk.cancel()
+        rae.app.duressSessionActive = false
     }
 
     // MARK: - The hangout
