@@ -28462,6 +28462,75 @@
         }
       }
     },
+    "Do %@ now" : {
+      "comment" : "Guided workout, VoiceOver: the name of the button that starts another exercise of the workout right away. The argument is the exercise.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hacer %@ ahora"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hacer %@ ahora"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hacer %@ ahora"
+          }
+        }
+      }
+    },
+    "Do this now" : {
+      "comment" : "Guided workout: button on the card of an exercise picked on the row of stops at the top. Starts that exercise right away; the current one waits.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hacer ahora"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hacer ahora"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hacer ahora"
+          }
+        }
+      }
+    },
+    "Doing %@ now." : {
+      "comment" : "VoiceOver, guided workout: said after the person picked another exercise on the trail to do now. The argument is that exercise.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ahora toca %@."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ahora toca %@."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ahora toca %@."
+          }
+        }
+      }
+    },
     "Don't show here" : {
       "localizations" : {
         "es" : {

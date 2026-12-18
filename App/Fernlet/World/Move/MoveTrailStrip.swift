@@ -43,6 +43,15 @@ nonisolated struct MoveTrailStripGeometry: Equatable, Sendable {
     /// The flag's left edge (its pole).
     var flagLeft: CGFloat { width - Self.flagSize.width }
 
+    /// The stop a touch at `x` (from the strip's left edge) is nearest to; nil with no stops. The flag's
+    /// own width goes to the last stop, so the row has no dead end.
+    func stop(at x: CGFloat) -> Int? {
+        guard count > 0 else { return nil }
+        guard pitch > 0 else { return 0 }
+        let nearest = ((x - Self.node / 2) / pitch).rounded()
+        return min(max(0, Int(nearest)), count - 1)
+    }
+
     /// The centre of the stop at `index`.
     func nodeCentre(_ index: Int) -> CGFloat {
         Self.node / 2 + CGFloat(index) * pitch
@@ -80,6 +89,11 @@ nonisolated struct MoveTrailStripGeometry: Equatable, Sendable {
 /// strip is a picture, and VoiceOver reads it as one element, "Trail", with the value "Stop 3 of 9,
 /// Goblet squat". When the stops do not fit 22 pt apart (more than about 15 on a phone) it scrolls
 /// sideways and keeps the current stop in view.
+///
+/// With `onSelect` (the guided runner) a tap on a stop picks it: the picked stop wears an ink centre,
+/// and the caller shows what it is. VoiceOver then moves the pick one stop at a time with a swipe up
+/// or down, and reads the picked stop in place of the current one. Stops in `leftBehind` are drawn as
+/// not walked.
 struct MoveTrailStrip: View {
     /// What marks the current stop.
     nonisolated enum Marker: Equatable, Sendable {
@@ -95,6 +109,10 @@ struct MoveTrailStrip: View {
     private let resting: Bool
     private let marker: Marker
     private let store: FernletStore?
+    private let leftBehind: Set<Int>
+    private let selected: Int?
+    private let selectedName: String?
+    private let onSelect: ((Int) -> Void)?
     /// The stop Sprout is drawn on; it follows `current`, animated unless Reduce Motion is on.
     @State private var shown: Int
     /// The stop Sprout left on its latest hop.
@@ -118,8 +136,14 @@ struct MoveTrailStrip: View {
     ///   - resting: Sprout's eyes are closed.
     ///   - marker: Sprout, or the teal stop alone.
     ///   - store: Where Sprout's look is read; nil draws a teal dot in its place.
+    ///   - leftBehind: Stops behind the run that were not finished; drawn as not walked.
+    ///   - selected: The stop the person picked, if any.
+    ///   - selectedName: The picked stop's name, for VoiceOver.
+    ///   - onSelect: Called with the stop a tap, or a VoiceOver swipe up or down, picked. Nil: the strip
+    ///     is a picture only.
     init(count: Int, current: Int, currentName: String?, resting: Bool = false, marker: Marker = .companion,
-         store: FernletStore?) {
+         store: FernletStore?, leftBehind: Set<Int> = [], selected: Int? = nil, selectedName: String? = nil,
+         onSelect: ((Int) -> Void)? = nil) {
         let stops = max(0, count)
         let at = min(max(0, current), stops)
         self.count = stops
@@ -128,6 +152,10 @@ struct MoveTrailStrip: View {
         self.resting = resting
         self.marker = marker
         self.store = store
+        self.leftBehind = leftBehind
+        self.selected = selected.flatMap { (0..<stops).contains($0) ? $0 : nil }
+        self.selectedName = selectedName
+        self.onSelect = onSelect
         _shown = State(initialValue: at)
         _cameFrom = State(initialValue: at)
     }
@@ -156,7 +184,14 @@ struct MoveTrailStrip: View {
         .frame(height: height)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(MoveTrailCopy.stripLabel))
-        .accessibilityValue(Text(MoveTrailCopy.stripValue(stop: current + 1, of: count, name: currentName)))
+        .accessibilityValue(Text(spokenValue))
+        .modifier(MoveTrailStripPicking(count: count, from: selected ?? current, onSelect: onSelect))
+    }
+
+    /// What VoiceOver reads as the strip's value: the picked stop, else the one the run is at.
+    private var spokenValue: LocalizedStringResource {
+        guard let selected else { return MoveTrailCopy.stripValue(stop: current + 1, of: count, name: currentName) }
+        return MoveTrailCopy.stripValue(stop: selected + 1, of: count, name: selectedName)
     }
 
     /// Moves Sprout, and a scrolling strip, to `stop`: a hop, or at once under Reduce Motion.
@@ -177,13 +212,15 @@ struct MoveTrailStrip: View {
     /// scrolls) a clear cell per stop for the scroll view to find.
     private func trail(_ geometry: MoveTrailStripGeometry) -> some View {
         ZStack(alignment: .bottomLeading) {
-            MoveTrailStripStops(geometry: geometry, current: current, colours: MoveTrailColours(look))
+            MoveTrailStripStops(geometry: geometry, current: current, colours: MoveTrailColours(look),
+                                leftBehind: leftBehind, selected: selected)
             MoveTrailPicture(sprite: WorldSprites.flag, scale: 2)
                 .offset(x: geometry.flagLeft, y: -MoveTrailStripGeometry.groundLift)
             if marker == .companion { walker(geometry) }
             if geometry.scrolls { scrollCells(geometry) }
         }
         .frame(width: geometry.width, height: height, alignment: .bottomLeading)
+        .modifier(MoveTrailStripTapping(geometry: geometry, onSelect: onSelect))
     }
 
     /// Sprout (or the dot, with no store) on the stop it is shown at, hopping when that changes.
@@ -217,6 +254,13 @@ struct MoveTrailStripStops: View {
     let current: Int
     /// The strip's colours.
     let colours: MoveTrailColours
+    /// Stops behind the run that were not finished: drawn as the stops ahead are.
+    var leftBehind: Set<Int> = []
+    /// The stop the person picked: it wears an ink centre.
+    var selected: Int?
+
+    /// The picked stop's ink centre, across.
+    private static let pick: CGFloat = 6
 
     var body: some View {
         Canvas { context, size in
@@ -231,13 +275,64 @@ struct MoveTrailStripStops: View {
             }
             for index in 0..<geometry.count {
                 let frame = CGRect(x: geometry.nodeCentre(index) - side / 2, y: size.height - side, width: side, height: side)
-                let fill = index < current ? colours.walked : (index == current ? colours.here : colours.raised)
+                let walked = index < current && !leftBehind.contains(index)
+                let fill = walked ? colours.walked : (index == current ? colours.here : colours.raised)
                 context.fill(Path(ellipseIn: frame), with: .color(fill))
                 context.stroke(Path(ellipseIn: frame.insetBy(dx: 1, dy: 1)), with: .color(colours.frame),
                                lineWidth: FernletFramedLook.frameWidth)
+                if index == selected {
+                    let inset = (side - Self.pick) / 2
+                    context.fill(Path(ellipseIn: frame.insetBy(dx: inset, dy: inset)), with: .color(colours.frame))
+                }
             }
         }
         .accessibilityHidden(true)
+    }
+}
+
+/// Lets a tap pick the stop nearest to it. Nothing without `onSelect`, so a strip inside a button (the
+/// Move page's resume card) leaves the tap to the button.
+struct MoveTrailStripTapping: ViewModifier {
+    /// Where the stops sit.
+    let geometry: MoveTrailStripGeometry
+    /// Called with the stop tapped; nil leaves the strip a picture.
+    let onSelect: ((Int) -> Void)?
+
+    /// `content`, tappable across its whole height when the strip can be picked from.
+    func body(content: Content) -> some View {
+        if let onSelect {
+            content
+                .contentShape(Rectangle())
+                .onTapGesture { point in
+                    guard let stop = geometry.stop(at: point.x) else { return }
+                    onSelect(stop)
+                }
+        } else {
+            content
+        }
+    }
+}
+
+/// Lets VoiceOver pick a stop on the strip: a swipe up picks the next stop, a swipe down the one
+/// before, from the picked stop or the current one. Nothing without `onSelect`.
+struct MoveTrailStripPicking: ViewModifier {
+    /// How many stops the strip has.
+    let count: Int
+    /// The stop a swipe moves from.
+    let from: Int
+    /// Called with the stop picked; nil leaves the strip a picture.
+    let onSelect: ((Int) -> Void)?
+
+    /// `content`, adjustable when the strip can be picked from.
+    func body(content: Content) -> some View {
+        if let onSelect, count > 0 {
+            content.accessibilityAdjustableAction { direction in
+                let step = direction == .increment ? 1 : -1
+                onSelect(min(max(0, from + step), count - 1))
+            }
+        } else {
+            content
+        }
     }
 }
 

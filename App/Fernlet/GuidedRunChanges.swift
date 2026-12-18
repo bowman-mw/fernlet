@@ -68,6 +68,16 @@ extension FernletStore {
         return changeGuidedRun { $0.removeUpcomingExercise(id) }
     }
 
+    /// Does the exercise holding step `id` now: the trail's "Do this now". A stop ahead comes forward and
+    /// the current lift waits right after it; a stop that was skipped comes back. Returns whether the run moved.
+    func guidedDoNow(_ id: UUID) -> Bool {
+        reconcileGuidedRunFromAppGroup()
+        return changeGuidedRun { state in
+            guard let index = state.exercises.firstIndex(where: { $0.id == id }) else { return false }
+            return state.doNow(stepAt: index, now: Date())
+        }
+    }
+
     /// Runs one change to the run's list and, when it landed, rewrites the run's plain exercise list to
     /// match: the log falls back to that text when no lift was tracked. A planned workout's own lines are
     /// kept aside by the first change.

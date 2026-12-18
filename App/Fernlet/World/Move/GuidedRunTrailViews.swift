@@ -20,17 +20,130 @@ struct GuidedRunTrailStrip: View {
     let run: GuidedWorkoutRunState?
     /// Where Sprout's look is read.
     var store: FernletStore
+    /// The first step of the stop the person tapped. A step, not a stop's place, so the pick stays on its
+    /// exercise when the run's order changes.
+    @State private var pickedStep: UUID?
     @Environment(\.fernletFramedLook) private var look
 
     var body: some View {
         if look != nil, let run, run.isWorking || run.isResting || run.isFinishedNaturally {
             let trail = run.trailProgress
-            MoveTrailStrip(count: trail.count, current: trail.current, currentName: trail.currentName,
-                           resting: run.isResting, store: store)
-                // The header's own side padding, so the first stop sits under the session's name.
-                .padding(.horizontal, 20)
-                .padding(.bottom, 8)
+            let picked = run.isDone ? nil : pickedStop(in: trail, of: run)
+            VStack(spacing: 8) {
+                MoveTrailStrip(count: trail.count, current: trail.current, currentName: trail.currentName,
+                               resting: run.isResting, store: store, leftBehind: trail.leftBehind,
+                               selected: picked, selectedName: picked.map { trail.stops[$0].name },
+                               onSelect: run.isDone ? nil : { pick($0, in: trail, of: run) })
+                if let picked {
+                    GuidedTrailStopCard(store: store, run: run, stop: trail.stops[picked],
+                                        isBehind: picked < trail.current) { pickedStep = nil }
+                }
+            }
+            // The header's own side padding, so the first stop sits under the session's name.
+            .padding(.horizontal, 20)
+            .padding(.bottom, 8)
+            // The run moved (a set, a skip, a Lock Screen tap): the pick was about the step it left.
+            .onChange(of: run.currentExercise?.id) { _, _ in pickedStep = nil }
         }
+    }
+
+    /// The stop holding the picked step, unless it is the stop the run is at.
+    private func pickedStop(in trail: MoveTrailProgress, of run: GuidedWorkoutRunState) -> Int? {
+        guard let pickedStep else { return nil }
+        let stop = trail.stops.firstIndex { stop in run.exercises[stop.steps].contains { $0.id == pickedStep } }
+        return stop == trail.current ? nil : stop
+    }
+
+    /// A tap on `stop`: picks it, or puts the pick down for the same stop again and for the current one.
+    private func pick(_ stop: Int, in trail: MoveTrailProgress, of run: GuidedWorkoutRunState) {
+        guard trail.stops.indices.contains(stop), stop != trail.current,
+              let first = run.exercises[trail.stops[stop].steps].first?.id else {
+            pickedStep = nil
+            return
+        }
+        pickedStep = pickedStep == first ? nil : first
+    }
+}
+
+/// What a tapped stop of the runner's trail is (owner, 2026-12-17): its name, its sets or whether it is
+/// done or was skipped, and "Do this now" when the run can go to it (``GuidedWorkoutRunState/doNowStep(around:)``).
+/// A stop ahead comes forward and the current lift waits right after it; a skipped stop comes back.
+struct GuidedTrailStopCard: View {
+    var store: FernletStore
+    /// The live run.
+    let run: GuidedWorkoutRunState
+    /// The tapped stop.
+    let stop: MoveTrailProgress.Stop
+    /// Whether the stop is behind the run.
+    let isBehind: Bool
+    /// Puts the pick down after the run moved.
+    let onDone: () -> Void
+    @Environment(\.fernletFramedLook) private var look
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    /// The stop's steps, clamped to the run.
+    private var steps: ArraySlice<GuidedWorkoutRunState.Exercise> {
+        run.exercises[stop.steps.clamped(to: 0..<run.exercises.count)]
+    }
+
+    /// The step "Do this now" would start; nil when the run can't go to this stop.
+    private var target: GuidedWorkoutRunState.Exercise? {
+        run.doNowStep(around: stop.steps.lowerBound).map { run.exercises[$0] }
+    }
+
+    /// Side by side, or stacked when the text is large.
+    private var layout: AnyLayout {
+        dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout(spacing: 10))
+    }
+
+    var body: some View {
+        layout {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(verbatim: stop.name)
+                    .font(look == nil ? .fernlet(.body) : MoveFont.rowTitle)
+                    .foregroundStyle(look?.text ?? Color.bark)
+                    .fernletWrappingText()
+                detail
+                    .font(look == nil ? .fernlet(.labelSmall) : FernletFramedFont.rowDetail)
+                    .foregroundStyle(look?.dim ?? Color.slate)
+                    .fernletWrappingText()
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityElement(children: .combine)
+            if let target { doNowButton(target) }
+        }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 10)
+        .modifier(MoveInsetCardFrame())
+        // In line with the cards of the page below, which sit 4 pt further in than the strip.
+        .padding(.horizontal, 4)
+    }
+
+    /// Under the name: "Skipped" or "Done" for a stop behind the run, its sets for one ahead.
+    private var detail: Text {
+        if isBehind {
+            return steps.contains(where: { $0.leftAfterSets != nil }) ? Text(MoveTrailCopy.skipped) : Text("Done")
+        }
+        let working = steps.first { !$0.isRampSet } ?? steps.first
+        guard let working, working.fromCatalog, working.sets >= 1, !working.reps.isEmpty else { return Text(verbatim: "") }
+        return Text(verbatim: working.sets > 1 ? "\(working.sets) × \(working.reps)" : working.reps)
+    }
+
+    /// "Do this now": moves the run to `target`, then says so.
+    private func doNowButton(_ target: GuidedWorkoutRunState.Exercise) -> some View {
+        Button {
+            guard store.guidedDoNow(target.id) else { return }
+            onDone()
+            GuidedRunChangeWords.announce(LocalizedStringResource("Doing \(target.displayedName) now.", comment: "VoiceOver, guided workout: said after the person picked another exercise on the trail to do now. The argument is that exercise."))
+        } label: {
+            Text("Do this now")
+        }
+        .buttonStyle(ChipButtonStyle(selected: false))
+        .fernletTapTarget()
+        .accessibilityLabel(Text("Do \(stop.name) now"))
+        .accessibilityInputLabels([Text("Do this now")])
+        .accessibilityIdentifier("workout.guided.doNow")
     }
 }
 
