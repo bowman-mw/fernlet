@@ -82,7 +82,6 @@ extension FernletStore {
         if isIntimateLoggingAllowed { met.insert(.intimacyAge) }
         if householdCatchUp != nil, !duressSessionActive { met.insert(.householdCatchUp) }
         if listsHouseholdInSettings { met.insert(.householdHere) }
-        if listsNearbyCheck { met.insert(.nearbyCheck) }
         return met
     }
 }

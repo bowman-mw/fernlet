@@ -11053,6 +11053,50 @@
         }
       }
     },
+    "A link has to pass every step for the rings to show: both phones make a measuring token, send it, receive the other's, start measuring, and read a distance. Read this list down on both phones. The first step that is 0 where the one above it is not is the step that's missing. The phone that calls counts a link before the other has answered, so a call the other phone turns away still counts as opened on the caller." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Un enlace tiene que pasar todos los pasos para que salgan los anillos: los dos móviles crean un código de medición, lo envían, reciben el del otro, empiezan a medir y leen una distancia. Lee esta lista de arriba abajo en los dos móviles. El primer paso que esté a 0 cuando el de arriba no lo está es el paso que falta. El móvil que llama cuenta un enlace antes de que el otro haya contestado, así que una llamada que el otro móvil rechaza cuenta igualmente como abierta en el que llama."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Un enlace tiene que pasar todos los pasos para que salgan los anillos: los dos teléfonos crean un código de medición, lo envían, reciben el del otro, empiezan a medir y leen una distancia. Lee esta lista de arriba abajo en los dos teléfonos. El primer paso que esté a 0 cuando el de arriba no lo está es el paso que falta. El teléfono que llama cuenta un enlace antes de que el otro haya contestado, así que una llamada que el otro teléfono rechaza cuenta igualmente como abierta en el que llama."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Un enlace tiene que pasar todos los pasos para que salgan los anillos: los dos teléfonos crean un código de medición, lo envían, reciben el del otro, empiezan a medir y leen una distancia. Lee esta lista de arriba abajo en los dos teléfonos. El primer paso que esté a 0 cuando el de arriba no lo está es el paso que falta. El teléfono que llama cuenta un enlace antes de que el otro haya contestado, así que una llamada que el otro teléfono rechaza cuenta igualmente como abierta en el que llama."
+          }
+        }
+      }
+    },
+    "A listener that is created but never ready, or never confirmed on the air, can't be found by another phone. A wait usually means Wi-Fi is off or Local Network isn't allowed; the line under it is what iOS said." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Un receptor que se crea pero nunca está listo, o cuya emisión nunca se confirma, no lo puede encontrar otro móvil. Una espera suele significar que el Wi-Fi está apagado o que Red local no está permitida; la línea de debajo es lo que dijo iOS."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Un receptor que se crea pero nunca está listo, o cuya emisión nunca se confirma, no lo puede encontrar otro teléfono. Una espera suele significar que el Wi-Fi está apagado o que Red local no está permitida; la línea de debajo es lo que dijo iOS."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Un receptor que se crea pero nunca está listo, o cuya emisión nunca se confirma, no lo puede encontrar otro teléfono. Una espera suele significar que el Wi-Fi está apagado o que Red local no está permitida; la línea de debajo es lo que dijo iOS."
+          }
+        }
+      }
+    },
     "A little about you." : {
       "comment" : "Onboarding step 6 (name and body profile) heading, said by the companion under its name tag.",
       "localizations" : {
@@ -18421,6 +18465,138 @@
         }
       }
     },
+    "Calls in this phone turned away" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Llamadas entrantes que este móvil rechazó"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Llamadas entrantes que este teléfono rechazó"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Llamadas entrantes que este teléfono rechazó"
+          }
+        }
+      }
+    },
+    "Calls out started" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Llamadas salientes iniciadas"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Llamadas salientes iniciadas"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Llamadas salientes iniciadas"
+          }
+        }
+      }
+    },
+    "Calls out that failed" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Llamadas salientes que fallaron"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Llamadas salientes que fallaron"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Llamadas salientes que fallaron"
+          }
+        }
+      }
+    },
+    "Calls out that timed out" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Llamadas salientes que agotaron el tiempo"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Llamadas salientes que agotaron el tiempo"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Llamadas salientes que agotaron el tiempo"
+          }
+        }
+      }
+    },
+    "Coming up · %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Puesta en marcha · %@"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Puesta en marcha · %@"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Puesta en marcha · %@"
+          }
+        }
+      }
+    },
+    "Distance measuring started" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Medición de distancia iniciada"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Medición de distancia iniciada"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Medición de distancia iniciada"
+          }
+        }
+      }
+    },
     "If you live together in a household, that holds there too: what they put in stops showing on your devices, and nothing new from you reaches them. You can also do it from their page in the household." : {
       "comment" : "Safety & reporting, Report or block a person: the household sentence (approved 2026-12-03)",
       "localizations" : {
@@ -18440,6 +18616,600 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Si viven juntos en un hogar, también aplica ahí: lo que esa persona puso deja de verse en tus dispositivos y nada nuevo tuyo le llega. También puedes hacerlo desde su página en el hogar."
+          }
+        }
+      }
+    },
+    "Links ended after being within reach" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Enlaces terminados tras estar al alcance"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Enlaces terminados tras estar al alcance"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Enlaces terminados tras estar al alcance"
+          }
+        }
+      }
+    },
+    "Links ended with no distance read" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Enlaces terminados sin medir ninguna distancia"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Enlaces terminados sin medir ninguna distancia"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Enlaces terminados sin medir ninguna distancia"
+          }
+        }
+      }
+    },
+    "Links ended, measured but never within reach" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Enlaces terminados, con medición pero nunca al alcance"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Enlaces terminados, con medición pero nunca al alcance"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Enlaces terminados, con medición pero nunca al alcance"
+          }
+        }
+      }
+    },
+    "Links this phone answered" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Enlaces que este móvil aceptó"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Enlaces que este teléfono aceptó"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Enlaces que este teléfono aceptó"
+          }
+        }
+      }
+    },
+    "Links this phone called" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Enlaces que este móvil inició"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Enlaces que este teléfono inició"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Enlaces que este teléfono inició"
+          }
+        }
+      }
+    },
+    "Links where a distance was read" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Enlaces en los que se midió una distancia"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Enlaces en los que se midió una distancia"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Enlaces en los que se midió una distancia"
+          }
+        }
+      }
+    },
+    "Links with no Ultra Wideband" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Enlaces sin banda ultraancha"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Enlaces sin banda ultraancha"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Enlaces sin banda ultraancha"
+          }
+        }
+      }
+    },
+    "Listener created" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Receptor creado"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Receptor creado"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Receptor creado"
+          }
+        }
+      }
+    },
+    "Listener ready" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Receptor listo"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Receptor listo"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Receptor listo"
+          }
+        }
+      }
+    },
+    "Listener waiting on the network" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Receptor esperando a la red"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Receptor esperando a la red"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Receptor esperando a la red"
+          }
+        }
+      }
+    },
+    "Listeners created, not yet confirmed on the air" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Receptores creados, aún sin confirmar que emiten"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Receptores creados, aún sin confirmar que emiten"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Receptores creados, aún sin confirmar que emiten"
+          }
+        }
+      }
+    },
+    "Measuring ended by iOS" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Medición terminada por iOS"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Medición terminada por iOS"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Medición terminada por iOS"
+          }
+        }
+      }
+    },
+    "Measuring paused by iOS" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Medición pausada por iOS"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Medición pausada por iOS"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Medición pausada por iOS"
+          }
+        }
+      }
+    },
+    "Measuring resumed" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Medición reanudada"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Medición reanudada"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Medición reanudada"
+          }
+        }
+      }
+    },
+    "On the air, confirmed by iOS" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Emitiendo, confirmado por iOS"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Emitiendo, confirmado por iOS"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Emitiendo, confirmado por iOS"
+          }
+        }
+      }
+    },
+    "Other phone found, no distance yet" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Otro móvil encontrado, aún sin distancia"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Otro teléfono encontrado, aún sin distancia"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Otro teléfono encontrado, aún sin distancia"
+          }
+        }
+      }
+    },
+    "Other phone's token received" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Código del otro móvil recibido"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Código del otro teléfono recibido"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Código del otro teléfono recibido"
+          }
+        }
+      }
+    },
+    "Reasons links ended" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Motivos por los que terminaron los enlaces"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Motivos por los que terminaron los enlaces"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Motivos por los que terminaron los enlaces"
+          }
+        }
+      }
+    },
+    "Rings, step by step" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Anillos, paso a paso"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Anillos, paso a paso"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Anillos, paso a paso"
+          }
+        }
+      }
+    },
+    "Search for phones started" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Búsqueda de móviles iniciada"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Búsqueda de teléfonos iniciada"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Búsqueda de teléfonos iniciada"
+          }
+        }
+      }
+    },
+    "Search running" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Búsqueda en marcha"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Búsqueda en marcha"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Búsqueda en marcha"
+          }
+        }
+      }
+    },
+    "Search waiting on the network" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Búsqueda esperando a la red"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Búsqueda esperando a la red"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Búsqueda esperando a la red"
+          }
+        }
+      }
+    },
+    "Seconds from its link opening to the last first reading: %lld. A link with nothing within reach for 30 seconds is dropped and tried again." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Segundos desde que se abrió su enlace hasta la última primera lectura: %lld. Un enlace sin nada al alcance durante 30 segundos se corta y se vuelve a intentar."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Segundos desde que se abrió su enlace hasta la última primera lectura: %lld. Un enlace sin nada al alcance durante 30 segundos se corta y se vuelve a intentar."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Segundos desde que se abrió su enlace hasta la última primera lectura: %lld. Un enlace sin nada al alcance durante 30 segundos se corta y se vuelve a intentar."
+          }
+        }
+      }
+    },
+    "This phone's measuring token failed" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Falló el código de medición de este móvil"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Falló el código de medición de este teléfono"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Falló el código de medición de este teléfono"
+          }
+        }
+      }
+    },
+    "This phone's measuring token ready" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Código de medición de este móvil listo"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Código de medición de este teléfono listo"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Código de medición de este teléfono listo"
+          }
+        }
+      }
+    },
+    "This phone's token sent" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Código de este móvil enviado"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Código de este teléfono enviado"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Código de este teléfono enviado"
+          }
+        }
+      }
+    },
+    "To check two phones: clear the counts on both, close Settings, hold the phones together on Home for a minute, then come back and read both pages out. These counts cover the rings', recipe and workout radios together and name nobody. The lists above count each radio by itself." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Para comprobar dos móviles: borra los recuentos en los dos, cierra Ajustes, mantén los móviles juntos en Inicio un minuto y vuelve para leer las dos páginas en voz alta. Estos recuentos suman las radios de los anillos, de recetas y de entrenamientos, y no nombran a nadie. Las listas de arriba cuentan cada radio por separado."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Para revisar dos teléfonos: borra los conteos en los dos, cierra Configuración, mantén los teléfonos juntos en Inicio un minuto y vuelve para leer las dos páginas en voz alta. Estos conteos suman las radios de los anillos, de recetas y de entrenamientos, y no nombran a nadie. Las listas de arriba cuentan cada radio por separado."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Para revisar dos teléfonos: borra los conteos en los dos, cierra Configuración, mantén los teléfonos juntos en Inicio un minuto y vuelve para leer las dos páginas en voz alta. Estos conteos suman las radios de los anillos, de recetas y de entrenamientos, y no nombran a nadie. Las listas de arriba cuentan cada radio por separado."
           }
         }
       }
@@ -87604,28 +88374,6 @@
         }
       }
     },
-    "Times a radio went on the air" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Veces que una radio empezó a emitir"
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Veces que una radio empezó a emitir"
-          }
-        },
-        "es-MX" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Veces que una radio empezó a emitir"
-          }
-        }
-      }
-    },
     "Times and counts only. No place is ever written here." : {
       "localizations" : {
         "es" : {
@@ -87756,28 +88504,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Caminar o no caminar"
-          }
-        }
-      }
-    },
-    "To check two phones: clear the counts on both, close Settings, hold the phones together on Home for a minute, then come back and read both pages out. Counts cover the rings', recipe and workout radios together and name nobody. Fernlet is told when a search for phones fails, not when one starts, and not when it calls another phone." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Para comprobar dos móviles: borra los recuentos en los dos, cierra Ajustes, mantén los móviles juntos en Inicio un minuto y vuelve para leer las dos páginas en voz alta. Los recuentos suman las radios de los anillos, de recetas y de entrenamientos, y no nombran a nadie. Fernlet se entera cuando falla una búsqueda de móviles, no cuando empieza, ni cuando llama a otro móvil."
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Para revisar dos teléfonos: borra los conteos en los dos, cierra Configuración, mantén los teléfonos juntos en Inicio un minuto y vuelve para leer las dos páginas en voz alta. Los conteos suman las radios de los anillos, de recetas y de entrenamientos, y no nombran a nadie. Fernlet se entera cuando falla una búsqueda de teléfonos, no cuando empieza, ni cuando llama a otro teléfono."
-          }
-        },
-        "es-MX" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Para revisar dos teléfonos: borra los conteos en los dos, cierra Configuración, mantén los teléfonos juntos en Inicio un minuto y vuelve para leer las dos páginas en voz alta. Los conteos suman las radios de los anillos, de recetas y de entrenamientos, y no nombran a nadie. Fernlet se entera cuando falla una búsqueda de teléfonos, no cuando empieza, ni cuando llama a otro teléfono."
           }
         }
       }
