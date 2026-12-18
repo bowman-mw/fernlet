@@ -596,7 +596,8 @@ struct LocalizationBoundaryTests {
             HouseholdKnownKind.allCases.map(\.rawValue) == [
                 "roster", "key-wrap", "member", "recipe", "product", "food",
                 "household-name", "sharing-setting", "grocery", "basic", "gym-item", "house-item",
-                "plant", "plant-drink", "pet", "walk-line", "departed-removal", "device"
+                "plant", "plant-drink", "pet", "walk-line", "departed-removal", "device",
+                "member-look"
             ],
             """
             HouseholdKnownKind raw values changed. These tokens are inside signed household rows and \
