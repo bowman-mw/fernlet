@@ -98,6 +98,11 @@ struct GuidedWorkoutRunState: Codable, Hashable {
         /// The step is done with a dumbbell in each hand, so its weights read "20 lb each". Display only:
         /// every stored weight is one dumbbell's, with or without it. Nil otherwise, and in an older run.
         var perHand: Bool?
+        /// How many of this step's sets were done when the run left it unfinished: by "Skip to next
+        /// exercise", or by a tap on another stop of the trail (``GuidedWorkoutRunState/doNow(stepAt:now:)``).
+        /// A step left behind with this mark can be come back to; one waiting ahead starts again at
+        /// its next set. Nil for a step the run never left, once the run is back on it, and in an older run.
+        var leftAfterSets: Int?
 
         init(
             id: UUID = UUID(), name: String, sets: Int, reps: String, roleRaw: String, fromCatalog: Bool,
@@ -716,7 +721,7 @@ struct GuidedWorkoutRunState: Codable, Hashable {
             let perSet = exercise.holdSeconds.map { $0 + leadIn } ?? workSecondsPerSet
             let setsAhead = index == exerciseIndex
                 ? max(0, exercise.sets - currentSet + 1)
-                : exercise.sets
+                : max(0, exercise.sets - (exercise.leftAfterSets ?? 0))
             // The in-flight rest at its own (possibly adjusted) length, plus one between each pair ahead.
             let inFlightRest = index == exerciseIndex && isResting
                 ? inFlightRestSeconds(fallback: exercise.restSeconds) : 0
@@ -783,15 +788,26 @@ struct GuidedWorkoutRunState: Codable, Hashable {
             currentSet += 1
             beginRest(seconds: exercise.restSeconds, now: now)
         } else if exerciseIndex < exercises.count - 1 {
-            exerciseIndex += 1
-            currentSet = 1
-            restStartedAt = nil
-            restEndsAt = nil
-            setStartedAt = now
-            phase = .working
+            arrive(at: exerciseIndex + 1, now: now)
         } else {
             finish(at: now)
         }
+    }
+
+    /// Moves the run onto the step at `index`, working: at its first set, or at the set after the ones
+    /// done before the run left it (``Exercise/leftAfterSets``), whose mark it clears. Nothing moves for
+    /// an index outside the run.
+    mutating func arrive(at index: Int, now: Date) {
+        guard exercises.indices.contains(index) else { return }
+        let total = max(1, exercises[index].sets)
+        let done = min(max(0, exercises[index].leftAfterSets ?? 0), total - 1)
+        exercises[index].leftAfterSets = nil
+        exerciseIndex = index
+        currentSet = done + 1
+        restStartedAt = nil
+        restEndsAt = nil
+        setStartedAt = now
+        phase = .working
     }
 
     /// End the rest early and resume the next set (counters were advanced when the rest began).
@@ -1046,7 +1062,9 @@ struct GuidedWorkoutRunState: Codable, Hashable {
         guard exercises.indices.contains(index) else { return 0 }
         let total = max(1, exercises[index].sets)
         if index < exerciseIndex || phase == .done { return total }
-        return index == exerciseIndex ? max(0, min(currentSet - 1, total)) : 0
+        // A step waiting ahead keeps the sets done before the run left it.
+        guard index == exerciseIndex else { return max(0, min(exercises[index].leftAfterSets ?? 0, total)) }
+        return max(0, min(currentSet - 1, total))
     }
 
     /// The reps of each set when they differed. All-on-target clears the edit (back to "as
@@ -1095,9 +1113,12 @@ struct GuidedWorkoutRunState: Codable, Hashable {
         exercises[index].tracking?.overrideReasonRaw = raw
     }
 
-    /// Marks the current lift skipped before the runner jumps past it.
+    /// Marks the current step left, and a tracked lift skipped, before the runner jumps past it. The
+    /// sets done so far are kept (``Exercise/leftAfterSets``), so the step can be come back to.
     mutating func markCurrentSkipped() {
-        guard exercises.indices.contains(exerciseIndex), exercises[exerciseIndex].tracking != nil else { return }
+        guard exercises.indices.contains(exerciseIndex) else { return }
+        exercises[exerciseIndex].leftAfterSets = setsCompletedForCurrent
+        guard exercises[exerciseIndex].tracking != nil else { return }
         exercises[exerciseIndex].tracking?.skipped = true
     }
 
@@ -1290,10 +1311,21 @@ extension GuidedWorkoutRunState {
     func canRemoveUpcoming(_ id: UUID) -> Bool { upcomingSteps(of: id) != nil }
 
     /// Takes the exercise that step `id` belongs to out of this run, its warm-up sets with it. Only an
-    /// exercise still ahead can go, so nothing done is ever lost. Returns whether it was removed.
+    /// exercise still ahead can go, so nothing done is ever lost: a step that waits ahead with sets
+    /// already done (``Exercise/leftAfterSets``) keeps those, cut to them and put behind the run.
+    /// Returns whether it was removed.
     mutating func removeUpcomingExercise(_ id: UUID) -> Bool {
         guard let steps = upcomingSteps(of: id) else { return false }
+        var kept: [Exercise] = []
+        for index in steps {
+            guard let done = exercises[index].leftAfterSets, done > 0 else { continue }
+            keepOnlyDoneSets(done, at: index)
+            exercises[index].leftAfterSets = nil
+            kept.append(exercises[index])
+        }
         exercises.removeSubrange(steps)
+        exercises.insert(contentsOf: kept, at: exerciseIndex)
+        exerciseIndex += kept.count
         return true
     }
 
@@ -1334,5 +1366,85 @@ extension GuidedWorkoutRunState {
             if sets > done { return row }
         }
         return min(drops.count, Tracking.maxSets)
+    }
+}
+
+// MARK: - Doing another exercise now
+
+/// "Do this now" from the trail's stops (owner, 2026-12-17): a tap on a stop ahead does that exercise
+/// next and keeps the current one waiting right after it; a tap on a stop that was skipped brings it
+/// back. The run stays one list walked by one cursor: the steps are put in the new order, so the Lock
+/// Screen card, the log and a relaunch all read the same run. Sets already done are never lost.
+extension GuidedWorkoutRunState {
+    /// Whether a step of `block` is an exercise of the session's middle, the ones "Do this now" moves:
+    /// a lift or an activation exercise. Never a warm-up or cool-down stretch, a cardio part or a
+    /// stretch-session step.
+    static func isMovable(block: String) -> Bool {
+        block == BlockToken.lifting || block == BlockToken.activation
+    }
+
+    /// The step a "Do this now" on the exercise around `index` would start, or nil when it can't be
+    /// done now. Ahead of the run: the first step of a lift or activation exercise that is not the
+    /// current exercise, while the current step is one too. Behind it: the exercise's working step that
+    /// was left unfinished (``Exercise/leftAfterSets``), while the current step is one of those or part
+    /// of the cool-down.
+    func doNowStep(around index: Int) -> Int? {
+        guard isWorking || isResting, exercises.indices.contains(index), exercises.indices.contains(exerciseIndex),
+              Self.isMovable(block: exercises[index].block),
+              let here = exerciseSteps(around: exerciseIndex), let there = exerciseSteps(around: index),
+              !here.contains(index) else { return nil }
+        if there.lowerBound > exerciseIndex {
+            return Self.isMovable(block: currentBlock) ? there.lowerBound : nil
+        }
+        guard Self.isMovable(block: currentBlock) || currentBlock == BlockToken.coolDown else { return nil }
+        return there.first { exercises[$0].leftAfterSets != nil && exercises[$0].tracking?.calibrationRaw == nil }
+    }
+
+    /// Whether the step at `index` was left unfinished behind the run and can still be come back to:
+    /// what the trail draws as a stop not walked.
+    func wasLeftBehind(_ index: Int) -> Bool {
+        guard exercises.indices.contains(index), index < exerciseIndex || isDone else { return false }
+        let step = exercises[index]
+        return step.leftAfterSets != nil && Self.isMovable(block: step.block) && step.tracking?.calibrationRaw == nil
+    }
+
+    /// Does the exercise around `index` now (``doNowStep(around:)``). The rest of the current lift, the
+    /// set in progress included, waits right after it and starts again at that set. An exercise brought back
+    /// from behind loses its skipped mark and starts at the set after the ones it had done; from the
+    /// cool-down it goes in before the cool-down, which then starts again. Returns whether the run moved.
+    mutating func doNow(stepAt index: Int, now: Date) -> Bool {
+        guard let target = doNowStep(around: index) else { return false }
+        if target > exerciseIndex {
+            guard let there = exerciseSteps(around: target) else { return false }
+            let moved = Array(exercises[there])
+            let done = setsCompletedForCurrent
+            if done > 0 { exercises[exerciseIndex].leftAfterSets = done }
+            exercises.removeSubrange(there)
+            exercises.insert(contentsOf: moved, at: exerciseIndex)
+            arrive(at: exerciseIndex, now: now)
+            return true
+        }
+        var back = exercises[target]
+        back.tracking?.skipped = nil
+        var place = exerciseIndex
+        if Self.isMovable(block: currentBlock) {
+            let done = setsCompletedForCurrent
+            if done > 0 { exercises[exerciseIndex].leftAfterSets = done }
+        } else {
+            place = firstStepOfCurrentBlock
+        }
+        exercises.remove(at: target)
+        exercises.insert(back, at: place - 1)
+        arrive(at: place - 1, now: now)
+        return true
+    }
+
+    /// The first step of the unbroken run of the current block's steps that ends at the cursor.
+    /// Bounded: each pass moves one step back inside `exercises`.
+    private var firstStepOfCurrentBlock: Int {
+        let block = currentBlock
+        var start = min(max(0, exerciseIndex), max(0, exercises.count - 1))
+        while start > 0, exercises[start - 1].block == block { start -= 1 }
+        return start
     }
 }

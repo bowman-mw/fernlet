@@ -29,6 +29,10 @@ nonisolated struct MoveTrailProgress: Equatable, Sendable {
     /// stop after the one it ended on ("Finish early"). A warm-up, a cool-down or an unloaded hold
     /// that was skipped past is not in here: the run keeps no mark for those.
     let skipped: Set<Int>
+    /// The stops behind the run that it left unfinished and can still come back to
+    /// (``GuidedWorkoutRunState/wasLeftBehind(_:)``): "Skip to next exercise" left them. The strip
+    /// draws them as not walked. Empty unless the run sets it.
+    var leftBehind: Set<Int> = []
 
     /// How many stops the trail has.
     var count: Int { stops.count }
@@ -60,8 +64,9 @@ extension GuidedWorkoutRunState {
         // A cursor outside the run (a damaged file) reads as its nearest step.
         let step = min(max(0, exerciseIndex), exercises.count - 1)
         let current = stops.firstIndex { $0.steps.contains(step) } ?? 0
+        let left = Set(stops.indices.filter { stop in stops[stop].steps.contains { wasLeftBehind($0) } })
         return MoveTrailProgress(stops: stops, current: current, currentName: exercises[step].displayedName,
-                                 skipped: skipped)
+                                 skipped: skipped, leftBehind: left)
     }
 
     /// Whether the steps at `first` and `second` (neighbours, both inside the run) are one stop.
