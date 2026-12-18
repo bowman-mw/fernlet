@@ -805,7 +805,7 @@ struct MeshPairwiseFoundingTests {
 
         let notJoin = try Self.admissionOutcome(label: "auto-nonjoin", proximityJoin: false)
         #expect(notJoin.members == 1, "a non-proximity-join founding keeps the prompt")
-        #expect(notJoin.pending == 1, "there was no 15 cm dwell to stand in for the tap")
+        #expect(notJoin.pending == 1, "there was no 25 cm dwell to stand in for the tap")
 
         // The block-list gate, tested through the mechanism that actually enforces it: a blocked
         // signing key never reaches `.connected` (`ProximityCoordinator.isRejectedByTrustPolicy`

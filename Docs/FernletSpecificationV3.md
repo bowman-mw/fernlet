@@ -53,7 +53,7 @@ Prototype implementation status as of 2026-05-28:
 - **Deletion semantics are tiered and audited (2026-08-10, security-hardening P1a `aaa4aac` + P1b `500cf5d`).** "Reset app lock" is fully honest crypto-erasure; "Delete everything" is bounded-honest and must never be called crypto-erasure; `Docs/PrivacyWipeCoverage.md` is the enforced ledger (Section 19, "Deleting Everything").
 - **Capture friction covers six Private-tab surfaces (2026-08-11, security-hardening P8 `2e6cadb`).** Friction against casual self-sharing, never a security control — described only in honest-limits voice (Section 15; Verifiability §5).
 - Mesh networking Phase 1 through group-encryption hardening are implemented: `MeshMultipeerSession` (replaced by the QUIC radio `NetworkMeshSession` and deleted on 2026-09-22; the mesh now lives in the external ProximityKit package), `MeshNetworkManager`, admission tokens, open/closed mode, block model, `MeshAdmissionPromptSheet`, and `FriendListView` all exist. The legacy `MeshLobbyView` has been removed; the active flow is the single-Join `ConnectView` / `DisposableCameraView` surface.
-- **Life-tab redesign (workstreams B + C) is implemented:** The Connect surface uses a single **Join** button; peers are committed via a 15 cm / 0.8 s UWB proximity gate (manual confirm fallback on non-UWB). One committed peer = pairwise; two or more = mesh (auto-promoted in place). In session, `ConnectView` shows `DisposableCameraView`: small live viewfinder, 27-shot film counter, shutter gated behind a thumbwheel wind gesture, photos hidden until "Develop" triggers the existing review-and-save flow (`FriendPhotoReviewSheet`).
+- **Life-tab redesign (workstreams B + C) is implemented:** The Connect surface uses a single **Join** button; peers are committed via a 25 cm / 1 s UWB proximity gate (manual confirm fallback on non-UWB). One committed peer = pairwise; two or more = mesh (auto-promoted in place). In session, `ConnectView` shows `DisposableCameraView`: small live viewfinder, 27-shot film counter, shutter gated behind a thumbwheel wind gesture, photos hidden until "Develop" triggers the existing review-and-save flow (`FriendPhotoReviewSheet`).
 - Foundation Models is wired for meal-candidate selection (`FoundationFoodSelection`) and thought bubbles. Day summaries are plain text written by the app's own code, not AI (owner's pick, 2026-12-12; Section 15). No third-party or OHTTP AI path exists yet; all AI is on-device.
 
 Stretch goals (not yet prioritized):
@@ -660,7 +660,7 @@ Flow:
 3. Both users confirm.
 4. Signed handshake packets are exchanged.
 5. NearbyInteraction ranging starts.
-6. Physical confirmation through the UWB proximity gate: within 15 cm, held 0.8 s. A device without UWB confirms by hand instead (optionally upgraded by a signed-QR scan); see Section 1.
+6. Physical confirmation through the UWB proximity gate: within 25 cm, held 1 s. A device without UWB confirms by hand instead (optionally upgraded by a signed-QR scan); see Section 1.
 7. Side effects commit based on intent.
 8. Appearance sync always refreshes on successful friend handshake.
 9. Session ends; no persistent connection.

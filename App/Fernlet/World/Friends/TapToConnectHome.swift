@@ -11,14 +11,18 @@ import SwiftUI
 /// The words of meeting someone new by tapping phones on Home (World Friends screens 1, 2 and 8, approved
 /// 2026-10-31). The plate, Sprout's "Ooh! Who's that?", the question, Not now and Start hangout are the owner's;
 /// the question sheet's two lines under the name are the approved `fr-tap-found` page's; the wait after Start
-/// hangout and Sprout's "Maybe another time." are drafts for the owner's review.
+/// hangout and Sprout's "Maybe another time." are drafts for the owner's review. The plate's third line is the
+/// owner's, 2026-12-18: phones held top to top open the iPhone's own contact sharing.
 nonisolated enum TapToConnectCopy {
     static let plateTitle = LocalizedStringResource(
         "tapToConnect.plate.title", defaultValue: "Someone with Fernlet is close",
         comment: "World Home plate while another phone with Fernlet, also on Home, is within about 3 m (10 ft). Never names them")
     static let plateDetail = LocalizedStringResource(
         "tapToConnect.plate.detail", defaultValue: "Hold your phones together to connect",
-        comment: "World Home plate, under 'Someone with Fernlet is close': hold the two phones top to top to meet")
+        comment: "World Home plate, under 'Someone with Fernlet is close': bring the two phones together to meet")
+    static let holdSideBySide = LocalizedStringResource(
+        "tapToConnect.plate.sideBySide", defaultValue: "Side by side, not top to top",
+        comment: "How to hold two phones so they connect: next to each other, not with their top edges touching (that opens the iPhone's own contact sharing). The last line of World Home's plate, after 'Hold your phones together to connect', and of a friend's card on Friends nearby, after 'Tap phones together to connect' or the distance")
     static let sproutClose = LocalizedStringResource(
         "tapToConnect.sprout.close", defaultValue: "Ooh! Who's that?",
         comment: "World Home, the companion's speech once when another phone with Fernlet comes within about 3 m")
@@ -57,9 +61,9 @@ nonisolated enum TapToConnectCopy {
                                 comment: "Tap-to-connect question sheet after Start hangout, until the other person answers; their name")
     }
 
-    /// What VoiceOver says once as the plate appears: its two lines.
+    /// What VoiceOver says once as the plate appears: its three lines.
     static var plateAnnouncement: String {
-        "\(AddressedCopy.plain(plateTitle)). \(AddressedCopy.plain(plateDetail))"
+        "\(AddressedCopy.plain(plateTitle)). \(AddressedCopy.plain(plateDetail)). \(AddressedCopy.plain(holdSideBySide))."
     }
 }
 

@@ -35,7 +35,7 @@ Owner's call (2026-10-29): normal builds neither show the demo button nor carry 
 > "Leave demo and start fresh" erases the sample data and returns to the first screen.
 >
 > Meeting friends in person needs two iPhones running Fernlet: with both on Home, holding them
-> together (about 15 cm, for under a second) starts a hangout over Ultra Wideband and the local
+> together (side by side, within about 25 cm, for a second) starts a hangout over Ultra Wideband and the local
 > network, with no server. The demo shows the result of meeting the pretend friend. Nearby chat
 > additionally requires the device's Apple Account to share an age range of 13 or older through
 > Declared Age Range, by design.

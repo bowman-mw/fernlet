@@ -18950,6 +18950,28 @@
         }
       }
     },
+    "Other phone dropped by iOS" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iOS dejó de medir el otro teléfono"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iOS dejó de medir el otro teléfono"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iOS dejó de medir el otro teléfono"
+          }
+        }
+      }
+    },
     "Other phone found, no distance yet" : {
       "localizations" : {
         "es" : {
@@ -116461,7 +116483,7 @@
       }
     },
     "friends.nearby.holdStill" : {
-      "comment" : "A nearby-friend row's status once the two phones are within the 15 cm connect distance, while the connection settles (under a second). Pairs with a light haptic tick.",
+      "comment" : "A nearby-friend row's status once the two phones are within the 25 cm connect distance, while the connection settles (about a second). Pairs with a light haptic tick.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
         "en" : {
@@ -178704,7 +178726,7 @@
       }
     },
     "tapToConnect.plate.detail" : {
-      "comment" : "World Home plate, under 'Someone with Fernlet is close': hold the two phones top to top to meet",
+      "comment" : "World Home plate, under 'Someone with Fernlet is close': bring the two phones together to meet",
       "extractionState" : "extracted_with_value",
       "localizations" : {
         "en" : {
@@ -178729,6 +178751,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Junten los teléfonos para conectar"
+          }
+        }
+      }
+    },
+    "tapToConnect.plate.sideBySide" : {
+      "comment" : "How to hold two phones so they connect: next to each other, not with their top edges touching (that opens the iPhone's own contact sharing). The last line of World Home's plate, after 'Hold your phones together to connect', and of a friend's card on Friends nearby, after 'Tap phones together to connect' or the distance",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Side by side, not top to top"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uno al lado del otro, sin juntar la parte de arriba"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lado a lado, sin juntar la parte de arriba"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lado a lado, sin juntar la parte de arriba"
           }
         }
       }

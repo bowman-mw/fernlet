@@ -24,7 +24,7 @@ rolling 24-hour window of food, movement, sleep, cycle, journaling and hygiene s
 met with silence, never a nudge, and every unlock you earn is cumulative and can never be taken
 back.
 
-The social half works **only in person**: two phones held ~15 cm apart for about 0.8 s is the entire
+The social half works **only in person**: two phones held within ~25 cm for about a second is the entire
 friend handshake. Hearts, recipes and hand-drawn clothing travel device-to-device over a signed,
 sealed peer-to-peer mesh. There is no friend server, no follow button and no discovery feed.
 
@@ -39,7 +39,7 @@ pricing, and the app's US export-control assessment relies on them. See [Docs/Ex
 Forks are welcome under the Mozilla Public License 2.0, but they ship under their own name, icon and artwork. See
 [TRADEMARKS.md](TRADEMARKS.md) and the [artwork terms](ARTWORK-LICENSE.md).
 
-**Requires:** iOS 26 or later. iPhone 15 Pro or newer for the full on-device AI features; the 15 cm
+**Requires:** iOS 26 or later. iPhone 15 Pro or newer for the full on-device AI features; the 25 cm
 handshake needs a phone with precise ranging (U1/UWB), with an on-screen confirm as the fallback.
 
 ## Privacy is the architecture, not a policy paragraph
@@ -79,7 +79,7 @@ at the app and check that the published egress list is the whole list.
 | --- | --- |
 | [`App/Fernlet/`](App/Fernlet) | The app target — composition root, `FernletStore`, and the tab surfaces. |
 | [`FernletKit/`](FernletKit) | Local SPM package: 29 modules (domain, persistence, crypto, the sealed `Private*` stores, the walled `AIProviders` + `CloudKitSync`, Fernlet's connection rules and social features on top of `ProximityKit`, UI kits, services). |
-| [`bowman-mw/proximitykit`](https://github.com/bowman-mw/proximitykit) | `ProximityKit`, the peer-to-peer subsystem (radios, identity, sealing, the mesh engine), in a repository of its own: FernletKit depends on its tag `0.3.1`, exactly, and its own CI builds and tests it. |
+| [`bowman-mw/proximitykit`](https://github.com/bowman-mw/proximitykit) | `ProximityKit`, the peer-to-peer subsystem (radios, identity, sealing, the mesh engine), in a repository of its own: FernletKit depends on its tag `0.4.0`, exactly, and its own CI builds and tests it. |
 | [`App/FernletWidgets/`](App/FernletWidgets), [`App/FernletShareExtension/`](App/FernletShareExtension) | Widget and recipe-share extension targets. |
 | [`Tests/FernletTests/`](Tests/FernletTests), [`Tests/FernletUITests/`](Tests/FernletUITests) | Unit tests (including the grep-walls) and UI tests. |
 | [`Site/`](Site) | The whole public web presence — static files only. See [`Site/README.md`](Site/README.md). |

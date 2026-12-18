@@ -6,7 +6,7 @@
 // checked through the player's injected `perform` seam (and the announcer's `post`), because UIKit
 // never reports back what it played and two phones are not a unit test:
 //
-//  - B19: the 15 cm approach ticks once per approach, re-armed only past 30 cm;
+//  - B19: the 25 cm approach ticks once per approach, re-armed only past 40 cm;
 //  - B20: a session's first commit plays `friendHere` and a link that heals plays nothing;
 //  - B22: an import plays `done` only after the import itself returned, `failed` when it threw, and a
 //    landed import's line is shown, then the sheet closes, then the line is spoken;
@@ -50,20 +50,20 @@ private let allOn = FernletFeedbackPreferences(hapticsEnabled: true, soundsEnabl
 @MainActor
 @Suite struct MeshAndImportFeedbackTests {
 
-    // MARK: B19 — the 15 cm approach
+    // MARK: B19 — the 25 cm approach
 
-    /// One tick when the phones come inside 15 cm; jitter at the line, a lost reading and a drift to
-    /// 25 cm never tick again; only moving back past 30 cm re-arms the next approach.
+    /// One tick when the phones come inside 25 cm; jitter at the line, a lost reading and a drift to
+    /// 35 cm never tick again; only moving back past 40 cm re-arms the next approach.
     @Test func theApproachTicksOncePerApproachWithHysteresis() {
         let timeline = Timeline()
         var cue = ProximityApproachCue()
         let readings: [Double?] = [
-            0.60, 0.22, 0.14,              // first approach: tick at 14 cm
-            0.10, 0.16, 0.13, nil, 0.12,   // held at the line, ranging lost and back: nothing
-            0.25, 0.15,                    // drifted to 25 cm, never past 30: still nothing
-            0.31,                          // moved back past 30 cm: re-armed
-            0.29, 0.15,                    // second approach: tick exactly at the commit distance
-            .nan, -.infinity, 0.11         // nonsense readings change nothing
+            0.60, 0.32, 0.24,              // first approach: tick at 24 cm
+            0.20, 0.26, 0.23, nil, 0.22,   // held at the line, ranging lost and back: nothing
+            0.35, 0.25,                    // drifted to 35 cm, never past 40: still nothing
+            0.41,                          // moved back past 40 cm: re-armed
+            0.39, 0.25,                    // second approach: tick exactly at the commit distance
+            .nan, -.infinity, 0.21         // nonsense readings change nothing
         ]
         for meters in readings {
             if let event = cue.observe(meters) { timeline.feedback.play(event, preferences: allOn) }
@@ -72,15 +72,15 @@ private let allOn = FernletFeedbackPreferences(hapticsEnabled: true, soundsEnabl
         #expect(!cue.isArmed)
         #expect(FernletFeedbackCue(event: .tick, preferences: allOn)?.haptic == .selection)
         #expect(FernletFeedbackCue(event: .tick, preferences: allOn)?.sound == nil, "the mesh never sounds")
-        #expect(ProximityApproachCue.commitMeters == 0.15, "ProximityKit's friend-mode commit distance")
-        #expect(ProximityApproachCue.rearmMeters == 0.30)
+        #expect(ProximityApproachCue.commitMeters == 0.25, "ProximityKit's friend-mode commit distance")
+        #expect(ProximityApproachCue.rearmMeters == 0.40)
     }
 
     /// The "Hold still…" line — the tick's visual twin — reads the same distance.
     @Test func theHoldStillLineReadsTheCommitDistance() {
-        #expect(ProximityApproachCue.isWithinCommitDistance(0.15))
+        #expect(ProximityApproachCue.isWithinCommitDistance(0.25))
         #expect(ProximityApproachCue.isWithinCommitDistance(0.02))
-        #expect(!ProximityApproachCue.isWithinCommitDistance(0.151))
+        #expect(!ProximityApproachCue.isWithinCommitDistance(0.251))
         #expect(!ProximityApproachCue.isWithinCommitDistance(.nan))
     }
 

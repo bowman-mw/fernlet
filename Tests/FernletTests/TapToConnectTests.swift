@@ -246,7 +246,7 @@ struct TapToConnectControllerTests {
         let alone = FriendsNearbyTap(distances: [], hasLinked: false)
         let across = FriendsNearbyTap(distances: [4], hasLinked: false)
         let near = FriendsNearbyTap(distances: [4, 1.2], hasLinked: false)
-        let tapping = FriendsNearbyTap(distances: [0.1], hasLinked: false)
+        let tapping = FriendsNearbyTap(distances: [0.25], hasLinked: false)
         let linked = FriendsNearbyTap(distances: [], hasLinked: true)
         #expect([alone, across, near, tapping, linked].map(\.isFriendClose) == [false, false, true, true, true])
         #expect([alone, across, near, tapping, linked].map(\.isFriendTapping) == [false, false, false, true, true])
