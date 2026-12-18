@@ -144,6 +144,8 @@ nonisolated enum TapToConnectRingStyle {
     static let innerRadius: CGFloat = 90
     static let outerRadius: CGFloat = 300
     static let period: TimeInterval = 2.4
+    /// The room the widest ring needs at its thickest, hung from the top edge's middle.
+    static let reach = CGSize(width: 2 * (outerRadius + lineWidth(1)), height: centreDrop + outerRadius + lineWidth(1))
 
     /// The closeness as a strength, 0 … 1 (none, or a reading that is not a number, is 0).
     static func strength(_ closeness: Double?) -> Double {

@@ -311,8 +311,8 @@ struct MeshP7RadioSeamsAcceptanceTests {
             presenceListening: true, recipeShareListening: false, workoutShareListening: false
         )
         #expect(ProximityRunTransition.actions(from: committed, to: offTab, mesh: live)
-                == [.cancelDiscoveryTimeout, .recipeShare(.foregroundOnly), .workoutShare(.foregroundOnly)],
-                "a tab exit keeps a committed link — no stopJoin over it")
+                == [.cancelDiscoveryTimeout, .presence(.stop)],
+                "a tab exit keeps a committed link — no stopJoin over it — and a hangout rests the listeners beside it")
         let duress = ProximityRunPolicy.verdict(for: ProximityRunPolicyProduct.row(duress: true, session: .peerCommitted))
         #expect(ProximityRunTransition.actions(from: committed, to: duress, mesh: live)
                 == [.cancelDiscoveryTimeout, .leaveSession, .presence(.stop)],

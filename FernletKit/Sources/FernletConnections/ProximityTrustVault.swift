@@ -249,9 +249,26 @@ public final class ProximityTrustVault: ProximityTrustStore {
         onChange()
     }
 
+    /// Adds one line to the audit, and asks for a save unless the line is routine.
+    ///
+    /// A hangout writes three lines for every message it sends, and `onChange` saves the whole app a second
+    /// later, on the main thread. A routine line (``isRoutine(_:)``) waits in memory for the next save anything
+    /// else asks for; only the last few can be lost, if the app is killed first. Every line about who was let
+    /// in, turned away or blocked, and how a session ended, still saves at once.
     public func recordTrainerAudit(_ event: TrainerAuditEvent) {
         recordAuditWithoutSaving(event)
+        guard !Self.isRoutine(event.kind) else { return }
         onChange()
+    }
+
+    /// Whether a line only says that a session is working: its state moved, or a message went or came.
+    private static func isRoutine(_ kind: TrainerAuditEvent.Kind) -> Bool {
+        switch kind {
+        case .stateTransition, .envelopeSent, .envelopeReceived: return true
+        case .pairingStarted, .peerDiscovered, .disclosureShown, .peerAccepted, .peerRejected, .envelopeRejected,
+             .revokedPeerBlocked, .peerReported, .trainerRevoked, .sessionEnded, .error, .peerReportWithdrawn:
+            return false
+        }
     }
 
     // MARK: - Snapshot

@@ -65,8 +65,8 @@ nonisolated enum NearbyCheckCopy {
         case .lowPowerMode: "Low Power Mode is on."
         case .otherTab: otherTab(for: radio)
         case .tapPageCovered: "Something is over Home or Friends nearby: a sheet, a panel or Settings."
-        case .hangoutHeld: "A hangout is still held on this phone with nobody linked. The rings wait until it ends."
-        case .hangoutLinked: "A hangout is on. The rings wait until it ends."
+        case .hangoutHeld: "A hangout is still held on this phone with nobody linked. This waits until it ends."
+        case .hangoutLinked: "A hangout is on. This waits until it ends."
         case .tapHandOffPending: "A tap is being handed to a hangout."
         case .searchGaveUp: "The search found nobody for five minutes and stopped."
         case .photoReviewWaiting: "Photos from an ended hangout are waiting for your choice."

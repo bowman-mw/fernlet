@@ -21,9 +21,12 @@ struct TapToConnectRings: View {
                         Self.draw(TapToConnectRingStyle.rings(strength: cue.strength, time: time), in: &context, size: size)
                     }
                 }
+                // Only as large as the rings ever reach: every frame fills the whole canvas, drawn on or not.
+                .frame(maxWidth: TapToConnectRingStyle.reach.width, maxHeight: TapToConnectRingStyle.reach.height)
                 .transition(.opacity)
             }
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .animation(.easeOut(duration: 0.3), value: cue.isRinging)
         .allowsHitTesting(false)
         .accessibilityHidden(true)

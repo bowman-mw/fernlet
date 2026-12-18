@@ -374,6 +374,18 @@ struct MeshSessionHeartTests {
                 "and enablement is the transport's answer, not a disjunction that disagrees on row 4")
     }
 
+    /// Presence rests during a hangout (2026-12-17), so the friend list and the map's friend beside Sprout ask the
+    /// hangout's link too; a friend who is only custodied for keeps the list's away path.
+    @Test func theFriendListAndTheMapKnowAFriendLinkedInTheHangout() throws {
+        let list = MeshRoutedSourceScan.codeOnly(try RepoRoot.source("App/Fernlet/FriendListView.swift"))
+        #expect(list.contains("reachable: overHangout || store.presenceManager.isReachable("), "a linked friend reads as nearby")
+        #expect(list.contains("if store.heartTravelsOverHangout(to: peer.fingerprint) {"), "and the tap takes the hangout's link first")
+        let markers = MeshRoutedSourceScan.codeOnly(try RepoRoot.source("App/Fernlet/World/Home/WorldMapMarkers.swift"))
+        #expect(markers.contains("hasLiveHeartSlot(forFingerprint: fingerprint) && hearts.canSendSessionHeart("),
+                "only a live, addressable link counts: a custodied heart is not here now")
+        #expect(markers.contains("|| isLinkedInHangout("), "the friend beside Sprout stays through the hangout")
+    }
+
     /// **A heart addressed to this device is a CALLER bug with its own frozen audit token** — the
     /// fix review's P3-4. The refusal was right and the log named a different fact
     /// (`destinationSemanticsMismatch`, which is the audience-vs-column question), so the one

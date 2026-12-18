@@ -202,13 +202,17 @@ struct ProximityRunReasonsTests {
         let sheet = Home.home(tab: .social, shares: false, sheets: [.workout])
         #expect(reasons(.workoutShare, sheet).isEmpty, "an open workout share sheet runs its lane anywhere")
         #expect(reasons(.recipeShare, sheet) == [.switchOff, .otherTab], "and not the other lane")
-        #expect(reasons(.workoutShare, Home.home(session: .meshHeld)).isEmpty, "a held hangout does not stop a share")
+        #expect(reasons(.workoutShare, Home.home(session: .meshHeld)) == [.hangoutHeld], "a held hangout rests the listener")
+        #expect(reasons(.recipeShare, Home.home(session: .peerCommitted)) == [.hangoutLinked], "and so does a linked one")
+        #expect(reasons(.recipeShare, Home.home(session: .peerCommitted, sheets: [.recipe])).isEmpty,
+                "an open sheet runs its lane in a hangout too")
     }
 
     @Test func presenceNamesItsSwitchAndTheHangoutSearchNamesItsOwnThree() {
         typealias Home = ProximityRunReasonsProduct
         #expect(reasons(.presence, Home.home(presence: false)) == [.switchOff], "presence off")
         #expect(reasons(.presence, Home.home(tab: .personal)).isEmpty, "presence runs on every tab")
+        #expect(reasons(.presence, Home.home(session: .peerCommitted)) == [.hangoutLinked], "and rests in a hangout")
         #expect(reasons(.discovery, Home.home()) == [.otherTab], "the search runs on Friends")
         #expect(reasons(.discovery, Home.home(tab: .social)).isEmpty, "and does run there")
         #expect(reasons(.discovery, Home.home(tab: .social, gaveUp: true)) == [.searchGaveUp], "a search that gave up")

@@ -136,6 +136,19 @@ struct ProximityTrustVaultTests {
         #expect(callCount == 3)
     }
 
+    /// The hangout slowdown of 2026-12-17: every message a hangout sent saved the whole app.
+    @Test func onlyLinesAboutPeopleAndEndingsAskForASave() {
+        var saves = 0
+        let vault = ProximityTrustVault(onChange: { saves += 1 })
+        let routine: Set<TrainerAuditEvent.Kind> = [.stateTransition, .envelopeSent, .envelopeReceived]
+        for kind in TrainerAuditEvent.Kind.allCases {
+            let before = saves
+            vault.recordTrainerAudit(TrainerAuditEvent(kind: kind, message: kind.rawValue))
+            #expect(saves - before == (routine.contains(kind) ? 0 : 1), "\(kind.rawValue)")
+        }
+        #expect(vault.auditEvents.count == TrainerAuditEvent.Kind.allCases.count, "every line is kept for the next save")
+    }
+
     @Test func applyReplacesBothArraysAtomically() {
         let vault = ProximityTrustVault()
         vault.trust(makePeer(), mode: .trainer)

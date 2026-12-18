@@ -205,8 +205,24 @@ import ProximityKit
             to: Self.verdict(tab: .home, session: .peerCommitted),
             Self.facts(searching: true, inSession: true, committed: true)
         )
-        #expect(moved == [.cancelDiscoveryTimeout, .recipeShare(.foregroundOnly), .workoutShare(.foregroundOnly)],
-                "no `stopJoin()` over a committed link; Home turns the recipe listener on")
+        #expect(moved == [.cancelDiscoveryTimeout],
+                "no `stopJoin()` over a committed link, and no listener comes on for Home in a hangout")
+    }
+
+    /// The hangout slowdown (owner 2026-12-17): the radios beside a hangout go down when it links, stay down
+    /// while its friend is out of range, and come back when it ends.
+    @Test func aHangoutRestsTheOtherListenersUntilItEnds() {
+        let alone = Self.verdict(tab: .home)
+        let linked = Self.verdict(tab: .home, session: .peerCommitted)
+        let blipped = Self.verdict(tab: .home, session: .meshHeld)
+        let starts = Self.actions(from: alone, to: linked, Self.facts(searching: true, inSession: true, committed: true))
+        let rests: [ProximityRunAction] = [.presence(.stop), .recipeShare(.stop), .workoutShare(.stop)]
+        #expect(rests.allSatisfy(starts.contains), "all three rest: \(starts)")
+        let blips = Self.actions(from: linked, to: blipped, Self.facts(searching: true, inSession: true))
+        #expect(blips.isEmpty, "a friend stepping out of range starts nothing: \(blips)")
+        let ends = Self.actions(from: blipped, to: alone, Self.facts())
+        let returns: [ProximityRunAction] = [.presence(.foregroundOnly), .recipeShare(.foregroundOnly), .workoutShare(.foregroundOnly)]
+        #expect(returns.allSatisfy(ends.contains), "and all three are back: \(ends)")
     }
 
     /// Leaving the Friends tab with a mesh that outlived its links keeps its search up and its timeout
@@ -218,8 +234,8 @@ import ProximityKit
             to: Self.verdict(tab: .home, session: .meshHeld),
             Self.facts(searching: true, inSession: true)
         )
-        #expect(moved == [.recipeShare(.foregroundOnly), .workoutShare(.foregroundOnly)],
-                "no stand-down and no cancelled timeout over a held mesh; recipe comes on for Home")
+        #expect(moved.isEmpty,
+                "no stand-down and no cancelled timeout over a held mesh, and no listener beside it")
         #expect(!moved.contains(.leaveSession), "a tab never tears a mesh down")
     }
 
@@ -269,8 +285,8 @@ import ProximityKit
             to: Self.verdict(session: .peerCommitted),
             Self.facts(searching: true, inSession: true, committed: true)
         )
-        #expect(entered == [.recipeShare(.stop), .workoutShare(.stop)],
-                "only the recipe listener moves — Friends never listens for recipes")
+        #expect(entered.isEmpty,
+                "nothing moves: the listeners were already resting for the hangout")
         #expect(!entered.contains(.armDiscoveryTimeout) && !entered.contains(.startJoin),
                 "a live session's radios are not re-armed and its timeout is not re-armed")
     }
@@ -283,8 +299,8 @@ import ProximityKit
             to: Self.verdict(phase: .background, session: .peerCommitted),
             Self.facts(searching: true, inSession: true, committed: true)
         )
-        #expect(backgrounded == [.cancelDiscoveryTimeout, .presence(.stop)],
-                "the timeout goes, presence stops, the link is held — no `stopJoin()`, no `leaveSession()`")
+        #expect(backgrounded == [.cancelDiscoveryTimeout],
+                "the timeout goes, presence was already resting, the link is held — no `stopJoin()`, no `leaveSession()`")
     }
 
     /// Returning to the foreground on the Friends tab after a blip resumes the partitioned mesh
@@ -295,7 +311,7 @@ import ProximityKit
             to: Self.verdict(session: .meshHeld),
             Self.facts(inSession: true)
         )
-        #expect(resumed == [.resumeSearch, .armDiscoveryTimeout, .presence(.foregroundOnly)],
+        #expect(resumed == [.resumeSearch, .armDiscoveryTimeout],
                 "`resumeSearchingForPartitionedMesh()`, never `startJoin()` — that would nil the ceiling")
     }
 
@@ -329,7 +345,7 @@ import ProximityKit
             to: Self.verdict(duress: true, session: .peerCommitted),
             Self.facts(searching: true, inSession: true, committed: true)
         )
-        #expect(duress == [.cancelDiscoveryTimeout, .leaveSession, .presence(.stop)],
+        #expect(duress == [.cancelDiscoveryTimeout, .leaveSession],
                 "duress: the session is torn down, not merely stood down")
         #expect(!duress.contains(.stopJoin), "and `leaveSession()` already funnels through the stand-down, so `stopJoin()` is not run on top")
     }
@@ -364,7 +380,7 @@ import ProximityKit
             to: Self.verdict(phase: .background, continuation: .running, session: .peerCommitted),
             Self.facts(searching: true, inSession: true, committed: true)
         )
-        #expect(continued == [.holdLinks, .presence(.stop)],
+        #expect(continued == [.holdLinks],
                 "the hold, not `stopJoin()` and not `leaveSession()` — and no timeout to cancel")
     }
 
@@ -382,7 +398,7 @@ import ProximityKit
             to: Self.verdict(continuation: .running, session: .peerCommitted),
             Self.facts(inSession: true, committed: true)
         )
-        #expect(returned == [.resumeSearch, .presence(.foregroundOnly)],
+        #expect(returned == [.resumeSearch],
                 "the radios come back, and no `armDiscoveryTimeout` rides along")
         #expect(!FriendsDiscoveryEntry.entry(isInSession: true, hasCommittedPeer: true).armsDiscoveryTimeout,
                 "the three-way it overrides answers `.none` here — read through the property, never `== .none`")
@@ -391,7 +407,7 @@ import ProximityKit
             to: Self.verdict(continuation: .running, session: .peerCommitted),
             Self.facts(searching: true, inSession: true, committed: true)
         )
-        #expect(stillUp == [.presence(.foregroundOnly)], """
+        #expect(stillUp.isEmpty, """
             and the row is gated on the radios actually being DOWN: a session still searching asks \
             for nothing, exactly as the tab's own `!isSearching` arm always did
             """)
@@ -400,7 +416,7 @@ import ProximityKit
             to: Self.verdict(continuation: .running, session: .meshHeld),
             Self.facts(inSession: true)
         )
-        #expect(heldWithNoPeer == [.resumeSearch, .armDiscoveryTimeout, .presence(.foregroundOnly)],
+        #expect(heldWithNoPeer == [.resumeSearch, .armDiscoveryTimeout],
                 "a hold with no committed peer falls through to the three-way, which arms the clock")
     }
 
@@ -415,14 +431,14 @@ import ProximityKit
         let held = Self.verdict(phase: .background, continuation: .running, session: .peerCommitted)
         let downstairs = Self.verdict(tab: .home, continuation: .running, session: .peerCommitted)
         let ontoHome = Self.actions(from: held, to: downstairs, Self.facts(inSession: true, committed: true))
-        #expect(ontoHome == [.cancelDiscoveryTimeout, .presence(.foregroundOnly), .recipeShare(.foregroundOnly), .workoutShare(.foregroundOnly)],
+        #expect(ontoHome == [.cancelDiscoveryTimeout],
                 "discovery `hold` touches no radio — without the store's hold fact the mesh is still held, and still dark")
         let ontoFriends = Self.actions(
             from: downstairs,
             to: Self.verdict(continuation: .running, session: .peerCommitted),
             Self.facts(inSession: true, committed: true)
         )
-        #expect(ontoFriends == [.resumeSearch, .recipeShare(.stop), .workoutShare(.stop)],
+        #expect(ontoFriends == [.resumeSearch],
                 "and the next Friends visit still gets its radios back")
     }
 
@@ -446,20 +462,19 @@ import ProximityKit
             from: owed(.background, .expired, .peerCommitted), to: owed(.active, .expired, .peerCommitted),
             Self.facts(inSession: true, committed: true)
         )
-        #expect(expiredWithAPeer == [.resumeSearch, .presence(.foregroundOnly), .recipeShare(.foregroundOnly), .workoutShare(.foregroundOnly)],
+        #expect(expiredWithAPeer == [.resumeSearch],
                 "the task expired behind the hold and the slot still reads committed: the radios come back, no timeout")
         let expiredLinksGone = Self.actions(
             from: owed(.background, .expired, .meshHeld), to: owed(.active, .expired, .meshHeld),
             Self.facts(inSession: true)
         )
-        #expect(expiredLinksGone == [.resumeSearch, .armDiscoveryTimeout, .presence(.foregroundOnly),
-                                     .recipeShare(.foregroundOnly), .workoutShare(.foregroundOnly)],
+        #expect(expiredLinksGone == [.resumeSearch, .armDiscoveryTimeout],
                 "the links died behind the hold: resume the same mesh, and arm the give-up clock for a peer who never returns")
         let alreadyUp = Self.actions(
             from: owed(.background, .expired, .peerCommitted), to: owed(.active, .expired, .peerCommitted),
             Self.facts(searching: true, inSession: true, committed: true)
         )
-        #expect(alreadyUp == [.presence(.foregroundOnly), .recipeShare(.foregroundOnly), .workoutShare(.foregroundOnly)],
+        #expect(alreadyUp.isEmpty,
                 "a search that is already up is not started twice")
         let blip = Self.actions(
             from: owed(.active, .expired, .peerCommitted), to: owed(.active, .expired, .meshHeld),
