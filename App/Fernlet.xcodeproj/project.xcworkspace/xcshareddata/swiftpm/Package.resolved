@@ -15,8 +15,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/bowman-mw/proximitykit",
       "state" : {
-        "revision" : "7d40beab1cd8754b91ea661c00b089c2fe103848",
-        "version" : "0.3.0"
+        "revision" : "ab9f5ed413c44dbbca14767c1068f87c2f9d920b",
+        "version" : "0.3.1"
       }
     }
   ],
