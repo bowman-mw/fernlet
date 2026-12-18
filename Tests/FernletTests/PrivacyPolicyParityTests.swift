@@ -198,6 +198,8 @@ struct PrivacyPolicyParityTests {
         "These pass only when you are together, device to device",
         "which devices near it belong to the same one",
         "they stay with the household with your name on them",
+        // Companion looks in a household (2026-12-18, owner-approved): the sealed list names them.
+        "and how your companion looks",
         // World Friends (2026-10-31): what the tap sends before both say yes, and that the rings tell.
         "only short-lived random codes",
         "can tell you use Fernlet",

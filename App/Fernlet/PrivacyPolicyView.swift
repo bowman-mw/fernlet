@@ -137,6 +137,9 @@
 //  2026): "Who controls your data" names a household's sharing, the friend section is retitled and its exception
 //  names two, and "Living together: households" carries the approved passage and the line on what stays with the
 //  household; the account is the maintainer note in Docs/Privacy-Policy.md.
+//  Revised 2026-12-18 (companion looks in a household; the words approved by the owner; effective date December 18,
+//  2026): the list of what a household syncs ends with "and how your companion looks"; the account is the
+//  maintainer note in Docs/Privacy-Policy.md.
 //
 
 import SwiftUI
@@ -153,7 +156,7 @@ struct PrivacyPolicyView: View {
     // MARK: - Publication facts (keep in lockstep with Docs/Privacy-Policy.md)
     private static let developerName = "Michael Bowman Olay"
     private static let supportEmail: String? = "fernletapp@gmail.com"
-    private static let effectiveDate = "December 17, 2026"
+    private static let effectiveDate = "December 18, 2026"
 
     private static var contactClause: String {
         if let supportEmail { return "contact \(supportEmail)" }
@@ -246,7 +249,7 @@ struct PrivacyPolicyView: View {
 
     **Living together: households.** You can join a household with up to seven people you live with. Everyone joins in person, and nobody can add you from afar. Joining shares nothing by itself: you choose which recipes and products to put in.
 
-    These sync between the household's devices through iCloud, sealed on your device first so that only the household can open them: recipes you put in and the versions you share, with your name on them; ingredients, scanned products and foods you made by hand, with your name on them, but not when you scanned them or how much you had; the grocery list and the household's basics, apart from items under Just you; the home gym's equipment; and the house with its plants and pets. We cannot read them, and Apple stores the household's copies only in sealed form. Apple can tell which accounts share a household, and when something changes, but not what it is.
+    These sync between the household's devices through iCloud, sealed on your device first so that only the household can open them: recipes you put in and the versions you share, with your name on them; ingredients, scanned products and foods you made by hand, with your name on them, but not when you scanned them or how much you had; the grocery list and the household's basics, apart from items under Just you; the home gym's equipment; and the house with its plants and pets; and how your companion looks. We cannot read them, and Apple stores the household's copies only in sealed form. Apple can tell which accounts share a household, and when something changes, but not what it is.
 
     These pass only when you are together, device to device: dishes put on the table, leftovers you don't mark Mine, and joining a walk. A dish shows its recipe, who cooked it and when. A walk you let people join shows your name and that you are walking, to household members and hangout friends close by. While Catch up in person is on and Fernlet is open, someone close by with the right tools could tell that your device is in a household, and for up to 15 minutes which devices near it belong to the same one, but not whose they are, which household it is or what passes between them.
 
