@@ -145,7 +145,7 @@
   var STEPS = [
     "Three phones in one room. Nothing is connected, nothing is advertising.",
     "Radios notice each other — no distance yet, no data, no identity shared.",
-    "Holding at 15 cm. The dwell is the consent: 0.8 seconds of stillness.",
+    "Side by side, within 25 cm for about a second. Then each phone asks, and both people tap Start hangout.",
     "Committed. The mesh is device-to-device — signed, encrypted, ephemeral. No server was touched."
   ];
   var step = 0, timers = [];
