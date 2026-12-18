@@ -148,6 +148,9 @@ nonisolated struct NearbyCheckCounts: Equatable, Sendable {
         case rangingSuspended
         /// Measuring ran again after a pause (`ranging.resumed`).
         case rangingResumed
+        /// iOS dropped the other phone from measuring (`ranging.peerRemoved`, ProximityKit 0.4.0); why is in
+        /// ``NearbyCheckCounts/reasons``.
+        case peerDropped
         /// iOS ended the measuring session (`ranging.invalidated`).
         case rangingInvalidated
         /// A link ended with no distance ever read (`link.ended`, `measured` false).
@@ -167,8 +170,8 @@ nonisolated struct NearbyCheckCounts: Equatable, Sendable {
         static let linkSteps: [Step] = [
             .dialFailed, .dialTimedOut, .dialerRefused, .linkDialed, .linkAccepted, .tokenReady, .tokenFailed,
             .tokenSent, .peerTokenReceived, .rangingStarted, .rangingUnsupported, .noDistanceYet, .firstDistance,
-            .rangingSuspended, .rangingResumed, .rangingInvalidated, .endedUnmeasured, .endedMeasuredFar,
-            .endedAfterClose
+            .rangingSuspended, .rangingResumed, .peerDropped, .rangingInvalidated, .endedUnmeasured,
+            .endedMeasuredFar, .endedAfterClose
         ]
 
         /// Whether the step is a fault, kept as the last error.
@@ -184,6 +187,8 @@ nonisolated struct NearbyCheckCounts: Equatable, Sendable {
     nonisolated enum ReasonedStep: Hashable, Sendable {
         /// Why this phone turned a call away.
         case dialerRefused
+        /// Why iOS dropped the other phone from measuring.
+        case peerDropped
         /// Why a link ended.
         case linkEnded
     }
@@ -192,7 +197,8 @@ nonisolated struct NearbyCheckCounts: Equatable, Sendable {
     /// text from a line's context is ever kept as a key.
     static let knownReasons: [ReasonedStep: Set<String>] = [
         .dialerRefused: ["notRunning", "linkUp", "cooling", "connecting", "unknownPeer"],
-        .linkEnded: ["idle", "disconnected", "leftTheAir", "sendFailed", "declinedHere", "declinedThere",
+        .peerDropped: ["timedOut", "peerEnded", "unknown"],
+        .linkEnded: ["idle", "measuringEnded", "peerStoppedMeasuring", "silent", "disconnected", "leftTheAir", "sendFailed", "declinedHere", "declinedThere",
                      "questionTimedOut", "peerAnswerTimedOut", "withdrawn", "refused", "matched", "rotated", "stopped"]
     ]
 
@@ -200,7 +206,7 @@ nonisolated struct NearbyCheckCounts: Equatable, Sendable {
     var totals: [Kind: Int] = [:]
     /// How many of each step, for each radio.
     var steps: [Radio: [Step: Int]] = [:]
-    /// How many times each reason was given, for the two steps that give one.
+    /// How many times each reason was given, for the three steps that give one.
     var reasons: [ReasonedStep: [String: Int]] = [:]
     /// What each radio's listener or search last said it was waiting on, when ``NearbyCheckErrorText`` let it through.
     var lastWaitText: [Radio: [Step: String]] = [:]
@@ -265,6 +271,7 @@ nonisolated struct NearbyCheckCounts: Equatable, Sendable {
         case "ranging.firstDistance": .firstDistance
         case "ranging.suspended": .rangingSuspended
         case "ranging.resumed": .rangingResumed
+        case "ranging.peerRemoved": .peerDropped
         case "ranging.invalidated": .rangingInvalidated
         case "link.ended":
             context["measured"] != "true" ? .endedUnmeasured : context["close"] == "true" ? .endedAfterClose : .endedMeasuredFar
@@ -331,6 +338,7 @@ nonisolated extension NearbyCheckCounts {
         steps[radio, default: [:]][step, default: 0] += 1
         switch step {
         case .dialerRefused: countReason(context["reason"], for: .dialerRefused)
+        case .peerDropped: countReason(context["reason"], for: .peerDropped)
         case .endedUnmeasured, .endedMeasuredFar, .endedAfterClose: countReason(context["reason"], for: .linkEnded)
         case .listenerWaiting, .searchWaiting:
             lastWaitText[radio, default: [:]][step] = context["error"].flatMap(NearbyCheckErrorText.safe)

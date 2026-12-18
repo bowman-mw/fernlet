@@ -18950,6 +18950,28 @@
         }
       }
     },
+    "Other phone dropped by iOS" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "iOS dejó de medir el otro teléfono"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "iOS dejó de medir el otro teléfono"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "iOS dejó de medir el otro teléfono"
+          }
+        }
+      }
+    },
     "Other phone found, no distance yet" : {
       "localizations" : {
         "es" : {

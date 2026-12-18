@@ -402,6 +402,9 @@ struct NearbyCheckCountsTests {
             ("tapConnect.ranging.noDistanceYet", ["seconds": "2"]),
             ("tapConnect.ranging.firstDistance", ["close": "true", "seconds": "4"]),
             ("tapConnect.ranging.suspended", [:]), ("tapConnect.ranging.resumed", [:]),
+            ("tapConnect.ranging.peerRemoved", ["reason": "timedOut", "measured": "true", "seconds": "6"]),
+            ("tapConnect.ranging.peerRemoved", ["reason": "timedOut", "measured": "true", "seconds": "9"]),
+            ("tapConnect.ranging.peerRemoved", ["reason": "fn-3f9a22c1d07b"]),
             ("tapConnect.link.ended", ["reason": "idle", "measured": "false", "close": "false", "tapped": "false", "seconds": "30"]),
             ("tapConnect.link.ended", ["reason": "idle", "measured": "true", "close": "false", "tapped": "false", "seconds": "31"]),
             ("tapConnect.link.ended", ["reason": "disconnected", "measured": "true", "close": "true", "tapped": "false", "seconds": "9"])
@@ -418,6 +421,8 @@ struct NearbyCheckCountsTests {
         #expect(counts.reasonLines(for: .dialerRefused) == ["cooling 2", "linkUp 1"],
                 "by ProximityKit's own tokens, most often first; text that is not one of them is never kept")
         #expect(counts.reasonLines(for: .linkEnded) == ["idle 2", "disconnected 1"])
+        #expect(tap[.peerDropped] == 3 && counts.reasonLines(for: .peerDropped) == ["timedOut 2"],
+                "why iOS dropped the other phone, by ProximityKit's own tokens only")
         #expect(counts.lastFirstDistanceSeconds == 4, "how long the first distance took")
         #expect(counts.lastErrorEvent == nil, "none of those is a fault")
 
@@ -429,6 +434,11 @@ struct NearbyCheckCountsTests {
                      at: Self.epoch)
         #expect(counts.lastErrorEvent == "tapConnect.link.ended" && counts.lastErrorText == "out-of-order message",
                 "a link whose protocol broke is a fault, with the rule that broke")
+        // ProximityKit 0.4.0's: a link that stopped measuring ends early, and says so.
+        for reason in ["measuringEnded", "peerStoppedMeasuring", "silent"] {
+            counts.count("tapConnect.link.ended", context: ["reason": reason, "measured": "true", "close": "true"], at: Self.epoch)
+            #expect(counts.reasonLines(for: .linkEnded).contains("\(reason) 1"))
+        }
         #expect(counts.total(.rangingFailures) == 0, "the older count is untouched by the new lines")
     }
 
