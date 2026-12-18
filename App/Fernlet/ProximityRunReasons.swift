@@ -14,7 +14,7 @@ import Foundation
 import FernletDomainModel
 import FernletSocial
 
-extension ProximityRunPolicy {
+nonisolated extension ProximityRunPolicy {
 
     // MARK: Radio
 
