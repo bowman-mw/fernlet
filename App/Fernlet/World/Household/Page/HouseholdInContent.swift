@@ -59,10 +59,12 @@ struct HouseholdInContent: View {
             HouseholdTopNotices(model: model, handlers: handlers, open: open)
             whoSection
             switch model.standing {
+            // The person's own homes stay, whatever the household's standing.
             case .pausedByAge:
+                HouseholdHomesRow(action: handlers.openHomes)
                 leaveButton
             case .anotherAccount:
-                EmptyView()
+                HouseholdHomesRow(action: handlers.openHomes)
             default:
                 householdSection
                 HouseholdHomesRow(action: handlers.openHomes)

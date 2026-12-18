@@ -1,6 +1,8 @@
 import FernletDomainModel
 import Foundation
+import SwiftUI
 import Testing
+import UIKit
 import WorldMapStore
 @testable import Fernlet
 
@@ -73,6 +75,38 @@ struct PassportSproutPageTests {
             #expect(!model(place, household: "Maple Street", decoy: true).actions.contains(.openHousehold), "\(place)")
         }
         #expect(PassportSproutCopy.openHousehold("Maple Street") == "Open Maple Street")
+    }
+
+    /// With the household's button the page still fits the book without scrolling, away from home and at it, in English and
+    /// Spanish. With `FERNLET_PASSPORT_SHOTS` set (a folder), each is kept as a picture there.
+    @Test func withTheHouseholdsButtonThePageStillFits() async throws {
+        let phone = try #require(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+        defer { unsetenv("FERNLET_UI_TEST_PASSPORT_PLACE") }
+        for (place, language, name) in [("away", "en", "away"), ("home:Home", "en", "home"), ("away", "es", "away_es")] {
+            setenv("FERNLET_UI_TEST_PASSPORT_PLACE", place, 1)
+            let store = makeTestStore()
+            store.household.showHouse(HouseholdHouseFixtures.board())
+            let window = UIWindow(windowScene: phone)
+            window.frame = CGRect(x: 0, y: 0, width: 375, height: 812)
+            window.rootViewController = UIHostingController(
+                rootView: PassportSproutHarness(store: store).environment(\.locale, Locale(identifier: language)))
+            window.isHidden = false
+            defer { window.isHidden = true }
+            try await Task.sleep(for: .milliseconds(900))
+            window.layoutIfNeeded()
+            var waiting: [UIView] = [window], scrolls = false
+            // R2: each view of the window once.
+            while let view = waiting.popLast() {
+                if let scroll = view as? UIScrollView, scroll.bounds.height > 300, scroll.contentSize.height > scroll.bounds.height + 1 { scrolls = true }
+                waiting += view.subviews
+            }
+            #expect(!scrolls, "\(name): page 1 no longer fits the book")
+            guard let folder = ProcessInfo.processInfo.environment["FERNLET_PASSPORT_SHOTS"], !folder.isEmpty else { continue }
+            let picture = UIGraphicsImageRenderer(bounds: window.bounds).image { _ in
+                window.drawHierarchy(in: window.bounds, afterScreenUpdates: true)
+            }
+            try picture.pngData()?.write(to: URL(fileURLWithPath: folder).appendingPathComponent("passport_\(name).png"))
+        }
     }
 
     // MARK: The machine-readable lines
