@@ -112,6 +112,10 @@ final class HouseholdState {
     @ObservationIgnored private(set) var caughtUp = HouseholdCaughtUp()
     /// The rebuild under way (its handle is kept: a newer rebuild or a decoy cancels it).
     @ObservationIgnored private var buildTask: Task<Void, Never>?
+    /// The writing of this person's look under way, and whether they changed it here since the household had it
+    /// (`FernletStore+HouseholdLooks`).
+    @ObservationIgnored var lookSharing: Task<Void, Never>?
+    @ObservationIgnored var lookChangedHere = false
     /// Whether the keychain was asked, in this launch, if it holds the household's item with no store folder.
     @ObservationIgnored private var hasProbedKeychain = false
     /// Whose each device is, by signing key, every device that was ever in, as the last rebuild read the
@@ -185,6 +189,8 @@ final class HouseholdState {
         buildTask = Task { [weak self] in
             let replica = await runtime.session.replica
             let owners = Self.owners(in: replica), names = HouseholdRowReading.memberNames(in: replica)
+            local.looks.merge(HouseholdRowReading.memberLooks(in: replica).mapValues(\.look)) { _, shared in shared }
+            local.looks[replica.me] = local.myLook ?? local.looks[replica.me]
             let health = await runtime.health()
             let inputs = HouseholdSnapshotInputs(replica: replica, health: health, local: local, marks: marks,
                                                  previousNames: previousNames, now: Date())
@@ -457,6 +463,7 @@ final class HouseholdState {
         marksPlace = nil
         marksAreRead = false
         nameIsReported = false
+        lookChangedHere = false
         caughtUp = HouseholdCaughtUp()
         deviceOwners = [:]
         memberNames = [:]

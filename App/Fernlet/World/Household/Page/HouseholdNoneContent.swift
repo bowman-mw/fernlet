@@ -17,6 +17,8 @@ struct HouseholdNoneContent: View {
     let companion: CompanionAppearance
     /// "I'm in one on another device": add this device with codes.
     let addThisDevice: () -> Void
+    /// Homes and hotels: a home needs no household.
+    var openHomes: () -> Void = {}
 
     var body: some View {
         HouseholdPageColumn {
@@ -37,6 +39,7 @@ struct HouseholdNoneContent: View {
                     otherDeviceRow
                 }
             }
+            HouseholdHomesRow(action: openHomes)
         }
         .accessibilityIdentifier("household.none")
     }
@@ -48,5 +51,19 @@ struct HouseholdNoneContent: View {
                                                     detail: Text(HouseholdPageCopy.otherDeviceDetail)),
                            action: addThisDevice)
             .accessibilityIdentifier("household.none.otherDevice")
+    }
+}
+
+/// "Homes and hotels" on the household's page, in a household or not (owner, 2026-12-17): the person's own homes on the map and the
+/// hotel they are staying at, on this device only.
+struct HouseholdHomesRow: View {
+    /// Opens Homes and hotels.
+    let action: () -> Void
+
+    var body: some View {
+        FernletFramedSection(header: nil) {
+            HouseholdButtonRow(label: HouseholdRowLabel(icon: .sprite(YourSpacesSprites.house), title: Text(WorldHomeSettingsCopy.title)), action: action)
+                .accessibilityIdentifier("household.homes")
+        }
     }
 }

@@ -60,6 +60,21 @@ struct PassportSproutPageTests {
         #expect(Self.model().actions.first == .pet)
     }
 
+    /// "Open Maple Street" is there wherever the person is, where there is a house here, and never in a decoy.
+    @Test func theHouseholdsButtonIsThereEverywhereButInADecoy() {
+        func model(_ place: WorldCloseUpPlace, household: String?, decoy: Bool = false) -> PassportSproutModel {
+            PassportSproutModel.make(name: "Sprout", feeling: "Thriving", state: .thriving, appearance: Self.dressed, status: Self.status(),
+                                     listed: 0, coins: 0, friendShopMinutes: nil, place: place, household: household,
+                                     counts: PassportSproutCounts(countries: 0, continents: 0, oceans: 0, seas: 0), isDecoy: decoy)
+        }
+        for place in [WorldCloseUpPlace.away(Self.point), .home(name: "Home"), .hotel(name: "Ace"), .unknown] {
+            #expect(model(place, household: "Maple Street").actions.contains(.openHousehold), "\(place)")
+            #expect(!model(place, household: nil).actions.contains(.openHousehold), "\(place)")
+            #expect(!model(place, household: "Maple Street", decoy: true).actions.contains(.openHousehold), "\(place)")
+        }
+        #expect(PassportSproutCopy.openHousehold("Maple Street") == "Open Maple Street")
+    }
+
     // MARK: The machine-readable lines
 
     @Test func machineLinesAreFortyFourFilledCharacters() {

@@ -615,10 +615,10 @@ nonisolated enum SettingsSearchIndex {
             title: "Homes and hotels",
             display: LocalizedStringResource(
                 "settings.search.title.homesAndHotels", defaultValue: "Homes and hotels",
-                comment: "Settings search result: the name of a setting a search can find, on the Home map page. Short, sentence case, like the row it leads to."),
+                comment: "Settings search result: the name of a setting a search can find, on the Household page. Short, sentence case, like the row it leads to."),
             keywords: ["home", "house", "hotel", "check out", "second home"],
-            breadcrumb: .homeMap,
-            route: .homeMap
+            breadcrumb: .household,
+            route: .household
         ),
         SettingsSearchEntry(
             title: "Delete map history",

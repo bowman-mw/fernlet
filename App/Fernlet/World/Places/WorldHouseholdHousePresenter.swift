@@ -1,21 +1,19 @@
 // WorldHouseholdHousePresenter.swift
 // Fernlet
 //
-// What the household's house on Home's map opens besides its card (household step 4a, `h3`): with two homes saved and none picked
-// yet, "Which home is Maple Street?" with a button per home (its name, as the person wrote it) and Cancel; and Homes and hotels,
-// from the card's Manage. The answer is a mark on this device only (``FernletStore/pickHouseholdHome(_:)``); Cancel picks nothing,
+// What the household's house on Home's map asks before it opens (household step 4a, `h3`): with two homes saved and none picked
+// yet, "Which home is Maple Street?" with a button per home (its name, as the person wrote it) and Cancel. The answer is a mark on this device only (``FernletStore/pickHouseholdHome(_:)``); Cancel picks nothing,
 // so the next tap asks again.
 
 import FernletUI
 import SwiftUI
 import WorldMapStore
 
-/// The question of which home is the household's, and Homes and hotels, over Home's map.
+/// The question of which home is the household's, over Home's map.
 struct WorldHouseholdHousePresenter: ViewModifier {
     var store: FernletStore
     @Binding var asks: Bool
-    @Binding var managesHomes: Bool
-    /// After a home was picked: the house's card opens.
+    /// After a home was picked: the house opens.
     let onPicked: () -> Void
 
     func body(content: Content) -> some View {
@@ -30,9 +28,6 @@ struct WorldHouseholdHousePresenter: ViewModifier {
                 Button(role: .cancel) {} label: { Text("Cancel") }
             } message: {
                 Text(HouseholdHouseCopy.whichHomeLine(store.worldCompanionName))
-            }
-            .sheet(isPresented: $managesHomes) {
-                WorldHomesManageSheet(store: store) { managesHomes = false }
             }
     }
 

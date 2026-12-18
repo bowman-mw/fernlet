@@ -120386,7 +120386,7 @@
       }
     },
     "homeMap.homes.add" : {
-      "comment" : "Settings, Home map: the row that sets a first home",
+      "comment" : "Settings, Household, Homes and hotels: the row that sets a first home",
       "extractionState" : "extracted_with_value",
       "localizations" : {
         "en" : {
@@ -120416,7 +120416,7 @@
       }
     },
     "homeMap.homes.addSecond" : {
-      "comment" : "Settings, Home map: the row that sets a second home",
+      "comment" : "Settings, Household, Homes and hotels: the row that sets a second home",
       "extractionState" : "extracted_with_value",
       "localizations" : {
         "en" : {
@@ -120446,7 +120446,7 @@
       }
     },
     "homeMap.homes.checkIn" : {
-      "comment" : "Settings, Home map: the row that starts a hotel stay",
+      "comment" : "Settings, Household, Homes and hotels: the row that starts a hotel stay",
       "extractionState" : "extracted_with_value",
       "localizations" : {
         "en" : {
@@ -120506,7 +120506,7 @@
       }
     },
     "homeMap.homes.footnote" : {
-      "comment" : "Settings, Home map: under Homes and hotels",
+      "comment" : "Settings, Household, Homes and hotels: under Homes and hotels",
       "extractionState" : "extracted_with_value",
       "localizations" : {
         "en" : {
@@ -120536,7 +120536,7 @@
       }
     },
     "homeMap.homes.hotel" : {
-      "comment" : "Settings, Home map: the row of the current hotel stay; its name is the value",
+      "comment" : "Settings, Household, Homes and hotels: the row of the current hotel stay; its name is the value",
       "extractionState" : "extracted_with_value",
       "localizations" : {
         "en" : {
@@ -120566,7 +120566,7 @@
       }
     },
     "homeMap.homes.houseHere" : {
-      "comment" : "Settings, Home map: under a home's row; the companion's name, e.g. 'Sprout's house is here'",
+      "comment" : "Settings, Household, Homes and hotels: under a home's row; the companion's name, e.g. 'Sprout's house is here'",
       "extractionState" : "extracted_with_value",
       "localizations" : {
         "en" : {
@@ -120656,7 +120656,7 @@
       }
     },
     "homeMap.homes.title" : {
-      "comment" : "Settings, Home map: the section of the person's homes and hotel",
+      "comment" : "Settings, Household: the row and page of the person's homes and hotel",
       "extractionState" : "extracted_with_value",
       "localizations" : {
         "en" : {
@@ -120686,7 +120686,7 @@
       }
     },
     "homeMap.homes.untilCheckOut" : {
-      "comment" : "Settings, Home map: under the hotel row",
+      "comment" : "Settings, Household, Homes and hotels: under the hotel row",
       "extractionState" : "extracted_with_value",
       "localizations" : {
         "en" : {
@@ -120716,7 +120716,7 @@
       }
     },
     "homeMap.homes.upToTwo" : {
-      "comment" : "Settings, Home map: under 'Add a second home'; at most two homes",
+      "comment" : "Settings, Household, Homes and hotels: under 'Add a second home'; at most two homes",
       "extractionState" : "extracted_with_value",
       "localizations" : {
         "en" : {
@@ -133955,36 +133955,6 @@
         }
       }
     },
-    "household.house.comeIn" : {
-      "comment" : "The blue button's card at the household's home, under the household's name",
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Home. Come in?"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Hogar. ¿Entras?"
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Hogar. ¿Entras?"
-          }
-        },
-        "es-MX" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Hogar. ¿Entras?"
-          }
-        }
-      }
-    },
     "household.house.decorate" : {
       "comment" : "The household's house: the tile, and the title of the page, where the room's furniture and plants are put and moved",
       "extractionState" : "extracted_with_value",
@@ -134105,32 +134075,32 @@
         }
       }
     },
-    "household.house.goIn" : {
-      "comment" : "The blue button's card at the household's home: a button that opens the house",
+    "household.house.manage.hint" : {
+      "comment" : "VoiceOver: what Manage in the household's house does; the household's name, e.g. 'Opens Maple Street's settings'",
       "extractionState" : "extracted_with_value",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Go in"
+            "value" : "Opens %@'s settings"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Entrar"
+            "value" : "Abre los ajustes de %@"
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Entrar"
+            "value" : "Abre la configuración de %@"
           }
         },
         "es-MX" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Entrar"
+            "value" : "Abre la configuración de %@"
           }
         }
       }
@@ -158144,6 +158114,36 @@
         }
       }
     },
+    "passport.openHousehold" : {
+      "comment" : "Sprout's passport, page 1: a button that opens the household's house; the household's name, e.g. 'Open Maple Street'",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Open %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Abrir %@"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Abrir %@"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Abrir %@"
+          }
+        }
+      }
+    },
     "passport.photo.a11y" : {
       "comment" : "Sprout's passport, page 1, VoiceOver: the companion's photo, its name then its state (or 'Asleep' while it sleeps), e.g. 'Sprout, thriving.'",
       "extractionState" : "extracted_with_value",
@@ -172737,7 +172737,7 @@
       }
     },
     "settings.search.title.homesAndHotels" : {
-      "comment" : "Settings search result: the name of a setting a search can find, on the Home map page. Short, sentence case, like the row it leads to.",
+      "comment" : "Settings search result: the name of a setting a search can find, on the Household page. Short, sentence case, like the row it leads to.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
         "en" : {
@@ -203828,6 +203828,36 @@
         }
       }
     },
+    "household.walks.closeBy" : {
+      "comment" : "The blue button's card: under 'Join Mike's walk'; the person named is close by and lets people join their walk",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Close by now"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Aquí cerca ahora mismo"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Aquí cerca en este momento"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Aquí cerca en este momento"
+          }
+        }
+      }
+    },
     "household.walks.endingYours" : {
       "comment" : "The walk bar of someone who joined Mike's walk: each phone has its own walk",
       "extractionState" : "extracted_with_value",
@@ -203918,36 +203948,6 @@
         }
       }
     },
-    "household.walks.justStarted" : {
-      "comment" : "The blue button's card: under 'Join Mike's walk'; the walk began in the last 15 minutes and the person is close by",
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Just started, close by"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Acaba de empezar, aquí cerca"
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Acaba de empezar, aquí cerca"
-          }
-        },
-        "es-MX" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Acaba de empezar, aquí cerca"
-          }
-        }
-      }
-    },
     "household.walks.keepsGoing" : {
       "comment" : "The blue button's card while on one's own walk, under 'Walk with Mike'",
       "extractionState" : "extracted_with_value",
@@ -203979,7 +203979,7 @@
       }
     },
     "household.walks.letPeopleJoin" : {
-      "comment" : "The blue button's walk card: a switch; on, people in the household and friends in the hangout close by may join this walk (Spanish: Dejar que se unan)",
+      "comment" : "The question as a walk starts, and the blue button's card on a walk: a switch; on, people in the household and friends in the hangout close by may join this walk (Spanish: Dejar que se unan)",
       "extractionState" : "extracted_with_value",
       "localizations" : {
         "en" : {
@@ -204034,6 +204034,36 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "La caminata de %@ ya no está cerca"
+          }
+        }
+      }
+    },
+    "household.walks.open.detail" : {
+      "comment" : "The blue button's card while on one's own walk, under 'Friends nearby': from then on friends in the hangout and the household close by may join it",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Let people close by join your walk"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Deja que quien esté cerca se una a tu paseo"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Deja que quien esté cerca se una a tu caminata"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Deja que quien esté cerca se una a tu caminata"
           }
         }
       }

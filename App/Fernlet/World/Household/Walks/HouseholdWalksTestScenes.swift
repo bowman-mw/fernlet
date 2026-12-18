@@ -3,12 +3,13 @@
 //
 // DEBUG test scenes for walks together (household step 4c), one a drawing (`s4c.js`), so each can be drawn on a simulator without a
 // second phone. `FERNLET_UI_TEST_HOUSEHOLD_WALKS=<scene>` names one; ``HouseholdWalksTestSceneHost`` draws the blue button's card, the
-// walk bar or Move's row over the map's green, with nothing real read, asked or kept.
+// question as a walk starts, the walk bar or Move's row over the map's green, with nothing real read, asked or kept.
 //
-// Scenes, by the drawings' ids with `walks_` before them: `j1` (one switch more, off), `j2` (switched on, with the pets), `j3` (Rae
+// Scenes, by the drawings' ids with `walks_` before them: `j1` (the question as a walk starts, the switch off), `j2` (switched on, with the pets), `j3` (Rae
 // taps her blue button), `j4` (Mike's walk when Rae joins), `j5` (Rae's walk), `j6` (Move afterwards), `k1` (two people walking),
 // `k2` (a friend in the hangout), `k3` (Mike walked out of reach), `k4` (already on your own walk), `m1` (living alone, no hangout),
-// `m2` (catch up in person off), `m3` (Rae has blocked Sam: only Mike's walk).
+// `m2` (the question with catch up in person off), `m3` (Rae has blocked Sam: only Mike's walk); and since 2026-12-17 `n1` (on your
+// walk, "Friends nearby" opens it to others) and `n2` (it is open).
 //
 // The whole file is DEBUG only: none of it is in a shipping build.
 
@@ -50,15 +51,24 @@ enum HouseholdWalksFixtures {
     /// The card each scene draws.
     static func card(_ name: String) -> WorldQuickStartCard? {
         switch name {
-        case "walks_j1": WorldQuickStart.card(for: context(WorldWalksTogether(letJoin: letJoin(false))))
-        case "walks_j2": WorldQuickStart.card(for: context(WorldWalksTogether(letJoin: letJoin(true))))
-        case "walks_j3", "walks_m3": WorldQuickStart.card(for: context(WorldWalksTogether(offers: [mike], letJoin: letJoin(true))))
-        case "walks_k1": WorldQuickStart.card(for: context(WorldWalksTogether(offers: [mike, sam], letJoin: letJoin(true))))
-        case "walks_k2": WorldQuickStart.card(for: context(WorldWalksTogether(offers: [mia], letJoin: letJoin(true))))
-        case "walks_k3": WorldQuickStart.card(for: context(WorldWalksTogether(letJoin: nil, gone: "Mike")))
+        case "walks_j3", "walks_m3": WorldQuickStart.card(for: context(WorldWalksTogether(offers: [mike])))
+        case "walks_k1": WorldQuickStart.card(for: context(WorldWalksTogether(offers: [mike, sam])))
+        case "walks_k2": WorldQuickStart.card(for: context(WorldWalksTogether(offers: [mia])))
+        case "walks_k3": WorldQuickStart.card(for: context(WorldWalksTogether(gone: "Mike")))
         case "walks_k4": WorldQuickStart.card(for: context(WorldWalksTogether(offers: [mike]), walking: true))
         case "walks_m1": WorldQuickStart.card(for: context(WorldWalksTogether()))
-        case "walks_m2": WorldQuickStart.card(for: context(WorldWalksTogether(letJoin: letJoin(true, catchUp: false))))
+        case "walks_n1": WorldQuickStart.card(for: context(WorldWalksTogether(ownWalk: letJoin(false)), walking: true))
+        case "walks_n2": WorldQuickStart.card(for: context(WorldWalksTogether(ownWalk: letJoin(true)), walking: true))
+        default: nil
+        }
+    }
+
+    /// The switch on the question each start scene draws.
+    static func start(_ name: String) -> HouseholdWalksSwitch? {
+        switch name {
+        case "walks_j1": letJoin(false)
+        case "walks_j2": letJoin(true)
+        case "walks_m2": letJoin(true, catchUp: false)
         default: nil
         }
     }
@@ -84,7 +94,7 @@ enum HouseholdWalksFixtures {
 nonisolated enum HouseholdWalksTestScenes {
     /// Every scene, by its drawing.
     static let names = ["walks_j1", "walks_j2", "walks_j3", "walks_j4", "walks_j5", "walks_j6", "walks_k1", "walks_k2", "walks_k3",
-                        "walks_k4", "walks_m1", "walks_m2", "walks_m3"]
+                        "walks_k4", "walks_m1", "walks_m2", "walks_m3", "walks_n1", "walks_n2"]
 
     /// The scene a launch asks for, if any.
     static var requested: String? {
@@ -108,9 +118,12 @@ struct HouseholdWalksTestSceneHost: View {
             } else if name == "walks_j6" {
                 HouseholdWalksMoveRowScene()
             } else if let card = HouseholdWalksFixtures.card(name) {
-                WorldQuickStartCardView(card: card, onChoose: { _ in }, onClose: {},
-                                        comingAlong: name == "walks_j2"
-                                            ? WorldWalkPetsPick(pets: HouseholdPetsFixtures.chips, ticked: $ticked) : nil)
+                WorldQuickStartCardView(card: card, onChoose: { _ in }, onClose: {})
+            } else if let letJoin = HouseholdWalksFixtures.start(name), let start = WorldWalkStart(.walkTogether) {
+                WorldWalkStartCard(start: start,
+                                   comingAlong: name == "walks_j2"
+                                       ? WorldWalkPetsPick(pets: HouseholdPetsFixtures.chips, ticked: $ticked) : nil,
+                                   letJoin: letJoin, onLetJoin: { _ in }, onStart: {}, onClose: {})
             }
             Spacer(minLength: 0)
         }

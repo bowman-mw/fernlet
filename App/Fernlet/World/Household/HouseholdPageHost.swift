@@ -3,7 +3,7 @@
 //
 // Settings › Household, connected (household step 2c): the page (`HouseholdPage`) draws the screen model and calls
 // its handlers; this host makes every handler from `HouseholdActions` and shows what the page asks for that lives
-// outside it: How you share food, Add someone and a new device for someone who lives here, the four codes ("I'm in
+// outside it: Homes and hotels, How you share food, Add someone and a new device for someone who lives here, the four codes ("I'm in
 // one on another device", "Add another device", "Show the code", "Scan the code"), and Apple's age question
 // ("Check my age with Apple"). Settings lists it where `HouseholdBuild.isInSettings` says so; in a decoy Settings never shows it.
 //
@@ -17,6 +17,8 @@ import SwiftUI
 /// Settings › Household, with its handlers and the sheets it opens.
 struct HouseholdPageHost: View {
     let store: FernletStore
+    /// Whether the house's Manage opened it: then Back is the way to the house, and the row "The house" isn't there.
+    var isInTheHouse = false
     @State private var sheet: HouseholdJoinSheet?
     @State private var checkingAge = false
     @State private var showsTable = false
@@ -39,15 +41,15 @@ struct HouseholdPageHost: View {
                       handlers: scene == nil ? handlers : HouseholdPageHandlers(), opening: scene?.opening ?? .page)
             .equatable()
             .navigationDestination(isPresented: $showsTable) { HouseholdTablePage(store: store, reporter: reporter ?? .none).equatable() }
-            .navigationDestination(isPresented: $showsHouse) { HouseholdHouseHost(store: store) }
-            .navigationDestination(isPresented: $showsHomes) { HomeMapSettingsView(store: store) }
+            .navigationDestination(isPresented: $showsHouse) { HouseholdHouseHost(store: store, offersManage: false) }
+            .navigationDestination(isPresented: $showsHomes) { HomesAndHotelsPage(store: store) }
             .householdJoinSheets(store: store, sheet: $sheet)
             .requestsAgeRange(when: $checkingAge, into: store.ageAssurance) { store.applyHouseholdGate(force: true) }
     }
 
     /// The row "The house" (step 4a): none without a house here; with no home on the map, the line that sends to Homes and hotels.
     private var houseRow: HouseholdHousePageRow? {
-        guard household.house != nil else { return nil }
+        guard household.house != nil, !isInTheHouse else { return nil }
         return store.householdHouseHome == .none ? .noHome(companion: store.worldCompanionName) : .opens
     }
 

@@ -33,7 +33,7 @@ import Foundation
 public final class HouseholdWalkExchange {
 
     /// How long an offer lives, from the walk's start: 15 minutes. Also how long a walk is offered to a late link.
-    public static let offerLifetime: TimeInterval = 15 * 60
+    public nonisolated static let offerLifetime: TimeInterval = 15 * 60
     /// The most offers this phone keeps (up to 8 together).
     public static let maxOffers = 8
     /// The most links read for one send (the mesh's own slot cap is far lower).
@@ -221,13 +221,13 @@ public final class HouseholdWalkExchange {
     }
 
     /// An offer: kept (in place of the slot's earlier one) while less than 15 minutes old by this phone's clock, the
-    /// start capped at now; a new slot's offer is refused when ``maxOffers`` are held. The same walk offered again keeps
-    /// its first start, so a re-sent offer never makes it "Just started" again.
+    /// start capped at now; a new slot's offer is refused when ``maxOffers`` are held. The same walk offered again takes the
+    /// new time: a walk stays open for as long as its walker lets people join, offered again before its 15 minutes pass
+    /// (owner, 2026-12-17).
     private func received(offer message: HouseholdWalkMessage, from link: HouseholdWalkLink) {
         let instant = now()
         held.removeAll { !Self.isFresh($0.startedAt, at: instant) }
-        let earlier = held.first { $0.slotID == link.slotID && $0.walk == message.walk }?.startedAt
-        let startedAt = min(earlier ?? message.startedAt, message.startedAt, instant)
+        let startedAt = min(message.startedAt, instant)
         guard Self.isFresh(startedAt, at: instant) else { return }
         let offer = HouseholdWalkHangoutOffer(slotID: link.slotID, signingKey: link.signingKey, name: link.name,
                                               walk: message.walk, startedAt: startedAt)

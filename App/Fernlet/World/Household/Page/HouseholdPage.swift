@@ -129,7 +129,8 @@ struct HouseholdPage: View, Equatable {
             HouseholdInContent(model: model, now: Date(), offersPutInMore: offersPutInMore, tableDishes: tableDishes,
                                house: house, handlers: handlers, open: open)
         } else {
-            HouseholdNoneContent(model: model, companion: companion, addThisDevice: handlers.addThisDevice)
+            HouseholdNoneContent(model: model, companion: companion, addThisDevice: handlers.addThisDevice,
+                                 openHomes: handlers.openHomes)
         }
     }
 

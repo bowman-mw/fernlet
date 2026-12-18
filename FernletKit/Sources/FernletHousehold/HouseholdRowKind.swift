@@ -74,7 +74,7 @@ public nonisolated enum HouseholdKnownKind: String, CaseIterable, Sendable {
     case roster
     /// A household key sealed to one phone.
     case keyWrap = "key-wrap"
-    /// A member's name and look, written by that member.
+    /// A member's name, written by that member.
     case member
     /// A recipe or a version of one, with the foods it uses and, sometimes, a photo.
     case recipe
@@ -110,11 +110,14 @@ public nonisolated enum HouseholdKnownKind: String, CaseIterable, Sendable {
     /// device's signing key, and a row whose item is not its signer's is not a row at all
     /// (``HouseholdDeviceRow``). Older builds keep it and pass it on.
     case device
+    /// How a member's companion looks, written by that member (owner, 2026-12-17). A kind of its own, not part of
+    /// ``member``: a build from before it reads that row's whole body as the name. Older builds keep it and pass it on.
+    case memberLook = "member-look"
 
     /// Whether one person owns rows of this kind.
     public var rowClass: HouseholdRowClass {
         switch self {
-        case .roster, .keyWrap, .member, .recipe, .product, .food, .device:
+        case .roster, .keyWrap, .member, .recipe, .product, .food, .device, .memberLook:
             return .authored
         case .householdName, .sharingSetting, .grocery, .basic, .gymItem, .houseItem, .plant,
              .plantDrink, .pet, .walkLine, .departedRemoval:
@@ -125,7 +128,7 @@ public nonisolated enum HouseholdKnownKind: String, CaseIterable, Sendable {
     /// The part a person can switch off, or `nil` for what a household cannot work without.
     public var part: HouseholdPart? {
         switch self {
-        case .roster, .keyWrap, .member, .householdName, .sharingSetting, .departedRemoval, .device:
+        case .roster, .keyWrap, .member, .householdName, .sharingSetting, .departedRemoval, .device, .memberLook:
             return nil
         case .recipe:
             return .recipes

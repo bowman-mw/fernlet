@@ -11,7 +11,7 @@ nonisolated enum HouseholdWalksCopy {
     /// "Let people join": the card's switch.
     static let letPeopleJoin = LocalizedStringResource(
         "household.walks.letPeopleJoin", defaultValue: "Let people join",
-        comment: "The blue button's walk card: a switch; on, people in the household and friends in the hangout close by may join this walk (Spanish: Dejar que se unan)")
+        comment: "The question as a walk starts, and the blue button's card on a walk: a switch; on, people in the household and friends in the hangout close by may join this walk (Spanish: Dejar que se unan)")
 
     /// "Maple Street, and friends in your hangout": who can join, under the switch.
     static func reach(household: String) -> LocalizedStringResource {
@@ -32,10 +32,15 @@ nonisolated enum HouseholdWalksCopy {
                                 comment: "The blue button's card: joins the walk of the person named, by starting one's own walk with them")
     }
 
-    /// "Just started, close by": under a walk to join.
-    static let justStarted = LocalizedStringResource(
-        "household.walks.justStarted", defaultValue: "Just started, close by",
-        comment: "The blue button's card: under 'Join Mike's walk'; the walk began in the last 15 minutes and the person is close by")
+    /// "Close by now": under a walk to join, just started or opened to others on the way.
+    static let closeBy = LocalizedStringResource(
+        "household.walks.closeBy", defaultValue: "Close by now",
+        comment: "The blue button's card: under 'Join Mike's walk'; the person named is close by and lets people join their walk")
+
+    /// "Let people close by join your walk": under "Friends nearby" while on one's own walk.
+    static let openWalk = LocalizedStringResource(
+        "household.walks.open.detail", defaultValue: "Let people close by join your walk",
+        comment: "The blue button's card while on one's own walk, under 'Friends nearby': from then on friends in the hangout and the household close by may join it")
 
     /// "Mike is on a walk", "Mike and Sam are walking": the card's heading over walks to join.
     static func heading(_ names: [String]) -> String {

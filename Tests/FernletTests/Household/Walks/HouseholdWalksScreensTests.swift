@@ -19,7 +19,9 @@ import UIKit
     @Test func everyDrawnSceneIsThere() {
         let names = HouseholdWalksTestScenes.names
         #expect(Set(names).count == names.count && names.allSatisfy { $0.hasPrefix("walks_") })
-        for name in names where !["walks_j4", "walks_j5", "walks_j6"].contains(name) { #expect(Fix.card(name) != nil, "\(name)") }
+        for name in names where !["walks_j4", "walks_j5", "walks_j6"].contains(name) {
+            #expect((Fix.card(name) != nil) != (Fix.start(name) != nil), "\(name): a card or the question, never both")
+        }
         #expect(Fix.bar("walks_j4") != nil && Fix.bar("walks_j5") != nil)
         #expect(Set(names).isDisjoint(with: HouseholdPetsTestScenes.names))
     }
@@ -67,12 +69,10 @@ import UIKit
 
     // MARK: - The card
 
-    @Test func theSwitchFollowsWalkOrRunTogetherOnlyWithoutWalksToJoin() throws {
-        let j1 = try #require(Fix.card("walks_j1"))
-        #expect(j1.options.first == .walkTogether && j1.options[1] == .letPeopleJoin(Fix.letJoin(false)))
+    @Test func beforeAWalkTheCardOffersWalksToJoinAndNeverTheSwitch() throws {
         let j3 = try #require(Fix.card("walks_j3"))
         #expect(j3.heading == .walkers(["Mike"]) && j3.options.first == .joinWalk(Fix.mike) && j3.options[1] == .walkTogether)
-        #expect(!j3.options.contains { WorldWalkTogether.isSwitch($0) }, "with walks to join, no switch (as drawn)")
+        #expect(!j3.options.contains { WorldWalkTogether.isSwitch($0) }, "whether people may join is asked after the walk is chosen (owner, 2026-12-17)")
         let k1 = try #require(Fix.card("walks_k1"))
         #expect(k1.options.prefix(2) == [.joinWalk(Fix.mike), .joinWalk(Fix.sam)])
         #expect(k1.options.enumerated().map { WorldQuickStartCardView.leads($1, at: $0) } == [true, true, false, false],
@@ -90,16 +90,39 @@ import UIKit
         var context = Fix.context(WorldWalksTogether(offers: [Fix.mike]), walking: true)
         context.soloCameraAvailable = true
         let card = try #require(WorldQuickStart.card(for: context))
-        #expect(card.heading == .walking && card.options == [.walkWith(Fix.mike), .soloCamera] && card.walkNote == .keepsGoing("Mike"))
-        #expect(WorldQuickStart.card(for: Fix.context(WorldWalksTogether(), walking: true)) == nil, "nothing to join, no camera: no card")
-        var decoy = Fix.context(WorldWalksTogether(offers: [Fix.mike], letJoin: Fix.letJoin(true)))
+        #expect(card.heading == .walking && card.options == [.walkWith(Fix.mike), .soloCamera, .friendsNearby])
+        #expect(card.walkNote == .keepsGoing("Mike"))
+        var alone = Fix.context(WorldWalksTogether(), walking: true)
+        #expect(WorldQuickStart.card(for: alone)?.options == [.friendsNearby], "a hangout can begin on the way")
+        alone.canMeetFriends = false
+        #expect(WorldQuickStart.card(for: alone) == nil, "nothing to join, no camera, no friends: no card")
+        var decoy = Fix.context(WorldWalksTogether(offers: [Fix.mike], ownWalk: Fix.letJoin(true)))
         decoy.isDecoy = true
         #expect(WorldQuickStart.card(for: decoy)?.options == [.walkTogether], "the duress code: today's card (m4)")
     }
 
+    /// Owner, 2026-12-17: people can be let in later, from Friends nearby on the walking card.
+    @Test func onYourWalkFriendsNearbyOpensItAndThenTheSwitchClosesIt() throws {
+        let shut = try #require(Fix.card("walks_n1"))
+        #expect(shut.heading == .walking && shut.options == [.openWalk], "one Friends nearby, which opens the walk")
+        let open = try #require(Fix.card("walks_n2"))
+        #expect(open.options == [.friendsNearby, .letPeopleJoin(Fix.letJoin(true))])
+        #expect(WorldQuickStartCopy.title(.openWalk) == "Friends nearby")
+        #expect(WorldQuickStartCopy.detail(.openWalk) == "Let people close by join your walk")
+        #expect(WorldQuickStartOptionRow.identifier(for: .openWalk) == "openWalk")
+    }
+
+    @Test func everyWalkChoiceAsksFirstAndNothingElseDoes() {
+        #expect(WorldWalkStart(.walkTogether)?.decidesByPace == true && WorldWalkStart(.loopFromDoor(metres: 900))?.decidesByPace == true)
+        #expect(WorldWalkStart(.walkTogether)?.kind == .walk && WorldWalkStart(.runSavedLine(metres: 900))?.kind == .run)
+        #expect(WorldWalkStart(.walkSavedLine(metres: 900))?.decidesByPace == false && WorldWalkStart(.runSavedLine(metres: 900))?.decidesByPace == false)
+        #expect(WorldWalkStart(.joinWalk(Fix.mike)) == nil, "joining somebody starts straight away")
+        #expect(WorldWalkStart(.friendsNearby) == nil && WorldWalkStart(.openWalk) == nil)
+    }
+
     @Test func theWordsAreTheDrawings() {
         #expect(WorldQuickStartCopy.title(.joinWalk(Fix.mike)) == "Join Mike's walk")
-        #expect(WorldQuickStartCopy.detail(.joinWalk(Fix.mike)) == "Just started, close by")
+        #expect(WorldQuickStartCopy.detail(.joinWalk(Fix.mike)) == "Close by now")
         #expect(WorldQuickStartCopy.title(.walkWith(Fix.mike)) == "Walk with Mike")
         #expect(WorldQuickStartCopy.title(.letPeopleJoin(Fix.letJoin(true))) == "Let people join")
         #expect(WorldQuickStartCopy.detail(.letPeopleJoin(Fix.letJoin(true))) == "Maple Street, and friends in your hangout")

@@ -98,10 +98,6 @@ struct WorldQuickStartCardView: View {
     let onClose: () -> Void
     /// The household whose home gym today's plan is for, where the card starts that plan (step 3d).
     var household: HouseholdState?
-    /// The household's house card's row (step 4a): "Sprout's house is here" and Manage; nil on every other card.
-    var houseRow: WorldQuickStartHouseRow?
-    /// "Coming along?" and the household's pets (step 4b), on a card that offers Walk or run together; nil without pets.
-    var comingAlong: WorldWalkPetsPick?
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
@@ -142,22 +138,15 @@ struct WorldQuickStartCardView: View {
                     .fernletWrappingText()
             }
             if let household { HouseholdGymPlanCard(household: household) }
-            if let houseRow {
-                WorldCloseUpHomeLine(sprite: HouseholdHouseSprites.house2, scale: 2,
-                                     line: AddressedCopy.plain(HouseholdHouseCopy.houseIsHere(houseRow.companion)), onManage: houseRow.onManage)
-            }
             if case .gone(let name) = card.walkNote { WorldWalkGoneNotice(name: name) }
             ForEach(Array(card.options.enumerated()), id: \.element) { index, option in
-                if option == .goIntoHouse {
-                    WorldQuickStartGoButton(title: WorldQuickStartCopy.title(option)) { onChoose(option) }
-                } else if case .letPeopleJoin(let letJoin) = option {
+                if case .letPeopleJoin(let letJoin) = option {
                     WorldWalkLetJoinRow(letJoin: letJoin) { _ in onChoose(option) }
                 } else {
                     WorldQuickStartOptionRow(option: option, leads: Self.leads(option, at: index)) { onChoose(option) }
                 }
                 if case .keepsGoing(let name) = card.walkNote, isLastWalkWith(index) { WorldWalkKeepsGoingNote(name: name) }
             }
-            if let comingAlong { WorldWalkPetsCardChips(pick: comingAlong) }
         }
         .padding(12)
     }
@@ -175,15 +164,7 @@ struct WorldQuickStartCardView: View {
     }
 }
 
-/// The household's house card's row (step 4a): whose house it is, and what Manage does.
-struct WorldQuickStartHouseRow {
-    /// The companion's name, for "Sprout's house is here".
-    let companion: String
-    /// Opens Homes and hotels.
-    let onManage: () -> Void
-}
-
-/// "Go in" on the household's house card (step 4a): one teal button, the house's way in.
+/// "Start" under a walk's questions: one teal button.
 struct WorldQuickStartGoButton: View {
     let title: String
     let action: () -> Void
@@ -201,7 +182,7 @@ struct WorldQuickStartGoButton: View {
                 .contentShape(RoundedRectangle(cornerRadius: 11))
         }
         .buttonStyle(.plain)
-        .accessibilityIdentifier("world.quickStart.goIntoHouse")
+        .accessibilityIdentifier("world.quickStart.start")
     }
 }
 
@@ -260,12 +241,11 @@ struct WorldQuickStartOptionRow: View {
         case .takeATrip, .endTrip: WorldAirportSprites.suitcase
         case .startSession: WorldSprites.pair
         case .startActivity: FriendsSprites.flag
-        case .friendsNearby: WorldSprites.face
+        case .friendsNearby, .openWalk: WorldSprites.face
         case .logUsual, .findMenu: WorldSprites.bowl
         case .loopFromDoor: WorldSprites.shoe
         case .cookSomething: WorldSprites.bowlInk
         case .customizePlace: WorldSprites.pen
-        case .goIntoHouse: HouseholdHouseSprites.house2
         case .roomWorkout: WorldPlaceSprites.suitcase
         case .checkIn: WorldPlaceSprites.hotel
         case .arrival(let choice): Self.sprite(for: choice)
@@ -306,7 +286,6 @@ struct WorldQuickStartOptionRow: View {
         case .loopFromDoor: "loopFromDoor"
         case .cookSomething: "cookSomething"
         case .customizePlace: "customizePlace"
-        case .goIntoHouse: "goIntoHouse"
         case .roomWorkout: "roomWorkout"
         case .checkIn: "checkIn"
         case .arrival(.logMeal): "arrival.logMeal"
@@ -319,6 +298,7 @@ struct WorldQuickStartOptionRow: View {
         case .rideIs(let label, _): "rideIs.\(label)"
         case .joinWalk: "joinWalk"
         case .walkWith: "walkWith"
+        case .openWalk: "openWalk"
         case .letPeopleJoin: "letPeopleJoin"
         }
     }

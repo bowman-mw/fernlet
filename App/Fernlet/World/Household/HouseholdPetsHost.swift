@@ -3,7 +3,7 @@
 //
 // The house's Plants and Pets, pushed from their tiles (household step 4b). As the house: the page draws the board as it was when it
 // opened (somebody else's change shows from the next opening, "never while they look"), and a change made here as soon as the desk
-// has written it (its work is asynchronous: the next board after the person's own act is taken). Plants' Decorate (no plants yet)
+// has written it (its work is asynchronous: ``HouseholdOwnChange``). Plants' Decorate (no plants yet)
 // pushes the house's Decorate.
 
 import FernletHousehold
@@ -14,8 +14,8 @@ struct HouseholdPlantsHost: View {
     let store: FernletStore
     /// The board as it was when Plants opened, and as the person's own changes left it since.
     @State private var board: HouseholdPlantsBoard?
-    /// Whether the person did something whose board is still to come.
-    @State private var awaitsOwn = false
+    /// What the person does here shows as soon as it is written down.
+    @State private var own = HouseholdOwnChange()
     @State private var showsDecorate = false
     @Environment(\.dismiss) private var dismiss
 
@@ -30,12 +30,14 @@ struct HouseholdPlantsHost: View {
         .navigationDestination(isPresented: $showsDecorate) { decorate }
         .onAppear { open() }
         .onChange(of: showsDecorate) { _, isOut in
-            // Back from Decorate: a plant put in the room (or taken out) shows at once.
-            if !isOut, board != nil { awaitsOwn = true }
+            // Back from Decorate: a plant put in the room (or taken out) shows at once, written down already or not.
+            guard !isOut, board != nil else { return }
+            own.made()
+            store.refreshHouseholdHouseBoard()
+            if store.household.plants != nil { take() }
         }
         .onChange(of: store.household.plants) { _, plants in
-            guard awaitsOwn, let plants else { return }
-            awaitsOwn = false
+            guard own.isShowing() || showsDecorate, board != nil, let plants else { return }
             board = plants
         }
         .onChange(of: store.household.plants == nil) { _, isGone in
@@ -62,7 +64,7 @@ struct HouseholdPlantsHost: View {
         var actions = store.household.petsActions
         let water = actions.water
         actions.water = { plant in
-            awaitsOwn = true
+            own.made()
             water(plant)
         }
         actions.openDecorate = { showsDecorate = true }
@@ -84,8 +86,8 @@ struct HouseholdPetsHost: View {
     let store: FernletStore
     /// The board as it was when Pets opened, and as the person's own changes left it since.
     @State private var board: HouseholdPetsBoard?
-    /// Whether the person did something on the desk whose board is still to come.
-    @State private var awaitsOwn = false
+    /// What the person does here shows as soon as it is written down.
+    @State private var own = HouseholdOwnChange()
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
@@ -98,8 +100,7 @@ struct HouseholdPetsHost: View {
         }
         .onAppear { open() }
         .onChange(of: store.household.pets) { _, pets in
-            guard awaitsOwn, let pets else { return }
-            awaitsOwn = false
+            guard own.isShowing(), board != nil, let pets else { return }
             board = pets
         }
         .onChange(of: store.household.pets == nil) { _, isGone in
@@ -126,15 +127,15 @@ struct HouseholdPetsHost: View {
         let stored = store.household.petsActions
         var actions = stored
         actions.add = { look in
-            awaitsOwn = true
+            own.made()
             stored.add(look)
         }
         actions.change = { pet, look in
-            awaitsOwn = true
+            own.made()
             stored.change(pet, look)
         }
         actions.remove = { pet in
-            awaitsOwn = true
+            own.made()
             stored.remove(pet)
         }
         // This device's file is written at once.

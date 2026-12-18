@@ -3,7 +3,7 @@
 //
 // Inside the household's house (step 4a; the drawings' `a2`, `h1`, `s3`): the room with everyone who lives here, then a tile for
 // each room of the house that is on on this device (Groceries, Plants, Pets, Gym; Plants and Pets only once step 4b gives them),
-// and Decorate where the room may be changed here. Two to a row, the last one wide when they are odd; one to a row at
+// and Decorate where the room may be changed here, then Manage. Two to a row, the last one wide when they are odd; one to a row at
 // accessibility sizes. Each tile is one VoiceOver stop, its name and then what is in it.
 //
 // The page is a snapshot taken as it opens: somebody else's change shows from the next opening, a change made here at once.
@@ -49,6 +49,9 @@ struct HouseholdHousePage: View, Equatable {
         lhs.board == rhs.board && lhs.opensDecorate == rhs.opensDecorate && lhs.decorating == rhs.decorating
     }
 
+    /// The manage row shows only where the host offers it.
+    private var manage: (() -> Void)? { actions.openManage }
+
     @State private var showsDecorate = false
     @State private var hasOpened = false
     /// The room as this person left Decorate, shown until the board has it (their own change shows at once).
@@ -61,6 +64,7 @@ struct HouseholdHousePage: View, Equatable {
                                         isEvening: Self.isEvening(board, at: timeline.date))
                 notice
                 HouseholdHouseTiles(tiles: tiles)
+                if let manage { HouseholdHouseManageButton(household: board.household, action: manage) }
                 HouseholdNote(text: Text(HouseholdHouseCopy.note)).accessibilityIdentifier("household.house.note")
             }
         }
@@ -207,6 +211,21 @@ private struct HouseholdHouseTileButton: View {
                     .fernletWrappingText()
             }
         }
+    }
+}
+
+/// "Manage" under the tiles (owner, 2026-12-17): the household's own page, with who lives here and what is shared.
+private struct HouseholdHouseManageButton: View {
+    let household: String
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Text(HouseholdHouseCopy.manage).frame(maxWidth: .infinity)
+        }
+        .buttonStyle(ActionPillButtonStyle(.secondary))
+        .accessibilityHint(Text(HouseholdHouseCopy.manageHint(household)))
+        .accessibilityIdentifier("household.house.manage")
     }
 }
 

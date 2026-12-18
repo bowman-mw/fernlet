@@ -65,6 +65,7 @@ struct HouseholdInContent: View {
                 EmptyView()
             default:
                 householdSection
+                HouseholdHomesRow(action: handlers.openHomes)
                 if !model.isAlone {
                     partsSection
                     if let isOn = model.catchUpIsOn { closeSection(isOn: isOn) }

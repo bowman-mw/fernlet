@@ -71,6 +71,8 @@ struct HouseholdHouseActions {
     var openPlants: () -> Void
     /// The Pets tile (step 4b).
     var openPets: () -> Void
+    /// Manage: the household's page; `nil` where the house was opened from it.
+    var openManage: (() -> Void)?
 
     /// Does nothing.
     static let inert = HouseholdHouseActions(apply: { _, _ in }, openGroceries: {}, openGym: {}, openPlants: {}, openPets: {})
