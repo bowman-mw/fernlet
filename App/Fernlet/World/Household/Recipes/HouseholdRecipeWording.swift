@@ -129,7 +129,7 @@ nonisolated enum HouseholdRecipeWording {
         guard let quantity = line.quantity else { return "" }
         let number = quantity.formatted(.number.precision(.fractionLength(0...2)))
         guard let unit = line.unit, unit != RecipeUnit.each.rawValue, !unit.isEmpty else { return number }
-        return number + " " + unit
+        return number + " " + RecipePortionWords.shown(unit, count: quantity)
     }
 
     // MARK: - The editor

@@ -58,7 +58,7 @@ struct RecipePortionMenu: View {
             }
         } label: {
             HStack(spacing: 4) {
-                RecipePortionMenuLabel(option: currentOption)
+                RecipePortionMenuLabel(option: currentOption, count: ingredient.quantity)
                 Image(systemName: "chevron.up.chevron.down")
                     .font(.caption2)
             }
@@ -151,7 +151,8 @@ struct RecipePortionMenuSection: Identifiable {
 }
 
 /// One menu item: a unit by its name, a named portion as one of it with its grams — "1 medium
-/// (118 g)". The portion words are USDA's (or a curated token), shown verbatim like a food name.
+/// (118 g)". The portion words are USDA's (or a curated token), drawn in the app's language
+/// (`RecipePortionWords`).
 struct RecipePortionMenuItem: View {
     let option: RecipePortionOption
 
@@ -164,7 +165,8 @@ struct RecipePortionMenuItem: View {
     static func title(for option: RecipePortionOption) -> Text {
         if let unit = option.unit { return Text(unit.label) }
         guard let grams = option.gramsPerOne else { return Text(verbatim: "") }
-        return Text("1 \(option.label) (\(grams, format: .number.precision(.fractionLength(0...1))) g)")
+        let one = RecipePortionWords.shown(option.label, count: 1)
+        return Text("1 \(one) (\(grams, format: .number.precision(.fractionLength(0...1))) g)")
     }
 
     /// What VoiceOver reads as the closed menu's value (fix round 1, findings s2-C-F4B-C5 and
@@ -174,15 +176,16 @@ struct RecipePortionMenuItem: View {
     static func spokenValue(for option: RecipePortionOption?, heldUnit: String) -> Text {
         guard let option else { return Text(verbatim: heldUnit) }
         if let unit = option.unit { return Text(unit.label) }
-        guard let grams = option.gramsPerOne else { return Text(verbatim: option.label) }
+        let one = RecipePortionWords.shown(option.label, count: 1)
+        guard let grams = option.gramsPerOne else { return Text(verbatim: one) }
         let rounded = grams.formatted(.number.precision(.fractionLength(0...1)))
         switch option.source {
-        case .typicalSize: return Text("1 \(option.label) (\(rounded) g), USDA typical size, estimate")
-        case .personal: return Text("1 \(option.label) (\(rounded) g), your size")
+        case .typicalSize: return Text("1 \(one) (\(rounded) g), USDA typical size, estimate")
+        case .personal: return Text("1 \(one) (\(rounded) g), your size")
         case .agreedSize:
-            return Text("1 \(option.label) (\(rounded) g), rough estimate",
+            return Text("1 \(one) (\(rounded) g), rough estimate",
                         comment: "VoiceOver: a recipe ingredient counted by a weight that is an estimate: the portion's name, its grams")
-        case .unit, .usdaPortion: return Text("1 \(option.label) (\(rounded) g)")
+        case .unit, .usdaPortion: return Text("1 \(one) (\(rounded) g)")
         }
     }
 }
@@ -190,12 +193,14 @@ struct RecipePortionMenuItem: View {
 /// The menu's closed label: the unit's name, or the portion's words ("medium", "cup, sliced").
 struct RecipePortionMenuLabel: View {
     let option: RecipePortionOption?
+    /// The amount beside it, so that the portion's noun agrees.
+    let count: Double
 
     var body: some View {
         if let unit = option?.unit {
             Text(unit.label)
         } else if let option {
-            Text(verbatim: option.label)
+            Text(verbatim: RecipePortionWords.shown(option.label, count: count))
         } else {
             Text("Unit")
         }
@@ -211,6 +216,7 @@ struct RecipePortionGramsRow: View {
 
     var body: some View {
         if let portion = ingredient.portion, portion.hasEditableGrams {
+            let one = RecipePortionWords.shown(portion.label, count: 1)
             VStack(alignment: .leading, spacing: 6) {
                 Text(badge(of: portion.source))
                     .font(.fernlet(.labelSmall))
@@ -220,14 +226,14 @@ struct RecipePortionGramsRow: View {
                     .background(Color.parchment, in: Capsule())
                     .accessibilityIdentifier("recipeIngredient.portionBadge")
                 HStack(spacing: 8) {
-                    Text("1 \(portion.label) =")
+                    Text("1 \(one) =")
                         .font(.fernlet(.bodySmall))
                         .foregroundStyle(Color.bark)
                     TextField("Grams", value: grams, format: .number, prompt: .fieldPrompt("Grams"))
                         .keyboardType(.decimalPad)
                         .font(.fernlet(.label))
                         .frame(maxWidth: 80, minHeight: 44)
-                        .accessibilityLabel("Grams in one \(portion.label)")
+                        .accessibilityLabel("Grams in one \(one)")
                         .accessibilityIdentifier("recipeIngredient.portionGrams")
                     Text("g")
                         .font(.fernlet(.bodySmall))
@@ -316,12 +322,13 @@ struct RecipePortionAskGramsRow: View {
 
     var body: some View {
         if let label = askingGramsFor {
+            let one = RecipePortionWords.shown(label, count: 1)
             VStack(alignment: .leading, spacing: 6) {
                 Text("How many grams is one?")
                     .font(.fernlet(.labelSmall))
                     .foregroundStyle(Color.slate)
                 HStack(spacing: 8) {
-                    Text("1 \(label) =")
+                    Text("1 \(one) =")
                         .font(.fernlet(.bodySmall))
                         .foregroundStyle(Color.bark)
                     TextField("Grams", value: $grams, format: .number, prompt: .fieldPrompt("Grams"))
@@ -330,7 +337,7 @@ struct RecipePortionAskGramsRow: View {
                         .frame(maxWidth: 80, minHeight: 44)
                         .focused($isEditing)
                         .onSubmit { apply(grams, label: label) }
-                        .accessibilityLabel("Grams in one \(label)")
+                        .accessibilityLabel("Grams in one \(one)")
                         .accessibilityIdentifier("recipeIngredient.askGrams")
                     Text("g")
                         .font(.fernlet(.bodySmall))
@@ -381,9 +388,11 @@ enum RecipeHouseholdCaption {
               line.quantity.isFinite, line.quantity > 0 else { return nil }
         let count = line.quantity / measure.gramsPerUnit
         let grams = line.quantity
-        let head = measure.labelHead
-        let qualifier = measure.labelQualifier
-        guard measure.headTakesPlural else {
+        // A language with a word of its own has it already agreeing with the count.
+        let translated = RecipePortionWords.translated(measure.label, count: count)
+        let head = translated ?? measure.labelHead
+        let qualifier = translated == nil ? measure.labelQualifier : ""
+        guard translated == nil, measure.headTakesPlural else {
             return AttributedString(
                 localized: "Counted as \(count, format: .number.precision(.fractionLength(0...2))) \(head)\(qualifier) (\(grams, format: .number.precision(.fractionLength(0...1))) g)",
                 locale: locale

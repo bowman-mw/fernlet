@@ -115266,7 +115266,7 @@
       }
     },
     "food.ingredientRow.summary.unconverted" : {
-      "comment" : "A collapsed recipe-ingredient row whose amount has no gram conversion. The arguments are the amount and its unit or portion word, shown as saved.",
+      "comment" : "A collapsed recipe-ingredient row whose amount has no gram conversion. The arguments are the amount and its unit or portion word.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
         "en" : {

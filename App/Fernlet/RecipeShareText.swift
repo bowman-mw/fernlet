@@ -18,8 +18,8 @@ import FoodCatalog
 /// "Steps", "Notes", "Source: …", the per-serving line and the step number) are display text, so
 /// they are catalogued in `App/Fernlet/Localizable.xcstrings` and rendered in the SENDER's language,
 /// with numbers in `locale`. A built-in food is written by the name the recipe page draws (``FoodNames``).
-/// Everything the person or a source wrote stays verbatim: the recipe, part and own-food names, the notes, the steps, a web page's ingredient lines, and the unit tokens
-/// ("g", "cup") the recipe page shows too.
+/// Everything the person or a source wrote stays verbatim: the recipe, part and own-food names, the notes, the steps, and a web page's
+/// ingredient lines. An amount's unit is in the app's language, as on the recipe page (`RecipePortionWords`).
 ///
 /// **What "Include notes" withholds** matches the nearby share
 /// (`ProximityRecipeSharePayload.omittingShareNotes()`): for a recipe the person made, the notes AND

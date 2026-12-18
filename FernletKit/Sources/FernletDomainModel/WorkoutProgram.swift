@@ -792,6 +792,16 @@ public nonisolated enum SessionBlock: String, Codable, CaseIterable, Sendable {
 public nonisolated enum ExerciseSide: String, Codable, CaseIterable, Sendable {
     case left
     case right
+
+    /// The side as a screen draws it after an exercise's name, in brackets. Never stored.
+    public var displayName: String {
+        switch self {
+        case .left: String(localized: "exerciseSide.left", defaultValue: "left", bundle: .module,
+                           comment: "The side of a one-sided exercise, in brackets after its name in a workout's list: 'Low lunge stretch (left) - 20 s'")
+        case .right: String(localized: "exerciseSide.right", defaultValue: "right", bundle: .module,
+                            comment: "The side of a one-sided exercise, in brackets after its name in a workout's list: 'Low lunge stretch (right) - 20 s'")
+        }
+    }
 }
 
 /// A slot describes the INTENT of a movement (pattern + plane + target region/muscles + role), not
@@ -1489,15 +1499,20 @@ public nonisolated struct PrescribedExercise: Identifiable, Equatable {
     public var line: String { planLine(naming: name) }
 
     /// The line's layout around `exerciseName` — ``name`` for the stored ``line``, the display name
-    /// for ``displayLine``. A non-catalog step is its name alone.
-    func planLine(naming exerciseName: String) -> String {
+    /// for ``displayLine``, which also gives the words for the side and the calibration tag. A
+    /// non-catalog step is its name alone.
+    func planLine(
+        naming exerciseName: String,
+        side sideWord: (ExerciseSide) -> String = \.rawValue,
+        tag tagWord: (CalibrationStep) -> String = ExerciseResult.calibrationTag
+    ) -> String {
         guard fromCatalog else { return exerciseName }
-        let label = side.map { "\(exerciseName) (\($0.rawValue))" } ?? exerciseName
+        let label = side.map { "\(exerciseName) (\(sideWord($0)))" } ?? exerciseName
         if let holdSeconds {
             let hold = Self.holdText(seconds: holdSeconds)
             return sets > 1 ? "\(label) - \(sets) x \(hold)" : "\(label) - \(hold)"
         }
-        let tag = guidance?.calibration.map { " (\(ExerciseResult.calibrationTag($0)))" } ?? ""
+        let tag = guidance?.calibration.map { " (\(tagWord($0)))" } ?? ""
         return "\(label) - \(sets) x \(reps)\(tag)"
     }
 }

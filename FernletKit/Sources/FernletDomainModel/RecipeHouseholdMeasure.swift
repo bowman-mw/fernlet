@@ -31,8 +31,8 @@ import Foundation
 /// true: the count shown is always the line's grams over ``gramsPerUnit``.
 public nonisolated struct RecipeHouseholdMeasure: Codable, Equatable, Sendable {
     /// What one is: the food's USDA portion word ("medium", "clove", "medium stalk") or the recipe
-    /// unit token the amount was typed in ("cup", "tbsp", "slice"). Source data shown verbatim, like a
-    /// food name — never localized.
+    /// unit token the amount was typed in ("cup", "tbsp", "slice"). Source data, never localized: a screen
+    /// draws it through ``RecipePortionWords``.
     public var label: String
     /// The grams one ``label`` weighs, from the food's own USDA portion.
     public var gramsPerUnit: Double
@@ -154,8 +154,8 @@ extension RecipeIngredient {
     }
 
     /// The line's amount as the recipe page and cooking mode show it: "118 g", or — for a grams line
-    /// saved from a household choice — "1 medium (118 g)". Numbers follow the person's locale; the
-    /// label and unit are source tokens shown verbatim.
+    /// saved from a household choice — "1 medium (118 g)". Numbers follow the person's locale, and the
+    /// label and unit are drawn in the app's language (``RecipePortionWords``).
     public var amountText: String {
         amountText(locale: .autoupdatingCurrent)
     }
@@ -163,11 +163,21 @@ extension RecipeIngredient {
     /// ``amountText`` with its numbers in `locale` — for the recipe shared as text, whose tests pin
     /// a locale rather than read the device's.
     public func amountText(locale: Locale) -> String {
+        amountText(locale: locale) { RecipePortionWords.shown($0, count: $1) }
+    }
+
+    /// The line's amount with its frozen tokens as saved, for text that is STORED (a logged meal's note), in any language.
+    public func storedAmountText(locale: Locale) -> String {
+        amountText(locale: locale) { token, _ in token }
+    }
+
+    private func amountText(locale: Locale, word: (String, Double) -> String) -> String {
         let amount = quantity.formatted(.number.precision(.fractionLength(0...1)).locale(locale))
         guard let measure = householdMeasure, measure.isValid, RecipeUnit.normalized(unit) == .gram,
-              quantity.isFinite else { return "\(amount) \(unit)" }
-        let count = (quantity / measure.gramsPerUnit).formatted(.number.precision(.fractionLength(0...2)).locale(locale))
-        return "\(count) \(measure.label) (\(amount) \(unit))"
+              quantity.isFinite else { return "\(amount) \(word(unit, quantity))" }
+        let count = quantity / measure.gramsPerUnit
+        let number = count.formatted(.number.precision(.fractionLength(0...2)).locale(locale))
+        return "\(number) \(word(measure.label, count)) (\(amount) \(unit))"
     }
 
     /// Mass-served source-portion lines rewritten by ``savingHouseholdAsGrams(using:)``; a line whose

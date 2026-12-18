@@ -522,6 +522,12 @@ only the recipe editor and the web importer's fallback read it. A caption's coun
 where the label ends in one (``RecipeHouseholdMeasure/headTakesPlural``: "2 eggs", "2 cups, sliced",
 but "2 medium").
 
+The label and unit of a line are frozen English tokens, and a screen draws them through ``RecipePortionWords``
+(2026-12-18): "clove" is "diente" or "dientes" in Spanish, by its count. It gives the token back when the language has no
+word for all of it, so nothing is half translated, and what it returns is display only. Text that is stored, as a logged
+meal's note is, takes ``RecipeIngredient/storedAmountText(locale:)``, which keeps the tokens. A new token the app offers by
+itself needs a row in `RecipePortionWords+Table.swift` (`RecipePortionWordsTests`).
+
 F4b fix round 1 tightened four invariants. A row IS a typical-size entry's ingredient only where
 USDA files it with that ingredient — a USDA row must sit in one of the entry's
 ``TypicalPortionEntry/categories`` (fail-closed: a chocolate egg, a sesame or hazelnut butter, an oat
@@ -620,6 +626,7 @@ no step names counts in full, and a drink logged on its own is never cooked.
 - ``RecipeHouseholdMeasure``
 - ``RecipePortionPicker``
 - ``RecipePortionOption``
+- ``RecipePortionWords``
 - ``TypicalPortionTable``
 - ``TypicalPortionEntry``
 - ``TypicalPortion``

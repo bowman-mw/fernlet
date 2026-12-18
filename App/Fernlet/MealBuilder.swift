@@ -156,7 +156,7 @@ struct MealBuilder {
         let food = foodItems.first(where: { $0.id == ingredient.foodItemId }).map { FoodNames.shown($0) }
             ?? String(localized: "mealReview.unweighed.missingFood", defaultValue: "a food that is no longer saved",
                       comment: "Check this meal: names a recipe line whose food was deleted, in place of the food's name, e.g. 'Chili: 100 g a food that is no longer saved'.")
-        return "\(recipe.name): \(RecipeQuantityDisplay.display(ingredient.quantity)) \(ingredient.unit) \(food)"
+        return "\(recipe.name): \(RecipeQuantityDisplay.display(ingredient.quantity)) \(RecipePortionWords.shown(ingredient.unit, count: ingredient.quantity)) \(food)"
     }
 
     /// A meal assembled directly from resolved (ingredient, food item) pairs, with component
@@ -401,7 +401,7 @@ nonisolated enum StoredFoodNote {
         guard !lines.isEmpty else { return "Logged from saved recipe." }
         let posix = Locale(identifier: "en_US_POSIX")
         let named = lines.map { line in
-            "\(line.amountText(locale: posix)) \(foodItems.first { $0.id == line.foodItemId }?.name ?? missingFoodToken)"
+            "\(line.storedAmountText(locale: posix)) \(foodItems.first { $0.id == line.foodItemId }?.name ?? missingFoodToken)"
         }
         return loggedFromRecipeNotCountingPrefix + named.joined(separator: uncountedLineSeparator)
     }

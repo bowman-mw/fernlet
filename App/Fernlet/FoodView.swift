@@ -2629,10 +2629,11 @@ struct CollapsedIngredientRow: View {
     private var amount: (quantity: String, measure: String) {
         if let linkedRecipe, ingredient.unit == RecipeUnit.serving.rawValue,
            let made = RecipeMakesText.madeAmount(forServings: ingredient.quantity, of: linkedRecipe) {
-            return (RecipeQuantityDisplay.display(made.quantity), made.unit.rawValue)
+            return (RecipeQuantityDisplay.display(made.quantity), RecipePortionWords.shown(made.unit.rawValue, count: made.quantity))
         }
-        // A named portion (F4b) reads as its words ("2 cup, sliced"); a unit as its token, as before.
-        return (RecipeQuantityDisplay.display(ingredient.quantity), ingredient.portion?.label ?? ingredient.unit)
+        // A named portion (F4b) or a unit, in the app's language; the row keeps the token.
+        return (RecipeQuantityDisplay.display(ingredient.quantity),
+                RecipePortionWords.shown(ingredient.portion?.label ?? ingredient.unit, count: ingredient.quantity))
     }
 
     /// The quantity and the grams share one locale separator ("1,5 cup · P3,4g" in de), so the
@@ -2643,7 +2644,7 @@ struct CollapsedIngredientRow: View {
         guard let grams else {
             return String(localized: "food.ingredientRow.summary.unconverted",
                           defaultValue: "\(quantity) \(measure) · Conversion unavailable",
-                          comment: "A collapsed recipe-ingredient row whose amount has no gram conversion. The arguments are the amount and its unit or portion word, shown as saved.")
+                          comment: "A collapsed recipe-ingredient row whose amount has no gram conversion. The arguments are the amount and its unit or portion word.")
         }
         let protein = MacroGramEntry.display(grams.protein)
         let carbs = MacroGramEntry.display(grams.carbs)
