@@ -229,13 +229,15 @@ import UIKit
         #expect(plain(HouseholdHouseCopy.whichHome("Maple Street")) == "Which home is Maple Street?")
         #expect(plain(HouseholdHouseCopy.whichHomeLine("Sprout")) == "Sprout's house there opens the household. The other stays as it is.")
         #expect(plain(HouseholdHouseCopy.manageHint("Maple Street")) == "Opens Maple Street's settings")
-        // Every Spanish line of the house waits for the Spanish review, es-419 the same as es-MX.
+        // Every Spanish line of the house waits for the Spanish review but the one the owner approved on 2026-12-18; es-419 the
+        // same as es-MX.
+        let reviewed: Set<String> = ["household.house.manage.hint"]
         let keys = catalog.keys.filter { $0.hasPrefix("household.house.") }
-        #expect(keys.count >= 40)
+        #expect(keys.count >= 40 && reviewed.isSubset(of: keys))
         for key in keys {
             for language in ["es", "es-MX", "es-419"] {
                 let units = Self.units(catalog[key], language)
-                #expect(!units.isEmpty && units.allSatisfy { $0.state == "needs_review" }, "\(key) \(language)")
+                #expect(!units.isEmpty && units.allSatisfy { $0.state == (reviewed.contains(key) ? "translated" : "needs_review") }, "\(key) \(language)")
             }
             #expect(Self.units(catalog[key], "es-419").map(\.value) == Self.units(catalog[key], "es-MX").map(\.value), "\(key)")
         }
