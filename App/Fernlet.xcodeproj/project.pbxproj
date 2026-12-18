@@ -81,8 +81,8 @@
 		F0DD00000000000000000008 /* Embed ExtensionKit Extensions */ = {
 			isa = PBXCopyFilesBuildPhase;
 			buildActionMask = 2147483647;
-			dstPath = "$(EXTENSIONS_FOLDER_PATH)";
-			dstSubfolderSpec = 16;
+			dstPath = Extensions;
+			dstSubfolderSpec = 1;
 			files = (
 				F0DD00000000000000000009 /* FernletFoodDownloader.appex in Embed ExtensionKit Extensions */,
 			);
