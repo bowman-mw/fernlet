@@ -142,6 +142,7 @@ nonisolated enum NearbyCheckCopy {
         case .firstDistance: "Links where a distance was read"
         case .rangingSuspended: "Measuring paused by iOS"
         case .rangingResumed: "Measuring resumed"
+        case .peerDropped: "Other phone dropped by iOS"
         case .rangingInvalidated: "Measuring ended by iOS"
         case .endedUnmeasured: "Links ended with no distance read"
         case .endedMeasuredFar: "Links ended, measured but never within reach"
@@ -383,10 +384,11 @@ struct NearbyCheckView: View {
         }
     }
 
-    /// What goes under a link step: the reasons calls were turned away, or how long the last first distance took.
+    /// What goes under a link step: the reasons calls were turned away or the other phone was dropped, or how long the last first distance took.
     private func linkDetail(_ step: NearbyCheckCounts.Step, _ counts: NearbyCheckCounts) -> Text? {
         switch step {
         case .dialerRefused: tokens(counts.reasonLines(for: .dialerRefused))
+        case .peerDropped: tokens(counts.reasonLines(for: .peerDropped))
         case .firstDistance: counts.lastFirstDistanceSeconds.map { Text("Seconds from its link opening to the last first reading: \($0). A link with nothing within reach for 30 seconds is dropped and tried again.") }
         default: nil
         }

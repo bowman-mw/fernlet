@@ -7,7 +7,7 @@
 //  step them through the player's `perform` seam instead of holding two phones.
 //
 //  The flagship moment is felt as two steps: close enough, then connected. "Close enough" is
-//  ``ProximityApproachCue`` — one `tick` as the phones come inside the 15 cm commit distance, which
+//  ``ProximityApproachCue`` — one `tick` as the phones come inside the 25 cm commit distance, which
 //  the row's "Hold still…" line says in words. "Connected" is ``SessionConnectCue`` — `friendHere` on
 //  a session's FIRST commit only, so a link that blips and heals in the same room is not
 //  re-celebrated under the hand.
@@ -21,8 +21,9 @@
 //
 
 import FernletUI
+import ProximityKit
 
-/// The 15 cm approach: one `tick` per approach, with hysteresis (report B19).
+/// The 25 cm approach: one `tick` per approach, with hysteresis (report B19).
 ///
 /// ProximityKit's commit detector keeps its dwell state private, so the app derives "close enough"
 /// from the public `ProximityCoordinator.lastKnownDistance` it already draws. The cue fires once when
@@ -31,12 +32,12 @@ import FernletUI
 /// reading (`nil` — ranging paused, or `.unknown`) changes nothing: losing ranging while the phones
 /// are pressed together is not moving away.
 struct ProximityApproachCue: Equatable {
-    /// ProximityKit's friend-mode commit distance (its internal `friendCommitThresholdMeters`, which
-    /// is not public), mirrored here. The row's "Hold still…" line reads the same figure.
-    static let commitMeters = 0.15
-    /// How far back the phones must move before the next approach can tick: twice the commit
+    /// ProximityKit's commit distance: 25 cm since 0.4.0 (owner, 2026-12-18; 15 cm before), so phones held side
+    /// by side connect. The row's "Hold still…" line reads the same figure.
+    static let commitMeters = ProximityCommitDetector.commitDistanceMeters
+    /// How far back the phones must move before the next approach can tick: 15 cm past the commit
     /// distance, so ordinary hand tremor at the line stays one approach.
-    static let rearmMeters = 0.30
+    static let rearmMeters = commitMeters + 0.15
 
     /// Whether the next reading inside ``commitMeters`` plays. True until an approach has ticked.
     private(set) var isArmed = true

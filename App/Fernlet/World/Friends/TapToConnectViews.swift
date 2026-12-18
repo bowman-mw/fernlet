@@ -48,8 +48,8 @@ struct TapToConnectRings: View {
 // MARK: - TapToConnectPlate
 
 /// The plate while someone with Fernlet is within about 3 m: "Someone with Fernlet is close · Hold your phones
-/// together to connect", in the map notice's look (the kit's `.ntc`: paper in a 3-pt ink frame, the pair sprite, a
-/// bold line and a line under it). It sits under the status plate on both Homes and above the people on Friends
+/// together to connect · Side by side, not top to top", in the map notice's look (the kit's `.ntc`: paper in a 3-pt
+/// ink frame, the pair sprite, a bold line and the lines under it). It sits under the status plate on both Homes and above the people on Friends
 /// nearby, and draws nothing otherwise, so the stacks it sits in keep their spacing. VoiceOver reads
 /// it as one element; its appearance is announced once (``TapToConnectLayer``).
 struct TapToConnectPlate: View {
@@ -83,6 +83,8 @@ struct TapToConnectPlate: View {
                 Text(TapToConnectCopy.plateTitle)
                     .font(WorldNoticeType.title)
                 Text(TapToConnectCopy.plateDetail)
+                    .font(WorldNoticeType.detail)
+                Text(TapToConnectCopy.holdSideBySide)
                     .font(WorldNoticeType.detail)
             }
             .foregroundStyle(WorldPalette.bark)

@@ -200,7 +200,7 @@ struct FriendsNearbyTap: Equatable {
     /// Within this the rings show (ProximityKit's 3 m), and the friend's card gives the distance.
     static let closeMeters = 3.0
     /// Within this the phones are being tapped, or have just been (the approach cue's re-arm distance).
-    static let tappingMeters = 0.3
+    static let tappingMeters = ProximityApproachCue.rearmMeters
 
     /// Whether a listed friend is within ``closeMeters``.
     let isFriendClose: Bool
@@ -365,21 +365,28 @@ struct FriendsDiscoveryFailureCard: View {
 
 /// DEBUG screenshots only (`FERNLET_UI_TEST_NEARBY_DEMO`; the hook is false in Release): Friends
 /// nearby's cards over stand-in people, as a phone without ranging draws them — Sam nearby, and Sam in a
-/// picnic with one other — since a simulator has no nearby phones. Display only.
+/// picnic with one other — since a simulator has no nearby phones. With a tap staged as well
+/// (`FERNLET_UI_TEST_TAP=close`) they draw as phones that range, waiting to be tapped. Display only.
 struct FriendsNearbyDemoCards: View {
     var body: some View {
         let someone = PeerNameDisplay.text(for: .nearby)
         let confirm = String(localized: "friends.nearby.tapToConfirm", defaultValue: "Tap to confirm connection",
                              comment: "A nearby-friend row's status when a tap on this phone completes the connection")
+        let tapPhones = String(localized: "friends.nearby.tapPhones", defaultValue: "Tap phones together to connect",
+                               comment: "A nearby-friend row's status before the phones are close: bring them together to connect")
+        let isRanging = TapToConnectStage.current != nil
         VStack(spacing: 12) {
             ForEach(Self.kinds.indices, id: \.self) { index in
                 let kind = Self.kinds[index]
                 NearbyPersonCardChrome(kind: kind, someoneNearby: someone) {
-                    NearbyPersonChoice(kind: kind, someoneNearby: someone, stateLabel: confirm)
+                    NearbyPersonChoice(kind: kind, someoneNearby: someone, stateLabel: isRanging ? tapPhones : confirm,
+                                       holdHint: isRanging ? Text(TapToConnectCopy.holdSideBySide) : nil)
                 } extra: {
-                    Text("Verify")
-                        .frame(minWidth: 88)
-                        .modifier(FriendsNearbyDemoPill())
+                    if !isRanging {
+                        Text("Verify")
+                            .frame(minWidth: 88)
+                            .modifier(FriendsNearbyDemoPill())
+                    }
                 }
             }
         }

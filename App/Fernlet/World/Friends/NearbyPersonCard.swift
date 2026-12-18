@@ -29,7 +29,7 @@ struct NearbyPersonCard: View {
     var onDismissVerifyQR: () -> Void = {}
     var onScanVerified: (URL) -> Bool = { _ in false }
 
-    /// B19: one `tick` as the phones come inside the commit distance, re-armed only past 30 cm
+    /// B19: one `tick` as the phones come inside the commit distance, re-armed only past 40 cm
     /// (``ProximityApproachCue``). The "Close enough — hold still…" line is its visual twin.
     @State private var approachCue = ProximityApproachCue()
     @State private var verifyQRURL: URL?
@@ -90,7 +90,14 @@ struct NearbyPersonCard: View {
     /// The choice as drawn, with what the phones are doing now.
     private var choiceFace: some View {
         NearbyPersonChoice(kind: kind, someoneNearby: someoneNearby, stateLabel: stateLabel,
-                           connected: isConnected, distance: distanceTag)
+                           holdHint: holdHint, connected: isConnected, distance: distanceTag)
+    }
+
+    /// How to hold the phones, while they wait to be tapped: the plate that says it on Home gives way to this card
+    /// once the friend is close (``FriendsNearbyTap/isFriendClose``).
+    private var holdHint: Text? {
+        guard case .awaitingProximityCommit = slot.coordinator.state else { return nil }
+        return Text(TapToConnectCopy.holdSideBySide)
     }
 
     /// Whether the phones are connected (the tick in the choice's tile).
@@ -208,7 +215,7 @@ extension NearbyPersonCard {
     private var proximityLabel: String {
         if let d = distanceMeters, ProximityApproachCue.isWithinCommitDistance(d) {
             return String(localized: "friends.nearby.holdStill", defaultValue: "Close enough — hold still…",
-                          comment: "A nearby-friend row's status once the two phones are within the 15 cm connect distance, while the connection settles (under a second). Pairs with a light haptic tick.")
+                          comment: "A nearby-friend row's status once the two phones are within the 25 cm connect distance, while the connection settles (about a second). Pairs with a light haptic tick.")
         }
         if let d = distanceMeters {
             let centimeters = Self.wholeCentimeters(d)
@@ -269,6 +276,8 @@ struct NearbyPersonChoice: View {
     let kind: FriendsNearbyKind
     let someoneNearby: String
     let stateLabel: String
+    /// "Side by side, not top to top", under the state while the phones wait to be tapped.
+    var holdHint: Text?
     var connected = false
     var distance: Text?
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -289,6 +298,7 @@ struct NearbyPersonChoice: View {
                 }
                 Text(verbatim: stateLabel)
                     .font(WorldQuickStartType.optionDetail.weight(.semibold))
+                if let holdHint { holdHint.font(WorldQuickStartType.optionDetail) }
             }
             .foregroundStyle(WorldQuickStartPalette.onTeal)
             .multilineTextAlignment(.leading)

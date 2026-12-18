@@ -581,7 +581,7 @@ each coordinator audit in it, converted into a `TrainerAuditEvent`.
 
 Meeting someone new by tapping phones, on Home and (since 2026-12-11) on Friends nearby. The privacy half is ProximityKit's (`Sources/ProximityKit/TapRendezvous/`):
 `ProximityTapRendezvous` (start / stop / `answer(_:)` / `withdraw()`, rotation <= 900 s, one link at a time on the pair
-radio), `TapRendezvousLink` (the order: ephemeral hello, sealed range, reveal after the local 15 cm dwell, answer, card
+radio), `TapRendezvousLink` (the order: ephemeral hello, sealed range, reveal after the local 25 cm dwell, answer, card
 after both yes) and `TapRendezvousWire` (frames, caps, the sealing channel). The mesh half is
 `MeshNetworkManager.admissibleStrangerSigningKeys` (narrowed join doors) and the responder's hello sent only after it
 accepts the dialer (`NetworkMeshSession.openHellos`).
