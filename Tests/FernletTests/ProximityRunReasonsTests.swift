@@ -316,6 +316,15 @@ struct NearbyCheckCountsTests {
         #expect(counts.lastErrorAt == Self.epoch, "and its time")
     }
 
+    @Test func aRecordIOSTookOffTheAirIsCountedAndIsNotAnError() {
+        var counts = NearbyCheckCounts()
+        counts.count("pair.quic.registrationWithdrawn", context: [:], at: Self.epoch)
+        #expect(counts.total(.advertisingWithdrawn) == 1, "it is counted")
+        #expect(counts.lastErrorEvent == nil && counts.lastErrorAt == nil, "and is not the last error: the radio comes back by design")
+        #expect(!NearbyCheckCounts.isError(.advertisingWithdrawn) && NearbyCheckCounts.isError(.searchFailures),
+                "a search that failed still is")
+    }
+
     @Test func anErrorsTextIsDroppedWhenItCouldHoldAnIdentifier() {
         var counts = NearbyCheckCounts()
         counts.count("pair.quic.dialRefused", context: ["peer": "p-3f9a22c1", "reason": "noBrowsedEndpoint"], at: Self.epoch)
@@ -338,6 +347,118 @@ struct NearbyCheckCountsTests {
         #expect(NearbyCheckErrorText.safe("  ") == nil, "nothing to show")
     }
 
+    // MARK: Steps (ProximityKit 0.3.1)
+
+    @Test func aRadioComingUpIsCountedStepByStepForThatRadioOnly() {
+        var counts = NearbyCheckCounts()
+        let tap = ["radio": "tapConnect"]
+        counts.count("pair.quic.advertised", context: ["name": "fn-3f9a22c1d07b", "certificate": "0011223344556677", "radio": "tapConnect"],
+                     at: Self.epoch)
+        counts.count("pair.quic.listenerWaiting", context: ["radio": "tapConnect", "error": "POSIXErrorCode(rawValue: 50): Network is down"],
+                     at: Self.epoch)
+        #expect(counts.total(.listenerCreated, for: .tapConnect) == 1, "a listener that was built is counted as created")
+        #expect(counts.total(.listenerReady, for: .tapConnect) == 0 && counts.total(.registered, for: .tapConnect) == 0,
+                "and not as ready or on the air: Wi-Fi off stops here")
+        #expect(counts.lastWaitText[.tapConnect]?[.listenerWaiting] == "POSIXErrorCode(rawValue: 50): Network is down",
+                "the wait keeps what iOS said")
+        #expect(counts.lastErrorEvent == "pair.quic.listenerWaiting", "and is the last error")
+
+        for event in ["listenerReady", "registered", "browserStarted", "browserReady", "dialStarted"] {
+            counts.count("pair.quic.\(event)", context: tap, at: Self.epoch)
+        }
+        counts.count("pair.quic.browserWaiting", context: ["radio": "recipeShare", "error": "-65570: PolicyDenied"], at: Self.epoch)
+        counts.count("pair.quic.sighted", context: ["peer": "p-1", "recipe": "true", "radio": "tapConnect"], at: Self.epoch)
+        counts.count("pair.quic.sighted", context: ["peer": "p-2", "recipe": "false", "radio": "tapConnect"], at: Self.epoch)
+        counts.count("pair.quic.connected", context: ["tunnels": "1", "interface": "wifi", "radio": "tapConnect"], at: Self.epoch)
+        counts.count("pair.quic.helloRefused", context: ["connection": "p-9", "reason": "ownerRefused", "pending": "1", "radio": "recipeShare"],
+                     at: Self.epoch)
+        let expected: [NearbyCheckCounts.Step: Int] = [
+            .listenerCreated: 1, .listenerWaiting: 1, .listenerReady: 1, .registered: 1, .searchStarted: 1, .searchReady: 1,
+            .dialStarted: 1, .phoneHeard: 1, .linkOpened: 1
+        ]
+        #expect(counts.steps[.tapConnect] == expected, "each step once, a sighting only when it is another phone's: \(counts.steps)")
+        #expect(counts.steps[.recipeShare] == [.searchWaiting: 1, .incomingRefused: 1],
+                "each radio's own lines only")
+        #expect(counts.lastWaitText[.recipeShare]?[.searchWaiting] == "-65570: PolicyDenied")
+        #expect(counts.total(.advertised) == 1 && counts.total(.linksOpened) == 1 && counts.total(.incomingRefused) == 1,
+                "the counts for the radios together still count them")
+
+        var older = NearbyCheckCounts()
+        older.count("pair.quic.advertised", context: ["name": "fn-3f9a22c1d07b"], at: Self.epoch)
+        older.count("pair.quic.listenerReady", context: ["radio": "somethingElse"], at: Self.epoch)
+        #expect(older.steps.isEmpty && older.total(.advertised) == 1, "a line that names no radio the page knows is no step")
+    }
+
+    @Test func aLinkIsCountedStepByStepWithItsReasonsAndNeverItsPeer() {
+        var counts = NearbyCheckCounts()
+        let lines: [(String, [String: String])] = [
+            ("tapConnect.dial.failed", [:]), ("tapConnect.dial.timedOut", [:]),
+            ("tapConnect.dialer.refused", ["reason": "cooling"]), ("tapConnect.dialer.refused", ["reason": "cooling"]),
+            ("tapConnect.dialer.refused", ["reason": "linkUp"]), ("tapConnect.dialer.refused", ["reason": "fn-3f9a22c1d07b"]),
+            ("tapConnect.link.opened", ["role": "dialed"]), ("tapConnect.link.opened", ["role": "accepted"]),
+            ("tapConnect.ranging.tokenReady", [:]), ("tapConnect.ranging.tokenSent", [:]),
+            ("tapConnect.ranging.peerTokenReceived", [:]), ("tapConnect.ranging.started", ["hardware": "true"]),
+            ("tapConnect.ranging.started", ["hardware": "false"]), ("tapConnect.ranging.unsupported", [:]),
+            ("tapConnect.ranging.noDistanceYet", ["seconds": "2"]),
+            ("tapConnect.ranging.firstDistance", ["close": "true", "seconds": "4"]),
+            ("tapConnect.ranging.suspended", [:]), ("tapConnect.ranging.resumed", [:]),
+            ("tapConnect.link.ended", ["reason": "idle", "measured": "false", "close": "false", "tapped": "false", "seconds": "30"]),
+            ("tapConnect.link.ended", ["reason": "idle", "measured": "true", "close": "false", "tapped": "false", "seconds": "31"]),
+            ("tapConnect.link.ended", ["reason": "disconnected", "measured": "true", "close": "true", "tapped": "false", "seconds": "9"])
+        ]
+        for (event, context) in lines { counts.count(event, context: context, at: Self.epoch) }
+        let tap = counts.steps[.tapConnect] ?? [:]
+        let once: [NearbyCheckCounts.Step] = [
+            .dialFailed, .dialTimedOut, .linkDialed, .linkAccepted, .tokenReady, .tokenSent, .peerTokenReceived,
+            .rangingStarted, .rangingUnsupported, .noDistanceYet, .firstDistance, .rangingSuspended, .rangingResumed,
+            .endedUnmeasured, .endedMeasuredFar, .endedAfterClose
+        ]
+        #expect(once.allSatisfy { tap[$0] == 1 }, "each step once; a provider that measures nothing did not start measuring: \(tap)")
+        #expect(tap[.dialerRefused] == 4, "every call turned away is counted")
+        #expect(counts.reasonLines(for: .dialerRefused) == ["cooling 2", "linkUp 1"],
+                "by ProximityKit's own tokens, most often first; text that is not one of them is never kept")
+        #expect(counts.reasonLines(for: .linkEnded) == ["idle 2", "disconnected 1"])
+        #expect(counts.lastFirstDistanceSeconds == 4, "how long the first distance took")
+        #expect(counts.lastErrorEvent == nil, "none of those is a fault")
+
+        counts.count("tapConnect.ranging.tokenFailed", context: ["error": "tokenUnavailable"], at: Self.epoch)
+        #expect(counts.lastErrorEvent == "tapConnect.ranging.tokenFailed" && counts.lastErrorText == "tokenUnavailable")
+        counts.count("tapConnect.ranging.invalidated", context: ["error": "The user did not allow it."], at: Self.epoch)
+        #expect(counts.total(.rangingInvalidated, for: .tapConnect) == 1 && counts.lastErrorText == "The user did not allow it.")
+        counts.count("tapConnect.link.ended", context: ["reason": "refused", "detail": "out-of-order message", "measured": "false"],
+                     at: Self.epoch)
+        #expect(counts.lastErrorEvent == "tapConnect.link.ended" && counts.lastErrorText == "out-of-order message",
+                "a link whose protocol broke is a fault, with the rule that broke")
+        #expect(counts.total(.rangingFailures) == 0, "the older count is untouched by the new lines")
+    }
+
+    @Test func everyStepIsListedOnceAndHasWordsOfItsOwn() {
+        let listed = NearbyCheckCounts.Step.radioSteps + NearbyCheckCounts.Step.linkSteps
+        #expect(listed.count == NearbyCheckCounts.Step.allCases.count && Set(listed) == Set(NearbyCheckCounts.Step.allCases),
+                "the page's two lists hold every step once")
+        let names = NearbyCheckCounts.Step.allCases.map { AddressedCopy.plain(NearbyCheckCopy.name(of: $0)) }
+        #expect(Set(names).count == names.count, "each step has a name of its own")
+        #expect(NearbyCheckCounts.Radio.allCases.map(\.rawValue) == ["tapConnect", "recipeShare"],
+                "the radios are the pair profiles' audit areas")
+        #expect(Set(NearbyCheckCounts.Radio.allCases.map(NearbyCheckCopy.policyRadio)).count == 2)
+        #expect(!AddressedCopy.plain(NearbyCheckCopy.name(of: .advertised)).contains("on the air")
+                    || AddressedCopy.plain(NearbyCheckCopy.name(of: .advertised)).contains("not yet"),
+                "a listener that was only created is not said to be on the air")
+    }
+
+    @MainActor @Test func theRingsAreCountedEveryTimeTheyComeUpThoughOnlyANewAppearanceIsAnnounced() {
+        let cue = TapToConnectHomeCue()
+        #expect(cue.update(closeness: 0.5, isFrontmost: true, at: Self.epoch), "the first appearance is new")
+        #expect(!cue.update(closeness: 0.6, isFrontmost: true, at: Self.epoch.addingTimeInterval(1)), "still up")
+        #expect(cue.appearances == 1)
+        _ = cue.update(closeness: nil, isFrontmost: true, at: Self.epoch.addingTimeInterval(2))
+        #expect(!cue.update(closeness: 0.4, isFrontmost: true, at: Self.epoch.addingTimeInterval(5)),
+                "back within ten seconds: not announced again")
+        #expect(cue.appearances == 2, "and still counted")
+        _ = cue.update(closeness: 0.4, isFrontmost: false, at: Self.epoch.addingTimeInterval(6))
+        #expect(!cue.isRinging && cue.appearances == 2, "rings behind another page do not show")
+    }
+
     @Test func everyCountAndEveryReasonHasWordsForEveryRadio() {
         let names = NearbyCheckCounts.Kind.allCases.map { AddressedCopy.plain(NearbyCheckCopy.name(of: $0)) }
         #expect(Set(names).count == NearbyCheckCounts.Kind.allCases.count, "each count has a name of its own")
@@ -352,12 +473,13 @@ struct NearbyCheckCountsTests {
 
 struct NearbyCheckSettingsTests {
 
-    @Test func searchFindsThePageInEveryBuildAndNeverInADecoy() {
-        let found = SettingsSearchIndex.results(for: "nearby check", languages: .englishOnly, met: [.nearbyCheck])
-        #expect(found.contains { $0.route == .nearbyCheck }, "search lists the page where no decoy session is on")
-        let decoy = SettingsSearchIndex.results(for: "nearby check", languages: .englishOnly, met: [])
-        #expect(!decoy.contains { $0.route == .nearbyCheck }, "and never without that requirement")
-        let rings = SettingsSearchIndex.results(for: "rings", languages: .englishOnly, met: [.nearbyCheck])
+    @Test func searchFindsThePageInEveryBuildAndEverySession() {
+        let found = SettingsSearchIndex.results(for: "nearby check", languages: .englishOnly, met: [])
+        #expect(found.contains { $0.route == .nearbyCheck }, "search lists the page with no requirement met: a decoy session lists it too")
+        let rings = SettingsSearchIndex.results(for: "rings", languages: .englishOnly, met: [])
         #expect(rings.contains { $0.route == .nearbyCheck }, "the word on Home finds it too")
+        let entries = SettingsSearchIndex.entries.filter { $0.route == .nearbyCheck }
+        let ungated = entries.allSatisfy { $0.requirement == nil }
+        #expect(!entries.isEmpty && ungated, "no requirement hides the page")
     }
 }

@@ -91,7 +91,7 @@ nonisolated enum NearbyCheckCopy {
     /// A count's name on the page.
     static func name(of kind: NearbyCheckCounts.Kind) -> LocalizedStringResource {
         switch kind {
-        case .advertised: "Times a radio went on the air"
+        case .advertised: "Listeners created, not yet confirmed on the air"
         case .advertisingWithdrawn: "Times iOS took a radio off the air"
         case .phonesSighted: "Other phones heard"
         case .friendsSighted: "Friends' presence heard"
@@ -102,6 +102,50 @@ nonisolated enum NearbyCheckCopy {
         case .searchFailures: "Search failures"
         case .radioErrors: "Radio errors"
         case .rangingFailures: "Distance measuring didn't start"
+        }
+    }
+
+    /// The policy's radio a counted radio is, for its name on the page.
+    static func policyRadio(_ radio: NearbyCheckCounts.Radio) -> ProximityRunPolicy.Radio {
+        switch radio {
+        case .tapConnect: .tapRendezvous
+        case .recipeShare: .recipeShare
+        }
+    }
+
+    /// A step's name on the page.
+    static func name(of step: NearbyCheckCounts.Step) -> LocalizedStringResource {
+        switch step {
+        case .listenerCreated: "Listener created"
+        case .listenerReady: "Listener ready"
+        case .registered: "On the air, confirmed by iOS"
+        case .listenerWaiting: "Listener waiting on the network"
+        case .searchStarted: "Search for phones started"
+        case .searchReady: "Search running"
+        case .searchWaiting: "Search waiting on the network"
+        case .phoneHeard: "Other phones heard"
+        case .dialStarted: "Calls out started"
+        case .linkOpened: "Links opened"
+        case .incomingRefused: "Connections in refused"
+        case .dialFailed: "Calls out that failed"
+        case .dialTimedOut: "Calls out that timed out"
+        case .dialerRefused: "Calls in this phone turned away"
+        case .linkDialed: "Links this phone called"
+        case .linkAccepted: "Links this phone answered"
+        case .tokenReady: "This phone's measuring token ready"
+        case .tokenFailed: "This phone's measuring token failed"
+        case .tokenSent: "This phone's token sent"
+        case .peerTokenReceived: "Other phone's token received"
+        case .rangingStarted: "Distance measuring started"
+        case .rangingUnsupported: "Links with no Ultra Wideband"
+        case .noDistanceYet: "Other phone found, no distance yet"
+        case .firstDistance: "Links where a distance was read"
+        case .rangingSuspended: "Measuring paused by iOS"
+        case .rangingResumed: "Measuring resumed"
+        case .rangingInvalidated: "Measuring ended by iOS"
+        case .endedUnmeasured: "Links ended with no distance read"
+        case .endedMeasuredFar: "Links ended, measured but never within reach"
+        case .endedAfterClose: "Links ended after being within reach"
         }
     }
 }
@@ -131,6 +175,8 @@ struct NearbyCheckView: View {
                     nowCard
                     liveCard
                     phoneCard
+                    linkStepsCard
+                    ForEach(NearbyCheckCounts.Radio.allCases, id: \.self) { radioStepsCard($0) }
                     countsCard
                 }
                 .padding(.horizontal, 16)
@@ -297,7 +343,7 @@ struct NearbyCheckView: View {
         let counts = recorder.currentCounts
         return FernletFramedSection(
             header: Text("Counted since \(time(recorder.countingSince))"),
-            footer: Text("To check two phones: clear the counts on both, close Settings, hold the phones together on Home for a minute, then come back and read both pages out. Counts cover the rings', recipe and workout radios together and name nobody. Fernlet is told when a search for phones fails, not when one starts, and not when it calls another phone.")
+            footer: Text("To check two phones: clear the counts on both, close Settings, hold the phones together on Home for a minute, then come back and read both pages out. These counts cover the rings', recipe and workout radios together and name nobody. The lists above count each radio by itself.")
         ) {
             ForEach(NearbyCheckCounts.Kind.allCases, id: \.self) { kind in
                 row(NearbyCheckCopy.name(of: kind), value: Text(verbatim: counts.total(kind).formatted()),
@@ -316,6 +362,60 @@ struct NearbyCheckView: View {
             .buttonStyle(FernletRowButtonStyle(showsChevron: false))
             .accessibilityIdentifier("nearbyCheck.clearCounts")
         }
+    }
+
+    // MARK: Steps
+
+    /// The rings' link, step by step: what has to happen, in order, between two phones hearing each other and
+    /// a distance being read.
+    private var linkStepsCard: some View {
+        let counts = recorder.currentCounts
+        return FernletFramedSection(
+            "Rings, step by step",
+            footer: "A link has to pass every step for the rings to show: both phones make a measuring token, send it, receive the other's, start measuring, and read a distance. Read this list down on both phones. The first step that is 0 where the one above it is not is the step that's missing. The phone that calls counts a link before the other has answered, so a call the other phone turns away still counts as opened on the caller."
+        ) {
+            ForEach(NearbyCheckCounts.Step.linkSteps, id: \.self) { step in
+                row(NearbyCheckCopy.name(of: step), value: Text(verbatim: counts.total(step, for: .tapConnect).formatted()),
+                    detail: linkDetail(step, counts), identifier: "nearbyCheck.step.\(step.rawValue)")
+            }
+            row("Reasons links ended", value: Text(verbatim: (counts.reasons[.linkEnded]?.values.reduce(0, +) ?? 0).formatted()),
+                detail: tokens(counts.reasonLines(for: .linkEnded)), identifier: "nearbyCheck.step.endReasons")
+        }
+    }
+
+    /// What goes under a link step: the reasons calls were turned away, or how long the last first distance took.
+    private func linkDetail(_ step: NearbyCheckCounts.Step, _ counts: NearbyCheckCounts) -> Text? {
+        switch step {
+        case .dialerRefused: tokens(counts.reasonLines(for: .dialerRefused))
+        case .firstDistance: counts.lastFirstDistanceSeconds.map { Text("Seconds from its link opening to the last first reading: \($0). A link with nothing within reach for 30 seconds is dropped and tried again.") }
+        default: nil
+        }
+    }
+
+    /// ProximityKit's own reason tokens with their counts, one to a line: the same in every language.
+    private func tokens(_ lines: [String]) -> Text? {
+        lines.isEmpty ? nil : Text(verbatim: lines.joined(separator: "\n"))
+    }
+
+    /// One radio coming up, step by step, and what it has heard and opened since.
+    private func radioStepsCard(_ radio: NearbyCheckCounts.Radio) -> some View {
+        let counts = recorder.currentCounts
+        return FernletFramedSection(
+            header: Text("Coming up · \(AddressedCopy.plain(NearbyCheckCopy.name(of: NearbyCheckCopy.policyRadio(radio))))"),
+            footer: radio == .recipeShare
+                ? Text("A listener that is created but never ready, or never confirmed on the air, can't be found by another phone. A wait usually means Wi-Fi is off or Local Network isn't allowed; the line under it is what iOS said.") : nil
+        ) {
+            ForEach(NearbyCheckCounts.Step.radioSteps, id: \.self) { step in
+                row(NearbyCheckCopy.name(of: step), value: Text(verbatim: counts.total(step, for: radio).formatted()),
+                    detail: waitDetail(step, radio, counts), identifier: "nearbyCheck.radio.\(radio.rawValue).\(step.rawValue)")
+            }
+        }
+    }
+
+    /// What iOS last said a waiting listener or search was waiting on.
+    private func waitDetail(_ step: NearbyCheckCounts.Step, _ radio: NearbyCheckCounts.Radio, _ counts: NearbyCheckCounts) -> Text? {
+        guard step == .listenerWaiting || step == .searchWaiting, counts.total(step, for: radio) > 0 else { return nil }
+        return counts.lastWaitText[radio]?[step].map { Text(verbatim: $0) }
     }
 
     // MARK: Pieces

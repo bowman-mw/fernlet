@@ -84,9 +84,6 @@ nonisolated enum SettingsSearchRequirement: CaseIterable, Sendable {
     case householdCatchUp
     /// A household is on this device, so its page is listed whatever the build says (`FernletStore.listsHouseholdInSettings`).
     case householdHere
-    /// No decoy session is on: the Nearby check page reads out why the radios are stopped, and a decoy is one
-    /// reason (`FernletStore.listsNearbyCheck`).
-    case nearbyCheck
 }
 
 /// One searchable leaf: the frozen English label it is FOUND by, its search synonyms, a breadcrumb
@@ -1213,7 +1210,8 @@ nonisolated enum SettingsSearchIndex {
             route: .nearbyFriends
         ),
 
-        // Nearby check (2026-12-17): the read-out page at the foot of Nearby friends, in every build.
+        // Nearby check (2026-12-17): the read-out page at the foot of Nearby friends, in every build and every
+        // session (owner, 2026-12-17: a decoy session lists it too, and its radios read as paused, no more).
         SettingsSearchEntry(
             title: "Nearby check",
             display: LocalizedStringResource(
@@ -1222,8 +1220,7 @@ nonisolated enum SettingsSearchIndex {
             keywords: ["nearby check", "nearby", "rings", "radio", "radios", "connection", "not working", "troubleshoot",
                        "diagnostics", "tap", "share", "ultra wideband", "uwb"],
             breadcrumb: .nearbyFriends,
-            route: .nearbyCheck,
-            requirement: .nearbyCheck
+            route: .nearbyCheck
         ),
 
         // Friends & Blocks (World Review Batch 4, b4-mem-settings-friends: the page moved from the
