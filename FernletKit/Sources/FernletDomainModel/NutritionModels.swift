@@ -179,8 +179,8 @@ public nonisolated struct UserNutritionPreferences: Codable, Equatable {
 
 /// Biological sex used for resting-metabolic-rate and fiber-target math.
 ///
-/// Also the derivation input for default period-surface visibility when the user has made no
-/// explicit choice (see ``FernletSettings``' `periodTrackingVisible`).
+/// It does not decide whether period tracking shows: that is on until the person turns it off
+/// (see ``FernletSettings``' `periodTrackingVisible`).
 public nonisolated enum BiologicalSex: String, Codable, CaseIterable, Identifiable, Sendable {
     case female
     case male

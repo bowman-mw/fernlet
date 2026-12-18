@@ -212,9 +212,9 @@ struct ContentView: View {
             }
             .animation(.easeOut(duration: 0.45), value: launcher.isDone)
             // Scrub on the gate VALUE, not on the toggle that usually changes it. Visibility is derived
-            // (`periodTrackingVisible ?? sex == .female`, and intimacy ANDs the 16+ age check), so the
-            // Settings toggle is only ONE of its inputs — editing Gender or Age in the profile editor, or
-            // a HealthKit body-profile auto-import, flips the gate just as surely and never goes near
+            // (`periodTrackingVisible ?? true`, and intimacy ANDs the 16+ age check), so the Settings
+            // toggle is only ONE of its inputs — a choice synced in from another device, or an age
+            // determination, flips the gate just as surely and never goes near
             // `setPeriodTrackingVisible`. Keying the scrub to the setter left those paths hiding the UI
             // while 240 days of decrypted narratives, the bridge's derived trends, and a persisted
             // `healthContext.cycle` all stayed live. Watching the value covers every writer by construction.

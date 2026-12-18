@@ -55,20 +55,24 @@ struct SensitiveSurfaceGateTests {
 
     // MARK: - Visibility derivation
 
-    @Test func periodVisibilityDerivesFromSexWhenUnset() {
-        let store = makeStore("gate-derive-sex")
-        store.settings.periodTrackingVisible = nil
+    /// Period tracking is on for everyone until they turn it off (owner, 2026-12-18): `sex`, set or not,
+    /// and intimacy tracking have no say in it.
+    @Test func periodTrackingIsOnUntilTurnedOffWhateverTheSex() {
+        let store = makeStore("gate-on-by-default")
+        seedAgeBelowIntimacyGate(store)
+        #expect(store.settings.periodTrackingVisible == nil)
+        #expect(store.isPeriodTrackingVisible, "a fresh profile, with nothing set")
 
-        store.settings.userProfile.sex = .female
-        #expect(store.isPeriodTrackingVisible)
-
-        store.settings.userProfile.sex = .male
-        #expect(!store.isPeriodTrackingVisible)
+        for sex in BiologicalSex.allCases {
+            store.settings.userProfile.sex = sex
+            #expect(store.isPeriodTrackingVisible, "\(sex)")
+        }
+        #expect(!store.isIntimacyTrackingVisible)
+        #expect(PrivateHubSection.visibleSections(visibility: store.sensitiveSurfaceVisibility).contains(.cycle))
     }
 
-    /// An explicit choice must outrank `sex` in BOTH directions. This matters because the HealthKit
-    /// body-profile auto-import rewrites `sex` on launch — without the override winning, Health could
-    /// silently overturn the user's Settings choice on the next cold start.
+    /// The person's own choice stands in both directions, whatever `sex` says. This matters because the
+    /// HealthKit body-profile auto-import can change `sex` on launch.
     @Test func explicitPeriodChoiceOutranksSex() {
         let store = makeStore("gate-explicit-outranks-sex")
 
@@ -82,7 +86,7 @@ struct SensitiveSurfaceGateTests {
     }
 
     /// Turning the toggle on/off must always write an explicit value — including when the chosen value
-    /// matches what `sex` would have derived — or a later `sex` change would silently overturn it.
+    /// matches the default — or an older build, which still follows `sex`, would overturn it.
     @Test func togglingAlwaysRecordsAnExplicitChoice() {
         let store = makeStore("gate-records-explicit")
         store.settings.userProfile.sex = .female
@@ -226,19 +230,18 @@ struct SensitiveSurfaceGateTests {
 
     // MARK: - Regressions found by adversarial review
 
-    /// The gate is DERIVED, so the Settings toggle is only one of its inputs — editing Gender/Age in the
-    /// profile editor, or a HealthKit body-profile auto-import, flips it just as surely. Keying the
-    /// scrub to `setPeriodTrackingVisible` alone left those paths hiding the UI while the data stayed
-    /// live, so the scrub must be driven off the VALUE. This asserts the value moves; ContentView's
+    /// The gate is DERIVED, so the Settings toggle is only one of its inputs — a choice synced in from
+    /// another device writes the settings without calling `setPeriodTrackingVisible`. Keying the scrub to
+    /// that setter alone left such paths hiding the UI while the data stayed live, so the scrub must be
+    /// driven off the VALUE. This asserts the value moves; ContentView's
     /// `.onChange(of: store.sensitiveSurfaceVisibility)` is what acts on it.
-    @Test func editingProfileSexFlipsTheDerivedGate() {
-        let store = makeStore("gate-derived-flip-sex")
+    @Test func aSyncedChoiceFlipsTheDerivedGate() {
+        let store = makeStore("gate-derived-flip-synced")
         store.settings.periodTrackingVisible = nil
-        store.settings.userProfile.sex = .female
         #expect(store.sensitiveSurfaceVisibility.period)
 
-        // No call to setPeriodTrackingVisible — this is the profile-editor / HealthKit-import path.
-        store.settings.userProfile.sex = .male
+        // No call to setPeriodTrackingVisible — this is the path of a setting that arrives by sync.
+        store.settings.periodTrackingVisible = false
 
         #expect(!store.sensitiveSurfaceVisibility.period)
     }
@@ -259,10 +262,9 @@ struct SensitiveSurfaceGateTests {
     @Test func scrubbingAfterADerivedFlipClearsHealthContext() {
         let store = makeStore("gate-derived-flip-scrub")
         store.settings.periodTrackingVisible = nil
-        store.settings.userProfile.sex = .female
         store.day.healthContext = HealthDailyContext(cycle: HealthCycleContext())
 
-        store.settings.userProfile.sex = .male
+        store.settings.periodTrackingVisible = false
         // Stands in for ContentView's .onChange(of: store.sensitiveSurfaceVisibility).
         store.scrubHiddenHealthContext()
 
@@ -873,8 +875,8 @@ private final class RemoteSwappableRepository: RemoteChangePublishingRepository 
     }
 }
 
-/// Settings decode: a fresh install derives from `sex`, but an EXISTING user must never silently lose
-/// period tracking just because `sex` defaults to `.male`.
+/// Settings decode: a fresh install has nothing chosen (period tracking shows), and an EXISTING user
+/// must never silently lose it.
 struct SensitiveSurfaceGateDecodeTests {
 
     private func decode(_ json: String) throws -> FernletSettings {
@@ -901,15 +903,15 @@ struct SensitiveSurfaceGateDecodeTests {
 
     /// Regression: the marker was originally `hasCompletedOnboarding`, which is NOT a proxy for
     /// "existing user" — it turns true for new users the moment they finish onboarding. That pinned
-    /// every new user to visible on their second launch and meant the `sex` derivation never ran.
-    /// A post-gate blob must leave visibility unset so it keeps deriving.
+    /// every new user on their second launch, as though they had chosen it themselves.
+    /// A post-gate blob must leave visibility unset: "not chosen" stays distinct from a choice.
     @Test func completedOnboardingAloneDoesNotPinVisibility() throws {
         let settings = try decode(#"{"hasCompletedOnboarding": true, "didMigratePeriodVisibility": true}"#)
 
         #expect(settings.periodTrackingVisible == nil)
     }
 
-    @Test func freshInstallLeavesPeriodVisibilityUnsetSoItDerivesFromSex() throws {
+    @Test func freshInstallLeavesPeriodVisibilityUnchosen() throws {
         // A fresh install writes the marker on its first save, so subsequent decodes must not migrate.
         let settings = try decode(#"{"didMigratePeriodVisibility": true}"#)
 

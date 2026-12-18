@@ -53,10 +53,8 @@ extension FernletStore {
         )
 
         // Ensure the Cycle section renders the requested halves for appearance review. Mirrors the
-        // age bump above: the period half gates on `isPeriodTrackingVisible`, which absent an
-        // explicit choice derives from `userProfile.sex` (default `.male` → hidden). Setting the
-        // explicit opt-in surfaces the Private hub's Cycle page for the gallery without asserting a
-        // biological sex on the demo persona. Direct settings writes (like the age bump) are enough:
+        // age bump above: the period half gates on `isPeriodTrackingVisible`, which shows
+        // it unless the person turned it off. The explicit value lets a UI test hide it. Direct settings writes (like the age bump) are enough:
         // nothing sensitive has loaded yet at seed time, and the derived gates cover every later
         // read — ContentView's value-keyed scrub handles any mid-session flip.
         settings.periodTrackingVisible = !UITestSupport.hidePeriodSurface

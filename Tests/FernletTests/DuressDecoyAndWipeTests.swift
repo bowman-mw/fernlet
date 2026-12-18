@@ -90,12 +90,11 @@ struct DuressDecoyVisibilityTests {
         #expect(store.settings.intimacyTrackingVisible)
     }
 
-    /// `sex == .female` with no explicit choice is the OTHER way period tracking becomes visible.
-    /// The flag has to beat the derived value too, or a user who never opened Settings gets no decoy.
+    /// With nothing chosen, period tracking shows by default (since 2026-12-18 whatever `sex` says).
+    /// The flag has to beat that default too, or a user who never opened Settings gets no decoy.
     @Test func duressSessionBeatsTheDerivedPeriodVisibilityToo() {
         let store = makeStore("duress-gates-derived")
         store.settings.periodTrackingVisible = nil
-        store.settings.userProfile.sex = .female
         #expect(store.isPeriodTrackingVisible)
 
         store.duressSessionActive = true

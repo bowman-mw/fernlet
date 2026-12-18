@@ -1388,7 +1388,7 @@ final class FernletStore {
         // value here: the widget extension is a separate process with no seam, so an app that
         // resolved elsewhere would strand every widget tap in a file nothing drains — and the
         // sensitive-visibility sidecar is the launch's own memory of a hidden surface, so a fresh
-        // suite per launch would read "never resolved" and re-derive from `sex` every single time.
+        // suite per launch would read "never resolved" and forget that choice every single time.
         // The share extension is the same separate-process argument as the widget: it hand-copies its
         // own path resolution, so an app anywhere else strands every shared-in recipe.
         self.appGroupDirectory = nil
@@ -1522,9 +1522,10 @@ final class FernletStore {
 
     var isIntimateLoggingAllowed: Bool { diary.isIntimateLoggingAllowed }
 
-    /// Whether cycle surfaces are visible. An explicit Settings choice outranks `sex`; absent one,
-    /// derives from the onboarding answer. Distinct from `isIntimateLoggingAllowed`-style age gating:
-    /// there is no age floor on cycle tracking, only a preference.
+    /// Whether cycle surfaces are visible: on for everyone, whatever `sex` says, until the person turns
+    /// Period tracking off in Settings (owner, 2026-12-18; it followed `sex` before, and stayed hidden
+    /// while that was not set). Separate from intimacy tracking, and distinct from its
+    /// `isIntimateLoggingAllowed`-style age gating: there is no age floor on cycle tracking, only a preference.
     ///
     /// This is a HARD gate — see `PeriodTrackerStore.isVisible`. Callers must not treat it as a
     /// display hint.
@@ -1534,11 +1535,7 @@ final class FernletStore {
     /// surfaces come straight back when the real passcode clears the flag.
     var isPeriodTrackingVisible: Bool {
         guard !duressSessionActive else { return false }
-        // The EFFECTIVE sex (typed, with this device's HealthKit import laid over it — 2026-09-23):
-        // an import used to reach this default by overwriting the synced profile; it now reaches it
-        // device-locally, and `diary.healthImportedBodyProfile` is observable, so a derived-value
-        // `.onChange` still sees the flip.
-        return settings.periodTrackingVisible ?? (diary.effectiveUserProfile.sex == .female)
+        return settings.periodTrackingVisible ?? true
     }
 
     /// Whether intimate-activity surfaces are visible. Age is a separate, non-overridable floor —
@@ -1641,7 +1638,7 @@ final class FernletStore {
 
     /// Reads the device-local resolution marker from the sidecar. `resolved == false` means this device
     /// has never made a determination (a genuinely fresh device); the period value is a tri-state stored
-    /// as an object so `nil` ("derive from `sex`") is distinct from an explicit `false`.
+    /// as an object so `nil` ("not chosen", which shows it) is distinct from an explicit `false`.
     private func loadSensitiveVisibilityResolution() -> SensitiveVisibilityResolution {
         let defaults = sensitiveVisibilityDefaults
         return SensitiveVisibilityResolution(
@@ -1663,7 +1660,7 @@ final class FernletStore {
     }
 
     /// Clears the device-local marker back to "unresolved" so a full reset returns to a genuinely fresh
-    /// device that re-derives from `sex`. Called from `resetAll` alongside the other device-local sidecars.
+    /// device with nothing chosen. Called from `resetAll` alongside the other device-local sidecars.
     private func clearSensitiveVisibilityResolution() {
         let defaults = sensitiveVisibilityDefaults
         defaults.removeObject(forKey: SensitiveVisibilityKeys.resolved)
@@ -8746,7 +8743,7 @@ final class FernletStore {
     private func clearDeviceFactsAndSettingsBackupForWipe() -> [String] {
         var incompleteStores: [String] = []
         // Device-local sensitive-surface visibility resolution — reset to "unresolved" so a fresh start
-        // re-derives from `sex` (resetDiary already restored the settings gate to its defaults).
+        // has nothing chosen (resetDiary already restored the settings gate to its defaults).
         clearSensitiveVisibilityResolution()
         // The same suite's first-workout Health-offer fact: a fresh start may be asked once more —
         // and only if HealthKit would really show a sheet, so an answer given before the wipe is
