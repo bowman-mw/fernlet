@@ -30,6 +30,9 @@ public nonisolated struct CustomExerciseDraft: Equatable, Sendable {
     public var unilateral: Bool
     public var difficulty: ExerciseDifficulty
     public var modality: ExerciseModality
+    /// The steps the plan that created the exercise gave it. The form doesn't show them; they are
+    /// carried so editing another field never loses them.
+    public private(set) var howTo: [String]
 
     /// The measures the form offers, in order (``ExerciseMeasure`` is not `CaseIterable`).
     public static let measures: [ExerciseMeasure] = [.reps, .seconds]
@@ -48,6 +51,7 @@ public nonisolated struct CustomExerciseDraft: Equatable, Sendable {
         unilateral = false
         difficulty = .standard
         modality = .strength
+        howTo = []
     }
 
     /// The form opened on an existing custom exercise, for editing.
@@ -64,6 +68,7 @@ public nonisolated struct CustomExerciseDraft: Equatable, Sendable {
         unilateral = target.unilateral
         difficulty = target.difficulty
         modality = target.modality
+        howTo = target.howTo
     }
 
     /// Whether the pattern has a direction to pick (a push or a pull).
@@ -91,7 +96,8 @@ public nonisolated struct CustomExerciseDraft: Equatable, Sendable {
             measure: measure,
             alternativeEquipment: Equipment.allCases.filter { alternativeEquipment.contains($0) && $0 != equipment },
             requiredGear: GymEquipment.allCases.filter { requiredGear.contains($0) },
-            unilateral: unilateral
+            unilateral: unilateral,
+            howTo: howTo
         )
     }
 }

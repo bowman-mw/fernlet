@@ -49,7 +49,7 @@ struct TrainerExportView: View {
     ///
     /// Presenting the review sheet from inside the paste sheet's completion races its dismissal and
     /// the second sheet silently never appears; handing off in `onDismiss` serializes them.
-    @State private var pendingPlan: CoachPlan?
+    @State private var pendingPlan: CoachPlanReading?
     @State private var importResult: CoachPlanImportResult?
     /// Prevents a Shortcut-requested action from firing again when a child sheet dismisses and this
     /// view appears a second time.
@@ -65,13 +65,13 @@ struct TrainerExportView: View {
     private enum TrainerSheet: Identifiable {
         case share(SharePayload)
         case paste
-        case review(CoachPlan)
+        case review(CoachPlanReading)
 
         var id: String {
             switch self {
             case .share(let payload): payload.id.uuidString
             case .paste: "paste"
-            case .review(let plan): plan.planID.uuidString
+            case .review(let reading): reading.id.uuidString
             }
         }
     }
@@ -86,7 +86,7 @@ struct TrainerExportView: View {
         let onShareFinished: (URL) -> Void
         /// Whether the share went through (`false` = cancelled), told before `onShareFinished`.
         let onShareOutcome: (Bool) -> Void
-        let onDecoded: (CoachPlan) -> Void
+        let onRead: (CoachPlanReading) -> Void
         let onImported: (CoachPlanImportResult) -> Void
 
         var body: some View {
@@ -96,10 +96,10 @@ struct TrainerExportView: View {
                                   onOutcome: onShareOutcome)
             case .paste:
                 // World build: the paste and review sheets in the sheet frame, full height.
-                CoachPlanPasteSheet { plan in onDecoded(plan) }
+                CoachPlanPasteSheet { reading in onRead(reading) }
                     .fernletSheet()
-            case .review(let plan):
-                CoachPlanReviewView(store: store, plan: plan) { result in onImported(result) }
+            case .review(let reading):
+                CoachPlanReviewView(store: store, reading: reading) { result in onImported(result) }
                     .fernletSheet()
             }
         }
@@ -138,6 +138,8 @@ struct TrainerExportView: View {
             if coachExchangeEnabled {
                 aiCoachCard
                 importCard
+            } else {
+                turnOnExchangeCard
             }
             comingSoonNote
         }
@@ -156,9 +158,9 @@ struct TrainerExportView: View {
             .fernletSheetToolbar(title: "Share with a trainer", onDone: { discardPreparedFile(); dismiss() })
             .sheet(item: $sheet, onDismiss: {
                 // Hand the just-decoded plan to the review gate only once the paste sheet is gone.
-                if let plan = pendingPlan {
+                if let reading = pendingPlan {
                     pendingPlan = nil
-                    sheet = .review(plan)
+                    sheet = .review(reading)
                 }
             }) { presented in
                 SheetContent(
@@ -171,7 +173,7 @@ struct TrainerExportView: View {
                     onShareFinished: handleShareFinished,
                     // A cancelled sheet never says "Shared".
                     onShareOutcome: { completed in didShare = completed },
-                    onDecoded: { plan in pendingPlan = plan },
+                    onRead: { reading in pendingPlan = reading },
                     onImported: { result in importResult = result }
                 )
             }
@@ -481,6 +483,32 @@ struct TrainerExportView: View {
             // `b3-trainer-export`: a framed secondary — Prepare summary stays the screen's one primary.
             .buttonStyle(ActionPillButtonStyle(look == nil ? .primary : .secondary))
             .accessibilityIdentifier("trainer.copyForAI")
+        }
+    }
+
+    /// What stands here while the manual exchange is off (2026-12-18): the same offer, with the switch
+    /// itself. It used to be findable only in Settings › Sharing. Off stays the default, so nothing can be
+    /// copied out or pasted in until the person turns it on here or there.
+    private var turnOnExchangeCard: some View {
+        card {
+            cardTitle("Ask an AI for a plan")
+            Text("Copy your training summary into an AI assistant, then paste the workout plan it writes back into Fernlet. You see every day of it before anything is added.")
+                .font(.fernlet(.bodySmall))
+                .foregroundStyle(look?.dim ?? Color.slate)
+                .fixedSize(horizontal: false, vertical: true)
+            Button {
+                store.settings.coachExchangeEnabled = true
+                store.scheduleSnapshotSave()
+            } label: {
+                Text("Turn on")
+            }
+            .buttonStyle(ActionPillButtonStyle(.secondary))
+            .accessibilityHint(Text("Turns on Manual plan exchange. You can turn it off in Settings › Sharing."))
+            .accessibilityIdentifier("trainer.turnOnExchange")
+            Text("You can turn this off again in Settings › Sharing.")
+                .font(.fernlet(.labelSmall))
+                .foregroundStyle(look?.dim ?? Color.slate)
+                .fixedSize(horizontal: false, vertical: true)
         }
     }
 

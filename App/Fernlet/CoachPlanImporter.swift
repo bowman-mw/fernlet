@@ -81,7 +81,17 @@ struct ResolvedCoachPlanEdit: Identifiable {
                 || after.exercises != before.exercises
                 || after.notes != before.notes
                 || after.split != before.split
+                || changesActivity
         }
+    }
+}
+
+extension ResolvedCoachPlanEdit {
+    /// Whether the edit changes what kind of activity the row is, or how long, far or hard it is.
+    var changesActivity: Bool {
+        guard let after else { return false }
+        return after.mode != before.mode || after.activityType != before.activityType || after.duration != before.duration
+            || after.targetDistanceMiles != before.targetDistanceMiles || after.targetEffort != before.targetEffort
     }
 }
 
@@ -157,8 +167,8 @@ enum CoachPlanImportFailure: Error, Equatable {
                    comment: "Coach plan paste sheet: the pasted text is too big. Argument: its size in kilobytes, always over 500.")
         case .noJSONFound:
             String(localized: "coachPlan.paste.error.noJSON",
-                   defaultValue: "Fernlet couldn't find a plan in what you pasted. Copy the whole JSON block from the reply, including its braces.",
-                   comment: "Coach plan paste sheet: the pasted text holds no JSON plan. 'JSON block' is the code block an AI assistant replies with.")
+                   defaultValue: "Fernlet couldn't find a workout plan in what you pasted. Copy the whole reply, with each exercise's sets and reps.",
+                   comment: "Coach plan paste sheet: the pasted text holds no plan: no JSON plan block, and no written exercise with sets and reps.")
         case .bounded(let error):
             error.message
         case .malformed(let detail):
@@ -247,6 +257,16 @@ enum CoachPlanImporter {
 
     /// Turns pasted text into a `CoachPlan`, or says precisely why it couldn't.
     static func decode(pastedText: String) -> Result<CoachPlan, CoachPlanImportFailure> {
+        read(pastedText: pastedText).map(\.plan)
+    }
+
+    /// Turns pasted text into a plan and the lines of it that couldn't be used, or says precisely why it
+    /// couldn't be read.
+    ///
+    /// Text that carries a Fernlet plan's JSON is decoded as that and nothing else: when it doesn't
+    /// decode, the person is told what is wrong with it, never shown a plan pieced together from its
+    /// fragments. Anything else is read as a plan written in ordinary text (`CoachPlanTextReader`).
+    static func read(pastedText: String) -> Result<CoachPlanReading, CoachPlanImportFailure> {
         let trimmed = pastedText.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return .failure(.empty) }
         // Bound BEFORE parsing: the size check is worthless after the parser has already built an
@@ -254,12 +274,42 @@ enum CoachPlanImporter {
         let byteCount = trimmed.utf8.count
         guard byteCount <= CoachPlanLimits.maxPastedBytes else { return .failure(.tooLarge(bytes: byteCount)) }
 
-        guard let json = extractJSON(from: trimmed), let data = json.data(using: .utf8) else {
-            return .failure(.noJSONFound)
+        if !carriesPlanJSON(trimmed), let written = CoachPlanTextReader.read(trimmed) { return .success(written) }
+        return decodeJSON(in: trimmed).map { CoachPlanReading(plan: $0) }
+    }
+
+    /// Whether the paste holds a Fernlet plan's JSON, whole or cut short, with straight or curly quotes.
+    private static func carriesPlanJSON(_ text: String) -> Bool {
+        let plain = straightQuoted(text)
+        return [CoachPlan.formatTag, "\"days\"", "\"edits\"", "\"exercises\""].contains { plain.contains($0) }
+    }
+
+    /// Decodes the plan's JSON as written, and failing that with the slips a chat app or an assistant
+    /// adds put right: curly quotes, `//` comments, single quotes. The first attempt's error is the one
+    /// reported, since it describes the text the person can see.
+    private static func decodeJSON(in text: String) -> Result<CoachPlan, CoachPlanImportFailure> {
+        let asWritten = decodePlan(extractJSON(from: text), allowsJSON5: false)
+        guard case .failure(let problem) = asWritten else { return asWritten }
+        if case .bounded = problem { return asWritten }
+        let repaired = decodePlan(extractJSON(from: straightQuoted(text)), allowsJSON5: true)
+        if case .failure(let second) = repaired {
+            // A limit only the readable version reveals is the real problem.
+            if case .bounded = second { return repaired }
+            return asWritten
         }
+        return repaired
+    }
+
+    private static func straightQuoted(_ text: String) -> String {
+        text.replacing(/[\u{201C}\u{201D}\u{201E}\u{2033}]/, with: "\"")
+    }
+
+    private static func decodePlan(_ json: String?, allowsJSON5: Bool) -> Result<CoachPlan, CoachPlanImportFailure> {
+        guard let json, let data = json.data(using: .utf8) else { return .failure(.noJSONFound) }
         do {
             let decoder = JSONDecoder()
             decoder.dateDecodingStrategy = .iso8601
+            decoder.allowsJSON5 = allowsJSON5
             return .success(try decoder.decode(CoachPlan.self, from: data))
         } catch let error as CoachPlanDecodeError {
             return .failure(.bounded(error))
@@ -499,10 +549,28 @@ extension FernletStore {
             updated.exercises = conditioning
         }
         if let notes = edit.notes { updated.notes = notes }
-        if let kind = edit.kind, let session = SessionKind(rawValue: kind) {
+        if edit.changesActivity {
+            applyActivity(of: edit, to: &updated)
+        } else if let kind = edit.kind, let session = SessionKind(rawValue: kind) {
             updated.mode = session == .cardio ? .activity : .strengthTraining
         }
         return updated
+    }
+
+    /// The activity half of an edit: what kind it is, and its length, distance and effort. A value outside
+    /// what an activity can have is ignored.
+    private static func applyActivity(of edit: CoachPlanEdit, to planned: inout PlannedWorkout) {
+        if let activity = edit.activity.flatMap(CoachPlanActivityWords.activity(named:)), activity != planned.activityType {
+            // Text that only named the old activity, or listed lifts, describes it no longer.
+            if (edit.conditioning ?? "").isEmpty { planned.exercises = activity.defaultName }
+            planned.mode = .activity
+            planned.activityType = activity
+            planned.split = Self.importedSplit(activity: activity)
+            planned.muscleGroups = []
+        }
+        planned.duration = CoachPlanActivityWords.bounded(minutes: edit.durationMinutes) ?? planned.duration
+        planned.targetDistanceMiles = CoachPlanActivityWords.bounded(miles: edit.distanceMiles) ?? planned.targetDistanceMiles
+        planned.targetEffort = CoachPlanActivityWords.bounded(effort: edit.effort) ?? planned.targetEffort
     }
 
     /// Why the profile's injury limits rule `target` out, one reason per conflict: an avoided
@@ -671,7 +739,7 @@ private struct CoachPlanStrikeFilter {
 
     /// Whether a session still prescribes anything at all once strikes are applied.
     func prescribesSomething(_ session: CoachSession) -> Bool {
-        !kept(session).isEmpty || !(session.conditioning?.isEmpty ?? true)
+        !kept(session).isEmpty || !(session.conditioning?.isEmpty ?? true) || session.activityTarget != nil
     }
 
     /// The edit's replacement exercise text with struck lines removed — nil when nothing survives,
@@ -687,7 +755,9 @@ private struct CoachPlanStrikeFilter {
         if !struckKeys.isEmpty, let proposed = resolved.edit.exercises, !proposed.isEmpty {
             text = kept(proposed).map(FernletStore.clampedLine).joined(separator: "\n")
         }
-        return text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : text
+        // A new length or distance for a row with no text of its own is still a change.
+        let isBlank = text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        return isBlank && !(resolved.changesActivity && resolved.edit.exercises == nil) ? nil : text
     }
 
     /// Whether this edit still does something once strikes are applied.
@@ -937,7 +1007,9 @@ extension FernletStore {
             return clamped.line
         }
         let body = lines.joined(separator: "\n")
-        let exerciseText = body.isEmpty ? (session.conditioning ?? "") : body
+        let target = session.activityTarget
+        // An activity with nothing more to say takes its frozen name, as the plan sheet saves it.
+        let exerciseText = [body, session.conditioning ?? "", target?.activity.defaultName ?? ""].first { !$0.isEmpty } ?? ""
 
         var muscles = Set<MuscleGroup>()
         for exercise in exercises {
@@ -956,15 +1028,35 @@ extension FernletStore {
         noteParts.append(CoachPlanNoteStamp.imported(dayIndex: day.dayIndex, planTitle: plan.title,
                                                      author: CoachPlanNoteStamp.author(named: plan.coachDisplayName)))
 
+        let split = target.map { Self.importedSplit(activity: $0.activity) }
+            ?? Self.importedSplit(kind: session.resolvedKind, muscles: muscles)
         return PlannedWorkout(
-            name: session.title.isEmpty ? day.title : session.title,
-            split: Self.importedSplit(kind: session.resolvedKind, muscles: muscles),
+            name: Self.importedName(session: session, day: day, fallback: target?.activity.defaultName ?? split.defaultPlanName),
+            split: split,
             source: .coach,
-            mode: session.resolvedKind == .cardio ? .activity : .strengthTraining,
+            mode: target != nil || session.resolvedKind == .cardio ? .activity : .strengthTraining,
+            activityType: target?.activity,
             exercises: exerciseText,
             muscleGroups: muscles,
             notes: noteParts.joined(separator: "\n"),
-            duration: nil)
+            duration: target?.minutes,
+            targetDistanceMiles: target?.miles,
+            targetEffort: target?.effort)
+    }
+
+    /// The row's name: the session's title, else the day's, else the frozen default the plan sheet saves
+    /// for a blank name (the activity's, or the split's), which every screen draws localized.
+    private static func importedName(session: CoachSession, day: CoachPlanDay, fallback: String) -> String {
+        [session.title, day.title].first { !$0.isEmpty } ?? fallback
+    }
+
+    /// The ``WorkoutSplit`` label an activity is filed under: cardio, recovery for the gentle ones, else
+    /// the general one.
+    static func importedSplit(activity: WorkoutActivityType) -> WorkoutSplit {
+        switch activity {
+        case .yoga, .pilates, .barre, .taiChi, .mindAndBody, .flexibility, .cooldown, .preparationAndRecovery: .recovery
+        default: activity.fernletCategory == .cardio ? .cardio : .workout
+        }
     }
 
     /// Picks the ``WorkoutSplit`` label for an imported session from its kind, then its muscle mix.

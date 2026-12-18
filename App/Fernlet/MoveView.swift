@@ -2949,10 +2949,10 @@ struct WorkoutSuggestionSheet: View {
         }
     }
 
-    /// The row's how-to button, for a catalog exercise with bundled how-to text; nothing otherwise
-    /// (a cardio descriptor line, a custom exercise).
+    /// The row's how-to button, for an exercise with how-to steps, bundled or from the plan that created
+    /// it; nothing otherwise (a cardio descriptor line, a custom exercise made by hand).
     @ViewBuilder private func sessionHowToButton(_ exercise: PrescribedExercise) -> some View {
-        if ExerciseHowToCatalog.entry(for: exercise.name) != nil {
+        if !WorkoutExerciseCatalog.howToSteps(for: exercise.name).isEmpty {
             ExerciseHowToButton(exerciseName: exercise.name) {
                 howTo = ExerciseHowToRequest(name: exercise.name)
             }

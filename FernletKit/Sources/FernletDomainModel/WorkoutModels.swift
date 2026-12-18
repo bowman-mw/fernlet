@@ -1478,6 +1478,25 @@ public nonisolated struct ExerciseTarget: Identifiable, Codable, Equatable, Send
     /// stored weight was always one dumbbell's, and nothing in the load engine reads this. A lift done
     /// with one dumbbell (a row, a pullover, a suitcase carry) leaves it false.
     public var perHand: Bool
+    /// The author's own short steps for an exercise a pasted plan created, drawn on its how-to page in
+    /// the words they were written in. Empty for every bundled exercise (theirs are the localized
+    /// ``ExerciseHowToCatalog``) and for one made by hand.
+    public var howTo: [String]
+
+    /// The most steps ``howTo`` keeps: a bundled how-to's own ceiling.
+    public static let maxHowToSteps = ExerciseHowToCatalog.maxCues
+    /// The longest one step may be; the rest is cut.
+    public static let maxHowToStepCharacters = 240
+
+    /// `steps` trimmed, blanks dropped, and held to ``maxHowToSteps`` and ``maxHowToStepCharacters``
+    /// (R3: they arrive in pasted text and ride the synced settings).
+    public static func boundedHowTo(_ steps: [String]) -> [String] {
+        steps.prefix(maxHowToSteps * 4)
+            .map { String($0.trimmingCharacters(in: .whitespacesAndNewlines).prefix(maxHowToStepCharacters)) }
+            .filter { !$0.isEmpty }
+            .prefix(maxHowToSteps)
+            .map { $0 }
+    }
 
     public var bodyRegion: BodyRegion {
         let regions = Set(primaryMuscles.map { $0.region })
@@ -1539,7 +1558,8 @@ public nonisolated struct ExerciseTarget: Identifiable, Codable, Equatable, Send
         requiredGear: [GymEquipment] = [],
         unilateral: Bool = false,
         variation: Bool = false,
-        perHand: Bool = false
+        perHand: Bool = false,
+        howTo: [String] = []
     ) {
         self.name = name
         self.primaryMuscles = primaryMuscles
@@ -1556,6 +1576,7 @@ public nonisolated struct ExerciseTarget: Identifiable, Codable, Equatable, Send
         self.unilateral = unilateral
         self.variation = variation
         self.perHand = perHand
+        self.howTo = Self.boundedHowTo(howTo)
     }
 
     public init(from decoder: Decoder) throws {
@@ -1590,6 +1611,7 @@ public nonisolated struct ExerciseTarget: Identifiable, Codable, Equatable, Send
         unilateral = try container.decodeIfPresent(Bool.self, forKey: .unilateral) ?? false
         variation = try container.decodeIfPresent(Bool.self, forKey: .variation) ?? false
         perHand = try container.decodeIfPresent(Bool.self, forKey: .perHand) ?? false
+        howTo = Self.boundedHowTo(try container.decodeIfPresent([String].self, forKey: .howTo) ?? [])
     }
 
     public func encode(to encoder: Encoder) throws {
@@ -1610,6 +1632,7 @@ public nonisolated struct ExerciseTarget: Identifiable, Codable, Equatable, Send
         if unilateral { try container.encode(unilateral, forKey: .unilateral) }
         if variation { try container.encode(variation, forKey: .variation) }
         if perHand { try container.encode(perHand, forKey: .perHand) }
+        if !howTo.isEmpty { try container.encode(howTo, forKey: .howTo) }
     }
 
     /// Persisted JSON keys for an ``ExerciseTarget`` catalog row (`id` is derived from `name`, so
@@ -1619,6 +1642,7 @@ public nonisolated struct ExerciseTarget: Identifiable, Codable, Equatable, Send
     private enum CodingKeys: String, CodingKey {
         case name, primaryMuscles, secondaryMuscles, equipment, movementPattern, inputKind
         case plane, modality, difficulty, measure, alternativeEquipment, requiredGear, unilateral, variation, perHand
+        case howTo
         case legacyMuscles = "muscles"
     }
 }
@@ -1754,6 +1778,14 @@ public nonisolated enum WorkoutExerciseCatalog {
             if !result.contains(muscle) { result.append(muscle) }
         }
         return unique.prefix(4).joined(separator: ", ")
+    }
+
+    /// The steps to draw on `name`'s how-to page: a bundled exercise's localized cues, else the ones the
+    /// plan that created a custom exercise gave it. Empty when there is nothing to show, and then no
+    /// how-to button is offered.
+    public static func howToSteps(for name: String) -> [String] {
+        if let entry = ExerciseHowToCatalog.entry(for: name) { return entry.cues }
+        return exercise(named: name)?.howTo ?? []
     }
 
     /// Other names people call a bundled exercise by, keyed by its frozen catalog name, so typing

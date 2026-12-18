@@ -20,27 +20,50 @@ import FernletUI
 
 /// Reviews a decoded coach plan and, on explicit acceptance, materializes it into planned workouts.
 ///
-/// Owns the mutable review decisions (start date, struck exercises, collision policy) and re-derives
-/// the ``CoachPlanImportReview`` whenever the start date changes, because the collision set depends
-/// on it.
+/// Owns the mutable review decisions (start date, what an unplaced name means, struck exercises,
+/// collision policy) and re-derives the ``CoachPlanImportReview`` whenever the start date or an answer
+/// changes, because the collision set and the plan itself depend on them.
 struct CoachPlanReviewView: View {
     var store: FernletStore
-    let plan: CoachPlan
+    /// The plan as pasted; ``draft`` is what the review works from.
+    let reading: CoachPlanReading
     /// Called with the applied result so the presenting screen can show a confirmation.
     var onImported: (CoachPlanImportResult) -> Void
 
     @Environment(\.dismiss) private var dismiss
 
-    @State private var startDate: Date = .now
+    @State private var startDate: Date
+    /// The pasted plan matched to the person's exercises, made on appear.
+    @State private var draft: CoachPlanDraft?
+    /// What the person said about each name Fernlet couldn't place, by ``CoachPlanNameMatches/Question/id``.
+    @State private var answers: [String: CoachPlanNameAnswer] = [:]
     @State private var struckKeys: Set<String> = []
     @State private var collisionPolicy: CoachPlanCollisionPolicy = .keepBoth
     @State private var expandedDays: Set<Int> = []
     @State private var applyFailed = false
 
+    init(store: FernletStore, reading: CoachPlanReading, onImported: @escaping (CoachPlanImportResult) -> Void) {
+        self.store = store
+        self.reading = reading
+        self.onImported = onImported
+        _startDate = State(initialValue: Self.suggestedStart(reading.plan.startPolicy))
+    }
+
+    /// The day the plan asks to start on, or today when it names none or one already past.
+    static func suggestedStart(_ policy: CoachPlanStartPolicy, now: Date = .now) -> Date {
+        guard case .fixedDate(let dayKey) = policy, dayKey > FernletDate.dayKey(for: now),
+              let day = FernletDate.date(fromDayKey: dayKey) else { return now }
+        return day
+    }
+
+    /// The plan being reviewed, with the person's answers applied; the plan as pasted until the review is
+    /// ready.
+    private var plan: CoachPlan { review?.plan ?? reading.plan }
+
     /// The reviewed plan, held in state rather than recomputed in `body`.
     ///
-    /// It is a function of the START DATE (the collision set depends on where the plan lands), so it
-    /// is refreshed on appear and whenever the date moves — but NOT on every render, because
+    /// It is a function of the START DATE (the collision set depends on where the plan lands) and the
+    /// answers, so it is refreshed on appear and whenever either moves — but NOT on every render, because
     /// reviewing walks every logged day and the whole catalog, and striking a single exercise
     /// would otherwise re-scan all of it.
     @State private var review: CoachPlanImportReview?
@@ -48,7 +71,9 @@ struct CoachPlanReviewView: View {
     private var startDayKey: String { FernletDate.dayKey(for: startDate) }
 
     private func refreshReview() {
-        review = store.reviewCoachPlan(plan, startingOn: startDayKey)
+        let current = draft ?? CoachPlanDraft(reading: reading, catalog: WorkoutExerciseCatalog.allExercises)
+        if draft == nil { draft = current }
+        review = store.reviewCoachPlan(current.settled(answers), startingOn: startDayKey)
     }
 
     var body: some View {
@@ -68,6 +93,7 @@ struct CoachPlanReviewView: View {
             .fernletSheetToolbar(title: "Review plan", onCancel: { dismiss() })
             .onAppear { refreshReview() }
             .onChange(of: startDayKey) { _, _ in refreshReview() }
+            .onChange(of: answers) { _, _ in refreshReview() }
             .fernletPrompt("Couldn't add this plan", isPresented: $applyFailed, tone: .problem) {
                 FernletPromptButton("OK", role: .cancel)
             } message: {
@@ -79,7 +105,10 @@ struct CoachPlanReviewView: View {
     private func content(_ review: CoachPlanImportReview) -> some View {
         VStack(alignment: .leading, spacing: FernletMetrics.spaceLg) {
             header(review)
-            if !review.blockers.isEmpty { blockersCard(review) }
+            if !blockers(review).isEmpty { blockersCard(review) }
+            if let draft, !draft.matches.questions.isEmpty {
+                CoachPlanQuestionsCard(questions: draft.matches.questions, answers: $answers)
+            }
             // Both the start picker and the day list describe NEW days. An edits-only plan has none,
             // and showing "Day 1 lands here" over an empty plan list invites the user to set a start
             // date that governs nothing — edits land on the days their targets already occupy.
@@ -88,8 +117,10 @@ struct CoachPlanReviewView: View {
             if !review.collidingDayKeys.isEmpty { collisionCard(review) }
             if !review.safetyFlags.isEmpty { safetyCard(review) }
             if !review.newExercises.isEmpty { newExercisesCard(review) }
+            if let draft, !draft.matches.renames.isEmpty { renamesCard(draft.matches.renames) }
             if !review.advisories.isEmpty { advisoriesCard(review) }
             if !plan.days.isEmpty { daysCard(review) }
+            if let draft, !draft.unusedLines.isEmpty { unusedCard(draft.unusedLines) }
             acceptSection(review)
         }
         .padding(20)
@@ -174,10 +205,15 @@ struct CoachPlanReviewView: View {
         return parts.joined(separator: " · ")
     }
 
+    /// What stops the plan, past the names the questions card asks about.
+    private func blockers(_ review: CoachPlanImportReview) -> [CoachPlanIssue] {
+        review.blockers.filter { $0.kind != .undefinedExercise }
+    }
+
     private func blockersCard(_ review: CoachPlanImportReview) -> some View {
         card {
             cardTitle("Can't add this plan yet")
-            ForEach(review.blockers) { issue in
+            ForEach(blockers(review)) { issue in
                 bullet(issue.detail, tint: Color.terracotta)
             }
             Text("Ask for a corrected plan and paste it again.")
@@ -427,8 +463,44 @@ struct CoachPlanReviewView: View {
                 .fixedSize(horizontal: false, vertical: true)
             ForEach(review.newExercises, id: \.name) { target in
                 bullet("\(target.name) — \(target.muscles.prefix(3).joined(separator: ", ")) · \(target.equipment.displayName)")
+                // The steps join the exercise, so they are read here before they do.
+                ForEach(Array(target.howTo.enumerated()), id: \.offset) { index, step in
+                    Text(verbatim: "\((index + 1).formatted()). \(step)")
+                        .font(.fernlet(.labelSmall))
+                        .foregroundStyle(dimInk)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.leading, 13)
+                }
             }
         }
+    }
+
+    /// Names read as ones the person already has, said so a wrong one is caught here.
+    private func renamesCard(_ renames: [CoachPlanNameMatches.Rename]) -> some View {
+        card {
+            cardTitle("Matched to your exercises")
+            ForEach(renames) { rename in
+                bullet(String(localized: "coachPlan.review.renamed",
+                              defaultValue: "\"\(rename.from)\" goes in as \(ExerciseHowToCatalog.displayName(for: rename.to)).",
+                              comment: "Coach plan review: an exercise name the plan used, then the exercise in the person's list it was matched to."))
+            }
+        }
+        .accessibilityIdentifier("coachPlan.renames")
+    }
+
+    /// The pasted lines that became neither a day nor an exercise, so nothing goes missing unseen.
+    private func unusedCard(_ lines: [String]) -> some View {
+        card {
+            cardTitle("Not part of the plan")
+            Text("Fernlet read the days and exercises and left these lines out.")
+                .font(.fernlet(.bodySmall))
+                .foregroundStyle(dimInk)
+                .fixedSize(horizontal: false, vertical: true)
+            ForEach(Array(lines.enumerated()), id: \.offset) { _, line in
+                bullet(line, tint: Color.slate)
+            }
+        }
+        .accessibilityIdentifier("coachPlan.unused")
     }
 
     private func advisoriesCard(_ review: CoachPlanImportReview) -> some View {
@@ -504,6 +576,12 @@ struct CoachPlanReviewView: View {
                         .font(.fernlet(.labelSmall))
                         .foregroundStyle(dimInk)
                 }
+                if let target = session.activityTarget {
+                    Text(verbatim: Self.activityLine(target))
+                        .font(.fernlet(.bodySmall))
+                        .foregroundStyle(textInk)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
                 ForEach(Array(session.exercises.enumerated()), id: \.offset) { _, exercise in
                     let struck = struckKeys.contains(CoachPlan.normalizedName(exercise.name))
                     Text(exercise.line)
@@ -526,9 +604,10 @@ struct CoachPlanReviewView: View {
     private func acceptSection(_ review: CoachPlanImportReview) -> some View {
         VStack(spacing: 8) {
             Button {
-                if let result = store.applyCoachPlan(review, startingOn: startDayKey,
+                if var result = store.applyCoachPlan(review, startingOn: startDayKey,
                                                      struckExerciseKeys: struckKeys,
                                                      collisionPolicy: collisionPolicy) {
+                    result.struckExerciseCount += draft?.leftOutCount(answers) ?? 0
                     onImported(result)
                     dismiss()
                 } else {
@@ -539,7 +618,7 @@ struct CoachPlanReviewView: View {
             }
             // The framed primary under the World look (faded while the plan can't be added).
             .buttonStyle(ActionPillButtonStyle(.primary))
-            .disabled(!review.isImportable)
+            .disabled(!review.isImportable || (plan.sessionCount == 0 && review.resolvedEdits.isEmpty))
             .accessibilityIdentifier("coachPlan.accept")
 
             Text("Nothing is added until you tap this. You can edit or delete any day afterwards.")
@@ -550,6 +629,20 @@ struct CoachPlanReviewView: View {
     }
 
     // MARK: - Helpers
+
+    /// "Running · 30 min · 3.1 mi": what an activity is and what it aims for, in the device's units.
+    static func activityLine(_ target: CoachActivityTarget) -> String {
+        var parts = [target.activity.displayName]
+        if let minutes = target.minutes {
+            parts.append(Duration.seconds(minutes * 60).formatted(.units(allowed: [.hours, .minutes], width: .abbreviated)))
+        }
+        if let miles = target.miles { parts.append(WorkoutMeasurementEntry.distanceText(miles: miles)) }
+        if let effort = target.effort {
+            parts.append(String(localized: "coachPlan.review.effort", defaultValue: "Effort \(effort) of 10",
+                                comment: "Coach plan review: how hard a planned activity should feel, on a scale of 1 to 10"))
+        }
+        return parts.joined(separator: " · ")
+    }
 
     /// One row per flagged exercise, listing every day it appears on.
     private func groupedFlags(_ review: CoachPlanImportReview)

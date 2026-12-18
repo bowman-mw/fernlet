@@ -131,6 +131,8 @@ struct ExerciseHowToSheet: View {
     @State private var visibleHeight: CGFloat = 0
 
     private var entry: ExerciseHowTo? { ExerciseHowToCatalog.entry(for: exerciseName) }
+    /// The steps an imported plan gave an exercise it created; empty for every bundled one's own cues.
+    private var plannedSteps: [String] { entry == nil ? WorkoutExerciseCatalog.howToSteps(for: exerciseName) : [] }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -140,14 +142,24 @@ struct ExerciseHowToSheet: View {
             )
             ScrollView {
                 VStack(alignment: .leading, spacing: 20) {
-                    ExerciseDemonstrationSlot(
-                        exerciseName: exerciseName, sex: sex,
-                        side: ExerciseDemonstrationLayout.side(forVisibleHeight: visibleHeight))
+                    // An exercise a plan created has no animation, so its steps open the page.
+                    if plannedSteps.isEmpty {
+                        ExerciseDemonstrationSlot(
+                            exerciseName: exerciseName, sex: sex,
+                            side: ExerciseDemonstrationLayout.side(forVisibleHeight: visibleHeight))
+                    }
                     if let entry {
                         ExerciseHowToFacts(target: WorkoutExerciseCatalog.exercise(named: exerciseName))
                         ExerciseHowToSteps(cues: entry.cues)
                         ExerciseHowToNote(title: "Common mistake", text: entry.mistake)
                         ExerciseHowToNote(title: "Easier version", text: entry.easier)
+                    } else if !plannedSteps.isEmpty {
+                        ExerciseHowToFacts(target: WorkoutExerciseCatalog.exercise(named: exerciseName))
+                        ExerciseHowToSteps(cues: plannedSteps)
+                        Text("These steps came with the plan that added this exercise. Fernlet hasn't checked them.")
+                            .font(.fernlet(.labelSmall))
+                            .foregroundStyle(look?.dim ?? Color.slate)
+                            .fernletWrappingText()
                     } else {
                         Text("There's no how-to for this exercise yet.")
                             .font(.fernlet(.body))
@@ -406,7 +418,7 @@ struct ExerciseHowToHideControl: View {
     @State private var hidHere = false
 
     /// Whether the sheet offers the control for `name`: a bundled catalog exercise, one Fernlet's
-    /// planner can suggest. Custom exercises have no how-to text, so they never reach the sheet.
+    /// planner can suggest. A custom one is the person's own to edit or remove in their exercise list.
     static func isOffered(for name: String) -> Bool {
         ExerciseHowToCatalog.entry(for: name) != nil && WorkoutExerciseCatalog.exercise(named: name) != nil
     }

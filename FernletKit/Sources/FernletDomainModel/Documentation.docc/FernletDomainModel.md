@@ -1240,6 +1240,15 @@ allowlist and an unmatched token fails. That strictness is load-bearing for
 ``WorkoutSafetyFilter`` needs: defaulting any of them would let an imported exercise slip past a
 user's avoid list.
 
+A pasted plan is made ready for review first (2026-12-18), in pure steps that invent nothing.
+``CoachPlanTextReader`` reads a plan written in ordinary text, taking a line as an exercise only when
+it carries both sets and reps and handing every other line back to be shown. ``CoachPlanDraft`` then
+turns cardio, sports and classes into activities (``CoachActivityTarget``, read by
+``CoachPlanActivityWords``), so a run never has to be defined as a lift, and matches exercise names to
+the person's own with ``CoachPlanExerciseMatcher``: a name with one possible reading is renamed and said
+so, any other is a question only the person can answer. An exercise its author marks new stays new, and
+may bring its own short how-to steps (`ExerciseTarget.howTo`). A plan from Messages skips all of this.
+
 The `edits` half is what makes "a coach adjusts my month" possible rather than only "a coach
 hands me a new block": `days` proposes new workouts, while ``CoachPlanEdit`` rewrites or removes
 ones already on the calendar, targeted by the `PlannedWorkout.id` the trainer export echoes.
@@ -1268,6 +1277,16 @@ through `PlannedWorkout.displayedNotes` and `Workout.displayedNotes`.
 - ``CoachPlanTokens``
 - ``CoachExerciseTraits``
 - ``CoachPlanLimits``
+- ``CoachPlanReading``
+- ``CoachPlanTextReader``
+- ``CoachPlanLooseValues``
+- ``CoachPlanDraft``
+- ``CoachPlanNameAnswer``
+- ``CoachPlanNameMatches``
+- ``CoachPlanExerciseMatcher``
+- ``CoachPlanExerciseMatch``
+- ``CoachActivityTarget``
+- ``CoachPlanActivityWords``
 - ``CoachPlanIssue``
 - ``CoachPlanDecodeError``
 

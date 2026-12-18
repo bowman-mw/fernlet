@@ -28,6 +28,13 @@ final class CoachExchangeUITests: XCTestCase {
                        "the clipboard card must not exist unless the exchange is switched on")
         XCTAssertFalse(element("trainer.pastePlan", in: app).exists,
                        "the import card must not exist unless the exchange is switched on")
+
+        // The offer stands in their place, and turning it on brings them.
+        let turnOn = element("trainer.turnOnExchange", in: app)
+        XCTAssertTrue(scrollTo(turnOn, in: app).isHittable, "the Turn on button is not reachable")
+        keepPicture("turn-on", of: app)
+        turnOn.tap()
+        XCTAssertTrue(element("trainer.copyForAI", in: app).waitForExistence(timeout: 5), "Turn on did not bring the cards")
     }
 
     /// With the gate on, both halves are present and reachable on the same consent surface.
@@ -69,7 +76,53 @@ final class CoachExchangeUITests: XCTestCase {
                        "an unreadable paste must never reach the review gate")
     }
 
+    /// A plan written in ordinary text reaches the review, waits for the name Fernlet can't place, and is
+    /// added once the person says which exercise it is. The pictures are kept for the review screen's look.
+    @MainActor
+    func testAWrittenPlanIsReviewedAskedAboutAndAdded() {
+        let app = openTrainerScreen(coachExchange: true)
+        let paste = element("trainer.pastePlan", in: app)
+        XCTAssertTrue(scrollTo(paste, in: app).isHittable, "the paste card is not reachable")
+        paste.tap()
+        let editor = element("coachPaste.editor", in: app)
+        XCTAssertTrue(editor.waitForExistence(timeout: 6), "the paste sheet did not open")
+        editor.tap()
+        editor.typeText("Day 1: Push\nBarbell bench press 3x8\nSquat 3x5\nDay 2: 30 min easy run\nGood luck out there")
+        let read = element("coachPaste.read", in: app)
+        XCTAssertTrue(scrollTo(read, in: app).isHittable, "the Read plan button is not reachable")
+        read.tap()
+
+        let question = element("coachPlan.question", in: app)
+        XCTAssertTrue(question.waitForExistence(timeout: 8), "the unplaced name was not asked about")
+        keepPicture("review-top", of: app)
+        let accept = element("coachPlan.accept", in: app)
+        XCTAssertTrue(accept.waitForExistence(timeout: 4), "the review has no way to add the plan")
+        XCTAssertFalse(accept.isEnabled, "a plan with an unanswered name must not be addable")
+
+        XCTAssertTrue(scrollTo(question, in: app).isHittable, "the question is not reachable")
+        question.tap()
+        let answer = app.buttons["Back squat"].firstMatch
+        XCTAssertTrue(answer.waitForExistence(timeout: 4), "the menu did not offer Back squat")
+        keepPicture("question-menu", of: app)
+        answer.tap()
+        XCTAssertTrue(accept.wait(for: \.isEnabled, toEqual: true, timeout: 5), "answering did not free the plan")
+        keepPicture("review-answered", of: app)
+        XCTAssertTrue(scrollTo(accept, in: app).isHittable, "the add button is not reachable")
+        keepPicture("review-bottom", of: app)
+        accept.tap()
+        XCTAssertTrue(app.staticTexts["Plan added"].waitForExistence(timeout: 8), "the plan was not added")
+        keepPicture("added", of: app)
+    }
+
     // MARK: - Helpers
+
+    @MainActor
+    private func keepPicture(_ name: String, of app: XCUIApplication) {
+        let picture = XCTAttachment(screenshot: app.screenshot())
+        picture.name = name
+        picture.lifetime = .keepAlways
+        add(picture)
+    }
 
     /// Move tab → "Share with a trainer", with the coach gate seeded on or off.
     @MainActor

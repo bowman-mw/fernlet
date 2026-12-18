@@ -271,6 +271,11 @@ struct TrainerExportBundle: Codable, Equatable {
         var exercises: [String]?
         var notes: String?
         var durationMinutes: Int?
+        /// What an activity is and aims for, in a pasted plan's own words for them (``CoachPlanEdit``), so
+        /// the reply can change one. Nil for a lifting day.
+        var activity: String?
+        var distanceMiles: Double?
+        var effort: Int?
     }
 
     /// One day's nutrition, summed from the per-meal SNAPSHOTS the user logged.
@@ -672,7 +677,10 @@ extension FernletStore {
                 source: p.source.rawValue,
                 exercises: p.exerciseLines.isEmpty ? nil : p.exerciseLines,
                 notes: p.notes.isEmpty ? nil : p.notes,
-                durationMinutes: p.duration)
+                durationMinutes: p.duration,
+                activity: p.activityType?.rawValue,
+                distanceMiles: p.targetDistanceMiles,
+                effort: p.targetEffort)
         } : []
         let nutrition = includeNutrition ? projectNutrition(day.meals) : nil
 

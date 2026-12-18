@@ -620,7 +620,7 @@ struct GuidedWorkoutSheet: View {
                 ExerciseGearLine(gear: exercise.gearName)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            if ExerciseHowToCatalog.entry(for: exercise.name) != nil {
+            if !WorkoutExerciseCatalog.howToSteps(for: exercise.name).isEmpty {
                 ExerciseHowToButton(exerciseName: exercise.name) {
                     howTo = ExerciseHowToRequest(name: exercise.name)
                 }
