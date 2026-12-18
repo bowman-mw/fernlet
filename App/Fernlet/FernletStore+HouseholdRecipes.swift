@@ -12,8 +12,8 @@
 //     out of the household on every device.
 //
 // A household's recipes are never among `recipes`, `savedRecipes`, `foodItems` or `allRecipesForNesting`: screens read
-// them through ``recipeShown(_:)``. With no household open here, and in a decoy, all of it does nothing. Nothing here
-// is reachable before step 2e (`HouseholdBuild.isSwitchedOn`).
+// them through ``recipeShown(_:)``. With no household open here, and in a decoy, all of it does nothing. Households
+// are switched on since 2026-12-17 (`HouseholdBuild.isSwitchedOn`).
 
 import CloudKitSync
 import DiaryStore

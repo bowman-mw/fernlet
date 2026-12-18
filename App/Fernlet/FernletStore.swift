@@ -427,7 +427,7 @@ final class FernletStore {
         features.capabilities.heartsAwayEnabledProvider = { [weak self] in self?.settings.heartsAwayDelivery ?? false }
         // Road trips (World-RoadTrip-Spec PR 2): the invite, the answers and the catch-up swap, never in a decoy.
         wireRoadTripExchange(features.roadTrip)
-        // Households (step 2c): joining in person; off until households are switched on (2e), never in a decoy.
+        // Households (step 2c): joining in person, where households are switched on (`HouseholdBuild`), never in a decoy.
         wireHouseholdExchange(features.household)
         // Recipes and workouts over the hangout's own link (2026-12-17), never in a decoy.
         wireHangoutShares(features.shares)
@@ -7946,8 +7946,8 @@ final class FernletStore {
         stopWritersForWipe()
         // 1b. The household, before anything that waits on the network: what the iCloud account still
         // owes is written down first and outlives the wipe (it is carried out by itself, not waited for
-        // here), and the phone's part goes. Nothing of it runs meanwhile: nothing in the app makes a
-        // household before step 2e, and the proximity bracket is up. A household open here stops first and
+        // here), and the phone's part goes. Nothing of it runs meanwhile: the household's gate
+        // is closed (`deleteAllInProgress`), and the proximity bracket is up. A household open here stops first and
         // its open store is emptied (step 2c), so nothing of it writes behind `HouseholdWipe.run`.
         householdWipeNote = householdWipeBeginsHook?()
         defer { householdWipeNote = nil }

@@ -3,8 +3,8 @@
 //
 // Catching up in person, on the store (household step 3a).
 //
-// - NOTHING WHILE IT IS OFF. `HouseholdBuild.catchesUpInPerson` is off: no board, desk, radio or identity is made, and
-//   the three facts below say what changes nothing. A test turns it on through a property that only a Debug build has.
+// - ON SINCE 2026-12-17 (`HouseholdBuild.catchesUpInPerson`). Set to `false`, no board, desk, radio or identity is made, and
+//   the three facts below say what changes nothing. A test turns it on or off through a property that only a Debug build has.
 // - ONE A HOUSEHOLD. Made when a household opens here (``openHouseholdCatchUp(for:)``) and let go of when it is no
 //   longer open (``closeHouseholdCatchUp(of:)``): gate closed, radio stopped, talks ended, and only then is the store
 //   emptied.

@@ -1,9 +1,9 @@
 // HouseholdCloud.swift
 // CloudKitSync
 //
-// The household's carrier and account keeper as the app will make them, in their ordinary places. Making
-// them asks nothing of iCloud. Nothing in the app makes a carrier yet (household step 2b); the keeper is
-// what Delete Everything will use once households are switched on.
+// The household's carrier and account keeper as the app makes them, in their ordinary places. Making
+// them asks nothing of iCloud. The app makes a carrier where a household is open or begins; the keeper is
+// also what Delete Everything uses. Households are switched on since 2026-12-17.
 //
 // ONE KEEPER. What is done for the account goes through one queue, so the process has one keeper: a Delete
 // Everything and the retry at an opening must never run side by side. Its listening and goings stop while

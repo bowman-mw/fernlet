@@ -5,8 +5,9 @@
 // is a hint that something changed and carries nothing of ours; opening Fernlet is what is relied on.
 // The same delivery also brings the mirror's own pushes, which must never be taken for ours.
 //
-// Deliberately not here: the app delegate's method that is handed a push, and registering for pushes.
-// Both wait for step 2e, because iOS would then hand Fernlet the mirror's pushes too, on every phone.
+// Deliberately not here, and nowhere in the app: the app delegate's method that is handed a push, and registering for
+// pushes, because iOS would then hand Fernlet the mirror's pushes too, on every phone. So nothing calls `isOurs` yet, and a
+// household is read only while Fernlet is in front, also since households were switched on (2026-12-17).
 
 import CloudKit
 import FernletDomainModel

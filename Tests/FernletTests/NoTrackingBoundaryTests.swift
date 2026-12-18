@@ -869,9 +869,9 @@ struct NoTrackingBoundaryTests {
         "discoverAllIdentities": "finding the accounts of everyone in Contacts",
         "CKDiscover": "finding accounts by address, number, id or in Contacts",
         "lookupInfo": "the address or number an account was found by",
-        // Pushes. CloudKit's are APNs', and the device token is never ours to read. The last two wait for
-        // household step 2e, which brings the app delegate's method with a wall of its own: until then iOS
-        // must not hand Fernlet the mirror's pushes (a method that exists is called for every one).
+        // Pushes. CloudKit's are APNs', and the device token is never ours to read. The last two stay
+        // banned with households switched on (2026-12-17): the app delegate's method would need a wall of its own,
+        // and until then iOS must not hand Fernlet the mirror's pushes (a method that exists is called for every one).
         "didRegisterForRemoteNotificationsWithDeviceToken": "the device token",
         "didFailToRegisterForRemoteNotifications": "registering for pushes",
         "unregisterForRemoteNotifications": "ending the pushes the mirror relies on",

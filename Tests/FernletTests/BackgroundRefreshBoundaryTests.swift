@@ -542,8 +542,8 @@ struct BackgroundRefreshBoundaryTests {
     /// what one that begins here needs (`householdRuntimeMaker`, `HouseholdRuntimeMaker`), each of which
     /// reaches the CloudKit carrier without naming a package type the import wall sees.
     ///
-    /// **Owed at household step 2e, and not a test yet:** the app delegate's remote-notification method.
-    /// It will not be in this directory, so this wall would not see it; it needs a wall of its own that
+    /// **Owed with the app delegate's remote-notification method, and not a test yet.** Households were switched
+    /// on without that method (2026-12-17). It would not be in this directory, so this wall would not see it; it needs a wall of its own that
     /// reads the handler's file and holds that "no data" is answered before any store, key, CloudKit or
     /// radio spelling unless the app is in front (household plan, section 11, "Background wall").
     /// Until then `NoTrackingBoundaryTests.noOtherWayToShareIdentifyOrBeNotifiedExists` holds that no
