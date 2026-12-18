@@ -172,6 +172,8 @@ extension SettingsSearchSynonyms {
         "Reset app lock": ["restablecer bloqueo de la app", "restablecer bloqueo", "olvidé mi código", "quitar bloqueo"],
         // Friends & sharing
         "Nearby friends": ["amigos cerca", "cerca", "amigos", "presencia", "proximidad", "compartir"],
+        "Nearby check": ["comprobar cercanía", "revisar cercanía", "cerca", "anillos", "radio", "conexión", "no funciona", "diagnóstico",
+                         "toque", "compartir", "banda ultraancha"],
         "Friends & Blocks": ["amigos y bloqueos", "amigos", "bloqueos", "bloquear", "desbloquear", "lista de amigos", "denunciar"],
         "Change name": ["cambiar nombre", "nombre", "apodo", "apareces como", "nombre visible"],
         // Household (step 2c, DEBUG only until 2e): the owner's word for it is "hogar".

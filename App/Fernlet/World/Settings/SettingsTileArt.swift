@@ -39,7 +39,7 @@ enum SettingsTileArt {
         case .safetyReporting: FriendsSprites.heartMoss
         case .appLock: WorldSprites.lock
         case .sharing: WorldSprites.share
-        case .nearbyFriends: WorldSprites.waves
+        case .nearbyFriends, .nearbyCheck: WorldSprites.waves
         case .friendsBlocks: FriendsSprites.people
         case .household: YourSpacesSprites.house
         case .periodSensitive: WorldSprites.diary
