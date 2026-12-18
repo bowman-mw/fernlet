@@ -12,7 +12,7 @@ import SwiftUI
 /// 2026-10-31). The plate, Sprout's "Ooh! Who's that?", the question, Not now and Start hangout are the owner's;
 /// the question sheet's two lines under the name are the approved `fr-tap-found` page's; the wait after Start
 /// hangout and Sprout's "Maybe another time." are drafts for the owner's review. The plate's third line is the
-/// owner's ask of 2026-12-18 (its wording a draft): phones held top to top open the iPhone's own contact sharing.
+/// owner's, 2026-12-18: phones held top to top open the iPhone's own contact sharing.
 nonisolated enum TapToConnectCopy {
     static let plateTitle = LocalizedStringResource(
         "tapToConnect.plate.title", defaultValue: "Someone with Fernlet is close",

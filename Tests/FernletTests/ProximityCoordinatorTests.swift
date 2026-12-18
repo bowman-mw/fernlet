@@ -1297,7 +1297,7 @@ struct ProximityCoordinatorTests {
         #expect(!isConnected(coordinator), "No local close sample yet — the heartbeat must be dropped")
 
         // One close sample is enough evidence, and is NOT enough for the dwell detector on its own
-        // (3 samples / 0.8 s), so the commit below is genuinely the heartbeat's doing.
+        // (3 samples / 1 s), so the commit below is genuinely the heartbeat's doing.
         ranging.simulateDistance(0.10)
         // The sample is recorded first, and the rest of its handler does not suspend.
         await waitUntil { trace.rangingSamples == 1 }

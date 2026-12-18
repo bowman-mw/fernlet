@@ -378,7 +378,7 @@ mesh fields — and every start (each time Home comes to the front) and at least
 runs, it mints a new Bonjour instance name, TLS identity and `sid` and a new in-memory X25519 key and
 nonce, with a fresh Nearby Interaction session for each link. On a link, the first frame each way is
 that ephemeral key and nonce; everything after is sealed under the key the two agree: the ranging
-token, then — only once this phone itself measured the 15 cm, 0.8 s dwell — the name the person
+token, then — only once this phone itself measured the 25 cm, one-second dwell — the name the person
 appears as and their companion's look, then the answer, and only after this person tapped Start
 hangout and the other's yes arrived, the long-term signing and key-agreement keys, signed over the
 rendezvous so they cannot be replayed into another. Nothing a nearby phone saw before a rotation

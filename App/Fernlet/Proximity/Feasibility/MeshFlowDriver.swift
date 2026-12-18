@@ -411,7 +411,7 @@ enum MeshFlowDriver {
     /// Commits every slot sitting at a proximity gate.
     ///
     /// **Both gates, not just the manual one.** A Simulator's `NIRangingSession` reports hardware
-    /// support, so the friend handshake lands at `awaitingProximityCommit` — and the 15 cm UWB dwell
+    /// support, so the friend handshake lands at `awaitingProximityCommit` — and the 25 cm UWB dwell
     /// behind it can never complete without a real radio, so the slot would sit there until the
     /// coordinator's 5-minute gate timeout. `commitManualProximity` accepts both states, which is
     /// exactly how the app's own debug "Force" control commits a stuck UWB gate; this stands in for

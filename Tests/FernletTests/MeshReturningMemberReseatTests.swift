@@ -7,7 +7,7 @@
 // committed, so every frame the peer sent was dropped (`mesh.groupKey.droppedUncommittedSlot`).
 //
 // The cause: every channel — a first meeting and a re-dial alike — parks a verified peer at the
-// coordinator's proximity gate until a 15 cm dwell or a tap, and the only controls that answer that
+// coordinator's proximity gate until a 25 cm dwell or a tap, and the only controls that answer that
 // gate are the Friends tab's pre-session rows, which the session's camera covers. Lane C never saw it
 // because `MeshFlowDriver` stood in for the tap on re-dialed slots too. The fix re-seats a peer the
 // signed roster already names (`MeshNetworkManager.reseatReturningMembers()`), which is plan §3's

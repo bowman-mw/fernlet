@@ -9,7 +9,7 @@
 // accepts a second introduction in ANY state and re-gates to it, and `commitManualProximity()`
 // commits whatever identity it holds when it runs. The seat judged that identity only for the
 // slots the returning-member re-seat had asked to commit — so a tap on a slot row, the QR
-// ceremony or a 15 cm dwell could seat a link as an identity the transport had proven FALSE, and
+// ceremony or a 25 cm dwell could seat a link as an identity the transport had proven FALSE, and
 // every frame on it was then credited to that identity (removal votes cast "as" another member).
 //
 // The claims walled here:

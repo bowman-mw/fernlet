@@ -200,7 +200,7 @@ struct FriendsNearbyTap: Equatable {
     /// Within this the rings show (ProximityKit's 3 m), and the friend's card gives the distance.
     static let closeMeters = 3.0
     /// Within this the phones are being tapped, or have just been (the approach cue's re-arm distance).
-    static let tappingMeters = 0.3
+    static let tappingMeters = ProximityApproachCue.rearmMeters
 
     /// Whether a listed friend is within ``closeMeters``.
     let isFriendClose: Bool

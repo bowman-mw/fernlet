@@ -116313,7 +116313,7 @@
       }
     },
     "friends.nearby.holdStill" : {
-      "comment" : "A nearby-friend row's status once the two phones are within the 15 cm connect distance, while the connection settles (under a second). Pairs with a light haptic tick.",
+      "comment" : "A nearby-friend row's status once the two phones are within the 25 cm connect distance, while the connection settles (about a second). Pairs with a light haptic tick.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
         "en" : {
@@ -178597,19 +178597,19 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Uno al lado del otro, sin juntar la parte de arriba"
           }
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Lado a lado, sin juntar la parte de arriba"
           }
         },
         "es-MX" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Lado a lado, sin juntar la parte de arriba"
           }
         }

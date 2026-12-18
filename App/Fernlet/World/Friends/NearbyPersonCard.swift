@@ -29,7 +29,7 @@ struct NearbyPersonCard: View {
     var onDismissVerifyQR: () -> Void = {}
     var onScanVerified: (URL) -> Bool = { _ in false }
 
-    /// B19: one `tick` as the phones come inside the commit distance, re-armed only past 30 cm
+    /// B19: one `tick` as the phones come inside the commit distance, re-armed only past 40 cm
     /// (``ProximityApproachCue``). The "Close enough — hold still…" line is its visual twin.
     @State private var approachCue = ProximityApproachCue()
     @State private var verifyQRURL: URL?
@@ -215,7 +215,7 @@ extension NearbyPersonCard {
     private var proximityLabel: String {
         if let d = distanceMeters, ProximityApproachCue.isWithinCommitDistance(d) {
             return String(localized: "friends.nearby.holdStill", defaultValue: "Close enough — hold still…",
-                          comment: "A nearby-friend row's status once the two phones are within the 15 cm connect distance, while the connection settles (under a second). Pairs with a light haptic tick.")
+                          comment: "A nearby-friend row's status once the two phones are within the 25 cm connect distance, while the connection settles (about a second). Pairs with a light haptic tick.")
         }
         if let d = distanceMeters {
             let centimeters = Self.wholeCentimeters(d)
