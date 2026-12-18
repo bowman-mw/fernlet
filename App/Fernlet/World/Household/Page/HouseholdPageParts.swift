@@ -36,7 +36,7 @@ struct HouseholdNoticeCard<Buttons: View>: View {
                 Group {
                     switch icon {
                     case .sprite(let sprite): WorldSpriteView(sprite: sprite, scale: 2)
-                    case .face(let look): HouseholdFace(look: look, scale: 1.6)
+                    case .face(let look, let isMe): HouseholdFace(look: look, isMe: isMe, scale: 1.6)
                     }
                 }
                 .padding(.top, 2)
@@ -91,8 +91,8 @@ extension HouseholdNoticeCard {
     }
 
     /// A notice with a person's companion (step 2d: "Rae changed the original").
-    init(face: CompanionAppearance?, title: Text, detail: Text? = nil, @ViewBuilder buttons: @escaping () -> Buttons) {
-        self.init(icon: .face(face), title: title, detail: detail, buttons: buttons)
+    init(face: CompanionAppearance?, isMe: Bool, title: Text, detail: Text? = nil, @ViewBuilder buttons: @escaping () -> Buttons) {
+        self.init(icon: .face(face, isMe: isMe), title: title, detail: detail, buttons: buttons)
     }
 }
 
@@ -165,8 +165,9 @@ struct HouseholdPageButton: View {
 enum HouseholdRowIcon {
     /// A pixel icon.
     case sprite(WorldSprite)
-    /// A person's companion; `nil` while their look is not known (Sprout's own look is drawn).
-    case face(CompanionAppearance?)
+    /// A person's companion; `nil` while their look is not known (Sprout's own look is drawn). `isMe` for the person holding
+    /// this device, whose own is drawn as on the map.
+    case face(CompanionAppearance?, isMe: Bool = false)
 }
 
 /// A row's words with its pixel icon or a companion's face (`row`), as Settings draws its rows.
@@ -186,7 +187,7 @@ struct HouseholdRowLabel: View {
         HStack(alignment: .center, spacing: 12) {
             switch icon {
             case .sprite(let sprite): SettingsRowIcon(sprite: sprite)
-            case .face(let look): HouseholdFace(look: look, scale: 2)
+            case .face(let look, let isMe): HouseholdFace(look: look, isMe: isMe, scale: 2)
             case nil: EmptyView()
             }
             FernletRowLabel(title: title, detail: detail, value: value, destructive: destructive)
@@ -219,17 +220,18 @@ struct HouseholdButtonRow: View {
     }
 }
 
-/// A companion's face: its pixel sprite in its look, still. Sprout's own look while the person's look is not known.
+/// A companion's face: its pixel sprite, still; one's own as on the map (``HouseholdCompanionSprite``). Sprout's own look while
+/// the person's look is not known.
 struct HouseholdFace: View {
     /// The person's companion look; `nil` draws Sprout's.
     let look: CompanionAppearance?
+    /// Whether it is the person holding this device.
+    var isMe = false
     /// Points per pixel.
     var scale: CGFloat = 2
 
     var body: some View {
-        WorldCompanionSprite(state: .thriving,
-                             look: WorldCompanionLook(appearance: look ?? .standard, state: .thriving, asleep: false),
-                             isActive: false, pixelScale: scale)
+        HouseholdCompanionSprite(look: look, isMe: isMe, isActive: false, scale: scale)
     }
 }
 

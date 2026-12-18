@@ -57,7 +57,7 @@ struct HouseholdFoodScanStep: View {
         let hasMore = !scan.others.isEmpty || theirs != nil
         return HowMuchExtras(
             tag: theirs.flatMap(\.addedBy).map { person in
-                AnyView(HouseholdRecipeChip(face: board.looks[person.member], text: Text(HouseholdFoodWording.tag(person))).accessibilityIdentifier("howMuch.addedBy"))
+                AnyView(HouseholdRecipeChip(face: board.looks[person.member], isMe: person.isMe, text: Text(HouseholdFoodWording.tag(person))).accessibilityIdentifier("howMuch.addedBy"))
             },
             more: hasMore ? AnyView(HouseholdFoodScanOthers(
                 others: scan.others, board: board, makeAVersion: theirs?.key.map { key in { version = store.household.foodActions.versionDraft(key) } },
@@ -111,7 +111,7 @@ private struct HouseholdFoodScanOthers: View {
 
     private func label(_ food: FoodItem) -> HouseholdRowLabel {
         let person = board.tag(food.id) ?? board.listing.me, grams = Self.grams(food)
-        return HouseholdRowLabel(icon: .face(person.flatMap { board.looks[$0.member] }), title: Text(title(food)),
+        return HouseholdRowLabel(icon: .face(person.flatMap { board.looks[$0.member] }, isMe: person?.isMe == true), title: Text(title(food)),
                                  detail: Text("\(serving(food)) · P\(grams.protein)g C\(grams.carbs)g F\(grams.fat)g"))
     }
 

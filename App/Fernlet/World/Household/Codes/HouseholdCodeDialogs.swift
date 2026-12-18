@@ -42,7 +42,7 @@ struct HouseholdJoinQuestion: View {
     var body: some View {
         let words = HouseholdCodeWords(ceremony: ceremony)
         RoadTripDialogFrame(onCancel: { ceremony.close() }) {
-            HouseholdCodeMedallion { WorldCompanionSprite(state: .thriving, look: look, pixelScale: 3) }
+            HouseholdCodeMedallion { HouseholdCompanionSprite(own: look, scale: 3) }
             HouseholdCodeDialogTitle(words: HouseholdCodeCopy.joinOnThis(words.household, words.this))
             if let person = ceremony.question?.person, !person.isEmpty {
                 HouseholdCodeDialogLine(words: HouseholdCodeCopy.hereAs(person, words.other))
@@ -178,7 +178,7 @@ struct HouseholdCodeHousePicture: View {
         let names = ([you] + people.prefix(HouseholdBounds.maxMembers)).formatted(.list(type: .and))
         HStack(alignment: .bottom, spacing: 6) {
             WorldSpriteView(sprite: HouseholdCodeSprites.house, scale: 6)
-            WorldCompanionSprite(state: .thriving, look: look, pixelScale: 2)
+            HouseholdCompanionSprite(own: look, scale: 2)
         }
         .padding(.top, 12)
         .frame(maxWidth: .infinity, minHeight: 74)

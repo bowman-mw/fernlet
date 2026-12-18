@@ -108,7 +108,7 @@ struct HouseholdTableDishPage: View, Equatable {
                         .font(FernletFramedFont.keyValueBold)
                         .foregroundStyle(WorldPalette.dim)
                         .fernletWrappingText()
-                    HouseholdRecipeChip(face: board.cook(dish)?.look, text: Text(HouseholdTableWording.cookedBy(dish, in: board)))
+                    HouseholdRecipeChip(face: board.cook(dish)?.look, isMe: board.cook(dish)?.isMe == true, text: Text(HouseholdTableWording.cookedBy(dish, in: board)))
                 }
                 .padding(.top, 8)
                 .frame(maxWidth: .infinity, alignment: .leading)

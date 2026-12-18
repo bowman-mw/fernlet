@@ -14,7 +14,7 @@ extension HouseholdFoodBoard {
     /// The tag of the saved product a tile holds by `id`; `nil` for one that is just the person's.
     func tileTag(_ id: UUID) -> RecipeTileTag? {
         guard let person = tag(id) else { return nil }
-        return RecipeTileTag(look: looks[person.member], name: person.isMe ? AddressedCopy.plain(HouseholdRecipeCopy.you) : HouseholdRecipeBoard.name(person),
+        return RecipeTileTag(look: looks[person.member], isMe: person.isMe, name: person.isMe ? AddressedCopy.plain(HouseholdRecipeCopy.you) : HouseholdRecipeBoard.name(person),
                              versions: entry(id)?.versions.count ?? 0, spoken: AddressedCopy.plain(HouseholdFoodWording.spoken(person)))
     }
 
@@ -25,7 +25,7 @@ extension HouseholdFoodBoard {
         let people = (listing.entries.filter { $0.isMine && $0.food.tags.contains("web-import") } + othersImportedProducts).compactMap(\.addedBy).filter { seen.insert($0.member).inserted }
         return people.sorted { ($0.isMe ? 0 : 1, HouseholdRecipeBoard.name($0)) < ($1.isMe ? 0 : 1, HouseholdRecipeBoard.name($1)) }.map { person in
             RecipeBookAuthorChoice(author: .member(person.member), name: person.isMe ? AddressedCopy.plain(HouseholdRecipeCopy.you) : HouseholdRecipeBoard.name(person),
-                                   look: looks[person.member])
+                                   look: looks[person.member], isMe: person.isMe)
         }
     }
 }

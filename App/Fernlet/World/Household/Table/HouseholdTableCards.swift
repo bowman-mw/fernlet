@@ -94,7 +94,8 @@ struct HouseholdTableDishRow: View {
                 .foregroundStyle(WorldPalette.dim)
                 .fernletWrappingText()
             HStack(spacing: 5) {
-                HouseholdFace(look: board.cook(dish)?.look, scale: dynamicTypeSize.isAccessibilitySize ? 1.8 : 1.15)
+                let cook = board.cook(dish)
+                HouseholdFace(look: cook?.look, isMe: cook?.isMe == true, scale: dynamicTypeSize.isAccessibilitySize ? 1.8 : 1.15)
                 Text(verbatim: HouseholdTableWording.cook(dish, in: board))
                     .font(FernletFramedFont.rowDetail)
                     .foregroundStyle(WorldPalette.dim)

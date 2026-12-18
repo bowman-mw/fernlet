@@ -28,7 +28,7 @@ enum HouseholdHouseFixtures {
     }
 
     /// Rae, Mike (holding the phone) and Sam, in the order they joined.
-    static let everyone = [HouseholdHousePerson(member: rae, look: look("#C9808A")), HouseholdHousePerson(member: mike, look: .standard),
+    static let everyone = [HouseholdHousePerson(member: rae, look: look("#C9808A")), HouseholdHousePerson(member: mike, look: .standard, isMe: true),
                            HouseholdHousePerson(member: sam, look: look("#EBB551"))]
 
     /// A fixed item for each of the drawing's things, so a scene is the same every time.

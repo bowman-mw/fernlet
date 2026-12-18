@@ -89,8 +89,7 @@ struct HouseholdTableScene: View {
 
     /// One companion with its feet on the line it is placed at, standing still.
     private func companion(_ person: HouseholdTablePerson, cell: CGFloat) -> some View {
-        WorldCompanionSprite(state: .thriving, look: WorldCompanionLook(appearance: person.look ?? .standard, state: .thriving, asleep: false),
-                             isActive: false, pixelScale: cell)
+        HouseholdCompanionSprite(look: person.look, isMe: person.isMe, isActive: false, scale: cell)
             .alignmentGuide(VerticalAlignment.center) { $0[.bottom] }
             .frame(width: 0, height: 0, alignment: Alignment(horizontal: .center, vertical: .bottom))
     }

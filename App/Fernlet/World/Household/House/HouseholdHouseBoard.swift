@@ -17,6 +17,8 @@ nonisolated struct HouseholdHousePerson: Equatable, Sendable, Identifiable {
     let member: HouseholdMemberID
     /// The companion's look; `nil` draws Sprout's own.
     var look: CompanionAppearance?
+    /// Whether it is the person holding this device, drawn as on their own map.
+    var isMe = false
 
     /// Who.
     var id: HouseholdMemberID { member }

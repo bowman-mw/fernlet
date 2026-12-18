@@ -82,7 +82,7 @@ struct HouseholdTubRow: View {
                 .fernletWrappingText()
                 .accessibilityIdentifier(isLast ? "fridge.tub.lastDay" : "fridge.tub.age")
             HStack(spacing: 5) {
-                HouseholdFace(look: tub.cook.look, scale: dynamicTypeSize.isAccessibilitySize ? 1.8 : 1.15)
+                HouseholdFace(look: tub.cook.look, isMe: tub.cook.isMe, scale: dynamicTypeSize.isAccessibilitySize ? 1.8 : 1.15)
                 Text(verbatim: HouseholdFridgeWording.cook(tub))
                     .font(FernletFramedFont.rowDetail)
                     .foregroundStyle(WorldPalette.dim)

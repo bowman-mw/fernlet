@@ -49,10 +49,14 @@ nonisolated struct HouseholdRecipePage: Equatable, Sendable {
         return tag.isMe ? HouseholdRecipeCopy.you : HouseholdRecipeCopy.addedBy(HouseholdRecipeBoard.name(tag))
     }
 
+    /// Whose the tag is.
+    private var tagPerson: HouseholdAddedBy? { tag ?? (isOthers ? nil : me) }
+
     /// The companion beside it.
-    var tagLook: CompanionAppearance? {
-        (tag ?? (isOthers ? nil : me)).flatMap { looks[$0.member] }
-    }
+    var tagLook: CompanionAppearance? { tagPerson.flatMap { looks[$0.member] } }
+
+    /// Whether that companion is the person's own.
+    var tagIsMine: Bool { tagPerson?.isMe == true }
 
     /// "Only Rae can change this recipe.", or that nobody can once Rae has gone; nil on the person's own.
     var whoChangesIt: LocalizedStringResource? {
@@ -108,7 +112,7 @@ struct HouseholdOriginalCard: View {
     var body: some View {
         FernletFramedSection {
             if original.isThere {
-                HouseholdButtonRow(label: HouseholdRowLabel(icon: .face(look), title: Text(verbatim: HouseholdRecipeWording.theirs(original)),
+                HouseholdButtonRow(label: HouseholdRowLabel(icon: .face(look, isMe: original.addedBy.isMe), title: Text(verbatim: HouseholdRecipeWording.theirs(original)),
                                                             detail: Text(HouseholdRecipeCopy.theOriginal))) { open(original.key.item.uuid) }
                     .accessibilityIdentifier("recipe.household.original")
             } else {
@@ -130,7 +134,7 @@ struct HouseholdVersionsCard: View {
             VStack(alignment: .leading, spacing: 4) {
                 SectionLabel(Text(HouseholdRecipeCopy.versions))
                 ForEach(versions) { version in
-                    HouseholdButtonRow(label: HouseholdRowLabel(icon: .face(looks[version.addedBy.member]),
+                    HouseholdButtonRow(label: HouseholdRowLabel(icon: .face(looks[version.addedBy.member], isMe: version.addedBy.isMe),
                                                                 title: Text(verbatim: HouseholdRecipeBoard.name(version)),
                                                                 detail: Text(Self.whose(version.addedBy)))) { open(version.key) }
                         .accessibilityIdentifier("recipe.household.version")
@@ -158,7 +162,7 @@ struct HouseholdOriginalChangedCard: View {
     @State private var showsList = false
 
     var body: some View {
-        HouseholdNoticeCard(face: look, title: Text(HouseholdRecipeCopy.changedOriginal(HouseholdRecipeBoard.name(original.addedBy))),
+        HouseholdNoticeCard(face: look, isMe: original.addedBy.isMe, title: Text(HouseholdRecipeCopy.changedOriginal(HouseholdRecipeBoard.name(original.addedBy))),
                             detail: Text(verbatim: HouseholdRecipeWording.changed(offer.changes)), buttons: {
             HouseholdNoticeButtons(stacks: offer.changes.count > 1) {
                 if offer.changes.count > 1 {
@@ -192,7 +196,7 @@ struct HouseholdChangesSheet: View {
 
     var body: some View {
         HouseholdJoinSheetBody(pinsFooter: true) {
-            HouseholdRecipeChip(face: look, text: Text(verbatim: HouseholdRecipeWording.from(original)))
+            HouseholdRecipeChip(face: look, isMe: original.addedBy.isMe, text: Text(verbatim: HouseholdRecipeWording.from(original)))
             FernletFramedSection {
                 ForEach(Array(offer.changes.enumerated()), id: \.offset) { _, change in
                     let words = HouseholdRecipeWording.row(change)

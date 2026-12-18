@@ -14,6 +14,8 @@ import SwiftUI
 nonisolated struct RecipeTileTag: Equatable, Sendable {
     /// The companion's look; `nil` draws Sprout's own.
     var look: CompanionAppearance?
+    /// Whether it is the person holding this device.
+    var isMe = false
     /// The name ("Rae", "You").
     let name: String
     /// How many versions others can see.
@@ -51,7 +53,7 @@ nonisolated extension HouseholdRecipeBoard {
     /// The tag of `person`.
     func tileTag(_ person: HouseholdAddedBy, versions: Int = 0) -> RecipeTileTag {
         guard person.isMe else { return .by(Self.name(person), look: looks[person.member], versions: versions) }
-        return RecipeTileTag(look: looks[person.member], name: AddressedCopy.plain(HouseholdRecipeCopy.you), versions: versions,
+        return RecipeTileTag(look: looks[person.member], isMe: true, name: AddressedCopy.plain(HouseholdRecipeCopy.you), versions: versions,
                              spoken: AddressedCopy.plain(HouseholdRecipeCopy.spokenByYou))
     }
 }
@@ -64,7 +66,7 @@ struct RecipeTileTagView: View {
 
     var body: some View {
         HStack(alignment: .center, spacing: 4) {
-            HouseholdFace(look: tag.look, scale: dynamicTypeSize.isAccessibilitySize ? 1.8 : 1.15)
+            HouseholdFace(look: tag.look, isMe: tag.isMe, scale: dynamicTypeSize.isAccessibilitySize ? 1.8 : 1.15)
                 .accessibilityHidden(true)
             Text(verbatim: tag.line)
                 .font(FernletFramedFont.rowDetail)
@@ -81,6 +83,8 @@ struct RecipeTileTagView: View {
 struct HouseholdRecipeChip: View {
     /// The companion's look.
     let face: CompanionAppearance?
+    /// Whether it is the person holding this device.
+    let isMe: Bool
     /// What it says.
     let text: Text
     @Environment(\.fernletFramedLook) private var look
@@ -88,7 +92,7 @@ struct HouseholdRecipeChip: View {
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: 8)
         HStack(spacing: 6) {
-            HouseholdFace(look: face, scale: 1.3).accessibilityHidden(true)
+            HouseholdFace(look: face, isMe: isMe, scale: 1.3).accessibilityHidden(true)
             text
                 .font(FernletFramedFont.rowDetailBold)
                 .foregroundStyle(look?.text ?? WorldPalette.bark)

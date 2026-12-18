@@ -34,7 +34,7 @@ struct HouseholdFoodHeaderCard: View {
                             .fernletWrappingText()
                     }
                     if let tag = Self.tagLine(entry) {
-                        HouseholdRecipeChip(face: look, text: Text(tag)).padding(.top, 2).accessibilityIdentifier("householdFood.tag")
+                        HouseholdRecipeChip(face: look, isMe: entry.isMine, text: Text(tag)).padding(.top, 2).accessibilityIdentifier("householdFood.tag")
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -107,7 +107,7 @@ private struct HouseholdFoodOriginalCard: View {
     var body: some View {
         FernletFramedSection {
             if original.isThere {
-                HouseholdButtonRow(label: HouseholdRowLabel(icon: .face(look), title: Text(verbatim: HouseholdFoodWording.theirs(original)),
+                HouseholdButtonRow(label: HouseholdRowLabel(icon: .face(look, isMe: original.addedBy.isMe), title: Text(verbatim: HouseholdFoodWording.theirs(original)),
                                                             detail: Text(HouseholdFoodCopy.theOriginal)), action: open)
                     .accessibilityIdentifier("householdFood.original")
             } else {
@@ -130,7 +130,7 @@ struct HouseholdFoodVersionsCard: View {
             VStack(alignment: .leading, spacing: 4) {
                 SectionLabel(Text(HouseholdRecipeCopy.versions))
                 ForEach(versions) { version in
-                    HouseholdButtonRow(label: HouseholdRowLabel(icon: .face(version.addedBy.flatMap { looks[$0.member] }),
+                    HouseholdButtonRow(label: HouseholdRowLabel(icon: .face(version.addedBy.flatMap { looks[$0.member] }, isMe: version.addedBy?.isMe == true),
                                                                 title: Text(verbatim: HouseholdFoodWording.name(version)),
                                                                 detail: version.addedBy.map { Text(HouseholdVersionsCard.whose($0)) })) { open(version.address) }
                         .accessibilityIdentifier("householdFood.version")
@@ -153,7 +153,7 @@ private struct HouseholdFoodOriginalChangedCard: View {
 
     var body: some View {
         let changes = HouseholdFoodWording.changes(offer)
-        HouseholdNoticeCard(face: look, title: Text(HouseholdFoodCopy.changedOriginal(HouseholdRecipeBoard.name(original.addedBy))),
+        HouseholdNoticeCard(face: look, isMe: original.addedBy.isMe, title: Text(HouseholdFoodCopy.changedOriginal(HouseholdRecipeBoard.name(original.addedBy))),
                             detail: Text(verbatim: HouseholdFoodWording.changed(changes)), buttons: {
             HouseholdNoticeButtons(stacks: changes.count > 1) {
                 if changes.count > 1 {
@@ -184,7 +184,7 @@ struct HouseholdFoodChangesSheet: View {
 
     var body: some View {
         HouseholdJoinSheetBody(pinsFooter: true) {
-            HouseholdRecipeChip(face: look, text: Text(verbatim: HouseholdFoodWording.from(original)))
+            HouseholdRecipeChip(face: look, isMe: original.addedBy.isMe, text: Text(verbatim: HouseholdFoodWording.from(original)))
             FernletFramedSection {
                 ForEach(Array(changes.enumerated()), id: \.offset) { _, change in
                     HouseholdJoinFactRow(sprite: FoodSprites.doc, title: Text(verbatim: change.title), detail: Text(verbatim: HouseholdFoodWording.detail(change)))

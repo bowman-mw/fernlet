@@ -2,8 +2,9 @@
 // Fernlet
 //
 // The pictures at the top of the household pages (the drawings' `scene`), from the app's own pixel art: the
-// house's room (`WorldCompanionSceneKind.room`) with every person's companion standing inside in their own
-// look (`page`), and one's own companion in front of Sprout's house on the meadow (`nohh`, `nouwb`).
+// house's room (`WorldCompanionSceneKind.room`) with every person's companion standing inside, one's own
+// as on the map and the others' in the look they share (`page`), and one's own companion in front of Sprout's
+// house on the meadow (`nohh`, `nouwb`).
 //
 // The room always shows everyone who lives here: it never says who is home (spec section 1). One picture to
 // VoiceOver. The companions breathe as on the map; Reduce Motion holds them still.
@@ -14,8 +15,8 @@ import SwiftUI
 
 /// The house, with everyone who lives here (`page`).
 struct HouseholdHouseScene: View {
-    /// Everyone's companion look, this person first; `nil` draws Sprout's own look.
-    let looks: [CompanionAppearance?]
+    /// Everyone who lives here, this person first.
+    let people: [HouseholdPerson]
     /// The picture's height.
     static let height: CGFloat = 150
 
@@ -25,11 +26,9 @@ struct HouseholdHouseScene: View {
                            proxy.size.height / CGFloat(WorldCompanionScene.height))
             ZStack(alignment: .bottom) {
                 WorldCompanionSceneBackdrop(kind: .room)
-                HStack(alignment: .bottom, spacing: looks.count > 4 ? 0 : 6) {
-                    ForEach(Array(looks.enumerated()), id: \.offset) { _, look in
-                        WorldCompanionSprite(state: .thriving,
-                                             look: WorldCompanionLook(appearance: look ?? .standard, state: .thriving, asleep: false),
-                                             pixelScale: Self.pixelScale(people: looks.count))
+                HStack(alignment: .bottom, spacing: people.count > 4 ? 0 : 6) {
+                    ForEach(Array(people.enumerated()), id: \.offset) { _, person in
+                        HouseholdCompanionSprite(look: person.look, isMe: person.isMe, scale: Self.pixelScale(people: people.count))
                     }
                 }
                 .padding(.bottom, cell * 1.5)
@@ -61,9 +60,7 @@ struct HouseholdFrontScene: View {
                 WorldCompanionSceneBackdrop(kind: .meadow)
                 HStack(alignment: .bottom, spacing: 4) {
                     WorldSpriteView(sprite: WorldPlaceSprites.house, scale: 6)
-                    WorldCompanionSprite(state: .thriving,
-                                         look: WorldCompanionLook(appearance: look, state: .thriving, asleep: false),
-                                         pixelScale: 3)
+                    HouseholdCompanionSprite(look: look, isMe: true, scale: 3)
                 }
                 .padding(.bottom, cell * 1.5)
             }

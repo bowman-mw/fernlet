@@ -129,7 +129,7 @@ extension FernletStore {
         let byMember = Dictionary(model.people.map { ($0.member, $0) }, uniquingKeysWith: { first, _ in first })
         return model.joinedOrder.compactMap { member in
             guard let person = byMember[member], !person.isBlocked else { return nil }
-            return HouseholdHousePerson(member: member, look: person.look)
+            return HouseholdHousePerson(member: member, look: person.look, isMe: person.isMe)
         }
     }
 

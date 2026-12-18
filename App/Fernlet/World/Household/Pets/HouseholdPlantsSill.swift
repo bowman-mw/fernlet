@@ -82,7 +82,7 @@ struct HouseholdPlantsSill: View {
             }
             // R2: two people.
             ForEach(Array(people.prefix(2).enumerated()), id: \.offset) { index, person in
-                HouseholdFace(look: person.look, scale: cell)
+                HouseholdFace(look: person.look, isMe: person.isMe, scale: cell)
                     .alignmentGuide(VerticalAlignment.center) { $0[.bottom] }
                     .frame(width: 0, height: 0, alignment: Alignment(horizontal: .center, vertical: .bottom))
                     .position(x: (index == 0 ? 19 : 37) * cell, y: (layout.height - 3) * cell)
