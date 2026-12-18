@@ -34,6 +34,20 @@ struct HouseholdTableCookingStoreTests {
         #expect(theirs.content.recipe.id != chili.id)
     }
 
+    /// What the tests here wait by: however long putting a dish on takes, `settled` ends after it.
+    @Test func settledEndsAfterEveryCookThatIsBeingSettled() async {
+        let keeping = HouseholdTableKeeping()
+        var ended = 0
+        for turns in [1, 500] {
+            keeping.settle {
+                for _ in 0 ..< turns { await Task.yield() }
+                ended += 1
+            }
+        }
+        await keeping.settled()
+        #expect(ended == 2)
+    }
+
     @Test func notNowPutsItOnTooWithAStripOfItsOwn() async throws {
         let home = try await HouseholdTableHome.make(), chili = home.recipe(me)
         home.cook(me, chili)

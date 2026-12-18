@@ -171,6 +171,15 @@ final class HouseholdCatchUp {
         }
     }
 
+    /// Waits until the desk isn't being tended. For tests, like the desks' own.
+    func settled() async {
+        // R2: bounded; each turn ends one tending.
+        for _ in 0 ..< 64 {
+            guard let tending else { return }
+            await tending.value
+        }
+    }
+
     /// What was asked for while the desk was tended is answered by one tending more.
     private func tendingEnded() {
         tending = nil
