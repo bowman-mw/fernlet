@@ -704,13 +704,13 @@
             "plural" : {
               "one" : {
                 "stringUnit" : {
-                  "state" : "needs_review",
+                  "state" : "translated",
                   "value" : "Ya has compartido el máximo de %lld foto en esta quedada."
                 }
               },
               "other" : {
                 "stringUnit" : {
-                  "state" : "needs_review",
+                  "state" : "translated",
                   "value" : "Ya has compartido el máximo de %lld fotos en esta quedada."
                 }
               }
@@ -722,13 +722,13 @@
             "plural" : {
               "one" : {
                 "stringUnit" : {
-                  "state" : "needs_review",
+                  "state" : "translated",
                   "value" : "Ya compartiste el máximo de %lld foto en este convivio."
                 }
               },
               "other" : {
                 "stringUnit" : {
-                  "state" : "needs_review",
+                  "state" : "translated",
                   "value" : "Ya compartiste el máximo de %lld fotos en este convivio."
                 }
               }
@@ -740,13 +740,13 @@
             "plural" : {
               "one" : {
                 "stringUnit" : {
-                  "state" : "needs_review",
+                  "state" : "translated",
                   "value" : "Ya compartiste el máximo de %lld foto en este convivio."
                 }
               },
               "other" : {
                 "stringUnit" : {
-                  "state" : "needs_review",
+                  "state" : "translated",
                   "value" : "Ya compartiste el máximo de %lld fotos en este convivio."
                 }
               }

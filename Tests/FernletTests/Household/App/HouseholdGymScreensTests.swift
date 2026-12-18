@@ -116,13 +116,13 @@ import UIKit
             #expect(Self.units(entry, "en").map(\.value) == [line.en] && Self.units(entry, "es").map(\.value) == [line.es], "\(line.key)")
             #expect(Self.units(entry, "es-MX").map(\.value) == [line.mx ?? line.es], "\(line.key)")
         }
-        // Every Spanish line of the step waits for the Spanish review.
+        // Every Spanish line of the step is there and reviewed (the owner approved all Spanish on 2026-12-18).
         let keys = catalog.keys.filter { $0.hasPrefix("household.gym.") }
         #expect(keys.count > 100)
         for key in keys {
             for language in ["es", "es-MX", "es-419"] {
                 let units = Self.units(catalog[key], language)
-                #expect(!units.isEmpty && units.allSatisfy { $0.state == "needs_review" }, "\(key) \(language)")
+                #expect(!units.isEmpty && units.allSatisfy { $0.state == "translated" }, "\(key) \(language)")
             }
         }
     }

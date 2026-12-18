@@ -297,15 +297,15 @@ import UIKit
         }
     }
 
-    /// Every line is there in Spanish, waiting for the household's Spanish review.
-    @Test func everySpanishLineIsThereForReview() throws {
+    /// Every line is there in Spanish, and reviewed: the owner approved all Spanish on 2026-12-18.
+    @Test func everySpanishLineIsThereAndReviewed() throws {
         let catalog = try Self.catalog()
         let keys = catalog.keys.filter { $0.hasPrefix("household.fridge.") }.map { String($0.dropFirst("household.fridge.".count)) }
         #expect(keys.count == 40)
         for key in keys {
             for language in ["es", "es-MX", "es-419"] {
                 let said = Self.said(key, language, in: catalog)
-                #expect(!said.isEmpty && said.allSatisfy { !$0.value.isEmpty && $0.state == "needs_review" }, "\(key) \(language)")
+                #expect(!said.isEmpty && said.allSatisfy { !$0.value.isEmpty && $0.state == "translated" }, "\(key) \(language)")
             }
         }
     }

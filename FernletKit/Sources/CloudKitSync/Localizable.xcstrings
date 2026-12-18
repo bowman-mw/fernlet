@@ -103,19 +103,19 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Ahora mismo iCloud no está enviando a este iPhone los cambios de tus otros dispositivos. Todo lo que hay en este iPhone está a salvo y Fernlet lo sigue intentando."
           }
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "En este momento iCloud no está enviando a este iPhone los cambios de tus otros dispositivos. Todo lo que hay en este iPhone está a salvo y Fernlet lo sigue intentando."
           }
         },
         "es-MX" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "En este momento iCloud no está enviando a este iPhone los cambios de tus otros dispositivos. Todo lo que hay en este iPhone está a salvo y Fernlet lo sigue intentando."
           }
         }
@@ -163,19 +163,19 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "La sincronización con iCloud no ha podido empezar en este iPhone, así que ahora mismo no se sincroniza nada. Tus registros están a salvo en este iPhone y Fernlet lo sigue intentando."
           }
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "La sincronización con iCloud no pudo iniciar en este iPhone, así que por ahora no se sincroniza nada. Tus registros están a salvo en este iPhone y Fernlet lo sigue intentando."
           }
         },
         "es-MX" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "La sincronización con iCloud no pudo iniciar en este iPhone, así que por ahora no se sincroniza nada. Tus registros están a salvo en este iPhone y Fernlet lo sigue intentando."
           }
         }
