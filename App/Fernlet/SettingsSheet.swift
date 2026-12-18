@@ -461,6 +461,8 @@ struct SettingsSheet: View {
             SharingSettingsView(store: store)
         case .nearbyFriends:
             NearbyFriendsSettingsView(store: store)
+        case .nearbyCheck:
+            NearbyCheckView(store: store)
         case .friendsBlocks:
             // The page the Friends tab's header used to push (b2-friend-list), with Back to Settings.
             FriendListView(store: store, isTabBarCompact: .constant(false), tabResetToken: .constant(0))

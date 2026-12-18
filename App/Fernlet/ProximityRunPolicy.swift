@@ -573,8 +573,9 @@ nonisolated enum ProximityRunPolicy {
         (input.selectedTab == .home || input.selectedTab == .social) && input.tapHangoutPending && input.session == .absent
     }
 
-    /// ``discoveryState(_:foreground:hardStop:)`` before the session-photo review's block.
-    private static func unblockedDiscoveryState(_ input: Input, foreground: Bool, hardStop: Bool) -> ProximityRunState {
+    /// ``discoveryState(_:foreground:hardStop:)`` before the session-photo review's block. Not private: the Nearby
+    /// check's reasons (`ProximityRunReasons.swift`) ask it whether the block is what lowered a search.
+    static func unblockedDiscoveryState(_ input: Input, foreground: Bool, hardStop: Bool) -> ProximityRunState {
         if hardStop { return .stop }
         if foreground {
             switch input.selectedTab {

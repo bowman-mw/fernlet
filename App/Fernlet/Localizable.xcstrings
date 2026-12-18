@@ -10919,6 +10919,50 @@
         }
       }
     },
+    "A hangout is on. The rings wait until it ends." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hay una quedada en marcha. Los anillos esperan a que termine."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hay un convivio en marcha. Los anillos esperan a que termine."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hay un convivio en marcha. Los anillos esperan a que termine."
+          }
+        }
+      }
+    },
+    "A hangout is still held on this phone with nobody linked. The rings wait until it ends." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Este móvil aún guarda una quedada sin nadie conectado. Los anillos esperan a que termine."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Este teléfono aún guarda un convivio sin nadie conectado. Los anillos esperan a que termine."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Este teléfono aún guarda un convivio sin nadie conectado. Los anillos esperan a que termine."
+          }
+        }
+      }
+    },
     "A household's name can be reported from the household page, and a recipe, product or food from its own page. It's hidden on your device and the report stays there. Reporting anything but the name also blocks the person who added it." : {
       "comment" : "Safety & reporting, Report a shared item: the household sentence (products version, approved 2026-12-12)",
       "localizations" : {
@@ -11755,6 +11799,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Una línea recta desde tu casa más cercana hasta el trozo de mapa más lejano que has descubierto, calculada en este iPhone."
+          }
+        }
+      }
+    },
+    "A tap is being handed to a hangout." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Un toque está pasando a una quedada."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Un toque está pasando a un convivio."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Un toque está pasando a un convivio."
           }
         }
       }
@@ -16114,6 +16180,28 @@
         }
       }
     },
+    "An age rule on this Apple Account stops it." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Una norma de edad de esta cuenta de Apple lo impide."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Una norma de edad de esta cuenta de Apple lo impide."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Una norma de edad de esta cuenta de Apple lo impide."
+          }
+        }
+      }
+    },
     "An airport not found yet" : {
       "comment" : "VoiceOver: a dashed airport ticket in the passport, not found yet",
       "localizations" : {
@@ -19419,6 +19507,28 @@
         }
       }
     },
+    "Calls out refused" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Llamadas salientes rechazadas"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Llamadas salientes rechazadas"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Llamadas salientes rechazadas"
+          }
+        }
+      }
+    },
     "Calorie deficit" : {
       "localizations" : {
         "es" : {
@@ -19679,6 +19789,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No se puede hacer sin"
+          }
+        }
+      }
+    },
+    "Can't be read here" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "No se puede leer aquí"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "No se puede leer aquí"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "No se puede leer aquí"
           }
         }
       }
@@ -21635,6 +21767,28 @@
         }
       }
     },
+    "Clear counts" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Borrar recuentos"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Borrar conteos"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Borrar conteos"
+          }
+        }
+      }
+    },
     "Clear dumbbells" : {
       "comment" : "Location editor, Weights I have: button that empties the dumbbell list",
       "localizations" : {
@@ -21745,6 +21899,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cerrar"
+          }
+        }
+      }
+    },
+    "Close Settings, wait on Home for a moment, then come back." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cierra Ajustes, espera un momento en Inicio y vuelve."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cierra Configuración, espera un momento en Inicio y vuelve."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cierra Configuración, espera un momento en Inicio y vuelve."
           }
         }
       }
@@ -22860,6 +23036,50 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Registro de conexiones"
+          }
+        }
+      }
+    },
+    "Connections in" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Conexiones entrantes"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Conexiones entrantes"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Conexiones entrantes"
+          }
+        }
+      }
+    },
+    "Connections in refused" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Conexiones entrantes rechazadas"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Conexiones entrantes rechazadas"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Conexiones entrantes rechazadas"
           }
         }
       }
@@ -24897,6 +25117,28 @@
         }
       }
     },
+    "Counted since %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Contado desde las %@"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Contado desde las %@"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Contado desde las %@"
+          }
+        }
+      }
+    },
     "Counter" : {
       "localizations" : {
         "es" : {
@@ -26711,6 +26953,28 @@
         }
       }
     },
+    "Delete everything is running." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Se está borrando todo."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Se está borrando todo."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Se está borrando todo."
+          }
+        }
+      }
+    },
     "Delete everything?" : {
       "localizations" : {
         "es" : {
@@ -28149,6 +28413,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Distancia (mi)"
+          }
+        }
+      }
+    },
+    "Distance measuring didn't start" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La medición de distancia no empezó"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La medición de distancia no empezó"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La medición de distancia no empezó"
           }
         }
       }
@@ -34514,6 +34800,28 @@
         }
       }
     },
+    "Fernlet isn't in front." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet no está en primer plano."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet no está en primer plano."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet no está en primer plano."
+          }
+        }
+      }
+    },
     "Fernlet keeps the most recent %lld calls." : {
       "localizations" : {
         "es" : {
@@ -35107,6 +35415,50 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fernlet deja de planearlo y sale de tu lista de ejercicios. Los entrenamientos que ya registraste con él siguen en tu historial."
+          }
+        }
+      }
+    },
+    "Fernlet wanted it on and it did not start. See Radio errors below." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet la quería activada y no arrancó. Mira Errores de radio más abajo."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet la quería activada y no arrancó. Mira Errores de radio más abajo."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet la quería activada y no arrancó. Mira Errores de radio más abajo."
+          }
+        }
+      }
+    },
+    "Fernlet wanted the radio" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet quería la radio"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet quería la radio"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet quería la radio"
           }
         }
       }
@@ -38433,6 +38785,28 @@
         }
       }
     },
+    "Friends' presence heard" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Presencia de amigos detectada"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Presencia de amigos detectada"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Presencia de amigos detectada"
+          }
+        }
+      }
+    },
     "From" : {
       "localizations" : {
         "es" : {
@@ -40038,6 +40412,28 @@
         }
       }
     },
+    "Hangout held" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Quedada guardada"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Convivio guardado"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Convivio guardado"
+          }
+        }
+      }
+    },
     "Hangout info" : {
       "localizations" : {
         "es" : {
@@ -40078,6 +40474,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nombre del convivio"
+          }
+        }
+      }
+    },
+    "Hangout on this phone" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Quedada en este móvil"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Convivio en este teléfono"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Convivio en este teléfono"
           }
         }
       }
@@ -40124,6 +40542,50 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Las fotos de convivios que todavía no has revisado. Siguen esperando a que elijas cuáles conservar."
+          }
+        }
+      }
+    },
+    "Hangout search" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Búsqueda de quedada"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Búsqueda de convivio"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Búsqueda de convivio"
+          }
+        }
+      }
+    },
+    "Hangout search running" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Búsqueda de quedada en marcha"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Búsqueda de convivio en marcha"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Búsqueda de convivio en marcha"
           }
         }
       }
@@ -41129,6 +41591,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Altura"
+          }
+        }
+      }
+    },
+    "Held, nobody linked" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Guardada, nadie conectado"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Guardado, nadie conectado"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Guardado, nadie conectado"
           }
         }
       }
@@ -43082,6 +43566,28 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Si se pierden el código y el Llavero de iCloud, nadie podrá abrir tus copias cifradas, ni siquiera Fernlet."
+          }
+        }
+      }
+    },
+    "If phones nearby aren't meeting, this page says what each radio is doing and why." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Si los móviles cercanos no se encuentran, esta página dice qué hace cada radio y por qué."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Si los teléfonos cercanos no se encuentran, esta página dice qué hace cada radio y por qué."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Si los teléfonos cercanos no se encuentran, esta página dice qué hace cada radio y por qué."
           }
         }
       }
@@ -46151,6 +46657,28 @@
         }
       }
     },
+    "Kept as it is" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Se queda como está"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Se queda como está"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Se queda como está"
+          }
+        }
+      }
+    },
     "Kept on purpose" : {
       "localizations" : {
         "es" : {
@@ -46394,6 +46922,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lugares emblemáticos"
+          }
+        }
+      }
+    },
+    "Last error" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Último error"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Último error"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Último error"
           }
         }
       }
@@ -47431,6 +47981,28 @@
         }
       }
     },
+    "Links opened" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Enlaces abiertos"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Enlaces abiertos"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Enlaces abiertos"
+          }
+        }
+      }
+    },
     "List" : {
       "localizations" : {
         "es" : {
@@ -47493,6 +48065,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "A la venta"
+          }
+        }
+      }
+    },
+    "Listening" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Escuchando"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Escuchando"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Escuchando"
           }
         }
       }
@@ -47670,6 +48264,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cargas posibles: %@"
+          }
+        }
+      }
+    },
+    "Local Network allowed" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Red local permitida"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Red local permitida"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Red local permitida"
           }
         }
       }
@@ -49657,6 +50273,50 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "¿Perdiste el Llavero de iCloud? Tu código de recuperación puede abrir estas copias en este iPhone."
+          }
+        }
+      }
+    },
+    "Low Power Mode" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Modo de bajo consumo"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Modo de ahorro de batería"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Modo de ahorro de batería"
+          }
+        }
+      }
+    },
+    "Low Power Mode is on." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "El modo de bajo consumo está activado."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "El modo de ahorro de batería está activado."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "El modo de ahorro de batería está activado."
           }
         }
       }
@@ -52988,6 +53648,50 @@
         }
       }
     },
+    "Nearby Interaction allowed" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Interacción cercana permitida"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Interacción cercana permitida"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Interacción cercana permitida"
+          }
+        }
+      }
+    },
+    "Nearby check" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Comprobar cercanía"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Revisar cercanía"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Revisar cercanía"
+          }
+        }
+      }
+    },
     "Nearby friends" : {
       "localizations" : {
         "es" : {
@@ -53028,6 +53732,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Invitaciones cercanas"
+          }
+        }
+      }
+    },
+    "Nearby is paused on this phone right now." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La cercanía está en pausa en este móvil ahora mismo."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La cercanía está en pausa en este teléfono ahora mismo."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La cercanía está en pausa en este teléfono ahora mismo."
           }
         }
       }
@@ -54042,6 +54768,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No"
+          }
+        }
+      }
+    },
+    "No hangout" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ninguna quedada"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ningún convivio"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ningún convivio"
           }
         }
       }
@@ -55994,6 +56742,28 @@
         }
       }
     },
+    "Not left yet" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Aún no has salido"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Aún no has salido"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Aún no has salido"
+          }
+        }
+      }
+    },
     "Not linked" : {
       "localizations" : {
         "es" : {
@@ -56012,6 +56782,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sin vincular"
+          }
+        }
+      }
+    },
+    "Not listening" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Sin escuchar"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Sin escuchar"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Sin escuchar"
           }
         }
       }
@@ -56212,6 +57004,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No se comparte"
+          }
+        }
+      }
+    },
+    "Not since Fernlet opened" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "No desde que se abrió Fernlet"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "No desde que se abrió Fernlet"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "No desde que se abrió Fernlet"
           }
         }
       }
@@ -57665,6 +58479,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "En tu otro dispositivo"
+          }
+        }
+      }
+    },
+    "On, somebody linked" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "En marcha, alguien conectado"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "En marcha, alguien conectado"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "En marcha, alguien conectado"
           }
         }
       }
@@ -59635,6 +60471,28 @@
         }
       }
     },
+    "Other phones heard" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Otros móviles detectados"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Otros teléfonos detectados"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Otros teléfonos detectados"
+          }
+        }
+      }
+    },
     "Other…" : {
       "localizations" : {
         "es" : {
@@ -61425,6 +62283,28 @@
         }
       }
     },
+    "Phones it lists now" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Móviles que muestra ahora"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Teléfonos que muestra ahora"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Teléfonos que muestra ahora"
+          }
+        }
+      }
+    },
     "Phosphorus" : {
       "localizations" : {
         "es" : {
@@ -61742,6 +62622,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Las fotos están selladas en este dispositivo. Vincularlas a él significa que una futura copia de seguridad de iCloud nunca podrá sacarlas de aquí."
+          }
+        }
+      }
+    },
+    "Photos from an ended hangout are waiting for your choice." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Las fotos de una quedada terminada esperan tu decisión."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Las fotos de un convivio terminado esperan tu decisión."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Las fotos de un convivio terminado esperan tu decisión."
           }
         }
       }
@@ -63332,6 +64234,28 @@
         }
       }
     },
+    "Presence radio" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Radio de presencia"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Radio de presencia"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Radio de presencia"
+          }
+        }
+      }
+    },
     "Presence, vibe, hearts, sharing" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -64644,6 +65568,50 @@
         }
       }
     },
+    "Radio after that" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La radio después"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La radio después"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La radio después"
+          }
+        }
+      }
+    },
+    "Radio errors" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Errores de radio"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Errores de radio"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Errores de radio"
+          }
+        }
+      }
+    },
     "Range %@ · suggested %@" : {
       "localizations" : {
         "en" : {
@@ -65620,8 +66588,29 @@
         }
       }
     },
+    "Recipe share radio" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Radio de recetas"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Radio de recetas"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Radio de recetas"
+          }
+        }
+      }
+    },
     "Recipe shares" : {
-      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -69948,6 +70937,28 @@
         }
       }
     },
+    "Right now, with Settings open · %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ahora mismo, con Ajustes abierto · %@"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ahora mismo, con Configuración abierta · %@"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ahora mismo, con Configuración abierta · %@"
+          }
+        }
+      }
+    },
     "Right side" : {
       "localizations" : {
         "es" : {
@@ -69966,6 +70977,72 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lado derecho"
+          }
+        }
+      }
+    },
+    "Rings on Home" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Anillos en Inicio"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Anillos en Inicio"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Anillos en Inicio"
+          }
+        }
+      }
+    },
+    "Rings' radio" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Radio de los anillos"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Radio de los anillos"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Radio de los anillos"
+          }
+        }
+      }
+    },
+    "Rings, last time Home was in front" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Anillos, la última vez con Inicio delante"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Anillos, la última vez con Inicio delante"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Anillos, la última vez con Inicio delante"
           }
         }
       }
@@ -71923,6 +73000,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Buscar ejercicio o músculo"
+          }
+        }
+      }
+    },
+    "Search failures" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fallos de búsqueda"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fallas de búsqueda"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fallas de búsqueda"
           }
         }
       }
@@ -73900,6 +74999,50 @@
         }
       }
     },
+    "Setup hasn't finished." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La configuración inicial no ha terminado."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La configuración inicial no ha terminado."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La configuración inicial no ha terminado."
+          }
+        }
+      }
+    },
+    "Setup still in progress" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Configuración inicial en curso"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Configuración inicial en curso"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Configuración inicial en curso"
+          }
+        }
+      }
+    },
     "Severe" : {
       "comment" : "Injury picker option: leave this body area's exercises out",
       "localizations" : {
@@ -74363,6 +75506,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Compartido — el archivo se eliminó de Fernlet."
+          }
+        }
+      }
+    },
+    "Shares arrive on Home, Food and Move, not on Friends or Private." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Lo compartido llega en Inicio, Comida y Moverse, no en Amigos ni en Privado."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Lo compartido llega en Inicio, Comida y Moverse, no en Amigos ni en Privado."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Lo compartido llega en Inicio, Comida y Moverse, no en Amigos ni en Privado."
           }
         }
       }
@@ -76359,6 +77524,28 @@
         }
       }
     },
+    "Somebody linked" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Alguien conectado"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Alguien conectado"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Alguien conectado"
+          }
+        }
+      }
+    },
     "Someone wants to join" : {
       "localizations" : {
         "es" : {
@@ -76443,6 +77630,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Algo suave"
+          }
+        }
+      }
+    },
+    "Something is over Home or Friends nearby: a sheet, a panel or Settings." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hay algo encima de Inicio o de Amigos cerca: una hoja, un panel o Ajustes."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hay algo encima de Inicio o de Amigos cerca: una hoja, un panel o Configuración."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hay algo encima de Inicio o de Amigos cerca: una hoja, un panel o Configuración."
           }
         }
       }
@@ -78202,6 +79411,28 @@
         }
       }
     },
+    "Still listening when you left" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Seguía escuchando al salir"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Seguía escuchando al salir"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Seguía escuchando al salir"
+          }
+        }
+      }
+    },
     "Still to come" : {
       "comment" : "Day calendar week list: a day that has not happened yet",
       "localizations" : {
@@ -79615,6 +80846,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "TABLA DE DOS COLUMNAS DETECTADA"
+          }
+        }
+      }
+    },
+    "Tab behind Settings: %@." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Pestaña detrás de Ajustes: %@."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Pestaña detrás de Configuración: %@."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Pestaña detrás de Configuración: %@."
           }
         }
       }
@@ -82147,6 +83400,28 @@
         }
       }
     },
+    "The open tab isn't Home or Friends." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La pestaña abierta no es Inicio ni Amigos."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La pestaña abierta no es Inicio ni Amigos."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La pestaña abierta no es Inicio ni Amigos."
+          }
+        }
+      }
+    },
     "The other phone is now showing a code of its own. Scan it." : {
       "localizations" : {
         "es" : {
@@ -82597,6 +83872,28 @@
         }
       }
     },
+    "The radios themselves, this second" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Las radios, en este momento"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Las radios, en este momento"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Las radios, en este momento"
+          }
+        }
+      }
+    },
     "The recipe says “%@”." : {
       "localizations" : {
         "es" : {
@@ -82707,6 +84004,28 @@
         }
       }
     },
+    "The rings' radio only runs with Home or Friends nearby in front, so it is always off while Settings is open. This is what Fernlet decided the last time it could run." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La radio de los anillos solo funciona con Inicio o Amigos cerca delante, así que siempre está desactivada con Ajustes abierto. Esto es lo que Fernlet decidió la última vez que pudo funcionar."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La radio de los anillos solo funciona con Inicio o Amigos cerca al frente, así que siempre está desactivada con Configuración abierta. Esto es lo que Fernlet decidió la última vez que pudo funcionar."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La radio de los anillos solo funciona con Inicio o Amigos cerca al frente, así que siempre está desactivada con Configuración abierta. Esto es lo que Fernlet decidió la última vez que pudo funcionar."
+          }
+        }
+      }
+    },
     "The same switch as on a step's timer while you cook." : {
       "localizations" : {
         "es" : {
@@ -82769,6 +84088,50 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Se eliminarán de este dispositivo la receta guardada, sus notas y cualquier foto suya. Las comidas que ya registraste con ella siguen en tu diario. Fernlet no puede deshacer esto."
+          }
+        }
+      }
+    },
+    "The search found nobody for five minutes and stopped." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La búsqueda no encontró a nadie en cinco minutos y se detuvo."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La búsqueda no encontró a nadie en cinco minutos y se detuvo."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La búsqueda no encontró a nadie en cinco minutos y se detuvo."
+          }
+        }
+      }
+    },
+    "The search runs on the Friends tab." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La búsqueda funciona en la pestaña Amigos."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La búsqueda funciona en la pestaña Amigos."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La búsqueda funciona en la pestaña Amigos."
           }
         }
       }
@@ -84924,6 +86287,28 @@
         }
       }
     },
+    "This phone" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Este móvil"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Este teléfono"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Este teléfono"
+          }
+        }
+      }
+    },
     "This photo is saved on this device but couldn't be opened. Its details are still here." : {
       "localizations" : {
         "es" : {
@@ -86150,6 +87535,28 @@
         }
       }
     },
+    "Times a radio went on the air" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Veces que una radio empezó a emitir"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Veces que una radio empezó a emitir"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Veces que una radio empezó a emitir"
+          }
+        }
+      }
+    },
     "Times and counts only. No place is ever written here." : {
       "localizations" : {
         "es" : {
@@ -86168,6 +87575,50 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Solo horas y recuentos. Aquí nunca se escribe ningún lugar."
+          }
+        }
+      }
+    },
+    "Times iOS took a radio off the air" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Veces que iOS cortó la emisión de una radio"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Veces que iOS cortó la emisión de una radio"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Veces que iOS cortó la emisión de una radio"
+          }
+        }
+      }
+    },
+    "Times the rings showed" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Veces que salieron los anillos"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Veces que salieron los anillos"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Veces que salieron los anillos"
           }
         }
       }
@@ -86236,6 +87687,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Caminar o no caminar"
+          }
+        }
+      }
+    },
+    "To check two phones: clear the counts on both, close Settings, hold the phones together on Home for a minute, then come back and read both pages out. Counts cover the rings', recipe and workout radios together and name nobody. Fernlet is told when a search for phones fails, not when one starts, and not when it calls another phone." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Para comprobar dos móviles: borra los recuentos en los dos, cierra Ajustes, mantén los móviles juntos en Inicio un minuto y vuelve para leer las dos páginas en voz alta. Los recuentos suman las radios de los anillos, de recetas y de entrenamientos, y no nombran a nadie. Fernlet se entera cuando falla una búsqueda de móviles, no cuando empieza, ni cuando llama a otro móvil."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Para revisar dos teléfonos: borra los conteos en los dos, cierra Configuración, mantén los teléfonos juntos en Inicio un minuto y vuelve para leer las dos páginas en voz alta. Los conteos suman las radios de los anillos, de recetas y de entrenamientos, y no nombran a nadie. Fernlet se entera cuando falla una búsqueda de teléfonos, no cuando empieza, ni cuando llama a otro teléfono."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Para revisar dos teléfonos: borra los conteos en los dos, cierra Configuración, mantén los teléfonos juntos en Inicio un minuto y vuelve para leer las dos páginas en voz alta. Los conteos suman las radios de los anillos, de recetas y de entrenamientos, y no nombran a nadie. Fernlet se entera cuando falla una búsqueda de teléfonos, no cuando empieza, ni cuando llama a otro teléfono."
           }
         }
       }
@@ -88598,6 +90071,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tamaño típico del USDA, estimado"
+          }
+        }
+      }
+    },
+    "Ultra Wideband" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Banda ultraancha"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Banda ultraancha"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Banda ultraancha"
           }
         }
       }
@@ -91405,6 +92900,28 @@
         }
       }
     },
+    "What Fernlet's nearby radios are doing on this phone, to read out when two phones won't meet." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Qué hacen las radios de cercanía de Fernlet en este móvil, para leerlo en voz alta cuando dos móviles no se encuentran."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Qué hacen las radios de cercanía de Fernlet en este teléfono, para leerlo en voz alta cuando dos teléfonos no se encuentran."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Qué hacen las radios de cercanía de Fernlet en este teléfono, para leerlo en voz alta cuando dos teléfonos no se encuentran."
+          }
+        }
+      }
+    },
     "What did you catch?" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -91938,6 +93455,28 @@
         }
       }
     },
+    "When" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cuándo"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cuándo"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cuándo"
+          }
+        }
+      }
+    },
     "When Live planes nearby is on, the planes on the World map come from adsb.lol, a community flight tracker fed by volunteers, under the Open Database License (ODbL). Fernlet draws them and keeps nothing about them." : {
       "localizations" : {
         "es" : {
@@ -92356,6 +93895,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "¿Qué camino va contigo?"
+          }
+        }
+      }
+    },
+    "While a hangout is held, Home shows no rings for new people. Ending it here is the same as End hangout on Home." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mientras hay una quedada guardada, Inicio no muestra anillos para gente nueva. Terminarla aquí es lo mismo que Terminar quedada en Inicio."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mientras hay un convivio guardado, Inicio no muestra anillos para gente nueva. Terminarlo aquí es lo mismo que Terminar convivio en Inicio."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mientras hay un convivio guardado, Inicio no muestra anillos para gente nueva. Terminarlo aquí es lo mismo que Terminar convivio en Inicio."
           }
         }
       }
@@ -92907,6 +94468,28 @@
         }
       }
     },
+    "Workout and recipe shares keep listening under Settings when Home, Food or Move is the tab behind it. Open this page on both phones: each should list the other within a minute. A radio the list above wants on that is not listening here did not start." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Las radios de entrenamientos y recetas siguen escuchando bajo Ajustes cuando la pestaña de detrás es Inicio, Comida o Moverse. Abre esta página en los dos móviles: cada uno debería mostrar al otro en un minuto. Una radio que la lista de arriba quiere activada y aquí no escucha no arrancó."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Las radios de entrenamientos y recetas siguen escuchando bajo Configuración cuando la pestaña de atrás es Inicio, Comida o Moverse. Abre esta página en los dos teléfonos: cada uno debería mostrar al otro en un minuto. Una radio que la lista de arriba quiere activada y aquí no escucha no arrancó."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Las radios de entrenamientos y recetas siguen escuchando bajo Configuración cuando la pestaña de atrás es Inicio, Comida o Moverse. Abre esta página en los dos teléfonos: cada uno debería mostrar al otro en un minuto. Una radio que la lista de arriba quiere activada y aquí no escucha no arrancó."
+          }
+        }
+      }
+    },
     "Workout collision policy" : {
       "localizations" : {
         "es" : {
@@ -93227,6 +94810,50 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Configuración de entrenamiento"
+          }
+        }
+      }
+    },
+    "Workout share radio" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Radio de entrenamientos"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Radio de entrenamientos"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Radio de entrenamientos"
+          }
+        }
+      }
+    },
+    "Workout shares" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Compartir entrenamientos"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Compartir entrenamientos"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Compartir entrenamientos"
           }
         }
       }
@@ -93682,6 +95309,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sí"
+          }
+        }
+      }
+    },
+    "Yes with no hangout button on Home means one is held out of sight; End hangout shows at the top of this page." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Sí, sin botón de quedada en Inicio, significa que hay una guardada que no se ve; Terminar quedada aparece arriba en esta página."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Sí, sin botón de convivio en Inicio, significa que hay uno guardado que no se ve; Terminar convivio aparece arriba en esta página."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Sí, sin botón de convivio en Inicio, significa que hay uno guardado que no se ve; Terminar convivio aparece arriba en esta página."
           }
         }
       }
@@ -145606,6 +147255,28 @@
         }
       }
     },
+    "iOS doesn't tell an app whether Local Network or Nearby Interaction is allowed. Check both in the Settings app, under Fernlet. Without Ultra Wideband a phone shows no rings." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "iOS no le dice a una app si Red local o Interacción cercana están permitidas. Compruébalas en la app Ajustes, en Fernlet. Sin banda ultraancha, un móvil no muestra anillos."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "iOS no le dice a una app si Red local o Interacción cercana están permitidas. Revísalas en la app Configuración, en Fernlet. Sin banda ultraancha, un teléfono no muestra anillos."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "iOS no le dice a una app si Red local o Interacción cercana están permitidas. Revísalas en la app Configuración, en Fernlet. Sin banda ultraancha, un teléfono no muestra anillos."
+          }
+        }
+      }
+    },
     "iOS ended the background session" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -171322,6 +172993,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Varios dispositivos"
+          }
+        }
+      }
+    },
+    "settings.search.title.nearbyCheck" : {
+      "comment" : "Settings search result: the name of a page that shows why phones nearby aren't meeting. Short, sentence case, like the row it leads to.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Nearby check"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Comprobar cercanía"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Revisar cercanía"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Revisar cercanía"
           }
         }
       }
@@ -197283,6 +198984,72 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "“%1$@” no se envió a %2$@."
+          }
+        }
+      }
+    },
+    "“Connect by tapping phones” is off in Privacy & Data." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "«Conectar juntando los móviles» está desactivado en Privacidad y datos."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "“Conectar juntando teléfonos” está desactivado en Privacidad y datos."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "“Conectar juntando teléfonos” está desactivado en Privacidad y datos."
+          }
+        }
+      }
+    },
+    "“Presence” is off in Nearby friends." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "«Presencia» está desactivada en Amigos cerca."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "“Presencia” está desactivada en Amigos cerca."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "“Presencia” está desactivada en Amigos cerca."
+          }
+        }
+      }
+    },
+    "“Recipe and workout shares” is off in Nearby friends." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "«Compartir recetas y entrenamientos» está desactivado en Amigos cerca."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "“Compartir recetas y entrenamientos” está desactivado en Amigos cerca."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "“Compartir recetas y entrenamientos” está desactivado en Amigos cerca."
           }
         }
       }

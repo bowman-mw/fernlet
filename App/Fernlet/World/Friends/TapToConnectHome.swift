@@ -364,6 +364,7 @@ struct TapToConnectLayer: ViewModifier {
     /// The rings moved: on a new appearance, the plate is announced once.
     private func ringsMoved(_ key: RingKey) {
         guard cue.update(closeness: key.closeness, isFrontmost: key.isFrontmost, at: Date()) else { return }
+        store.nearbyCheck.noteRingsShown()
         FernletAnnouncer.system.announce(.status, resolved: TapToConnectCopy.plateAnnouncement)
     }
 

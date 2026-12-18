@@ -2484,6 +2484,10 @@ final class FernletStore {
     /// of the process.
     private(set) var proximityRunVerdict: ProximityRunPolicy.Verdict?
 
+    /// What the Nearby check page reads back (`NearbyCheckRecorder.swift`): each run's inputs and the radios'
+    /// counts, with no identifier in them. Memory-only, in every build.
+    @ObservationIgnored let nearbyCheck = NearbyCheckRecorder()
+
     /// Whether `deleteAllData` is between its wipe brackets right now — the run policy's
     /// `deleteAllInProgress` fact (P7 item 2). Memory-only. Also the household's: its gate closes for good
     /// on the rising edge (`applyHouseholdGate()`).
@@ -2723,7 +2727,8 @@ final class FernletStore {
         }
         let gate = ProximityRunPolicy.verdict(for: sampledInput()).routedAccessGate
         meshNetworkManager.applyRoutedAccessGate(gate, now: now)
-        let verdict = ProximityRunPolicy.verdict(for: sampledInput())
+        let radioInput = sampledInput()
+        let verdict = ProximityRunPolicy.verdict(for: radioInput)
         let previous = proximityRunVerdict
         proximityRunVerdict = verdict
         let meshFacts = ProximityRunTransition.MeshFacts(
@@ -2752,6 +2757,11 @@ final class FernletStore {
         // P7 item 4: the poller follows liveness, after the seams have had their say — a hard stop
         // that just tore the session down finds it dead here and stands the timer down at once.
         syncSessionPoller()
+        // The Nearby check page reads this run back; it decides nothing.
+        nearbyCheck.record(
+            input: radioInput, setupInProgress: onboardingInProgress,
+            tapListeningBefore: meshFacts.tapRendezvousListening, tapListeningAfter: tapToConnect.isListening, at: now
+        )
         return verdict
     }
 

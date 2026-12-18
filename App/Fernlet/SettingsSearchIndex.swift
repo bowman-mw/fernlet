@@ -60,6 +60,9 @@ nonisolated enum SettingsRoute: Hashable, CaseIterable {
     case appLock
     case sharing
     case nearbyFriends
+    /// Nearby check (2026-12-17): what the nearby radios are doing and why, in every build; a row at the foot
+    /// of Nearby friends. Never listed in a decoy session (``SettingsSearchRequirement/nearbyCheck``).
+    case nearbyCheck
     /// Friends & Blocks (`b4-mem-settings-friends`): the friend list and the name you appear as, moved
     /// here from the Friends tab's header.
     case friendsBlocks
@@ -81,6 +84,9 @@ nonisolated enum SettingsSearchRequirement: CaseIterable, Sendable {
     case householdCatchUp
     /// A household is on this device, so its page is listed whatever the build says (`FernletStore.listsHouseholdInSettings`).
     case householdHere
+    /// No decoy session is on: the Nearby check page reads out why the radios are stopped, and a decoy is one
+    /// reason (`FernletStore.listsNearbyCheck`).
+    case nearbyCheck
 }
 
 /// One searchable leaf: the frozen English label it is FOUND by, its search synonyms, a breadcrumb
@@ -1205,6 +1211,19 @@ nonisolated enum SettingsSearchIndex {
             keywords: ["clothing", "shop", "shops", "designs", "share clothing", "friends"],
             breadcrumb: .nearbyFriends,
             route: .nearbyFriends
+        ),
+
+        // Nearby check (2026-12-17): the read-out page at the foot of Nearby friends, in every build.
+        SettingsSearchEntry(
+            title: "Nearby check",
+            display: LocalizedStringResource(
+                "settings.search.title.nearbyCheck", defaultValue: "Nearby check",
+                comment: "Settings search result: the name of a page that shows why phones nearby aren't meeting. Short, sentence case, like the row it leads to."),
+            keywords: ["nearby check", "nearby", "rings", "radio", "radios", "connection", "not working", "troubleshoot",
+                       "diagnostics", "tap", "share", "ultra wideband", "uwb"],
+            breadcrumb: .nearbyFriends,
+            route: .nearbyCheck,
+            requirement: .nearbyCheck
         ),
 
         // Friends & Blocks (World Review Batch 4, b4-mem-settings-friends: the page moved from the

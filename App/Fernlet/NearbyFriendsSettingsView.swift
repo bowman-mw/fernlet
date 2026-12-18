@@ -42,6 +42,7 @@ struct NearbyFriendsSettingsView: View {
                     identifier: "screen.settings.nearbyFriends"
                 )
                 consentCard
+                if store.listsNearbyCheck { nearbyCheckLink }
                 if !store.ageAssurance.allows(.chat) {
                     // In-session messaging has no toggle — session membership is its consent gate —
                     // so its 13+ age floor is surfaced here, beside the sharing consents.
@@ -64,6 +65,18 @@ struct NearbyFriendsSettingsView: View {
             FernletPromptButton("Not now", role: .cancel)
         } message: {
             Text("Hearts are sent in person over Nearby Friends. Turn it on so you can see when friends are close by and send them a heart. Fernlet broadcasts only rotating tags your friends can recognize — never your name.")
+        }
+    }
+
+    /// Nearby check (2026-12-17): the read-out page, in every build and never in a decoy session.
+    private var nearbyCheckLink: some View {
+        FernletFramedSection(nil, footer: "If phones nearby aren't meeting, this page says what each radio is doing and why.") {
+            NavigationLink(value: SettingsRoute.nearbyCheck) {
+                SettingsIconRowLabel(sprite: SettingsTileArt.sprite(for: .nearbyCheck), title: Text("Nearby check"))
+                    .padding(.vertical, 7)
+            }
+            .buttonStyle(FernletRowButtonStyle())
+            .accessibilityIdentifier("settings.row.nearbyCheck")
         }
     }
 
