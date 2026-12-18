@@ -3,13 +3,23 @@
 //
 // Reads the household's own small rows for the screens: each person's name, the household's name and the
 // sharing setting. THE BODY FORMATS ARE A STUB (`HouseholdCoreStubs.swift`): none is frozen yet, so a body is
-// read as plain UTF-8 text, the sharing setting as the word `basics` or `most`. The step that first writes
+// read as plain UTF-8 text, the sharing setting as the word `basics` or `most`. A look (`member-look`) is JSON. The step that first writes
 // these rows freezes their format and replaces the three `…(from:)` readers here; nothing else changes.
 
+import FernletDomainModel
 import FernletHousehold
+import FernletSocial
 import Foundation
 
-/// Reads names and the sharing setting out of a replica.
+/// A person's companion look as the household has it.
+nonisolated struct HouseholdMemberLook: Equatable, Sendable {
+    /// The look, safe to draw.
+    let look: CompanionAppearance
+    /// The signing key of the device that wrote it.
+    let device: Data
+}
+
+/// Reads names, looks and the sharing setting out of a replica.
 nonisolated enum HouseholdRowReading {
     /// The longest name shown, in characters; a longer one is cut there.
     static let maxNameCharacters = 40
@@ -34,6 +44,28 @@ nonisolated enum HouseholdRowReading {
             newest[author] = visible
         }
         return newest.compactMapValues { name(from: $0.row.body) }
+    }
+
+    /// Everyone's companion look as they last shared it (owner, 2026-12-17), safe to draw, and the device that wrote it.
+    static func memberLooks(in replica: HouseholdReplica) -> [HouseholdMemberID: HouseholdMemberLook] {
+        var newest: [HouseholdMemberID: HouseholdVisibleRow] = [:]
+        // R2: bounded by the rows the replica holds (HouseholdBounds.maxRowsPerPhone).
+        for visible in replica.visibleRows(of: .memberLook) {
+            guard let author = visible.row.author, visible.isReadable else { continue }
+            if let held = newest[author], held.row.header.stamp >= visible.row.header.stamp { continue }
+            newest[author] = visible
+        }
+        return newest.compactMapValues { visible in
+            guard case .authored(let row) = visible.row, let look = look(from: row.body) else { return nil }
+            return HouseholdMemberLook(look: look, device: row.device)
+        }
+    }
+
+    /// A look out of a row's body: JSON no longer than an ask may carry, with anything unsafe to draw clamped away.
+    static func look(from body: Data) -> CompanionAppearance? {
+        guard body.count <= HouseholdJoinPerson.maxLookBytes,
+              let look = try? JSONDecoder().decode(CompanionAppearance.self, from: body) else { return nil }
+        return FriendStatePayload.sanitized(look)
     }
 
     /// The household's name, if one has arrived.
@@ -78,9 +110,17 @@ nonisolated enum HouseholdRowReading {
     /// The one item the sharing setting is written under (another kind, so the same bytes do not clash).
     static let sharingItem = HouseholdItemID(unchecked: Data(count: 16))
 
-    /// The item a person's own name row is written under: their member id.
+    /// The item a person's own name and look rows are written under (two kinds, so the bytes do not clash): their member id.
     static func memberItem(_ member: HouseholdMemberID) -> HouseholdItemID {
         HouseholdItemID(unchecked: member.bytes)
+    }
+
+    /// The body a person's look is written with, as ``look(from:)`` reads it back: what friends see of it; `nil` for one too long.
+    static func body(look: CompanionAppearance) -> Data? {
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = [.sortedKeys]
+        guard let body = try? encoder.encode(look.forFriends), body.count <= HouseholdJoinPerson.maxLookBytes else { return nil }
+        return body
     }
 
     /// STUB format: the body a name (a person's or the household's) is written with, as ``name(from:)``

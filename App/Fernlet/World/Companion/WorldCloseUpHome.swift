@@ -87,17 +87,17 @@ struct WorldCloseUpHomeLine: View {
     }
 }
 
-/// Settings › Home map in a sheet over the map, from the close-up's Manage (`ref-comp-home-at`): the same
-/// page Settings pushes, Homes and hotels among its sections, with Done top right.
+/// Homes and hotels in a sheet, from the passport's Manage (`ref-comp-home-at`): the same page Settings › Household
+/// pushes, with Done top right.
 struct WorldHomesManageSheet: View {
     var store: FernletStore
     let onDone: () -> Void
 
     var body: some View {
-        HomeMapSettingsView(store: store)
+        HomesAndHotelsPage(store: store)
             .toolbar(.hidden, for: .navigationBar)
             .safeAreaInset(edge: .top, spacing: 0) {
-                SheetHeader(title: "Home map", onDone: onDone)
+                SheetHeader(title: Text(WorldHomeSettingsCopy.title), onDone: onDone)
             }
             .fernletSheet()
     }

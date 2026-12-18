@@ -82,7 +82,11 @@ public nonisolated struct FriendStatePayload: Codable, Equatable {
 
     /// The appearance with any hostile custom-color hex clamped away — the appearance's only free-text
     /// surface (every other field is a tolerant-decoded enum). Renders safely on receipt.
-    public var sanitizedAppearance: CompanionAppearance {
+    public var sanitizedAppearance: CompanionAppearance { Self.sanitized(appearance) }
+
+    /// `appearance` as it may be drawn when somebody else's device wrote it: hostile custom-color hex clamped away, and
+    /// only what friends see. The household reads its members' looks through it too.
+    public static func sanitized(_ appearance: CompanionAppearance) -> CompanionAppearance {
         var a = appearance
         a.bodyCustomColorHex = FriendStatePayload.cleanHex(a.bodyCustomColorHex)
         a.accessoryCustomColorHex = FriendStatePayload.cleanHex(a.accessoryCustomColorHex)

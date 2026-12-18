@@ -237,26 +237,52 @@ struct PassportSproutBottomRow: View {
     var body: some View {
         switch model.place {
         case .away:
-            PassportSproutPairs {
-                thisIsHome
-                appColors
+            VStack(spacing: 6) {
+                if let household = model.household { openHousehold(household) }
+                PassportSproutPairs {
+                    thisIsHome
+                    appColors
+                }
             }
         case .home(let name):
             VStack(spacing: 6) {
                 WorldCloseUpHomeLine(sprite: WorldPlaceSprites.house, scale: 2,
                                      line: WorldCloseUpHomeCopy.houseHere(companion: model.name, home: name),
                                      onManage: { act(.manageHomes) })
-                appColors
+                householdAndColors
             }
         case .hotel(let name):
             VStack(spacing: 6) {
                 WorldCloseUpHomeLine(sprite: WorldPlaceSprites.suitcase, scale: 3, line: WorldCloseUpHomeCopy.stayingAt(name),
                                      onManage: { act(.manageHomes) })
-                appColors
+                householdAndColors
             }
         case .unknown:
+            householdAndColors
+        }
+    }
+
+    /// The household's button beside App colors, or App colors alone without one: no taller either way.
+    @ViewBuilder private var householdAndColors: some View {
+        if let household = model.household {
+            PassportSproutPairs {
+                openHousehold(household)
+                appColors
+            }
+        } else {
             appColors
         }
+    }
+
+    /// "Open Maple Street", wherever the person is (owner, 2026-12-17).
+    private func openHousehold(_ household: String) -> some View {
+        Button { act(.openHousehold) } label: {
+            PassportSproutButtonFace(value: PassportSproutCopy.openHousehold(household)) {
+                WorldSpriteView(sprite: WorldPlaceSprites.house, scale: 2)
+            } trailing: { EmptyView() }
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("passport.sprout.openHousehold")
     }
 
     /// This is home, with the pixel house. VoiceOver adds "Makes where you are Sprout's home."

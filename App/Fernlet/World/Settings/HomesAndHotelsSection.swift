@@ -2,7 +2,25 @@ import FernletUI
 import SwiftUI
 import WorldMapStore
 
-/// Settings › Home map › "Homes and hotels" (`ref-home-settings`, approved 2026-10-25): each home ("Sprout's
+/// "Homes and hotels" as a page: Settings › Household pushes it, with a household or without one (owner, 2026-12-17: it left Home map,
+/// which is about the map).
+struct HomesAndHotelsPage: View {
+    var store: FernletStore
+
+    var body: some View {
+        ScrollView {
+            HomesAndHotelsSection(store: store)
+                .padding(.horizontal, 16)
+                .padding(.top, 14)
+                .padding(.bottom, 30)
+        }
+        .fernletPageBackground()
+        .fernletPushedPage(WorldHomeSettingsCopy.title)
+        .accessibilityIdentifier("screen.settings.homes")
+    }
+}
+
+/// Settings › Household › "Homes and hotels" (`ref-home-settings`, approved 2026-10-25): each home ("Sprout's
 /// house is here"), "Add a second home" (up to 2), and the hotel with its name ("Until you check out or get
 /// home"), under the footnote. Each row opens the Remember this place sheet to move, rename or remove it;
 /// the hotel's has Check out. A decoy shows none and keeps nothing.
@@ -72,29 +90,29 @@ struct HomesAndHotelsSection: View {
 /// Homes and hotels' words in Settings (`ref-home-settings`).
 nonisolated enum WorldHomeSettingsCopy {
     static let title = LocalizedStringResource("homeMap.homes.title", defaultValue: "Homes and hotels",
-                                               comment: "Settings, Home map: the section of the person's homes and hotel")
+                                               comment: "Settings, Household: the row and page of the person's homes and hotel")
     static let addHome = LocalizedStringResource("homeMap.homes.add", defaultValue: "Add a home",
-                                                 comment: "Settings, Home map: the row that sets a first home")
+                                                 comment: "Settings, Household, Homes and hotels: the row that sets a first home")
     static let addSecondHome = LocalizedStringResource("homeMap.homes.addSecond", defaultValue: "Add a second home",
-                                                       comment: "Settings, Home map: the row that sets a second home")
+                                                       comment: "Settings, Household, Homes and hotels: the row that sets a second home")
     static let upToTwo = LocalizedStringResource("homeMap.homes.upToTwo", defaultValue: "Up to 2",
-                                                 comment: "Settings, Home map: under 'Add a second home'; at most two homes")
+                                                 comment: "Settings, Household, Homes and hotels: under 'Add a second home'; at most two homes")
     static let hotel = LocalizedStringResource("homeMap.homes.hotel", defaultValue: "Hotel",
-                                               comment: "Settings, Home map: the row of the current hotel stay; its name is the value")
+                                               comment: "Settings, Household, Homes and hotels: the row of the current hotel stay; its name is the value")
     static let checkIn = LocalizedStringResource("homeMap.homes.checkIn", defaultValue: "Check in at a hotel",
-                                                 comment: "Settings, Home map: the row that starts a hotel stay")
+                                                 comment: "Settings, Household, Homes and hotels: the row that starts a hotel stay")
     static let untilCheckOut = LocalizedStringResource("homeMap.homes.untilCheckOut", defaultValue: "Until you check out or get home",
-                                                       comment: "Settings, Home map: under the hotel row")
+                                                       comment: "Settings, Household, Homes and hotels: under the hotel row")
     static let footnote = LocalizedStringResource("homeMap.homes.footnote",
                                                   defaultValue: "Each home uncovers the map for 1 km around it and your hotel for 500 m; each stays encrypted on this iPhone only. Getting home checks you out of a hotel; Fernlet remembers hotels for a welcome back.",
-                                                  comment: "Settings, Home map: under Homes and hotels")
+                                                  comment: "Settings, Household, Homes and hotels: under Homes and hotels")
     static let checkOut = LocalizedStringResource("homeMap.homes.checkOut", defaultValue: "Check out",
                                                   comment: "The hotel's sheet from Settings: ends the stay; the hotel is remembered for a welcome back")
 
     /// "Sprout's house is here", under a home's row (the companion's name).
     static func houseHere(companion: String) -> String {
         String(localized: "homeMap.homes.houseHere", defaultValue: "\(companion)'s house is here",
-               comment: "Settings, Home map: under a home's row; the companion's name, e.g. 'Sprout's house is here'")
+               comment: "Settings, Household, Homes and hotels: under a home's row; the companion's name, e.g. 'Sprout's house is here'")
     }
 
     /// "Remove this home" / "Remove this hotel".

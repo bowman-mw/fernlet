@@ -216,7 +216,6 @@ import UIKit
             ("picked.takeOut", "Take it out", "Quitarlo", nil),
             ("full.title", "The room is full", "La sala está llena", "El cuarto está lleno"),
             ("full.line", "Take something out to make space. 24 things fit.", "Quita algo para hacer sitio. Caben 24 cosas.", "Quita algo para hacer espacio. Caben 24 cosas."),
-            ("comeIn", "Home. Come in?", "Hogar. ¿Entras?", nil), ("goIn", "Go in", "Entrar", nil),
             ("which", "Which home is %@?", "¿Qué casa es %@?", nil),
             ("which.line", "%@'s house there opens the household. The other stays as it is.", "La casa de %@ allí abre el hogar. La otra se queda como está.", nil),
             ("noHome", "Make a place home on the map, and %@'s house there opens it too.",
@@ -229,7 +228,7 @@ import UIKit
         }
         #expect(plain(HouseholdHouseCopy.whichHome("Maple Street")) == "Which home is Maple Street?")
         #expect(plain(HouseholdHouseCopy.whichHomeLine("Sprout")) == "Sprout's house there opens the household. The other stays as it is.")
-        #expect(plain(HouseholdHouseCopy.houseIsHere("Sprout")) == "Sprout's house is here")
+        #expect(plain(HouseholdHouseCopy.manageHint("Maple Street")) == "Opens Maple Street's settings")
         // Every Spanish line of the house waits for the Spanish review, es-419 the same as es-MX.
         let keys = catalog.keys.filter { $0.hasPrefix("household.house.") }
         #expect(keys.count >= 40)

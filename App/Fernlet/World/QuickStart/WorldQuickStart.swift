@@ -139,20 +139,9 @@ nonisolated struct WorldQuickStartContext: Equatable, Sendable {
     /// The kept place whose building was tapped to open this card (owner's pick C1, 2026-12-01): the card ends
     /// with "Customize this place" for it. Nil when the blue button opened the card.
     var customizes: Customizes?
-    /// The household's house whose picture on the map was tapped to open this card (household step 4a): the card is the house's
-    /// alone, "Home. Come in?". Nil when the blue button opened the card, and in a decoy, which has no house.
-    var house: House?
     /// Walks together (household step 4c): the walks close by to join and the switch "Let people join"; nil without them (no
     /// household, a decoy, a build without it).
     var walks: WorldWalksTogether?
-
-    /// The household's house on the map: the household's name as a sentence says it.
-    struct House: Equatable, Sendable {
-        /// "Maple Street", or the word for a household without a name.
-        let household: String
-        /// The companion's name, for "Sprout's house is here".
-        let companion: String
-    }
 
     /// The place a card opened from its building can customize: its marker's id, its name, and whether it's a
     /// place to eat (else a place to train).
@@ -240,13 +229,13 @@ nonisolated enum WorldQuickStartOption: Equatable, Hashable, Sendable {
     /// "Customize this place" (owner's pick C1, 2026-12-01): last on a card opened from a place's building; opens the
     /// Customize sheet for it.
     case customizePlace
-    /// "Go in" on the household's house card (step 4a): opens the house.
-    case goIntoHouse
     /// "Join Mike's walk" (household step 4c): starts one's own walk with Mike, and tells his phone.
     case joinWalk(WorldWalkOfferRow)
     /// "Walk with Mike" on one's own walk (household step 4c): adds Mike to it; nothing restarts.
     case walkWith(WorldWalkOfferRow)
-    /// "Let people join" (household step 4c): this device's switch, after Walk or run together.
+    /// "Friends nearby" on one's own walk (household step 4c, owner 2026-12-17): opens the walk to people close by, from then on.
+    case openWalk
+    /// "Let people join" on one's own walk once it is open: the switch, turned off to let nobody else join.
     case letPeopleJoin(HouseholdWalksSwitch)
 }
 
@@ -309,8 +298,6 @@ nonisolated struct WorldQuickStartCard: Equatable, Sendable {
         case driving(WornRideLabel?)
         /// "What are you on?": the drive card's three choices.
         case rideKind
-        /// The household's name, on its house's card (household step 4a).
-        case household(String)
         /// "Mike is on a walk", "Mike and Sam are walking" (household step 4c): walks close by to join.
         case walkers([String])
     }
@@ -333,8 +320,6 @@ nonisolated struct WorldQuickStartCard: Equatable, Sendable {
         case loggedMealsHere(times: Int)
         /// "You're home. Here's what's handy." (`ref-home-blue`)
         case atHome
-        /// "Home. Come in?" on the household's house card (household step 4a).
-        case comeIn
     }
 
     let heading: Heading
@@ -415,10 +400,6 @@ nonisolated enum WorldQuickStartGlyph: Equatable, Sendable {
 nonisolated enum WorldQuickStart {
     /// The card for `context`, or nil when the button has nothing to offer.
     static func card(for context: WorldQuickStartContext) -> WorldQuickStartCard? {
-        // The household's house (step 4a): its card alone, never in a decoy.
-        if let house = context.house, !context.isDecoy {
-            return WorldQuickStartCard(heading: .household(house.household), note: .comeIn, options: [.goIntoHouse])
-        }
         // Walks together (household step 4c) changes the walk's card, never a decoy's.
         let card = WorldWalkTogether.card(rule(for: context).flatMap { $0.options.isEmpty ? nil : $0 }, context: context)
         guard let place = context.customizes, !context.isDecoy else { return card }
@@ -444,7 +425,7 @@ nonisolated enum WorldQuickStart {
         case .savedLine: return .trail
         case .savedRun: return .run
         case .airport: return .walk
-        case .session, .walk, .walking, .running, .home, .hotel, .household, .walkers: return .walk
+        case .session, .walk, .walking, .running, .home, .hotel, .walkers: return .walk
         case .friendNearby, .inPerson: return .friends
         case .eatingPlace, .arrivedToEat: return .eat
         case .driving, .rideKind: return .car
@@ -459,9 +440,9 @@ nonisolated enum WorldQuickStart {
         }
         switch context.activity {
         case .walking:
-            return WorldQuickStartCard(heading: .walking, note: nil, options: camera(context).map { [$0] } ?? [])
+            return WorldQuickStartCard(heading: .walking, note: nil, options: onTheWay(context))
         case .running:
-            return WorldQuickStartCard(heading: .running, note: nil, options: camera(context).map { [$0] } ?? [])
+            return WorldQuickStartCard(heading: .running, note: nil, options: onTheWay(context))
         case .workout(let title):
             return WorldQuickStartCard(heading: .workout(title), note: nil,
                                        options: (camera(context).map { [$0] } ?? []) + [.backToWorkout(title: title)])
@@ -607,6 +588,12 @@ nonisolated enum WorldQuickStart {
         let loop: [WorldQuickStartOption] = context.canWalk ? context.loopMetres.map { [.loopFromDoor(metres: $0)] } ?? [] : []
         return WorldQuickStartCard(heading: .home(base.name), note: note,
                                    options: stretch + workout + loop + [.cookSomething] + walk)
+    }
+
+    /// What the card offers on one's own walk or run: the camera, and Friends nearby (owner, 2026-12-17), so a hangout can begin on
+    /// the way. Walks together opens the walk with it (``WorldWalkTogether``).
+    private static func onTheWay(_ context: WorldQuickStartContext) -> [WorldQuickStartOption] {
+        (camera(context).map { [$0] } ?? []) + (context.canMeetFriends && context.session == nil ? [.friendsNearby] : [])
     }
 
     /// The camera to offer: the session's, else the on-your-own one when it exists.

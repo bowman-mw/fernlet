@@ -29,7 +29,9 @@ nonisolated struct HouseholdLocalFacts: Equatable, Sendable {
     var nameIsReported = false
     /// When this device last met each person in person (`HouseholdCaughtUp`); nobody yet when it never has.
     var lastCaughtUp: [HouseholdMemberID: Date] = [:]
-    /// The companion looks this device knows, by person.
+    /// This person's own companion look, as friends see it: always drawn as it is on this device.
+    var myLook: CompanionAppearance?
+    /// The companion looks this device knows, by person: what each shared with the household, else their friend's card here.
     var looks: [HouseholdMemberID: CompanionAppearance] = [:]
     /// Whether "Catch up in person" is on for this device; `nil` where there is no such switch.
     var catchUpIsOn: Bool?

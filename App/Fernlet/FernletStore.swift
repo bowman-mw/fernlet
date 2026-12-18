@@ -1869,6 +1869,7 @@ final class FernletStore {
 
     func setCompanionAppearance(_ appearance: CompanionAppearance) {
         diary.setCompanionAppearance(appearance)
+        householdLookChanged()
     }
 
     func setCompanionName(_ name: String) {

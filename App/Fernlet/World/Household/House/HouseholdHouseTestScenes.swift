@@ -156,6 +156,7 @@ struct HouseholdHouseTestSceneHost: View {
     private var actions: HouseholdHouseActions {
         var actions = HouseholdHouseActions.inert
         actions.apply = { _, to in board?.room = to }
+        actions.openManage = {}
         return actions
     }
 }

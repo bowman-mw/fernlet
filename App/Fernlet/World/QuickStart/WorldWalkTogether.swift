@@ -2,7 +2,8 @@
 // Fernlet
 //
 // Walks together on the walk's screens (household step 4c; drawings j1-j6, k1-k4, m1-m4): the blue button's card ("Mike is on a
-// walk", "Join Mike's walk", "Let people join", "On your walk" with "Walk with Mike", and "Mike's walk isn't close by anymore"), the
+// walk", "Join Mike's walk", "On your walk" with "Walk with Mike", "Friends nearby" and then "Let people join", and "Mike's walk isn't
+// close by anymore"), the question as a walk starts (``WorldWalkStartCard``: who is coming along, and whether people may join), the
 // walk bar ("Rae came too!", "With Rae", "Ending yours doesn't end Mike's.") and Move's "With Rae". The rules are plain values
 // (``WorldWalkTogether``); the store fills ``WorldWalksTogether`` from `HouseholdState.walks`. Nothing here shows in a decoy, or
 // without a household.
@@ -41,32 +42,32 @@ nonisolated enum WorldWalkCardNote: Equatable, Sendable {
 nonisolated struct WorldWalksTogether: Equatable, Sendable {
     /// The walks close by to join, the earliest first.
     var offers: [WorldWalkOfferRow] = []
-    /// The switch "Let people join"; nil where it is hidden.
-    var letJoin: HouseholdWalksSwitch?
+    /// Whether the person's own walk is open to others; nil with none, or one that can't be opened.
+    var ownWalk: HouseholdWalksSwitch?
     /// The walker whose walk went while the card was open, or was gone when tapped.
     var gone: String?
 
     /// The board as the card reads it, with the walk that went, `gone`.
     init(_ board: HouseholdWalksBoard, gone: String?) {
         offers = board.offers.map { WorldWalkOfferRow(id: $0.id, name: $0.name, look: $0.look) }
-        letJoin = board.letJoin
+        ownWalk = board.ownWalk
         self.gone = gone
     }
 
     /// Nothing (tests, scenes).
-    init(offers: [WorldWalkOfferRow] = [], letJoin: HouseholdWalksSwitch? = nil, gone: String? = nil) {
+    init(offers: [WorldWalkOfferRow] = [], ownWalk: HouseholdWalksSwitch? = nil, gone: String? = nil) {
         self.offers = offers
-        self.letJoin = letJoin
+        self.ownWalk = ownWalk
         self.gone = gone
     }
 }
 
 /// The card's rules for walks together (household step 4c). Never in a decoy.
 ///
-/// - Not walking, with walks to join: the heading names the walkers, a "Join Mike's walk" row for each leads, then the usual rows,
-///   without the switch (j3, k1, k2).
-/// - Not walking, none to join: "Let people join" right after Walk or run together (j1, j2, m2), where it shows.
-/// - Walking, with walks to join: "On your walk", a "Walk with Mike" row for each, the note, then today's camera row (k4).
+/// - Not walking, with walks to join: the heading names the walkers, a "Join Mike's walk" row for each leads, then the usual rows
+///   (j3, k1, k2). Whether people may join one's own walk is asked after it is chosen, not here (owner, 2026-12-17).
+/// - Walking, with walks to join: "On your walk", a "Walk with Mike" row for each, the note, then the card's own rows (k4).
+/// - Walking: "Friends nearby" opens the walk to people close by; once it is open, "Let people join" stands there, on, to close it.
 /// - A walk that went: its notice on top of whichever card (k3).
 nonisolated enum WorldWalkTogether {
     /// `card` with walks together's rows, for `context`.
@@ -81,23 +82,29 @@ nonisolated enum WorldWalkTogether {
 
     /// On one's own walk: "Walk with Mike" for each walk close by, the note, then the card's own rows.
     private static func walking(_ card: WorldQuickStartCard?, walks: WorldWalksTogether, running: Bool) -> WorldQuickStartCard? {
-        guard let first = walks.offers.first else { return card }
+        var options = card?.options ?? []
+        if let own = walks.ownWalk {
+            if own.isOn {
+                options.append(.letPeopleJoin(own))
+            } else {
+                options = options.filter { $0 != .friendsNearby } + [.openWalk]
+            }
+        }
+        guard !walks.offers.isEmpty || !options.isEmpty else { return card }
         return WorldQuickStartCard(heading: card?.heading ?? (running ? .running : .walking), note: card?.note,
-                                   options: walks.offers.map { .walkWith($0) } + (card?.options ?? []),
-                                   walkNote: .keepsGoing(first.name))
+                                   options: walks.offers.map { .walkWith($0) } + options,
+                                   walkNote: walks.offers.first.map { .keepsGoing($0.name) })
     }
 
-    /// Before a walk, on a card that offers Walk or run together: the walks to join first, else the switch after it.
+    /// Before a walk, on a card that offers Walk or run together: the walks to join first.
     private static func still(_ card: WorldQuickStartCard?, walks: WorldWalksTogether) -> WorldQuickStartCard? {
-        guard let card, let walk = card.options.firstIndex(of: .walkTogether) else { return card }
+        guard let card, card.options.contains(.walkTogether) else { return card }
         let gone = walks.gone.map { WorldWalkCardNote.gone($0) }
         guard walks.offers.isEmpty else {
             return WorldQuickStartCard(heading: .walkers(walks.offers.map(\.name)), note: nil,
                                        options: walks.offers.map { .joinWalk($0) } + card.options, walkNote: gone)
         }
-        var options = card.options
-        if let letJoin = walks.letJoin { options.insert(.letPeopleJoin(letJoin), at: walk + 1) }
-        return WorldQuickStartCard(heading: card.heading, note: card.note, options: options, walkNote: gone)
+        return WorldQuickStartCard(heading: card.heading, note: card.note, options: card.options, walkNote: gone)
     }
 }
 
@@ -136,8 +143,11 @@ nonisolated enum WorldWalkTogetherCopy {
 
     /// A row's line.
     static func detail(_ option: WorldQuickStartOption) -> String {
-        guard case .letPeopleJoin(let letJoin) = option else { return AddressedCopy.plain(HouseholdWalksCopy.justStarted) }
-        return AddressedCopy.plain(reach(letJoin.reach))
+        switch option {
+        case .letPeopleJoin(let letJoin): AddressedCopy.plain(reach(letJoin.reach))
+        case .openWalk: AddressedCopy.plain(HouseholdWalksCopy.openWalk)
+        default: AddressedCopy.plain(HouseholdWalksCopy.closeBy)
+        }
     }
 
     /// Who can join, under the switch.
@@ -151,7 +161,7 @@ nonisolated enum WorldWalkTogetherCopy {
 
 // MARK: - The card's rows
 
-/// "Let people join" on the card: the card's row frame with a switch. One stop for VoiceOver: its name, who can join, on or off.
+/// "Let people join", as a walk starts and on the walking card: the card's row frame with a switch. One stop for VoiceOver: its name, who can join, on or off.
 struct WorldWalkLetJoinRow: View {
     let letJoin: HouseholdWalksSwitch
     let onToggle: (Bool) -> Void
@@ -336,8 +346,8 @@ struct WorldWalksWatch: ViewModifier {
         content
             .task(id: isUp) {
                 guard isUp else { return }
-                // R2: ends when the card and the walk are gone (the task is cancelled) or after an hour of ticks.
-                for _ in 0 ..< 720 {
+                // R2: ends when the card and the walk are gone (the task is cancelled) or after four hours of ticks.
+                for _ in 0 ..< 2_880 {
                     store.householdWalksTick()
                     do { try await Task.sleep(for: Self.every) } catch { return }
                 }

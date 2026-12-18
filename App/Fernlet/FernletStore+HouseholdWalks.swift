@@ -8,10 +8,12 @@
 // - SWITCHED OFF in this build (`HouseholdBuild.isSwitchedOn`); the household's radio leg also needs `catchesUpInPerson`. A Debug
 //   test or scene turns it on (`HouseholdState.walksForTesting`, `HouseholdWalksTestScenes`).
 // - WHERE: only with a household open and this device in it, the household's gate open (no decoy, no age pause, no wipe). The
-//   switch shows when somebody else lives there or a hangout is going; living alone with no hangout the card is today's (m1).
+//   switch is asked about as a walk starts, and only with somebody who could join: a hangout going, or a household phone close by
+//   (owner, 2026-12-17). A switch that wasn't asked about offers nothing, whatever it was left at: the walk stays private.
 // - TWO WAYS, CLOSE BY ONLY: the household's catch-up radio (a `walk` row, to housemates whose iPhone finished a swap here), and the
 //   hangout's direct links (a sealed offer, never passed on). Nothing about where anyone is goes anywhere: only that a person is
-//   walking, for 15 minutes from the start at most.
+//   walking, for 15 minutes from the start; or, where the person opens the walk to others on the way ("Friends nearby" on the walking
+//   card, owner 2026-12-17: "like an activity"), until they close it or the walk ends, offered again before each 15 minutes pass.
 // - THIS DEVICE ONLY: the switch, in `HouseholdWalks.json` in the household's folder; never read or written in a decoy.
 
 import FernletDomainModel
@@ -66,14 +68,32 @@ extension FernletStore {
         householdCatchesUpInPerson && householdCatchUp?.switchIsOn == true && householdWalksHasOthers
     }
 
-    /// The switch "Let people join" as the card shows it; `nil` where it is hidden: walks together not running here, or nobody who
-    /// could join (alone in the household and no hangout going).
+    /// Whether the phone of somebody else in the household is close by now, as the household's radio last met it; never somebody
+    /// blocked, never one of this person's own.
+    var householdWalksHousemateIsNear: Bool {
+        guard householdWalksRadioReaches, let radio = householdCatchUp?.radio else { return false }
+        return radio.iPhonesHere.contains { householdWalkMayTalk($0) }
+    }
+
+    /// The switch "Let people join" as the walk's start asks it; `nil` where it isn't asked: walks together not running here, or
+    /// nobody who could join now (no hangout going and no household phone close by).
     var householdWalksSwitch: HouseholdWalksSwitch? {
-        guard householdWalksMayRun, householdWalksHasOthers || householdWalksHangoutIsGoing else { return nil }
+        guard householdWalksMayRun, householdWalksHangoutIsGoing || householdWalksHousemateIsNear else { return nil }
+        return HouseholdWalksSwitch(isOn: householdWalksRecord?.letJoin ?? false, reach: householdWalksReach)
+    }
+
+    /// Who could find a walk of this person's, for the switch's line.
+    private var householdWalksReach: HouseholdWalksReach {
         let name = household.model.householdWord
-        let isOn = householdWalksRecord?.letJoin ?? false
-        guard householdCatchUp?.switchIsOn == true else { return HouseholdWalksSwitch(isOn: isOn, reach: .hangoutOnly(name)) }
-        return HouseholdWalksSwitch(isOn: isOn, reach: .householdAndHangout(name))
+        return householdCatchUp?.switchIsOn == true ? .householdAndHangout(name) : .hangoutOnly(name)
+    }
+
+    /// Whether the walk recording now is open to others, for the walking card; `nil` where it can't be opened: no walk, walks
+    /// together not running here, or the walk is full.
+    func householdOwnWalkSwitch(at now: Date) -> HouseholdWalksSwitch? {
+        guard householdWalksMayRun, worldWalk.isRecording, worldWalk.walkItem != nil, worldWalk.walkedWith.count < Workout.maxWalkedWith,
+              (household.walksLive.own?.counted.count ?? 0) < Workout.maxWalkedWith else { return nil }
+        return HouseholdWalksSwitch(isOn: household.walksLive.own?.isOpen(at: now) ?? false, reach: householdWalksReach)
     }
 
     // MARK: - The file
@@ -160,21 +180,58 @@ extension FernletStore {
 
     // MARK: - This phone's walk
 
-    /// A walk began here: with this device's switch on, it is offered to housemates close by (the radio, when it reaches them) and in
-    /// the hangout (now, and to anyone linking within its first 15 minutes, a hangout begun after the walk too: so the stored switch
-    /// counts, though it shows only once somebody could join). Nothing with the switch off, or where walks together doesn't run.
+    /// A walk began here: with the switch shown and on, it is offered to housemates close by (the radio, when it reaches them) and in
+    /// the hangout, for its first 15 minutes. Nothing with the switch off or not shown (a switch left on earlier keeps quiet where
+    /// nobody could join as the walk began; owner, 2026-12-17), or where walks together doesn't run.
     func householdWalkStarted(at date: Date) {
         defer { publishHouseholdWalks() }
-        guard let hex = worldWalk.walkItem, let item = HouseholdWalkItem.id(hex: hex), householdWalksMayRun,
-              householdWalksRecord?.letJoin == true else { return }
-        var own = HouseholdWalksOwnWalk(item: item, startedAt: date)
+        guard let hex = worldWalk.walkItem, let item = HouseholdWalkItem.id(hex: hex), householdWalksSwitch?.isOn == true else { return }
+        household.walksLive.own = offeringHouseholdWalk(HouseholdWalksOwnWalk(item: item, offeredAt: date), at: date)
+    }
+
+    /// Offers `own` to everyone close by from `date` on, over both ways, and returns it as it stands then.
+    private func offeringHouseholdWalk(_ own: HouseholdWalksOwnWalk, at date: Date) -> HouseholdWalksOwnWalk {
+        var own = own
+        let item = own.item
+        own.offeredAt = date
+        own.isClosed = false
         own.inHangout = true
-        householdWalkHangout.offer(walk: hex, startedAt: date)
+        householdWalkHangout.offer(walk: item.hex, startedAt: date)
         if householdWalksRadioReaches, let desk = householdCatchUp?.walks {
             own.onRadio = true
             householdWalksDo { _ = await desk.offerWalk(item, startedAt: date, now: Date()) }
         }
+        return own
+    }
+
+    /// The person opens the walk they are on to others ("Friends nearby" on the walking card): from now until they close it or the
+    /// walk ends. Who joined already stays counted. Nothing in a decoy, with no walk, or once it is full. The switch kept for the
+    /// next walk is not touched.
+    func openHouseholdWalk(now: Date = Date()) {
+        defer { publishHouseholdWalks() }
+        guard householdOwnWalkSwitch(at: now) != nil, let item = worldWalk.walkItem.flatMap(HouseholdWalkItem.id(hex:)) else { return }
+        household.walksToClose.removeAll { $0 == item }
+        var own = household.walksLive.own ?? HouseholdWalksOwnWalk(item: item, offeredAt: now)
+        guard own.item == item else { return }
+        own.staysOpen = true
+        household.walksLive.own = offeringHouseholdWalk(own, at: now)
+    }
+
+    /// The person lets nobody else join the walk they are on. Who joined already walks on with them.
+    func stopLettingPeopleJoinWalk() {
+        defer { publishHouseholdWalks() }
+        guard var own = household.walksLive.own else { return }
+        closeHouseholdWalk(own)
+        own.isClosed = true
+        own.staysOpen = false
         household.walksLive.own = own
+    }
+
+    /// Offers a walk opened on the way again, before its 15 minutes pass.
+    func keepHouseholdWalkOpen(now: Date = Date()) {
+        guard householdWalksMayRun, worldWalk.isRecording, let own = household.walksLive.own, own.staysOpen, !own.isClosed,
+              now.timeIntervalSince(own.offeredAt) >= HouseholdWalksOwnWalk.offeredAgainAfter else { return }
+        household.walksLive.own = offeringHouseholdWalk(own, at: now)
     }
 
     /// The walk with the item `hex` ended here (End, by itself, or logged from where it was saved): it is over for everyone it was

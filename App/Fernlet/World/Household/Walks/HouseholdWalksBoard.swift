@@ -61,9 +61,11 @@ nonisolated struct HouseholdWalkCameToo: Equatable, Sendable {
 
 /// What walks together shows now.
 nonisolated struct HouseholdWalksBoard: Equatable, Sendable {
-    /// The switch "Let people join"; `nil` where it is hidden (no household with somebody else and no hangout, a decoy, the age
-    /// pause, the gate shut, a build without it).
+    /// The switch "Let people join" as a walk's start asks it; `nil` where it isn't asked (no hangout going and no household phone
+    /// close by, a decoy, the age pause, the gate shut, a build without it).
     var letJoin: HouseholdWalksSwitch?
+    /// Whether the walk recording now is open to others; `nil` with no walk, or one that can't be opened.
+    var ownWalk: HouseholdWalksSwitch?
     /// The walks close by to join, oldest first, one per walker.
     var offers: [HouseholdWalkJoinable] = []
     /// Who walks with the person on the walk recording now: the joined walker and whoever joined, by name.
@@ -81,8 +83,10 @@ nonisolated struct HouseholdWalksBoard: Equatable, Sendable {
 nonisolated struct HouseholdWalksOwnWalk: Equatable, Sendable {
     /// The walk's offer item.
     let item: HouseholdItemID
-    /// When it began.
-    let startedAt: Date
+    /// When it was last offered: its start, or when the person opened it on the way; others may join for 15 minutes from then.
+    var offeredAt: Date
+    /// Whether the person opened it on the way: it is offered again until they close it or it ends.
+    var staysOpen = false
     /// Whether it was put on the household's radio.
     var onRadio = false
     /// Whether it was offered in the hangout.
@@ -91,6 +95,14 @@ nonisolated struct HouseholdWalksOwnWalk: Equatable, Sendable {
     var isClosed = false
     /// Who has been counted as having joined it, by person (hex) or, for a friend only in the hangout, by signing key (hex).
     var counted: Set<String> = []
+
+    /// How long after it was offered a walk that stays open is offered again: well inside the 15 minutes an offer lives.
+    static let offeredAgainAfter: TimeInterval = 10 * 60
+
+    /// Whether others may join at `now`.
+    func isOpen(at now: Date) -> Bool {
+        !isClosed && now.timeIntervalSince(offeredAt) < HouseholdWalkExchange.offerLifetime
+    }
 }
 
 /// The bookkeeping behind the board: memory only, emptied by a decoy and a wipe.

@@ -203,7 +203,11 @@ extension FernletStore {
             self?.publishHouseholdFoods()
             self?.refreshHouseholdFoodBoard()
         }
-        runtime.groceries?.onChanged = { [weak self] in self?.refreshHouseholdGroceryBoard() }
+        runtime.groceries?.onChanged = { [weak self] in
+            self?.refreshHouseholdGroceryBoard()
+            // The house's Groceries tile counts them.
+            self?.refreshHouseholdHouseBoard()
+        }
         runtime.groceries?.alsoCalled = { [HouseholdGroceryWording.basic($0)] }
         runtime.gym?.onChanged = { [weak self] in
             self?.householdGymWasRead()
@@ -268,6 +272,7 @@ extension FernletStore {
             let anotherAccount = health.waiting == .anotherAccount
             // The names, the wait and the household's own name come from the model.
             self.refreshHouseholdRecipeBoard()
+            self.refreshHouseholdGroceryBoard()
             self.refreshHouseholdGymBoard()
             self.refreshHouseholdTableBoard()
             self.refreshHouseholdHouseBoard()
@@ -275,6 +280,7 @@ extension FernletStore {
             self.publishHouseholdWalks()
             self.householdAccountSwitch.set(self.householdGateInputs.accountSwitchIsOn(anotherAccount: anotherAccount))
             self.householdCatchUp?.heard(anotherAccount: anotherAccount)
+            self.shareHouseholdLook()
         }
     }
 
@@ -284,6 +290,7 @@ extension FernletStore {
         return HouseholdLocalFacts(deviceKind: kind, canMeetPeople: householdCanMeetPeople,
                                    agePause: householdGateInputs.agePause,
                                    iCloudSyncIsOn: StoragePreferencesStore.currentPreferences().iCloudSyncEnabled,
+                                   myLook: settings.companionAppearance.forFriends, looks: householdFriendLooks,
                                    catchUpIsOn: householdCatchUp?.switchIsOn)
     }
 

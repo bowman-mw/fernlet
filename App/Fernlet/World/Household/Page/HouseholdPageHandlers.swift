@@ -26,7 +26,7 @@ struct HouseholdPageHandlers {
     var openTable: () -> Void = {}
     /// The house (step 4a).
     var openHouse: () -> Void = {}
-    /// Homes and hotels, from the row "The house" with no home on the map yet (step 4a).
+    /// Homes and hotels, from its own row, or from "The house" with no home on the map yet (step 4a).
     var openHomes: () -> Void = {}
     /// Put in more.
     var putInMore: () -> Void = {}
