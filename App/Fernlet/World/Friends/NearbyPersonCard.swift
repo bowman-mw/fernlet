@@ -90,7 +90,14 @@ struct NearbyPersonCard: View {
     /// The choice as drawn, with what the phones are doing now.
     private var choiceFace: some View {
         NearbyPersonChoice(kind: kind, someoneNearby: someoneNearby, stateLabel: stateLabel,
-                           connected: isConnected, distance: distanceTag)
+                           holdHint: holdHint, connected: isConnected, distance: distanceTag)
+    }
+
+    /// How to hold the phones, while they wait to be tapped: the plate that says it on Home gives way to this card
+    /// once the friend is close (``FriendsNearbyTap/isFriendClose``).
+    private var holdHint: Text? {
+        guard case .awaitingProximityCommit = slot.coordinator.state else { return nil }
+        return Text(TapToConnectCopy.holdSideBySide)
     }
 
     /// Whether the phones are connected (the tick in the choice's tile).
@@ -269,6 +276,8 @@ struct NearbyPersonChoice: View {
     let kind: FriendsNearbyKind
     let someoneNearby: String
     let stateLabel: String
+    /// "Side by side, not top to top", under the state while the phones wait to be tapped.
+    var holdHint: Text?
     var connected = false
     var distance: Text?
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -289,6 +298,7 @@ struct NearbyPersonChoice: View {
                 }
                 Text(verbatim: stateLabel)
                     .font(WorldQuickStartType.optionDetail.weight(.semibold))
+                if let holdHint { holdHint.font(WorldQuickStartType.optionDetail) }
             }
             .foregroundStyle(WorldQuickStartPalette.onTeal)
             .multilineTextAlignment(.leading)

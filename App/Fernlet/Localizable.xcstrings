@@ -178556,7 +178556,7 @@
       }
     },
     "tapToConnect.plate.detail" : {
-      "comment" : "World Home plate, under 'Someone with Fernlet is close': hold the two phones top to top to meet",
+      "comment" : "World Home plate, under 'Someone with Fernlet is close': bring the two phones together to meet",
       "extractionState" : "extracted_with_value",
       "localizations" : {
         "en" : {
@@ -178581,6 +178581,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Junten los teléfonos para conectar"
+          }
+        }
+      }
+    },
+    "tapToConnect.plate.sideBySide" : {
+      "comment" : "How to hold two phones so they connect: next to each other, not with their top edges touching (that opens the iPhone's own contact sharing). The last line of World Home's plate, after 'Hold your phones together to connect', and of a friend's card on Friends nearby, after 'Tap phones together to connect' or the distance",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Side by side, not top to top"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Uno al lado del otro, sin juntar la parte de arriba"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Lado a lado, sin juntar la parte de arriba"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Lado a lado, sin juntar la parte de arriba"
           }
         }
       }

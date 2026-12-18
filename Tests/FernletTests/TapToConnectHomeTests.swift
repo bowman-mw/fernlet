@@ -141,5 +141,6 @@ struct TapToConnectHomeCopyTests {
         #expect(String(localized: TapToConnectCopy.question("Rae")).contains("Rae"))
         #expect(String(localized: TapToConnectCopy.waiting("Rae")).contains("Rae"))
         #expect(TapToConnectCopy.plateAnnouncement.contains(String(localized: TapToConnectCopy.plateDetail)))
+        #expect(TapToConnectCopy.plateAnnouncement.contains(String(localized: TapToConnectCopy.holdSideBySide)))
     }
 }
