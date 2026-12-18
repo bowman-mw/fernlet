@@ -916,9 +916,10 @@ struct PrivacyWipeCoverageTests {
     /// presence or recipe-share wipe did not; the funnel keeps that only by where the call sits, and the
     /// manifest's `photos.invalidateEncryptionKeyCaches` token says only that the call is in the funnel.
     /// Comments and string bodies blanked, so neither prose nor a log line stands in for a call, and the
-    /// `do`'s braces matched, so a call moved past its `catch` is outside it. The two share
-    /// managers' wipes are needles of the leg too, each in a `do` of its own (2026-12-12): they reach the
-    /// pair sessions' identity caches, whose forward ``identitySeams`` pins in the manager, and drop the
+    /// `do`'s braces matched, so a call moved past its `catch` is outside it. The share
+    /// manager's wipe is a needle of the leg too, in a `do` of its own (2026-12-12; one manager for recipes and
+    /// workouts since 2026-12-17, two before): it reaches the
+    /// pair session's identity cache, whose forward ``identitySeams`` pins in the manager, and drops the
     /// recipes and workouts waiting for review, which another wipe's failure must not keep.
     @Test func theSessionPhotoKeyCachesDropBetweenTheMeshAndPresenceIdentityWipes() throws {
         let store = try Self.fernletStoreSource()
@@ -940,7 +941,9 @@ struct PrivacyWipeCoverageTests {
         // never keeps it; what it forgets is its own copy of the keys.
         let household = "try wipeHouseholdRadioIdentity()"
         #expect(leg.contains(household) && !identity.contains(household), "the household radio's copy of the keys outlives delete-all")
-        for manager in ["recipeShareManager", "workoutShareManager"] {
+        // One share manager since 2026-12-17: it holds the recipes and the workouts waiting for review.
+        #expect(!leg.contains("workoutShareManager"), "the funnel names a share manager the store no longer has")
+        for manager in ["recipeShareManager"] {
             let wipe = "try \(manager).wipeIdentityForDeleteAll()"
             #expect(leg.contains(wipe), "the funnel no longer wipes \(manager): its identity cache outlives delete-all")
             #expect(!identity.contains(manager), "\(manager)'s wipe runs after another in one `do`: a throw would keep its waiting shares")

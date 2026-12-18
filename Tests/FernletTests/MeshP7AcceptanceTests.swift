@@ -298,21 +298,21 @@ struct MeshP7RadioSeamsAcceptanceTests {
         let fresh = ProximityRunPolicy.verdict(for: ProximityRunPolicyProduct.row())
         let none = ProximityRunTransition.MeshFacts(
             isSearching: false, isInSession: false, hasCommittedPeer: false,
-            presenceListening: false, recipeShareListening: false, workoutShareListening: false
+            presenceListening: false, recipeShareListening: false
         )
         #expect(ProximityRunTransition.actions(from: nil, to: fresh, mesh: none)
                 == [.startJoin, .armDiscoveryTimeout, .presence(.foregroundOnly), .recipeShare(.stop),
-                    .workoutShare(.stop), .tapRendezvous(.stop)],
+                    .tapRendezvous(.stop)],
                 "a fresh Friends visit starts a search, arms the timeout, starts presence; the tap stays off")
         let committed = ProximityRunPolicy.verdict(for: ProximityRunPolicyProduct.row(session: .peerCommitted))
         let offTab = ProximityRunPolicy.verdict(for: ProximityRunPolicyProduct.row(tab: .home, session: .peerCommitted))
         let live = ProximityRunTransition.MeshFacts(
             isSearching: true, isInSession: true, hasCommittedPeer: true,
-            presenceListening: true, recipeShareListening: false, workoutShareListening: false
+            presenceListening: true, recipeShareListening: false
         )
         #expect(ProximityRunTransition.actions(from: committed, to: offTab, mesh: live)
-                == [.cancelDiscoveryTimeout, .recipeShare(.foregroundOnly), .workoutShare(.foregroundOnly)],
-                "a tab exit keeps a committed link — no stopJoin over it")
+                == [.cancelDiscoveryTimeout, .presence(.stop)],
+                "a tab exit keeps a committed link — no stopJoin over it — and a hangout rests the listeners beside it")
         let duress = ProximityRunPolicy.verdict(for: ProximityRunPolicyProduct.row(duress: true, session: .peerCommitted))
         #expect(ProximityRunTransition.actions(from: committed, to: duress, mesh: live)
                 == [.cancelDiscoveryTimeout, .leaveSession, .presence(.stop)],
@@ -344,7 +344,7 @@ struct MeshP7RadioSeamsAcceptanceTests {
                 record already ended (ProximityKit 0.2.1, #264) — the same two homes ProximityRunSeamsTests names
                 """)
         let listeners = ["presenceManager.start(", "presenceManager.stop(", "recipeShareManager.start(", "recipeShareManager.stop(",
-                         "workoutShareManager.start(", "workoutShareManager.stop(", "householdCatchUp?.radio.start(", "householdCatchUp?.radio.stop("]
+                         "householdCatchUp?.radio.start(", "householdCatchUp?.radio.stop("]
         let noQualifiedListenerCall = listeners.allSatisfy { MeshP7Acceptance.homes(of: $0, in: sources).isEmpty }
         #expect(noQualifiedListenerCall, "no listener is started or stopped by a qualified call anywhere")
         let view = MeshRoutedSourceScan.codeOnly(try RepoRoot.source("App/Fernlet/ContentView.swift"))

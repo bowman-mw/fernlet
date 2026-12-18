@@ -22,9 +22,7 @@ nonisolated extension ProximityRunPolicy {
     nonisolated enum Radio: Equatable, Hashable, Sendable, CaseIterable {
         /// ``Verdict/tapRendezvous``: the rings on Home and Friends nearby.
         case tapRendezvous
-        /// ``Verdict/workoutShare``: the listener a nearby workout share arrives on.
-        case workoutShare
-        /// ``Verdict/recipeShare``: the listener a nearby recipe share arrives on.
+        /// ``Verdict/recipeShare``: the listener a nearby recipe or workout share arrives on.
         case recipeShare
         /// ``Verdict/presence``: friends seeing each other nearby, and hearts.
         case presence
@@ -57,7 +55,7 @@ nonisolated extension ProximityRunPolicy {
         /// Home or Friends is the selected tab, but its tap page is not the front page: a sheet, a panel, another
         /// page of the Album or Settings is over it.
         case tapPageCovered
-        /// A hangout is held with nobody linked (``ProximitySessionPresence/meshHeld``): the tap radio waits for it to end.
+        /// A hangout is held with nobody linked (``ProximitySessionPresence/meshHeld``): the tap, share and presence radios wait for it to end.
         case hangoutHeld
         /// A hangout is up with somebody linked (``ProximitySessionPresence/peerCommitted``).
         case hangoutLinked
@@ -86,7 +84,6 @@ nonisolated extension ProximityRunPolicy {
     static func state(of radio: Radio, in verdict: Verdict) -> ProximityRunState {
         switch radio {
         case .tapRendezvous: verdict.tapRendezvous
-        case .workoutShare: verdict.workoutShare
         case .recipeShare: verdict.recipeShare
         case .presence: verdict.presence
         case .discovery: verdict.discovery
@@ -109,9 +106,8 @@ nonisolated extension ProximityRunPolicy {
         var reasons = sceneReasons(input)
         switch radio {
         case .tapRendezvous: reasons += tapReasons(input, setupInProgress: setupInProgress)
-        case .workoutShare: reasons += shareReasons(input, lane: .workout, setupInProgress: setupInProgress)
-        case .recipeShare: reasons += shareReasons(input, lane: .recipe, setupInProgress: setupInProgress)
-        case .presence: reasons += input.allowNearbyPresence ? [] : [.switchOff]
+        case .recipeShare: reasons += shareReasons(input, setupInProgress: setupInProgress)
+        case .presence: reasons += (input.allowNearbyPresence ? [] : [.switchOff]) + hangoutReasons(input)
         case .discovery: reasons += discoveryReasons(input, stopped: !reasons.isEmpty)
         case .mesh: break
         }
@@ -138,25 +134,30 @@ nonisolated extension ProximityRunPolicy {
         case .social: if !input.friendsNearbyIsFrontmost { reasons.append(.tapPageCovered) }
         case .food, .move, .personal: reasons.append(.otherTab)
         }
-        switch input.session {
-        case .absent: break
-        case .meshHeld: reasons.append(.hangoutHeld)
-        case .peerCommitted: reasons.append(.hangoutLinked)
-        }
+        reasons += hangoutReasons(input)
         if input.tapHangoutPending { reasons.append(.tapHandOffPending) }
         return reasons
     }
 
-    /// A share listener's own conditions. An open share sheet on the lane needs neither the switch nor the tab.
-    private static func shareReasons(_ input: Input, lane: ProximityShareLane, setupInProgress: Bool) -> [StopReason] {
-        guard !input.openShareSheets.contains(lane) else { return [] }
+    /// The hangout that keeps the rings, the share listeners and presence down, if one is up.
+    private static func hangoutReasons(_ input: Input) -> [StopReason] {
+        switch input.session {
+        case .absent: []
+        case .meshHeld: [.hangoutHeld]
+        case .peerCommitted: [.hangoutLinked]
+        }
+    }
+
+    /// The share listener's own conditions. An open share sheet needs neither the switch nor the tab.
+    private static func shareReasons(_ input: Input, setupInProgress: Bool) -> [StopReason] {
+        guard input.openShareSheets.isEmpty else { return [] }
         var reasons: [StopReason] = []
         if !input.allowNearbyRecipeShares { reasons.append(setupInProgress ? .setupInProgress : .switchOff) }
         switch input.selectedTab {
         case .home, .food, .move: break
         case .social, .personal: reasons.append(.otherTab)
         }
-        return reasons
+        return reasons + hangoutReasons(input)
     }
 
     /// Why the hangout search is down in a foreground scene with no hard stop: the photo review, a search that

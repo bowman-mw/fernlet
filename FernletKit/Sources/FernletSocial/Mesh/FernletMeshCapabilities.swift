@@ -8,7 +8,8 @@
 // The ORDER is a signed wire byte: the coordinator carries the array verbatim into the introduction and
 // its acknowledgement, so the composer below appends its eleven tokens in one fixed order, the order
 // every device in the field already signs — `roadTrip` (2026-11-10) appended last, so no earlier token moved,
-// then `household` (household step 2c, 2026-12-04) after it, for the same reason. The switches it reads are read where
+// then `household` (household step 2c, 2026-12-04) after it, then `shares` (2026-12-17) after that, for the same
+// reason. The switches it reads are read where
 // they live: the clothing shop's sharing gate on the composition's shop, the chat age gate on the
 // composition's chat (since plan step A0.5.9), the friend-state opt-in on the composition's
 // friend-state exchange, the in-person hearts opt-in on the host, the away-hearts consent on this
@@ -57,6 +58,10 @@ public final class FernletMeshCapabilities {
     /// chat holds the mesh weakly and nothing else back.
     private let chat: MeshSessionChat
 
+    /// The composition's hangout shares, whose two gates the `shares` token follows. Held strongly: the
+    /// exchange holds the mesh weakly and nothing else back.
+    private let shares: HangoutShareExchange
+
     /// A composer for `mesh`, over `meshHost`'s host and namespace, the shop's gate, the friend-state
     /// opt-in and the chat's age gate.
     ///
@@ -66,18 +71,20 @@ public final class FernletMeshCapabilities {
     ///   - clothingShop: The composition's clothing shop.
     ///   - friendState: The composition's friend-state exchange.
     ///   - chat: The composition's chat.
+    ///   - shares: The composition's hangout shares.
     init(mesh: MeshNetworkManager, meshHost: FernletMeshHost, clothingShop: MeshClothingShop,
-         friendState: FriendStateExchange, chat: MeshSessionChat) {
+         friendState: FriendStateExchange, chat: MeshSessionChat, shares: HangoutShareExchange) {
         self.mesh = mesh
         self.meshHost = meshHost
         self.clothingShop = clothingShop
         self.friendState = friendState
         self.chat = chat
+        self.shares = shares
     }
 
     /// The capability tokens advertised in this device's identity introduction, in their frozen order:
     /// photos, the host's wire2 token, then each switched token in place around moderation and
-    /// activities, then hearts, road trips, and households last.
+    /// activities, then hearts, road trips, households, and shares last.
     ///
     /// The mesh it reads is the one that calls this through its provider, so it is always alive when
     /// asked; were it gone, the list would be the engine's own, the wire2 token alone.
@@ -141,6 +148,14 @@ public final class FernletMeshCapabilities {
         // each person and the joining exchange's own gate decides whether anything is sent or taken — so it is
         // advertised unconditionally. APPENDED LAST, after `roadTrip`: every token before it keeps its place.
         capabilities.append(ProximityCapability.household.rawValue)
+        // Recipes and workouts over the hangout's link (2026-12-17): advertised only while this device would
+        // take one (the nearby-shares switch on, no decoy), as `hearts` is, so a sender lists only people a
+        // share would reach and nobody sees "Sent" for a share that was dropped. A snapshot at the handshake,
+        // like every token: a switch thrown mid-hangout changes what is taken at once (the exchange's gate)
+        // and what is advertised at the next link. APPENDED LAST, after `household`.
+        if shares.takesShares {
+            capabilities.append(ProximityCapability.shares.rawValue)
+        }
         return capabilities
     }
 }

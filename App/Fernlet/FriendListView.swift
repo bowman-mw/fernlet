@@ -523,8 +523,9 @@ struct FriendListView: View {
 
     // MARK: - Send good vibes
 
-    /// In-person hearts, delivered over the presence radio (mesh redesign Phase 4b). The button
-    /// lights up only while the friend is recognized nearby by presence and the 5-minute per-friend
+    /// In-person hearts, delivered over the hangout's own link when this friend is in it, and otherwise over the
+    /// presence radio (mesh redesign Phase 4b), which rests during a hangout (2026-12-17). The button
+    /// lights up only while the friend is linked or recognized nearby and the 5-minute per-friend
     /// cooldown is clear; sending runs a multi-second connect → verify → send pipeline surfaced
     /// below. No counts of sent or received hearts appear anywhere.
     @ViewBuilder
@@ -535,10 +536,12 @@ struct FriendListView: View {
         // Away delivery is the exception: it needs no radio, so with it on the presence prompt is a
         // dead end (it hides the only Send button that would still work) — the friend is just
         // `.notNearby`, and `sendHeartBlock` renders the dead-drop path.
+        // A friend linked in the hangout needs no presence radio either.
+        let overHangout = store.heartTravelsOverHangout(to: peer.fingerprint)
         let affordance = PresenceManager.heartAffordance(
             heartsEnabled: store.settings.allowNearbyHearts,
-            presenceEnabled: store.settings.allowNearbyPresence,
-            reachable: store.presenceManager.isReachable(fingerprint: peer.fingerprint),
+            presenceEnabled: store.settings.allowNearbyPresence || overHangout,
+            reachable: overHangout || store.presenceManager.isReachable(fingerprint: peer.fingerprint),
             awayDeliveryEnabled: store.settings.heartsAwayDelivery)
 
         VStack(alignment: .leading, spacing: 10) {
@@ -648,7 +651,11 @@ struct FriendListView: View {
                 // B21: the in-session heart's soft tap, at the same moment — the tap that sends.
                 // The status line below ("Connecting to…", then "Sent…") is its visual twin.
                 FernletFeedback.system.play(.logged)
-                store.presenceManager.sendHeart(to: peer)
+                if store.heartTravelsOverHangout(to: peer.fingerprint) {
+                    store.meshFeatures.hearts.sendSessionHeart(to: peer)
+                } else {
+                    store.presenceManager.sendHeart(to: peer)
+                }
             } else if awayEnabled {
                 recordAwayOutcome(store.heartDropService.queueHeart(to: peer), firstName: firstName)
             } else {
@@ -737,11 +744,19 @@ struct FriendListView: View {
         }
     }
 
-    /// The two transient status lines: the away-queue outcome and the live-send pipeline's state.
+    /// The transient status lines: the away-queue outcome, the hangout heart's, and the live-send pipeline's state.
     @ViewBuilder
     private var heartStatusLines: some View {
         if let awayStatus {
             Text(awayStatus)
+                .font(.fernlet(.bubble))
+                .foregroundStyle(Color.moss)
+                .frame(maxWidth: .infinity, alignment: .center)
+                .fernletWrappingText()
+        }
+
+        if let line = SessionHeartStatusCopy.line(store.meshFeatures.hearts.sessionHeartState) {
+            Text(line)
                 .font(.fernlet(.bubble))
                 .foregroundStyle(Color.moss)
                 .frame(maxWidth: .infinity, alignment: .center)

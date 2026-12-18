@@ -40,7 +40,7 @@ struct WorkoutShareReviewHost: ViewModifier {
                 guard !isHeldBack,
                       shownShareID != nil || store.recipeShareManager.pendingRecipeShares.isEmpty else { return nil }
                 // While one is on screen it is the only answer, so the next waits for this sheet to close.
-                let waiting = store.workoutShareManager.pendingWorkoutShares
+                let waiting = store.recipeShareManager.pendingWorkoutShares
                 guard let shown = shownShareID else { return waiting.first }
                 return waiting.first { $0.id == shown }
             },
@@ -48,7 +48,7 @@ struct WorkoutShareReviewHost: ViewModifier {
                 // SwiftUI also writes nil when another sheet suppresses this one. Only the person's own
                 // swipe, with nothing holding it back, drops the share.
                 guard newValue == nil, !isHeldBack, let shown = shownShareID else { return }
-                store.workoutShareManager.dismissWorkoutShare(id: shown)
+                store.recipeShareManager.dismissWorkoutShare(id: shown)
             }
         )
     }
@@ -92,6 +92,6 @@ private struct ReceivedWorkoutShareReview: View {
     }
 
     private func drop() {
-        store.workoutShareManager.dismissWorkoutShare(id: share.id)
+        store.recipeShareManager.dismissWorkoutShare(id: share.id)
     }
 }

@@ -65,17 +65,15 @@ import ProximityKit
         var committed = false
         var presenceListening: Bool?
         var recipeListening: Bool?
-        var workoutListening: Bool?
     }
 
     /// The facts, named by what is up.
     private static func facts(
         searching: Bool = false, inSession: Bool = false, committed: Bool = false,
-        presenceListening: Bool? = nil, recipeListening: Bool? = nil, workoutListening: Bool? = nil
+        presenceListening: Bool? = nil, recipeListening: Bool? = nil
     ) -> Facts {
         Facts(searching: searching, inSession: inSession, committed: committed,
-              presenceListening: presenceListening, recipeListening: recipeListening,
-              workoutListening: workoutListening)
+              presenceListening: presenceListening, recipeListening: recipeListening)
     }
 
     /// The transition, shortened: an unnamed listener is resolved to the verdict's own state.
@@ -87,8 +85,7 @@ import ProximityKit
         ProximityRunTransition.actions(from: previous, to: next, mesh: ProximityRunTransition.MeshFacts(
             isSearching: mesh.searching, isInSession: mesh.inSession, hasCommittedPeer: mesh.committed,
             presenceListening: mesh.presenceListening ?? next.presence.isRunning,
-            recipeShareListening: mesh.recipeListening ?? next.recipeShare.isRunning,
-            workoutShareListening: mesh.workoutListening ?? next.workoutShare.isRunning
+            recipeShareListening: mesh.recipeListening ?? next.recipeShare.isRunning
         ))
     }
 
@@ -98,7 +95,7 @@ import ProximityKit
     /// search, arms the tab's timeout, starts presence and leaves recipe stopped.
     @Test func theFirstApplicationTreatsEveryRadioAsAnEdge() {
         let fresh = Self.actions(from: nil, to: Self.verdict(), Self.facts())
-        #expect(fresh == [.startJoin, .armDiscoveryTimeout, .presence(.foregroundOnly), .recipeShare(.stop), .workoutShare(.stop),
+        #expect(fresh == [.startJoin, .armDiscoveryTimeout, .presence(.foregroundOnly), .recipeShare(.stop),
                           .tapRendezvous(.stop)],
                 "a fresh Friends visit: `startJoin()`, the timeout, presence on, recipe off, the tap off — in that order")
     }
@@ -138,20 +135,23 @@ import ProximityKit
                 "both, in the executor's order, and still no mesh verb")
     }
 
-    /// The workout radio runs on the recipe verdict and on its own account (2026-12-12): one of the two
-    /// that stood itself down is restarted alone, and a verdict that moves moves both, so a stop leaves
-    /// neither up.
-    @Test func theWorkoutListenerFollowsTheRecipeVerdictOnItsOwnAccount() {
+    /// Workouts ride the recipe radio since 2026-12-17 (for five days before, they had a listener of their own
+    /// that followed the recipe verdict on its own account). There is one share listener to reconcile, so a
+    /// hard stop asks for one stop, and closing a share sheet stops that radio whichever lane the sheet was on,
+    /// then leaves the policy to bring it back.
+    @Test func closingAWorkoutSheetStopsTheOneShareRadio() throws {
         let home = Self.verdict(tab: .home)
-        #expect(Self.actions(from: home, to: home, Self.facts(workoutListening: false)) == [.workoutShare(.foregroundOnly)],
-                "a dark workout radio is started alone")
-        let friends = Self.verdict()
-        #expect(Self.actions(from: friends, to: friends, Self.facts(searching: true, workoutListening: true))
-                    == [.workoutShare(.stop)], "a workout radio up where recipes are off is stopped alone")
-        let stopped = Self.actions(from: home, to: Self.verdict(tab: .home, duress: true),
-                                   Self.facts(recipeListening: true, workoutListening: true))
-        #expect(stopped.contains(.recipeShare(.stop)) && stopped.contains(.workoutShare(.stop)),
-                "a hard stop stops both")
+        let stopped = Self.actions(from: home, to: Self.verdict(tab: .home, duress: true), Self.facts(recipeListening: true))
+        #expect(stopped.filter { $0 == .recipeShare(.stop) }.count == 1, "a hard stop stops the share radio once: \(stopped)")
+        // The closing itself runs on a store (a real radio), so it is read where it is written.
+        let seams = MeshRoutedSourceScan.codeOnly(try RepoRoot.source("App/Fernlet/ProximityRunSeams.swift"))
+        let closing = try #require(MeshRoutedSourceScan.bracedBody(after: "func nearbyShareSheetClosed(", in: seams),
+                                   "the share sheet's closing seam is gone")
+        #expect(closing.contains("if !keepingRadio, nearbyShareSheets.isEmpty { executeProximityRunActions([.recipeShare(.stop)]) }"),
+                "a closed sheet stops the share radio, a workout's as a recipe's")
+        #expect(!closing.contains("switch lane"), "and the lane no longer picks a radio to stop")
+        #expect(closing.contains("reapplyProximityRunPolicy()"), "then the policy decides whether it comes back")
+        #expect(!seams.contains("workoutShare"), "no second share radio is named in the seams")
     }
 
     /// The household's radio (household step 3a) is asked for only where one was made, and then by its own account: started
@@ -161,8 +161,7 @@ import ProximityKit
         func actions(_ from: ProximityRunPolicy.Verdict?, _ to: ProximityRunPolicy.Verdict, listening: Bool?) -> [ProximityRunAction] {
             ProximityRunTransition.actions(from: from, to: to, mesh: ProximityRunTransition.MeshFacts(
                 isSearching: false, isInSession: false, hasCommittedPeer: false, presenceListening: to.presence.isRunning,
-                recipeShareListening: to.recipeShare.isRunning, workoutShareListening: to.workoutShare.isRunning,
-                householdListening: listening))
+                recipeShareListening: to.recipeShare.isRunning, householdListening: listening))
         }
         let home = ProximityRunPolicyProduct.row(tab: .home)
         let wanted = ProximityRunPolicy.verdict(for: ProximityRunPolicyProduct.copy(home, partners: true))
@@ -205,8 +204,24 @@ import ProximityKit
             to: Self.verdict(tab: .home, session: .peerCommitted),
             Self.facts(searching: true, inSession: true, committed: true)
         )
-        #expect(moved == [.cancelDiscoveryTimeout, .recipeShare(.foregroundOnly), .workoutShare(.foregroundOnly)],
-                "no `stopJoin()` over a committed link; Home turns the recipe listener on")
+        #expect(moved == [.cancelDiscoveryTimeout],
+                "no `stopJoin()` over a committed link, and no listener comes on for Home in a hangout")
+    }
+
+    /// The hangout slowdown (owner 2026-12-17): the radios beside a hangout go down when it links, stay down
+    /// while its friend is out of range, and come back when it ends.
+    @Test func aHangoutRestsTheOtherListenersUntilItEnds() {
+        let alone = Self.verdict(tab: .home)
+        let linked = Self.verdict(tab: .home, session: .peerCommitted)
+        let blipped = Self.verdict(tab: .home, session: .meshHeld)
+        let starts = Self.actions(from: alone, to: linked, Self.facts(searching: true, inSession: true, committed: true))
+        let rests: [ProximityRunAction] = [.presence(.stop), .recipeShare(.stop)]
+        #expect(rests.allSatisfy(starts.contains), "both rest: \(starts)")
+        let blips = Self.actions(from: linked, to: blipped, Self.facts(searching: true, inSession: true))
+        #expect(blips.isEmpty, "a friend stepping out of range starts nothing: \(blips)")
+        let ends = Self.actions(from: blipped, to: alone, Self.facts())
+        let returns: [ProximityRunAction] = [.presence(.foregroundOnly), .recipeShare(.foregroundOnly)]
+        #expect(returns.allSatisfy(ends.contains), "and both are back: \(ends)")
     }
 
     /// Leaving the Friends tab with a mesh that outlived its links keeps its search up and its timeout
@@ -218,8 +233,8 @@ import ProximityKit
             to: Self.verdict(tab: .home, session: .meshHeld),
             Self.facts(searching: true, inSession: true)
         )
-        #expect(moved == [.recipeShare(.foregroundOnly), .workoutShare(.foregroundOnly)],
-                "no stand-down and no cancelled timeout over a held mesh; recipe comes on for Home")
+        #expect(moved.isEmpty,
+                "no stand-down and no cancelled timeout over a held mesh, and no listener beside it")
         #expect(!moved.contains(.leaveSession), "a tab never tears a mesh down")
     }
 
@@ -269,8 +284,8 @@ import ProximityKit
             to: Self.verdict(session: .peerCommitted),
             Self.facts(searching: true, inSession: true, committed: true)
         )
-        #expect(entered == [.recipeShare(.stop), .workoutShare(.stop)],
-                "only the recipe listener moves — Friends never listens for recipes")
+        #expect(entered.isEmpty,
+                "nothing moves: the listeners were already resting for the hangout")
         #expect(!entered.contains(.armDiscoveryTimeout) && !entered.contains(.startJoin),
                 "a live session's radios are not re-armed and its timeout is not re-armed")
     }
@@ -283,8 +298,8 @@ import ProximityKit
             to: Self.verdict(phase: .background, session: .peerCommitted),
             Self.facts(searching: true, inSession: true, committed: true)
         )
-        #expect(backgrounded == [.cancelDiscoveryTimeout, .presence(.stop)],
-                "the timeout goes, presence stops, the link is held — no `stopJoin()`, no `leaveSession()`")
+        #expect(backgrounded == [.cancelDiscoveryTimeout],
+                "the timeout goes, presence was already resting, the link is held — no `stopJoin()`, no `leaveSession()`")
     }
 
     /// Returning to the foreground on the Friends tab after a blip resumes the partitioned mesh
@@ -295,7 +310,7 @@ import ProximityKit
             to: Self.verdict(session: .meshHeld),
             Self.facts(inSession: true)
         )
-        #expect(resumed == [.resumeSearch, .armDiscoveryTimeout, .presence(.foregroundOnly)],
+        #expect(resumed == [.resumeSearch, .armDiscoveryTimeout],
                 "`resumeSearchingForPartitionedMesh()`, never `startJoin()` — that would nil the ceiling")
     }
 
@@ -329,7 +344,7 @@ import ProximityKit
             to: Self.verdict(duress: true, session: .peerCommitted),
             Self.facts(searching: true, inSession: true, committed: true)
         )
-        #expect(duress == [.cancelDiscoveryTimeout, .leaveSession, .presence(.stop)],
+        #expect(duress == [.cancelDiscoveryTimeout, .leaveSession],
                 "duress: the session is torn down, not merely stood down")
         #expect(!duress.contains(.stopJoin), "and `leaveSession()` already funnels through the stand-down, so `stopJoin()` is not run on top")
     }
@@ -344,7 +359,7 @@ import ProximityKit
         #expect(searching == [.cancelDiscoveryTimeout, .stopJoin, .presence(.stop)],
                 "a delete-all during a search stands it down")
         let nothing = Self.actions(from: nil, to: Self.verdict(duress: true), Self.facts())
-        #expect(nothing == [.cancelDiscoveryTimeout, .presence(.stop), .recipeShare(.stop), .workoutShare(.stop), .tapRendezvous(.stop)],
+        #expect(nothing == [.cancelDiscoveryTimeout, .presence(.stop), .recipeShare(.stop), .tapRendezvous(.stop)],
                 "a hard stop with nothing up runs no mesh verb — the first application still counts every radio")
     }
 
@@ -364,7 +379,7 @@ import ProximityKit
             to: Self.verdict(phase: .background, continuation: .running, session: .peerCommitted),
             Self.facts(searching: true, inSession: true, committed: true)
         )
-        #expect(continued == [.holdLinks, .presence(.stop)],
+        #expect(continued == [.holdLinks],
                 "the hold, not `stopJoin()` and not `leaveSession()` — and no timeout to cancel")
     }
 
@@ -382,7 +397,7 @@ import ProximityKit
             to: Self.verdict(continuation: .running, session: .peerCommitted),
             Self.facts(inSession: true, committed: true)
         )
-        #expect(returned == [.resumeSearch, .presence(.foregroundOnly)],
+        #expect(returned == [.resumeSearch],
                 "the radios come back, and no `armDiscoveryTimeout` rides along")
         #expect(!FriendsDiscoveryEntry.entry(isInSession: true, hasCommittedPeer: true).armsDiscoveryTimeout,
                 "the three-way it overrides answers `.none` here — read through the property, never `== .none`")
@@ -391,7 +406,7 @@ import ProximityKit
             to: Self.verdict(continuation: .running, session: .peerCommitted),
             Self.facts(searching: true, inSession: true, committed: true)
         )
-        #expect(stillUp == [.presence(.foregroundOnly)], """
+        #expect(stillUp.isEmpty, """
             and the row is gated on the radios actually being DOWN: a session still searching asks \
             for nothing, exactly as the tab's own `!isSearching` arm always did
             """)
@@ -400,7 +415,7 @@ import ProximityKit
             to: Self.verdict(continuation: .running, session: .meshHeld),
             Self.facts(inSession: true)
         )
-        #expect(heldWithNoPeer == [.resumeSearch, .armDiscoveryTimeout, .presence(.foregroundOnly)],
+        #expect(heldWithNoPeer == [.resumeSearch, .armDiscoveryTimeout],
                 "a hold with no committed peer falls through to the three-way, which arms the clock")
     }
 
@@ -415,14 +430,14 @@ import ProximityKit
         let held = Self.verdict(phase: .background, continuation: .running, session: .peerCommitted)
         let downstairs = Self.verdict(tab: .home, continuation: .running, session: .peerCommitted)
         let ontoHome = Self.actions(from: held, to: downstairs, Self.facts(inSession: true, committed: true))
-        #expect(ontoHome == [.cancelDiscoveryTimeout, .presence(.foregroundOnly), .recipeShare(.foregroundOnly), .workoutShare(.foregroundOnly)],
+        #expect(ontoHome == [.cancelDiscoveryTimeout],
                 "discovery `hold` touches no radio — without the store's hold fact the mesh is still held, and still dark")
         let ontoFriends = Self.actions(
             from: downstairs,
             to: Self.verdict(continuation: .running, session: .peerCommitted),
             Self.facts(inSession: true, committed: true)
         )
-        #expect(ontoFriends == [.resumeSearch, .recipeShare(.stop), .workoutShare(.stop)],
+        #expect(ontoFriends == [.resumeSearch],
                 "and the next Friends visit still gets its radios back")
     }
 
@@ -446,20 +461,19 @@ import ProximityKit
             from: owed(.background, .expired, .peerCommitted), to: owed(.active, .expired, .peerCommitted),
             Self.facts(inSession: true, committed: true)
         )
-        #expect(expiredWithAPeer == [.resumeSearch, .presence(.foregroundOnly), .recipeShare(.foregroundOnly), .workoutShare(.foregroundOnly)],
+        #expect(expiredWithAPeer == [.resumeSearch],
                 "the task expired behind the hold and the slot still reads committed: the radios come back, no timeout")
         let expiredLinksGone = Self.actions(
             from: owed(.background, .expired, .meshHeld), to: owed(.active, .expired, .meshHeld),
             Self.facts(inSession: true)
         )
-        #expect(expiredLinksGone == [.resumeSearch, .armDiscoveryTimeout, .presence(.foregroundOnly),
-                                     .recipeShare(.foregroundOnly), .workoutShare(.foregroundOnly)],
+        #expect(expiredLinksGone == [.resumeSearch, .armDiscoveryTimeout],
                 "the links died behind the hold: resume the same mesh, and arm the give-up clock for a peer who never returns")
         let alreadyUp = Self.actions(
             from: owed(.background, .expired, .peerCommitted), to: owed(.active, .expired, .peerCommitted),
             Self.facts(searching: true, inSession: true, committed: true)
         )
-        #expect(alreadyUp == [.presence(.foregroundOnly), .recipeShare(.foregroundOnly), .workoutShare(.foregroundOnly)],
+        #expect(alreadyUp.isEmpty,
                 "a search that is already up is not started twice")
         let blip = Self.actions(
             from: owed(.active, .expired, .peerCommitted), to: owed(.active, .expired, .meshHeld),
@@ -488,7 +502,7 @@ import ProximityKit
             mesh: .foregroundOnly, discovery: .run, presence: .stop, recipeShare: .stop, routedAccessGate: .closed
         )
         let answered = Self.actions(from: nil, to: impossible, Self.facts())
-        #expect(answered == [.presence(.stop), .recipeShare(.stop), .workoutShare(.stop), .tapRendezvous(.stop)],
+        #expect(answered == [.presence(.stop), .recipeShare(.stop), .tapRendezvous(.stop)],
                 "no mesh verb for a value the policy never emits")
     }
 
@@ -521,7 +535,7 @@ import ProximityKit
         #expect(selects.upperBound < starts.lowerBound,
                 "the tab is selected BEFORE the radios start, so the first verdict never stops them")
         let survived = Self.actions(from: nil, to: Self.verdict(tab: .social, session: .absent), Self.facts(searching: true))
-        #expect(survived == [.presence(.foregroundOnly), .recipeShare(.stop), .workoutShare(.stop), .tapRendezvous(.stop)],
+        #expect(survived == [.presence(.foregroundOnly), .recipeShare(.stop), .tapRendezvous(.stop)],
                 "the harness's start survives its own first verdict: no mesh verb, so no .stopJoin and no .leaveSession")
     }
 
@@ -532,7 +546,7 @@ import ProximityKit
     /// right, and a `startJoin()` that runs outside the policy on this tab is the thing that is not.
     @Test func aHomeTabStartIsTornDownByItsOwnFirstVerdict() {
         let torn = Self.actions(from: nil, to: Self.verdict(tab: .home, session: .absent), Self.facts(searching: true))
-        #expect(torn == [.cancelDiscoveryTimeout, .stopJoin, .presence(.foregroundOnly), .recipeShare(.foregroundOnly), .workoutShare(.foregroundOnly),
+        #expect(torn == [.cancelDiscoveryTimeout, .stopJoin, .presence(.foregroundOnly), .recipeShare(.foregroundOnly),
                          .tapRendezvous(.stop)],
                 "L-4: the first verdict over a Home-tab start cancels the timeout and calls stopJoin()")
     }
@@ -605,7 +619,6 @@ import ProximityKit
                 "door 3's tab half fires from the seams' timeout once")
         let listenerVerbs = ["presenceManager.start(", "presenceManager.stop(",
                              "recipeShareManager.start(", "recipeShareManager.stop(",
-                             "workoutShareManager.start(", "workoutShareManager.stop(",
                              "tapToConnect.start(", "tapToConnect.stop("]
         for verb in listenerVerbs {
             let found = Self.homes(of: verb, in: sources)
@@ -621,8 +634,8 @@ import ProximityKit
         #expect(Self.homes(of: "radio.stop(", in: sources) == [seams], "and stopped by the seams alone")
         #expect(Self.homes(of: "householdCatchUp?.apply(", in: sources) == [seams])
         let applied = Self.homes(of: ".apply(", in: sources)
-        #expect(applied.filter { $0 == seams }.count == 5,
-                "each listener's `apply(_:)` seam (presence, recipe share, workout share, the tap rendezvous, the household) is called exactly once, by the executor")
+        #expect(applied.filter { $0 == seams }.count == 4,
+                "each listener's `apply(_:)` seam (presence, the share radio, the tap rendezvous, the household) is called exactly once, by the executor; five until 2026-12-17, when workouts moved onto the recipe radio")
     }
 
     /// **The zero-count wall.** P7's refusal is gone from the app — the action case, the executor
@@ -698,7 +711,7 @@ import ProximityKit
     /// file — and on the funnel tests, which only ever apply verdicts that start nothing.
     @Test func whatThisTableDoesNotClaim() {
         let held = Self.actions(from: nil, to: Self.verdict(phase: .background, session: .peerCommitted), Self.facts(searching: true, inSession: true, committed: true))
-        #expect(held == [.cancelDiscoveryTimeout, .presence(.stop), .recipeShare(.stop), .workoutShare(.stop), .tapRendezvous(.stop)],
+        #expect(held == [.cancelDiscoveryTimeout, .presence(.stop), .recipeShare(.stop), .tapRendezvous(.stop)],
                 "a first application into a held session runs no mesh verb — the only kind of first application a test may execute for real")
     }
 }

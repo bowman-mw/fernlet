@@ -6,6 +6,7 @@
 // is the recipe-share radio's row, the TXT mode `recipe` and the audit area `recipeShare`, the values
 // the recipe radio and its manager spelled before the profile existed, byte for byte; FernletSocial's
 // recipe-share manager builds its pair session over it. `FernletFeatureGoldenTests` 31f pins it.
+// Since 2026-12-17 the same radio carries workouts too, and its record says so with the feature `workout`.
 
 import ProximityKit
 
@@ -20,47 +21,25 @@ nonisolated extension ProximityPairProfile {
     ///
     /// - Parameter namespace: The host's namespace, whose recipe-share radio row the profile runs on.
     /// - Returns: The recipe profile.
+    ///
+    /// **One radio for recipes and workouts (2026-12-17).** Workouts had a radio row of their own for five
+    /// days (`_fernlet-workout._udp`, 2026-12-12), because a second pair session on this row would have
+    /// shown every phone twice. They now ride this session: the record lists ``takesWorkoutsFeature``
+    /// (ProximityKit 0.3.1's `advertisedFeatures`, the TXT key `f`), and a workout is offered only to a row
+    /// that lists it. A Fernlet from before this reads the record as it always did and ignores the key, so
+    /// recipes go both ways; it listens for workouts on the retired row, so a workout reaches it only once
+    /// it updates.
     public static func recipeShare(in namespace: ProximityNamespace) -> ProximityPairProfile {
         ProximityPairProfile(auditArea: "recipeShare", radio: namespace.family.radios.pair,
-                             advertisementMode: "recipe")
+                             advertisementMode: "recipe", advertisedFeatures: [takesWorkoutsFeature])
     }
 
-    /// Fernlet's workout-share profile (2026-12-12): the workout lane's own radio row, the TXT mode
-    /// `workout` and the audit area `workoutShare`. A pair session runs it only over a host whose
-    /// namespace is `ProximityNamespace.forWorkoutShares()`; over any other it is refused
-    /// and starts no radio. Every value is a frozen token, never localized.
-    ///
-    /// - Parameter namespace: The host's namespace, the lane's own or the one it derives from.
-    /// - Returns: The workout profile.
-    public static func workoutShare(in namespace: ProximityNamespace) -> ProximityPairProfile {
-        ProximityPairProfile(auditArea: "workoutShare", radio: namespace.forWorkoutShares().family.radios.pair,
-                             advertisementMode: "workout")
-    }
+    /// The feature the recipe radio's record lists when its phone takes a workout share too. A frozen
+    /// wire token, never localized.
+    public static let takesWorkoutsFeature = "workout"
 }
 
 nonisolated extension ProximityNamespace {
-
-    /// This namespace with its pair radio moved to the workout lane's row (`_fernlet-workout._udp`,
-    /// `fernlet-workout-v1`) and everything else the same: labels, vocabulary, keychain rows, storage
-    /// names and the peer-name policy, so the lane signs, seals and is wiped as the same device.
-    ///
-    /// Workouts don't share the recipe radio's row because a pair session lists every record on its row,
-    /// whatever its TXT mode: each phone would see its own second radio, and every Fernlet from before
-    /// workouts would show a nearby phone twice in its recipe picker, the second row dead.
-    public func forWorkoutShares() -> ProximityNamespace {
-        let radios = family.radios
-        return ProximityNamespace(
-            family: ProximityNamespace.Family(
-                purposes: family.purposes,
-                radios: ProximityNamespace.Radios(
-                    mesh: radios.mesh, presence: radios.presence,
-                    pair: ProximityNamespace.Radio(serviceType: "_fernlet-workout._udp", alpn: "fernlet-workout-v1"),
-                    meshHeartbeat: radios.meshHeartbeat, meshInstanceNamePrefix: radios.meshInstanceNamePrefix,
-                    presenceInstanceNamePrefix: radios.presenceInstanceNamePrefix, tlsCommonName: radios.tlsCommonName),
-                verifyQR: family.verifyQR,
-                vocabulary: family.vocabulary),
-            installation: installation)
-    }
 
     /// This namespace with its presence radio moved to the household catch-up's row (`_fernlet-catchup._udp`,
     /// `fernlet-catchup-v1`) and everything else the same (household step 3a): labels, vocabulary, keychain

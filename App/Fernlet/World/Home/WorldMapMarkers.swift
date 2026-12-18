@@ -290,7 +290,7 @@ struct WorldNameTag: View {
 }
 
 /// A friend nearby, beside the companion (design `b1-home-friend`, draft 2): their companion with their
-/// first name only. It comes from the presence radio's "nearby" set, which already says who is in
+/// first name only. It comes from the presence radio's "nearby" set and the hangout's links, which say who is in
 /// radio range and nothing about where: so it is drawn beside your companion, never at a position,
 /// with no distance, and it goes when they leave range, with no trail.
 nonisolated struct WorldNearbyFriend: Equatable, Identifiable, Sendable {
@@ -299,12 +299,27 @@ nonisolated struct WorldNearbyFriend: Equatable, Identifiable, Sendable {
 }
 
 extension FernletStore {
-    /// Friends the presence radio hears nearby right now, by first name (at most two; none in a decoy).
+    /// Whether the hangout holds a link with this person now. Presence rests during a hangout, so this is what
+    /// knows they are here.
+    func isLinkedInHangout(fingerprint: String) -> Bool {
+        meshNetworkManager.slots.contains { slot in
+            slot.fingerprint.map { IdentityService.fingerprintsMatch($0, fingerprint) } ?? false
+        }
+    }
+
+    /// Whether a heart to this person goes over the hangout's own link and arrives now: they are linked, take
+    /// hearts, and can be addressed.
+    func heartTravelsOverHangout(to fingerprint: String) -> Bool {
+        let hearts = meshFeatures.hearts
+        return hearts.hasLiveHeartSlot(forFingerprint: fingerprint) && hearts.canSendSessionHeart(toFingerprint: fingerprint)
+    }
+
+    /// Friends presence hears nearby, or the hangout is linked with, by first name (at most two; none in a decoy).
     var worldNearbyFriends: [WorldNearbyFriend] {
         guard !duressSessionActive, settings.allowNearbyPresence else { return [] }
         let presence = presenceManager
         return trustedProximityPeers
-            .filter { presence.isReachable(fingerprint: $0.fingerprint) }
+            .filter { presence.isReachable(fingerprint: $0.fingerprint) || isLinkedInHangout(fingerprint: $0.fingerprint) }
             .prefix(Self.worldNearbyFriendLimit)
             .map { WorldNearbyFriend(id: $0.fingerprint,
                                      firstName: PeerNameDisplay.firstName($0.displayName, fingerprint: $0.fingerprint,

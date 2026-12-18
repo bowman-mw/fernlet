@@ -1300,7 +1300,8 @@ struct NoTrackingBoundaryTests {
     /// the deletion round (2026-09-22), in the same commit that removed `MeshMultipeerSession.swift`
     /// and the plist entries — the rule this docstring had carried since the cutover, kept to the
     /// letter. The live set is now the QUIC types and nothing else (a fourth, `_fernlet-workout._udp`, since
-    /// finished workouts nearby, 2026-12-12, and a fifth, `_fernlet-catchup._udp`, with a household's phones
+    /// finished workouts nearby, 2026-12-12, retired on 2026-12-17 when workouts moved onto the recipe radio and
+    /// now in ``retiredBonjourServiceTypes``, and `_fernlet-catchup._udp`, with a household's phones
     /// catching up nearby, step 3a, 2026-12-13, whose radio nothing starts yet); deleting one of those is
     /// exactly the silent death this cell's presence half exists to catch — no log, no observable
     /// state, no other test.
@@ -1350,17 +1351,19 @@ struct NoTrackingBoundaryTests {
         "_fernlet-recipe._tcp",
         "_fernlet-recipe._udp",
         "_fernlet-friend._tcp",
-        "_fernlet-friend._udp"
+        "_fernlet-friend._udp",
+        // Not an MC type: the workout share's own QUIC radio (2026-12-12), retired on 2026-12-17 when workouts
+        // moved onto the recipe radio.
+        "_fernlet-workout._udp"
     ]
 
-    /// The service types that must stay declared: the five QUIC radios (mesh, presence, recipe
-    /// share, workout share, household catch-up), and nothing else since the deletion round. Frozen automation tokens, never display
+    /// The service types that must stay declared: the four QUIC radios (mesh, presence, recipe
+    /// share, which carries workouts too since 2026-12-17, and household catch-up), and nothing else since the deletion round. Frozen automation tokens, never display
     /// strings.
     private static let liveBonjourServiceTypes: Set<String> = [
         "_fernlet-mesh2._udp",
         "_fernlet-near2._udp",
         "_fernlet-recipe2._udp",
-        "_fernlet-workout._udp",
         "_fernlet-catchup._udp"
     ]
 

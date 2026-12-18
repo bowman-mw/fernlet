@@ -4,18 +4,22 @@
 // The workout half of ``ProximityRecipeShareManager`` (2026-12-12): the lane, the send, the inbound
 // rules and the English that names a workout. The manager's own file keeps the recipe's sentences and
 // nothing else, because `FernletFeatureGoldenTests` 31e freezes every sentence spelled there.
+//
+// Since 2026-12-17 both lanes are one manager on one radio: the lane is what a share is, no longer which
+// manager and radio carry it. The radio's record says a phone takes a workout
+// (`ProximityPairProfile.takesWorkoutsFeature`), and a workout is offered only to a row that says so.
 
 import FernletConnections
 import FernletDomainModel
 import Foundation
 import ProximityKit
 
-/// What one ``ProximityRecipeShareManager`` shares. A recipe manager never reads a workout and a workout
-/// manager never reads a recipe.
+/// What a nearby share is: a share sheet is open on one, a send is of one, and each has its own inbound
+/// rules, queue and sentences. Both ride the one ``ProximityRecipeShareManager`` and its one radio.
 public nonisolated enum ProximityShareLane: Hashable, Sendable {
     /// Recipes: the payload `fernlet.recipe.share.v1`.
     case recipe
-    /// Workouts: the payload `fernlet.workout.share.v1`, on a radio of its own.
+    /// Workouts: the payload `fernlet.workout.share.v1`, to a phone whose record says it takes one.
     case workout
 
     /// The one payload the lane sends and accepts.
@@ -31,8 +35,25 @@ public nonisolated enum ProximityShareLane: Hashable, Sendable {
 
 extension ProximityRecipeShareManager {
 
+    /// The picker's rows for `lane`: the people linked in a hangout first, then the radio's rows, leaving
+    /// out one that is a person the hangout already lists, so nobody shows twice. A workout's list keeps
+    /// only the radio rows whose record says the phone takes one: a Fernlet from before 2026-12-17 would
+    /// drop it unread, and the sender would be told "Sent".
+    ///
+    /// - Parameter lane: What the sheet shares.
+    public func nearbyRecipients(for lane: ProximityShareLane) -> [ProximityPairPeer] {
+        let linked = hangoutShares?.reachablePeople() ?? []
+        let radio = pairSession.nearbyPeers.filter { row in
+            (lane == .recipe || row.features.contains(ProximityPairProfile.takesWorkoutsFeature))
+                && !isHangoutPerson(row, among: linked)
+        }
+        return linked.map(Self.hangoutRow) + radio
+    }
+
     /// Sends a workout to the picked row: the token `fernlet.workout.share.v1`, the summary `Workout
-    /// share` over the exercise count, and the payload's JSON. Does nothing on the recipe lane.
+    /// share` over the exercise count, and the payload's JSON. Nothing goes to a radio row whose record
+    /// does not say it takes one (the list never shows such a row); a row that is a person linked in a
+    /// hangout is sent to over the hangout's link.
     ///
     /// - Parameters:
     ///   - payload: The workout, as its packet.
@@ -42,7 +63,14 @@ extension ProximityRecipeShareManager {
     public func sendWorkoutShare(
         _ payload: ProximityWorkoutSharePayload, title: String, exerciseCount: Int, to recipient: ProximityPairPeer
     ) {
-        guard lane == .workout else { return }
+        if Self.isHangoutRow(recipient) {
+            sendLane = .workout
+            sendOverHangout(.workoutShare, payload, subject: title, to: recipient)
+            return
+        }
+        guard recipient.features.contains(ProximityPairProfile.takesWorkoutsFeature) else { return }
+        sendLane = .workout
+        lastSendWentOverHangout = false
         pairSession.send(
             ProximityPairSession.Outgoing(
                 payloadTypeToken: PayloadType.workoutShare.rawValue,
@@ -58,9 +86,9 @@ extension ProximityRecipeShareManager {
     /// The workout lane's inbound rules: the size gate before any decoding, the format and version, the
     /// app's own check of the packet, then the rate limit and the queue both lanes share.
     func receiveWorkout(
-        _ envelope: ProximityIdentityEnvelope, plaintext: Data, from peer: ProximityCoordinator.PeerIdentity?
+        senderName rawSenderName: String, plaintext: Data, from peer: ProximityCoordinator.PeerIdentity?
     ) {
-        let senderName = ProximityDisplayName.peerDisplayName(envelope.senderDisplayName, in: namespace)
+        let senderName = ProximityDisplayName.peerDisplayName(rawSenderName, in: namespace)
         guard plaintext.count <= ProximityWorkoutSharePayload.maxWireBytes else {
             recordDiagnostic("Dropped an oversized workout share from \(senderName).")
             return
@@ -73,7 +101,7 @@ extension ProximityRecipeShareManager {
             recordDiagnostic("Dropped a workout share this Fernlet can't read from \(senderName).")
             return
         }
-        switch admitSender(of: envelope, from: peer, waiting: pendingWorkoutShares.count) {
+        switch admitSender(named: rawSenderName, from: peer, waiting: pendingWorkoutShares.count) {
         case .accepted(let now):
             queue(PendingProximityWorkoutShare(
                 senderDisplayName: senderName, senderFingerprint: peer?.fingerprint, receivedAt: now, payload: payload))

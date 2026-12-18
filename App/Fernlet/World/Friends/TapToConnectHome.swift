@@ -144,6 +144,8 @@ nonisolated enum TapToConnectRingStyle {
     static let innerRadius: CGFloat = 90
     static let outerRadius: CGFloat = 300
     static let period: TimeInterval = 2.4
+    /// The room the widest ring needs at its thickest, hung from the top edge's middle.
+    static let reach = CGSize(width: 2 * (outerRadius + lineWidth(1)), height: centreDrop + outerRadius + lineWidth(1))
 
     /// The closeness as a strength, 0 … 1 (none, or a reading that is not a number, is 0).
     static func strength(_ closeness: Double?) -> Double {
@@ -247,6 +249,10 @@ final class TapToConnectHomeCue {
     var line: TapToConnectLine?
     /// Whether the rings and the plate show: someone within about 3 m while Home is the front page.
     private(set) var isRinging = false
+    /// How many times the rings have come up on this page: every time, where ``update(closeness:isFrontmost:at:)``
+    /// answers true only for an appearance worth announcing (not within ten seconds of the last). The Nearby
+    /// check page counts these.
+    private(set) var appearances = 0
     /// How strongly the rings draw, 0 … 1.
     private(set) var strength: Double = 0
     /// Whether the question sheet is on screen, until it has gone: the Album's celebration must not be asked for
@@ -261,6 +267,7 @@ final class TapToConnectHomeCue {
     /// Sprout's line with them.
     func update(closeness: Double?, isFrontmost: Bool, at date: Date) -> Bool {
         let showing = isFrontmost && closeness != nil
+        if showing, !isRinging { appearances += 1 }
         isRinging = showing
         strength = TapToConnectRingStyle.strength(closeness)
         if !showing, line == .someoneClose { line = nil }
@@ -363,8 +370,11 @@ struct TapToConnectLayer: ViewModifier {
 
     /// The rings moved: on a new appearance, the plate is announced once.
     private func ringsMoved(_ key: RingKey) {
-        guard cue.update(closeness: key.closeness, isFrontmost: key.isFrontmost, at: Date()) else { return }
-        store.nearbyCheck.noteRingsShown()
+        let before = cue.appearances
+        let isNew = cue.update(closeness: key.closeness, isFrontmost: key.isFrontmost, at: Date())
+        // Every appearance is counted; only a new one is announced.
+        if cue.appearances != before { store.nearbyCheck.noteRingsShown() }
+        guard isNew else { return }
         FernletAnnouncer.system.announce(.status, resolved: TapToConnectCopy.plateAnnouncement)
     }
 

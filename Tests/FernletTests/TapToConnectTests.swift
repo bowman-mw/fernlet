@@ -125,7 +125,7 @@ struct TapToConnectRunPolicyTests {
         func facts(searching: Bool, inSession: Bool = false, owes: Bool) -> ProximityRunTransition.MeshFacts {
             ProximityRunTransition.MeshFacts(
                 isSearching: searching, isInSession: inSession, hasCommittedPeer: false,
-                presenceListening: false, recipeShareListening: false, workoutShareListening: false, handOffOwesFreshSearch: owes)
+                presenceListening: false, recipeShareListening: false, handOffOwesFreshSearch: owes)
         }
         let before = ProximityRunPolicy.verdict(for: tapInput(tab: .social, nearbyFront: true))
         let after = ProximityRunPolicy.verdict(for: tapInput(tab: .social, pending: true, nearbyFront: true))
@@ -145,10 +145,10 @@ struct TapToConnectRunPolicyTests {
         let on = ProximityRunPolicy.verdict(for: tapInput())
         let idle = ProximityRunTransition.MeshFacts(
             isSearching: false, isInSession: false, hasCommittedPeer: false,
-            presenceListening: false, recipeShareListening: false, workoutShareListening: false, tapRendezvousListening: false)
+            presenceListening: false, recipeShareListening: false, tapRendezvousListening: false)
         let up = ProximityRunTransition.MeshFacts(
             isSearching: false, isInSession: false, hasCommittedPeer: false,
-            presenceListening: false, recipeShareListening: false, workoutShareListening: false, tapRendezvousListening: true)
+            presenceListening: false, recipeShareListening: false, tapRendezvousListening: true)
         #expect(ProximityRunTransition.actions(from: off, to: on, mesh: idle).contains(.tapRendezvous(.foregroundOnly)))
         #expect(ProximityRunTransition.actions(from: on, to: off, mesh: up).contains(.tapRendezvous(.stop)))
         #expect(ProximityRunTransition.actions(from: off, to: off, mesh: up).contains(.tapRendezvous(.stop)))

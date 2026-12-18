@@ -8,8 +8,9 @@
 import FernletExchange
 import SwiftUI
 
-/// The nearby sheet for a finished workout: the recipe's approved one (``ProximityRecipeShareSheet``) on
-/// the workout lane's own radio, which only a Fernlet that can take a workout advertises. Present it with
+/// The nearby sheet for a finished workout: the recipe's approved one (``ProximityRecipeShareSheet``),
+/// listing only the phones whose record says they take a workout, and the people linked in a hangout
+/// (one radio for recipes and workouts since 2026-12-17). Present it with
 /// `.sheet(item:)`: it sends the packet it was opened with.
 struct WorkoutNearbyShareSheet: View {
     private let store: FernletStore

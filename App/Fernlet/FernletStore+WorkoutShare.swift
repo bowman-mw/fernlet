@@ -2,10 +2,13 @@
 //  FernletStore+WorkoutShare.swift
 //  Fernlet
 //
-//  Finished workouts over the nearby radio (2026-12-12): the store's half of the workout lane.
+//  Finished workouts to and from someone nearby (2026-12-12): the store's half. Since 2026-12-17 they ride
+//  the recipe share manager and its one radio, and go to a person linked in a hangout over the hangout's
+//  own link; the radio of their own they had for five days is retired.
 //
 
 import FernletConnections
+import FernletDomainModel
 import FernletExchange
 import FernletFoundation
 import FernletSocial
@@ -14,15 +17,19 @@ import ProximityKit
 
 extension FernletStore {
 
-    /// The workout lane's manager: the recipe manager's twin, with its name rule and this device's one
-    /// identity, on the lane's own radio.
-    func makeWorkoutShareManager() -> ProximityRecipeShareManager {
-        let manager = ProximityRecipeShareManager(
-            workoutsFor: self,
-            makeIdentity: { .fernletApp(namespace: $0) },
-            acceptsWorkoutPacket: { Self.isSharedWorkoutPacket($0) })
-        manager.nameDisclosureInputs = { [weak self] in self?.recipeNameDisclosureInputs() }
-        return manager
+    /// Wires the hangout's link for recipe and workout shares (2026-12-17): never in a decoy either way;
+    /// a share somebody else began is taken only with the nearby-shares switch on and setup done, the
+    /// terms the radio's listener runs on; and what arrives goes to the share manager, through the rules
+    /// a radio's share passes. The manager lists the people linked from then on.
+    func wireHangoutShares(_ exchange: HangoutShareExchange) {
+        exchange.isEnabledProvider = { [weak self] in self.map { !$0.duressSessionActive } ?? false }
+        exchange.takesSharesProvider = { [weak self] in
+            self.map { $0.settings.allowNearbyRecipeShares && !$0.onboardingInProgress } ?? false
+        }
+        exchange.onShare = { [weak self] type, senderName, plaintext, peer in
+            self?.recipeShareManager.receiveHangoutShare(type, senderName: senderName, plaintext: plaintext, from: peer)
+        }
+        recipeShareManager.hangoutShares = exchange
     }
 
     /// Whether `data` is a workout the review sheet can open: a packet no larger than a Messages card's,
@@ -49,10 +56,9 @@ extension FernletStore {
         }
     }
 
-    /// Re-derives who sees this device's name on both share radios, after the switch or the roster changed
+    /// Re-derives who sees this device's name on the share radio, after the switch or the roster changed
     /// (SEC-L29).
     func refreshShareNameDisclosure() {
         recipeShareManager.refreshNameDisclosure()
-        workoutShareManager.refreshNameDisclosure()
     }
 }

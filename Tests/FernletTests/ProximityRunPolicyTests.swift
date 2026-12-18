@@ -203,7 +203,7 @@ enum ProximityRunPolicyProduct {
     /// it carried over from `ContentView.shouldRunPresence` is gone (P9-3-A), and so is its tab leg
     /// (perf review 2026-10-31): presence runs on every tab.
     static func expectedPresence(_ r: ProximityRunPolicy.Input) -> ProximityRunState {
-        let runs = r.allowNearbyPresence && foreground(r) && !hardStop(r)
+        let runs = r.allowNearbyPresence && foreground(r) && !hardStop(r) && r.session == .absent
         return runs ? .foregroundOnly : .stop
     }
 
@@ -211,7 +211,7 @@ enum ProximityRunPolicyProduct {
     /// retired with presence's (P9-3-A).
     static func expectedRecipeShare(_ r: ProximityRunPolicy.Input) -> ProximityRunState {
         let listeningTab = r.selectedTab == .home || r.selectedTab == .food || r.selectedTab == .move
-        let runs = r.allowNearbyRecipeShares && foreground(r) && listeningTab && !hardStop(r)
+        let runs = r.allowNearbyRecipeShares && foreground(r) && listeningTab && !hardStop(r) && r.session == .absent
         return runs ? .foregroundOnly : .stop
     }
 }
@@ -257,7 +257,7 @@ enum ProximityRunPolicyProduct {
         let foreground = Product.verdict(Product.row(continuation: .running, session: .peerCommitted))
         #expect(foreground.mesh == .run, "the task still exists in the foreground, so the claim stands")
         #expect(foreground.discovery == .foregroundOnly, "the Friends tab wants discovery")
-        #expect(foreground.presence == .foregroundOnly, "presence runs on the Friends tab")
+        #expect(foreground.presence == .stop, "presence rests in a hangout, on Friends as anywhere")
         #expect(foreground.recipeShare == .stop, "recipe never listens on the Friends tab")
 
         let held = Product.verdict(Product.row(
@@ -324,12 +324,20 @@ enum ProximityRunPolicyProduct {
         #expect(committedOffTab.discovery == .hold,
                 "a committed peer's links are kept off-tab, exactly the `hasCommittedPeer` guard today")
         #expect(committedOffTab.mesh == .foregroundOnly, "the session continues")
-        #expect(committedOffTab.presence == .foregroundOnly && committedOffTab.recipeShare == .foregroundOnly,
-                "and Home runs both listeners")
+        #expect(committedOffTab.presence == .stop && committedOffTab.recipeShare == .stop,
+                "and the listeners beside it rest until the hangout ends (owner 2026-12-17)")
+
+        let sheetInAHangout = Product.verdict(ProximityRunReasonsProduct.home(session: .peerCommitted, sheets: [.recipe]))
+        #expect(sheetInAHangout.recipeShare == .foregroundOnly && sheetInAHangout.presence == .stop,
+                "a share sheet opened in a hangout still runs the share radio, and only that")
+        let workoutSheetInAHangout = Product.verdict(ProximityRunReasonsProduct.home(session: .peerCommitted, sheets: [.workout]))
+        #expect(workoutSheetInAHangout == sheetInAHangout, "a workout's sheet as a recipe's: one radio since 2026-12-17")
 
         let privateTab = Product.verdict(Product.row(tab: .personal, session: .peerCommitted))
-        #expect(privateTab.presence == .foregroundOnly && privateTab.recipeShare == .stop,
-                "the Private tab keeps presence up (no restart per visit) and runs no recipe listener")
+        #expect(privateTab.presence == .stop && privateTab.recipeShare == .stop, "the Private tab as Home: the hangout is the radio")
+        let privateAlone = Product.verdict(Product.row(tab: .personal))
+        #expect(privateAlone.presence == .foregroundOnly && privateAlone.recipeShare == .stop,
+                "with no hangout the Private tab keeps presence up (no restart per visit) and runs no recipe listener")
         #expect(privateTab.discovery == .hold, "but keeps a committed link")
     }
 
@@ -349,8 +357,11 @@ enum ProximityRunPolicyProduct {
         // visit read `policy=stop` on both listeners forever, while the mesh and the gate — which
         // never had the leg — carried on, so nothing in the app could show the person a reason.
         let homeWithAPeer = Product.verdict(Product.row(tab: .home, session: .peerCommitted))
-        #expect(homeWithAPeer.presence == .foregroundOnly && homeWithAPeer.recipeShare == .foregroundOnly,
-                "a Home visit with a committed peer runs both listeners, lock or no lock")
+        #expect(homeWithAPeer.presence == .stop && homeWithAPeer.recipeShare == .stop,
+                "a Home visit in a hangout rests both listeners (owner 2026-12-17), lock or no lock")
+        let homeAlone = Product.verdict(Product.row(tab: .home))
+        #expect(homeAlone.presence == .foregroundOnly && homeAlone.recipeShare == .foregroundOnly,
+                "and a Home visit without one runs both")
         #expect(homeWithAPeer.discovery == .hold && homeWithAPeer.mesh == .foregroundOnly,
                 "while the mesh row, which never carried the lock leg, is unmoved (D-10.3)")
         #expect(homeWithAPeer.routedAccessGate.isOpen, "and the gate is open — only the OS lock closes that")
@@ -463,28 +474,31 @@ enum ProximityRunPolicyProduct {
                 "a tab bounce or a scene exit never tears the session down — that is `hold`'s whole job")
     }
 
-    /// An open share sheet (2026-12-12) runs its own lane on every tab, whatever the switch says, in every
+    /// An open share sheet (2026-12-12) runs the share radio on every tab, whatever the switch says, in every
     /// foreground row without a hard stop, and changes nothing else. A decoy session, the age ruling and a
     /// delete-all stop it like any radio (owner, 2026-12-12, for the decoy).
-    @Test func anOpenShareSheetRunsItsOwnLaneAndNothingElse() {
+    ///
+    /// Recipes and workouts are one radio since 2026-12-17 (before, each lane had its own and a sheet ran only
+    /// its own), so a sheet on either lane, or on both, gives the same verdict.
+    @Test func aShareSheetOnEitherLaneRunsTheOneShareRadio() {
         let rows = Product.rows()
-        let alikeWithoutASheet = rows.allSatisfy { Product.verdict($0).workoutShare == Product.verdict($0).recipeShare }
-        #expect(alikeWithoutASheet, "with no sheet open the two lanes are one rule")
-        let recipeOnly = rows.allSatisfy { r in
-            let (before, after) = (Product.verdict(r), Product.verdict(Product.copy(r, sheets: [.recipe])))
-            let wanted: ProximityRunState = Product.foreground(r) && !Product.hardStop(r) ? .foregroundOnly : .stop
-            return after == ProximityRunPolicy.Verdict(
-                mesh: before.mesh, discovery: before.discovery, presence: before.presence, recipeShare: wanted,
-                routedAccessGate: before.routedAccessGate, tapRendezvous: before.tapRendezvous,
-                workoutShare: before.workoutShare)
+        let lanes: [Set<ProximityShareLane>] = [[.recipe], [.workout], [.recipe, .workout]]
+        for sheets in lanes {
+            let shareRadioOnly = rows.allSatisfy { r in
+                let (before, after) = (Product.verdict(r), Product.verdict(Product.copy(r, sheets: sheets)))
+                let wanted: ProximityRunState = Product.foreground(r) && !Product.hardStop(r) ? .foregroundOnly : .stop
+                return after == ProximityRunPolicy.Verdict(
+                    mesh: before.mesh, discovery: before.discovery, presence: before.presence, recipeShare: wanted,
+                    routedAccessGate: before.routedAccessGate, tapRendezvous: before.tapRendezvous)
+            }
+            #expect(shareRadioOnly, "a sheet decides the share radio alone, whichever lane it is on")
         }
-        #expect(recipeOnly, "a recipe sheet decides the recipe lane alone")
-        let workoutOnly = rows.allSatisfy { r in
-            let (before, after) = (Product.verdict(r), Product.verdict(Product.copy(r, sheets: [.workout])))
-            let wanted: ProximityRunState = Product.foreground(r) && !Product.hardStop(r) ? .foregroundOnly : .stop
-            return after.workoutShare == wanted && after.recipeShare == before.recipeShare
-        }
-        #expect(workoutOnly, "a workout sheet decides the workout lane alone")
+        let offTabSwitchOff = Product.row(tab: .social, recipe: false)
+        #expect(Product.verdict(offTabSwitchOff).recipeShare == .stop, "no sheet, switch off, Friends tab: no share radio")
+        #expect(Product.verdict(Product.copy(offTabSwitchOff, sheets: [.workout])).recipeShare == .foregroundOnly,
+                "a workout sheet runs the one share radio there")
+        #expect(Product.verdict(Product.copy(offTabSwitchOff, sheets: [.recipe])).recipeShare == .foregroundOnly,
+                "and so does a recipe sheet")
         let decoy = Product.verdict(Product.copy(Product.row(tab: .food, duress: true), sheets: [.recipe, .workout]))
         #expect(!decoy.anyRadioRuns, "no sheet brings a radio up in a decoy session")
     }
@@ -517,7 +531,7 @@ enum ProximityRunPolicyProduct {
             return after == ProximityRunPolicy.Verdict(
                 mesh: before.mesh, discovery: before.discovery, presence: before.presence, recipeShare: before.recipeShare,
                 routedAccessGate: before.routedAccessGate, tapRendezvous: before.tapRendezvous,
-                workoutShare: before.workoutShare, householdCatchUp: after.householdCatchUp)
+                householdCatchUp: after.householdCatchUp)
         }
         #expect(unmoved)
         let alone = Product.verdict(Product.copy(Product.row(tab: .home, presence: false, recipe: false), partners: true))
@@ -545,7 +559,7 @@ enum ProximityRunPolicyProduct {
 
     /// P9-3-A (2026-09-22): Fernlet's own app lock reaches NO radio, so the cell that used to say
     /// "the lock moves presence and recipe only" is replaced by its inverse, stated positively —
-    /// on every opted-in, foreground, hard-stop-free row of a listening tab the listener RUNS.
+    /// on every opted-in, foreground, hard-stop-free row of a listening tab with no hangout the listener RUNS.
     ///
     /// The finding this answers: `FernletLockState.locked` is the RESTING state of a configured
     /// lock, so the retired leg parked both 1:1 radios permanently for anyone who had one — while
@@ -557,18 +571,18 @@ enum ProximityRunPolicyProduct {
         #expect(Product.count == 23_040,
                 "the product lost its lock dimension and gained the review block: 2⁷ flag rows, not 2⁸")
         let presenceRows = rows.filter { r in
-            r.allowNearbyPresence && Product.foreground(r) && !Product.hardStop(r)
+            r.allowNearbyPresence && Product.foreground(r) && !Product.hardStop(r) && r.session == .absent
         }
-        #expect(presenceRows.count == 960,
-                "2 foreground phases × 5 tabs × 4 tasks × 3 presences × the 8 opted-in, hard-stop-free flag rows")
+        #expect(presenceRows.count == 320,
+                "2 foreground phases × 5 tabs × 4 tasks × no hangout × the 8 opted-in, hard-stop-free flag rows")
         let everyPresenceRowRuns = presenceRows.allSatisfy { Product.verdict($0).presence == .foregroundOnly }
         #expect(everyPresenceRowRuns,
                 "presence runs on every one of them — a configured lock at rest can no longer park it")
         let recipeRows = rows.filter { r in
-            r.allowNearbyRecipeShares && Product.foreground(r) && !Product.hardStop(r)
+            r.allowNearbyRecipeShares && Product.foreground(r) && !Product.hardStop(r) && r.session == .absent
                 && (r.selectedTab == .home || r.selectedTab == .food || r.selectedTab == .move)
         }
-        #expect(recipeRows.count == 576, "and three listening tabs' worth for the recipe listener")
+        #expect(recipeRows.count == 192, "and three listening tabs' worth for the recipe listener")
         let everyRecipeRowRuns = recipeRows.allSatisfy { Product.verdict($0).recipeShare == .foregroundOnly }
         #expect(everyRecipeRowRuns, "which runs on every one of its own")
         let listenersStillStopSomewhere = rows.contains { r in

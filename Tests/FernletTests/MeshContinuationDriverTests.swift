@@ -143,7 +143,7 @@ struct MeshContinuationRaiseWallTests {
             "reapplyProximityRunPolicy(", "applyProximityRunPolicyFromView(",
             ".startJoin(", ".stopJoin(", ".resumeSearchingForPartitionedMesh(",
             ".holdCommittedLinks(", ".leaveSession()", ".endSessionAfterDiscoveryTimeout(",
-            "presenceManager.", "recipeShareManager.", "workoutShareManager.", // the retirement wall's listeners
+            "presenceManager.", "recipeShareManager.", // the retirement wall's listeners
             "BackgroundTasks", "BGTaskScheduler", "BGContinuedProcessingTask",  // item 6's
             "Task {", "Timer", "DispatchQueue",                         // nothing spins (ML1/ML4, R2)
             "UserDefaults"                                              // no persisted surface

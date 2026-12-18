@@ -574,8 +574,8 @@ each coordinator audit in it, converted into a `TrainerAuditEvent`.
 
 | Function | What It Does |
 | --- | --- |
-| `ProximityPairProfile.recipeShare(in:)` | Fernlet's recipe profile under a namespace: its recipe-share radio row (`_fernlet-recipe2._udp` / `fernlet-recipe-v1` under `.fernlet`), the TXT mode `recipe` and the audit area `recipeShare`, read off the host's own namespace. `FernletFeatureGoldenTests` 31f pins it. |
-| `ProximityPairProfile.workoutShare(in:)` / `ProximityNamespace.forWorkoutShares()` | The workout lane's profile (2026-12-12): TXT mode `workout`, audit area `workoutShare`, on a row of its own (`_fernlet-workout._udp` / `fernlet-workout-v1`), and the namespace that holds that row, Fernlet's in everything else. |
+| `ProximityPairProfile.recipeShare(in:)` | Fernlet's recipe profile under a namespace: its recipe-share radio row (`_fernlet-recipe2._udp` / `fernlet-recipe-v1` under `.fernlet`), the TXT mode `recipe` and the audit area `recipeShare`, read off the host's own namespace. `FernletFeatureGoldenTests` 31f pins it. Since 2026-12-17 the radio carries workouts too, and the profile's `advertisedFeatures` lists `takesWorkoutsFeature`. |
+| `ProximityPairProfile.takesWorkoutsFeature` | `workout` (2026-12-17): the feature the recipe radio's record lists (the TXT key `f`) when its phone takes a workout share too. A frozen wire token, the same for every phone on this build. A workout is offered only to a row that lists it. `workoutShare(in:)` and `ProximityNamespace.forWorkoutShares()` (2026-12-12, the row `_fernlet-workout._udp` / `fernlet-workout-v1`) are retired. |
 
 ### Tap to connect (World Friends, 2026-10-31)
 
@@ -802,6 +802,7 @@ screens that left ProximityKit's `UI/` folder; its copy is `FernletProximityUICo
 | `startRadioHandBack(after:)` | On a successful send, moves radio custody to a `RecipeShareRadioHandBack` and starts an uncancellable task that, 1.4 s after the send (`RecipeShareRadioHandBack.delay`), stands the radio down for that share only and restarts passive listening when the store's live run-policy verdict, the opt-in and the lock allow it. Captures the manager, store and lock service, so it runs the same whether the panel is still open or was closed inside the window (the drain rule: an early Done must not cut an undrained text frame). |
 | `standDown(_:thenListen:)` | Static: stops the manager and, when asked, starts passive listening again (the go-dark-after-share fix), shared by the disappearance and the hand back. |
 | `outgoingPayload` | Returns payload with or without notes based on UI toggle. |
+| `lane` / `recipients` | 2026-12-17: what the sheet shares (a recipe or a workout), and its rows, `manager.nearbyRecipients(for: lane)`: the people linked in a hangout first, then the nearby phones, nobody twice; for a workout, only the phones that take one. Both sheets run over the store's one share manager. |
 | `statusText` | Maps manager send state to the progress line (localized connecting/sending; nothing for `sent`, which the panel owns; the manager's English failure message verbatim, a recorded residual). |
 
 ### `RecipeShareConfirmation.swift`
@@ -878,7 +879,7 @@ each moment is written.
 | Member | What It Does |
 | --- | --- |
 | `init(host:)` | The app's composition: one identity from the host's door, the mesh over the host's radio, then the features — the activity manager first (attached to the mesh), the session photos right after it, then the rest. The internal `init(…)` is the test rig's seam (an injected identity, the pending corpus's key provider and a mesh over a fake radio). |
-| `mesh` / `capabilities` / `vouchList` / `clothingShop` / `moderation` / `friendState` / `activities` / `chat` / `hearts` / `photos` | The engine and the features: each feature its own section below, and the engine, ProximityKit's `MeshNetworkManager`, documented in ProximityKit's own repository since A1.3. |
+| `mesh` / `capabilities` / `vouchList` / `clothingShop` / `moderation` / `friendState` / `activities` / `chat` / `hearts` / `photos` / `shares` | The engine and the features (`shares`, 2026-12-17, is the `HangoutShareExchange` below, whose two handlers the composition registers and whose two gates and sink the app wires): each feature its own section below, and the engine, ProximityKit's `MeshNetworkManager`, documented in ProximityKit's own repository since A1.3. |
 | `onFriendSessionCommitted` | Phase 5: a friend session committed with this fingerprint (an in-person meeting) — feeds closeness. Called first at every slot commit, before any other feature's commit leg. |
 | `refusedRoutedRegistrations` | The routed registrations the mesh refused while the composition installed its roles, by token: always empty for Fernlet's own rows, which the host declares beside the handlers and the judge; each refusal also writes one `meshFeatures.registrationRefused` line. Internal, for the test rig, which holds it empty. |
 | the observer's `meshSlotDidCommit(_:)` | A slot committed: the closeness hook first; on a formation, the shop's new session, the chat transcript's drop and the shop's send tracking cleared (the mesh advanced its session-content generation just before); then the shop's catalog offer to the slot, this device's own moderation reports and its friend state, each send spawned in that order; and, last, the activities this device hosts, offered with a roster version digest. |
@@ -918,7 +919,7 @@ own spellings. Each cap is a formula over its body's constants, never a literal.
 
 | Member | What It Does |
 | --- | --- |
-| `localCapabilities()` | The capability tokens this device advertises in its identity introduction, in their frozen order: photos, the host's wire2 token, then each switched token in place around moderation and activities, hearts last — the mesh's `localCapabilitiesProvider`, advertised verbatim. Reads the shop's gate, the friend-state opt-in, the chat's age gate and the hearts settings. |
+| `localCapabilities()` | The capability tokens this device advertises in its identity introduction, in their frozen order: photos, the host's wire2 token, then each switched token in place around moderation and activities, hearts last — the mesh's `localCapabilitiesProvider`, advertised verbatim. Reads the shop's gate, the friend-state opt-in, the chat's age gate and the hearts settings. Since 2026-12-17 `shares` is appended last, after `household`, only while the hangout shares' `takesShares` is true (the nearby-shares switch on, no decoy): a snapshot at the handshake, like every token. |
 | `heartsAwayEnabledProvider` | The away-hearts consent, wired by `FernletStore`: gates the `heartsAway` advertisement, which tells a peer this device's intros carry a prekey bundle and it accepts drops. Nil means not consented, so a list nobody wired never advertises it. |
 
 ### `FernletSocial/Mesh/FernletVouchList.swift`
@@ -1452,6 +1453,13 @@ sheet's observables are the session's, read through (`nearbyRecipients`, `sendSt
 `engagedRecipientID`), and so is `isListening`, which is not observed: the run-policy seam reads it on each
 run. Its own state is the diagnostics ring and the inbound queue.
 
+Since 2026-12-17 it is the one manager for recipes and workouts, on one radio (`ProximityShareLane.swift`
+below), and it sends to a person linked in a hangout over the hangout's own link
+(`ProximityHangoutShares.swift` below). The second instance on a radio of its own (2026-12-12), its
+`init(workoutsFor:makeIdentity:acceptsWorkoutPacket:)`, the fixed `lane` and `WorkoutShareLaneHost` are gone.
+With a hangout share under way or last, `sendState`, `lastShareOutcome` and `engagedRecipientID` read the
+hangout send's state in place of the session's.
+
 | Function | What It Does |
 | --- | --- |
 | `ProximityRecipeShareDiagnosticEvent.init(...)` | Creates a timestamped diagnostic event. |
@@ -1465,18 +1473,61 @@ run. Its own state is the diagnostics ring and the inbound queue.
 | `sendRecipeShare(_:to:)` | Hands the session `PayloadType.recipeShare`'s token, the summary `Recipe share` over the recipe's ingredient count (DO NOT LOCALIZE: signed into the canonical bytes and shown in the receiver's inspector), the recipe's title as the subject, and an encoder (a default `JSONEncoder`) the session runs when the pairing verifies. |
 | `dismissRecipeShare(_:)` / `dismissRecipeShare(id:)` | Removes a pending inbound share. |
 | `proximityCoordinator(_:didReceive:plaintext:from:)` | The session's payload handler: accepts `recipeShare` envelopes under a 1 MiB size gate before decoding, the format and version check, the 512 KiB image drop and the review clamps, a 3 s per-sender rate limit (keyed by the raw fingerprint) and an eight-share queue, and records its own four diagnostic lines. |
+| `receive(_:senderName:plaintext:from:)` | 2026-12-17 (internal): one verified share, from the radio or from a hangout's link, to its lane's inbound rules (`receiveRecipe` or `receiveWorkout`) by the token the envelope was signed under. Any other payload is ignored, not read. |
+| `admitSender(named:from:waiting:)` | The rate limit and queue check both lanes share, keyed by the verified fingerprint (the raw sender name when there is no peer). Was `admitSender(of:from:waiting:)` until 2026-12-17. |
+| `nearbyRecipients` | The picker's rows for a recipe: `nearbyRecipients(for: .recipe)`. |
+| `lastShareOutcome` / `engagedRecipientID` | The session's, or, for a share that went over a hangout's link, that send's: `sent` once the sealed envelope was handed to the link, `recipientUnavailable` when the person had left, `sendIncomplete` when the hand-over failed; the engaged row is the hangout row being sent to. |
+| `acceptsWorkoutPacket` | Whether a packet is a workout the app can review. A public property the app sets (`FernletStore.isSharedWorkoutPacket`); refuses everything until then. |
+| `hangoutShares` | The hangout's link (`HangoutShareExchange`), held weakly, set by `FernletStore.wireHangoutShares(_:)`. Nil lists nobody from a hangout. |
+| `sendLane` | What the share now under way, or the last one, is: the status line and the diagnostics name it. A recipe until a workout is sent. |
 | `recordDiagnostic(_:)` | Appends a capped diagnostic line: a rendered event, or one of the receive handler's four lines. |
-| `sendState` | The public status line the share sheet shows: the session's typed `status` rendered by `sendState(for:)`. |
+| `sendState` | The public status line the share sheet shows: the session's typed `status` rendered by `sendState(for:)`, or "sending" while a share is on its way over a hangout's link. |
 | `sendState(for:)` / `statusMessage(for:)` / `diagnostic(for:)` | The renderer, at the foot of the file: where the pair session's typed status and events become English (the status line and the diagnostics the session's events add; the receive handler's four diagnostics are its own literals), the frozen sentences the share sheet renders as written. Exhaustive switches with no `default`, so a new `ProximityPairSession.Status.Failure` or `Event` case is a build error until it has its sentence. `FernletFeatureGoldenTests` 31e renders every case with distinct arguments against its frozen sentence and finds none of the forty templates in ProximityKit; 31b and 31d read them in order on each path. |
 
 ### `FernletSocial/RecipeSharing/ProximityShareLane.swift`
 
 | Function | What It Does |
 | --- | --- |
-| `init(workoutsFor:makeIdentity:acceptsWorkoutPacket:)` (in the manager's file) | The manager on the workout lane, over a `WorkoutShareLaneHost` it keeps alive. |
-| `sendWorkoutShare(_:title:exerciseCount:to:)` | Hands the session `fernlet.workout.share.v1`, the signed summary `Workout share` over the exercise count, and the payload. Nothing on the recipe lane. |
-| `receiveWorkout(_:plaintext:from:)` | The workout lane's inbound rules: size gate, format, version, the app's packet check, then `admitSender(of:from:waiting:)`, which both lanes share. |
+| `ProximityShareLane` | What a nearby share is (`.recipe`, `.workout`): a share sheet is open on one, a send is of one, and each has its own inbound rules, queue and sentences. Since 2026-12-17 both ride the one manager and its one radio. |
+| `nearbyRecipients(for:)` | 2026-12-17: the picker's rows for a lane. The people linked in a hangout first, then the radio's rows, leaving out one that is a person the hangout already lists. A workout's list keeps only the radio rows whose record lists `workout` (`ProximityPairPeer.features`). |
+| `sendWorkoutShare(_:title:exerciseCount:to:)` | Hands the session `fernlet.workout.share.v1`, the signed summary `Workout share` over the exercise count, and the payload. Nothing goes to a radio row whose record does not list `workout`; a hangout row is sent to over the hangout's link. |
+| `receiveWorkout(senderName:plaintext:from:)` | The workout lane's inbound rules: size gate, format, version, the app's packet check, then `admitSender(named:from:waiting:)`, which both lanes share. |
 | `sendState(for:lane:)` / `diagnostic(for:lane:)` | The renderer with the workout's own sentences where the recipe's name a recipe. |
+
+### `FernletSocial/RecipeSharing/ProximityHangoutShares.swift`
+
+The hangout half of `ProximityRecipeShareManager` (2026-12-17): the rows for the people linked in a hangout,
+the send over the hangout's own link, and the door a share arriving over it comes in by. The rules a received
+share is held to are the manager's own, the ones the nearby radio's shares pass.
+
+| Function | What It Does |
+| --- | --- |
+| `hangoutRows()` | The people linked in a hangout a share can reach now, as rows; none while the app's mesh is not built, no hangout is up, or a decoy is in force. |
+| `hangoutRow(for:)` / `hangoutRowID(for:)` / `hangoutRowFeature` / `isHangoutRow(_:)` | A person's row: an id that is the first sixteen bytes of a SHA-256 over a label and the fingerprint (a row on this phone only, never sent), the name they are linked under, their verified fingerprint, and the features `hangout-link` (never on the air) and `workout`. `isHangoutRow` reads the first. |
+| `isHangoutPerson(_:among:)` | Whether a radio row is a person a hangout already lists: by the fingerprint its pairing verified, or by a friend tag its record carries that belongs to one of them (`friendFingerprintsByTag`). |
+| `sendOverHangout(_:_:subject:to:)` | Sends a share to a hangout row over the hangout's link, sealed, as one envelope. Ends in exactly one `lastShareOutcome`: `sent` (handed to the link, never delivered), `recipientUnavailable` (the person left since the list was drawn), `sendIncomplete` (the hand-over failed), or `interrupted` for a body `fitsOneHangoutEnvelope` refuses, which is not sent. |
+| `fitsOneHangoutEnvelope(_:type:)` | Whether the payload, encoded as the mesh encodes a feature's payload (a plain `JSONEncoder`), is within the other phone's size gate for its type (`ProximityWorkoutSharePayload.maxWireBytes` / `ProximityRecipeSharePayload.maxWireBytes`). |
+| `forgetHangoutSends()` | Drops the hangout share under way and the last one's outcome (a privacy wipe; called from the manager's wipe). A send already handed to the link is not recalled. |
+| `receiveHangoutShare(_:senderName:plaintext:from:)` | Public: a share that passed the exchange's gates, on to `receive(_:senderName:plaintext:from:)` and the same queue. The app sets it as the exchange's sink. |
+
+### `FernletSocial/RecipeSharing/HangoutShareExchange.swift`
+
+Recipes and workouts over a hangout's own link (owner, 2026-12-17), the mesh half, in `RoadTripExchange`'s
+shape. A hangout rests the nearby share radio, so a share to a person linked in the hangout goes over the
+link the hangout already has: sealed to their seat, as one envelope. Built by `FernletMeshFeatures` over its
+mesh (held weakly). Keeps no state of its own.
+
+| Member | What It Does |
+| --- | --- |
+| `Person` | A person a share can reach: their verified fingerprint and the name they are linked under (empty when withheld). |
+| `isEnabledProvider` | Whether shares may cross the link at all, either way (the app: never in a decoy session); nil means no. |
+| `takesSharesProvider` | Whether this device takes a share somebody else began (the app: the nearby-shares switch on and setup done). Gates the `shares` advertisement and every receive, never a send; nil means no. |
+| `takesShares` | Both gates open. What the `shares` capability follows. |
+| `onShare` | The sink for a share that passed the gates: its payload type, the sender's name, the opened body and the sender's verified identity. The share manager's `receiveHangoutShare`. |
+| `registerHandlers(on:)` | Registers the `.recipeShare` and `.workoutShare` handlers on the mesh's payload token door. The committed-slot gate has run and both tokens are sealing-required. Each holds the exchange weakly. |
+| `receive(_:senderName:plaintext:from:)` | One received body through the gates, in order: `isEnabledProvider`; `takesSharesProvider` (else audited `mesh.shares.droppedSwitchOff`); the block list and that the sender is the verified peer of a slot committed now, by key and fingerprint (else `mesh.shares.droppedUntrustedSender`). Then `onShare`, with the linked name when the envelope's is empty. |
+| `reachablePeople()` | The people a share can reach now, in slot order, each once: the verified peers of committed slots that are not blocked and advertise `shares`. Empty while the gate is closed. Reads at most `maxSlotsRead` (32) slots. |
+| `send(_:_:to:)` | Sends a `.recipeShare` or `.workoutShare` payload to a fingerprint's seat, sealed to its verified key (`sendFeatureEnvelopeReportingResult`, `sealed: true`). Answers whether it was handed to the link; `false` when the person is out of reach, the gate is closed or the send failed. Never "delivered". |
 
 ### `FernletSocial/Wire/RecipeSharePayloads.swift`
 

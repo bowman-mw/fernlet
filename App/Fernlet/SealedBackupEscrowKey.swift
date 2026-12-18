@@ -623,8 +623,7 @@ extension IdentityService {
     /// door, with no default of its own, leaves the app to answer.
     ///
     /// - Parameters:
-    ///   - namespace: Fernlet's, or the workout lane's copy of it (`forWorkoutShares()`), which has the
-    ///     same keychain rows, so both are this device's one identity.
+    ///   - namespace: Fernlet's.
     ///   - keychainService: The service holding the identity's rows, or `nil` for Fernlet's.
     /// - Returns: An identity that reads and writes nothing until it is provisioned.
     static func fernletApp(

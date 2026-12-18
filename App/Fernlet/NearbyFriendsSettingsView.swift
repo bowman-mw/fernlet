@@ -42,7 +42,7 @@ struct NearbyFriendsSettingsView: View {
                     identifier: "screen.settings.nearbyFriends"
                 )
                 consentCard
-                if store.listsNearbyCheck { nearbyCheckLink }
+                nearbyCheckLink
                 if !store.ageAssurance.allows(.chat) {
                     // In-session messaging has no toggle — session membership is its consent gate —
                     // so its 13+ age floor is surfaced here, beside the sharing consents.

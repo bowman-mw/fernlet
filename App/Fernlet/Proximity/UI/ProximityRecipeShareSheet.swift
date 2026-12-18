@@ -47,9 +47,11 @@ struct ProximityWorkoutShareDraft {
 }
 
 /// The "share this with a nearby Fernlet" sheet: discovers recipients over the recipe radio and sends
-/// the drafted payload to the tapped one. Since 2026-12-12 it shares a finished workout too, over the
-/// workout lane's manager (``WorkoutNearbyShareSheet``): the same radio handling, rows and confirmation,
-/// without the recipe's other ways to share, which a workout's own share sheet has.
+/// the drafted payload to the tapped one. Since 2026-12-12 it shares a finished workout too
+/// (``WorkoutNearbyShareSheet``): the same radio handling, rows and confirmation, without the recipe's
+/// other ways to share, which a workout's own share sheet has. Since 2026-12-17 both go through the one
+/// manager and its one radio, a workout's list keeps only the phones that take one, and a person linked
+/// in a hangout is listed first and sent to over the hangout's own link, at once.
 ///
 /// Uses `ProximityRecipeShareManager` for its whole presentation and renders its observable state: the recipient list (with the hard 2-device cap
 /// — every other row disables while one is engaged), a searching pulse that gives way to a
@@ -115,10 +117,10 @@ struct ProximityRecipeShareSheet: View {
         _latch = State(initialValue: RecipeShareOutcomeLatch())
     }
 
-    /// The workout sheet, over the store's workout manager.
+    /// The workout sheet, over the store's one share manager.
     init(workout draft: ProximityWorkoutShareDraft, store: FernletStore) {
         item = .workout(draft)
-        manager = store.workoutShareManager
+        manager = store.recipeShareManager
         self.store = store
         _latch = State(initialValue: RecipeShareOutcomeLatch(lane: .workout))
     }
@@ -144,7 +146,7 @@ struct ProximityRecipeShareSheet: View {
             .onAppear { handleAppear() }
             .onDisappear { handleDisappear() }
             .onChange(of: manager.lastShareOutcome) { _, outcome in receive(outcome) }
-            .onChange(of: manager.nearbyRecipients) { _, recipients in
+            .onChange(of: recipients) { _, recipients in
                 if recipients.isEmpty {
                     scheduleNoNearbyState()
                 } else {
@@ -212,6 +214,18 @@ struct ProximityRecipeShareSheet: View {
                              onDone: { dismiss() })
     }
 
+    /// What the sheet shares: a recipe or a workout.
+    private var lane: ProximityShareLane {
+        switch item {
+        case .recipe: return .recipe
+        case .workout: return .workout
+        }
+    }
+
+    /// The rows: the people linked in a hangout first, then the nearby phones, nobody twice; for a workout,
+    /// only the phones that take one.
+    private var recipients: [ProximityPairPeer] { manager.nearbyRecipients(for: lane) }
+
     /// The name in the sheet's header.
     private var title: String {
         switch item {
@@ -265,7 +279,7 @@ struct ProximityRecipeShareSheet: View {
     /// The nearby recipients, or the searching / nothing-found state while there are none.
     @ViewBuilder
     private var recipientList: some View {
-        if manager.nearbyRecipients.isEmpty {
+        if recipients.isEmpty {
             if hasFinishedInitialSearch {
                 noNearbyView
             } else {
@@ -273,7 +287,7 @@ struct ProximityRecipeShareSheet: View {
             }
         } else {
             VStack(spacing: 0) {
-                ForEach(Array(manager.nearbyRecipients.enumerated()), id: \.element.id) { index, recipient in
+                ForEach(Array(recipients.enumerated()), id: \.element.id) { index, recipient in
                     // Hard 2-device cap UX: while connecting to / paired
                     // with one recipient, every OTHER row is disabled —
                     // a tap there would only hit the manager's visible
@@ -319,7 +333,7 @@ struct ProximityRecipeShareSheet: View {
     private func handleAppear() {
         latch.reset()
         custody = .sheet
-        radioClaim = store.nearbyShareSheetOpened(on: manager.lane, replacing: radioClaim)
+        radioClaim = store.nearbyShareSheetOpened(on: lane, replacing: radioClaim)
         scheduleNoNearbyState()
     }
 
@@ -334,7 +348,7 @@ struct ProximityRecipeShareSheet: View {
         searchDelayTask?.cancel()
         latch.reset()
         guard custody.sheetStopsRadioOnDisappear else { return }
-        store.nearbyShareSheetClosed(radioClaim, on: manager.lane)
+        store.nearbyShareSheetClosed(radioClaim, on: lane)
         radioClaim = nil
     }
 
@@ -377,7 +391,7 @@ struct ProximityRecipeShareSheet: View {
         withAnimation(reduceMotion ? nil : FernletMotion.ui) {
             latch = next
         }
-        guard let row = manager.nearbyRecipients.first(where: { $0.id == recipientID }),
+        guard let row = recipients.first(where: { $0.id == recipientID }),
               manager.engagedRecipientID == nil || manager.engagedRecipientID == row.id else { return }
         send(to: row)
     }
@@ -397,6 +411,7 @@ struct ProximityRecipeShareSheet: View {
         let manager = manager
         let claim = radioClaim
         let store = store
+        let lane = lane
         Task { @MainActor in
             do {
                 try await Task.sleep(for: RecipeShareRadioHandBack.delay)
@@ -404,7 +419,7 @@ struct ProximityRecipeShareSheet: View {
                 return
             }
             let step = handBack.step(currentOutcomeID: manager.lastShareOutcome?.id)
-            store.nearbyShareSheetClosed(claim, on: manager.lane, keepingRadio: step == .leaveAlone)
+            store.nearbyShareSheetClosed(claim, on: lane, keepingRadio: step == .leaveAlone)
         }
     }
 
@@ -482,8 +497,9 @@ struct ProximityRecipeShareSheet: View {
 
     private func scheduleNoNearbyState() {
         searchDelayTask?.cancel()
-        guard manager.nearbyRecipients.isEmpty else { return }
+        guard recipients.isEmpty else { return }
         hasFinishedInitialSearch = false
+        let lane = lane
         searchDelayTask = Task { @MainActor in
             // The sleep result IS the cancellation check (R7): `Task.sleep` throws exactly when the
             // task is cancelled, so a cancelled timeout simply returns.
@@ -492,7 +508,7 @@ struct ProximityRecipeShareSheet: View {
             } catch {
                 return
             }
-            guard manager.nearbyRecipients.isEmpty else { return }
+            guard manager.nearbyRecipients(for: lane).isEmpty else { return }
             hasFinishedInitialSearch = true
         }
     }
