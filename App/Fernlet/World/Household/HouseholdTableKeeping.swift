@@ -92,6 +92,8 @@ final class HouseholdTableKeeping {
     /// The devices of others that a catch-up was finished with, in the order they came.
     @ObservationIgnored private(set) var met: [(person: HouseholdMemberID, device: Data)] = []
     @ObservationIgnored private var readingTask: Task<Void, Never>?
+    /// The cooks whose dishes are being put on the table, each until its end.
+    @ObservationIgnored private var settling: [UUID: Task<Void, Never>] = [:]
 
     isolated deinit {
         readingTask?.cancel()
@@ -150,6 +152,27 @@ final class HouseholdTableKeeping {
 
     /// The overdue cook was seen to.
     func overdueIsDone() { overdue = nil }
+
+    // MARK: - Settling
+
+    /// Runs `work`, which settles where a cook's dish stands, beside what the person goes on with. It is never cancelled: the
+    /// answer was given.
+    func settle(_ work: @escaping @MainActor () async -> Void) {
+        let id = UUID()
+        settling[id] = Task { [weak self] in
+            await work()
+            self?.settling[id] = nil
+        }
+    }
+
+    /// Waits until no cook is being settled. For tests, like the desks' own.
+    func settled() async {
+        // R2: bounded; each turn ends one cook's settling.
+        for _ in 0 ..< 64 {
+            guard let task = settling.values.first else { return }
+            await task.value
+        }
+    }
 
     // MARK: - The meal's id
 

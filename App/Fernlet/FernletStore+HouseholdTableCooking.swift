@@ -142,7 +142,7 @@ extension FernletStore {
         let keeping = householdTableKeeping
         if keeping.cookWithoutSteps == id { keeping.cookWithoutSteps = nil }
         keeping.change(id) { $0.isSettling = true }
-        Task { [weak self] in
+        keeping.settle { [weak self] in
             _ = await self?.settleHouseholdCook(id)
             keeping.change(id) { $0.isSettling = false }
             self?.raiseHouseholdNotNowStrip()
@@ -167,7 +167,7 @@ extension FernletStore {
               !keeping.lookedAt.contains(dish),
               keeping.cook(dish) ?? copyOfFinishedHouseholdCook(run, dish) != nil else { return }
         keeping.lookedAt.insert(dish)
-        Task { [weak self] in
+        keeping.settle { [weak self] in
             let isSettled = await self?.settleHouseholdCook(dish) ?? false
             keeping.change(dish) { $0.showsLine = true }
             if isSettled { self?.overdueHouseholdCookIsDone(dish) }

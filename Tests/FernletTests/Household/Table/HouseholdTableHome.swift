@@ -152,9 +152,12 @@ final class HouseholdTableHome {
         app(label).householdRuntime?.setSync(isOn: true)
     }
 
-    /// Waits until nothing is under way on a device.
+    /// Waits until nothing is under way on a device: first what a catch-up brought and the cooks that were answered, which give the
+    /// desks their work, and then the desks. A slow machine only makes it longer.
     func settle(_ label: String) async {
         for _ in 0 ..< 4 {
+            await app(label).householdCatchUp?.settled()
+            await app(label).householdTableKeeping.settled()
             await app(label).householdRuntime?.desksSettled()
             try? await Task.sleep(for: .milliseconds(15))
         }
