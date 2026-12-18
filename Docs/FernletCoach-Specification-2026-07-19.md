@@ -47,8 +47,10 @@ CloudKit dead-drop** design (§3.3–3.4). Decisions D1, D2, and D3 are resolved
 > enough for the manual channel and maps cleanly onto a signed delta later.
 >
 > **One schema addition beyond §3.5:** `CoachPlan.newExercises` (`CoachExerciseDefinition`), because
-> the manual path sends **no exercise catalog** to the plan's author — so an author can name any
-> exercise and must define it. Metadata (muscles + equipment + movement pattern) is **required, not
+> a plan's author can create an exercise Fernlet doesn't have. (Since 2026-12-18 the copied prompt names
+> every exercise the person has, so only created ones are defined, marked `isNew` and with optional
+> `howTo` steps; sessions and edits gained `activity`, `durationMinutes`, `distanceMiles` and `effort`.)
+> Metadata (muscles + equipment + movement pattern) is **required, not
 > optional**: those are exactly `WorkoutSafetyFilter`'s inputs, and defaulting any of them would let
 > an imported exercise slip past a user's avoid list. Accepted definitions join a persisted custom
 > catalog (`FernletSettings.customExercises` → `WorkoutExerciseCatalog`), cleared by "delete

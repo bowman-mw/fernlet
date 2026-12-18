@@ -49,6 +49,7 @@ CloudKitDataServiceTests	Tests/FernletTests/CloudKitDataServiceTests.swift	-
 CloudKitExpectedSchemaTests	Tests/FernletTests/CloudKitExpectedSchemaTests.swift	-
 CloudKitSchemaDeployTests	Tests/FernletTests/CloudKitSchemaDeployTests.swift	-
 CoachPlanExchangeTests	Tests/FernletTests/CoachPlanExchangeTests.swift	-
+CoachPlanPasteTests	Tests/FernletTests/CoachPlanPasteTests.swift	-
 CoachSessionHardeningTests	Tests/FernletTests/CoachSessionHardeningTests.swift	-
 CodeOwnersResolutionTests	Tests/FernletTests/CodeOwnersResolutionTests.swift	codeowners
 CoinBalanceRenderingTests	Tests/FernletTests/CoinEconomyTests.swift	-

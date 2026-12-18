@@ -20,9 +20,8 @@ struct DuoRunnerHowTo: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
                 figure
-                if let entry = ExerciseHowToCatalog.entry(for: exerciseName) {
-                    ExerciseHowToSteps(cues: entry.cues)
-                }
+                let steps = WorkoutExerciseCatalog.howToSteps(for: exerciseName)
+                if !steps.isEmpty { ExerciseHowToSteps(cues: steps) }
                 if let words = Self.works(exerciseName) {
                     Text(verbatim: words)
                         .font(FernletFramedFont.rowDetail)

@@ -105558,6 +105558,28 @@
         }
       }
     },
+    "Choose an exercise" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige un ejercicio"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige un ejercicio"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige un ejercicio"
+          }
+        }
+      }
+    },
     "closer, with more light" : {
       "localizations" : {
         "es" : {
@@ -108237,31 +108259,31 @@
       }
     },
     "coachPlan.paste.error.noJSON" : {
-      "comment" : "Coach plan paste sheet: the pasted text holds no JSON plan. 'JSON block' is the code block an AI assistant replies with.",
+      "comment" : "Coach plan paste sheet: the pasted text holds no plan: no JSON plan block, and no written exercise with sets and reps.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Fernlet couldn't find a plan in what you pasted. Copy the whole JSON block from the reply, including its braces."
+            "value" : "Fernlet couldn't find a workout plan in what you pasted. Copy the whole reply, with each exercise's sets and reps."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fernlet no ha encontrado ningún plan en lo que has pegado. Copia el bloque JSON completo de la respuesta, con sus llaves incluidas."
+            "value" : "Fernlet no ha encontrado ningún plan de entrenamiento en lo que has pegado. Copia la respuesta completa, con las series y repeticiones de cada ejercicio."
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fernlet no encontró un plan en lo que pegaste. Copia el bloque JSON completo de la respuesta, con sus llaves incluidas."
+            "value" : "Fernlet no encontró un plan de entrenamiento en lo que pegaste. Copia la respuesta completa, con las series y repeticiones de cada ejercicio."
           }
         },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fernlet no encontró un plan en lo que pegaste. Copia el bloque JSON completo de la respuesta, con sus llaves incluidas."
+            "value" : "Fernlet no encontró un plan de entrenamiento en lo que pegaste. Copia la respuesta completa, con las series y repeticiones de cada ejercicio."
           }
         }
       }
@@ -108673,6 +108695,36 @@
         }
       }
     },
+    "coachPlan.review.effort" : {
+      "comment" : "Coach plan review: how hard a planned activity should feel, on a scale of 1 to 10",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Effort %lld of 10"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esfuerzo: %lld de 10"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esfuerzo: %lld de 10"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esfuerzo: %lld de 10"
+          }
+        }
+      }
+    },
     "coachPlan.review.flagDay" : {
       "comment" : "Coach plan review: the plan day a flagged exercise is on, e.g. 'Day 3'",
       "extractionState" : "extracted_with_value",
@@ -108866,6 +108918,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nada que agregar"
+          }
+        }
+      }
+    },
+    "coachPlan.review.renamed" : {
+      "comment" : "Coach plan review: an exercise name the plan used, then the exercise in the person's list it was matched to.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "\"%1$@\" goes in as %2$@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "\"%1$@\" se añade como %2$@."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "\"%1$@\" se agrega como %2$@."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "\"%1$@\" se agrega como %2$@."
           }
         }
       }
@@ -109510,6 +109592,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "notas de cocina, sustituciones, consejos"
+          }
+        }
+      }
+    },
+    "Copy your training summary into an AI assistant, then paste the workout plan it writes back into Fernlet. You see every day of it before anything is added." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copia tu resumen de entrenamiento en un asistente de IA y pega en Fernlet el plan de entrenamiento que te escriba. Verás todos los días antes de que se añada nada."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copia tu resumen de entrenamiento en un asistente de IA y pega en Fernlet el plan de entrenamiento que te escriba. Verás todos los días antes de que se agregue algo."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copia tu resumen de entrenamiento en un asistente de IA y pega en Fernlet el plan de entrenamiento que te escriba. Verás todos los días antes de que se agregue algo."
           }
         }
       }
@@ -114984,6 +115088,50 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "Fernlet doesn't know these names. Pick the one it means, or leave it out." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fernlet no conoce estos nombres. Elige a qué ejercicio se refiere cada uno o no lo incluyas."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fernlet no conoce estos nombres. Elige a qué ejercicio se refiere cada uno o no lo incluyas."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fernlet no conoce estos nombres. Elige a qué ejercicio se refiere cada uno o no lo incluyas."
+          }
+        }
+      }
+    },
+    "Fernlet read the days and exercises and left these lines out." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fernlet ha leído los días y los ejercicios, y ha dejado fuera estas líneas."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fernlet leyó los días y los ejercicios, y dejó fuera estas líneas."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fernlet leyó los días y los ejercicios, y dejó fuera estas líneas."
           }
         }
       }
@@ -204926,6 +205074,138 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Con %@"
+          }
+        }
+      }
+    },
+    "Matched to your exercises" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Relacionados con tus ejercicios"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Relacionados con tus ejercicios"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Relacionados con tus ejercicios"
+          }
+        }
+      }
+    },
+    "Not part of the plan" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No forma parte del plan"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No forma parte del plan"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No forma parte del plan"
+          }
+        }
+      }
+    },
+    "These steps came with the plan that added this exercise. Fernlet hasn't checked them." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estos pasos venían con el plan que añadió este ejercicio. Fernlet no los ha comprobado."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estos pasos venían con el plan que agregó este ejercicio. Fernlet no los ha revisado."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estos pasos venían con el plan que agregó este ejercicio. Fernlet no los ha revisado."
+          }
+        }
+      }
+    },
+    "Turns on Manual plan exchange. You can turn it off in Settings › Sharing." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activa el intercambio manual de planes. Puedes desactivarlo en Ajustes › Compartir."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activa el intercambio manual de planes. Puedes desactivarlo en Configuración › Compartir."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activa el intercambio manual de planes. Puedes desactivarlo en Configuración › Compartir."
+          }
+        }
+      }
+    },
+    "Which exercise is this?" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Qué ejercicio es este?"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Qué ejercicio es este?"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Qué ejercicio es este?"
+          }
+        }
+      }
+    },
+    "You can turn this off again in Settings › Sharing." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puedes volver a desactivarlo en Ajustes › Compartir."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puedes volver a desactivarlo en Configuración › Compartir."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puedes volver a desactivarlo en Configuración › Compartir."
           }
         }
       }

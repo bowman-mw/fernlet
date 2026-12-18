@@ -21,8 +21,8 @@ import UIKit
 /// makes the app look like it is helping itself to the clipboard, which is precisely the impression
 /// a privacy-first app should not give.
 struct CoachPlanPasteSheet: View {
-    /// Handed the successfully decoded plan; the presenter opens the review gate with it.
-    var onDecoded: (CoachPlan) -> Void
+    /// Handed the plan that was read; the presenter opens the review gate with it.
+    var onRead: (CoachPlanReading) -> Void
 
     @Environment(\.dismiss) private var dismiss
     @State private var text = ""
@@ -185,10 +185,10 @@ struct CoachPlanPasteSheet: View {
     private var readBar: some View {
         Button {
             editorFocused = false
-            switch CoachPlanImporter.decode(pastedText: text) {
-            case .success(let plan):
+            switch CoachPlanImporter.read(pastedText: text) {
+            case .success(let reading):
                 problem = nil
-                onDecoded(plan)
+                onRead(reading)
                 dismiss()
             case .failure(let error):
                 problem = Self.problem(for: error, pastedText: text)

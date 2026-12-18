@@ -45,6 +45,10 @@ public nonisolated struct CoachPlan: Codable, Equatable, Sendable, Identifiable 
     /// with a useful message instead of a field-by-field decode error.
     public static let formatTag = "fernlet.coach.plan"
 
+    /// The title a plan gets when its author gave none. Stored in the notes' provenance line, so FROZEN
+    /// English.
+    public static let untitled = "Workout plan"
+
     public var format: String
     public var schemaVersion: Int
     public var planID: UUID
@@ -105,7 +109,7 @@ public nonisolated struct CoachPlan: Codable, Equatable, Sendable, Identifiable 
         format = try c.decodeIfPresent(String.self, forKey: .format) ?? CoachPlan.formatTag
         schemaVersion = try c.decodeIfPresent(Int.self, forKey: .schemaVersion) ?? CoachPlan.currentSchemaVersion
         planID = try c.decodeIfPresent(UUID.self, forKey: .planID) ?? UUID()
-        title = try c.decodeIfPresent(String.self, forKey: .title) ?? "Workout plan"
+        title = try c.decodeIfPresent(String.self, forKey: .title) ?? CoachPlan.untitled
         coachDisplayName = try c.decodeIfPresent(String.self, forKey: .coachDisplayName) ?? ""
         notes = try c.decodeIfPresent(String.self, forKey: .notes)
         startPolicy = try c.decodeIfPresent(CoachPlanStartPolicy.self, forKey: .startPolicy) ?? .onAccept
@@ -114,7 +118,7 @@ public nonisolated struct CoachPlan: Codable, Equatable, Sendable, Identifiable 
         guard decodedDays.count <= CoachPlanLimits.maxDays else {
             throw CoachPlanDecodeError.tooManyDays(decodedDays.count)
         }
-        days = decodedDays
+        days = CoachPlan.numbered(decodedDays)
 
         let decodedExercises = try c.decodeIfPresent([CoachExerciseDefinition].self, forKey: .newExercises) ?? []
         guard decodedExercises.count <= CoachPlanLimits.maxNewExercises else {
@@ -127,6 +131,17 @@ public nonisolated struct CoachPlan: Codable, Equatable, Sendable, Identifiable 
             throw CoachPlanDecodeError.tooManyEdits(decodedEdits.count)
         }
         edits = decodedEdits
+    }
+
+    /// `days` numbered from 1 in order when NONE of them carries a number. A plan that numbers some
+    /// days keeps every number it wrote, so a real gap or repeat is still reported, never papered over.
+    private static func numbered(_ days: [CoachPlanDay]) -> [CoachPlanDay] {
+        guard days.allSatisfy({ $0.dayIndex == 0 }) else { return days }
+        return days.enumerated().map { offset, day in
+            var counted = day
+            counted.dayIndex = offset + 1
+            return counted
+        }
     }
 
     /// Persisted/wire JSON keys for a ``CoachPlan``.
@@ -249,9 +264,9 @@ public nonisolated struct CoachPlanDay: Codable, Equatable, Sendable {
 
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
-        dayIndex = try c.decodeIfPresent(Int.self, forKey: .dayIndex) ?? 0
+        dayIndex = try c.looseInt(forKey: .dayIndex)?.value ?? 0
         title = try c.decodeIfPresent(String.self, forKey: .title) ?? ""
-        isRestDay = try c.decodeIfPresent(Bool.self, forKey: .isRestDay) ?? false
+        isRestDay = try c.looseBool(forKey: .isRestDay) ?? false
         let decoded = try c.decodeIfPresent([CoachSession].self, forKey: .sessions) ?? []
         guard decoded.count <= CoachPlanLimits.maxSessionsPerDay else {
             throw CoachPlanDecodeError.tooManySessions(dayIndex: dayIndex, count: decoded.count)
@@ -278,14 +293,26 @@ public nonisolated struct CoachSession: Codable, Equatable, Sendable {
     public var notes: String?
     public var conditioning: String?
     public var exercises: [CoachExercise]
+    /// The activity this is (a ``WorkoutActivityType`` token, or words that mean one), for cardio,
+    /// sport and classes. Like the three targets under it, optional and written only when set.
+    public var activity: String?
+    public var durationMinutes: Int?
+    public var distanceMiles: Double?
+    /// How hard it should feel, 1 to 10.
+    public var effort: Int?
 
     public init(title: String, kind: String = SessionKind.strength.rawValue, notes: String? = nil,
-                conditioning: String? = nil, exercises: [CoachExercise] = []) {
+                conditioning: String? = nil, exercises: [CoachExercise] = [], activity: String? = nil, durationMinutes: Int? = nil,
+                distanceMiles: Double? = nil, effort: Int? = nil) {
         self.title = title
         self.kind = kind
         self.notes = notes
         self.conditioning = conditioning
         self.exercises = exercises
+        self.activity = activity
+        self.durationMinutes = durationMinutes
+        self.distanceMiles = distanceMiles
+        self.effort = effort
     }
 
     public init(from decoder: Decoder) throws {
@@ -294,6 +321,10 @@ public nonisolated struct CoachSession: Codable, Equatable, Sendable {
         kind = try c.decodeIfPresent(String.self, forKey: .kind) ?? SessionKind.strength.rawValue
         notes = try c.decodeIfPresent(String.self, forKey: .notes)
         conditioning = try c.decodeIfPresent(String.self, forKey: .conditioning)
+        activity = try c.decodeIfPresent(String.self, forKey: .activity)
+        durationMinutes = try c.looseMinutes(forKey: .durationMinutes)
+        distanceMiles = try c.looseDouble(forKey: .distanceMiles)
+        effort = try c.looseInt(forKey: .effort)?.value
         let decoded = try c.decodeIfPresent([CoachExercise].self, forKey: .exercises) ?? []
         guard decoded.count <= CoachPlanLimits.maxExercisesPerSession else {
             throw CoachPlanDecodeError.tooManyExercises(sessionTitle: title, count: decoded.count)
@@ -305,7 +336,9 @@ public nonisolated struct CoachSession: Codable, Equatable, Sendable {
     public var resolvedKind: SessionKind { SessionKind(rawValue: kind) ?? .strength }
 
     /// Wire JSON keys for one session; mirrored in the export prompt's schema description.
-    private enum CodingKeys: String, CodingKey { case title, kind, notes, conditioning, exercises }
+    private enum CodingKeys: String, CodingKey {
+        case title, kind, notes, conditioning, exercises, activity, durationMinutes, distanceMiles, effort
+    }
 }
 
 /// One prescribed exercise: what to do, how much, and how long to rest.
@@ -338,7 +371,9 @@ public nonisolated struct CoachExercise: Codable, Equatable, Sendable {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         name = try c.decodeIfPresent(String.self, forKey: .name) ?? ""
         catalogID = try c.decodeIfPresent(String.self, forKey: .catalogID)
-        sets = try c.decodeIfPresent(Int.self, forKey: .sets) ?? 0
+        // A range ("3-4") is read as its lower end, and its own words are kept in the guidance below.
+        let setCount = try c.looseInt(forKey: .sets)
+        sets = setCount?.value ?? 0
         // Models emit `"reps": 10` as often as `"reps": "8-10"`. Accept both rather than failing a
         // whole plan on a JSON type the schema description didn't fully pin down.
         if let text = try? c.decode(String.self, forKey: .reps) {
@@ -348,8 +383,14 @@ public nonisolated struct CoachExercise: Codable, Equatable, Sendable {
         } else {
             reps = ""
         }
-        restSeconds = try c.decodeIfPresent(Int.self, forKey: .restSeconds)
-        guidance = try c.decodeIfPresent(String.self, forKey: .guidance)
+        restSeconds = try c.looseSeconds(forKey: .restSeconds)
+        let cue = try c.decodeIfPresent(String.self, forKey: .guidance)
+        if let text = setCount?.text, CoachPlanLooseValues.isRange(text) {
+            let asWritten = text.lowercased().contains("set") ? text : "\(text) sets"
+            guidance = [asWritten, cue].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: ", ")
+        } else {
+            guidance = cue
+        }
     }
 
     /// Wire JSON keys for one prescribed exercise; mirrored in the export prompt's schema description.
@@ -402,9 +443,17 @@ public nonisolated struct CoachPlanEdit: Codable, Equatable, Sendable, Identifia
     public var notes: String?
     public var conditioning: String?
     public var exercises: [CoachExercise]?
+    /// The activity this is (a ``WorkoutActivityType`` token, or words that mean one), for cardio,
+    /// sport and classes. Like the three targets under it, optional and written only when set.
+    public var activity: String?
+    public var durationMinutes: Int?
+    public var distanceMiles: Double?
+    /// How hard it should feel, 1 to 10.
+    public var effort: Int?
 
     public init(targetID: UUID, action: CoachPlanEditAction, title: String? = nil, kind: String? = nil,
-                notes: String? = nil, conditioning: String? = nil, exercises: [CoachExercise]? = nil) {
+                notes: String? = nil, conditioning: String? = nil, exercises: [CoachExercise]? = nil, activity: String? = nil, durationMinutes: Int? = nil,
+                distanceMiles: Double? = nil, effort: Int? = nil) {
         self.targetID = targetID
         self.action = action.rawValue
         self.title = title
@@ -412,6 +461,10 @@ public nonisolated struct CoachPlanEdit: Codable, Equatable, Sendable, Identifia
         self.notes = notes
         self.conditioning = conditioning
         self.exercises = exercises
+        self.activity = activity
+        self.durationMinutes = durationMinutes
+        self.distanceMiles = distanceMiles
+        self.effort = effort
     }
 
     public init(from decoder: Decoder) throws {
@@ -422,6 +475,10 @@ public nonisolated struct CoachPlanEdit: Codable, Equatable, Sendable, Identifia
         kind = try c.decodeIfPresent(String.self, forKey: .kind)
         notes = try c.decodeIfPresent(String.self, forKey: .notes)
         conditioning = try c.decodeIfPresent(String.self, forKey: .conditioning)
+        activity = try c.decodeIfPresent(String.self, forKey: .activity)
+        durationMinutes = try c.looseMinutes(forKey: .durationMinutes)
+        distanceMiles = try c.looseDouble(forKey: .distanceMiles)
+        effort = try c.looseInt(forKey: .effort)?.value
         let decoded = try c.decodeIfPresent([CoachExercise].self, forKey: .exercises)
         if let decoded, decoded.count > CoachPlanLimits.maxExercisesPerSession {
             throw CoachPlanDecodeError.tooManyExercises(sessionTitle: title ?? CoachPlanDecodeError.unnamedEditTitle,
@@ -433,10 +490,16 @@ public nonisolated struct CoachPlanEdit: Codable, Equatable, Sendable, Identifia
     /// Wire JSON keys for one edit; mirrored in the export prompt's schema description.
     private enum CodingKeys: String, CodingKey {
         case targetID, action, title, kind, notes, conditioning, exercises
+        case activity, durationMinutes, distanceMiles, effort
     }
 
     /// The parsed action, or nil for a value outside the vocabulary.
     public var resolvedAction: CoachPlanEditAction? { CoachPlanEditAction(rawValue: action) }
+
+    /// Whether the change sets anything about an activity.
+    public var changesActivity: Bool {
+        activity != nil || durationMinutes != nil || distanceMiles != nil || effort != nil
+    }
 }
 
 // MARK: - New-exercise definitions
@@ -457,15 +520,26 @@ public nonisolated struct CoachExerciseDefinition: Codable, Equatable, Sendable 
     public var equipment: String
     public var movementPattern: String
     public var inputKind: String?
+    /// The author means a NEW exercise, not another name for one Fernlet has. Set, it is never matched
+    /// to a catalog exercise with a similar name (``CoachPlanExerciseMatcher``); only the exact name of
+    /// one still wins, because a pasted plan may not redefine what a known lift targets.
+    public var isNew: Bool
+    /// Short steps saying how to do it, in order, shown on the exercise's how-to page (a new exercise
+    /// has no animation). At most ``ExerciseTarget/maxHowToSteps``, each cut to
+    /// ``ExerciseTarget/maxHowToStepCharacters``.
+    public var howTo: [String]
 
     public init(name: String, primaryMuscles: [String], secondaryMuscles: [String] = [],
-                equipment: String, movementPattern: String, inputKind: String? = nil) {
+                equipment: String, movementPattern: String, inputKind: String? = nil,
+                isNew: Bool = false, howTo: [String] = []) {
         self.name = name
         self.primaryMuscles = primaryMuscles
         self.secondaryMuscles = secondaryMuscles
         self.equipment = equipment
         self.movementPattern = movementPattern
         self.inputKind = inputKind
+        self.isNew = isNew
+        self.howTo = ExerciseTarget.boundedHowTo(howTo)
     }
 
     public init(from decoder: Decoder) throws {
@@ -474,8 +548,8 @@ public nonisolated struct CoachExerciseDefinition: Codable, Equatable, Sendable 
         // R3: an untrusted plan can list any number of muscle tokens, and each list is retained on
         // the definition. There are only so many muscles, so a list longer than the vocabulary is
         // never legitimate — reject rather than hold it.
-        let decodedPrimary = try c.decodeIfPresent([String].self, forKey: .primaryMuscles) ?? []
-        let decodedSecondary = try c.decodeIfPresent([String].self, forKey: .secondaryMuscles) ?? []
+        let decodedPrimary = try c.looseStrings(forKey: .primaryMuscles) ?? []
+        let decodedSecondary = try c.looseStrings(forKey: .secondaryMuscles) ?? []
         let muscleCeiling = MuscleGroup.allCases.count
         guard decodedPrimary.count <= muscleCeiling, decodedSecondary.count <= muscleCeiling else {
             throw CoachPlanDecodeError.tooManyMuscles(
@@ -486,11 +560,27 @@ public nonisolated struct CoachExerciseDefinition: Codable, Equatable, Sendable 
         equipment = try c.decodeIfPresent(String.self, forKey: .equipment) ?? ""
         movementPattern = try c.decodeIfPresent(String.self, forKey: .movementPattern) ?? ""
         inputKind = try c.decodeIfPresent(String.self, forKey: .inputKind)
+        isNew = try c.looseBool(forKey: .isNew) ?? false
+        howTo = ExerciseTarget.boundedHowTo(try c.decodeIfPresent([String].self, forKey: .howTo) ?? [])
+    }
+
+    /// Both added fields are written only when set, so a plan without them encodes as it always did
+    /// (`WorkoutPlanExchangePacket` hashes these bytes).
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(name, forKey: .name)
+        try c.encode(primaryMuscles, forKey: .primaryMuscles)
+        try c.encode(secondaryMuscles, forKey: .secondaryMuscles)
+        try c.encode(equipment, forKey: .equipment)
+        try c.encode(movementPattern, forKey: .movementPattern)
+        try c.encodeIfPresent(inputKind, forKey: .inputKind)
+        if isNew { try c.encode(isNew, forKey: .isNew) }
+        if !howTo.isEmpty { try c.encode(howTo, forKey: .howTo) }
     }
 
     /// Wire JSON keys for a new-exercise definition; mirrored in the export prompt's schema description.
     private enum CodingKeys: String, CodingKey {
-        case name, primaryMuscles, secondaryMuscles, equipment, movementPattern, inputKind
+        case name, primaryMuscles, secondaryMuscles, equipment, movementPattern, inputKind, isNew, howTo
     }
 
     /// Resolves this definition into a catalog ``ExerciseTarget``, or reports precisely which token
@@ -549,7 +639,8 @@ public nonisolated struct CoachExerciseDefinition: Codable, Equatable, Sendable 
             secondaryMuscles: secondary.subtracting(primary),
             equipment: gear,
             movementPattern: pattern,
-            inputKind: kind)))
+            inputKind: kind,
+            howTo: howTo)))
     }
 }
 
@@ -645,6 +736,10 @@ public nonisolated enum CoachPlanTokens {
     public static var sessionKindVocabulary: String {
         SessionKind.allCases.map(\.rawValue).joined(separator: ", ")
     }
+    /// Every activity a cardio, sport or class session can be.
+    public static var activityVocabulary: String {
+        WorkoutActivityType.allCases.map(\.rawValue).joined(separator: ", ")
+    }
 }
 
 // MARK: - Limits
@@ -664,7 +759,10 @@ public nonisolated enum CoachPlanLimits {
     public static let maxSets = 20
     public static let maxRestSeconds = 900
     public static let maxNameCharacters = 80
-    public static let maxTextCharacters = 500
+    /// One free-text field: the plan's notes, a session's notes or description, an exercise's guidance.
+    /// Long enough for a page of coaching (it was 500 until 2026-12-18, which real plans ran past);
+    /// ``maxPastedBytes`` still bounds the plan as a whole.
+    public static let maxTextCharacters = 5_000
     /// Upper bound on the pasted text itself, checked before any JSON parsing is attempted.
     public static let maxPastedBytes = 512 * 1024
 }
@@ -934,12 +1032,12 @@ extension CoachPlan {
     private static func editContentIssues(_ edit: CoachPlanEdit, action: CoachPlanEditAction,
                                           label: String) -> [CoachPlanIssue] {
         var issues: [CoachPlanIssue] = []
-        if action == .replace, (edit.exercises ?? []).isEmpty, (edit.conditioning ?? "").isEmpty {
+        if action == .replace, (edit.exercises ?? []).isEmpty, (edit.conditioning ?? "").isEmpty, edit.activity == nil {
             issues.append(.init(kind: .blocking, subject: label,
                                 detail: CoachPlanIssueCopy.replacementListsNothing))
         }
         if action != .delete, edit.exercises == nil, edit.title == nil, edit.notes == nil,
-           edit.kind == nil, edit.conditioning == nil {
+           edit.kind == nil, edit.conditioning == nil, !edit.changesActivity {
             issues.append(.init(kind: .clamped, subject: label,
                                 detail: CoachPlanIssueCopy.changeAltersNothing(title: edit.title)))
         }
@@ -977,8 +1075,8 @@ extension CoachPlan {
             issues.append(.init(kind: .clamped, subject: label,
                                 detail: CoachPlanIssueCopy.unknownSessionKind(session.kind)))
         }
-        // A session with neither exercises nor a conditioning descriptor prescribes nothing at all.
-        if session.exercises.isEmpty && (session.conditioning?.isEmpty ?? true) {
+        // A session with no exercises, no conditioning descriptor and no activity prescribes nothing at all.
+        if session.exercises.isEmpty && (session.conditioning?.isEmpty ?? true) && session.activityTarget == nil {
             issues.append(.init(kind: .blocking, subject: label,
                                 detail: CoachPlanIssueCopy.sessionPrescribesNothing(title: session.title, dayIndex: dayIndex)))
         }

@@ -226,7 +226,7 @@ private struct TravelDayMoveRow: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .accessibilityElement(children: .combine)
             // The seated-mobility line is a session of stretches, not one exercise with a how-to.
-            if ExerciseHowToCatalog.entry(for: name) != nil {
+            if !WorkoutExerciseCatalog.howToSteps(for: name).isEmpty {
                 ExerciseHowToButton(exerciseName: name, action: onHowTo)
             }
         }

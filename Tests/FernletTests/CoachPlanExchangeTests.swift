@@ -505,9 +505,13 @@ final class CoachPlanExchangeTests: XCTestCase {
         XCTAssertTrue(text.contains("`trainingSetup.weightsOnHand`"), "the prompt must ask for loads the weights make")
         XCTAssertTrue(text.contains("`trainingSetup.sessionLength`"), "the prompt must ask sessions to fit")
         XCTAssertTrue(text.contains("\"sessionLength\""), "the session length travels with the data")
-        // The catalog is deliberately NOT sent — the owner's call, and what makes new exercises the
-        // model's job to define.
-        XCTAssertFalse(text.contains("Lateral raise"), "the exercise catalog must not be shipped")
+        // Every exercise is named (owner, 2026-12-18: the assistant kept defining ones Fernlet has), and
+        // what is asked for is only what's new.
+        for target in WorkoutExerciseCatalog.baseExercises {
+            XCTAssertTrue(text.contains(target.name), "the prompt must name \(target.name)")
+        }
+        XCTAssertFalse(text.contains("for EVERY exercise"), "known exercises must not be asked to be defined")
+        XCTAssertTrue(text.contains("indoorCycling"), "the activity vocabulary must be quoted")
     }
 
     // MARK: - Import: review and apply

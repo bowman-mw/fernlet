@@ -1400,7 +1400,8 @@ import Testing
     /// 633 → 634 on 2026-12-14 for `GuidedRunChangesTests` (on no line).
     /// 634 → 635 the same day for `TypedPluralSearchTests`, which joined `food-search`.
     /// 635 → 842 on 2026-12-17 for the 207 suites the new `household` line names (the switch-on).
-    static let measuredInventoryRows = 842
+    /// 842 → 843 on 2026-12-18 for `CoachPlanPasteTests` (on no line).
+    static let measuredInventoryRows = 843
 
     /// Reads the inventory's text into its rows and its format problems by line (rule I1): `#` lines
     /// are comments; the first other line is exactly ``inventoryHeader``; every data line has three

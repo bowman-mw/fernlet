@@ -17,12 +17,11 @@
 //  departure from Fernlet's on-device default — so the export screen says so plainly before the
 //  copy happens. Nothing here makes a network call; the no-tracking wall is untouched.
 //
-//  NO EXERCISE CATALOG IS SENT. Fernlet's exercise catalog (`WorkoutExerciseCatalog.allExercises` —
-//  its size is that array's count, so no number is written here to go stale) is deliberately NOT
-//  included: the assistant names exercises freely and defines any Fernlet doesn't know. What IS
-//  included is the ENUM VOCABULARY (muscles, equipment, movement patterns) — those are Fernlet's own
-//  tokens, and a definition that misses them can't be checked by `WorkoutSafetyFilter`, so the import
-//  rejects it.
+//  THE EXERCISE NAMES ARE SENT (2026-12-18). Until then the assistant was told nothing of what Fernlet
+//  has and asked to define EVERY exercise, so it spent its reply redefining bench presses under other
+//  names. The list is names only, grouped by equipment, about 4 KB; it and the ENUM VOCABULARY
+//  (muscles, equipment, movement patterns, activities) come from the domain types, so neither can drift
+//  from what the import accepts.
 //
 
 import Foundation
@@ -34,14 +33,17 @@ import FernletDomainModel
 /// a fixture without standing up a ``FernletStore``.
 enum CoachExportPromptBuilder {
 
-    /// The full clipboard payload: instructions, schema, vocabulary, then the data.
+    /// The full clipboard payload: instructions, the person's exercises, schema, vocabulary, then the data.
     ///
     /// - Parameters:
     ///   - bundleJSON: the encoded ``TrainerExportBundle``, pretty-printed.
     ///   - dayCount: how many days of training the bundle covers, for the summary line.
-    static func clipboardText(bundleJSON: String, dayCount: Int) -> String {
+    ///   - exercises: the person's whole exercise list, bundled and their own.
+    static func clipboardText(bundleJSON: String, dayCount: Int, exercises: [ExerciseTarget]) -> String {
         """
         \(instructions)
+
+        \(exerciseSection(exercises))
 
         \(schemaSection)
 
@@ -61,10 +63,8 @@ enum CoachExportPromptBuilder {
 
     /// What the assistant is being asked to do, and the rules the plan has to satisfy.
     ///
-    /// Rule 6 is the load-bearing one for the round trip: asking for a definition with EVERY
-    /// exercise (rather than only unfamiliar ones) is what makes the import reliable. Fernlet drops
-    /// definitions for exercises it already knows, so a redundant definition costs nothing, while a
-    /// missing one blocks the whole import.
+    /// Rules 6 to 8 are the load-bearing ones for the round trip: use the listed names as they are,
+    /// define only what is really new, and write cardio as an activity rather than as a lift.
     private static let instructions: String =
         """
         You are helping me program my own training. Below is my recent training data from Fernlet, \
@@ -92,12 +92,21 @@ enum CoachExportPromptBuilder {
         workout's `rowing` is a row on the rowing machine in meters, with times and the /500 m split \
         in seconds.
         5. The plan must be between 1 and 30 days. Number days from 1.
-        6. Include an entry in `newExercises` for EVERY exercise you prescribe. Fernlet ignores \
-        definitions for exercises it already knows, so redundant ones are harmless — but an \
-        exercise with no definition that Fernlet doesn't recognise blocks the whole import.
-        7. Use only the exact token values listed under VOCABULARY for muscles, equipment, and \
-        movement patterns. Anything else is rejected.
-        8. CHANGING WHAT I ALREADY HAVE. Days I've already planned appear under \
+        6. USE MY EXERCISES BY NAME. Everything under EXERCISES FERNLET ALREADY HAS is ready to use: \
+        copy the name exactly as written there, and do NOT put it in `newExercises`. If the exercise you \
+        want is on that list under a slightly different name, use the listed name.
+        7. CREATING NEW EXERCISES. When something that isn't on the list suits me better, you can create \
+        it, the way a coach would. Give it one clear name, use it in the plan, and add one entry to \
+        `newExercises` with `"isNew": true`, its muscles, equipment and movement pattern, and three to \
+        five short `howTo` steps, since I'll have no animation for it. Only exercises you create \
+        go in `newExercises`. Use only the exact token values under VOCABULARY there; anything else is \
+        rejected.
+        8. CARDIO, SPORTS AND CLASSES ARE ACTIVITIES, NOT EXERCISES. For a run, walk, ride, swim, yoga \
+        class or game, write a session with no `exercises`: set `kind` to "cardio", "sport" or \
+        "mobility", set `activity` to a value under VOCABULARY, give `durationMinutes` or \
+        `distanceMiles` (or both), and put the pace, zones or intervals in `conditioning`. Never define \
+        one in `newExercises`. A day can hold a lifting session and an activity session side by side.
+        9. CHANGING WHAT I ALREADY HAVE. Days I've already planned appear under \
         `plannedWorkouts` in my data, each with an `id`. To change one of those rather than add a \
         new workout, put an entry in `edits` with that exact `id` — don't invent ids, and don't \
         repeat a workout in `days` that you're also editing. Use `days` for genuinely new workouts \
@@ -138,7 +147,6 @@ enum CoachExportPromptBuilder {
                   "title": "Push",
                   "kind": "strength",
                   "notes": "optional session note",
-                  "conditioning": "optional free-text for cardio/mobility sessions",
                   "exercises": [
                     {
                       "name": "Incline dumbbell press",
@@ -151,7 +159,22 @@ enum CoachExportPromptBuilder {
                 }
               ]
             },
-            { "dayIndex": 2, "title": "Rest", "isRestDay": true, "sessions": [] }
+            {
+              "dayIndex": 2,
+              "title": "Easy run",
+              "sessions": [
+                {
+                  "title": "Easy run",
+                  "kind": "cardio",
+                  "activity": "running",
+                  "durationMinutes": 30,
+                  "distanceMiles": 3,
+                  "effort": 4,
+                  "conditioning": "5 min brisk walk, then an easy pace you can talk at"
+                }
+              ]
+            },
+            { "dayIndex": 3, "title": "Rest", "isRestDay": true, "sessions": [] }
           ],
           "edits": [
             {
@@ -167,12 +190,16 @@ enum CoachExportPromptBuilder {
           ],
           "newExercises": [
             {
-              "name": "Incline dumbbell press",
-              "primaryMuscles": ["chest", "frontDelts"],
-              "secondaryMuscles": ["triceps"],
-              "equipment": "dumbbell",
-              "movementPattern": "push",
-              "inputKind": "strength"
+              "name": "Towel-grip cable row",
+              "isNew": true,
+              "primaryMuscles": ["upperBack", "lats"],
+              "secondaryMuscles": ["biceps", "forearms"],
+              "equipment": "cable",
+              "movementPattern": "pull",
+              "inputKind": "strength",
+              "howTo": ["Loop a towel through the cable handle and hold an end in each hand.",
+                        "Sit tall with your knees soft.",
+                        "Pull your elbows back past your ribs, then return slowly."]
             }
           ]
         }
@@ -184,20 +211,37 @@ enum CoachExportPromptBuilder {
         """
         Notes on the fields: `reps` is text, so "8-10", "AMRAP", or "30s each side" are all fine. \
         `restSeconds` is optional — leave it out and Fernlet uses its own rest guidance. A rest day \
-        has `isRestDay: true` and no sessions.
+        has `isRestDay: true` and no sessions. `effort` is how hard an activity should feel, 1 to 10. Leave \
+        out `newExercises` when you created none.
 
         In `edits`, `action` is one of \
         \(CoachPlanEditAction.allCases.map(\.rawValue).joined(separator: ", ")). `adjust` keeps every \
         field you leave out — send only `exercises` to change the prescription and keep the name and \
-        notes. `replace` must list the full new `exercises`. `delete` needs only `targetID` and \
+        notes, or `durationMinutes` to lengthen a run. An edit takes the same activity fields as a session. \
+        `replace` must list the full new `exercises`, or the new `activity`. `delete` needs only `targetID` and \
         removes that planned workout. Fernlet only changes workouts still ahead of today, and never \
         touches anything already logged. Omit `edits` entirely if you're not changing existing plans.
 
         Maximums: \(CoachPlanLimits.maxDays) days, \(CoachPlanLimits.maxEdits) edits, \
         \(CoachPlanLimits.maxSessionsPerDay) sessions per day, \
         \(CoachPlanLimits.maxExercisesPerSession) exercises per session, \
-        \(CoachPlanLimits.maxSets) sets per exercise.
+        \(CoachPlanLimits.maxSets) sets per exercise, \(CoachPlanLimits.maxNameCharacters) characters for \
+        a name or title, \(CoachPlanLimits.maxTextCharacters) for any note, guidance or description.
         """
+
+    /// Every exercise the person has, by its exact name, under the equipment it needs, so the assistant can
+    /// match it against what they own. The names are the frozen catalog names the import matches.
+    private static func exerciseSection(_ exercises: [ExerciseTarget]) -> String {
+        let groups = Equipment.allCases.compactMap { equipment -> String? in
+            let names = exercises.filter { $0.equipment == equipment }.map(\.name)
+            return names.isEmpty ? nil : "\(equipment.rawValue): \(names.joined(separator: "; "))"
+        }
+        return """
+        EXERCISES FERNLET ALREADY HAS — use these exact names, and don't define them:
+
+        \(groups.joined(separator: "\n\n"))
+        """
+    }
 
     /// The enum tokens a definition must use, quoted from the domain model itself so the prompt can
     /// never drift from what ``CoachPlanTokens`` will accept.
@@ -209,6 +253,7 @@ enum CoachExportPromptBuilder {
         equipment: \(CoachPlanTokens.equipmentVocabulary)
         movementPattern: \(CoachPlanTokens.movementVocabulary)
         session kind: \(CoachPlanTokens.sessionKindVocabulary)
+        activity: \(CoachPlanTokens.activityVocabulary)
         inputKind: strength, treadmill, none
         """
 }
@@ -226,6 +271,7 @@ extension FernletStore {
         let bundle = buildTrainerExport(options: options, window: .coachHandoff)
         guard let data = encodeTrainerExport(bundle),
               let json = String(data: data, encoding: .utf8) else { return nil }
-        return CoachExportPromptBuilder.clipboardText(bundleJSON: json, dayCount: bundle.days.count)
+        return CoachExportPromptBuilder.clipboardText(bundleJSON: json, dayCount: bundle.days.count,
+                                                      exercises: WorkoutExerciseCatalog.allExercises)
     }
 }
