@@ -104,7 +104,7 @@ struct HouseholdHouseRoomScene: View {
         if editing == nil {
             let spots = layout.people(count: people.count)
             for (index, person) in people.prefix(spots.count).enumerated() {
-                living.append(HouseholdHouseStanding(id: "p\(index)", kind: .person(person.look, view.kept(feet: spots[index]))))
+                living.append(HouseholdHouseStanding(id: "p\(index)", kind: .person(person, view.kept(feet: spots[index]))))
             }
             for (index, look) in pets.prefix(layout.pets.count).enumerated() {
                 let pet = HouseholdPetSprites.sprite(look)
@@ -151,7 +151,7 @@ private struct HouseholdHouseStanding: Identifiable {
         /// A thing, its frame.
         case thing(WorldSprite, CGRect)
         /// Somebody, the middle of their feet.
-        case person(CompanionAppearance?, CGPoint)
+        case person(HouseholdHousePerson, CGPoint)
         /// A pet, its frame.
         case pet(WorldSprite, CGRect)
     }
@@ -175,13 +175,12 @@ private struct HouseholdHouseStanding: Identifiable {
         case .pet(let sprite, let frame):
             WorldSpriteView(sprite: sprite, scale: cell * frame.width / CGFloat(max(1, sprite.width)))
                 .position(x: frame.midX * cell, y: frame.midY * cell)
-        case .person(let look, let feet):
+        case .person(let person, let feet):
             ZStack {
                 Ellipse().fill(Color(red: 40 / 255, green: 22 / 255, blue: 8 / 255).opacity(0.28)).frame(width: 10 * cell, height: cell)
                     .position(x: feet.x * cell, y: (feet.y + 0.5) * cell)
                 // Breathing as on the map; Reduce Motion holds it still (the sprite's own rule).
-                WorldCompanionSprite(state: .thriving, look: WorldCompanionLook(appearance: look ?? .standard, state: .thriving, asleep: false),
-                                     pixelScale: cell)
+                HouseholdCompanionSprite(look: person.look, isMe: person.isMe, scale: cell)
                     .alignmentGuide(VerticalAlignment.center) { $0[.bottom] }
                     .frame(width: 0, height: 0, alignment: Alignment(horizontal: .center, vertical: .bottom))
                     .position(x: feet.x * cell, y: feet.y * cell)

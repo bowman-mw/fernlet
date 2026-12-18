@@ -73,6 +73,8 @@ nonisolated struct RecipeBookAuthorChoice: Identifiable, Equatable, Sendable {
     let author: RecipeBookAuthor
     let name: String
     var look: CompanionAppearance?
+    /// Whether it is the person holding this device.
+    var isMe = false
 
     var id: RecipeBookAuthor { author }
 }
@@ -82,7 +84,8 @@ nonisolated extension HouseholdRecipeBoard {
     /// where nothing carries a tag: the panel has no Added by then.
     var authors: [RecipeBookAuthorChoice] {
         var out = listing.people.map { person in
-            RecipeBookAuthorChoice(author: .member(person.id), name: tileTag(person.addedBy).name, look: looks[person.id])
+            RecipeBookAuthorChoice(author: .member(person.id), name: tileTag(person.addedBy).name, look: looks[person.id],
+                                   isMe: person.addedBy.isMe)
         }
         let known = Set(out.map(\.name))
         let copied = Set(listing.copyGroups.flatMap(\.copies).compactMap(\.addedBy)).subtracting(known).sorted()
@@ -117,7 +120,7 @@ struct RecipeBookAddedByChips: View {
         FlowLayout(spacing: 6) {
             chip(Text(HouseholdRecipeCopy.anyone), isOn: chosen == .anyone) { onChange(.anyone) }
             ForEach(choices) { person in
-                chip(Text(verbatim: person.name), face: .some(person.look), isOn: chosen.includes(person.author)) {
+                chip(Text(verbatim: person.name), face: (person.look, person.isMe), isOn: chosen.includes(person.author)) {
                     onChange(chosen.toggling(person.author))
                 }
             }
@@ -128,13 +131,13 @@ struct RecipeBookAddedByChips: View {
         .accessibilityIdentifier("recipeBook.addedBy")
     }
 
-    private func chip(_ name: Text, face: CompanionAppearance?? = nil, isOn: Bool, action: @escaping () -> Void) -> some View {
+    private func chip(_ name: Text, face: (look: CompanionAppearance?, isMe: Bool)? = nil, isOn: Bool, action: @escaping () -> Void) -> some View {
         Button {
             FernletFeedback.system.play(.tick)
             action()
         } label: {
             HStack(spacing: 5) {
-                if let face { HouseholdFace(look: face, scale: 1.4).accessibilityHidden(true) }
+                if let face { HouseholdFace(look: face.look, isMe: face.isMe, scale: 1.4).accessibilityHidden(true) }
                 name
             }
         }

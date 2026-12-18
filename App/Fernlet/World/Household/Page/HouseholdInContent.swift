@@ -55,7 +55,7 @@ struct HouseholdInContent: View {
 
     var body: some View {
         HouseholdPageColumn {
-            HouseholdHouseScene(looks: model.people.map(\.look))
+            HouseholdHouseScene(people: model.people)
             HouseholdTopNotices(model: model, handlers: handlers, open: open)
             whoSection
             switch model.standing {
@@ -88,7 +88,7 @@ struct HouseholdInContent: View {
         FernletFramedSection(header: Text(HouseholdPageCopy.whoLivesHere), footer: blockedNote) {
             ForEach(model.people) { person in
                 if person.isMe {
-                    HouseholdStillRow(label: HouseholdRowLabel(icon: .face(person.look), title: Text(HouseholdPageCopy.you)))
+                    HouseholdStillRow(label: HouseholdRowLabel(icon: .face(person.look, isMe: true), title: Text(HouseholdPageCopy.you)))
                 } else {
                     HouseholdButtonRow(label: HouseholdRowLabel(icon: .face(person.look),
                                                                 title: Text(verbatim: HouseholdPageFormat.name(person)),

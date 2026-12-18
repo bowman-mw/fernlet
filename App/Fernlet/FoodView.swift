@@ -1961,7 +1961,7 @@ struct RecipeSheet: View {
     /// The name, with whose recipe it is a version of above it and the household's switch under it.
     @ViewBuilder private var nameFields: some View {
         if let version {
-            HouseholdRecipeChip(face: store.household.recipes.looks[version.source.addedBy.member],
+            HouseholdRecipeChip(face: store.household.recipes.looks[version.source.addedBy.member], isMe: version.source.addedBy.isMe,
                                 text: Text(verbatim: HouseholdRecipeWording.from(version.source)))
         }
         SheetField("Recipe name") {

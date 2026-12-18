@@ -175,7 +175,7 @@ private struct HouseholdFoodRowTag: View {
 
     var body: some View {
         HStack(spacing: 4) {
-            HouseholdFace(look: look, scale: dynamicTypeSize.isAccessibilitySize ? 1.8 : 1.15)
+            HouseholdFace(look: look, isMe: person.isMe, scale: dynamicTypeSize.isAccessibilitySize ? 1.8 : 1.15)
             Text(verbatim: person.isMe ? AddressedCopy.plain(HouseholdRecipeCopy.you) : HouseholdRecipeBoard.name(person))
                 .font(FernletFramedFont.rowDetail)
                 .foregroundStyle(WorldPalette.dim)

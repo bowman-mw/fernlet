@@ -449,7 +449,7 @@ struct HouseholdGroceryCarryingScene: View {
 
     private var carrier: some View {
         HStack(alignment: .bottom, spacing: 0) {
-            WorldCompanionSprite(state: .thriving, look: WorldCompanionLook(appearance: look, state: .thriving, asleep: false), pixelScale: 3)
+            HouseholdCompanionSprite(look: look, isMe: true, scale: 3)
             WorldSpriteView(sprite: WorldSprites.basket, scale: 3.6).padding(.leading, -6)
         }
     }

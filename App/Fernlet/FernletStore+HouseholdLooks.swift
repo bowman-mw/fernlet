@@ -6,6 +6,7 @@
 // they chose and not a plain one, and a change shows on the others' devices with the household's next refresh.
 //
 // - WHAT: the look as friends see it (``CompanionAppearance/forFriends``), never the companion's feeling, state or background.
+//   One's own is still drawn on this device as on the map, with the day's colour (``HouseholdCompanionSprite``): drawn, never sent.
 // - WHEN: none is there yet (an existing household, after the update), or this device's look is not the one it last wrote. A look
 //   another device of the same person wrote is left alone until it is changed here, so two devices that don't sync never take turns.
 // - OLDER BUILDS keep the row, pass it on and show nothing. Until somebody's row arrives, their friend's card here is drawn.

@@ -36,7 +36,7 @@ struct RecipePageHeaderCard<PhotoSlot: View>: View {
                         .font(FernletFramedFont.bodyBold)
                         .foregroundStyle(look?.dim ?? Color.slate)
                     if let tag, let line = tag.tagLine {
-                        HouseholdRecipeChip(face: tag.tagLook, text: Text(line)).padding(.top, 2)
+                        HouseholdRecipeChip(face: tag.tagLook, isMe: tag.tagIsMine, text: Text(line)).padding(.top, 2)
                             .accessibilityIdentifier("recipe.household.tag")
                     }
                 }

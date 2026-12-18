@@ -66,6 +66,57 @@ import Testing
         rae.app.duressSessionActive = false
     }
 
+    // MARK: - One's own, as on the map (owner, 2026-12-18)
+
+    /// On a sick day the person's own is the map's, colour, face and all, and a housemate in the very same look stays well: nobody
+    /// else's day is known here.
+    @Test func onesOwnIsDrawnAsOnTheMapAndAHousematesIsNot() {
+        let app = makeTestStore(), now = Date()
+        app.setCompanionAppearance(.standard)
+        app.setSick(true, on: app.todayKey)
+        let shared = WorldCompanionLook(appearance: .standard, state: .thriving, asleep: false)
+        let mine = HouseholdCompanionSprite.picture(shared, isMe: true, store: app, at: now)
+        #expect(mine == WorldCompanionLook.current(store: app, at: now))
+        #expect(mine.state == .sick && mine.look.body != shared.body)
+        let theirs = HouseholdCompanionSprite.picture(shared, isMe: false, store: app, at: now)
+        #expect(theirs.state == .thriving && theirs.look == shared && theirs.emotion == nil && !theirs.isSleeping)
+        let staged = HouseholdCompanionSprite.picture(shared, isMe: true, store: nil, at: now)
+        #expect(staged.look == shared, "a test scene has no store: the look it was given")
+    }
+
+    /// The day changes only what is drawn here: the look that goes to the household is the same bytes on a sick day.
+    @Test func aSickDayChangesNothingThatIsShared() async throws {
+        let rae = try await Self.rae(), me = await rae.runtime.session.replica.me
+        #expect(await HouseholdAppRig.wait { await Self.shared(rae.runtime, me) != nil })
+        let before = HouseholdRowReading.body(look: rae.app.settings.companionAppearance), shared = await Self.shared(rae.runtime, me)
+        rae.app.setSick(true, on: rae.app.todayKey)
+        rae.app.shareHouseholdLook()
+        #expect(await HouseholdAppRig.wait { rae.app.household.lookSharing == nil })
+        #expect(HouseholdRowReading.body(look: rae.app.settings.companionAppearance) == before)
+        #expect(await Self.shared(rae.runtime, me) == shared)
+        #expect(rae.app.household.model.people.first(where: \.isMe)?.look == rae.app.settings.companionAppearance.forFriends)
+    }
+
+    /// The house knows which of its people is the one holding the device.
+    @Test func theHouseKnowsWhoIsHoldingTheDevice() async throws {
+        let rae = try await Self.rae(), me = await rae.runtime.session.replica.me
+        #expect(FernletStore.housePeople(rae.app.household.model).filter(\.isMe).map(\.member) == [me])
+    }
+
+    /// Every household picture goes through the one sprite, so none of them draws the person's own well on a low day again. The
+    /// joining screens' companion is the exception: it stands for what the others see.
+    @Test func everyHouseholdPictureUsesTheOneSprite() throws {
+        let folder = "App/Fernlet/World/Household", allowed: Set = ["HouseholdCompanionSprite.swift", "HouseholdJoinArt.swift"]
+        let files = try #require(FileManager.default.enumerator(at: RepoRoot.url(folder), includingPropertiesForKeys: nil))
+        var scanned = 0, drawing: Set<String> = []
+        for case let url as URL in files where url.pathExtension == "swift" {
+            scanned += 1
+            if try String(contentsOf: url, encoding: .utf8).contains("WorldCompanionSprite(") { drawing.insert(url.lastPathComponent) }
+        }
+        #expect(scanned > 50, "the folder moved")
+        #expect(drawing == allowed, "draw with HouseholdCompanionSprite: \(drawing.subtracting(allowed).sorted())")
+    }
+
     // MARK: - The room
 
     /// On every iPhone's width and both screen scales, a room pixel is a whole number of the screen's, and everybody and every pet

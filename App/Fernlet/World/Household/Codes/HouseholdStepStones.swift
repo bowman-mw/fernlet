@@ -98,7 +98,7 @@ struct HouseholdStepStones: View {
         let size = WorldCompanionSprite.size(scale: Self.spriteScale)
         let feet = CGFloat(Self.stoneTop + 2) * Self.cell
         return ZStack(alignment: .topLeading) {
-            WorldCompanionSprite(state: .thriving, look: look, pixelScale: Self.spriteScale)
+            HouseholdCompanionSprite(own: look, scale: Self.spriteScale)
             if step >= 4 {
                 WorldSpriteView(sprite: HouseholdCodeSprites.key, scale: Self.spriteScale)
                     .offset(x: size.width * 0.62, y: size.height * 0.42)

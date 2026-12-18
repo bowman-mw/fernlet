@@ -108,7 +108,7 @@ struct HouseholdFoodEditor: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 if case .version(let version) = editing, let source = version.source, let from = HouseholdFoodWording.from(source) {
-                    HouseholdRecipeChip(face: source.addedBy.flatMap { board.looks[$0.member] }, text: Text(verbatim: from))
+                    HouseholdRecipeChip(face: source.addedBy.flatMap { board.looks[$0.member] }, isMe: source.addedBy?.isMe == true, text: Text(verbatim: from))
                         .accessibilityIdentifier("householdFood.editor.from")
                 }
                 FoodSheetField("Name") {

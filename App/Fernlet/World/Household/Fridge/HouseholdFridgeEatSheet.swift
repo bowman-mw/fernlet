@@ -192,7 +192,7 @@ struct HouseholdFridgeTubHeader: View {
                         .font(FernletFramedFont.keyValueBold)
                         .foregroundStyle(days >= HouseholdFridgeBoard.lastDay ? Color.terracottaInk : WorldPalette.dim)
                         .fernletWrappingText()
-                    HouseholdRecipeChip(face: tub.cook.look, text: Text(HouseholdFridgeWording.cookedBy(tub)))
+                    HouseholdRecipeChip(face: tub.cook.look, isMe: tub.cook.isMe, text: Text(HouseholdFridgeWording.cookedBy(tub)))
                     let tags = HouseholdFridgeWording.tags(tub)
                     // R2: two tags at most.
                     ForEach(Array(tags.enumerated()), id: \.offset) { _, tag in HouseholdTableTag(text: Text(tag)) }

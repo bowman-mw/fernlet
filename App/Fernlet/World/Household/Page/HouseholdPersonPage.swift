@@ -96,7 +96,7 @@ struct HouseholdPersonPage: View, Equatable {
     /// The face, the name and when your device last met one of theirs.
     private func header(_ person: HouseholdPerson, name: String) -> some View {
         VStack(spacing: 8) {
-            HouseholdFace(look: person.look, scale: 5)
+            HouseholdFace(look: person.look, isMe: person.isMe, scale: 5)
                 .accessibilityHidden(true)
             HouseholdHeading(text: Text(verbatim: name))
             if let caughtUp = HouseholdPageFormat.caughtUp(person.lastCaughtUp, now: Date()) {
