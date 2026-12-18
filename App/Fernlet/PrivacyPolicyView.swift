@@ -138,8 +138,8 @@
 //  names two, and "Living together: households" carries the approved passage and the line on what stays with the
 //  household; the account is the maintainer note in Docs/Privacy-Policy.md.
 //  Revised 2026-12-18 (companion looks in a household; the words approved by the owner; effective date December 18,
-//  2026): the list of what a household syncs ends with "and how your companion looks"; the account is the
-//  maintainer note in Docs/Privacy-Policy.md.
+//  2026): the list of what a household syncs ends with "and how your companion looks", and the line on what joining
+//  shares names a person's name and companion; the account is the maintainer note in Docs/Privacy-Policy.md.
 //
 
 import SwiftUI
@@ -247,7 +247,7 @@ struct PrivacyPolicyView: View {
 
     There are two optional exceptions: hearts delivered later, which is off unless you turn it on, and a household, which exists only if you join one. With "Deliver hearts later," a heart you send to a friend you already added in person is sealed end to end and left in a shared iCloud drop-off area under a rotating, meaningless tag, so their phone can pick it up later. Only sealed hearts go there — never your own data, and nothing that names either of you; we cannot read them. Only the device that sent a heart can delete it, so use Delete Everything (or turn the setting off) before you uninstall and Fernlet clears the ones still waiting; otherwise they stay there as unreadable ciphertext that nothing can address afterwards.
 
-    **Living together: households.** You can join a household with up to seven people you live with. Everyone joins in person, and nobody can add you from afar. Joining shares nothing by itself: you choose which recipes and products to put in.
+    **Living together: households.** You can join a household with up to seven people you live with. Everyone joins in person, and nobody can add you from afar. Joining shares only your name and how your companion looks: you choose which recipes and products to put in.
 
     These sync between the household's devices through iCloud, sealed on your device first so that only the household can open them: recipes you put in and the versions you share, with your name on them; ingredients, scanned products and foods you made by hand, with your name on them, but not when you scanned them or how much you had; the grocery list and the household's basics, apart from items under Just you; the home gym's equipment; and the house with its plants and pets; and how your companion looks. We cannot read them, and Apple stores the household's copies only in sealed form. Apple can tell which accounts share a household, and when something changes, but not what it is.
 

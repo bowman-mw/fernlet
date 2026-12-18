@@ -356,7 +356,8 @@
      recipe-name sentence at the end of "The household never sees…": both placements approved 2026-12-17); §12 says what stays with the household after leaving or Delete
      Everything. Something new can be shared, so the effective date moves to December 17, 2026.
      And 2026-12-18 (companion looks in a household; the owner approved the words that day): §6's list of what
-     syncs between a household's devices ends with "and how your companion looks". Since #394 each member's
+     syncs between a household's devices ends with "and how your companion looks", and "Joining shares nothing by
+     itself" became "Joining shares only your name and how your companion looks". Since #394 each member's
      companion look is a sealed household row (`member-look`), so the house can draw the real companions. Something
      new is shared, so the effective date moves to December 18, 2026. -->
 
@@ -668,7 +669,7 @@ and left in a shared iCloud drop-off area under a rotating, meaningless tag, so 
 it up later. Only sealed hearts go there — never your own data, and nothing that names either of you.
 We cannot read them. Turning the setting off deletes the ones still waiting.
 
-**Living together: households.** You can join a household with up to seven people you live with. Everyone joins in person, and nobody can add you from afar. Joining shares nothing by itself: you choose which recipes and products to put in.
+**Living together: households.** You can join a household with up to seven people you live with. Everyone joins in person, and nobody can add you from afar. Joining shares only your name and how your companion looks: you choose which recipes and products to put in.
 
 These sync between the household's devices through iCloud, sealed on your device first so that only the household can open them: recipes you put in and the versions you share, with your name on them; ingredients, scanned products and foods you made by hand, with your name on them, but not when you scanned them or how much you had; the grocery list and the household's basics, apart from items under Just you; the home gym's equipment; and the house with its plants and pets; and how your companion looks. We cannot read them, and Apple stores the household's copies only in sealed form. Apple can tell which accounts share a household, and when something changes, but not what it is.
 

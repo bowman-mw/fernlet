@@ -775,7 +775,7 @@ Gold hearts (`GoldHeartRules`, `FernletStore+GoldHearts.swift`):
 
 A household is up to 8 people who live together. Each joins in person and says yes on their own device. A person can add their own other device by scanning a code between the two. Nobody can be added from afar, and leaving tells nobody.
 
-Lasting things sync through iCloud, sealed so only the household's devices can open them: recipes and their versions, ingredients, scanned products and custom foods, the grocery list, the home gym's equipment, and the house with its plants and pets. Joining shares nothing by itself; a person chooses what to put in.
+Lasting things sync through iCloud, sealed so only the household's devices can open them: recipes and their versions, ingredients, scanned products and custom foods, the grocery list, the home gym's equipment, the house with its plants and pets, and how each member's companion looks. Joining shares only a person's name and how their companion looks; a person chooses what else to put in.
 
 Today's things pass only in person: dishes on the table, leftovers, and joining a walk.
 
