@@ -105562,19 +105562,19 @@
       "localizations" : {
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Elige un ejercicio"
           }
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Elige un ejercicio"
           }
         },
         "es-MX" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Elige un ejercicio"
           }
         }
@@ -108270,19 +108270,19 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Fernlet no ha encontrado ningún plan de entrenamiento en lo que has pegado. Copia la respuesta completa, con las series y repeticiones de cada ejercicio."
           }
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Fernlet no encontró un plan de entrenamiento en lo que pegaste. Copia la respuesta completa, con las series y repeticiones de cada ejercicio."
           }
         },
         "es-MX" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Fernlet no encontró un plan de entrenamiento en lo que pegaste. Copia la respuesta completa, con las series y repeticiones de cada ejercicio."
           }
         }
@@ -108707,19 +108707,19 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Esfuerzo: %lld de 10"
           }
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Esfuerzo: %lld de 10"
           }
         },
         "es-MX" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Esfuerzo: %lld de 10"
           }
         }
@@ -108934,19 +108934,19 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "\"%1$@\" se añade como %2$@."
           }
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "\"%1$@\" se agrega como %2$@."
           }
         },
         "es-MX" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "\"%1$@\" se agrega como %2$@."
           }
         }
@@ -109600,19 +109600,19 @@
       "localizations" : {
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Copia tu resumen de entrenamiento en un asistente de IA y pega en Fernlet el plan de entrenamiento que te escriba. Verás todos los días antes de que se añada nada."
           }
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Copia tu resumen de entrenamiento en un asistente de IA y pega en Fernlet el plan de entrenamiento que te escriba. Verás todos los días antes de que se agregue algo."
           }
         },
         "es-MX" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Copia tu resumen de entrenamiento en un asistente de IA y pega en Fernlet el plan de entrenamiento que te escriba. Verás todos los días antes de que se agregue algo."
           }
         }
@@ -115096,19 +115096,19 @@
       "localizations" : {
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Fernlet no conoce estos nombres. Elige a qué ejercicio se refiere cada uno o no lo incluyas."
           }
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Fernlet no conoce estos nombres. Elige a qué ejercicio se refiere cada uno o no lo incluyas."
           }
         },
         "es-MX" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Fernlet no conoce estos nombres. Elige a qué ejercicio se refiere cada uno o no lo incluyas."
           }
         }
@@ -115118,19 +115118,19 @@
       "localizations" : {
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Fernlet ha leído los días y los ejercicios, y ha dejado fuera estas líneas."
           }
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Fernlet leyó los días y los ejercicios, y dejó fuera estas líneas."
           }
         },
         "es-MX" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Fernlet leyó los días y los ejercicios, y dejó fuera estas líneas."
           }
         }
@@ -205082,19 +205082,19 @@
       "localizations" : {
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Relacionados con tus ejercicios"
           }
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Relacionados con tus ejercicios"
           }
         },
         "es-MX" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Relacionados con tus ejercicios"
           }
         }
@@ -205104,19 +205104,19 @@
       "localizations" : {
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "No forma parte del plan"
           }
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "No forma parte del plan"
           }
         },
         "es-MX" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "No forma parte del plan"
           }
         }
@@ -205126,19 +205126,19 @@
       "localizations" : {
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Estos pasos venían con el plan que añadió este ejercicio. Fernlet no los ha comprobado."
           }
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Estos pasos venían con el plan que agregó este ejercicio. Fernlet no los ha revisado."
           }
         },
         "es-MX" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Estos pasos venían con el plan que agregó este ejercicio. Fernlet no los ha revisado."
           }
         }
@@ -205148,19 +205148,19 @@
       "localizations" : {
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Activa el intercambio manual de planes. Puedes desactivarlo en Ajustes › Compartir."
           }
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Activa el intercambio manual de planes. Puedes desactivarlo en Configuración › Compartir."
           }
         },
         "es-MX" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Activa el intercambio manual de planes. Puedes desactivarlo en Configuración › Compartir."
           }
         }
@@ -205170,19 +205170,19 @@
       "localizations" : {
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "¿Qué ejercicio es este?"
           }
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "¿Qué ejercicio es este?"
           }
         },
         "es-MX" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "¿Qué ejercicio es este?"
           }
         }
@@ -205192,19 +205192,19 @@
       "localizations" : {
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Puedes volver a desactivarlo en Ajustes › Compartir."
           }
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Puedes volver a desactivarlo en Configuración › Compartir."
           }
         },
         "es-MX" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Puedes volver a desactivarlo en Configuración › Compartir."
           }
         }
