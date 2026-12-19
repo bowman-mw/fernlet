@@ -159,7 +159,7 @@ private final class SpokenLog {
         var finished = before
         finished.markSetDone(now: Date())
         var abandoned = before
-        abandoned.end()
+        abandoned.end(now: Date())
 
         #expect(finished.isFinishedNaturally)
         #expect(GuidedRunAnnouncement.spoken(from: before, to: finished)?.kind == .success)

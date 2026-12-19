@@ -65,6 +65,20 @@ struct HealthKitCloudBoundaryTests {
     /// `SleepLog`: `hours` is HealthKit's when it equals the context's marker/body reading.
     private static let sleepLogFields: Set<String> = ["hours", "quality", "unknownQualityToken", "note", "loggedAt"]
 
+    /// `ExerciseResult`: `hrHot` says a heart rate read from Health stayed high, so it never syncs; the rest
+    /// is the plan and what the person did.
+    private static let deviceOnlyResultFields: Set<String> = ["hrHot"]
+    private static let syncedResultFields: Set<String> = [
+        "name", "prescribedSets", "targetReps", "rangeLow", "rangeHigh", "suggestedWeight", "selectedWeight", "unitToken",
+        "equipmentToken", "actualReps", "effortToken", "overrideReasonToken", "confidenceToken", "calibrationToken",
+        "easierSession", "compoundsBefore", "setWeights", "unfueled", "restSeconds", "parkedUnknownKeys"
+    ]
+    /// `CardioPartResult` syncs whole: pace, time, and lengths Fernlet measured itself. A heart rate, or a
+    /// distance read back from Health, must not be added to it.
+    private static let cardioPartFields: Set<String> = [
+        "paceToken", "seconds", "distanceMeters", "elevationGainMeters", "parkedUnknownKeys"
+    ]
+
     @Test func everyStoredFieldOfTheHealthBearingTypesIsClassified() {
         #expect(Self.labels(of: FernletDay(date: "2026-01-01"))
                 == Self.userAuthoredDayFields.union(Self.mixedDayFields).union(Self.healthKitDayFields)
@@ -73,7 +87,10 @@ struct HealthKitCloudBoundaryTests {
         #expect(Self.labels(of: DailyHealthScore(dateKey: "d", score: 0, companionState: .okay, computedAt: .now))
                 == Self.strippedScoreFields.union(Self.keptScoreFields))
         #expect(Self.labels(of: SleepLog(quality: .ok, note: "")) == Self.sleepLogFields)
-        #expect(Self.labels(of: DeviceHealthResidue(context: nil, importedWorkouts: [])) == ["context", "importedWorkouts"])
+        #expect(Self.labels(of: DeviceHealthResidue(context: nil, importedWorkouts: [])) == ["context", "importedWorkouts", "hotLifts"])
+        #expect(Self.labels(of: ExerciseResult(name: "n", prescribedSets: 1, targetReps: 1))
+                == Self.syncedResultFields.union(Self.deviceOnlyResultFields))
+        #expect(Self.labels(of: CardioPartResult(paceToken: nil, seconds: 1)) == Self.cardioPartFields)
     }
 
     /// The sentinel fixture must set EVERY optional field of every HealthKit sub-struct — so a field
@@ -180,6 +197,32 @@ struct HealthKitCloudBoundaryTests {
         #expect(restored.overlayingHealthKitResidue(residue).workouts.count == restored.workouts.count)
         #expect(try Self.encodedString(restored.strippingHealthKitValues())
                 == Self.encodedString(day.strippingHealthKitValues()))
+    }
+
+    /// A lift marked by its heart rate (watch plan, 2026-12-19): the workout syncs without the mark, this
+    /// device's residue keeps it, and reading the day back puts it on the same lift only.
+    @Test func aHotLiftsMarkStaysOnThisDevice() throws {
+        var squat = ExerciseResult(name: "Squat", prescribedSets: 3, targetReps: 8, restSeconds: 90, hrHot: true)
+        squat.effortToken = "tough"
+        let row = ExerciseResult(name: "Row", prescribedSets: 3, targetReps: 8)
+        let push = Workout(name: "Full Body A", type: .fullBody, exercises: "", rpe: nil, notes: "", duration: 40,
+                           intensity: .moderate, exerciseResults: [squat, row])
+        let day = FernletDay(date: "2026-09-20", workouts: [push])
+        #expect(day.carriesHealthKitValues)
+
+        let stripped = SanitizedDay.sanitizing(day, sealedJournalIDs: []).day
+        #expect(!(try Self.encodedString(stripped)).contains("hrHot"))
+        #expect(stripped.workouts.first?.exerciseResults?.map(\.restSeconds) == [90, nil])
+        #expect(!stripped.carriesHealthKitValues)
+
+        let saved = try JSONEncoder().encode(try #require(day.healthKitResidue))
+        let residue = try JSONDecoder().decode(DeviceHealthResidue.self, from: saved)
+        #expect(residue.hotLifts == [push.id.uuidString: ["Squat"]])
+        let restored = stripped.overlayingHealthKitResidue(residue)
+        #expect(restored.workouts == day.workouts)
+        #expect(restored.overlayingHealthKitResidue(residue).workouts == day.workouts)
+        // Another device read nothing, so it has nothing to put back.
+        #expect(stripped.healthKitResidue == nil && stripped.overlayingHealthKitResidue(nil).workouts == stripped.workouts)
     }
 
     // MARK: - This device

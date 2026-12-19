@@ -262,7 +262,7 @@ private final class SpeechRig {
         finished.markSetDone(now: Self.start)
         #expect(GuidedRunSpokenCue.move(from: last, to: finished, cause: .setDone) == "Workout done.")
         var abandoned = last
-        abandoned.end()
+        abandoned.end(now: Date())
         #expect(GuidedRunSpokenCue.move(from: last, to: abandoned, cause: .skip) == nil)
 
         let squats = Self.run([Self.plainLift("Squat", sets: 2)])

@@ -104,7 +104,7 @@ enum GuidedRunLoadLog {
             calibration: tracking.calibrationRaw.flatMap(CalibrationStep.init(rawValue:)),
             easierSession: tracking.easierSession ? true : nil,
             compoundsBefore: tracking.compoundsBefore,
-            unfueled: unfueled
+            unfueled: unfueled, restSeconds: exercise.usualRestTaken
         )
         return withDoneWeights(withEditedWeights(result, tracking: tracking), tracking: tracking)
     }

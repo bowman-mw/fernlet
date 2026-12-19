@@ -231,7 +231,7 @@ struct GuidedDoneTrailCard: View {
     /// cardio or stretch run (`GuidedRunTimedLog.heldMinutes(for:)`), else start to finish
     /// (``GuidedRunDuration``), the log's own choice. No time for a run that recorded neither.
     private var header: some View {
-        let timed = GuidedRunDuration.minutes(startedAt: run.startedAt, finishedAt: run.finishedAt)?.minutes
+        let timed = GuidedRunDuration.minutes(of: run)?.minutes
         return HStack(alignment: .firstTextBaseline, spacing: 8) {
             SectionLabel("Your trail")
             Spacer(minLength: 8)

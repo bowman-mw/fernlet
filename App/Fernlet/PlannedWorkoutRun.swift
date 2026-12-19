@@ -148,10 +148,11 @@ enum PlannedWorkoutRun {
             // Nothing tracked, but the person swapped, added or removed an exercise: log the changed list.
             workout.exercises = state.suggestionExercisesText
         }
+        workout.cardioPartResults = GuidedRunTimedLog.cardioParts(of: state)
         if let held = GuidedRunTimedLog.heldMinutes(for: state) {
             workout.duration = held
         } else if workout.duration == nil,
-                  let timing = GuidedRunDuration.minutes(startedAt: state.startedAt, finishedAt: state.finishedAt),
+                  let timing = GuidedRunDuration.minutes(of: state),
                   !timing.capped {
             workout.duration = timing.minutes
         }

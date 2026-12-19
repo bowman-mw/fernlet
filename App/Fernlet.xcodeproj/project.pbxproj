@@ -155,6 +155,7 @@
 				CookingLiveActivityIntents.swift,
 				CookingRunState.swift,
 				CookingRunStateStore.swift,
+				GuidedRunAuthority.swift,
 				GuidedWorkoutActivityBridge.swift,
 				GuidedWorkoutLiveActivityIntents.swift,
 				"GuidedWorkoutRunState+LiveActivity.swift",

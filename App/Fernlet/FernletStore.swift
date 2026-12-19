@@ -5893,10 +5893,8 @@ final class FernletStore {
         // The form the background rest-over alert is worded in when a Lock Screen tap cold-launches the
         // app before this profile is loaded (state-map risk `guided-workout-run#0`).
         state.addressRaw = GuidedRunCuePlan.addressToken(for: effectiveUserProfile.sex.termOfAddress)
-        state.phase = .working
-        state.setStartedAt = Date()
-        // The session's start, for the logged duration: the run carries it, so it survives a relaunch.
-        state.startedAt = state.setStartedAt
+        // Stamps the session's start, for the logged duration: the run carries it, so it survives a relaunch.
+        state.begin(now: Date())
         guidedRunState = state
         // World build: a space's first guided workout pins where it is, if the person said yes.
         pinWorkoutSpaceAtGuidedStart()
@@ -6218,7 +6216,7 @@ final class FernletStore {
         let loadLog = GuidedRunLoadLog.log(for: state)
         // The session's length from the run's own start and finish, in the minutes a hand-logged
         // workout keeps (`GuidedRunDuration`); nil for a run persisted before it recorded a start.
-        let timing = GuidedRunDuration.minutes(startedAt: state.startedAt, finishedAt: state.finishedAt)
+        let timing = GuidedRunDuration.minutes(of: state)
         var workout = Workout(
             // A plan's run is filed under its own session id, which `logPlannedRun` checks so a finish
             // seen again after a rework or a relaunch emptied the completed set logs nothing more.
@@ -6233,7 +6231,8 @@ final class FernletStore {
             // wall-clock minutes from start to finish (capped).
             duration: GuidedRunTimedLog.heldMinutes(for: state) ?? timing?.minutes,
             loggedFromGuidedSession: true, intensity: intensity,
-            exerciseResults: loadLog.flatMap { $0.results.isEmpty ? nil : $0.results }
+            exerciseResults: loadLog.flatMap { $0.results.isEmpty ? nil : $0.results },
+            cardioPartResults: GuidedRunTimedLog.cardioParts(of: state)
         )
         if isPlanRun { workout.plannedExercises = state.plannedExercisesText ?? state.suggestionExercisesText }
         // The run's own finish when it falls on the day the workout is filed under, so a Lock Screen

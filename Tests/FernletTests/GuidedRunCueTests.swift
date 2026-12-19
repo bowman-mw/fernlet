@@ -247,10 +247,10 @@ final class GuidedRunCueClock {
         var finished = before
         finished.markSetDone(now: Self.start)
         #expect(GuidedRunCuePlan.transitionCue(from: before, to: finished, cause: .setDone) == .workoutFinished)
-        before.end()
+        before.end(now: Date())
         var live = Self.run([Self.lift("Squat", sets: 1)])
         var abandoned = live
-        abandoned.end()
+        abandoned.end(now: Date())
         #expect(GuidedRunCuePlan.transitionCue(from: live, to: abandoned, cause: .skip) == nil)
         live.markSetDone(now: Self.start)
         #expect(GuidedRunCuePlan.transitionCue(from: before, to: live, cause: .setDone) == nil,
@@ -348,7 +348,7 @@ final class GuidedRunCueClock {
         ])
         #expect(GuidedRunCuePlan.timedCues(for: Self.run([Self.lift("Squat")]), sheetDrivesHoldEnd: false).isEmpty)
         var done = plank
-        done.end()
+        done.end(now: Date())
         #expect(GuidedRunCuePlan.timedCues(for: done, sheetDrivesHoldEnd: false).isEmpty)
         #expect(GuidedRunCuePlan.timedCues(for: nil, sheetDrivesHoldEnd: false).isEmpty)
     }
@@ -365,7 +365,7 @@ final class GuidedRunCueClock {
                 == [NotificationService.WorkoutCue(kind: .holdEnded, fireAt: window.upperBound)])
         #expect(GuidedRunCuePlan.backgroundCues(for: Self.run([Self.lift("Squat")])).isEmpty)
         var done = plank
-        done.end()
+        done.end(now: Date())
         #expect(GuidedRunCuePlan.backgroundCues(for: done).isEmpty)
         #expect(GuidedRunCuePlan.backgroundCues(for: nil).isEmpty)
     }

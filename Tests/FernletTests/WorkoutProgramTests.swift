@@ -343,7 +343,7 @@ struct WorkoutProgramTests {
     @Test func endAbortsWithoutMarkingCompleted() {
         var run = makeRun([ex("Squat", sets: 3)])
         run.markSetDone(now: fixedNow)    // mid-session, resting
-        run.end()
+        run.end(now: Date(timeIntervalSince1970: 1_800_000_000))
         #expect(run.phase == .done)
         #expect(run.completedNaturally == false)   // aborted → nothing to log
     }

@@ -175,7 +175,7 @@ import FernletDomainModel
         #expect(run.doNowStep(around: 1) == nil, "a finished lift was not left")
         let refused = run.doNow(stepAt: 1, now: now)
         #expect(!refused)
-        run.end()
+        run.end(now: Date(timeIntervalSince1970: 1_800_000_000))
         #expect(run.doNowStep(around: 1) == nil)
     }
 

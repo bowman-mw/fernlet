@@ -61,7 +61,7 @@ struct GuidedRunSkipAndFinishTests {
         state.markSetDone(now: Self.t0)
         #expect(state.isFinishedNaturally && !state.canSkipAndFinish)
         var ended = run([step("Curl")])
-        ended.end()
+        ended.end(now: Date())
         #expect(!ended.canSkipAndFinish)
     }
 

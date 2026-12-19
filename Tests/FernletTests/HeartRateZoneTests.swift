@@ -321,7 +321,7 @@ private final class ZoneCueRecorder {
         let lifting = GuidedZonePlan.zone(for: Self.run([Self.lift()], kind: "strength"), zones: zones, reading: fresh, now: Self.t0)
         #expect(lifting == nil)
         var ended = run
-        ended.end()
+        ended.end(now: Date())
         #expect(GuidedZonePlan.zone(for: ended, zones: zones, reading: fresh, now: Self.t0) == nil)
     }
 

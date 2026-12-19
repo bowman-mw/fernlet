@@ -13,6 +13,7 @@ struct GuidedRunStatePortabilityTests {
     /// The files the watch target will share, by path.
     private static let sharedFiles = [
         "App/FernletWidgets/GuidedWorkoutRunState.swift",
+        "App/FernletWidgets/GuidedRunAuthority.swift",
         "App/FernletWidgets/WorkoutRunReadouts.swift",
         "App/FernletWidgets/AppGroupRunStateStore.swift",
         "App/FernletWidgets/GuidedWorkoutRunStateStore.swift"
@@ -32,7 +33,9 @@ struct GuidedRunStatePortabilityTests {
     }
 
     @Test func noTransitionReadsTheClockItself() throws {
-        let code = try RepoRoot.source("App/FernletWidgets/GuidedWorkoutRunState.swift").split(separator: "\n")
+        let run = try RepoRoot.source("App/FernletWidgets/GuidedWorkoutRunState.swift")
+        let authority = try RepoRoot.source("App/FernletWidgets/GuidedRunAuthority.swift")
+        let code = (run + authority).split(separator: "\n")
             .map { $0.trimmingCharacters(in: .whitespaces) }
             .filter { !$0.hasPrefix("//") }
         let reads = code.filter { $0.contains("Date()") || $0.contains("Date.now") || $0.contains(".now)") }

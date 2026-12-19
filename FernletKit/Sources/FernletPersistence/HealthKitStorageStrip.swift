@@ -36,30 +36,48 @@ public nonisolated struct DeviceHealthResidue: Codable, Equatable {
     /// samples another app or a manual Health entry owns. Fernlet-authored workouts are the user's
     /// own logs and stay in the synced row.
     public let importedWorkouts: [Workout]
+    /// The lifts whose heart rate stayed high (``ExerciseResult/hrHot``), as their names under the id of
+    /// the Fernlet-logged workout they belong to. The workout itself syncs; the marker comes from Apple
+    /// Health, so only this carries it.
+    public let hotLifts: [String: [String]]
 
-    /// Normalizes on the way in: drops the cycle/intimate groups and caps the imported workouts.
-    public init(context: HealthDailyContext?, importedWorkouts: [Workout]) {
+    /// Normalizes on the way in: drops the cycle/intimate groups and caps the imported workouts and the
+    /// marked lifts (R3: ``maxImportedWorkouts`` workouts, ``Workout/maxExerciseResults`` lifts in each).
+    public init(context: HealthDailyContext?, importedWorkouts: [Workout], hotLifts: [String: [String]] = [:]) {
         var cleaned = context
         cleaned?.cycle = nil
         cleaned?.intimate = nil
         self.context = cleaned
         self.importedWorkouts = Array(importedWorkouts.prefix(Self.maxImportedWorkouts))
+        let marked = hotLifts.filter { !$0.value.isEmpty }.sorted { $0.key < $1.key }.prefix(Self.maxImportedWorkouts)
+        self.hotLifts = Dictionary(uniqueKeysWithValues: marked.map {
+            ($0.key, Array($0.value.prefix(Workout.maxExerciseResults)))
+        })
     }
 
-    /// The two persisted keys (the custom decoder needs them spelled out).
-    private enum CodingKeys: String, CodingKey { case context, importedWorkouts }
+    /// The persisted keys (the custom decoder needs them spelled out).
+    private enum CodingKeys: String, CodingKey { case context, importedWorkouts, hotLifts }
 
-    /// Decodes through the normalizing initializer; `importedWorkouts` is tolerant of absence.
+    /// Writes the marked lifts only when there are some, so every other entry keeps its shape.
+    public func encode(to encoder: Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encodeIfPresent(context, forKey: .context)
+        try container.encode(importedWorkouts, forKey: .importedWorkouts)
+        if !hotLifts.isEmpty { try container.encode(hotLifts, forKey: .hotLifts) }
+    }
+
+    /// Decodes through the normalizing initializer; `importedWorkouts` and `hotLifts` are tolerant of absence.
     public init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         self.init(
             context: try container.decodeIfPresent(HealthDailyContext.self, forKey: .context),
-            importedWorkouts: try container.decodeIfPresent([Workout].self, forKey: .importedWorkouts) ?? []
+            importedWorkouts: try container.decodeIfPresent([Workout].self, forKey: .importedWorkouts) ?? [],
+            hotLifts: try container.decodeIfPresent([String: [String]].self, forKey: .hotLifts) ?? [:]
         )
     }
 
     /// Whether there is anything to keep — an empty residue is stored as no entry at all.
-    public var isEmpty: Bool { context == nil && importedWorkouts.isEmpty }
+    public var isEmpty: Bool { context == nil && importedWorkouts.isEmpty && hotLifts.isEmpty }
 }
 
 /// The device-local cache of ``DeviceHealthResidue`` — non-synced, excluded from device backup,
@@ -130,23 +148,24 @@ public extension FernletDay {
     }
 
     /// Whether the day carries any value read from HealthKit: a context, HealthKit sleep hours, or
-    /// a workout imported from Apple Health.
+    /// a workout imported from Apple Health, or a lift marked by its heart rate.
     var carriesHealthKitValues: Bool {
-        healthContext != nil || healthKitDerivedSleepHours != nil || workouts.contains(where: \.isHealthImported)
+        healthContext != nil || healthKitDerivedSleepHours != nil || workouts.contains { $0.isHealthImported || !$0.hotLiftNames.isEmpty }
     }
 
     /// A copy with every value READ from HealthKit removed and every value the user authored kept —
     /// the HealthKit half of the storage strip.
     ///
     /// Removes the whole `healthContext` (any field added to it later goes with it), HealthKit's
-    /// sleep hours (see ``healthKitDerivedSleepHours``), and every imported workout. Keeps typed
+    /// sleep hours (see ``healthKitDerivedSleepHours``), every imported workout, and the heart-rate mark
+    /// on a logged lift (``ExerciseResult/hrHot``). Keeps typed
     /// sleep hours, the user's sleep quality and note, and Fernlet-logged workouts (authored ones
     /// included — they are the user's logs even when Fernlet also wrote them to Health).
     func strippingHealthKitValues() -> FernletDay {
         var stripped = self
         stripped.sleep = sleepWithoutHealthKitHours
         stripped.healthContext = nil
-        stripped.workouts = workouts.filter { !$0.isHealthImported }
+        stripped.workouts = workouts.filter { !$0.isHealthImported }.map { $0.markingHotLifts([]) }
         return stripped
     }
 
@@ -156,7 +175,7 @@ public extension FernletDay {
     var healthKitResidue: DeviceHealthResidue? {
         var context = healthContext
         context?.healthKitSleepLogHours = healthKitDerivedSleepHours
-        let residue = DeviceHealthResidue(context: context, importedWorkouts: workouts.filter(\.isHealthImported))
+        let residue = DeviceHealthResidue(context: context, importedWorkouts: workouts.filter(\.isHealthImported), hotLifts: hotLifts)
         return residue.isEmpty ? nil : residue
     }
 
@@ -165,7 +184,8 @@ public extension FernletDay {
     ///
     /// The residue's context merges over any context the day already carries (a legacy row's); its
     /// sleep hours fill a log whose hours are empty (typed hours always win); its imported workouts
-    /// are appended unless the day already holds the same id or Health sample. Idempotent: applying
+    /// are appended unless the day already holds the same id or Health sample, and its marked lifts are
+    /// marked again on the workouts still there. Idempotent: applying
     /// it twice changes nothing more.
     func overlayingHealthKitResidue(_ residue: DeviceHealthResidue?) -> FernletDay {
         guard let residue, !residue.isEmpty else { return self }
@@ -176,12 +196,24 @@ public extension FernletDay {
             day.healthContext = merged
         }
         day.sleep = day.sleepRestoringHealthKitHours
+        day.workouts = day.workouts.map { workout in
+            residue.hotLifts[workout.id.uuidString].map { workout.markingHotLifts(Set($0)) } ?? workout
+        }
         let knownIDs = Set(day.workouts.map(\.id))
         let knownSamples = Set(day.workouts.compactMap(\.healthKitUUID))
         day.workouts += residue.importedWorkouts.filter { workout in
             !knownIDs.contains(workout.id) && !(workout.healthKitUUID.map(knownSamples.contains) ?? false)
         }
         return day
+    }
+
+    /// The marked lifts of the day's own workouts, by workout id. An imported workout is carried whole.
+    private var hotLifts: [String: [String]] {
+        var marked: [String: [String]] = [:]
+        for workout in workouts where !workout.isHealthImported && !workout.hotLiftNames.isEmpty {
+            marked[workout.id.uuidString] = workout.hotLiftNames
+        }
+        return marked
     }
 
     /// The sleep log with HealthKit's hours removed. A log left with nothing but the untouched
@@ -205,5 +237,27 @@ public extension FernletDay {
         }
         log.hours = hours
         return log
+    }
+}
+
+private extension Workout {
+    /// Names of the lifts marked ``ExerciseResult/hrHot``, each once, in logged order.
+    var hotLiftNames: [String] {
+        var names: [String] = []
+        for result in exerciseResults ?? [] where result.hrHot == true && !names.contains(result.name) {
+            names.append(result.name)
+        }
+        return names
+    }
+
+    /// This workout with exactly the lifts in `names` marked ``ExerciseResult/hrHot``.
+    func markingHotLifts(_ names: Set<String>) -> Workout {
+        var workout = self
+        workout.exerciseResults = exerciseResults?.map { result in
+            var marked = result
+            marked.hrHot = names.contains(result.name) ? true : nil
+            return marked
+        }
+        return workout
     }
 }

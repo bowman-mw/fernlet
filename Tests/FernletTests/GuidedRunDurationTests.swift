@@ -110,7 +110,7 @@ struct GuidedRunDurationTests {
         #expect(run.isFinishedNaturally)
         #expect(run.finishedAt == tap)
 
-        abandoned.end()
+        abandoned.end(now: Date())
         #expect(abandoned.finishedAt == nil)
 
         // Skipping the cool-down finishes (and logs) the run, stamped the same way.

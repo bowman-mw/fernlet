@@ -113,7 +113,23 @@ public nonisolated struct Workout: Identifiable, Codable, Equatable {
     /// written before it existed and on every walk nobody joined. Encoded only when set, so other rows stay byte-identical. At most
     /// ``maxWalkedWith`` names of at most ``maxCameAlongNameLength`` characters (``walkedWithNames(_:)``).
     public var walkedWith: [String]?
+    /// The parts of a guided cardio session in the order they were done (``CardioPartResult``). Additive
+    /// optional: nil on every other row. Encoded only when set, so other rows stay byte-identical. At most
+    /// ``maxCardioParts``.
+    public var cardioPartResults: [CardioPartResult]?
+    /// Meters climbed and meters gone down on a walk, run, ride or hike, as Fernlet measured them, never
+    /// read from Apple Health. Additive optional, encoded only when set.
+    public var elevationGainMeters: Double?
+    public var elevationLossMeters: Double?
+    /// Keys a newer build wrote on this row that this one does not know, kept verbatim and written back on
+    /// encode (the ``ExerciseResult/parkedUnknownKeys`` pattern), so an edit here never drops them. Never
+    /// read for meaning. At most ``maxParkedKeys``.
+    public var parkedUnknownKeys: [String: JSONValue] = [:]
 
+    /// Cardio parts a row holds at most (R3: the field arrives from synced storage).
+    public static let maxCardioParts = 64
+    /// Unknown keys a decoded row parks at most (R3).
+    public static let maxParkedKeys = 32
     /// Results a decoded row may carry at most (R3: the field arrives from synced storage).
     public static let maxExerciseResults = 64
     /// Names a workout's ``cameAlong`` holds at most (a household's pets).
@@ -287,7 +303,8 @@ public nonisolated struct Workout: Identifiable, Codable, Equatable {
         offPlan: Bool? = nil,
         rowingLog: RowingLog? = nil,
         cameAlong: [String]? = nil,
-        walkedWith: [String]? = nil
+        walkedWith: [String]? = nil,
+        cardioPartResults: [CardioPartResult]? = nil
     ) {
         self.id = id
         self.name = name
@@ -316,6 +333,7 @@ public nonisolated struct Workout: Identifiable, Codable, Equatable {
         self.rowingLog = rowingLog.flatMap { $0.isEmpty ? nil : $0 }
         self.cameAlong = Self.cameAlongNames(cameAlong)
         self.walkedWith = Self.walkedWithNames(walkedWith)
+        self.cardioPartResults = Self.validParts(cardioPartResults)
     }
 
     public init(from decoder: Decoder) throws {
@@ -368,7 +386,20 @@ public nonisolated struct Workout: Identifiable, Codable, Equatable {
         // R3: the names arrive from synced storage; held to the same bounds as a tick.
         cameAlong = Self.cameAlongNames(try container.decodeIfPresent([String].self, forKey: .cameAlong))
         walkedWith = Self.walkedWithNames(try container.decodeIfPresent([String].self, forKey: .walkedWith))
+        cardioPartResults = Self.validParts(try container.decodeIfPresent([CardioPartResult].self, forKey: .cardioPartResults))
+        elevationGainMeters = CardioPartResult.validMeters(try container.decodeIfPresent(Double.self, forKey: .elevationGainMeters))
+        elevationLossMeters = CardioPartResult.validMeters(try container.decodeIfPresent(Double.self, forKey: .elevationLossMeters))
+        parkedUnknownKeys = try ParkedKey.unknown(in: decoder, known: Self.knownKeys, limit: Self.maxParkedKeys)
     }
+
+    /// The cardio parts a row keeps: those with a time, at most ``maxCardioParts``; nil for none.
+    static func validParts(_ parts: [CardioPartResult]?) -> [CardioPartResult]? {
+        let kept = (parts ?? []).filter { $0.seconds > 0 }.prefix(maxCardioParts)
+        return kept.isEmpty ? nil : Array(kept)
+    }
+
+    /// Every key this build reads or writes on a row, so none of them is ever parked.
+    private static var knownKeys: Set<String> { Set(CodingKeys.allCases.map(\.stringValue)) }
 
     public func encode(to encoder: Encoder) throws {
         var container = encoder.container(keyedBy: CodingKeys.self)
@@ -413,18 +444,26 @@ public nonisolated struct Workout: Identifiable, Codable, Equatable {
         try container.encodeIfPresent(cameAlong, forKey: .cameAlong)
         // Encoded only when set, so every walk nobody joined stays byte-identical.
         try container.encodeIfPresent(walkedWith, forKey: .walkedWith)
+        // Encoded only when set, so every row but a guided cardio session's stays byte-identical.
+        try container.encodeIfPresent(cardioPartResults, forKey: .cardioPartResults)
+        // Encoded only when set, so every row without a measured climb stays byte-identical.
+        try container.encodeIfPresent(elevationGainMeters, forKey: .elevationGainMeters)
+        try container.encodeIfPresent(elevationLossMeters, forKey: .elevationLossMeters)
+        try ParkedKey.write(parkedUnknownKeys, to: encoder, known: Self.knownKeys)
     }
 
     /// Persisted JSON keys for a logged ``Workout``'s wire format.
     ///
     /// Renaming a case is a data-format break; the optional tag keys (`healthKitAuthored`,
     /// `loggedFromGuidedSession`, `exerciseResults`, `plannedExercises`, `healthLevelSource`,
-    /// `offPlan`, `rowingLog`, `cameAlong`, `walkedWith`) are encoded only when set so untagged rows stay byte-identical.
-    private enum CodingKeys: String, CodingKey {
+    /// `offPlan`, `rowingLog`, `cameAlong`, `walkedWith`, `cardioPartResults`, `elevationGainMeters`,
+    /// `elevationLossMeters`) are encoded only when set so untagged rows stay byte-identical. ``parkedUnknownKeys``
+    /// has no key of its own: its entries are written back at the top level.
+    private enum CodingKeys: String, CodingKey, CaseIterable {
         case id, name, type, mode, activityType, exercises, rpe, notes, duration
         case distanceMiles, activeEnergyKcal, effort, muscleGroups, healthKitUUID, healthKitAuthored, plannedWorkoutID
         case loggedFromGuidedSession, exerciseResults, plannedExercises, healthLevelSource, offPlan, rowingLog, cameAlong
-        case walkedWith
+        case walkedWith, cardioPartResults, elevationGainMeters, elevationLossMeters
         case intensity, completedAt, loggedAt
         case unknownTypeToken, unknownModeToken, unknownActivityTypeToken
         case unknownMuscleGroupTokens, unknownIntensityToken

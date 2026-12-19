@@ -2,9 +2,9 @@ import Foundation
 
 /// The length a finished guided run logs, worked out from the run's own timestamps.
 ///
-/// Wall clock from ``GuidedWorkoutRunState/startedAt`` to ``GuidedWorkoutRunState/finishedAt``. The
-/// runner has no pause, and time with the phone locked or the app in the background is still session
-/// time (rests run on the Lock Screen), so nothing is subtracted.
+/// Wall clock from ``GuidedWorkoutRunState/startedAt`` to ``GuidedWorkoutRunState/finishedAt``. Time
+/// spent paused is left out; time with the phone locked or the app in the background is still session
+/// time (rests run on the Lock Screen), so it counts.
 ///
 /// Stored where a hand-logged workout keeps its length, `Workout.duration`, in whole minutes rounded the
 /// way the Log and Edit sheets round their field (`WorkoutSheetRules.durationMinutes`), and never less
@@ -26,13 +26,18 @@ enum GuidedRunDuration {
     /// - Returns: nil when either timestamp is missing (a run persisted before durations were
     ///   recorded, which logs without one, as every guided run used to) or when the clock ran
     ///   backwards between them (a manual clock change), rather than guessing.
-    static func minutes(startedAt: Date?, finishedAt: Date?) -> (minutes: Int, capped: Bool)? {
+    static func minutes(startedAt: Date?, finishedAt: Date?, pausedSeconds: Int? = nil) -> (minutes: Int, capped: Bool)? {
         guard let startedAt, let finishedAt else { return nil }
         let seconds = finishedAt.timeIntervalSince(startedAt)
         guard seconds.isFinite, seconds >= 0 else { return nil }
-        let rounded = (seconds / 60).rounded()
+        let rounded = (max(0, seconds - Double(max(0, pausedSeconds ?? 0))) / 60).rounded()
         guard rounded <= Double(capMinutes) else { return (capMinutes, true) }
         return (max(1, Int(rounded)), false)
+    }
+
+    /// ``minutes(startedAt:finishedAt:pausedSeconds:)`` of a finished run, its pauses left out.
+    static func minutes(of run: GuidedWorkoutRunState) -> (minutes: Int, capped: Bool)? {
+        minutes(startedAt: run.startedAt, finishedAt: run.finishedAt, pausedSeconds: run.pausedSeconds)
     }
 
     /// The line a capped run's notes end with, so the three hours read as a ceiling rather than a
