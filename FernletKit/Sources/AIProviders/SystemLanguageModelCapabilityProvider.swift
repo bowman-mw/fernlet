@@ -1,19 +1,15 @@
 import Foundation
 import AIContext
-
-#if canImport(FoundationModels)
 import FoundationModels
-#endif
 
 /// The production `AIDeviceCapabilityProviding` — wraps the on-device availability check
 /// (`SystemLanguageModel.default.availability`, the probe `FoodSelectionAvailability` delegates to) so
 /// the router can gate on real device capability while tests inject a `StaticAIDeviceCapabilityProvider`.
 ///
-/// The Private Cloud Compute and BYOK rungs report `false` here: their symbols
-/// (`LanguageModel`, `PrivateCloudComputeLanguageModel`, the vendor packages) are iOS 27 APIs that
-/// do NOT exist on the installed SDK. This provider is the single slot-in point — when the iOS 27
-/// adapters land, an `#available(iOS 27, *)` check sets `privateCloudCompute` / `externalProviders`
-/// here, and nothing else in the router changes.
+/// The Private Cloud Compute and BYOK rungs report `false` here: their APIs
+/// (`LanguageModel`, `PrivateCloudComputeLanguageModel`, the vendor packages) have no adapters in
+/// Fernlet yet. This provider is the single slot-in point — when the adapters land, live checks set
+/// `privateCloudCompute` / `externalProviders` here, and nothing else in the router changes.
 ///
 /// A stateless value: the app's AI composition root constructs one and hands it to the router
 /// inside `FernletAIGate`, and ``capability`` probes the system model live on every read, so a
@@ -23,13 +19,13 @@ public struct SystemLanguageModelCapabilityProvider: AIDeviceCapabilityProviding
 
     /// The device's current rung availability: the on-device Foundation model probed live via
     /// `isOnDeviceModelAvailable` (which includes the app-language gate, ``OnDeviceModelLanguage``);
-    /// Private Cloud Compute and external providers pinned `false` until their iOS 27 APIs exist.
+    /// Private Cloud Compute and external providers pinned `false` until their adapters exist.
     public var capability: AIDeviceCapability {
         AIDeviceCapability(
             onDeviceFoundationModels: Self.isOnDeviceModelAvailable,
-            // iOS 27 slot-in point: PCC availability resolves here behind `#available(iOS 27, *)`.
+            // PCC slot-in point: its availability resolves here.
             privateCloudCompute: false,
-            // BYOK slot-in point: reflects a user-configured Anthropic/custom endpoint on iOS 27.
+            // BYOK slot-in point: reflects a user-configured Anthropic/custom endpoint.
             externalProviders: false
         )
     }
@@ -41,8 +37,8 @@ public struct SystemLanguageModelCapabilityProvider: AIDeviceCapabilityProviding
 
     /// `true` when the default `SystemLanguageModel` reports `.available` AND supports the app's
     /// language (``OnDeviceModelLanguage``) — the canonical availability probe
-    /// (``FoodSelectionAvailability`` delegates here); `false` on incapable hardware, SDKs without
-    /// `FoundationModels`, or an app language the model lacks.
+    /// (``FoodSelectionAvailability`` delegates here); `false` on incapable hardware or in an
+    /// app language the model lacks.
     static var isOnDeviceModelAvailable: Bool {
         onDeviceModelAvailability == .available
     }
@@ -62,25 +58,17 @@ public struct SystemLanguageModelCapabilityProvider: AIDeviceCapabilityProviding
         return .languageNotSupported
     }
 
-    /// The default `SystemLanguageModel`'s availability, its unavailable reason mapped one to one; an
-    /// SDK without `FoundationModels` is a device that cannot run the model.
+    /// The default `SystemLanguageModel`'s availability, its unavailable reason mapped one to one.
     static var systemModelAvailability: OnDeviceModelAvailability {
-        #if canImport(FoundationModels)
-        if #available(iOS 26.0, *) {
-            switch SystemLanguageModel.default.availability {
-            case .available:
-                return .available
-            case .unavailable(let reason):
-                return availability(for: reason)
-            }
+        switch SystemLanguageModel.default.availability {
+        case .available:
+            return .available
+        case .unavailable(let reason):
+            return availability(for: reason)
         }
-        #endif
-        return .deviceNotEligible
     }
 
-    #if canImport(FoundationModels)
     /// One unavailable reason in the app's vocabulary; a reason newer than this build is `.unavailable`.
-    @available(iOS 26.0, *)
     private static func availability(
         for reason: SystemLanguageModel.Availability.UnavailableReason
     ) -> OnDeviceModelAvailability {
@@ -91,5 +79,4 @@ public struct SystemLanguageModelCapabilityProvider: AIDeviceCapabilityProviding
         @unknown default: .unavailable
         }
     }
-    #endif
 }

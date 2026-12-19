@@ -167,7 +167,7 @@ import Testing
 
     /// **W6.** The Mac-ready set's macOS build is a compiled fact on every push, each piece read from
     /// what RUNS, never from a step's title, an `echo` or a comment, any of which can name a script
-    /// nothing runs: the manifest declares exactly iOS 26 and macOS 26 and the `MacReady` product with
+    /// nothing runs: the manifest declares exactly iOS 27 and macOS 26 and the `MacReady` product with
     /// its three modules, that line once; the
     /// workflow runs on every push and every pull request to `main`, its `on:` block filtering neither by
     /// path nor by branch, and declares its macOS step once, with no `if:` or `continue-on-error:` on the

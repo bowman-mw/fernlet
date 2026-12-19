@@ -43,6 +43,15 @@
 # Tests/suite-inventory.tsv holds every suite's file and lines).
 #
 # Make this a REQUIRED status check in branch protection so the wall cannot be merged around.
+#
+# THE ONE iOS JOB on a pull request since 2026-12-19. Until then xcode-27.yml built and tested beside it
+# with the iOS 27 SDK; this job runs on that SDK now, so its AI suites are lines here (`ai-errors`,
+# `ai-deadline`) and the file is gone. It ran every wall suite in ONE line, and the app stopped partway
+# through that line in 2 of its last 6 runs; the same suites pass here as separate lines. Keep them separate.
+#
+# HOW LONG IT TAKES, measured: 101 to 163 minutes on `macos-26` (5 runs, 2026-12-18 and -19: about 50 for
+# the self-tests' builds, 55 to 110 for the test lines). The iOS 27 job took 59 to 97 on `xcode-27` (6 runs,
+# same days: 29 to 40 for its one build), not the hour its header guessed. GitHub ends a job at 360.
 
 name: S3 Wall
 
@@ -102,6 +111,8 @@ jobs:
           fi
           echo "Using simulator: $name"
           echo "FERNLET_DESTINATION=platform=iOS Simulator,name=$name" >> "$GITHUB_ENV"
+          # Where run-gated-suites.sh leaves its result bundles, for the last step.
+          echo "FERNLET_RESULT_DIR=$RUNNER_TEMP" >> "$GITHUB_ENV"
 
       - name: Enforcement self-tests (prove the wall AND the test gate are load-bearing) + clean-tree check
         # Two negative self-tests. Each plants a defect, requires the wall to refuse it, and then
@@ -1831,6 +1842,24 @@ jobs:
           set -euo pipefail
           Scripts/run-gated-suites.sh recipe-wire 23 RecipeMultipartWireTests
 
+      - name: AI model errors (an overflow, a refusal and a timeout each reach the person in their own words)
+        # From the iOS 27 job (xcode-27.yml, 2026-12-12 to 2026-12-19), folded in here once S3 Wall ran on
+        # iOS 27 itself: how Fernlet reads iOS 27's `LanguageModelError`, and a page cut to fit the model.
+        run: |
+          set -euo pipefail
+          Scripts/run-gated-suites.sh ai-errors 11 \
+            AIModelFailureTests \
+            AIModelFailureIOS27Tests \
+            LongPageModelTextTests
+
+      - name: AI time limits, run alone (AIModelDeadlineTests)
+        # `aStalledCallTimesOutAndIsCancelled` allows a cancelled call 5 real seconds, which it can miss when
+        # many suites share the main actor (2026-12-12; green run alone). Never add a suite to this line, and
+        # never move this suite to another.
+        run: |
+          set -euo pipefail
+          Scripts/run-gated-suites.sh ai-deadline 5 AIModelDeadlineTests
+
       - name: Mesh features (the only cover of the code plan step A0.5 moves out of the mesh manager)
         # ProximityKit plan step A0.5 (Docs/Plan-FernletCoach-ProximityKit-2026-10-01.md §4 A0.5) splits
         # the routed mesh manager: the engine stays in ProximityKit, and Fernlet's mesh features (the
@@ -2885,3 +2914,12 @@ jobs:
             PeerHandleWireGoldenTests \
             SealedIntroductionTests \
             ProximityCoordinatorTests
+
+      - name: Keep the result bundle of a red run
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: s3-wall-xcresult
+          path: ${{ runner.temp }}/fernlet-*.xcresult
+          if-no-files-found: ignore
+          retention-days: 7

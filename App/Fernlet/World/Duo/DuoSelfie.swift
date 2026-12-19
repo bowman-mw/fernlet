@@ -94,7 +94,6 @@ extension View {
     /// back. The Camera Control then shoots too. Nothing on any other iPhone, or before iOS 27.1.
     @ViewBuilder
     func duoSelfie(isOn: Binding<Bool>, onCameraControl: @escaping () -> Void, @ViewBuilder content: @escaping () -> some View) -> some View {
-        #if compiler(>=6.4)
         if #available(iOS 27.1, *) {
             self
                 .onCameraCaptureEvent(isEnabled: isOn.wrappedValue) { event in
@@ -104,8 +103,5 @@ extension View {
         } else {
             self
         }
-        #else
-        self
-        #endif
     }
 }

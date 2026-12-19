@@ -18,9 +18,7 @@
 
 import Foundation
 import AIContext
-#if canImport(FoundationModels)
 import FoundationModels
-#endif
 
 /// The steps written from a video's spoken method, and who wrote them.
 public nonisolated struct SpokenSteps: Equatable, Sendable {
@@ -53,8 +51,7 @@ public enum SpokenStepWriter {
     public static func steps(from sentences: [String], aiEnabled: Bool, gate: FernletAIGate) async -> SpokenSteps {
         let kept = SpokenStepText.kept(in: sentences)
         if Task.isCancelled { return SpokenSteps(steps: [], writtenByHelper: 0) }
-        #if canImport(FoundationModels)
-        if #available(iOS 26.0, macOS 26.0, visionOS 26.0, *), aiEnabled, !kept.isEmpty,
+        if aiEnabled, !kept.isEmpty,
            let destination = gate.dispatch(tier: .standard, userInvoked: true) {
             let characters = kept.reduce(0) { $0 + $1.trimmed.count }
             let payload = RecipeTextParsePayload(pastedTextCharCount: characters)
@@ -71,7 +68,6 @@ public enum SpokenStepWriter {
                 outcome: written.writtenByHelper > 0 ? .succeeded : .fellBack)
             return written
         }
-        #endif
         return await steps(for: kept, rewrite: nil)
     }
 

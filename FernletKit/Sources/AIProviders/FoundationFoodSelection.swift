@@ -3,10 +3,7 @@ import AIContext
 import FoodCatalog
 import FernletDomainModel
 import FernletScoring
-
-#if canImport(FoundationModels)
 import FoundationModels
-#endif
 
 /// Namespace answering "can this device run the on-device Foundation model right now?".
 ///
@@ -16,11 +13,9 @@ import FoundationModels
 /// (user intent, daily budget, one-call charge) go through `FernletAIGate`, which reads the same
 /// signal via ``SystemLanguageModelCapabilityProvider``.
 public enum FoodSelectionAvailability {
-    /// `true` when the default `SystemLanguageModel` reports `.available` (iOS 26+ with
-    /// FoundationModels importable); `false` on incapable hardware, with Apple Intelligence
-    /// disabled, or on SDKs without the framework. Delegates to the canonical probe,
-    /// `SystemLanguageModelCapabilityProvider.isOnDeviceModelAvailable`, which carries the
-    /// `#if canImport` / `#available` guards.
+    /// `true` when the default `SystemLanguageModel` reports `.available`; `false` on incapable
+    /// hardware, with Apple Intelligence disabled, or in an app language the model lacks. Delegates to
+    /// the canonical probe, `SystemLanguageModelCapabilityProvider.isOnDeviceModelAvailable`.
     public static var isFoundationModelAvailable: Bool {
         SystemLanguageModelCapabilityProvider.isOnDeviceModelAvailable
     }
@@ -77,47 +72,41 @@ public enum FoundationFoodSelectionModel {
         // window held Save for 70 s. Past this the call throws and the caller's cascade continues.
         let maximumResponseTokens = 600
 
-        #if canImport(FoundationModels)
-        if #available(iOS 26.0, *) {
-            guard let destination = gate.dispatch(tier: .standard, userInvoked: true) else { return nil }
-            let auditKind = payload.payloadKind; let auditFields = payload.includedFieldNames
-            let instructions = Self.instructions(for: payload)
-            let prompt = """
-            Meal: \(description)
-            Preferred meal type: \(fallbackType?.rawValue ?? "Auto")
+        guard let destination = gate.dispatch(tier: .standard, userInvoked: true) else { return nil }
+        let auditKind = payload.payloadKind; let auditFields = payload.includedFieldNames
+        let instructions = Self.instructions(for: payload)
+        let prompt = """
+        Meal: \(description)
+        Preferred meal type: \(fallbackType?.rawValue ?? "Auto")
 
-            Candidate foods:
-            \(candidates.map(\.promptLine).joined(separator: "\n"))
-            """
-            let session = LanguageModelSession(instructions: instructions)
-            do {
-                let response = try await session.respond(
-                    to: prompt, generating: FoundationMealSelection.self,
-                    options: GenerationOptions(maximumResponseTokens: maximumResponseTokens)
-                )
-                let plan = response.content.plan(fallbackDescription: description, fallbackType: fallbackType, candidates: candidates)
-                await AIAuditLog.shared.record(
-                    payloadKind: auditKind,
-                    destination: destination,
-                    modelIdentifier: AIAuditEntry.onDeviceFoundationModel,
-                    includedFields: auditFields,
-                    outcome: plan == nil ? .fellBack : .succeeded
-                )
-                return plan
-            } catch {
-                await AIAuditLog.shared.record(
-                    payloadKind: auditKind,
-                    destination: destination,
-                    modelIdentifier: AIAuditEntry.onDeviceFoundationModel,
-                    includedFields: auditFields,
-                    outcome: AIAuditOutcome.fromModelError(error)
-                )
-                throw error
-            }
+        Candidate foods:
+        \(candidates.map(\.promptLine).joined(separator: "\n"))
+        """
+        let session = LanguageModelSession(instructions: instructions)
+        do {
+            let response = try await session.respond(
+                to: prompt, generating: FoundationMealSelection.self,
+                options: GenerationOptions(maximumResponseTokens: maximumResponseTokens)
+            )
+            let plan = response.content.plan(fallbackDescription: description, fallbackType: fallbackType, candidates: candidates)
+            await AIAuditLog.shared.record(
+                payloadKind: auditKind,
+                destination: destination,
+                modelIdentifier: AIAuditEntry.onDeviceFoundationModel,
+                includedFields: auditFields,
+                outcome: plan == nil ? .fellBack : .succeeded
+            )
+            return plan
+        } catch {
+            await AIAuditLog.shared.record(
+                payloadKind: auditKind,
+                destination: destination,
+                modelIdentifier: AIAuditEntry.onDeviceFoundationModel,
+                includedFields: auditFields,
+                outcome: AIAuditOutcome.fromModelError(error)
+            )
+            throw error
         }
-        #endif
-
-        return nil
     }
 
     /// The AI-free tier of meal selection: splits the description with `MealItemSplitter`, binds each
@@ -379,14 +368,12 @@ public enum FoundationFoodSelectionModel {
     }
 }
 
-#if canImport(FoundationModels)
 /// The `@Generable` response schema the Foundation model fills in for a meal selection: a meal name,
 /// a meal-type string, and the selected items built from candidate numbers.
 ///
 /// Guided generation guarantees shape, never validity — ``plan(fallbackDescription:fallbackType:candidates:)``
 /// is the validation pass that stands between the raw response and a `FoodSelectionPlan`, so nothing
 /// the model emitted reaches the caller unchecked.
-@available(iOS 26.0, *)
 @Generable
 private struct FoundationMealSelection {
     var mealName: String
@@ -452,7 +439,6 @@ private struct FoundationMealSelection {
 ///
 /// Purely a guided-generation shape; binding to real catalog foods (and every clamp/cap) happens in
 /// `FoundationMealSelection.plan`.
-@available(iOS 26.0, *)
 @Generable
 private struct FoundationMealItem {
     var name: String
@@ -465,11 +451,9 @@ private struct FoundationMealItem {
 ///
 /// The number is re-bound to a real `FoodSelectionCandidate` during validation; a pick whose number
 /// matches no candidate is silently dropped, so the model cannot invent a food.
-@available(iOS 26.0, *)
 @Generable
 private struct FoundationMealIngredient {
     var candidateNumber: Int
     var quantity: Double
     var unit: String
 }
-#endif

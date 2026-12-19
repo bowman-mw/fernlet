@@ -32,31 +32,31 @@
       }
     },
     "recipeImport.error.appleIntelligenceOff" : {
-      "comment" : "Shown when a recipe page needs on-device AI to read and the iPhone can run Apple Intelligence, but it is turned off in iOS Settings. Settings is the iOS Settings app.",
+      "comment" : "Shown when a recipe page needs on-device AI to read and the iPhone can run Apple Intelligence, but iOS reports it as off. iOS 27 has no switch for it, so the line names no setting. 'Paste the recipe's text' means copying the recipe from the page and pasting it into Fernlet's recipe text field.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Turn on Apple Intelligence in Settings, then try this link again."
+            "value" : "Apple Intelligence is off on this iPhone, so this page can't be read. You can paste the recipe's text instead."
           }
         },
         "es" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "Activa Apple Intelligence en Ajustes y vuelve a probar con este enlace."
+            "state" : "needs_review",
+            "value" : "Apple Intelligence está desactivado en este iPhone, así que no se puede leer esta página. Puedes pegar el texto de la receta en su lugar."
           }
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "Activa Apple Intelligence en Configuración y vuelve a intentar con este enlace."
+            "state" : "needs_review",
+            "value" : "Apple Intelligence está desactivado en este iPhone, así que no se puede leer esta página. Mejor pega el texto de la receta."
           }
         },
         "es-MX" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "Activa Apple Intelligence en Configuración y vuelve a intentar con este enlace."
+            "state" : "needs_review",
+            "value" : "Apple Intelligence está desactivado en este iPhone, así que no se puede leer esta página. Mejor pega el texto de la receta."
           }
         }
       }

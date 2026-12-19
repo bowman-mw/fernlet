@@ -16845,6 +16845,28 @@
         }
       }
     },
+    "Apple Intelligence is off" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Apple Intelligence está desactivado"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Apple Intelligence está desactivado"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Apple Intelligence está desactivado"
+          }
+        }
+      }
+    },
     "Apple Intelligence is off." : {
       "localizations" : {
         "es" : {
@@ -90242,28 +90264,6 @@
         }
       }
     },
-    "Turn on Apple Intelligence" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Activa Apple Intelligence"
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Activa Apple Intelligence"
-          }
-        },
-        "es-MX" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Activa Apple Intelligence"
-          }
-        }
-      }
-    },
     "Turn on Nearby Friends to send hearts" : {
       "localizations" : {
         "es" : {
@@ -148191,24 +148191,24 @@
         }
       }
     },
-    "iPhone is still downloading the Apple Intelligence model. This can take a while and usually needs Wi‑Fi, power and some free storage — check Settings › Apple Intelligence & Siri. This row changes to Ready by itself." : {
+    "iPhone is still downloading the Apple Intelligence model. This can take a while and usually needs Wi‑Fi, power and some free storage. This row changes to Ready by itself." : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "El iPhone todavía está descargando el modelo de Apple Intelligence. Puede tardar un rato y suele necesitar Wi‑Fi, corriente y algo de espacio libre — compruébalo en Ajustes › Apple Intelligence y Siri. Esta fila cambiará a “Listo” por sí sola."
+            "state" : "needs_review",
+            "value" : "El iPhone todavía está descargando el modelo de Apple Intelligence. Puede tardar un rato y suele necesitar Wi‑Fi, corriente y algo de espacio libre. Esta fila cambiará a “Listo” por sí sola."
           }
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "El iPhone todavía está descargando el modelo de Apple Intelligence. Puede tardar un rato y suele necesitar Wi‑Fi, corriente y algo de espacio libre — revísalo en Configuración › Apple Intelligence y Siri. Esta fila cambiará a “Listo” por sí sola."
+            "state" : "needs_review",
+            "value" : "El iPhone todavía está descargando el modelo de Apple Intelligence. Puede tardar un rato y suele necesitar Wi‑Fi, corriente y algo de espacio libre. Esta fila cambiará a “Listo” por sí sola."
           }
         },
         "es-MX" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "El iPhone todavía está descargando el modelo de Apple Intelligence. Puede tardar un rato y suele necesitar Wi‑Fi, corriente y algo de espacio libre — revísalo en Configuración › Apple Intelligence y Siri. Esta fila cambiará a “Listo” por sí sola."
+            "state" : "needs_review",
+            "value" : "El iPhone todavía está descargando el modelo de Apple Intelligence. Puede tardar un rato y suele necesitar Wi‑Fi, corriente y algo de espacio libre. Esta fila cambiará a “Listo” por sí sola."
           }
         }
       }

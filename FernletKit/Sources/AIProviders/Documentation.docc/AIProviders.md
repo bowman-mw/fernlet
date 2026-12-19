@@ -132,7 +132,7 @@ Concurrency: the target sets `defaultIsolation(MainActor.self)`, so the provider
 MainActor-isolated; pure value types (``WorkoutAdjustmentCandidate``, ``ImportedRecipe``) and the
 testable binding/parsing helpers are explicitly `nonisolated`. The module holds no state and
 persists nothing — every entry point returns a value to an app-side caller, which owns storage.
-Capability rungs beyond the on-device model (Private Cloud Compute, BYOK) are iOS 27 APIs and
+Capability rungs beyond the on-device model (Private Cloud Compute, BYOK) have no adapter yet and
 report unavailable via ``SystemLanguageModelCapabilityProvider``, the single slot-in point for them.
 The same provider maps the system model's unavailable reason (not eligible, Apple Intelligence off,
 not ready) onto `OnDeviceModelAvailability` for the app's Settings row, and applies the language gate,

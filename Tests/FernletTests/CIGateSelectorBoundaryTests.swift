@@ -432,6 +432,9 @@ import Testing
     /// RE-MEASURED 2026-12-14: `food-search` 13 → 14, for `TypedPluralSearchTests`. It rode no line, so the
     /// regional foods (2026-12-02) took the lead of "tacos" and "sausages" and CI stayed green. Pinned by
     /// name in ``wallLines`` too. Counted off the line.
+    ///
+    /// MEASURED 2026-12-19: two lines from the iOS 27 job, which this workflow took over: `ai-errors` 3 and
+    /// `ai-deadline` 1, a suite that runs alone. Pinned by name in ``wallLines`` too. Counted off the lines.
     private static let measuredSuiteNameCounts: [String: Int] = [
         "s3-grep": 12,
         "no-tracking": 2,
@@ -449,6 +452,8 @@ import Testing
         "household": 207,
         "recipe-wire": 1,
         "food-search": 14,
+        "ai-errors": 3,
+        "ai-deadline": 1,
         "mesh-batteries": 154,
         "mesh-features": 51
     ]
@@ -493,6 +498,8 @@ import Testing
                                 "HouseholdTodayTalkTests", "HouseholdCatchUpTagsTests", "HouseholdCatchUpTrustTests",
                                 "HouseholdCatchUpSealedChannelTests", "CatchUpReviewTests"],
         "recipe-wire": ["RecipeMultipartWireTests"],
+        "ai-errors": ["AIModelFailureTests", "AIModelFailureIOS27Tests", "LongPageModelTextTests"],
+        "ai-deadline": ["AIModelDeadlineTests"],
         "food-search": ["IngredientSearchCorpusTests", "CatalogDefaultUnitSweepTests", "FoodIngredientIdentityTests",
                         "TypicalPortionTableTests", "RecipePortionPickerTests", "FoodSearchCorrectionMemoryTests",
                         "FoodSearchCorrectionCatalogTests", "FoodSearchCorrectionWipeTests",
@@ -1401,7 +1408,8 @@ import Testing
     /// 634 → 635 the same day for `TypedPluralSearchTests`, which joined `food-search`.
     /// 635 → 842 on 2026-12-17 for the 207 suites the new `household` line names (the switch-on).
     /// 842 → 843 on 2026-12-18 for `CoachPlanPasteTests` (on no line).
-    static let measuredInventoryRows = 843
+    /// 843 → 847 on 2026-12-19 for the four AI suites that came with the iOS 27 job's lines.
+    static let measuredInventoryRows = 847
 
     /// Reads the inventory's text into its rows and its format problems by line (rule I1): `#` lines
     /// are comments; the first other line is exactly ``inventoryHeader``; every data line has three

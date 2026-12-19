@@ -13,9 +13,7 @@
 // real model on a Mac. The gate, the time limit and the audit log are ``SpokenStepWriter``'s.
 
 import Foundation
-#if canImport(FoundationModels)
 import FoundationModels
-#endif
 
 /// The on-device model's part in writing a step from a spoken sentence. See the file header.
 public enum SpokenStepPrompt {
@@ -52,24 +50,18 @@ public enum SpokenStepPrompt {
         return "Said just before (for context only): " + kept.context + "\n" + sentence
     }
 
-    #if canImport(FoundationModels)
     /// The step the model writes for `kept`, unchecked. Throws what the model throws.
-    @available(iOS 26.0, macOS 26.0, visionOS 26.0, *)
     public static func step(for kept: SpokenStepText.Kept) async throws -> String {
         let session = LanguageModelSession(instructions: instructions)
         let options = GenerationOptions(temperature: temperature, maximumResponseTokens: maxResponseTokens)
         let response = try await session.respond(to: prompt(for: kept), generating: SpokenStepResponse.self, options: options)
         return response.content.step
     }
-    #endif
 }
 
-#if canImport(FoundationModels)
 /// The `@Generable` schema for one written step: words only.
-@available(iOS 26.0, macOS 26.0, visionOS 26.0, *)
 @Generable
 struct SpokenStepResponse {
     @Guide(description: "The sentence as one short written instruction")
     var step: String
 }
-#endif

@@ -13,8 +13,8 @@
 //     the category and no text at all. With AI off, unavailable, over budget, failed or filtered,
 //     this is the whole memory.
 //   * ``JournalMemorySummaryPolicy`` — the test an on-device AI summary must pass before it may
-//     become that memory's text: bounded, free of diagnostic language, and not a copy of the entry
-//     (not verbatim, not a prefix, not an excerpt).
+//     become that memory's text: bounded, free of diagnostic language, not a refusal, and not a copy of
+//     the entry (not verbatim, not a prefix, not an excerpt).
 //
 // Human-readable text for an emotion-only memory is built at DISPLAY time in the app target (the
 // localization wall: a token never localizes, and a stored sentence would be frozen in one language).
@@ -76,8 +76,8 @@ public nonisolated enum JournalMemorySummaryPolicy {
 
     /// Returns the summary a memory may store — trimmed, collapsed to one line, and unwrapped from
     /// any quotation marks — or `nil` when the candidate is empty, has no words, runs past
-    /// ``maxCharacters``, uses diagnostic language (``DiagnosticLanguage``), or reproduces `entryText`
-    /// (see ``reproduces(_:in:)``).
+    /// ``maxCharacters``, uses diagnostic language (``DiagnosticLanguage``), opens like a refusal
+    /// (``readsAsRefusal(_:)``), or reproduces `entryText` (see ``reproduces(_:in:)``).
     ///
     /// - Parameters:
     ///   - candidate: The model's raw reply.
@@ -87,9 +87,25 @@ public nonisolated enum JournalMemorySummaryPolicy {
         let summary = collapsedToOneLine(candidate)
         guard !summary.isEmpty, summary.count <= maxCharacters else { return nil }
         guard !words(in: summary).isEmpty else { return nil }
-        guard !DiagnosticLanguage.contains(summary) else { return nil }
+        guard !DiagnosticLanguage.contains(summary), !readsAsRefusal(summary) else { return nil }
         guard !reproduces(entryText, in: summary) else { return nil }
         return summary
+    }
+
+    /// How a model opens when it declines in words rather than with an error, in the comparison form of
+    /// ``words(in:)``, where an apostrophe splits a word. Matching input in the app's two languages,
+    /// never shown. A plain-text reply can be one of these, and it must never become a memory.
+    private static let refusalOpenings = [
+        "i m sorry", "i am sorry", "sorry", "i can t", "i cannot", "i can not", "i m unable", "i am unable",
+        "i m not able", "i am not able", "i won t", "as an ai", "unfortunately i", "lo siento", "no puedo",
+        "como modelo", "como ia"
+    ]
+
+    /// Whether `summary` opens like a refusal ("I'm sorry, but I can't…", "Lo siento, no puedo…"). A real
+    /// line that happens to open that way is refused too, which costs only its words: the feeling stays.
+    static func readsAsRefusal(_ summary: String) -> Bool {
+        let line = words(in: summary).joined(separator: " ") + " "
+        return refusalOpenings.contains { line.hasPrefix($0 + " ") }
     }
 
     /// Whether `summary` reproduces `entryText` instead of summarizing it.

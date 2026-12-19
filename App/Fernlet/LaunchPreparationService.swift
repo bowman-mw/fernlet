@@ -6,11 +6,8 @@ import LocalPersistence
 import FernletFoundation
 import FernletPersistence
 import Observation
-
-#if canImport(FoundationModels)
 import FoundationModels
 import FernletDomainModel
-#endif
 
 // MARK: - Photowall seed
 
@@ -469,8 +466,7 @@ final class LaunchPreparationService {
     static let companionThoughtBudget: Duration = .seconds(3)
 
     private func generateCompanionThought(for store: FernletStore) async -> String {
-        #if canImport(FoundationModels)
-        if #available(iOS 26.0, *), isFoundationModelAvailable, store.settings.aiStatus != .off {
+        if isFoundationModelAvailable, store.settings.aiStatus != .off {
             let thought = await MealResolutionService.withinBudget(
                 Self.companionThoughtBudget, timeoutEvent: "launch.companionThought.timedOut"
             ) { [weak self] in
@@ -478,7 +474,6 @@ final class LaunchPreparationService {
             }
             if let thought { return thought }
         }
-        #endif
         return deterministicThought(for: store)
     }
 
@@ -555,8 +550,7 @@ final class LaunchPreparationService {
     ///
     /// Readiness is fifth in the factory's order, so on a day the user marked unwell the plain
     /// `prefix(3)` this replaces dropped it — the model was asked to muse on "energy rising" for
-    /// someone who had just said they were unwell. Lives outside the `#if canImport(FoundationModels)`
-    /// block so it is testable on any host.
+    /// someone who had just said they were unwell. Static so it is testable.
     static func thoughtPromptSignals(_ signals: [DerivedSignalRecord]) -> [DerivedSignalRecord] {
         let usable = signals.filter { $0.value != "insufficient data" }
         let isRest: (DerivedSignalRecord) -> Bool = { $0.signalName == "intensityReadiness" && $0.value == "needs rest" }
@@ -582,8 +576,6 @@ final class LaunchPreparationService {
         UserDefaults.standard.removeObject(forKey: dayScoreRunKeyDefault)
     }
 
-    #if canImport(FoundationModels)
-    @available(iOS 26.0, *)
     private func foundationModelsThought(for store: FernletStore) async -> String? {
         let signals = Self.thoughtPromptSignals(store.derivedSignals)
         guard !signals.isEmpty else { return nil }
@@ -633,5 +625,4 @@ final class LaunchPreparationService {
             return nil
         }
     }
-    #endif
 }

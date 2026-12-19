@@ -26,7 +26,7 @@ struct AIStatusPresentationTests {
     /// Every reason a device cannot run the model, with what the row then says.
     static let unavailableReasons: [(OnDeviceModelAvailability, AIStatusPresentation)] = [
         (.deviceNotEligible, .notAvailableOnThisIPhone),
-        (.appleIntelligenceNotEnabled, .turnOnAppleIntelligence),
+        (.appleIntelligenceNotEnabled, .appleIntelligenceOff),
         (.modelNotReady, .gettingReady),
         (.unavailable, .notAvailableRightNow),
         (.languageNotSupported, .notAvailableInThisLanguage)

@@ -92,7 +92,12 @@ struct AIPromptLanguageTests {
             No advice, no instructions, no medical words, no poetic language.
             """)
         let journal = FoundationJournalSummaryModel.instructions(for: JournalSummaryPayload(entryText: "x"))
-        #expect(journal.hasSuffix("No advice, no judgment, no questions. Write a short note, not a full paragraph."))
+        #expect(journal == """
+            Shorten one page of someone's private diary to a single line, so they can find that day again later.
+            Keep what happened and who was there. Use only what the page says. Never add a person, a place, a feeling or a detail that is not on the page.
+            Under 15 words, past tense, starting with a verb. Change the wording so it is not a copy.
+            Do not name an illness, a medicine or a diagnosis. Do not give advice or an opinion.
+            """)
         let catalogPrompts = Self.catalogInstructions(.english)
         for prompt in catalogPrompts + [journal] {
             #expect(!prompt.contains("Spanish"))
@@ -104,32 +109,20 @@ struct AIPromptLanguageTests {
         #expect(catalogPrompts[3].hasSuffix(#"Give realistic sets (2–6) and reps (e.g. "5", "8-12", or "30 sec")."#))
     }
 
-    /// The meal prompt: the first wording byte for byte below iOS 27, the one measured on the new model from
-    /// iOS 27 on, and no list of sample foods in either (the model logs the samples).
-    @Test func theMealPromptHasOneWordingPerModel() {
+    /// The meal prompt, byte for byte as it was measured on iOS 27's on-device model, with no list of sample
+    /// foods in it (the model logs the samples).
+    @Test func theMealPromptIsTheMeasuredWording() {
         let payload = MealDecompositionPayload(mealDescription: "x", fallbackMealType: nil)
-        #expect(FoundationDishDecompositionModel.instructions(for: payload, wording: .mainFoods) == Self.mealPrompt("""
-            Keep to 2–6 primary ingredients. Skip sauces, condiments, and garnishes unless they add meaningful macros (e.g. cheese, cooking oil).
-            Do NOT invent specific ingredients for a vague description. If the dish is generic ("a healthy bowl", "lunch", "leftovers"), return few low-confidence components or none rather than guessing a detailed recipe.
-            """))
-        #expect(FoundationDishDecompositionModel.instructions(for: payload, wording: .namedFoods) == Self.mealPrompt("""
+        #expect(FoundationDishDecompositionModel.instructions(for: payload) == """
+            You are a nutrition assistant. Break a meal description into the foods that were actually eaten.
+            Return each food as ONE component with: the ingredient (a simple, common name, e.g. "egg", "sushi rice", "avocado"), the preparation state (raw, grilled, baked, fried, steamed, canned, or "none"), and your best estimate of the edible grams of that food across the whole dish.
+            Treat a plainly named whole food as a SINGLE component — "2 eggs" is one "egg" component (~100 g), NOT separate yolk and white. Only split a food into parts when the person explicitly names the part.
+            Include implied staples: rice in a bowl, bread in a sandwich, tortilla in a taco, beans in a burrito.
+            Honor explicit counts, including spelled-out numbers: "two eggs" ≈ 2 × 50 g = 100 g; "6 pieces nigiri" ≈ 6 × 35 g across fish and rice.
             Include every food and drink the person named, however small. Keep to 8 components. Do not add a sauce, condiment or garnish they did not name.
             Do NOT invent foods for a vague description. If the text names no food or dish, return an empty components list.
-            """))
-        #expect(FoundationDishDecompositionModel.Wording.current == .namedFoods)
-    }
-
-    /// The meal prompt around the lines the two wordings differ in.
-    private static func mealPrompt(_ middle: String) -> String {
-        """
-        You are a nutrition assistant. Break a meal description into the foods that were actually eaten.
-        Return each food as ONE component with: the ingredient (a simple, common name, e.g. "egg", "sushi rice", "avocado"), the preparation state (raw, grilled, baked, fried, steamed, canned, or "none"), and your best estimate of the edible grams of that food across the whole dish.
-        Treat a plainly named whole food as a SINGLE component — "2 eggs" is one "egg" component (~100 g), NOT separate yolk and white. Only split a food into parts when the person explicitly names the part.
-        Include implied staples: rice in a bowl, bread in a sandwich, tortilla in a taco, beans in a burrito.
-        Honor explicit counts, including spelled-out numbers: "two eggs" ≈ 2 × 50 g = 100 g; "6 pieces nigiri" ≈ 6 × 35 g across fish and rice.
-        \(middle)
-        For each component set confidence (high/medium/low) and whether the person explicitly stated it. Set overallConfidence for how well the whole breakdown matches what was eaten.
-        """
+            For each component set confidence (high/medium/low) and whether the person explicitly stated it. Set overallConfidence for how well the whole breakdown matches what was eaten.
+            """)
     }
 
     @Test func englishPayloadsKeepTheirAuditFields() {
@@ -169,7 +162,7 @@ struct AIPromptLanguageTests {
         ]
         for prompt in prompts {
             #expect(prompt.hasSuffix("\n" + line))
-            #expect(prompt.hasPrefix("You write") || prompt.hasPrefix("You are Sprout,"))
+            #expect(prompt.hasPrefix("Shorten one page") || prompt.hasPrefix("You are Sprout,"))
         }
     }
 
@@ -192,9 +185,7 @@ struct AIPromptLanguageTests {
 
     @Test func aSpanishCatalogPromptReadsSpanishAndKeepsMatchedFieldsEnglish() {
         let prompts = Self.catalogInstructions(Self.spanishCatalog)
-        let onIOS27 = Self.catalogInstructions(Self.spanishCatalog, wording: .namedFoods)
-        #expect(onIOS27[0].contains("Write the dish name in Spanish."))
-        for prompt in prompts + onIOS27 {
+        for prompt in prompts {
             #expect(prompt.contains("\nThe person may write in Spanish.\nAlways write "))
             // A catalog prompt writes nothing about the person, so it never carries a gender.
             #expect(!prompt.contains("feminine") && !prompt.contains("masculine"))
@@ -235,13 +226,10 @@ struct AIPromptLanguageTests {
 
     /// Dish decomposition, candidate selection, ingredient substitution and the workout adjuster, in
     /// that order.
-    private static func catalogInstructions(
-        _ language: AIPromptLanguage, wording: FoundationDishDecompositionModel.Wording = .mainFoods
-    ) -> [String] {
+    private static func catalogInstructions(_ language: AIPromptLanguage) -> [String] {
         [
             FoundationDishDecompositionModel.instructions(
-                for: MealDecompositionPayload(mealDescription: "pollo con arroz", fallbackMealType: nil, promptLanguage: language),
-                wording: wording),
+                for: MealDecompositionPayload(mealDescription: "pollo con arroz", fallbackMealType: nil, promptLanguage: language)),
             FoundationFoodSelectionModel.instructions(
                 for: FoodSelectionPayload(mealDescription: "pollo", candidates: [], fallbackMealType: nil, promptLanguage: language)),
             FoundationIngredientSubstitutionModel.instructions(

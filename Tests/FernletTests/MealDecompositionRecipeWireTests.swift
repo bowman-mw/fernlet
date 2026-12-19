@@ -4,18 +4,15 @@ import FernletDomainModel
 import AIContext
 import FoodCatalog
 @testable import Fernlet
-
-#if canImport(FoundationModels)
 import FoundationModels
-#endif
 
 /// F1(a) — the dish-decomposition → recipe wire (AI-Feature-Expansion §2.2a/§2.5, decision §11.5).
 /// Covers: the default-yield chain, `createRecipe`'s per-serving-preserving yield scaling, the plan
 /// tiers' offered recipe's yield (with the logged meal's macros held invariant; since 2026-10-16 that
 /// recipe is offered for review, never minted, `MealLogRecipeOfferTests`), the resolution transforms carrying the
 /// suggested recipe out of the cascade, the review-gated mint (a suggested recipe is NEVER minted by
-/// `commitResolution` — only a user-confirmed one, routed through `createdRecipes`), and — behind the
-/// FoundationModels gate — the resolver actually building the recipe from its deduped ingredient pairs.
+/// `commitResolution` — only a user-confirmed one, routed through `createdRecipes`), and
+/// the resolver actually building the recipe from its deduped ingredient pairs.
 @MainActor
 struct MealDecompositionRecipeWireTests {
 
@@ -195,16 +192,14 @@ struct MealDecompositionRecipeWireTests {
         #expect(store.recipes.contains { $0.id == suggested.id } == false)
     }
 
-    // MARK: - The resolver builds the recipe from its deduped ingredient pairs (FoundationModels-gated)
+    // MARK: - The resolver builds the recipe from its deduped ingredient pairs
 
-    #if canImport(FoundationModels)
-    @available(iOS 26.0, *)
     @Test func decompositionResolverCarriesAMultiIngredientRecipeOut() throws {
         let chicken = foodItem(name: "Chicken breast, roasted", macros: Macros(protein: 31, carbs: 0, fat: 4), tags: ["chicken"])
         let rice = foodItem(name: "Rice, white, cooked", macros: Macros(protein: 3, carbs: 28, fat: 0), tags: ["rice"])
         let catalog = FoodCatalog(source: InMemoryBundledFoodSource([chicken, rice]))
 
-        let decomposition = FoundationDishDecomposition(
+        let decomposition = FoundationDishDecomposition27(
             name: "Chicken and rice",
             mealType: "Dinner",
             components: [
@@ -230,11 +225,10 @@ struct MealDecompositionRecipeWireTests {
         #expect(logged.macros == resolved.meal.macros)
     }
 
-    @available(iOS 26.0, *)
     @Test func decompositionResolverBuildsNoRecipeForASingleIngredient() throws {
         let banana = foodItem(name: "Banana, raw", macros: Macros(protein: 1, carbs: 27, fat: 0), tags: ["banana"])
         let catalog = FoodCatalog(source: InMemoryBundledFoodSource([banana]))
-        let decomposition = FoundationDishDecomposition(
+        let decomposition = FoundationDishDecomposition27(
             name: "Banana",
             mealType: "Snack",
             components: [FoundationDishComponent(ingredient: "banana", preparation: "none", grams: 118, confidence: "high", explicitlyStated: true)],
@@ -246,5 +240,4 @@ struct MealDecompositionRecipeWireTests {
         // A single bound food is a meal, not a recipe.
         #expect(resolved.suggestedRecipe == nil)
     }
-    #endif
 }

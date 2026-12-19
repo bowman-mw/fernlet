@@ -1,10 +1,7 @@
 import Foundation
 import AIContext
 import FernletDomainModel
-
-#if canImport(FoundationModels)
 import FoundationModels
-#endif
 
 /// The one place Fernlet decides whether the on-device model may work in the app's language
 /// (localization plan §5.1).
@@ -29,16 +26,10 @@ public nonisolated enum OnDeviceModelLanguage {
         supports(FernletLanguage.app)
     }
 
-    /// Whether the system model supports `language`; English always, and nothing on an SDK without
-    /// `FoundationModels` (where the model is unavailable anyway).
+    /// Whether the system model supports `language`; English always.
     public static func supports(_ language: FernletLanguage) -> Bool {
         guard language != .english else { return true }
-        #if canImport(FoundationModels)
-        if #available(iOS 26.0, *) {
-            return SystemLanguageModel.default.supportsLocale(Locale(identifier: language.rawValue))
-        }
-        #endif
-        return false
+        return SystemLanguageModel.default.supportsLocale(Locale(identifier: language.rawValue))
     }
 
     /// The prompt language for the app right now, or nil when the model cannot work in it — the

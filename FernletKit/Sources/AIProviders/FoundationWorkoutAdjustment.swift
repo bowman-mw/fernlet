@@ -1,10 +1,7 @@
 import Foundation
 import AIContext
 import FernletDomainModel
-
-#if canImport(FoundationModels)
 import FoundationModels
-#endif
 
 // MARK: - Candidate exercises offered to the adjuster
 
@@ -141,7 +138,7 @@ public enum WorkoutAdjustmentCandidateBuilder {
     /// pattern (isolation → accessory), and the result capped at ``maximumPicks``. Returns `nil` when
     /// nothing survives — the signal that leaves the original session intact.
     ///
-    /// Pure, and outside the FoundationModels gate, so the reply handling is tested with made-up
+    /// Pure, and apart from the model call, so the reply handling is tested with made-up
     /// replies (the model itself never runs in a test). What comes back is only a pick list: the
     /// app hands it to the finishing pass (`WorkoutPlanFinisher`), which decides roles for good,
     /// eases, trims, fits and may refuse it.
@@ -244,53 +241,48 @@ public enum FoundationWorkoutAdjustmentModel {
     ) async throws -> WorkoutAdjustmentReply {
         guard candidates.isEmpty == false else { return .notNow }
 
-        #if canImport(FoundationModels)
-        if #available(iOS 26.0, *) {
-            let destination: AIDestination
-            switch gate.resolveRoute(tier: .standard, userInvoked: true) {
-            case .destination(let chosen): destination = chosen
-            case .deterministicFallback(let reason): return Self.reply(forFallback: reason)
-            }
-            let auditKind = payload.payloadKind
-            let auditFields = payload.includedFieldNames
-
-            let instructions = Self.instructions(for: payload)
-            let prompt = """
-            Current session:
-            \(currentLines.joined(separator: "\n"))
-
-            Person's request: \(payload.request)
-
-            Candidate exercises:
-            \(candidates.map(\.promptLine).joined(separator: "\n"))
-            """
-            let session = LanguageModelSession(instructions: instructions)
-            do {
-                let response = try await AIModelDeadline.run(AIModelDeadline.quickAnswer) {
-                    try await session.respond(to: prompt, generating: FoundationWorkoutPlan.self)
-                }
-                let resolved = WorkoutAdjustmentCandidateBuilder.resolved(response.content.picks, candidates: candidates)
-                await AIAuditLog.shared.record(
-                    payloadKind: auditKind,
-                    destination: destination,
-                    modelIdentifier: AIAuditEntry.onDeviceFoundationModel,
-                    includedFields: auditFields,
-                    outcome: resolved == nil ? .fellBack : .succeeded
-                )
-                return resolved.map(WorkoutAdjustmentReply.picks) ?? .notNow
-            } catch {
-                await AIAuditLog.shared.record(
-                    payloadKind: auditKind,
-                    destination: destination,
-                    modelIdentifier: AIAuditEntry.onDeviceFoundationModel,
-                    includedFields: auditFields,
-                    outcome: AIAuditOutcome.fromModelError(error)
-                )
-                throw error
-            }
+        let destination: AIDestination
+        switch gate.resolveRoute(tier: .standard, userInvoked: true) {
+        case .destination(let chosen): destination = chosen
+        case .deterministicFallback(let reason): return Self.reply(forFallback: reason)
         }
-        #endif
-        return .aiOff
+        let auditKind = payload.payloadKind
+        let auditFields = payload.includedFieldNames
+
+        let instructions = Self.instructions(for: payload)
+        let prompt = """
+        Current session:
+        \(currentLines.joined(separator: "\n"))
+
+        Person's request: \(payload.request)
+
+        Candidate exercises:
+        \(candidates.map(\.promptLine).joined(separator: "\n"))
+        """
+        let session = LanguageModelSession(instructions: instructions)
+        do {
+            let response = try await AIModelDeadline.run(AIModelDeadline.quickAnswer) {
+                try await session.respond(to: prompt, generating: FoundationWorkoutPlan.self)
+            }
+            let resolved = WorkoutAdjustmentCandidateBuilder.resolved(response.content.picks, candidates: candidates)
+            await AIAuditLog.shared.record(
+                payloadKind: auditKind,
+                destination: destination,
+                modelIdentifier: AIAuditEntry.onDeviceFoundationModel,
+                includedFields: auditFields,
+                outcome: resolved == nil ? .fellBack : .succeeded
+            )
+            return resolved.map(WorkoutAdjustmentReply.picks) ?? .notNow
+        } catch {
+            await AIAuditLog.shared.record(
+                payloadKind: auditKind,
+                destination: destination,
+                modelIdentifier: AIAuditEntry.onDeviceFoundationModel,
+                includedFields: auditFields,
+                outcome: AIAuditOutcome.fromModelError(error)
+            )
+            throw error
+        }
     }
 
     /// The reply for a call the gate did not dispatch: AI switched off and a device with no on-device
@@ -303,13 +295,11 @@ public enum FoundationWorkoutAdjustmentModel {
     }
 }
 
-#if canImport(FoundationModels)
 /// The `@Generable` response schema for an adjusted session: the model's ordered exercise picks.
 ///
 /// Guided generation guarantees shape, never validity — ``WorkoutAdjustmentCandidateBuilder/resolved(_:candidates:)``
 /// is the binding and sanity pass that stands between the raw response and the `PrescribedExercise`
 /// list the caller applies.
-@available(iOS 26.0, *)
 @Generable
 private struct FoundationWorkoutPlan {
     @Guide(description: "The adjusted session: 3 to 6 exercises chosen from the candidate list")
@@ -326,7 +316,6 @@ private struct FoundationWorkoutPlan {
 ///
 /// The number is re-bound to a real ``WorkoutAdjustmentCandidate`` by ``WorkoutAdjustmentCandidateBuilder/resolved(_:candidates:)``;
 /// a pick whose number matches no candidate is dropped, so the model cannot invent an exercise.
-@available(iOS 26.0, *)
 @Generable
 private struct FoundationWorkoutItem {
     @Guide(description: "Number from the candidate list")
@@ -336,4 +325,3 @@ private struct FoundationWorkoutItem {
     @Guide(description: "Reps for one set, e.g. '5', '8-12', or '30 sec'")
     var reps: String
 }
-#endif

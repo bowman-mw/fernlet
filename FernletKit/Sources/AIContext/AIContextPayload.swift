@@ -297,7 +297,7 @@ public struct IngredientSubstitutionPayload: AIContextPayload {
 ///
 /// Forbidden: period data, health metrics, TierTwo memories, narratives, other journal entries, and
 /// any Core Memory. The model's reply is never trusted as-is — `JournalMemorySummaryPolicy` rejects
-/// one that reproduces the entry, runs long, or uses diagnostic language.
+/// one that reproduces the entry, runs long, reads as a refusal, or uses diagnostic language.
 public struct JournalSummaryPayload: AIContextPayload {
     /// Frozen English token — **DO NOT LOCALIZE**. Audit-log key and `MemoryAgent` gate input (where
     /// it is absent from the allowlist on purpose); never rendered. See ``AIContextPayload/payloadKind``.

@@ -13,6 +13,9 @@ AIAuditLogScreenTests	Tests/FernletTests/AIAuditLogScreenTests.swift	-
 AIAuditLogTests	Tests/FernletTests/AIAuditLogTests.swift	-
 AICallQuotaTests	Tests/FernletTests/AICallQuotaTests.swift	-
 AIContextPayloadTests	Tests/FernletTests/AIContextPayloadTests.swift	-
+AIModelDeadlineTests	Tests/FernletTests/AIRiskFixesTests.swift	ai-deadline
+AIModelFailureIOS27Tests	Tests/FernletTests/AIRiskFixesTests.swift	ai-errors
+AIModelFailureTests	Tests/FernletTests/AIRiskFixesTests.swift	ai-errors
 AIRetryQueueServiceTests	Tests/FernletTests/AIRetryQueueServiceTests.swift	-
 AccessibilityBoundaryTests	Tests/FernletTests/AccessibilityBoundaryTests.swift	accessibility
 ActivityTests	Tests/FernletTests/ActivityTests.swift	mesh-features
@@ -435,6 +438,7 @@ LogPeriodTickBoxTests	Tests/FernletTests/LogPeriodTickBoxTests.swift	-
 LogRecordsDecodeCompatTests	Tests/FernletTests/LogRecordsDecodeCompatTests.swift	-
 LogSheetFitHeightTests	Tests/FernletTests/LogSheetFitHeightTests.swift	-
 LogSheetSlotsTests	Tests/FernletTests/LogSheetSlotsTests.swift	-
+LongPageModelTextTests	Tests/FernletTests/AIRiskFixesTests.swift	ai-errors
 MacroGramEntryTests	Tests/FernletTests/MacroGramEntryTests.swift	-
 MacroRingProgressTests	Tests/FernletTests/MacroRingProgressTests.swift	-
 MealBuilderTests	Tests/FernletTests/MealBuilderTests.swift	-
