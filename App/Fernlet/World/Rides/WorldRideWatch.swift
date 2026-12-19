@@ -22,7 +22,9 @@ import WorldMapStore
 ///   automotive, and a ride and then a drive were traced underground with no reading to show for them):** a start
 ///   by Motion, a drive's or a ride's, also needs a good reading surely faster than walking pace, taken since that
 ///   activity began and no more than ``proofTime`` before the samples' end
-///   (`readingShowsSpeed(since:knownThrough:)`). With none, nothing starts, and a ride underground is left to the
+///   (`readingShowsSpeed(since:knownThrough:)`). A pace across more than ``pairTime`` without a good reading is no such
+///   reading (2026-12-19: the first reading at the exit of a metro ride of under five minutes showed the train's pace,
+///   and a drive already over started and ended there). With none, nothing starts, and a ride underground is left to the
 ///   subway hop (`WorldSubwayHopWatch`). The cost: a drive that begins in a tunnel or a garage starts when the car
 ///   reaches open sky. A car connected still starts the drive without one, and bike rides read back from Motion's
 ///   history while the app was closed (``rides(in:until:)``) are found as before, since no reading was taken then.
@@ -268,7 +270,7 @@ nonisolated struct WorldRideWatch: Equatable, Sendable {
         // How fast the reading surely was: a pace counts only the distance beyond both readings' accuracy.
         let surely = Self.isGood(fix) ? (fix.speed ?? pace(to: fix, beyondAccuracy: true)) : nil
         if let speed { lastSpeed = SpeedReading(at: fix.at, metresPerSecond: speed) }
-        if let surely, surely > Self.walkingSpeed { movedFastAt = fix.at }
+        if let surely, surely > Self.walkingSpeed, provesSpeed(fix) { movedFastAt = fix.at }
         notePaceAnchor(fix)
         noteDistance(fix)
         lastAt = fix.at
@@ -300,6 +302,14 @@ nonisolated struct WorldRideWatch: Equatable, Sendable {
         }
         if let end { events += startByMotion(knownThrough: end) + startRideByMotion(knownThrough: end) }
         return events
+    }
+
+    /// Whether the speed at `fix` says how fast the person goes now: CoreLocation's own, or a pace from a good reading no
+    /// more than ``pairTime`` before. Across a longer gap (a metro ride between two stations) it says how fast they went.
+    private func provesSpeed(_ fix: WorldFix) -> Bool {
+        if fix.speed != nil { return true }
+        guard let paceFrom else { return false }
+        return fix.at.timeIntervalSince(paceFrom.at) <= Self.pairTime
     }
 
     /// Whether a good reading shows the speed that Motion's activity since `since` claims, as far as the samples

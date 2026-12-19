@@ -134,6 +134,46 @@ struct WorldSubwayHopTests {
         #expect(!stream.watch.isDriving && stream.watch.lastDriveEnd == nil)
     }
 
+    /// The same for a ride short enough (under five minutes between the good readings) that the first reading at the
+    /// exit shows the train's pace: however Motion's history tells the end (a stop, then walking; walking told only by
+    /// the next query; cycling for the train), nothing starts. Until 2026-12-19 a drive dated back to the train started
+    /// and ended here, with its three minutes of GPS and its hotel look-up.
+    @Test(arguments: [130.0, 240, 290])
+    func aShortRideAlreadyOverStartsNoDrive(gap: Double) {
+        let train: [(WorldMotionKind, Double, Bool)] = [(.automotive, 40, true)]
+        let stop: [(WorldMotionKind, Double, Bool)] = [(.stationary, gap - 25, true)]
+        let walk: [(WorldMotionKind, Double, Bool)] = [(.walking, gap - 15, true)]
+        let histories: [(name: String, first: [(WorldMotionKind, Double, Bool)], next: [(WorldMotionKind, Double, Bool)])] = [
+            ("told whole", train + walk, []), ("with the stop", train + stop + walk, []), ("walking told late", train, walk),
+            ("the stop, walking told late", train + stop, [(.walking, gap + 5, true)]),
+            ("said cycling", [(.cycling, 40, true)] + walk, [])
+        ]
+        for history in histories {
+            var stream = Stream(usesMotion: true)
+            stream.read(0, 0, speed: 1.2)
+            stream.query([(.walking, -30, true)], through: 0)
+            stream.read(gap * 6, gap)
+            stream.query(history.first, through: gap)
+            stream.read(gap * 6 + 40, gap + 32, speed: 1.2)
+            stream.query(history.next, through: gap + 32)
+            #expect(stream.events.isEmpty && stream.watch.mode == .onFoot, "\(history.name): \(stream.events)")
+            #expect(stream.watch.lastDriveEnd == nil, "\(history.name)")
+        }
+    }
+
+    /// A real drive whose readings were as far apart still starts, dated back to when Motion said car, at the next
+    /// reading at speed; a pace between readings a minute apart proves it too.
+    @Test func aDriveAfterAShortGapStillStarts() {
+        var stream = Stream(usesMotion: true)
+        stream.read(0, 0, speed: 1.2)
+        stream.read(1_500, 240)
+        stream.query([(.automotive, 60, true)], through: 240)
+        #expect(stream.drivesStarted == 0)
+        stream.read(1_620, 250)
+        stream.query([], through: 270)
+        #expect(stream.drivesStarted == 1 && stream.watch.mode == .driving(since: Stream.start.addingTimeInterval(60)))
+    }
+
     /// A drive still on when the history ends is found as ever (a wake in the middle of a real drive), and so is one
     /// whose car is connected, which Motion's walking never ends.
     @Test func aDriveStillOnInMotionsHistoryIsFoundAsEver() {
@@ -229,9 +269,12 @@ struct WorldSubwayHopTests {
 
     /// The same replay through the location source: no drive callback, no cool-down, and Apple Maps is asked
     /// nothing about hotels; the hop is found instead.
-    @Test func surfacingAfterARideLooksUpNoHotel() async {
+    @Test(arguments: [false, true])
+    func surfacingAfterARideLooksUpNoHotel(short: Bool) async {
         let source = WorldLocationSource(backgroundMapping: { true })
-        source.rides.replaceMotion(with: HopMotion(script: Self.rideMotion))
+        // The short ride: 1.5 km in four minutes, the train standing at the platform before the walk out.
+        let shortMotion = [Self.sample(.walking, 5), Self.sample(.automotive, 40), Self.sample(.stationary, 190), Self.sample(.walking, 205)]
+        source.rides.replaceMotion(with: HopMotion(script: short ? shortMotion : Self.rideMotion))
         source.rides.usesMotion = true
         let finder = CountingFinder()
         source.hotelOffers.finder = finder
@@ -246,7 +289,7 @@ struct WorldSubwayHopTests {
         source.onSubwayHop = { _ in hops += 1 }
         source.deliver(Self.fix(0, 0, speed: 1.2))
         await source.rides.motionQuery?.value
-        source.deliver(Self.fix(3_000, 900))
+        source.deliver(short ? Self.fix(1_500, 240) : Self.fix(3_000, 900))
         await source.rides.motionQuery?.value
         await source.hopQuery?.value
         await source.hotelOffers.lookup?.value
