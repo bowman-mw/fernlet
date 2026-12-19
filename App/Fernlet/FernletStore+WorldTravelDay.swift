@@ -23,7 +23,7 @@ import WorldMapStore
 ///   fact and passport facts never sync outside the passport's sealed backup (§11).
 /// - **Never** in a decoy (nothing read, nothing kept) or with "Airports and flights" off.
 /// - **Tier-2 memory** (``publishTierTwoTravel(now:)``, owner 2026-11-15): the travel days of the last fortnight
-///   reach Tier-2 as day keys, and a travel day's city name (city only, no airport codes, times or coordinates) may
+///   reach Tier-2 as day keys, and a travel day's city name (the city and the day, no airport codes, times or coordinates) may
 ///   enter Tier-2 memory, only while the AI runs on device (``tierTwoMemoryAIRunsOnDevice``). Nothing else
 ///   travel-related reaches `AIProviders`.
 /// - **The plan** (``commitTodaysTravelDayPlan()``, ``liftInsteadOnTravelDay()``): the Travel-day reset as

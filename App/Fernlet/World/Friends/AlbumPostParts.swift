@@ -159,6 +159,9 @@ extension View {
 /// `shouldLoad` lets the carousel defer decoding to the current page ± 1 so a long post never
 /// decodes every image at once; the load task re-fires when the flag flips to true. Shared by the
 /// Friends album's tiles and posts, and the solo camera's "Just you" sets.
+///
+/// The picture is loaded once and kept, so a view whose photo can change in place (a set's tile, when its
+/// cover is deleted) gives this view the photo's id with `.id(_:)`: a new photo is then a new view.
 struct LazyFriendPhotoImage: View {
     let loadData: () -> Data?
     let contentMode: ContentMode

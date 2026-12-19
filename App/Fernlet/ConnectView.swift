@@ -899,9 +899,7 @@ struct FriendsView: View {
         let friends = albumFriends
         if !friends.isEmpty {
             AlbumBubbleRow(friends: AlbumBubbleFriend.resolve(friends, store: store), showsJustYou: hasOwnAlbumPhotos,
-                           ownLook: WorldCompanionLook(appearance: store.settings.companionAppearance, state: .thriving,
-                                                       asleep: false,
-                                                       items: store.duressSessionActive ? [] : store.wornCustomItems),
+                           ownCompanion: { WorldCompanionLook.current(store: store, at: $0) },
                            selection: Binding(get: { effectiveAlbumFilter }, set: { albumFilter = $0 }))
         }
     }
@@ -986,6 +984,7 @@ struct FriendsView: View {
             .aspectRatio(1, contentMode: .fit)
             .overlay {
                 LazyFriendPhotoImage(loadData: { features.photos.thumbnailData(for: post.coverPhoto) }, contentMode: .fill)
+                    .id(post.coverPhoto.id)
             }
             .clipped()
             .overlay(alignment: .topTrailing) {

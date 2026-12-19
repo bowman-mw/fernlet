@@ -3,47 +3,6 @@ import FernletUI
 import PrivateHealthStore
 import SwiftUI
 
-/// The framed primary beside a Private page's subtitle: "+ Write" on Journal and "+ Log" on Cycle
-/// (World Review Batch 2, `b2-journal` draft 2 and `b2-cycle`). The pixel plus leads the word, in the
-/// look's on-accent ink; without the framed look it is the app's moss action pill.
-///
-/// Voice Control answers to the drawn word first, then the longer spoken name it replaced
-/// ("New journal entry"), so neither the old command nor the new one stops working.
-struct PrivatePageActionButton: View {
-    let title: LocalizedStringKey
-    /// The fuller spoken name (today's icon button's label), kept as a second input label.
-    let accessibilityLabel: LocalizedStringKey
-    let action: () -> Void
-    @Environment(\.fernletFramedLook) private var look
-
-    var body: some View {
-        Button(action: action) {
-            PrivateActionLabel(title: title)
-        }
-        .buttonStyle(ActionPillButtonStyle(.primary))
-        .frame(maxWidth: 200)
-        .accessibilityLabel(Text(accessibilityLabel))
-        .accessibilityInputLabels([Text(title), Text(accessibilityLabel)])
-    }
-}
-
-/// The label of a Private page's framed primary: the pixel plus in the on-accent ink, then the word,
-/// filling the button's width. Also the label of Cycle's "+ Log" menu.
-struct PrivateActionLabel: View {
-    let title: LocalizedStringKey
-    @Environment(\.fernletFramedLook) private var look
-
-    var body: some View {
-        HStack(spacing: 8) {
-            FernletIcon(.plus, scale: 2, tint: look?.onAccent ?? Color.onMoss)
-                .accessibilityHidden(true)
-            Text(title)
-                .font(FernletFramedFont.button)
-        }
-        .frame(maxWidth: .infinity)
-    }
-}
-
 /// A day's score as the status plate's pixel hearts (`b2-journal-day`): six hearts with halves, four
 /// at the largest text sizes, no gold (gold hearts belong to today's live care, not a day's record).
 /// Drawn by ``WorldHeartRow`` from a ``WorldStatus`` built for the score alone, so the day page and

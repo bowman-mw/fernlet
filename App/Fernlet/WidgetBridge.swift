@@ -23,8 +23,8 @@
 // state and emotion tokens, when a friend's gold hearts fade, and the stamp book's tokens and days
 // ONLY — never journal text, cycle data, stress readings, intimacy data or a place (those are sealed
 // or device-held by design). The emotion timeline can reflect the day's journal mood TAG, the meal
-// and water logging gaps, the bedtime window, and a friend's heart; the body-signal emotions never
-// enter it (`CompanionEmotion.isWidgetPublishable`).
+// and water logging gaps, and the bedtime window; the body signals, a pet and a friend's heart never
+// enter it (`CompanionEmotionInputs.widgetSafe`, `CompanionEmotion.isWidgetPublishable`).
 
 import Foundation
 import WidgetKit
