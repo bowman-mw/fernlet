@@ -131,13 +131,11 @@ struct HomeMapSettingsView: View {
             }
             .onChange(of: savesRoutes) { _, on in WorldMapPreferences.setSaveNewRoutes(on) }
             .accessibilityIdentifier("settings.homeMap.saveRoutes")
-            Toggle(isOn: $showsWornPaths) {
-                SettingsIconRowLabel(sprite: FriendsSprites.prints, title: Text("Show worn paths"),
-                                     detail: Text("The paths and roads you use most. To stop counting drives, turn off background mapping."))
-                    .padding(.vertical, 7)
-            }
-            .onChange(of: showsWornPaths) { _, on in WorldMapPreferences.setShowWornPaths(on) }
-            .accessibilityIdentifier("settings.homeMap.wornPaths")
+            SettingsMoreSwitchRow(title: Text("Show worn paths"), sprite: FriendsSprites.prints,
+                                  short: "The paths and roads you use most.",
+                                  full: "The paths and roads you use most. To stop counting drives, turn off background mapping.",
+                                  isOn: $showsWornPaths, identifier: "settings.homeMap.wornPaths")
+                .onChange(of: showsWornPaths) { _, on in WorldMapPreferences.setShowWornPaths(on) }
             LivePlanesSwitch()
             Toggle(isOn: bikeRidesBinding) {
                 bikeRidesLabel.padding(.vertical, 7)

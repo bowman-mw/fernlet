@@ -11360,6 +11360,29 @@
         }
       }
     },
+    "A household's name can be reported from the household page, and a recipe, product or food from its own page." : {
+      "comment" : "Safety & reporting: a paragraph's first sentence before More; More shows the whole paragraph in its place",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "El nombre de un hogar se puede denunciar desde la página del hogar, y una receta, un producto o un alimento, desde su propia página."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "El nombre de un hogar se puede reportar desde la página del hogar, y una receta, un producto o un alimento, desde su propia página."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "El nombre de un hogar se puede reportar desde la página del hogar, y una receta, un producto o un alimento, desde su propia página."
+          }
+        }
+      }
+    },
     "A household's name can be reported from the household page, and a recipe, product or food from its own page. It's hidden on your device and the report stays there. Reporting anything but the name also blocks the person who added it." : {
       "comment" : "Safety & reporting, Report a shared item: the household sentence (products version, approved 2026-12-12)",
       "localizations" : {
@@ -11653,6 +11676,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "¡Una caricia! Las estoy contando, ¿eh?"
+          }
+        }
+      }
+    },
+    "A photo a friend shared is deleted from your phone with the trash button in the photo viewer, and the whole batch can be discarded at the end of a hangout." : {
+      "comment" : "Safety & reporting: a paragraph's first sentence before More; More shows the whole paragraph in its place",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Una foto que ha compartido un amigo se elimina de tu móvil con el botón de eliminar del visor de fotos, y todo el lote se puede descartar al final de una quedada."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Una foto que compartió un amigo se elimina de tu teléfono con el botón de eliminar del visor de fotos, y todo el lote se puede descartar al final de un convivio."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Una foto que compartió un amigo se elimina de tu teléfono con el botón de eliminar del visor de fotos, y todo el lote se puede descartar al final de un convivio."
           }
         }
       }
@@ -12336,6 +12382,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "De la A a la Z"
+          }
+        }
+      }
+    },
+    "A wait usually means Wi-Fi is off or Local Network isn't allowed." : {
+      "comment" : "Settings, Nearby check: a short line before More; More shows the whole text in its place",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Una espera suele significar que el Wi-Fi está apagado o que Red local no está permitida."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Una espera suele significar que el Wi-Fi está apagado o que Red local no está permitida."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Una espera suele significar que el Wi-Fi está apagado o que Red local no está permitida."
           }
         }
       }
@@ -18972,6 +19041,75 @@
         }
       }
     },
+    "Check Local Network and Nearby Interaction in the Settings app, under Fernlet." : {
+      "comment" : "Settings, Nearby check: a short line before More; More shows the whole text in its place",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Comprueba Red local e Interacción cercana en la app Ajustes, en Fernlet."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Revisa Red local e Interacción cercana en la app Configuración, en Fernlet."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Revisa Red local e Interacción cercana en la app Configuración, en Fernlet."
+          }
+        }
+      }
+    },
+    "Choose separate backgrounds for light and dark mode." : {
+      "comment" : "Settings, App colors: a short line before More; More shows the whole text in its place",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Elige fondos distintos para el modo claro y el oscuro."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Elige fondos distintos para el modo claro y el oscuro."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Elige fondos distintos para el modo claro y el oscuro."
+          }
+        }
+      }
+    },
+    "Clear a field to let Fernlet set it again." : {
+      "comment" : "Settings, Goal & nutrition: a short line before More; More shows the whole text in its place",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Borra un campo para que Fernlet vuelva a calcularlo."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Borra un campo para que Fernlet vuelva a calcularlo."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Borra un campo para que Fernlet vuelva a calcularlo."
+          }
+        }
+      }
+    },
     "Coming up · %@" : {
       "localizations" : {
         "es" : {
@@ -18994,6 +19132,52 @@
         }
       }
     },
+    "Compares Apple Health readings with your own usual range. Estimated and stored on this device only." : {
+      "comment" : "Settings, AI & data sources: a short line before More; More shows the whole text in its place",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Compara tus datos de Salud con tu propio rango habitual. Se calcula y se guarda solo en este dispositivo."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Compara tus datos de Salud con tu propio rango habitual. Se calcula y se guarda solo en este dispositivo."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Compara tus datos de Salud con tu propio rango habitual. Se calcula y se guarda solo en este dispositivo."
+          }
+        }
+      }
+    },
+    "Copy a training summary for an AI assistant, then paste its plan into Fernlet." : {
+      "comment" : "Settings, Sharing: a short line before More; More shows the whole text in its place",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Copia un resumen de tu entrenamiento para un asistente de IA y pega su plan en Fernlet."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Copia un resumen de tu entrenamiento para un asistente de IA y pega su plan en Fernlet."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Copia un resumen de tu entrenamiento para un asistente de IA y pega su plan en Fernlet."
+          }
+        }
+      }
+    },
     "Distance measuring started" : {
       "localizations" : {
         "es" : {
@@ -19012,6 +19196,174 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Medición de distancia iniciada"
+          }
+        }
+      }
+    },
+    "duo.bar.explanation.short" : {
+      "comment" : "Settings, Appearance (iPhone Duo): a short line before More; More shows the whole text in its place",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Split puts three items under each thumb. Left or Right puts the whole bar on that side."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Dividida pone tres elementos bajo cada pulgar. Izquierda o Derecha ponen toda la barra en ese lado."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Dividida pone tres elementos bajo cada pulgar. Izquierda o Derecha ponen toda la barra en ese lado."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Dividida pone tres elementos bajo cada pulgar. Izquierda o Derecha ponen toda la barra en ese lado."
+          }
+        }
+      }
+    },
+    "During a hangout, touch and hold a message someone sent and choose “Report…”." : {
+      "comment" : "Safety & reporting: a paragraph's first sentence before More; More shows the whole paragraph in its place",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Durante una quedada, mantén pulsado un mensaje que alguien haya enviado y elige “Denunciar…”."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Durante un convivio, mantén presionado un mensaje que alguien envió y elige “Reportar…”."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Durante un convivio, mantén presionado un mensaje que alguien envió y elige “Reportar…”."
+          }
+        }
+      }
+    },
+    "Edit or remove the notes Fernlet keeps from journals." : {
+      "comment" : "Settings, Core memory: a short line before More; More shows the whole text in its place",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Edita o quita las notas que Fernlet guarda de tu diario."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Edita o quita las notas que Fernlet guarda de tu diario."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Edita o quita las notas que Fernlet guarda de tu diario."
+          }
+        }
+      }
+    },
+    "Feeling unwell? Mark “I'm unwell today” on the Today card, on Home." : {
+      "comment" : "Settings, Goal & nutrition: a short line before More; More shows the whole text in its place",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "¿No te sientes bien? Marca “Hoy no me siento bien” en la tarjeta Hoy, en Inicio."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "¿No te sientes bien? Marca “Hoy no me siento bien” en la tarjeta Hoy, en Inicio."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "¿No te sientes bien? Marca “Hoy no me siento bien” en la tarjeta Hoy, en Inicio."
+          }
+        }
+      }
+    },
+    "Fernlet protects your data with its own passcode, separate from your device passcode." : {
+      "comment" : "Settings, App lock: a short line before More; More shows the whole text in its place",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet protege tus datos con su propio código, distinto del código de tu dispositivo."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet protege tus datos con su propio código, distinto del código de tu dispositivo."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet protege tus datos con su propio código, distinto del código de tu dispositivo."
+          }
+        }
+      }
+    },
+    "Fernlet records metadata only, never your words, your entries, or the model's reply." : {
+      "comment" : "Settings, AI activity log: a short line before More; More shows the whole text in its place",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet registra solo metadatos, nunca tus palabras, tus entradas ni la respuesta del modelo."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet registra solo metadatos, nunca tus palabras, tus entradas ni la respuesta del modelo."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet registra solo metadatos, nunca tus palabras, tus entradas ni la respuesta del modelo."
+          }
+        }
+      }
+    },
+    "Fernlet remembers the food searches you've corrected on this device (%lld)." : {
+      "comment" : "Settings, Privacy & Data: a short line before More; More shows the whole text in its place",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet recuerda las búsquedas de alimentos que corregiste en este dispositivo (%lld)."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet recuerda las búsquedas de alimentos que corregiste en este dispositivo (%lld)."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fernlet recuerda las búsquedas de alimentos que corregiste en este dispositivo (%lld)."
           }
         }
       }
@@ -19062,6 +19414,59 @@
         }
       }
     },
+    "homeMap.homes.footnote.short" : {
+      "comment" : "Settings, Homes and hotels: a short line before More; More shows the whole text in its place",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Homes and hotels uncover the map around them. Each stays encrypted on this iPhone only."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Las casas y los hoteles descubren el mapa a su alrededor. Cada uno se queda cifrado solo en este iPhone."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Las casas y los hoteles descubren el mapa a su alrededor. Cada uno se queda cifrado solo en este iPhone."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Las casas y los hoteles descubren el mapa a su alrededor. Cada uno se queda cifrado solo en este iPhone."
+          }
+        }
+      }
+    },
+    "If you live together in a household, that holds there too: what they put in stops showing on your devices, and nothing new from you reaches them." : {
+      "comment" : "Safety & reporting: a paragraph's first sentence before More; More shows the whole paragraph in its place",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Si vivís juntos en un hogar, también vale allí: lo que esa persona puso deja de verse en tus dispositivos y nada nuevo tuyo le llega."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Si viven juntos en un hogar, también aplica ahí: lo que esa persona puso deja de verse en tus dispositivos y nada nuevo tuyo le llega."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Si viven juntos en un hogar, también aplica ahí: lo que esa persona puso deja de verse en tus dispositivos y nada nuevo tuyo le llega."
+          }
+        }
+      }
+    },
     "If you live together in a household, that holds there too: what they put in stops showing on your devices, and nothing new from you reaches them. You can also do it from their page in the household." : {
       "comment" : "Safety & reporting, Report or block a person: the household sentence (approved 2026-12-03)",
       "localizations" : {
@@ -19081,6 +19486,52 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Si viven juntos en un hogar, también aplica ahí: lo que esa persona puso deja de verse en tus dispositivos y nada nuevo tuyo le llega. También puedes hacerlo desde su página en el hogar."
+          }
+        }
+      }
+    },
+    "In a friend's shop, tap the ••• on any item and choose “Report item.”" : {
+      "comment" : "Safety & reporting: a paragraph's first sentence before More; More shows the whole paragraph in its place",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "En la tienda de un amigo, toca ••• en cualquier artículo y elige “Denunciar artículo…”."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "En la tienda de un amigo, toca ••• en cualquier artículo y elige “Reportar artículo…”."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "En la tienda de un amigo, toca ••• en cualquier artículo y elige “Reportar artículo…”."
+          }
+        }
+      }
+    },
+    "In Friends & Blocks, swipe a person or open their card to Report or Block them." : {
+      "comment" : "Safety & reporting: a paragraph's first sentence before More; More shows the whole paragraph in its place",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "En Amigos y bloqueos, desliza a una persona o abre su tarjeta para denunciarla o bloquearla."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "En Amigos y bloqueos, desliza a una persona o abre su tarjeta para reportarla o bloquearla."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "En Amigos y bloqueos, desliza a una persona o abre su tarjeta para reportarla o bloquearla."
           }
         }
       }
@@ -19327,6 +19778,29 @@
         }
       }
     },
+    "Locks your meal, recipe and progress photos to a key that never leaves this device." : {
+      "comment" : "Settings, Privacy & Data: a short line before More; More shows the whole text in its place",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Vincula tus fotos de comidas, recetas y progreso a una clave que nunca sale de este dispositivo."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Vincula tus fotos de comidas, recetas y progreso a una clave que nunca sale de este dispositivo."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Vincula tus fotos de comidas, recetas y progreso a una clave que nunca sale de este dispositivo."
+          }
+        }
+      }
+    },
     "Measuring ended by iOS" : {
       "localizations" : {
         "es" : {
@@ -19393,6 +19867,29 @@
         }
       }
     },
+    "Now and then Home brings back a good thing from before. Never more than two a day." : {
+      "comment" : "Settings, Reminders: a short line before More; More shows the whole text in its place",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "De vez en cuando, Inicio te trae algo bueno de antes. Nunca más de dos al día."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "De vez en cuando, Inicio te trae algo bueno de antes. Nunca más de dos al día."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "De vez en cuando, Inicio te trae algo bueno de antes. Nunca más de dos al día."
+          }
+        }
+      }
+    },
     "On the air, confirmed by iOS" : {
       "localizations" : {
         "es" : {
@@ -19411,6 +19908,52 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Emitiendo, confirmado por iOS"
+          }
+        }
+      }
+    },
+    "One gentle nudge a day. Change or turn it off any time." : {
+      "comment" : "Settings, Reminders: a short line before More; More shows the whole text in its place",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Un recordatorio suave al día. Cámbialo o desactívalo cuando quieras."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Un recordatorio suave al día. Cámbialo o desactívalo cuando quieras."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Un recordatorio suave al día. Cámbialo o desactívalo cuando quieras."
+          }
+        }
+      }
+    },
+    "Open this page on both phones: each should list the other within a minute." : {
+      "comment" : "Settings, Nearby check: a short line before More; More shows the whole text in its place",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Abre esta página en los dos móviles: cada uno debería mostrar al otro en un minuto."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Abre esta página en los dos teléfonos: cada uno debería mostrar al otro en un minuto."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Abre esta página en los dos teléfonos: cada uno debería mostrar al otro en un minuto."
           }
         }
       }
@@ -19481,6 +20024,52 @@
         }
       }
     },
+    "Patterns are what Fernlet works out from your days." : {
+      "comment" : "Settings, Core memory: a short line before More; More shows the whole text in its place",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Los patrones son lo que Fernlet descubre en tus días."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Los patrones son lo que Fernlet descubre en tus días."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Los patrones son lo que Fernlet descubre en tus días."
+          }
+        }
+      }
+    },
+    "Read this list down on both phones. The first step that is 0 where the one above it is not is the step that's missing." : {
+      "comment" : "Settings, Nearby check: a short line before More; More shows the whole text in its place",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Lee esta lista de arriba abajo en los dos móviles. El primer paso que esté a 0 cuando el de arriba no lo está es el paso que falta."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Lee esta lista de arriba abajo en los dos teléfonos. El primer paso que esté a 0 cuando el de arriba no lo está es el paso que falta."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Lee esta lista de arriba abajo en los dos teléfonos. El primer paso que esté a 0 cuando el de arriba no lo está es el paso que falta."
+          }
+        }
+      }
+    },
     "Reasons links ended" : {
       "localizations" : {
         "es" : {
@@ -19499,6 +20088,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Motivos por los que terminaron los enlaces"
+          }
+        }
+      }
+    },
+    "Reports are handled on your device — there is no server that sees your data." : {
+      "comment" : "Safety & reporting: a paragraph's first sentence before More; More shows the whole paragraph in its place",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Las denuncias se gestionan en tu dispositivo: no hay ningún servidor que vea tus datos."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Los reportes se manejan en tu dispositivo: no hay ningún servidor que vea tus datos."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Los reportes se manejan en tu dispositivo: no hay ningún servidor que vea tus datos."
           }
         }
       }
@@ -19613,6 +20225,167 @@
         }
       }
     },
+    "Starts the map when you drive." : {
+      "comment" : "Settings, Home map: a short line before More; More shows the whole text in its place",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Empieza el mapa cuando conduces."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Empieza el mapa cuando manejas."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Empieza el mapa cuando manejas."
+          }
+        }
+      }
+    },
+    "Text colours adjust by themselves, so every label stays readable." : {
+      "comment" : "Settings, App colors: a short line before More; More shows the whole text in its place",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Los colores del texto se ajustan solos, así cada etiqueta se lee bien."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Los colores del texto se ajustan solos, así cada etiqueta se lee bien."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Los colores del texto se ajustan solos, así cada etiqueta se lee bien."
+          }
+        }
+      }
+    },
+    "The paths and roads you use most." : {
+      "comment" : "Settings, Home map: a short line before More; More shows the whole text in its place",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Los caminos y las carreteras que más usas."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Los caminos y las calles que más usas."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Los caminos y las calles que más usas."
+          }
+        }
+      }
+    },
+    "These come from your goal and profile. Type a number to set your own." : {
+      "comment" : "Settings, Goal & nutrition: a short line before More; More shows the whole text in its place",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Estos valores salen de tu objetivo y tu perfil. Escribe un número para fijar el tuyo."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Estos valores salen de tu objetivo y tu perfil. Escribe un número para fijar el tuyo."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Estos valores salen de tu objetivo y tu perfil. Escribe un número para fijar el tuyo."
+          }
+        }
+      }
+    },
+    "These counts cover the rings', recipe and workout radios together and name nobody." : {
+      "comment" : "Settings, Nearby check: a short line before More; More shows the whole text in its place",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Estos recuentos suman las radios de los anillos, de recetas y de entrenamientos, y no nombran a nadie."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Estos conteos suman las radios de los anillos, de recetas y de entrenamientos, y no nombran a nadie."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Estos conteos suman las radios de los anillos, de recetas y de entrenamientos, y no nombran a nadie."
+          }
+        }
+      }
+    },
+    "This is what Fernlet decided the last time the rings could run." : {
+      "comment" : "Settings, Nearby check: a short line before More; More shows the whole text in its place",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Esto es lo que Fernlet decidió la última vez que los anillos pudieron funcionar."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Esto es lo que Fernlet decidió la última vez que los anillos pudieron funcionar."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Esto es lo que Fernlet decidió la última vez que los anillos pudieron funcionar."
+          }
+        }
+      }
+    },
+    "This log stays on this device and is never synced to iCloud." : {
+      "comment" : "Settings, AI activity log: a short line before More; More shows the whole text in its place",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Este registro se queda en este dispositivo y nunca se sincroniza con iCloud."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Este registro se queda en este dispositivo y nunca se sincroniza con iCloud."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Este registro se queda en este dispositivo y nunca se sincroniza con iCloud."
+          }
+        }
+      }
+    },
     "This phone's measuring token failed" : {
       "localizations" : {
         "es" : {
@@ -19697,6 +20470,52 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Para revisar dos teléfonos: borra los conteos en los dos, cierra Configuración, mantén los teléfonos juntos en Inicio un minuto y vuelve para leer las dos páginas en voz alta. Estos conteos suman las radios de los anillos, de recetas y de entrenamientos, y no nombran a nadie. Las listas de arriba cuentan cada radio por separado."
+          }
+        }
+      }
+    },
+    "Turning off Period tracking hides every cycle surface and stops Fernlet reading your cycle data. Your entries are kept, not deleted." : {
+      "comment" : "Settings, Period & sensitive content, under the Period switches: what turning Period tracking off does; always shown whole",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Al desactivar el seguimiento del periodo se ocultan todas las secciones del ciclo y Fernlet deja de leer tus datos del ciclo. Tus registros se conservan, no se eliminan."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Al desactivar el seguimiento del periodo se ocultan todas las secciones del ciclo y Fernlet deja de leer tus datos del ciclo. Tus registros se conservan, no se eliminan."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Al desactivar el seguimiento del periodo se ocultan todas las secciones del ciclo y Fernlet deja de leer tus datos del ciclo. Tus registros se conservan, no se eliminan."
+          }
+        }
+      }
+    },
+    "What Fernlet's nearby radios are doing on this phone." : {
+      "comment" : "Settings, Nearby check: a short line before More; More shows the whole text in its place",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Qué hacen las radios de cercanía de Fernlet en este móvil."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Qué hacen las radios de cercanía de Fernlet en este teléfono."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Qué hacen las radios de cercanía de Fernlet en este teléfono."
           }
         }
       }
@@ -94872,24 +95691,48 @@
         }
       }
     },
-    "When on, gentle cycle-phase trends can soften your daily score and surface a cycle chip and outlook on Home. Off by default, and only takes effect after a few cycles are logged.\n\nTurning off Period tracking hides every cycle surface and stops Fernlet reading your cycle data. Your entries are kept, not deleted." : {
+    "When on, gentle cycle-phase trends can soften your daily score and surface a cycle chip and outlook on Home. Off by default, and only takes effect after a few cycles are logged." : {
+      "comment" : "Settings, Period & sensitive content, under the Period switches: what period-aware care does (the whole text behind More)",
       "localizations" : {
         "es" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cuando está activado, las tendencias de las fases de tu ciclo pueden suavizar con cuidado tu puntuación diaria y mostrar una etiqueta y una previsión del ciclo en Inicio. Viene desactivado y solo tiene efecto después de registrar algunos ciclos.\n\nAl desactivar el seguimiento del periodo se ocultan todas las secciones del ciclo y Fernlet deja de leer tus datos del ciclo. Tus registros se conservan, no se eliminan."
+            "state" : "needs_review",
+            "value" : "Cuando está activado, las tendencias de las fases de tu ciclo pueden suavizar con cuidado tu puntuación diaria y mostrar una etiqueta y una previsión del ciclo en Inicio. Viene desactivado y solo tiene efecto después de registrar algunos ciclos."
           }
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cuando está activado, las tendencias de las fases de tu ciclo pueden suavizar con cuidado tu puntuación diaria y mostrar una etiqueta y una previsión del ciclo en Inicio. Viene desactivado y solo tiene efecto después de registrar algunos ciclos.\n\nAl desactivar el seguimiento del periodo se ocultan todas las secciones del ciclo y Fernlet deja de leer tus datos del ciclo. Tus registros se conservan, no se eliminan."
+            "state" : "needs_review",
+            "value" : "Cuando está activado, las tendencias de las fases de tu ciclo pueden suavizar con cuidado tu puntuación diaria y mostrar una etiqueta y una previsión del ciclo en Inicio. Viene desactivado y solo tiene efecto después de registrar algunos ciclos."
           }
         },
         "es-MX" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cuando está activado, las tendencias de las fases de tu ciclo pueden suavizar con cuidado tu puntuación diaria y mostrar una etiqueta y una previsión del ciclo en Inicio. Viene desactivado y solo tiene efecto después de registrar algunos ciclos.\n\nAl desactivar el seguimiento del periodo se ocultan todas las secciones del ciclo y Fernlet deja de leer tus datos del ciclo. Tus registros se conservan, no se eliminan."
+            "state" : "needs_review",
+            "value" : "Cuando está activado, las tendencias de las fases de tu ciclo pueden suavizar con cuidado tu puntuación diaria y mostrar una etiqueta y una previsión del ciclo en Inicio. Viene desactivado y solo tiene efecto después de registrar algunos ciclos."
+          }
+        }
+      }
+    },
+    "When on, gentle cycle-phase trends can soften your daily score." : {
+      "comment" : "Settings, Period & sensitive content: a short line before More; More shows the whole text in its place",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cuando está activado, las tendencias de las fases de tu ciclo pueden suavizar con cuidado tu puntuación diaria."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cuando está activado, las tendencias de las fases de tu ciclo pueden suavizar con cuidado tu puntuación diaria."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cuando está activado, las tendencias de las fases de tu ciclo pueden suavizar con cuidado tu puntuación diaria."
           }
         }
       }
@@ -95135,6 +95978,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "¿Qué camino va contigo?"
+          }
+        }
+      }
+    },
+    "While a hangout is held, Home shows no rings for new people." : {
+      "comment" : "Settings, Nearby check: a short line before More; More shows the whole text in its place",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mientras hay una quedada guardada, Inicio no muestra anillos para gente nueva."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mientras hay un convivio guardado, Inicio no muestra anillos para gente nueva."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mientras hay un convivio guardado, Inicio no muestra anillos para gente nueva."
           }
         }
       }

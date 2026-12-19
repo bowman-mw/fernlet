@@ -24,9 +24,15 @@ struct SharingSettingsView: View {
                 }
                 FernletFramedSection("Manual plan exchange",
                                      footer: "Copied text leaves Fernlet when you paste it elsewhere. Pasted plans are not from a verified coach, so Fernlet shows every day for review before adding anything.") {
-                    switchRow("Manual plan exchange", sprite: WorldSprites.swap,
-                              detail: "Lets you copy a training summary and prompt for an AI assistant, then paste its workout plan back into Fernlet.",
-                              isOn: binding(\.coachExchangeEnabled), identifier: "settings.sharing.planExchange")
+                    SettingsMoreSwitchRow(
+                        title: Text("Manual plan exchange")
+                            .font(FernletFramedFont.rowTitleBold)
+                            .foregroundStyle(WorldPalette.bark),
+                        sprite: WorldSprites.swap,
+                        short: "Copy a training summary for an AI assistant, then paste its plan into Fernlet.",
+                        full: "Lets you copy a training summary and prompt for an AI assistant, then paste its workout plan back into Fernlet.",
+                        isOn: binding(\.coachExchangeEnabled), identifier: "settings.sharing.planExchange"
+                    )
                 }
                 trainerSummaries
             }

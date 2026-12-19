@@ -765,10 +765,11 @@ struct PrivacyDataSettingsView: View {
                 // Phrased so the count never has to agree with a noun: "1 corrected food searches"
                 // is the plural bug an interpolated count invites, and the fix that avoids adding an
                 // inflected string-catalog key while the catalog sync is deliberately deferred.
-                Text("Fernlet remembers the food searches you've corrected on this device (\(rememberedSearchCorrections)): a food you replaced in Adjust meal, or an ingredient you picked from lower in a recipe's list. It comes up first the next time you search the same words.")
-                    .font(.fernlet(.bodySmall))
-                    .foregroundStyle(Color.slate)
-                    .fernletWrappingText()
+                SettingsMoreText(
+                    short: "Fernlet remembers the food searches you've corrected on this device (\(rememberedSearchCorrections)).",
+                    full: "Fernlet remembers the food searches you've corrected on this device (\(rememberedSearchCorrections)): a food you replaced in Adjust meal, or an ingredient you picked from lower in a recipe's list. It comes up first the next time you search the same words.",
+                    font: .fernlet(.bodySmall), ink: .slate
+                )
                 Button {
                     presentForgetSearchCorrectionsConfirmation()
                 } label: {
@@ -1100,10 +1101,7 @@ struct PrivacyDataSettingsView: View {
                 .accessibilityInputLabels([Text("Lock photos"), Text("Lock photos to this device")])
                 .accessibilityIdentifier("privacy.ownPhotos.lockToDevice")
 
-                Text(ownPhotoDeviceBindingExplanation)
-                    .font(.fernlet(.bodySmall))
-                    .foregroundStyle(Color.slate)
-                    .fernletWrappingText()
+                ownPhotoDeviceBindingExplanation
 
                 if ownPhotoBindingDeferred {
                     Text("""
@@ -1152,21 +1150,31 @@ struct PrivacyDataSettingsView: View {
     }
 
     /// The trade, stated before the tap — and it differs by exactly one fact: whether the encrypted
-    /// photo backup is already covering the phone-swap case. `LocalizedStringKey` from one literal per
-    /// branch: the `+`-built `String` it used to be never reached the catalog.
-    private var ownPhotoDeviceBindingExplanation: LocalizedStringKey {
+    /// photo backup is already covering the phone-swap case. With the backup on, a short line with More;
+    /// with it off the words are a warning and stay whole. One literal per branch: the `+`-built `String`
+    /// it used to be never reached the catalog.
+    @ViewBuilder
+    private var ownPhotoDeviceBindingExplanation: some View {
         if storagePreferencesStore.preferences.sealedBackupOwnPhotosEnabled {
-            return """
-                Locks your meal, recipe and progress photos to a key that never leaves this device, \
-                so a copy of your device backup can't open them. Your encrypted photo backup still \
-                restores them onto a new phone.
-                """
+            SettingsMoreText(
+                short: "Locks your meal, recipe and progress photos to a key that never leaves this device.",
+                full: """
+                    Locks your meal, recipe and progress photos to a key that never leaves this device, \
+                    so a copy of your device backup can't open them. Your encrypted photo backup still \
+                    restores them onto a new phone.
+                    """,
+                font: .fernlet(.bodySmall), ink: .slate
+            )
+        } else {
+            Text("""
+                Locks your meal, recipe and progress photos to a key that never leaves this device, so a \
+                copy of your device backup can't open them. Because the encrypted photo backup (under \
+                Backups) is off, these photos then won't come back on a new or erased phone. This can't be undone.
+                """)
+                .font(.fernlet(.bodySmall))
+                .foregroundStyle(Color.slate)
+                .fernletWrappingText()
         }
-        return """
-            Locks your meal, recipe and progress photos to a key that never leaves this device, so a \
-            copy of your device backup can't open them. Because the encrypted photo backup (under \
-            Backups) is off, these photos then won't come back on a new or erased phone. This can't be undone.
-            """
     }
 
     private func presentOwnPhotoDeviceBindingConfirmation() {
@@ -3151,7 +3159,7 @@ private struct PrivacyRowIcon: View {
     let sprite: WorldSprite
 
     var body: some View {
-        WorldSpriteView(sprite: sprite, scale: 2)
+        WorldPlaqueIcon(sprite: sprite, scale: 2)
             .frame(minWidth: 22)
             .alignmentGuide(.firstTextBaseline) { $0[VerticalAlignment.center] + 5 }
     }

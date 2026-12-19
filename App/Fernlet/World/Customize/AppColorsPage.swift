@@ -28,10 +28,9 @@ struct AppColorsPage: View {
                             .font(.fernlet(.headerMedium))
                             .foregroundStyle(WorldPalette.bark)
                             .accessibilityAddTraits(.isHeader)
-                        Text("Choose separate backgrounds for light and dark mode. Cards and input boxes stay in the same color family so the existing text colors remain readable.")
-                            .font(.fernlet(.bodySmall))
-                            .foregroundStyle(WorldPalette.dim)
-                            .fernletWrappingText()
+                        SettingsMoreText(short: "Choose separate backgrounds for light and dark mode.",
+                                         full: "Choose separate backgrounds for light and dark mode. Cards and input boxes stay in the same color family so the existing text colors remain readable.",
+                                         font: .fernlet(.bodySmall), ink: WorldPalette.dim)
                         FernletDottedRule()
                         AppPaperRow(title: "Light mode", hex: $lightHex, presets: AppPaperPreset.light,
                                     defaultHex: FernletThemeDefaults.lightBackgroundHex, isDark: false)
@@ -42,10 +41,9 @@ struct AppColorsPage: View {
                 }
                 AppWoodCard()
                 AppAccentCard()
-                Text("Text colours adjust by themselves, so every label stays readable. Protein, carbs and fat keep their colours everywhere, and hearts stay red.")
-                    .font(.fernlet(.bodySmall))
-                    .foregroundStyle(WorldPalette.dim)
-                    .fernletWrappingText()
+                SettingsMoreText(short: "Text colours adjust by themselves, so every label stays readable.",
+                                 full: "Text colours adjust by themselves, so every label stays readable. Protein, carbs and fat keep their colours everywhere, and hearts stay red.",
+                                 font: .fernlet(.bodySmall), ink: WorldPalette.dim)
             }
             .padding(20)
         }
