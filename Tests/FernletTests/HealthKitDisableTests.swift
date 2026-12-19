@@ -402,7 +402,7 @@ private final class MockHealthKitStoreController: HealthKitStoreControlling {
 
     func save(_ samples: [HKObject]) async throws { }
 
-    func saveWorkout(configuration: HKWorkoutConfiguration, start: Date, end: Date, samples: [HKSample], metadata: [String: Any]) async throws -> UUID { UUID() }
+    func saveWorkout(_ record: HealthWorkoutRecord) async throws -> UUID { UUID() }
 
     func authorizationRequestStatus(toShare shareTypes: Set<HKSampleType>, read readTypes: Set<HKObjectType>) async -> HKAuthorizationRequestStatus { .unknown }
 

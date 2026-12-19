@@ -380,6 +380,25 @@ struct HealthKitWriteGateTests {
         #expect(harness.controller.lastSavedWorkoutSampleTypes == (rowing == .sharingAuthorized ? [energy, distance] : [energy]))
     }
 
+    /// A workout's 1 to 10 rating goes to Apple Health only where the person granted it. Without that the
+    /// workout is still saved, with no rating: Fernlet does not ask for the type yet.
+    @Test(arguments: [HKAuthorizationStatus.sharingAuthorized, .sharingDenied, .notDetermined])
+    func effortIsWrittenOnlyWhenHealthGrantsIt(_ granted: HKAuthorizationStatus) async throws {
+        guard HKHealthStore.isHealthDataAvailable() else { return }
+        let harness = WriteGateHarness(masterEnabled: true, enabledCapabilities: [.workoutLogging])
+        defer { harness.cleanup() }
+        harness.controller.grantAllShareTypes()
+        harness.controller.statuses[HKQuantityTypeIdentifier.workoutEffortScore.rawValue] = granted
+        var rated = WriteGateHarness.sampleWorkout
+        rated.effort = 7
+
+        _ = try await harness.service.saveWorkout(rated)
+
+        let record = try #require(harness.controller.lastSavedWorkout)
+        #expect(harness.controller.savedWorkoutCount == 1)
+        #expect(record.effort?.quantity.doubleValue(for: .appleEffortScore()) == (granted == .sharingAuthorized ? 7 : nil))
+    }
+
     /// An edit is delete-then-save. With workout sharing off the re-sync does NEITHER half: the save
     /// would be refused, and the delete alone would turn an edit into removing the workout from Health.
     @Test func editResyncWithSharingOffTouchesNothing() async {
@@ -749,19 +768,17 @@ final class WriteRecordingStoreController: HealthKitStoreControlling {
         savedBatches.append(samples)
     }
 
-    func saveWorkout(
-        configuration: HKWorkoutConfiguration,
-        start: Date,
-        end: Date,
-        samples: [HKSample],
-        metadata: [String: Any]
-    ) async throws -> UUID {
+    /// The whole of the last workout saved.
+    private(set) var lastSavedWorkout: HealthWorkoutRecord?
+
+    func saveWorkout(_ record: HealthWorkoutRecord) async throws -> UUID {
         savedWorkoutCount += 1
-        lastSavedWorkoutActivityType = configuration.activityType
-        lastSavedWorkoutStart = start
-        lastSavedWorkoutEnd = end
-        lastSavedWorkoutSampleCount = samples.count
-        lastSavedWorkoutSampleTypes = Set(samples.map(\.sampleType.identifier))
+        lastSavedWorkout = record
+        lastSavedWorkoutActivityType = record.configuration.activityType
+        lastSavedWorkoutStart = record.span.start
+        lastSavedWorkoutEnd = record.span.end
+        lastSavedWorkoutSampleCount = record.samples.count
+        lastSavedWorkoutSampleTypes = Set(record.samples.map(\.sampleType.identifier))
         let uuid = UUID()
         lastSavedWorkoutUUID = uuid
         return uuid

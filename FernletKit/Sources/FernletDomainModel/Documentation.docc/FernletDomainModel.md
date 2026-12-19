@@ -673,6 +673,7 @@ It changes no distance, score or coins.
 - ``MeasuredHealthWorkoutLevel``
 - ``WorkoutActivityType``
 - ``RowingLog``
+- ``WorkoutPause``
 - ``RowingPiece``
 - ``RowingPieceKind``
 - ``RowingClock``

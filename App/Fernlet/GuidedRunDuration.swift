@@ -1,4 +1,5 @@
 import Foundation
+import FernletDomainModel
 
 /// The length a finished guided run logs, worked out from the run's own timestamps.
 ///
@@ -14,8 +15,9 @@ import Foundation
 /// so a run resumed after a relaunch is off by under a second.
 ///
 /// The Apple Health copy follows from the row: `HealthKitService.saveWorkout` ends the `HKWorkout` at
-/// `completedAt` (the run's finish) and starts it `duration` minutes earlier, so its start is the real
-/// start to within half a minute, and its duration always equals the one the log shows.
+/// `completedAt` (the run's finish) and starts it `duration` minutes and its pauses (``pauses(of:)``)
+/// earlier, so its start is the real start to within half a minute, and its duration always equals the one
+/// the log shows.
 enum GuidedRunDuration {
     /// The longest a guided session logs, in minutes: three hours. ``cappedNote`` names the same
     /// figure in words, so the two change together (a test pins this value).
@@ -38,6 +40,11 @@ enum GuidedRunDuration {
     /// ``minutes(startedAt:finishedAt:pausedSeconds:)`` of a finished run, its pauses left out.
     static func minutes(of run: GuidedWorkoutRunState) -> (minutes: Int, capped: Bool)? {
         minutes(startedAt: run.startedAt, finishedAt: run.finishedAt, pausedSeconds: run.pausedSeconds)
+    }
+
+    /// A run's pauses for its log (`Workout.pauses`), which its Apple Health copy leaves out; nil for none.
+    static func pauses(of run: GuidedWorkoutRunState) -> [WorkoutPause]? {
+        run.pauses.map { $0.map { WorkoutPause(startedAt: $0.startedAt, seconds: $0.seconds) } }
     }
 
     /// The line a capped run's notes end with, so the three hours read as a ceiling rather than a

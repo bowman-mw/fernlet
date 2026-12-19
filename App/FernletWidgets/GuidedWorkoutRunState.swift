@@ -499,6 +499,9 @@ struct GuidedWorkoutRunState: Codable, Hashable {
     var pausedAt: Date?
     /// Seconds spent paused so far, left out of the logged length. Nil when the run was never paused.
     var pausedSeconds: Int?
+    /// Each pause that ended, in order, for the workout's log and its Apple Health copy. At most
+    /// ``maxPauses``; a later one still counts in ``pausedSeconds``. Nil when the run was never paused.
+    var pauses: [Pause]?
     /// The grant the run is carried under once a watch can carry it (`GuidedRunAuthority.swift`). Nil for
     /// a run only this iPhone ever had.
     var authority: Authority?
@@ -842,6 +845,15 @@ struct GuidedWorkoutRunState: Codable, Hashable {
         exercises[exerciseIndex].endedAt = now
     }
 
+    /// One pause that ended: when it began and the whole seconds it lasted.
+    struct Pause: Codable, Hashable, Sendable {
+        var startedAt: Date
+        var seconds: Int
+    }
+
+    /// Pauses a run keeps apart at most (R3). `Workout.maxPauses` is the same number.
+    static let maxPauses = 64
+
     /// Whether the run is paused.
     var isPaused: Bool { pausedAt != nil }
 
@@ -884,6 +896,9 @@ struct GuidedWorkoutRunState: Codable, Hashable {
         let away = max(0, now.timeIntervalSince(since).rounded())
         pausedAt = nil
         pausedSeconds = (pausedSeconds ?? 0) + Int(away)
+        if away >= 1, (pauses?.count ?? 0) < Self.maxPauses {
+            pauses = (pauses ?? []) + [Pause(startedAt: since, seconds: Int(away))]
+        }
         setStartedAt = setStartedAt?.addingTimeInterval(away)
         restStartedAt = restStartedAt?.addingTimeInterval(away)
         restEndsAt = restEndsAt?.addingTimeInterval(away)

@@ -6249,6 +6249,7 @@ final class FernletStore {
         if let finishedAt = state.finishedAt, FernletDate.dayKey(for: finishedAt) == dayKey {
             workout.completedAt = finishedAt
             workout.loggedAt = finishedAt
+            workout.pauses = GuidedRunDuration.pauses(of: state)
         } else if dayKey != todayKey,
            let targetDate = FernletDate.date(fromDayKey: dayKey),
            let completedAt = Calendar.current.date(bySettingHour: 12, minute: 0, second: 0, of: targetDate) {

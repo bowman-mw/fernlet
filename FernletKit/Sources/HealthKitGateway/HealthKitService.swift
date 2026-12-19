@@ -515,20 +515,15 @@ public protocol HealthKitStoreControlling: AnyObject {
     func stop(_ query: HKQuery)
     /// Saves samples to the underlying store.
     func save(_ samples: [HKObject]) async throws
-    /// Builds and saves one workout with `HKWorkoutBuilder` — collection from `start` to `end`, the
-    /// energy/distance `samples` attached, then `metadata` — returning the saved workout's UUID.
+    /// Builds and saves one workout with `HKWorkoutBuilder` — collection over the record's span, its
+    /// energy/distance samples, its pauses, then its metadata — and links its effort rating, returning the
+    /// saved workout's UUID. A rating that cannot be linked never loses the workout.
     ///
     /// On the seam (2026-09-23) rather than built inline in the service, for two reasons: it is the
     /// ONLY write that did not pass through ``save(_:)``, so the service's write gate could not be
     /// shown to cover it, and a test could not observe it at all (the builder talked to the real
     /// store). Callers are gated; this is the raw write.
-    func saveWorkout(
-        configuration: HKWorkoutConfiguration,
-        start: Date,
-        end: Date,
-        samples: [HKSample],
-        metadata: [String: Any]
-    ) async throws -> UUID
+    func saveWorkout(_ record: HealthWorkoutRecord) async throws -> UUID
     /// Deletes specific fetched samples from the underlying store.
     func delete(_ samples: [HKSample]) async throws
     /// Bulk-deletes objects of one type matching a predicate. Needed for "delete everything": deleting
@@ -585,24 +580,33 @@ final class SystemHealthKitStoreController: HealthKitStoreControlling {
         try await healthStore.save(samples)
     }
 
-    func saveWorkout(
-        configuration: HKWorkoutConfiguration,
-        start: Date,
-        end: Date,
-        samples: [HKSample],
-        metadata: [String: Any]
-    ) async throws -> UUID {
-        let builder = HKWorkoutBuilder(healthStore: healthStore, configuration: configuration, device: .local())
-        try await Self.beginCollection(for: builder, at: start)
-        if !samples.isEmpty {
-            try await Self.add(samples, to: builder)
+    func saveWorkout(_ record: HealthWorkoutRecord) async throws -> UUID {
+        let builder = HKWorkoutBuilder(healthStore: healthStore, configuration: record.configuration, device: .local())
+        try await Self.beginCollection(for: builder, at: record.span.start)
+        if !record.samples.isEmpty {
+            try await Self.add(record.samples, to: builder)
         }
-        try await builder.addMetadata(metadata)
-        try await Self.endCollection(for: builder, at: end)
+        let events = record.span.events
+        if !events.isEmpty {
+            try await builder.addWorkoutEvents(events)
+        }
+        try await builder.addMetadata(record.metadata)
+        try await Self.endCollection(for: builder, at: record.span.end)
         guard let saved = try await builder.finishWorkout() else {
             throw HealthKitServiceError.healthDataUnavailable
         }
+        if let effort = record.effort { await relate(effort, to: saved) }
         return saved.uuid
+    }
+
+    /// Links an effort rating to the workout just saved. The workout is already in Apple Health, so a failure
+    /// is named (R7) and left: throwing would leave the row unstamped and save it a second time.
+    private func relate(_ effort: HKQuantitySample, to workout: HKWorkout) async {
+        do {
+            try await healthStore.relateWorkoutEffortSample(effort, with: workout, activity: nil)
+        } catch {
+            FernletAuditLog.log("healthkit.workout.effort.failed", context: ["error": String(describing: error)])
+        }
     }
 
     func delete(_ samples: [HKSample]) async throws {
@@ -1499,7 +1503,24 @@ public final class HealthKitService: HealthKitServicing {
             return false
         }
         try await storeController.delete(ownSamples)
+        await deleteEffort(matching: byWorkoutID)
         return true
+    }
+
+    /// Deletes the effort rating Fernlet linked to a workout just deleted: a sample of its own, which would
+    /// otherwise stay behind. Best effort, and named (R7): the workout itself is gone either way.
+    private func deleteEffort(matching byWorkoutID: NSPredicate) async {
+        guard canShareEffort else { return }
+        let own = NSCompoundPredicate(andPredicateWithSubpredicates: [
+            byWorkoutID, HKQuery.predicateForObjects(from: HKSource.default())
+        ])
+        do {
+            try await storeController.deleteObjects(of: HKQuantityType(.workoutEffortScore), predicate: own)
+        } catch let error as HKError where Self.isExpectedDeleteSkip(error) {
+            return
+        } catch {
+            FernletAuditLog.log("healthkit.workout.effort.deleteFailed", context: ["error": String(describing: error)])
+        }
     }
 
     /// One-shot unsorted workout fetch for a predicate (used by the authored-sample delete).
@@ -1657,7 +1678,8 @@ public final class HealthKitService: HealthKitServicing {
     }
 
     /// Writes a completed workout to Health via `HKWorkoutBuilder` (behind the store seam),
-    /// attaching energy/distance samples when present and the full `fernlet.*` provenance metadata.
+    /// attaching energy/distance samples when present, the pauses (``HealthWorkoutSpan``), the climb, the
+    /// effort rating where granted, and the full `fernlet.*` provenance metadata.
     ///
     /// - Returns: The saved `HKWorkout`'s UUID, which the caller stamps onto the local row.
     /// - Important: Write-gated on workout logging BEFORE anything is built (2026-09-23, DPA-118). It
@@ -1668,15 +1690,20 @@ public final class HealthKitService: HealthKitServicing {
     public func saveWorkout(_ workout: Workout) async throws -> UUID {
         try requireWriteSharing(.workoutLogging)
         let durationSeconds = TimeInterval((workout.duration ?? Self.defaultDuration(for: workout)) * 60)
-        let endDate = workout.completedAt
-        let startDate = endDate.addingTimeInterval(-durationSeconds)
-        return try await storeController.saveWorkout(
+        let span = HealthWorkoutSpan(end: workout.completedAt, seconds: durationSeconds, pauses: workout.pauses ?? [])
+        return try await storeController.saveWorkout(HealthWorkoutRecord(
             configuration: Self.makeConfiguration(for: workout),
-            start: startDate,
-            end: endDate,
-            samples: withoutUngrantedRowingDistance(Self.workoutSamples(for: workout, start: startDate, end: endDate)),
-            metadata: Self.makeMetadata(for: workout)
-        )
+            span: span,
+            samples: withoutUngrantedRowingDistance(Self.workoutSamples(for: workout, start: span.start, end: span.end)),
+            metadata: Self.makeMetadata(for: workout),
+            effort: canShareEffort ? Self.effortSample(for: workout, span: span) : nil
+        ))
+    }
+
+    /// Whether Apple Health lets Fernlet write effort ratings. Fernlet does not ask yet (a new line on the
+    /// Health sheet is the owner's to approve), so until then this is false and no rating is written.
+    private var canShareEffort: Bool {
+        storeController.authorizationStatus(for: HKQuantityType(.workoutEffortScore)) == .sharingAuthorized
     }
 
     /// `samples` without a rowing distance Apple Health has not granted Fernlet (owner's yes 2026-12-11
@@ -2431,7 +2458,7 @@ public final class HealthKitService: HealthKitServicing {
 
     /// Builds the provenance metadata written onto every app-authored workout sample: the
     /// `fernlet.*` keys (id, name, mode, intensity, muscle groups, exercises, notes, effort,
-    /// planned-workout link, activity type) plus the HealthKit sync identifier/version. This is the
+    /// planned-workout link, activity type) plus the climb and the HealthKit sync identifier/version. This is the
     /// contract ``WorkoutHealthKitSync/parseFernletMetadata(_:)`` and the authored-sample delete
     /// predicates read back.
     public static func makeMetadata(for workout: Workout) -> [String: Any] {
@@ -2464,6 +2491,7 @@ public final class HealthKitService: HealthKitServicing {
                 metadata[HKMetadataKeyIndoorWorkout] = NSNumber(value: true)
             }
         }
+        metadata.merge(elevationMetadata(for: workout)) { current, _ in current }
         return metadata
     }
 

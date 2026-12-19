@@ -121,6 +121,10 @@ public nonisolated struct Workout: Identifiable, Codable, Equatable {
     /// read from Apple Health. Additive optional, encoded only when set.
     public var elevationGainMeters: Double?
     public var elevationLossMeters: Double?
+    /// The pauses of a guided workout, in order (``WorkoutPause``). ``duration`` already leaves them out; they
+    /// are kept so the Apple Health copy starts when the workout did. Additive optional, encoded only when
+    /// set. At most ``maxPauses``.
+    public var pauses: [WorkoutPause]?
     /// Keys a newer build wrote on this row that this one does not know, kept verbatim and written back on
     /// encode (the ``ExerciseResult/parkedUnknownKeys`` pattern), so an edit here never drops them. Never
     /// read for meaning. At most ``maxParkedKeys``.
@@ -128,6 +132,8 @@ public nonisolated struct Workout: Identifiable, Codable, Equatable {
 
     /// Cardio parts a row holds at most (R3: the field arrives from synced storage).
     public static let maxCardioParts = 64
+    /// Pauses a row holds at most (R3: the field arrives from synced storage).
+    public static let maxPauses = 64
     /// Unknown keys a decoded row parks at most (R3).
     public static let maxParkedKeys = 32
     /// Results a decoded row may carry at most (R3: the field arrives from synced storage).
@@ -304,7 +310,8 @@ public nonisolated struct Workout: Identifiable, Codable, Equatable {
         rowingLog: RowingLog? = nil,
         cameAlong: [String]? = nil,
         walkedWith: [String]? = nil,
-        cardioPartResults: [CardioPartResult]? = nil
+        cardioPartResults: [CardioPartResult]? = nil,
+        pauses: [WorkoutPause]? = nil
     ) {
         self.id = id
         self.name = name
@@ -334,6 +341,7 @@ public nonisolated struct Workout: Identifiable, Codable, Equatable {
         self.cameAlong = Self.cameAlongNames(cameAlong)
         self.walkedWith = Self.walkedWithNames(walkedWith)
         self.cardioPartResults = Self.validParts(cardioPartResults)
+        self.pauses = Self.validPauses(pauses)
     }
 
     public init(from decoder: Decoder) throws {
@@ -389,7 +397,15 @@ public nonisolated struct Workout: Identifiable, Codable, Equatable {
         cardioPartResults = Self.validParts(try container.decodeIfPresent([CardioPartResult].self, forKey: .cardioPartResults))
         elevationGainMeters = CardioPartResult.validMeters(try container.decodeIfPresent(Double.self, forKey: .elevationGainMeters))
         elevationLossMeters = CardioPartResult.validMeters(try container.decodeIfPresent(Double.self, forKey: .elevationLossMeters))
+        pauses = Self.validPauses(try container.decodeIfPresent([WorkoutPause].self, forKey: .pauses))
         parkedUnknownKeys = try ParkedKey.unknown(in: decoder, known: Self.knownKeys, limit: Self.maxParkedKeys)
+    }
+
+    /// The pauses a row keeps: those with a length in bounds, in order, at most ``maxPauses``; nil for none.
+    static func validPauses(_ pauses: [WorkoutPause]?) -> [WorkoutPause]? {
+        let kept = (pauses ?? []).filter { (1...WorkoutPause.maxSeconds).contains($0.seconds) }
+            .sorted { $0.startedAt < $1.startedAt }.prefix(maxPauses)
+        return kept.isEmpty ? nil : Array(kept)
     }
 
     /// The cardio parts a row keeps: those with a time, at most ``maxCardioParts``; nil for none.
@@ -449,6 +465,8 @@ public nonisolated struct Workout: Identifiable, Codable, Equatable {
         // Encoded only when set, so every row without a measured climb stays byte-identical.
         try container.encodeIfPresent(elevationGainMeters, forKey: .elevationGainMeters)
         try container.encodeIfPresent(elevationLossMeters, forKey: .elevationLossMeters)
+        // Encoded only when set, so every workout nobody paused stays byte-identical.
+        try container.encodeIfPresent(pauses, forKey: .pauses)
         try ParkedKey.write(parkedUnknownKeys, to: encoder, known: Self.knownKeys)
     }
 
@@ -457,13 +475,13 @@ public nonisolated struct Workout: Identifiable, Codable, Equatable {
     /// Renaming a case is a data-format break; the optional tag keys (`healthKitAuthored`,
     /// `loggedFromGuidedSession`, `exerciseResults`, `plannedExercises`, `healthLevelSource`,
     /// `offPlan`, `rowingLog`, `cameAlong`, `walkedWith`, `cardioPartResults`, `elevationGainMeters`,
-    /// `elevationLossMeters`) are encoded only when set so untagged rows stay byte-identical. ``parkedUnknownKeys``
+    /// `elevationLossMeters`, `pauses`) are encoded only when set so untagged rows stay byte-identical. ``parkedUnknownKeys``
     /// has no key of its own: its entries are written back at the top level.
     private enum CodingKeys: String, CodingKey, CaseIterable {
         case id, name, type, mode, activityType, exercises, rpe, notes, duration
         case distanceMiles, activeEnergyKcal, effort, muscleGroups, healthKitUUID, healthKitAuthored, plannedWorkoutID
         case loggedFromGuidedSession, exerciseResults, plannedExercises, healthLevelSource, offPlan, rowingLog, cameAlong
-        case walkedWith, cardioPartResults, elevationGainMeters, elevationLossMeters
+        case walkedWith, cardioPartResults, elevationGainMeters, elevationLossMeters, pauses
         case intensity, completedAt, loggedAt
         case unknownTypeToken, unknownModeToken, unknownActivityTypeToken
         case unknownMuscleGroupTokens, unknownIntensityToken

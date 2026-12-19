@@ -164,6 +164,8 @@ enum PlannedWorkoutRun {
            let noon = Calendar.current.date(bySettingHour: 12, minute: 0, second: 0, of: date) {
             workout.completedAt = noon
             workout.loggedAt = noon
+        } else {
+            workout.pauses = GuidedRunDuration.pauses(of: state)
         }
         return workout
     }
