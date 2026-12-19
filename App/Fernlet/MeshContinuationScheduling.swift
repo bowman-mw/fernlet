@@ -125,12 +125,17 @@ protocol BackgroundContinuationScheduling: AnyObject {
         launchHandler: @escaping @MainActor (any ContinuationTaskHandle) -> Void
     ) -> Bool
 
-    /// Submits a request, or throws the system's refusal.
+    /// Submits a request and reports the system's answer.
     ///
-    /// - Parameter request: What to ask for.
-    /// - Throws: Whatever the scheduler refused with. Never swallowed: the refusal is a move of the
-    ///   continuation claim (``MeshContinuationEvent/taskRefused``) and a sentence the person reads.
-    func submit(_ request: ContinuationTaskRequest) throws
+    /// The answer comes later: iOS 27 replaced the submission that returned one with a submission that
+    /// calls back, and asks that it not be made on the main thread. A fake answers before it returns.
+    ///
+    /// - Parameters:
+    ///   - request: What to ask for.
+    ///   - answer: Called once, on the main actor: `nil` when the request was accepted, else whatever
+    ///     the scheduler refused with. Never swallowed: the refusal is a move of the continuation claim
+    ///     (``MeshContinuationEvent/taskRefused``) and a sentence the person reads.
+    func submit(_ request: ContinuationTaskRequest, answer: @escaping @MainActor @Sendable ((any Error)?) -> Void)
 
     /// Withdraws any pending request for one identifier.
     ///
@@ -197,6 +202,10 @@ final class SystemContinuationTaskHandle: ContinuationTaskHandle {
 @MainActor
 final class SystemContinuationScheduler: BackgroundContinuationScheduling {
 
+    /// Where submissions and withdrawals are made: off the main thread, as `BGTaskScheduler` asks, and
+    /// in order, so a withdrawal never overtakes the submission it withdraws.
+    private let submissionQueue = DispatchQueue(label: "mesh-continuation-submission", qos: .userInitiated)
+
     /// Builds the production scheduler.
     init() {}
 
@@ -218,21 +227,25 @@ final class SystemContinuationScheduler: BackgroundContinuationScheduling {
         }
     }
 
-    func submit(_ request: ContinuationTaskRequest) throws {
-        let system = BGContinuedProcessingTaskRequest(
-            identifier: request.identifier,
-            title: request.title,
-            subtitle: request.subtitle
-        )
-        // `.fail` (plan §14, and the probe at `:765`): a request the system cannot grant right now
-        // is refused NOW and presented as a refusal, rather than queued against a session that will
-        // be over before it is answered.
-        system.strategy = .fail
-        BGTaskScheduler.shared.cancel(taskRequestWithIdentifier: request.identifier)
-        try BGTaskScheduler.shared.submit(system)
+    func submit(_ request: ContinuationTaskRequest, answer: @escaping @MainActor @Sendable ((any Error)?) -> Void) {
+        submissionQueue.async {
+            let system = BGContinuedProcessingTaskRequest(
+                identifier: request.identifier,
+                title: request.title,
+                subtitle: request.subtitle
+            )
+            // `.fail` (plan §14, and the probe at `:765`): a request the system cannot grant right now
+            // is refused NOW and presented as a refusal, rather than queued against a session that will
+            // be over before it is answered.
+            system.strategy = .fail
+            BGTaskScheduler.shared.cancel(taskRequestWithIdentifier: request.identifier)
+            BGTaskScheduler.shared.submitTaskRequest(system) { error in
+                Task { @MainActor in answer(error) }
+            }
+        }
     }
 
     func cancel(identifier: String) {
-        BGTaskScheduler.shared.cancel(taskRequestWithIdentifier: identifier)
+        submissionQueue.async { BGTaskScheduler.shared.cancel(taskRequestWithIdentifier: identifier) }
     }
 }

@@ -173,9 +173,8 @@ own, shorter races in the app.
 
 ### Model errors
 
-iOS 27 throws a different error type from iOS 26 for the same failure. ``AIModelFailure`` names both
-in one place, so ``AIAuditOutcome/fromModelError(_:)`` and the importers' error sentences read the
-same on either system. Its iOS 27 half is compiled only with the iOS 27 SDK or later.
+``AIModelFailure`` is the one place that names the system's error type (`LanguageModelError`), so
+``AIAuditOutcome/fromModelError(_:)`` and the importers' error sentences read a failure the same way.
 
 - ``AIModelFailure``
 

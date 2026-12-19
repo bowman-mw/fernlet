@@ -152,6 +152,10 @@ final class MeshContinuationTaskHost {
     /// How many requests this mesh has submitted.
     private(set) var submissions = 0
 
+    /// Which ask is the latest. Counts up and is never reset, unlike ``submissions``, so a late answer
+    /// to an ended session's ask is never taken for the current one's.
+    private var askNumber = 0
+
     /// The last reading handed to the system, so the next one can ratchet on top of it.
     private var progress: MeshContinuationProgress?
 
@@ -451,20 +455,38 @@ final class MeshContinuationTaskHost {
         }
         let copy = MeshContinuationCopy.card(friendCount: connectedFriendCount())
         submissions += 1
-        do {
-            try scheduler.submit(ContinuationTaskRequest(
-                identifier: identifier,
-                title: AddressedCopy.plain(copy.title),
-                subtitle: AddressedCopy.plain(copy.subtitle)
-            ))
-            FernletAuditLog.log(MeshContinuationAudit.submitted.rawValue, context: ["id": identifier])
-        } catch {
-            // R7: a refusal is never silent, and it is a MOVE of the claim — the Friends card owes
-            // the person the sentence "this session stays on screen".
-            FernletAuditLog.log("mesh.continuation.submitRefused",
-                                context: ["error": String(describing: error)])
-            driver.taskWasRefused()
+        askNumber &+= 1
+        let ask = askNumber
+        let request = ContinuationTaskRequest(
+            identifier: identifier,
+            title: AddressedCopy.plain(copy.title),
+            subtitle: AddressedCopy.plain(copy.subtitle)
+        )
+        scheduler.submit(request) { [weak self] error in
+            self?.submissionWasAnswered(identifier: identifier, ask: ask, error: error)
         }
+    }
+
+    /// The system answered one ask: names it, and moves the claim when it was refused.
+    ///
+    /// The answer comes after the ask returned, so a refusal moves only the claim it answers: the latest
+    /// ask, still waiting. One that lands after the session ended or the claim moved on is logged alone.
+    ///
+    /// - Parameters:
+    ///   - identifier: The identifier asked for.
+    ///   - ask: Which ask this answers.
+    ///   - error: The refusal, or `nil` when the request was accepted.
+    private func submissionWasAnswered(identifier: String, ask: Int, error: (any Error)?) {
+        guard let error else {
+            FernletAuditLog.log(MeshContinuationAudit.submitted.rawValue, context: ["id": identifier])
+            return
+        }
+        // R7: a refusal is never silent, and it is a MOVE of the claim — the Friends card owes
+        // the person the sentence "this session stays on screen".
+        FernletAuditLog.log("mesh.continuation.submitRefused", context: ["error": String(describing: error)])
+        guard ask == askNumber, driver.state == .requested else { return }
+        driver.taskWasRefused()
+        feedStore()
     }
 
     /// Ends the task in hand for one reason, and pays what the ending produced.

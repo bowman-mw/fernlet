@@ -116,11 +116,7 @@ struct AIPromptLanguageTests {
             Include every food and drink the person named, however small. Keep to 8 components. Do not add a sauce, condiment or garnish they did not name.
             Do NOT invent foods for a vague description. If the text names no food or dish, return an empty components list.
             """))
-        if #available(iOS 27.0, *) {
-            #expect(FoundationDishDecompositionModel.Wording.current == .namedFoods)
-        } else {
-            #expect(FoundationDishDecompositionModel.Wording.current == .mainFoods)
-        }
+        #expect(FoundationDishDecompositionModel.Wording.current == .namedFoods)
     }
 
     /// The meal prompt around the lines the two wordings differ in.

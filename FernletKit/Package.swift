@@ -24,6 +24,8 @@ import PackageDescription
 let package = Package(
     name: "FernletKit",
     defaultLocalization: "en",
+    // iOS 27 is the floor the app claims. It is a string because `.v27` needs tools version 6.4, and this
+    // manifest has no other use for that.
     // macOS 26 is declared package-wide, which is how SwiftPM declares a platform. The Mac-ready set
     // builds for it: the three modules a Mac host of Fernlet's will need (FernletFoundation,
     // FernletCrypto and FernletDomainModel), each named in the `MacReady` product, which
@@ -31,7 +33,7 @@ let package = Package(
     // in its own repository, whose CI builds and tests it there (plan step A1.3). Every other target is
     // iOS-only until a plan step says otherwise (FernletUI: workstream B).
     platforms: [
-        .iOS(.v26),
+        .iOS("27.0"),
         .macOS(.v26),
     ],
     products: [

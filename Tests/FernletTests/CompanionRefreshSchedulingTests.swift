@@ -125,7 +125,7 @@ final class FakeCompanionRefreshScheduler: CompanionRefreshScheduling {
     /// Whether `register` answers `true`.
     var registrationAccepted = true
 
-    /// What `submit` throws, or nil to accept.
+    /// What `submit` answers with, or nil to accept.
     var submitRefusal: FakeCompanionRefreshRefusal?
 
     /// Every identifier registration was attempted for, in order.
@@ -147,10 +147,16 @@ final class FakeCompanionRefreshScheduler: CompanionRefreshScheduling {
         return true
     }
 
-    func submit(_ request: CompanionRefreshRequest) throws {
-        if let submitRefusal { throw submitRefusal }
-        submitted.append(request)
+    func submit(_ request: CompanionRefreshRequest, answer: @escaping @MainActor @Sendable ((any Error)?) -> Void) {
+        guard !holdsAnswers else { heldAnswers.append(answer); return }
+        if submitRefusal == nil { submitted.append(request) }
+        answer(submitRefusal)
     }
+
+    /// Keeps each answer in ``heldAnswers`` instead of giving it at once, the way the system answers later.
+    var holdsAnswers = false
+    /// The answers not given yet, oldest first.
+    private(set) var heldAnswers: [@MainActor @Sendable ((any Error)?) -> Void] = []
 
     /// Delivers a task the way iOS would.
     ///
@@ -185,7 +191,7 @@ struct CompanionRefreshSchedulingTests {
         ("protocol ContinuationTaskHandle",
          "{ func reportContinuationProgress(_ progress: MeshContinuationProgress) func updateContinuationCopy(title: String, subtitle: String) func setContinuationExpirationHandler(_ handler: @escaping @MainActor @Sendable () -> Void) func completeContinuationTask(success: Bool) }"),
         ("protocol BackgroundContinuationScheduling",
-         "{ func register( identifier: String, launchHandler: @escaping @MainActor (any ContinuationTaskHandle) -> Void ) -> Bool func submit(_ request: ContinuationTaskRequest) throws func cancel(identifier: String) }")
+         "{ func register( identifier: String, launchHandler: @escaping @MainActor (any ContinuationTaskHandle) -> Void ) -> Bool func submit(_ request: ContinuationTaskRequest, answer: @escaping @MainActor @Sendable ((any Error)?) -> Void) func cancel(identifier: String) }")
     ]
 
     /// A brace-matched body reduced to one line: trailing `//` comments cut, blank lines dropped,
@@ -470,6 +476,38 @@ struct CompanionRefreshSchedulingTests {
         #expect(subject.edgeSubmissions == 1, "only the first edge ever spent the edge budget")
     }
 
+    /// The system answers later than the ask. Until it does, the ask holds the slot, so an edge in between
+    /// does not ask again; a late refusal empties it, so the next edge does.
+    @Test func anUnansweredAskHoldsTheSlotAndALateRefusalEmptiesIt() throws {
+        let (subject, scheduler) = registeredCoordinator(clock: MovableCompanionRefreshClock(Self.fixedNow))
+        scheduler.holdsAnswers = true
+
+        subject.appDidEnterBackground()
+        subject.appDidEnterBackground()
+        #expect(scheduler.heldAnswers.count == 1, "the second edge found the first one's ask still out")
+        #expect(subject.pendingRequest != nil)
+
+        let answer = try #require(scheduler.heldAnswers.first)
+        answer(FakeCompanionRefreshRefusal())
+        #expect(subject.pendingRequest == nil, "a refusal leaves nothing pending, however late")
+        subject.appDidEnterBackground()
+        #expect(scheduler.heldAnswers.count == 2, "so the next edge asks again")
+    }
+
+    /// A late refusal of an older ask never empties the slot a newer ask holds.
+    @Test func aLateRefusalOfAnOlderAskLeavesTheNewerOneStanding() async throws {
+        let (subject, scheduler) = registeredCoordinator(clock: MovableCompanionRefreshClock(Self.fixedNow))
+        scheduler.holdsAnswers = true
+        subject.appDidEnterBackground()
+        scheduler.deliver(FakeCompanionRefreshTaskHandle())
+        await drain(subject)
+        #expect(scheduler.heldAnswers.count == 2, "the edge's ask and the tail's")
+
+        let answer = try #require(scheduler.heldAnswers.first)
+        answer(FakeCompanionRefreshRefusal())
+        #expect(subject.pendingRequest != nil, "the tail's ask still stands")
+    }
+
     /// A refused tail leaves nothing pending, so the next background edge asks again.
     ///
     /// The other half of the rule, and the half that keeps it from being a silencer: the slot means
@@ -541,7 +579,7 @@ struct CompanionRefreshSchedulingTests {
 
         let events = auditedEvents { subject.appDidEnterBackground() }
 
-        #expect(scheduler.submitted.isEmpty, "the seam threw, so nothing was accepted")
+        #expect(scheduler.submitted.isEmpty, "the system refused, so nothing was accepted")
         #expect(events == ["companionRefresh.submitRefused"], "and the refusal is a line, not a `try?`")
         #expect(subject.submissions == 1,
                 "the attempt still counts against the R2 bound — a refused ask is an ask")
@@ -877,7 +915,7 @@ struct CompanionRefreshSchedulingTests {
         let coordinator = MeshRoutedSourceScan.codeOnly(
             try RepoRoot.source("App/Fernlet/CompanionRefresh/CompanionRefreshCoordinator.swift"))
 
-        #expect(seam.contains("BGAppRefreshTaskRequest(") && seam.contains("BGTaskScheduler.shared.submit"),
+        #expect(seam.contains("BGAppRefreshTaskRequest(") && seam.contains("BGTaskScheduler.shared.submitTaskRequest("),
                 "the production conformer is real, untested code — item 9's device row, claimed by nothing above")
         #expect(!seam.contains("BGContinuedProcessingTask"), "and it is not the mesh's task class")
         // R2: bounded by the literal list.

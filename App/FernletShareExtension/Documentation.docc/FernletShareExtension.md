@@ -11,7 +11,7 @@ FernletShareExtension is a `com.apple.share-services` app extension. Its `NSExte
 ``SharePayloadReader`` looks at every attachment of the share, at most 32, and takes the first page, link and text, and every picture up to 20, into a ``SharedPayload``:
 
 - **A Safari page.** `SharedRecipePage.js` is the extension's `NSExtensionJavaScriptPreprocessingFile`: Safari runs it in the page being shared and passes its result along. It returns the page's address and title, the text of each `application/ld+json` script block, the page's visible text, and the address in its `og:image` tag. The script only reads the page Safari already loaded.
-- **A link.** A URL attachment, delivered as a `URL` or a `String`. Only `http` and `https` addresses count.
+- **A link.** A URL attachment. Only `http` and `https` addresses count.
 - **Plain text.** Text that is nothing but one web address is treated as a link. Anything else is kept as text (``SharedText``), and its first web link, found with `NSDataDetector`, stands in when nothing else gave an address.
 - **Pictures.** Up to 20 images, kept in share order, each reduced by ``SharedPhotoEncoder`` with ImageIO to a JPEG no larger than 2048 pixels on its longest side (1280 if that comes out over 4 MB). An original is never decoded at full size, and its metadata is not kept.
 

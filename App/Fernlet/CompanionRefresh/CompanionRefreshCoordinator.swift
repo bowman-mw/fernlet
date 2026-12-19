@@ -257,7 +257,7 @@ final class CompanionRefreshCoordinator {
         // `edgeFoundARequestAlreadyPending` above set that precedent); and because the cap guard
         // reads the counter BEFORE the ask, a scheduler that delivered synchronously from inside
         // `submit` and re-entered this method could overshoot the cap by its recursion depth — none
-        // does (the system seam is a straight `BGTaskScheduler.submit`; the fake records or throws),
+        // does (the system seam hands the request to another thread; the fake records and answers),
         // and a delivering fake would have to keep it that way.
         guard submitNext(trigger: "background") else { return }
         edgeSubmissions += 1
@@ -387,25 +387,40 @@ final class CompanionRefreshCoordinator {
             identifier: CompanionRefresh.taskIdentifier,
             earliestBeginDate: now().addingTimeInterval(Self.earliestBeginInterval)
         )
-        // Nothing is pending until the system has accepted something. Cleared FIRST so the `catch`
-        // below cannot leave a slot standing for a request that was refused — which would silence
-        // the background edge for the rest of the launch, the failure this guard exists to prevent
-        // in the other direction.
-        pendingRequest = nil
-        do {
-            try scheduler.submit(request)
-            pendingRequest = request
-            FernletAuditLog.log("companionRefresh.submitted", context: ["trigger": trigger])
-        } catch {
-            // R7: never a `try?`. A refused submission is the ONLY observable a stopped chain ever
-            // produces — there is no card and no screen for it, unlike the mesh's continuation — so
-            // swallowing it would make "the companion stopped updating" unattributable on a device.
-            FernletAuditLog.log("companionRefresh.submitRefused", context: [
-                "trigger": trigger,
-                "error": String(describing: error)
-            ])
+        // Held from the ask, because the system answers later: an edge in between must not ask again.
+        // A refusal empties the slot, so a refused request never silences the background edge for the
+        // rest of the launch.
+        pendingRequest = request
+        let ask = submissions
+        scheduler.submit(request) { [weak self] error in
+            self?.submissionWasAnswered(request, ask: ask, trigger: trigger, error: error)
         }
         return true
+    }
+
+    /// The system answered one ask: names it, and empties the slot when it was refused.
+    ///
+    /// - Parameters:
+    ///   - request: What was asked for.
+    ///   - ask: Which ask this answers. A late refusal of an older one never empties the slot a newer
+    ///     one holds.
+    ///   - trigger: Which of the two triggers asked, for the audit trail.
+    ///   - error: The refusal, or `nil` when the request was accepted.
+    private func submissionWasAnswered(
+        _ request: CompanionRefreshRequest, ask: Int, trigger: String, error: (any Error)?
+    ) {
+        guard let error else {
+            FernletAuditLog.log("companionRefresh.submitted", context: ["trigger": trigger])
+            return
+        }
+        if ask == submissions, pendingRequest == request { pendingRequest = nil }
+        // R7: never swallowed. A refused submission is the ONLY observable a stopped chain ever
+        // produces — there is no card and no screen for it, unlike the mesh's continuation — so
+        // dropping it would make "the companion stopped updating" unattributable on a device.
+        FernletAuditLog.log("companionRefresh.submitRefused", context: [
+            "trigger": trigger,
+            "error": String(describing: error)
+        ])
     }
 
     /// **The idempotent shutdown** — the only site that completes a task.

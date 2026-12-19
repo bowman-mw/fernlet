@@ -48,11 +48,7 @@
 #     (set in the project): without it SwiftUI's View modifiers were copied onto every view type, the app's
 #     symbol graph passed 2 GB (2.86 GB, 690k synthesized methods) and docc exited 70 with no message.
 #
-# The runner floor is the one S3 Wall states and checks: macOS with the iOS 26.5 SDK or newer
-# (`runs-on: macos-26`; macos-15 tops out at the 26.3 SDK). Each job's "Select the newest Xcode 26+"
-# copies S3 Wall's step, its checks rather than its prose (release-build reads the device SDK, the
-# others the simulator's). Extract it to a script both workflows call when a job here is promoted,
-# rather than let the copies drift.
+# The runner and its Xcode are S3 Wall's: `xcode-27`, and the pick Scripts/select-xcode.sh makes.
 
 name: Scheduled report
 
@@ -82,7 +78,7 @@ jobs:
     # Every trigger but the weekly cron, which is docc's (a job's `if:` cannot read a workflow `env:`,
     # so the cron is spelled again in each condition).
     if: github.event.schedule != '23 7 * * 0'
-    runs-on: macos-26
+    runs-on: xcode-27
     # MEASURED on the hosted runner, run 44477202822 (2026-11-19), the first with three passes: 108
     # minutes for the job (the main pass 2,690 s, mesh 850 s, timers 583 s, the rest the build). 120
     # left twelve minutes, and a slow night would have been cancelled, not reported.
@@ -90,38 +86,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Select the newest Xcode 26+
+      - name: Select the newest released Xcode 27+ that has its own iPhone 17 simulator
         run: |
           set -euo pipefail
-          shopt -s nullglob
-          best_version=""; best_dir=""
-          for app in /Applications/Xcode*.app; do
-            version="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' \
-              "$app/Contents/Info.plist" 2>/dev/null)" || continue
-            [ -n "$version" ] || continue
-            major="${version%%.*}"
-            case "$major" in ''|*[!0-9]*) continue ;; esac
-            [ "$major" -ge 26 ] || continue
-            if [ -z "$best_version" ] || \
-               [ "$(printf '%s\n%s\n' "$best_version" "$version" | sort -V | tail -1)" = "$version" ]; then
-              best_version="$version"; best_dir="$app/Contents/Developer"
-            fi
-          done
-          if [ -z "$best_dir" ]; then
-            echo "::error::No Xcode 26 or newer on this runner. FernletKit needs Swift tools 6.2+ and the iOS 26 SDK."
-            ls -d /Applications/Xcode*.app || true
-            exit 1
-          fi
-          echo "Selected Xcode $best_version ($best_dir)"
-          echo "DEVELOPER_DIR=$best_dir" >> "$GITHUB_ENV"
-          DEVELOPER_DIR="$best_dir" xcodebuild -version
-          required_sdk="26.5"
-          sdk="$(DEVELOPER_DIR="$best_dir" xcodebuild -version -sdk iphonesimulator SDKVersion | head -1)"
-          echo "iOS Simulator SDK: $sdk (require >= $required_sdk)"
-          if [ "$(printf '%s\n%s\n' "$required_sdk" "$sdk" | sort -V | head -1)" != "$required_sdk" ]; then
-            echo "::error::iOS SDK $sdk is older than the required $required_sdk (AgeRangeService.AgeRangeDeclaration.confirmed). Use a runner image with a newer Xcode, or a self-hosted runner."
-            exit 1
-          fi
+          Scripts/select-xcode.sh
 
       # The one device every test line runs on, with no fallback (S3 Wall's "Resolve a simulator
       # destination" says why).
@@ -237,43 +205,15 @@ jobs:
   release-build:
     name: Strict Release build (report-only)
     if: github.event.schedule != '23 7 * * 0'
-    runs-on: macos-26
+    runs-on: xcode-27
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
 
-      - name: Select the newest Xcode 26+
+      - name: Select the newest released Xcode 27+ that has its own iPhone 17 simulator
         run: |
           set -euo pipefail
-          shopt -s nullglob
-          best_version=""; best_dir=""
-          for app in /Applications/Xcode*.app; do
-            version="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' \
-              "$app/Contents/Info.plist" 2>/dev/null)" || continue
-            [ -n "$version" ] || continue
-            major="${version%%.*}"
-            case "$major" in ''|*[!0-9]*) continue ;; esac
-            [ "$major" -ge 26 ] || continue
-            if [ -z "$best_version" ] || \
-               [ "$(printf '%s\n%s\n' "$best_version" "$version" | sort -V | tail -1)" = "$version" ]; then
-              best_version="$version"; best_dir="$app/Contents/Developer"
-            fi
-          done
-          if [ -z "$best_dir" ]; then
-            echo "::error::No Xcode 26 or newer on this runner. FernletKit needs Swift tools 6.2+ and the iOS 26 SDK."
-            ls -d /Applications/Xcode*.app || true
-            exit 1
-          fi
-          echo "Selected Xcode $best_version ($best_dir)"
-          echo "DEVELOPER_DIR=$best_dir" >> "$GITHUB_ENV"
-          DEVELOPER_DIR="$best_dir" xcodebuild -version
-          required_sdk="26.5"
-          sdk="$(DEVELOPER_DIR="$best_dir" xcodebuild -version -sdk iphoneos SDKVersion | head -1)"
-          echo "iOS SDK: $sdk (require >= $required_sdk)"
-          if [ "$(printf '%s\n%s\n' "$required_sdk" "$sdk" | sort -V | head -1)" != "$required_sdk" ]; then
-            echo "::error::iOS SDK $sdk is older than the required $required_sdk (AgeRangeService.AgeRangeDeclaration.confirmed). Use a runner image with a newer Xcode, or a self-hosted runner."
-            exit 1
-          fi
+          Scripts/select-xcode.sh
 
       # A Release build refuses to ship without the map's land and water (the "Ensure world shore pack"
       # phase, Docs/World-Shore-Pack.md), and a fresh clone has none: fetch the pinned release asset,
@@ -294,43 +234,15 @@ jobs:
   docc:
     name: DocC build (report-only)
     if: github.event.schedule == '23 7 * * 0' || (github.event_name == 'workflow_dispatch' && inputs.docc)
-    runs-on: macos-26
+    runs-on: xcode-27
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
 
-      - name: Select the newest Xcode 26+
+      - name: Select the newest released Xcode 27+ that has its own iPhone 17 simulator
         run: |
           set -euo pipefail
-          shopt -s nullglob
-          best_version=""; best_dir=""
-          for app in /Applications/Xcode*.app; do
-            version="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' \
-              "$app/Contents/Info.plist" 2>/dev/null)" || continue
-            [ -n "$version" ] || continue
-            major="${version%%.*}"
-            case "$major" in ''|*[!0-9]*) continue ;; esac
-            [ "$major" -ge 26 ] || continue
-            if [ -z "$best_version" ] || \
-               [ "$(printf '%s\n%s\n' "$best_version" "$version" | sort -V | tail -1)" = "$version" ]; then
-              best_version="$version"; best_dir="$app/Contents/Developer"
-            fi
-          done
-          if [ -z "$best_dir" ]; then
-            echo "::error::No Xcode 26 or newer on this runner. FernletKit needs Swift tools 6.2+ and the iOS 26 SDK."
-            ls -d /Applications/Xcode*.app || true
-            exit 1
-          fi
-          echo "Selected Xcode $best_version ($best_dir)"
-          echo "DEVELOPER_DIR=$best_dir" >> "$GITHUB_ENV"
-          DEVELOPER_DIR="$best_dir" xcodebuild -version
-          required_sdk="26.5"
-          sdk="$(DEVELOPER_DIR="$best_dir" xcodebuild -version -sdk iphonesimulator SDKVersion | head -1)"
-          echo "iOS Simulator SDK: $sdk (require >= $required_sdk)"
-          if [ "$(printf '%s\n%s\n' "$required_sdk" "$sdk" | sort -V | head -1)" != "$required_sdk" ]; then
-            echo "::error::iOS SDK $sdk is older than the required $required_sdk (AgeRangeService.AgeRangeDeclaration.confirmed). Use a runner image with a newer Xcode, or a self-hosted runner."
-            exit 1
-          fi
+          Scripts/select-xcode.sh
 
       - name: Build the DocC archives
         run: |

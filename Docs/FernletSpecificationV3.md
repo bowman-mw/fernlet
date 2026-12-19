@@ -90,7 +90,7 @@ Design axioms:
 - Gentlest exactly when life is hardest: sickness softens scoring and hard journal tags still count.
 
 Platform requirements:
-- iOS 26 or later for Foundation Models.
+- iOS 27 or later (the minimum since 2026-12-18; iOS 26 before).
 - Full AI features require Apple Intelligence-capable hardware, with graceful degradation elsewhere.
 - Proximity features use UWB (NearbyInteraction) where the hardware has it. A device without UWB still pairs: the peer waits in an `awaitingManualCommit` slot until both people confirm by hand (`commitManualProximity`), and that manual confirmation can be upgraded to ceremony grade by scanning the peer's signed QR (`VerifyQRViews`). A "Connect with a code" path for non-UWB devices is **not built**.
 - Apple Watch: Apple Health data from a watch (sleep stages, heart rate) is read through HealthKit today. A Fernlet Apple Watch companion app is **planned as part of the iOS 27 update and not built** (Section 20).
@@ -1364,8 +1364,8 @@ These temporary decisions applied to the test/prototype line. Status as of 2026-
 
 The order of work from here. Nothing in this section is built unless it says so.
 
-**Phase 1 — finish features, then a complete iOS 26.5 build.**
-- Close the open feature work and device checks, and ship one complete build on the iOS 26.5 SDK (deployment target stays 26.0).
+**Phase 1 — finish features, then a complete build.**
+- Close the open feature work and device checks, and ship one complete build, for iOS 27 and later (owner, 2026-12-18).
 - Every wall stays green: S3, no-tracking, Power of 10, localization, accessibility.
 
 **Phase 2 — the iOS 27 update.**

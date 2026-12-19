@@ -60,7 +60,7 @@ would have to hold the entry, and the retry queue rides the synced blob. The app
 already stored the entry's emotion-only memory before it asks, so every `nil` here leaves exactly
 that.
 
-``FoundationMealPhotoReader`` is the one stage that takes a picture (iOS 27 and later; owner, 2026-12-12).
+``FoundationMealPhotoReader`` is the one stage that takes a picture (owner, 2026-12-12).
 The app hands it one upright `CGImage` and a `MealPhotoPayload`; it opens no photo store and runs only at
 the `picture` tier, on `SystemLanguageModel.default`. It names foods and guesses grams; the app binds them
 to the catalog and limits them. "No food" is an answer, and every other failure sends the caller to Vision.
@@ -82,8 +82,7 @@ ingredients heading (``SharedRecipePageReader/recipeWindow(of:limit:heading:)``,
 already had), not 12,000; a page that still overflows the model's context says so in its own words
 (``RecipeWebImportError/pageTooLong``: paste the recipe's text instead), and a call past its time limit
 is ``RecipeWebImportError/timedOut`` (``RecipeWebImportError/forModelError(_:)``, which reads the
-system's error through `AIModelFailure`, so iOS 26's and iOS 27's error types give the same
-sentence). The model reads the page as it reads pasted text (2026-12-12): the same schema, with instructions
+system's error through `AIModelFailure`). The model reads the page as it reads pasted text (2026-12-12): the same schema, with instructions
 of the page's own (menus, comments and other recipes are skipped), and the answer goes through the same
 checks, so a line not on the page is dropped, one the model left out comes back, the servings count only
 when the page states them, and the steps are the page's. Until then such an import was always one serving

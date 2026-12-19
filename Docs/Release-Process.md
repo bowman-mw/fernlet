@@ -40,10 +40,10 @@ On `main`, enable branch protection with:
    `CIGateSelectorBoundaryTests` is the static half — every named suite must be declared, and every
    mesh battery declared in the tree must be named. (Everything else in `FernletTests`, `FernletLockCryptoTests`
    included, is gated by the per-release full-suite run in §2, not per-merge.) The workflow needs
-   a macOS runner carrying the **iOS 26.5 SDK or newer** (`runs-on: macos-26`), because the app
-   uses API introduced in that SDK; it selects the newest Xcode 26+ on the image and fails fast
-   when a floor is unmet. `IPHONEOS_DEPLOYMENT_TARGET` must stay at the claimed floor, 26.0,
-   because a deployment target above the runner's SDK is a hard build error.
+   a macOS runner carrying a released **Xcode 27 or newer** (`runs-on: xcode-27`), because iOS 27 is
+   the app's minimum; `Scripts/select-xcode.sh` picks the newest one on the image that has its own
+   iPhone 17 simulator and fails fast when there is none. `IPHONEOS_DEPLOYMENT_TARGET` must stay at
+   the claimed floor, 27.0, because a deployment target above the runner's SDK is a hard build error.
 2. **Require review from Code Owners.** [`.github/CODEOWNERS`](../.github/CODEOWNERS) lists
    exactly the wall-load-bearing paths (the boundary tests, wall scripts and hooks, the CI
    workflow, the privacy documents, `FernletKit/Package.swift` and the two `Package.resolved` files
