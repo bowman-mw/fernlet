@@ -83,6 +83,10 @@ extension View {
     /// The root's share review: opens ``SharedRecipeReviewSheet`` for `item`, and asks the root to look
     /// in the inbox (`onRequest`) when the share extension's link arrives.
     ///
+    /// - Parameter item: The share under review; nil when none is, and set back to nil as the sheet closes.
+    /// - Parameter store: The app's store, which the recipes are saved to.
+    /// - Parameter onMealsLogged: Told, once the sheet has closed, of the meals its editors logged.
+    /// - Parameter onRequest: The share extension's link arrived: look in the inbox.
     /// - Parameter onEnded: The review of the share with this id ended at the person's decision; the
     ///   root removes the share now. May be told more than once for one share.
     /// - Parameter onDismiss: The sheet has closed (after its animation).

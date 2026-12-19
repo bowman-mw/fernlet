@@ -305,7 +305,7 @@ public enum HTMLScraper {
     ///     the one place the two importers' text pipelines differ. Product passes `false`, recipe `true`.
     ///   - characterLimit: Maximum length of the returned text; the result is truncated to it.
     ///   - keepingLines: Keeps the page's lines, one per paragraph, list item, table row or heading
-    ///     (``markingLines(in:)``), for a reader that tells a list's lines apart. False gives one line.
+    ///     (`markingLines(in:)`), for a reader that tells a list's lines apart. False gives one line.
     /// - Returns: `nil` when the page reduces to nothing at all.
     ///
     /// **Returning `nil` rather than throwing is the point.** Both importers threw here, but each threw

@@ -470,7 +470,7 @@ public final class ProximityRecipeShareManager: ProximityPayloadHandling {
     /// is cleared first.
     ///
     /// A row that is a person linked in a hangout (``hangoutRows()``) is sent to over the hangout's link
-    /// (``sendOverHangout(_:_:subject:to:)``), on the same terms.
+    /// (`sendOverHangout(_:_:subject:to:)`), on the same terms.
     public func sendRecipeShare(_ payload: ProximityRecipeSharePayload, to recipient: ProximityPairPeer) {
         sendLane = .recipe
         if Self.isHangoutRow(recipient) {

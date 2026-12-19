@@ -13,7 +13,8 @@ runs this with `--max 0`: a new broken symbol link or undocumented parameter tur
 Run it locally the same way after a docbuild:
 
     xcodebuild docbuild -workspace Fernlet.xcworkspace -scheme Fernlet \
-        -destination 'generic/platform=iOS Simulator' -derivedDataPath <outside App/> 2>&1 | tee docc.log
+        -destination 'generic/platform=iOS Simulator' -derivedDataPath <outside App/> \
+        ARCHS=arm64 2>&1 | tee docc.log
     Scripts/docc-warnings.py docc.log --max 0 --list
 """
 

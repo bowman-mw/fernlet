@@ -8,7 +8,7 @@ import Foundation
 /// **Why.** The upload, repair and commit ledgers, the photo generation marks and the format latch are
 /// kept per phone. After a switch to another Apple ID the phone would believe it had already uploaded,
 /// so the new account's photo set was never restored, and the old account's generation marks could make
-/// the new account's own first backup look like a rollback. Now the account's tag (``ICloudAccountTag``)
+/// the new account's own first backup look like a rollback. Now the account's tag (`ICloudAccountTag`)
 /// is written beside those ledgers at every manifest commit, and every pass compares it first
 /// (`OwnPhotoBackupCoordinator.reconcileAccount()`): under a different account the bookkeeping is reset —
 /// nothing is deleted in either account — and uploads are held until "Back up".

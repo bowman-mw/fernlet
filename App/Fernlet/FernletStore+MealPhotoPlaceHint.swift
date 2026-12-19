@@ -10,7 +10,7 @@ import WorldMapStore
 ///   just arrived at (the blue button's arrival offer, whose Apple name is held in memory only), else the place
 ///   to eat a visit under way is at, when a name for it is on hand.
 /// - **What is told** (2A): the place's name and up to five meals logged there, newest first
-///   (``MealPhotoPlaceHint``).
+///   (`MealPhotoPlaceHint`).
 /// - **Switches** (4A): no switch of its own. Each kind follows its own (``mealPlaceSwitchIsOn(_:defaults:)``);
 ///   a restaurant follows "Remember places I eat out".
 /// - **Where the person is** comes only from a reading the map's location source already holds, precise and

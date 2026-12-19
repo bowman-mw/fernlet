@@ -266,7 +266,7 @@ public nonisolated final class SQLiteBundledFoodSource: BundledFoodSource, @unch
     /// Opens the database file at `url` read-only; returns nil when it cannot be opened, or when a later
     /// build wrote it in a layout this one does not know (``FoodCatalogLayout``).
     ///
-    /// The connection holds no lock on the file (``CatalogDatabaseFile``), so a query still running
+    /// The connection holds no lock on the file (`CatalogDatabaseFile`), so a query still running
     /// when the app is suspended never gets the app killed.
     ///
     /// - Parameters:

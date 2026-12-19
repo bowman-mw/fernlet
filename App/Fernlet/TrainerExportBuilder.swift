@@ -225,7 +225,7 @@ struct TrainerExportBundle: Codable, Equatable {
         var rowing: RowingExport?
     }
 
-    /// A logged row on the rowing machine (``RowingLog``): meters, time to the tenth of a second and
+    /// A logged row on the rowing machine (`RowingLog`): meters, time to the tenth of a second and
     /// the /500 m split in seconds — the totals summed from the pieces, and each piece of an
     /// interval row with the rest between them.
     struct RowingExport: Codable, Equatable {
@@ -271,7 +271,7 @@ struct TrainerExportBundle: Codable, Equatable {
         var exercises: [String]?
         var notes: String?
         var durationMinutes: Int?
-        /// What an activity is and aims for, in a pasted plan's own words for them (``CoachPlanEdit``), so
+        /// What an activity is and aims for, in a pasted plan's own words for them (`CoachPlanEdit`), so
         /// the reply can change one. Nil for a lifting day.
         var activity: String?
         var distanceMiles: Double?

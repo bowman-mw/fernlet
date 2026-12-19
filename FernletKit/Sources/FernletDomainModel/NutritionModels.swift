@@ -1706,7 +1706,7 @@ public nonisolated struct FoodItem: Identifiable, Codable, Equatable, Sendable {
     public var servingSize: Double
     public var servingUnit: String
     /// The food's grams. Its ``Macros/fiber`` follows ``micronutrients`` wherever the row's carbohydrate
-    /// is known to include its fibre (``countsStatedFiber``), whatever is assigned here.
+    /// is known to include its fibre (`countsStatedFiber`), whatever is assigned here.
     public var macros: Macros {
         didSet { macros = countingStatedFiber(macros) }
     }
@@ -4236,7 +4236,7 @@ extension FoodItem {
     /// The grams ONE whole item of this food weighs, for a generic row stored on its 100 g basis, or nil
     /// (TestFlight review, 2026-12: a picked burrito logged "1 serving", which was 100 g of it). Read from
     /// what its source states, in order:
-    /// 1. the portion "each" means (``countPortion(for:readingADrink:)``: a banana's medium, an "item");
+    /// 1. the portion "each" means (`countPortion(for:readingADrink:)`: a banana's medium, an "item");
     /// 2. FNDDS's "small/regular" size beside its "large", the size it calls regular (a burrito's 220 g);
     /// 3. the one portion led by a word of the food's own name ("burrito", "burrito cooked").
     /// Nil for any other serving (a label's own serving already is one), for a drink (its one-drink

@@ -241,7 +241,7 @@ public nonisolated enum SpokenStepText {
     /// The sentences of `sentences` that are steps, in order. `sentences` is the method's stretch of
     /// the speech (`RecipePostCaption.spokenSteps(inSpokenWords:)`), one sentence each.
     ///
-    /// When fewer than ``fewestKept`` pass the keep rule (speech these word lists do not cover), every
+    /// When fewer than `fewestKept` pass the keep rule (speech these word lists do not cover), every
     /// sentence is kept: a recipe is never left with one step because the rule knew too few words.
     public static func kept(in sentences: [String]) -> [Kept] {
         let spoken = Array(sentences.prefix(maxSentences))
@@ -607,7 +607,7 @@ public nonisolated enum SpokenStepText {
     static let groundedShare = 0.7
 
     /// Whether every one of `steps`, which the model gave for `text`, was read from `text` and not
-    /// made up: each number in a step is in the text, and at least ``groundedShare`` of its words are.
+    /// made up: each number in a step is in the text, and at least `groundedShare` of its words are.
     ///
     /// The model is told never to invent a step, and for a caption that lists only ingredients it
     /// writes a whole method all the same, with times and heats nobody stated (checked on the

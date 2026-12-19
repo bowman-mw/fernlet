@@ -99,6 +99,7 @@ public nonisolated final class FoodCatalog: @unchecked Sendable {
 
     /// Creates a catalog over `source` with an empty user-items snapshot and no branded source.
     ///
+    /// - Parameter source: Where the bundled foods are read from.
     /// - Parameter homeRegion: The device's region, injected by tests.
     public init(source: BundledFoodSource, homeRegion: String? = Locale.current.region?.identifier) {
         self.source = source

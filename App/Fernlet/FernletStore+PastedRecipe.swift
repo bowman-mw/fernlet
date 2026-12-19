@@ -59,7 +59,7 @@ struct PastedRecipeSeed {
     var name: String
     let servings: Int
     let notes: String
-    /// The recipe's steps. Set once more only by ``setSpokenSteps(_:)``.
+    /// The recipe's steps. Set once more only by ``setSpokenSteps(_:said:)``.
     private(set) var steps: [RecipeStep]
     /// The editor's rows. A `var` so the linked save can bind a row to a recipe saved a moment ago
     /// (`FernletStore+RecipeParts.swift`); a row keeps its id when it is re-bound.
@@ -167,7 +167,7 @@ extension FernletStore {
         return PastedRecipeSeed(draft: noted, rows: PastedRecipeReader.rows(for: noted, catalog: foodCatalog))
     }
 
-    /// Reads pasted recipe text as ``pastedRecipeSeed(from:)`` does, except that text with part
+    /// Reads pasted recipe text as ``pastedRecipeSeed(from:note:)`` does, except that text with part
     /// headings ("For the sauce:") that reads as two or more parts comes back as the parts screen's
     /// seed (owner pick 7B, 2026-11-30), and text with several separate recipes as the list of them
     /// (owner, 2026-12-02), unless `allowsDishes` is false: the person has said it is one recipe. Nil

@@ -6362,7 +6362,7 @@ private struct MealCorrectionItemsEditor: View {
 
 /// The debounced catalog typeahead field used by Adjust meal's Replace and "Add an item" paths —
 /// the recipe editor's search mechanics (``CatalogTypeahead``) and suggestion rows
-/// (``CatalogSuggestionRow``), reusable outside the ingredient editor's binding model.
+/// (`CatalogSuggestionRow`), reusable outside the ingredient editor's binding model.
 ///
 /// Picks hand back the raw `FoodItem` AND the text that was in the field when it was picked; the
 /// owner decides what to build from either. (The query rides along for research §26 fix 1.10's
@@ -6376,7 +6376,7 @@ struct MealItemSearchField: View {
     /// Seed text — the suspect match's name as drawn on the Replace path, empty for Add.
     var initialText: String
     /// The frozen English name behind `initialText`, which is searched and handed to `onPick` while the
-    /// field still reads the seed (``FoodNames``).
+    /// field still reads the seed (`FoodNames`).
     var storedText: String
     /// Persists the custom-food escape through the same upsert as recipe ingredients.
     var onCreate: (ManualRecipeIngredientInput) -> FoodItem?

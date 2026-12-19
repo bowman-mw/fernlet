@@ -216,6 +216,7 @@ public nonisolated struct Workout: Identifiable, Codable, Equatable {
     /// back the import's placeholder ("moderate", not measured). Does nothing to a row that is not an
     /// Apple Health import: a workout logged in Fernlet keeps the level the person gave it.
     ///
+    /// - Parameter measured: The level the readings gave, and where it came from; nil when they gave none.
     /// - Parameter keepingEffortLevel: true when the effort ratings could not be read this time. A
     ///   level that came from a rating is then left alone, so one failed read does not swap it for
     ///   the energy reading and back.

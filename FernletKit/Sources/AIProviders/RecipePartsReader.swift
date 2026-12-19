@@ -84,7 +84,7 @@ public enum RecipePartsReader {
     // MARK: - Reading
 
     /// Reads `blocks` into parts. Each block with ingredient lines is read on its own through
-    /// ``PastedRecipeReader/read(_:aiEnabled:gate:promptLanguage:languages:)``; `progress` is told
+    /// ``PastedRecipeReader/read(_:aiEnabled:gate:promptLanguage:languages:isPage:pageTitle:)``; `progress` is told
     /// which block is being read, counted from 1, and how many there are.
     ///
     /// After the rule links, when AI is on and the gate dispatches, one more on-device call matches
@@ -155,9 +155,9 @@ public enum RecipePartsReader {
     /// other text is one recipe, read as before.
     ///
     /// A caption also names a part with no colon. Two such shapes are read as headings:
-    /// a name in decoration marks (``decoratedHeading(_:)``: "~caramelized onions~"), and, among the
+    /// a name in decoration marks (`decoratedHeading(_:)`: "~caramelized onions~"), and, among the
     /// ingredients, a bare line straight before an amount that repeats the dish's own name
-    /// (``echoesDishName(_:dishName:)``: "Mac 'n Cheese" under "French Onion Soup Mac 'n Cheese").
+    /// (`echoesDishName(_:dishName:)`: "Mac 'n Cheese" under "French Onion Soup Mac 'n Cheese").
     /// Any other bare line among the ingredients stays an ingredient ("sea salt").
     ///
     /// The lines before the first heading (the recipe's name, servings, description) and the steps

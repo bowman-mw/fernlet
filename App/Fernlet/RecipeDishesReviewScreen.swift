@@ -150,10 +150,15 @@ struct RecipeDishesReviewFlow: View {
     /// The recipe whose editor is open in its own sheet over the list; nil when none is.
     @State private var editor: RecipeDishEditorItem?
 
+    /// - Parameter store: The app's store, which the recipes are saved to.
     /// - Parameter seed: The recipes read from the share, before anything is saved in this review.
     /// - Parameter resume: What an interrupted review of the same share already saved, and where each
     ///   save of this one is noted. The list opens with those recipes marked saved. Nil, the default,
     ///   notes nothing and opens with nothing saved.
+    /// - Parameter onMealsLogged: Told of each meal an editor opened from here logs.
+    /// - Parameter onReadAsOneDish: The person said the pictures are one dish; the share is read again as one.
+    /// - Parameter onRecipeSaved: Told a name for each recipe saved; the default does nothing.
+    /// - Parameter onFinished: The review ended, and how.
     init(
         store: FernletStore, seed: SharedRecipeDishesSeed, resume: SharedRecipeResume? = nil,
         onMealsLogged: MealLogReporter,

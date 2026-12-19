@@ -97,7 +97,7 @@ struct WorldWalkToast: View {
 }
 
 /// The note that something was logged on the map, with Undo: the app's one logged strip
-/// (``FernletUI/FernletToast``), shared by the walk's note (``WorldWalkToast``), the bike ride's
+/// (`FernletUI/FernletToast`), shared by the walk's note (``WorldWalkToast``), the bike ride's
 /// (``WorldRideNote``), a Flighty import's, Friend shops' closing note and a road trip catching up
 /// (the last two have nothing to undo). Words that carry " · " put what was logged on the first line
 /// and the rest on the second ("Walk logged" over "0.6 km · 12 min"); the words themselves are unchanged.

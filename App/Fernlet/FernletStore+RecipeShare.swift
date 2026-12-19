@@ -58,7 +58,7 @@ extension FernletStore {
     }
 
     /// The packet a file, a Shortcut or the Messages picker carries for `recipe`, with the recipes it
-    /// uses beside it (``RecipeExchangePacket/usedRecipes``).
+    /// uses beside it (`RecipeExchangePacket/usedRecipes`).
     func recipeExchangePacket(for recipe: RecipeDefinition, includesNotes: Bool) throws -> RecipeExchangePacket {
         let sent = recipesSent(with: recipe)
         return try RecipeExchangePacket(recipe: sharingDefinition(for: recipe), foodItems: sent.foods,
