@@ -150,6 +150,12 @@ enum GuidedRunAnnouncement {
         if after.isResting && !before.isResting {
             return (.status, "Set done. Resting.")
         }
+        if after.isPaused { return (.status, "Paused") }
+        // A resume on its own; a skip that also ended the pause says where it went, below.
+        if before.isPaused, after.phase == before.phase, after.currentExercise?.id == before.currentExercise?.id,
+           after.currentSet == before.currentSet {
+            return (.status, "Workout in progress")
+        }
         guard after.isWorking, let exercise = after.currentExercise else { return nil }
         let countsSets = exercise.fromCatalog && exercise.sets >= 1
         if after.exerciseIndex != before.exerciseIndex {

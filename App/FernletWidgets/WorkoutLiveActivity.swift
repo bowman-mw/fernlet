@@ -41,7 +41,9 @@ import WidgetKit
 /// and, beside "Start next set", "−15 s" / "+15 s" (``GuidedWorkoutShortenRestIntent`` /
 /// ``GuidedWorkoutAddRestIntent``), which the system executes in the app's process. The set's weight
 /// and last time's numbers are shown, never edited. Stale snapshots (jetsam / force-quit orphans)
-/// degrade to a dimmed "Paused" register instead of a frozen timer or set count.
+/// degrade to a dimmed "Paused" register instead of a frozen timer or set count. A run the person paused
+/// keeps its exercise and shows the time left standing still, with "Resume" (``GuidedWorkoutResumeIntent``)
+/// as its one control.
 struct WorkoutLiveActivity: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: WorkoutActivityAttributes.self) { context in
@@ -127,7 +129,12 @@ private struct WorkoutIslandTrailing: View {
 
     var body: some View {
         // No live "Set X of Y" once the snapshot is stale — it would read as if still going.
-        if !isStale, let warmUp = state.warmUp {
+        if !isStale, state.isPaused == true {
+            Text("Paused")
+                .font(.footnote)
+                .foregroundStyle(LiveActivityIslandLook.text)
+                .lineLimit(1)
+        } else if !isStale, let warmUp = state.warmUp {
             warmUpLabel(warmUp)
                 .font(.footnote)
                 .foregroundStyle(LiveActivityIslandLook.soft)
@@ -141,7 +148,7 @@ private struct WorkoutIslandTrailing: View {
     }
 }
 
-/// Expanded-Island title: the exercise name, or a dimmed "Paused" when stale; nothing while resting.
+/// Expanded-Island title: the exercise name, or a dimmed "Paused" when stale; nothing while a rest runs.
 private struct WorkoutIslandCenter: View {
     let state: WorkoutActivityAttributes.ContentState
     let isStale: Bool
@@ -152,7 +159,7 @@ private struct WorkoutIslandCenter: View {
                 .font(.headline)
                 .foregroundStyle(LiveActivityIslandLook.soft)
                 .lineLimit(1)
-        } else if state.phase == .working {
+        } else if state.phase == .working || state.isPaused == true {
             // While resting, "Rest" sits beside the countdown instead (WorkoutIslandBottom).
             Text(verbatim: state.exerciseName)
                 .font(.headline)
@@ -185,7 +192,13 @@ private struct WorkoutIslandBottom: View {
     /// is dropped whole, so a set, a rest and a cooking step each fit with room to spare.
     private var liveContent: some View {
         VStack(alignment: .leading, spacing: 4) {
-            if state.phase == .resting {
+            if state.isPaused == true {
+                pausedLine(state)
+                    .font(.footnote)
+                    .foregroundStyle(LiveActivityIslandLook.soft)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+            } else if state.phase == .resting {
                 restHeader
                 nextUpLine(state)
                     .font(.footnote)
@@ -248,15 +261,15 @@ private struct WorkoutIslandBottom: View {
     }
 }
 
-/// Compact-Island trailing slot: pixel pause bars when stale, else the countdown, set count, or the
+/// Compact-Island trailing slot: pixel pause bars when stale or paused, else the countdown, set count, or the
 /// pixel runner.
 private struct WorkoutIslandCompactTrailing: View {
     let state: WorkoutActivityAttributes.ContentState
     let isStale: Bool
 
     var body: some View {
-        if isStale {
-            // Degrade to still pause bars — never a frozen timer or set count.
+        if isStale || state.isPaused == true {
+            // Still pause bars — never a frozen timer or set count.
             LiveActivitySpriteView(sprite: LiveActivitySprites.pause, scale: 2, tint: LiveActivityIslandLook.text,
                                    label: Text("Paused"))
         } else if state.phase == .resting {
@@ -287,17 +300,17 @@ private struct WorkoutIslandCompactTrailing: View {
     }
 }
 
-/// Minimal-Island slot: pause bars when stale, the width-clamped countdown while resting or holding,
+/// Minimal-Island slot: pause bars when stale or paused, the width-clamped countdown while resting or holding,
 /// else the pixel dumbbell.
 private struct WorkoutIslandMinimal: View {
     let state: WorkoutActivityAttributes.ContentState
     let isStale: Bool
 
     var body: some View {
-        if isStale {
+        if isStale || state.isPaused == true {
             LiveActivitySpriteView(sprite: LiveActivitySprites.pause, scale: 2, tint: LiveActivityIslandLook.leaf,
                                    label: Text("Paused"))
-                .opacity(0.5)
+                .opacity(isStale ? 0.5 : 1)
         } else if state.phase == .resting {
             // The minimal slot is a tiny circle: clamp the timer's width and scale digits down,
             // or the Text reserves room for its widest possible value ("88:88") and overflows.
@@ -344,6 +357,18 @@ private func setRepsLine(_ state: WorkoutActivityAttributes.ContentState) -> Tex
     guard !isSimpleStep(state) else { return Text("Take it at your own pace") }
     guard !state.reps.isEmpty else { return Text("Set \(state.setNumber) of \(state.totalSets)") }
     return Text("Set \(state.setNumber) of \(state.totalSets) · \(state.reps) reps")
+}
+
+/// Where a paused run stands: "Set 2 of 3 · rest 1:24 left", a hold's or a cardio part's "0:20 left", or a
+/// rep-counted set's own line. The time is written, not counted: nothing runs while paused.
+private func pausedLine(_ state: WorkoutActivityAttributes.ContentState) -> Text {
+    guard let left = state.pausedSecondsLeft.map(GuidedPausedTime.clock) else { return setRepsLine(state) }
+    guard state.phase == .resting else {
+        return Text("\(left) left",
+                    comment: "Live Activity: the time left of a timed hold or cardio part while the workout is paused, e.g. '0:20 left'.")
+    }
+    return Text("Set \(state.setNumber) of \(state.totalSets) · rest \(left) left",
+                comment: "Live Activity: the set that comes next and the rest time left while the workout is paused, e.g. 'Set 2 of 3 · rest 1:24 left'.")
 }
 
 /// "Warm-up 1 of 3" — a warm-up set's place among its lift's warm-up sets: the expanded Island's
@@ -555,7 +580,18 @@ private struct WorkoutLockScreenView: View {
     /// The exercise or "Rest", the set or next-up line, and last time's numbers or the heart rate.
     private var leadingColumn: some View {
         VStack(alignment: .leading, spacing: 2) {
-            if state.phase == .resting {
+            if state.isPaused == true {
+                Text(verbatim: state.exerciseName)
+                    .font(LiveActivityFont.title)
+                    .foregroundStyle(look.ink)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                pausedLine(state)
+                    .font(LiveActivityFont.line)
+                    .foregroundStyle(look.soft)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+            } else if state.phase == .resting {
                 Text("Rest")
                     .font(LiveActivityFont.title)
                     .foregroundStyle(look.moss)
@@ -587,9 +623,18 @@ private struct WorkoutLockScreenView: View {
         }
     }
 
-    /// The rest or hold countdown in Fraunces, or the set's weight over its range.
+    /// The rest or hold countdown in Fraunces, or the set's weight over its range; "Paused" while paused.
     @ViewBuilder private var trailingColumn: some View {
-        if state.phase == .resting {
+        if state.isPaused == true {
+            Text("Paused")
+                .font(LiveActivityFont.stepCount)
+                .foregroundStyle(look.secondaryInk)
+                .lineLimit(1)
+                .padding(.horizontal, 9)
+                .padding(.vertical, 4)
+                .background(look.secondaryFill, in: RoundedRectangle(cornerRadius: 7))
+                .overlay(RoundedRectangle(cornerRadius: 7).strokeBorder(look.buttonEdge, lineWidth: 1.5))
+        } else if state.phase == .resting {
             RestCountdownText(state: state, font: LiveActivityFont.countdown, color: look.ink)
                 .countdownSlot(width: 104, alignment: .trailing)
         } else if holdWindow(state) != nil {
@@ -602,14 +647,20 @@ private struct WorkoutLockScreenView: View {
 }
 
 /// The interactive controls shared by the Lock Screen card and the Dynamic Island: "Done set" (or
-/// "Next" / "Finish workout") while working, "−15 s" · "Start next set" · "+15 s" while resting. Each is a
+/// "Next" / "Finish workout") while working, "−15 s" · "Start next set" · "+15 s" while resting, only
+/// "Resume" while paused. Each is a
 /// `LiveActivityIntent` the system runs in the app's process, advancing the shared app-group run state
 /// (see GuidedWorkoutLiveActivityIntents). Only ever rendered in a live (non-stale) state, so the run
 /// always exists when a tap lands. The faces are the World's framed buttons (``LiveActivityButtonFace``
 /// on the card with a pixel check, ``LiveActivityIslandButtonFace`` on the island's black).
 @ViewBuilder
 private func guidedActionButton(_ state: WorkoutActivityAttributes.ContentState, onIsland: Bool) -> some View {
-    if state.phase == .resting {
+    if state.isPaused == true {
+        Button(intent: GuidedWorkoutResumeIntent()) {
+            WorkoutButtonFace(title: Text("Resume"), onIsland: onIsland)
+        }
+        .buttonStyle(.plain)
+    } else if state.phase == .resting {
         WorkoutRestControls(onIsland: onIsland)
     } else {
         Button(intent: GuidedWorkoutMarkSetDoneIntent()) {

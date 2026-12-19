@@ -103,6 +103,11 @@ nonisolated struct WorkoutActivityAttributes: ActivityAttributes {
         /// Activity labelled warm-up sets (round 2, R2), so an older payload still decodes.
         var warmUpSet: Int? = nil
         var warmUpSets: Int? = nil
+        /// True while the person has the run paused, with the seconds then left of its rest, hold or cardio
+        /// part (nil for a set counted in reps). Both nil for a run going on, and in a payload from before
+        /// a run could be paused. Not the stale card: that one means Fernlet itself went away.
+        var isPaused: Bool? = nil
+        var pausedSecondsLeft: Int? = nil
 
         /// The warm-up position when both halves are present and in order, else nil.
         var warmUp: (index: Int, count: Int)? {

@@ -115,6 +115,9 @@ nonisolated enum WorldSprites {
     /// ink token in dark mode, where the wooden pen's dark outline would sink into the paper.
     static let penInk = WorldSprite(rows: pen.rows.map { $0.replacingOccurrences(of: "g", with: "k") },
                                     palette: ["k": WorldSprite.ink])
+    /// The pause bars, as on the Live Activities' paused card.
+    static let pause = WorldSprite(rows: ["kk.kk", "kk.kk", "kk.kk", "kk.kk", "kk.kk", "kk.kk"],
+                                   palette: ["k": WorldSprite.ink])
     static let bandage = WorldSprite(rows: [".kkkkkkk.", "kpppppppk", "kpwpkpwpk", "kpppppppk", ".kkkkkkk."],
                                   palette: ["k": 0x4A2E1C, "p": 0xE8A3A0, "w": 0xFFF6E2])
     static let grip = WorldSprite(rows: ["kkkkkkk", ".......", "kkkkkkk", ".......", "kkkkkkk"],

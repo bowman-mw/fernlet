@@ -589,7 +589,8 @@ struct GuidedWorkoutRunState: Codable, Hashable {
     /// The fixed hold window of the current set, for a timed step that is being worked: from the end
     /// of its lead-in to the end of the hold. Fixed (not `Date()`-based), so a countdown over it never
     /// inverts however long the user takes; nil for a rep-counted set, while resting, or without a
-    /// set start.
+    /// set start. A pause leaves it where it was and a resume moves it on, so nothing may wait for its
+    /// end while ``isPaused``.
     var holdWindow: ClosedRange<Date>? {
         guard phase == .working, let exercise = currentExercise, let hold = exercise.holdSeconds, hold > 0,
               let setStartedAt else {
@@ -844,10 +845,36 @@ struct GuidedWorkoutRunState: Codable, Hashable {
     /// Whether the run is paused.
     var isPaused: Bool { pausedAt != nil }
 
-    /// Pauses the run where it is, in a set or a rest.
+    /// What was left, when the run was paused, of its rest or of the hold or cardio part being worked, in
+    /// whole seconds as the countdown drew them; nil for a run going on, or a set counted in reps.
+    ///
+    /// A pause in a hold's lead-in gives the whole hold, as its countdown does.
+    var pausedSecondsLeft: Int? {
+        guard let pausedAt else { return nil }
+        if isResting {
+            guard let start = restStartedAt, let end = restEndsAt, start <= end else { return nil }
+            return Self.secondsLeft(from: max(start, pausedAt), to: end)
+        }
+        guard let window = holdWindow else { return nil }
+        return Self.secondsLeft(from: max(window.lowerBound, pausedAt), to: window.upperBound)
+    }
+
+    /// The whole seconds from `now` to `end`, rounded up and never below zero.
+    private static func secondsLeft(from now: Date, to end: Date) -> Int {
+        Int(max(0, end.timeIntervalSince(now)).rounded(.up))
+    }
+
+    /// Pauses the run where it is, in a set or a rest, on the second its countdown shows.
+    ///
+    /// The moment kept is a whole number of seconds from the clock that was running. The file keeps whole
+    /// seconds, so any other moment could read back with the time left one second off.
     mutating func pause(now: Date) {
         guard !isPaused, isWorking || isResting else { return }
-        pausedAt = now
+        guard let clock = isResting ? restEndsAt : setStartedAt else {
+            pausedAt = now
+            return
+        }
+        pausedAt = clock.addingTimeInterval(now.timeIntervalSince(clock).rounded(.down))
     }
 
     /// Goes on from a pause: the open set and rest move on by the time away. Every other transition does
@@ -919,7 +946,7 @@ struct GuidedWorkoutRunState: Codable, Hashable {
     /// Whether the current rest's timer has run out, when `finishedEnd` is the end of the last one seen to
     /// reach zero. "+15 s" moves the end, so a lengthened rest is running again.
     func isRestOver(finishedEnd: Date?) -> Bool {
-        guard phase == .resting, let restEndsAt, let finishedEnd else { return false }
+        guard phase == .resting, !isPaused, let restEndsAt, let finishedEnd else { return false }
         return restEndsAt == finishedEnd
     }
 

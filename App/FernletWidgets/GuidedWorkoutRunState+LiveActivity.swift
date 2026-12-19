@@ -33,7 +33,9 @@ extension GuidedWorkoutRunState {
             rounds: currentExercise?.segment?.rounds,
             zone: currentZone,
             warmUpSet: warmUpPosition?.index,
-            warmUpSets: warmUpPosition?.count
+            warmUpSets: warmUpPosition?.count,
+            isPaused: isPaused ? true : nil,
+            pausedSecondsLeft: pausedSecondsLeft
         )
     }
 
@@ -50,8 +52,10 @@ extension GuidedWorkoutRunState {
 
     /// When this snapshot should be treated as stale (paused/orphaned), given when it is posted: a
     /// rest's end, a hold's end, or the working step's own expected time from the posting (a
-    /// descriptor line the minutes it names, a set ``workSecondsPerSet``), plus the grace.
+    /// descriptor line the minutes it names, a set ``workSecondsPerSet``), plus the grace. A paused run's
+    /// card stands for as long as the run itself would (``abandonedAfter``): nothing on it is counting.
     func staleDate(postedAt now: Date) -> Date {
+        guard !isPaused else { return now.addingTimeInterval(Self.abandonedAfter) }
         if phase == .resting, let end = restEndsAt {
             return end.addingTimeInterval(Staleness.restGrace)
         }

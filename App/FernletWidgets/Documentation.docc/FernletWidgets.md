@@ -184,6 +184,7 @@ Both Live Activities wear the World look (World Review Batch 4, approved 2026-10
 - ``GuidedWorkoutRunStateStore``
 - ``WorkoutRunZone``
 - ``WorkoutRunLoad``
+- ``GuidedPausedTime``
 - ``GuidedWorkoutActivityBridge``
 - ``WorkoutActivityLoadText``
 - ``WorkoutActivityZoneText``
@@ -191,6 +192,7 @@ Both Live Activities wear the World look (World Review Batch 4, approved 2026-10
 - ``GuidedWorkoutSkipRestIntent``
 - ``GuidedWorkoutAddRestIntent``
 - ``GuidedWorkoutShortenRestIntent``
+- ``GuidedWorkoutResumeIntent``
 - ``GuidedWorkoutIntentRunner``
 
 ### Cooking-mode Live Activity

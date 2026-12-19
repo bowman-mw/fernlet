@@ -182,7 +182,7 @@ final class AppIntentsTests {
         #expect(one == "Logged a bottle of water.")
     }
 
-    /// Every guided-workout intent — "Done set", "Skip rest", "+15 s" and "−15 s" — must REPORT what
+    /// Every guided-workout intent — "Done set", "Skip rest", "+15 s", "−15 s" and "Resume" — must REPORT what
     /// happened, not return a bare success.
     ///
     /// They are Siri phrases as well as Lock Screen buttons. A button can afford a silent no-op —
@@ -191,8 +191,8 @@ final class AppIntentsTests {
     /// skip. Reverting to `-> some IntentResult` + `return .result()` fails here.
     @Test func guidedWorkoutIntentsSpeakTheirOutcome() throws {
         let source = try RepoRoot.source(Self.guidedIntentsSourcePath)
-        #expect(source.components(separatedBy: "some IntentResult & ProvidesDialog").count - 1 == 4,
-                "all four guided-workout perform()s must return ProvidesDialog")
+        #expect(source.components(separatedBy: "some IntentResult & ProvidesDialog").count - 1 == 5,
+                "all five guided-workout perform()s must return ProvidesDialog")
         #expect(!source.contains("return .result()"),
                 "a guided-workout intent is back to reporting a no-op as a bare success")
         // The failure paths must SAY what happened, not merely decline.
@@ -231,6 +231,8 @@ final class AppIntentsTests {
         "You're not resting right now, so there's no rest to change.",
         "Your rest is already at its 10-minute limit.",
         "Your rest is nearly over, so there's nothing to take off.",
+        "No workout is running, so there's nothing to resume.",
+        "Your workout isn't paused, so there's nothing to resume.",
     ]
 
     /// The `(low, high)` numbers from the first `inclusiveRange: (…)` literal in a source file.

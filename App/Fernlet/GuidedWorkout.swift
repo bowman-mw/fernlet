@@ -25,6 +25,9 @@ import FernletUI
 /// abbreviate ("1 of 5", "1/4") so the numerals stay large, and the Last-time pill gives
 /// way (1e·AX3).
 ///
+/// Since 2026-12-19 it can be paused (`GuidedRunPause.swift`): a pause button beside the ✕, the time
+/// standing still, and "Resume" as the one main button.
+///
 /// Since 2026-12-13 the workout can be changed here (`GuidedRunChanges.swift`): Swap and Add exercise on
 /// the exercise card, and a remove button on each Up-next row.
 struct GuidedWorkoutSheet: View {
@@ -132,7 +135,8 @@ struct GuidedWorkoutSheet: View {
         // screen stays on, so a phone propped on a bench does not lock mid-rest — locked, the app is
         // suspended, its in-app cues cannot play and the warm-up's hands-free advance stops. Scoped to
         // this sheet; the idle timer comes back the moment the run ends or the sheet or app goes away.
-        .keepsScreenAwake(isLive)
+        // A paused run has no cue to miss, so the phone may lock.
+        .keepsScreenAwake(isLive && run?.isPaused != true)
         // While this sheet shows the live run its own VoiceOver lines say every moment, so the cue
         // director's spoken cues stay off VoiceOver until the sheet goes away (`GuidedRunCues.swift`).
         .onChange(of: isLive, initial: true) { _, live in store.guidedRunCues.runnerOnScreen = live }
@@ -251,9 +255,27 @@ struct GuidedWorkoutSheet: View {
             Button("Done", action: finishDone)
                 .buttonStyle(ActionPillButtonStyle(.secondary, size: .small))
                 .accessibilityIdentifier("workout.guided.close")
+        } else if isLive, run?.isPaused != true, duo.isPhone, dynamicTypeSize.isAccessibilitySize {
+            // One under the other at the largest sizes, so the workout's name keeps its width.
+            VStack(spacing: 8) {
+                closeButton
+                pauseButton
+            }
+        } else if isLive, run?.isPaused != true {
+            HStack(spacing: 8) {
+                // The ✕ keeps the corner: on an iPhone Duo the way out is on the left.
+                if duo.isPhone { pauseButton }
+                closeButton
+                if !duo.isPhone { pauseButton }
+            }
         } else {
             closeButton
         }
+    }
+
+    /// Pauses the run where it is; no cue, since nothing was done.
+    private var pauseButton: some View {
+        GuidedPauseButton { announcingTransition(store.guidedPause, cue: nil) }
     }
 
     /// The workout's name, and where the run is while it is live. One line each in an iPhone Duo's strip.
@@ -314,6 +336,11 @@ struct GuidedWorkoutSheet: View {
     /// no run is live (the Ready screen's how-to has no bar).
     private var howToFooter: HowToRunFooter? {
         guard let run, isLive, let exercise = run.currentExercise else { return nil }
+        if run.isPaused {
+            return HowToRunFooter(now: Text("Paused"), next: nil, actionLabel: "Resume") {
+                announcingTransition(store.guidedResume, cue: nil)
+            }
+        }
         if run.isResting {
             return HowToRunFooter(now: Text("Resting · next \(exercise.displayedName)"), next: nil, actionLabel: restLabel(run)) {
                 announcingTransition(store.guidedSkipRest, cue: .skip)
@@ -514,7 +541,7 @@ struct GuidedWorkoutSheet: View {
                     .fernletWrappingText()
             }
         }
-        .task(id: run.holdWindow?.upperBound) { await advanceWhenHoldEnds(run) }
+        .task(id: run.isPaused ? nil : run.holdWindow?.upperBound) { await advanceWhenHoldEnds(run) }
         // While this view is up it moves a timed step on at its hold's end and plays that move's cue
         // itself, so the store's cue director leaves the hold's end to it (`GuidedRunCues.swift`).
         .onAppear { store.guidedRunCues.sheetDrivesHoldEnd = true }
@@ -527,7 +554,7 @@ struct GuidedWorkoutSheet: View {
     /// next step re-arms it. The move carries the hold-end cue, unless the app slept through the
     /// hold's end — then the background notification already said it, and the move stays quiet.
     private func advanceWhenHoldEnds(_ run: GuidedWorkoutRunState) async {
-        guard let end = run.holdWindow?.upperBound else { return }
+        guard !run.isPaused, let end = run.holdWindow?.upperBound else { return }
         let remaining = end.timeIntervalSinceNow
         if remaining > 0 {
             do {
@@ -536,7 +563,7 @@ struct GuidedWorkoutSheet: View {
                 return
             }
         }
-        guard let now = store.guidedRunState, now.isWorking,
+        guard let now = store.guidedRunState, now.isWorking, !now.isPaused,
               now.exerciseIndex == run.exerciseIndex, now.currentSet == run.currentSet else { return }
         let onTime = GuidedRunCuePlan.isOnTime(end, now: Date())
         announcingTransition(store.guidedMarkSetDone, cue: onTime ? .holdRanOut : nil)
@@ -570,7 +597,9 @@ struct GuidedWorkoutSheet: View {
                     .font(.fernlet(.body))
                     .foregroundStyle(Color.slate)
             }
-            if let window = run.holdWindow {
+            if run.isPaused {
+                GuidedPausedSet(secondsLeft: run.pausedSecondsLeft)
+            } else if let window = run.holdWindow {
                 GuidedHoldTimer(window: window, paceRaw: exercise.segment?.paceRaw)
             }
             // A cardio part's live heart rate against its target; nothing without a reading (idea 9).
@@ -743,8 +772,13 @@ struct GuidedWorkoutSheet: View {
                 .accessibilityAddTraits(.isHeader)
 
             if let restStartedAt = run.restStartedAt, let restEndsAt = run.restEndsAt, restStartedAt <= restEndsAt {
-                restTimer(restStartedAt...restEndsAt)
-                GuidedRestAdjustRow(store: store)
+                if run.isPaused {
+                    GuidedPausedRest(secondsLeft: run.pausedSecondsLeft)
+                } else {
+                    restTimer(restStartedAt...restEndsAt)
+                }
+                // Its room stays while paused, so nothing under the ring moves.
+                GuidedRestAdjustRow(store: store).keepingItsRoom(whilePaused: run.isPaused)
             }
 
             if let exercise = run.currentExercise {
@@ -875,23 +909,12 @@ struct GuidedWorkoutSheet: View {
                 // SwiftUI gives each branch of an if/else its own identity, so every "Done set" and
                 // every "Skip rest" destroyed the control under VoiceOver's cursor and the cursor
                 // fell somewhere else on the screen, set after set (VoiceOver dry run, 2026-10-18).
-                let resting = run.isResting
-                barPrimary(
-                    resting ? restLabel(run) : doneSetLabel(run),
-                    identifier: resting ? "workout.guided.skipRest" : "workout.guided.doneSet"
-                ) {
-                    announcingTransition(resting ? store.guidedSkipRest : store.guidedMarkSetDone,
-                                         cue: resting ? .skip : .setDone)
+                let primary = barAction(run)
+                barPrimary(primary.label, identifier: primary.identifier) {
+                    announcingTransition(primary.move, cue: primary.cue)
                 }
-                if run.canSkipBlock {
-                    skipBlockButton(run)
-                } else if run.canSkipWarmUpSets {
-                    skipWarmUpSetsButton
-                } else if run.canSkipAndFinish {
-                    skipAndFinishButton
-                } else {
-                    skipToNextButton(run)
-                }
+                // Paused, "Resume" is the one button; the skip keeps its room so "Resume" never moves.
+                barSkip(run).keepingItsRoom(whilePaused: run.isPaused)
             }
             .padding(.horizontal, 20)
             .padding(.top, 10)
@@ -900,6 +923,28 @@ struct GuidedWorkoutSheet: View {
             .overlay(alignment: .top) {
                 if look == nil { Rectangle().fill(Color.bark.opacity(0.08)).frame(height: 1) }
             }
+        }
+    }
+
+    /// What the bar's primary says and does now: "Resume" while paused, the rest's way on, or the set's.
+    private func barAction(
+        _ run: GuidedWorkoutRunState
+    ) -> (label: LocalizedStringKey, identifier: String, move: @MainActor () -> Void, cue: GuidedRunCuePlan.Cause?) {
+        if run.isPaused { return ("Resume", "workout.guided.resume", store.guidedResume, nil) }
+        if run.isResting { return (restLabel(run), "workout.guided.skipRest", store.guidedSkipRest, .skip) }
+        return (doneSetLabel(run), "workout.guided.doneSet", store.guidedMarkSetDone, .setDone)
+    }
+
+    /// The quiet skip under the primary: the one this moment of the run has.
+    @ViewBuilder private func barSkip(_ run: GuidedWorkoutRunState) -> some View {
+        if run.canSkipBlock {
+            skipBlockButton(run)
+        } else if run.canSkipWarmUpSets {
+            skipWarmUpSetsButton
+        } else if run.canSkipAndFinish {
+            skipAndFinishButton
+        } else {
+            skipToNextButton(run)
         }
     }
 

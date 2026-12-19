@@ -5988,6 +5988,14 @@ final class FernletStore {
         return true
     }
 
+    /// Moves the live run by `move` and handles the result as any in-app transition: mirrored, and shown
+    /// on the activity. For a move that needs nothing else from the store (`GuidedRunPause.swift`).
+    func moveGuidedRun(_ move: (inout GuidedWorkoutRunState) -> Void) {
+        guard var state = guidedRunState, !state.isDone else { return }
+        move(&state)
+        applyGuidedTransition(state)
+    }
+
     /// Skip the rest of the warm-up or the cool-down from the in-app sheet — the runner's quiet
     /// "Skip warm-up" / "Skip cool-down". Skipping the cool-down finishes and logs the session.
     func guidedSkipBlock() {

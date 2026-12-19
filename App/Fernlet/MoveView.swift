@@ -203,7 +203,9 @@ struct MoveView: View {
     /// primary opens the Suggest flow directly from the root — one sheet, not three.
     @ViewBuilder private var guidedEntryCard: some View {
         if let activeRun = store.guidedRunState, activeRun.isWorking || activeRun.isResting {
-            ResumeWorkoutCard(title: WorkoutSessionNames.drawn(activeRun.title), isResting: activeRun.isResting,
+            ResumeWorkoutCard(title: WorkoutSessionNames.drawn(activeRun.title),
+                              // A paused rest isn't running down, so the card says where to pick it up.
+                              isResting: activeRun.isResting && !activeRun.isPaused,
                               trail: activeRun.trailProgress) {
                 if let session = store.guidedSessionForResume() { guidedSession = session }
             }

@@ -57,6 +57,16 @@ nonisolated struct WorkoutRunZone: Codable, Hashable {
     var isLive: Bool { band != nil }
 }
 
+/// The time a paused run stands at, drawn as its countdown was ("1:24") in the locale's digits: the
+/// runner's grey time and the Lock Screen's "rest 1:24 left".
+nonisolated enum GuidedPausedTime {
+    /// `seconds` as minutes and seconds, or with hours from an hour up.
+    static func clock(_ seconds: Int) -> String {
+        let time = Duration.seconds(max(0, seconds))
+        return seconds < 3600 ? time.formatted(.time(pattern: .minuteSecond)) : time.formatted(.time(pattern: .hourMinuteSecond))
+    }
+}
+
 /// The numbers behind the set's load line: the weight the runner shows, the engine's range,
 /// and last time's sets, reps and weight.
 ///

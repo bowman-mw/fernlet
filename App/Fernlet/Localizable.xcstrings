@@ -57538,6 +57538,29 @@
         }
       }
     },
+    "No workout is running, so there's nothing to resume." : {
+      "comment" : "Shortcuts: spoken when 'Resume' ran with no workout running.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "No hay ningún entrenamiento en curso, así que no hay nada que reanudar."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "No hay ningún entrenamiento en curso, así que no hay nada que reanudar."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "No hay ningún entrenamiento en curso, así que no hay nada que reanudar."
+          }
+        }
+      }
+    },
     "No workouts logged" : {
       "localizations" : {
         "es" : {
@@ -101714,6 +101737,75 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tu entrenamiento ya terminó, así que no hay serie que terminar."
+          }
+        }
+      }
+    },
+    "Your workout is already finished, so there's nothing to resume." : {
+      "comment" : "Shortcuts: spoken when 'Resume' ran after the workout had already finished.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tu entrenamiento ya ha terminado, así que no hay nada que reanudar."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tu entrenamiento ya terminó, así que no hay nada que reanudar."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tu entrenamiento ya terminó, así que no hay nada que reanudar."
+          }
+        }
+      }
+    },
+    "Your workout is going again." : {
+      "comment" : "Shortcuts: spoken when 'Resume' ran and the paused workout went on from the same second.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tu entrenamiento continúa."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tu entrenamiento continúa."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tu entrenamiento continúa."
+          }
+        }
+      }
+    },
+    "Your workout isn't paused, so there's nothing to resume." : {
+      "comment" : "Shortcuts: spoken when 'Resume' ran on a workout that was not paused.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tu entrenamiento no está en pausa, así que no hay nada que reanudar."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tu entrenamiento no está en pausa, así que no hay nada que reanudar."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tu entrenamiento no está en pausa, así que no hay nada que reanudar."
           }
         }
       }

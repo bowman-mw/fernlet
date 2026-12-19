@@ -146,7 +146,7 @@ enum GuidedZonePlan {
         return sharingAllowed()
     }
 
-    /// The cue `run` shows: nil off a cardio segment; the talk test (the target alone) without a fresh
+    /// The cue `run` shows: nil off a cardio segment or while paused; the talk test (the target alone) without a fresh
     /// reading or zones; the reading against the target's range otherwise.
     static func zone(
         for run: GuidedWorkoutRunState?,
@@ -154,7 +154,7 @@ enum GuidedZonePlan {
         reading: GuidedZoneReading?,
         now: Date
     ) -> WorkoutActivityAttributes.ContentState.Zone? {
-        guard let run, run.isWorking || run.isResting, var zone = run.currentZone else { return nil }
+        guard let run, !run.isPaused, run.isWorking || run.isResting, var zone = run.currentZone else { return nil }
         guard let target = zone.target, let zones, let reading, reading.isFresh(at: now),
               let range = zones.range(zone: target) else { return zone }
         zone.bpm = reading.bpm
@@ -473,6 +473,8 @@ final class GuidedZoneDirector {
     /// Plays the nudge when one is due and the person asked for nudges: a light tap, and the same said to
     /// VoiceOver. Only while the app is in front — a background app cannot play a haptic.
     private func nudgeIfDue(at now: Date) {
+        // A pause ends any drift: the heart slows down, and nobody should be told to hurry.
+        if run?.isPaused == true { tracker.retarget(at: now) }
         guard let zone = zone(for: run), let band = zone.band else { return }
         guard tracker.observe(inRange: band == .inRange, at: now) else { return }
         guard switches().zoneNudges, isAppActive() else { return }
