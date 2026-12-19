@@ -674,6 +674,11 @@ It changes no distance, score or coins.
 - ``WorkoutActivityType``
 - ``RowingLog``
 - ``WorkoutPause``
+- ``WorkoutRestLearning``
+- ``MaxHeartRateLearning``
+- ``CardioHeartRateEvidence``
+- ``SustainedHeartRate``
+- ``LiftHeartRateEasing``
 - ``RowingPiece``
 - ``RowingPieceKind``
 - ``RowingClock``
