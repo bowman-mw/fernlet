@@ -116,21 +116,6 @@
     });
   }
 
-  /* ── App screen tabs ── */
-  var tabs = document.getElementById("screentabs");
-  if (tabs) {
-    tabs.addEventListener("click", function (e) {
-      var b = e.target.closest("button[data-tab]");
-      if (!b) return;
-      Array.prototype.forEach.call(tabs.children, function (x) {
-        x.classList.toggle("on", x === b);
-      });
-      document.querySelectorAll(".screen").forEach(function (s) {
-        s.hidden = s.dataset.screen !== b.dataset.tab;
-      });
-    });
-  }
-
   /* ── Friend mesh walkthrough ── */
   var stage = document.getElementById("meshstage");
   var meshBtn = document.getElementById("meshbtn");
@@ -184,22 +169,6 @@
       step = 1; render();
       timers.push(setTimeout(function () { step = 2; render(); }, 650));
       timers.push(setTimeout(function () { step = 3; render(); }, 1950));
-    });
-  }
-
-  /* ── Encrypted-backup toggle ── */
-  var sw = document.getElementById("backupswitch");
-  var swState = document.getElementById("backupstate");
-  var swNote = document.getElementById("backupnote");
-  var NOTE_OFF = "Cycle data never leaves the phone unless you deliberately turn this on — a separate, clearly-warned opt-in, not part of ordinary iCloud sync.";
-  var NOTE_ON = "Encrypted on your device with AES-256-GCM before upload, so Apple stores only unreadable ciphertext. The key lives in your iCloud Keychain — lose access to it everywhere and this data is gone for good. The app tells you that before you switch it on.";
-
-  if (sw) {
-    sw.addEventListener("click", function () {
-      var on = sw.getAttribute("aria-checked") !== "true";
-      sw.setAttribute("aria-checked", String(on));
-      if (swState) swState.textContent = on ? "on — encrypted before it leaves" : "off by default";
-      if (swNote) { swNote.textContent = on ? NOTE_ON : NOTE_OFF; swNote.classList.toggle("on", on); }
     });
   }
 
