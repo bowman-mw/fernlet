@@ -40,8 +40,7 @@ struct SoloWaitingNote: View {
     }
 
     private var line: Text {
-        guard count != 1 else { return Text("1 photo from today appears tonight, after \(companionName) goes to sleep.") }
-        return Text("\(count) photos from today appear tonight, after \(companionName) goes to sleep.")
+        Text("\(count) photos from today appear tonight, after \(companionName) goes to sleep.")
     }
 }
 
@@ -80,12 +79,11 @@ struct SoloWaitingTile: View {
     }
 
     private var countText: Text {
-        count == 1 ? Text("1 photo") : Text("\(count) photos")
+        Text("\(count) photos")
     }
 
     private var accessibilityText: Text {
-        guard count != 1 else { return Text("Just you, 1 photo from today. It appears tonight.") }
-        return Text("Just you, \(count) photos from today. They appear tonight.")
+        Text("Just you, \(count) photos from today. They appear tonight.")
     }
 }
 

@@ -676,6 +676,17 @@ substitution at query time; no DB rebuild; the FTS `tags` column stays untouched
 >   should check, not copy), and a device pass with Apple Intelligence in Spanish once the drafts are
 >   switched on.
 
+> **Counts picked in code move to the catalog (2026-12-19).** The lines whose one-thing wording was a
+> `count == 1` branch between two keys are now one key each, plural on the number: bottles, spaces saved, the
+> location's delete message, an exercise's "Logged once", a session's exercises, the held photos, the meal
+> confirmations, the passport's layovers and countries, Your world's `worldView.*` counts, the drive widget's
+> spoken count and the lock screen's attempts. No words changed in any language, and rule I4 of
+> `LocalizationBoundaryTests` no longer lets a `.one` / `.other` pair through. `CatalogPluralWordsTests` pins
+> them at 0, 1 and several. **Still two keys, on purpose:** a word drawn apart from its number ("bottle",
+> "airport", "new tile", the Stamp book's medals), because the catalog's compiler refuses a plural variation
+> that does not show its number; the road trip's spoken tiles, whose number arrives already grouped
+> ("1,280"); and a line that names the one thing and counts several.
+
 > **§5.3, shown food names and regional foods (2026-12-02, owner's picks on the findings page).**
 > - **Measured first** on main (240 foods, 40 meals, 90 recipe lines, Spain's and Mexico's words, AI off):
 >   English found 221 of the 240 foods, Spanish 70; with AI on 59 of the foods and 45 of 93 meal foods

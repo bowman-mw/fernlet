@@ -11,20 +11,14 @@ import WorldMapStore
 nonisolated enum WorldFlightCopy {
     /// "1 flight" / "53 flights".
     static func flights(_ count: Int) -> String {
-        count == 1
-            ? AddressedCopy.plain(LocalizedStringResource("worldView.flights.count.one", defaultValue: "1 flight",
-                                                          comment: "Your world: one flight (on the plate, an arc's card and its VoiceOver name)"))
-            : AddressedCopy.plain(LocalizedStringResource("worldView.flights.count.other", defaultValue: "\(count) flights",
-                                                          comment: "Your world: the number of flights (never one), on the plate, an arc's card and its VoiceOver name"))
+        AddressedCopy.plain(LocalizedStringResource("worldView.flights.count", defaultValue: "\(count) flights",
+                                                    comment: "Your world: the number of flights, on the plate, an arc's card and its VoiceOver name. Plural on the number"))
     }
 
     /// "1 airport" / "6 airports".
     static func airports(_ count: Int) -> String {
-        count == 1
-            ? AddressedCopy.plain(LocalizedStringResource("worldView.airports.count.one", defaultValue: "1 airport",
-                                                          comment: "Your world plate: one airport found"))
-            : AddressedCopy.plain(LocalizedStringResource("worldView.airports.count.other", defaultValue: "\(count) airports",
-                                                          comment: "Your world plate: the number of airports found (never one)"))
+        AddressedCopy.plain(LocalizedStringResource("worldView.airports.count", defaultValue: "\(count) airports",
+                                                    comment: "Your world plate: the number of airports found. Plural on the number"))
     }
 
     /// The plate's second line: "6 airports · 53 flights".

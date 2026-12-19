@@ -29,7 +29,8 @@ nonisolated enum PassportPageCopy {
         LocalizedStringResource("of \(total) oceans", comment: "Sprout's passport: after the oceans found, out of how many")
     }
 
-    /// "seas, each its own stamp" ("sea, …" for one).
+    /// "seas, each its own stamp" ("sea, …" for one). Two keys, as for ``airports(_:)``: the number is drawn
+    /// apart, and the catalog's compiler refuses a plural variation that does not show its number.
     static func seas(_ count: Int) -> LocalizedStringResource {
         count == 1 ? LocalizedStringResource("sea, each its own stamp", comment: "Sprout's passport: after one sea found")
             : LocalizedStringResource("seas, each its own stamp", comment: "Sprout's passport: after the seas found (not one)")
@@ -52,8 +53,7 @@ nonisolated enum PassportPageCopy {
     }
     /// "1 layover" / "3 layovers" (the Flights row's line).
     static func layovers(_ count: Int) -> LocalizedStringResource {
-        count == 1 ? LocalizedStringResource("1 layover", comment: "Sprout's passport index: the Flights row, one layover")
-            : LocalizedStringResource("\(count) layovers", comment: "Sprout's passport index: the Flights row, the layovers (not one)")
+        LocalizedStringResource("\(count) layovers", comment: "Sprout's passport index: the Flights row, the layovers. Plural on the number")
     }
     /// "Turns to the Flights page." (the Flights row's hint).
     static let turnsToFlights = LocalizedStringResource("Turns to the Flights page.",
@@ -149,7 +149,6 @@ nonisolated enum PassportPageCopy {
     static let stampBookRow = LocalizedStringResource("Sprout's passport", comment: "Stamp book: the row that opens Sprout's passport")
     /// "6 countries" ("1 country").
     static func countriesFound(_ count: Int) -> LocalizedStringResource {
-        count == 1 ? LocalizedStringResource("1 country", comment: "Stamp book: Sprout's passport row, one country found")
-            : LocalizedStringResource("\(count) countries", comment: "Stamp book: Sprout's passport row, countries found (not one)")
+        LocalizedStringResource("\(count) countries", comment: "Stamp book: Sprout's passport row, countries found. Plural on the number")
     }
 }

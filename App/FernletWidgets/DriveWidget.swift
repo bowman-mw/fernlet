@@ -138,7 +138,8 @@ enum DriveWords {
                comment: "The drive widget's big number: new map tiles the drive uncovered, with a plus sign")
     }
 
-    /// "new tiles" / "new tile".
+    /// "new tiles" / "new tile". Two keys on purpose: the number is drawn above, and the catalog's compiler
+    /// refuses a plural variation that does not show its number.
     static func tilesWord(_ tiles: Int) -> String {
         tiles == 1
             ? String(localized: "widget.drive.tiles.one", defaultValue: "new tile",
@@ -159,11 +160,8 @@ enum DriveWords {
 
     /// VoiceOver: "12 new tiles this drive".
     static func spoken(_ tiles: Int, _ shown: WidgetDriveShelf.Shown) -> String {
-        let count = tiles == 1
-            ? String(localized: "widget.drive.spoken.one", defaultValue: "1 new tile",
-                     comment: "The drive widget's VoiceOver count: one new map tile")
-            : String(localized: "widget.drive.spoken.other", defaultValue: "\(tiles) new tiles",
-                     comment: "The drive widget's VoiceOver count: new map tiles (never one)")
+        let count = String(localized: "widget.drive.spoken.tiles", defaultValue: "\(tiles) new tiles",
+                           comment: "The drive widget's VoiceOver count: new map tiles. Plural on the number")
         let when = when(shown)
         return String(localized: "widget.drive.spoken", defaultValue: "\(count), \(when)",
                       comment: "The drive widget's VoiceOver label: the count, then this drive or last drive")

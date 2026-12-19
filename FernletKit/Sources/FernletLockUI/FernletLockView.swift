@@ -1130,24 +1130,12 @@ extension FernletLockCopy {
 
         /// How many tries are left before the cooldown ladder starts.
         ///
-        /// Two whole sentences chosen by a count check, because the English this replaced built the
-        /// plural by splicing an "s" onto "attempt" — a construction that cannot survive translation
-        /// into any language with more than two plural forms, or with a plural that changes the
-        /// noun's stem. The eventual fix is one key with a proper plural variation in the string
-        /// catalog (`.stringsdict`-style), authored through Xcode rather than by hand; until then
-        /// two keys are at least translatable, and a translator can leave the "other" form covering
-        /// every non-singular case.
+        /// One key, plural on the number in the catalog, so each language has its own forms ("1 attempt
+        /// remaining", "Te queda un intento").
         static func attemptsRemaining(_ remaining: Int) -> String {
-            guard remaining != 1 else {
-                return String(localized: "lock.unlock.attemptsRemaining.one",
-                              defaultValue: "1 attempt remaining before lockout",
-                              bundle: .module,
-                              comment: "Warning above the passcode pad when exactly one try is left before the app lock stops accepting entries for a while. Singular form; see lock.unlock.attemptsRemaining.other for the rest.")
-            }
-            return String(localized: "lock.unlock.attemptsRemaining.other",
-                          defaultValue: "\(remaining) attempts remaining before lockout",
-                          bundle: .module,
-                          comment: "Warning above the passcode pad counting the tries left before the app lock stops accepting entries for a while. Used for every count except 1 (see lock.unlock.attemptsRemaining.one).")
+            String(localized: "lock.unlock.attemptsRemaining",
+                   defaultValue: "\(remaining) attempts remaining before lockout", bundle: .module,
+                   comment: "Warning above the passcode pad counting the tries left before the app lock stops accepting entries for a while. Plural on the number")
         }
 
         /// Mid-sentence name of a four-digit lock, for ``prompt(credential:)``.

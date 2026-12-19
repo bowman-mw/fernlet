@@ -9247,21 +9247,9 @@ struct LocalizationBoundaryTests {
     /// Keys whose count is never 1 where the string is used, or whose wording is someone else's call, each with why.
     /// An entry ending in "*" covers every key that starts with what comes before it.
     static let countedNounExemptions: [String: String] = [
-        // The code says the one-thing case in its own key, so this one only ever reads two or more.
-        "%lld bottles": "SharedSheets says \"1 bottle\" itself", "%lld bottles · %lld oz": "SharedSheets branches on 1",
-        "%lld countries": "the passport row's own words say \"not one\"",
-        "%lld exercises · ~%lld min": "MoveView says \"1 exercise\" itself",
-        "%lld meals added to this day.": "TaskConfirmations: count > 1 only",
-        "%lld meals logged. Undo is at the bottom of the screen.": "TaskConfirmations: count > 1 only",
-        "%lld meals removed.": "TaskConfirmations: count > 1 only",
+        // One thing is drawn another way, so this only ever reads two or more.
         "%lld meals logged": "the toast names a single meal instead",
-        "%lld photos": "SoloAlbumViews says \"1 photo\" itself",
-        "%lld photos from today appear tonight, after %@ goes to sleep.": "SoloAlbumViews has its own one-photo line",
-        "Just you, %lld photos from today. They appear tonight.": "SoloAlbumViews has its own one-photo line",
         "%lld pieces · %lld m · %@ rowing · %@ /\u{2060}500\u{00A0}m average": "RowingWords.summary says it only for intervals (two or more pieces)",
-        "%lld spaces saved.": "WorkoutLocationSetupView forks one space", "Logged %lld times · first on %@": "one says \"Logged once\"",
-        "This deletes the location and the %lld pieces of equipment you picked for it. Your logged workouts are not affected.":
-            "WorkoutLocationSetupView has its own 0 and 1 lines",
         "%@, stamp, %lld trips": "only when trips > 1", "%lld trips": "always more than one trip",
         "Made in %lld parts. Start with %@.": "only when there are two or more parts",
         "Next you'll check %lld recipes, one at a time. The ones another recipe uses come first.":
@@ -9291,8 +9279,8 @@ struct LocalizationBoundaryTests {
 
     /// "1 recipes" reads wrong in English and "1 personas" in Spanish, and nothing fails: the count goes in and the
     /// noun stays plural. So a value with a counted noun has plural variations in that language — whole-string
-    /// one/other, or a `%#@name@` substitution per count — unless the key is a ``countedNounExemptions`` entry, or
-    /// the `.other` half of a hand-written `.one` / `.other` pair. English is read from the key when the catalog
+    /// one/other, or a `%#@name@` substitution per count — unless the key is a ``countedNounExemptions`` entry. A
+    /// `.one` / `.other` pair picked in code gets no pass (2026-12-19). English is read from the key when the catalog
     /// has no `en` entry. Every exemption still has to be needed, so the list can't outlive its strings.
     @Test func everyCountedNounHasItsPluralForms() throws {
         let matcher = try CountedNounMatcher()
@@ -9312,7 +9300,6 @@ struct LocalizationBoundaryTests {
                 let findings = Self.countedNounFindings(key: key, entry: entry, matcher: matcher)
                 pluralValues += findings.pluralValues
                 guard !findings.nouns.isEmpty else { continue }
-                if key.hasSuffix(".other"), strings[String(key.dropLast(6)) + ".one"] != nil { continue }
                 if let exemption = Self.countedNounExemptions.keys.first(where: { $0 == key || ($0.hasSuffix("*") && key.hasPrefix($0.dropLast())) }) {
                     exemptionsUsed.insert(exemption)
                     continue
