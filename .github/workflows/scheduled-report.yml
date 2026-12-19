@@ -19,11 +19,11 @@
 #     614 Swift Testing suites), 0 failed, 3 skipped (HealthKitWorkoutTests' simulator skips), 788 s.
 #     It runs in three passes over the one build (2026-11-19). On the hosted runner the single pass
 #     stretched one test to 25 to 47 minutes of wall time, because thousands of main-actor tests
-#     interleave at every `await`, and two families of suites hold a real-time deadline the product
-#     is right to keep short: a mesh envelope's five minutes (ProximityKit 0.2.0) and a guided-run
-#     cue's two seconds (a third suite sleeps 100 ms for a SwiftUI `onAppear`). Scripts/wall-clock-suites.py names them and says why; they run in passes of
-#     their own with parallel testing off, and the big pass skips them. Every suite still runs once
-#     a night. The step is red if any pass is red, restarted, or ran no tests.
+#     interleave at every `await`, and some suites hold a real-time deadline: a mesh envelope's five
+#     minutes (ProximityKit 0.2.0), and one suite that sleeps 100 ms for a SwiftUI `onAppear`.
+#     Scripts/wall-clock-suites.py names them and says why; they run in passes of their own with
+#     parallel testing off, and the big pass skips them. Every suite still runs once a night. The step
+#     is red if any pass is red, restarted, or ran no tests.
 #   * release-build: every other build in CI is Debug. Release compiles the `#else` halves of every
 #     `#if DEBUG` (the test hooks TestHookBoundaryTests holds to DEBUG, the UITestSupport no-ops),
 #     optimizes whole-module, and runs the Release-only "Ensure world shore pack" phase.

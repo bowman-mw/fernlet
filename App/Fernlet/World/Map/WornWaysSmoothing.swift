@@ -12,6 +12,9 @@ import WorldMapStore
 ///   pruned, each cell's point is pulled to where its neighbourhood's trips went, and each chain
 ///   of centres is averaged over about 150 m (never across a street corner), simplified (Douglas–Peucker) and rounded
 ///   (one Chaikin pass, each corner cut at most 5 m).
+/// - **The dashes, zoomed out** (``zoomedOutLines(_:)``, 2026-12-19): a road's level moves every 70 m or so, because
+///   neighbouring cells share its trips unevenly. Close up that reads as wear; zoomed out it reads as a dashed line, so
+///   there each stretch of at least ``zoomedOutStretch`` metres takes one level.
 ///
 /// Pure and bounded, so it runs off the main actor in ``WornWaysBuilder``.
 nonisolated enum WornWaysSmoothing {
@@ -32,6 +35,9 @@ nonisolated enum WornWaysSmoothing {
     /// The longest side branch looked at for pruning, in cells (about 360 m); only branches that run alongside the
     /// rest of the spine are pruned (``prunedSpurs(_:)``).
     static let maxSpurCells = 12
+    /// The shortest stretch of a road that keeps a level of its own zoomed out, in metres (``zoomedOutLines(_:)``):
+    /// over 200 pt on screen at Home's farthest zoom.
+    static let zoomedOutStretch = 1_000.0
 
     /// One smoothed line at one level: its points in Mercator units, and which chain of the spine it was cut from
     /// (a chain's lines meet end to end where its level changes).
@@ -86,8 +92,14 @@ nonisolated enum WornWaysSmoothing {
     /// The pieces for pooled `levels`: ``smoothedLines(_:weights:)`` cut into pieces of at most
     /// ``WornWaysDrawing/maxPiecePoints``. Bounded: at most ``WornWaysDrawing/maxPieces``.
     static func smoothedPieces(_ levels: [HexCell: WornLevel], weights: [HexCell: Double] = [:]) -> [WornPiece] {
+        pieces(of: smoothedLines(levels, weights: weights))
+    }
+
+    /// `lines` cut into pieces of at most ``WornWaysDrawing/maxPiecePoints``. Bounded: at most
+    /// ``WornWaysDrawing/maxPieces``.
+    static func pieces(of lines: [Line]) -> [WornPiece] {
         var pieces: [WornPiece] = []
-        for line in smoothedLines(levels, weights: weights) where pieces.count < WornWaysDrawing.maxPieces {
+        for line in lines where pieces.count < WornWaysDrawing.maxPieces {
             pieces += WornWaysBuilder.chunks(line.points, level: line.level)
         }
         return Array(pieces.prefix(WornWaysDrawing.maxPieces))
@@ -112,6 +124,67 @@ nonisolated enum WornWaysSmoothing {
             }
         }
         return lines
+    }
+
+    /// `lines` (from ``smoothedLines(_:weights:)``) as they draw zoomed out: along each chain, neighbouring lines join
+    /// into stretches of at least ``zoomedOutStretch`` metres (a chain shorter than that is one stretch, and what is
+    /// left at a chain's end joins the stretch before it), each at the level most of its length has. The points are
+    /// the same ones, so the road runs exactly where it does close up; only its level is steadier. Bounded: each line
+    /// is joined once.
+    static func zoomedOutLines(_ lines: [Line]) -> [Line] {
+        var out: [Line] = []
+        var index = lines.startIndex
+        while index < lines.endIndex {
+            let chain = lines[index].chain
+            let end = lines[index...].firstIndex { $0.chain != chain } ?? lines.endIndex
+            out += zoomedOutChain(lines[index..<end])
+            index = end
+        }
+        return out
+    }
+
+    /// One chain's `lines`, end to end, as ``zoomedOutLines(_:)`` joins them. Bounded: each line is joined once.
+    private static func zoomedOutChain(_ lines: ArraySlice<Line>) -> [Line] {
+        var stretches: [(start: Int, lengths: [Double])] = []
+        for index in lines.indices {
+            let ground = length(of: lines[index].points)
+            if let last = stretches.last, last.lengths.reduce(0, +) < zoomedOutStretch {
+                stretches[stretches.count - 1].lengths[lines[index].level.rawValue] += ground
+            } else {
+                var lengths = Array(repeating: 0.0, count: WornLevel.allCases.count)
+                lengths[lines[index].level.rawValue] = ground
+                stretches.append((index, lengths))
+            }
+        }
+        if stretches.count > 1, let last = stretches.last, last.lengths.reduce(0, +) < zoomedOutStretch {
+            stretches.removeLast()
+            let before = stretches.count - 1
+            for (level, length) in last.lengths.enumerated() { stretches[before].lengths[level] += length }
+        }
+        var out: [Line] = []
+        for (position, stretch) in stretches.enumerated() {
+            let end = position + 1 < stretches.count ? stretches[position + 1].start : lines.endIndex
+            // The level most of the stretch has, the higher one on a tie.
+            let level = WornLevel.allCases.max {
+                (stretch.lengths[$0.rawValue], $0) < (stretch.lengths[$1.rawValue], $1)
+            } ?? .abandoned
+            // Neighbouring lines share their end points, and so do neighbouring stretches.
+            var points = lines[stretch.start].points
+            for line in lines[(stretch.start + 1)..<end] { points += line.points.dropFirst() }
+            if let last = out.last, last.level == level {
+                out[out.count - 1] = Line(level: level, points: last.points + points.dropFirst(), chain: last.chain)
+            } else {
+                out.append(Line(level: level, points: points, chain: lines[stretch.start].chain))
+            }
+        }
+        return out
+    }
+
+    /// The length of a line through `points` (Mercator units), in metres on the ground. Bounded: the points.
+    static func length(of points: [Point]) -> Double {
+        guard let first = points.first else { return 0 }
+        let units = zip(points, points.dropFirst()).reduce(0) { $0 + hypot($1.1.x - $1.0.x, $1.1.y - $1.0.y) }
+        return units / metres(1, near: first)
     }
 
     /// `tree` without its side branches (up to ``maxSpurCells`` cells, from a leaf to a junction) that run alongside

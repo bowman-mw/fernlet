@@ -174,13 +174,16 @@ private final class SpeechRig {
     }
 
     private func director(_ rig: SpeechRig, spoken: Bool = true, active: Bool = true) -> GuidedRunCueDirector {
-        GuidedRunCueDirector(
+        let clock = GuidedRunCueClock(now: Self.start)
+        return GuidedRunCueDirector(
             feedback: FernletFeedback { _ in },
             preferences: { FernletFeedbackPreferences(hapticsEnabled: true, soundsEnabled: false) },
             isAppActive: { active },
             scheduleBackground: { _, _ in },
             speaker: rig.speaker,
-            spokenCuesOn: { spoken }
+            spokenCuesOn: { spoken },
+            now: { clock.now },
+            sleep: { try await clock.sleep($0) }
         )
     }
 
@@ -403,7 +406,7 @@ private final class SpeechRig {
         let cues = director(rig, spoken: false)
         let move = Self.ontoTheRow()
         cues.transition(from: move.before, to: move.after, cause: .setDone)
-        let now = Date()
+        let now = Self.start
         cues.runChanged(to: Self.resting(from: now.addingTimeInterval(-60), to: now.addingTimeInterval(-0.5)))
         await cues.timedCuesSettled()
         #expect(rig.isSilent)
@@ -416,7 +419,7 @@ private final class SpeechRig {
         let cues = director(rig, active: false)
         let move = Self.ontoTheRow()
         cues.transition(from: move.before, to: move.after, cause: .setDone)
-        let now = Date()
+        let now = Self.start
         cues.runChanged(to: Self.resting(from: now.addingTimeInterval(-60), to: now.addingTimeInterval(-0.5)))
         await cues.timedCuesSettled()
         #expect(rig.isSilent)
@@ -440,7 +443,7 @@ private final class SpeechRig {
     /// A timed moment just due is spoken once, alongside its haptic; re-armed on the same moment it is
     /// not spoken again; one long past is not spoken at all.
     @Test func aTimedMomentIsSpokenOnceAndOnTime() async {
-        let now = Date()
+        let now = Self.start
         let rig = SpeechRig()
         let cues = director(rig)
         let rest = Self.resting(from: now.addingTimeInterval(-60), to: now.addingTimeInterval(-0.5))
@@ -469,7 +472,7 @@ private final class SpeechRig {
         cues.runnerOnScreen = true
         let move = Self.ontoTheRow()
         cues.transition(from: move.before, to: move.after, cause: .setDone)
-        let now = Date()
+        let now = Self.start
         cues.runChanged(to: Self.resting(from: now.addingTimeInterval(-60), to: now.addingTimeInterval(-0.5)))
         await cues.timedCuesSettled()
         #expect(rig.isSilent)
@@ -480,7 +483,7 @@ private final class SpeechRig {
     @Test func voiceOverHearsATimedMomentThroughTheAnnouncer() async {
         let rig = SpeechRig(voiceOver: true)
         let cues = director(rig)
-        let now = Date()
+        let now = Self.start
         cues.runChanged(to: Self.resting(from: now.addingTimeInterval(-60), to: now.addingTimeInterval(-0.5)))
         await cues.timedCuesSettled()
         #expect(rig.announcements.posted == [FernletAnnouncement(kind: .status, message: "Rest's over.")])

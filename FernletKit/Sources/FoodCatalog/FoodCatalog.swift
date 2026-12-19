@@ -452,7 +452,7 @@ public nonisolated final class FoodCatalog: @unchecked Sendable {
         }
         var english = search(reading.english)
         if english.isEmpty, reading.readWords != reading.english { english = search(reading.readWords) }
-        let remembered = rememberedAnswer(for: query, ranking: ranking).map { [$0] } ?? []
+        let remembered = rememberedAnswer(for: query, ranking: ranking, typed: typed).map { [$0] } ?? []
         guard typed else {
             return Self.merged([remembered, english.isEmpty ? search(query) : english], limit: limit)
         }
@@ -656,7 +656,7 @@ public nonisolated final class FoodCatalog: @unchecked Sendable {
         ) + (brandedSource?.brandFieldCandidates(
             brandWord: word, productQuery: product, stripsStopwords: stripsStopwords, limit: Self.brandFieldCandidateLimit
         ) ?? [])
-        return fetched.filter { FoodBrandAgreement.statesBrand(run, in: FoodItemSearch.normalized($0.brandSource ?? "")) }
+        return Self.offered(fetched).filter { FoodBrandAgreement.statesBrand(run, in: FoodItemSearch.normalized($0.brandSource ?? "")) }
     }
 
     /// The brand-field pools for a typed query's LEADING runs (2026-11-09), fetched beside the normal
@@ -849,7 +849,8 @@ public nonisolated final class FoodCatalog: @unchecked Sendable {
     private func promotingCorrection(
         _ ranked: [FoodItem], for query: String, limit: Int, ranking: FoodSearchRanking
     ) -> [FoodItem] {
-        guard limit > 0, let corrected = rememberedAnswer(for: query, ranking: ranking) else { return ranked }
+        guard limit > 0,
+              let corrected = rememberedAnswer(for: query, ranking: ranking, typed: TypedSearchScope.isTyped) else { return ranked }
         var promoted: [FoodItem] = [corrected]
         promoted.append(contentsOf: ranked.filter { $0.id != corrected.id })
         return Array(promoted.prefix(limit))
@@ -858,16 +859,18 @@ public nonisolated final class FoodCatalog: @unchecked Sendable {
     /// The person's own remembered answer for exactly `query`'s words: their correction (fix 1.10), or —
     /// on a `FoodSearchRanking.ingredientIdentity` search only — their recipe pick (F9b), the
     /// correction winning. Nil when neither exists, when the query is under `minimumQueryLength`, or
-    /// when the food no longer resolves (a purged branded row, a deleted user item). The one lookup
-    /// `promotingCorrection(_:for:limit:ranking:)` and ``candidates(for:limit:ranking:)`` share.
-    private func rememberedAnswer(for query: String, ranking: FoodSearchRanking) -> FoodItem? {
+    /// when the food no longer resolves (a purged branded row, a deleted user item), or, for a `typed`
+    /// search, when it is a catalog row such a search leaves out (`BundledRowCorrection.isMissingCarbohydrate`).
+    /// The one lookup `promotingCorrection(_:for:limit:ranking:)` and ``candidates(for:limit:ranking:)`` share.
+    private func rememberedAnswer(for query: String, ranking: FoodSearchRanking, typed: Bool = false) -> FoodItem? {
         let aliases = searchAliases
         let picks = ranking == .ingredientIdentity ? recipeSearchPicks : [:]
         guard !aliases.isEmpty || !picks.isEmpty else { return nil }
         let key = FoodItemSearch.normalized(query)
         guard key.count >= FoodItemSearch.minimumQueryLength,
-              let rememberedID = aliases[key] ?? picks[key] else { return nil }
-        return item(id: rememberedID)
+              let rememberedID = aliases[key] ?? picks[key], let remembered = item(id: rememberedID) else { return nil }
+        let isLeftOut = typed && BundledRowCorrection.isMissingCarbohydrate(remembered) && !userItems.contains { $0.id == rememberedID }
+        return isLeftOut ? nil : remembered
     }
 
     /// The single food whose normalized name equals `normalizedName`, or nil. Priority: the user's
@@ -984,6 +987,16 @@ public nonisolated final class FoodCatalog: @unchecked Sendable {
     /// the phrases of the first ones leave.
     static let maximumPooledItems = 8
 
+    /// The fetched catalog rows a search may offer. A TYPED search (``TypedSearchScope``) leaves out the
+    /// reference rows whose source gives no carbohydrate figure (`BundledRowCorrection.isMissingCarbohydrate`,
+    /// the owner's decision of 2026-12-04), also one this person has logged: logging it again would
+    /// count a wrong figure again. Every other search gets the rows as they are, and the person's own
+    /// foods never pass through here.
+    private static func offered(_ rows: [FoodItem]) -> [FoodItem] {
+        guard TypedSearchScope.isTyped else { return rows }
+        return rows.filter { !BundledRowCorrection.isMissingCarbohydrate($0) }
+    }
+
     /// `stripsStopwords` reaches the SOURCE, not just the scorer: retrieval and scoring must gate on
     /// the same token set or the fetch cap truncates a set the scorer never asked for.
     ///
@@ -995,7 +1008,7 @@ public nonisolated final class FoodCatalog: @unchecked Sendable {
         let branded = brandedSource
         let base = source.candidates(forQuery: query, stripsStopwords: stripsStopwords)
         guard !TypedSearchScope.isSuperseded else { return .empty }
-        let candidates = base + (branded?.candidates(forQuery: query, stripsStopwords: stripsStopwords) ?? [])
+        let candidates = Self.offered(base + (branded?.candidates(forQuery: query, stripsStopwords: stripsStopwords) ?? []))
         guard !TypedSearchScope.isSuperseded else { return .empty }
         return FoodItemSearch.Index(foodItems: candidates + defaultReachedByID(for: query, stripsStopwords: stripsStopwords, among: candidates) + own)
     }
@@ -1065,7 +1078,7 @@ public nonisolated final class FoodCatalog: @unchecked Sendable {
             let brandedItems = branded?.candidates(
                 forQuery: variant, stripsStopwords: stripsStopwords,
                 limit: FoodItemSearch.partialMatchCandidateLimit) ?? []
-            for item in base + brandedItems where !selected.contains(where: { $0.id == item.id }) {
+            for item in Self.offered(base + brandedItems) where !selected.contains(where: { $0.id == item.id }) {
                 selected.append(item)
             }
         }

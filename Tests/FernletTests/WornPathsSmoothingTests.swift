@@ -238,6 +238,56 @@ struct WornPathsSmoothingTests {
         #expect(lines.contains { line in line.points.contains { $0.y < reach } }, "the side street reaches 90 m north")
     }
 
+    // MARK: Zoomed out
+
+    /// A straight line of `metres` at `level` from `east` metres along, in `chain`.
+    private static func line(_ level: WornLevel, from east: Double, metres: Double, chain: Int = 0) -> WornWaysSmoothing.Line {
+        let ends = [road.origin.offset(east: east, north: 0), road.origin.offset(east: east + metres, north: 0)]
+        return WornWaysSmoothing.Line(level: level, points: ends.map { WebMercator.unit($0) }, chain: chain)
+    }
+
+    /// Zoomed out a noisy road is one unbroken line in one or two levels, never faded (the dashes: close up its level
+    /// moves every 70 m or so, some stretches faded and drawn broken), along exactly the points it has close up.
+    @Test(arguments: [(drives: 10, every: 1), (40, 1), (60, 6), (30, 7), (12, 25)])
+    func aWornRoadIsNotDashedZoomedOut(drives count: Int, every: Int) throws {
+        var random = Seeded(state: 7)
+        let drives = (0..<count).map { (day: Self.today - UInt16($0 * every), line: Self.road.drive(&random)) }
+        let ways = Self.ways(drives)
+        let close = WornWaysSmoothing.smoothedLines(WornWaysSmoothing.pooledLevels(ways, kind: .road, today: Self.today),
+                                                    weights: WornWaysSmoothing.weights(ways, kind: .road))
+        let far = WornWaysSmoothing.zoomedOutLines(close)
+        print("WORN-ZOOMED-OUT \(count) drives \(every) d apart: \(close.count) lines close up, \(far.count) zoomed out")
+        #expect(close.count > 10, "the scene has the flicker: \(close.count) lines")
+        #expect(far.count <= 2 && far.allSatisfy { $0.level > .abandoned }, "\(far.map(\.level))")
+        for (a, b) in zip(far, far.dropFirst()) {
+            let end = try #require(a.points.last), start = try #require(b.points.first)
+            #expect(end == start && a.level != b.level, "one line, end to end")
+        }
+        #expect(Set(close.map(\.chain)).count == Set(far.map(\.chain)).count)
+        let eastings = { (lines: [WornWaysSmoothing.Line]) in Set(lines.flatMap { $0.points.map(\.x) }) }
+        #expect(eastings(close) == eastings(far), "the same road, point for point")
+        let drawing = Self.drawing(drives)
+        #expect(drawing.roads.count == WornWaysSmoothing.pieces(of: close).count, "close up, nothing changed")
+        #expect(drawing.zoomedOutRoads.count == WornWaysSmoothing.pieces(of: far).count)
+        #expect(drawing.zoomedOutRoads.count < drawing.roads.count, "fewer pieces to draw, not more")
+    }
+
+    /// A real change of level stays where it is long enough to see, a road that faded whole stays faded, a short chain
+    /// is one stretch, and two chains never join.
+    @Test func zoomedOutKeepsLongStretchesAndChainsApart() {
+        let flicker: [WornWaysSmoothing.Line] = [Self.line(.two, from: 0, metres: 80), Self.line(.one, from: 80, metres: 60),
+                                                 Self.line(.two, from: 140, metres: 80), Self.line(.abandoned, from: 220, metres: 60)]
+        #expect(WornWaysSmoothing.zoomedOutLines(flicker).map(\.level) == [.two])
+        #expect(WornWaysSmoothing.zoomedOutLines(flicker).first?.points.count == 5, "every joint kept once")
+        let change = [Self.line(.three, from: 0, metres: 1_500), Self.line(.one, from: 1_500, metres: 1_500),
+                      Self.line(.two, from: 3_000, metres: 90)]
+        #expect(WornWaysSmoothing.zoomedOutLines(change).map(\.level) == [.three, .one])
+        #expect(WornWaysSmoothing.zoomedOutLines([Self.line(.abandoned, from: 0, metres: 1_500)]).map(\.level) == [.abandoned])
+        let chains = [Self.line(.one, from: 0, metres: 90), Self.line(.one, from: 5_000, metres: 90, chain: 1)]
+        #expect(WornWaysSmoothing.zoomedOutLines(chains).map(\.chain) == [0, 1])
+        #expect(WornWaysSmoothing.zoomedOutLines([]).isEmpty)
+    }
+
     // MARK: Renders
 
     /// Renders the drawing before and after at 10 and 5 drives, about 1.5 km across a 390 pt view at @3x, and the

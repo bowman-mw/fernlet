@@ -267,6 +267,26 @@ struct SharedRecipeReviewLifecycleTests {
         #expect(waiting.contains("count: store.duressSessionActive ? 0 : setAsideSharedRecipeCount"))
     }
 
+    /// Of several shares in a row, the next review opened over the last one's "Meal logged" and its
+    /// Undo. It waits for the strip, whose own timer or a tap ends the wait; the Food page's row is the
+    /// person asking, and opens at once.
+    @Test func theNextReviewWaitsForTheLoggedStrip() throws {
+        let root = try RepoRoot.source(Self.rootPath)
+        let present = try Self.member("private func presentWaitingSharedRecipe() {", in: root)
+        #expect(present.contains("stripUp: isLoggedStripUp"))
+        #expect(root.contains("private var isLoggedStripUp: Bool { mealLogNotification != nil || toastPresenter.current != nil }"))
+        // The strip's going asks again, so a share that waited for it opens.
+        #expect(root.contains("mealStripUp: mealLogNotification != nil, presenter: toastPresenter, onGone: presentWaitingSharedRecipe))"))
+        let row = try Self.member("private func reviewSetAsideSharedRecipe() {", in: root)
+        #expect(row.contains("stripUp: false"))
+        // The strip is up before the next share is asked for: the logs go first as the sheet closes.
+        let sheet = try RepoRoot.source(Self.sheetPath)
+        let closed = try Self.member("private func closed() {", in: sheet)
+        let logs = try #require(closed.range(of: "heldLogs.release(to: onMealsLogged)"))
+        let asked = try #require(closed.range(of: "onDismiss()"))
+        #expect(logs.lowerBound < asked.lowerBound)
+    }
+
     @Test func theReviewEndsAtTheDecisionNotAfterTheClosingAnimation() throws {
         let root = try RepoRoot.source(Self.rootPath)
         // The sheet's item is cleared by SwiftUI at the person's own closing: the review ends there.

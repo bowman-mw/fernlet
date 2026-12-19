@@ -178,13 +178,18 @@ struct HeldMealLogs {
 
     /// Hands the held meals to `reporter`, one report a day, then forgets them, so a second dismissal
     /// cannot confirm them twice. Holding nothing reports nothing.
-    mutating func release(to reporter: MealLogReporter) {
+    ///
+    /// - Returns: Whether any meal was reported: the toast then speaks for the sheet, and a host that
+    ///   has an "added" line of its own leaves it unspoken.
+    @discardableResult
+    mutating func release(to reporter: MealLogReporter) -> Bool {
         let released = days
         days = []
         // R2: bounded by the days a sheet was open across.
         for day in released {
             reporter(day.meals, loggedTo: day.dayKey, landedWithCaveat: day.landedWithCaveat)
         }
+        return !released.isEmpty
     }
 }
 

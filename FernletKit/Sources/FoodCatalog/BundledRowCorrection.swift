@@ -64,6 +64,13 @@ import FernletDomainModel
 /// `foundation_food` (`Scripts/food-catalog/misfiled_branded_audit.py` re-checks that against the
 /// manifest-pinned archive). Retyped before the F2 rebase, so the 49 of them on a label serving are
 /// rebased too.
+///
+/// **A negative carbohydrate (2026-12-19).** USDA works carbohydrate out by subtraction, and for four
+/// raw Foundation meats the remainder is about -0.5 g, stored as -1 (chicken drumstick and wing, pork
+/// chop, pork belly). ``liftingNegativeCarbohydrate(_:)`` reads it as 0, so a meat never takes calories off.
+///
+/// One defect is judged here and not corrected: ``isMissingCarbohydrate(_:)`` names the reference rows
+/// whose source gives no carbohydrate figure, which a typed search leaves out.
 nonisolated enum BundledRowCorrection {
     /// The id prefix the catalog generator mints for rows decoded from the compact USDA source JSON
     /// (`00000000-0000-5000-8000-<12-digit fdcId>`, see `USDAFoodItemRecord.stableUSDAID`). A frozen
@@ -113,8 +120,40 @@ nonisolated enum BundledRowCorrection {
     /// a table wine that states no glass gets a five fluid ounce one (``pouringTableWineByTheGlass(_:)``),
     /// and one that states no bottle a 750 ml one (``bottlingTableWine(_:)``).
     static func corrected(_ item: FoodItem) -> FoodItem {
-        let fixed = rebasingBrandedNutrients(retypingMisfiledBrandedProducts(aliasingRawServingUnit(item)))
+        let fixed = rebasingBrandedNutrients(
+            retypingMisfiledBrandedProducts(aliasingRawServingUnit(liftingNegativeCarbohydrate(item))))
         return bottlingTableWine(pouringTableWineByTheGlass(BundledAlcohol.applied(to: fixed)))
+    }
+
+    /// A carbohydrate below 0 read as 0; every other row is returned unchanged.
+    static func liftingNegativeCarbohydrate(_ item: FoodItem) -> FoodItem {
+        guard item.macros.carbs < 0 else { return item }
+        var lifted = item
+        lifted.macros.carbs = 0
+        return lifted
+    }
+
+    /// Grams of fibre from which a row with no carbohydrate contradicts itself: fibre is part of USDA's
+    /// carbohydrate, so a row with a gram of it has a gram to state.
+    static let fibreNeedingCarbohydrate: Double = 1
+
+    /// The food group whose every food has carbohydrate. FROZEN matching input (localization wall).
+    static let fruitFoodGroup = "Fruits and Fruit Juices"
+
+    /// Whether a reference row's carbohydrate is unknown rather than none (the owner's decision,
+    /// 2026-12-04): the catalog stores a figure USDA never gave as 0. On the shipped files this is 30
+    /// Foundation rows: the 17 dry beans at 0 % moisture, ten vegetables and fruits ("Blackberries,
+    /// raw" at 8 kcal), prune and tart cherry juice, and seedless watermelon.
+    ///
+    /// USDA's file gives none for two sticks of butter either, and those stay: butter has none to speak
+    /// of, and the rule reads the food (its fibre, or that it is a fruit), not the gap. A packaged or
+    /// restaurant product is never judged; its label is its maker's.
+    ///
+    /// Only a typed search asks (``FoodCatalog``). The row still resolves by id, so a logged meal or a
+    /// saved recipe keeps its food, and every machine-generated search still sees it.
+    static func isMissingCarbohydrate(_ item: FoodItem) -> Bool {
+        guard item.dataType != .branded, item.dataType != .restaurant, item.macros.carbs <= 0 else { return false }
+        return (item.micronutrients.fiber ?? 0) >= fibreNeedingCarbohydrate || item.category == fruitFoodGroup
     }
 
     /// Millilitres in a bottle of table wine: the standard bottle, and the one USDA's own survey

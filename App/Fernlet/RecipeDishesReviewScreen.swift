@@ -74,11 +74,12 @@ struct RecipeDishesReviewItem: Identifiable {
 
 extension View {
     /// Presents the list of recipes for pasted text that held several. `onSaved` gets the last saved
-    /// recipe's name once the sheet has closed, if any was saved; `onReadAsOneDish` is told, also
+    /// recipe's name once the sheet has closed, if any was saved, and whether a meal was logged on the
+    /// way (its toast then speaks for the save); `onReadAsOneDish` is told, also
     /// after the sheet has closed, that the person said the text is one recipe.
     func recipeDishesReview(
         _ item: Binding<RecipeDishesReviewItem?>, store: FernletStore, onMealsLogged: MealLogReporter,
-        onReadAsOneDish: @escaping () -> Void, onSaved: @escaping (String) -> Void
+        onReadAsOneDish: @escaping () -> Void, onSaved: @escaping (_ name: String, _ wasLogged: Bool) -> Void
     ) -> some View {
         modifier(RecipeDishesReviewPresenter(
             item: item, store: store, onMealsLogged: onMealsLogged, onReadAsOneDish: onReadAsOneDish, onSaved: onSaved))
@@ -93,7 +94,7 @@ private struct RecipeDishesReviewPresenter: ViewModifier {
     let store: FernletStore
     let onMealsLogged: MealLogReporter
     let onReadAsOneDish: () -> Void
-    let onSaved: (String) -> Void
+    let onSaved: (_ name: String, _ wasLogged: Bool) -> Void
     @State private var savedName: String?
     @State private var readsAsOne = false
     @State private var heldLogs = HeldMealLogs()
@@ -115,13 +116,13 @@ private struct RecipeDishesReviewPresenter: ViewModifier {
     /// Hands on what the sheet came to, once it has closed: its logs first (a recipe book that is a sheet
     /// closes on them).
     private func closed() {
-        heldLogs.release(to: onMealsLogged)
+        let wasLogged = heldLogs.release(to: onMealsLogged)
         let (name, again) = (savedName, readsAsOne)
         (savedName, readsAsOne) = (nil, false)
         if again {
             onReadAsOneDish()
         } else if let name {
-            onSaved(name)
+            onSaved(name, wasLogged)
         }
     }
 }

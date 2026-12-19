@@ -58,11 +58,12 @@ nonisolated enum RecipeTextPreparation {
     /// - Parameter isWhole: false for a block of a text already prepared: a few short lines of it say nothing of a column.
     static func lines(of printed: [String], languages: InputLanguages, isWhole: Bool = true) -> [String] {
         // A printed column's lines are whole before anything is asked of one.
-        let written = isWhole ? RecipeWrappedLines.joined(Array(printed.prefix(maxLines))) : printed
+        let pieced = isWhole ? RecipeSplitAmounts.joined(Array(printed.prefix(maxLines)), languages: languages, isPage: false) : printed
+        let written = isWhole ? RecipeWrappedLines.joined(pieced) : printed
         // A recipe told in sentences is its foods and its sentences.
         let filled = written.prefix(maxLines).filter { $0.contains { !$0.isWhitespace } }
         let raw = RecipeToldText.lines(of: RecipePostCaption.withoutTrailingTags(written.joined(separator: "\n")), languages: languages) ?? (written.count == 1 ? [RecipeToldText.methodApart(written[0])] : written)
-        let plain = RecipePageEnds.withoutAisles(RecipeSiteLines.removed(from: raw.prefix(maxLines).flatMap { RecipeLineForms.fields($0) }.map { RecipeCardLines.saidOnce(RecipeLineForms.read(RecipeLineText.line($0))) }))
+        let plain = RecipePageEnds.withoutAisles(RecipeSiteLines.removed(from: othersNoted(Array(raw.prefix(maxLines)), languages: languages).flatMap { RecipeLineForms.fields($0) }.map { RecipeCardLines.saidOnce(RecipeLineForms.read(RecipeLineText.line($0))) }))
         let raws = RecipeCardLines.vesselsCounted(RecipeCardLines.methodTagsNoted(RecipeTimesCard.joined(plain))).flatMap { headingApart($0) }
         let first = raws.firstIndex { !$0.isEmpty }
         // A text's first line is its title, though it opens as a heading does ("How to make the perfect omelette").
@@ -91,6 +92,13 @@ nonisolated enum RecipeTextPreparation {
             return RecipeBareHeadings.marked(lines, languages: languages)
         }
         return RecipeNarrative.joined(lines.map { $0.isNote ? String(RecipeLineText.noteMark) + $0.text : $0.text }, languages: languages)
+    }
+
+    /// `raws` with a list of other recipes between the ingredients and the method as notes: none of them is the recipe's.
+    private static func othersNoted(_ raws: [String], languages: InputLanguages) -> [String] {
+        let others = RecipePageEnds.asides(in: raws, languages: languages).others
+        guard !others.isEmpty else { return raws }
+        return raws.indices.map { others.contains($0) && !RecipeLineText.isNote(raws[$0]) ? String(RecipeLineText.noteMark) + raws[$0] : raws[$0] }
     }
 
     /// `raws` with the first line's title apart from what a page prints behind a bar ("Apple Crisp | The Maple Table").

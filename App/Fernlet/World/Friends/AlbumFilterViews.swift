@@ -45,8 +45,8 @@ struct AlbumBubbleRow: View {
     let friends: [AlbumBubbleFriend]
     /// Whether the "Just you" bubble shows: only when you have photos of your own.
     let showsJustYou: Bool
-    /// Your companion, for the "Just you" bubble.
-    let ownLook: WorldCompanionLook
+    /// Your companion at a moment, for the "Just you" bubble: drawn as on the map, never as a friend's look.
+    let ownCompanion: (Date) -> WorldCompanionNow
     @Binding var selection: AlbumFilter
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -78,7 +78,10 @@ struct AlbumBubbleRow: View {
     /// Your own photos: your companion as you dressed it.
     private var justYouBubble: some View {
         AlbumBubble(isSelected: selection == .justYou, action: { pick(.justYou) }) { diameter in
-            WorldCompanionSprite(state: .thriving, look: ownLook, isActive: false, pixelScale: diameter / 30)
+            // Each minute, for the night; the day's changes redraw it by themselves.
+            TimelineView(.everyMinute) { timeline in
+                WorldCompanionSprite(now: ownCompanion(timeline.date), isActive: false, pixelScale: diameter / 30)
+            }
         } name: {
             Text("Just you")
         }

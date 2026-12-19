@@ -16,6 +16,7 @@ struct RoadTripSetTile: View {
             .aspectRatio(1, contentMode: .fit)
             .overlay {
                 LazyFriendPhotoImage(loadData: { thumbnail(photoSet.cover) }, contentMode: .fill)
+                    .id(photoSet.cover)
             }
             .clipped()
             .overlay(alignment: .topTrailing) {

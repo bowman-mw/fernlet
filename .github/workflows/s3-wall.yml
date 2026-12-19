@@ -1495,8 +1495,8 @@ jobs:
         # only the eight in-person suites above ran here (N20). This line runs every other suite under
         # Tests/FernletTests/Household: the lasting rows and their merge, the iCloud carrier against its fake,
         # joining, keys and wraps, the clock that was set far ahead, blocks between one's own devices, the store and
-        # the screens' models. Left off on purpose: HouseholdRefresherSendingTests, whose "eight open phones" cell
-        # fails about one run in 40 on a loaded simulator (roadmap); it is run by name before a household change.
+        # the screens' models. Left off: HouseholdRefresherSendingTests, whose "eight open phones" cell failed about
+        # one run in 40 then. The cell is fixed (2026-12-19), so the suite can join this line with its floor raised.
         # Floor MEASURED 2026-12-17 on the switch-on branch (iPhone 17 simulator, iOS 27.2): 2561 tests in 207
         # suites, 0 failed, read off a result bundle; RAISE it when a suite grows.
         run: |

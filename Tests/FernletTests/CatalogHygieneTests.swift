@@ -12,14 +12,17 @@
 //       filed under an SR food group by FDC id (`BundledRowCorrection.retypingMisfiledBrandedProducts`;
 //       `Scripts/food-catalog/misfiled_branded_audit.py` checks both rules against FDC's `food.csv`);
 //   (3) identical-name catalog rows collapsed to one in a TYPED search (`TypeaheadDuplicateCollapse`),
-//       never touching a person's own rows.
+//       never touching a person's own rows;
+//   (4) the 30 reference rows whose source gives no carbohydrate figure left out of a TYPED search (the
+//       owner's decision of 2026-12-04, `BundledRowCorrection.isMissingCarbohydrate`), and four raw
+//       meats' -1 g of carbohydrate read as 0.
 
 import Foundation
 import Testing
 import FernletDomainModel
 @testable import FoodCatalog
 
-/// Pins F6's three load-time hygiene fixes, on shipped rows and on synthetic catalogs.
+/// Pins F6's load-time hygiene fixes and the rows with no carbohydrate figure, on shipped rows and on synthetic catalogs.
 struct CatalogHygieneTests {
     /// "Salt, table", FDC 173468 — restored by the supplement.
     static let saltID = UUID(uuidString: "00000000-0000-5000-8000-000000173468")
@@ -271,5 +274,81 @@ struct CatalogHygieneTests {
                 "the resolver/import surface is untouched")
         let chips = catalog.results(for: "chocolate chips", limit: 60, context: .userTyped)
         #expect(chips.filter { $0.name == "Chocolate Chips, Chocolate" }.count == 1)
+    }
+
+    // MARK: - (4) Rows with no carbohydrate figure, and carbohydrate below 0
+
+    /// FDC ids of the Foundation rows whose source gives no carbohydrate, which the catalog stores as 0:
+    /// 17 dry beans at 0 % moisture, ten vegetables and fruits, two juices and seedless watermelon.
+    /// (Measured 2026-12-19 against USDA's `food_nutrient.csv`: it also gives none for two sticks of
+    /// butter, 789828 and 790508, which have none to speak of and stay.)
+    static let missingCarbohydrateFDCIDs = Set(747430...747446).union(2727577...2727587).union([2727589, 2747675])
+    /// "Blackberries, raw", FDC 2727581: 8 kcal, beside two USDA rows with their 10 g of carbohydrate.
+    static let carblessBlackberriesID = UUID(uuidString: "00000000-0000-5000-8000-000002727581")
+    /// "Butter, stick, unsalted", FDC 789828.
+    static let stickButterID = UUID(uuidString: "00000000-0000-5000-8000-000000789828")
+
+    /// The rule names exactly those rows, over every reference row that ships.
+    @Test func theRuleNamesExactlyTheRowsWithNoCarbohydrateFigure() throws {
+        let catalog = try Self.shippedCatalog()
+        let ids = catalog.referenceIndex().rows.map(\.reference.id)
+        try #require(ids.count > 15_000)
+        var named: Set<Int> = []
+        // R2: batches over the fixed list of shipped reference rows.
+        for start in stride(from: 0, to: ids.count, by: 400) {
+            for row in catalog.items(ids: Array(ids[start..<min(start + 400, ids.count)])) {
+                #expect(row.macros.carbs >= 0, "\(row.name) takes calories off")
+                guard BundledRowCorrection.isMissingCarbohydrate(row) else { continue }
+                named.insert(try #require(BundledRowCorrection.compactSourceFDCID(row.id), "\(row.name)"))
+            }
+        }
+        #expect(named == Self.missingCarbohydrateFDCIDs && named.count == 30)
+        #expect(!BundledRowCorrection.isMissingCarbohydrate(try Self.shipped(catalog, Self.stickButterID)))
+    }
+
+    /// A typed search offers none of them, in either order, and still answers with the food's own row.
+    @Test(arguments: [
+        ("blackberries raw", "Blackberries, raw"), ("shallots", "Shallots, raw"), ("tomatillos", "Tomatillos, raw"),
+        ("rutabaga", "Rutabaga, raw"), ("napa cabbage", "Cabbage, napa, raw"), ("prune juice", "Prune juice, 100%"),
+        ("watermelon", "Watermelon, raw"), ("navy beans", nil), ("dry beans", nil)
+    ])
+    func typedSearchLeavesOutRowsWithNoCarbohydrateFigure(query: String, answer: String?) throws {
+        let catalog = try Self.shippedCatalog()
+        for ranking in [FoodSearchRanking.standard, .ingredientIdentity] {
+            let typed = catalog.results(for: query, limit: 40, context: .userTyped, ranking: ranking)
+            #expect(!typed.isEmpty && !typed.contains { BundledRowCorrection.isMissingCarbohydrate($0) }, "\(query)")
+            if let answer { #expect(typed.contains { $0.name == answer && $0.macros.carbs > 0 }, "\(query): \(typed.prefix(6).map(\.name))") }
+        }
+    }
+
+    /// Only a typed search leaves one out, also for a person who logged or picked it before: it still
+    /// resolves by id, so a logged meal and a saved recipe keep their food, and a machine-generated
+    /// search still finds it. The person's own food is never judged.
+    @Test func aRowWithNoCarbohydrateFigureStaysInEveryOtherPlace() throws {
+        let catalog = try Self.shippedCatalog()
+        let row = try Self.shipped(catalog, Self.carblessBlackberriesID)
+        #expect(row.macros == Macros(protein: 2, carbs: 0, fat: 0), "what was logged counts as it did")
+        #expect(catalog.items(ids: [row.id]).map(\.id) == [row.id])
+        #expect(catalog.results(for: "blackberries raw", limit: 40, context: .machineGenerated).contains { $0.id == row.id })
+        #expect(catalog.referenceIndex().rows.contains { $0.reference.id == row.id }, "the recipe reader's list has it")
+
+        catalog.setSearchHistory(FoodSearchHistory(weights: [row.id: 3_000]))
+        catalog.setSearchAliases(["blackberries raw": row.id])
+        #expect(!catalog.results(for: "blackberries raw", limit: 40, context: .userTyped).contains { $0.id == row.id })
+        #expect(catalog.results(for: "blackberries raw", context: .machineGenerated).first?.id == row.id, "their correction, as before")
+
+        var mine = Self.food("Blackberries, raw, mine", source: .manual)
+        mine.macros.carbs = 0
+        mine.micronutrients.fiber = 5
+        catalog.setUserItems([mine])
+        #expect(catalog.results(for: "blackberries raw", limit: 40, context: .userTyped).contains { $0.id == mine.id })
+    }
+
+    /// The four raw meats USDA's subtraction left just under 0 read 0, and keep everything else.
+    @Test(arguments: [(2_727_566, 18, 6), (2_727_568, 18, 11), (2_727_575, 23, 6), (2_727_576, 15, 36)])
+    func carbohydrateBelowZeroReadsZero(fdcID: Int, protein: Int, fat: Int) throws {
+        let id = UUID(uuidString: "00000000-0000-5000-8000-" + String(format: "%012d", fdcID))
+        let row = try Self.shipped(try Self.shippedCatalog(), id)
+        #expect(row.macros == Macros(protein: protein, carbs: 0, fat: fat), "\(row.name)")
     }
 }

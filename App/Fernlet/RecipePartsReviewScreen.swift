@@ -38,12 +38,12 @@ struct RecipePartsReviewItem: Identifiable {
 }
 
 extension View {
-    /// Presents the parts flow for pasted text that read as parts. `onSaved` gets the dish's name
-    /// once every recipe is saved and the sheet has closed; stopping partway or cancelling only
-    /// closes it.
+    /// Presents the parts flow for pasted text that read as parts. `onSaved` gets the dish's name, and
+    /// whether a meal was logged on the way (its toast then speaks for the save), once every recipe is
+    /// saved and the sheet has closed; stopping partway or cancelling only closes it.
     func recipePartsReview(
         _ item: Binding<RecipePartsReviewItem?>, store: FernletStore, onMealsLogged: MealLogReporter,
-        onSaved: @escaping (String) -> Void
+        onSaved: @escaping (_ name: String, _ wasLogged: Bool) -> Void
     ) -> some View {
         modifier(RecipePartsReviewPresenter(item: item, store: store, onMealsLogged: onMealsLogged, onSaved: onSaved))
     }
@@ -56,7 +56,7 @@ private struct RecipePartsReviewPresenter: ViewModifier {
     @Binding var item: RecipePartsReviewItem?
     let store: FernletStore
     let onMealsLogged: MealLogReporter
-    let onSaved: (String) -> Void
+    let onSaved: (_ name: String, _ wasLogged: Bool) -> Void
     @State private var savedDishName: String?
     @State private var heldLogs = HeldMealLogs()
 
@@ -75,10 +75,10 @@ private struct RecipePartsReviewPresenter: ViewModifier {
     /// Hands on what the sheet came to, once it has closed: its logs first (a recipe book that is a sheet
     /// closes on them).
     private func closed() {
-        heldLogs.release(to: onMealsLogged)
+        let wasLogged = heldLogs.release(to: onMealsLogged)
         guard let name = savedDishName else { return }
         savedDishName = nil
-        onSaved(name)
+        onSaved(name, wasLogged)
     }
 }
 

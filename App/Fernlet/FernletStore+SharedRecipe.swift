@@ -446,7 +446,7 @@ struct SharedRecipeReader {
         if let dishes = Self.pageDishes(await translated(recipes), source: source) { return .dishes(dishes) }
         if Task.isCancelled { return .cancelled(source) }
         guard let page = await SharedRecipePageReader.read(
-            jsonLD: record.jsonLD ?? [], pageText: record.pageText ?? "", sourceURL: source.url,
+            jsonLD: record.jsonLD ?? [], pageText: record.pageText ?? "", title: record.title, sourceURL: source.url,
             aiEnabled: aiEnabled, gate: gate, promptLanguage: promptLanguage, translation: translation)
         else { return .gap(.noRecipeOnPage, source) }
         var kept = source

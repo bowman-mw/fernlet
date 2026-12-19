@@ -125,6 +125,7 @@ struct SoloSetTile: View {
             .aspectRatio(1, contentMode: .fit)
             .overlay {
                 LazyFriendPhotoImage(loadData: { thumbnail(photoSet.cover.id) }, contentMode: .fill)
+                    .id(photoSet.cover.id)
             }
             .clipped()
             .overlay(alignment: .topTrailing) {

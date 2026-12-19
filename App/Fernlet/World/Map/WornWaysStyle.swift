@@ -82,7 +82,8 @@ nonisolated enum WornWaysStyle {
 
 /// Strokes a ``WornWaysDrawing`` into Home's ground Canvas, under the fog: the ferry wakes, the roads, the railways,
 /// then the footpaths, only the pieces in view, each clipped by ``WorldRoadPainter``. Zoomed out a step, trodden
-/// footpaths drop and roads, railways and wakes thin.
+/// footpaths drop, roads, railways and wakes thin, and a road keeps one level along each long stretch
+/// (``WornWaysDrawing/zoomedOutRoads``).
 enum WornWaysPainter {
     /// Draws `drawing` over `viewport` into `size`.
     static func draw(_ drawing: WornWaysDrawing, in context: inout GraphicsContext, size: CGSize, viewport: MapViewport,
@@ -98,9 +99,10 @@ enum WornWaysPainter {
             guard !path.isEmpty else { continue }
             strokeWake(path, level: level, unit: unit, reduced: reduced, dark: dark, highContrast: highContrast, in: &context)
         }
+        let roads = reduced ? drawing.zoomedOutRoadsByLevel : drawing.roadsByLevel
         // Bounded: the four levels.
         for level in WornLevel.allCases {
-            let path = WorldRoadPainter.path(drawing.roadsByLevel[level.rawValue], size: size, projection: projection)
+            let path = WorldRoadPainter.path(roads[level.rawValue], size: size, projection: projection)
             guard !path.isEmpty else { continue }
             strokeRoad(path, level: level, unit: unit, reduced: reduced, dark: dark, highContrast: highContrast, in: &context)
         }

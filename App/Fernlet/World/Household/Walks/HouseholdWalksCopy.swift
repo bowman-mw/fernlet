@@ -42,14 +42,15 @@ nonisolated enum HouseholdWalksCopy {
         "household.walks.open.detail", defaultValue: "Let people close by join your walk",
         comment: "The blue button's card while on one's own walk, under 'Friends nearby': from then on friends in the hangout and the household close by may join it")
 
-    /// "Mike is on a walk", "Mike and Sam are walking": the card's heading over walks to join.
-    static func heading(_ names: [String]) -> String {
+    /// "Mike is on a walk", "Mike and Sam are walking": the card's heading over walks to join. `locale` is how the names
+    /// are listed: three are "Mike, Sam, and Rae" in American English and "Mike, Sam and Rae" in Canadian or British.
+    static func heading(_ names: [String], locale: Locale = .current) -> String {
         guard names.count > 1 else {
             let name = names.first ?? ""
             return String(localized: "household.walks.isOnAWalk", defaultValue: "\(name) is on a walk",
                           comment: "The blue button's card heading: one person close by is on a walk this person may join")
         }
-        let list = names.formatted(.list(type: .and))
+        let list = names.formatted(.list(type: .and).locale(locale))
         return String(localized: "household.walks.areWalking", defaultValue: "\(list) are walking",
                       comment: "The blue button's card heading: two or more people close by are walking; their names as a list, e.g. 'Mike and Sam are walking'")
     }

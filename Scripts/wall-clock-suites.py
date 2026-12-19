@@ -4,19 +4,18 @@
 Why this exists. The nightly full run (.github/workflows/scheduled-report.yml) puts about 9,500 tests
 in one process. Swift Testing starts them together, and nearly all of them are main-actor tests, so
 every `await` in one test waits behind a slice of every other. On the hosted runner a single test
-measured 25 to 47 minutes of wall time that way (run 44340241698, 2026-11-18). Two families of suites
-compare the real clock (`Date()`) against a deadline the product is right to keep short:
+measured 25 to 47 minutes of wall time that way (run 44340241698, 2026-11-18). Two groups of suites
+hold a real-time deadline:
 
   mesh   Every mesh envelope ProximityKit 0.2.0 signs expires five minutes later
          (`MeshNetworkManager.meshEnvelopeLifetime`), and `ProximityIdentityEnvelope.verify` reads
          `Date()`. A rig that signs a frame, yields, and pumps it more than five minutes later throws
          `.expired`. About thirty suites failed that way every night from 2026-11-17, the first night
          after the 0.2.0 pin.
-  timers `GuidedRunCuePlan.lateTolerance` drops a timed cue more than two seconds late. The two cue
-         suites seed a rest that ended half a second ago, so a timer task that waits 1.5 s for the
-         main actor plays nothing (red on three of the five nights read). FernletLockScopeTests puts a
-         SwiftUI gate in a window and gives its `onAppear` a 100 ms sleep to run, which the same
-         queue outlasts on some nights (red on two of the five).
+  timers FernletLockScopeTests puts a SwiftUI gate in a window and gives its `onAppear` a 100 ms sleep
+         to run, which the same queue outlasts on some nights (red on two of the five nights read).
+         The guided runner's two cue suites were here too, until 2026-12-19: `GuidedRunCueDirector`
+         takes its clock now, and they run on one the test moves.
 
 Neither clock can be injected from a test today (see the pull request that added this file for the
 proposal). Until one can, the nightly runs these suites in passes of their own with parallel testing
@@ -26,7 +25,7 @@ The `mesh` group is read from the tree, not listed, so a new mesh battery joins 
 top-level type named `Mesh…Tests` in any file under Tests/FernletTests, and every top-level type
 named `…Tests` in a file named `Mesh*.swift`. A name that turns out not to be a suite selects
 nothing, in either direction, which is harmless here because each pass refuses to pass on zero
-tests. The `timers` group is three suites by name.
+tests. The `timers` group is named by hand.
 
 Usage:
     Scripts/wall-clock-suites.py mesh|timers|all            one suite name per line
@@ -40,7 +39,7 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 TESTS = ROOT / "Tests" / "FernletTests"
-TIMERS = ["FernletLockScopeTests", "GuidedRunCueTests", "GuidedRunSpokenCueTests"]
+TIMERS = ["FernletLockScopeTests"]
 # A top-level type declaration: column 0, any attributes and modifiers, then the keyword and the name.
 DECLARATION = re.compile(
     r"^(?:@[\w.]+(?:\([^)]*\))?\s+)*(?:(?:private|fileprivate|final)\s+)*(?:struct|class|enum|actor)\s+(\w+)"
