@@ -1,7 +1,7 @@
 # Export Compliance — Encryption Documentation
 
 **Status:** determination 2026-08-13, **materially revised 2026-08-19 and 2026-08-23**; inventory and transport
-facts **revised 2026-10-17** (the determination is unchanged). Supersedes the one-paragraph
+facts **revised 2026-10-17 and 2026-12-18** (the determination is unchanged). Supersedes the one-paragraph
 "Encryption" section in [App-Privacy-Nutrition-Labels.md](App-Privacy-Nutrition-Labels.md) and the
 compliance bullet in `e6a3b48:Docs/RemainingWork-2026-07-19.md` §1.
 
@@ -23,7 +23,7 @@ compliance bullet in `e6a3b48:Docs/RemainingWork-2026-07-19.md` §1.
 
 > **2026-08-23 App Store Connect outcome.** The completed App Encryption Documentation flow returned
 > **“you don't need to upload any documents.”** France was answered **No**. The app therefore declares
-> `ITSAppUsesNonExemptEncryption = NO` in both configurations, and has no
+> `ITSAppUsesNonExemptEncryption = NO` in every build configuration, and has no
 > `ITSEncryptionExportComplianceCode`. This is an Apple documentation determination, not a claim that
 > Fernlet has no cryptography. It supersedes this document's prior `YES` guidance.
 
@@ -31,6 +31,14 @@ compliance bullet in `e6a3b48:Docs/RemainingWork-2026-07-19.md` §1.
 > Apache-2.0 to the Mozilla Public License 2.0, and new artwork is reserved (`ARTWORK-LICENSE.md`);
 > ProximityKit stays under Apache-2.0. Every line of the cryptography is still published, and the app is
 > still free. Both routes in §6A rest on those two facts, not on which open-source licence is used.
+
+> **2026-12-18 revision — households; the determination did not change.** People who live together can now share
+> sealed records through CloudKit shares in each member's own iCloud. The key ring, signed membership, device
+> codes, in-person joining and catch-up channel are Fernlet's own protocols, built only from primitives already in
+> §3 (X25519, Ed25519, HKDF-SHA256, ChaCha20-Poly1305, HMAC-SHA256, SHA-256) and published with the source. The map
+> history is sealed with AES-256-GCM, the backup recovery code (2026-11-15) uses HPKE, and ProximityKit is pinned at
+> `0.4.0`, which adds the tap rendezvous and a dial proof. §3, §7 and §10.4 follow. The memo's revision 2 draft is
+> brought up to date with the same facts and is still unsigned.
 
 > **2026-10-17 revision — the transport changed; the determination did not.** The peer-to-peer link is
 > now **QUIC with TLS 1.3** over Apple's Network.framework (the friend mesh cut over on 2026-09-21,
@@ -120,9 +128,8 @@ Rather than answering per submission, the answer can live in the build:
   documentation. Only meaningful when the key above is `YES` and documents were required.
 
 In this project the key is set from the build settings, not the `Info.plist` file — currently
-`INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO` in both the Debug and Release configurations of the
-`Fernlet` target ([App/Fernlet.xcodeproj/project.pbxproj:735](../App/Fernlet.xcodeproj/project.pbxproj#L735)
-and `:792`). There is no `ITSEncryptionExportComplianceCode` setting, because App Store Connect did not
+`INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO` in the Debug, Release and Demo configurations of the
+`Fernlet` target ([App/Fernlet.xcodeproj/project.pbxproj](../App/Fernlet.xcodeproj/project.pbxproj)). There is no `ITSEncryptionExportComplianceCode` setting, because App Store Connect did not
 require a document or issue a code for the current distribution.
 
 ---
@@ -130,21 +137,30 @@ require a document or issue a code for the current distribution.
 ## 3. What Fernlet actually ships
 
 Every item below is first-party code, a linked third-party package, or an Apple framework the app drives
-with its own keys and formats (re-inventoried 2026-10-17 against `main` 20d404b8 and ProximityKit `0.1.1`):
+with its own keys and formats (re-inventoried 2026-12-18 against `main` dcfd925f and ProximityKit `0.4.0`):
 
 | Where | Primitive | Standard | Purpose |
 |---|---|---|---|
 | `FernletCrypto/ColumnCrypto` | ChaCha20-Poly1305, HKDF-SHA256 | RFC 8439, RFC 5869 | Per-column sealing of journal / worry / intimacy text and of every period log in the sealed cycle store |
-| `PrivateMediaStore/MediaAtRestCrypto` | AES-256-GCM | NIST SP 800-38D | At-rest sealing of meal, progress, private and held session photos |
+| `PrivateMediaStore/MediaAtRestCrypto` | AES-256-GCM | NIST SP 800-38D | At-rest sealing of meal, progress, private, road-trip, solo-camera and held session photos |
+| `WorldMapStore/WorldMapVault` | AES-256-GCM under random, this-device-only 256-bit keys; HMAC-SHA256 hashes of calendar events under a sealed random salt | SP 800-38D, RFC 2104, FIPS 180-4 | At-rest sealing of the map and travel history |
+| `PrivateMemoryStore`, body tallies | ChaCha20-Poly1305 and HKDF-SHA256, via `ColumnCrypto` | RFC 8439, RFC 5869 | At-rest sealing of private memories and body tallies |
 | `FernletLock/FernletLockService` | scrypt (N=65536, r=8, p=1), via CryptoSwift; ChaCha20-Poly1305 key wrap; SHA-256 verifier | RFC 7914, RFC 8439, FIPS 180-4 | Passcode (and duress PIN) → content-key wrapping key |
 | `FernletLock/SecureEnclaveContentKeyWrap` | ECIES over a Secure Enclave P-256 key (X9.63 KDF with SHA-256, AES-GCM), via the Security framework | SEC 1, NIST P-256 | Hardware device-binding of the content key |
-| `ProximityKit` transport (all three radios) | QUIC with TLS 1.3, via Network.framework; app-minted, never-persisted self-signed X.509 certificates, ECDSA P-256 with SHA-256, valid 24 hours, minted fresh for each session or presence epoch | RFC 9000, RFC 9001, RFC 8446, RFC 5280, FIPS 186 | Encrypted local channel between nearby devices |
+| `ProximityKit` transport (every radio: friend mesh, presence, sharing, household catch-up) | QUIC with TLS 1.3, via Network.framework; app-minted, never-persisted self-signed X.509 certificates, ECDSA P-256 with SHA-256, valid 24 hours, minted fresh for each session or presence epoch and again when the radio's rotating identity changes | RFC 9000, RFC 9001, RFC 8446, RFC 5280, FIPS 186 | Encrypted local channel between nearby devices |
 | `ProximityKit` mesh channel introduction | Ed25519 signatures over both peers' keys and nonces and a SHA-256 hash of the TLS 1.3 exporter secret | RFC 8446 §7.5, RFC 8032, FIPS 180-4 | Peer authentication bound to the specific TLS channel (TLS itself accepts any certificate; the application authenticates) |
+| `ProximityKit` mesh dial proof | HMAC-SHA256, truncated, over a value bound to the channel | RFC 2104 | Lets two phones show they know each other before either says who it is |
+| `ProximityKit` tap rendezvous | Ephemeral X25519 → HKDF-SHA256 → ChaCha20-Poly1305; Ed25519 signature on the card exchanged | RFC 7748, 5869, 8439, 8032 | First meeting of two phones held side by side |
 | `ProximityKit/IdentityService` | Ed25519 signing; X25519 ECDH; sealing = ephemeral X25519 → HKDF-SHA256 → ChaCha20-Poly1305; group-key wrap = X25519 → HKDF-SHA256 → AES-GCM | RFC 8032, RFC 7748, RFC 5869, RFC 8439, SP 800-38D | Per-device peer identity, signed and sealed envelopes, pair secret |
 | `ProximityKit` mesh content | AES-256-GCM; per-recipient content-key wrap X25519 → HKDF-SHA256 → AES-GCM | SP 800-38D, RFC 7748, RFC 5869 | Group metadata and routed items (friend photos) |
-| `FernletSocial` presence tags | HMAC-SHA256 over an X25519 pair secret and a 15-minute epoch, truncated | RFC 2104, RFC 7748 | Rotating identifiers that let only friends recognise each other |
+| `FernletSocial` presence tags | HMAC-SHA256 over an X25519 pair secret and a 15-minute epoch, truncated (also used on the sharing radio) | RFC 2104, RFC 7748 | Rotating identifiers that let only friends recognise each other |
+| `FernletHousehold` keys | Random 256-bit household keys, replaced when somebody leaves; each wrapped per device with ephemeral X25519 → HKDF-SHA256 → ChaCha20-Poly1305; Ed25519-signed key certificates with a SHA-256 commitment | RFC 7748, 5869, 8439, 8032, FIPS 180-4 | Gives every member's devices, and nobody else, the key to the household's records |
+| `FernletHousehold` records | HKDF-SHA256 → ChaCha20-Poly1305 over records padded to fixed sizes; Ed25519 signatures; HMAC-SHA256 record and zone names | RFC 5869, 8439, 8032, 2104 | Sealed, signed household records in each member's own iCloud |
+| `FernletHousehold` device codes | Signed QR codes valid five minutes (Ed25519); the two carrying secrets sealed with ephemeral X25519 → HKDF-SHA256 → ChaCha20-Poly1305 | RFC 8032, 7748, 5869, 8439 | Adds a member's own second device |
+| `FernletSocial` household joining and catch-up | Sealed ProximityKit envelopes; per-frame ChaCha20-Poly1305 under X25519 → HKDF-SHA256, inside TLS 1.3; truncated HMAC-SHA256 discovery codes that change every 15 minutes | RFC 7748, 5869, 8439, 2104 | Joining in person, and passing on missed records when members are together |
 | `FernletSocial/HeartDropSealer` | X25519 ECDH → HKDF-SHA256 → ChaCha20-Poly1305, one-time prekeys; HMAC-SHA256 record tag | RFC 7748, 5869, 8439, 2104 | Sealed-sender offline heart-drop envelopes |
 | Sealed backup v1/v2, sealed photo backup | AES-256-GCM under a key from HKDF-SHA256 over a random 32-byte escrow secret (stored as an X25519 key in iCloud Keychain; no key agreement is performed); SHA-256 writer tags and content hashes | SP 800-38D, RFC 5869, FIPS 180-4 | Client-side-encrypted backup sets in the user's iCloud |
+| Recovery code for sealed backups (G9-2, `FernletCrypto/RecoveryCode`) | 128-bit random code shown as 12 BIP39 English words (encoding and SHA-256 checksum only); HKDF-SHA256 → X25519 recovery key pair; each escrow key sealed with HPKE base mode, DHKEM(X25519, HKDF-SHA256), HKDF-SHA256, ChaCha20-Poly1305 (CryptoKit) | RFC 9180, RFC 7748, RFC 5869, RFC 8439, FIPS 180-4 | Lets the user reopen their own iCloud backups if iCloud Keychain is lost; standard algorithms only, nothing proprietary |
 | Duress recovery | The content key sealed to a custodian with `IdentityService` sealing | as above | Recovery after a duress lock |
 | Moderation, message filter, exchange packets, fingerprints | SHA-256 | FIPS 180-4 | Content hashing (no secret) |
 | `WebScrapingKit/EphemeralWebSession` | TLS, via `URLSession` | — | Outbound web lookups; Apple OS cryptography |
@@ -379,7 +395,9 @@ The phrase "or protocols" is the catch. Fernlet's **algorithms** are unambiguous
 several of its **protocols** are bespoke: the heart-drop sealed-sender envelope (its own version byte,
 prekey ID, HKDF salt `fernlet.heartdrop.seal.v1`, and AAD construction), the wire2 framing, the
 identity/trust ceremony, the mesh channel introduction (Ed25519 over a hash of the TLS exporter secret,
-label `fernlet.mesh.tls-exporter.v1`), and the presence-tag derivation. These are Noise-inspired but
+label `fernlet.mesh.tls-exporter.v1`), the mesh dial proof, the tap rendezvous, the presence-tag derivation, and the
+household protocols (key ring, signed membership, sealed records, device codes and catch-up channel, labels
+`fernlet.household.*`). These are Noise-inspired but
 are not the Noise spec or any other standards-body protocol. *(2026-10-17: the transport beneath them is
 now one — QUIC and TLS 1.3 are IETF standards, provided by the OS.)*
 
@@ -448,7 +466,7 @@ fallback. This is a one-time filing, not annual.
 first overseas TestFlight tester** — not App Store launch. Nothing is owed to Apple for the current
 non-France distribution, but the separate BIS assessment remains the developer's responsibility.
 
-- [x] **Code:** `INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO` in both configurations of the
+- [x] **Code:** `INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO` in every configuration of the
       `Fernlet` target — set after the 2026-08-23 App Store Connect no-document determination. Do
       not add `ITSEncryptionExportComplianceCode`: Apple did not issue one.
 - [x] **Docs:** the "Encryption" section of [App-Privacy-Nutrition-Labels.md](App-Privacy-Nutrition-Labels.md)
@@ -513,22 +531,23 @@ factual, no marketing.
 
 ### 10.4 Description of the cryptography — for ANSSI / BIS / any Apple follow-up
 
-> Fernlet uses cryptography solely to protect the user's own personal data on the user's own devices
-> and between devices the user controls. It implements no cryptography of its own design: all
+> Fernlet uses cryptography solely to protect its users' personal data: on the user's own devices, between
+> devices the user controls, and between people who have met in person and chosen to share. It implements no cryptography of its own design: all
 > primitives are published international standards — AES-256-GCM (NIST SP 800-38D) and
 > ChaCha20-Poly1305 (RFC 8439) for data at rest and in transit, HKDF-SHA256 (RFC 5869) and scrypt
 > (RFC 7914) for key derivation, X25519 (RFC 7748) for key agreement, Ed25519 (RFC 8032) and ECDSA
-> P-256 (FIPS 186) for signatures, ECIES over NIST P-256 in the device's secure element for hardware
+> P-256 (FIPS 186) for signatures, HPKE (RFC 9180) for the backup recovery code, ECIES over NIST P-256 in the device's secure element for hardware
 > key binding, and SHA-256 and HMAC-SHA256 for integrity. Nearby devices connect over QUIC with TLS 1.3
 > (RFC 9000, 9001, 8446). Implementations are Apple's CryptoKit, Security and Network frameworks plus
 > the open-source CryptoSwift library (scrypt only).
 >
-> The cryptography serves four purposes: (1) encrypting the user's private journal, worry-box,
+> The cryptography serves five purposes: (1) encrypting the user's private journal, worry-box,
 > menstrual and intimate-activity entries at rest under a key derived from a user passcode; (2)
-> encrypting photos at rest; (3) client-side encryption of optional backups placed in the user's own
-> iCloud account, to which the developer has no access; and (4) end-to-end encrypted, signed messages
+> encrypting photos and the map history at rest; (3) client-side encryption of optional backups placed in the user's own
+> iCloud account, to which the developer has no access; (4) end-to-end encrypted, signed messages
 > exchanged directly between nearby users' devices over the local Wi-Fi network or Apple peer-to-peer
-> Wi-Fi, inside a TLS 1.3 channel. There is
+> Wi-Fi, inside a TLS 1.3 channel; and (5) end-to-end encrypted records shared by the members of a household
+> through their own iCloud accounts. There is
 > no developer-operated server and no key escrow: the developer holds no keys and can decrypt nothing.
 >
 > The application source code is publicly available under the Mozilla Public License 2.0, and that of its

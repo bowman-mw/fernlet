@@ -1063,19 +1063,19 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Hoy toca mucho asiento: unos estiramientos sentados, respetando tus límites."
           }
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Hoy toca mucho asiento: unos estiramientos sentados, respetando tus límites."
           }
         },
         "es-MX" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Hoy toca mucho asiento: unos estiramientos sentados, respetando tus límites."
           }
         }

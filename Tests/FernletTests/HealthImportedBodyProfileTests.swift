@@ -77,18 +77,20 @@ struct HealthImportedBodyProfileTests {
         #expect(store.effectiveSettings.userProfile == expected.userProfile)
     }
 
-    /// The period surfaces' default follows the EFFECTIVE sex, as it did when the import overwrote
-    /// the profile — without the typed (synced) sex changing.
-    @Test func thePeriodVisibilityDefaultFollowsTheImportedSex() {
+    /// An imported sex never turns period tracking off, with nothing chosen (on for everyone since
+    /// 2026-12-18), nor back on once the person turned it off; the typed (synced) sex stays as it was.
+    @Test func anImportedSexNeverMovesPeriodTracking() {
         let store = makeTestStore()
         store.settings.periodTrackingVisible = nil
-        store.settings.userProfile.sex = .male
-        #expect(store.isPeriodTrackingVisible == false)
+        store.settings.userProfile.sex = .female
 
-        store.recordHealthImportedBodyProfile(HealthBodyProfile(sex: .female))
-
+        store.recordHealthImportedBodyProfile(HealthBodyProfile(sex: .male))
         #expect(store.isPeriodTrackingVisible)
-        #expect(store.settings.userProfile.sex == .male)
+
+        store.settings.periodTrackingVisible = false
+        store.recordHealthImportedBodyProfile(HealthBodyProfile(sex: .female))
+        #expect(!store.isPeriodTrackingVisible)
+        #expect(store.settings.userProfile.sex == .female)
     }
 
     /// The import survives a relaunch on THIS device (same cache) and does not exist on another

@@ -655,8 +655,8 @@ public final class DiaryStore {
     }
 
     /// Sets the hard cycle-visibility gate. Always writes an explicit value: once the user has made a
-    /// choice it must outrank `sex`, including when they choose the same value `sex` would have
-    /// derived (otherwise a later HealthKit sex auto-import would silently overturn them).
+    /// choice it must stand, including when they choose what the default already shows (an older build
+    /// that still follows `sex` would otherwise overturn it).
     public func setPeriodTrackingVisible(_ visible: Bool) {
         settings.periodTrackingVisible = visible
         // An explicit choice IS a real visibility determination — stamp the migration marker (minted
@@ -1676,8 +1676,8 @@ public final class DiaryStore {
             settings.selectedGoal = goal
             settings.showCalories = true
             settings.hasCompletedOnboarding = true
-            // Onboarding just captured `sex`/age on an up-to-date build, so "derive from `sex`" is now
-            // a REAL visibility determination — stamp the marker (minted only at real determinations).
+            // Onboarding just finished on a build that has the gate, so "not chosen" (shown) is now a
+            // REAL visibility determination — stamp the marker (minted only at real determinations).
             // Without this, the user's own saved blob (marker false + onboarding true) would look
             // pre-gate on the next launch and the one-time pin would wrongly fire for every new user.
             settings.didMigratePeriodVisibility = true

@@ -96,9 +96,9 @@ public nonisolated struct FernletSettings: Codable {
     public var weatherPromptsEnabled: Bool = false
     public var showCalories: Bool = false
     public var hasCompletedOnboarding: Bool = false
-    /// Whether the cycle surfaces are visible at all. `nil` means "not chosen" and derives from
-    /// `userProfile.sex` (see `isPeriodTrackingVisible`); a non-nil value is an explicit Settings
-    /// override that outranks `sex`. Hiding is a HARD gate, not cosmetic: while hidden Fernlet
+    /// Whether the cycle surfaces are visible at all. `nil` means "not chosen", which shows them
+    /// whatever `userProfile.sex` says (owner, 2026-12-18; see `isPeriodTrackingVisible`); a non-nil
+    /// value is the person's own Settings choice. Hiding is a HARD gate, not cosmetic: while hidden Fernlet
     /// performs no cycle decrypt and no cycle HealthKit read (see `PeriodTrackerStore.isVisible` and
     /// `allowedHealthCapabilities`). Contrast `hidePredictions`/`hideFertileWindow`, which are
     /// cosmetic sub-options that still read the data. Hidden NEVER deletes — the sealed rows survive
@@ -106,14 +106,14 @@ public nonisolated struct FernletSettings: Codable {
     public var periodTrackingVisible: Bool? = nil
     /// One-time marker for the period-visibility gate: `true` means "a build really DETERMINED the
     /// visibility state this blob carries". It is minted only at a real determination — the one-time
-    /// pin/derivation in `reconcilingSensitiveVisibility`, onboarding completion (which just captured
-    /// `sex`, making derive-from-`sex` a current choice), or an explicit Settings toggle — and NEVER as
+    /// pin/derivation in `reconcilingSensitiveVisibility`, onboarding completion (on a build
+    /// that has the gate, "not chosen" is a current answer), or an explicit Settings toggle — and NEVER as
     /// a passive default: the memberwise default is `false`, so the synthesized missing-record database
     /// a fresh install starts from (while it waits for its first CloudKit pull) cannot masquerade as an
     /// already-migrated blob, mark the device "resolved" with pristine values, or write a blob other
     /// devices would trust. A settings blob that predates the gate also decodes this as `false` (key
     /// absent) — the signal that pins `periodTrackingVisible = true` once so an existing cycle-tracking
-    /// user doesn't silently lose the feature to `sex`'s `.male` default. Unlike the widget markers, the
+    /// user keeps the feature on every build, including older ones that still hide it by `sex`. Unlike the widget markers, the
     /// pin is NOT applied in `init(from:)`: a pre-gate peer that re-encodes the synced blob DROPS this key,
     /// which would make the pin re-fire and re-open a deliberately hidden surface. The pin/derivation runs
     /// in `reconcilingSensitiveVisibility`, gated on a device-local marker a pre-gate peer can never
@@ -1046,7 +1046,7 @@ public nonisolated struct FernletSettings: Codable {
 /// explicit/derived values so it can re-assert them when a peer drops the visibility keys.
 public nonisolated struct SensitiveVisibilityResolution: Equatable, Sendable {
     public var resolved: Bool
-    /// The last resolved explicit `periodTrackingVisible` override (`nil` == "derive from `sex`").
+    /// The last resolved explicit `periodTrackingVisible` override (`nil` == "not chosen", which shows it).
     public var periodTrackingVisible: Bool?
     public var intimacyTrackingVisible: Bool
 
@@ -1068,7 +1068,7 @@ public extension FernletSettings {
     /// carefully-defaulted real blob at the value level, and marking it "resolved" would poison the
     /// sidecar: when the real account blob finally syncs in, a pre-gate blob would be met with a
     /// re-assert of pristine values instead of the migration pin — an existing cycle-tracking user
-    /// restoring a new phone would silently lose the feature to `sex`'s `.male` default, the exact
+    /// restoring a new phone would lose the feature on any older build that still hides it by `sex`, the
     /// failure the pin exists to prevent. Evidence is the marker itself (`didMigratePeriodVisibility ==
     /// true` is only ever written at a real determination — see its declaration) or the pin actually
     /// firing below; explicit local choices mint the resolution at their own seam
@@ -1078,8 +1078,8 @@ public extension FernletSettings {
     ///   cross-device hide/show reaching a resolved device, or a restored post-gate blob resolving a
     ///   fresh one) and refresh the device-local record.
     /// - Fresh device + marker absent + real prior usage (`hasCompletedOnboarding`): a pre-gate user's
-    ///   blob — run the one-time migration: pin an existing cycle user visible so `sex`'s `.male`
-    ///   default can't silently hide the feature.
+    ///   blob — run the one-time migration: pin an existing cycle user visible, so an older
+    ///   build that still follows `sex` can't hide the feature.
     /// - Fresh device + marker absent + no prior usage: an undetermined blank slate (the synthesized
     ///   default database, or a first launch that hasn't finished onboarding). Change nothing and stay
     ///   genuinely unresolved, so a later sync-in still gets the branch it deserves.

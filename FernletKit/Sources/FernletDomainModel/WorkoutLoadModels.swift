@@ -330,6 +330,18 @@ public nonisolated struct ExerciseResult: Codable, Equatable, Sendable {
         case .attempt: "max attempt"
         }
     }
+
+    /// ``calibrationTag(_:)`` as a screen draws it. Never stored.
+    static func displayedCalibrationTag(_ step: CalibrationStep) -> String {
+        switch step {
+        case .ramp: String(localized: "workoutLine.calibration.ramp", defaultValue: "ramp-up", bundle: .module,
+                           comment: "In brackets at the end of a line of a workout's list: a lighter set that builds up to a strength check")
+        case .test: String(localized: "workoutLine.calibration.test", defaultValue: "test set", bundle: .module,
+                           comment: "In brackets at the end of a line of a workout's list: the set of a strength check, done for as many reps as one can")
+        case .attempt: String(localized: "workoutLine.calibration.attempt", defaultValue: "max attempt", bundle: .module,
+                              comment: "In brackets at the end of a line of a workout's list: a single lift at the most one can")
+        }
+    }
 }
 
 /// A `CodingKey` that admits any string — how ``ExerciseResult`` finds the keys a newer build added

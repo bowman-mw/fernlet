@@ -249,7 +249,7 @@ final class PrivateHubOpenCoordinator: FernletPrivateHubOpening {
     }
 
     /// The cycle and intimacy counts as the card may show them: a visible kind by name, a hidden kind
-    /// (period hidden by the user or by the sex-derived default, intimacy hidden or under the 16+
+    /// (period hidden by the user, intimacy hidden or under the 16+
     /// gate) only inside the neutral "other private entries" count — the card is shown to whoever
     /// holds the phone, and a hidden sensitive feature is never named (review C-U2-R5).
     ///

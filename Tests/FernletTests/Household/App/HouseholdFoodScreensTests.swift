@@ -103,10 +103,10 @@ import UIKit
             #expect(Self.said(line.key, "es", in: catalog)?.value == line.es, "\(line.key)")
             #expect(Self.said(line.key, "es-MX", in: catalog)?.value == line.mx, "\(line.key)")
         }
-        // Every Spanish line of the step waits for the Spanish review.
+        // Every Spanish line of the step is there and reviewed (the owner approved all Spanish on 2026-12-18).
         for key in catalog.keys where key.hasPrefix("household.foods.") {
             let short = String(key.dropFirst("household.foods.".count))
-            for language in ["es", "es-MX", "es-419"] { #expect(Self.said(short, language, in: catalog)?.state == "needs_review", "\(key) \(language)") }
+            for language in ["es", "es-MX", "es-419"] { #expect(Self.said(short, language, in: catalog)?.state == "translated", "\(key) \(language)") }
         }
     }
 

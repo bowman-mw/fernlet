@@ -45,7 +45,7 @@ enum HouseholdGroceryWording {
             return typed.isEmpty ? nil : typed
         case .measure(let quantity, let token, let grams):
             guard let unit = RecipeUnit.normalized(token) else {
-                let count = [AmountNumber.display(quantity), token].joined(separator: " ").trimmingCharacters(in: .whitespaces)
+                let count = [AmountNumber.display(quantity), RecipePortionWords.shown(token, count: quantity)].joined(separator: " ").trimmingCharacters(in: .whitespaces)
                 return grams.map { "\(count) (\(AmountText.measure($0, unit: .gram)))" } ?? count
             }
             return measure(quantity, unit: unit)

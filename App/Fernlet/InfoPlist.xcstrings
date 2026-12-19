@@ -213,19 +213,19 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Fernlet se conecta directamente con amigos cerca y con las personas con las que vives para compartir recetas y entrenamientos, platos en la mesa y sobras y, durante una quedada o un viaje en coche que empiezas tú, fotos, mensajes que duran poco, corazones y la carretera por la que habéis conducido juntos. Una quedada puede seguir en segundo plano."
           }
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Fernlet se conecta directamente con amigos cerca y con las personas con las que vives para compartir recetas y entrenamientos, platillos en la mesa y sobras y, durante un convivio o un viaje en carro que empiezas tú, fotos, mensajes que duran poco, corazones y el camino que manejaron juntos. Un convivio puede seguir en segundo plano."
           }
         },
         "es-MX" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Fernlet se conecta directamente con amigos cerca y con las personas con las que vives para compartir recetas y entrenamientos, platillos en la mesa y sobras y, durante un convivio o un viaje en carro que empiezas tú, fotos, mensajes que duran poco, corazones y el camino que manejaron juntos. Un convivio puede seguir en segundo plano."
           }
         }
@@ -358,19 +358,19 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Fernlet guarda las fotos compartidas que elijas después de una quedada con amigos."
           }
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Fernlet guarda las fotos compartidas que elijas después de un convivio con amigos."
           }
         },
         "es-MX" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Fernlet guarda las fotos compartidas que elijas después de un convivio con amigos."
           }
         }

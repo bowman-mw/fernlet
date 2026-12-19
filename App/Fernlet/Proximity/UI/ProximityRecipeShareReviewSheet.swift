@@ -238,7 +238,7 @@ struct ProximityRecipeShareReviewSheet: View {
 
     /// One shared ingredient as a readable line: "3 tbsp Olive oil".
     nonisolated private static func ingredientLine(_ ingredient: SharedRecipeIngredient) -> String {
-        "\(String(format: "%g", ingredient.quantity)) \(ingredient.unit) \(FoodNames.shown(ingredient.name))"
+        "\(String(format: "%g", ingredient.quantity)) \(RecipePortionWords.shown(ingredient.unit, count: ingredient.quantity)) \(FoodNames.shown(ingredient.name))"
     }
 
     /// A key, not a `String`: `Label(String, systemImage:)` draws its title verbatim.

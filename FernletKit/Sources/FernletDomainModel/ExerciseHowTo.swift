@@ -91,8 +91,10 @@ extension PrescribedExercise {
     /// only: the plan text, the log and the progression keys keep ``name``.
     public var displayName: String { ExerciseHowToCatalog.displayName(for: name) }
 
-    /// ``line`` with the step's ``displayName`` in place of its frozen name, for screens only. ``line``
-    /// is the plan text the logged row stores and the history parser reads back, so it keeps the
+    /// ``line`` with the step's ``displayName`` in place of its frozen name, and its side and tag in the app's language, for
+    /// screens only. ``line`` is the plan text the logged row stores and the history parser reads back, so it keeps the
     /// frozen name; this is never stored.
-    public var displayLine: String { planLine(naming: displayName) }
+    public var displayLine: String {
+        planLine(naming: displayName, side: \.displayName, tag: ExerciseResult.displayedCalibrationTag)
+    }
 }

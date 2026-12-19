@@ -467,9 +467,9 @@ struct FernletTests {
         )
 
         #expect(!store.isIntimateLoggingAllowed)
-        // The merged Cycle section carries the intimacy half; with period ALSO hidden in this
-        // fixture (fresh store: `periodTrackingVisible` nil, `sex` defaults `.male`), the underage
-        // gate must remove the whole page.
+        // The merged Cycle section carries the intimacy half; with period ALSO turned off, the
+        // underage gate must remove the whole page.
+        store.settings.periodTrackingVisible = false
         #expect(!store.isPeriodTrackingVisible)
         #expect(!PrivateHubSection.visibleSections(visibility: store.sensitiveSurfaceVisibility).contains(.cycle))
 
