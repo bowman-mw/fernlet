@@ -100,6 +100,26 @@ struct AppPermissionDeclarationsTests {
         }
     }
 
+    /// The other targets ask iOS for nothing: every permission is the app's. A target that comes to need one
+    /// (the Apple Watch app reads heart rate) gets its own approved text here, in the commit that adds it.
+    @Test func noOtherTargetDeclaresAPermission() throws {
+        let plists = try NoTrackingBoundaryTests.bundleRoots.filter { $0 != "App/Fernlet" }.map { root in
+            let data = try Data(contentsOf: RepoRoot.url(root + "/Info.plist"))
+            return (root, try #require(try PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any]))
+        }
+        #expect(plists.count >= 4, "expected every extension's Info.plist, read \(plists.map(\.0))")
+        for (root, plist) in plists {
+            let asks = plist.keys.filter { $0.contains("UsageDescription") }
+            #expect(asks.isEmpty, "\(root)/Info.plist declares \(asks.sorted())")
+        }
+        let project = try RepoRoot.source("App/Fernlet.xcodeproj/project.pbxproj")
+        let others = project.components(separatedBy: "isa = XCBuildConfiguration;").filter {
+            $0.contains("INFOPLIST_FILE = ") && !$0.contains("INFOPLIST_FILE = Fernlet/Info.plist;")
+        }
+        #expect(others.count >= 12, "expected four extensions in three configurations, found \(others.count)")
+        #expect(others.allSatisfy { !$0.contains("UsageDescription") }, "an extension's build settings declare a permission")
+    }
+
     // MARK: - Photo library and location
 
     @Test func thePhotoLibraryReadKeyIsGoneAndNothingNeedsIt() throws {

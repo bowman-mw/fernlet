@@ -581,6 +581,61 @@ struct PowerOfTenBoundaryTests {
             """)
     }
 
+    /// `App/` targets that draw no words, so `Scripts/sync-string-catalogs.sh` has no catalog for them,
+    /// each with the reason. An entry that gained a catalog, or whose directory is gone, fails below.
+    private static let targetsWithoutCatalogs: [String: String] = [
+        "App/FernletFoodDownloader": "a background download extension with no screen"
+    ]
+
+    /// The lists about an `App/` target's own files — its plists, privacy manifest, string catalog, the S3
+    /// grep-wall and the doc-comment scan — each name every target on disk.
+    ///
+    /// ``everyShippingCodeWallScansEveryShippingRoot()`` covers the walls that read shipping Swift. These
+    /// four were outside it, so a new target (the Apple Watch app is the next) would have shipped with a
+    /// privacy manifest no test opened, and nothing would have failed (2026-12-19).
+    @Test func everyAppTargetIsInTheListsOfItsBundleFiles() throws {
+        let entries = try FileManager.default.contentsOfDirectory(at: RepoRoot.url("App"), includingPropertiesForKeys: nil)
+        let targets = Set(entries.filter { PersistedSurfaceWipeBoundaryTests.holdsSwiftSource($0) }
+            .map { "App/" + $0.lastPathComponent })
+        #expect(!targets.isEmpty, "Found no App/ directory holding Swift — the enumerator broke, not the tree.")
+
+        #expect(Set(NoTrackingBoundaryTests.bundleRoots) == targets, "NoTrackingBoundaryTests.bundleRoots")
+        #expect(Set(NoTrackingBoundaryTests.privacyManifestPaths) == Set(targets.map { $0 + "/PrivacyInfo.xcprivacy" }),
+                "NoTrackingBoundaryTests.privacyManifestPaths: every App/ target ships a privacy manifest")
+        let unscanned = targets.subtracting(S3BoundaryTests.scanRoots).sorted()
+        #expect(unscanned.isEmpty, "S3BoundaryTests.scanRoots omits \(unscanned)")
+
+        let docScanner = try RepoRoot.source("Scripts/doc-coverage-scan.py")
+        #expect(Self.pythonStringTuple("SHIPPING_ROOTS", in: docScanner) == Self.shippingRoots,
+                "SHIPPING_ROOTS in Scripts/doc-coverage-scan.py differs from shippingRoots here.")
+
+        let withCatalog = targets.filter { FileManager.default.fileExists(atPath: RepoRoot.url($0 + "/Localizable.xcstrings").path) }
+        #expect(targets.subtracting(withCatalog) == Set(Self.targetsWithoutCatalogs.keys),
+                "An App/ target has no Localizable.xcstrings: give it one, or name why it draws no words.")
+    }
+
+    /// Every `Localizable.xcstrings` in the shipping tree has a line in `Scripts/sync-string-catalogs.sh`,
+    /// and every line names a catalog that exists. A catalog the script skips keeps its English forever.
+    @Test func theSyncScriptNamesEveryCatalog() throws {
+        let script = try RepoRoot.source("Scripts/sync-string-catalogs.sh")
+        let listed = Set(Pattern(#"(?m)^\s*"[A-Za-z]+:([^"]+\.xcstrings)"$"#).findAll(script).compactMap { line in
+            line.split(separator: ":").last.map { String($0.dropLast()) }
+        })
+        var onDisk: Set<String> = []
+        for root in Self.shippingRoots {
+            let rootURL = RepoRoot.url(root)
+            let files = FileManager.default.enumerator(at: rootURL, includingPropertiesForKeys: nil)?.allObjects as? [URL] ?? []
+            for file in files where file.lastPathComponent == "Localizable.xcstrings" {
+                onDisk.insert(root + file.path.dropFirst(rootURL.path.count))
+            }
+        }
+        #expect(!onDisk.isEmpty, "Found no Localizable.xcstrings — the enumerator broke, not the tree.")
+        #expect(listed == onDisk, """
+            Scripts/sync-string-catalogs.sh TARGETS is missing \(onDisk.subtracting(listed).sorted()) and names \
+            \(listed.subtracting(onDisk).sorted()), which are not on disk.
+            """)
+    }
+
     /// Every ported regex appears VERBATIM (Python syntax, piece by piece) in the scanner source. Editing
     /// a regex in the scanner therefore fails here until the port is re-verified — the port cannot
     /// silently fall behind the canonical checker.

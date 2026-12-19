@@ -157,12 +157,14 @@
 				CookingRunStateStore.swift,
 				GuidedWorkoutActivityBridge.swift,
 				GuidedWorkoutLiveActivityIntents.swift,
+				"GuidedWorkoutRunState+LiveActivity.swift",
 				GuidedWorkoutRunState.swift,
 				GuidedWorkoutRunStateStore.swift,
 				LiveActivityRunReflecting.swift,
 				WorkoutActivityAttributes.swift,
 				WorkoutActivityLoadText.swift,
 				WorkoutActivityZoneText.swift,
+				WorkoutRunReadouts.swift,
 			);
 			target = 6869C2E12FB8D39D0098A0F3 /* Fernlet */;
 		};

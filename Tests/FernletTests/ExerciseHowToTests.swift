@@ -250,7 +250,7 @@ struct ExerciseHowToTests {
             ("App/Fernlet/GuidedWorkout.swift", "writtenLines[item.step.id] ?? item.step.displayLine", 1,
              "the runner's Ready list (a planned run's own written line first)"),
             ("App/Fernlet/TaskConfirmations.swift", "\\(exercise.displayedName)", 5, "the spoken transitions"),
-            ("App/FernletWidgets/GuidedWorkoutRunState.swift", "exerciseName: currentExercise?.displayedName", 1,
+            ("App/FernletWidgets/GuidedWorkoutRunState+LiveActivity.swift", "exerciseName: currentExercise?.displayedName", 1,
              "the Live Activity and Dynamic Island"),
             ("App/Fernlet/FernletStore.swift", "displayName: pe.displayName", 1, "the name baked into a new run"),
             ("App/Fernlet/GuidedWorkoutEditorSheet.swift", "Text(verbatim: row.displayName)", 1, "the editor's card title"),

@@ -17,3 +17,8 @@ import Foundation
 /// guarding, ISO-8601/sorted-keys codecs, atomic protected writes, nil-tolerant silent-failure
 /// reads, and the `updatedAt` re-stamp on write — lives in the shared ``AppGroupRunStateStore``.
 typealias GuidedWorkoutRunStateStore = AppGroupRunStateStore<GuidedWorkoutRunState>
+
+extension GuidedWorkoutRunState: AppGroupRunStatePersistable {
+    /// The guided run's app-group JSON file, under the shared `FernletWidgets/` directory.
+    static let runStateFileName = "GuidedWorkoutRunState.json"
+}

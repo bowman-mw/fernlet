@@ -176,13 +176,3 @@ struct AppGroupRunStateStore<State: AppGroupRunStatePersistable> {
             """)
     }
 }
-
-extension CookingRunState: AppGroupRunStatePersistable {
-    /// The cooking run's app-group JSON file, under the shared `FernletWidgets/` directory.
-    static let runStateFileName = "CookingRunState.json"
-}
-
-extension GuidedWorkoutRunState: AppGroupRunStatePersistable {
-    /// The guided run's app-group JSON file, under the shared `FernletWidgets/` directory.
-    static let runStateFileName = "GuidedWorkoutRunState.json"
-}

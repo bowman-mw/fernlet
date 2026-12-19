@@ -12,11 +12,13 @@
 // the App Intents; the APP target reads/writes it (FernletStore) and maps it to/from the domain.
 // It is wired into the Fernlet target via the FernletWidgets folder's build-file exception set.
 //
-// S3 wall: plain Codable/Hashable value types + ActivityKit only — no Private* stores, no
+// S3 wall: plain Codable/Hashable value types on Foundation alone — no Private* stores, no
 // FernletDomainModel import. The APP target owns the domain⇄run-state mapping (it can import both);
-// this shared type stays byte-portable, storing roles/kinds/intensity as raw strings.
+// this shared type stays byte-portable, storing roles/kinds/intensity as raw strings. It imports no
+// ActivityKit either, because the Apple Watch app runs the same transitions and watchOS has none: the
+// Live Activity's side of the run is `GuidedWorkoutRunState+LiveActivity.swift`
+// (`GuidedRunStatePortabilityTests` holds both rules).
 
-import ActivityKit
 import Foundation
 
 /// A guided workout in progress, captured as a flat value so it survives process death in the
@@ -811,7 +813,7 @@ struct GuidedWorkoutRunState: Codable, Hashable {
     }
 
     /// End the rest early and resume the next set (counters were advanced when the rest began).
-    mutating func skipRest(now: Date = Date()) {
+    mutating func skipRest(now: Date) {
         guard phase == .resting else { return }
         restStartedAt = nil
         restEndsAt = nil
@@ -1134,95 +1136,30 @@ struct GuidedWorkoutRunState: Codable, Hashable {
         }
     }
 
-    // MARK: Live Activity mapping
-
-    /// Snapshot into the Live Activity content. The three-case run phase collapses to the activity's
-    /// two cases: only `.resting` shows the countdown; `.working`/`.done` render as `.working` (the
-    /// activity is ended the instant a run finishes, so `.done`'s rendered phase is moot).
-    var contentState: WorkoutActivityAttributes.ContentState {
-        WorkoutActivityAttributes.ContentState(
-            exerciseName: currentExercise?.displayedName ?? "",
-            setNumber: currentSet,
-            totalSets: totalSetsForCurrent,
-            reps: currentExercise?.reps ?? "",
-            phase: phase == .resting ? .resting : .working,
-            restStartedAt: restStartedAt,
-            restEndsAt: restEndsAt,
-            exerciseIndex: exerciseIndex,
-            totalExercises: totalExercises,
-            holdStartsAt: holdWindow?.lowerBound,
-            holdEndsAt: holdWindow?.upperBound,
-            blockRaw: currentExercise?.blockRaw,
-            sideRaw: currentExercise?.sideRaw,
-            load: currentLoad,
-            paceRaw: currentExercise?.segment?.paceRaw,
-            round: currentExercise?.segment?.round,
-            rounds: currentExercise?.segment?.rounds,
-            zone: currentZone,
-            warmUpSet: warmUpPosition?.index,
-            warmUpSets: warmUpPosition?.count
-        )
-    }
+    // MARK: What the current step shows
 
     /// The current segment's heart-rate cue as the run alone knows it: the zone its pace aims for, which
     /// the widget words as the talk test. Nil on every other step. The live reading is the app's to lay
     /// over it (`GuidedZoneDirector`) — the run never stores a heart rate.
-    var currentZone: WorkoutActivityAttributes.ContentState.Zone? {
+    var currentZone: WorkoutRunZone? {
         guard let segment = currentExercise?.segment else { return nil }
-        return WorkoutActivityAttributes.ContentState.Zone(target: Self.targetZone(paceRaw: segment.paceRaw))
+        return WorkoutRunZone(target: Self.targetZone(paceRaw: segment.paceRaw))
     }
 
     /// The current set's load line for the Live Activity — the weight the runner shows (the
     /// suggestion, preselected, or the lifter's own pick), the engine's range, and last time's
     /// numbers. Display only. Nil for a timed step and for a step with nothing to show.
-    var currentLoad: WorkoutActivityAttributes.ContentState.Load? {
+    var currentLoad: WorkoutRunLoad? {
         guard let exercise = currentExercise, exercise.holdSeconds == nil else { return nil }
         let tracking = exercise.tracking?.isLoadable == true ? exercise.tracking : nil
         let last = exercise.lastTime
-        let load = WorkoutActivityAttributes.ContentState.Load(
+        let load = WorkoutRunLoad(
             weight: tracking?.selected, suggested: tracking?.suggested,
             rangeLow: tracking?.rangeLow, rangeHigh: tracking?.rangeHigh, unitRaw: tracking?.unitRaw,
             lastSets: last?.sets, lastReps: last?.reps, lastWeight: last?.weight, lastUnitRaw: last?.unitRaw,
             perHand: exercise.perHand
         )
         return load.isEmpty ? nil : load
-    }
-
-    /// Named stale-date budgets (mirrors the old ContentState.Staleness).
-    ///
-    /// Generous enough that a real long rest or set never trips them — they exist only to retire an
-    /// orphaned activity. Owner, 2026-12-01 (state-map risk `guided-workout-run#1`): a step goes stale
-    /// only this long after its own expected time — a "45 min" walk line 75 minutes in, not 30 — and a
-    /// rest this long after its end (it was ten minutes, which a long over-rest reached).
-    enum Staleness {
-        static let restGrace: TimeInterval = 30 * 60
-        static let workingCap: TimeInterval = 30 * 60
-    }
-
-    /// When this snapshot should be treated as stale (paused/orphaned), given when it is posted: a
-    /// rest's end, a hold's end, or the working step's own expected time from the posting (a
-    /// descriptor line the minutes it names, a set ``workSecondsPerSet``), plus the grace.
-    func staleDate(postedAt now: Date) -> Date {
-        if phase == .resting, let end = restEndsAt {
-            return end.addingTimeInterval(Staleness.restGrace)
-        }
-        if let hold = holdWindow {
-            return hold.upperBound.addingTimeInterval(Staleness.restGrace)
-        }
-        return now.addingTimeInterval(TimeInterval(expectedStepSeconds) + Staleness.workingCap)
-    }
-
-    /// A rep-counted set's working time, as the time-left estimate counts it (the domain's
-    /// `WorkoutSessionTime.workSecondsPerSet`).
-    nonisolated static let workSecondsPerSet = 45
-
-    /// How long the current working step is expected to take: a descriptor line (`sets == 0`) the
-    /// minutes it names (``descriptorSeconds(named:fallback:)``, five without), any other step one
-    /// set's ``workSecondsPerSet``. Zero with no step.
-    var expectedStepSeconds: Int {
-        guard let exercise = currentExercise else { return 0 }
-        guard exercise.sets < 1 else { return Self.workSecondsPerSet }
-        return Self.descriptorSeconds(named: exercise.name, fallback: 300)
     }
 }
 

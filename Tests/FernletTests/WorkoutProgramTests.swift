@@ -313,7 +313,7 @@ struct WorkoutProgramTests {
     @Test func lastSetOfAnExerciseAdvancesToNextExerciseWorkingNoRest() {
         var run = makeRun([ex("Squat", sets: 2), ex("Bench", sets: 2)])
         run.markSetDone(now: fixedNow)   // ex0 set1 done → rest, currentSet 2
-        run.skipRest()                    // → working ex0 set2
+        run.skipRest(now: fixedNow)                    // → working ex0 set2
         #expect(run.exerciseIndex == 0)
         #expect(run.currentSet == 2)
         run.markSetDone(now: fixedNow)   // last set of ex0 → next exercise, straight to working
@@ -334,7 +334,7 @@ struct WorkoutProgramTests {
         var run = makeRun([ex("Squat", sets: 3)])
         run.markSetDone(now: fixedNow)    // → resting on set 2
         #expect(run.phase == .resting)
-        run.skipRest()
+        run.skipRest(now: fixedNow)
         #expect(run.phase == .working)
         #expect(run.currentSet == 2)
         #expect(run.restEndsAt == nil)
@@ -361,7 +361,7 @@ struct WorkoutProgramTests {
         #expect(started <= ends)
         #expect(ends.timeIntervalSince(started) == 90)
 
-        run.skipRest()                    // leaving .resting clears both halves together
+        run.skipRest(now: fixedNow)                    // leaving .resting clears both halves together
         #expect(run.restStartedAt == nil)
         #expect(run.restEndsAt == nil)
 
@@ -401,7 +401,7 @@ struct WorkoutProgramTests {
         #expect(run.setsCompletedForCurrent == 0)   // working set 1: nothing done yet
         run.markSetDone(now: fixedNow)              // → resting, counter already on set 2
         #expect(run.setsCompletedForCurrent == 1)
-        run.skipRest()                              // → working set 2, same answer
+        run.skipRest(now: fixedNow)                              // → working set 2, same answer
         #expect(run.setsCompletedForCurrent == 1)
     }
 
@@ -421,12 +421,12 @@ struct WorkoutProgramTests {
         run.markSetDone(now: fixedNow)
         // Resting before ex0 set 2: (1×45 + the in-flight 90) + 180 + 60 = 375.
         #expect(run.estimatedSecondsRemaining() == 375)
-        run.skipRest()
+        run.skipRest(now: fixedNow)
         run.markSetDone(now: fixedNow)  // last Squat set → working Bench
         // On Bench, its changeover is behind it: 2×45 + 1×90 = 180.
         #expect(run.estimatedSecondsRemaining() == 180)
         run.markSetDone(now: fixedNow)  // → resting before Bench set 2
-        run.skipRest()
+        run.skipRest(now: fixedNow)
         run.markSetDone(now: fixedNow)  // done
         #expect(run.estimatedSecondsRemaining() == 0)
     }

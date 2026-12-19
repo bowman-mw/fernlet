@@ -498,11 +498,20 @@ struct HealthKitWriteGateTests {
         #expect(workoutBody.contains("storeController.saveWorkout("))
         #expect(workoutBody.contains("requireWriteSharing(.workoutLogging)"))
 
+        // The one `finishWorkout` is the gated store seam's: a live session's builder is always discarded,
+        // because the guided run's own log is the one workout Fernlet writes.
+        let serviceCode = Self.strippingLineComments(serviceSource)
+        #expect(Self.occurrences(of: "HKLiveWorkoutBuilder", in: serviceCode) > 0, "the scan no longer finds the live builder it guards")
+        #expect(Self.occurrences(of: "finishWorkout(", in: serviceCode) == 1)
         let elsewhere = try Self.shippingSwiftFiles().filter { $0 != "FernletKit/Sources/HealthKitGateway/HealthKitService.swift" }
         for path in elsewhere {
             let code = Self.strippingLineComments(try Self.source(path))
             #expect(!code.contains("HKHealthStore"), "\(path) reaches HealthKit past the gateway")
             #expect(!code.contains("HKWorkoutBuilder"), "\(path) builds a workout past the gateway")
+            // A live session's builder can save a workout too (`finishWorkout`), so it has one home as well.
+            // The Apple Watch app will need its own named exception, and discards on every path.
+            #expect(!code.contains("HKLiveWorkoutBuilder"), "\(path) runs a live workout builder past the gateway")
+            #expect(!code.contains("HKWorkoutSession("), "\(path) starts a workout session past the gateway")
         }
     }
 

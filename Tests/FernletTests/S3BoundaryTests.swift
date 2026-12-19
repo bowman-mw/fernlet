@@ -22,7 +22,10 @@ struct S3BoundaryTests {
     /// Roots scanned for AI-facing sources: the whole app target (which lives OUTSIDE the compiler
     /// wall) plus the two package modules that build/relay AI payloads (belt-and-suspenders — these are
     /// already compiler-walled).
-    private static let scanRoots = [
+    ///
+    /// Not `private`: `PowerOfTenBoundaryTests.everyAppTargetIsInTheListsOfItsBundleFiles()` requires every
+    /// `App/` target here, since the compiler wall reaches none of them.
+    static let scanRoots = [
         "App/Fernlet",
         "FernletKit/Sources/AIProviders",
         "FernletKit/Sources/AIContext",
@@ -34,7 +37,9 @@ struct S3BoundaryTests {
         // The widget extension is standalone (it can't link the FernletKit umbrella, so it can't
         // reach a sealed store by construction) — scanned anyway as belt-and-braces so future
         // widget code can't silently grow an AI-facing file that names sealed tokens.
-        "App/FernletWidgets"
+        "App/FernletWidgets",
+        // The other three extensions, on the same terms: no AI-facing file today.
+        "App/FernletShareExtension", "App/FernletMessagesExtension", "App/FernletFoodDownloader"
     ]
 
     /// Markers identifying an on-device-AI prompt builder (Apple FoundationModels API). Any Swift file

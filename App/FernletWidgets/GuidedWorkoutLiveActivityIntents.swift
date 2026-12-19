@@ -193,7 +193,7 @@ enum GuidedWorkoutIntentRunner {
         guard var state = store.read() else { return .noRunInProgress }
         guard !state.isDone else { return .runFinished }
         guard state.phase == .resting else { return .wrongPhase }
-        state.skipRest()
+        state.skipRest(now: Date())
         return await apply(state, store: store)
     }
 
