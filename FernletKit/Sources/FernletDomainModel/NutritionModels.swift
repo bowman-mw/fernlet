@@ -3687,6 +3687,11 @@ public nonisolated struct ManualRecipeIngredientInput: Identifiable, Equatable {
     /// Not an init parameter: only the editor's pick sets it.
     public var pickedForSearch: String?
 
+    /// The default amount the last food pick put in the row, or nil when the amount is the recipe's or the
+    /// person's: the next pick replaces an untouched default and keeps a written amount
+    /// (``pick(_:recipe:)``, the only one that sets it). Never saved.
+    public internal(set) var pickedDefault: DefaultAmount?
+
     /// The saved line this row stands for, when nothing on this device answers to what it points at: a recipe of a household
     /// the device is not in, or a food that has not arrived (household step 2d). It has no numbers to show and none to change.
     public var keptLine: RecipeIngredient?
