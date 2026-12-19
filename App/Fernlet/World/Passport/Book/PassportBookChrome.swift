@@ -1,3 +1,6 @@
+// Artwork in this file: the passport's cover and pages.
+// The drawing is reserved under ARTWORK-LICENSE.md; the code is under the Mozilla Public License 2.0 (LICENSE).
+
 import FernletUI
 import SwiftUI
 

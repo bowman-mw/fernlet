@@ -5,6 +5,9 @@
 // `tub`, `fridgeI`): one clear tub, 20 × 15, whose lid, food colour and pieces come from the dish's main ingredient. Fifteen
 // kinds, and which one a dish gets is the recipe book's icon rule (`DishArt`, `RecipeTileModel`): its main ingredient, then the
 // words of its name, else Anything else. Display only: nothing is stored, so a dish is the same tub on every device.
+//
+// Artwork in this file: the fridge's tubs and their colours.
+// The drawing is reserved under ARTWORK-LICENSE.md; the code is under the Mozilla Public License 2.0 (LICENSE).
 
 import FernletDomainModel
 import FernletHousehold

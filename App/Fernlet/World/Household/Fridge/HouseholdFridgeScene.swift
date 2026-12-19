@@ -6,6 +6,9 @@
 // on the day it was cooked), red on its last day. Drawn in the order the rows under it list them, newest first.
 //
 // One picture to VoiceOver ("The fridge"): the rows say each tub. Nothing in it moves.
+//
+// Artwork in this file: the inside of the fridge.
+// The drawing is reserved under ARTWORK-LICENSE.md; the code is under the Mozilla Public License 2.0 (LICENSE).
 
 import FernletUI
 import SwiftUI

@@ -1,3 +1,6 @@
+// Artwork in this file: the nature fog's plants, rocks and water.
+// The drawing is reserved under ARTWORK-LICENSE.md; the code is under the Mozilla Public License 2.0 (LICENSE).
+
 import Foundation
 
 /// One pixel of a sprite, in units (one unit = R / 8 on the map) from the sprite's anchor.

@@ -11,6 +11,9 @@
 // A widget cannot breathe: it draws the first breath, awake or asleep. The twin also tags each cell with
 // the piece that painted it, for the one-colour rule the silhouette draws (phone test W-11) and where a
 // feeling's motif goes beside a worn piece (Refinements group 16).
+//
+// Artwork in this file: Sprout in pixels, its faces and its wardrobe.
+// The drawing is reserved under ARTWORK-LICENSE.md; the code is under the Mozilla Public License 2.0 (LICENSE).
 
 import SwiftUI
 

@@ -1,3 +1,5 @@
+/* Artwork in this file: the poses and the drawing of the person and the equipment.
+   The drawing is reserved under ARTWORK-LICENSE.md; the code is under the Mozilla Public License 2.0 (LICENSE). */
 /* Original 3D coordinate studies. Projection changes apparent limb lengths naturally.
    Contact IK uses an explicit pole direction, never nearest-of-two elbow/knee hints. */
 const V={add:(a,b)=>a.map((v,i)=>v+b[i]),sub:(a,b)=>a.map((v,i)=>v-b[i]),mul:(a,s)=>a.map(v=>v*s),dot:(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0),cross:(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],len:a=>Math.hypot(...a),unit:a=>{const n=Math.hypot(...a)||1;return a.map(v=>v/n)},mix:(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t)};

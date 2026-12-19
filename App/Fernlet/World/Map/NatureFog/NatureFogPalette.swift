@@ -1,3 +1,6 @@
+// Artwork in this file: the nature fog's palette.
+// The drawing is reserved under ARTWORK-LICENSE.md; the code is under the Mozilla Public License 2.0 (LICENSE).
+
 import CoreGraphics
 
 /// Every colour the nature fog paints, by role: the mockup's `pal()` keys in its order.

@@ -26,6 +26,9 @@
 //  │ slightly with the app appearance so it registers in either scheme.                │
 //  └────────────────────────────────────────────────────────────────────────────────┘
 //
+//  Artwork in this file: the sky and weather behind Sprout.
+//  The drawing is reserved under ARTWORK-LICENSE.md; the code is under the Mozilla Public License 2.0 (LICENSE).
+//
 
 import SwiftUI
 import AppServices

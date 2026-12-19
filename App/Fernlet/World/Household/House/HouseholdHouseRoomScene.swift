@@ -8,6 +8,9 @@
 // It always has everybody in it, so it never says who is home; only somebody who is blocked is left out. As a picture it is one
 // VoiceOver stop. In Decorate it has no people; each thing in it is a stop with its own actions, and while something is picked the
 // grid of free spots shows, each spot a 44-point target.
+//
+// Artwork in this file: the household's room.
+// The drawing is reserved under ARTWORK-LICENSE.md; the code is under the Mozilla Public License 2.0 (LICENSE).
 
 import FernletDomainModel
 import FernletHousehold

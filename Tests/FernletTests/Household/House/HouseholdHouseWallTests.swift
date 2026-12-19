@@ -7,6 +7,7 @@ import Testing
 @Suite struct HouseholdHouseWallTests {
     private static let core = "FernletKit/Sources/FernletHousehold"
     private static let screens = "App/Fernlet/World/Household/House"
+    private static let artwork = "App/Fernlet/Artwork"
 
     private func house(under folder: String) -> [String: String] {
         HouseholdUnitRepoRoot.swiftSources(under: folder).filter { URL(fileURLWithPath: $0.key).lastPathComponent.hasPrefix("HouseholdHouse") }
@@ -14,8 +15,10 @@ import Testing
 
     /// No file of the house names a home's place.
     @Test func noFileOfTheHouseNamesAPlace() {
-        let core = house(under: Self.core), screens = house(under: Self.screens)
+        let core = house(under: Self.core), artwork = house(under: Self.artwork)
+        let screens = house(under: Self.screens).merging(artwork, uniquingKeysWith: { first, _ in first })
         #expect(core.count >= 4, "scanned \(core.count) core files")
+        #expect(!artwork.isEmpty, "the house's pictures moved")
         for (path, text) in core.merging(screens, uniquingKeysWith: { first, _ in first }) {
             for word in ["HomePlace", "GeoPoint", "latitude", "longitude", "coordinate"] {
                 #expect(!text.contains(word), "\(URL(fileURLWithPath: path).lastPathComponent) names \(word)")

@@ -1,4 +1,4 @@
-// HouseholdTableSprites.swift
+// HouseholdTableScene.swift
 // Fernlet
 //
 // The picture at the top of the shared table's page and of the sheet for amounts (step 3b; the drawings' `scene("table", …)`):
@@ -7,28 +7,14 @@
 //
 // It always has everybody in it, so it never says who is home; only somebody who is blocked is left out. Nothing in it moves.
 // The table has room for two dishes: a pot, or a loaf for what is baked. The cards under it say the rest.
+//
+// Artwork in this file: the shared table's room.
+// The drawing is reserved under ARTWORK-LICENSE.md; the code is under the Mozilla Public License 2.0 (LICENSE).
 
 import FernletDomainModel
 import FernletHousehold
 import FernletUI
 import SwiftUI
-
-/// The table's own pixel art, key for key from the drawings' `SPR` table.
-nonisolated enum HouseholdTableSprites {
-    private static let ink = WorldSprite.ink
-    /// A loaf of bread.
-    static let bread = WorldSprite(rows: ["...kkkkk...", ".kkbbkbbkk.", "kbbbkbbkbbk", "kbbkbbkbbbk", "kcccccccccK", "kkkkkkkkkkk"],
-                                   palette: ["k": ink, "K": ink, "b": 0xD9964A, "c": 0xF0D6A4])
-    /// The lamp over the table.
-    static let lamp = WorldSprite(rows: ["..kkkk..", ".kyyyyk.", "kyyyyyyk", "kkkkkkkk", "...kk...", "...kk...", "...kk...", "..kkkk.."],
-                                  palette: ["k": ink, "y": 0xF2D58A])
-    /// The picture on the wall.
-    static let picture = WorldSprite(rows: ["kkkkkkkkk", "kYYYYYYYk", "kYccccgYk", "kYccgggYk", "kYgggggYk", "kYYYYYYYk", "kkkkkkkkk"],
-                                     palette: ["k": ink, "Y": 0xE8B83A, "c": 0xBFD9E8, "g": 0x72A364])
-
-    /// What stands on the table for a dish.
-    @MainActor static func dish(_ icon: DishArt.Icon) -> WorldSprite { icon == .bakery ? bread : HouseholdJoinSprites.pot }
-}
 
 /// The room, everyone at the table, and what is on it. One picture to VoiceOver.
 struct HouseholdTableScene: View {

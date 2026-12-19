@@ -19,11 +19,11 @@ in code or data: pixel rows, shapes, palettes, coordinate tables and pose tables
 | Artwork | Where most of it is |
 | --- | --- |
 | Sprout: expressions, outfits, poses and animations | `App/Fernlet/CompanionVectorAssets.swift`, `App/Fernlet/CompanionEmotionArt.swift`, `App/Fernlet/World/Companion/`, `App/Fernlet/World/Customize/`, `Site/assets/companion/` |
-| Passport, country and achievement stamps | `App/Fernlet/World/Atlas/WorldCountryStamps.json`, `App/Fernlet/World/Passport/PassportStampArt.swift`, `App/Fernlet/World/StampBook/StampBookArt.swift`, `App/Fernlet/World/Theme/WorldStampArt.swift` |
-| Buildings, landmarks, terrain and map pictures | `App/Fernlet/World/Places/`, `App/Fernlet/World/Map/`, `App/Fernlet/World/Atlas/WorldLandmarkArt.json` |
+| Passport, country and achievement stamps | `App/Fernlet/World/Atlas/WorldCountryStamps.json`, `App/Fernlet/Artwork/PassportStampArt.swift`, `App/Fernlet/Artwork/PassportAirportStampArt.swift`, `App/Fernlet/Artwork/StampBookArt.swift`, `App/Fernlet/Artwork/WorldStampArt.swift`, `App/Fernlet/World/Passport/` |
+| Buildings, landmarks, terrain and map pictures | `App/Fernlet/Artwork/WorldPlaceBuildingArt.swift`, `App/Fernlet/Artwork/WorldPlaceSprites.swift`, `App/Fernlet/World/Map/`, `App/Fernlet/World/Atlas/WorldLandmarkArt.json` |
 | Exercise animations and stills | `App/Fernlet/ExerciseAnimations.bundle/`, `App/Fernlet/ExerciseAnimationStills.bundle/` |
-| Food and recipe pictures | `App/Fernlet/World/Food/FoodSprites.swift`, `App/Fernlet/World/Recipes/` |
-| Other pictures in the app, its widgets and its Messages extension | `App/Fernlet/World/Theme/WorldSprites.swift`, `App/Fernlet/World/Household/`, `App/FernletWidgets/`, `App/FernletMessagesExtension/` |
+| Food and recipe pictures | `App/Fernlet/Artwork/FoodSprites.swift`, `App/Fernlet/Artwork/RecipeWorldArt.swift`, `App/Fernlet/World/Recipes/` |
+| Other pictures in the app, its widgets and its Messages extension | `App/Fernlet/Artwork/`, `App/Fernlet/World/Household/`, `App/FernletWidgets/`, `App/FernletMessagesExtension/` |
 | App icon, logo, website pictures and screenshots | `App/Fernlet/AppIcon.icon/`, `App/Fernlet/Assets.xcassets/`, `Site/assets/` |
 | Sound effects | `App/Fernlet/*.wav` |
 
