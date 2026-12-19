@@ -6,8 +6,7 @@ no external requests (enforced by the CSP, which ships both as a `<meta http-equ
 and as a header rule in `_headers`).
 
 Every page **renders completely with JavaScript disabled.** `app.js` is progressive
-enhancement only — the companion poke, the friend-mesh walkthrough, the app-screen tabs, the
-backup toggle and the collapsing nav. It sets no cookies, writes no storage, and makes no
+enhancement only — the companion poke, the friend-mesh walkthrough and the collapsing nav. It sets no cookies, writes no storage, and makes no
 requests. Fonts, styles and script are all served from this origin. The temporary probe page has a
 second small script of its own, `probe/probe.js`, under the same rules.
 
@@ -15,11 +14,13 @@ second small script of its own, `probe/probe.js`, under the same rules.
 
 | Path | Purpose |
 | --- | --- |
-| `index.html` | Home page — the hero with the poke-able companion, what Fernlet leaves out, one card per feature page, the beta call to action, and the open-source panel. Kept short; the detail lives on the feature pages. |
-| `companion/`, `map/`, `workouts/`, `food/`, `friends/`, `cycle/`, `your-data/` | One feature page each. Every one ends with a link to the next page and the beta call to action, and they share the home page's nav. |
-| `beta/index.html` | The public beta: the TestFlight link and how to use TestFlight, what a tester needs, what TestFlight shows the developer, and the roadmap. |
+| `index.html` | Home page — the hero with the poke-able companion, one short card per feature page, one block for privacy and what Fernlet leaves out, and the beta button. About 200 words: keep it that short. |
+| `companion/`, `food/`, `workouts/`, `friends/`, `your-data/` | The main pages, in nav order: Companion & map, Food, Workouts, Friends (with the household section), Privacy. About 300 words each, one or two pictures; each ends with a link to the next. `your-data/` is longer because it carries every privacy fact: cycle data (`#cycle`), the map and location (`#location`) and when Fernlet goes online (`#online`). A privacy fact cut from a feature page must still be stated there, on `technical/` or in the policy. |
+| `map/`, `cycle/` | Old addresses. Each is a small `noindex` page that forwards (a `<meta http-equiv="refresh">` and a visible link, like `testflight/`) to `/companion/#map` and `/your-data/#cycle`. Not in `sitemap.xml`. Keep them: the old links are out there. |
+| `beta/index.html` | The public beta: the TestFlight link, how to join and send feedback, what a tester needs, what TestFlight shows the developer, and what is next. It goes when the App Store release does. |
 | `testflight/index.html` | The public TestFlight link, all lowercase: `fernlet.com/testflight` forwards to `https://testflight.apple.com/join/JPSRJKU6` with a `<meta http-equiv="refresh">` (no script, no server), and shows a button to it in case the redirect doesn't fire. Instagram lowercases pasted links, which breaks the case-sensitive TestFlight code, so post this one there. `noindex`. The Pages workflow allows that exact invite address as an off-origin `href` (it is a link out that loads nothing), here and on the home and beta pages; a new invite code is changed everywhere it appears. |
 | `privacy/index.html` | The privacy policy — **generated from [`Docs/Privacy-Policy.md`](../Docs/Privacy-Policy.md)**, which stays the source of truth. When the policy changes, regenerate this page (and update `App/Fernlet/PrivacyPolicyView.swift`) so all three copies match. This URL goes in App Store Connect as the Privacy Policy URL. |
+| `technical/index.html` | How the privacy policy is kept, the map and location in full (`#map`), how the workout planner decides (`#workouts`), and the acknowledgments. Linked from the footer. |
 | `support/index.html` | Support/contact page — the ASC Support URL — and the FAQ (`/support/#faq`). |
 | `404.html` | Not-found page (both GitHub Pages and Cloudflare Pages pick it up automatically). |
 | `probe/index.html` | **Temporary.** The Phase 0 link probe's page: where a `fernlet.com/probe/` test link lands on a device with no probe app (a Mac, a browser). `noindex`, the same CSP as every page. It goes away with the probe. |

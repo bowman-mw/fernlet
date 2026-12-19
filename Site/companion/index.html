@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self'; font-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
-<title>The companion — Fernlet</title>
-<meta name="description" content="Fernlet's companion reflects how your day is going, with six hearts, a pixel wardrobe, stamps and widgets. No streaks, no scoreboard.">
-<meta property="og:title" content="Fernlet — the companion">
-<meta property="og:description" content="Fernlet's companion reflects how your day is going, with six hearts, a pixel wardrobe, stamps and widgets. No streaks, no scoreboard.">
+<title>Companion and map — Fernlet</title>
+<meta name="description" content="Sprout, Fernlet's pixel companion, reflects how your day is going and lives on a map that uncovers as you go. No streaks, no scoreboard.">
+<meta property="og:title" content="Companion and map — Fernlet">
+<meta property="og:description" content="Sprout, Fernlet's pixel companion, reflects how your day is going and lives on a map that uncovers as you go. No streaks, no scoreboard.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://fernlet.com/companion/">
 <link rel="canonical" href="https://fernlet.com/companion/">
@@ -15,7 +15,7 @@
 <link rel="icon" href="../assets/favicon-32.png?v=a998c3ad" sizes="32x32" type="image/png">
 <link rel="icon" href="../assets/favicon-16.png?v=80e7556b" sizes="16x16" type="image/png">
 <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png?v=6490a715">
-<link rel="stylesheet" href="../style.css?v=8d4d01f2">
+<link rel="stylesheet" href="../style.css?v=53ebc014">
 </head>
 <body>
 
@@ -28,14 +28,11 @@
     <span class="wordmark">Fernlet</span>
   </a>
   <div class="navlinks">
-    <a href="/companion/" aria-current="page">The companion</a>
-    <a href="/map/">Your map</a>
-    <a href="/workouts/">Workouts</a>
+    <a href="/companion/" aria-current="page">Companion &amp; map</a>
     <a href="/food/">Food</a>
+    <a href="/workouts/">Workouts</a>
     <a href="/friends/">Friends</a>
-    <a href="/cycle/">Cycle</a>
-    <a href="/your-data/">Your data</a>
-    <a href="/support/#faq">FAQ</a>
+    <a href="/your-data/">Privacy</a>
     <a class="btn btn-moss" href="/beta/">Join the beta</a>
   </div>
 </nav>
@@ -43,122 +40,54 @@
 <main>
 
 <section id="companion" class="wrap split">
+  <div class="split-copy">
+    <div class="eyebrow">Companion and map</div>
+    <h1 class="page-title">The companion is your biggest supporter.</h1>
+    <p class="lede">Sprout notices how you've been doing lately (thriving, okay, tired, resting or sick) and meets you there. It doesn't keep a scoreboard, and every day starts fresh.</p>
+    <div class="stack">
+      <div class="feature"><span class="swatch" style="--c:#5A7A52"></span><div><h3>How your day is going, at a glance</h3><p>Six hearts are filled from journaling, meals, movement, sleep, water and personal care. A lower day is just a lower day, never a broken streak.</p></div></div>
+      <div class="feature"><span class="swatch" style="--c:#94AEBF"></span><div><h3>More gentle on hard days</h3><p>If you're sick or having a difficult time, Sprout responds with more room and less pressure.</p></div></div>
+      <div class="feature"><span class="swatch" style="--c:#D4A843"></span><div><h3>A pixel wardrobe</h3><p>Choose its clothes, hair, eyes and background, or draw your own pieces in the Creation Studio. Widgets bring Sprout, your map, your stamps and your water to the Home Screen.</p></div></div>
+    </div>
+  </div>
   <div class="phone-col">
     <figure class="phone">
-        <picture class="screen" data-screen="today">
+        <picture>
           <source srcset="../assets/screens/today.dark.jpg" media="(prefers-color-scheme:dark)">
           <img src="../assets/screens/today.jpg" width="600" height="1304" alt="The Today panel: Sprout's card with Customize, Gold hearts, the day's six hearts with the care score, and a gentle note.">
         </picture>
-        <picture class="screen" data-screen="food" hidden>
-          <source srcset="../assets/screens/food.dark.jpg" media="(prefers-color-scheme:dark)">
-          <img src="../assets/screens/food.jpg" width="600" height="1304" loading="lazy" alt="The Food panel: Log a meal, today's meals as a tray of four slots, the day's protein, carbs and fat, and recipes.">
-        </picture>
-        <picture class="screen" data-screen="move" hidden>
-          <source srcset="../assets/screens/move.dark.jpg" media="(prefers-color-scheme:dark)">
-          <img src="../assets/screens/move.jpg" width="600" height="1304" loading="lazy" alt="The Move panel: Log and Share, goal and space, today's workout with Suggest today's workout, and the training week.">
-        </picture>
-        <picture class="screen" data-screen="album" hidden>
-          <source srcset="../assets/screens/album.dark.jpg" media="(prefers-color-scheme:dark)">
-          <img src="../assets/screens/album.jpg" width="600" height="1304" loading="lazy" alt="The Album panel: photos from a hangout, and the ones you took on your own.">
-        </picture>
-    </figure>
-    <div class="tabs" id="screentabs">
-      <button type="button" data-tab="today" class="on">Today</button>
-      <button type="button" data-tab="food">Food</button>
-      <button type="button" data-tab="move">Move</button>
-      <button type="button" data-tab="album">Album</button>
-    </div>
-  </div>
-
-  <div class="split-copy">
-    <div class="eyebrow">The companion</div>
-    <h1 class="page-title">The companion is your biggest supporter.</h1>
-    <p class="lede">Sprout, the companion, notices how you've been doing lately — thriving, okay, tired, resting, or sick — and meets you there. It doesn't keep a scoreboard, and it won't punish you for a rough week.</p>
-    <div class="stack">
-      <div class="feature"><span class="swatch" style="--c:#5A7A52"></span><div><h3>Every day starts fresh</h3><p>A new day begins at midnight. A low day is just a low day, and it doesn't follow you into tomorrow.</p></div></div>
-      <div class="feature"><span class="swatch" style="--c:#D4A843"></span><div><h3>How your day is going, at a glance</h3><p>Six hearts on the map show how your day is going, and Today puts your care score beside them. The hearts are filled from six parts of your day: journaling, meals, movement, sleep, water and personal care. Protein, carbs and fat fill like little bars, and water drops count your bottles of water. A lower day is just a lower day, never a broken streak.</p></div></div>
-      <div class="feature"><span class="swatch" style="--c:#94AEBF"></span><div><h3>Everything is one tap from the map</h3><p>The item bar along the bottom opens Food, Move, Log, Album, Private and Settings as full-screen paper panels. Sprout stands at the top of each one and says a short line now and then; it stays quiet in Private, and the Sprout talks in panels switch turns the lines off. Private opens as four books: Journal, Cycle, Worry box and Places. The blue Quick start button shows what you can start where you are: a walk or a run, today's workout at your gym, or your usual meal.</p></div></div>
-      <div class="feature"><span class="swatch" style="--c:#8AAD7E"></span><div><h3>It notices more than it lectures</h3><p>Sprout might mention that you slept a little better. It won't lecture you about what you skipped. Through the day it can feel happy, sleepy, hungry, thirsty, loved, playful, calm or a bit frazzled, and you pick its shape: a circle, a soft blob, a pear or a puddle. After a trip, it might remember that you flew to Denver on Saturday: just the city, and only when the AI runs on your iPhone.</p></div></div>
-      <div class="feature"><span class="swatch" style="--c:#C0674A"></span><div><h3>More gentle on hard days</h3><p>If you're sick or having a difficult time, Sprout responds with more room and less pressure.</p></div></div>
-      <div class="feature"><span class="swatch" style="--c:#D4A843"></span><div><h3>Good things, brought back</h3><p>Now and then Home brings back something good you've drifted from, like a recipe you used to make or a calm tool you liked. After a year it notices the seasons too, like soup season. It shows two cards a day at most and never a number. Not now hides that kind for a month, and one switch, Gentle reminders, turns them off.</p></div></div>
-    </div>
+      </figure>
   </div>
 </section>
 
-<section id="joys" class="wrap">
-  <div class="intro">
-    <div class="eyebrow">Small joys</div>
-    <h2>Little things to find along the way.</h2>
-    <p class="lede">Every screen is drawn in pixels, and there are small surprises tucked in. They're there to make you smile, not to keep score. There are small game sounds for taps, stamps and coins too, off until you turn them on in Settings → Sounds &amp; haptics, where haptics can be set to All, Fewer or Off. Private pages and First aid stay quiet.</p>
-  </div>
-  <div class="joy-grid">
-    <div class="card joy">
-      <figure class="phone sm">
-        <picture>
-          <img src="../assets/screens/stamp.jpg" width="600" height="1304" loading="lazy" alt="A “New stamp” banner at the top of Home.">
-        </picture>
-      </figure>
-      <div><h3>Silly-stat stamps</h3><p>Fernlet keeps an eye out for funny little milestones in what you log. The first time one shows up, you get a stamp for it, and every stamp you've found waits in your stamp book.</p></div>
+<section id="map" class="band">
+  <div class="wrap">
+    <div class="intro">
+      <h2>A map of your world that uncovers as you go</h2>
+      <p class="lede">Home is a live map, with your companion standing where you are. Everywhere you haven't been yet is wild land that follows the real climate, and it clears a little at a time as you go.</p>
     </div>
-    <div class="card joy">
+    <div class="mesh-split">
+      <div class="shot-pair solo">
       <figure class="phone sm">
         <picture>
-          <img src="../assets/screens/photo-strip.jpg" width="600" height="1304" loading="lazy" alt="Home with the photo strip of four friend photos in the top corner.">
+          <img src="../assets/screens/fog-clearing.jpg" width="600" height="1304" loading="lazy" alt="A patch of meadow clearing around the companion, showing the park underneath.">
         </picture>
       </figure>
-      <div><h3>The photo strip and Album</h3><p>Four photos sit in a little strip on Home, from your time with friends, your road trips and your own camera; tap one to open it. Album, which used to be called Friends, keeps every photo. Your friend list is in Settings, under Friends &amp; Blocks. Hangout photos stay in Album and never go on your map; only photos from a road trip you took together do.</p></div>
-    </div>
-    <div class="card joy">
-      <figure class="phone sm">
-        <picture>
-          <source srcset="../assets/screens/wardrobe.dark.jpg" media="(prefers-color-scheme:dark)">
-          <img src="../assets/screens/wardrobe.jpg" width="600" height="1304" loading="lazy" alt="The Wardrobe: Sprout in its closet with what it's wearing.">
-        </picture>
-      </figure>
-      <div><h3>The wardrobe and Creation Studio</h3><p>Dress your companion from the pixel wardrobe — a sprout, a flower, glasses, a scarf, a sleep cap — or draw your own pieces in the Creation Studio, on a small pixel canvas sized to the piece: a hat, a face piece, an outfit or something to hold. Customize also has hair, eyes, a pattern (freckles, a belly patch, stripes or moss) and a background scene, from a meadow to a rainy day. Friends see the hair, eyes and pattern; the background stays with you.</p></div>
-    </div>
-    <div class="card joy">
-      <div class="gold-hearts" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span class="gold"></span><span class="gold"></span></div>
-      <div><h3>Gold hearts</h3><p>When a friend gives you a heart in person, it becomes a gold heart for 12 hours. You can hold two at a time, and each one adds half a heart to today's hearts. The day you've already saved never changes.</p></div>
-    </div>
-  </div>
-  <div class="widgets">
-    <div class="widget-shots">
-      <figure class="phone sm">
-        <picture>
-          <source srcset="../assets/screens/widget-map.dark.jpg" media="(prefers-color-scheme:dark)">
-          <img src="../assets/screens/widget-map.jpg" width="600" height="1304" loading="lazy" alt="The large Your map widget on the Home Screen: the hearts, the map around you with your marked places and a saved trail.">
-        </picture>
-      </figure>
-      <figure class="phone sm">
-        <picture>
-          <source srcset="../assets/screens/widget-companion.dark.jpg" media="(prefers-color-scheme:dark)">
-          <img src="../assets/screens/widget-companion.jpg" width="600" height="1304" loading="lazy" alt="The Fernlet widget in three moods: the companion with a short line and its hearts.">
-        </picture>
-      </figure>
-      <figure class="phone sm">
-        <picture>
-          <source srcset="../assets/screens/widget-stamps.dark.jpg" media="(prefers-color-scheme:dark)">
-          <img src="../assets/screens/widget-stamps.jpg" width="600" height="1304" loading="lazy" alt="The Stamps widget: today's new stamp and stamps from your book.">
-        </picture>
-      </figure>
-    </div>
-    <div class="widgets-copy">
-      <h3>On your Home Screen</h3>
-      <p>Your map, as a large widget. Fernlet, with the companion and its hearts, in small, medium and on the Lock Screen. Stamps. And Water, with a Control Center button that logs a bottle. Colour widgets show Sprout's background. And Your drive, a small widget that also shows in CarPlay, counts the new tiles a drive uncovers.</p>
-      <p class="tiny ital">The map widget gets a picture of the map around you, kept on this iPhone only and never in a backup. It's deleted whenever you delete your map history.</p>
+      </div>
+      <div class="stack">
+        <div class="feature"><span class="swatch" style="--c:#C9964A"></span><div><h3>Places you keep</h3><p>Mark your home, and keep the places you like. Places to eat and gyms are drawn as small buildings you can customize. The blue button shows what you can start where you are, like today's workout or your usual meal.</p></div></div>
+        <div class="feature"><span class="swatch" style="--c:#8AAD7E"></span><div><h3>Walks, drives and road trips</h3><p>Start a walk or a run and your companion comes along. Roads you drive show through a light fog until you walk them. On a road trip with friends, each phone keeps the road and the trip's photos.</p></div></div>
+        <div class="feature"><span class="swatch" style="--c:#5A7A52"></span><div><h3>Your companion's passport</h3><p>Every country, continent, ocean and sea you reach gets its own stamp, and so do airports. Your flights are drawn on a map of everywhere you've been.</p></div></div>
+        <div class="note-lichen"><p>Your map is encrypted on this iPhone only: never synced, backed up, exported, shared, given to the AI or sent to us. There are two exceptions: your passport, which can go in its own sealed backup if you turn that on, and a road trip's road and photos, which go in person to the friends you drove with. <a href="/your-data/#location">How your location is used</a></p></div>
+      </div>
     </div>
   </div>
 </section>
 
 <section class="wrap">
   <div class="next-row">
-    <a class="next-link" href="/map/"><span class="label">Next</span><span class="next-title">Your map</span>
+    <a class="next-link" href="/food/"><span class="label">Next</span><span class="next-title">Food</span>
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a>
-    <div class="card beta-cta">
-      <div><h3>Want to try it before it ships?</h3><p>Fernlet is in a public beta on TestFlight.</p></div>
-      <a class="btn btn-moss" href="/beta/">Join the beta</a>
-    </div>
   </div>
 </section>
 
@@ -174,11 +103,11 @@
       <span class="wordmark sm">Fernlet</span>
       <span class="tiny">© 2026 Michael Bowman Olay. Fernlet™ is a trademark of Michael Bowman Olay.</span>
     </div>
-    <nav class="foot-nav"><a href="/">Home</a><a href="/companion/">The companion</a><a href="/map/">Your map</a><a href="/workouts/">Workouts</a><a href="/food/">Food</a><a href="/friends/">Friends</a><a href="/cycle/">Cycle</a><a href="/your-data/">Your data</a><a href="/beta/">Beta</a><a href="/privacy/">Privacy policy</a><a href="/technical/">Technical details</a><a href="/support/">Support</a><a href="https://github.com/bowman-mw/fernlet">Source</a></nav>
+    <nav class="foot-nav"><a href="/support/">Support</a><a href="/privacy/">Privacy policy</a><a href="/technical/">Technical details</a><a href="https://github.com/bowman-mw/fernlet">Source</a><a href="https://www.instagram.com/fernletapp/">Instagram</a></nav>
     <p class="ital muted foot-note">No cookies, no analytics, no tracking on this site. Fernlet is a self-care companion, not a medical device — if you are in crisis, contact your local emergency services, or in the US call or text 988.</p>
   </div>
 </footer>
 
-<script src="../app.js?v=ea3c138d" defer></script>
+<script src="../app.js?v=575081c3" defer></script>
 </body>
 </html>
