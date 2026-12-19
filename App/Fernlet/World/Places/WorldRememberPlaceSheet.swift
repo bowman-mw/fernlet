@@ -94,7 +94,7 @@ struct WorldRememberPlaceSheet: View {
     }
 
     /// The name Fernlet fills in for `kind` with the pin at `point`: "Home" for a home; for a hotel, the name of the
-    /// hotel stayed at before within 150 m (``HomeBook/pastHotel(near:)``, the person's own name, never Apple's),
+    /// hotel stayed at before within 150 m (`HomeBook/pastHotel(near:)`, the person's own name, never Apple's),
     /// else nothing; for a place, the spot's Apple name (round 7), else nothing. Used both when the sheet opens
     /// ("Check in at a hotel" from Settings opens on Hotel, state-map gap `remember-place-sheet#0`) and when a chip
     /// is picked, so the two can't disagree.

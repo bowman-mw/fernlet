@@ -113,7 +113,7 @@ public nonisolated struct HouseholdDishBody: Equatable, Sendable {
     public var isCopy: Bool { raw[Key.copy.rawValue] == .bool(true) }
 
     /// A tub's own small copy of this dish (step 4d): its name, foods and amounts, yield, when it was cooked and whether it came from a
-    /// meal, with no steps and no food's tags or portions; without micronutrients where it would be larger than ``maxCopyBytes`` with
+    /// meal, with no steps and no food's tags or portions; without micronutrients where it would be larger than `maxCopyBytes` with
     /// them. `nil` for one larger than that all the same.
     public func tubCopy() -> Data? {
         // R2: two tries, the second one smaller.

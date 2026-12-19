@@ -70,6 +70,8 @@ struct MealAmountBasis: Equatable {
 
     /// What Adjust's save does to `meal` at `choice`.
     ///
+    /// - Parameter meal: The logged meal being adjusted.
+    /// - Parameter choice: The amount the person chose.
     /// - Parameter editedContents: Whether an item or a macro was changed by hand beside the amount.
     func correction(of meal: Meal, to choice: ChosenAmount, editedContents: Bool) -> MealAmountCorrection {
         let isMoved = choice != opened

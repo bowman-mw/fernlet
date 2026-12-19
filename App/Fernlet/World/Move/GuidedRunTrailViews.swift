@@ -66,7 +66,7 @@ struct GuidedRunTrailStrip: View {
 }
 
 /// What a tapped stop of the runner's trail is (owner, 2026-12-17): its name, its sets or whether it is
-/// done or was skipped, and "Do this now" when the run can go to it (``GuidedWorkoutRunState/doNowStep(around:)``).
+/// done or was skipped, and "Do this now" when the run can go to it (`GuidedWorkoutRunState/doNowStep(around:)`).
 /// A stop ahead comes forward and the current lift waits right after it; a skipped stop comes back.
 struct GuidedTrailStopCard: View {
     var store: FernletStore

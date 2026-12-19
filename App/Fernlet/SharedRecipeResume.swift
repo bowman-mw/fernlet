@@ -36,6 +36,9 @@ struct SharedRecipeResume {
     /// a share that is one dish.
     let dish: Int?
 
+    /// - Parameter note: Reads the share's note as it stands.
+    /// - Parameter update: Changes the share's note.
+    /// - Parameter flush: Writes pending recipe saves to disk (``flush``).
     /// - Parameter dish: The list recipe the recipes saved from a dish in parts belong to; nil, the
     ///   default, for a share that is one dish.
     init(

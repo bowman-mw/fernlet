@@ -53,7 +53,7 @@ public nonisolated enum ForeignRecipeLine {
     static let maxCharacters = RecipeWebImporter.maxImportedIngredientLineCharacters
 
     /// The amount `line` states, or nil when it states none. `words` nil reads numbers and
-    /// ``sharedUnits`` only.
+    /// `sharedUnits` only.
     public static func amount(of line: String, words: RecipeSourceWords?) -> Amount? {
         let text = plain(String(line.prefix(maxCharacters)))
         if let contained = containedAmount(text) { return contained }

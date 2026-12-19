@@ -6,8 +6,8 @@ import FernletUI
 /// written for, its four lines — warm-up, drills, main set, cool-down — as swimmers read sets, the total
 /// distance with an estimate of the time, one gentle line, and "Log this swim".
 ///
-/// No runner and no timers: the phone stays in the bag. The swim itself is ``PoolSwimWorkout``, built
-/// by ``PoolSwimPlanner`` from today's plan line; this view only draws it. Once the swim is logged the
+/// No runner and no timers: the phone stays in the bag. The swim itself is `PoolSwimWorkout`, built
+/// by `PoolSwimPlanner` from today's plan line; this view only draws it. Once the swim is logged the
 /// button gives way to a plain "Logged" line, so it is never logged twice from here.
 struct PoolSwimCard: View {
     /// The session's name, drawn as the card's title.
@@ -80,7 +80,7 @@ struct PoolSwimCard: View {
 
 /// What "Log this swim" fills the activity log with: a Pool Swim of the swim's estimated minutes and
 /// its whole distance, under the plan session's own name, so a logged pool day moves the rotation on
-/// and a pool swim picked off the plan keeps it waiting (``Workout/offPlan``).
+/// and a pool swim picked off the plan keeps it waiting (`Workout/offPlan`).
 ///
 /// The Distance field shows the distance in the device's units (miles or kilometres, as the log always
 /// has), and while that text is left as filled in, the row stores the exact distance — `distanceMiles`

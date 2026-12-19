@@ -103,6 +103,8 @@ struct RecipePartsReviewFlow: View {
     @State private var model: RecipePartsReviewModel
     @State private var editor: RecipePartsEditorStep?
 
+    /// - Parameter store: The app's store, which the recipes are saved to.
+    /// - Parameter parts: The dish read in parts, with its pictures and where it came from.
     /// - Parameter initialPhoto: The picture the parts screen opens with already chosen as the dish's
     ///   photo (``RecipePartsReviewModel/init(parts:initialPhoto:)``); nil opens with none chosen.
     /// - Parameter note: Which recipe of a share that holds several this is, drawn under the title.
@@ -114,6 +116,8 @@ struct RecipePartsReviewFlow: View {
     ///   and where each save of this one is noted: the share's own resume for a share that is one
     ///   dish, or one scoped to a recipe of its list (``SharedRecipeResume/scoped(toDish:)``). Nil,
     ///   the default, notes nothing and passes over nothing.
+    /// - Parameter onMealsLogged: Told of each meal an editor opened from here logs.
+    /// - Parameter onFinished: The flow ended, and how.
     init(
         store: FernletStore, parts: SharedRecipePartsSeed, initialPhoto: Int? = nil, note: Text? = nil,
         nothingSavedYet: Bool = true, resume: SharedRecipeResume? = nil, onMealsLogged: MealLogReporter,

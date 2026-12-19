@@ -31,7 +31,7 @@ extension PastedRecipeReader {
     /// Most lines read (R2): the text is already capped at ``maxPastedCharacters``.
     nonisolated static let maxLinesRead = 400
 
-    /// Reads `text` without the model, over its prepared lines (``RecipeTextPreparation``): a short title
+    /// Reads `text` without the model, over its prepared lines (`RecipeTextPreparation`): a short title
     /// among the opening lines is the name; a servings line sets the servings; a line that opens with an
     /// amount, or any line under an ingredients heading, is an ingredient, or several when it names
     /// several foods; every other line after the first ingredient (or under a steps heading) is a step,

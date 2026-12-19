@@ -24,7 +24,7 @@ import FoundationModels
 ///
 /// Every model call is recorded in `AIAuditLog` (payload kind + included field names, never
 /// content); session errors are audited and rethrown. MainActor by the module's default isolation,
-/// with the pure binding helpers (``bindNames(picks:resolve:limit:)``, ``bind(picks:candidates:limit:)``,
+/// with the pure binding helpers (``bindNames(picks:replacing:resolve:limit:)``, ``bind(picks:candidates:limit:)``,
 /// ``deterministicSuggestions(candidates:)``) explicitly `nonisolated` so tests exercise the
 /// world-knowledge → catalog handoff without `FoundationModels`.
 public enum FoundationIngredientSubstitutionModel {

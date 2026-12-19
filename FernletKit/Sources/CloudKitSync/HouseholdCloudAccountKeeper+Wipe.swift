@@ -23,6 +23,7 @@ extension HouseholdCloudAccountKeeper {
     /// account it is. Returns whether it was written down: `false` when no account can be told, so there
     /// is none to delete from, or when it could not be kept.
     ///
+    /// - Parameter now: When the person asked for the deletion.
     /// - Parameter knownAccount: The record id the carrier last worked under.
     public func noteWipe(now: Date, knownAccount: String? = nil) async -> Bool {
         await exclusively {

@@ -89,7 +89,7 @@ struct HouseholdJoinRejoinContent: View {
 
 /// After the yes (`joined`): you walk into the house to the ones who were there, "You're in Maple Street",
 /// nothing of yours shared yet, then Open Maple Street and Later. The walk in comes with the sound and tap of
-/// meeting someone in person (``FernletFeedbackEvent/friendHere``), once.
+/// meeting someone in person (`FernletFeedbackEvent/friendHere`), once.
 struct HouseholdJoinedDialog: View {
     /// The household's name.
     let householdName: String

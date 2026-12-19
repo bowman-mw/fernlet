@@ -116,11 +116,11 @@ nonisolated struct HouseholdWalksLive: Equatable, Sendable {
     /// Whose walk the walk recording now joined (its first), for "Ending yours doesn't end Mike's."; `nil` for one's own walk.
     var joined: String?
     /// Who the walk recording now joined, by walker: their device's key and, in the household, the person (hex), so their walk is
-    /// not offered again whatever their name. At most ``Workout/maxWalkedWith`` walkers.
+    /// not offered again whatever their name. At most `Workout/maxWalkedWith` walkers.
     var joinedIDs: Set<String> = []
     /// The latest "Rae came too!".
     var cameToo: HouseholdWalkCameToo?
-    /// Each "came too" told on this walk (the sound and VoiceOver), by name, at most ``Workout/maxWalkedWith`` (the radio's seven).
+    /// Each "came too" told on this walk (the sound and VoiceOver), by name, at most `Workout/maxWalkedWith` (the radio's seven).
     var told: [String] = []
 }
 

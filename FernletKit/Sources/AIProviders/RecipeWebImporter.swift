@@ -244,7 +244,7 @@ public enum RecipeWebImportError: LocalizedError {
     /// (state-machine map 2026-12-01, `ai-provider-call#1`; owner's pick): the person is told to paste
     /// the recipe's text instead. Persistent for this page.
     case pageTooLong
-    /// The model did not answer within ``AIModelDeadline/pageReading`` (`ai-provider-call#2`).
+    /// The model did not answer within `AIModelDeadline/pageReading` (`ai-provider-call#2`).
     case timedOut
 
     /// The import error a model call's thrown `error` stands for: a timeout and a context-window
@@ -367,7 +367,7 @@ public enum RecipeWebImportError: LocalizedError {
 /// Fetches a public recipe page and turns it into an ``ImportedRecipe`` — structured JSON-LD first,
 /// on-device AI extraction as the fallback.
 ///
-/// The pipeline (``importRecipe(from:catalog:aiEnabled:userInvoked:gate:)``):
+/// The pipeline (``importRecipe(from:catalog:aiEnabled:userInvoked:gate:translation:)``):
 /// 1. SSRF guard — ``isSafePublicHTTPSURL(_:)`` rejects non-HTTPS URLs and loopback / private /
 ///    link-local address literals, and the `RedirectValidator` delegate re-applies the same check
 ///    on every redirect hop.
@@ -380,7 +380,7 @@ public enum RecipeWebImportError: LocalizedError {
 /// 4. AI fallback — only when no JSON-LD recipe was found AND `aiEnabled` is true: body text is
 ///    cleaned and cut to the 4,000 characters around its ingredients heading
 ///    (``SharedRecipePageReader/recipeWindow(of:limit:heading:)``, `ai-provider-call#1`), the one
-///    model call is bounded by ``AIModelDeadline/pageReading`` and answers as pasted recipe text does
+///    model call is bounded by `AIModelDeadline/pageReading` and answers as pasted recipe text does
 ///    (name, servings, lines, steps; every line checked against the page, 2026-12-12), dispatch routes through `FernletAIGate` (via
 ///    `resolveRoute`, so a transient budget fallback surfaces as
 ///    ``RecipeWebImportError/aiBudgetExhausted`` while persistent incapability surfaces as the

@@ -170,7 +170,7 @@ final class WorldWalkRecorder {
     }
 
     /// Adds `name` to who walked together (household step 4c), without restarting anything. Returns whether it was added: not
-    /// while no walk records, not twice, not past ``Workout/maxWalkedWith``.
+    /// while no walk records, not twice, not past `Workout/maxWalkedWith`.
     @discardableResult
     func walked(with name: String) -> Bool {
         guard started != nil, let kept = Workout.walkedWithNames(walkedWith + [name]), kept != walkedWith else { return false }

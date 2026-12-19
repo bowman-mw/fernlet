@@ -43,9 +43,9 @@ import FernletPersistence
 ///   repository remembers the record the app's copy was made from (``adoptServedSnapshot()``). When
 ///   the stored record is no longer that one, the save lays only what changed here over what is
 ///   stored (`BlobThreeWayMerge`), and a record whose content is the same is not written again. Two
-///   records left by two first launches are joined, never dropped (``joinDuplicateRecords()``).
+///   records left by two first launches are joined, never dropped (`joinDuplicateRecords()`).
 /// - **A change from outside is noticed whatever it touched**: persistent history tells the mirror's
-///   transactions from this app's own (``PersistenceController/appTransactionAuthor``), so a day row or
+///   transactions from this app's own (`PersistenceController/appTransactionAuthor`), so a day row or
 ///   a saved recipe that arrives without the record reloads the app too.
 ///
 /// Memoizes the decoded blob and the full day history, invalidating both on non-patching saves,
@@ -159,7 +159,7 @@ public final class CoreDataFernletRepository: FernletRepository, @MainActor Remo
     /// When the person's own sync last finished bringing changes down, in this launch.
     public var lastImportFinishedAt: Date? { controller.lastImportFinishedAt }
 
-    /// The recipes and foods the person deleted on any device (``FernletRepository/deletedRecipeAndFoodIDs``).
+    /// The recipes and foods the person deleted on any device (`FernletRepository/deletedRecipeAndFoodIDs`).
     public var deletedRecipeAndFoodIDs: Set<UUID>? {
         deletedBookItems.map { keys in
             Set(keys.compactMap { key in

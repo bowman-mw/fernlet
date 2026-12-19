@@ -501,6 +501,7 @@ public final class WorkoutHealthKitSync {
     /// for goes back to "not measured". Samples Fernlet wrote are skipped: their level is the one
     /// the person logged.
     ///
+    /// - Parameter samples: The workouts read from Apple Health, Fernlet's own among them.
     /// - Parameter efforts: The ratings by sample UUID, or nil when they could not be read, in which
     ///   case a level that came from a rating is left as it is.
     /// - Returns: How many rows changed.

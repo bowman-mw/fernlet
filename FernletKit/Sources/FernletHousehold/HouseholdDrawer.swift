@@ -66,7 +66,7 @@ public nonisolated struct HouseholdDrawer: Sendable {
     /// Names, seals and opens the zone's rows.
     public let sealer: HouseholdDrawerSealer
     /// Whether the person's own iCloud sync is on, on this device. Off: nothing is read or written, the
-    /// rows stay and edits add up. ``HouseholdDrawerZone/blocks`` does not follow it.
+    /// rows stay and edits add up. `HouseholdDrawerZone/blocks` does not follow it.
     public var isOn: Bool
     /// Every row, by record name, removals included.
     public internal(set) var rows: [String: HouseholdDrawerRow] = [:]

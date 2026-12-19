@@ -41,7 +41,7 @@ extension FernletStore {
         return workouts.last { $0.loggedFromGuidedSession == true && $0.name == run.title }
     }
 
-    /// Writes `log` onto the row a finished guided run logged (``Workout/applyRowingLog(_:)``).
+    /// Writes `log` onto the row a finished guided run logged (`Workout/applyRowingLog(_:)`).
     /// - Returns: false when the row cannot be found or the store refused the edit.
     func saveRowingLog(_ log: RowingLog?, forGuidedRun run: GuidedWorkoutRunState) -> Bool {
         guard var workout = loggedWorkout(forGuidedRun: run) else { return false }

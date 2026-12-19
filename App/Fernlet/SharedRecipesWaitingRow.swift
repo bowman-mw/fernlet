@@ -35,7 +35,7 @@ nonisolated enum SharedRecipesWaitingCopy {
 /// it stays quieter and shorter than the cooking card above it. The ✕ only asks: the page shows the
 /// "Remove 2 shared recipes?" question and removes nothing until that is confirmed.
 ///
-/// The words and the two controls are one set of children in a ``WholeWordsLayout``, so the controls drop
+/// The words and the two controls are one set of children in a `WholeWordsLayout`, so the controls drop
 /// to a line of their own at accessibility text sizes, and wherever a word would break beside them,
 /// without the accessibility audit losing track of them.
 struct SharedRecipesWaitingRow: View {

@@ -42,6 +42,7 @@ public nonisolated struct CoachPlanTextReader {
     /// The plan written in `text`, or nil when it holds no exercise and no session.
     ///
     /// - Parameters:
+    ///   - text: the plan as written or pasted; only its first lines are read, up to a fixed cap.
     ///   - today: the day weekday headings count from: a plan that opens on Monday is hinted to start on
     ///     the next one, today included.
     ///   - calendar: the calendar that day is read in.

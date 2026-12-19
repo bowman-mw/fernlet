@@ -12,7 +12,7 @@ import FoodCatalog
 
 extension RecipePartsReading {
     /// The reading without the helper's links on lines that name a food of `catalog` themselves. R2: one
-    /// match per helper link, at most ``RecipePartHelperLinks/maxLinesSent``.
+    /// match per helper link, at most `RecipePartHelperLinks/maxLinesSent`.
     nonisolated public func droppingHelperLinks(onFoodsOf catalog: FoodCatalog) -> RecipePartsReading {
         let rules = RecipePartLinker.proposals(for: parts)
         let lines = Dictionary(parts.flatMap(\.lines).map { ($0.id, $0.line) }, uniquingKeysWith: { kept, _ in kept })

@@ -117,7 +117,7 @@ final class BrandedCatalogResourceLoader {
     /// The person removed the list: takes it out of search and scans at once, and deletes the pack.
     ///
     /// The choice is stored first. If iOS does not delete the pack now, the next launch asks again
-    /// (``performLoad(into:)``), and the list stays out of the app meanwhile.
+    /// (`performLoad(into:)`), and the list stays out of the app meanwhile.
     func remove(from catalog: FoodCatalog) async {
         guard inFlight == nil else { return }
         defaults.set(true, forKey: Self.removedKey)
