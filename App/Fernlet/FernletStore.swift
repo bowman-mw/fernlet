@@ -5916,7 +5916,7 @@ final class FernletStore {
     /// Live Activity can show them with no app state. One history rollup covers the whole run, the
     /// same data the runner's "Last time" pill reads, and none at all when no step shows them. A timed
     /// cardio or mobility line is walked as its countdown segments or stretches
-    /// (``WorkoutTimedSessions/expand(_:feasible:)``), the stretches drawn from what this space and
+    /// (`WorkoutTimedSessions.expand(_:feasible:)`), the stretches drawn from what this space and
     /// these limits allow, minus the ones the person hid.
     func guidedRunExercises(for session: WorkoutProgram.SessionSuggestion) -> [GuidedWorkoutRunState.Exercise] {
         guard !session.exercises.isEmpty else { return [] }
@@ -6399,7 +6399,7 @@ final class FernletStore {
     }
 
     /// Mirrors a cooking-run transition to the app-group file, naming a failed write (R7) — the
-    /// cooking twin of ``mirrorGuidedRunState(_:)``, with the same next-event recovery.
+    /// cooking twin of `mirrorGuidedRunState(_:)`, with the same next-event recovery.
     func mirrorCookingRunState(_ state: CookingRunState) {
         if !cookingRunStateStore.write(state) {
             FernletAuditLog.log("widget.runstate.write.failed", context: ["file": "cooking"])

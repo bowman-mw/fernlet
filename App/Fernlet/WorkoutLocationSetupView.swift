@@ -32,7 +32,7 @@ import FernletUI
 /// of a location that was never saved discards it.
 ///
 /// In a household with its home gym on (step 3d) the equipment step has a switch, "This place is the household's". While it is on,
-/// the step shows and edits the household's list in a draft of its own (`gymDraft`): the location in ``locations`` keeps its own
+/// the step shows and edits the household's list in a draft of its own (`gymDraft`): the location in `locations` keeps its own
 /// equipment, untouched, and the draft is saved with the same exits. Without a household the board is empty, and nothing here
 /// differs from before.
 struct WorkoutLocationSetupView: View {
