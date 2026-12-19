@@ -246,7 +246,7 @@ extension FernletStore {
 
     /// Hands the food catalog what the household's recipes bring, so a line that uses one adds up here like a catalog
     /// row; takes it all away with no household, and in a decoy. Found by id only: never searched, never stored. Its products
-    /// and foods are handed over too (``HouseholdFoodIndex``), and those are also found by a scan and a typed search. By id
+    /// and foods are handed over too (`HouseholdFoodIndex`), and those are also found by a scan and a typed search. By id
     /// one comes before a recipe's own copy of it only where the same person wrote both
     /// (`HouseholdRecipeResolver.suppliedFoods(beside:open:)`).
     func publishHouseholdFoods() {
@@ -293,7 +293,7 @@ extension FernletStore {
     /// as nothing the person saved; one that says the same already is used again.
     ///
     /// A household recipe used as an ingredient stays what it is, with a copy kept beside it for the day it goes
-    /// (``keptHouseholdRecipeFoods()``). A recipe that only travels inside another one (a dish's sauce) has nothing to stay
+    /// (`keptHouseholdRecipeFoods()`). A recipe that only travels inside another one (a dish's sauce) has nothing to stay
     /// linked to: nobody supplies it once that dish's page is closed, so its line is bound to the copy.
     func adoptingHouseholdFoods(_ rows: [ManualRecipeIngredientInput]) -> [ManualRecipeIngredientInput] {
         guard householdRecipes != nil else { return rows }

@@ -41,7 +41,7 @@ enum MealPhotoRecognitionOutcome {
 /// normal pre-log review sheet (a photo guess never commits silently).
 ///
 /// Gated on `aiStatus` like the other inference paths. The image never leaves the device. Here only the
-/// composed text enters the already-audited cascade; ``readMeal(_:type:host:)`` first
+/// composed text enters the already-audited cascade; ``readMeal(_:host:)`` first
 /// hands the one picture to the iPhone's own model (``reader``), and falls back to this Vision path when
 /// the model gives no answer. The classifier and the reader are injectable so tests can fake both.
 @MainActor

@@ -23,7 +23,7 @@ struct SettingsMoreText: View {
         self.font = font
     }
 
-    /// Either half as a built `Text`: a line addressed to the person (``AddressedText``'s words) or runtime data.
+    /// Either half as a built `Text`: a line addressed to the person (`AddressedText`'s words) or runtime data.
     init(short: Text, full: Text, font: Font = FernletFramedFont.note) {
         self.short = short
         self.full = full

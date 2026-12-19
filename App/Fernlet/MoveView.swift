@@ -2283,7 +2283,7 @@ struct WorkoutSuggestionSheet: View {
         }
     }
 
-    /// ``spaceRow``, or for the household's place (step 3d) its name, how much the household's list has and the household's name.
+    /// `spaceRow`, or for the household's place (step 3d) its name, how much the household's list has and the household's name.
     @ViewBuilder private var spaceField: some View {
         let space = store.trainingSettings.activeWorkoutLocation
         if let household = store.household.gym.householdName(of: space.id) {

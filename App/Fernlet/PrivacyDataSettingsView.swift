@@ -3118,7 +3118,7 @@ struct MockPrivacyHealthKitService: PrivacyHealthKitServicing {
 /// owner's pick 2026-12-01): the switch stays as tapped, because the choice is already in force for
 /// this session, and this note says it may switch back the next time Fernlet opens, with Try again.
 /// Shown under the switches on Privacy & data and on Health access, the two pages whose switches write
-/// ``StoragePreferencesStore``; it goes away once a save works.
+/// `StoragePreferencesStore`; it goes away once a save works.
 struct StoragePreferencesUnsavedNote: View {
     @Environment(StoragePreferencesStore.self) private var storagePreferencesStore
 

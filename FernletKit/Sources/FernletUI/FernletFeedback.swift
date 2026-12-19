@@ -288,7 +288,7 @@ public nonisolated enum FernletFeedbackScope: String, CaseIterable, Sendable {
 /// 2026-10-20, "Like the three way").
 ///
 /// It sits ABOVE each surface's own switch (Workout haptics, breathing's Haptics); a haptic plays only
-/// when both allow it (``FernletFeedbackPreferences/resolved(haptics:sounds:in:)``). It governs
+/// when both allow it (``FernletFeedbackPreferences/resolved(haptics:sounds:quiet:in:)``). It governs
 /// haptics only: a surface's sounds keep their own switch, and the ring/silent switch still wins.
 ///
 /// **Device-local `UserDefaults`, never synced** — how a phone should feel belongs to the phone in
@@ -490,7 +490,7 @@ public nonisolated enum FernletSound: String, CaseIterable, Sendable {
 /// The surface's own switches are read by the caller from wherever that surface keeps them (the
 /// workout runner's are device-local `UserDefaults`, `WorkoutCuePreferences` in the app; breathing's
 /// is the `fernlet.breathing.haptics` switch on its screen). Production callers build the value through
-/// ``resolved(haptics:sounds:in:)``, the one resolver, so the app-wide level is never forgotten; the
+/// ``resolved(haptics:sounds:quiet:in:)``, the one resolver, so the app-wide level is never forgotten; the
 /// memberwise init stays for tests and for surfaces' stored drafts.
 public nonisolated struct FernletFeedbackPreferences: Equatable, Sendable {
     /// The surface's own haptics switch.
@@ -640,7 +640,7 @@ public struct FernletFeedback {
     /// - Parameters:
     ///   - event: What happened.
     ///   - preferences: The person's switches for the calling surface, from
-    ///     ``FernletFeedbackPreferences/resolved(haptics:sounds:in:)``.
+    ///     ``FernletFeedbackPreferences/resolved(haptics:sounds:quiet:in:)``.
     public func play(_ event: FernletFeedbackEvent, preferences: FernletFeedbackPreferences) {
         guard let cue = FernletFeedbackCue(event: event, preferences: preferences) else { return }
         guard pacer.admits(event, at: now()) else { return }

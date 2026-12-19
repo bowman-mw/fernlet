@@ -119,7 +119,7 @@ struct CareTickBox: View {
 /// A `ToggleStyle`, so the sheet's `Toggle`s keep their bindings and VoiceOver still hears a switch
 /// with the row's name and "on" or "off" (the system switch stands in for the row); Voice Control takes
 /// the row's name as before. It plays no feedback, as the framed switch it replaces played none.
-/// Without the framed look it draws what the sheet drew before: ``FernletFramedToggleStyle``.
+/// Without the framed look it draws what the sheet drew before: `FernletFramedToggleStyle`.
 struct CareTickToggleStyle: ToggleStyle {
     /// A tick-box row's least height: the touch target.
     static let rowHeight: CGFloat = 44

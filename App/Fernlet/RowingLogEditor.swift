@@ -12,7 +12,7 @@ import SwiftUI
 import FernletDomainModel
 import FernletUI
 
-/// One piece's two fields as typed, before they are read into a ``RowingPiece``.
+/// One piece's two fields as typed, before they are read into a `RowingPiece`.
 struct RowingPieceDraft: Identifiable, Equatable {
     /// Identity for the piece rows; never stored.
     let id: UUID
@@ -43,7 +43,7 @@ struct RowingPieceDraft: Identifiable, Equatable {
 }
 
 /// The rowing fields of a sheet as typed: one piece's time and meters, or a set of pieces with the
-/// rest between them. ``log`` reads them into a ``RowingLog``.
+/// rest between them. ``log`` reads them into a `RowingLog`.
 ///
 /// A pure value, so the sheets keep it in `@State` and the rules are testable without SwiftUI.
 struct RowingLogDraft: Equatable {
@@ -58,7 +58,7 @@ struct RowingLogDraft: Equatable {
     var single = RowingPieceDraft()
     /// How each interval piece was set, which decides what a new piece copies from the one before.
     var pieceKind: RowingPieceKind = .distance
-    /// The interval pieces, at most ``RowingLog/maxPieces``.
+    /// The interval pieces, at most `RowingLog/maxPieces`.
     var pieces: [RowingPieceDraft] = []
     /// The rest between interval pieces as typed ("2:00").
     var rest = ""
@@ -179,7 +179,7 @@ struct RowingLogDraft: Equatable {
     }
 
     /// Sets how many interval pieces there are, within ``minimumIntervalPieces`` …
-    /// ``RowingLog/maxPieces``. A new piece copies the fixed part of the one before it (its meters
+    /// `RowingLog/maxPieces`. A new piece copies the fixed part of the one before it (its meters
     /// for distance pieces, its time for time pieces), so "4 × 1000 m" asks only for the times.
     mutating func setPieceCount(_ count: Int) {
         let target = min(max(count, Self.minimumIntervalPieces), RowingLog.maxPieces)

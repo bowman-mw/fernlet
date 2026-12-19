@@ -35,7 +35,7 @@ struct CoachPlanReviewView: View {
     @State private var startDate: Date
     /// The pasted plan matched to the person's exercises, made on appear.
     @State private var draft: CoachPlanDraft?
-    /// What the person said about each name Fernlet couldn't place, by ``CoachPlanNameMatches/Question/id``.
+    /// What the person said about each name Fernlet couldn't place, by `CoachPlanNameMatches/Question/id`.
     @State private var answers: [String: CoachPlanNameAnswer] = [:]
     @State private var struckKeys: Set<String> = []
     @State private var collisionPolicy: CoachPlanCollisionPolicy = .keepBoth

@@ -11,7 +11,7 @@ import FernletDomainModel
 
 /// Turns a catalog food name into the plain name a cook would use. See the file header.
 public nonisolated enum PlainFoodName {
-    /// `food`'s name in plain words. A reference row's is turned round (``turned(_:)``); a packaged product's
+    /// `food`'s name in plain words. A reference row's is turned round (`turned(_:)`); a packaged product's
     /// and the person's own already read forwards ("Monterey Jack Cheese, Monterey Jack", "Hannaford, Waffles"),
     /// so theirs keeps its order and loses what it repeats and its pack size.
     public static func plain(_ food: FoodItem) -> String {

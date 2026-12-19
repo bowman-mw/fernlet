@@ -30,7 +30,7 @@ nonisolated struct MoveTrailProgress: Equatable, Sendable {
     /// that was skipped past is not in here: the run keeps no mark for those.
     let skipped: Set<Int>
     /// The stops behind the run that it left unfinished and can still come back to
-    /// (``GuidedWorkoutRunState/wasLeftBehind(_:)``): "Skip to next exercise" left them. The strip
+    /// (`GuidedWorkoutRunState/wasLeftBehind(_:)`): "Skip to next exercise" left them. The strip
     /// draws them as not walked. Empty unless the run sets it.
     var leftBehind: Set<Int> = []
 

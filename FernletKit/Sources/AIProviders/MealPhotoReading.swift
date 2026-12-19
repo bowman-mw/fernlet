@@ -58,7 +58,7 @@ public protocol MealPhotoReading {
     ///
     /// - Returns: The model's answer, or nil when it did not run (AI off, no uses left today, a model
     ///   that cannot read pictures), which sends the caller to the Vision reader.
-    /// - Throws: The model's error, ``AIModelTimedOut``, or `CancellationError` when the person
+    /// - Throws: The model's error, `AIModelTimedOut`, or `CancellationError` when the person
     ///   stopped the read.
     func read(_ image: CGImage, payload: MealPhotoPayload, gate: FernletAIGate) async throws -> MealPhotoAnswer?
 }

@@ -103,7 +103,7 @@ public nonisolated enum RecipeDishSplitter {
     }
 
     /// `text` as two or more separate dishes, or nil when it is one recipe (or none), to be read as
-    /// before. The text is cut where a new recipe begins (``sections(ofText:languages:)``) and the
+    /// before. The text is cut where a new recipe begins (`sections(ofText:languages:)`) and the
     /// pieces are judged as pictures are; a dish read from text has no picture and no photo.
     public static func split(text: String, languages: InputLanguages = .current) -> RecipeDishSplit? {
         let sections = sections(ofText: text, languages: languages)

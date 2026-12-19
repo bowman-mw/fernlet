@@ -71,7 +71,7 @@ enum RecipeIngredientLine {
     }
 
     /// The name an ingredient's compact row shows (World `.ingr` rows): `name`, the food's name as drawn
-    /// (``FoodNames``; the row's art is looked up by the English one), or the localized stand-in when
+    /// (`FoodNames`; the row's art is looked up by the English one), or the localized stand-in when
     /// the food can't be found.
     static func displayName(_ name: String?) -> String {
         name ?? String(localized: "recipe.ingredient.unresolvedName", defaultValue: "Ingredient",

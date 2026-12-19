@@ -173,7 +173,7 @@ nonisolated struct SettingsSearchBreadcrumb: Sendable {
 
 /// Namespace holding the hand-written settings search catalog and its matching/normalization logic.
 ///
-/// ``SettingsSheet`` calls ``results(for:languages:)`` whenever the search field is non-empty and renders one
+/// ``SettingsSheet`` calls ``results(for:languages:met:)`` whenever the search field is non-empty and renders one
 /// navigation row per match. The catalog is leaf-granular — one ``SettingsSearchEntry`` per
 /// meaningful control, including the Privacy & Data sub-page's cards — and ordered to mirror the hub
 /// top-to-bottom so results read in the same order the settings appear. Matching mirrors

@@ -17,7 +17,7 @@ import FoodCatalog
 /// **Localization.** Once nothing parses this text, its labels ("Servings: 4", "Ingredients",
 /// "Steps", "Notes", "Source: …", the per-serving line and the step number) are display text, so
 /// they are catalogued in `App/Fernlet/Localizable.xcstrings` and rendered in the SENDER's language,
-/// with numbers in `locale`. A built-in food is written by the name the recipe page draws (``FoodNames``).
+/// with numbers in `locale`. A built-in food is written by the name the recipe page draws (`FoodNames`).
 /// Everything the person or a source wrote stays verbatim: the recipe, part and own-food names, the notes, the steps, and a web page's
 /// ingredient lines. An amount's unit is in the app's language, as on the recipe page (`RecipePortionWords`).
 ///
@@ -37,6 +37,8 @@ enum RecipeShareText {
     ///     A line whose food is missing is left out, exactly as the recipe payload leaves it out.
     ///   - showCalories: The person's "show calories" setting; calories appear only when it is on.
     ///   - includesNotes: The Share screen's "Include notes" switch (see the type's doc comment).
+    ///   - linesWithoutNutrition: How many ingredients add no nutrition, for the line that says the totals are low,
+    ///     when the caller has counted them; nil counts the recipe's own lines.
     ///   - locale: The locale numbers and the catalogued labels are rendered in.
     static func text(
         for recipe: RecipeDefinition,

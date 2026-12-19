@@ -1457,7 +1457,7 @@ public enum FernletActionPillKind {
     /// a 10% terracotta fill with a 35% edge (artboard 2b), NOT solid terracotta. Solid terracotta
     /// is reserved for the confirm button inside a confirmation alert, the one place the keep-it
     /// button is guaranteed to render beside it. Always pair with a confirmation — see
-    /// ``SwiftUICore/View/confirmDestructive(_:isPresented:message:confirmLabel:cancelLabel:onConfirm:)``.
+    /// ``SwiftUICore/View/confirmDestructive(_:isPresented:message:confirmLabel:cancelLabel:tone:onConfirm:)``.
     case destructive
 }
 

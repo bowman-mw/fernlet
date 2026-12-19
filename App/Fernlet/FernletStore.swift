@@ -1584,7 +1584,7 @@ final class FernletStore {
     /// before it asks the Sealed backup v2 engine for the hub session's pass (design 2026-09-30, §4.5)
     /// — held, not fire-and-forget, so "delete everything" and the tab closing can cancel it before it
     /// asks. Every backup pass itself runs on the engine's own held worker, which the wipe quiesces
-    /// (``deleteAllData(includingHealthKitSamples:)``).
+    /// (``deleteAllData(includingHealthKitSamples:afterSilentWipe:)``).
     @ObservationIgnored var privateSectionBackupSettleTask: Task<Void, Never>?
 
     /// The Sealed backup work epoch (design 2026-09-30, §4.7): moved first thing in "Delete
@@ -5581,7 +5581,7 @@ final class FernletStore {
     ///
     /// The one switch the rest-day surfaces turn on: Home's ambient line, the Move root card's copy,
     /// the Suggest sheet's light-only chips and rest line, and the gentle rest plan
-    /// ``workoutDayPlan(intensity:context:sessionLength:)`` builds instead of the split's session. Read from the
+    /// ``workoutDayPlan(intensity:context:sessionLength:kind:)`` builds instead of the split's session. Read from the
     /// signal rather than from ``isSick(on:)`` so every surface agrees with the Trends row and the AI
     /// context about what today's readiness IS; ``setSick(_:on:)`` rebuilds the signal at once.
     var needsRestToday: Bool {
