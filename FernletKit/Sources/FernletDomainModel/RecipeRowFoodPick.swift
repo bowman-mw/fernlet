@@ -45,7 +45,7 @@ nonisolated extension ManualRecipeIngredientInput {
         portion = nil
         pickedDefault = nil
         // A bound row counts its food's own alcohol; the row's unseen passenger is for an unbound row.
-        seedManualGrams(food.exactMacros.carrying(alcohol: 0))
+        seedManualGrams(food.exactMacros.carrying(alcohol: 0, fiber: 0))
         if food.isRecipeFood { return takeServings(of: recipe, stated: stated) }
         guard let stated else {
             let unit = food.preferredRecipeUnit

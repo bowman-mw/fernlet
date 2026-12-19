@@ -311,6 +311,18 @@ Health Canada archives (`--check` compares the committed file with what they gen
 never shown as a line of their own and nothing speaks about them; they exist so the calorie figure is
 right. Branded rows carry none: USDA's branded records state no alcohol figure.
 
+## Fibre
+
+Since 2026-12-19 (the owner's decision of 2026-12-04) a gram of fibre counts 2 kcal, not 4: cocoa is
+364 kcal per 100 g, not 438. Nothing in this module does it. A row states its fibre in its
+micronutrients, and `FoodItem` turns that into `Macros.fiber`, inside the carbohydrate, for every source
+whose carbohydrate includes it (`FoodItemSource.carbsIncludeFiber`): USDA's rows, Health Canada's and
+the worked-out dishes. AESAN's foods state none. About 1,050 rows state fibre beside 0 g of carbohydrate
+(beans at "0% moisture", labels with a figure missing); the fibre taken off stops at the carbohydrate, so
+their calories are as they were.
+
+## A glass of wine
+
 A glass of table wine is five fluid ounces where the source states no glass (the owner's decision,
 2026-11-30). USDA's 33 SR Legacy table wines state a fluid ounce and a "serving (5 fl oz)" but no
 glass, so "a glass of wine" was converted through the app's 12 fl oz drinking glass; the load-time

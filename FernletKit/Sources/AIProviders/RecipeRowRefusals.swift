@@ -56,7 +56,7 @@ nonisolated enum RecipeRowRefusals {
 
     /// A row's kilocalories in 100 g.
     private static func energy(of item: FoodItem) -> Double? {
-        RecipeReferenceRanking.macros(per100: item).map { $0.protein * 4 + $0.carbs * 4 + $0.fat * 9 + $0.alcohol * 7 }
+        RecipeReferenceRanking.macros(per100: item)?.calories
     }
 
     /// A dry grain, pasta or pulse for a line that says it is cooked.
