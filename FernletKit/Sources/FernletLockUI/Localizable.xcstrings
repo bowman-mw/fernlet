@@ -2245,62 +2245,79 @@
         }
       }
     },
-    "lock.unlock.attemptsRemaining.one" : {
-      "comment" : "Warning above the passcode pad when exactly one try is left before the app lock stops accepting entries for a while. Singular form; see lock.unlock.attemptsRemaining.other for the rest.",
-      "extractionState" : "extracted_with_value",
+    "lock.unlock.attemptsRemaining" : {
+      "comment" : "Warning above the passcode pad counting the tries left before the app lock stops accepting entries for a while. Plural on the number",
       "localizations" : {
         "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "1 attempt remaining before lockout"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld attempt remaining before lockout"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld attempts remaining before lockout"
+                }
+              }
+            }
           }
         },
         "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Te queda un intento antes del bloqueo temporal"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Te queda un intento antes del bloqueo temporal"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Te quedan %lld intentos antes del bloqueo temporal"
+                }
+              }
+            }
           }
         },
         "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Te queda un intento antes del bloqueo temporal"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Te queda un intento antes del bloqueo temporal"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Te quedan %lld intentos antes del bloqueo temporal"
+                }
+              }
+            }
           }
         },
         "es-MX" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Te queda un intento antes del bloqueo temporal"
-          }
-        }
-      }
-    },
-    "lock.unlock.attemptsRemaining.other" : {
-      "comment" : "Warning above the passcode pad counting the tries left before the app lock stops accepting entries for a while. Used for every count except 1 (see lock.unlock.attemptsRemaining.one).",
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%lld attempts remaining before lockout"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Te quedan %lld intentos antes del bloqueo temporal"
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Te quedan %lld intentos antes del bloqueo temporal"
-          }
-        },
-        "es-MX" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Te quedan %lld intentos antes del bloqueo temporal"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Te queda un intento antes del bloqueo temporal"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Te quedan %lld intentos antes del bloqueo temporal"
+                }
+              }
+            }
           }
         }
       }

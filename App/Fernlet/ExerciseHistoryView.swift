@@ -179,12 +179,10 @@ struct ExerciseHistoryRow: View {
     }
 
     /// "Logged 12 times · first on Mar 2, 2026". A single session says only "Logged once" — its
-    /// first date IS the last line's date, and repeating it adds nothing factual.
+    /// first date IS the last line's date, and repeating it adds nothing factual. Both are one key, plural
+    /// on the number, whose singular leaves the date out.
     private var frequencyLine: Text {
-        if row.sessions == 1 {
-            return Text("Logged once")
-        }
-        return Text("Logged \(row.sessions) times · first on \(row.firstDateText)")
+        Text("Logged \(row.sessions) times · first on \(row.firstDateText)")
     }
 
     /// World build (`b2-exercise-history`): the name semibold in ink over dim detail lines.

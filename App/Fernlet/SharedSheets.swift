@@ -109,13 +109,15 @@ struct WaterSheet: View {
                 .font(.custom(FernletFontName.frauncesSemiBold, size: 76, relativeTo: .largeTitle))
                 .foregroundStyle(WorldPalette.bark)
                 .contentTransition(.numericText())
+            // Two keys on purpose: the number is drawn above the word, and the catalog's compiler refuses
+            // a plural variation that does not show its number.
             Text(draft == 1 ? "bottle" : "bottles")
                 .font(FernletFramedFont.field)
                 .foregroundStyle(WorldPalette.dim)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityCustomContent("Total today", Text("\(totalOz) oz"))
-        .accessibilityCustomContent("Target", target == 1 ? Text("1 bottle") : Text("\(target) bottles"))
+        .accessibilityCustomContent("Target", Text("\(target) bottles"))
         // The count is this sheet's whole task, so it is ONE adjustable element: VoiceOver's swipe
         // up / down adds or removes a bottle and speaks the new value itself. Before, the number
         // was a label on a static element and the two buttons below changed it in silence.
@@ -133,10 +135,9 @@ struct WaterSheet: View {
 
     /// "1 bottle" / "N bottles" for the draft — the hero's spoken value, and the value the two
     /// stepper buttons carry so a double-tap on either is followed by the count it produced.
-    /// Explicit `Text` so both branches localize — a bare ternary of string literals can land on
-    /// the non-localizing StringProtocol overload.
+    /// One key, plural on the number: the catalog has "1 bottle".
     private var countText: Text {
-        draft == 1 ? Text("1 bottle") : Text("\(draft) bottles")
+        Text("\(draft) bottles")
     }
 
     /// The day's bottle cap, the same one `DiaryStore.addBottle` clamps to.
@@ -182,7 +183,7 @@ struct WaterSheet: View {
     /// too (2c·AX5) — the body never renders this view there.
     private var accessibilityCountLines: some View {
         VStack(spacing: 4) {
-            Text(draft == 1 ? "1 bottle · \(totalOz) oz" : "\(draft) bottles · \(totalOz) oz")
+            Text("\(draft) bottles · \(totalOz) oz")
                 .font(.fernlet(.body))
                 .foregroundStyle(Color.bark)
             Text(draft >= target

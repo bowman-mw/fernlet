@@ -2889,9 +2889,7 @@ struct WorkoutSuggestionSheet: View {
     private func sessionMetaLine(_ session: WorkoutProgram.SessionSuggestion) -> Text {
         let minutes = WorkoutSessionTime.minutes(of: session.exercises, goal: store.settings.selectedGoal)
         let count = GuidedPlanRow.movementCount(session.exercises.filter { $0.block != .warmUp && $0.block != .coolDown })
-        return count == 1
-            ? Text("1 exercise · ~\(minutes) min")
-            : Text("\(count) exercises · ~\(minutes) min")
+        return Text("\(count) exercises · ~\(minutes) min")
     }
 
     /// One exercise's prescription row: name beside "4 × 8–12", with the how-to button at the end of

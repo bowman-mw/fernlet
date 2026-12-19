@@ -52,16 +52,10 @@ nonisolated enum WorldViewCopy {
 
     /// The plate's counts: "4 cities, 3 countries found".
     static func found(cities: Int, countries: Int) -> String {
-        let cityWords = cities == 1
-            ? AddressedCopy.plain(LocalizedStringResource("worldView.cities.one", defaultValue: "1 city",
-                                                          comment: "World view plate: one city found"))
-            : AddressedCopy.plain(LocalizedStringResource("worldView.cities.other", defaultValue: "\(cities) cities",
-                                                          comment: "World view plate: the number of cities found (never one)"))
-        let countryWords = countries == 1
-            ? AddressedCopy.plain(LocalizedStringResource("worldView.countries.one", defaultValue: "1 country",
-                                                          comment: "World view plate: one country found"))
-            : AddressedCopy.plain(LocalizedStringResource("worldView.countries.other", defaultValue: "\(countries) countries",
-                                                          comment: "World view plate: the number of countries found (never one)"))
+        let cityWords = AddressedCopy.plain(LocalizedStringResource("worldView.cities", defaultValue: "\(cities) cities",
+                                                                    comment: "World view plate: the number of cities found. Plural on the number"))
+        let countryWords = AddressedCopy.plain(LocalizedStringResource("worldView.countries", defaultValue: "\(countries) countries",
+                                                                       comment: "World view plate: the number of countries found. Plural on the number"))
         return AddressedCopy.plain(LocalizedStringResource("worldView.plate.found",
                                                            defaultValue: "\(AddressedCopy.argument(cityWords)), \(AddressedCopy.argument(countryWords)) found",
                                                            comment: "World view plate: the cities and the countries found, e.g. 4 cities, 3 countries found"))
@@ -99,12 +93,8 @@ nonisolated enum WorldViewCopy {
     /// A shared marker's VoiceOver name: "Seattle and 2 more cities".
     static func clusterSpoken(name: String, others: Int) -> String {
         let name = AddressedCopy.argument(name)
-        return others == 1
-            ? AddressedCopy.plain(LocalizedStringResource("worldView.marker.spoken.one", defaultValue: "\(name) and 1 more city",
-                                                          comment: "World view: VoiceOver name of a marker shared by two cities"))
-            : AddressedCopy.plain(LocalizedStringResource("worldView.marker.spoken.other",
-                                                          defaultValue: "\(name) and \(others) more cities",
-                                                          comment: "World view: VoiceOver name of a marker shared by several cities"))
+        return AddressedCopy.plain(LocalizedStringResource("worldView.marker.spoken", defaultValue: "\(name) and \(others) more cities",
+                                                           comment: "World view: VoiceOver name of a marker shared by nearby cities: the biggest, then how many more. Plural on the number"))
     }
 
     /// A marker's hint farther out: "Zooms in".

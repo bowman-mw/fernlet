@@ -268,8 +268,8 @@ struct WorkoutLocationSetupView: View {
     /// The 1c state caption under the Add tile: how many spaces are saved and which presets are
     /// still behind Add ("2 spaces saved. Hotel gym and Home setup presets are behind Add.").
     ///
-    /// Each half forks on its count in code — the `sessionMetaLine` / `deleteMessage` house
-    /// pattern for singular copy — and the preset names interpolate as data: a template's `name`
+    /// The saved count is plural in the catalog; the presets' half forks in code, since it names one preset or
+    /// lists several and shows no number. The preset names interpolate as data: a template's `name`
     /// is the saved-vs-preset identity, so the sentence localizes around it, never through it.
     /// The caller hides this at accessibility sizes (1c·AX3).
     private var savedStateCaption: some View {
@@ -279,11 +279,9 @@ struct WorkoutLocationSetupView: View {
             .fernletWrappingText()
     }
 
-    /// "2 spaces saved." — the caption's first sentence, forked so one space never reads plural.
+    /// "2 spaces saved." — the caption's first sentence, plural on the number ("One space saved.").
     private var savedCountLine: Text {
-        locations.count == 1
-            ? Text("One space saved.")
-            : Text("\(locations.count) spaces saved.")
+        Text("\(locations.count) spaces saved.")
     }
 
     /// "Hotel gym and Home setup presets are behind Add." — nil once every preset is saved.
@@ -690,7 +688,8 @@ struct WorkoutLocationSetupView: View {
     /// most doesn't read "the 1 pieces" or "the 0 pieces" — an empty custom location is one Add-then-back
     /// away. `static` so it can be unit-tested without standing up the view.
     static func deleteMessage(equipmentCount count: Int) -> LocalizedStringKey {
-        // Three WHOLE sentences rather than one sentence with a spliced-in clause. The clause
+        // WHOLE sentences rather than one sentence with a spliced-in clause: the empty setup has its own,
+        // and the counted one is plural in the catalog ("the 1 piece of equipment"). The clause
         // version could never be a catalog key (a `String` built at runtime is invisible to the
         // harvester), and even as a `%@` argument it would hand a translator a fragment they
         // cannot reorder, decline or agree with the rest of the sentence — which is most of the
@@ -698,8 +697,6 @@ struct WorkoutLocationSetupView: View {
         switch count {
         case 0:
             "This deletes the location and its equipment setup. Your logged workouts are not affected."
-        case 1:
-            "This deletes the location and the 1 piece of equipment you picked for it. Your logged workouts are not affected."
         default:
             "This deletes the location and the \(count) pieces of equipment you picked for it. Your logged workouts are not affected."
         }

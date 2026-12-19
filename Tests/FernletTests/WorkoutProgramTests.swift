@@ -54,14 +54,12 @@ struct WorkoutProgramTests {
     /// Reading the harvested key's own value is the only assertion here that can fail for the right
     /// reason: it sees the plural noun a translator would see.
     @Test func deleteConfirmCopyPluralizesAndHandlesZero() throws {
-        // The zero and singular branches carry no interpolation, so their keys ARE their text.
+        // The zero branch carries no interpolation, so its key IS its text.
         #expect(WorkoutLocationSetupView.deleteMessage(equipmentCount: 0)
                 == "This deletes the location and its equipment setup. Your logged workouts are not affected.")
-        #expect(WorkoutLocationSetupView.deleteMessage(equipmentCount: 1)
-                == "This deletes the location and the 1 piece of equipment you picked for it. Your logged workouts are not affected.")
 
-        // The plural branch, read out of the app's committed string catalog. `%lld pieces` is the
-        // assertion: a regression to `%lld piece` would be invisible to every other check here.
+        // The counted branch, read out of the app's committed string catalog (its one/other forms are pinned in
+        // CatalogPluralWordsTests). `%lld pieces` is the assertion: a regression to `%lld piece` would be invisible to every other check here.
         let catalog = try Self.appCatalogKeys()
         let plural = "This deletes the location and the %lld pieces of equipment you picked for it. Your logged workouts are not affected."
         #expect(catalog.contains(plural),

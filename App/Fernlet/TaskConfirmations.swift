@@ -58,21 +58,16 @@ enum TaskConfirmation: Equatable {
     /// focus change of its own, so this is the only word that setup is over.
     case onboardingFinished
 
-    /// The sentence spoken. Event only, never the logged content.
+    /// The sentence spoken. Event only, never the logged content. The meal lines are plural on their count in
+    /// the catalog, where one meal says no number ("Meal removed.").
     var sentence: LocalizedStringResource {
         switch self {
-        case .mealLogged(let count) where count > 1:
+        case .mealLogged(let count):
             "\(count) meals logged. Undo is at the bottom of the screen."
-        case .mealLogged:
-            "Meal logged. Undo is at the bottom of the screen."
-        case .mealUndone(let count) where count > 1:
+        case .mealUndone(let count):
             "\(count) meals removed."
-        case .mealUndone:
-            "Meal removed."
-        case .mealAddedToDay(let count) where count > 1:
+        case .mealAddedToDay(let count):
             "\(count) meals added to this day."
-        case .mealAddedToDay:
-            "Meal added to this day."
         case .moodLogged:
             "Mood logged."
         case .workoutLogged:
