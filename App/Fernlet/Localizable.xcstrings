@@ -16849,19 +16849,19 @@
       "localizations" : {
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Apple Intelligence está desactivado"
           }
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Apple Intelligence está desactivado"
           }
         },
         "es-MX" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Apple Intelligence está desactivado"
           }
         }
@@ -148195,19 +148195,19 @@
       "localizations" : {
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "El iPhone todavía está descargando el modelo de Apple Intelligence. Puede tardar un rato y suele necesitar Wi‑Fi, corriente y algo de espacio libre. Esta fila cambiará a “Listo” por sí sola."
           }
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "El iPhone todavía está descargando el modelo de Apple Intelligence. Puede tardar un rato y suele necesitar Wi‑Fi, corriente y algo de espacio libre. Esta fila cambiará a “Listo” por sí sola."
           }
         },
         "es-MX" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "El iPhone todavía está descargando el modelo de Apple Intelligence. Puede tardar un rato y suele necesitar Wi‑Fi, corriente y algo de espacio libre. Esta fila cambiará a “Listo” por sí sola."
           }
         }

@@ -43,19 +43,19 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Apple Intelligence está desactivado en este iPhone, así que no se puede leer esta página. Puedes pegar el texto de la receta en su lugar."
           }
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Apple Intelligence está desactivado en este iPhone, así que no se puede leer esta página. Mejor pega el texto de la receta."
           }
         },
         "es-MX" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Apple Intelligence está desactivado en este iPhone, así que no se puede leer esta página. Mejor pega el texto de la receta."
           }
         }
