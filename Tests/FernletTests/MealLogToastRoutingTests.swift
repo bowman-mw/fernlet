@@ -175,6 +175,42 @@ private final class PlayedLog {
         ])
     }
 
+    /// The release says whether a meal was reported, which is what keeps an import's "added" line quiet.
+    @Test func aReleaseSaysWhetherAnythingWasLogged() {
+        let log = ReportLog()
+        var held = HeldMealLogs()
+        let loggedNothing = held.release(to: log.reporter)
+        #expect(!loggedNothing)
+        held.hold([meal("Soup")], loggedTo: "2026-12-19")
+        let loggedSoup = held.release(to: log.reporter)
+        #expect(loggedSoup)
+        let loggedAgain = held.release(to: log.reporter)
+        #expect(!loggedAgain, "said once, as it is reported once")
+        #expect(log.reports.count == 1)
+    }
+
+    /// An import that logged a recipe speaks once. It ended with two sentences ("Meal logged" and the
+    /// book's "added"), which cut each other off; Manual entry already left the second one quiet. A
+    /// pasted recipe's editor takes the same route, and an import of several recipes tells the book just
+    /// before the saved name, so a log from an import that was stopped never quiets a later recipe.
+    @Test func anImportThatLoggedSpeaksOnce() throws {
+        for (path, start) in [("App/Fernlet/RecipePartsReviewScreen.swift", "private struct RecipePartsReviewPresenter"),
+                              ("App/Fernlet/RecipeDishesReviewScreen.swift", "private struct RecipeDishesReviewPresenter")] {
+            let presenter = try #require(region(try RepoRoot.source(path), from: start, to: "\n}\n"))
+            #expect(presenter.contains("let wasLogged = heldLogs.release(to: onMealsLogged)"))
+            #expect(presenter.contains("onSaved(name, wasLogged)"), "\(path): the host never hears that a meal was logged")
+        }
+        let food = try RepoRoot.source("App/Fernlet/FoodView.swift")
+        let finish = try #require(region(food, from: "private func finishImport(named recipeName: String, wasLogged: Bool) {", to: "\n    }\n"))
+        let told = try #require(finish.range(of: "if wasLogged { onCreatedRecipeLogged() }"))
+        let saved = try #require(finish.range(of: "onSaved(recipeName)"))
+        #expect(told.lowerBound < saved.lowerBound, "the book must know before it is told the name")
+        let sheet = try #require(region(food, from: "private struct RecipeImportSheet: View {", to: "\n}\n"))
+        #expect(sheet.components(separatedBy: "onSaved: finishImport(named:wasLogged:))").count - 1 == 2)
+        #expect(sheet.contains("onMealsLogged: createdMealsLogged"), "a pasted recipe's \"Log & save\" would speak twice")
+        #expect(food.contains("createdMealsLogged: manualEntryMealsLogged, onCreatedRecipeLogged: onCreatedRecipeLogged)"))
+    }
+
     /// Every sheet that opens one editor after another holds their logs and releases them as it closes.
     @Test(arguments: [
         ("App/Fernlet/RecipePartsReviewScreen.swift", "private struct RecipePartsReviewPresenter"),

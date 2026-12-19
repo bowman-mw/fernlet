@@ -8,7 +8,9 @@
 //
 
 import AppServices
+import FernletUI
 import Foundation
+import SwiftUI
 import UIKit
 
 /// Decides whether the root may present the review of a waiting share now, must wait for a full-screen
@@ -26,6 +28,10 @@ enum SharedRecipeReviewGate {
         case present
         /// A full-screen view (or a tab's own sheet) is up: keep the share and check again shortly.
         case waitForCover
+        /// A logged strip is up ("Meal logged", with its Undo): keep the share until the strip has gone,
+        /// by itself or by a tap on it, or the review opens over it unread (2026-12-19). The root asks
+        /// again at that moment (``LoggedStripGone``).
+        case waitForStrip
         /// Not now, and nothing to re-check: the launch has not finished, a root sheet or the review is
         /// already up (their own dismissals ask again), a decoy session must show nothing real, or the
         /// app is in the background (coming to the front asks again).
@@ -43,12 +49,16 @@ enum SharedRecipeReviewGate {
     ///
     /// Nothing opens while the app is in the background (`inBackground`): a review opened there was
     /// marked as shown though nobody saw it, and the share behind it then never opened by itself again.
+    ///
+    /// A full-screen view is answered before a strip (`stripUp`): the strip is behind it, and the root
+    /// asks again when the view has gone.
     static func decide(
         launcherDone: Bool, rootSheetUp: Bool, reviewShowing: Bool, decoySession: Bool, coverUp: Bool,
-        inBackground: Bool
+        stripUp: Bool, inBackground: Bool
     ) -> Decision {
         guard launcherDone, !rootSheetUp, !reviewShowing, !decoySession, !inBackground else { return .hold }
-        return coverUp ? .waitForCover : .present
+        if coverUp { return .waitForCover }
+        return stripUp ? .waitForStrip : .present
     }
 
     /// Whether the app is in the background right now. Asked of UIKit at the moment of the decision:
@@ -67,6 +77,26 @@ enum SharedRecipeReviewGate {
             .flatMap(\.windows)
         let root = windows.first(where: \.isKeyWindow)?.rootViewController
         return root?.presentedViewController != nil
+    }
+}
+
+/// Runs `onGone` when the bottom slot's last logged strip has gone: its window ran out (stretched for
+/// VoiceOver, and held while its cursor is on the strip) or a tap took it down. The strips' own timers
+/// decide; this adds none. One strip taking another's place is not a going.
+///
+/// A modifier of its own, so a strip of `presenter`'s coming and going redraws this and not the root.
+struct LoggedStripGone: ViewModifier {
+    /// Whether the meal-logged strip is up.
+    let mealStripUp: Bool
+    /// The presenter of every other logged strip.
+    let presenter: FernletToastPresenter
+    /// Run once the slot is empty again.
+    let onGone: () -> Void
+
+    func body(content: Content) -> some View {
+        content.onChange(of: mealStripUp || presenter.current != nil) { _, isUp in
+            if !isUp { onGone() }
+        }
     }
 }
 

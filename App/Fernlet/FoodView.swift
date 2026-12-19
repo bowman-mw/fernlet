@@ -898,6 +898,12 @@ private struct RecipeImportSheet: View {
     /// Reports a log from the matched recipe's detail (its Log, or cooking mode's finish) to the
     /// recipe book's toast route, so logging an already-saved recipe from here is confirmed too.
     var onMealsLogged: MealLogReporter = .none
+    /// The pasted recipe's editor's toast route: ``onMealsLogged``, then the book told that "Log & save"
+    /// logged the recipe it created.
+    var createdMealsLogged: MealLogReporter = .none
+    /// Told, just before ``onSaved``, that an import of several recipes logged a meal on the way: its
+    /// toast speaks for it. Not told of a log from an import that was stopped, which saves under no name.
+    var onCreatedRecipeLogged: () -> Void = {}
     @State private var importText = ""
     @State private var notice: String?
     @State private var isImportingURL = false
@@ -1000,8 +1006,10 @@ private struct RecipeImportSheet: View {
     }
 
     /// Leaves the import screen after a successful import: all the way back to the book when the host
-    /// asked for that, otherwise the plain dismiss.
-    private func finishImport(named recipeName: String) {
+    /// asked for that, otherwise the plain dismiss. `wasLogged` is an import that logged a meal, whose
+    /// toast is then the one thing spoken.
+    private func finishImport(named recipeName: String, wasLogged: Bool) {
+        if wasLogged { onCreatedRecipeLogged() }
         if let onSaved {
             onSaved(recipeName)
         } else {
@@ -1014,7 +1022,7 @@ private struct RecipeImportSheet: View {
     private func importSharedText() {
         do {
             let imported = try store.importRecipe(from: importText)
-            finishImport(named: imported.name)
+            finishImport(named: imported.name, wasLogged: false)
         } catch RecipeImportError.missingPayload {
             // Not Fernlet recipe data: read it as recipe text.
             readPastedText()
@@ -1064,14 +1072,14 @@ private struct RecipeImportSheet: View {
                         pasted: pastedSeed,
                         isEmbeddedInNavigationStack: true,
                         onSaved: onSaved,
-                        onMealsLogged: onMealsLogged
+                        onMealsLogged: createdMealsLogged
                     )
                 }
             }
-            .recipePartsReview($pastedParts, store: store, onMealsLogged: onMealsLogged, onSaved: finishImport(named:))
+            .recipePartsReview($pastedParts, store: store, onMealsLogged: onMealsLogged, onSaved: finishImport(named:wasLogged:))
             .recipeDishesReview(
                 $pastedDishes, store: store, onMealsLogged: onMealsLogged,
-                onReadAsOneDish: { readPastedText(allowsDishes: false) }, onSaved: finishImport(named:))
+                onReadAsOneDish: { readPastedText(allowsDishes: false) }, onSaved: finishImport(named:wasLogged:))
         #if canImport(UIKit)
             .navigationDestination(isPresented: $showingExistingRecipe) {
                 if let existingRecipe {
@@ -1197,7 +1205,7 @@ private struct RecipeImportSheet: View {
                     // nothing left to dismiss.
                     return
                 }
-                finishImport(named: importedRecipe.name)
+                finishImport(named: importedRecipe.name, wasLogged: false)
             } catch RecipeWebImportError.aiBudgetExhausted {
                 // The error's own sentence promises a retry tomorrow. Make it true by queueing the
                 // link for the foreground drain, as a shared link is; if the queue cannot take it,
@@ -8083,10 +8091,12 @@ private struct RecipeCreationOptionsView: View, Equatable {
     /// confirmation line. Both branches hand their saved name straight to it.
     let onCreated: (String) -> Void
     /// The recipe book's toast route, for meals logged inside the branch: the import screen's
-    /// matched-recipe detail.
+    /// matched-recipe detail, and its reviews of several recipes.
     let onMealsLogged: MealLogReporter
-    /// The manual editor's toast route: ``onMealsLogged``, then the book told that "Log & save" logged
-    /// the recipe it created (before `onCreated`, so the book knows the meal toast will speak for that
+    /// Tells the book that the recipe it is about to hear of was logged, for the import screen.
+    let onCreatedRecipeLogged: () -> Void
+    /// The editors' toast route, Manual entry's and a pasted recipe's: ``onMealsLogged``, then the book
+    /// told that "Log & save" logged the recipe it created (before `onCreated`, so the book knows the meal toast will speak for that
     /// save). Composed once, so every rebuild of the pushed editor gets this same value.
     let manualEntryMealsLogged: MealLogReporter
     /// The user's term of address (the app root sets it from the body profile), which Manual
@@ -8097,7 +8107,7 @@ private struct RecipeCreationOptionsView: View, Equatable {
     ///   - store: The app store the editors save into.
     ///   - onCreated: Told the saved recipe's name; the book collapses the branch.
     ///   - onMealsLogged: The book's toast route for meals logged inside the branch.
-    ///   - onCreatedRecipeLogged: Told when "Log & save" logged the recipe it created.
+    ///   - onCreatedRecipeLogged: Told when "Log & save" logged the recipe it created, by hand or imported.
     init(
         store: FernletStore,
         onCreated: @escaping (String) -> Void,
@@ -8107,6 +8117,7 @@ private struct RecipeCreationOptionsView: View, Equatable {
         self.store = store
         self.onCreated = onCreated
         self.onMealsLogged = onMealsLogged
+        self.onCreatedRecipeLogged = onCreatedRecipeLogged
         self.manualEntryMealsLogged = onMealsLogged.then(onCreatedRecipeLogged)
     }
 
@@ -8165,7 +8176,9 @@ private struct RecipeCreationOptionsView: View, Equatable {
         .navigationDestination(item: $step) { destination in
             switch destination {
             case .importing:
-                RecipeImportSheet(store: store, onSaved: onCreated, onMealsLogged: onMealsLogged)
+                RecipeImportSheet(
+                    store: store, onSaved: onCreated, onMealsLogged: onMealsLogged,
+                    createdMealsLogged: manualEntryMealsLogged, onCreatedRecipeLogged: onCreatedRecipeLogged)
             case .manual:
                 RecipeSheet(
                     store: store,

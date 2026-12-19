@@ -1106,6 +1106,9 @@ struct ContentView: View {
             FernletToastHost(toastPresenter)
                 // After Not now on All done (household step 3b): the dish and its line, in the same slot.
                 .onChange(of: store.household.tableNotNow) { _, dish in showNotNowStrip(dish) }
+                // A shared recipe that waited for the strip in this slot opens once it has gone.
+                .modifier(LoggedStripGone(
+                    mealStripUp: mealLogNotification != nil, presenter: toastPresenter, onGone: presentWaitingSharedRecipe))
                 .padding(.horizontal, 16)
                 .padding(.bottom, 8 + mealLogToastLift)
                 .modifier(DuoHalfPlace(half: .leading))
@@ -2462,6 +2465,8 @@ struct ContentView: View {
     ///
     /// While a tab's full-screen view (cooking mode, a workout, the camera) is up the share waits for it
     /// to close (state-map `shared-recipe-review#0`): presenting over it failed and left the review stuck.
+    /// While a logged strip is up it waits for the strip too (2026-12-19): of several shares in a row, the
+    /// next review opened over the last one's "Meal logged" and its Undo.
     ///
     /// A share whose review was shown before and never decided does not open here (owner pick
     /// 2026-12-03): it is counted for the Food page's row (``setAsideSharedRecipeCount``).
@@ -2469,7 +2474,8 @@ struct ContentView: View {
         let decision = SharedRecipeReviewGate.decide(
             launcherDone: launcher.isDone, rootSheetUp: rootSheetIsCoveringTabs,
             reviewShowing: sharedRecipeReview != nil, decoySession: store.duressSessionActive,
-            coverUp: SharedRecipeReviewGate.somethingCoversTheTabs, inBackground: SharedRecipeReviewGate.appIsInBackground)
+            coverUp: SharedRecipeReviewGate.somethingCoversTheTabs, stripUp: isLoggedStripUp,
+            inBackground: SharedRecipeReviewGate.appIsInBackground)
         // Only a share waiting on a full-screen view is re-checked; a hold has its own next ask.
         guard decision != .hold else {
             shareWaitsForCover = false
@@ -2488,6 +2494,9 @@ struct ContentView: View {
         openSharedRecipeReview(of: waiting)
     }
 
+    /// Whether a logged strip holds the bottom slot: the meal toast, or another sheet's.
+    private var isLoggedStripUp: Bool { mealLogNotification != nil || toastPresenter.current != nil }
+
     /// Shows `record`'s review and notes that it was shown, so it never opens by itself again.
     private func openSharedRecipeReview(of record: SharedRecipeInboxRecord) {
         SharedRecipeReviewQueue.markOpened(record.id, in: store.sharedRecipeInbox)
@@ -2505,12 +2514,14 @@ struct ContentView: View {
     }
 
     /// The Food page's row, "Review": opens the newest share that waits behind it. Nothing happens
-    /// when the review may not open now (the same rules as a fresh share).
+    /// when the review may not open now (the same rules as a fresh share, but for a logged strip: the
+    /// person asked, so it does not wait for one).
     private func reviewSetAsideSharedRecipe() {
         let decision = SharedRecipeReviewGate.decide(
             launcherDone: launcher.isDone, rootSheetUp: rootSheetIsCoveringTabs,
             reviewShowing: sharedRecipeReview != nil, decoySession: store.duressSessionActive,
-            coverUp: SharedRecipeReviewGate.somethingCoversTheTabs, inBackground: SharedRecipeReviewGate.appIsInBackground)
+            coverUp: SharedRecipeReviewGate.somethingCoversTheTabs, stripUp: false,
+            inBackground: SharedRecipeReviewGate.appIsInBackground)
         guard decision == .present else { return }
         let inbox = store.sharedRecipeInbox
         let records = inbox.records()
