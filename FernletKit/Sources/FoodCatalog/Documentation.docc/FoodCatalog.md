@@ -108,6 +108,19 @@ category outside SR Legacy's 25 food groups) and ten filed under one of those gr
 those 773 `branded_food`; `Scripts/food-catalog/misfiled_branded_audit.py` re-checks both rules
 against the manifest-pinned archive.
 
+A carbohydrate below 0 is read as 0: USDA works the figure out by subtraction, and four raw Foundation
+meats (chicken drumstick and wing, pork chop, pork belly) were stored at -1 g.
+
+**Rows with no carbohydrate figure (the owner's decision of 2026-12-04, built 2026-12-19).** USDA's
+Foundation file gives no carbohydrate for some foods and the catalog stores that as 0, so "Blackberries,
+raw" read 8 kcal. A TYPED search leaves those rows out: `BundledRowCorrection.isMissingCarbohydrate`, a
+reference row at 0 g that states a gram or more of fibre or is a fruit. On the shipped files that is 30
+rows: 17 dry beans at 0 % moisture, ten vegetables and fruits, two juices and seedless watermelon. It
+holds for a row this person has logged or picked before too, since logging it again would count the wrong
+figure again; their own foods are never judged. Lookups by id and every machine-generated search (the
+resolver's pool, the swap sheet's, the recipe importer) are unchanged, so a logged meal and a saved recipe
+keep their food. "Pawpaw" is the one food with no other row.
+
 Three more hygiene fixes ride the same no-regeneration rule. The catalog build dropped every SR
 Legacy food with zero protein, carbohydrate and fat, which is why "salt" found nothing: the 26 of
 them with zero energy (salt, baking soda, waters, teas — the six distilled spirits are restored with

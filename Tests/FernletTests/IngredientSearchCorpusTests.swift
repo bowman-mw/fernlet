@@ -285,7 +285,11 @@ struct IngredientSearchCorpusTests {
     /// (2026-12-02): milk 0 → 1, sour cream 3 → 4 (the regular "Cream, sour, cultured" joined the six)
     /// and mayonnaise 1 → 2 (with its widened judge).
     /// Plus "egg"'s hen's egg (owner 2026-12-02).
-    static let plainRowsInSixBaseline = 469
+    ///
+    /// 2026-12-19: 469 → 468. "green onions" keeps its lead and loses one plain row, a Foundation row whose
+    /// source gives no carbohydrate figure, which a typed search leaves out
+    /// (`BundledRowCorrection.isMissingCarbohydrate`, the owner's decision of 2026-12-04).
+    static let plainRowsInSixBaseline = 468
 
     /// The description `BundledRowCorrection.rebasingBrandedNutrients` gives a branded label serving
     /// it keeps as the row's count portion — a serving, not an item.
@@ -618,7 +622,7 @@ struct IngredientSearchCorpusTests {
         .init("cilantro", 1, 1, plain: 1),
         .init("parsley", 1, 1, plain: 3),
         .init("basil", 1, 1, plain: 2),
-        .init("green onions", 1, 1, plain: 2),
+        .init("green onions", 1, 1, plain: 1),
         .init("scallions", 1, 1, plain: 1),
         .init("chicken breast", 2, 2, plain: 2, each: false, count: true),
         .init("chicken thighs", 2, 2, plain: 3, each: false, count: true),
