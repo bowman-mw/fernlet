@@ -1,3 +1,6 @@
+// Artwork in this file: the city skylines.
+// The drawing is reserved under ARTWORK-LICENSE.md; the code is under the Mozilla Public License 2.0 (LICENSE).
+
 import SwiftUI
 
 /// One pixel skyline per city size class (World-Exploration-Spec §2, `ex-skylines`, approved), drawn crisply

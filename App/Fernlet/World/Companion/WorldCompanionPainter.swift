@@ -1,3 +1,6 @@
+// Artwork in this file: Sprout in pixels, its faces and its wardrobe.
+// The drawing is reserved under ARTWORK-LICENSE.md; the code is under the Mozilla Public License 2.0 (LICENSE).
+
 import Foundation
 import FernletDomainModel
 

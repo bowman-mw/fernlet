@@ -116,7 +116,7 @@ struct WidgetWorldTests {
 
     /// Home's heart and drop, the bottle and the plus are copied key for key and colour for colour.
     @Test func theWidgetsSpritesAreTheApps() throws {
-        let source = try RepoRoot.source(Self.widgetRoot + "WidgetPixelArt.swift")
+        let source = try RepoRoot.source(Self.widgetRoot + "Artwork/WidgetPixelArt.swift")
         let pairs: [(String, WorldSprite)] = [("heart", WorldSprites.heart), ("drop", WorldSprites.drop),
                                               ("bottle", WorldSprites.bottle), ("plus", WorldSprites.plus)]
         for (name, sprite) in pairs {
@@ -126,7 +126,7 @@ struct WidgetWorldTests {
 
     /// The nineteen stamps: the same frozen tokens in the same order, the app's names, and the app's art.
     @Test func theStampWidgetsKindsNamesAndArtAreTheApps() throws {
-        let source = try RepoRoot.source(Self.widgetRoot + "WidgetStampArt.swift")
+        let source = try RepoRoot.source(Self.widgetRoot + "Artwork/WidgetStampArt.swift")
         let english = Locale(identifier: "en")
         for kind in SillyStatKind.allCases {
             #expect(source.contains("    case \(kind.rawValue)\n"), "the widget lost the \(kind.rawValue) token")

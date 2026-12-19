@@ -1,3 +1,6 @@
+// Artwork in this file: the terrain's palettes.
+// The drawing is reserved under ARTWORK-LICENSE.md; the code is under the Mozilla Public License 2.0 (LICENSE).
+
 import Foundation
 import WorldMapStore
 

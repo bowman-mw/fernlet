@@ -1,3 +1,6 @@
+// Artwork in this file: the nature fog's trees.
+// The drawing is reserved under ARTWORK-LICENSE.md; the code is under the Mozilla Public License 2.0 (LICENSE).
+
 import Foundation
 
 /// The trees' pixel art, ported from the mockup's `treeArt` and `pineArt`: units from the tree's root (row 0 is

@@ -31,7 +31,7 @@ struct WorldCompanionOneColourTests {
 
     /// The bubble and twinkle rows these tests place are the widget's own sprites.
     @Test func theTestBubblesAreTheWidgetsSprites() throws {
-        let faces = try RepoRoot.source("App/FernletWidgets/WidgetFeelingFaces.swift")
+        let faces = try RepoRoot.source("App/FernletWidgets/Artwork/WidgetFeelingSprites.swift")
         for rows in [Self.apple, Self.twinkle] {
             let literal = rows.map { "\"\($0)\"" }
             #expect(literal.allSatisfy { faces.contains($0) }, "a sprite row drifted from WidgetFeelingSprites")

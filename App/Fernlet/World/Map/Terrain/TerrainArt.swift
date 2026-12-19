@@ -1,3 +1,6 @@
+// Artwork in this file: the terrain's palms, cacti, peaks, houses and crops.
+// The drawing is reserved under ARTWORK-LICENSE.md; the code is under the Mozilla Public License 2.0 (LICENSE).
+
 import Foundation
 
 /// The terrain's pieces as the mockup draws them (`palmArt`, `cactusArt`, `peakArt`, `houseArt`, `bareArt`,

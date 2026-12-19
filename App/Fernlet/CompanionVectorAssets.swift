@@ -1,3 +1,6 @@
+// Artwork in this file: Sprout as a vector figure, its outfits and its colours.
+// The drawing is reserved under ARTWORK-LICENSE.md; the code is under the Mozilla Public License 2.0 (LICENSE).
+
 import SwiftUI
 import FernletDomainModel
 import FernletUI
