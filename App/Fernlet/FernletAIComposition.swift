@@ -3,7 +3,7 @@ import AIProviders
 
 /// Composition-root factory for the AI provider seam. Its sole job is to construct the concrete
 /// `AIDeviceCapabilityProviding` — `SystemLanguageModelCapabilityProvider`, which wraps the on-device
-/// `SystemLanguageModel.default.availability` check and is the single slot-in point for the iOS 27
+/// `SystemLanguageModel.default.availability` check and is the single slot-in point for the
 /// PCC/BYOK adapters.
 ///
 /// It lives in its own file ON PURPOSE: naming `SystemLanguageModel…` matches the S3 grep-wall's
@@ -18,7 +18,7 @@ enum FernletAIComposition {
         SystemLanguageModelCapabilityProvider()
     }
 
-    /// The reader that names the foods in a meal photo with the iPhone's own model (iOS 27 and later).
+    /// The reader that names the foods in a meal photo with the iPhone's own model.
     /// Injectable at the store, so a test can hand in a stand-in; a DEBUG screenshot run gets one too,
     /// because the model never runs in the simulator (`FERNLET_UI_TEST_MEAL_PHOTO`).
     static func defaultMealPhotoReader() -> any MealPhotoReading {

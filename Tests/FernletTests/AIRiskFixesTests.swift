@@ -5,9 +5,7 @@ import AIContext
 import AIProviders
 import FernletDomainModel
 @testable import Fernlet
-#if canImport(FoundationModels)
 import FoundationModels
-#endif
 
 // The state-machine map's AI risks, fixed 2026-12-01 with the owner's picks (page
 // https://claude.ai/artifact/CXFJn4RDMy8vcfc2CKRbwZ). One suite per risk key.
@@ -110,7 +108,6 @@ struct LongPageModelTextTests {
         #expect((product as? FoodProductWebImportError) == .timedOut)
     }
 
-    #if canImport(FoundationModels)
     /// The model's context-window overflow says the page is too long, in Fernlet's words.
     @Test func anOverflowReadsAsTooLong() {
         let overflow = LanguageModelError.contextSizeExceeded(
@@ -123,7 +120,6 @@ struct LongPageModelTextTests {
         #expect(FoodProductWebImportError.pageTooLong.errorDescription
             == "This page is too long to read on this iPhone. Enter the label yourself instead.")
     }
-    #endif
 
     /// Any other error is passed on as it is.
     @Test func otherErrorsPassThrough() {
@@ -134,7 +130,6 @@ struct LongPageModelTextTests {
     }
 }
 
-#if canImport(FoundationModels)
 /// What the system's model errors (`LanguageModelError`) mean to Fernlet.
 @MainActor
 struct AIModelFailureTests {
@@ -186,7 +181,6 @@ struct AIModelFailureIOS27Tests {
         #expect(AIAuditOutcome.fromModelError(timeout) == .fellBack)
     }
 }
-#endif
 
 /// `shared-recipe-queue#0`: a deferred recipe link waits, without spending a try, whenever AI cannot
 /// run today; it spends a try only for the page's own failures and an iPhone that never can.

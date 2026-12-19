@@ -239,7 +239,7 @@ struct RecipeTranslationTests {
     }
 
     @Test func noTranslatorLeavesTheTextAndSaysWhy() async {
-        for reason in [RecipeTranslatorStanding.Reason.systemTooOld, .notInstalled, .unsupportedLanguage] {
+        for reason in [RecipeTranslatorStanding.Reason.notInstalled, .unsupportedLanguage] {
             let outcome = await Self.translation(TableTranslator(standing: .unavailable(reason))).text(Self.italian)
             #expect(Self.gap(outcome) == reason)
         }

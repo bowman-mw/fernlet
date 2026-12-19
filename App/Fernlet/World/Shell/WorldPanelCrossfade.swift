@@ -12,8 +12,7 @@ import UIKit
 /// window; the change then lands underneath it, and the snapshot fades out. That is a true
 /// map-to-page cross-fade whatever the SDK does to the tab switch, and the overlay panels get it too.
 /// The snapshot is a picture: it takes no touches and VoiceOver never sees it, so a tap during the fade
-/// already lands on the new page. Built with the iOS 26 SDK the system's own tab fade runs beneath it;
-/// the two end on the same page, so they read as one fade.
+/// already lands on the new page.
 ///
 /// A dissolve is the motion Reduce Motion keeps (Apple's substitute for slides and zooms), so it runs
 /// with Reduce Motion on too.

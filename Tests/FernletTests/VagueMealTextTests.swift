@@ -5,7 +5,7 @@ import FernletDomainModel
 import FoodCatalog
 @testable import Fernlet
 
-/// Text that names no food ("leftovers"): from iOS 27 on the model answers it with no component
+/// Text that names no food ("leftovers"): the model answers it with no component
 /// (2026-12-12), and the rungs below it never log a guess by themselves.
 @MainActor
 struct VagueMealTextTests {
@@ -22,19 +22,17 @@ struct VagueMealTextTests {
         #expect(resolution.needsReview, "\(text) logged \(resolution.meals.map(\.name)), \(resolution.meals.flatMap(\.componentSnapshots).map(\.name))")
     }
 
-    #if canImport(FoundationModels)
-    /// An answer with no component is no meal. On the iOS 27 wording, which asks for one, it says that no food
-    /// was named, and the model that must pick from a list is not asked next.
+    /// An answer with no component is no meal. The instructions ask for one when no food was
+    /// named, and the model that must pick from a list is not asked next.
     @Test func noComponentsMeansNoFoodNamed() {
-        let empty = FoundationDishDecomposition27(name: "Leftovers", mealType: "Auto", components: [], overallConfidence: "high").decomposition
+        let empty = FoundationDishDecomposition27(name: "Leftovers", mealType: "Auto", components: [], overallConfidence: "high")
         let resolved = MealDecompositionResolver.resolve(
             from: empty, payload: .init(mealDescription: "leftovers", fallbackMealType: nil), catalog: FoodCatalog.bundled())
         #expect(resolved == nil)
-        #expect(Self.kind(.init(empty, resolved: nil, wording: .namedFoods)) == "noFoodNamed")
-        #expect(Self.kind(.init(empty, resolved: nil, wording: .mainFoods)) == "nothing")
+        #expect(Self.kind(.init(empty, resolved: nil)) == "noFoodNamed")
         var junk = empty
         junk.components = [.init(ingredient: "zzqx", preparation: "none", grams: 10, confidence: "low", explicitlyStated: false)]
-        #expect(Self.kind(.init(junk, resolved: nil, wording: .namedFoods)) == "nothing", "a food nothing bound goes on to the next rung")
+        #expect(Self.kind(.init(junk, resolved: nil)) == "nothing", "a food nothing bound goes on to the next rung")
     }
 
     private static func kind(_ answer: FoundationDishDecompositionModel.Answer) -> String {
@@ -44,5 +42,4 @@ struct VagueMealTextTests {
         case .nothing: "nothing"
         }
     }
-    #endif
 }

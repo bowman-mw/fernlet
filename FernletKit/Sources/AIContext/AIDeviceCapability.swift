@@ -10,14 +10,14 @@ import FernletDomainModel
 public struct AIDeviceCapability: Sendable, Equatable {
     /// The on-device Apple Foundation model is present and available (Apple Intelligence devices).
     public var onDeviceFoundationModels: Bool
-    /// Apple Private Cloud Compute is reachable. Always `false` on the installed SDK — the iOS 27
-    /// `LanguageModel` / `PrivateCloudComputeLanguageModel` symbols do not exist here yet.
+    /// Apple Private Cloud Compute is reachable. Always `false` for now: Fernlet has no adapter for
+    /// `PrivateCloudComputeLanguageModel` yet.
     public var privateCloudCompute: Bool
     /// A user-configured BYOK provider (Anthropic native or a custom OpenAI-compatible endpoint) is
-    /// reachable. Always `false` on the installed SDK.
+    /// reachable. Always `false` for now, for the same reason.
     public var externalProviders: Bool
 
-    /// Creates a snapshot; the cloud rungs default to `false`, matching the installed SDK's reality.
+    /// Creates a snapshot; the cloud rungs default to `false`, because Fernlet has no adapter for either yet.
     public init(onDeviceFoundationModels: Bool, privateCloudCompute: Bool = false, externalProviders: Bool = false) {
         self.onDeviceFoundationModels = onDeviceFoundationModels
         self.privateCloudCompute = privateCloudCompute

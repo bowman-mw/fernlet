@@ -2,10 +2,7 @@ import Foundation
 import AIContext
 import FoodCatalog
 import FernletDomainModel
-
-#if canImport(FoundationModels)
 import FoundationModels
-#endif
 
 /// On-device AI stage for F4 ingredient substitution (decision §11.4).
 ///
@@ -66,47 +63,41 @@ public enum FoundationIngredientSubstitutionModel {
         gate: FernletAIGate,
         resolve: @Sendable (String) -> [FoodSelectionCandidate]
     ) async throws -> [IngredientSubstitutionSuggestion]? {
-        #if canImport(FoundationModels)
-        if #available(iOS 26.0, *) {
-            guard let destination = gate.dispatch(tier: .standard, userInvoked: true) else { return nil }
-            let auditKind = payload.payloadKind
-            let auditFields = payload.includedFieldNames
-            let instructions = Self.instructions(for: payload)
-            let prompt = """
-            Recipe: \(payload.recipeName)
-            Replace this ingredient: \(payload.ingredientToReplace)
-            """
-            let session = LanguageModelSession(instructions: instructions)
-            do {
-                let response = try await AIModelDeadline.run(AIModelDeadline.quickAnswer) {
-                    try await session.respond(
-                        to: prompt, generating: FoundationSubstitutionSuggestions.self,
-                        options: GenerationOptions(maximumResponseTokens: maximumResponseTokens)
-                    )
-                }
-                let bound = response.content.bound(replacing: replaced, resolve: resolve)
-                await AIAuditLog.shared.record(
-                    payloadKind: auditKind,
-                    destination: destination,
-                    modelIdentifier: AIAuditEntry.onDeviceFoundationModel,
-                    includedFields: auditFields,
-                    outcome: bound.isEmpty ? .fellBack : .succeeded
+        guard let destination = gate.dispatch(tier: .standard, userInvoked: true) else { return nil }
+        let auditKind = payload.payloadKind
+        let auditFields = payload.includedFieldNames
+        let instructions = Self.instructions(for: payload)
+        let prompt = """
+        Recipe: \(payload.recipeName)
+        Replace this ingredient: \(payload.ingredientToReplace)
+        """
+        let session = LanguageModelSession(instructions: instructions)
+        do {
+            let response = try await AIModelDeadline.run(AIModelDeadline.quickAnswer) {
+                try await session.respond(
+                    to: prompt, generating: FoundationSubstitutionSuggestions.self,
+                    options: GenerationOptions(maximumResponseTokens: maximumResponseTokens)
                 )
-                return bound.isEmpty ? nil : bound
-            } catch {
-                await AIAuditLog.shared.record(
-                    payloadKind: auditKind,
-                    destination: destination,
-                    modelIdentifier: AIAuditEntry.onDeviceFoundationModel,
-                    includedFields: auditFields,
-                    outcome: AIAuditOutcome.fromModelError(error)
-                )
-                throw error
             }
+            let bound = response.content.bound(replacing: replaced, resolve: resolve)
+            await AIAuditLog.shared.record(
+                payloadKind: auditKind,
+                destination: destination,
+                modelIdentifier: AIAuditEntry.onDeviceFoundationModel,
+                includedFields: auditFields,
+                outcome: bound.isEmpty ? .fellBack : .succeeded
+            )
+            return bound.isEmpty ? nil : bound
+        } catch {
+            await AIAuditLog.shared.record(
+                payloadKind: auditKind,
+                destination: destination,
+                modelIdentifier: AIAuditEntry.onDeviceFoundationModel,
+                includedFields: auditFields,
+                outcome: AIAuditOutcome.fromModelError(error)
+            )
+            throw error
         }
-        #endif
-
-        return nil
     }
 
     /// Deterministic fallback ranking: the candidate pool itself, in catalog order, as suggestions with
@@ -187,14 +178,12 @@ public enum FoundationIngredientSubstitutionModel {
     }
 }
 
-#if canImport(FoundationModels)
 /// The `@Generable` response schema for F4 ingredient substitution: an ordered list of substitute
 /// picks, best first.
 ///
 /// Guided generation guarantees only shape; ``bound(resolve:)`` funnels the raw names through
 /// ``FoundationIngredientSubstitutionModel``'s `bindNames`, so the drop / dedupe / order / cap
 /// invariants apply before anything reaches the UI.
-@available(iOS 26.0, *)
 @Generable
 private struct FoundationSubstitutionSuggestions {
     var suggestions: [FoundationSubstitutionPick]
@@ -216,10 +205,8 @@ private struct FoundationSubstitutionSuggestions {
 /// The name is world knowledge only — it is re-resolved against the local catalog by
 /// ``FoundationIngredientSubstitutionModel``, which supplies the actual `FoodItem` and macros; the
 /// reason is display copy, capped before it reaches the UI and never persisted.
-@available(iOS 26.0, *)
 @Generable
 private struct FoundationSubstitutionPick {
     var foodName: String
     var reason: String
 }
-#endif

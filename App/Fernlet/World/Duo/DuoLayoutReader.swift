@@ -72,17 +72,14 @@ private struct DuoLayoutProbe: View {
     @Binding var layout: DuoLayout
 
     var body: some View {
-        #if compiler(>=6.4)
         if #available(iOS 27.1, *) {
             DuoHingeProbe(layout: $layout)
                 .allowsHitTesting(false)
                 .accessibilityHidden(true)
         }
-        #endif
     }
 }
 
-#if compiler(>=6.4)
 /// Reads the fold's reserved region, active or not, and whether there is a hinge at all.
 @available(iOS 27.1, *)
 private struct DuoHingeProbe: View {
@@ -114,4 +111,3 @@ private struct DuoHingeProbe: View {
         return DuoLayout.make(size: size, fold: fold?.offsetBy(dx: safe.leading, dy: safe.top), hasHinge: hasHinge)
     }
 }
-#endif

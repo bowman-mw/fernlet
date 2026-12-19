@@ -8,11 +8,8 @@ import WebScrapingKit
 import UIKit
 import ImageIO
 #endif
-
-#if canImport(FoundationModels)
 import FoundationModels
 import FernletDomainModel
-#endif
 
 /// The "here's the page I found" step of a web product lookup: the resolved product-page URL and its
 /// best-known title, shown to the user before any nutrition is extracted.
@@ -811,63 +808,58 @@ enum FoodProductWebImporter {
     /// charge. A fallback result surfaces as `.modelUnavailable`, matching the prior
     /// no-on-device-model behavior.
     private static func extractWithFoundationModel(from text: String, fallbackName: String, sourceURL: URL, gate: FernletAIGate) async throws -> ImportedFoodProduct {
-        #if canImport(FoundationModels)
-        if #available(iOS 26.0, macOS 26.0, visionOS 26.0, *) {
-            guard let destination = gate.dispatch(tier: .standard, userInvoked: true) else {
-                throw FoodProductWebImportError.modelUnavailable
-            }
-
-            let payload = WebPageNutritionExtractionPayload(
-                sourceHost: sourceURL.host() ?? "unknown",
-                cleanedTextCharCount: text.count
-            )
-            let auditKind = payload.payloadKind
-            let auditFields = payload.includedFieldNames
-
-            let instructions = """
-            Extract nutrition facts for one packaged food product from webpage text.
-            Use values for one labeled serving. Do not estimate or invent values.
-            Return an empty string for any value that is not explicitly present.
-            Keep numeric nutrition values in their original text form, including units.
-            """
-            let prompt = """
-            Fallback product name: \(fallbackName)
-
-            Cleaned webpage text:
-            \(text)
-            """
-            let session = LanguageModelSession(instructions: instructions)
-            do {
-                let response = try await AIModelDeadline.run(AIModelDeadline.pageReading) {
-                    try await session.respond(to: prompt, generating: ExtractedFoodProduct.self)
-                }
-                guard let product = response.content.importedProduct(sourceURL: sourceURL, fallbackName: fallbackName) else {
-                    throw FoodProductWebImportError.nutritionNotFound
-                }
-                guard isPlausibleModelExtraction(product) else {
-                    throw FoodProductWebImportError.nutritionNotFound
-                }
-                await AIAuditLog.shared.record(
-                    payloadKind: auditKind,
-                    destination: destination,
-                    modelIdentifier: AIAuditEntry.onDeviceFoundationModel,
-                    includedFields: auditFields,
-                    outcome: .succeeded
-                )
-                return product
-            } catch {
-                await AIAuditLog.shared.record(
-                    payloadKind: auditKind,
-                    destination: destination,
-                    modelIdentifier: AIAuditEntry.onDeviceFoundationModel,
-                    includedFields: auditFields,
-                    outcome: AIAuditOutcome.fromModelError(error)
-                )
-                throw FoodProductWebImportError.forModelError(error)
-            }
+        guard let destination = gate.dispatch(tier: .standard, userInvoked: true) else {
+            throw FoodProductWebImportError.modelUnavailable
         }
-        #endif
-        throw FoodProductWebImportError.modelUnavailable
+
+        let payload = WebPageNutritionExtractionPayload(
+            sourceHost: sourceURL.host() ?? "unknown",
+            cleanedTextCharCount: text.count
+        )
+        let auditKind = payload.payloadKind
+        let auditFields = payload.includedFieldNames
+
+        let instructions = """
+        Extract nutrition facts for one packaged food product from webpage text.
+        Use values for one labeled serving. Do not estimate or invent values.
+        Return an empty string for any value that is not explicitly present.
+        Keep numeric nutrition values in their original text form, including units.
+        """
+        let prompt = """
+        Fallback product name: \(fallbackName)
+
+        Cleaned webpage text:
+        \(text)
+        """
+        let session = LanguageModelSession(instructions: instructions)
+        do {
+            let response = try await AIModelDeadline.run(AIModelDeadline.pageReading) {
+                try await session.respond(to: prompt, generating: ExtractedFoodProduct.self)
+            }
+            guard let product = response.content.importedProduct(sourceURL: sourceURL, fallbackName: fallbackName) else {
+                throw FoodProductWebImportError.nutritionNotFound
+            }
+            guard isPlausibleModelExtraction(product) else {
+                throw FoodProductWebImportError.nutritionNotFound
+            }
+            await AIAuditLog.shared.record(
+                payloadKind: auditKind,
+                destination: destination,
+                modelIdentifier: AIAuditEntry.onDeviceFoundationModel,
+                includedFields: auditFields,
+                outcome: .succeeded
+            )
+            return product
+        } catch {
+            await AIAuditLog.shared.record(
+                payloadKind: auditKind,
+                destination: destination,
+                modelIdentifier: AIAuditEntry.onDeviceFoundationModel,
+                includedFields: auditFields,
+                outcome: AIAuditOutcome.fromModelError(error)
+            )
+            throw FoodProductWebImportError.forModelError(error)
+        }
     }
 
     /// Whether a model-extracted product may be believed: per-field macro bounds always, plus a
@@ -1243,14 +1235,12 @@ enum FoodProductWebImporter {
     }
 }
 
-#if canImport(FoundationModels)
 /// The `@Generable` schema for the last-resort on-device model extraction: every field is a raw
 /// string in the page's own wording (empty when absent), so the model never invents numbers.
 ///
 /// `importedProduct(sourceURL:fallbackName:)` parses the strings back into an
 /// ``ImportedFoodProduct``; the caller then applies bounds and macro-calorie consistency checks
 /// before trusting the result.
-@available(iOS 26.0, macOS 26.0, visionOS 26.0, *)
 @Generable
 private struct ExtractedFoodProduct {
     var name: String
@@ -1286,4 +1276,3 @@ private struct ExtractedFoodProduct {
         )
     }
 }
-#endif

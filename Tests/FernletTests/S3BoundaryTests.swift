@@ -63,7 +63,7 @@ struct S3BoundaryTests {
         "MealPhotoRecognizer.swift",         // app-resident: composes the AI-bound meal description
         "FoodImageClassifier.swift",         // AppServices: Vision classifier feeding that description
         // Since 2026-12-12 the on-device model itself may read the ONE meal photo a person asks Fernlet to
-        // identify (iOS 27). The reader takes that picture as an argument and may name no photo store;
+        // identify. The reader takes that picture as an argument and may name no photo store;
         // `MealPhotoPrivacyTests` holds the rest of the rule (one file, the `picture` tier, never a server).
         "FoundationMealPhotoReader.swift",   // AIProviders: the one place a picture reaches a model
         "MealPhotoReading.swift",            // AIProviders: the seam the app hands that picture through

@@ -227,6 +227,26 @@ struct JournalMemoryCaptureTests {
         try expectEmotionOnly(store)
     }
 
+    /// A refusal written as an ordinary reply, which the plain-text call can give, is never a memory.
+    @Test func refusalWrittenAsTextKeepsOnlyTheEmotion() async throws {
+        for reply in ["I'm sorry, but I can't help with that.", "I cannot summarize this content.",
+                      "Sorry, I’m unable to assist.", "Lo siento, pero no puedo ayudar con eso.", "As an AI, I can't read it."] {
+            let store = makeStore(aiOn: true, summarizer: FakeJournalSummarizer(reply: reply))
+            await write(to: store)
+            try expectEmotionOnly(store)
+        }
+    }
+
+    /// The lines the prompt gave for hard days on iOS 27's model (2026-12-12) are kept: the refusal
+    /// check must not cost a sad entry its words.
+    @Test func aLineAboutAHardDayIsKept() {
+        for line in ["Uncle Leo was buried; family and friends stood close.", "Sat alone, drank wine and messaged my ex.",
+                     "Got results, bad news; told Ana, she drove over fast.", "Lost the job this morning; parents were there.",
+                     "No pudo dormir y lloró con Ana."] {
+            #expect(JournalMemorySummaryPolicy.accepted(line, entryText: Self.entry) == line)
+        }
+    }
+
     @Test func runawayReplyIsRejected() async throws {
         let runaway = String(repeating: "calm evening ", count: 20)
         #expect(runaway.count > JournalMemorySummaryPolicy.maxCharacters)

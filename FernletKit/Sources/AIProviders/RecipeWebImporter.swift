@@ -3,10 +3,7 @@ import AIContext
 import FoodCatalog
 import FernletDomainModel
 import WebScrapingKit
-
-#if canImport(FoundationModels)
 import FoundationModels
-#endif
 
 /// The structured result of a recipe web import: name, ingredient lines, per-serving macros, and
 /// optional ordered cooking steps, tied to the page they came from.
@@ -222,7 +219,7 @@ public enum RecipeWebImportError: LocalizedError {
     /// about, each with its own sentence (state-machine map 2026-11-30, `ai-route-decision#0`: every
     /// one of them used to say the DEVICE could not do it).
     case modelUnavailable
-    /// The iPhone can run Apple Intelligence, but it is turned off in iOS Settings.
+    /// The iPhone can run Apple Intelligence, but iOS reports it as off.
     case appleIntelligenceOff
     /// Apple Intelligence is on, but its model is still downloading or otherwise getting ready.
     case modelNotReady
@@ -310,9 +307,9 @@ public enum RecipeWebImportError: LocalizedError {
                    comment: "Shown when this iPhone cannot run Apple Intelligence at all (or for a reason the app cannot name) — a permanent limit, not today's budget. Apple Intelligence turned off, still downloading, or not in this language each have their own message.")
         case .appleIntelligenceOff:
             String(localized: "recipeImport.error.appleIntelligenceOff",
-                   defaultValue: "Turn on Apple Intelligence in Settings, then try this link again.",
+                   defaultValue: "Apple Intelligence is off on this iPhone, so this page can't be read. You can paste the recipe's text instead.",
                    bundle: .module,
-                   comment: "Shown when a recipe page needs on-device AI to read and the iPhone can run Apple Intelligence, but it is turned off in iOS Settings. Settings is the iOS Settings app.")
+                   comment: "Shown when a recipe page needs on-device AI to read and the iPhone can run Apple Intelligence, but iOS reports it as off. iOS 27 has no switch for it, so the line names no setting. 'Paste the recipe's text' means copying the recipe from the page and pasting it into Fernlet's recipe text field.")
         case .modelNotReady:
             String(localized: "recipeImport.error.modelNotReady",
                    defaultValue: "Apple Intelligence is still getting ready on this iPhone. Try this link again in a little while.",
@@ -915,51 +912,45 @@ public enum RecipeWebImporter {
     private static func extractWithFoundationModel(
         from text: String, sourceURL: URL, userInvoked: Bool, gate: FernletAIGate, promptLanguage: AIPromptLanguage
     ) async throws -> PastedRecipeDraft {
-        #if canImport(FoundationModels)
-        if #available(iOS 26.0, macOS 26.0, visionOS 26.0, *) {
-            let destination: AIDestination
-            switch gate.resolveRoute(tier: .standard, userInvoked: userInvoked) {
-            case .destination(let resolved):
-                destination = resolved
-            case .deterministicFallback(let reason):
-                throw RecipeWebImportError.forFallback(reason, availability: gate.onDeviceAvailability)
-            }
-
-            let payload = RecipeExtractionPayload(
-                sourceHost: sourceURL.host() ?? "unknown",
-                cleanedTextCharCount: text.count,
-                promptLanguage: promptLanguage
-            )
-            let auditKind = payload.payloadKind
-            let auditFields = payload.includedFieldNames
-            let session = LanguageModelSession(instructions: pageInstructions(for: promptLanguage))
-            do {
-                let response = try await AIModelDeadline.run(AIModelDeadline.pageReading) {
-                    try await session.respond(to: "Web page text:\n\(text)", generating: PastedRecipeResponse.self)
-                }
-                let draft = try groundedDraft(response.content.draft(languages: .current), in: text)
-                await AIAuditLog.shared.record(
-                    payloadKind: auditKind,
-                    destination: destination,
-                    modelIdentifier: AIAuditEntry.onDeviceFoundationModel,
-                    includedFields: auditFields,
-                    outcome: .succeeded
-                )
-                return draft
-            } catch {
-                await AIAuditLog.shared.record(
-                    payloadKind: auditKind,
-                    destination: destination,
-                    modelIdentifier: AIAuditEntry.onDeviceFoundationModel,
-                    includedFields: auditFields,
-                    outcome: AIAuditOutcome.fromModelError(error)
-                )
-                throw RecipeWebImportError.forModelError(error)
-            }
+        let destination: AIDestination
+        switch gate.resolveRoute(tier: .standard, userInvoked: userInvoked) {
+        case .destination(let resolved):
+            destination = resolved
+        case .deterministicFallback(let reason):
+            throw RecipeWebImportError.forFallback(reason, availability: gate.onDeviceAvailability)
         }
-        #endif
 
-        throw RecipeWebImportError.modelUnavailable
+        let payload = RecipeExtractionPayload(
+            sourceHost: sourceURL.host() ?? "unknown",
+            cleanedTextCharCount: text.count,
+            promptLanguage: promptLanguage
+        )
+        let auditKind = payload.payloadKind
+        let auditFields = payload.includedFieldNames
+        let session = LanguageModelSession(instructions: pageInstructions(for: promptLanguage))
+        do {
+            let response = try await AIModelDeadline.run(AIModelDeadline.pageReading) {
+                try await session.respond(to: "Web page text:\n\(text)", generating: PastedRecipeResponse.self)
+            }
+            let draft = try groundedDraft(response.content.draft(languages: .current), in: text)
+            await AIAuditLog.shared.record(
+                payloadKind: auditKind,
+                destination: destination,
+                modelIdentifier: AIAuditEntry.onDeviceFoundationModel,
+                includedFields: auditFields,
+                outcome: .succeeded
+            )
+            return draft
+        } catch {
+            await AIAuditLog.shared.record(
+                payloadKind: auditKind,
+                destination: destination,
+                modelIdentifier: AIAuditEntry.onDeviceFoundationModel,
+                includedFields: auditFields,
+                outcome: AIAuditOutcome.fromModelError(error)
+            )
+            throw RecipeWebImportError.forModelError(error)
+        }
     }
 
     // MARK: - JSON-LD parsing

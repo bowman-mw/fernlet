@@ -27,7 +27,7 @@ public nonisolated struct FoodImageClassification: Equatable, Sendable {
 /// ``VisionFoodImageClassifier`` is the production conformer; the app-side `MealPhotoRecognizer`
 /// holds this seam type and pipes the resulting ``FoodImageClassification`` labels through
 /// ``FoodImageTaxonomy`` before meal resolution. Since 2026-12-12 it is the second reader where the
-/// iPhone's own model takes pictures (iOS 27), and the only one everywhere else.
+/// iPhone's own model takes pictures, and the only one everywhere else.
 public nonisolated protocol FoodImageClassifying: Sendable {
     func classifications(in image: UIImage) async throws -> [FoodImageClassification]
 }

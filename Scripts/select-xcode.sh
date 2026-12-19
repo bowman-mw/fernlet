@@ -12,8 +12,7 @@
 #
 # WHAT IT EXPORTS, to $GITHUB_ENV: DEVELOPER_DIR.
 #
-# WHO CALLS IT: s3-wall.yml and every job of scheduled-report.yml. xcode-27.yml keeps a step of its own,
-# which also exports that simulator's id.
+# WHO CALLS IT: s3-wall.yml and every job of scheduled-report.yml.
 #
 # USAGE:  Scripts/select-xcode.sh      (prints the pick; off GitHub it exports nothing)
 set -euo pipefail

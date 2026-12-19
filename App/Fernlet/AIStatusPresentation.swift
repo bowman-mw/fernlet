@@ -20,8 +20,10 @@ enum AIStatusPresentation: Equatable {
     case status(AIStatus)
     /// This iPhone cannot run Apple Intelligence.
     case notAvailableOnThisIPhone
-    /// The iPhone is eligible, but Apple Intelligence is turned off in iOS Settings.
-    case turnOnAppleIntelligence
+    /// The iPhone is eligible, but iOS reports Apple Intelligence as off. The words name no setting to
+    /// change (owner, 2026-12-19): iOS 27 has no Apple Intelligence switch, and Apple does not say what
+    /// turns it back on.
+    case appleIntelligenceOff
     /// Apple Intelligence is on, but the model is still downloading or otherwise getting ready.
     case gettingReady
     /// The model is unavailable for a reason this build does not name.
@@ -40,7 +42,7 @@ enum AIStatusPresentation: Equatable {
         switch availability {
         case .available: self = .status(effective)
         case .deviceNotEligible: self = .notAvailableOnThisIPhone
-        case .appleIntelligenceNotEnabled: self = .turnOnAppleIntelligence
+        case .appleIntelligenceNotEnabled: self = .appleIntelligenceOff
         case .modelNotReady: self = .gettingReady
         case .unavailable: self = .notAvailableRightNow
         case .languageNotSupported: self = .notAvailableInThisLanguage
@@ -55,7 +57,7 @@ enum AIStatusPresentation: Equatable {
         case .status(.resting): "Resting"
         case .status(.off): "Off"
         case .notAvailableOnThisIPhone: "Not available on this iPhone"
-        case .turnOnAppleIntelligence: "Turn on Apple Intelligence"
+        case .appleIntelligenceOff: "Apple Intelligence is off"
         case .gettingReady: "Getting ready"
         case .notAvailableRightNow: "Not available right now"
         case .notAvailableInThisLanguage: "Not available in this language"
@@ -69,7 +71,7 @@ enum AIStatusPresentation: Equatable {
         switch self {
         case .status(.ready): .retryAvailable
         case .status(.sleepy), .status(.resting): .aiResting
-        case .status(.off), .notAvailableOnThisIPhone, .turnOnAppleIntelligence, .gettingReady, .notAvailableRightNow,
+        case .status(.off), .notAvailableOnThisIPhone, .appleIntelligenceOff, .gettingReady, .notAvailableRightNow,
              .notAvailableInThisLanguage:
             .aiUnavailable
         }

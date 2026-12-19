@@ -1373,7 +1373,7 @@ struct SettingsSheet: View {
             if store.aiStatusPresentation == .gettingReady {
                 // iOS answers "model not ready" until the Apple Intelligence model has downloaded; the row
                 // alone gave no hint what to wait for or check (TestFlight report, 2026-12).
-                Text("iPhone is still downloading the Apple Intelligence model. This can take a while and usually needs Wi‑Fi, power and some free storage — check Settings › Apple Intelligence & Siri. This row changes to Ready by itself.")
+                Text("iPhone is still downloading the Apple Intelligence model. This can take a while and usually needs Wi‑Fi, power and some free storage. This row changes to Ready by itself.")
                     .font(FernletFramedFont.note)
                     .foregroundStyle(framedLook?.dim ?? Color.slate)
                     .fernletWrappingText()

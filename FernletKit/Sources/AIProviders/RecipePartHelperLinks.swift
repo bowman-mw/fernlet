@@ -30,9 +30,7 @@
 import Foundation
 import AIContext
 import FernletDomainModel
-#if canImport(FoundationModels)
 import FoundationModels
-#endif
 
 /// What the helper is asked: the earlier parts and the unlinked lines, each numbered from 1 for the
 /// prompt and tied back to the reading's own ids for the answer. Built in code, capped, and nil when
@@ -172,8 +170,8 @@ enum RecipePartHelperLinks {
         promptLanguage: AIPromptLanguage, ask: Ask? = nil
     ) async -> [RecipePartLink] {
         guard aiEnabled, let question = RecipePartHelperQuestion(reading: reading),
-              let ask = ask ?? modelAsk(promptLanguage: promptLanguage),
               let destination = gate.dispatch(tier: .standard, userInvoked: true) else { return [] }
+        let ask = ask ?? modelAsk(promptLanguage: promptLanguage)
         do {
             let answers = try await ask(question, destination)
             return accepted(answers, to: question, in: reading)
@@ -184,17 +182,11 @@ enum RecipePartHelperLinks {
         }
     }
 
-    /// The real model call, or nil where there is no on-device model to ask (an SDK without
-    /// FoundationModels, an OS before 26).
-    static func modelAsk(promptLanguage: AIPromptLanguage) -> Ask? {
-        #if canImport(FoundationModels)
-        if #available(iOS 26.0, macOS 26.0, visionOS 26.0, *) {
-            return { question, destination in
-                try await askModel(question, destination: destination, promptLanguage: promptLanguage)
-            }
+    /// The real model call.
+    static func modelAsk(promptLanguage: AIPromptLanguage) -> Ask {
+        { question, destination in
+            try await askModel(question, destination: destination, promptLanguage: promptLanguage)
         }
-        #endif
-        return nil
     }
 
     /// The model's instructions: match by meaning, and say 0 far more often than not. English prompt
@@ -273,8 +265,6 @@ enum RecipePartHelperLinks {
     }
 }
 
-#if canImport(FoundationModels)
-@available(iOS 26.0, macOS 26.0, visionOS 26.0, *)
 extension RecipePartHelperLinks {
     /// Asks the on-device model `question` and returns its answers unchecked. The call is recorded
     /// in `AIAuditLog` whether it answers or throws (the kind, the destination and the prompt's
@@ -311,7 +301,6 @@ extension RecipePartHelperLinks {
 }
 
 /// The `@Generable` schema for the helper's reply: numbers only, which code then checks.
-@available(iOS 26.0, macOS 26.0, visionOS 26.0, *)
 @Generable
 struct RecipePartHelperResponse {
     @Guide(description: "One entry for each ingredient line", .maximumCount(30))
@@ -319,7 +308,6 @@ struct RecipePartHelperResponse {
 }
 
 /// One line's answer as the model gave it.
-@available(iOS 26.0, macOS 26.0, visionOS 26.0, *)
 @Generable
 struct RecipePartHelperAnswerResponse {
     @Guide(description: "The ingredient line's number")
@@ -327,4 +315,3 @@ struct RecipePartHelperAnswerResponse {
     @Guide(description: "The number of the earlier recipe the line uses, or 0 for a plain ingredient")
     var recipe: Int
 }
-#endif

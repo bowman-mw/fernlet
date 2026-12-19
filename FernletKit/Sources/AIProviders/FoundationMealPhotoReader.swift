@@ -2,12 +2,9 @@ import CoreGraphics
 import Foundation
 import AIContext
 import FernletDomainModel
-
-#if canImport(FoundationModels)
 import FoundationModels
-#endif
 
-/// Reads a meal photo with the iPhone's own model, on iOS 27 and later (owner, 2026-12-12).
+/// Reads a meal photo with the iPhone's own model (owner, 2026-12-12).
 ///
 /// THE ONE PLACE A PICTURE REACHES A MODEL. The rules that make that safe, each enforced by
 /// `MealPhotoPrivacyTests` and the router tests:
@@ -22,8 +19,6 @@ import FoundationModels
 /// photos on an iPhone 17 Pro Max on 2026-12-12. Do not add a list of sample foods to it: the meal prompt
 /// copied such a list into its answers. Do not add a line about drinks either: told to leave them out, the
 /// model called a smoothie no food and lost a ramen's broth. The app leaves drinks out in code.
-///
-/// An SDK older than iOS 27's has no picture input, so there the reader compiles to one that cannot read.
 public struct FoundationMealPhotoReader: MealPhotoReading {
     /// The longest answer the model may write: eight foods are about 350 tokens.
     nonisolated static let maximumResponseTokens = 700
@@ -34,12 +29,7 @@ public struct FoundationMealPhotoReader: MealPhotoReading {
     /// The on-device model is ready, speaks the app's language, and takes pictures.
     public var canReadPhotos: Bool {
         guard SystemLanguageModelCapabilityProvider.isOnDeviceModelAvailable else { return false }
-        #if canImport(FoundationModels) && compiler(>=6.4)
-        if #available(iOS 27.0, macOS 27.0, *) {
-            return SystemLanguageModel.default.capabilities.contains(.vision)
-        }
-        #endif
-        return false
+        return SystemLanguageModel.default.capabilities.contains(.vision)
     }
 
     /// The photo instructions. The typed name is in the prompt, not here, and the last line says what it
@@ -96,21 +86,16 @@ public struct FoundationMealPhotoReader: MealPhotoReading {
     public func read(_ image: CGImage, payload: MealPhotoPayload, gate: FernletAIGate) async throws -> MealPhotoAnswer? {
         // Asked before the gate, so a model that cannot take a picture never uses up one of today's calls.
         guard canReadPhotos else { return nil }
-        #if canImport(FoundationModels) && compiler(>=6.4)
-        if #available(iOS 27.0, macOS 27.0, *) {
-            guard let destination = gate.dispatch(tier: .picture, userInvoked: true),
-                  destination == .onDeviceFoundationModels else { return nil }
-            do {
-                let answer = try await Self.answer(for: image, payload: payload)
-                await Self.record(payload, destination: destination, outcome: .succeeded)
-                return answer
-            } catch {
-                await Self.record(payload, destination: destination, outcome: AIAuditOutcome.fromModelError(error))
-                throw error
-            }
+        guard let destination = gate.dispatch(tier: .picture, userInvoked: true),
+              destination == .onDeviceFoundationModels else { return nil }
+        do {
+            let answer = try await Self.answer(for: image, payload: payload)
+            await Self.record(payload, destination: destination, outcome: .succeeded)
+            return answer
+        } catch {
+            await Self.record(payload, destination: destination, outcome: AIAuditOutcome.fromModelError(error))
+            throw error
         }
-        #endif
-        return nil
     }
 
     /// One audit row: the kind of read, where it ran and how it ended.
@@ -126,9 +111,7 @@ public struct FoundationMealPhotoReader: MealPhotoReading {
         )
     }
 
-    #if canImport(FoundationModels) && compiler(>=6.4)
     /// The one model call, bounded by ``AIModelDeadline/quickAnswer`` and a token cap.
-    @available(iOS 27.0, macOS 27.0, *)
     private static func answer(for image: CGImage, payload: MealPhotoPayload) async throws -> MealPhotoAnswer {
         let session = LanguageModelSession(
             model: SystemLanguageModel.default, instructions: instructions(for: payload)
@@ -143,14 +126,11 @@ public struct FoundationMealPhotoReader: MealPhotoReading {
         }
         return response.content.answer
     }
-    #endif
 }
 
-#if canImport(FoundationModels) && compiler(>=6.4)
 /// The `@Generable` schema for one meal photo: whether there is food, the dish, and its foods.
 ///
 /// Field names and guides are the tested ones; changing a word changes the answers.
-@available(iOS 27.0, macOS 27.0, *)
 @Generable
 private struct FoundationMealPhoto {
     @Guide(description: "False when there is no food left to eat in the picture")
@@ -170,7 +150,6 @@ private struct FoundationMealPhoto {
 
 /// One food in a ``FoundationMealPhoto``. The app never reads `amount`: asking for household words
 /// first was part of the wording that was tested.
-@available(iOS 27.0, macOS 27.0, *)
 @Generable
 private struct FoundationMealPhotoFood {
     @Guide(description: "A simple common food name, e.g. 'egg', 'white rice', 'tomato sauce'")
@@ -182,4 +161,3 @@ private struct FoundationMealPhotoFood {
     @Guide(description: "How sure you are", .anyOf(["high", "medium", "low"]))
     var confidence: String
 }
-#endif

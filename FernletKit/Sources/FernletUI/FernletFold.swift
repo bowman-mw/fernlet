@@ -41,15 +41,11 @@ public extension View {
     /// before iOS 27.1.
     @ViewBuilder
     func fernletFullWidthOnFold() -> some View {
-        #if compiler(>=6.4)
         if #available(iOS 27.1, *) {
             toolbarVerticalBehavior(.disabled)
         } else {
             self
         }
-        #else
-        self
-        #endif
     }
 }
 

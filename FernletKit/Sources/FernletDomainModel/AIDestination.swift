@@ -15,13 +15,13 @@ public enum AIDestination: String, Codable, Sendable, CaseIterable {
     /// to a search provider; gated by an explicit first-use `FernletSettings` consent decision.
     case webNutritionLookup
     /// Apple Private Cloud Compute — the default deep tier (iOS 27, first-use consent).
-    /// Resolves UNAVAILABLE on the installed SDK; see `FernletModelRouter` for the slot-in point.
+    /// Resolves UNAVAILABLE until its adapter exists; see `FernletModelRouter` for the slot-in point.
     case privateCloudCompute
     /// BYOK — Anthropic's native `LanguageModel` package (the default BYOK provider).
-    /// Resolves UNAVAILABLE on the installed SDK.
+    /// Resolves UNAVAILABLE until its adapter exists.
     case externalAnthropic
     /// BYOK — a single custom OpenAI-compatible endpoint (GPT, Kimi, local servers).
-    /// Resolves UNAVAILABLE on the installed SDK.
+    /// Resolves UNAVAILABLE until its adapter exists.
     case externalOpenAICompatible
 
     /// Whether data crosses the device boundary when a call routes here. The on-device Foundation

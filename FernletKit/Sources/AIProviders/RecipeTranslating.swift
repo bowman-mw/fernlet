@@ -22,8 +22,6 @@ public nonisolated enum RecipeTranslatorStanding: Equatable, Sendable {
     public enum Reason: Equatable, Sendable {
         /// Fernlet's AI is off.
         case off
-        /// The system is older than the translator needs (iOS 26.4).
-        case systemTooOld
         /// The languages aren't on this phone (no Apple Intelligence, or a pack would be downloaded).
         case notInstalled
         /// The translator doesn't know the pair of languages.

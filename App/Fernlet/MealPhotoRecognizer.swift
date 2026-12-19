@@ -41,14 +41,14 @@ enum MealPhotoRecognitionOutcome {
 /// normal pre-log review sheet (a photo guess never commits silently).
 ///
 /// Gated on `aiStatus` like the other inference paths. The image never leaves the device. Here only the
-/// composed text enters the already-audited cascade; on iOS 27 and later ``readMeal(_:type:host:)`` first
+/// composed text enters the already-audited cascade; ``readMeal(_:type:host:)`` first
 /// hands the one picture to the iPhone's own model (``reader``), and falls back to this Vision path when
 /// the model gives no answer. The classifier and the reader are injectable so tests can fake both.
 @MainActor
 struct MealPhotoRecognizer {
     /// The Vision-backed food classifier — injectable so tests can fake image classification.
     var classifier: any FoodImageClassifying = VisionFoodImageClassifier()
-    /// The on-device model's photo reader; nil where only Vision reads (iOS 26, no picture input).
+    /// The on-device model's photo reader; nil where only Vision reads.
     var reader: (any MealPhotoReading)?
 
     /// Classifies `photo`, composes a text description from any food labels, and runs it through the

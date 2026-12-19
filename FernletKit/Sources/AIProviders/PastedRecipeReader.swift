@@ -16,9 +16,7 @@ import Foundation
 import AIContext
 import FernletDomainModel
 import FoodCatalog
-#if canImport(FoundationModels)
 import FoundationModels
-#endif
 
 /// One ingredient line read from pasted text: the line as written, and the amount, unit and food the
 /// reader found in it. `quantity` and `unit` are nil when the line states no amount ("salt to taste").
@@ -241,41 +239,36 @@ public enum PastedRecipeReader {
     static func readWithModel(
         _ text: String, gate: FernletAIGate, promptLanguage: AIPromptLanguage, languages: InputLanguages, isPage: Bool = false
     ) async -> ModelReading {
-        #if canImport(FoundationModels)
-        if #available(iOS 26.0, macOS 26.0, visionOS 26.0, *) {
-            let destination: AIDestination
-            switch gate.resolveRoute(tier: .standard, userInvoked: true) {
-            case .destination(let chosen): destination = chosen
-            case .deterministicFallback(let reason): return .missed(miss(for: reason, availability: gate.onDeviceAvailability))
-            }
-            let payload = RecipeTextParsePayload(pastedTextCharCount: text.count, promptLanguage: promptLanguage)
-            let session = LanguageModelSession(
-                instructions: isPage ? RecipeWebImporter.pageInstructions(for: promptLanguage) : instructions(for: promptLanguage))
-            do {
-                let response = try await AIModelDeadline.run(AIModelDeadline.pageReading) {
-                    try await session.respond(to: "Recipe text:\n\(text)", generating: PastedRecipeResponse.self)
-                }
-                let draft = response.content.draft(languages: languages)
-                    .flatMap { checked($0, in: text, languages: languages, isPage: isPage) }
-                await AIAuditLog.shared.record(
-                    payloadKind: payload.payloadKind, destination: destination,
-                    modelIdentifier: AIAuditEntry.onDeviceFoundationModel,
-                    includedFields: payload.includedFieldNames,
-                    outcome: draft == nil ? .fellBack : .succeeded
-                )
-                return draft.map(ModelReading.read) ?? .missed(.couldNotRead)
-            } catch {
-                await AIAuditLog.shared.record(
-                    payloadKind: payload.payloadKind, destination: destination,
-                    modelIdentifier: AIAuditEntry.onDeviceFoundationModel,
-                    includedFields: payload.includedFieldNames,
-                    outcome: AIAuditOutcome.fromModelError(error)
-                )
-                return .missed(.couldNotRead)
-            }
+        let destination: AIDestination
+        switch gate.resolveRoute(tier: .standard, userInvoked: true) {
+        case .destination(let chosen): destination = chosen
+        case .deterministicFallback(let reason): return .missed(miss(for: reason, availability: gate.onDeviceAvailability))
         }
-        #endif
-        return .missed(.notAvailable(.deviceNotEligible))
+        let payload = RecipeTextParsePayload(pastedTextCharCount: text.count, promptLanguage: promptLanguage)
+        let session = LanguageModelSession(
+            instructions: isPage ? RecipeWebImporter.pageInstructions(for: promptLanguage) : instructions(for: promptLanguage))
+        do {
+            let response = try await AIModelDeadline.run(AIModelDeadline.pageReading) {
+                try await session.respond(to: "Recipe text:\n\(text)", generating: PastedRecipeResponse.self)
+            }
+            let draft = response.content.draft(languages: languages)
+                .flatMap { checked($0, in: text, languages: languages, isPage: isPage) }
+            await AIAuditLog.shared.record(
+                payloadKind: payload.payloadKind, destination: destination,
+                modelIdentifier: AIAuditEntry.onDeviceFoundationModel,
+                includedFields: payload.includedFieldNames,
+                outcome: draft == nil ? .fellBack : .succeeded
+            )
+            return draft.map(ModelReading.read) ?? .missed(.couldNotRead)
+        } catch {
+            await AIAuditLog.shared.record(
+                payloadKind: payload.payloadKind, destination: destination,
+                modelIdentifier: AIAuditEntry.onDeviceFoundationModel,
+                includedFields: payload.includedFieldNames,
+                outcome: AIAuditOutcome.fromModelError(error)
+            )
+            return .missed(.couldNotRead)
+        }
     }
 
     /// The model's instructions: read, never estimate. Food names stay English (code searches the
@@ -351,9 +344,7 @@ extension PastedRecipeReader {
     }
 }
 
-#if canImport(FoundationModels)
 /// The `@Generable` schema for recipe text, pasted or a web page's: words only — the model supplies no nutrition.
-@available(iOS 26.0, macOS 26.0, visionOS 26.0, *)
 @Generable
 struct PastedRecipeResponse {
     var name: String
@@ -370,7 +361,6 @@ struct PastedRecipeResponse {
 }
 
 /// One ingredient as the model read it.
-@available(iOS 26.0, macOS 26.0, visionOS 26.0, *)
 @Generable
 struct PastedRecipeIngredientResponse {
     var text: String
@@ -378,4 +368,3 @@ struct PastedRecipeIngredientResponse {
     var unit: String
     var food: String
 }
-#endif

@@ -8,9 +8,8 @@ The AI control plane: typed de-identified payloads, the capability-capped routin
 FernletKit dependency DAG it sits at Layer 4 with exactly one in-package dependency —
 `FernletDomainModel` (for `AIDestination`, `AIStatus`, `MealType`, `TierTwoMemoryRecord`,
 `DiagnosticLanguage`, and the `EnumDecodeCompat` freeze/park helpers) — and it never imports a
-`Private*` store, a persistence module, or any platform framework beyond Foundation (plus a
-system-framework `canImport(FoundationModels)` guard for error classification, which adds no SwiftPM
-edge). The walled `AIProviders` module and the app-target AI call sites both import it, and the
+`Private*` store, a persistence module, or any platform framework beyond Foundation (plus the
+system's FoundationModels, for error classification, which adds no SwiftPM edge). The walled `AIProviders` module and the app-target AI call sites both import it, and the
 build-enforced wall (`DIAGNOSE_MISSING_TARGET_DEPENDENCIES=YES_ERROR`, see
 `Scripts/spm-wall-check.sh`) guarantees that the ONLY route from user data to a model prompt is
 through the typed payloads defined here. The module is not *inside* the wall and not *outside* it —
@@ -86,7 +85,7 @@ so gate resolution is safe to run on the main thread immediately before an `awai
 session. Today only the on-device Foundation-model rung (and the distinct, settings-gated
 web-nutrition lane — the typed product search and, since 2026-09-24, the tap-per-lookup Open Food
 Facts barcode lookup, audited as ``BarcodeLookupPayload``) is reachable; the PCC and BYOK rungs are encoded in the ladders but
-report unavailable on the installed SDK, so the router lands on-device or deterministic everywhere.
+report unavailable, since Fernlet has no adapter for them yet, so the router lands on-device or deterministic everywhere.
 
 ### Localization: every string in this module is a token
 
