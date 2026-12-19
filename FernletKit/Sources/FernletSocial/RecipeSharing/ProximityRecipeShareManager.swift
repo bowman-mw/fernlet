@@ -242,6 +242,13 @@ public final class ProximityRecipeShareManager: ProximityPayloadHandling {
     /// The epoch the friend tags were last derived at.
     @ObservationIgnored private(set) var nameDisclosureEpoch: UInt64?
 
+    /// The friend tags last handed to the pair session: what says whether an epoch changed the record.
+    @ObservationIgnored private var advertisedFriendTags: Set<String> = []
+
+    /// An epoch began and left the record as it was (no friends kept), so the radio still wears the last
+    /// epoch's name: ``rotatePostureIfOwed()`` asks for a new one until the pair session gives it.
+    @ObservationIgnored private(set) var postureRotationIsOwed = false
+
     /// Sets who sees this device's name on the recipe radio (SEC-L29, decided 2026-11-13 as option c),
     /// and derives this epoch's friend tags.
     ///
@@ -309,8 +316,33 @@ public final class ProximityRecipeShareManager: ProximityPayloadHandling {
         friendNamesByTag = names
         friendFingerprintsByTag = fingerprints
         friendsByTag = recognized
+        publishNameDisclosure(toEveryone: toEveryone, friendTags: own, epoch: epoch)
+    }
+
+    /// Hands the record to the pair session, and sees that a new epoch renames the radio either way.
+    ///
+    /// A changed record re-registers the radio under a fresh name by itself, which is what friend tags do
+    /// at every epoch. With no friends kept the record is the same one every time, so that
+    /// epoch owes the radio a rotation of its own.
+    private func publishNameDisclosure(toEveryone: Bool, friendTags: Set<String>, epoch: UInt64) {
+        let recordChanged = toEveryone != advertisesNameToEveryone || friendTags != advertisedFriendTags
+        let epochChanged = nameDisclosureEpoch != nil && nameDisclosureEpoch != epoch
+        advertisedFriendTags = friendTags
         nameDisclosureEpoch = epoch
-        pairSession.setNameDisclosure(toEveryone: toEveryone, friendTags: own)
+        pairSession.setNameDisclosure(toEveryone: toEveryone, friendTags: friendTags)
+        if recordChanged {
+            postureRotationIsOwed = false
+        } else if epochChanged {
+            postureRotationIsOwed = true
+        }
+        rotatePostureIfOwed()
+    }
+
+    /// Asks the pair session for the rotation an epoch owes, if one does. It declines during a connection
+    /// attempt, and the rotation loop asks again at its next step.
+    func rotatePostureIfOwed() {
+        guard postureRotationIsOwed else { return }
+        postureRotationIsOwed = !pairSession.rotatePosture()
     }
 
     /// The kept friend's name one of `tags` names, or nil. Ties (two friends matched by one record,
@@ -401,7 +433,8 @@ public final class ProximityRecipeShareManager: ProximityPayloadHandling {
 
     /// Arms the epoch rotation: each pass sleeps to the next 900 s boundary (at most
     /// ``maxRotationStepSeconds``, so a coalesced timer is late by one step, not a whole epoch) and
-    /// re-derives the tags, which re-registers the radio under a fresh posture.
+    /// re-derives the tags, which re-registers the radio under a fresh posture; with no friends kept the
+    /// refresh asks for that posture instead, and a step that finds one still owed asks again.
     private func startNameDisclosureRotation() {
         nameDisclosureRotationTask?.cancel()
         nameDisclosureRotationTask = Task { @MainActor [weak self] in
@@ -413,6 +446,8 @@ public final class ProximityRecipeShareManager: ProximityPayloadHandling {
                 guard let self else { return }
                 if self.nameDisclosureEpoch != IdentityService.presenceEpoch(at: Date()) {
                     self.refreshNameDisclosure()
+                } else {
+                    self.rotatePostureIfOwed()
                 }
             }
         }
