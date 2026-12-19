@@ -437,8 +437,8 @@ public final class WorkoutHealthKitSync {
     static let maximumLevelPasses = 2
 
     /// Shows Apple Health's sheet when the "Workouts & activity" kind has gained types this
-    /// person was never asked about (the workout effort ratings, read only, added 2026-12-01; rowing
-    /// distance, read and written, added 2026-12-11). Only for someone
+    /// person was never asked about (the workout effort ratings, read, added 2026-12-01; rowing distance,
+    /// read and written, added 2026-12-11; writing their own effort rating, added 2026-12-19). Only for someone
     /// who already shares workouts with Fernlet, and only when HealthKit itself says a sheet would
     /// appear; the sheet then lists just the new rows. A conformer that cannot tell answers
     /// `.unknown`, which never asks.
@@ -449,7 +449,7 @@ public final class WorkoutHealthKitSync {
         guard await service.authorizationRequestStatus(for: .workoutLogging) == .shouldRequest else { return false }
         do {
             // Nothing is written here, and HealthKit never says whether a read was granted. A declined
-            // rowing distance is handled where a workout is saved.
+            // rowing distance or effort rating is handled where a workout is saved.
             _ = try await service.requestAuthorization(for: .workoutLogging)
             return true
         } catch {

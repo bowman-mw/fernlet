@@ -395,8 +395,8 @@ public struct AuthorizationSnapshot {
 /// empty list since HealthKit exposes no read status to show.
 public struct HealthAuthorizationPresentation {
     /// The HealthKit type identifiers whose write status represents this capability in the UI.
-    /// Note the workout-logging list shows the energy/distance sample types, not the workout type
-    /// itself.
+    /// Note the workout-logging list shows the energy, distance and effort sample types, not the workout
+    /// type itself.
     public static func writeTypeIdentifiers(for capability: HealthCapability) -> [String] {
         switch capability {
         case .bodyProfile:
@@ -420,7 +420,8 @@ public struct HealthAuthorizationPresentation {
                 HKQuantityTypeIdentifier.distanceWalkingRunning.rawValue,
                 HKQuantityTypeIdentifier.distanceCycling.rawValue,
                 HKQuantityTypeIdentifier.distanceSwimming.rawValue,
-                HKQuantityTypeIdentifier.distanceRowing.rawValue
+                HKQuantityTypeIdentifier.distanceRowing.rawValue,
+                HKQuantityTypeIdentifier.workoutEffortScore.rawValue
             ]
         case .mindfulness:
             [HKCategoryTypeIdentifier.mindfulSession.rawValue]
@@ -1700,8 +1701,8 @@ public final class HealthKitService: HealthKitServicing {
         ))
     }
 
-    /// Whether Apple Health lets Fernlet write effort ratings. Fernlet does not ask yet (a new line on the
-    /// Health sheet is the owner's to approve), so until then this is false and no rating is written.
+    /// Whether Apple Health lets Fernlet write effort ratings (owner's yes 2026-12-19). False until the
+    /// person has answered for it, and when they turned it down: the workout is then saved without one.
     private var canShareEffort: Bool {
         storeController.authorizationStatus(for: HKQuantityType(.workoutEffortScore)) == .sharingAuthorized
     }
@@ -2605,6 +2606,8 @@ public final class HealthKitService: HealthKitServicing {
         return merged.reduce(0) { $0 + $1.duration }
     }
 
+    /// What a logged workout can write. The effort score is the person's own 1 to 10 rating (owner's yes
+    /// 2026-12-19); Apple Watch's estimate stays read only.
     nonisolated private static func workoutWriteTypes() -> Set<HKSampleType> {
         [
             HKObjectType.workoutType(),
@@ -2612,13 +2615,14 @@ public final class HealthKitService: HealthKitServicing {
             HKQuantityType(.distanceWalkingRunning),
             HKQuantityType(.distanceCycling),
             HKQuantityType(.distanceSwimming),
-            HKQuantityType(.distanceRowing)
+            HKQuantityType(.distanceRowing),
+            HKQuantityType(.workoutEffortScore)
         ]
     }
 
     /// The effort a workout was rated at, by the person or estimated by Apple Watch (owner's yes
-    /// 2026-12-01). Read only, to give a workout imported from Apple Health its level; the rating
-    /// itself is never stored and never shown.
+    /// 2026-12-01). Read to give a workout imported from Apple Health its level; that rating itself is
+    /// never stored and never shown.
     nonisolated private static func workoutEffortReadTypes() -> Set<HKObjectType> {
         [
             HKQuantityType(.workoutEffortScore),

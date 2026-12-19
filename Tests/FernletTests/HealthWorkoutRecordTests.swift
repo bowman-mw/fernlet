@@ -91,10 +91,13 @@ import FernletDomainModel
         #expect(metadata["fernlet.workoutID"] as? String == hike.id.uuidString)
     }
 
-    /// The Health sheet asks for nothing new until the owner approves the line.
-    @Test func theHealthSheetDoesNotAskForEffortYet() {
+    /// The Health sheet asks to save the person's own rating (owner's yes 2026-12-19), never Apple Watch's estimate.
+    @Test func theHealthSheetAsksForThePersonsOwnEffort() {
         let asked = HealthAuthorizationPresentation.writeTypeIdentifiers(for: .workoutLogging)
-        #expect(!asked.contains(HKQuantityTypeIdentifier.workoutEffortScore.rawValue))
+        #expect(asked.contains(HKQuantityTypeIdentifier.workoutEffortScore.rawValue))
+        #expect(!asked.contains(HKQuantityTypeIdentifier.estimatedWorkoutEffortScore.rawValue))
+        #expect(HealthKitService.writeCapability(for: HKQuantityType(.workoutEffortScore)) == .workoutLogging)
+        #expect(HealthKitService.writeCapability(for: HKQuantityType(.estimatedWorkoutEffortScore)) == nil)
     }
 
     // MARK: The log

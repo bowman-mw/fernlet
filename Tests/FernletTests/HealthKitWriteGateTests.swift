@@ -380,8 +380,8 @@ struct HealthKitWriteGateTests {
         #expect(harness.controller.lastSavedWorkoutSampleTypes == (rowing == .sharingAuthorized ? [energy, distance] : [energy]))
     }
 
-    /// A workout's 1 to 10 rating goes to Apple Health only where the person granted it. Without that the
-    /// workout is still saved, with no rating: Fernlet does not ask for the type yet.
+    /// A workout's 1 to 10 rating goes to Apple Health only where the person granted it. Without that
+    /// (not asked yet, or turned down) the workout is still saved, with no rating.
     @Test(arguments: [HKAuthorizationStatus.sharingAuthorized, .sharingDenied, .notDetermined])
     func effortIsWrittenOnlyWhenHealthGrantsIt(_ granted: HKAuthorizationStatus) async throws {
         guard HKHealthStore.isHealthDataAvailable() else { return }
