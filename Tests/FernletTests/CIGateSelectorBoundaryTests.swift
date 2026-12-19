@@ -426,8 +426,10 @@ import Testing
     /// fixes, two more), the first that runs a household suite. All eight are pinned by name in ``wallLines`` too. Counted off the line.
     ///
     /// MEASURED 2026-12-17 (household step 2e, the switch-on): a line of its own, `household` 207, every household suite
-    /// not on `household-in-person` but `HouseholdRefresherSendingTests` (its "eight open phones" cell flakes about once in
-    /// 40). Households are on, so the rest of their suites guard shipping code. Counted off the line.
+    /// not on `household-in-person` but `HouseholdRefresherSendingTests`, whose "eight open phones" cell failed about once in
+    /// 40 then. Households are on, so the rest of their suites guard shipping code. Counted off the line. That flake was the
+    /// cell's own count of the saves and is fixed (2026-12-19), so nothing keeps the suite off the line any more; adding it
+    /// raises this count to 208 and the step's floor with it.
     ///
     /// RE-MEASURED 2026-12-14: `food-search` 13 → 14, for `TypedPluralSearchTests`. It rode no line, so the
     /// regional foods (2026-12-02) took the lead of "tacos" and "sausages" and CI stayed green. Pinned by

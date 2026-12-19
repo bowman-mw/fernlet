@@ -79,7 +79,12 @@ import UIKit
                 "every walk to join is framed, as drawn")
         #expect(WorldQuickStartCopy.heading(k1.heading) == "Mike and Sam are walking")
         #expect(WorldQuickStartCopy.heading(j3.heading) == "Mike is on a walk")
-        #expect(WorldQuickStartCopy.heading(.walkers(["Mike", "Sam", "Rae"])) == "Mike, Sam, and Rae are walking")
+        // The comma before "and" is the region's: a simulator made on a Mac set to Canadian English writes none.
+        let three = ["Mike", "Sam", "Rae"]
+        #expect(HouseholdWalksCopy.heading(three, locale: Locale(identifier: "en_US")) == "Mike, Sam, and Rae are walking")
+        #expect(HouseholdWalksCopy.heading(three, locale: Locale(identifier: "en_CA")) == "Mike, Sam and Rae are walking")
+        #expect(WorldQuickStartCopy.heading(.walkers(three)) == HouseholdWalksCopy.heading(three, locale: .current),
+                "the card lists them as the phone's own region does")
         let m1 = try #require(Fix.card("walks_m1"))
         #expect(m1.options == [.walkTogether, .friendsNearby], "living alone, no hangout: today's card")
         let k3 = try #require(Fix.card("walks_k3"))

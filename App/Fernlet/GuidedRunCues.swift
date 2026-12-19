@@ -199,6 +199,8 @@ final class GuidedRunCueDirector {
     private let scheduleBackground: BackgroundScheduler
     private let speaker: FernletSpeaker
     private let spokenCuesOn: @MainActor () -> Bool
+    private let now: @MainActor () -> Date
+    private let sleep: @MainActor (Duration) async throws -> Void
 
     /// The run as of the last ``runChanged(to:)``.
     private var run: GuidedWorkoutRunState?
@@ -241,13 +243,17 @@ final class GuidedRunCueDirector {
     ///   - speaker: The spoken-cue player; nil means `FernletSpeaker.system`.
     ///   - spokenCuesOn: Whether "Spoken cues" is on, read at every spoken moment; nil reads
     ///     ``WorkoutCuePreferences/spokenEnabled(in:)``.
+    ///   - now: The clock a timed cue's wait and its lateness are both read from.
+    ///   - sleep: Waits for a timed cue's moment on that same clock; throws when cancelled.
     init(
         feedback: FernletFeedback? = nil,
         preferences: @escaping @MainActor () -> FernletFeedbackPreferences = { WorkoutCuePreferences.current() },
         isAppActive: @escaping @MainActor () -> Bool = { UIApplication.shared.applicationState == .active },
         scheduleBackground: @escaping BackgroundScheduler,
         speaker: FernletSpeaker? = nil,
-        spokenCuesOn: (@MainActor () -> Bool)? = nil
+        spokenCuesOn: (@MainActor () -> Bool)? = nil,
+        now: @escaping @MainActor () -> Date = { Date() },
+        sleep: @escaping @MainActor (Duration) async throws -> Void = { try await Task.sleep(for: $0) }
     ) {
         self.feedback = feedback ?? .system
         self.preferences = preferences
@@ -255,6 +261,8 @@ final class GuidedRunCueDirector {
         self.scheduleBackground = scheduleBackground
         self.speaker = speaker ?? .system
         self.spokenCuesOn = spokenCuesOn ?? { WorkoutCuePreferences.spokenEnabled() }
+        self.now = now
+        self.sleep = sleep
     }
 
     /// The in-app timer and the pending background scheduling end with the director (the memory wall's ML1).
@@ -345,16 +353,16 @@ final class GuidedRunCueDirector {
     /// hold's lead-in end and its end).
     private func fire(_ cues: [GuidedRunCuePlan.TimedCue]) async {
         for cue in cues {
-            let wait = cue.fireAt.timeIntervalSinceNow
+            let wait = cue.fireAt.timeIntervalSince(now())
             if wait > 0 {
                 do {
-                    try await Task.sleep(for: .seconds(wait))
+                    try await sleep(.seconds(wait))
                 } catch {
                     return
                 }
             }
             guard !Task.isCancelled, cue != lastTimedCue,
-                  GuidedRunCuePlan.isOnTime(cue.fireAt, now: Date()) else { continue }
+                  GuidedRunCuePlan.isOnTime(cue.fireAt, now: now()) else { continue }
             lastTimedCue = cue
             play(cue.event)
             speak(GuidedRunSpokenCue.timed(cue.event, in: run), toVoiceOver: !runnerOnScreen)

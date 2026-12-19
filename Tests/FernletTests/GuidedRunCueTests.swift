@@ -53,6 +53,65 @@ private final class BackgroundRecorder {
     }
 }
 
+/// The clock a ``GuidedRunCueDirector`` under test reads and waits on: it moves only when the test moves
+/// it, so how long a busy machine keeps the director's timer waiting can never make a cue late. Shared
+/// with `GuidedRunSpokenCueTests`.
+@MainActor
+final class GuidedRunCueClock {
+    /// One wait, until the clock reaches `due`.
+    private struct Wait {
+        let due: Date
+        let continuation: CheckedContinuation<Void, any Error>
+    }
+
+    /// The time it is.
+    private(set) var now: Date
+    private var waits: [Int: Wait] = [:]
+    private var nextID = 0
+
+    init(now: Date) { self.now = now }
+
+    /// Whether a timer is waiting for its moment.
+    var isWaitedOn: Bool { !waits.isEmpty }
+
+    /// Waits until the clock has moved by `duration`; throws when the waiting task is cancelled.
+    func sleep(_ duration: Duration) async throws {
+        let id = nextID
+        nextID += 1
+        let due = now.addingTimeInterval(duration / .seconds(1))
+        try await withTaskCancellationHandler {
+            try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, any Error>) in
+                if Task.isCancelled {
+                    continuation.resume(throwing: CancellationError())
+                } else {
+                    waits[id] = Wait(due: due, continuation: continuation)
+                }
+            }
+        } onCancel: {
+            Task { @MainActor in self.waits.removeValue(forKey: id)?.continuation.resume(throwing: CancellationError()) }
+        }
+    }
+
+    /// Moves the clock to `date` and ends every wait that is over by then.
+    func move(to date: Date) {
+        now = date
+        for (id, wait) in waits where wait.due <= date {
+            waits[id] = nil
+            wait.continuation.resume()
+        }
+    }
+
+    /// Lets the director's timer run until it waits on this clock, however many turns that takes.
+    func waitUntilWaitedOn() async {
+        // Bounded, so a timer that never comes to wait fails the test instead of hanging it.
+        for _ in 0 ..< 1_000_000 {
+            if isWaitedOn { return }
+            await Task.yield()
+        }
+        Issue.record("the director's timer never waited on the clock")
+    }
+}
+
 @MainActor
 @Suite struct GuidedRunCueTests {
 
@@ -330,11 +389,13 @@ private final class BackgroundRecorder {
 
     private func director(
         _ cues: CueRecorder, _ background: BackgroundRecorder,
-        preferences: FernletFeedbackPreferences = GuidedRunCueTests.hapticsOnly, active: Bool = true
+        preferences: FernletFeedbackPreferences = GuidedRunCueTests.hapticsOnly, active: Bool = true,
+        clock: GuidedRunCueClock? = nil
     ) -> GuidedRunCueDirector {
-        GuidedRunCueDirector(
+        let clock = clock ?? GuidedRunCueClock(now: Self.start)
+        return GuidedRunCueDirector(
             feedback: cues.feedback, preferences: { preferences }, isAppActive: { active },
-            scheduleBackground: background.scheduler
+            scheduleBackground: background.scheduler, now: { clock.now }, sleep: { try await clock.sleep($0) }
         )
     }
 
@@ -358,7 +419,7 @@ private final class BackgroundRecorder {
         let cues = CueRecorder()
         let background = BackgroundRecorder()
         let silent = director(cues, background, preferences: Self.bothOff)
-        let now = Date()
+        let now = Self.start
         silent.runChanged(to: Self.resting(from: now.addingTimeInterval(-60), to: now.addingTimeInterval(-0.5)))
         await silent.timedCuesSettled()
         await silent.backgroundSettled()
@@ -369,7 +430,7 @@ private final class BackgroundRecorder {
     /// A rest that has just ended cues once; one that ended long ago (the app slept through it, and the
     /// background notification already said so) cues nothing.
     @Test func dueCuePlaysOnceAndAStaleOneIsDropped() async {
-        let now = Date()
+        let now = Self.start
         let fresh = CueRecorder()
         let onTime = director(fresh, BackgroundRecorder())
         let rest = Self.resting(from: now.addingTimeInterval(-60), to: now.addingTimeInterval(-0.5))
@@ -389,10 +450,38 @@ private final class BackgroundRecorder {
         #expect(stale.played.isEmpty)
     }
 
+    /// A hold's two cues are waited for on the director's clock: nothing plays before a moment, each
+    /// plays when the clock reaches it, and one the clock jumped past (the app was suspended) is dropped.
+    @Test func timedCuesWaitForTheirMoment() async throws {
+        let plank = Self.run([Self.hold("Plank", seconds: 30, block: "activation")])
+        let window = try #require(plank.holdWindow)
+        let clock = GuidedRunCueClock(now: Self.start)
+        let played = CueRecorder()
+        let cues = director(played, BackgroundRecorder(), clock: clock)
+        cues.runChanged(to: plank)
+        await clock.waitUntilWaitedOn()
+        #expect(played.played.isEmpty, "the lead-in is still running")
+        clock.move(to: window.lowerBound)
+        await clock.waitUntilWaitedOn()
+        #expect(played.events == [.holdStarted])
+        clock.move(to: window.upperBound)
+        await cues.timedCuesSettled()
+        #expect(played.events == [.holdStarted, .holdEnded])
+
+        let asleep = GuidedRunCueClock(now: Self.start)
+        let missed = CueRecorder()
+        let late = director(missed, BackgroundRecorder(), clock: asleep)
+        late.runChanged(to: plank)
+        await asleep.waitUntilWaitedOn()
+        asleep.move(to: window.upperBound.addingTimeInterval(GuidedRunCuePlan.lateTolerance + 1))
+        await late.timedCuesSettled()
+        #expect(missed.played.isEmpty)
+    }
+
     /// The armed cues follow the run and the sheet, and go away with the run.
     @Test func armedCuesFollowTheRunAndTheSheet() {
         let cues = director(CueRecorder(), BackgroundRecorder())
-        cues.runChanged(to: Self.run([Self.hold("Plank", seconds: 30, block: "activation")], at: Date()))
+        cues.runChanged(to: Self.run([Self.hold("Plank", seconds: 30, block: "activation")]))
         #expect(cues.armedCues.map(\.event) == [.holdStarted, .holdEnded])
         cues.sheetDrivesHoldEnd = true
         #expect(cues.armedCues.map(\.event) == [.holdStarted])
@@ -405,7 +494,7 @@ private final class BackgroundRecorder {
     @Test func backgroundFollowsTheRun() async throws {
         let background = BackgroundRecorder()
         let cues = director(CueRecorder(), background)
-        let plank = Self.run([Self.hold("Plank", seconds: 30, block: "activation")], at: Date())
+        let plank = Self.run([Self.hold("Plank", seconds: 30, block: "activation")])
         let window = try #require(plank.holdWindow)
         cues.runChanged(to: plank)
         cues.runChanged(to: plank)
@@ -428,6 +517,7 @@ private final class BackgroundRecorder {
         let cues = director(CueRecorder(), background, active: false)
         store.guidedRunCues = cues
 
+        // On the real clock, which the store reads to retire a run left for hours. The director's stands still.
         let plank = Self.run([Self.hold("Plank", seconds: 30, sets: 2, rest: 30, block: "activation")], at: Date())
         #expect(GuidedWorkoutRunStateStore(directory: directory).write(plank))
         store.reconcileGuidedRunFromAppGroup()

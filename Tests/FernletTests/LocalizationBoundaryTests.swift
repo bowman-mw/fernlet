@@ -8397,6 +8397,38 @@ struct LocalizationBoundaryTests {
         #expect(!Self.literalKey("Made it", matches: "Made %lld times"))
     }
 
+    /// Planted violations: a resource resolved inside a string's `\(…)` is seen like any other, however
+    /// the string is written and however deep it nests. Until 2026-12-19 the scan stepped over a whole
+    /// literal, interpolations included, so each of these passed the resource wall.
+    @Test func bareStringKeyScannerReadsInsideInterpolations() {
+        let plants: [(source: String, keys: [String])] = [
+            (#"let a = "\(String(localized: resource)) more""#, ["resource"]),
+            (#"let a = "\(count) (of) \(String(localized: copy.line(for: day))), then""#, ["copy.line(for: day)"]),
+            (#"let a = "\(flag ? "on \(String(localized: inner)) (" : "off")""#, ["inner"]),
+            (#"let a = "\(names.map { "\"\($0)\"" }.joined()) \(String(localized: resource))""#, ["resource"]),
+            ("let a = \"\"\"\n  a \"quoted\" word, \\(String(localized: resource))\n  \"\"\"", ["resource"]),
+            ("let a = #\"\\(raw) \\#(String(localized: resource))\"#", ["resource"]),
+            (#"f(String(localized: first), "\(String(localized: second))")"#, ["first", "second"])
+        ]
+        for plant in plants {
+            let found = Self.bareStringKeys(in: plant.source).filter { !$0.isLiteral }
+            #expect(found.map(\.key) == plant.keys, "\(plant.source)")
+        }
+        let nested = Self.bareStringKeys(in: #"String(localized: "With \(String(localized: "names.none"))", comment: "x")"#)
+        #expect(nested.map(\.key) == ["With {}", "names.none"], "a literal key inside another key's interpolation")
+        let below = Self.bareStringKeys(in: "let a = \"\"\"\n  one\n  \\(String(localized: resource))\n  \"\"\"\nlet b = String(localized: other)")
+        #expect(below.map(\.line) == [3, 5])
+
+        let silent = [
+            #"let a = "String(localized: resource)""#,
+            #"let a = "\(AttributedString(localized: resource))""#,
+            ##"let a = #"\(String(localized: resource))"#"##,
+            #"let a = "\(n)" // "\(String(localized: resource))""#,
+            #"let a = "\(n /* String(localized: resource) */)""#
+        ]
+        for source in silent { #expect(Self.bareStringKeys(in: source).isEmpty, "\(source)") }
+    }
+
     /// The runtime half: `AddressedCopy` inflects for the term of address it is handed, whatever
     /// the system's own Form of Address says, and the body profile's Sex picks that term.
     @Test func addressedCopyInflectsForTheProfilesSex() {
@@ -8496,40 +8528,113 @@ struct LocalizationBoundaryTests {
         return (sites, filesScanned)
     }
 
-    /// Every `String(localized: "<literal>"…)` call in `source`, skipping comments, string contents
-    /// and `AttributedString(localized:)` (whose head contains `String(` but consumes the markup).
-    /// Pure + testable.
+    /// Every `String(localized: …)` call in `source`, at any depth: one inside a string's `\(…)`, as in
+    /// `"\(String(localized: resource)) more"`, or inside another call's arguments is a call like any
+    /// other. Skips comments, string text and `AttributedString(localized:)` (whose head contains
+    /// `String(` but consumes the markup). Pure + testable.
     static func bareStringKeys(in source: String) -> [BareStringKeySite] {
         let chars = Array(source)
+        let isCode = codeMask(chars)
         var sites: [BareStringKeySite] = []
-        var index = 0
         var line = 1
-        while index < chars.count {
-            if let skip = skipNonCode(chars, from: index) {
-                line += countNewlines(chars, from: index, to: skip)
-                index = max(skip, index + 1)
-                continue
-            }
+        for index in chars.indices {
             if chars[index] == "\n" { line += 1 }
             let preceded = index > 0 && (chars[index - 1].isLetter || chars[index - 1].isNumber || chars[index - 1] == "_")
-            guard chars[index] == "S", !preceded, let openParen = localizedCallHead(chars, at: index) else {
-                index += 1
-                continue
-            }
-            let end = endOfCall(chars, openParen: openParen)
+            guard isCode[index], chars[index] == "S", !preceded, let openParen = localizedCallHead(chars, at: index) else { continue }
+            let end = endOfCall(isCode, chars, openParen: openParen)
             let labelStart = skipWhitespace(chars, from: openParen + 1)
             let keyStart = skipWhitespace(chars, from: labelStart + "localized:".count)
-            let call = String(chars[index..<min(end, chars.count)])
+            let call = String(chars[index..<end])
             if keyStart < chars.count, chars[keyStart] == "\"" {
                 sites.append(BareStringKeySite(path: "", line: line, key: readStringLiteral(chars, from: keyStart).text, call: call))
             } else if keyStart < chars.count {
-                let argument = String(chars[keyStart..<max(keyStart, min(end, chars.count) - 1)])
+                let argument = String(chars[keyStart..<max(keyStart, end - 1)])
                 sites.append(BareStringKeySite(path: "", line: line, key: argument, call: call, isLiteral: false))
             }
-            line += countNewlines(chars, from: index, to: end)
-            index = max(end, index + 1)
         }
         return sites
+    }
+
+    /// Index just past the `)` matching `openParen`, counting only the parens ``codeMask(_:)`` calls code.
+    static func endOfCall(_ isCode: [Bool], _ chars: [Character], openParen: Int) -> Int {
+        var depth = 0
+        for index in openParen..<chars.count where isCode[index] {
+            if chars[index] == "(" { depth += 1 }
+            if chars[index] == ")" {
+                depth -= 1
+                if depth <= 0 { return index + 1 }
+            }
+        }
+        return chars.count
+    }
+
+    /// What ``codeMask(_:)`` is inside of.
+    private enum LexicalFrame {
+        /// Code, with the parens open in it. Every frame but the outermost is a string's `\(…)`.
+        case code(openParens: Int)
+        /// A string literal's text: how many `#` it opened with, and whether with `"""`.
+        case string(hashes: Int, isMultiline: Bool)
+    }
+
+    /// For each character, whether it is code: false in comments, string text and a string's own
+    /// punctuation (`\(` and its `)` included), true for the code inside an interpolation, however deep
+    /// the strings nest. Raw (`#"…"#`) and multi-line literals are read by their own delimiters.
+    ///
+    /// Iterative, with its own stack of frames. ``skipNonCode(_:from:)`` steps over a whole literal, its
+    /// interpolations included, which is how the resource wall missed every call written inside one.
+    /// LIMIT: a bare `/regex/` is read as code, so a lone quote in one opens a string; that string ends
+    /// at the line's end, as any single-line one must, and costs the rest of that line at most.
+    static func codeMask(_ chars: [Character]) -> [Bool] {
+        var mask = [Bool](repeating: false, count: chars.count)
+        var frames: [LexicalFrame] = [.code(openParens: 0)]
+        var index = 0
+        while index < chars.count, let frame = frames.last {
+            switch frame {
+            case .string(let hashes, let isMultiline):
+                let quotes = isMultiline ? "\"\"\"" : "\""
+                let pounds = String(repeating: "#", count: hashes)
+                if matches(chars, at: index, quotes + pounds) {
+                    frames.removeLast()
+                    index += quotes.count + hashes
+                } else if matches(chars, at: index, "\\" + pounds + "(") {
+                    frames.append(.code(openParens: 0))
+                    index += hashes + 2
+                } else if matches(chars, at: index, "\\" + pounds) {
+                    index += hashes + 2
+                } else {
+                    if chars[index] == "\n", !isMultiline { frames.removeLast() }
+                    index += 1
+                }
+            case .code(let openParens):
+                if let opening = stringOpening(chars, at: index) {
+                    frames.append(opening.frame)
+                    index = opening.end
+                } else if chars[index] == "/", let end = skipNonCode(chars, from: index) {
+                    index = end
+                } else if chars[index] == ")", openParens == 0, frames.count > 1 {
+                    frames.removeLast()
+                    index += 1
+                } else {
+                    let change = chars[index] == "(" ? 1 : chars[index] == ")" ? -1 : 0
+                    if change != 0 { frames[frames.count - 1] = .code(openParens: openParens + change) }
+                    mask[index] = true
+                    index += 1
+                }
+            }
+        }
+        return mask
+    }
+
+    /// When `index` opens a string literal, the frame it opens and the index just past its delimiter.
+    private static func stringOpening(_ chars: [Character], at index: Int) -> (frame: LexicalFrame, end: Int)? {
+        var quote = index
+        while quote < chars.count, chars[quote] == "#" { quote += 1 }
+        guard quote < chars.count, chars[quote] == "\"" else { return nil }
+        // Only `"""` with nothing after it on its line opens a multi-line literal: `#"""#` is one quote.
+        var after = quote + 3
+        while after < chars.count, chars[after] == " " || chars[after] == "\t" { after += 1 }
+        let isMultiline = matches(chars, at: quote, "\"\"\"") && after < chars.count && chars[after].isNewline
+        return (.string(hashes: quote - index, isMultiline: isMultiline), quote + (isMultiline ? 3 : 1))
     }
 
     /// Whether a source key literal names `catalogKey`. ``readStringLiteral(_:from:)`` collapses each

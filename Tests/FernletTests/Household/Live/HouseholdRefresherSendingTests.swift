@@ -555,6 +555,28 @@ import Testing
         #expect(b.carrier.saveCount == 1, "ten seconds at a time: it goes at the opening after its wait")
     }
 
+    /// From here on, whoever saves, the others hear of it, at the same moment of the clock. `saved` is called once for each save.
+    private func letThemHearEachOther(_ devices: [HouseholdRefresherDevice], on stage: HouseholdRefresherStage,
+                                      saved: @escaping @MainActor (HouseholdRefresherDevice) -> Void = { _ in }) {
+        var heard: [String: Int] = [:]
+        stage.afterStep = {
+            // Until nobody has anything new: a phone whose own echo fell due in the last quarter of a second
+            // (`echoSlack`) sends it as it reads for another's, with no step of the clock between the two. Told once
+            // a step, the last such save was never heard of, about one run in forty.
+            for _ in 0 ..< 100 {
+                let savers = devices.filter { $0.carrier.saveCount > heard[$0.label, default: 0] }
+                guard !savers.isEmpty else { return }
+                for device in savers {
+                    for _ in heard[device.label, default: 0] ..< device.carrier.saveCount { saved(device) }
+                    heard[device.label] = device.carrier.saveCount
+                    for other in devices where other.label != device.label { other.refresher.pushArrived() }
+                }
+                await stage.settle()
+            }
+            Issue.record("the phones never stop answering each other")
+        }
+    }
+
     @Test func eightOpenPhonesDoNotAnswerOneEditAtOnce() async throws {
         let stage = try await HouseholdRefresherStage(eightPhones)
         var devices: [HouseholdRefresherDevice] = []
@@ -563,14 +585,7 @@ import Testing
         await stage.settle()
         let start = stage.clock.now
         var savedAt: [String: [Double]] = [:]
-        // Whoever saves, the others hear of it.
-        stage.afterStep = {
-            for device in devices where device.carrier.saveCount > (savedAt[device.label]?.count ?? 0) {
-                savedAt[device.label, default: []].append(stage.clock.now.timeIntervalSince(start))
-                for other in devices where other.label != device.label { other.refresher.pushArrived() }
-            }
-            await stage.settle()
-        }
+        letThemHearEachOther(devices, on: stage) { savedAt[$0.label, default: []].append(stage.clock.now.timeIntervalSince(start)) }
         try await devices[0].session.announceLink(access: Data("new way".utf8), now: stage.clock.now)
         devices[0].refresher.didEdit()
         await stage.advance(19)
@@ -592,14 +607,7 @@ import Testing
         for label in eightPhones.dropLast() { devices.append(await stage.device(label)) }
         for device in devices { device.refresher.cameToFront() }
         await stage.settle()
-        var saves: [String: Int] = [:]
-        stage.afterStep = {
-            for device in devices where device.carrier.saveCount > (saves[device.label] ?? 0) {
-                saves[device.label] = device.carrier.saveCount
-                for other in devices where other.label != device.label { other.refresher.pushArrived() }
-            }
-            await stage.settle()
-        }
+        letThemHearEachOther(devices, on: stage)
         for device in devices { device.refresher.pushArrived() }
         await stage.advance(600)
         #expect(devices.allSatisfy { $0.refresher.waitCount == 0 && $0.refresher.isIdle }, "it ends")
