@@ -352,9 +352,10 @@ struct MealPlacesTests {
 }
 
 /// Where the meal names kept with a place may be named in shipping code: the model, the keeper that mirrors
-/// it, and the one store file that notes and reads it. Nothing that builds an AI prompt, an export, a
-/// backup, a sync record, a widget or an extension names them, and the store file never reaches for the
-/// location source that would start location.
+/// it, and the one store file that notes and reads it. Nothing that builds an export, a backup, a sync
+/// record, a widget or an extension names them, and the store file never reaches for the location source
+/// that would start location. The on-device meal photo hint (owner, 2026-12-14) is handed a few names by
+/// that store file: its payload writes the field's name in the audit log and never touches the book.
 struct MealPlacesBoundaryTests {
     /// The only shipping files that may name the meal book or its field.
     static let bookFiles: Set<String> = [
@@ -364,6 +365,9 @@ struct MealPlacesBoundaryTests {
         "App/Fernlet/World/Places/WorldPlacesKeeper.swift",
         "App/Fernlet/FernletStore+MealPlaces.swift",
     ]
+
+    /// The payload whose audit log entry carries the field's name.
+    static let auditNameFile = "FernletKit/Sources/AIContext/MealPhotoPayload.swift"
 
     /// Repo-relative paths of the shipping Swift files whose text holds any of `tokens`.
     static func files(naming tokens: [String]) throws -> Set<String> {
@@ -389,7 +393,12 @@ struct MealPlacesBoundaryTests {
 
     @Test func theMealBookIsNamedOnlyWhereItIsKeptAndRead() throws {
         let namers = try Self.files(naming: ["PlaceMealBook", "placeMeals", "mealBook"])
-        #expect(namers == Self.bookFiles, "the meal book's namers drifted: \(namers.sorted())")
+        #expect(namers == Self.bookFiles.union([Self.auditNameFile]), "the meal book's namers drifted: \(namers.sorted())")
+        let payload = MeshRoutedSourceScan.codeOnly(try RepoRoot.source(Self.auditNameFile))
+            .replacingOccurrences(of: "\"placeMeals\"", with: "")
+        for token in ["PlaceMealBook", "placeMeals", "mealBook"] {
+            #expect(!payload.contains(token), "the photo payload reaches the meal book itself: \(token)")
+        }
     }
 
     @Test func theUsualsContextStaysInTheApp() throws {

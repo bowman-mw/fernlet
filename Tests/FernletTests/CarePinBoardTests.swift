@@ -131,7 +131,10 @@ struct CarePinBoardTests {
         #expect(!sheet.contains("personalCareProgress"), "the sheet counts the board")
         let board = try RepoRoot.source("App/Fernlet/World/Private/CarePinBoard.swift")
         #expect(board.contains("Text(\"All stamped for today.\")"))
-        #expect(board.contains(".accessibilityValue(isDone ? \"completed\" : \"not done yet\")"))
+        // A toggle says whether it is done; a counter (since 2026-12-11) says how far along it is.
+        #expect(board.contains(".accessibilityValue(task.isCounter"))
+        #expect(board.contains("? Text(\"\\(counts[task.id] ?? 0) of \\(task.targetCount)\")"))
+        #expect(board.contains(": Text(isDone ? \"completed\" : \"not done yet\"))"))
         #expect(board.contains(".accessibilityAddTraits(isDone ? [.isSelected] : [])"))
         #expect(!board.contains("SillyStampBadge"), "the care stamp borrowed the Stamp book's gold disc")
         #expect(!board.contains("Image(systemName:"), "an SF Symbol on the pin board")
