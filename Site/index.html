@@ -37,14 +37,13 @@
 <link rel="icon" href="assets/favicon-32.png?v=a998c3ad" sizes="32x32" type="image/png">
 <link rel="icon" href="assets/favicon-16.png?v=80e7556b" sizes="16x16" type="image/png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=6490a715">
-<link rel="stylesheet" href="style.css?v=53ebc014">
+<link rel="stylesheet" href="style.css?v=9cccea32">
 </head>
 <body>
 
 <nav id="nav">
   <a class="brand" href="/">
     <picture>
-      <source srcset="assets/fernlet-mark-header-dark.svg" media="(prefers-color-scheme:dark)">
       <img class="brand-mark" src="assets/fernlet-mark-header.svg" width="25" height="30" alt="">
     </picture>
     <span class="wordmark">Fernlet</span>
@@ -53,7 +52,8 @@
     <a href="/companion/">Companion &amp; map</a>
     <a href="/food/">Food</a>
     <a href="/workouts/">Workouts</a>
-    <a href="/friends/">Friends</a>
+    <a href="/health/">Health</a>
+    <a href="/friends/">Friends &amp; family</a>
     <a href="/your-data/">Privacy</a>
     <a class="btn btn-moss" href="/beta/">Join the beta</a>
   </div>
@@ -61,6 +61,7 @@
 
 <main>
 
+<div class="wash mint hero-wash">
 <section id="top" class="hero wrap">
   <div class="hero-copy">
     <div class="pill"><span class="dot"></span> iPhone · free · Public beta now</div>
@@ -75,8 +76,7 @@
     <div class="hero-scene">
       <figure class="phone hero-phone">
         <picture>
-          <source srcset="assets/screens/home.dark.jpg" media="(prefers-color-scheme:dark)">
-          <img src="assets/screens/home.jpg" width="600" height="1304" alt="Fernlet's Home: Sprout, the pixel companion, stands on a live map of a park, surrounded by meadow that hasn't been uncovered yet. At the top are six hearts, protein, carbs and fat bars, water drops and a photo strip; along the bottom is the item bar: Food, Move, Log, Album, Private and Settings.">
+          <img src="assets/screens/fog-clearing.jpg" width="600" height="1304" alt="Fernlet's Home: Sprout, the pixel companion, stands on a live map in a clearing, surrounded by meadow that hasn't been uncovered yet. At the top are six hearts, protein, carbs and fat bars, water drops and a photo strip; along the bottom is the item bar: Food, Move, Log, Album, Private and Settings.">
         </picture>
       </figure>
       <div class="plate pet-plate">
@@ -106,45 +106,15 @@
     </div>
   </div>
 </section>
+</div>
 
 <section class="wrap" id="explore">
-  <div class="area-grid">
-    <a class="card area" href="/companion/">
-      <figure class="phone sm">
-        <picture>
-          <source srcset="assets/screens/today.dark.jpg" media="(prefers-color-scheme:dark)">
-          <img src="assets/screens/today.jpg" width="600" height="1304" loading="lazy" alt="">
-        </picture>
-      </figure>
-      <div><h2>Companion and map</h2><p>Home is a live pixel map. Wild land clears where you walk, and Sprout meets you where you are.</p></div>
-    </a>
-    <a class="card area" href="/food/">
-      <figure class="phone sm">
-        <picture>
-          <source srcset="assets/screens/food.dark.jpg" media="(prefers-color-scheme:dark)">
-          <img src="assets/screens/food.jpg" width="600" height="1304" loading="lazy" alt="">
-        </picture>
-      </figure>
-      <div><h2>Food</h2><p>Log a meal in a sentence, and keep recipes from Instagram, TikTok and the web.</p></div>
-    </a>
-    <a class="card area" href="/workouts/">
-      <figure class="phone sm">
-        <picture>
-          <source srcset="assets/screens/move.dark.jpg" media="(prefers-color-scheme:dark)">
-          <img src="assets/screens/move.jpg" width="600" height="1304" loading="lazy" alt="">
-        </picture>
-      </figure>
-      <div><h2>Workouts</h2><p>Sessions from your split and your gym's equipment, with weights learned from what you actually lift.</p></div>
-    </a>
-    <a class="card area" href="/friends/">
-      <figure class="phone sm">
-        <picture>
-          <source srcset="assets/screens/album.dark.jpg" media="(prefers-color-scheme:dark)">
-          <img src="assets/screens/album.jpg" width="600" height="1304" loading="lazy" alt="">
-        </picture>
-      </figure>
-      <div><h2>Friends</h2><p>No profiles, no feeds. Hold two phones side by side to start a hangout.</p></div>
-    </a>
+  <div class="pgrid home">
+    <a class="pcard sky" href="/companion/"><div class="pic"><img src="assets/bits/widget-companion.jpg" width="760" height="633" loading="lazy" alt=""></div><div class="ptext"><h2>Companion and map</h2><p>Home is a live pixel map. Wild land clears where you walk, and Sprout meets you where you are.</p></div></a>
+    <a class="pcard butter" href="/food/"><div class="pic"><img src="assets/bits/meal.jpg" width="760" height="633" loading="lazy" alt=""></div><div class="ptext"><h2>Food</h2><p>Log a meal in a sentence, and keep recipes from Instagram, TikTok and the web.</p></div></a>
+    <a class="pcard mint" href="/workouts/"><div class="pic"><img src="assets/bits/workout.jpg" width="760" height="633" loading="lazy" alt=""></div><div class="ptext"><h2>Workouts</h2><p>Sessions from your split and your gym's equipment, with weights learned from what you actually lift.</p></div></a>
+    <a class="pcard blush" href="/health/"><div class="pic"><img src="assets/bits/cycle.jpg" width="760" height="633" loading="lazy" alt=""></div><div class="ptext"><h2>Health</h2><p>Track your cycle, sleep, water and mood, and keep a private journal.</p></div></a>
+    <a class="pcard lilac" href="/friends/"><div class="pic"><img src="assets/bits/house.jpg" width="760" height="633" loading="lazy" alt=""></div><div class="ptext"><h2>Friends and family</h2><p>No profiles, no feeds. Hold two phones side by side to start a hangout, or share a home in a household.</p></div></a>
   </div>
 </section>
 
@@ -182,7 +152,6 @@
   <div class="wrap foot">
     <div class="foot-brand">
       <picture>
-        <source srcset="assets/fernlet-mark-header-dark.svg" media="(prefers-color-scheme:dark)">
         <img class="brand-mark sm" src="assets/fernlet-mark-header.svg" width="20" height="24" alt="">
       </picture>
       <span class="wordmark sm">Fernlet</span>

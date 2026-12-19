@@ -15,14 +15,13 @@
 <link rel="icon" href="../assets/favicon-32.png?v=a998c3ad" sizes="32x32" type="image/png">
 <link rel="icon" href="../assets/favicon-16.png?v=80e7556b" sizes="16x16" type="image/png">
 <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png?v=6490a715">
-<link rel="stylesheet" href="../style.css?v=53ebc014">
+<link rel="stylesheet" href="../style.css?v=9cccea32">
 </head>
 <body>
 
 <nav id="nav">
   <a class="brand" href="/">
     <picture>
-      <source srcset="../assets/fernlet-mark-header-dark.svg" media="(prefers-color-scheme:dark)">
       <img class="brand-mark" src="../assets/fernlet-mark-header.svg" width="25" height="30" alt="">
     </picture>
     <span class="wordmark">Fernlet</span>
@@ -31,7 +30,8 @@
     <a href="/companion/">Companion &amp; map</a>
     <a href="/food/" aria-current="page">Food</a>
     <a href="/workouts/">Workouts</a>
-    <a href="/friends/">Friends</a>
+    <a href="/health/">Health</a>
+    <a href="/friends/">Friends &amp; family</a>
     <a href="/your-data/">Privacy</a>
     <a class="btn btn-moss" href="/beta/">Join the beta</a>
   </div>
@@ -39,6 +39,7 @@
 
 <main>
 
+<div class="wash butter">
 <section id="food" class="wrap split">
   <div class="split-copy">
     <div class="eyebrow">Food</div>
@@ -50,50 +51,41 @@
     </div>
   </div>
   <div class="phone-col">
-    <figure class="phone">
-        <picture>
-          <source srcset="../assets/screens/food.dark.jpg" media="(prefers-color-scheme:dark)">
-          <img src="../assets/screens/food.jpg" width="600" height="1304" alt="The Food panel: Log a meal, today's meals as a tray of four slots, the day's protein, carbs and fat, and three recipes.">
-        </picture>
-      </figure>
+    <figure class="phone"><img src="../assets/screens/food.jpg" width="600" height="1304" alt="The Food panel: Log a meal, today's meals as a tray of four slots, the day's protein, carbs and fat, and three recipes."></figure>
+  </div>
+</section>
+</div>
+
+<section id="import" class="wrap">
+  <div class="intro">
+    <h2>How to import a recipe from Instagram or TikTok on iPhone</h2>
+      <p class="lede">Open the post, tap Share, and choose Fernlet. Review the ingredients, amounts, and steps, then tap Save to add it to your recipe book. You can do the same with a recipe page in Safari.</p>
+  </div>
+  <div class="mesh-split">
+    <div class="shot-pair solo">
+      <figure class="phone sm"><img src="../assets/screens/recipe-check.jpg" width="600" height="1304" loading="lazy" alt="A new recipe opened for checking: its name, its ingredients matched to foods, and a “Check this match” note under three of them."></figure>
+    </div>
+    <div class="stack">
+      <div class="feature"><span class="step-n" aria-hidden="true">1</span><div><h3>The caption first</h3><p>Fernlet reads the post's caption. If it links to the creator's own page, it reads the recipe there.</p></div></div>
+      <div class="feature"><span class="step-n" aria-hidden="true">2</span><div><h3>Then the pictures</h3><p>If the recipe is in an Instagram post's pictures, Fernlet fetches them, reads the text on your iPhone, then discards them.</p></div></div>
+      <div class="feature"><span class="step-n" aria-hidden="true">3</span><div><h3>Or what's said in a TikTok</h3><p>With no written recipe, Fernlet reads the text of what is said. Steps it writes from those words are marked for you to check.</p></div></div>
+      <div class="feature"><span class="step-n" aria-hidden="true">4</span><div><h3>Screenshots and pasted text</h3><p>Share up to 20 screenshots or photos, or paste the recipe in. Comments and the video itself are never read, so this is the way to bring in a recipe from a comment.</p></div></div>
+    </div>
   </div>
 </section>
 
-<section id="import" class="band">
+<section id="cook" class="band">
   <div class="wrap">
     <div class="intro">
-      <h2>How to import a recipe from Instagram or TikTok on iPhone</h2>
-      <p class="lede">Open the post, tap Share, and choose Fernlet. Review the ingredients, amounts, and steps, then tap Save to add it to your recipe book. You can do the same with a recipe page in Safari.</p>
+      <h2>Cook it, shop for it, share it</h2>
     </div>
-    <div class="mesh-split">
-      <div class="shot-pair solo">
-      <figure class="phone sm">
-        <picture>
-          <source srcset="../assets/screens/recipe-check.dark.jpg" media="(prefers-color-scheme:dark)">
-          <img src="../assets/screens/recipe-check.jpg" width="600" height="1304" loading="lazy" alt="A new recipe opened for checking: its name, its ingredients matched to foods, and a “Check this match” note under three of them.">
-        </picture>
-      </figure>
-      </div>
-      <div class="stack">
-        <div class="feature"><span class="step-n" aria-hidden="true">1</span><div><h3>The caption first</h3><p>Fernlet reads the post's caption. If it links to the creator's own page, it reads the recipe there.</p></div></div>
-        <div class="feature"><span class="step-n" aria-hidden="true">2</span><div><h3>Then the pictures</h3><p>If the recipe is in an Instagram post's pictures, Fernlet fetches them, reads the text on your iPhone, then discards them.</p></div></div>
-        <div class="feature"><span class="step-n" aria-hidden="true">3</span><div><h3>Or what's said in a TikTok</h3><p>With no written recipe, Fernlet reads the text of what is said. Steps it writes from those words are marked for you to check.</p></div></div>
-        <div class="feature"><span class="step-n" aria-hidden="true">4</span><div><h3>Screenshots and pasted text</h3><p>Share up to 20 screenshots or photos, or paste the recipe in. Comments and the video itself are never read, so this is the way to bring in a recipe from a comment.</p></div></div>
-      </div>
+    <div class="pgrid">
+      <article class="pcard butter"><div class="pic"><img src="../assets/bits/cooking.jpg" width="760" height="633" loading="lazy" alt="Step 1 of 4 while cooking: warm the oil and cook the onion for 5 minutes, with a 5:00 timer."></div><div class="ptext"><h3>Cook from the steps</h3><p>Start cooking goes one step at a time while the screen stays awake. A step with a time gets a timer of that length.</p></div></article>
+      <article class="pcard mint"><div class="pic"><img src="../assets/bits/shopping-list.jpg" width="760" height="633" loading="lazy" alt="The shopping list: two recipes ticked, each set to cook for 4."></div><div class="ptext"><h3>Make a shopping list</h3><p>Tick the recipes you're cooking and Fernlet adds the ingredients up into one list, to share to Notes or any app that takes text.</p></div></article>
+      <article class="pcard blush"><div class="pic"><img src="../assets/bits/recipe.jpg" width="760" height="633" loading="lazy" alt="A recipe for tomato and white bean soup, with what each serving gives."></div><div class="ptext"><h3>Give a recipe to someone</h3><p>Send it straight to a Fernlet nearby, as a card in Messages, or as text or a file.</p></div></article>
     </div>
+    <div class="note-lichen"><p>Your meals and recipes stay on your iPhone, and in your own iCloud if you turn on sync. Recipes you put in a household are shared with the people in it. Importing a post asks Instagram or TikTok for that one post, with no login and no cookies. <a href="/your-data/">How your privacy works</a></p></div>
   </div>
-</section>
-
-<section id="cook" class="wrap">
-  <div class="intro">
-    <h2>Cook it, shop for it, share it</h2>
-  </div>
-  <div class="trio">
-      <div class="feature"><span class="swatch" style="--c:#C9964A"></span><div><h3>Cook from the steps</h3><p>Start cooking goes one step at a time while the screen stays awake. A step with a time gets a timer of that length.</p></div></div>
-      <div class="feature"><span class="swatch" style="--c:#D4A843"></span><div><h3>Make a shopping list</h3><p>Tick the recipes you're cooking and Fernlet adds the ingredients up into one list, to share to Notes or any app that takes text.</p></div></div>
-      <div class="feature"><span class="swatch" style="--c:#5A7A52"></span><div><h3>Give a recipe to someone</h3><p>Send it straight to a Fernlet nearby, as a card in Messages, or as text or a file.</p></div></div>
-  </div>
-  <div class="note-lichen"><p>Your meals and recipes stay on your iPhone, and in your own iCloud if you turn on sync. Recipes you put in a household are shared with the people in it. Importing a post asks Instagram or TikTok for that one post, with no login and no cookies. <a href="/your-data/">How your privacy works</a></p></div>
 </section>
 
 <section class="wrap">
@@ -109,7 +101,6 @@
   <div class="wrap foot">
     <div class="foot-brand">
       <picture>
-        <source srcset="../assets/fernlet-mark-header-dark.svg" media="(prefers-color-scheme:dark)">
         <img class="brand-mark sm" src="../assets/fernlet-mark-header.svg" width="20" height="24" alt="">
       </picture>
       <span class="wordmark sm">Fernlet</span>

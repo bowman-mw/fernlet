@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self'; font-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
-<title>Friends — Fernlet</title>
-<meta name="description" content="Fernlet friends begin in person: two phones held side by side, no accounts, no feeds. Share recipes, groceries and a home gym in a household.">
-<meta property="og:title" content="Fernlet — friends">
-<meta property="og:description" content="Fernlet friends begin in person: two phones held side by side, no accounts, no feeds. Share recipes, groceries and a home gym in a household.">
+<title>Friends and family — Fernlet</title>
+<meta name="description" content="Fernlet friends begin in person, with no accounts and no feeds. Share recipes, groceries, dinner and a pixel house with the people you live with.">
+<meta property="og:title" content="Fernlet — friends and family">
+<meta property="og:description" content="Fernlet friends begin in person, with no accounts and no feeds. Share recipes, groceries, dinner and a pixel house with the people you live with.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://fernlet.com/friends/">
 <link rel="canonical" href="https://fernlet.com/friends/">
@@ -15,14 +15,13 @@
 <link rel="icon" href="../assets/favicon-32.png?v=a998c3ad" sizes="32x32" type="image/png">
 <link rel="icon" href="../assets/favicon-16.png?v=80e7556b" sizes="16x16" type="image/png">
 <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png?v=6490a715">
-<link rel="stylesheet" href="../style.css?v=53ebc014">
+<link rel="stylesheet" href="../style.css?v=9cccea32">
 </head>
 <body>
 
 <nav id="nav">
   <a class="brand" href="/">
     <picture>
-      <source srcset="../assets/fernlet-mark-header-dark.svg" media="(prefers-color-scheme:dark)">
       <img class="brand-mark" src="../assets/fernlet-mark-header.svg" width="25" height="30" alt="">
     </picture>
     <span class="wordmark">Fernlet</span>
@@ -31,7 +30,8 @@
     <a href="/companion/">Companion &amp; map</a>
     <a href="/food/">Food</a>
     <a href="/workouts/">Workouts</a>
-    <a href="/friends/" aria-current="page">Friends</a>
+    <a href="/health/">Health</a>
+    <a href="/friends/" aria-current="page">Friends &amp; family</a>
     <a href="/your-data/">Privacy</a>
     <a class="btn btn-moss" href="/beta/">Join the beta</a>
   </div>
@@ -39,13 +39,23 @@
 
 <main>
 
-<section id="mesh" class="band">
-  <div class="wrap">
-    <div class="intro">
-      <div class="eyebrow">Friends</div>
-      <h1 class="page-title">Friends begin in person.</h1>
-      <p class="lede">There is no public profile, discovery feed, or stranger requests. Hold your phones side by side, within about 25&nbsp;cm, for about a second, then both tap Start hangout. Everything in the hangout passes directly between your phones.</p>
-    </div>
+<div class="wash lilac">
+<section id="together" class="wrap split">
+  <div class="split-copy">
+    <div class="eyebrow">Friends and family</div>
+    <h1 class="page-title">Friends and family begin in person.</h1>
+    <p class="lede">Meet a friend for a hangout, or share a home with the people you live with.</p>
+    <div class="row"><a class="btn btn-moss" href="#mesh">Friends</a><a class="btn btn-ghost" href="#household">Household</a></div>
+  </div>
+  <div class="pcard lilac big"><div class="pic"><img src="../assets/bits/house.jpg" width="760" height="633" alt="A household's pixel living room, with three companions, a sofa, a bookshelf and plants."></div></div>
+</section>
+</div>
+
+<section id="mesh" class="wrap">
+  <div class="intro">
+    <h2>Hang out with friends</h2>
+    <p class="lede">There is no public profile, discovery feed, or stranger requests. Hold your phones side by side, within about 25&nbsp;cm, for about a second, then both tap Start hangout. Everything in the hangout passes directly between your phones.</p>
+  </div>
     <div class="mesh-split">
       <div class="card mesh-demo">
         <div class="mesh-stage" id="meshstage">
@@ -72,13 +82,21 @@
         <div class="note-lichen"><p>Friends see your name and companion, and a broad wellbeing state if you turn on Share your vibe. They don't see your health records, score, goals, journal, cycle data or map, except a road trip's road and photos, which go in person to the friends you drove with. <a href="/your-data/">How your privacy works</a></p></div>
       </div>
     </div>
-  </div>
 </section>
 
-<section id="household" class="wrap">
-  <div class="intro">
-    <h2>Share a home in a household</h2>
-    <p class="lede">People who live together can start a household in person, for up to eight people, and share recipes, groceries, a home gym and a house on the map. Put dinner on the table once, and everyone who's home can log their own share, passed directly between your phones. The rest syncs through each person's own iCloud, and only the household can read it.</p>
+<section id="household" class="band">
+  <div class="wrap">
+    <div class="intro">
+      <h2>Share a home in a household</h2>
+      <p class="lede">People who live together can start a household in person, for up to eight people, and share recipes, groceries, a home gym and a house on the map.</p>
+    </div>
+    <div class="pgrid two">
+      <article class="pcard butter"><div class="pic"><img src="../assets/bits/table.jpg" width="760" height="633" loading="lazy" alt="The table: three companions behind a pot of turkey chili and a loaf of garlic bread."></div><div class="ptext"><h3>Dinner on the table</h3><p>Put dinner on the table once, and everyone who's home can log their own share.</p></div></article>
+      <article class="pcard mint"><div class="pic"><img src="../assets/bits/groceries.jpg" width="760" height="633" loading="lazy" alt="The household's grocery list: onions, ground turkey, carrots and milk, with the dinners they are for."></div><div class="ptext"><h3>One grocery list</h3><p>Pick the dinners, and what they need goes on a list everyone can tick off. Only you see what's under Just you.</p></div></article>
+      <article class="pcard sky"><div class="pic"><img src="../assets/bits/fridge.jpg" width="760" height="633" loading="lazy" alt="The fridge: four tubs of leftovers, marked one to four days old."></div><div class="ptext"><h3>Leftovers in the fridge</h3><p>See what's in the fridge, who cooked it and how old it is.</p></div></article>
+      <article class="pcard lilac"><div class="pic"><img src="../assets/bits/pets.jpg" width="760" height="633" loading="lazy" alt="The living room with Biscuit the dog and Mochi the cat beside three companions."></div><div class="ptext"><h3>Pets and plants</h3><p>Decorate the house together, and add your pets and your plants. The plants never wilt.</p></div></article>
+    </div>
+    <div class="note-lichen"><p>Dinner and leftovers pass directly between your phones when you're together. The rest syncs through each person's own iCloud, and only the household can read it. The household never sees what you ate, your goals, health data, journal, cycle or map. <a href="/your-data/">How your privacy works</a></p></div>
   </div>
 </section>
 
@@ -95,7 +113,6 @@
   <div class="wrap foot">
     <div class="foot-brand">
       <picture>
-        <source srcset="../assets/fernlet-mark-header-dark.svg" media="(prefers-color-scheme:dark)">
         <img class="brand-mark sm" src="../assets/fernlet-mark-header.svg" width="20" height="24" alt="">
       </picture>
       <span class="wordmark sm">Fernlet</span>
