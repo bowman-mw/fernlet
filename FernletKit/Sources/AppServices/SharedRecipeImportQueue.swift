@@ -416,7 +416,8 @@ extension RecipeDefinition {
                     protein: max(importedRecipe.protein, 0),
                     carbs: max(importedRecipe.carbs, 0),
                     fat: max(importedRecipe.fat, 0),
-                    alcohol: max(importedRecipe.alcohol, 0)
+                    alcohol: max(importedRecipe.alcohol, 0),
+                    fiber: importedRecipe.fiber
                 ),
                 micronutrients: importedRecipe.micronutrients,
                 // The page's main-picture URL rides along so user-present paths can download it

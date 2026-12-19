@@ -109,7 +109,7 @@ nonisolated enum HouseholdFoodComparison {
         let taken = Set(changes(kept: kept, now: now, mine: mine).filter(\.comesAlong).map(\.field))
         func pick(_ field: HouseholdFoodField) -> FoodItem { taken.contains(field) ? now : mine }
         let macros = Macros(protein: pick(.protein).macros.protein, carbs: pick(.carbs).macros.carbs, fat: pick(.fat).macros.fat,
-                            alcohol: pick(.alcohol).macros.alcohol)
+                            alcohol: pick(.alcohol).macros.alcohol, fiber: pick(.nutrients).macros.fiber)
         let precise = PreciseMacros(protein: pick(.protein).exactMacros.protein, carbs: pick(.carbs).exactMacros.carbs, fat: pick(.fat).exactMacros.fat)
         return FoodItem(
             id: mine.id, name: pick(.name).name, brandSource: pick(.brand).brandSource, servingSize: pick(.serving).servingSize,

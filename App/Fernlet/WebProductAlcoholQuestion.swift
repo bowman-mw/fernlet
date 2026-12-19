@@ -41,7 +41,7 @@ enum WebProductAlcoholQuestion {
         var counted = product
         let macros = product.macros
         // Through the initializer, which bounds the grams the way every stored `Macros` is bounded.
-        counted.macros = Macros(protein: macros.protein, carbs: macros.carbs, fat: macros.fat, alcohol: grams)
+        counted.macros = Macros(protein: macros.protein, carbs: macros.carbs, fat: macros.fat, alcohol: grams, fiber: macros.fiber)
         return counted
     }
 

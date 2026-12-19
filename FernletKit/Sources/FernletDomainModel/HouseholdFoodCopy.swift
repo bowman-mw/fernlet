@@ -58,6 +58,9 @@ extension FoodItem {
     public func hasSameNumbers(as other: FoodItem) -> Bool {
         let unit = RecipeUnit.normalized(servingUnit)?.rawValue ?? servingUnit
         let otherUnit = RecipeUnit.normalized(other.servingUnit)?.rawValue ?? other.servingUnit
-        return servingSize == other.servingSize && unit == otherUnit && exactMacros == other.exactMacros
+        // The fibre inside the carbohydrate is no number of its own: an older Fernlet writes a food back without it.
+        let (mine, theirs) = (exactMacros, other.exactMacros)
+        return servingSize == other.servingSize && unit == otherUnit
+            && mine.carrying(alcohol: mine.alcohol, fiber: 0) == theirs.carrying(alcohol: theirs.alcohol, fiber: 0)
     }
 }

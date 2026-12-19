@@ -674,8 +674,7 @@ nonisolated struct RecipeReferenceRanking {
     /// beside the one that states its cups.
     static func isSameNutrition(_ first: FoodItem, _ second: FoodItem) -> Bool {
         guard let a = per100Grams(first), let b = per100Grams(second) else { return false }
-        func kilocalories(_ m: PreciseMacros) -> Double { m.protein * 4 + m.carbs * 4 + m.fat * 9 + m.alcohol * 7 }
-        let energies = (kilocalories(a), kilocalories(b))
+        let energies = (a.calories, b.calories)
         guard abs(energies.0 - energies.1) <= max(energyTolerance * max(energies.0, energies.1), 12) else { return false }
         return abs(a.protein - b.protein) <= gramTolerance && abs(a.fat - b.fat) <= gramTolerance
             && abs(a.carbs - b.carbs) <= gramTolerance * 1.5
@@ -689,7 +688,7 @@ nonisolated struct RecipeReferenceRanking {
 
     /// A row's kilocalories per 100 g, when it is served by weight.
     static func kilocalories(per100 item: FoodItem) -> Double? {
-        per100Grams(item).map { $0.protein * 4 + $0.carbs * 4 + $0.fat * 9 + $0.alcohol * 7 }
+        per100Grams(item)?.calories
     }
 
     /// A row's macros in 100 g, also of one served by the cup.

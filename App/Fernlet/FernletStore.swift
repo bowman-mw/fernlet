@@ -7320,7 +7320,9 @@ final class FernletStore {
                     fat: min(max(savedPayload.fat, 0), SharedRecipeLimits.maxMacroGrams),
                     // The serving's alcohol, when the sender's recipe has some (absent from older
                     // peers): clamped like the three grams, counted in calories, shown nowhere.
-                    alcohol: min(max(savedPayload.alcohol ?? 0, 0), SharedRecipeLimits.maxMacroGrams)
+                    alcohol: min(max(savedPayload.alcohol ?? 0, 0), SharedRecipeLimits.maxMacroGrams),
+                    // And the fibre its carbohydrate holds, by the same rule.
+                    fiber: min(max(savedPayload.fiber ?? 0, 0), SharedRecipeLimits.maxMacroGrams)
                 ),
                 micronutrients: savedPayload.micronutrients.sanitizedForImport(),
                 // A mesh-received recipe must never web-fetch: the wire carries no image URL
@@ -7429,12 +7431,13 @@ final class FernletStore {
                 brandSource: "Imported recipe",
                 servingSize: quantity,
                 servingUnit: unit,
-                // The line's alcohol rides with its three grams (absent from older senders and from
-                // every line without any), so the imported recipe counts the sender's calories.
+                // The line's alcohol and fibre ride with its three grams (absent from older senders and
+                // from every line without any), so the imported recipe counts the sender's calories.
                 macros: Macros(protein: max(ingredient.protein, 0),
                                carbs: max(ingredient.carbs, 0),
                                fat: max(ingredient.fat, 0),
-                               alcohol: max(ingredient.alcohol ?? 0, 0)),
+                               alcohol: max(ingredient.alcohol ?? 0, 0),
+                               fiber: max(ingredient.fiber ?? 0, 0)),
                 micronutrients: Micronutrients(),
                 category: "recipe ingredient",
                 source: .manual,

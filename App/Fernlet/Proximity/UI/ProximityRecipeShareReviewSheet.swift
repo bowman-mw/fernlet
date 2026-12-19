@@ -302,7 +302,7 @@ struct ProximityRecipeShareReviewSheet: View {
     /// A shared recipe's totals, every figure clamped: a local recipe's summed over its lines, a
     /// saved web recipe's as stated; nil when the payload has no recipe of its kind.
     ///
-    /// The total carries the share's alcohol with the three grams, so any calorie figure read from it
+    /// The total carries the share's alcohol and fibre with the three grams, so any calorie figure read from it
     /// (`MacroTotals.calories`, 7 kcal per gram through `Macros.kcalPerGramAlcohol`) is the one the
     /// imported recipe will show. Alcohol is never drawn as a number of its own: the tags show
     /// protein, carbs and fat only.
@@ -315,11 +315,13 @@ struct ProximityRecipeShareReviewSheet: View {
             return MacroTotals(protein: boundedMacroSum(ingredients, \.protein),
                                carbs: boundedMacroSum(ingredients, \.carbs),
                                fat: boundedMacroSum(ingredients, \.fat),
-                               alcohol: boundedMacroSum(ingredients, { cookedAlcohol(of: $0, steps: steps) }))
+                               alcohol: boundedMacroSum(ingredients, { cookedAlcohol(of: $0, steps: steps) }),
+                               fiber: boundedMacroSum(ingredients, { $0.fiber ?? 0 }))
         case .saved:
             guard let saved = recipe.saved else { return nil }
             return MacroTotals(protein: boundedMacro(saved.protein), carbs: boundedMacro(saved.carbs),
-                               fat: boundedMacro(saved.fat), alcohol: boundedMacro(saved.alcohol ?? 0))
+                               fat: boundedMacro(saved.fat), alcohol: boundedMacro(saved.alcohol ?? 0),
+                               fiber: boundedMacro(saved.fiber ?? 0))
         }
     }
 

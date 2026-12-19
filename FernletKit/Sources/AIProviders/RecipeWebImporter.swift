@@ -40,6 +40,10 @@ public nonisolated struct ImportedRecipe: Equatable {
     /// is added under the page's calories as a ceiling
     /// (`RecipeWebImporter.alcoholWithinStatedCalories(estimate:statedCalories:protein:carbs:fat:)`).
     public var alcohol: Int
+    /// Per-serving grams of fibre inside ``carbs``, counted at 2 kcal (`Macros.fiber`): summed from the rows
+    /// the lines bind, or the page's own when its calories say its carbohydrate includes it. It rides into
+    /// `RecipeWebImport.macros` like ``alcohol`` and is never shown; ``micronutrients`` holds the shown one.
+    public var fiber: Int
     /// Per-serving micronutrient detail from the site's own nutrition label; empty when macros were
     /// estimated from ingredients.
     public var micronutrients: Micronutrients
@@ -75,6 +79,7 @@ public nonisolated struct ImportedRecipe: Equatable {
         carbs: Int,
         fat: Int,
         alcohol: Int = 0,
+        fiber: Int = 0,
         micronutrients: Micronutrients = Micronutrients(),
         steps: [RecipeStep]? = nil,
         imageURL: URL? = nil,
@@ -90,6 +95,7 @@ public nonisolated struct ImportedRecipe: Equatable {
         self.carbs = carbs
         self.fat = fat
         self.alcohol = max(alcohol, 0)
+        self.fiber = max(fiber, 0)
         self.micronutrients = micronutrients
         self.steps = steps
         self.imageURL = imageURL
@@ -111,6 +117,8 @@ nonisolated struct IngredientMacroEstimate: Equatable {
     /// Per-serving grams of alcohol from the lines that bound a catalog drink (`Macros.alcohol`); 0
     /// when none did. Summed and divided exactly as the three grams are.
     var alcohol: Int = 0
+    /// Per-serving grams of fibre inside ``carbs`` from the rows the lines bound (`Macros.fiber`).
+    var fiber: Int = 0
     /// Lines with an amount that contributed nothing: the line could not be read past its amount (a
     /// unit word the reader cannot use, no food name), no catalog row matched its name, or its amount
     /// does not convert on the row it bound.
@@ -996,30 +1004,18 @@ public enum RecipeWebImporter {
         let servings = parseServings(from: dictionary["recipeYield"])
 
         // Prefer the site's own nutrition label; fall back to USDA ingredient matching
-        let protein: Int
-        let carbs: Int
-        let fat: Int
+        let macros: Macros
         let micronutrients: Micronutrients
-        let alcohol: Int
         var uncounted = 0
         var estimated = 0
+        let estimate = ingredientEstimate(countedLines, servings: servings, catalog: catalog, steps: steps)
         if let siteNutrition = nutritionMacros(from: dictionary) {
-            protein = siteNutrition.protein
-            carbs = siteNutrition.carbs
-            fat = siteNutrition.fat
+            macros = pageMacros(siteNutrition, linesAlcohol: estimate?.alcohol ?? 0, statedCalories: statedCalories(from: dictionary))
             micronutrients = siteNutrition.micronutrients
-            // A page states protein, carbohydrate and fat and no alcohol, so the wine in its lines
-            // is counted from the lines, under the page's own calories as a ceiling.
-            alcohol = alcoholWithinStatedCalories(
-                estimate: ingredientEstimate(countedLines, servings: servings, catalog: catalog, steps: steps)?.alcohol ?? 0,
-                statedCalories: statedCalories(from: dictionary),
-                protein: protein, carbs: carbs, fat: fat)
         } else {
-            guard let estimate = ingredientEstimate(countedLines, servings: servings, catalog: catalog, steps: steps) else {
-                return nil
-            }
-            (protein, carbs, fat) = (estimate.protein, estimate.carbs, estimate.fat)
-            alcohol = estimate.alcohol
+            guard let estimate else { return nil }
+            macros = Macros(protein: estimate.protein, carbs: estimate.carbs, fat: estimate.fat,
+                            alcohol: estimate.alcohol, fiber: estimate.fiber)
             uncounted = estimate.uncountedLines
             estimated = estimate.estimatedLines
             micronutrients = Micronutrients()
@@ -1031,15 +1027,29 @@ public enum RecipeWebImporter {
             ingredients: ingredients,
             summary: summary.isEmpty ? "Imported from structured recipe data." : summary,
             servings: servings,
-            protein: protein,
-            carbs: carbs,
-            fat: fat,
-            alcohol: alcohol,
+            protein: macros.protein,
+            carbs: macros.carbs,
+            fat: macros.fat,
+            alcohol: macros.alcohol,
+            fiber: macros.fiber,
             micronutrients: micronutrients,
             steps: steps.isEmpty ? nil : steps,
             uncountedIngredientCount: uncounted,
             estimatedIngredientCount: estimated
         )
+    }
+
+    /// A page's own protein, carbohydrate and fat, with the two things it leaves unsaid. It states no
+    /// alcohol, so the wine in its lines (`linesAlcohol`) is counted under the page's calories as a
+    /// ceiling. And it does not say whether its carbohydrate includes the fibre: its calories tell.
+    nonisolated private static func pageMacros(
+        _ stated: (protein: Int, carbs: Int, fat: Int, micronutrients: Micronutrients), linesAlcohol: Int, statedCalories: Double?
+    ) -> Macros {
+        let alcohol = alcoholWithinStatedCalories(
+            estimate: linesAlcohol, statedCalories: statedCalories, protein: stated.protein, carbs: stated.carbs, fat: stated.fat)
+        var macros = Macros(protein: stated.protein, carbs: stated.carbs, fat: stated.fat, alcohol: alcohol)
+        macros.fiber = Macros.fiberInsideCarbs(stated: stated.micronutrients.fiber, of: macros, statedCalories: statedCalories)
+        return macros
     }
 
     // MARK: - Servings
@@ -1179,7 +1189,7 @@ public enum RecipeWebImporter {
     nonisolated static func ingredientEstimate(
         _ ingredients: [String], servings: Int, catalog: FoodCatalog, steps: [RecipeStep] = []
     ) -> IngredientMacroEstimate? {
-        var totalProtein = 0.0, totalCarbs = 0.0, totalFat = 0.0, totalAlcohol = 0.0
+        var totalProtein = 0.0, totalCarbs = 0.0, totalFat = 0.0, totalAlcohol = 0.0, totalFiber = 0.0
         var counted = 0
         var uncounted = 0
         var estimated = 0
@@ -1198,6 +1208,7 @@ public enum RecipeWebImporter {
             totalProtein += Double(macros.protein)
             totalCarbs += Double(macros.carbs)
             totalFat += Double(macros.fat)
+            totalFiber += Double(macros.fiber)
             totalAlcohol += Double(macros.alcohol) * cookedShare(forLineNamed: line.name, alcohol: macros.alcohol, steps: steps)
         }
         guard counted > 0 else { return nil }
@@ -1207,6 +1218,7 @@ public enum RecipeWebImporter {
             carbs: Macros.clampedInt(totalCarbs / d),
             fat: Macros.clampedInt(totalFat / d),
             alcohol: Macros.clampedInt(totalAlcohol / d),
+            fiber: Macros.clampedInt(totalFiber / d),
             uncountedLines: uncounted,
             estimatedLines: estimated
         )

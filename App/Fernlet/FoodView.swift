@@ -1836,6 +1836,7 @@ struct RecipeSheet: View {
         ingredients[index].name = food.name
         ingredients[index].selectedFoodItemId = food.id
         ingredients[index].alcohol = 0
+        ingredients[index].fiber = 0
         ingredients[index].quantity = Double(max(recipe.servings, 1))
         ingredients[index].unit = RecipeUnit.serving.rawValue
         ingredients[index].portion = nil
@@ -2484,8 +2485,10 @@ struct RecipeSheet: View {
         ingredient.protein = result.protein.map(Double.init) ?? ingredient.protein
         ingredient.carbs = result.carbs.map(Double.init) ?? ingredient.carbs
         ingredient.fat = result.fat.map(Double.init) ?? ingredient.fat
-        // The label's numbers replace the row's; a label states no alcohol, so none is carried over.
+        // The label's numbers replace the row's; a label states no alcohol, so none is carried over. Its
+        // fibre is in the scanned micronutrients.
         ingredient.alcohol = 0
+        ingredient.fiber = 0
         ingredient.scannedMicronutrients = result.micronutrients().hasAnyValue ? result.micronutrients() : ingredient.scannedMicronutrients
         ingredients[0] = ingredient
         expandedId = ingredient.id
@@ -6119,7 +6122,8 @@ struct MealCorrectionSheet: View {
         } set: { typed in
             macro.wrappedValue = typed
             didTypeMacros = true
-            macroBase = (Macros(protein: protein, carbs: carbs, fat: fat), scale)
+            // With the alcohol and fibre the save keeps, so "How much?" shows the calories it will log.
+            macroBase = (handTypedMacros, scale)
         }
     }
 
@@ -7301,7 +7305,8 @@ struct RecipeDetailView: View {
                 protein: webImport.macros.protein * servings,
                 carbs: webImport.macros.carbs * servings,
                 fat: webImport.macros.fat * servings,
-                alcohol: webImport.macros.alcohol * servings
+                alcohol: webImport.macros.alcohol * servings,
+                fiber: webImport.macros.fiber * servings
             )
         }
         return store.macroTotals(for: recipe)

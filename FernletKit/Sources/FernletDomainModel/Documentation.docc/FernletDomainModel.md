@@ -205,6 +205,14 @@ the persisted derived signals; screens draw ``NutrientReference/displayName`` an
 
 ### Meals and macros
 
+``Macros`` also carries two figures that only make its calories right and are never shown as grams:
+alcohol (7 kcal per gram) and ``Macros/fiber``, the fibre inside the carbohydrate (2 kcal per gram, not 4;
+the owner's decision, 2026-12-04). ``Macros/kilocalories(protein:carbs:fat:alcohol:fiber:)`` is the one
+formula. A ``FoodItem`` works its fibre out from the micronutrients its row states, and a record that may
+be a European label is judged by its own calories (``Macros/fiberInsideCarbs(stated:of:statedCalories:)``).
+A stored value with no `fiber` key counts all its carbohydrate at 4, which is what keeps meals logged
+before the rule at the calories they were logged with.
+
 ``Macros`` is whole grams everywhere it is stored and summed: meals, day records, HealthKit, the widget,
 exports and targets. Decimal grams (2026-09-29) exist only where a person types an ingredient's
 macros ("3.4 g protein"), in ``PreciseMacros``. A ``FoodItem`` keeps them in the additive optional

@@ -74,15 +74,17 @@ public nonisolated enum RecipeFoodSync {
         return foods
     }
 
-    /// The category of a fixed food that was a recipe (``frozen(_:)``): a frozen token, saved with it.
+    /// The category of a fixed food that was a recipe (``frozen(_:)``), or a logged meal put in a household's
+    /// fridge: a frozen token, saved with it. Such a food counts its fibre as its dish did (``Macros/fiber``).
     public static let frozenCategory = "recipe ingredient"
 
     /// A recipe food turned into an ordinary fixed food: the numbers of its last version, saved like
     /// a custom ingredient so it stays among the foods its recipe lines point at.
     public static func frozen(_ food: FoodItem) -> FoodItem {
         var fixed = food
-        fixed.source = .manual
+        // The category first: it keeps the calories the recipe counted (`FoodItem.macros`' fibre).
         fixed.category = frozenCategory
+        fixed.source = .manual
         fixed.brandSource = "Custom ingredient"
         return fixed
     }

@@ -227,8 +227,12 @@ public nonisolated struct SharedSavedRecipePayload: Codable, Equatable, Sendable
     /// Never 0 from the initializer or from decoded bytes. It feeds the calorie sum only; no screen
     /// shows it.
     public var alcohol: Int?
+    /// Whole grams of fibre inside one serving's ``carbs``, counted at 2 kcal (`Macros.fiber`, 2026-12-19),
+    /// or `nil` when none is. The same optional key as ``alcohol``: an older peer ignores it and counts the
+    /// carbohydrate at 4. The fibre the copy shows is in ``micronutrients``.
+    public var fiber: Int?
 
-    /// `alcohol` is kept only when it is above zero; anything else is stored as `nil` (no key).
+    /// `alcohol` and `fiber` are kept only above zero; anything else is stored as `nil` (no key).
     public init(
         name: String,
         sourceURLString: String,
@@ -240,7 +244,8 @@ public nonisolated struct SharedSavedRecipePayload: Codable, Equatable, Sendable
         fat: Int,
         micronutrients: Micronutrients,
         steps: [RecipeStep]? = nil,
-        alcohol: Int? = nil
+        alcohol: Int? = nil,
+        fiber: Int? = nil
     ) {
         self.name = name
         self.sourceURLString = sourceURLString
@@ -253,6 +258,7 @@ public nonisolated struct SharedSavedRecipePayload: Codable, Equatable, Sendable
         self.micronutrients = micronutrients
         self.steps = steps
         self.alcohol = (alcohol ?? 0) > 0 ? alcohol : nil
+        self.fiber = (fiber ?? 0) > 0 ? fiber : nil
     }
 
     /// Bounded decode (R3/R5), mirroring `SharedRecipePayload.init(from:)` on the local arm. This
@@ -266,7 +272,7 @@ public nonisolated struct SharedSavedRecipePayload: Codable, Equatable, Sendable
     /// WIRE CONTRACT UNCHANGED: every key except `steps` stays REQUIRED and `steps` stays optional,
     /// exactly as the synthesized decode had it — an older peer that sends no `steps` key must
     /// still round-trip (see the note on ``steps``). `alcohol` is optional the same way: absent from
-    /// every older peer, bounded like the other grams when present, and a stated 0 reads as none.
+    /// every older peer, bounded like the other grams when present, and a stated 0 reads as none; `fiber` too.
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         name = try Self.bounded(c.decode(String.self, forKey: .name),
@@ -297,6 +303,11 @@ public nonisolated struct SharedSavedRecipePayload: Codable, Equatable, Sendable
         } else {
             alcohol = nil
         }
+        if let statedFiber = try c.decodeIfPresent(Int.self, forKey: .fiber), statedFiber != 0 {
+            fiber = try Self.boundedMacro(statedFiber)
+        } else {
+            fiber = nil
+        }
     }
 
     /// Rejects an over-long free-text field rather than silently truncating it — a truncated recipe
@@ -318,7 +329,7 @@ public nonisolated struct SharedSavedRecipePayload: Codable, Equatable, Sendable
     /// Wire JSON keys for a shared saved (web-imported) recipe payload.
     private enum CodingKeys: String, CodingKey {
         case name, sourceURLString, ingredients, summary, servings, protein, carbs, fat
-        case micronutrients, steps, alcohol
+        case micronutrients, steps, alcohol, fiber
     }
 }
 

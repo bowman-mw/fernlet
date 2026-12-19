@@ -156,7 +156,8 @@ public nonisolated enum ExchangeRecipePayloadBuilder {
                                           protein: macros.protein, carbs: macros.carbs, fat: macros.fat,
                                           preciseMacros: wirePreciseMacros(for: foodItem, conversion: conversion),
                                           subRecipeIndex: subRecipeIndex[ingredient.foodItemId],
-                                          alcohol: macros.alcohol > 0 ? macros.alcohol : nil)
+                                          alcohol: macros.alcohol > 0 ? macros.alcohol : nil,
+                                          fiber: macros.fiber > 0 ? macros.fiber : nil)
         }
     }
 
@@ -180,7 +181,7 @@ public nonisolated enum ExchangeRecipePayloadBuilder {
         guard foodItem.hasFractionalMacros else { return nil }
         let precise = conversion.scaledPreciseMacros(for: foodItem)
         guard precise.hasFractionalPart, precise.isValid else { return nil }
-        return precise.carrying(alcohol: 0)
+        return precise.carrying(alcohol: 0, fiber: 0)
     }
 }
 
@@ -215,7 +216,7 @@ public nonisolated enum ExchangeRecipePayloadValidator {
         ingredients.allSatisfy { ingredient in
             ingredient.quantity.isFinite && ingredient.quantity > 0 && ingredient.quantity <= 10_000
                 && ingredient.protein >= 0 && ingredient.carbs >= 0 && ingredient.fat >= 0
-                && (ingredient.alcohol ?? 0) >= 0
+                && (ingredient.alcohol ?? 0) >= 0 && (ingredient.fiber ?? 0) >= 0
                 && ingredient.preciseMacrosAgreeWithWholeGrams
         }
     }
@@ -368,7 +369,8 @@ public nonisolated struct RecipeExchangePacket: Codable, Equatable, Sendable {
         // re-hashes the payload it decoded — without the keys it does not know. Step tags too, except
         // under scheme 3 (a recipe with alcohol), which only builds that read tags understand: there
         // they travel so the friend's copy cooks its alcohol off exactly as the sender's does.
-        let nested = ExchangeRecipePayloadBuilder.nestedPayload(for: definition, foodItems: foodItems, recipes: recipes)
+        // And the fibre counted at 2 kcal, which no version of the packet carries.
+        let nested = ExchangeRecipePayloadBuilder.nestedPayload(for: definition, foodItems: foodItems, recipes: recipes).droppingFiber()
         var payload = nested.droppingPreciseMacros().droppingSubRecipes()
         if !payload.carriesAlcohol { payload = payload.droppingStepTags() }
         if !includesNotes { payload.notes = "" }

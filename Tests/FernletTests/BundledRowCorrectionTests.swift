@@ -163,9 +163,10 @@ struct BundledRowCorrectionTests {
         let chips = try Self.shipped(Self.grmChipsID)
         #expect(chips.servingUnit == "g" && chips.servingSize == 15)
         #expect(chips.preferredRecipeUnit == .gram && chips.defaultRecipeQuantity(for: .gram) == 15)
-        #expect(Self.macros(chips, 15, .gram) == Macros(protein: 0, carbs: 10, fat: 4))
-        #expect(Self.macros(chips, 30, .gram) == Macros(protein: 0, carbs: 20, fat: 8))
-        #expect(Self.macros(chips, 1, .serving) == Macros(protein: 0, carbs: 10, fat: 4))
+        // The fibre the row states rides inside the carbohydrate, at 2 kcal a gram (owner, 2026-12-04).
+        #expect(Self.macros(chips, 15, .gram) == Macros(protein: 0, carbs: 10, fat: 4, fiber: 1))
+        #expect(Self.macros(chips, 30, .gram) == Macros(protein: 0, carbs: 20, fat: 8, fiber: 2))
+        #expect(Self.macros(chips, 1, .serving) == Macros(protein: 0, carbs: 10, fat: 4, fiber: 1))
         #expect(Self.macros(chips, 1, .ounce) != nil)
         #expect(Self.macros(chips, 1, .cup) == nil, "a mass serving still refuses volume without a portion")
         let cottage = try Self.shipped(Self.gmCottageCheeseID)
@@ -192,7 +193,7 @@ struct BundledRowCorrectionTests {
         #expect(Self.macros(dryMilk, 21, .gram) == nil)
         let sandwich = try Self.shipped(Self.clubSandwichID)
         #expect(sandwich.servingUnit == "sandwich")
-        #expect(Self.macros(sandwich, 1, .serving) == Macros(protein: 21, carbs: 28, fat: 10))
+        #expect(Self.macros(sandwich, 1, .serving) == Macros(protein: 21, carbs: 28, fat: 10, fiber: 3))
         #expect(sandwich.preferredRecipeUnit == .serving, "the tap default is the serving, which now resolves")
         let conversion = try #require(
             RecipeIngredient(foodItemId: sandwich.id, quantity: 1, unit: "serving").servingConversion(using: sandwich)
