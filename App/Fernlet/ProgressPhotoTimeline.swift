@@ -275,7 +275,7 @@ struct ProgressPhotoSection: View {
     private var lockedPlaceholder: some View {
         VStack(spacing: 14) {
             if look != nil {
-                FernletIconTile(size: 44) { WorldSpriteView(sprite: WorldSprites.lock, scale: 3) }
+                FernletIconTile(size: 44) { WorldPlaqueIcon(sprite: WorldSprites.lock, scale: 3) }
                     .accessibilityHidden(true)
             } else {
                 Image(systemName: "lock.fill")
@@ -546,7 +546,7 @@ struct ProgressPhotoLockNudgeCard: View {
     /// The card's icon. Decorative: the heading says what the card is about.
     @ViewBuilder private var icon: some View {
         if look != nil {
-            FernletIconTile(size: 44) { WorldSpriteView(sprite: WorldSprites.lock, scale: 3) }
+            FernletIconTile(size: 44) { WorldPlaqueIcon(sprite: WorldSprites.lock, scale: 3) }
                 .accessibilityHidden(true)
         } else {
             Image(systemName: "lock.shield")

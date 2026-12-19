@@ -30,6 +30,13 @@ nonisolated enum MealUsualsHiddenMemory {
         defaults.set(Array(names.suffix(maxHiddenNames)), forKey: defaultsKey)
     }
 
+    /// Shows `foldedName` among the usuals again ("Show again"). No-op for a name that is not hidden.
+    static func show(_ foldedName: String, defaults: UserDefaults = .standard) {
+        let names = storedNames(in: defaults)
+        guard names.contains(foldedName) else { return }
+        defaults.set(names.filter { $0 != foldedName }, forKey: defaultsKey)
+    }
+
     /// Forgets every hidden name. For the store's wipe path (`resetAll`), beside the other
     /// device-local sidecars. A plain `UserDefaults` removal: no failure signal.
     static func clearAll(defaults: UserDefaults = .standard) {
@@ -47,7 +54,8 @@ nonisolated enum MealUsualsHiddenMemory {
 /// read from today's meals and the newest 50 (``MealUsuals``). Nothing new is stored but the names
 /// taken off the row. Nothing in a decoy.
 extension FernletStore {
-    /// Every meal cell's usuals, for the Log meal sheet to hold while it is open. Empty in a decoy.
+    /// Every meal cell's usuals and the hidden ones, for the Log meal sheet to hold while it is open.
+    /// Empty in a decoy.
     ///
     /// - Parameters:
     ///   - preferred: Folded names to put first in every cell (a "logged here" order); nothing is
@@ -69,5 +77,15 @@ extension FernletStore {
     func hideMealUsual(_ usual: MealUsual, defaults: UserDefaults = .standard) {
         guard !duressSessionActive else { return }
         MealUsualsHiddenMemory.hide(usual.key, defaults: defaults)
+    }
+
+    /// "Show again": brings a hidden usual back to the usuals row on this iPhone. Does nothing in a decoy.
+    ///
+    /// - Parameters:
+    ///   - hidden: The hidden usual, by its folded name.
+    ///   - defaults: Where the hidden names are kept (tests pass their own suite).
+    func showMealUsual(_ hidden: HiddenMealUsual, defaults: UserDefaults = .standard) {
+        guard !duressSessionActive else { return }
+        MealUsualsHiddenMemory.show(hidden.key, defaults: defaults)
     }
 }

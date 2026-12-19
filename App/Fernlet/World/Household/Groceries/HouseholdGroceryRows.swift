@@ -291,7 +291,7 @@ struct HouseholdGroceryBasketRow: View {
         Button(action: open) {
             HStack(alignment: large ? .top : .center, spacing: 10) {
                 AdaptiveStack(spacing: large ? 8 : 13, horizontalAlignment: .leading) {
-                    WorldSpriteView(sprite: WorldSprites.basket, scale: 3)
+                    WorldPlaqueIcon(sprite: WorldSprites.basket, scale: 3)
                     VStack(alignment: .leading, spacing: 5) {
                         Text(title).font(FernletFramedFont.rowTitleBold).foregroundStyle(WorldPalette.bark).fernletWrappingText()
                         FlowLayout(spacing: 5) { ForEach(lines.prefix(Self.drawn)) { thing($0, large: large) } }

@@ -1257,7 +1257,7 @@ struct RememberedConfirmationView: View {
         FernletCard {
             HStack(spacing: 13) {
                 FernletIconTile(size: 44, fill: WorldPalette.rgb(0xF2D58A)) {
-                    WorldSpriteView(sprite: WorldSprites.basket, scale: 2)
+                    WorldPlaqueIcon(sprite: WorldSprites.basket, scale: 2)
                 }
                 VStack(alignment: .leading, spacing: 4) {
                     Text(verbatim: FoodNames.shown(item))

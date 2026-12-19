@@ -4,9 +4,8 @@ import SwiftUI
 
 // The recipe book's filter button, its panel, the one-line state under the search field, the wooden
 // group signs and the empty shelf (game-feel item 5, review page `Rg2AnDCS4BJo8h9ULevfxu`, draft 3,
-// approved by the owner 2026-12-02: "Approve with my picks", Q9 yes). The panel is a stand-in for the
-// shared-pieces session's World menu: ``RecipeBookFilterPanel`` and its presenter are the only pieces
-// to swap when that lands.
+// approved by the owner 2026-12-02: "Approve with my picks", Q9 yes). The panel is one control in the
+// shared `FernletMenu` (owner, 2026-12-19), so it fades, flips above its button and closes as every menu.
 
 extension RecipeBookShow {
     /// The panel's word for it (today's three section headings, plus All).
@@ -53,29 +52,37 @@ extension RecipeBookSort {
 }
 
 /// The square filter button at the right end of the search field: the pixel funnel on raised paper, or
-/// filled moss with a cream funnel while a filter is on. It takes the field's height.
+/// filled moss with a cream funnel while a filter is on. It takes the field's height, and opens `panel` in the
+/// shared menu: one control that stays up while it is used; a tap outside it closes it.
 struct RecipeBookFilterButton: View {
     let isFiltered: Bool
-    let action: () -> Void
+    /// The panel, built while the menu is open.
+    let panel: () -> RecipeBookFilterPanel
     @ScaledMetric(relativeTo: .body) private var side: CGFloat = 46
     @Environment(\.fernletFramedLook) private var look
 
     var body: some View {
-        let shape = RoundedRectangle(cornerRadius: 10)
-        Button(action: action) {
-            WorldSpriteView(sprite: WorldSprites.filter, scale: 2, tint: isFiltered ? WorldPalette.gameCream : nil)
-                .frame(minWidth: side, maxHeight: .infinity)
-                .frame(minHeight: 44)
-                .background(isFiltered ? RecipeBookFilterLook.filledMoss : (look?.raised ?? WorldPalette.paperLight), in: shape)
-                .overlay(shape.strokeBorder(look?.ink ?? WorldPalette.ink, lineWidth: FernletFramedLook.frameWidth))
-                .background { shape.fill(look?.shadow ?? WorldPalette.ink).offset(y: 2) }
-                .contentShape(Rectangle())
+        FernletMenu {
+            FernletMenuControl { _ in panel() }
+        } label: {
+            funnel
         }
         .buttonStyle(.plain)
         .accessibilityLabel(Text("Filter"))
         .accessibilityAddTraits(isFiltered ? .isSelected : [])
         .accessibilityIdentifier("recipeBook.filter")
-        .anchorPreference(key: RecipeBookFilterAnchorKey.self, value: .bounds) { $0 }
+    }
+
+    /// The button's face.
+    private var funnel: some View {
+        let shape = RoundedRectangle(cornerRadius: 10)
+        return WorldSpriteView(sprite: WorldSprites.filter, scale: 2, tint: isFiltered ? WorldPalette.gameCream : nil)
+            .frame(minWidth: side, maxHeight: .infinity)
+            .frame(minHeight: 44)
+            .background(isFiltered ? RecipeBookFilterLook.filledMoss : (look?.raised ?? WorldPalette.paperLight), in: shape)
+            .overlay(shape.strokeBorder(look?.ink ?? WorldPalette.ink, lineWidth: FernletFramedLook.frameWidth))
+            .background { shape.fill(look?.shadow ?? WorldPalette.ink).offset(y: 2) }
+            .contentShape(Rectangle())
     }
 }
 
@@ -87,73 +94,10 @@ enum RecipeBookFilterLook {
     static let filledMoss = WorldPalette.rgb(0x46683A)
 }
 
-/// Where the filter button sits, so the panel drops from it.
-nonisolated struct RecipeBookFilterAnchorKey: PreferenceKey {
-    static var defaultValue: Anchor<CGRect>? { nil }
-
-    static func reduce(value: inout Anchor<CGRect>?, nextValue: () -> Anchor<CGRect>?) {
-        value = value ?? nextValue()
-    }
-}
-
-extension View {
-    /// Drops `panel` under the filter button (``RecipeBookFilterButton``) while `isPresented`, over
-    /// everything else on the page; a tap anywhere outside it closes it. Apply to the page that holds
-    /// the button (outside its scroll view).
-    func recipeBookFilterPanel<Panel: View>(isPresented: Binding<Bool>, @ViewBuilder panel: @escaping () -> Panel) -> some View {
-        overlayPreferenceValue(RecipeBookFilterAnchorKey.self) { anchor in
-            if isPresented.wrappedValue, let anchor {
-                GeometryReader { proxy in
-                    let button = proxy[anchor]
-                    let width = min(max(proxy.size.width - 32, 200), 300)
-                    ZStack(alignment: .topLeading) {
-                        Color.clear
-                            .contentShape(Rectangle())
-                            .onTapGesture { isPresented.wrappedValue = false }
-                            .accessibilityElement()
-                            .accessibilityLabel(Text("Close"))
-                            .accessibilityAddTraits(.isButton)
-                            .accessibilityAction { isPresented.wrappedValue = false }
-                        RecipeBookPanelBox(room: proxy.size.height + proxy.safeAreaInsets.bottom - button.maxY - 20, content: panel)
-                            .frame(width: width)
-                            .offset(x: max(button.maxX - width, 16), y: button.maxY + 8)
-                    }
-                    .accessibilityAddTraits(.isModal)
-                    .accessibilityAction(.escape) { isPresented.wrappedValue = false }
-                }
-                .transition(.opacity)
-            }
-        }
-    }
-}
-
-/// The panel at its own height, or, where it is taller than the `room` under the button (a large text size, a full
-/// household), as tall as that and scrolling inside its frame: every choice stays in reach.
-private struct RecipeBookPanelBox<Content: View>: View {
-    let room: CGFloat
-    @ViewBuilder let content: () -> Content
-    /// How tall the rows are; nil until they were measured, when the panel would be as tall as the page.
-    @State private var height: CGFloat?
-    @Environment(\.fernletFramedLook) private var look
-
-    var body: some View {
-        let shape = RoundedRectangle(cornerRadius: 12)
-        ScrollView {
-            content().onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height = $0 }
-        }
-        .scrollBounceBehavior(.basedOnSize)
-        .frame(height: max(min(height ?? room, room), 120))
-        .background(look?.paper ?? WorldPalette.paper, in: shape)
-        .clipShape(shape)
-        .overlay(shape.strokeBorder(look?.ink ?? WorldPalette.ink, lineWidth: FernletFramedLook.frameWidth))
-        .background { shape.fill(look?.shadow ?? WorldPalette.ink).offset(y: 3) }
-        .opacity(height == nil ? 0 : 1)
-    }
-}
-
 /// The panel (`.fpop`): Show (All / Your recipes / Saved from web / Imported products, each with its
 /// count) and Sort (By type / A–Z / Newest first; A–Z / Newest first on a single kind). A tap applies at
-/// once and leaves the panel open.
+/// once and leaves the panel open. The menu it is in draws its paper, its frame and its scrolling; VoiceOver
+/// starts on the chosen Show row.
 struct RecipeBookFilterPanel: View {
     let filter: RecipeBookFilter
     let counts: [RecipeBookKind: Int]
@@ -163,6 +107,11 @@ struct RecipeBookFilterPanel: View {
     var inHousehold = false
     let onChange: (RecipeBookFilter) -> Void
     @Environment(\.fernletFramedLook) private var look
+    @AccessibilityFocusState private var startsOn: RecipeBookShow?
+
+    /// The panel's width in the menu (300 pt with the menu's own 6-pt padding), less where the screen is
+    /// narrower and the menu's full width at the accessibility text sizes.
+    private static let width: CGFloat = 288
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
@@ -171,6 +120,7 @@ struct RecipeBookFilterPanel: View {
                 row(show.titleText(inHousehold: inHousehold), count: count(of: show), isOn: filter.show == show) {
                     onChange(RecipeBookFilter(show: show, sort: filter.sort, addedBy: filter.addedBy))
                 }
+                .accessibilityFocused($startsOn, equals: show)
             }
             if !people.isEmpty {
                 heading(Text(HouseholdRecipeCopy.filterAddedBy)).padding(.top, 6)
@@ -185,9 +135,12 @@ struct RecipeBookFilterPanel: View {
                 }
             }
         }
-        .padding(8)
+        // With the menu's 6 pt: 8 round the rows.
+        .padding(2)
+        .frame(minWidth: 0, idealWidth: Self.width, maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("recipeBook.filterPanel")
+        .onAppear { startsOn = filter.show }
     }
 
     private func count(of show: RecipeBookShow) -> Int {

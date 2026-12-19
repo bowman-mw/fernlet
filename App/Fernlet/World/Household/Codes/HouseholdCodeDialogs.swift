@@ -116,7 +116,7 @@ struct HouseholdCodeIconLine: View {
 
     var body: some View {
         HStack(alignment: .top, spacing: 10) {
-            WorldSpriteView(sprite: sprite, scale: 2)
+            WorldPlaqueIcon(sprite: sprite, scale: 2)
                 .frame(width: 26, alignment: .center)
                 .padding(.top, 2)
             Text(words)

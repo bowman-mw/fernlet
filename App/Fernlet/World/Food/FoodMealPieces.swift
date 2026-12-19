@@ -103,7 +103,7 @@ struct FoodHelperButton: View {
     var body: some View {
         Button(action: action) {
             HStack(spacing: 8) {
-                WorldSpriteView(sprite: sprite, scale: 2, tint: isOn ? (look?.onAccent ?? Color.onMoss) : nil)
+                WorldPlaqueIcon(sprite: sprite, scale: 2, tint: isOn ? (look?.onAccent ?? Color.onMoss) : nil)
                 Text(title)
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)

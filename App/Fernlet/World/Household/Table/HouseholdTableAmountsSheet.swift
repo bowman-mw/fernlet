@@ -81,7 +81,7 @@ struct HouseholdTableAmountsSheet: View {
 
     @ViewBuilder private func footer(_ shown: [HouseholdTableDish], _ helpings: [HouseholdTableHelping]) -> some View {
         AdaptiveStack(spacing: 9, horizontalAlignment: .leading) {
-            WorldSpriteView(sprite: WorldSprites.lock, scale: 2).accessibilityHidden(true)
+            WorldPlaqueIcon(sprite: WorldSprites.lock, scale: 2).accessibilityHidden(true)
             Text(HouseholdTableCopy.onlyYou)
                 .font(FernletFramedFont.bodyBold)
                 .foregroundStyle(WorldPalette.bark)

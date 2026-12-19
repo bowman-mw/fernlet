@@ -122,7 +122,7 @@ struct RecipeSpriteTile: View {
     var isControl = false
 
     var body: some View {
-        WorldSpriteView(sprite: sprite, scale: scale, tint: tint)
+        WorldPlaqueIcon(sprite: sprite, scale: scale, tint: tint)
             .frame(width: size, height: size)
             .fernletFrameRulePiece(isControl ? .button : .iconSquare, fill: fill, cornerRadius: size < 34 ? 6 : 9)
             .accessibilityHidden(true)

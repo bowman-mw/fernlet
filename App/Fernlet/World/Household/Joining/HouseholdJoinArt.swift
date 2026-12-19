@@ -220,7 +220,7 @@ struct HouseholdJoinIconTile: View {
     var body: some View {
         let large = dynamicTypeSize.isAccessibilitySize
         let shape = RoundedRectangle(cornerRadius: 8)
-        WorldSpriteView(sprite: sprite, scale: large ? 3 : 2)
+        WorldPlaqueIcon(sprite: sprite, scale: large ? 3 : 2)
             .frame(width: large ? 52 : 36, height: large ? 52 : 36)
             .background(WorldPalette.sage, in: shape)
             .overlay(shape.strokeBorder(WorldPalette.ink, lineWidth: FernletFramedLook.frameWidth))

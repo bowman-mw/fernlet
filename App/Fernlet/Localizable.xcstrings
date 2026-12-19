@@ -3579,6 +3579,29 @@
         }
       }
     },
+    "%@, Show again" : {
+      "comment" : "VoiceOver name of a hidden meal in the Show again menu; the argument is the meal's name",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@, volver a mostrar"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@, volver a mostrar"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@, volver a mostrar"
+          }
+        }
+      }
+    },
     "%@, stamp" : {
       "comment" : "VoiceOver: a passport stamp, by the place's name\nVoiceOver: an earned country in the A to Z view",
       "localizations" : {
@@ -18989,6 +19012,52 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Medición de distancia iniciada"
+          }
+        }
+      }
+    },
+    "Hidden meals · %lld" : {
+      "comment" : "Log meal: the quiet line under the usuals that opens the meals the person hid; the argument is how many",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Comidas ocultas · %lld"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Comidas ocultas · %lld"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Comidas ocultas · %lld"
+          }
+        }
+      }
+    },
+    "Hidden meals, %lld" : {
+      "comment" : "VoiceOver name of the Hidden meals line under Log meal's usuals; the argument is how many",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Comidas ocultas, %lld"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Comidas ocultas, %lld"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Comidas ocultas, %lld"
           }
         }
       }

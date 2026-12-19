@@ -45,7 +45,7 @@ struct OnboardingCard: View {
     var body: some View {
         FernletCard {
             HStack(alignment: .top, spacing: 14) {
-                FernletIconTile(size: 46, fill: tileFill) { WorldSpriteView(sprite: sprite, scale: 3) }
+                FernletIconTile(size: 46, fill: tileFill) { WorldPlaqueIcon(sprite: sprite, scale: 3) }
                 VStack(alignment: .leading, spacing: 3) {
                     title
                         .font(FernletFramedFont.cardTitle)

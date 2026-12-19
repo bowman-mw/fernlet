@@ -128,7 +128,50 @@ struct MealUsualsTests {
         #expect(MealUsuals.board(meals: meals, hidden: ["ramen", "oats"]).isEmpty)
     }
 
-    // MARK: - "Don't show here"
+    // MARK: - "Don't show here" and "Show again"
+
+    /// The list under "Hidden meals": the newest spelling, by name, whichever cell the meal was logged in, and
+    /// only names with a meal behind them.
+    @Test func theHiddenListNamesWhatStillHasAMeal() {
+        let meals = [meal("cafe latte", .breakfast, at: 1), meal("Café Latte", .snack, at: 9), meal("Café latte", .lunch, at: 5),
+                     meal("Banana pancakes", .breakfast, at: 2), meal("Ramen", .dinner, at: 3)]
+        let hidden: Set<String> = ["cafe latte", "banana pancakes", "an old favourite"]
+        let board = MealUsuals.board(meals: meals, hidden: hidden)
+        #expect(board.hidden.map(\.meal.name) == ["Banana pancakes", "Café Latte"])
+        #expect(board.hidden.map(\.key) == ["banana pancakes", "cafe latte"])
+        #expect(MealUsuals.board(meals: meals, hidden: ["an old favourite"]).hidden.isEmpty, "no meal, no line")
+        #expect(MealUsuals.board(meals: [], hidden: hidden).hidden.isEmpty)
+        #expect(MealUsuals.board(meals: meals, hidden: []).hidden.isEmpty)
+    }
+
+    /// With every usual hidden the rows are empty and the hidden list is not.
+    @Test func allHiddenStillListsThem() {
+        let meals = [meal("Ramen", .dinner, at: 1), meal("Ramen", .dinner, at: 2), meal("Oats", .breakfast, at: 3), meal("Oats", .breakfast, at: 4)]
+        let board = MealUsuals.board(meals: meals, hidden: ["ramen", "oats"])
+        #expect(board.isEmpty)
+        #expect(board.hidden.map(\.meal.name) == ["Oats", "Ramen"])
+    }
+
+    @Test func aHiddenNameShowsAgain() throws {
+        let (defaults, suite) = try scratchDefaults()
+        defer { defaults.removePersistentDomain(forName: suite) }
+        MealUsualsHiddenMemory.hide("ramen", defaults: defaults)
+        MealUsualsHiddenMemory.hide("oats", defaults: defaults)
+        MealUsualsHiddenMemory.show("curry", defaults: defaults)
+        #expect(MealUsualsHiddenMemory.hiddenNames(defaults: defaults) == ["ramen", "oats"])
+        MealUsualsHiddenMemory.show("ramen", defaults: defaults)
+        #expect(MealUsualsHiddenMemory.hiddenNames(defaults: defaults) == ["oats"])
+    }
+
+    /// The section is drawn again when the hidden meals change, though its row did not.
+    @Test func theSectionTellsApartItsHiddenMeals() {
+        let hidden = HiddenMealUsual(meal: meal("Ramen", .dinner, at: 1), key: "ramen")
+        func section(_ hidden: [HiddenMealUsual]) -> MealUsualsSection {
+            MealUsualsSection(type: .lunch, usuals: [], hidden: hidden, onLog: { _ in }, onHide: { _ in }, onShow: { _ in })
+        }
+        #expect(section([hidden]) == section([hidden]))
+        #expect(section([hidden]) != section([]))
+    }
 
     @Test func hiddenNamesRoundTripAndClear() throws {
         let (defaults, suite) = try scratchDefaults()
@@ -182,6 +225,13 @@ struct MealUsualsTests {
         store.hideMealUsual(usual, defaults: defaults)
         #expect(store.mealUsualsBoard(defaults: defaults).isEmpty)
         #expect(store.day.meals.count == 2, "hiding a usual removes nothing from the log")
+
+        let hidden = try #require(store.mealUsualsBoard(defaults: defaults).hidden.first)
+        #expect(hidden.meal.name == "Ramen")
+        store.showMealUsual(hidden, defaults: defaults)
+        let back = store.mealUsualsBoard(defaults: defaults)
+        #expect(back.hidden.isEmpty)
+        #expect(back.usuals(for: .dinner).map(\.key) == ["ramen"], "back at once, with its logs")
     }
 
     @Test func aDecoySessionHasNoUsualsAndHidesNothing() throws {
@@ -197,6 +247,15 @@ struct MealUsualsTests {
         #expect(store.mealUsualsBoard(defaults: defaults).isEmpty)
         store.hideMealUsual(usual, defaults: defaults)
         #expect(MealUsualsHiddenMemory.hiddenNames(defaults: defaults).isEmpty)
+
+        // A meal hidden outside the decoy is neither listed nor brought back inside it.
+        store.duressSessionActive = false
+        store.hideMealUsual(usual, defaults: defaults)
+        let hidden = try #require(store.mealUsualsBoard(defaults: defaults).hidden.first)
+        store.duressSessionActive = true
+        #expect(store.mealUsualsBoard(defaults: defaults).hidden.isEmpty)
+        store.showMealUsual(hidden, defaults: defaults)
+        #expect(MealUsualsHiddenMemory.hiddenNames(defaults: defaults) == ["ramen"])
     }
 
     // MARK: - The cells
@@ -257,19 +316,20 @@ struct MealUsualsTests {
         return food[start.lowerBound..<end.lowerBound]
     }
 
-    /// The usuals are worked out when the sheet opens and after "Don't show here", never from the
+    /// The usuals are worked out when the sheet opens and after "Don't show here" or "Show again", never from the
     /// typed text: a state write on the field's keystroke path drops keystrokes (`MealFieldPick`).
     @Test func theUsualsAreNeverWorkedOutFromTheTypedText() throws {
         let sheet = try mealSheetSource()
         let fill = "usuals = store.mealUsualsBoard(preferred: usualsLean?.preferredNames ?? [])"
-        #expect(sheet.components(separatedBy: fill).count == 3,
-                "the board is filled on appear and after Don't show here, and nowhere else")
-        #expect(sheet.components(separatedBy: "store.mealUsualsBoard(").count == 3, "a third fill of the board")
+        #expect(sheet.components(separatedBy: fill).count == 4,
+                "the board is filled on appear, after Don't show here and after Show again, and nowhere else")
+        #expect(sheet.components(separatedBy: "store.mealUsualsBoard(").count == 4, "a fourth fill of the board")
         #expect(sheet.components(separatedBy: "usualsLean = ").count == 2, "where the person is gets read once, on appear")
         #expect(!sheet.contains(".onChange(of: description"), "an onChange of the typed text is back on Log meal")
         #expect(!sheet.contains(".task(id: chosenMealCell"), "the usuals are keyed on a value the typed words change")
         #expect(sheet.components(separatedBy: ".task(id:").count == 2, "Log meal gained a second task keyed on a value")
         #expect(sheet.contains("usuals: usuals.usuals(for: cell)"), "the row is no longer read from the board")
+        #expect(sheet.contains("hidden: usuals.hidden"), "the hidden meals are no longer read from the board")
     }
 
     /// A tap on a usual is Recent's Log: the copy is filed under the chosen cell on the sheet's day,
