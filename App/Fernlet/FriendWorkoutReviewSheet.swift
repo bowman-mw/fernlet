@@ -108,8 +108,8 @@ struct FriendWorkoutRowDraft: Equatable {
 struct FriendWorkoutReviewSheet: View {
     /// The shared workout.
     let packet: WorkoutPlanExchangePacket
-    /// Who sent it, when Fernlet knows (a nearby share).
-    let senderName: String?
+    /// Who sent it, for a nearby share; nil for a card or a file.
+    let sender: ReceivedShareSender?
     /// The friend's own store: their training, limits and calendar.
     let store: FernletStore
     /// Runs once the workout is saved, and says whether the waiting copy could be cleared.
@@ -117,6 +117,8 @@ struct FriendWorkoutReviewSheet: View {
     /// Runs when the review is closed by Cancel, by Discard, or after it landed. Not for a swipe, which
     /// the presenter's own binding already sees.
     let onClosed: () -> Void
+    /// Blocks the sender of a nearby share, by the key their ``ReceivedShareSender`` offers.
+    let onBlock: (Data) -> Void
 
     @Environment(\.dismiss) private var dismiss
     @State private var review: FriendWorkoutReview?
@@ -137,14 +139,15 @@ struct FriendWorkoutReviewSheet: View {
 
     /// A review of `packet`. `suggestedDayKey` is the day the sender planned it for, used when it isn't past.
     init(
-        packet: WorkoutPlanExchangePacket, suggestedDayKey: String?, senderName: String?, store: FernletStore,
-        onAdded: @escaping () -> Bool, onClosed: @escaping () -> Void = {}
+        packet: WorkoutPlanExchangePacket, suggestedDayKey: String?, sender: ReceivedShareSender?, store: FernletStore,
+        onAdded: @escaping () -> Bool, onClosed: @escaping () -> Void = {}, onBlock: @escaping (Data) -> Void = { _ in }
     ) {
         self.packet = packet
-        self.senderName = senderName
+        self.sender = sender
         self.store = store
         self.onAdded = onAdded
         self.onClosed = onClosed
+        self.onBlock = onBlock
         let opening = FernletDate.date(fromDayKey: Self.startDayKey(suggested: suggestedDayKey, today: store.todayKey)) ?? .now
         openingDay = opening
         _day = State(initialValue: opening)
@@ -167,17 +170,23 @@ struct FriendWorkoutReviewSheet: View {
             .fernletKeyboardOverlap($keyboardOverlap)
             .background(WorldPalette.paper)
             // The sender's own words: drawn verbatim, never as a catalog key.
-            .fernletSheetToolbar(title: Text(verbatim: title), subtitle: senderName.map { name in
-                // Its own key: the recipe's "Shared by" agrees with a feminine noun in Spanish.
-                Text(verbatim: String(localized: "friendWorkout.sharedBy", defaultValue: "Shared by \(name)",
-                                      comment: "Under a shared workout's name in its review. Argument: who shared it. The workout is what was shared."))
-            },
-                                 onCancel: cancelAction)
+            .fernletSheetToolbar(title: Text(verbatim: title), subtitle: sender.map(Self.sharedBy), onCancel: cancelAction)
+            .modifier(ShareSenderBlock(sender: sender, subject: .workout, isHidden: isAdding, onBlock: onBlock))
             .keyboardDoneToolbar()
         }
         .interactiveDismissDisabled(isAdding || isDirty)
         .discardConfirmation(isPresented: $showsDiscard) { close() }
         .onAppear { loadOnce() }
+    }
+
+    /// "Shared by Robin". Its own keys: the recipe's "Shared by" agrees with a feminine noun in Spanish.
+    private static func sharedBy(_ sender: ReceivedShareSender) -> Text {
+        guard let name = sender.name else {
+            return Text(verbatim: String(localized: "friendWorkout.sharedByNearby", defaultValue: "Shared by someone nearby",
+                                         comment: "Under a shared workout's name in its review, when the person who shared it showed no name. The workout is what was shared."))
+        }
+        return Text(verbatim: String(localized: "friendWorkout.sharedBy", defaultValue: "Shared by \(name)",
+                                     comment: "Under a shared workout's name in its review. Argument: who shared it. The workout is what was shared."))
     }
 
     // MARK: Content

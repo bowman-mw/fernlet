@@ -504,6 +504,16 @@ public final class ProximityRecipeShareManager: ProximityPayloadHandling {
         pendingRecipeShares.removeAll { $0.id == id }
     }
 
+    /// Drops every waiting recipe and workout from the sender with `fingerprint`: they were blocked.
+    public func dismissShares(fromFingerprint fingerprint: String) {
+        pendingRecipeShares.removeAll { share in
+            share.senderFingerprint.map { IdentityService.fingerprintsMatch($0, fingerprint) } ?? false
+        }
+        pendingWorkoutShares.removeAll { share in
+            share.senderFingerprint.map { IdentityService.fingerprintsMatch($0, fingerprint) } ?? false
+        }
+    }
+
     /// Drops a waiting workout: added, or declined.
     public func dismissWorkoutShare(id: UUID) {
         pendingWorkoutShares.removeAll { $0.id == id }
@@ -515,7 +525,8 @@ public final class ProximityRecipeShareManager: ProximityPayloadHandling {
         plaintext: Data,
         from peer: ProximityCoordinator.PeerIdentity?
     ) {
-        receive(envelope.payloadType, senderName: envelope.senderDisplayName, plaintext: plaintext, from: peer)
+        receive(envelope.payloadType, senderName: envelope.senderDisplayName, plaintext: plaintext, from: peer,
+                keyLasts: !pairSession.peerKeyMayBeTemporary(on: coordinator))
     }
 
     /// One verified share, from the radio or from a hangout's link, to its lane's inbound rules. Any
@@ -526,19 +537,29 @@ public final class ProximityRecipeShareManager: ProximityPayloadHandling {
     ///   - senderName: The sender's name as the envelope signed it, raw.
     ///   - plaintext: The opened body, not yet read.
     ///   - peer: The sender's verified identity, when there is one.
+    ///   - keyLasts: Whether the sender's key is one they will show again, so the share may carry it.
     func receive(
-        _ payloadType: PayloadType?, senderName: String, plaintext: Data, from peer: ProximityCoordinator.PeerIdentity?
+        _ payloadType: PayloadType?, senderName: String, plaintext: Data, from peer: ProximityCoordinator.PeerIdentity?,
+        keyLasts: Bool = false
     ) {
         switch payloadType {
-        case .recipeShare: receiveRecipe(senderName: senderName, plaintext: plaintext, from: peer)
-        case .workoutShare: receiveWorkout(senderName: senderName, plaintext: plaintext, from: peer)
+        case .recipeShare: receiveRecipe(senderName: senderName, plaintext: plaintext, from: peer, keyLasts: keyLasts)
+        case .workoutShare: receiveWorkout(senderName: senderName, plaintext: plaintext, from: peer, keyLasts: keyLasts)
         default: break
         }
     }
 
+    /// The name `peer` showed with a share, or nil when they showed none a person should read: nothing, an
+    /// identifier, or the floor a hangout's row already stood in for a missing name.
+    func shownName(_ raw: String, of peer: ProximityCoordinator.PeerIdentity?) -> String? {
+        let name = PeerNameDisplay.personName(raw, fingerprint: peer?.fingerprint, in: namespace)
+        return name == namespace.installation.peerNames.floor ? nil : name
+    }
+
     /// The recipe lane's inbound rules.
     private func receiveRecipe(
-        senderName rawSenderName: String, plaintext: Data, from peer: ProximityCoordinator.PeerIdentity?
+        senderName rawSenderName: String, plaintext: Data, from peer: ProximityCoordinator.PeerIdentity?,
+        keyLasts: Bool
     ) {
         // Size gate BEFORE the decoder: the transport floor is 16 MiB, and JSONDecoder on a
         // multi-megabyte body is itself the denial-of-service. An honest share is far under 1 MiB
@@ -574,6 +595,8 @@ public final class ProximityRecipeShareManager: ProximityPayloadHandling {
         let pending = PendingProximityRecipeShare(
             senderDisplayName: senderName,
             senderFingerprint: peer?.fingerprint,
+            senderShownName: shownName(rawSenderName, of: peer),
+            senderSigningPublicKey: keyLasts ? peer?.signingPublicKey : nil,
             receivedAt: now,
             payload: payload
         )

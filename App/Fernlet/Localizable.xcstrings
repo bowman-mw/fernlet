@@ -18953,6 +18953,144 @@
         }
       }
     },
+    "Block %@" : {
+      "comment" : "The review of a recipe or workout someone nearby shared: the menu row that blocks the sender; the argument is their name",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bloquear a %@"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bloquear a %@"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bloquear a %@"
+          }
+        }
+      }
+    },
+    "Block this person" : {
+      "comment" : "The review of a recipe or workout someone nearby shared: the menu row that blocks a sender who showed no name",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bloquear a esta persona"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bloquear a esta persona"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bloquear a esta persona"
+          }
+        }
+      }
+    },
+    "Blocking %@ hides their content from you and yours from them. This recipe goes too. You can unblock them in Settings, under Friends & Blocks." : {
+      "comment" : "The review of a recipe or workout someone nearby shared: the question before blocking the sender; the argument is their name",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Si bloqueas a %@, no verás su contenido y esa persona no verá el tuyo. Esta receta también se quita. Puedes desbloquear a esa persona en Ajustes, en Amigos y bloqueos."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Si bloqueas a %@, no verás su contenido y esa persona no verá el tuyo. Esta receta también se quita. Puedes desbloquear a esa persona en Configuración, en Amigos y bloqueos."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Si bloqueas a %@, no verás su contenido y esa persona no verá el tuyo. Esta receta también se quita. Puedes desbloquear a esa persona en Configuración, en Amigos y bloqueos."
+          }
+        }
+      }
+    },
+    "Blocking %@ hides their content from you and yours from them. This workout goes too. You can unblock them in Settings, under Friends & Blocks." : {
+      "comment" : "The review of a recipe or workout someone nearby shared: the question before blocking the sender; the argument is their name",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Si bloqueas a %@, no verás su contenido y esa persona no verá el tuyo. Este entrenamiento también se quita. Puedes desbloquear a esa persona en Ajustes, en Amigos y bloqueos."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Si bloqueas a %@, no verás su contenido y esa persona no verá el tuyo. Este entrenamiento también se quita. Puedes desbloquear a esa persona en Configuración, en Amigos y bloqueos."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Si bloqueas a %@, no verás su contenido y esa persona no verá el tuyo. Este entrenamiento también se quita. Puedes desbloquear a esa persona en Configuración, en Amigos y bloqueos."
+          }
+        }
+      }
+    },
+    "Blocking this person hides their content from you and yours from them. This recipe goes too. You can unblock them in Settings, under Friends & Blocks." : {
+      "comment" : "The review of a recipe or workout someone nearby shared: the question before blocking the sender",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Si bloqueas a esta persona, no verás su contenido y ella no verá el tuyo. Esta receta también se quita. Puedes desbloquear a esa persona en Ajustes, en Amigos y bloqueos."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Si bloqueas a esta persona, no verás su contenido y ella no verá el tuyo. Esta receta también se quita. Puedes desbloquear a esa persona en Configuración, en Amigos y bloqueos."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Si bloqueas a esta persona, no verás su contenido y ella no verá el tuyo. Esta receta también se quita. Puedes desbloquear a esa persona en Configuración, en Amigos y bloqueos."
+          }
+        }
+      }
+    },
+    "Blocking this person hides their content from you and yours from them. This workout goes too. You can unblock them in Settings, under Friends & Blocks." : {
+      "comment" : "The review of a recipe or workout someone nearby shared: the question before blocking the sender",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Si bloqueas a esta persona, no verás su contenido y ella no verá el tuyo. Este entrenamiento también se quita. Puedes desbloquear a esa persona en Ajustes, en Amigos y bloqueos."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Si bloqueas a esta persona, no verás su contenido y ella no verá el tuyo. Este entrenamiento también se quita. Puedes desbloquear a esa persona en Configuración, en Amigos y bloqueos."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Si bloqueas a esta persona, no verás su contenido y ella no verá el tuyo. Este entrenamiento también se quita. Puedes desbloquear a esa persona en Configuración, en Amigos y bloqueos."
+          }
+        }
+      }
+    },
     "Calls in this phone turned away" : {
       "localizations" : {
         "es" : {
@@ -19364,6 +19502,36 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Fernlet recuerda las búsquedas de alimentos que corregiste en este dispositivo (%lld)."
+          }
+        }
+      }
+    },
+    "friendWorkout.sharedByNearby" : {
+      "comment" : "Under a shared workout's name in its review, when the person who shared it showed no name. The workout is what was shared.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Shared by someone nearby"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Compartido por alguien cerca"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Compartido por alguien cerca"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Compartido por alguien cerca"
           }
         }
       }
@@ -19958,6 +20126,29 @@
         }
       }
     },
+    "Options for this person" : {
+      "comment" : "The review of a recipe or workout someone nearby shared: VoiceOver name of the ••• menu when the sender showed no name",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Opciones para esta persona"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Opciones para esta persona"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Opciones para esta persona"
+          }
+        }
+      }
+    },
     "Other phone dropped by iOS" : {
       "localizations" : {
         "es" : {
@@ -20221,6 +20412,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Segundos desde que se abrió su enlace hasta la última primera lectura: %lld. Un enlace sin nada al alcance durante 30 segundos se corta y se vuelve a intentar."
+          }
+        }
+      }
+    },
+    "Shared by someone nearby" : {
+      "comment" : "The review of a recipe or workout someone nearby shared: under the recipe's name when the sender showed no name. The recipe is what was shared",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Compartida por alguien cerca"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Compartida por alguien cerca"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Compartida por alguien cerca"
           }
         }
       }
