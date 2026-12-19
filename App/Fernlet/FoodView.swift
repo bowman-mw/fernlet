@@ -2338,18 +2338,8 @@ struct RecipeSheet: View {
     /// Lands a barcode-resolved food (catalog hit or just-remembered user item) in the ingredient
     /// list, bound to the item exactly as `RecipeIngredientEditor.select` would bind a search pick.
     private func appendIngredient(for foodItem: FoodItem) {
-        // A saved recipe (recipes as building blocks) goes in by the serving, one to start.
-        let unit = foodItem.isRecipeFood ? RecipeUnit.serving : foodItem.preferredRecipeUnit
-        let grams = foodItem.exactMacros
-        let input = ManualRecipeIngredientInput(
-            name: foodItem.name,
-            selectedFoodItemId: foodItem.id,
-            quantity: foodItem.isRecipeFood ? 1 : foodItem.defaultRecipeQuantity(for: unit),
-            unit: unit.rawValue,
-            protein: grams.protein,
-            carbs: grams.carbs,
-            fat: grams.fat
-        )
+        var input = ManualRecipeIngredientInput()
+        input.pick(foodItem)
         if partsDraft.isMultipart {
             // A part's Scan button aimed the scanner at that part.
             partsDraft.appendIngredient(input, to: scanTargetPartID)
@@ -3323,26 +3313,14 @@ struct RecipeIngredientEditor: View {
     }
 
     /// Binds `foodItem` — a suggestion tap (through ``pick(_:among:)``) or a just-saved custom food —
-    /// and forgets any earlier pick's words, so only the tap that bound THIS food can teach.
+    /// and forgets any earlier pick's words, so only the tap that bound THIS food can teach. The amount a
+    /// line already states stays (`ManualRecipeIngredientInput/pick(_:recipe:)`).
     private func select(_ foodItem: FoodItem) {
-        let unit = foodItem.preferredRecipeUnit
-        ingredient.name = foodItem.name
-        ingredient.selectedFoodItemId = foodItem.id
-        ingredient.pickedForSearch = nil
-        ingredient.quantity = foodItem.defaultRecipeQuantity(for: unit)
-        ingredient.unit = unit.rawValue
-        ingredient.portion = nil
+        let recipe = foodItem.isRecipeFood ? recipeSource.recipesByID[foodItem.id] : nil
+        recipeAmountUnit = ingredient.pick(foodItem, recipe: recipe)
         askingGramsFor = nil
         manualAmountUnweighed = false
-        // A bound row counts its food's own alcohol; the row's unseen passenger is for an unbound row.
-        ingredient.seedManualGrams(foodItem.exactMacros.carrying(alcohol: 0))
         isCreatingCustomIngredient = false
-        // A saved recipe is used by the serving (recipes as building blocks): one to start.
-        if foodItem.isRecipeFood {
-            ingredient.quantity = 1
-            ingredient.unit = RecipeUnit.serving.rawValue
-            recipeAmountUnit = .servings
-        }
     }
 
     /// The "Manual" / "Use manual nutrition" escape: unbinds the row and seeds its editable grams.
