@@ -15,8 +15,8 @@
 //
 // Somebody else's products are never among `foodItems`: one that is logged leaves its numbers in the meal and nothing in the
 // foods, and one used in a recipe leaves a marked copy there (`adoptingHouseholdFoods(_:)`). With no household open here, in
-// a decoy and while everything is deleted, all of it does nothing. Nothing here is reachable while
-// `HouseholdBuild.isSwitchedOn` is off.
+// a decoy and while everything is deleted, all of it does nothing. Households are switched on
+// since 2026-12-17 (`HouseholdBuild.isSwitchedOn`).
 
 import CloudKitSync
 import DiaryStore

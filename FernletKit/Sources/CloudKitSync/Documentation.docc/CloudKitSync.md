@@ -194,8 +194,8 @@ dead-drop ferry for heart drops with per-chunk fetch budgeting so one hostile wr
 other friends' tags. Finally, ``CloudKitSchemaDeploy`` is the launch-argument seam for the
 DEBUG-only, developer-run CloudKit schema push.
 
-**A household over iCloud (household step 2b, 2026-12-03). Built, and not switched on: nothing in the app
-makes a household yet.** People who live together each have one shelf of sealed records, in a container
+**A household over iCloud (household step 2b, 2026-12-03; switched on 2026-12-17).** People who
+live together each have one shelf of sealed records, in a container
 of the households' own (``HouseholdCloudKitDatabase/containerIdentifier``). This module
 carries them and never opens one: it may not import `FernletHousehold` or `FernletCrypto`
 (`S3BoundaryTests`), and sees opaque names, sealed bytes, 16-byte member ids and how a shelf is reached.
@@ -209,8 +209,9 @@ iCloud's own date on the zone's birth record. ``HouseholdCloudWayIn`` is how a s
 frozen bytes signed statements carry. What nobody has yet proved about shared zones is behind
 ``HouseholdCloudDatabase`` or is one of the two settings in ``HouseholdCloudSettings``; every decision is
 tested against a fake iCloud, and ``HouseholdCloudKitDatabase`` is the one file that speaks CloudKit for
-it. ``HouseholdPush`` tells the household's silent pushes from the mirror's; the app's method that is handed
-a push waits for step 2e. `Docs/Household-CloudKit-Transport.md` tells the whole of it.
+it. ``HouseholdPush`` tells the household's silent pushes from the mirror's; nothing in the
+app calls it, because no method of the app's is handed a push, and a household is read while Fernlet is in front.
+`Docs/Household-CloudKit-Transport.md` tells the whole of it.
 
 Concurrency: the target compiles with `defaultIsolation(MainActor.self)`, so nearly everything here
 is MainActor-isolated and all Core Data work runs on the view context; the deliberate exceptions

@@ -6,8 +6,8 @@
 // (`wireRoadTripExchange`), and the household's beginnings on this device.
 //
 // - THE GATE. Joining runs only while nothing stops the household (not a decoy, not Delete Everything, not the
-//   age pause) and households are switched on (`HouseholdBuild.isSwitchedOn`, step 2e). Before 2e there is no
-//   way in: in DEBUG the test scene `join` turns it on, and nothing else does.
+//   age pause) and households are switched on (`HouseholdBuild.isSwitchedOn`, `true` since 2026-12-17). With
+//   the switch set back there is no way in, but for the test scene `join` and the tests' own hook in DEBUG.
 // - FOUNDING. Start a household asks the people picked; nothing exists until the first yes, which founds it
 //   (`HouseholdFoundingDraft(keys:access: nil, now:)`; the first refresh makes and shares the shelf and signs
 //   the `link`). Two yeses at once get the same household. Before asking, the account is asked whether it

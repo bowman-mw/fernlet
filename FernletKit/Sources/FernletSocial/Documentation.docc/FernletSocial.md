@@ -184,7 +184,8 @@ engine through its public seams.
   (`HouseholdCatchUpSealedChannel`); refuses everybody else before this phone says who it is, so that somebody who
   passes the frames on between two phones learns their sizes, their times and that the two belong together; and lets the household core's desk (``HouseholdCatchUpDesk``) do the talking, under one token, always
   sealed. It says who is here, and who was caught up with. The app starts and stops it by its run policy
-  (`HouseholdCatchUp`), and makes none while `HouseholdBuild.catchesUpInPerson` is off.
+  (`HouseholdCatchUp`), and makes one only where a household is open (`HouseholdBuild.catchesUpInPerson`, `true` since
+  2026-12-17).
 - ``FernletMeshCapabilities`` and ``FernletVouchList`` (`Mesh/`): the capability tokens the mesh
   advertises, composed from the features' switches in their signed order (photos, the namespace's wire2
   token, then away hearts, the shop, messages, moderation, friend state, activities and hearts, each

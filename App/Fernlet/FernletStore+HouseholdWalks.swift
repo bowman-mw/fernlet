@@ -5,8 +5,8 @@
 // own walk as others close by are offered it. What is offered to this phone, joining, and who came too are in
 // `FernletStore+HouseholdWalkOffers.swift`.
 //
-// - SWITCHED OFF in this build (`HouseholdBuild.isSwitchedOn`); the household's radio leg also needs `catchesUpInPerson`. A Debug
-//   test or scene turns it on (`HouseholdState.walksForTesting`, `HouseholdWalksTestScenes`).
+// - SWITCHED ON with households, 2026-12-17 (`HouseholdBuild.isSwitchedOn`); the household's radio leg also needs
+//   `catchesUpInPerson`. A Debug test or scene can turn it on too (`HouseholdState.walksForTesting`, `HouseholdWalksTestScenes`).
 // - WHERE: only with a household open and this device in it, the household's gate open (no decoy, no age pause, no wipe). The
 //   switch is asked about as a walk starts, and only with somebody who could join: a hangout going, or a household phone close by
 //   (owner, 2026-12-17). A switch that wasn't asked about offers nothing, whatever it was left at: the walk stays private.

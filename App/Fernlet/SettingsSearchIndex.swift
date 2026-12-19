@@ -67,7 +67,7 @@ nonisolated enum SettingsRoute: Hashable, CaseIterable {
     /// here from the Friends tab's header.
     case friendsBlocks
     /// Household (household step 2c): its tile and its search entry show only where
-    /// `HouseholdBuild.isInSettings` says so (Debug builds until step 2e switches households on).
+    /// `HouseholdBuild.isInSettings` says so (every build since 2026-12-17), or where a household is on this device.
     case household
     case periodSensitive
 }

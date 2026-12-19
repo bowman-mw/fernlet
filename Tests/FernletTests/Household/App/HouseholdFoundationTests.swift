@@ -4,8 +4,8 @@ import Testing
 @testable import Fernlet
 @testable import FernletHousehold
 
-/// The household's DEBUG test scenes and its Settings route, which stays DEBUG only until step 2e
-/// (household step 2c).
+/// The household's DEBUG test scenes and its Settings route, which a release build has since households
+/// were switched on (household steps 2c and 2e).
 @MainActor
 @Suite struct HouseholdFoundationTests {
     // MARK: - Test scenes

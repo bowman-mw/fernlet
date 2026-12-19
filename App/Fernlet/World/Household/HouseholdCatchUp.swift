@@ -3,8 +3,8 @@
 //
 // Catching up in person, as the app holds it (household step 3a): the radio by which the household's phones and
 // iPads find each other nearby, and the core's desk, which holds what passes only in person and does the talking.
-// One for each household that is open here, made and let go of by `FernletStore+HouseholdCatchUp.swift`, and never
-// made while `HouseholdBuild.catchesUpInPerson` is off.
+// One for each household that is open here, made and let go of by `FernletStore+HouseholdCatchUp.swift`, and made
+// only in a build that catches up in person (`HouseholdBuild.catchesUpInPerson`, `true` since 2026-12-17).
 //
 // It decides nothing about the radio. It says whether there is anybody to look for (``hasSomebodyToFind``), the run
 // policy says whether the radio runs, and the seams start and stop it (`ProximityRunSeams.swift`, the one file that

@@ -236,7 +236,7 @@ container can be left behind for a new one, which Fernlet's own never can.
 
 **Owed before any build signed with the container's entitlement ships: the container has to exist** and be ticked
 for the app's identifier, or signing fails. **Owed before a build with households switched on reaches TestFlight**:
-the schema in Production.
+the schema in Production. Both were done by the owner on 2026-12-12; the steps stay for the next change.
 
 1. [Certificates, Identifiers & Profiles](https://developer.apple.com/account/resources/identifiers/list/cloudContainer)
    ▸ Identifiers ▸ iCloud Containers ▸ **+** ▸ description "Fernlet Household", identifier

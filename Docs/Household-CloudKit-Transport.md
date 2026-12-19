@@ -1,9 +1,9 @@
 # How a household is carried over iCloud
 
-Household step 2b, built 2026-12-03. **Not switched on**: nothing in the app makes a household, a carrier
-or a refresher yet, and `HouseholdBuild.isSwitchedOn` is `false` until step 2e. This page is for whoever
-reads or changes the code next. The rules come from the household plan (a local file of the owner's);
-where this page and the code differ, the code is right and this page is to be mended.
+Household step 2b, built 2026-12-03. **Switched on 2026-12-17** (`HouseholdBuild.isSwitchedOn`, step 2e): the app makes
+a carrier and a refresher where a household is open (`HouseholdRuntime`). A household is read only while Fernlet is in
+front: the app has no method that is handed a push. This page is for whoever reads or changes the code next. The rules
+come from the household plan (a local file of the owner's); where this page and the code differ, the code is right and this page is to be mended.
 
 The core (`FernletHousehold`) decides what is true and what belongs on a shelf. It never imports CloudKit.
 The carrier (`CloudKitSync`) moves sealed bytes and never imports the core. Both see only the seam in
@@ -27,7 +27,8 @@ account).
   second shelf. The generation in it is 0, and moves only with the link way in (below).
 - One record type, `HouseholdRow`: `payload` (sealed, padded to one of nine sizes) and, on a shelf,
   `photo` (sealed). Record names are HMACs. No index, no query: zones are read by their changes and
-  deleted whole. The type is not in production ([CloudKit-Schema-Deploy.md](CloudKit-Schema-Deploy.md)).
+  deleted whole. The owner deployed the type to Production on 2026-12-12
+  ([CloudKit-Schema-Deploy.md](CloudKit-Schema-Deploy.md)).
 - **The birth record** (`birth`): one empty record every zone gets when it is made. Apple's creation date
   on it is the zone's age. A fixed name has one danger, that a delete tried again later hits a zone made
   since under the same name; the birth record is how they are told apart, never a link and never a
@@ -74,7 +75,7 @@ looked at first, and nothing is joined that is not the zone the statement named.
 | `HouseholdCloudTransport` + `Reading`, `Others`, `Sharing`, `Saving` | Reading in parts, what counts as gone, who reads, writing against change tags, the private zones |
 | `HouseholdCloudAccountKeeper` + `Wipe` | What is done once for a whole account: subscriptions, leaving, deleting, Delete Everything |
 | `HouseholdCloudState.swift`, `HouseholdCloudPending.swift` | What is remembered on this device, and what is owed |
-| `HouseholdPush.swift` | Whether a silent push is the household's |
+| `HouseholdPush.swift` | Whether a silent push is the household's. Nothing in the app asks it: no method is handed a push |
 | `HouseholdRefresher` (in `FernletHousehold`) | When anything is read or sent, only while Fernlet is in front |
 
 Rules worth knowing before changing any of it:
@@ -115,7 +116,7 @@ them, and under every combination of the two settings.
 | A child account in a share | Health `restricted` | Fake: restricted account |
 | A reading member really can't write | Signatures and merge rules refuse it anyway; writers are set back | Core suites; fake: a writer on the share |
 | Our zone beside the mirror's | Zone names; only household zones are ever named | The one-phone check |
-| Our push method beside the mirror's pushes | Not in the app until 2e; `HouseholdPush.isOurs` | `HouseholdPushTests`; the one-phone check |
+| Our push method beside the mirror's pushes | Not in the app; `HouseholdPush.isOurs` is ready for it and called by nothing | `HouseholdPushTests`; the one-phone check |
 | Which of its own changes a device hears of; pushes late, doubled, never | The push is a hint; opening is what is relied on | Fake: five kinds of delivery |
 | A subscription refused, or missing in production | Recorded (`wasRefused`), never shown | Fake: refused |
 | Two devices of one account | Fixed names, birth records, the keeper's dates | Two-device scenarios; `HouseholdAccount…Tests` |
@@ -143,7 +144,7 @@ iCloud, and records one issue on purpose for each share shape: what an old readi
 deleted and made again under its name (plan section 18, D4). It leaves things in the households' Development schema
 only.
 
-Still step 2e's to check: the push method beside the mirror's pushes, since both arrive at one app.
+Still to check, if the app ever gets a push method: that method beside the mirror's pushes, since both arrive at one app.
 
 ## The off switch
 
@@ -153,19 +154,22 @@ deleted. The household's page stays in Settings there, Leave works (the word of 
 and Delete Everything and "Delete iCloud data" still empty the account (`HouseholdCloud.isNeededHere`). A Debug build never
 pauses, since its tests open households while the switch is off; `HouseholdState.isPausedForTesting` stands in.
 
-## What step 2e must flip
+## What step 2e flipped, and what is left
 
-1. After the two-account test: `HouseholdCloud.settings` to what it showed (shape, way in), and the rows
-   above to what is now known.
-2. The owner's schema deploy, `cloudkit.share` included
-   ([CloudKit-Schema-Deploy.md](CloudKit-Schema-Deploy.md)), before the build.
-3. `HouseholdBuild.isSwitchedOn`, the way in, and the owner that makes the carrier, the keeper and the
-   refresher and reports opening, leaving, decoy, age pause, lock, account and network to it.
-4. The app delegate's remote-notification method, with a wall of its own (no data before any store, key or
-   request unless Fernlet is in front), and registering if the test showed it is needed. Two spellings then
-   leave `NoTrackingBoundaryTests.spellingsNowhere`.
-5. The policy, the spec, the site and the App Review notes, in the same build; "built, not switched on"
-   comes out of [No-Tracking-Wall.md](No-Tracking-Wall.md) and
-   [PrivacyWipeCoverage.md](PrivacyWipeCoverage.md).
-6. The household suites on a gated line of the S3 wall workflow, `HouseholdUnitFrozenBytesTests` among the
+Households were switched on on 2026-12-17. Of what this page listed for that day:
+
+1. **Left: the two-account test.** `HouseholdCloud.settings` still holds the plan's first choices (shape, way in), and the
+   rows above say what was known when they were written.
+2. **Done: the schema deploy** ([CloudKit-Schema-Deploy.md](CloudKit-Schema-Deploy.md)), by the owner on 2026-12-12.
+3. **Done: the switch and the way in.** `HouseholdBuild.isSwitchedOn` and `catchesUpInPerson` are `true`. `HouseholdRuntime`
+   makes the carrier and the refresher and takes the process's one keeper; `FernletStore+Household.swift` reports opening,
+   leaving, decoy, age pause and account to them.
+4. **Left, and not needed for what is shipped: the app delegate's remote-notification method.** Without it a household pulls
+   nothing in the background. It would come with a wall of its own (no data before any store, key or request unless Fernlet is
+   in front), and with registering if a test showed it is needed. Two spellings would then leave
+   `NoTrackingBoundaryTests.spellingsNowhere`.
+5. **Done: the policy** (effective 2026-12-17) and the app's copy of it. [No-Tracking-Wall.md](No-Tracking-Wall.md) and
+   [PrivacyWipeCoverage.md](PrivacyWipeCoverage.md) were corrected after it.
+6. **Done: the household suites on a gated line of the S3 wall workflow** ("Households, everything else"), but for
+   `HouseholdRefresherSendingTests`. Left: `HouseholdUnitFrozenBytesTests` runs there under its old name, not yet among the
    goldens under its golden name.

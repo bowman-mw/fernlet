@@ -2,9 +2,9 @@
 // Fernlet
 //
 // The household's lifecycle on this device (household step 2c, with 2b's API: the shared note
-// household-cloudkit-2b.md, "For 2c"). Nothing runs unless a household store already exists on this device,
-// and nothing here makes one: before step 2e no screen can, and the DEBUG test scenes stage a screen model
-// only (`HouseholdTestScenes`). `HouseholdBuild.isSwitchedOn` stays false.
+// household-cloudkit-2b.md, "For 2c"). Households are switched on since 2026-12-17 (`HouseholdBuild.isSwitchedOn`).
+// Nothing runs unless a household is already on this device, and nothing here makes one: it begins in
+// `FernletStore+HouseholdJoining.swift` and `FernletStore+HouseholdCodes.swift`.
 //
 // - ONE GATE. `HouseholdRunGate` is closed by Delete Everything while it runs, the duress decoy, and the age
 //   pause (`ProximityRunPolicy.belowMinimumAge`, as the radios), through `HouseholdRefresher.stop(_:)`, which
@@ -145,7 +145,7 @@ extension FernletStore {
         householdRuntime?.leftFront()
     }
 
-    /// Opens the household store in its ordinary place, if one exists (or, once households are switched on,
+    /// Opens the household store in its ordinary place, if one exists (or, where households are switched on,
     /// the keychain still holds the household's item: Fernlet deleted and put back) and this device's identity
     /// can be made. A store that holds nothing begins again from the kept secrets; with none it can use, the
     /// screens show "This device needs the household's keys" (`o_keys`). Returns whether a household is open now.

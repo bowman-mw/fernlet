@@ -13,7 +13,7 @@
 //   which opens the household here; every new-device line already there counts as seen. A device in `o_keys`
 //   reads the keys shown again instead.
 // - Both sides compare accounts by the record id Apple made for the person in this app.
-// - Codes are part of joining: nothing before households are switched on (in DEBUG, the `join` test scene), never
+// - Codes are part of joining: nothing where households are switched off (but in DEBUG, the `join` test scene), never
 //   in a decoy, while paused by age or during Delete Everything (`householdJoiningIsOn`). One run at a time: a new
 //   one ends the one before, and a decoy and every wipe end it (`HouseholdFlows.forget()`).
 

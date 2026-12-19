@@ -17,8 +17,8 @@ import ProximityKit
 extension FernletStore {
     // MARK: - The hangout menu
 
-    /// What the hangout menu's household row says, or `nil` for no row: nothing before households are switched
-    /// on (in DEBUG, the `join` test scene), in a decoy, while paused by age or deleting, and on a device that can't
+    /// What the hangout menu's household row says, or `nil` for no row: nothing where households are switched
+    /// off (but in DEBUG, the `join` test scene), in a decoy, while paused by age or deleting, and on a device that can't
     /// meet people (an iPad; a phone without ultra-wideband is told only on the Household page). Start a household
     /// while this device is in none; Add to Maple Street while it is in one and may add.
     var householdMenuRowKind: HouseholdMenuRow.Kind? {

@@ -601,7 +601,7 @@ accepts the dialer (`NetworkMeshSession.openHellos`).
   phone being tapped is the mesh's to link, so the plate and the question step back) and `TapToConnectViews.swift` (rings, plate,
   question sheet).
 
-### A household's devices catching up nearby (household step 3a, 2026-12-13, switched off)
+### A household's devices catching up nearby (household step 3a, 2026-12-13, switched on 2026-12-17)
 
 - `ProximityNamespace.forHouseholdCatchUps()`: Fernlet's namespace with the presence row `_fernlet-catchup._udp` / `fernlet-catchup-v1`.
 - `HouseholdCatchUpRadio` (`FernletSocial/Household/`): `start()` / `stop()` from the seams alone; `refresh()` after whatever

@@ -27,8 +27,8 @@ import FernletProximityUI
 /// other person in the hangout is a kept friend linked with this phone (one to four of them) and no trip is on; it
 /// opens the approved Start dialog. A friend's invite is asked here too, as the Join dialog, while the map is in front.
 ///
-/// A household (household spec section 15): the card gains **Start a household** or **Add to Maple Street** once
-/// households are switched on (step 2e; in DEBUG, the `join` test scene), never in a decoy, while paused by age or on
+/// A household (household spec section 15): the card gains **Start a household** or **Add to Maple Street**
+/// (switched on since 2026-12-17, `HouseholdBuild.isSwitchedOn`), never in a decoy, while paused by age or on
 /// a device that can't meet people. The ask, the yes and their prompts are asked here as the road trip's invite is
 /// (``HouseholdHangoutHost``); the two never show at once.
 ///
@@ -319,7 +319,7 @@ struct SessionMenuCard: View {
     /// Start a road trip (World-RoadTrip-Spec PR 2); nil hides the row.
     var onRoadTrip: (() -> Void)?
     /// Start a household, or Add to Maple Street (household spec section 15, `menu1`), under Start a road trip; nil
-    /// hides the row, as it is until step 2e switches households on (never in a decoy or while paused by age).
+    /// hides the row, as in a decoy, while paused by age, or where households are switched off.
     var household: HouseholdMenuRow? = nil
 
     var body: some View {

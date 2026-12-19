@@ -1,12 +1,12 @@
 # ``FernletHousehold``
 
-The household core: the sealed rows people who live together share, who is in, the keys the rows are sealed under, how copies merge, and one phone's state machine over all of it. **Household steps 2a, 2b and the core part of 2c. Nothing in the app makes a household yet.**
+The household core: the sealed rows people who live together share, who is in, the keys the rows are sealed under, how copies merge, and one phone's state machine over all of it. **Begun in household step 2a (2026-12-03); switched on in the app on 2026-12-17 (`HouseholdBuild.isSwitchedOn`).**
 
 ## Overview
 
 A household is up to eight people who share recipes, groceries and a few other things. Each person has one **shelf**: a set of sealed records in their own storage that only they write and everyone in the household reads. This module is everything about a household that needs no screen, no network and no radio: the byte formats, the checks, the merge, and the decisions one phone makes when it is handed what a carrier fetched.
 
-**What it is not.** It has no SwiftUI and no display strings. It never imports CloudKit, and it reaches no radio. It has no entry point: no screen, setting or launch step builds a session, so no household can exist on a phone that runs this build. Delete Everything empties this module's ordinary places and finds nothing there. The carrier is in `CloudKitSync` since step 2b. Joining in person (2c) and the first shared things (2d, 2e) arrive in later steps, and the policy, the spec and the entry point arrive together with the last of them.
+**What it is not.** It has no SwiftUI and no display strings. It never imports CloudKit, and it reaches no radio. It has no entry point of its own: the app builds the session and the refresher (`HouseholdRuntime`) when somebody starts or joins a household in person, adds a device by code, or opens Fernlet where a household is. Delete Everything empties this module's ordinary places. The carrier is in `CloudKitSync`, and joining's exchange and the radio are in `FernletSocial`.
 
 ### The rule everything follows
 
@@ -98,7 +98,7 @@ The core talks to a carrier through `HouseholdTransporting`, declared in `Fernle
 
 ### What step 2d adds here: shared recipes
 
-The non-screen half of step 2d (plan section 7 and section 18, "What goes up, and when", whose thirteen rules are its specification; `HouseholdPublishingRulesTests` and `HouseholdShowingRulesTests` name each). Nothing in the app reaches it before step 2e.
+The non-screen half of step 2d (plan section 7 and section 18, "What goes up, and when", whose thirteen rules are its specification; `HouseholdPublishingRulesTests` and `HouseholdShowingRulesTests` name each). The app reaches it through `FernletStore+HouseholdRecipes.swift`.
 
 - **The body.** A ``HouseholdRecipeBody`` is a recipe with the foods its lines point at, and a copy of each recipe it uses that is not shared itself (``HouseholdRecipeContent``). It is one JSON object kept as it was read, so a key a later Fernlet added is carried through an edit made here; `HouseholdRecipeKeys` lists what this build knows, and a field added inside a line or a step has to raise ``HouseholdFormat``'s body instead. It also carries when its act was made, the digests of its last sixteen texts, a version's `original` and `basedOn` with the original's lines as they were (``HouseholdKeptOriginal``), and `bookID`. Not carried: picture links, anything logged, what was searched for, the private notes (owner, 2026-12-11), and a picture Fernlet fetched from a page. Somebody else's recipe is bounded again, marked as supplied by somebody else, and has no picture link.
 - **Only an act publishes.** What the person does on a device is written down as an act (``HouseholdWaitingActs``) with its time and the row they were looking at, and goes up after the opening's refresh, in the order read, put, send. `HouseholdSession.carryOut` is the one place a `recipe` row is written, and it is handed acts, never a book. An act made later wins over the person's other device's; a photo and a sharing act touch only their own part; a removal stands against an edit made without knowing, and gives way only to the recipe having been put in again later; a recipe made while recipes are switched off here starts just the person's; a text that loses is listed among the earlier ones. **A book that differs publishes nothing, ever**: it is old, or it arrived, or an older Fernlet stripped it (``HouseholdRecipeOlderBuilds``). Acts that were carried out are kept until the row that says them is on the person's shelf: until then they are what this device shows, and if the other device's row took its place meanwhile, they are done again.
@@ -196,7 +196,7 @@ first, then keys, then rows. Somebody who is out is told that they are, and noth
 one of somebody who is in whether it is an iPhone, since a housemate's `device` row is refused: ``HouseholdTodayReply/partnerIsPhone``
 hands it to whoever drives the talk, and nothing here keeps it or passes it on. ``HouseholdTodaySchedule`` says when to dial. The session has one door for it,
 `HouseholdSession.takeInPerson(_:only:now:)`, which takes statements and keys and no row of a shelf. The radio is
-`FernletSocial`'s, and the app makes none of it while `HouseholdBuild.catchesUpInPerson` is off.
+`FernletSocial`'s, and the app makes it where a household is open (`HouseholdBuild.catchesUpInPerson`, `true` since 2026-12-17).
 
 ### What step 3b adds here: the shared table
 
@@ -217,7 +217,7 @@ has both at hand, and `HouseholdTableWallTests` keeps it at that.
   asking, ``HouseholdTableDesk/readAnswersAgain(upTo:)`` reads the drawer once more, for 3 seconds at most.
 - Alone in a household nothing goes on. What is too large, or too old, is refused; what can't be written down isn't said to be on.
 
-Nothing here makes a table in the app while `HouseholdBuild.catchesUpInPerson` is off.
+The app makes a table where it makes the radio (`HouseholdBuild.catchesUpInPerson`, `true` since 2026-12-17).
 
 ### What step 4d adds here: leftovers and the fridge
 

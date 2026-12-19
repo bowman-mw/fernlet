@@ -277,7 +277,7 @@ enum UITestSupport {
     /// Move panel opens (with `FERNLET_UI_TEST_WORLD_PANEL=move`). Consumed by `MoveView`.
     static var initialMovePage: String? { env["FERNLET_UI_TEST_MOVE_PAGE"] }
 
-    /// `FERNLET_UI_TEST_HOUSEHOLD=<scene>` — the household (step 2c, before step 2e switches it on). A page fixture
+    /// `FERNLET_UI_TEST_HOUSEHOLD=<scene>` — the household (step 2c). A page fixture
     /// (`HouseholdTestScenes.names`: `nohh`, `page`, `o_keys` …) is staged as the household's model, drawn by Settings ›
     /// Household (with `FERNLET_UI_TEST_OPEN_SHEET=settings`, which then opens on it); `join` stages nothing and turns
     /// joining on, so two phones can found, join and add by code, and `join-close` turns catching up in person on too; a code screen (`HouseholdCodeTestScenes.names`:

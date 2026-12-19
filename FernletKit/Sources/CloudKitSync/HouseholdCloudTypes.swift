@@ -12,7 +12,7 @@ import Foundation
 
 // MARK: - Settings
 
-/// How a shelf is shared. Decided by the two-account test, before households are switched on.
+/// How a shelf is shared. For the two-account test to decide; households were switched on with the first choice.
 public nonisolated enum HouseholdShelfShape: String, Sendable, CaseIterable {
     /// The whole zone is shared. The first choice.
     case wholeZone

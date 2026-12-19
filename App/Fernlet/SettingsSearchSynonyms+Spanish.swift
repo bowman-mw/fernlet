@@ -176,7 +176,7 @@ extension SettingsSearchSynonyms {
                          "toque", "compartir", "banda ultraancha"],
         "Friends & Blocks": ["amigos y bloqueos", "amigos", "bloqueos", "bloquear", "desbloquear", "lista de amigos", "denunciar"],
         "Change name": ["cambiar nombre", "nombre", "apodo", "apareces como", "nombre visible"],
-        // Household (step 2c, DEBUG only until 2e): the owner's word for it is "hogar".
+        // Household (step 2c): the owner's word for it is "hogar".
         "Household": ["hogar", "casa", "vivir juntos", "convivir", "compañeros de piso", "familia", "pareja",
                       "recetas compartidas", "compra"],
         "Catch up in person": ["ponerse al día en persona", "hogar", "cuando estáis cerca", "cuando están cerca", "cerca", "en persona",

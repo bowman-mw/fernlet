@@ -9,8 +9,8 @@
 // whatever is asked of it here (`HouseholdReplica.putGrocery`), and to the household's own name for it.
 //
 // In a decoy, while everything is deleted and with no household open here there is no desk: the board is empty, the recipe
-// book's button is List and the planner's is Create shopping list, as ever. Nothing here is reachable while
-// `HouseholdBuild.isSwitchedOn` is off.
+// book's button is List and the planner's is Create shopping list, as ever. Households are switched on
+// since 2026-12-17 (`HouseholdBuild.isSwitchedOn`).
 
 import FernletDomainModel
 import FernletFoundation

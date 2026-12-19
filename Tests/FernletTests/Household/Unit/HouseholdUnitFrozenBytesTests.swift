@@ -12,11 +12,11 @@
 
 // WHY THIS SUITE IS NOT NAMED "...GoldenTests" YET. `CIGateSelectorBoundaryTests.everyWireGoldenSuiteIsGated`
 // demands every suite so named on a gated line of the S3 wall workflow, with a floor measured on a
-// Mac. These bytes are not on any wire yet: nothing in the app uses the household core, and no
-// phone signs or opens them. Before the first build that does (household step 2e), rename this suite
-// to `HouseholdGoldenTests`, put it on the crypto-goldens line with its measured floor, and add its
-// row to Tests/suite-inventory.tsv. From then on a failing vector is a format decision, never
-// re-pinned from Swift's output.
+// Mac. Phones sign and open these bytes since households were switched on (2026-12-17), and this suite
+// runs on that workflow's household line under this name. Still owed: rename it to `HouseholdGoldenTests`,
+// put it on the crypto-goldens line with its measured floor, and change its row in
+// Tests/suite-inventory.tsv. Already now a failing vector is a format decision, never re-pinned from
+// Swift's output.
 
 import CryptoKit
 import FernletCrypto
