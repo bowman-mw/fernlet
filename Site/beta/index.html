@@ -15,14 +15,13 @@
 <link rel="icon" href="../assets/favicon-32.png?v=a998c3ad" sizes="32x32" type="image/png">
 <link rel="icon" href="../assets/favicon-16.png?v=80e7556b" sizes="16x16" type="image/png">
 <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png?v=6490a715">
-<link rel="stylesheet" href="../style.css?v=53ebc014">
+<link rel="stylesheet" href="../style.css?v=9cccea32">
 </head>
 <body>
 
 <nav id="nav">
   <a class="brand" href="/">
     <picture>
-      <source srcset="../assets/fernlet-mark-header-dark.svg" media="(prefers-color-scheme:dark)">
       <img class="brand-mark" src="../assets/fernlet-mark-header.svg" width="25" height="30" alt="">
     </picture>
     <span class="wordmark">Fernlet</span>
@@ -31,7 +30,8 @@
     <a href="/companion/">Companion &amp; map</a>
     <a href="/food/">Food</a>
     <a href="/workouts/">Workouts</a>
-    <a href="/friends/">Friends</a>
+    <a href="/health/">Health</a>
+    <a href="/friends/">Friends &amp; family</a>
     <a href="/your-data/">Privacy</a>
     <a class="btn btn-moss" href="/beta/">Join the beta</a>
   </div>
@@ -39,9 +39,11 @@
 
 <main>
 
-<header class="policy-head beta-head">
+<div class="wash butter">
+<header class="wrap split beta-head">
+  <div class="split-copy">
   <div class="eyebrow">Public beta</div>
-  <h1>Try Fernlet out, and tell me what you think.</h1>
+  <h1 class="page-title">Try Fernlet out, and tell me what you think.</h1>
   <p class="lede" style="max-width:58ch">Fernlet is almost ready for the App Store. Before it gets there, I'm looking for people to try it out and tell me what's confusing, what's broken, and what they love.</p>
   <div class="row">
     <a class="btn btn-moss" href="https://testflight.apple.com/join/JPSRJKU6">Join the beta on TestFlight
@@ -49,7 +51,12 @@
     </a>
     <span class="muted beta-alt">On a computer? Open fernlet.com/beta on your iPhone and tap the button there.</span>
   </div>
+  </div>
+  <div class="phone-col">
+    <figure class="phone crop"><img src="../assets/screens/fog-clearing.jpg" width="600" height="1304" alt="Sprout on the live map, in a clearing in the meadow."></figure>
+  </div>
 </header>
+</div>
 
 <section class="wrap beta-wrap">
   <div class="beta-grid" id="testflight">
@@ -97,7 +104,6 @@
   <div class="wrap foot">
     <div class="foot-brand">
       <picture>
-        <source srcset="../assets/fernlet-mark-header-dark.svg" media="(prefers-color-scheme:dark)">
         <img class="brand-mark sm" src="../assets/fernlet-mark-header.svg" width="20" height="24" alt="">
       </picture>
       <span class="wordmark sm">Fernlet</span>

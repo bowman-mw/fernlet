@@ -15,14 +15,13 @@
 <link rel="icon" href="../assets/favicon-32.png?v=a998c3ad" sizes="32x32" type="image/png">
 <link rel="icon" href="../assets/favicon-16.png?v=80e7556b" sizes="16x16" type="image/png">
 <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png?v=6490a715">
-<link rel="stylesheet" href="../style.css?v=53ebc014">
+<link rel="stylesheet" href="../style.css?v=9cccea32">
 </head>
 <body>
 
 <nav id="nav">
   <a class="brand" href="/">
     <picture>
-      <source srcset="../assets/fernlet-mark-header-dark.svg" media="(prefers-color-scheme:dark)">
       <img class="brand-mark" src="../assets/fernlet-mark-header.svg" width="25" height="30" alt="">
     </picture>
     <span class="wordmark">Fernlet</span>
@@ -31,7 +30,8 @@
     <a href="/companion/">Companion &amp; map</a>
     <a href="/food/">Food</a>
     <a href="/workouts/" aria-current="page">Workouts</a>
-    <a href="/friends/">Friends</a>
+    <a href="/health/">Health</a>
+    <a href="/friends/">Friends &amp; family</a>
     <a href="/your-data/">Privacy</a>
     <a class="btn btn-moss" href="/beta/">Join the beta</a>
   </div>
@@ -39,6 +39,7 @@
 
 <main>
 
+<div class="wash sky">
 <section id="workouts" class="wrap split">
   <div class="split-copy">
     <div class="eyebrow">Workouts</div>
@@ -50,40 +51,37 @@
     </div>
   </div>
   <div class="phone-col">
-    <figure class="phone">
-        <picture>
-          <source srcset="../assets/screens/move.dark.jpg" media="(prefers-color-scheme:dark)">
-          <img src="../assets/screens/move.jpg" width="600" height="1304" alt="The Move panel: Log and Share, goal and space, today's workout with Suggest today's workout, and the training week.">
-        </picture>
-      </figure>
+    <figure class="phone"><img src="../assets/screens/workout.jpg" width="600" height="1304" alt="A guided workout: a trail of exercises, goblet squat set 2 of 4, and a 20 lb weight to raise or lower."></figure>
   </div>
 </section>
+</div>
 
-<section id="hotel-gym" class="band">
-  <div class="wrap">
-    <div class="intro">
-      <h2>Plan a workout with the equipment in your hotel gym</h2>
+<section id="hotel-gym" class="wrap split">
+  <div class="split-copy">
+    <h2>Plan a workout with the equipment in your hotel gym</h2>
       <p class="lede">In Move, add the hotel gym to Your spaces and select the equipment you have, like dumbbells and a bench. When you ask for a workout in that space, Fernlet uses that equipment and respects the muscles or movements you've asked to avoid. If nothing fits a slot, it skips it and tells you why.</p>
       <p class="lede">Link a saved gym on your map to that space and the blue button can offer today's plan when you arrive.</p>
-    </div>
   </div>
+  <div class="pcard sky big"><div class="pic"><img src="../assets/bits/equipment.jpg" width="760" height="633" loading="lazy" alt="Choosing a gym's equipment: dumbbells and kettlebells ticked, treadmill, barbell and others not."></div></div>
 </section>
 
-<section id="help" class="wrap">
-  <div class="intro">
-    <h2>Help along the way</h2>
+<section id="help" class="band">
+  <div class="wrap">
+    <div class="intro">
+      <h2>Help along the way</h2>
+    </div>
+    <div class="pgrid">
+      <article class="pcard sky"><div class="pic"><img src="../assets/bits/suggest.jpg" width="760" height="633" loading="lazy" alt="Suggest workout: Light, Moderate or Hard, what kind, and how long."></div><div class="ptext"><h3>Adjust with AI, if you want to</h3><p>Type what you'd like changed and Apple's on-device model reworks the lifting. It can only choose from exercises that fit your equipment and leave out what you've asked to avoid.</p></div></article>
+      <article class="pcard butter"><div class="pic"><img src="../assets/bits/howto.jpg" width="760" height="633" loading="lazy" alt="How to do a goblet squat, in five short steps."></div><div class="ptext"><h3>See how it's done</h3><p>Every one of the 217 exercises has a how-to: a little pixel animation of the move, the cues to think about, a common mistake and an easier version.</p></div></article>
+      <article class="pcard mint"><div class="pic"><img src="../assets/bits/week.jpg" width="760" height="633" loading="lazy" alt="The training week in Move, with Exercise history and Weekly totals under it."></div><div class="ptext"><h3>When a lift stalls</h3><p>Fernlet only calls it a plateau after weeks of steady training. Plateaus are normal, and it tries one change at a time, starting with a fair retest.</p></div></article>
+    </div>
+    <div class="note-lichen"><p>The planner, the guided workout and Adjust with AI make no network requests. Your workouts stay on your phone, in your own iCloud if you turned on sync, and in Apple Health if you allowed it. They go anywhere else only when you send them. <a href="/technical/#workouts">How the planner decides</a></p></div>
   </div>
-  <div class="trio">
-    <div class="feature"><span class="swatch" style="--c:#C9964A"></span><div><h3>See how it's done</h3><p>Every one of the 217 exercises has a how-to: a little pixel animation of the move, the cues to think about, a common mistake and an easier version.</p></div></div>
-    <div class="feature"><span class="swatch" style="--c:#8AAD7E"></span><div><h3>When a lift stalls</h3><p>Fernlet only calls it a plateau after weeks of steady training. Plateaus are normal, and it tries one change at a time, starting with a fair retest.</p></div></div>
-    <div class="feature"><span class="swatch" style="--c:#94AEBF"></span><div><h3>Adjust with AI, if you want to</h3><p>Type what you'd like changed and Apple's on-device model reworks the lifting. It can only choose from exercises that fit your equipment and leave out what you've asked to avoid.</p></div></div>
-  </div>
-  <div class="note-lichen"><p>The planner, the guided workout and Adjust with AI make no network requests. Your workouts stay on your phone, in your own iCloud if you turned on sync, and in Apple Health if you allowed it. They go anywhere else only when you send them. <a href="/technical/#workouts">How the planner decides</a></p></div>
 </section>
 
 <section class="wrap">
   <div class="next-row">
-    <a class="next-link" href="/friends/"><span class="label">Next</span><span class="next-title">Friends</span>
+    <a class="next-link" href="/health/"><span class="label">Next</span><span class="next-title">Health</span>
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a>
   </div>
 </section>
@@ -94,7 +92,6 @@
   <div class="wrap foot">
     <div class="foot-brand">
       <picture>
-        <source srcset="../assets/fernlet-mark-header-dark.svg" media="(prefers-color-scheme:dark)">
         <img class="brand-mark sm" src="../assets/fernlet-mark-header.svg" width="20" height="24" alt="">
       </picture>
       <span class="wordmark sm">Fernlet</span>
