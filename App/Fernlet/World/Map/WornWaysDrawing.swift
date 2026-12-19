@@ -36,6 +36,9 @@ nonisolated struct WornWaysDrawing: Equatable, Sendable {
     let footpaths: [WornPiece]
     /// The frequent roads.
     let roads: [WornPiece]
+    /// The same roads as they draw zoomed out, with one level along each long stretch so a road never reads as dashes
+    /// (``WornWaysSmoothing/zoomedOutLines(_:)``).
+    let zoomedOutRoads: [WornPiece]
     /// The railways ridden most.
     let rails: [WornPiece]
     /// The ferry crossings (any boat) taken most.
@@ -55,15 +58,18 @@ nonisolated struct WornWaysDrawing: Equatable, Sendable {
     /// level once.
     let footpathsByLevel: [[WorldRoadPiece]]
     let roadsByLevel: [[WorldRoadPiece]]
+    let zoomedOutRoadsByLevel: [[WorldRoadPiece]]
     let railsByLevel: [[WorldRoadPiece]]
     let ferriesByLevel: [[WorldRoadPiece]]
 
-    /// A drawing of these pieces and cut trails.
-    init(generation: Int, footpaths: [WornPiece], roads: [WornPiece], rails: [WornPiece] = [], ferries: [WornPiece] = [],
-         trails: [[GeoPoint]], zoomedOutTrails: [[GeoPoint]]? = nil, trailStamp: Int, contentHash: Int) {
+    /// A drawing of these pieces and cut trails (`zoomedOutRoads` nil: the roads draw the same at every zoom).
+    init(generation: Int, footpaths: [WornPiece], roads: [WornPiece], zoomedOutRoads: [WornPiece]? = nil,
+         rails: [WornPiece] = [], ferries: [WornPiece] = [], trails: [[GeoPoint]],
+         zoomedOutTrails: [[GeoPoint]]? = nil, trailStamp: Int, contentHash: Int) {
         self.generation = generation
         self.footpaths = footpaths
         self.roads = roads
+        self.zoomedOutRoads = zoomedOutRoads ?? roads
         self.rails = rails
         self.ferries = ferries
         self.trails = trails
@@ -72,6 +78,7 @@ nonisolated struct WornWaysDrawing: Equatable, Sendable {
         self.contentHash = contentHash
         footpathsByLevel = Self.byLevel(footpaths)
         roadsByLevel = Self.byLevel(roads)
+        zoomedOutRoadsByLevel = zoomedOutRoads.map(Self.byLevel) ?? roadsByLevel
         railsByLevel = Self.byLevel(rails)
         ferriesByLevel = Self.byLevel(ferries)
     }
@@ -109,10 +116,12 @@ nonisolated enum WornWaysBuilder {
         let roads = WornWaysSmoothing.pooledLevels(ways, kind: .road, today: today)
         let rails = WornWaysSmoothing.pooledLevels(ways, kind: .rail, today: today)
         let ferries = WornWaysSmoothing.pooledLevels(ways, kind: .ferry, today: today)
+        let roadLines = WornWaysSmoothing.smoothedLines(roads, weights: WornWaysSmoothing.weights(ways, kind: .road))
         let worn = Set(paths.compactMap { $0.value >= .one ? $0.key : nil })
         let wornPastTrodden = Set(paths.compactMap { $0.value >= .two ? $0.key : nil })
         return WornWaysDrawing(generation: generation, footpaths: footpathPieces(index, levels: paths),
-                               roads: WornWaysSmoothing.smoothedPieces(roads, weights: WornWaysSmoothing.weights(ways, kind: .road)),
+                               roads: WornWaysSmoothing.pieces(of: roadLines),
+                               zoomedOutRoads: WornWaysSmoothing.pieces(of: WornWaysSmoothing.zoomedOutLines(roadLines)),
                                rails: WornWaysSmoothing.smoothedPieces(rails, weights: WornWaysSmoothing.weights(ways, kind: .rail)),
                                ferries: WornWaysSmoothing.smoothedPieces(ferries, weights: WornWaysSmoothing.weights(ways, kind: .ferry)),
                                trails: split(trails, over: worn), zoomedOutTrails: split(trails, over: wornPastTrodden),
