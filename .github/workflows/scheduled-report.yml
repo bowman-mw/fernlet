@@ -9,31 +9,31 @@
 # it a required check, in a commit that says what its record was.
 #
 # What each job covers that S3 Wall does not:
-#   * full-suite: S3 Wall runs named suites on gated lines, 259 of FernletTests' ~640 suites
-#     (Tests/suite-inventory.tsv, 2026-10-17), each against a measured floor. This job runs all of
+#   * full-suite: S3 Wall runs named suites on gated lines, 481 of FernletTests' 1,346 suites
+#     (counted in the tree, 2026-12-19), each against a measured floor. This job runs all of
 #     FernletTests once a night over the same strict build, so a suite on no line that goes red (a
 #     regression or a flake) is seen within a day instead of whenever somebody next runs it by hand.
-#     It has no floor: it names no suite, and it is not a gate. It refuses a restarted run with
-#     run-gated-suites.sh's own restart guard, since a restart re-runs suites and makes every count
-#     unreadable. MEASURED locally on 2026-10-17 (a private iPhone 17 simulator): 6832 tests (6670 in
-#     614 Swift Testing suites), 0 failed, 3 skipped (HealthKitWorkoutTests' simulator skips), 788 s.
-#     It runs in three passes over the one build (2026-11-19). On the hosted runner the single pass
-#     stretched one test to 25 to 47 minutes of wall time, because thousands of main-actor tests
-#     interleave at every `await`, and some suites hold a real-time deadline: a mesh envelope's five
-#     minutes (ProximityKit 0.2.0), and one suite that sleeps 100 ms for a SwiftUI `onAppear`.
-#     Scripts/wall-clock-suites.py names them and says why; they run in passes of their own with
-#     parallel testing off, and the big pass skips them. Every suite still runs once a night. The step
+#     It has no floor and is not a gate. It refuses a restarted run with run-gated-suites.sh's own
+#     restart guard, since a restart re-runs suites and makes every count unreadable.
+#     It runs in passes over the one build, each a fresh app, named and cut by
+#     Scripts/wall-clock-suites.py: parts of about 2,500 tests, then the mesh batteries and the
+#     suites with a real-time deadline with parallel testing off. Every suite runs once a night. The step
 #     is red if any pass is red, restarted, or ran no tests.
+#     Why parts, and at most 16 tests at once: one pass of all but the last two groups finished on
+#     `macos-26` in 52 to 111 minutes (10,650 to 13,196 tests, 2026-12-09 to -15), then lost the runner
+#     on 12-18 (`macos-26`) and stopped printing on 12-19 (`xcode-27`), with no result. S3 Wall has the same cap.
 #   * release-build: every other build in CI is Debug. Release compiles the `#else` halves of every
 #     `#if DEBUG` (the test hooks TestHookBoundaryTests holds to DEBUG, the UITestSupport no-ops),
 #     optimizes whole-module, and runs the Release-only "Ensure world shore pack" phase.
 #     Xcode Cloud archives main with the project's warnings-as-errors, but Xcode hides the local
 #     packages' warnings there (`-suppress-warnings`). This job builds Release with the same three
 #     overrides Scripts/spm-wall-check.sh passes for Power-of-10 rule 10 (Docs/Power-of-10-Swift.md
-#     §R10), `SUPPRESS_WARNINGS=NO` among them, unsigned, for a generic iOS device. MEASURED locally
-#     on 2026-10-17 (the branded catalog skipped with FERNLET_ALLOW_MISSING_BRANDED_CATALOG=YES):
-#     BUILD SUCCEEDED in about 4 minutes, its only warnings ld's class_ro_t pointer-signing notes
-#     (Docs/Enhanced-Security.md) and two App Intents metadata notes.
+#     §R10), `SUPPRESS_WARNINGS=NO` among them, unsigned, for a generic iOS device.
+#     It builds arm64e alone, the slice Enhanced Security adds (Docs/Enhanced-Security.md); Xcode Cloud's
+#     archive builds arm64 too. MEASURED locally on 2026-12-19: the app module's whole-module compile
+#     peaks at 12 GB per slice, and both slices compile at once. 24 GB on a hosted runner of about 7 took
+#     55 minutes on 2026-12-08 to -10 and passed the 60-minute limit on all six later nights that compiled
+#     it whole. Both slices took 658 s here, arm64e alone 414 s.
 #   * docc: the DocC landing pages and `///` comments are the orientation layer a reader of any module
 #     starts from, and nothing builds them. Scripts/doc-coverage-scan.py counts that every type
 #     has a comment, but not that a symbol link resolves. This job builds the archives, counts the
@@ -79,10 +79,10 @@ jobs:
     # so the cron is spelled again in each condition).
     if: github.event.schedule != '23 7 * * 0'
     runs-on: xcode-27
-    # MEASURED on the hosted runner, run 44477202822 (2026-11-19), the first with three passes: 108
-    # minutes for the job (the main pass 2,690 s, mesh 850 s, timers 583 s, the rest the build). 120
-    # left twelve minutes, and a slow night would have been cancelled, not reported.
-    timeout-minutes: 180
+    # 300 is an ESTIMATE until a run finishes on `xcode-27`: about 190 minutes, from S3 Wall there on
+    # 2026-12-19 (the strict build 42 to 57, 2,568 capped tests 19 to 20, the mesh batteries 18 to 20).
+    # The last whole run on `macos-26` needed more than 180 (2026-12-15). GitHub ends a job at 360.
+    timeout-minutes: 300
     steps:
       - uses: actions/checkout@v4
 
@@ -121,11 +121,14 @@ jobs:
           set -euo pipefail
           Scripts/spm-wall-check.sh
 
-      # Three passes, every one run to the end so one red pass never hides another's result.
-      #   main   everything but the wall-clock suites, in parallel as before
-      #   mesh   the mesh batteries, parallel testing off
-      #   timers the guided-run cue suites and the lock gate's, parallel testing off
+      # Every pass runs to the end, so one red pass never hides another's result. The step's own limit is
+      # below the job's, so a pass that hangs still leaves the finished passes' summaries and bundles.
       - name: Run all of FernletTests
+        timeout-minutes: 225
+        env:
+          # At most 16 test bodies at once, as Scripts/run-gated-suites.sh caps S3 Wall's lines (it says why).
+          # xcodebuild hands a TEST_RUNNER_ variable to the app without its prefix.
+          TEST_RUNNER_SWT_EXPERIMENTAL_MAXIMUM_PARALLELIZATION_WIDTH: "16"
         run: |
           set -euo pipefail
           status=0
@@ -180,18 +183,15 @@ jobs:
               status=1
             fi
           }
-          skip=(); mesh=(); timers=()
-          while IFS= read -r word; do skip+=("$word"); done < <(Scripts/wall-clock-suites.py --skip all)
-          while IFS= read -r word; do mesh+=("$word"); done < <(Scripts/wall-clock-suites.py --only mesh)
-          while IFS= read -r word; do timers+=("$word"); done < <(Scripts/wall-clock-suites.py --only timers)
-          if [ "${#skip[@]}" -eq 0 ] || [ "${#mesh[@]}" -eq 0 ] || [ "${#timers[@]}" -eq 0 ]; then
-            echo "::error::Scripts/wall-clock-suites.py named no suites"
-            exit 1
-          fi
-          echo "wall-clock suites: ${#mesh[@]} mesh, ${#timers[@]} timers, ${#skip[@]} skipped in the main pass"
-          run_pass main -only-testing:FernletTests "${skip[@]}"
-          run_pass mesh -parallel-testing-enabled NO "${mesh[@]}"
-          run_pass timers -parallel-testing-enabled NO "${timers[@]}"
+          # Bounded: the script's finite list of passes, and each pass's finite list of words.
+          passes="$(Scripts/wall-clock-suites.py passes)"
+          for label in $passes; do
+            selectors="$(Scripts/wall-clock-suites.py --select "$label")"
+            case "$label" in
+              mesh|timers) run_pass "$label" -parallel-testing-enabled NO $selectors ;;
+              *) run_pass "$label" $selectors ;;
+            esac
+          done
           exit "$status"
 
       - name: Keep the result bundle of a red run
@@ -206,7 +206,8 @@ jobs:
     name: Strict Release build (report-only)
     if: github.event.schedule != '23 7 * * 0'
     runs-on: xcode-27
-    timeout-minutes: 60
+    # Not yet measured on the runner with one slice; 90 leaves room for a slow night.
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
 
@@ -228,6 +229,7 @@ jobs:
           set -euo pipefail
           xcodebuild build -workspace Fernlet.xcworkspace -scheme Fernlet -configuration Release \
             -destination 'generic/platform=iOS' -derivedDataPath "$RUNNER_TEMP/release" \
+            ARCHS=arm64e \
             CODE_SIGNING_ALLOWED=NO \
             SUPPRESS_WARNINGS=NO SWIFT_TREAT_WARNINGS_AS_ERRORS=YES GCC_TREAT_WARNINGS_AS_ERRORS=YES
 
