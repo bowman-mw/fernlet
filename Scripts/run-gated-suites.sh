@@ -37,6 +37,7 @@
 #                                set this only to the derived data of a build made with the same one)
 #         FERNLET_RESULT_DIR     where the result bundle AND the run log are written
 #                                (default: $TMPDIR or /tmp)
+#         FERNLET_TESTS_AT_ONCE  how many test bodies run at once (default: 16)
 #
 # This script never builds: run Scripts/spm-wall-check.sh (the strict build-for-testing through
 # Fernlet.xcworkspace) first; a -project build lands in other derived data.
@@ -121,6 +122,16 @@ for suite in "$@"; do
     SELECTORS="$SELECTORS FernletTests/$suite"
     ARGS+=("-only-testing:FernletTests/$suite")
 done
+
+# Swift Testing starts every selected test at once unless it is capped, so one line can hold thousands of
+# half-run tests in one app. On the `xcode-27` runner that app sometimes died partway (three runs,
+# 2026-12-18 and 12-19; two logged Metal out-of-memory errors first), and every unfinished test then counted
+# as failed. Measured on the `household` line, 2,568 tests: peak memory 2,037 MB uncapped, 1,325 MB at 16,
+# and no slower. xcodebuild hands a TEST_RUNNER_ variable to the app without its prefix. The log still
+# prints every "started" line at once: the cap holds the test bodies, not those lines.
+TESTS_AT_ONCE="${FERNLET_TESTS_AT_ONCE:-16}"
+case "$TESTS_AT_ONCE" in *[!0-9]*|""|0*) echo "FERNLET_TESTS_AT_ONCE must be a positive integer: '$TESTS_AT_ONCE'" >&2; exit 2 ;; esac
+export TEST_RUNNER_SWT_EXPERIMENTAL_MAXIMUM_PARALLELIZATION_WIDTH="$TESTS_AT_ONCE"
 
 echo "==> $LABEL: $# selector(s), floor $MIN_TESTS test(s)"
 RUN_STATUS=0
