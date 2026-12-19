@@ -162,10 +162,11 @@ public enum PastedRecipeReader {
     /// `isPage` says the text is a web page's, with other lists and sentences around its recipe: the model is
     /// then told so (``RecipeWebImporter/pageInstructions(for:)``) and its
     /// answer is held against it as a page's is (``RecipeWebImporter/pageDraft(_:in:languages:)``), and so
-    /// is the line-by-line reading (``RecipePageRows/recipe(of:)``).
+    /// is the line-by-line reading (``RecipePageRows/recipe(of:)``). `pageTitle` is the page's own title, which says which of
+    /// its first lines names the recipe when the model does not (``RecipePageRows/name(of:title:)``).
     public static func read(
         _ text: String, aiEnabled: Bool, gate: FernletAIGate,
-        promptLanguage: AIPromptLanguage = .english, languages: InputLanguages = .current, isPage: Bool = false
+        promptLanguage: AIPromptLanguage = .english, languages: InputLanguages = .current, isPage: Bool = false, pageTitle: String? = nil
     ) async -> PastedRecipeDraft? {
         let (bounded, wasShortened) = boundedText(text)
         guard !bounded.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return nil }
@@ -174,6 +175,7 @@ public enum PastedRecipeReader {
         if aiEnabled {
             switch await readWithModel(bounded, gate: gate, promptLanguage: promptLanguage, languages: languages, isPage: isPage) {
             case .read(var draft):
+                draft.name = RecipePostName.shortened(draft.name, lines: draft.ingredients.map(\.original))
                 draft.wasShortened = wasShortened
                 return draft
             case .missed(let why):
@@ -181,7 +183,10 @@ public enum PastedRecipeReader {
             }
         }
         let read = readLineByLine(bounded, languages: languages)
-        guard var draft = isPage ? read.flatMap({ RecipePageRows(bounded).recipe(of: $0) }) : read else { return nil }
+        let rows = isPage ? RecipePageRows(bounded, languages: languages) : nil
+        guard var draft = rows.map({ rows in read.flatMap { rows.recipe(of: $0) } }) ?? read else { return nil }
+        if let rows { draft.name = rows.name(of: draft, title: pageTitle) }
+        draft.name = RecipePostName.shortened(draft.name, lines: draft.ingredients.map(\.original))
         draft.wasShortened = wasShortened
         draft.helperMiss = miss
         return draft
@@ -338,7 +343,8 @@ extension PastedRecipeReader {
         let cap = RecipeWebImporter.maxImportedIngredientLineCharacters
         let original = String(ingredient.text.trimmingCharacters(in: .whitespacesAndNewlines).prefix(cap))
         let foodName = String(ingredient.food.trimmingCharacters(in: .whitespacesAndNewlines).prefix(cap))
-        guard !foodName.isEmpty else { return nil }
+        // A lone mark ("~" before an amount) names no food.
+        guard !foodName.isEmpty, foodName.contains(where: \.isLetter) || original.contains(where: \.isLetter) else { return nil }
         let composed = [ingredient.amount, ingredient.unit, foodName].map { $0.trimmingCharacters(in: .whitespaces) }
             .filter { !$0.isEmpty }.joined(separator: " ")
         let quoted = RecipeWebImporter.parseIngredientLine(original, languages: languages).flatMap { $0.isByEye ? nil : $0 }
@@ -346,7 +352,8 @@ extension PastedRecipeReader {
         var line = PastedIngredientLine(
             original: original.isEmpty ? composed : original,
             quantity: parsed?.quantity, unit: parsed?.unit, food: parsed?.name ?? foodName)
-        if quoteKey(foodName) != quoteKey(line.food) { line.suggestedFood = foodName }
+        if !line.food.contains(where: \.isLetter) { line.food = line.original }
+        if foodName.contains(where: \.isLetter), quoteKey(foodName) != quoteKey(line.food) { line.suggestedFood = foodName }
         return line
     }
 }

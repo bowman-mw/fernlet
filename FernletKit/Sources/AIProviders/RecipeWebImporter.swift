@@ -445,7 +445,8 @@ public enum RecipeWebImporter {
 
         // ai-provider-call#1 (owner's pick 2026-12-01): only the part around the ingredients goes to
         // the model, as a shared page's does; 12,000 characters overflowed its context window.
-        let cleanedText = SharedRecipePageReader.recipeWindow(of: try await cleanedBodyText(from: html))
+        let cleanedText = SharedRecipePageReader.recipeWindow(
+            of: RecipeSplitAmounts.joined(try await cleanedBodyText(from: html), languages: .current, isPage: true))
         var read = cleanedText, language = AIPromptLanguage.forApp()
         var translated: TranslatedRecipeText?
         if case .translated(let text) = await translation?.text(cleanedText) ?? .notNeeded { (read, translated, language) = (text.english, text, .english) }

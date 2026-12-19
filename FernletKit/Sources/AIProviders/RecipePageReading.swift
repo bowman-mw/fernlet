@@ -56,7 +56,7 @@ extension RecipeWebImporter {
         let steps = reading.steps.filter { SpokenStepText.areRead([$0], from: text) }
         let written = PastedRecipeReader.readLineByLine(text, languages: languages)
         draft.steps = RecipeStepWords.restored(steps, from: written?.steps ?? [], isPage: true)
-        let rows = RecipePageRows(text)
+        let rows = RecipePageRows(text, languages: languages)
         draft.ingredients = rows.withoutRemarks(draft.ingredients, steps: draft.steps)
         guard !draft.ingredients.isEmpty else { return nil }
         draft.notes = rows.notes(RecipeStepWords.notes(reading.notes, from: written?.notes ?? ""), of: draft)

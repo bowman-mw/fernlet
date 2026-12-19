@@ -287,20 +287,21 @@ public enum SharedRecipePageReader {
     // MARK: - Reading
 
     /// Reads what Safari handed over: the page's JSON-LD blocks first, else its visible text through the
-    /// pasted-recipe reader. Nil when neither yields an ingredient line.
+    /// pasted-recipe reader. Nil when neither yields an ingredient line. `title` is the page's own, for its recipe's name.
     public static func read(
-        jsonLD: [String], pageText: String, sourceURL: URL?, aiEnabled: Bool, gate: FernletAIGate,
+        jsonLD: [String], pageText: String, title: String? = nil, sourceURL: URL?, aiEnabled: Bool, gate: FernletAIGate,
         promptLanguage: AIPromptLanguage = .english, translation: RecipeTextTranslation? = nil
     ) async -> SharedPageRecipe? {
         if let structured = structuredRecipe(fromJSONLD: jsonLD, sourceURL: sourceURL) {
             return await translated(structured, by: translation)
         }
-        let window = recipeWindow(of: pageText)
+        // Joined before the cut: blank lines between the pieces of an amount count against the window too.
+        let window = recipeWindow(of: RecipeSplitAmounts.joined(pageText, languages: .current, isPage: true))
         let outcome = await translation?.text(window) ?? .notNeeded
         var text = window, language = promptLanguage
         if case .translated(let translated) = outcome { (text, language) = (translated.english, .english) }
         guard var draft = await PastedRecipeReader.read(
-            text, aiEnabled: aiEnabled, gate: gate, promptLanguage: language, isPage: true) else { return nil }
+            text, aiEnabled: aiEnabled, gate: gate, promptLanguage: language, isPage: true, pageTitle: title) else { return nil }
         switch outcome {
         case .translated(let translated): draft = translated.applied(to: draft)
         case .unavailable(let plan, let reason): draft.translation = .unavailable(plan, reason)
@@ -320,6 +321,14 @@ public enum SharedRecipePageReader {
         return read
     }
 
+    /// The title a page gives itself: its `og:title`, else its `<title>`, which may hold the site's name too. Nil without one.
+    nonisolated static func pageTitle(in html: String) -> String? {
+        let source = String(html.prefix(HTMLScraper.maxTextExtractionCharacters))
+        let title = HTMLScraper.metaContent(named: "og:title", in: source)
+            ?? HTMLScraper.firstMatchLastCapture(in: source, pattern: #"(?is)<title\b[^>]*>([^<]*)</title>"#)
+        return title.map { RecipeLineText.line(HTMLScraper.htmlDecoded($0, decodingNumericEntities: true)) }.flatMap { $0.isEmpty ? nil : $0 }
+    }
+
     /// Reads a page Fernlet fetched itself (a link shared from an app other than Safari). The JSON-LD
     /// scan and text cleaning run off the main actor (M10: up to 3 MB of page-controlled markup). The text
     /// keeps the page's lines, as the text Safari hands over does: on one long line a button read as a part
@@ -333,8 +342,9 @@ public enum SharedRecipePageReader {
         let text = await Task.detached(priority: .userInitiated) {
             HTMLScraper.cleanedBodyText(from: html, decodingNumericEntities: true, characterLimit: 60_000, keepingLines: true)
         }.value ?? ""
+        let title = await Task.detached(priority: .userInitiated) { pageTitle(in: html) }.value
         guard var read = await read(
-            jsonLD: scripts, pageText: text, sourceURL: sourceURL, aiEnabled: aiEnabled, gate: gate,
+            jsonLD: scripts, pageText: text, title: title, sourceURL: sourceURL, aiEnabled: aiEnabled, gate: gate,
             promptLanguage: promptLanguage, translation: translation) else { return nil }
         if read.imageURL == nil { read.imageURL = RecipeWebImporter.extractedImageURL(from: html, sourceURL: sourceURL) }
         return read

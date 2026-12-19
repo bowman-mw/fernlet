@@ -201,7 +201,9 @@ catalog food in code. ``SharedRecipePageReader`` turns a shared page into the sa
 own schema.org recipe data when it has some (no model call), else its visible text, its line breaks kept
 (2026-12-12), cut to the part around its ingredients. Such a text is read as a page and not as a paste: the
 model gets the link import's instructions for a page, and what either reader takes from the menu, the
-comments or a list of other recipes is left out by where it stands (`RecipePageRows`). With AI off, a page with no
+comments or a list of other recipes is left out by where it stands (`RecipePageRows`). Since 2026-12-19 that holds with or
+without a method on the page, an ingredient whose amount, unit and food stand in blocks of their own is put back on one
+line first (`RecipeSplitAmounts`), and with AI off the recipe is named after the page's own title, never its menu. With AI off, a page with no
 ingredients heading must state a weight or a volume to be a recipe. Pasted text is read as before. A page's or caption's own nutrition comes back as a ``SharedPageLabel`` to
 show beside the totals Fernlet works out; it never replaces them. A page shared from Safari is read
 from what Safari already loaded, so no request is made; ``SharedRecipePageReader/fetchPage(_:)`` is

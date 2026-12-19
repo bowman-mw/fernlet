@@ -147,6 +147,65 @@ nonisolated enum RecipePostName {
         return nil
     }
 
+    /// What a dish is named behind in a sentence about it: "this", "the creamiest", "I made". FROZEN.
+    static let namedBehind = #"(?:this|these|the|an?|my|our|your|some|best|easiest|favou?rite|famous|viral|perfect|ultimate|\p{L}{3,}iest|make|makes|making|made|try|tried|love|loves|craving|about)"#
+    /// What ends a dish's name in a sentence about it. FROZEN.
+    static let namedUpTo = #"(?:is|are|was|were|has|have|had|will|would|can|could|you|your|i|we|they|he|she|it|its|it's|my|our|this|these|that|which|who|when|while|where|because|since|until|if|but|so|for|with|from|into|onto|in|on|at|by|to|every|all|ever|yet|again|tonight|today|here|there|now|then|than|out|back|up|down|off|too|just|really|not|bc|cuz|get|gets|got|go|goes|be|been|do|does|did|and\s+(?:i|it|my|we|you|this|they|the|a|so)|recipes?)"#
+    /// How much of a food, said in words that are no unit: no dish is named so. FROZEN.
+    static let amountWords: Set<String> = [
+        "handful", "handfuls", "pinch", "pinches", "dash", "splash", "drizzle", "bunch", "bit", "bits", "half", "couple", "few", "lot", "lots", "glug", "knob", "sprinkle", "squeeze", "dollop", "bag", "jar", "packet", "pack", "rest"
+    ]
+    /// Most words in a dish's name taken from a sentence.
+    static let mostToldWords = 6
+    /// Most places of a sentence a dish's name is looked for at (R2).
+    static let maxToldStarts = 24
+
+    /// The dish a long sentence about it names ("This is the creamiest mac and cheese you will ever make and my family …" is
+    /// "Mac and cheese"; 2026-12-19), or nil when it names none: two to six words behind one of ``namedBehind`` or at the front,
+    /// up to one of ``namedUpTo`` or a mark, a word of them in an ingredient of `lines` and not all of them in one.
+    static func told(in sentence: String, lines: [String]) -> String? {
+        let first = RecipePostCaption.sentences(String(sentence.prefix(RecipeLineText.maxLineCharacters))).first ?? sentence
+        let text = RecipeLineText.withoutEmoji(RecipeLineText.plain(first)).replacingOccurrences(of: "’", with: "'")
+        var rest = Substring(text.trimmingCharacters(in: .whitespaces))
+        var best: (name: String, words: Int)?
+        // R2: each pass starts at a later word.
+        for pass in 0..<maxToldStarts {
+            if pass > 0 {
+                guard let lead = rest.range(of: #"(?:^|\s)"# + namedBehind + #"\s+"#, options: [.regularExpression, .caseInsensitive]) else { break }
+                rest = rest[lead.upperBound...]
+            }
+            guard let found = RecipeLineText.groups(#"^((?:[\p{L}'&-]+\s+){1,"# + "\(mostToldWords - 1)" + #"}?[\p{L}'&-]+)(?=\s+"# + namedUpTo + #"(?![\p{L}'])|\s*[,.!?:;(]|\s+[–—-]|$)"#, in: String(rest))?[1],
+                  let name = toldName(found), let words = toldWords(name, lines: lines), words > best?.words ?? 0 else { continue }
+            best = (name, words)
+        }
+        return best?.name
+    }
+
+    /// `found` as a name, or nil when its words are a sentence's or name no dish.
+    private static func toldName(_ found: String) -> String? {
+        let cut = RecipeLineText.replacing(hookWords, in: found, with: "")
+        let name = withoutHanging(RecipeLineText.replacing("^" + namedBehind + #"\s+"#, in: cut, with: ""))
+        let words = SpokenStepText.nameWords(name)
+        // "Teaspoon of chili flakes": an amount is no dish.
+        guard !words.contains(where: { RecipeUnit.normalized($0.lowercased()) != nil || amountWords.contains($0.lowercased()) }), words.count >= fewestWords, let last = words.last, !notNames.contains(SpokenStepText.squashed(last)), !SpokenStepText.notADish.contains(SpokenStepText.squashed(last)),
+              !RecipeNameLine.isSentence(name), !RecipeLineText.has("(?:^|\\s)" + "(?:" + namedUpTo + "|" + namedBehind + ")" + #"(?![\p{L}'])"#, in: name), !RecipeLineText.has(menu, in: name), !RecipeLineKind.isInstruction(name) else { return nil }
+        return name.prefix(1).uppercased() + name.dropFirst()
+    }
+
+    /// How many of a name's words the ingredients say; nil for none, and for an ingredient's own name.
+    private static func toldWords(_ name: String, lines: [String]) -> Int? {
+        let count = said(name, in: lines)
+        let own = RecipePartLinker.contentWords(name).count
+        return count >= 1 && own >= fewestWords && !lines.contains { said(name, in: [$0]) == own } ? count : nil
+    }
+
+    /// `name`, or the dish it names when it is a sentence about one, longer than a title: the title in it, the dish a hook
+    /// names, else ``told(in:lines:)``.
+    static func shortened(_ name: String, lines: [String]) -> String {
+        guard PastedRecipeReader.wordCount(name) > SpokenStepText.mostTitleWords, !SpokenStepText.isTitleLong(name) else { return name }
+        return RecipeNameLine.dishTitle(name, saidIn: lines) ?? dish(inHook: name, saidIn: lines, lines: lines, caption: name) ?? told(in: name, lines: lines) ?? name
+    }
+
     /// How many of a name's own words are said in `body`.
     static func said(_ name: String, in body: [String]) -> Int {
         let forms = RecipePartLinker.forms(body.flatMap { RecipePartLinker.contentWords($0) })
@@ -175,6 +234,9 @@ nonisolated enum RecipePostName {
 
     private static func chosen(_ candidates: Candidates) -> String? {
         let opening = RecipeLineText.plain(SpokenStepText.openingLine(of: candidates.caption))
+        // A name already cut from the opening sentence is no title of its own: the owner's order is asked of the whole sentence.
+        var candidates = candidates
+        if candidates.read == shortened(opening, lines: candidates.lines) { candidates.read = opening }
         let title = RecipeNameLine.dishTitle(candidates.read, saidIn: candidates.body) ?? RecipeNameLine.dishTitle(opening, saidIn: candidates.body)
         let found = candidates.found.map { undoubled(withoutClause($0)) }.flatMap { isDishsName($0, candidates) ? $0 : nil }
         // A hook says its dish in a word the recipe or the rest of the caption says again.
@@ -191,7 +253,7 @@ nonisolated enum RecipePostName {
             if let found, isName, letters.contains(SpokenStepText.squashed(found)), letters != SpokenStepText.squashed(found) { return front }
             // "Overnight oats that taste like carot cake": a name and a clause about it, misspelt or not.
             let isCut = letters != SpokenStepText.squashed(withoutTails(opening)) && PastedRecipeReader.wordCount(front) >= fewestWords
-            return found ?? hooked ?? (isName && isCut && SpokenStepText.isDish(SpokenStepText.nameWords(front)) ? front : nil) ?? shortName(candidates) ?? taggedDish(candidates.caption)
+            return found ?? hooked ?? (isName && isCut && SpokenStepText.isDish(SpokenStepText.nameWords(front)) ? front : nil) ?? shortName(candidates) ?? toldOrTagged(candidates, opening: opening)
         }
         guard let found, SpokenStepText.squashed(found) != SpokenStepText.squashed(title) else {
             guard let found else { return title }
@@ -218,6 +280,13 @@ nonisolated enum RecipePostName {
         let named = SpokenStepText.tags(in: RecipeLineText.plain(String(caption.prefix(SpokenStepText.maxCaptionCharacters)))).intersection(dishTags)
         guard named.count == 1, let only = named.first else { return nil }
         return SpokenStepText.titled([only])
+    }
+
+    /// The dish the caption's first sentence names, after the one its tags do, unless it says more of that.
+    private static func toldOrTagged(_ candidates: Candidates, opening: String) -> String? {
+        let told = told(in: opening, lines: candidates.lines)
+        guard let tagged = taggedDish(candidates.caption) else { return told }
+        return told.flatMap { SpokenStepText.squashed($0).contains(SpokenStepText.squashed(tagged)) ? $0 : nil } ?? tagged
     }
 
     /// Whether a candidate is only the post's hook: a sentence, of which the recipe says no word.
