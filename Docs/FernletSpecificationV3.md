@@ -927,6 +927,14 @@ The Home tab is a **live map** ("World"). Fernlet draws its own layers (fog, tra
   - A walk in progress is saved about once a minute. If Fernlet closes, the next open logs it to its last saved reading, with "Your walk was saved when Fernlet closed · 1.2 km · 34 min" and Undo; the walk does not resume. The saved line is deleted once the walk is logged or dropped, and never written in a decoy.
   - The quick-start card closes when Fernlet goes to the background. **End trip** shows whenever a trip is on, even with "Airports and flights" off. "Log my bike rides" turns itself off once Motion & Fitness is withdrawn.
 - **Check in at a hotel** from Settings starts with the name of a past hotel within 150 m, always the person's own name for it, never Apple's (owner's pick, 2026-12-01).
+- **Offers when you arrive** (owner's picks, 2026-11-15, 11-27, 12-01 and 12-02). The blue quick-start button can offer one thing that fits where the person has just arrived. Nothing is logged or started until they tap it.
+  - **When a drive ends**, Fernlet asks Apple Maps once for hotels, gyms and restaurants within 150 m. Only the point where the drive ended and the kinds of place go out. Hotels and gyms are asked for only with "Remember places I stop at" on, restaurants only with "Remember places I eat out" on; with both off nothing is asked.
+  - **At a stop while the map is open**, the places' own lookup can make the same restaurant or gym offer. No offer runs a lookup in the background for a stop.
+  - **A hotel:** "Check in at …", which outranks the other two. The check-in sheet's name starts as Apple's name, or the person's own name for a hotel stayed at before. Only the name they confirm is kept ("Your hotel" when left empty).
+  - **A restaurant:** "Log a meal here", with the meal type picked by the time of day, and "Find the menu". After a drive, a meal logged from the offer counts at that place to eat: Apple's reference and the person's own point are kept, never Apple's name.
+  - **A gym:** "Start a workout here": today's plan when one is due, else logging or suggesting a workout. A gym at one of the person's saved spaces shows that space's card.
+  - **No offer** in a decoy, without precise location, or at a home or the current hotel.
+  - **An offer is held in memory only.** It goes once the person is more than 120 m away, when a new drive starts, once it is used, and on a wipe.
 
 **Privacy**
 - Everything the map remembers is in `WorldMapVault`: AES-GCM sealed per file, this-device-only keys, folder **excluded from device backups**; a store key usable only while unlocked and a locked-phone buffer drained at next unlock. A locked drive buffers only tiles new to the map, with room for 200,000 (about 3,000 km of new road), the same cap the drive widget counts to, so a long locked drive uncovers all of it at the unlock (owner's pick, 2026-12-01).
