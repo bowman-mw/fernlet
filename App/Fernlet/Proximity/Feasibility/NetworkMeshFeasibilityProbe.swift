@@ -779,15 +779,23 @@ final class NetworkMeshFeasibilityProbe {
             subtitle: "Waiting for friends"
         )
         request.strategy = .fail
-        do {
-            BGTaskScheduler.shared.cancel(taskRequestWithIdentifier: Self.backgroundTaskIdentifier)
-            record("Cleared any prior continuation request before submitting a new one.")
-            try BGTaskScheduler.shared.submit(request)
-            backgroundContinuationAvailable = true
+        BGTaskScheduler.shared.cancel(taskRequestWithIdentifier: Self.backgroundTaskIdentifier)
+        record("Cleared any prior continuation request before submitting a new one.")
+        BGTaskScheduler.shared.submitTaskRequest(request) { [weak self] error in
+            let refusal = error?.localizedDescription
+            Task { @MainActor [weak self] in self?.backgroundTaskWasAnswered(refusal: refusal) }
+        }
+    }
+
+    /// The system answered the continuation request: `refusal` is its reason, or nil when it accepted.
+    private func backgroundTaskWasAnswered(refusal: String?) {
+        // The answer can land after the probe ended, which already cleared the flag.
+        guard isRunning else { return }
+        backgroundContinuationAvailable = refusal == nil
+        if let refusal {
+            record("Background continuation is unavailable: \(refusal)")
+        } else {
             record("Requested continued processing with the fail-immediately strategy.")
-        } catch {
-            backgroundContinuationAvailable = false
-            record("Background continuation is unavailable: \(error.localizedDescription)")
         }
     }
 

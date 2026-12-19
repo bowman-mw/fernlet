@@ -112,8 +112,8 @@ import Testing
     /// The package manifest, whose platforms and products W6 reads.
     static let manifestPath = "FernletKit/Package.swift"
 
-    /// The manifest's platforms, exactly: iOS 26 and, since plan step A0.6.5, native macOS 26.
-    static let manifestPlatforms: Set<String> = [".iOS(.v26)", ".macOS(.v26)"]
+    /// The manifest's platforms, exactly: iOS 27 (26 until 2026-12-18) and, since plan step A0.6.5, native macOS 26.
+    static let manifestPlatforms: Set<String> = [".iOS(\"27.0\")", ".macOS(.v26)"]
 
     /// The product the macOS check builds, its three modules named, so none of them leaves the Mac build
     /// unseen: FernletFoundation, FernletCrypto and FernletDomainModel, which a Mac host of Fernlet's
@@ -249,7 +249,7 @@ import Testing
         #expect(!stepRuns(script, step: name, in: skipped), "a step its `if:` skips was read as running")
         let tolerated = "  - name: \(name)\n    continue-on-error: true\n    run: |\n      \(script)\n"
         #expect(!stepRuns(script, step: name, in: tolerated), "a step whose failure fails nothing was read as running")
-        let job = "jobs:\n  wall:\n    runs-on: macos-26\n    steps:\n      - name: \(name)\n        run: |\n"
+        let job = "jobs:\n  wall:\n    runs-on: xcode-27\n    steps:\n      - name: \(name)\n        run: |\n"
             + "          set -euo pipefail\n          \(script)\n"
         #expect(stepRuns(script, step: name, in: job), "a step in a job with no guard was not read as running")
         let skippedJob = job.replacingOccurrences(of: "    steps:\n", with: "    if: false\n    steps:\n")

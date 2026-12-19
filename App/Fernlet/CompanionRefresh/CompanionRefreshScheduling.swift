@@ -29,7 +29,7 @@
 //     submitted in a PREVIOUS launch is exactly the thing this launch wants delivered — cancelling at
 //     registration would break the chain every cold launch, silently.
 //  2. *No pre-submit cancel either.* The mesh cancels-then-submits so a stale request cannot outlive a
-//     refused one. Here the pending request IS the fallback: if `submit` throws, a request already
+//     refused one. Here the pending request IS the fallback: if `submit` is refused, a request already
 //     pending is better than none, so it is left standing and the refusal is reported. The system
 //     replaces a pending request for the same identifier on its own.
 //  3. *No submission strategy and no progress.* `strategy = .fail` is a continued-processing property
@@ -127,12 +127,17 @@ protocol CompanionRefreshScheduling: AnyObject {
         launchHandler: @escaping @MainActor (any CompanionRefreshTaskHandle) -> Void
     ) -> Bool
 
-    /// Submits a request, or throws the system's refusal.
+    /// Submits a request and reports the system's answer.
     ///
-    /// - Parameter request: What to ask for.
-    /// - Throws: Whatever the scheduler refused with. Never swallowed: the refusal is the only
-    ///   observable a refresh chain that has stopped ever produces.
-    func submit(_ request: CompanionRefreshRequest) throws
+    /// The answer comes later: iOS 27 replaced the submission that returned one with a submission that
+    /// calls back, and asks that it not be made on the main thread. A fake answers before it returns.
+    ///
+    /// - Parameters:
+    ///   - request: What to ask for.
+    ///   - answer: Called once, on the main actor: `nil` when the request was accepted, else whatever
+    ///     the scheduler refused with. Never swallowed: the refusal is the only observable a refresh
+    ///     chain that has stopped ever produces.
+    func submit(_ request: CompanionRefreshRequest, answer: @escaping @MainActor @Sendable ((any Error)?) -> Void)
 }
 
 // MARK: - SystemCompanionRefreshTaskHandle
@@ -207,11 +212,19 @@ final class SystemCompanionRefreshScheduler: CompanionRefreshScheduling {
         }
     }
 
-    func submit(_ request: CompanionRefreshRequest) throws {
-        let system = BGAppRefreshTaskRequest(identifier: request.identifier)
-        system.earliestBeginDate = request.earliestBeginDate
-        // NO pre-submit cancel — see this file's header, point 2. The pending request IS the fallback
-        // when this throws, and the system replaces a same-identifier request on its own.
-        try BGTaskScheduler.shared.submit(system)
+    func submit(_ request: CompanionRefreshRequest, answer: @escaping @MainActor @Sendable ((any Error)?) -> Void) {
+        // `@concurrent`: off the main thread, as `BGTaskScheduler` asks of this call.
+        Task { @concurrent in
+            let system = BGAppRefreshTaskRequest(identifier: request.identifier)
+            system.earliestBeginDate = request.earliestBeginDate
+            // NO pre-submit cancel — see this file's header, point 2. The pending request IS the fallback
+            // when this is refused, and the system replaces a same-identifier request on its own.
+            do {
+                try await BGTaskScheduler.shared.submitTaskRequest(system)
+                await answer(nil)
+            } catch {
+                await answer(error)
+            }
+        }
     }
 }

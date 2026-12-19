@@ -39,7 +39,7 @@ pricing, and the app's US export-control assessment relies on them. See [Docs/Ex
 Forks are welcome under the Mozilla Public License 2.0, but they ship under their own name, icon and artwork. See
 [TRADEMARKS.md](TRADEMARKS.md) and the [artwork terms](ARTWORK-LICENSE.md).
 
-**Requires:** iOS 26 or later. iPhone 15 Pro or newer for the full on-device AI features; the 25 cm
+**Requires:** iOS 27 or later. iPhone 15 Pro or newer for the full on-device AI features; the 25 cm
 handshake needs a phone with precise ranging (U1/UWB), with an on-screen confirm as the fallback.
 
 ## Privacy is the architecture, not a policy paragraph

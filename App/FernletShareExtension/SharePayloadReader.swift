@@ -52,7 +52,7 @@ struct SharedText: Equatable, Sendable {
 ///
 /// - **A Safari page**: a property-list attachment holding what `SharedRecipePage.js` returned from
 ///   the page Safari already had open (address, title, JSON-LD blocks, visible text, `og:image`).
-/// - **A link**: a URL attachment, delivered as a `URL` or a `String`; only http and https count.
+/// - **A link**: a URL attachment; only http and https count.
 /// - **Plain text**: a lone http(s) address is a link; anything else is kept as text, and its first
 ///   http(s) link (found with `NSDataDetector`) stands in when nothing else gave an address.
 /// - **Pictures**: up to ``maxPhotos`` images in share order (a recipe spread over several
@@ -175,8 +175,8 @@ enum SharePayloadReader {
     @MainActor
     private static func loadPage(from provider: NSItemProvider) async -> SharedPayload? {
         await SingleAnswer<SharedPayload?>.first(within: itemTimeoutSeconds, fallback: nil) { answer in
-            provider.loadItem(forTypeIdentifier: UTType.propertyList.identifier, options: nil) { item, _ in
-                answer.resolveFromAnyThread(page(from: item as? NSDictionary))
+            provider.loadDataRepresentation(forTypeIdentifier: UTType.propertyList.identifier) { data, _ in
+                answer.resolveFromAnyThread(page(from: item(in: data) as? NSDictionary))
             }
         }
     }
@@ -184,20 +184,34 @@ enum SharePayloadReader {
     /// The web address in `provider`'s URL item, or nil when it is not an http(s) address.
     @MainActor
     private static func loadLink(from provider: NSItemProvider) async -> String? {
-        await SingleAnswer<String?>.first(within: itemTimeoutSeconds, fallback: nil) { answer in
-            provider.loadItem(forTypeIdentifier: UTType.url.identifier, options: nil) { item, _ in
-                let string = (item as? URL)?.absoluteString ?? (item as? String)
-                answer.resolveFromAnyThread(SharedRecipeInboxWriter.webAddress(string))
+        let link = await SingleAnswer<String?>.first(within: itemTimeoutSeconds, fallback: nil) { answer in
+            _ = provider.loadObject(ofClass: URL.self) { url, _ in
+                answer.resolveFromAnyThread(SharedRecipeInboxWriter.webAddress(url?.absoluteString))
             }
         }
+        if let link { return link }
+        return SharedRecipeInboxWriter.webAddress(await loadWrappedString(from: provider, type: .url))
     }
 
     /// The plain text in `provider`, read as text and link, or nil when it holds neither.
     @MainActor
     private static func loadText(from provider: NSItemProvider) async -> SharedText? {
-        await SingleAnswer<SharedText?>.first(within: itemTimeoutSeconds, fallback: nil) { answer in
-            provider.loadItem(forTypeIdentifier: UTType.plainText.identifier, options: nil) { item, _ in
-                answer.resolveFromAnyThread(sharedText(from: item as? String))
+        let text = await SingleAnswer<SharedText?>.first(within: itemTimeoutSeconds, fallback: nil) { answer in
+            _ = provider.loadObject(ofClass: String.self) { string, _ in
+                answer.resolveFromAnyThread(sharedText(from: string))
+            }
+        }
+        if let text { return text }
+        return sharedText(from: await loadWrappedString(from: provider, type: .plainText))
+    }
+
+    /// The string in `provider`'s item of `type` when the app handed it over wrapped in an archive
+    /// (``item(in:)``), which loading it as text or as a link reads as nothing.
+    @MainActor
+    private static func loadWrappedString(from provider: NSItemProvider, type: UTType) async -> String? {
+        await SingleAnswer<String?>.first(within: itemTimeoutSeconds, fallback: nil) { answer in
+            provider.loadDataRepresentation(forTypeIdentifier: type.identifier) { data, _ in
+                answer.resolveFromAnyThread(item(in: data) as? String)
             }
         }
     }
@@ -217,6 +231,21 @@ enum SharePayloadReader {
     }
 
     // MARK: - Reading what a callback was handed (pure, any thread)
+
+    /// The dictionary or string in an attachment's bytes, or nil when they hold neither.
+    ///
+    /// An item registered whole, as Safari registers its page and many apps their text, arrives as a
+    /// keyed archive of it; one registered as bytes is a plain property list. Only plain value types are
+    /// read out of an archive.
+    static func item(in data: Data?) -> Any? {
+        guard let data else { return nil }
+        let values: [AnyClass] = [
+            NSDictionary.self, NSArray.self, NSString.self, NSNumber.self, NSNull.self,
+            NSURL.self, NSDate.self, NSData.self
+        ]
+        if let item = try? NSKeyedUnarchiver.unarchivedObject(ofClasses: values, from: data) { return item }
+        return try? PropertyListSerialization.propertyList(from: data, options: [], format: nil)
+    }
 
     /// The page fields in Safari's preprocessing result, each cut to its limit, or nil when `item` is
     /// not that result or holds nothing usable.

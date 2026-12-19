@@ -77,7 +77,7 @@ None of this was in the original phase list. PR numbers are the merges that land
 
 ## Planning Assumptions
 
-- The app targets iOS 26 today (deployment target 26.0, built on the 26.5 SDK). The iOS 27 update is Roadmap Phase 2.
+- The app targets iOS 27 (deployment target 27.0 since 2026-12-18, before v1). The rest of the iOS 27 update is Roadmap Phase 2.
 - Keep all non-AI features functional when Apple Intelligence or third-party AI is unavailable.
 - Implement privacy boundaries before implementing any production feature that depends on sensitive data.
 - Ship no remote friend behavior until in-person handshake primitives exist.
@@ -872,11 +872,11 @@ Exit criteria:
 > sits in Phase 3 below.
 
 The owner's order of work (2026-10-25, 2026-10-29, 2026-11-12): finish most feature work, ship a
-complete iOS 26.5 build, then do the iOS 27 update as one big release, then more AI features and
+complete build, then do the iOS 27 update as one big release, then more AI features and
 Fernlet Coach. The fine-grained list, with device checks and owner calls, is kept in the local
 tracker.
 
-### Phase 1 — Finish features, then a complete iOS 26.5 build
+### Phase 1 — Finish features, then a complete build
 
 **Friends and the mesh.** These touch `ProximityKit` and need a package branch + tag, not only app
 code.
@@ -936,14 +936,12 @@ code.
 - Triage [Doc-Pass-Anomalies-2026-08-04.md](Doc-Pass-Anomalies-2026-08-04.md); it was never
   triaged as of 2026-08-20 and is not re-checked here.
 
-**Milestone:** a complete iOS 26.5 build to TestFlight.
+**Milestone:** a complete build to TestFlight.
 
 ### Phase 2 — The iOS 27 update (one big release)
 
-- **Toolchain bump 26 → 27.** Raise the deployment target to 27.0 in every pbxproj target and in
-  `FernletKit/Package.swift` (`.iOS(.v26)` → `.iOS(.v27)`); move the CI runner and SDK floors in
-  `.github/workflows/s3-wall.yml` and `CLAUDE.md`; sweep iOS 27 deprecations, MultipeerConnectivity
-  among them.
+- **Toolchain bump 26 → 27.** Done 2026-12-18, before v1: the deployment target, the package's
+  platform and the CI runners. Left: remove the code paths only iOS 26 used.
 - **Other AI models.** Private Cloud Compute as the consent-gated default deep tier, and
   bring-your-own-key third-party providers, per
   [AI-Alternate-Track-Plan-2026-08-23.md](AI-Alternate-Track-Plan-2026-08-23.md) Increments F–G and

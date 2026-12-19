@@ -247,6 +247,22 @@ struct SharedRecipeInboxMirrorTests {
         #expect(isOneAtATime, "the pictures must be loaded one at a time: the extension's memory budget is small")
     }
 
+    /// Safari's page and many apps' text arrive wrapped in a keyed archive, which loading them as text, as
+    /// a link or as a property list reads as nothing. Each of the three loads must also unwrap one.
+    @Test func everyLoadReadsAnItemAnAppHandedOverWrapped() throws {
+        let reader = try RepoRoot.source("App/FernletShareExtension/SharePayloadReader.swift")
+        let unwrap = try #require(functionText("static func item(in data: Data?) -> Any? {", in: reader))
+        #expect(unwrap.contains("NSKeyedUnarchiver.unarchivedObject(ofClasses: values, from: data)"))
+        for (load, call) in [
+            ("func loadPage(from", "item(in: data)"),
+            ("func loadLink(from", "loadWrappedString(from: provider, type: .url)"),
+            ("func loadText(from", "loadWrappedString(from: provider, type: .plainText)")
+        ] {
+            let body = try #require(functionText("private static \(load)", in: reader))
+            #expect(body.contains(call), "\(load) no longer reads a wrapped item")
+        }
+    }
+
     // MARK: - Round trips through the app-side reader
 
     /// A fresh, empty directory standing in for the inbox, removed when the test ends.

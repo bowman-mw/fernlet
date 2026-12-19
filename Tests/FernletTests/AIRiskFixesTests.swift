@@ -113,8 +113,8 @@ struct LongPageModelTextTests {
     #if canImport(FoundationModels)
     /// The model's context-window overflow says the page is too long, in Fernlet's words.
     @Test func anOverflowReadsAsTooLong() {
-        let overflow = LanguageModelSession.GenerationError.exceededContextWindowSize(
-            .init(debugDescription: "Exceeded the model's context window")
+        let overflow = LanguageModelError.contextSizeExceeded(
+            .init(contextSize: 4096, tokenCount: 5000, debugDescription: "Exceeded the model's context window", metadata: [:])
         )
         #expect((RecipeWebImportError.forModelError(overflow) as? RecipeWebImportError) == .pageTooLong)
         #expect(RecipeWebImportError.pageTooLong.errorDescription
@@ -135,37 +135,34 @@ struct LongPageModelTextTests {
 }
 
 #if canImport(FoundationModels)
-/// The system's model errors mean the same to Fernlet on iOS 26 (`GenerationError`) and on iOS 27
-/// (`LanguageModelError`).
+/// What the system's model errors (`LanguageModelError`) mean to Fernlet.
 @MainActor
 struct AIModelFailureTests {
-    @Test func theIOS26ErrorsAreRecognized() {
-        let context = LanguageModelSession.GenerationError.Context(debugDescription: "test")
-        let guardrail = LanguageModelSession.GenerationError.guardrailViolation(context)
-        let refusal = LanguageModelSession.GenerationError.refusal(.init(transcriptEntries: []), context)
-        #expect(AIModelFailure.reason(for: LanguageModelSession.GenerationError.exceededContextWindowSize(context))
-            == .contextOverflow)
+    @Test func everyReasonIsRecognized() {
+        let overflow = LanguageModelError.contextSizeExceeded(
+            .init(contextSize: 4096, tokenCount: 5000, debugDescription: "test", metadata: [:])
+        )
+        let guardrail = LanguageModelError.guardrailViolation(.init(debugDescription: "test", metadata: [:]))
+        let refusal = LanguageModelError.refusal(.init(explanation: "No", debugDescription: "test", metadata: [:]))
+        let timeout = LanguageModelError.timeout(.init(debugDescription: "test", metadata: [:]))
+        #expect(AIModelFailure.reason(for: overflow) == .contextOverflow)
         #expect(AIModelFailure.reason(for: guardrail) == .refused)
         #expect(AIModelFailure.reason(for: refusal) == .refused)
-        #expect(AIAuditOutcome.fromModelError(guardrail) == .refused)
-        #expect(AIAuditOutcome.fromModelError(refusal) == .refused)
+        #expect(AIModelFailure.reason(for: timeout) == .timedOut)
     }
 
     /// A model error with no reason of its own, and an error that is not the model's, are neither.
     @Test func otherErrorsHaveNoReason() {
-        let decoding = LanguageModelSession.GenerationError.decodingFailure(.init(debugDescription: "test"))
-        #expect(AIModelFailure.reason(for: decoding) == nil)
+        let limited = LanguageModelError.rateLimited(.init(resetDate: nil, debugDescription: "test", metadata: [:]))
+        #expect(AIModelFailure.reason(for: limited) == nil)
         #expect(AIModelFailure.reason(for: CancellationError()) == nil)
-        #expect(AIAuditOutcome.fromModelError(decoding) == .schemaFailed)
+        #expect(AIAuditOutcome.fromModelError(limited) == .schemaFailed)
     }
 }
-#endif
 
-#if canImport(FoundationModels) && compiler(>=6.4)
-/// The iOS 27 half of ``AIModelFailureTests``: compiled with the iOS 27 SDK, run on iOS 27.
+/// How ``AIModelFailureTests``' reasons reach the person and the audit.
 @MainActor
 struct AIModelFailureIOS27Tests {
-    @available(iOS 27.0, *)
     @Test func anOverflowReadsAsTooLong() {
         let overflow = LanguageModelError.contextSizeExceeded(
             .init(contextSize: 4096, tokenCount: 5000, debugDescription: "test", metadata: [:])
@@ -175,7 +172,6 @@ struct AIModelFailureIOS27Tests {
         #expect(AIAuditOutcome.fromModelError(overflow) == .schemaFailed)
     }
 
-    @available(iOS 27.0, *)
     @Test func aRefusalIsFiledAsRefused() {
         let guardrail = LanguageModelError.guardrailViolation(.init(debugDescription: "test", metadata: [:]))
         let refusal = LanguageModelError.refusal(.init(explanation: "No", debugDescription: "test", metadata: [:]))
@@ -183,7 +179,6 @@ struct AIModelFailureIOS27Tests {
         #expect(AIAuditOutcome.fromModelError(refusal) == .refused)
     }
 
-    @available(iOS 27.0, *)
     @Test func aSystemTimeoutReadsAsTookTooLong() {
         let timeout = LanguageModelError.timeout(.init(debugDescription: "test", metadata: [:]))
         #expect((RecipeWebImportError.forModelError(timeout) as? RecipeWebImportError) == .timedOut)

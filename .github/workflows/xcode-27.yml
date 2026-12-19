@@ -1,10 +1,9 @@
 # Xcode 27: the strict build and a targeted set of tests with the SDK and the iOS that ship.
 #
-# WHY: Xcode Cloud builds the shipped app with the iOS 27 SDK, while s3-wall.yml and
-# scheduled-report.yml run on `macos-26`, whose newest SDK is iOS 26.5. Code behind
-# `#if compiler(>=6.4)` (FernletKit/Sources/AIContext/AIModelFailure.swift) is therefore neither
-# compiled nor tested there. This job does both. It REPLACES nothing: the macos-26 jobs prove the
-# tree still builds with the older SDK, and they keep every floor and the mesh batteries.
+# WHY: this job was written when s3-wall.yml and scheduled-report.yml ran on `macos-26`, whose newest SDK
+# is iOS 26.5, and so never compiled iOS 27-only code. Since 2026-12-18 iOS 27 is the app's minimum and
+# both run on `xcode-27` too. What only this job still runs are the AI model error suites and the AI time
+# limits; its wall suites repeat S3 Wall's. Folding the two into one job is open.
 #
 # WHEN: every pull request into main, and on demand.
 #   * Not nightly: the point is to hear of an iOS 27 break before the merge, because Xcode Cloud
@@ -104,7 +103,7 @@ jobs:
           xcodebuild -version
           swift --version
 
-      # Warnings are errors and the S3 dependency flag is on, exactly as on macos-26. Compiles the
+      # Warnings are errors and the S3 dependency flag is on, exactly as in S3 Wall. Compiles the
       # app, its extensions, FernletKit, ProximityKit's tag and both test bundles.
       - name: Strict build-for-testing (Scripts/spm-wall-check.sh)
         id: build
@@ -112,8 +111,7 @@ jobs:
           set -euo pipefail
           Scripts/spm-wall-check.sh
 
-      # The code only this SDK compiles. run-gated-suites.sh refuses a named suite that ran no test,
-      # so AIModelFailureIOS27Tests compiled away fails this line instead of passing it.
+      # run-gated-suites.sh refuses a named suite that ran no test, so a suite compiled away fails this line.
       - name: AI model errors (AIModelFailureTests, AIModelFailureIOS27Tests)
         run: |
           set -euo pipefail

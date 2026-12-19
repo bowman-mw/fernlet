@@ -73,7 +73,7 @@ final class FakeContinuationScheduler: BackgroundContinuationScheduling {
     /// Whether `register` answers `true`.
     var registrationAccepted = true
 
-    /// What `submit` throws, or nil to accept.
+    /// What `submit` answers with, or nil to accept.
     var submitRefusal: FakeSchedulerRefusal?
 
     private(set) var registered: [String] = []
@@ -93,10 +93,16 @@ final class FakeContinuationScheduler: BackgroundContinuationScheduling {
         return true
     }
 
-    func submit(_ request: ContinuationTaskRequest) throws {
-        if let submitRefusal { throw submitRefusal }
-        submitted.append(request)
+    func submit(_ request: ContinuationTaskRequest, answer: @escaping @MainActor @Sendable ((any Error)?) -> Void) {
+        guard !holdsAnswers else { heldAnswers.append(answer); return }
+        if submitRefusal == nil { submitted.append(request) }
+        answer(submitRefusal)
     }
+
+    /// Keeps each answer in ``heldAnswers`` instead of giving it at once, the way the system answers later.
+    var holdsAnswers = false
+    /// The answers not given yet, oldest first.
+    private(set) var heldAnswers: [@MainActor @Sendable ((any Error)?) -> Void] = []
 
     func cancel(identifier: String) {
         cancelled.append(identifier)
@@ -263,6 +269,37 @@ struct MeshContinuationTaskHostTests {
             state: store.meshContinuationState, lastAudit: store.meshContinuationLastAudit
         )
         #expect(card?.kind == .refused, "and item 7's card is the refusal's own")
+    }
+
+    /// The system answers later than the ask. A refusal then still moves the waiting claim and reaches the
+    /// store by itself, with no other edge to carry it.
+    @Test func aLateRefusalStillMovesTheWaitingClaim() throws {
+        let (host, scheduler) = hostOverAnIdleMesh()
+        scheduler.holdsAnswers = true
+        host.meshDidStart(meshID: meshID, hasCommittedPeer: false)
+        host.committedPeerDidChange(hasPeer: true)
+        #expect(host.driver.state == .requested, "asked, and not answered yet")
+
+        let answer = try #require(scheduler.heldAnswers.first)
+        answer(FakeSchedulerRefusal())
+        #expect(host.driver.state == .refused, "the refusal moved the claim")
+        #expect(store.meshContinuationState == .refused, "and the store heard it")
+    }
+
+    /// A refusal that lands after its session was stopped moves neither silence nor the next session's
+    /// claim.
+    @Test func aRefusalOfAnEndedSessionsAskMovesNothing() throws {
+        let (host, scheduler) = hostOverAnIdleMesh()
+        scheduler.holdsAnswers = true
+        host.meshDidStart(meshID: meshID, hasCommittedPeer: false)
+        host.committedPeerDidChange(hasPeer: true)
+        host.proximityHardStopWillBegin()
+        host.meshDidStart(meshID: UUID(), hasCommittedPeer: true)
+        #expect(scheduler.heldAnswers.count == 2 && host.driver.state == .requested, "a second session is waiting")
+
+        let answer = try #require(scheduler.heldAnswers.first)
+        answer(FakeSchedulerRefusal())
+        #expect(host.driver.state == .requested, "the first session's answer is not the second's")
     }
 
     /// The per-session submission cap is a real bound (Power of 10, R2) — **and reaching it is a

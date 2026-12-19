@@ -57,15 +57,13 @@ nonisolated struct AppleHostedFoodPack: BrandedFoodPack {
             }
         }
         defer { reports.cancel() }
-        let pack = try await manager.assetPack(withID: Self.packID)
+        // A manifest without the pack throws, as any other failed download does.
+        guard let pack = try await manager.manifest.assetPack(withID: Self.packID) else {
+            throw CocoaError(.fileNoSuchFile)
+        }
         // Asked for only when this build's file is missing, which an older pack already on the device
         // can also mean: it must be brought up to date, not merely be there.
-        if #available(iOS 26.4, *) {
-            try await manager.ensureLocalAvailability(of: pack, requireLatestVersion: true)
-        } else {
-            try await manager.checkForUpdates()
-            try await manager.ensureLocalAvailability(of: pack)
-        }
+        try await manager.ensureLocalAvailability(of: pack, requireLatestVersion: true)
     }
 
     func remove() async throws {
