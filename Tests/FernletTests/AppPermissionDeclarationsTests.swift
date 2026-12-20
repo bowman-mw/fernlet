@@ -103,8 +103,8 @@ struct AppPermissionDeclarationsTests {
         }
     }
 
-    /// The other targets ask iOS for nothing: every permission is the app's. A target that comes to need one
-    /// (the Apple Watch app reads heart rate) gets its own approved text here, in the commit that adds it.
+    /// The other targets ask iOS for nothing: every permission is the app's, but for the Apple Watch app's two
+    /// Apple Health sentences (its workout session and heart rate, watch plan step 8).
     @Test func noOtherTargetDeclaresAPermission() throws {
         let plists = try NoTrackingBoundaryTests.bundleRoots.filter { $0 != "App/Fernlet" }.map { root in
             let data = try Data(contentsOf: RepoRoot.url(root + "/Info.plist"))
@@ -113,7 +113,11 @@ struct AppPermissionDeclarationsTests {
         #expect(plists.count >= 4, "expected every extension's Info.plist, read \(plists.map(\.0))")
         for (root, plist) in plists {
             let asks = plist.keys.filter { $0.contains("UsageDescription") }
-            #expect(asks.isEmpty, "\(root)/Info.plist declares \(asks.sorted())")
+            // The Apple Watch app's two Apple Health sentences, approved by the owner 2026-12-20; their words are
+            // pinned by `WatchWorkoutSessionTests.theWatchAsksAppleHealthInTheApprovedWords`.
+            let allowed: Set<String> = root == "App/FernletWatch"
+                ? ["NSHealthShareUsageDescription", "NSHealthUpdateUsageDescription"] : []
+            #expect(Set(asks) == allowed, "\(root)/Info.plist declares \(asks.sorted())")
         }
         let project = try RepoRoot.source("App/Fernlet.xcodeproj/project.pbxproj")
         let others = project.components(separatedBy: "isa = XCBuildConfiguration;").filter {

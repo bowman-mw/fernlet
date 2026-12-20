@@ -95,7 +95,7 @@ struct WatchRunCarrier: Codable, Hashable, AppGroupRunStatePersistable {
         }
         fences = context.fences
         savesToHealth = context.savesToHealth == true
-        heartRateAllowed = context.readsHeartRate == true
+        heartRateAllowed = context.readsHeartRate
         if let run, isFenced(run) {
             continuedTitle = run.title
             continuedOnPhone = !run.isDone || waiting.contains { $0.sessionID == run.sessionID }
