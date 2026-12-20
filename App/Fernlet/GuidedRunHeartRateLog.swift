@@ -29,6 +29,8 @@ extension FernletStore {
         guard !duressSessionActive else { return }
         WorkoutZonePreferences.answerFullUse(agreed, in: defaults)
         guidedZones.switchesChanged()
+        // A workout on the watch follows the answer too.
+        offerTodaysPlanToWatch()
     }
 
     /// `workout`, the log of the finished run `state`, with what its heart rate showed marked on it. Unmarked when

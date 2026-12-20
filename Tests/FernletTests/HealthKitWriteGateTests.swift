@@ -522,16 +522,63 @@ struct HealthKitWriteGateTests {
         let serviceCode = Self.strippingLineComments(serviceSource)
         #expect(Self.occurrences(of: "HKLiveWorkoutBuilder", in: serviceCode) > 0, "the scan no longer finds the live builder it guards")
         #expect(Self.occurrences(of: "finishWorkout(", in: serviceCode) == 1)
-        let elsewhere = try Self.shippingSwiftFiles().filter { $0 != "FernletKit/Sources/HealthKitGateway/HealthKitService.swift" }
+        // The Apple Watch app's session is the one named exception (`theWatchRunsOneSessionAndWritesNothing`).
+        let elsewhere = try Self.shippingSwiftFiles().filter {
+            $0 != "FernletKit/Sources/HealthKitGateway/HealthKitService.swift" && $0 != Self.watchSessionPath
+        }
         for path in elsewhere {
             let code = Self.strippingLineComments(try Self.source(path))
             #expect(!code.contains("HKHealthStore"), "\(path) reaches HealthKit past the gateway")
             #expect(!code.contains("HKWorkoutBuilder"), "\(path) builds a workout past the gateway")
             // A live session's builder can save a workout too (`finishWorkout`), so it has one home as well.
-            // The Apple Watch app will need its own named exception, and discards on every path.
             #expect(!code.contains("HKLiveWorkoutBuilder"), "\(path) runs a live workout builder past the gateway")
             #expect(!code.contains("HKWorkoutSession("), "\(path) starts a workout session past the gateway")
         }
+    }
+
+    /// The Apple Watch app's one file that speaks HealthKit.
+    private static let watchSessionPath = "App/FernletWatch/WatchWorkoutSession.swift"
+
+    /// The watch plan's rule, step 8: the watch runs one workout session at a time and writes nothing. The session keeps
+    /// the app running with the wrist down; the iPhone saves the one workout. So the watch's file makes one session,
+    /// ends it and discards its builder's workout on every end path (the one it ends and one an earlier launch left),
+    /// never finishes or saves anything, asks to share nothing but the workout type a session needs, and collects heart
+    /// rate alone. The iPhone's mirror of it only reads.
+    @Test func theWatchRunsOneSessionAndWritesNothing() throws {
+        let code = Self.strippingLineComments(try Self.source(Self.watchSessionPath))
+        #expect(Self.occurrences(of: "HKWorkoutSession(", in: code) == 1, "one session, made in one place")
+        #expect(Self.occurrences(of: "HKHealthStore()", in: code) == 1)
+        for forbidden in ["finishWorkout", "endCollection", ".save(", "saveWorkout", "HKWorkoutBuilder(", "HKQuantitySample(",
+                          "HKCategorySample(", ".add(", "addMetadata", "addWorkoutEvents", ".delete("] {
+            #expect(!code.contains(forbidden), "the watch's session must write nothing: found \(forbidden)")
+        }
+        // Every end discards: each `.end()` of a session is followed by its builder's discard.
+        let ends = Self.occurrences(of: ".end()", in: code)
+        #expect(ends == 2, "the session's end and the left-behind one's")
+        #expect(Self.occurrences(of: "discardWorkout()", in: code) == ends)
+        let endBody = try #require(Self.body(of: "func end()", in: code))
+        #expect(endBody.contains("session.end()") && endBody.contains("discardWorkout()"))
+        let retire = try #require(Self.body(of: "func retireRecoveredSession()", in: code))
+        #expect(retire.contains("recovered.end()") && retire.contains("discardWorkout()"))
+        // The one ask: share the workout type, read heart rate.
+        #expect(Self.occurrences(of: "requestAuthorization(", in: code) == 1)
+        #expect(code.contains("requestAuthorization(toShare: [workouts], read: read)"))
+        #expect(code.contains("let workouts = HKObjectType.workoutType()"))
+        #expect(code.contains("readingHeartRate ? [HKQuantityType(.heartRate)] : []"))
+        // The data source starts from nothing and adds heart rate alone.
+        let source = try #require(Self.body(of: "private static func dataSource(", in: code))
+        #expect(source.contains("disableCollection(for: type)"))
+        #expect(Self.occurrences(of: "enableCollection(", in: code) == 2, "heart rate, at start or when turned on")
+        #expect(Self.occurrences(of: "enableCollection(for: HKQuantityType(.heartRate)", in: code) == 1)
+        #expect(Self.occurrences(of: "enableCollection(for: heartRate", in: code) == 1)
+
+        // The iPhone's mirror never ends, discards or finishes the watch's session, and makes none of its own.
+        let service = Self.strippingLineComments(try Self.source("FernletKit/Sources/HealthKitGateway/HealthKitService.swift"))
+        let mirror = try #require(Self.body(of: "public final class MirroredLiveHeartRateSource", in: service))
+        for forbidden in [".end()", "discardWorkout", "finishWorkout", "HKWorkoutSession(", "stopActivity", "pause()", "resume()"] {
+            #expect(!mirror.contains(forbidden), "the iPhone's mirror must only read: found \(forbidden)")
+        }
+        #expect(mirror.contains("workoutSessionMirroringStartHandler"))
     }
 
     // MARK: - Helpers

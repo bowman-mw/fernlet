@@ -21,6 +21,7 @@ struct FernletWatchApp: App {
 /// The workout under way or just finished, else the first page.
 struct WatchRootView: View {
     @Environment(WatchRunKeeper.self) private var keeper
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
         NavigationStack {
@@ -39,7 +40,8 @@ struct WatchRootView: View {
                 WatchLiftFeelView(name: lift.displayedName, title: run.title)
             }
         }
-        .sensoryFeedback(trigger: keeper.cue) { _, cue in cue.feedback }
+        .sensoryFeedback(trigger: keeper.cue) { _, cue in cue.playedHere ? nil : cue.feedback }
+        .onChange(of: scenePhase, initial: true) { _, phase in keeper.sceneChanged(isActive: phase == .active) }
     }
 
     private var isAsking: Binding<Bool> {

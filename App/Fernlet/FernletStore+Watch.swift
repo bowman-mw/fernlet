@@ -20,6 +20,8 @@ final class WatchPhoneLink {
     static let answerWait: TimeInterval = 5
     /// Whether workouts are copied to Apple Health, as the next context tells the watch.
     @ObservationIgnored var savesToHealth = false
+    /// Whether the watch may read heart rate during a workout, as the next context tells it.
+    @ObservationIgnored var readsHeartRate = false
     /// The watch's Fernlet writes a newer form than this one reads.
     private(set) var needsUpdate = false
     @ObservationIgnored private(set) var transport: (any WatchTransport)?
@@ -100,6 +102,7 @@ final class WatchPhoneLink {
                                     linkID: desk.linkID, sentAt: Date())
         var context = desk.context
         context.savesToHealth = savesToHealth
+        context.readsHeartRate = readsHeartRate
         if !send(head, context, as: .latest) { FernletAuditLog.log("watch.context.notSent") }
     }
 
@@ -145,14 +148,24 @@ extension FernletStore {
             : nil
         let run = next.flatMap { newGuidedRun(for: $0, unfueled: false) }
         let savesToHealth = healthSyncCoordinator.copiesWorkouts
-        let healthChanged = watchLink.savesToHealth != savesToHealth
+        let readsHeartRate = watchReadsHeartRate()
+        let healthChanged = watchLink.savesToHealth != savesToHealth || watchLink.readsHeartRate != readsHeartRate
         watchLink.savesToHealth = savesToHealth
+        watchLink.readsHeartRate = readsHeartRate
         guard watchLink.change({ $0.offer(run) }) else {
             if healthChanged { watchLink.sendContext() }
             return
         }
         watchLink.sendContext()
         watchLink.sendPlan()
+    }
+
+    /// Whether the watch may read heart rate during a workout: the same rule as this iPhone's lifts and kept results
+    /// (`WorkoutZonePreferences.usesHeartRateFully`), not the switch alone, with workouts shared with Apple Health and
+    /// no decoy open. Someone who turned the switch on before it did all it does now is not read on the watch until
+    /// they say yes.
+    func watchReadsHeartRate(defaults: UserDefaults = .standard) -> Bool {
+        !duressSessionActive && WorkoutZonePreferences.current(in: defaults).usesHeartRateFully && isWorkoutHealthSharingEnabled
     }
 
     /// `sessionID` was started on this iPhone, so the watch must not start it too.

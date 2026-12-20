@@ -475,6 +475,8 @@ struct WorkoutSetupSheet: View {
         WorkoutZonePreferences.save(zonePreferences)
         WorkoutZonePreferences.saveMaxHeartRate(typed: maxHeartRateText, opened: initialMaxHeartRateText)
         if learnedMaxHeartRate != initialLearnedMaxHeartRate { store.useEstimatedMaxHeartRate() }
+        // The watch hears at once whether it may read heart rate.
+        store.offerTodaysPlanToWatch()
         dismiss()
     }
 }

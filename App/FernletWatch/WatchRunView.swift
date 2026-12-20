@@ -31,7 +31,8 @@ struct WatchTopLine: ViewModifier {
     }
 }
 
-/// Where the run is: a pause, a rest, a countdown or a set. It moves a timed step on when its countdown runs out.
+/// Where the run is: a pause, a rest, a countdown or a set. The keeper moves a timed step on when its countdown runs
+/// out, with the screen on or off.
 struct WatchStepPage: View {
     let run: GuidedWorkoutRunState
     @Environment(WatchRunKeeper.self) private var keeper
@@ -60,24 +61,6 @@ struct WatchStepPage: View {
             guard reach == .words else { return }
             do { try await Task.sleep(for: Self.words) } catch { return }
             reach = .mark
-        }
-        .task(id: run.isPaused ? nil : run.holdWindow?.upperBound) {
-            guard !run.isPaused, let end = run.holdWindow?.upperBound, await Self.wait(until: end) else { return }
-            keeper.holdEnded(at: end, now: Date())
-        }
-        .task(id: run.isPaused ? nil : run.restEndsAt) {
-            guard !run.isPaused, let end = run.restEndsAt, end > Date(), await Self.wait(until: end) else { return }
-            keeper.restEnded(at: end)
-        }
-    }
-
-    /// Waits for `end`. False when the step changed first.
-    private static func wait(until end: Date) async -> Bool {
-        do {
-            try await Task.sleep(for: .seconds(max(0, end.timeIntervalSinceNow)))
-            return true
-        } catch {
-            return false
         }
     }
 }

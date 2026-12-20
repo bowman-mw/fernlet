@@ -133,6 +133,10 @@ struct WatchContext: Codable, Hashable {
     var offer: Offer?
     /// Whether the iPhone copies workouts to Apple Health, so the watch can say where one goes. Nil reads as no.
     var savesToHealth: Bool?
+    /// Whether the watch may read heart rate during a workout: "Heart rate during workouts" is on, the person agreed to
+    /// what it does now (`WorkoutZonePreferences.usesHeartRateFully`), workouts go to Apple Health, and no decoy is open.
+    /// Nil reads as no.
+    var readsHeartRate: Bool?
 
     /// A session the iPhone took: no grant up to `through` counts for it any more. Kept by session, so taking
     /// today's workout never costs an earlier one that is still waiting on the watch to be saved.

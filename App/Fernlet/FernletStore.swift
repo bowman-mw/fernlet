@@ -5827,6 +5827,12 @@ final class FernletStore {
         GuidedWorkoutRunStateStore(directory: appGroupDirectory)
     /// The line to the Apple Watch (`FernletStore+Watch.swift`).
     @ObservationIgnored lazy var watchLink = WatchPhoneLink(directory: appGroupDirectory)
+    /// The Apple Watch's workout session, mirrored here, and its latest heart rate (in memory only): kept only for a run
+    /// the watch carries, by the rule the watch reads by (``watchReadsHeartRate(defaults:)``).
+    @ObservationIgnored lazy var watchHeartRate = MirroredLiveHeartRateSource(allowed: { [weak self] in
+        guard let self else { return false }
+        return self.isGuidedRunOnWatch && self.watchReadsHeartRate()
+    })
     /// Serializes Live Activity update/end calls so two rapid transitions can't land out of order.
     @ObservationIgnored private var activitySyncTask: Task<Void, Never>?
     /// The planned workout whose Start opened the runner, until the runner's own Start begins its run
