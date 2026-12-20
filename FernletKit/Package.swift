@@ -66,7 +66,7 @@ let package = Package(
         // (CIGateSelectorBoundaryTests holds both Package.resolved files to the same pin). It depends on
         // nothing; FernletProximityUI, FernletConnections and FernletSocial depend on its product, never
         // the reverse.
-        .package(url: "https://github.com/bowman-mw/proximitykit", exact: "0.4.0"),
+        .package(url: "https://github.com/bowman-mw/proximitykit", exact: "0.4.1"),
     ],
     targets: [
         .target(
