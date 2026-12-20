@@ -159,9 +159,10 @@ extension FernletStore {
     // MARK: The finish
 
     /// Takes the finished run's readings, once, and what they add up to; nil for a run indoors or with nothing
-    /// measured. Both finish paths call it just before they log.
+    /// measured. Both finish paths call it just before they log. A run the watch carried is never asked about: taking
+    /// drops whatever is being recorded, which then belongs to another run.
     func takeGuidedOutdoor(for state: GuidedWorkoutRunState) -> GuidedOutdoorFinish? {
-        guard let trace = guidedOutdoor.take(for: state),
+        guard !state.isCarriedByWatch, let trace = guidedOutdoor.take(for: state),
               let summary = GuidedOutdoorSummary.make(points: trace.points, kept: trace.kept, state: state) else { return nil }
         return GuidedOutdoorFinish(trace: trace, summary: summary)
     }

@@ -1,0 +1,237 @@
+import Foundation
+import Observation
+import FernletDomainModel
+import FernletFoundation
+
+/// The iPhone's end of the line to the Apple Watch: the grants it issued (``WatchDesk``), kept in a file on this
+/// iPhone, and the request the watch has not answered yet.
+///
+/// Off until the app starts it at launch, so a store in a test or a preview speaks to no watch.
+@Observable
+final class WatchPhoneLink {
+    /// The grants, or nil when their file is there and cannot be read yet (the phone was not unlocked since it
+    /// started). Nothing is sent then: a new pairing would make the watch erase itself.
+    private(set) var desk: WatchDesk?
+    /// The request the watch has not answered yet.
+    private(set) var asking: UUID?
+    @ObservationIgnored private var askedAt = Date(timeIntervalSince1970: 0)
+    /// How long an answer is waited for. One that got lost must not leave this iPhone's buttons dead; a tap after
+    /// it is a new request, which the watch refuses if its run has moved since.
+    static let answerWait: TimeInterval = 5
+    /// The watch's Fernlet writes a newer form than this one reads.
+    private(set) var needsUpdate = false
+    @ObservationIgnored private(set) var transport: (any WatchTransport)?
+    @ObservationIgnored private let file: AppGroupRunStateStore<WatchDesk>
+
+    init(directory: URL?) {
+        file = AppGroupRunStateStore<WatchDesk>(directory: directory)
+    }
+
+    /// Whether there is a watch with Fernlet to speak to, and the grants are readable.
+    var isOn: Bool { transport?.hasCounterpart == true && open() != nil }
+
+    func start(over transport: any WatchTransport) {
+        self.transport = transport
+        transport.start()
+    }
+
+    /// The grants, read from their file the first time, or begun when there is none. A new pairing is used only
+    /// once it is on disk: another one after a relaunch would make the watch erase itself.
+    func open() -> WatchDesk? {
+        if let desk { return desk }
+        if let kept = file.read() {
+            desk = kept
+        } else if !file.hasFile {
+            let begun = WatchDesk()
+            if file.write(begun) { desk = begun }
+        }
+        return desk
+    }
+
+    /// Makes one change to the grants and keeps it. Returns false when nothing changed, or when it could not be
+    /// kept: a grant lost at a relaunch would be issued twice, so one that is not on disk is not sent.
+    func change(_ change: (inout WatchDesk) -> Bool) -> Bool {
+        guard var next = open(), change(&next) else { return false }
+        guard file.write(next) else {
+            FernletAuditLog.log("watch.desk.write.failed")
+            return false
+        }
+        desk = next
+        return true
+    }
+
+    func send<Body: Encodable>(_ head: WatchMessageHead, _ body: Body, as delivery: WatchDelivery) -> Bool {
+        guard let transport, transport.hasCounterpart else { return false }
+        do {
+            return transport.send(try WatchLink.write(head, body), as: delivery)
+        } catch {
+            FernletAuditLog.log("watch.message.encode.failed", context: ["kind": head.kind])
+            return false
+        }
+    }
+
+    func noteAsked(_ id: UUID?, now: Date = Date()) {
+        asking = id
+        askedAt = now
+    }
+
+    /// Whether a request is still out, so another tap waits its turn.
+    func isAwaitingAnswer(now: Date = Date()) -> Bool {
+        asking != nil && abs(now.timeIntervalSince(askedAt)) < Self.answerWait
+    }
+    func noteNeedsUpdate(_ needed: Bool) { needsUpdate = needed }
+
+    /// Fernlet is being erased: forgets every grant and starts a new pairing, which the next context tells the
+    /// watch. Returns false when the old file is still there.
+    func wipe() -> Bool {
+        asking = nil
+        desk = nil
+        let cleared = file.clear()
+        if cleared, isOn { sendContext() }
+        return cleared
+    }
+
+    /// Tells the watch where things stand: which grants count and which plan it should hold.
+    func sendContext() {
+        guard let desk else { return }
+        let head = WatchMessageHead(kind: WatchLink.Kind.context, sender: GuidedWorkoutRunState.CarrierToken.phone,
+                                    linkID: desk.linkID, sentAt: Date())
+        if !send(head, desk.context, as: .latest) { FernletAuditLog.log("watch.context.notSent") }
+    }
+
+    /// Sends the plan on offer, if any.
+    func sendPlan() {
+        guard let desk, let offered = desk.offered else { return }
+        let head = WatchMessageHead.about(offered, kind: WatchLink.Kind.plan, sender: GuidedWorkoutRunState.CarrierToken.phone,
+                                          linkID: desk.linkID, now: Date())
+        if !send(head, offered, as: .plan) { FernletAuditLog.log("watch.plan.notSent") }
+    }
+}
+
+/// The guided workout on the Apple Watch, from the iPhone's side (the watch plan, step 8).
+///
+/// Today's approved workout goes to the watch with a grant. Once the watch has started it, this iPhone shows the
+/// run the watch sends and asks the watch for every change; it moves nothing itself. A run that finished there is
+/// logged here, once, under its own session id.
+extension FernletStore {
+
+    /// Opens the line, at launch.
+    func startWatchLink(over transport: any WatchTransport) {
+        transport.onMessage = { [weak self] in self?.receiveFromWatch($0) }
+        transport.onChange = { [weak self] in self?.watchReachChanged() }
+        watchLink.start(over: transport)
+    }
+
+    private func watchReachChanged() {
+        guard watchLink.isOn else { return }
+        // A request that went out to a watch that has left is not waited for.
+        if watchLink.transport?.isReachable != true { watchLink.noteAsked(nil) }
+        offerTodaysPlanToWatch()
+        watchLink.sendContext()
+    }
+
+    // MARK: Offering today's workout
+
+    /// Keeps the watch's copy of today's workout up to date: called whenever the plan, its approval or its
+    /// completions change. Sends nothing when the watch already has it.
+    func offerTodaysPlanToWatch() {
+        guard watchLink.isOn, !duressSessionActive else { return }
+        let next = isTodaysGuidedPlanApproved
+            ? currentGuidedWorkoutPlan?.sessions.first { !guidedCompletedSessionIDs.contains($0.id) && $0.id != guidedRunState?.sessionID }
+            : nil
+        let run = next.flatMap { newGuidedRun(for: $0, unfueled: false) }
+        guard watchLink.change({ $0.offer(run) }) else { return }
+        watchLink.sendContext()
+        watchLink.sendPlan()
+    }
+
+    /// `sessionID` was started on this iPhone, so the watch must not start it too.
+    func keepGuidedRunHere(_ sessionID: UUID) {
+        guard watchLink.transport != nil else { return }
+        if watchLink.change({ $0.startedHere(sessionID) }) { watchLink.sendContext() }
+    }
+
+    // MARK: A run the watch carries
+
+    /// Whether the run shown is the watch's to move.
+    var isGuidedRunOnWatch: Bool { guidedRunState?.isCarriedByWatch == true }
+
+    /// Sends the person's tap to the watch when the run is the watch's to move, one at a time. False when the
+    /// run is this iPhone's, which then makes the change itself.
+    func askWatch(_ action: String, seconds: Int? = nil) -> Bool {
+        guard let run = guidedRunState, run.isCarriedByWatch else { return false }
+        guard !watchLink.isAwaitingAnswer(), !run.isDone, let desk = watchLink.open() else { return true }
+        let request = GuidedWorkoutRunState.Request(id: UUID(), actionRaw: action, seconds: seconds, seenSeq: run.authority?.seq ?? 0)
+        var head = WatchMessageHead.about(run, kind: WatchLink.Kind.request, sender: GuidedWorkoutRunState.CarrierToken.phone,
+                                          linkID: desk.linkID, now: Date())
+        head.requestID = request.id
+        // Noted before it goes: the answer may be back before the sending returns.
+        watchLink.noteAsked(request.id)
+        if !watchLink.send(head, request, as: .live) { watchLink.noteAsked(nil) }
+        return true
+    }
+
+    /// Takes in one message from the watch.
+    func receiveFromWatch(_ data: Data) {
+        guard let desk = watchLink.open() else { return }
+        switch WatchLink.read(data) {
+        case .tooNew: watchLink.noteNeedsUpdate(true)
+        case .unknownKind, .unreadable: FernletAuditLog.log("watch.message.ignored")
+        case .message(let head, let opened):
+            guard head.sender == GuidedWorkoutRunState.CarrierToken.watch else { return }
+            watchLink.noteNeedsUpdate(false)
+            if head.linkID == desk.linkID {
+                take(head, opened)
+            } else if head.kind == WatchLink.Kind.needPlan {
+                // It does not know this pairing yet. The context tells it, and it asks again if it needs the plan.
+                watchLink.sendContext()
+            }
+        }
+    }
+
+    private func take(_ head: WatchMessageHead, _ opened: Data) {
+        switch head.kind {
+        // The plan alone: the watch asks on hearing a context, so another one here would have it ask for ever.
+        case WatchLink.Kind.needPlan: watchLink.sendPlan()
+        case WatchLink.Kind.ready:
+            if !watchLink.change({ $0.noteReady(head) }) { FernletAuditLog.log("watch.ready.forAnotherPlan") }
+        case WatchLink.Kind.answer:
+            guard let answer = WatchLink.body(WatchAnswer.self, of: opened), answer.requestID == watchLink.asking else { return }
+            watchLink.noteAsked(nil)
+        case WatchLink.Kind.state:
+            guard let run = WatchLink.body(GuidedWorkoutRunState.self, of: opened), head.names(run) else { return }
+            takeFromWatch(run)
+        default: return
+        }
+    }
+
+    private func takeFromWatch(_ run: GuidedWorkoutRunState) {
+        guard let verdict = watchLink.open()?.verdict(on: run, over: guidedRunState) else { return }
+        switch verdict {
+        case .ignore: return
+        case .show:
+            watchLink.noteAsked(nil)
+            showWatchRun(run)
+            return
+        case .save: showWatchRun(run)
+        case .saveQuietly, .alreadySaved: break
+        }
+        if verdict != .alreadySaved { logWatchRun(run) }
+        // The watch lets its copy go on this word, so it is given only for a workout that is in the log.
+        guard isWatchRunLogged(run) else { return }
+        if !watchLink.change({ $0.noteSaved(run.sessionID); return true }) { return }
+        guard let desk = watchLink.desk else { return }
+        let head = WatchMessageHead.about(run, kind: WatchLink.Kind.saved, sender: GuidedWorkoutRunState.CarrierToken.phone,
+                                          linkID: desk.linkID, now: Date())
+        if !watchLink.send(head, WatchNothing(), as: .result) { FernletAuditLog.log("watch.saved.notSent") }
+    }
+
+    /// Whether the watch's finished run is in the log: its own row, its planned workout's, or the session marked
+    /// done here meanwhile.
+    func isWatchRunLogged(_ run: GuidedWorkoutRunState) -> Bool {
+        if guidedCompletedSessionIDs.contains(run.sessionID) { return true }
+        return loadDay(for: run.committedDayKey).workouts.contains {
+            $0.id == run.sessionID || (run.plannedWorkoutID != nil && $0.plannedWorkoutID == run.plannedWorkoutID)
+        }
+    }
+}

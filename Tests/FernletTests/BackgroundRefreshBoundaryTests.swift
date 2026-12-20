@@ -657,11 +657,12 @@ struct BackgroundRefreshBoundaryTests {
         )
 
         // `FernletKit` is the package and the umbrella library, and `MacReady` the library product
-        // the macOS build check builds (ProximityKit plan step A1.0.1); no target carries either
-        // name, so nothing can import them and they need no disposition.
+        // the macOS build check builds (ProximityKit plan step A1.0.1), as `WatchReady` is the watch
+        // build check's (the watch plan, step 8); no target carries any of these
+        // names, so nothing can import them and they need no disposition.
         let classified = Self.permittedModules
             .union(Self.forbiddenModuleReasons.keys)
-            .union(["FernletKit", "MacReady"])
+            .union(["FernletKit", "MacReady", "WatchReady"])
         let unclassified = declared.subtracting(classified)
         #expect(
             unclassified.isEmpty,

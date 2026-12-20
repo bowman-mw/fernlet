@@ -95,6 +95,7 @@ TARGETS=(
     "FernletFoundation:FernletKit/Sources/FernletFoundation/Localizable.xcstrings"
     "HealthKitGateway:FernletKit/Sources/HealthKitGateway/Localizable.xcstrings"
     "FernletScoring:FernletKit/Sources/FernletScoring/Localizable.xcstrings"
+    "FernletWatch:App/FernletWatch/Localizable.xcstrings"
 )
 
 echo "==> Building (SWIFT_EMIT_LOC_STRINGS=YES) to emit .stringsdata"
@@ -150,6 +151,21 @@ if ! xcodebuild build \
         SWIFT_EMIT_LOC_STRINGS=YES \
         > "$BUILD_LOG" 2>&1; then
     echo "BUILD FAILED — last 40 lines:" >&2
+    tail -40 "$BUILD_LOG" >&2
+    exit 1
+fi
+
+# The Apple Watch app is no part of the Fernlet scheme until it goes into the iPhone app, so it is built on its
+# own, into the same DerivedData. Unsigned: nothing here runs.
+WATCH_ARGS=(-project "$PROJECT" -scheme FernletWatch -destination 'generic/platform=watchOS Simulator')
+if [[ -n "${FERNLET_DERIVED_DATA:-}" ]]; then
+    WATCH_ARGS+=(-derivedDataPath "$FERNLET_DERIVED_DATA")
+fi
+if ! xcodebuild build \
+        "${WATCH_ARGS[@]}" \
+        SWIFT_EMIT_LOC_STRINGS=YES CODE_SIGNING_ALLOWED=NO \
+        > "$BUILD_LOG" 2>&1; then
+    echo "WATCH BUILD FAILED — last 40 lines:" >&2
     tail -40 "$BUILD_LOG" >&2
     exit 1
 fi

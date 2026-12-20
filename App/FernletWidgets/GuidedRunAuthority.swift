@@ -65,6 +65,9 @@ extension GuidedWorkoutRunState {
         }
     }
 
+    /// Whether the watch moves this run, so the iPhone only shows it and asks.
+    var isCarriedByWatch: Bool { authority?.carrierRaw == CarrierToken.watch }
+
     /// What the device that does not carry the run asks of the one that does.
     struct Request: Codable, Hashable, Identifiable {
         /// Stays the same however often the request is sent.

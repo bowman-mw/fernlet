@@ -18,12 +18,14 @@ extension FernletStore {
     /// Pauses the live run from the runner. Nothing for a run already paused or over.
     func guidedPause() {
         guard let state = guidedRunState, !state.isPaused, state.isWorking || state.isResting else { return }
+        if askWatch(GuidedWorkoutRunState.RequestToken.pause) { return }
         moveGuidedRun { $0.pause(now: Date()) }
     }
 
     /// Goes on from a pause, from the same second.
     func guidedResume() {
         guard let state = guidedRunState, state.isPaused else { return }
+        if askWatch(GuidedWorkoutRunState.RequestToken.resume) { return }
         moveGuidedRun { $0.resume(now: Date()) }
     }
 }

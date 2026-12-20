@@ -162,6 +162,14 @@ jobs:
           set -euo pipefail
           Scripts/macos-build-selftest.sh
 
+      - name: The Apple Watch app on watchOS (Scripts/watchos-build-selftest.sh)
+        # The watch app builds for watchOS 27 with warnings as errors, after a planted `import ActivityKit`
+        # (iOS has it, watchOS does not) has failed the same build. The other builds here are iOS or macOS, so
+        # nothing else sees an API watchOS lacks. WatchBoundaryTests pins this step.
+        run: |
+          set -euo pipefail
+          Scripts/watchos-build-selftest.sh
+
       - name: Grep-wall (S3BoundaryTests) + the companion-refresh seam
         # `AuditRatchetBoundaryTests` joins the two at P9 item 9's fix review (2026-09-20). It is a
         # pure SOURCE scan — every frozen `UXScreenProbe.auditBaselines` entry still names a probed
@@ -706,6 +714,9 @@ jobs:
         # cells share; the parser cell fixtures the fork's own table and identity. No suite joined or left this
         # line, and the line, MEASURED on a Mac on this tree (a private iPhone 17 simulator, iOS 26.5), ran 103
         # tests in 12 suites (102 + 1 is the ARITHMETIC CHECK); its floor stays the shared `1`.
+        #
+        # `WatchBoundaryTests` joined 2026-12-19 (watch plan step 8): what the Apple Watch app may link, import and
+        # ask for, and that its build runs here. A source scan: a framework too many compiles clean. 12 -> 13 suites.
         run: |
           set -euo pipefail
           Scripts/run-gated-suites.sh s3-grep 1 S3BoundaryTests CIGateSelectorBoundaryTests \
@@ -713,7 +724,7 @@ jobs:
             CompanionRefreshSchedulingTests CompanionRefreshPipelineTests \
             WidgetSnapshotContentEqualityTests CompanionEmotionPrivacyTests \
             ProximityAuditBridgeTests SwiftSourceLexerTests \
-            ProximityPlatformBoundaryTests TestHookBoundaryTests
+            ProximityPlatformBoundaryTests TestHookBoundaryTests WatchBoundaryTests
 
       - name: No-tracking wall (NoTrackingBoundaryTests, OpenFoodFactsLookupTests)
         # Independent of the S3 wall: this one has no compiler half, because a tracking SDK is an

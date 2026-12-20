@@ -193,7 +193,7 @@ enum GuidedWorkoutIntentRunner {
     ///   runner's seam).
     static func markSetDone(directory: URL? = nil) async -> Outcome {
         let store = GuidedWorkoutRunStateStore(directory: directory)
-        guard var state = store.read() else { return .noRunInProgress }
+        guard var state = store.read(), !state.isCarriedByWatch else { return .noRunInProgress }
         guard !state.isDone else { return .runFinished }
         guard state.phase == .working else { return .wrongPhase }
         state.markSetDone(now: Date())
@@ -206,7 +206,7 @@ enum GuidedWorkoutIntentRunner {
     /// - Parameter directory: Same test seam as ``markSetDone(directory:)``.
     static func skipRest(directory: URL? = nil) async -> Outcome {
         let store = GuidedWorkoutRunStateStore(directory: directory)
-        guard var state = store.read() else { return .noRunInProgress }
+        guard var state = store.read(), !state.isCarriedByWatch else { return .noRunInProgress }
         guard !state.isDone else { return .runFinished }
         guard state.phase == .resting else { return .wrongPhase }
         state.skipRest(now: Date())
@@ -219,7 +219,7 @@ enum GuidedWorkoutIntentRunner {
     /// - Parameter directory: Same test seam as ``markSetDone(directory:)``.
     static func resume(directory: URL? = nil) async -> Outcome {
         let store = GuidedWorkoutRunStateStore(directory: directory)
-        guard var state = store.read() else { return .noRunInProgress }
+        guard var state = store.read(), !state.isCarriedByWatch else { return .noRunInProgress }
         guard !state.isDone else { return .runFinished }
         guard state.isPaused else { return .wrongPhase }
         state.resume(now: Date())
@@ -237,7 +237,7 @@ enum GuidedWorkoutIntentRunner {
     ///   - directory: Same test seam as ``markSetDone(directory:)``.
     static func adjustRest(bySeconds seconds: Int, directory: URL? = nil) async -> RestAdjustOutcome {
         let store = GuidedWorkoutRunStateStore(directory: directory)
-        guard var state = store.read() else { return .noRunInProgress }
+        guard var state = store.read(), !state.isCarriedByWatch else { return .noRunInProgress }
         guard !state.isDone else { return .runFinished }
         guard state.phase == .resting else { return .wrongPhase }
         guard state.adjustRest(by: seconds, now: Date()) else { return .atLimit }

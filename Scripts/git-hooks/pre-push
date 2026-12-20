@@ -4,10 +4,10 @@
 # Docs/Security-Hardening-Plan-2026-06-27.md). The always-available complement to the CI workflow.
 #
 # Install once per clone:  Scripts/install-git-hooks.sh   (points core.hooksPath at Scripts/git-hooks)
-# Bypass one leg once (sparingly; CI still enforces it):  SKIP_P10_SCAN=1, SKIP_S3_WALL_CHECK=1 or
-# SKIP_MACOS_BUILD_CHECK=1 before `git push`. Each skips its own leg only.
+# Bypass one leg once (sparingly; CI still enforces it):  SKIP_P10_SCAN=1, SKIP_S3_WALL_CHECK=1,
+# SKIP_MACOS_BUILD_CHECK=1 or SKIP_WATCHOS_BUILD_CHECK=1 before `git push`. Each skips its own leg only.
 #
-# Three legs, in this order, and no leg's skip or relevance check ends another:
+# Four legs, in this order, and no leg's skip or relevance check ends another:
 #
 #   1. The Power-of-10 mechanical scan (Scripts/power-of-10-scan.py, pure Python, ~2 s) runs on EVERY
 #      push regardless of what changed — it is too cheap to gate.
@@ -30,6 +30,9 @@
 #      (FernletCrypto, FernletDomainModel, FernletFoundation) or either macOS script.
 #      ProximityPlatformBoundaryTests pins its invocation, its default (on unless
 #      SKIP_MACOS_BUILD_CHECK=1) and that its pattern covers the manifest and FernletFoundation's sources.
+#   4. The watchOS build check (Scripts/watchos-build-check.sh: the Apple Watch app for watchOS 27) runs
+#      ONLY when the push touches the watch app, the guided run's shared files, the two modules of its
+#      `WatchReady` product, the project file or either watchOS script. WatchBoundaryTests pins it.
 #
 # githooks(5) passes the ref updates on stdin. They are read once, before either build leg decides
 # whether it is relevant, so a skipped leg never hides the other.
@@ -62,6 +65,7 @@ fi
 
 wall_relevant_regex='^(FernletKit/Package\.(swift|resolved)|FernletKit/Sources/|App/.*\.swift|Tests/.*\.swift|App/Fernlet\.xcodeproj/project\.pbxproj|App/Fernlet\.xcodeproj/project\.xcworkspace/xcshareddata/swiftpm/Package\.resolved|App/Fernlet\.xcodeproj/xcshareddata/xcschemes/|Fernlet\.xcworkspace/|.*\.xcprivacy|Scripts/spm-wall-check\.sh|Scripts/spm-wall-selftest\.sh)'
 macos_relevant_regex='^(FernletKit/Package\.(swift|resolved)|FernletKit/Sources/(FernletCrypto|FernletDomainModel|FernletFoundation)/|Scripts/macos-build-(check|selftest)\.sh)'
+watchos_relevant_regex='^(FernletKit/Package\.(swift|resolved)|FernletKit/Sources/(FernletDomainModel|FernletFoundation)/|App/FernletWatch/|App/FernletWidgets/(AppGroupRunStateStore|Guided|WorkoutRunReadouts)|App/Fernlet\.xcodeproj/|Scripts/watchos-build-(check|selftest)\.sh)'
 zero="0000000000000000000000000000000000000000"
 
 changed_files=""
@@ -126,5 +130,23 @@ else
     exit "$code"
   fi
   echo "[pre-push] macOS build check passed."
+fi
+
+# Leg 4: the Apple Watch app on watchOS.
+if [ "${SKIP_WATCHOS_BUILD_CHECK:-0}" = "1" ]; then
+  echo "[pre-push] SKIP_WATCHOS_BUILD_CHECK=1 — skipping the watchOS build check (CI still enforces it)."
+elif [ "$undetermined" -eq 0 ] && ! printf '%s\n' "$changed_files" | grep -Eq "$watchos_relevant_regex"; then
+  echo "[pre-push] No change to the Apple Watch app in this push — skipping the watchOS build check."
+else
+  echo "[pre-push] Running the watchOS build check (Scripts/watchos-build-check.sh)…"
+  "$REPO_ROOT/Scripts/watchos-build-check.sh"
+  code=$?
+  if [ "$code" -ne 0 ]; then
+    echo "[pre-push] watchOS build check FAILED (exit $code) — push aborted."
+    echo "           An API watchOS lacks reached the watch app or a file it shares, or a warning appeared,"
+    echo "           or bypass once with: SKIP_WATCHOS_BUILD_CHECK=1 git push   (CI still enforces it)."
+    exit "$code"
+  fi
+  echo "[pre-push] watchOS build check passed."
 fi
 exit 0

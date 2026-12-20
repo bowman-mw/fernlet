@@ -228,6 +228,7 @@ extension FernletStore {
     /// again at the next change or the next foreground.
     func persistTodaysGuidedPlan() {
         guidedPlanChangedForHouseholdGym()
+        offerTodaysPlanToWatch()
         guard let file = guidedPlanFile else { return }
         guard let plan = guidedPlanStorage, let dayKey = guidedPlanDayKey else {
             guidedPlanDisk.needsWrite = !file.clear()

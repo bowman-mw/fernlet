@@ -88,6 +88,8 @@ final class FernletStoreLoader {
             }
             statusMessage = "Getting Fernlet ready..."
             phase = .ready(store)
+            // The Apple Watch may have sent something while the app was closed (watch plan step 8).
+            store.startWatchLink(over: WatchConnectivityLink())
             // World W-09 B1: background mapping, when the person turned it on, is armed at launch.
             store.armWorldBackgroundMappingAtLaunch()
             // Pull any sealed iCloud backup into local stores on a fresh install. Detached and
