@@ -18,6 +18,8 @@ final class WatchPhoneLink {
     /// How long an answer is waited for. One that got lost must not leave this iPhone's buttons dead; a tap after
     /// it is a new request, which the watch refuses if its run has moved since.
     static let answerWait: TimeInterval = 5
+    /// Whether workouts are copied to Apple Health, as the next context tells the watch.
+    @ObservationIgnored var savesToHealth = false
     /// The watch's Fernlet writes a newer form than this one reads.
     private(set) var needsUpdate = false
     @ObservationIgnored private(set) var transport: (any WatchTransport)?
@@ -96,7 +98,9 @@ final class WatchPhoneLink {
         guard let desk else { return }
         let head = WatchMessageHead(kind: WatchLink.Kind.context, sender: GuidedWorkoutRunState.CarrierToken.phone,
                                     linkID: desk.linkID, sentAt: Date())
-        if !send(head, desk.context, as: .latest) { FernletAuditLog.log("watch.context.notSent") }
+        var context = desk.context
+        context.savesToHealth = savesToHealth
+        if !send(head, context, as: .latest) { FernletAuditLog.log("watch.context.notSent") }
     }
 
     /// Sends the plan on offer, if any.
@@ -140,7 +144,13 @@ extension FernletStore {
             ? currentGuidedWorkoutPlan?.sessions.first { !guidedCompletedSessionIDs.contains($0.id) && $0.id != guidedRunState?.sessionID }
             : nil
         let run = next.flatMap { newGuidedRun(for: $0, unfueled: false) }
-        guard watchLink.change({ $0.offer(run) }) else { return }
+        let savesToHealth = healthSyncCoordinator.copiesWorkouts
+        let healthChanged = watchLink.savesToHealth != savesToHealth
+        watchLink.savesToHealth = savesToHealth
+        guard watchLink.change({ $0.offer(run) }) else {
+            if healthChanged { watchLink.sendContext() }
+            return
+        }
         watchLink.sendContext()
         watchLink.sendPlan()
     }
@@ -219,11 +229,30 @@ extension FernletStore {
         if verdict != .alreadySaved { logWatchRun(run) }
         // The watch lets its copy go on this word, so it is given only for a workout that is in the log.
         guard isWatchRunLogged(run) else { return }
+        applyWatchAnswers(of: run)
         if !watchLink.change({ $0.noteSaved(run.sessionID); return true }) { return }
         guard let desk = watchLink.desk else { return }
         let head = WatchMessageHead.about(run, kind: WatchLink.Kind.saved, sender: GuidedWorkoutRunState.CarrierToken.phone,
                                           linkID: desk.linkID, now: Date())
         if !watchLink.send(head, WatchNothing(), as: .result) { FernletAuditLog.log("watch.saved.notSent") }
+    }
+
+    /// Puts what the person answered on the watch after the finish onto the logged row. An answer the row has
+    /// already stays: it may have been changed here since, and the watch may send the run again.
+    private func applyWatchAnswers(of run: GuidedWorkoutRunState) {
+        // Its own row or its plan's, never another of the same name after the person deleted this one.
+        guard let logged = loggedWorkout(forGuidedRun: run),
+              logged.id == run.sessionID || (run.plannedWorkoutID != nil && logged.plannedWorkoutID == run.plannedWorkoutID) else { return }
+        var answered = logged
+        if let effort = run.finishEffort, GuidedEffortCard.scale.contains(effort) { answered.effort = logged.effort ?? effort }
+        if let feel = run.finishFeelRaw.flatMap(ExerciseEffort.init(rawValue:)) { answered.cardioFeel = logged.cardioFeel ?? feel }
+        let lifts = GuidedRunLoadLog.log(for: run)?.results ?? []
+        for (index, lift) in (logged.exerciseResults ?? []).enumerated() where lift.effortToken == nil {
+            let same = lifts.first { $0.name == lift.name && $0.calibrationToken == lift.calibrationToken && $0.effortToken != nil }
+            if let same { answered.exerciseResults?[index].effortToken = same.effortToken }
+        }
+        guard answered != logged else { return }
+        if !updateWorkout(answered, date: run.committedDayKey) { FernletAuditLog.log("watch.answers.notSaved") }
     }
 
     /// Whether the watch's finished run is in the log: its own row, its planned workout's, or the session marked

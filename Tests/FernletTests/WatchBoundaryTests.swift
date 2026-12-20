@@ -60,9 +60,9 @@ struct WatchBoundaryTests {
         let block = try #require(project.components(separatedBy: opener).dropFirst().first?.components(separatedBy: ");").first)
         let files = block.components(separatedBy: "\n")
             .map { $0.trimmingCharacters(in: CharacterSet(charactersIn: " \t,\"")) }.filter { $0.hasSuffix(".swift") }
-        #expect(files == ["WatchConnectivityLink.swift", "WatchLink.swift", "WatchRunCarrier.swift"])
+        #expect(files == ["WatchConnectivityLink.swift", "WatchLink.swift", "WatchRunCarrier.swift", "WatchRunMoves.swift"])
         // The rules of who may move a run take their time from the caller.
-        for path in ["App/FernletWatch/WatchRunCarrier.swift", "App/Fernlet/WatchDesk.swift"] {
+        for path in ["App/FernletWatch/WatchRunCarrier.swift", "App/FernletWatch/WatchRunMoves.swift", "App/Fernlet/WatchDesk.swift"] {
             let source = try RepoRoot.source(path)
             #expect(!source.contains("Date()") && !source.contains("Date.now"), "\(path) reads the clock")
         }

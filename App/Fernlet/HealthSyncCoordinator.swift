@@ -49,6 +49,13 @@ final class HealthSyncCoordinator {
         self.providedHealthKitService = healthKitService
     }
 
+    /// Whether a workout logged now would be copied to Apple Health: Fernlet's own switch and Apple's permission,
+    /// the two ``WorkoutHealthKitSync/saveIfAuthorized(_:date:)`` asks. The watch words its last screen by it.
+    var copiesWorkouts: Bool {
+        guard let service = providedHealthKitService, service.isWriteSharingEnabled(for: .workoutLogging) else { return false }
+        return WorkoutHealthKitSync.isWorkoutLoggingAuthorized(service.currentAuthorizationSnapshot())
+    }
+
     /// Builds the workout sync over the injected gateway, or over one of its own.
     ///
     /// The body of ``workoutHealthKitSync``'s `lazy` initializer, spelled as a method only so it

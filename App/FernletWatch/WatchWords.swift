@@ -1,0 +1,103 @@
+import Foundation
+import FernletDomainModel
+import SwiftUI
+
+/// The workout's words on the watch. The iPhone's own lines keep the iPhone's Spanish; the others were approved on
+/// 2026-12-20.
+enum WatchWords {
+    /// "Done" as a state, not the button: Spanish has a word for each.
+    static var finished: Text {
+        Text(LocalizedStringResource("watch.finished", defaultValue: "Done", comment: "Apple Watch: the title over a finished workout, and VoiceOver's word for a finished exercise. A state, not a button. Masculine singular."))
+    }
+
+    typealias Run = GuidedWorkoutRunState
+
+    /// "Set 2 of 3 · 10 reps", or a warm-up set's place, or an interval's round.
+    static func place(of run: Run) -> Text? {
+        guard let exercise = run.currentExercise else { return nil }
+        if let warmUp = run.warmUpPosition { return Text("Warm-up set \(warmUp.index) of \(warmUp.count)") }
+        if let segment = exercise.segment {
+            guard let round = segment.round, let rounds = segment.rounds else { return nil }
+            return Text("Round \(round) of \(rounds)")
+        }
+        switch exercise.sideRaw {
+        case "left": return Text("Left side")
+        case "right": return Text("Right side")
+        default: break
+        }
+        guard exercise.sets >= 1, !run.isOneHold else { return nil }
+        let set = Text("Set \(run.currentSet) of \(run.totalSetsForCurrent)")
+        guard let reps = reps(of: exercise) else { return set }
+        return Text("\(set) · \(reps)", comment: "Apple Watch workout: the set, then its reps, e.g. 'Set 2 of 3 · 10 reps'.")
+    }
+
+    /// "10 reps", or a range or a hold as the plan wrote it.
+    private static func reps(of exercise: Run.Exercise) -> Text? {
+        guard !exercise.reps.isEmpty else { return nil }
+        guard exercise.holdSeconds == nil, let count = Int(exercise.reps) else { return Text(verbatim: exercise.reps) }
+        return Text("\(count) reps")
+    }
+
+    /// What a safety or check step needs the person to know. The iPhone's own lines.
+    static func cue(_ raw: String?) -> Text? {
+        switch raw {
+        case Run.CalibrationToken.test:
+            Text("Test set: as many good reps as you can, stopping with 1–2 left. Edit the reps when you're done.")
+        case Run.CalibrationToken.attempt:
+            Text("Max attempt — use a spotter or safety arms, and stop if your form breaks. Missed it? Set the reps to 0 and the rest are skipped.")
+        default: nil
+        }
+    }
+
+    /// The set's button: the iPhone's words for the same moment.
+    static func doneSet(_ run: Run) -> LocalizedStringKey {
+        guard let exercise = run.currentExercise else { return "Done" }
+        if run.currentSet >= run.totalSetsForCurrent, run.exerciseIndex >= run.totalExercises - 1 { return "Finish workout" }
+        if run.isOneHold { return "Next" }
+        return exercise.sets < 1 ? "Done" : "Done set"
+    }
+
+    static func skip(_ skip: WatchRunSkip) -> LocalizedStringKey {
+        switch skip {
+        case .warmUp: "Skip warm-up"
+        case .cardio: "Skip cardio"
+        case .finishEarly: "Finish early"
+        case .coolDown: "Skip cool-down"
+        case .warmUpSets: "Skip warm-up sets"
+        case .lastLift: "Skip and finish"
+        case .exercise: "Skip exercise"
+        }
+    }
+
+    /// A cardio part's name: "Hard", "Easy" or "Steady".
+    static func pace(_ raw: String) -> Text {
+        switch raw {
+        case Run.PaceToken.hard: Text(LocalizedStringResource("workout.pace.hard", defaultValue: "Hard", comment: "Guided cardio: the pace of an interval's work part, shown over its countdown."))
+        case Run.PaceToken.easy: Text(LocalizedStringResource("workout.pace.easy", defaultValue: "Easy", comment: "Guided cardio: the pace of an interval's recovery part, shown over its countdown."))
+        default: Text(LocalizedStringResource("workout.pace.steady", defaultValue: "Steady", comment: "Guided cardio: the pace of a steady session, shown over its countdown."))
+        }
+    }
+
+    /// What comes after the current step: "Easy pace · 1 min", or the next exercise's name.
+    static func next(after run: Run) -> Text? {
+        let place = run.exerciseIndex + 1
+        guard run.exercises.indices.contains(place) else { return nil }
+        let exercise = run.exercises[place]
+        guard let segment = exercise.segment, let seconds = exercise.holdSeconds else { return Text(verbatim: exercise.displayedName) }
+        let length = Duration.seconds(seconds).formatted(.units(allowed: [.minutes, .seconds], width: .abbreviated))
+        let pace = switch segment.paceRaw {
+        case Run.PaceToken.hard: Text("Hard pace")
+        case Run.PaceToken.easy: Text("Easy pace")
+        default: Text("Steady pace")
+        }
+        return Text("\(pace) · \(length)", comment: "Apple Watch workout: the next cardio part and its length, e.g. 'Easy pace · 1 min'.")
+    }
+
+    static func number(_ value: Double) -> String { value.formatted(.number.precision(.fractionLength(0...1))) }
+
+    /// "lb", or "lb each" for a dumbbell in each hand.
+    static func unit(_ tracking: Run.Tracking, perHand: Bool) -> Text {
+        let unit = tracking.unitRaw ?? LoadUnit.lb.rawValue
+        return perHand ? Text("\(unit) each") : Text(verbatim: unit)
+    }
+}

@@ -200,6 +200,25 @@ struct WatchPhoneLinkTests {
     }
 
     /// Two workouts of the same name are two workouts: the watch's own id says which is which.
+    /// What the person answers on the watch after the finish lands on the row already logged, and an answer
+    /// changed here since is not put back by a copy that comes again.
+    @Test func anAnswerGivenOnTheWatchLandsOnTheLoggedWorkout() throws {
+        let (store, watch) = linked(session())
+        _ = try watch.begin()
+        let finished = try watch.finish()
+        let logged = try #require(store.loggedWorkout(forGuidedRun: finished))
+        #expect(logged.effort == nil)
+        let answer = watch.carrier.answerFinish { $0.finishEffort = 8 }
+        let answered = try #require(answer)
+        watch.deliver([.state(answered)])
+        #expect(store.loggedWorkout(forGuidedRun: finished)?.effort == 8)
+        #expect(watch.carrier.waiting.isEmpty, "the iPhone did not say it has the answer")
+        #expect(store.saveWorkoutEffort(3, forGuidedRun: finished))
+        watch.deliver([.state(answered)])
+        #expect(store.loggedWorkout(forGuidedRun: finished)?.effort == 3)
+        #expect(store.loadDay(for: finished.committedDayKey).workouts.count { $0.id == finished.sessionID } == 1)
+    }
+
     @Test func aSecondWorkoutOfTheSameNameIsLoggedToo() throws {
         let planned = session()
         let (store, watch) = linked(planned)

@@ -46,24 +46,3 @@ extension CardioLadder.Change {
         }
     }
 }
-
-extension GuidedWorkoutRunState {
-    /// Whether this workout is cardio and nothing else: timed cardio parts, and no counted lift. It decides
-    /// which one question the finish screen asks.
-    ///
-    /// A held plank or carry in the lifting part is a lift. A warm-up, activation work, a cool-down, a stretch
-    /// (wherever a coach's plan put it) and a line that is only marked done are not. Here rather than in the
-    /// shared file because only the app can look an exercise up in the catalog.
-    var isCardioOnly: Bool {
-        exercises.contains { $0.segment != nil } && !exercises.contains { Self.isCountedLift($0) }
-    }
-
-    /// Whether a step is a lift with sets. An exercise the catalog doesn't know counts as one.
-    private static func isCountedLift(_ step: Exercise) -> Bool {
-        guard step.segment == nil, step.block == BlockToken.lifting, step.sets >= 1 else { return false }
-        switch WorkoutExerciseCatalog.exercise(named: step.name)?.modality {
-        case .mobility, .cardio: return false
-        case .strength, .power, .balance, nil: return true
-        }
-    }
-}

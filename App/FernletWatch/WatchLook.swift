@@ -1,0 +1,103 @@
+import SwiftUI
+
+/// The watch's colours and letters (approved 2026-12-19): cream on black, moss for what to press, Fraunces for names
+/// and numbers. Always dark, as the watch is.
+enum WatchLook {
+    static let ink = Color(red: 0.984, green: 0.945, blue: 0.871)
+    static let dim = Color(red: 0.812, green: 0.765, blue: 0.694)
+    static let still = Color(red: 0.561, green: 0.522, blue: 0.463)
+    static let moss = Color(red: 0.624, green: 0.808, blue: 0.525)
+    static let gold = Color(red: 0.949, green: 0.757, blue: 0.306)
+    static let goldFill = Color(red: 0.227, green: 0.176, blue: 0.063)
+    static let mossFill = Color(red: 0.298, green: 0.478, blue: 0.251)
+    static let mossLine = Color(red: 0.525, green: 0.714, blue: 0.451)
+    static let card = Color(red: 0.149, green: 0.133, blue: 0.110)
+    static let cardLine = Color(red: 0.427, green: 0.357, blue: 0.282)
+    static let ending = Color(red: 0.941, green: 0.643, blue: 0.553)
+    static let endingLine = Color(red: 0.545, green: 0.298, blue: 0.227)
+
+    static let title = Font.custom("Fraunces-SemiBold", size: 20, relativeTo: .title3)
+    static let number = Font.custom("Fraunces-SemiBold", size: 25, relativeTo: .title2)
+    static let dial = Font.custom("Fraunces-SemiBold", size: 40, relativeTo: .title)
+    static let count = Font.custom("Fraunces-SemiBold", size: 50, relativeTo: .largeTitle).monospacedDigit()
+    static let button = Font.custom("DMSans-Bold", size: 16, relativeTo: .body)
+    static let line = Font.custom("DMSans-Medium", size: 14.5, relativeTo: .footnote)
+    static let lineBold = Font.custom("DMSans-Bold", size: 14.5, relativeTo: .footnote)
+}
+
+/// A framed button: moss for the one thing to do, quiet for the rest, red for an ending.
+struct WatchButtonStyle: ButtonStyle {
+    /// How much the button stands out.
+    enum Kind { case main, quiet, ending }
+    var kind = Kind.quiet
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(WatchLook.button)
+            .multilineTextAlignment(.center)
+            .foregroundStyle(kind == .main ? .white : kind == .ending ? WatchLook.ending : WatchLook.ink)
+            .frame(maxWidth: .infinity, minHeight: 24)
+            .padding(.vertical, 8)
+            .padding(.horizontal, 6)
+            .background(kind == .main ? WatchLook.mossFill : WatchLook.card, in: .rect(cornerRadius: 11))
+            .overlay { RoundedRectangle(cornerRadius: 11).strokeBorder(line, lineWidth: 1.5) }
+            .opacity(configuration.isPressed ? 0.7 : 1)
+            .contentShape(.rect(cornerRadius: 11))
+    }
+
+    private var line: Color {
+        switch kind {
+        case .main: WatchLook.mossLine
+        case .quiet: WatchLook.cardLine
+        case .ending: WatchLook.endingLine
+        }
+    }
+}
+
+/// A screen: what it says at the top, what to press at the bottom, and a scroll when the letters are too large for
+/// both to fit.
+struct WatchPage<Content: View, Buttons: View>: View {
+    @ViewBuilder var content: Content
+    @ViewBuilder var buttons: Buttons
+
+    var body: some View {
+        GeometryReader { room in
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
+                    VStack(alignment: .leading, spacing: 5) { content }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    Spacer(minLength: 8)
+                    VStack(spacing: 6) { buttons }
+                }
+                .padding(.horizontal, 4)
+                .frame(minHeight: room.size.height)
+            }
+            .scrollBounceBehavior(.basedOnSize)
+        }
+    }
+}
+
+/// A screen's name in the top left corner, beside the clock.
+struct WatchTitle: ViewModifier {
+    let title: Text
+    var color = WatchLook.moss
+
+    func body(content: Content) -> some View {
+        content
+            .navigationTitle { title.foregroundStyle(color) }
+            .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+extension Text {
+    /// A screen's heading.
+    func watchHeading() -> some View {
+        font(WatchLook.title).foregroundStyle(WatchLook.ink).fixedSize(horizontal: false, vertical: true)
+            .accessibilityAddTraits(.isHeader)
+    }
+
+    /// A line under a heading.
+    func watchLine(_ color: Color = WatchLook.dim) -> some View {
+        font(WatchLook.line).foregroundStyle(color).fixedSize(horizontal: false, vertical: true)
+    }
+}

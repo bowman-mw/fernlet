@@ -87,14 +87,7 @@ enum GuidedLoadFormat {
     /// Where the picker starts when there is no suggestion yet and the location's weights are not
     /// known: an empty bar, a light dumbbell, a light stack. With its weights known it starts at the
     /// lightest load the location owns (``GuidedWorkoutRunState/Tracking/steppedWeight(direction:start:)``, w1).
-    static func startWeight(_ tracking: GuidedWorkoutRunState.Tracking) -> Double {
-        let pounds = tracking.unitRaw != LoadUnit.kg.rawValue
-        switch tracking.equipmentRaw {
-        case Equipment.barbell.rawValue: return pounds ? 45 : 20
-        case Equipment.dumbbell.rawValue, Equipment.kettlebell.rawValue: return pounds ? 10 : 4
-        default: return pounds ? 20 : 10
-        }
-    }
+    static func startWeight(_ tracking: GuidedWorkoutRunState.Tracking) -> Double { tracking.firstWeight }
 }
 
 // MARK: - The load panel

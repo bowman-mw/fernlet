@@ -23,6 +23,12 @@ struct WatchRunCarrier: Codable, Hashable, AppGroupRunStatePersistable {
     static let maxWaiting = 5
     /// The run was picked up on the iPhone; what this watch had of it is gone. Until the person closes the note.
     private(set) var continuedOnPhone = false
+    /// The title of that run, for the note.
+    private(set) var continuedTitle = ""
+    /// The finish screen's question was answered or passed over.
+    private(set) var isFinishSettled = false
+    /// Whether the iPhone copies workouts to Apple Health, as it last said.
+    private(set) var savesToHealth = false
     /// The iPhone's Fernlet writes a newer form than this build reads.
     private(set) var needsUpdate = false
     var updatedAt = Date(timeIntervalSince1970: 0)
@@ -67,7 +73,11 @@ struct WatchRunCarrier: Codable, Hashable, AppGroupRunStatePersistable {
             guard let request = WatchLink.body(GuidedWorkoutRunState.Request.self, of: opened) else { return [] }
             return carryOut(request, for: head, now: now)
         case WatchLink.Kind.saved:
-            waiting.removeAll { $0.sessionID == head.sessionID && $0.authority?.epoch == head.authorityEpoch }
+            // Only up to the change the iPhone has seen: an answer given since still has to reach it.
+            waiting.removeAll {
+                $0.sessionID == head.sessionID && $0.authority?.epoch == head.authorityEpoch
+                    && ($0.authority?.seq ?? 0) <= head.seq ?? Int.max
+            }
             return []
         default: return []
         }
@@ -79,7 +89,9 @@ struct WatchRunCarrier: Codable, Hashable, AppGroupRunStatePersistable {
             linkID = context.linkID
         }
         fences = context.fences
+        savesToHealth = context.savesToHealth == true
         if let run, isFenced(run) {
+            continuedTitle = run.title
             continuedOnPhone = !run.isDone || waiting.contains { $0.sessionID == run.sessionID }
             self.run = nil
         }
@@ -144,6 +156,7 @@ struct WatchRunCarrier: Codable, Hashable, AppGroupRunStatePersistable {
         run = starting
         plan = nil
         continuedOnPhone = false
+        isFinishSettled = false
         return starting
     }
 
@@ -153,6 +166,22 @@ struct WatchRunCarrier: Codable, Hashable, AppGroupRunStatePersistable {
         keep(moving)
         return moving
     }
+
+    /// Adds what the person answered to the finished run, which goes to the iPhone once more. Returns the run to
+    /// send, or nil when nothing changed.
+    mutating func answerFinish(_ answer: (inout GuidedWorkoutRunState) -> Void) -> GuidedWorkoutRunState? {
+        guard var finished = run, finished.isFinishedNaturally, finished.commit(answer) else { return nil }
+        run = finished
+        waiting.removeAll { $0.sessionID == finished.sessionID }
+        waiting.append(finished)
+        return finished
+    }
+
+    /// Leaves the finish screen's question.
+    mutating func settleFinish() { isFinishSettled = true }
+
+    /// Whether the finished run on screen has still to reach the iPhone's log.
+    var isRunWaiting: Bool { run.map { run in waiting.contains { $0.sessionID == run.sessionID } } ?? false }
 
     /// Closes the finished run's last screen, or the note that it went on on the iPhone.
     mutating func close() {
