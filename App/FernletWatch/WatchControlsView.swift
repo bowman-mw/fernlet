@@ -72,7 +72,7 @@ struct WatchQuestionView: View {
                     .buttonStyle(WatchButtonStyle(kind: question == .end ? .ending : .quiet))
                     .accessibilityIdentifier("watch.question.go")
             }
-            .modifier(WatchTitle(title: Text(verbatim: title)))
+            .modifier(WatchTitle(title: Text(verbatim: title), isOpened: true))
         }
     }
 }
@@ -97,7 +97,7 @@ struct WatchExercisesView: View {
             }
             .padding(.horizontal, 4)
         }
-        .modifier(WatchTitle(title: Text("Exercises")))
+        .modifier(WatchTitle(title: Text("Exercises"), isOpened: true))
         .sheet(item: $picked) { row in
             NavigationStack {
                 WatchPage {
@@ -108,7 +108,7 @@ struct WatchExercisesView: View {
                         .buttonStyle(WatchButtonStyle(kind: .main))
                         .accessibilityIdentifier("watch.exercises.doNow")
                 }
-                .modifier(WatchTitle(title: Text("Exercises")))
+                .modifier(WatchTitle(title: Text("Exercises"), isOpened: true))
             }
         }
     }

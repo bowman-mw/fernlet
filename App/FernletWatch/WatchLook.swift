@@ -16,13 +16,15 @@ enum WatchLook {
     static let ending = Color(red: 0.941, green: 0.643, blue: 0.553)
     static let endingLine = Color(red: 0.545, green: 0.298, blue: 0.227)
 
-    static let title = Font.custom("Fraunces-SemiBold", size: 20, relativeTo: .title3)
-    static let number = Font.custom("Fraunces-SemiBold", size: 25, relativeTo: .title2)
-    static let dial = Font.custom("Fraunces-SemiBold", size: 40, relativeTo: .title)
-    static let count = Font.custom("Fraunces-SemiBold", size: 50, relativeTo: .largeTitle).monospacedDigit()
+    static let title = Font.custom("Fraunces-72ptSemiBoldNonWonky", size: 20, relativeTo: .title3)
+    static let name = Font.custom("DMSans-Bold", size: 15, relativeTo: .footnote)
+    static let number = Font.custom("Fraunces-72ptSemiBoldNonWonky", size: 25, relativeTo: .title2)
+    static let dial = Font.custom("Fraunces-72ptSemiBoldNonWonky", size: 40, relativeTo: .title)
+    static let count = Font.custom("Fraunces-72ptSemiBoldNonWonky", size: 46, relativeTo: .largeTitle).monospacedDigit()
     static let button = Font.custom("DMSans-Bold", size: 16, relativeTo: .body)
-    static let line = Font.custom("DMSans-Medium", size: 14.5, relativeTo: .footnote)
+    static let line = Font.custom("DMSans-14ptMedium", size: 14.5, relativeTo: .footnote)
     static let lineBold = Font.custom("DMSans-Bold", size: 14.5, relativeTo: .footnote)
+    static let tag = Font.custom("DMSans-Bold", size: 13, relativeTo: .caption2)
 }
 
 /// A framed button: moss for the one thing to do, quiet for the rest, red for an ending.
@@ -37,7 +39,7 @@ struct WatchButtonStyle: ButtonStyle {
             .multilineTextAlignment(.center)
             .foregroundStyle(kind == .main ? .white : kind == .ending ? WatchLook.ending : WatchLook.ink)
             .frame(maxWidth: .infinity, minHeight: 24)
-            .padding(.vertical, 8)
+            .padding(.vertical, 7)
             .padding(.horizontal, 6)
             .background(kind == .main ? WatchLook.mossFill : WatchLook.card, in: .rect(cornerRadius: 11))
             .overlay { RoundedRectangle(cornerRadius: 11).strokeBorder(line, lineWidth: 1.5) }
@@ -66,7 +68,7 @@ struct WatchPage<Content: View, Buttons: View>: View {
                 VStack(alignment: .leading, spacing: 0) {
                     VStack(alignment: .leading, spacing: 5) { content }
                         .frame(maxWidth: .infinity, alignment: .leading)
-                    Spacer(minLength: 8)
+                    Spacer(minLength: 6)
                     VStack(spacing: 6) { buttons }
                 }
                 .padding(.horizontal, 4)
@@ -77,15 +79,40 @@ struct WatchPage<Content: View, Buttons: View>: View {
     }
 }
 
-/// A screen's name in the top left corner, beside the clock.
+/// A screen's name in the top left corner, beside the clock. A page opened over another has its close or back
+/// button there, so its name goes under the clock, where watchOS puts it.
 struct WatchTitle: ViewModifier {
     let title: Text
     var color = WatchLook.moss
+    var isOpened = false
+    /// The row's height and the room under it, the screen's round corner, and the clock's width.
+    private static let row = 20.0, gap = 8.0, corner = 12.0, clock = 64.0
 
     func body(content: Content) -> some View {
-        content
-            .navigationTitle { title.foregroundStyle(color) }
-            .navigationBarTitleDisplayMode(.inline)
+        if isOpened {
+            content
+                .navigationTitle { title.foregroundStyle(color) }
+                .navigationBarTitleDisplayMode(.inline)
+        } else {
+            // Drawn in the clock's row: a toolbar item there keeps a second row empty under it.
+            content
+                .toolbar(.hidden, for: .navigationBar)
+                .overlay {
+                    GeometryReader { room in
+                        // What is scrolled up ends here instead of running through the name and the clock.
+                        LinearGradient(stops: [.init(color: .black, location: 0.9), .init(color: .clear, location: 1)], startPoint: .top, endPoint: .bottom)
+                            .frame(height: room.safeAreaInsets.top)
+                            .offset(y: -room.safeAreaInsets.top)
+                            .accessibilityHidden(true)
+                        title.font(WatchLook.name).foregroundStyle(color).lineLimit(1).minimumScaleFactor(0.6)
+                            .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+                            .accessibilityAddTraits(.isHeader)
+                            .frame(width: max(0, room.size.width - Self.corner - Self.clock), height: Self.row, alignment: .leading)
+                            .offset(x: Self.corner, y: -Self.row - Self.gap)
+                    }
+                    .allowsHitTesting(false)
+                }
+        }
     }
 }
 

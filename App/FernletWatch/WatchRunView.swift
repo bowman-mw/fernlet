@@ -4,11 +4,13 @@ import SwiftUI
 struct WatchRunView: View {
     let run: GuidedWorkoutRunState
     @State private var side = false
+    /// The room the two page dots take at the bottom.
+    private static let dots = 10.0
 
     var body: some View {
         TabView(selection: $side) {
-            WatchStepPage(run: run).tag(false)
-            WatchControlsPage(run: run) { side = false }.tag(true)
+            WatchStepPage(run: run).safeAreaPadding(.bottom, Self.dots).tag(false)
+            WatchControlsPage(run: run) { side = false }.safeAreaPadding(.bottom, Self.dots).tag(true)
         }
         .tabViewStyle(.page)
         .modifier(WatchTitle(title: Text(verbatim: run.title), color: run.isPaused ? WatchLook.dim : WatchLook.moss))
@@ -19,16 +21,25 @@ struct WatchRunView: View {
 struct WatchStepPage: View {
     let run: GuidedWorkoutRunState
     @Environment(WatchRunKeeper.self) private var keeper
+    @State private var reach = WatchReachNote.none
+    /// How long the words stand before the mark takes their place.
+    private static let words = Duration.seconds(5)
 
     var body: some View {
         Group {
             if run.isPaused {
                 WatchPausedPage(run: run)
             } else if run.isResting {
-                WatchRestPage(run: run)
+                WatchRestPage(run: run, reach: reach)
             } else {
-                WatchSetPage(run: run)
+                WatchSetPage(run: run, reach: reach)
             }
+        }
+        .task(id: keeper.isPhoneInReach) {
+            reach = keeper.isPhoneInReach ? .none : .words
+            guard reach == .words else { return }
+            do { try await Task.sleep(for: Self.words) } catch { return }
+            reach = .mark
         }
         .task(id: run.isPaused ? nil : run.holdWindow?.upperBound) {
             guard !run.isPaused, let end = run.holdWindow?.upperBound, await Self.wait(until: end) else { return }
@@ -54,13 +65,18 @@ struct WatchStepPage: View {
 /// A set to do, a hold or a cardio part.
 struct WatchSetPage: View {
     let run: GuidedWorkoutRunState
+    let reach: WatchReachNote
     @Environment(WatchRunKeeper.self) private var keeper
 
     var body: some View {
         WatchPage {
-            WatchReachTag()
+            if reach == .words { WatchReachTag(note: .words) }
             if let exercise = run.currentExercise {
-                (exercise.segment.map { WatchWords.pace($0.paceRaw) } ?? Text(verbatim: exercise.displayedName)).watchHeading()
+                HStack(alignment: .top, spacing: 4) {
+                    (exercise.segment.map { WatchWords.pace($0.paceRaw) } ?? Text(verbatim: exercise.displayedName)).watchHeading()
+                    Spacer(minLength: 0)
+                    if reach == .mark { WatchReachTag(note: .mark) }
+                }
                 if let window = run.holdWindow {
                     WatchCountdown(window: window)
                     if exercise.segment == nil { WatchHoldLine(window: window) }
@@ -108,12 +124,18 @@ struct WatchCountdown: View {
     }
 }
 
+extension TimelineSchedule where Self == PeriodicTimelineSchedule {
+    /// Looks every second, with one of the looks at `moment` itself. A list of dates will not do: it begins at its
+    /// first date, come or not, and passes over one already gone.
+    static func everySecond(on moment: Date) -> Self { .periodic(from: moment.addingTimeInterval(-86_400), by: 1) }
+}
+
 /// "Get into position" until a hold starts, then "Hold".
 struct WatchHoldLine: View {
     let window: ClosedRange<Date>
 
     var body: some View {
-        TimelineView(.explicit([window.lowerBound])) { moment in
+        TimelineView(.everySecond(on: window.lowerBound)) { moment in
             (moment.date >= window.lowerBound ? Text("Hold") : Text("Get into position")).watchLine().frame(maxWidth: .infinity)
         }
     }
@@ -190,7 +212,7 @@ struct WatchNumberView: View {
             } buttons: {
                 Button("Done", action: keep).buttonStyle(WatchButtonStyle(kind: .main)).accessibilityIdentifier("watch.number.done")
             }
-            .modifier(WatchTitle(title: Text(verbatim: run.title)))
+            .modifier(WatchTitle(title: Text(verbatim: run.title), isOpened: true))
         }
     }
 
@@ -257,12 +279,16 @@ struct WatchDialView: View {
 /// A rest: the time left, what comes next, and 15 seconds either way.
 struct WatchRestPage: View {
     let run: GuidedWorkoutRunState
+    let reach: WatchReachNote
     @Environment(WatchRunKeeper.self) private var keeper
 
     var body: some View {
         WatchPage {
-            WatchReachTag()
-            if let start = run.restStartedAt, let end = run.restEndsAt, start <= end { WatchCountdown(window: start...end) }
+            if reach == .words { WatchReachTag(note: .words) }
+            if let start = run.restStartedAt, let end = run.restEndsAt, start <= end {
+                WatchCountdown(window: start...end)
+                    .overlay(alignment: .topTrailing) { if reach == .mark { WatchReachTag(note: .mark) } }
+            }
             (run.currentExercise?.restIsLearned == true ? Text("Your usual rest") : Text("Rest")).watchLine().frame(maxWidth: .infinity)
         } buttons: {
             if let exercise = run.currentExercise {
@@ -296,8 +322,12 @@ struct WatchRestWords: View {
     let end: Date?
 
     var body: some View {
-        TimelineView(.explicit([end ?? .distantFuture])) { moment in
-            if moment.date >= end ?? .distantFuture { Text("Start next set") } else { Text("Skip rest") }
+        if let end {
+            TimelineView(.everySecond(on: end)) { moment in
+                if moment.date >= end { Text("Start next set") } else { Text("Skip rest") }
+            }
+        } else {
+            Text("Skip rest")
         }
     }
 }
@@ -326,31 +356,28 @@ struct WatchPausedPage: View {
     }
 }
 
-/// "Continuing on Apple Watch" for a few seconds when the iPhone goes out of reach, then a small mark.
+/// What the page says about an iPhone out of reach: nothing, the words for a few seconds, then a mark.
+enum WatchReachNote { case none, words, mark }
+
+/// "Continuing on Apple Watch", or the mark that stands for it.
 struct WatchReachTag: View {
-    @Environment(WatchRunKeeper.self) private var keeper
-    @State private var isShort = false
-    private static let shown = Duration.seconds(5)
+    let note: WatchReachNote
+    @Environment(\.dynamicTypeSize) private var size
 
     var body: some View {
-        if !keeper.isPhoneInReach {
-            let words = Text("Continuing on Apple Watch", comment: "Apple Watch workout: the iPhone is out of reach, so the watch carries on alone.")
-            Group {
-                if isShort {
-                    Image(systemName: "iphone.slash").accessibilityLabel(words)
-                } else {
-                    words.fixedSize(horizontal: false, vertical: true)
-                }
-            }
-            .font(.caption2.weight(.semibold))
-            .foregroundStyle(WatchLook.gold)
-            .padding(.horizontal, 6)
-            .padding(.vertical, 3)
-            .background(WatchLook.goldFill, in: .rect(cornerRadius: 7))
-            .task {
-                do { try await Task.sleep(for: Self.shown) } catch { return }
-                isShort = true
+        let words = Text("Continuing on Apple Watch", comment: "Apple Watch workout: the iPhone is out of reach, so the watch carries on alone.")
+        Group {
+            if note == .mark {
+                Image(systemName: "iphone.slash").accessibilityLabel(words)
+            } else {
+                words.lineLimit(size.isAccessibilitySize ? nil : 1).minimumScaleFactor(0.8)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
+        .font(WatchLook.tag)
+        .foregroundStyle(WatchLook.gold)
+        .padding(.horizontal, 6)
+        .padding(.vertical, 3)
+        .background(WatchLook.goldFill, in: .rect(cornerRadius: 7))
     }
 }

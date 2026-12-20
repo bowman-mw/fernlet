@@ -26,7 +26,7 @@ struct WatchLiftFeelView: View {
             } buttons: {
                 WatchFeelChoices { keeper.answerLift($0.rawValue) }
             }
-            .modifier(WatchTitle(title: Text(verbatim: title)))
+            .modifier(WatchTitle(title: Text(verbatim: title), isOpened: true))
         }
     }
 }
