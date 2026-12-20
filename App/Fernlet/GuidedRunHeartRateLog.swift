@@ -12,6 +12,7 @@
 //  diary. Delete everything and turning Health off empty the cache.
 //
 
+import Foundation
 import FernletDomainModel
 import FernletFoundation
 import FernletPersistence

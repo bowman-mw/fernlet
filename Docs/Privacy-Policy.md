@@ -416,8 +416,8 @@ Almost everything, including:
 - **Health & activity you log:** meals and their nutrition, workouts, hydration, hygiene, sleep,
   and your daily wellbeing score.
 - **Workout details:** for each lift you log, the sets and reps, the weight of each set when they
-  were not all the same, any warm-up sets (marked as warm-ups), the weight Fernlet suggested and how
-  long you rested; for cardio, the time, distance and climb of each part; when you paused; your
+  were not all the same, any warm-up sets (marked as warm-ups), the weight Fernlet suggested and
+  how long you rested; for cardio, the time, distance and climb of each part; when you paused; your
   optional Easy, Good or Tough answer about how a lift or your cardio felt, and your optional 1 to
   10 rating of a whole workout; and, if you chose a weight outside the suggested range, the reason
   you picked, if you picked one — too heavy, too light, equipment, pain, preference, or other. A
@@ -430,8 +430,8 @@ Almost everything, including:
 - **Workout settings:** your training experience, how long you have trained each lift (which Fernlet
   works out on your device from your logged workouts), the weights you have at each place you train,
   whether you want warm-up sets, any injuries and the muscles and movements you avoid, and an
-  optional maximum heart rate you enter for your heart-rate zones. That maximum heart rate, and a
-  higher one Fernlet learns from your hard cardio (Section 3), are kept on this device only: they
+  optional maximum heart rate you enter for your heart-rate zones. That maximum heart rate, and
+  a higher one Fernlet learns from your hard cardio (Section 3), are kept on this device only: they
   are never synced, and **Delete Everything** removes them. Turning off **Share with Health** erases
   the learned one too.
 - **Journal entries** and the gentle reflections derived from them.
@@ -499,8 +499,8 @@ about workouts at most once, the first time you log or start one, and never agai
 or turn Health off in Settings. If a later version adds a new kind of workout data, Apple Health asks
 you about that kind once. You can share workouts in Settings → Health at any time:
 
-- **Workouts** you log, so they count toward your Apple activity rings, with their distance, climb,
-  pauses and energy, and the 1 to 10 effort you gave, when there are any. Never your route, and
+- **Workouts** you log, so they count toward your Apple activity rings,
+  with their distance, climb, pauses and energy, and the 1 to 10 effort you gave, when there are any. Never your route, and
   never a heart-rate value.
 - **Cycle data**, if you use cycle tracking: menstrual flow, basal body temperature,
   cervical mucus quality, ovulation test results, and spotting. These are the clinical samples of
@@ -543,8 +543,8 @@ in one workout, Fernlet suggests a longer rest or a lighter weight.
 Fernlet holds the readings in memory only: they are never saved to your records, never synced, and
 never included in an export, and Fernlet writes no heart-rate value to Apple Health. It keeps only
 what they showed: for a day when hard cardio took you above your maximum, the date, the highest rate
-you held, for how long, and the maximum in use; a higher maximum, if three such days agree; and a
-mark on a lift where your heart rate stayed high, or on cardio that ran above its target. These are
+you held, for how long, and the maximum in use; a higher maximum, if three such days agree; and
+a mark on a lift where your heart rate stayed high, or on cardio that ran above its target. These are
 kept on this device only: never synced, never in your phone's device backup, and never in an export
 or a training summary. Turning off **Share with Health**, or **Delete Everything**, erases them, and
 deleting a workout erases its marks. Turning off only "Heart rate during workouts" stops new ones.
@@ -569,8 +569,8 @@ suggests. When a lift stops progressing, your sleep over the last two weeks (fro
 first, then Apple Health) is one of the things Fernlet checks before suggesting what to change. And
 your age and resting heart rate set the heart-rate zones guided cardio aims for, unless you enter
 your own maximum heart rate. If you use "Heart rate during workouts", hard cardio above your maximum
-on three different days can raise that estimate, and your zones with it; Fernlet tells you, and you
-can undo it. If you entered your own, Fernlet only suggests a higher one. A lift or cardio where
+on three different days can raise that estimate, and your zones with it; Fernlet tells you, and
+you can undo it. If you entered your own, Fernlet only suggests a higher one. A lift or cardio where
 your heart rate ran high doesn't get harder next time.
 
 **Your companion's feelings.** Your companion also shows how it feels right now — happy, sad, tired,
