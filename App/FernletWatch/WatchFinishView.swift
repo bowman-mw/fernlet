@@ -1,17 +1,6 @@
 import FernletDomainModel
 import SwiftUI
 
-/// Easy, Good or Tough: after a lift's last set, and the one question after a workout that was only cardio.
-struct WatchFeelChoices: View {
-    let answer: (ExerciseEffort) -> Void
-
-    var body: some View {
-        Button("Easy") { answer(.easy) }.buttonStyle(WatchButtonStyle())
-        Button("Good") { answer(.good) }.buttonStyle(WatchButtonStyle())
-        Button("Tough") { answer(.tough) }.buttonStyle(WatchButtonStyle())
-    }
-}
-
 /// "How did it feel?" about the lift just finished. Closing it counts as good, as on the iPhone.
 struct WatchLiftFeelView: View {
     let name: String
@@ -24,8 +13,13 @@ struct WatchLiftFeelView: View {
                 Text(verbatim: name).watchHeading()
                 Text("How did it feel?").watchLine()
             } buttons: {
-                WatchFeelChoices { keeper.answerLift($0.rawValue) }
+                HStack(spacing: 6) {
+                    Button("Easy") { keeper.answerLift(ExerciseEffort.easy.rawValue) }
+                    Button("Good") { keeper.answerLift(ExerciseEffort.good.rawValue) }
+                }
+                Button("Tough") { keeper.answerLift(ExerciseEffort.tough.rawValue) }
             }
+            .buttonStyle(WatchButtonStyle(fills: true))
             .modifier(WatchTitle(title: Text(verbatim: title), isOpened: true))
         }
     }
@@ -43,15 +37,26 @@ struct WatchFinishView: View {
             WatchPage {
                 Text("How did it feel?").watchHeading()
             } buttons: {
-                WatchFeelChoices { feel in
-                    keeper.answerFinish { $0.finishFeelRaw = feel.rawValue }
-                    keeper.settleFinish()
+                HStack(spacing: 6) {
+                    feel("Easy", .easy)
+                    feel("Good", .good)
                 }
-                Button("Not now", action: keeper.settleFinish).buttonStyle(WatchButtonStyle())
+                HStack(spacing: 6) {
+                    feel("Tough", .tough)
+                    Button("Not now", action: keeper.settleFinish)
+                }
             }
+            .buttonStyle(WatchButtonStyle(fills: true))
             .modifier(WatchTitle(title: Text("Nicely done")))
         } else {
             WatchEffortView()
+        }
+    }
+
+    private func feel(_ name: LocalizedStringKey, _ feel: ExerciseEffort) -> some View {
+        Button(name) {
+            keeper.answerFinish { $0.finishFeelRaw = feel.rawValue }
+            keeper.settleFinish()
         }
     }
 }
@@ -66,16 +71,20 @@ struct WatchEffortView: View {
             Text("How hard was the workout?").watchHeading()
             WatchDialView(dial: $dial, line: Text("Effort · \(Int(dial.value)) of 10"), name: Text("How hard was the workout?"))
         } buttons: {
-            Button("Save") {
-                keeper.answerFinish { $0.finishEffort = Int(dial.value) }
-                keeper.settleFinish()
+            HStack(spacing: 6) {
+                Button("Not now", action: keeper.settleFinish)
+                    .buttonStyle(WatchButtonStyle(fills: true))
+                    .accessibilityIdentifier("watch.finish.notNow")
+                Button("Save") {
+                    keeper.answerFinish { $0.finishEffort = Int(dial.value) }
+                    keeper.settleFinish()
+                }
+                .buttonStyle(WatchButtonStyle(kind: .main, fills: true))
+                .accessibilityIdentifier("watch.finish.save")
             }
-            .buttonStyle(WatchButtonStyle(kind: .main))
-            .accessibilityIdentifier("watch.finish.save")
-            Button("Not now", action: keeper.settleFinish)
-                .buttonStyle(WatchButtonStyle())
-                .accessibilityIdentifier("watch.finish.notNow")
+            .fixedSize(horizontal: false, vertical: true)
         }
+        .modifier(WatchCrown(dial: $dial))
         .modifier(WatchTitle(title: Text("Nicely done")))
     }
 }

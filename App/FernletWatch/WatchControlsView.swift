@@ -24,12 +24,13 @@ struct WatchControlsPage: View {
             NavigationLink { WatchExercisesView(back: back) } label: { Text("Exercises") }
                 .accessibilityIdentifier("watch.controls.exercises")
             Button { question = .end } label: { Text("End workout", comment: "Apple Watch workout: the button that opens the question before ending early.") }
-                .buttonStyle(WatchButtonStyle(kind: .ending))
+                .buttonStyle(WatchButtonStyle(kind: .ending, fills: true))
                 .accessibilityIdentifier("watch.controls.end")
         } buttons: {
             EmptyView()
         }
-        .buttonStyle(WatchButtonStyle())
+        .buttonStyle(WatchButtonStyle(fills: true))
+        .lineLimit(1)
         .sheet(item: $question) { asked in
             WatchQuestionView(question: asked, title: run.title) {
                 question = nil
@@ -67,35 +68,48 @@ struct WatchQuestionView: View {
                     Text("This exercise is logged as skipped. What you did before it is logged too.").watchLine()
                 }
             } buttons: {
-                Button("Keep going") { dismiss() }.buttonStyle(WatchButtonStyle(kind: .main))
-                Button(action: go) { question == .end ? Text("End without logging") : Text("Skip and finish") }
-                    .buttonStyle(WatchButtonStyle(kind: question == .end ? .ending : .quiet))
-                    .accessibilityIdentifier("watch.question.go")
+                // The longer question leaves room for one row of buttons.
+                let layout = question == .end ? AnyLayout(VStackLayout(spacing: 5)) : AnyLayout(HStackLayout(spacing: 6))
+                layout {
+                    Button("Keep going") { dismiss() }.buttonStyle(WatchButtonStyle(kind: .main, fills: true))
+                    Button(action: go) { question == .end ? Text("End without logging") : Text("Skip and finish") }
+                        .buttonStyle(WatchButtonStyle(kind: question == .end ? .ending : .quiet, fills: true))
+                        .accessibilityIdentifier("watch.question.go")
+                }
+                .fixedSize(horizontal: false, vertical: true)
             }
             .modifier(WatchTitle(title: Text(verbatim: title), isOpened: true))
         }
     }
 }
 
-/// The workout's exercises. One that can be done now opens "Do this now".
+/// The workout's exercises, a page of them at a time. One that can be done now opens "Do this now".
 struct WatchExercisesView: View {
     let back: () -> Void
     @Environment(WatchRunKeeper.self) private var keeper
     @State private var picked: WatchExerciseRow?
+    /// The page turned to. Nil until then: the page of the exercise being done.
+    @State private var turned: Int?
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.dynamicTypeSize) private var size
 
     var body: some View {
-        ScrollView {
-            VStack(spacing: 5) {
-                ForEach(keeper.carrier.run.map { WatchExerciseRow.rows(of: $0) } ?? []) { row in
+        let pages = WatchExercisePages(keeper.carrier.run.map { WatchExerciseRow.rows(of: $0) } ?? [], isLargeText: size.isAccessibilitySize)
+        let shown = pages.place(turned)
+        WatchPage {
+            VStack(spacing: 4) {
+                ForEach(pages.rows(on: shown)) { row in
                     if row.doNow != nil {
-                        Button { picked = row } label: { WatchRow(name: row.name, end: end(of: row), isOn: false) }.buttonStyle(.plain)
+                        Button { picked = row } label: { WatchRow(name: row.name, end: end(of: row), isOn: false, isStacked: pages.isStacked) }
+                            .buttonStyle(.plain)
                     } else {
-                        WatchRow(name: row.name, end: end(of: row), isOn: row.standing == .now).accessibilityElement(children: .combine)
+                        WatchRow(name: row.name, end: end(of: row), isOn: row.standing == .now, isStacked: pages.isStacked)
+                            .accessibilityElement(children: .combine)
                     }
                 }
             }
-            .padding(.horizontal, 4)
+        } buttons: {
+            if pages.count > 1 { turner(shown, of: pages.count) }
         }
         .modifier(WatchTitle(title: Text("Exercises"), isOpened: true))
         .sheet(item: $picked) { row in
@@ -111,6 +125,20 @@ struct WatchExercisesView: View {
                 .modifier(WatchTitle(title: Text("Exercises"), isOpened: true))
             }
         }
+    }
+
+    /// "‹ 1/2 ›". Round: after the last page comes the first.
+    private func turner(_ shown: Int, of count: Int) -> some View {
+        HStack(spacing: 6) {
+            Button { turned = (shown + count - 1) % count } label: { Image(systemName: "chevron.left") }
+                .accessibilityLabel("Previous page")
+                .accessibilityIdentifier("watch.exercises.previous")
+            Text(verbatim: "\(shown + 1)/\(count)").watchLine().lineLimit(1).frame(minWidth: 34)
+            Button { turned = (shown + 1) % count } label: { Image(systemName: "chevron.right") }
+                .accessibilityLabel("Next page")
+                .accessibilityIdentifier("watch.exercises.next")
+        }
+        .buttonStyle(WatchButtonStyle())
     }
 
     private func doNow(_ row: WatchExerciseRow) {
@@ -133,31 +161,48 @@ struct WatchExercisesView: View {
     }
 }
 
-/// A row: a name, and a word or two at its end, or under it when the two don't fit on one line.
+/// A row: a name, and a word or two at its end or under it.
 struct WatchRow: View {
     let name: String
     let end: Text?
     let isOn: Bool
+    /// Whether the word goes under the name. Nil: only when the two don't fit on one line.
+    var isStacked: Bool?
 
     var body: some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(alignment: .firstTextBaseline, spacing: 6) {
-                title.lineLimit(1)
-                Spacer(minLength: 0)
-                state
-            }
-            VStack(alignment: .leading, spacing: 1) {
-                title.fixedSize(horizontal: false, vertical: true)
-                state
+        Group {
+            switch isStacked {
+            case true?: stack(title.lineLimit(2).minimumScaleFactor(0.7))
+            case false?: line(title.lineLimit(1).minimumScaleFactor(0.7))
+            case nil:
+                ViewThatFits(in: .horizontal) {
+                    line(title.lineLimit(1))
+                    stack(title.lineLimit(2).fixedSize(horizontal: false, vertical: true))
+                }
             }
         }
         .foregroundStyle(isOn ? .white : WatchLook.ink)
-        .frame(maxWidth: .infinity, minHeight: 28, alignment: .leading)
+        .frame(maxWidth: .infinity, minHeight: 24, alignment: .leading)
         .padding(.horizontal, 10)
-        .padding(.vertical, 6)
+        .padding(.vertical, 4)
         .background(isOn ? WatchLook.mossFill : WatchLook.card, in: .rect(cornerRadius: 11))
         .overlay { RoundedRectangle(cornerRadius: 11).strokeBorder(isOn ? WatchLook.mossLine : WatchLook.cardLine, lineWidth: 1.5) }
         .contentShape(.rect(cornerRadius: 11))
+    }
+
+    private func line(_ title: some View) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 6) {
+            title
+            Spacer(minLength: 0)
+            state.layoutPriority(1)
+        }
+    }
+
+    private func stack(_ title: some View) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            title
+            state
+        }
     }
 
     private var title: some View { Text(verbatim: name).font(WatchLook.lineBold) }

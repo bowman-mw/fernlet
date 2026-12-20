@@ -69,6 +69,14 @@ extension GuidedWorkoutRunState {
         return left.id
     }
 
+    /// Which note the current set needs read first: a test set's or a max attempt's, once for each lift. Nil for
+    /// any other set.
+    var checkNote: String? {
+        guard let exercise = currentExercise, let raw = exercise.tracking?.calibrationRaw,
+              raw == CalibrationToken.test || raw == CalibrationToken.attempt else { return nil }
+        return raw + exercise.name
+    }
+
     /// Whole minutes from the start to the finish, pauses left out, and at least one. Nil for a run not finished.
     var minutesTaken: Int? {
         guard let startedAt, let finishedAt else { return nil }
@@ -211,4 +219,30 @@ struct WatchExerciseRow: Identifiable, Equatable {
         }
         return .ahead(sets: working.reduce(0) { $0 + ($1.segment == nil ? max(0, $1.sets) : 0) })
     }
+}
+
+/// The Exercises list cut into pages, so that nothing on the watch scrolls.
+struct WatchExercisePages {
+    private let pages: [ArraySlice<WatchExerciseRow>]
+    /// The page with the exercise being done.
+    private let now: Int
+    /// Whether each row has its second word under its name, because a name is long or the letters are large.
+    let isStacked: Bool
+    var count: Int { pages.count }
+    /// The longest name that shares a line with "3 sets" on the smallest watch.
+    static let shortName = 17
+
+    /// One more row than a page holds beside the arrows still goes on a single page, in the arrows' place.
+    init(_ rows: [WatchExerciseRow], isLargeText: Bool) {
+        isStacked = isLargeText || rows.contains { $0.name.count > Self.shortName }
+        let perPage = isStacked ? 2 : 3
+        let length = rows.count <= perPage + 1 ? perPage + 1 : perPage
+        pages = stride(from: 0, to: rows.count, by: length).map { rows[$0..<min($0 + length, rows.count)] }
+        now = pages.firstIndex { $0.contains { $0.standing == .now } } ?? 0
+    }
+
+    /// The page to show: the one turned to, else the one with the exercise being done.
+    func place(_ turned: Int?) -> Int { max(0, min(turned ?? now, count - 1)) }
+
+    func rows(on page: Int) -> ArraySlice<WatchExerciseRow> { pages.indices.contains(page) ? pages[page] : [] }
 }

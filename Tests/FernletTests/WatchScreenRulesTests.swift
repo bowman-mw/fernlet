@@ -150,6 +150,40 @@ import FernletDomainModel
         #expect(WatchExerciseRow.rows(of: Self.run([Self.lift("Squat"), Self.lift("Row", sets: 3)]))[1].standing == .ahead(sets: 3))
     }
 
+    /// Nothing on the watch scrolls, so the list is cut into pages and opens on the one with the exercise being done.
+    @Test func theListIsCutIntoPagesThatHoldEveryExerciseOnce() {
+        func rows(_ count: Int, now: Int, name: String = "Lift") -> [WatchExerciseRow] {
+            (0..<count).map { WatchExerciseRow(id: UUID(), name: "\(name) \($0)", standing: $0 == now ? .now : .ahead(sets: 3), doNow: nil) }
+        }
+        for (isLarge, perPage) in [(true, 2), (false, 3)] {
+            for count in 0...12 {
+                let all = rows(count, now: count - 1), pages = WatchExercisePages(all, isLargeText: isLarge)
+                #expect((0..<pages.count).flatMap { pages.rows(on: $0) } == all)
+                #expect(pages.count <= 1 || (0..<pages.count).allSatisfy { pages.rows(on: $0).count <= perPage })
+                #expect((pages.count <= 1) == (count <= perPage + 1), "the arrows' room holds one more row when there is one page")
+                #expect(pages.place(nil) == max(0, pages.count - 1))
+            }
+        }
+        let pages = WatchExercisePages(rows(7, now: 4), isLargeText: false)
+        #expect(pages.place(nil) == 1 && pages.place(0) == 0 && pages.place(9) == 2)
+        #expect(pages.rows(on: 3).isEmpty && !pages.isStacked)
+        let long = WatchExercisePages(rows(5, now: 0, name: "Cable overhead triceps extension"), isLargeText: false)
+        #expect(long.isStacked && long.count == 3, "a long name gets two lines, so fewer exercises go on a page")
+    }
+
+    // MARK: The note before a check
+
+    /// The note has a page of its own, so it must come up before the set it is for, and never for an ordinary one.
+    @Test func aTestSetAndAMaxAttemptHaveANoteToReadFirst() {
+        let test = Self.run([Self.lift("Squat", sets: 1, calibration: Run.CalibrationToken.test)]).checkNote
+        let attempt = Self.run([Self.lift("Squat", sets: 1, calibration: Run.CalibrationToken.attempt)]).checkNote
+        let other = Self.run([Self.lift("Row", sets: 1, calibration: Run.CalibrationToken.attempt)]).checkNote
+        #expect(test != nil && attempt != nil && other != nil)
+        #expect(Set([test, attempt, other]).count == 3, "another lift or another check is read again")
+        #expect(Self.run([Self.lift("Squat", sets: 1, calibration: Run.CalibrationToken.ramp)]).checkNote == nil)
+        #expect(Self.run([Self.lift("Squat")]).checkNote == nil)
+    }
+
     // MARK: After the finish
 
     @Test func theLengthLeavesThePausesOut() {

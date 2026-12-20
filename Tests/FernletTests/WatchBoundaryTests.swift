@@ -99,6 +99,17 @@ struct WatchBoundaryTests {
         #expect(!asked.isEmpty && Set(asked) == Set(carried), "asked for \(Set(asked).sorted()), carried \(carried.sorted())")
     }
 
+    /// Nobody looks for a button during a workout (owner, 2026-12-20): every page fits the screen, so no file of the
+    /// watch app may use a view that scrolls. ``WatchPage`` gives its letters a smaller size instead.
+    @Test func noScreenOfTheWatchScrolls() throws {
+        for (path, source) in try Self.sources() {
+            for token in ["ScrollView", "List(", "List {", "Form {", "Form(", ".verticalPage", "TextEditor"] {
+                #expect(!source.contains(token), "\(path) uses \(token), which scrolls")
+            }
+        }
+        #expect(try RepoRoot.source(Self.root + "/WatchLook.swift").contains("ViewThatFits(in: .vertical)"))
+    }
+
     @Test func theWatchOpensNoConnectionAndReachesNoSharedData() throws {
         for (path, source) in try Self.sources() {
             for token in ["URLSession", "URLRequest", "NWConnection", "NWListener", "WKWebView", "CKContainer"] {
