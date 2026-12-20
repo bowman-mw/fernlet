@@ -25,7 +25,7 @@ import FernletUI
 /// changes, because the collision set and the plan itself depend on them.
 struct CoachPlanReviewView: View {
     var store: FernletStore
-    /// The plan as pasted; ``draft`` is what the review works from.
+    /// The plan as pasted; `draft` is what the review works from.
     let reading: CoachPlanReading
     /// Called with the applied result so the presenting screen can show a confirmation.
     var onImported: (CoachPlanImportResult) -> Void

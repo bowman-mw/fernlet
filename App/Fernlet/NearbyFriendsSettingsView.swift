@@ -68,7 +68,7 @@ struct NearbyFriendsSettingsView: View {
         }
     }
 
-    /// Nearby check (2026-12-17): the read-out page, in every build and never in a decoy session.
+    /// Nearby check (2026-12-17): the read-out page, in every build and every session (a decoy's reads as paused).
     private var nearbyCheckLink: some View {
         FernletFramedSection(nil, footer: "If phones nearby aren't meeting, this page says what each radio is doing and why.") {
             NavigationLink(value: SettingsRoute.nearbyCheck) {
