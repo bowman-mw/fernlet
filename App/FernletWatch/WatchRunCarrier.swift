@@ -50,7 +50,13 @@ struct WatchRunCarrier: Codable, Hashable, AppGroupRunStatePersistable {
 
     /// Takes in one message and says what to send back, in order.
     mutating func receive(_ data: Data, now: Date) -> [Reply] {
-        switch WatchLink.read(data) {
+        receive(WatchLink.read(data), now: now)
+    }
+
+    /// Takes in one message already read, and says what to send back, in order. The heart-rate ranges are not the
+    /// carrier's: they stay in memory, never in this file (`WatchRunKeeper`).
+    mutating func receive(_ reading: WatchLink.Reading, now: Date) -> [Reply] {
+        switch reading {
         case .tooNew:
             needsUpdate = true
             return []

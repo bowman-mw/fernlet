@@ -94,6 +94,144 @@ import HealthKitGateway
         #expect(!reading.isFresh(at: F.at(21)))
     }
 
+    // MARK: The heart-rate line on a cardio part (pick C)
+
+    /// A watch carrying a cardio workout of hard and easy parts, whose context says what `reads` says.
+    private static func cardioWatch(reads: Bool) throws -> (desk: WatchDesk, watch: WatchRunCarrier, run: F.Run) {
+        var (desk, watch) = (WatchDesk(), WatchRunCarrier())
+        var plan = F.plan(names: ["Intervals"], sets: 1)
+        plan.exercises = [(F.Run.PaceToken.hard, 1), (F.Run.PaceToken.easy, 1), (F.Run.PaceToken.hard, 2)].map { pace, round in
+            F.Run.Exercise(name: "Intervals", sets: 1, reps: "", roleRaw: "main", fromCatalog: true, restSeconds: 0,
+                           holdSeconds: 60, blockRaw: F.Run.BlockToken.cardio,
+                           segment: .init(paceRaw: pace, round: round, rounds: 2, descriptor: "Intervals"))
+        }
+        #expect(desk.offer(plan) == true)
+        var context = desk.context
+        context.savesToHealth = true
+        context.readsHeartRate = reads
+        _ = watch.receive(try F.message(WatchLink.Kind.context, context, link: desk.linkID), now: F.start)
+        _ = watch.receive(try F.offer(desk), now: F.start)
+        let run = try F.begin(&watch)
+        return (desk, watch, run)
+    }
+
+    /// Ranges for zone 2 at 120–135 and zone 4 at 147–163.
+    private static let sample = WatchZoneRanges(aims: [.init(zone: 2, low: 120, high: 135), .init(zone: 4, low: 147, high: 163)])
+
+    private static func rangesHead(_ run: F.Run, link: UUID, sender: String = F.Run.CarrierToken.phone) -> WatchMessageHead {
+        .about(run, kind: WatchLink.Kind.zones, sender: sender, linkID: link, now: F.start)
+    }
+
+    /// The iPhone sends each zone the cardio parts aim for once, and nothing for a workout without cardio.
+    @Test func theRangesAreTheZonesTheCardioPartsAimFor() throws {
+        let (_, _, run) = try Self.cardioWatch(reads: true)
+        let zones = HeartRateZones(age: 40)
+        let ranges = try #require(WatchZoneRanges.of(run) { zones.range(zone: $0) })
+        #expect(ranges.aims.map(\.zone) == [2, 4])
+        #expect(ranges.range(zone: 4) == zones.range(zone: 4) && ranges.range(zone: 2) == zones.range(zone: 2))
+        #expect(WatchZoneRanges.of(F.plan()) { zones.range(zone: $0) } == nil, "lifting only: nothing to send")
+        let odd = WatchZoneRanges(aims: [.init(zone: 2, low: 140, high: 120), .init(zone: 4, low: 150, high: 400)])
+        #expect(odd.range(zone: 2) == nil && odd.range(zone: 4) == nil, "a range that makes no sense is not taken")
+    }
+
+    /// Only the iPhone's ranges for the workout under way, on a watch that may read heart rate, and gone with it.
+    @Test func theWatchHoldsRangesOnlyForTheWorkoutUnderWay() throws {
+        var (desk, watch, run) = try Self.cardioWatch(reads: true)
+        #expect(WatchSessionRules.takesRanges(Self.rangesHead(run, link: desk.linkID), for: watch))
+        #expect(!WatchSessionRules.takesRanges(Self.rangesHead(run, link: UUID()), for: watch), "another pairing")
+        #expect(!WatchSessionRules.takesRanges(Self.rangesHead(run, link: desk.linkID, sender: F.Run.CarrierToken.watch), for: watch))
+        #expect(!WatchSessionRules.takesRanges(Self.rangesHead(F.plan(), link: desk.linkID), for: watch), "another workout")
+        let held = WatchSessionRules.HeldRanges(sessionID: run.sessionID, ranges: Self.sample)
+        #expect(WatchSessionRules.keeps(held, for: watch) == held)
+
+        let (_, offWatch, offRun) = try Self.cardioWatch(reads: false)
+        #expect(!WatchSessionRules.takesRanges(Self.rangesHead(offRun, link: offWatch.linkID ?? UUID()), for: offWatch),
+                "heart rate is not read: the ranges are not wanted")
+        #expect(WatchSessionRules.keeps(WatchSessionRules.HeldRanges(sessionID: offRun.sessionID, ranges: Self.sample), for: offWatch) == nil)
+
+        _ = try F.finish(&watch)
+        #expect(WatchSessionRules.keeps(held, for: watch) == nil, "the workout ended: the ranges go")
+        #expect(!WatchSessionRules.takesRanges(Self.rangesHead(run, link: desk.linkID), for: watch))
+    }
+
+    /// The owner's pick (2026-12-20, "Send ranges, memory only"): the ranges never reach the watch's file. A ranges
+    /// message leaves the carrier as it was, the carrier has no place for one, and its file names none.
+    @Test func theCarrierFileHoldsNoRange() throws {
+        var (desk, watch, run) = try Self.cardioWatch(reads: true)
+        let before = watch
+        let message = try WatchLink.write(Self.rangesHead(run, link: desk.linkID), Self.sample)
+        #expect(watch.receive(message, now: F.start).isEmpty)
+        #expect(watch == before)
+        let directory = uniqueAppGroupDirectory()
+        let file = AppGroupRunStateStore<WatchRunCarrier>(directory: directory)
+        #expect(file.write(watch))
+        let kept = try Data(contentsOf: directory.appendingPathComponent(WatchRunCarrier.runStateFileName))
+        let text = String(decoding: kept, as: UTF8.self)
+        #expect(text.contains("\"linkID\""), "the file is the carrier's, written as text")
+        for token in ["\"aims\"", "\"low\"", "\"high\"", "\"zone\""] {
+            #expect(!text.contains(token), "the carrier's file holds \(token)")
+        }
+        let source = try RepoRoot.source("App/FernletWatch/WatchRunCarrier.swift")
+        #expect(!source.contains("WatchZoneRanges") && !source.contains("HeldRanges"))
+    }
+
+    /// On a cardio part with a fresh reading and its range; otherwise nothing, with nothing said why.
+    @Test func theLineShowsOnlyOnACardioPartWithAFreshReading() throws {
+        var (_, watch, run) = try Self.cardioWatch(reads: true)
+        let reading = WatchHeartRateReading(bpm: 166, at: F.at(10))
+        let line = try #require(WatchSessionRules.heartRateLine(for: run, ranges: Self.sample, reading: reading, now: F.at(12)))
+        #expect(line.target == 4 && line.bpm == 166 && line.range == 147...163 && line.band == .high, "a hard part aims for zone 4")
+        #expect(WatchSessionRules.heartRateLine(for: run, ranges: Self.sample, reading: reading, now: F.at(30)) != nil)
+        #expect(WatchSessionRules.heartRateLine(for: run, ranges: Self.sample, reading: reading, now: F.at(31)) == nil,
+                "20 seconds without a reading: gone")
+        #expect(WatchSessionRules.heartRateLine(for: run, ranges: nil, reading: reading, now: F.at(12)) == nil, "no ranges came")
+        let easyOnly = WatchZoneRanges(aims: [.init(zone: 2, low: 120, high: 135)])
+        #expect(WatchSessionRules.heartRateLine(for: run, ranges: easyOnly, reading: reading, now: F.at(12)) == nil)
+        #expect(WatchSessionRules.heartRateLine(for: run, ranges: Self.sample, reading: nil, now: F.at(12)) == nil)
+
+        let easy = try F.move(&watch) { $0.markSetDone(now: F.at(60)) }
+        let calm = WatchHeartRateReading(bpm: 128, at: F.at(61))
+        #expect(WatchSessionRules.heartRateLine(for: easy, ranges: Self.sample, reading: calm, now: F.at(62))?.band == .inRange)
+        let paused = try F.move(&watch) { $0.pause(now: F.at(63)) }
+        #expect(WatchSessionRules.heartRateLine(for: paused, ranges: Self.sample, reading: calm, now: F.at(64)) == nil)
+
+        var (_, lifting) = try Self.watch(saves: true, reads: true)
+        let lift = try F.begin(&lifting)
+        #expect(WatchSessionRules.heartRateLine(for: lift, ranges: Self.sample, reading: calm, now: F.at(62)) == nil,
+                "nothing while lifting")
+    }
+
+    /// The iPhone sends nothing without the full yes, and nothing for a workout that is not the watch's one under way.
+    @Test func theIPhoneSendsRangesOnlyForTheWatchsWorkoutWithTheFullYes() throws {
+        let (_, _, run) = try Self.cardioWatch(reads: true)
+        let store = makeTestStore()
+        #expect(store.zoneRangesForWatch(run, reads: false) == nil, "no full yes: nothing goes")
+        #expect(store.zoneRangesForWatch(run, reads: true) == nil, "not the workout shown here")
+    }
+
+    /// The watch's line in the words the iPhone already has, with the Lock Screen's Spanish (owner, 2026-12-20: alta /
+    /// baja), the same for Spain, Mexico and Latin America.
+    @Test func theLineIsInTheApprovedWords() throws {
+        let approved: [String: (en: String, es: String)] = [
+            "%lld bpm · aim %lld–%lld": ("%1$lld bpm · aim %2$lld–%3$lld", "%1$lld lpm · ideal %2$lld–%3$lld"),
+            "in range": ("in range", "en rango"),
+            "a little high": ("a little high", "un poco alta"),
+            "a little low": ("a little low", "un poco baja"),
+            "Heart rate %lld, aiming for %lld to %lld, %@": ("Heart rate %1$lld, aiming for %2$lld to %3$lld, %4$@",
+                                                            "Frecuencia cardiaca %1$lld, ideal entre %2$lld y %3$lld, %4$@"),
+        ]
+        let data = try Data(contentsOf: RepoRoot.url("App/FernletWatch/Localizable.xcstrings"))
+        let catalog = try #require(try JSONSerialization.jsonObject(with: data) as? [String: Any])
+        let strings = try #require(catalog["strings"] as? [String: [String: Any]])
+        for (key, words) in approved {
+            let localizations = try #require(strings[key]?["localizations"] as? [String: [String: [String: String]]], "\(key)")
+            #expect(localizations["en"]?["stringUnit"]?["value"] == words.en)
+            for language in ["es", "es-MX", "es-419"] {
+                #expect(localizations[language]?["stringUnit"]?["value"] == words.es, "\(key) in \(language)")
+            }
+        }
+    }
+
     // MARK: The iPhone's side
 
     /// The watch reads by the same rule as this iPhone's lifts and kept results, never the switch alone.

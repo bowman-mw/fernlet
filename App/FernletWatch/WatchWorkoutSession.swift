@@ -1,6 +1,7 @@
 import Foundation
 import FernletDomainModel
 import HealthKit
+import Observation
 import os
 
 /// The Apple Health workout session on the watch (the watch plan, step 8): the one file of the watch app that speaks
@@ -25,25 +26,28 @@ import os
 /// down moves on when it comes up.
 ///
 /// HealthKit calls the delegates on its own queue, so they are `nonisolated` and hop to the main actor.
+///
+/// Observable for its reading alone, so the cardio screen's heart-rate line follows it.
+@Observable
 final class WatchWorkoutSession: NSObject {
     /// The latest heart-rate reading, whole beats per minute. In memory only, and gone when the session ends.
     private(set) var reading: WatchHeartRateReading?
     /// Made on first use, so a watch that never runs a session never touches Apple Health.
-    private lazy var healthStore = HKHealthStore()
+    @ObservationIgnored private lazy var healthStore = HKHealthStore()
     /// The running session, if any.
-    private var session: HKWorkoutSession?
+    @ObservationIgnored private var session: HKWorkoutSession?
     /// Its live builder, whose workout is always discarded.
-    private var builder: HKLiveWorkoutBuilder?
+    @ObservationIgnored private var builder: HKLiveWorkoutBuilder?
     /// The run the session (running or starting) belongs to.
-    private var runID: UUID?
+    @ObservationIgnored private var runID: UUID?
     /// Whether the session reads heart rate.
-    private var readsHeartRate = false
+    @ObservationIgnored private var readsHeartRate = false
     /// Bumped by every end, so a start that lands after one knows it is no longer wanted.
-    private var generation = 0
+    @ObservationIgnored private var generation = 0
     /// The run whose session Apple Health refused or that failed: not tried again for that run.
-    private var refusedRunID: UUID?
+    @ObservationIgnored private var refusedRunID: UUID?
     /// A session left running by an earlier launch has been looked for.
-    private var recoveryChecked = false
+    @ObservationIgnored private var recoveryChecked = false
     private static let log = Logger(subsystem: "MBO.Fernlet", category: "watch-session")
     /// The two sentences Apple Health shows when it asks. Apple Health refuses an app that has none.
     private static let usageKeys = ["NSHealthShareUsageDescription", "NSHealthUpdateUsageDescription"]
@@ -77,7 +81,7 @@ final class WatchWorkoutSession: NSObject {
     func end() {
         generation += 1
         runID = nil
-        reading = nil
+        if reading != nil { reading = nil }
         guard let session else { return }
         let ending = builder
         self.session = nil

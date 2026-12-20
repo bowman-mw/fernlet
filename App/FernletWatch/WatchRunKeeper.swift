@@ -10,6 +10,9 @@ import os
 /// After every change it has the workout session follow the run (``WatchSessionRules``), and counts down to the end of
 /// a hold or a rest itself rather than on a screen, so a timed step moves on and the wrist is tapped with the screen
 /// off too, while the session keeps the app running.
+///
+/// The ranges the cardio parts aim for, which the iPhone sends while a workout runs, are held here in memory and never
+/// in the file, and go when the workout ends (owner, 2026-12-20: "Send ranges, memory only").
 @Observable
 final class WatchRunKeeper {
     private(set) var carrier: WatchRunCarrier
@@ -21,6 +24,8 @@ final class WatchRunKeeper {
     private(set) var liftAsked: UUID?
     /// The tap on the wrist to give, counted so the same one can follow itself.
     private(set) var cue = WatchCue()
+    /// The ranges the workout under way's cardio parts aim for, as the iPhone sent them. In memory only.
+    private(set) var ranges: WatchSessionRules.HeldRanges?
     @ObservationIgnored private let file: AppGroupRunStateStore<WatchRunCarrier>
     @ObservationIgnored private let transport: any WatchTransport
     /// The Apple Health workout session that keeps the app running with the wrist down.
@@ -120,9 +125,22 @@ final class WatchRunKeeper {
         keepAndSend([])
     }
 
+    /// The heart-rate line on a cardio part at `now`, or nil when there is none to show
+    /// (``WatchSessionRules/heartRateLine(for:ranges:reading:now:)``).
+    func heartRateLine(at now: Date) -> WorkoutRunZone? {
+        WatchSessionRules.heartRateLine(for: carrier.run, ranges: ranges?.ranges, reading: workout.freshReading(at: now), now: now)
+    }
+
+    /// When the latest heart-rate reading came, so the screen looks again once it is too old.
+    var latestReadingAt: Date? { workout.reading?.at }
+
     private func receive(_ data: Data) {
+        let reading = WatchLink.read(data)
+        if case .message(let head, let opened) = reading, head.kind == WatchLink.Kind.zones {
+            return takeRanges(head, opened)
+        }
         let before = carrier
-        let replies = carrier.receive(data, now: Date())
+        let replies = carrier.receive(reading, now: Date())
         // The iPhone may have moved or ended the run under the question.
         if let lift = liftAsked, carrier.run?.exercises.contains(where: { $0.id == lift }) != true { liftAsked = nil }
         if carrier != before || !replies.isEmpty { keepAndSend(replies) }
@@ -144,11 +162,21 @@ final class WatchRunKeeper {
         follow()
     }
 
+    /// Holds the ranges the iPhone sent for the workout under way, in memory only.
+    private func takeRanges(_ head: WatchMessageHead, _ opened: Data) {
+        guard WatchSessionRules.takesRanges(head, for: carrier), let run = carrier.run,
+              let sent = WatchLink.body(WatchZoneRanges.self, of: opened), sent.aims.count <= WatchZoneRanges.maxAims else { return }
+        let held = WatchSessionRules.HeldRanges(sessionID: run.sessionID, ranges: sent)
+        if held != ranges { ranges = held }
+    }
+
     // MARK: With the wrist down
 
-    /// Has the workout session and the countdown follow the run as it is now.
+    /// Has the workout session, the ranges and the countdown follow the run as it is now.
     private func follow() {
         workout.follow(WatchSessionRules.wanted(for: carrier))
+        let kept = WatchSessionRules.keeps(ranges, for: carrier)
+        if kept != ranges { ranges = kept }
         armCountdown(now: Date())
     }
 

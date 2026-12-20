@@ -43,6 +43,51 @@ enum WatchSessionRules {
         if run.isResting { return run.restEndsAt }
         return run.holdWindow?.upperBound
     }
+
+    // MARK: The heart-rate line on a cardio part
+
+    /// The ranges the watch holds for the workout under way, in memory only (owner, 2026-12-20: "Send ranges, memory
+    /// only").
+    struct HeldRanges: Equatable {
+        /// The workout they belong to.
+        let sessionID: UUID
+        let ranges: WatchZoneRanges
+    }
+
+    /// Whether ranges under `head` are the iPhone's, for the workout `carrier` runs now, on a watch that may read heart
+    /// rate in it.
+    static func takesRanges(_ head: WatchMessageHead, for carrier: WatchRunCarrier) -> Bool {
+        guard head.kind == WatchLink.Kind.zones, head.sender == GuidedWorkoutRunState.CarrierToken.phone,
+              let linkID = carrier.linkID, head.linkID == linkID, carrier.readsHeartRate,
+              let run = carrier.run, !run.isDone else { return false }
+        return head.sessionID == run.sessionID
+    }
+
+    /// What is left of `held` after a change of `carrier`: nothing once its workout ended or another began, or once
+    /// the iPhone said heart rate is no longer read.
+    static func keeps(_ held: HeldRanges?, for carrier: WatchRunCarrier) -> HeldRanges? {
+        guard let held, carrier.readsHeartRate, let run = carrier.run, !run.isDone, run.sessionID == held.sessionID else {
+            return nil
+        }
+        return held
+    }
+
+    /// The heart-rate line at `now` (owner, 2026-12-20, pick C): the fresh reading against the range the cardio part
+    /// aims for. Nil while lifting, resting or paused, without the part's range, and 20 seconds after the last reading:
+    /// the line is then gone, and nothing says why.
+    static func heartRateLine(
+        for run: GuidedWorkoutRunState?,
+        ranges: WatchZoneRanges?,
+        reading: WatchHeartRateReading?,
+        now: Date
+    ) -> WorkoutRunZone? {
+        guard let run, !run.isDone, !run.isPaused, !run.isResting, var line = run.currentZone, let target = line.target,
+              let range = ranges?.range(zone: target), let reading, reading.isFresh(at: now) else { return nil }
+        line.bpm = reading.bpm
+        line.low = range.lowerBound
+        line.high = range.upperBound
+        return line
+    }
 }
 
 /// One heart-rate reading on the watch, in memory only (`WatchWorkoutSession.swift`).

@@ -224,6 +224,7 @@ extension FernletStore {
         case WatchLink.Kind.state:
             guard let run = WatchLink.body(GuidedWorkoutRunState.self, of: opened), head.names(run) else { return }
             takeFromWatch(run)
+            sendZoneRanges(for: run)
         default: return
         }
     }
@@ -248,6 +249,26 @@ extension FernletStore {
         let head = WatchMessageHead.about(run, kind: WatchLink.Kind.saved, sender: GuidedWorkoutRunState.CarrierToken.phone,
                                           linkID: desk.linkID, now: Date())
         if !watchLink.send(head, WatchNothing(), as: .result) { FernletAuditLog.log("watch.saved.notSent") }
+    }
+
+    /// Sends the watch the ranges its workout's cardio parts aim for, live, while it carries the workout and may read
+    /// heart rate (owner, 2026-12-20: "Send ranges, memory only"). The ranges alone: the maximum they come from stays
+    /// here. Again after every change the watch reports, so a watch app that started over has them back; the watch keeps
+    /// them in memory only.
+    private func sendZoneRanges(for run: GuidedWorkoutRunState) {
+        guard let ranges = zoneRangesForWatch(run, reads: watchReadsHeartRate()), let desk = watchLink.desk else { return }
+        let head = WatchMessageHead.about(run, kind: WatchLink.Kind.zones, sender: GuidedWorkoutRunState.CarrierToken.phone,
+                                          linkID: desk.linkID, now: Date())
+        // Live only: nothing on the way keeps it, and a watch out of reach gets it with its next change.
+        if !watchLink.send(head, ranges, as: .live) { FernletAuditLog.log("watch.zones.notSent") }
+    }
+
+    /// The ranges for the watch, or nil: heart rate is not to be read there (`reads`), the run is not the watch's
+    /// workout under way here, or it has no cardio part.
+    func zoneRangesForWatch(_ run: GuidedWorkoutRunState, reads: Bool) -> WatchZoneRanges? {
+        guard reads, !run.isDone, run.isCarriedByWatch, guidedRunState?.sessionID == run.sessionID else { return nil }
+        let zones = heartRateZones()
+        return WatchZoneRanges.of(run) { zones.range(zone: $0) }
     }
 
     /// Puts what the person answered on the watch after the finish onto the logged row. An answer the row has
