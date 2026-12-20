@@ -300,7 +300,10 @@ extension FernletStore {
             FernletAuditLog.log("workout.plannedRun.planGone", context: ["date": dayKey])
             return false
         }
-        addWorkout(PlannedWorkoutRun.loggedWorkout(for: planned, run: state, todayKey: todayKey), date: dayKey)
+        let workout = markingHeartRate(
+            PlannedWorkoutRun.loggedWorkout(for: planned, run: state, todayKey: todayKey), from: state)
+        addWorkout(workout, date: dayKey)
+        keepHeartRateMarks(of: workout, date: dayKey)
         diary.removePlannedWorkout(planned, date: dayKey)
         markGuidedSessionCompleted(state.sessionID)
         if pendingPlannedRun?.sessionID == state.sessionID { pendingPlannedRun = nil }

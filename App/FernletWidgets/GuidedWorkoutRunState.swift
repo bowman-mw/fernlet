@@ -113,6 +113,9 @@ struct GuidedWorkoutRunState: Codable, Hashable {
         /// Seconds of each rest taken after a set of this step, in order: the time until the next set was
         /// started, at most the rest as set at that moment. Nil with none, and in an older run.
         var restTaken: [Int]?
+        /// ``restSeconds`` is the rest the person usually takes, which Fernlet learned, so the rest screen says
+        /// so. Nil otherwise, and in an older run.
+        var restIsLearned: Bool?
 
         /// The middle one of ``restTaken``, so one long wait for the rack does not count as the person's
         /// rest. The log keeps it. Nil when no rest was taken.
@@ -272,6 +275,8 @@ struct GuidedWorkoutRunState: Codable, Hashable {
             var suggested: Double?
             var confidenceRaw: String?
             var restSeconds: Int
+            /// ``restSeconds`` is the rest the person usually takes (``Exercise/restIsLearned``).
+            var restIsLearned: Bool?
         }
 
         /// Sets an edit may carry at most.
@@ -505,6 +510,9 @@ struct GuidedWorkoutRunState: Codable, Hashable {
     /// The grant the run is carried under once a watch can carry it (`GuidedRunAuthority.swift`). Nil for
     /// a run only this iPhone ever had.
     var authority: Authority?
+    /// The lifts whose heart rate stayed high in this workout, and the one offer to ease off it makes
+    /// (`GuidedWorkoutRunState+Easing.swift`). Nil until a heart rate has, and in an older run.
+    var easing: Easing?
     /// The form of this file and the rules that moved the run, stamped when it starts, so a phone and a
     /// watch on different builds know what the other wrote. Nil in a run started before they were kept.
     var schemaVersion: Int?
@@ -1080,11 +1088,13 @@ struct GuidedWorkoutRunState: Codable, Hashable {
         tracking.effortRaw = nil
         tracking.overrideReasonRaw = nil
         tracking.usual = nil
-        return Exercise(
+        var step = Exercise(
             name: source.name, sets: min(max(1, usual.sets), Tracking.maxSets), reps: String(max(1, usual.reps)),
             roleRaw: source.roleRaw, fromCatalog: source.fromCatalog, restSeconds: max(0, usual.restSeconds),
             blockRaw: source.blockRaw, tracking: tracking, displayName: source.displayName, lastTime: source.lastTime
         )
+        step.restIsLearned = usual.restIsLearned
+        return step
     }
 
     /// Adds the current timed set's held seconds to its step — from the end of its lead-in to `now`, no
@@ -1132,6 +1142,7 @@ struct GuidedWorkoutRunState: Codable, Hashable {
         restStartedAt = now
         restEndsAt = now.addingTimeInterval(TimeInterval(s))
         phase = .resting
+        offerEasingInThisRest()
     }
 
     /// The natural finish, stamped with the transition's own time (``finishedAt``).

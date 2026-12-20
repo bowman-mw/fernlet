@@ -67,7 +67,7 @@ enum WorkoutCuePreferences {
 
 /// The Workout setup sheet's "Cues during a workout" field: the haptics, sounds and spoken-cue
 /// switches, with one line saying what the taps and sounds do and one saying what is spoken and how
-/// it sits with the person's music, then guided cardio's heart-rate switches and "My max heart rate"
+/// it sits with the person's music, then the heart-rate switches and "My max heart rate"
 /// (``WorkoutZoneSettingsRows``).
 ///
 /// Edits drafts the sheet owns, so Cancel discards a change here like any other field and Save

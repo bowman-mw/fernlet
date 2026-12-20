@@ -56,6 +56,8 @@ struct GuidedWorkoutEditorSheet: View {
     }
 
     private var goal: GoalType { store.settings.selectedGoal }
+    /// The rests the person usually takes, which the run uses where none was set.
+    @State private var usualRests = WorkoutUsualRests(days: [])
 
     /// The note under the editor's rows: one whole sentence per goal. It used to lowercase the goal's
     /// display name and splice it in ("your strength goal"), which a translator can neither inflect
@@ -288,10 +290,12 @@ struct GuidedWorkoutEditorSheet: View {
         }
     }
 
-    /// Recomputes ``lastTimeByName`` for the current rows, reading the store's day history once.
+    /// Recomputes ``lastTimeByName`` for the current rows, and the usual rests, reading the store's day history
+    /// once.
     private func refreshLastTime() {
-        lastTimeByName = Self.lastTimeRecall(names: rows.map(\.name),
-                                             days: Array(store.loadDays().values))
+        let days = Array(store.loadDays().values)
+        lastTimeByName = Self.lastTimeRecall(names: rows.map(\.name), days: days)
+        usualRests = WorkoutUsualRests(days: days)
     }
 
     /// The "Last time" recall values for each name in `names` that has parsed history in `days`,
@@ -443,7 +447,7 @@ struct GuidedWorkoutEditorSheet: View {
     }
 
     private func effectiveRest(_ row: PrescribedExercise) -> Int {
-        row.restSecondsOverride ?? WorkoutRestGuidance.restSeconds(forExerciseNamed: row.name, role: row.role, goal: goal)
+        usualRests.learned(for: row, goal: goal) ?? WorkoutSessionTime.restSeconds(for: row, goal: goal)
     }
 
     private func setRest(_ index: Int, _ newValue: Int) {

@@ -777,9 +777,11 @@ struct GuidedWorkoutSheet: View {
                 } else {
                     restTimer(restStartedAt...restEndsAt)
                 }
+                GuidedUsualRestLine(exercise: run.currentExercise).padding(.top, -12)
                 // Its room stays while paused, so nothing under the ring moves.
                 GuidedRestAdjustRow(store: store).keepingItsRoom(whilePaused: run.isPaused)
             }
+            GuidedEasingCard(run: run, store: store).keepingItsRoom(whilePaused: run.isPaused)
 
             if let exercise = run.currentExercise {
                 VStack(spacing: 4) {
@@ -856,6 +858,7 @@ struct GuidedWorkoutSheet: View {
                 .multilineTextAlignment(.center)
                 .fernletWrappingText()
             if let run {
+                GuidedFinishCards(run: run, store: store)
                 // A session on the rowing machine: the monitor's meters and split, onto the logged row.
                 GuidedRowingButton(run: run, store: store)
             }

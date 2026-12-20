@@ -3228,10 +3228,10 @@ extension HealthKitService: PeriodHealthKitServicing {
     }
 }
 
-// MARK: - Live heart rate for guided cardio (comparison report idea 9, roadmap step 4b, 2026-10-20)
+// MARK: - Live heart rate in guided workouts (comparison report idea 9, roadmap step 4b, 2026-10-20)
 
 /// An iPhone workout session (new in iOS 26) whose live builder reads heart rate for guided cardio's
-/// zone cue — the gateway's one door that runs a session, kept in this file beside the others because no
+/// zone cue and, since 2026-12-19, quietly while lifting — the gateway's one door that runs a session, kept in this file beside the others because no
 /// shipping file outside it may touch the Health store (`HealthKitWriteGateTests`).
 ///
 /// **Where a live reading comes from** (researched 2026-10-20; device checks owed): a Bluetooth LE strap
@@ -3251,7 +3251,7 @@ extension HealthKitService: PeriodHealthKitServicing {
 ///
 /// Concurrency: main-actor (this module's default); HealthKit calls the delegates on a background queue,
 /// so they are `nonisolated` and hop to the main actor before touching any state. The Health store is
-/// made on first use, so a process that never starts a cardio session never touches HealthKit.
+/// made on first use, so a process that never starts a session never touches HealthKit.
 public final class HealthKitLiveHeartRateSource: NSObject {
     /// The Health store the session, its builder and its data source share.
     private lazy var healthStore = HKHealthStore()
@@ -3273,7 +3273,7 @@ public final class HealthKitLiveHeartRateSource: NSObject {
     public var isAvailable: Bool { HKHealthStore.isHealthDataAvailable() }
 
     /// Asks Apple Health to let Fernlet read heart rate — the system sheet, shown only when the person has
-    /// not answered before. Called only from the person turning "Heart rate during cardio" on. Returns
+    /// not answered before. Called only from the person turning "Heart rate during workouts" on. Returns
     /// whether the request completed; HealthKit never reveals a read grant.
     public func requestReadAccess() async -> Bool {
         guard isAvailable else { return false }

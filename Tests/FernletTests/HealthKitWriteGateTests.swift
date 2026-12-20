@@ -416,7 +416,7 @@ struct HealthKitWriteGateTests {
         await Self.settle()
         let lookupsStarted = harness.controller.executedQueries.count
         resync.cancel()
-        await resync.value
+        #expect(await resync.value == .leftAsItWas)
 
         #expect(lookupsStarted == 0, "the delete's lookup must not even run")
         #expect(harness.controller.deleteCallCount == 0)

@@ -307,7 +307,6 @@ struct WorkoutRecoveryTests {
 @MainActor
 private final class RecordingWorkoutHealthKitService: HealthKitServicing {
     private let authorized: Bool
-    let saveWorkoutUUID = UUID()
     private(set) var saveWorkoutCallCount = 0
     private(set) var deletedFernletWorkoutIDs: [UUID] = []
 
@@ -336,7 +335,7 @@ private final class RecordingWorkoutHealthKitService: HealthKitServicing {
     func saveBodyProfileMeasurements(_ profile: UserNutritionProfile) async throws { }
     func saveWorkout(_ workout: Workout) async throws -> UUID {
         saveWorkoutCallCount += 1
-        return saveWorkoutUUID
+        return UUID()   // a new id each time, as HealthKit gives
     }
     func loadLastNightSleepHours(referenceDate: Date) async throws -> Double? { nil }
     func loadDailyHealthContext(referenceDate: Date, capabilities: Set<HealthCapability>?) async throws -> HealthDailyContext { HealthDailyContext() }

@@ -73,6 +73,18 @@ struct HealthKitCloudBoundaryTests {
         "equipmentToken", "actualReps", "effortToken", "overrideReasonToken", "confidenceToken", "calibrationToken",
         "easierSession", "compoundsBefore", "setWeights", "unfueled", "restSeconds", "parkedUnknownKeys"
     ]
+    /// `Workout` as Fernlet logs it: `cardioAboveTarget` says a heart rate read from Health sat above the target,
+    /// so it never syncs. `cardioFeel` is the person's own answer and does, as `effort` does. An imported workout
+    /// never syncs at all. (`exerciseResults` mixes the two; see ``deviceOnlyResultFields``.)
+    private static let deviceOnlyWorkoutFields: Set<String> = ["cardioAboveTarget"]
+    private static let syncedWorkoutFields: Set<String> = [
+        "id", "name", "type", "unknownTypeToken", "mode", "unknownModeToken", "activityType", "unknownActivityTypeToken",
+        "exercises", "rpe", "notes", "duration", "distanceMiles", "activeEnergyKcal", "effort", "muscleGroups",
+        "unknownMuscleGroupTokens", "healthKitUUID", "healthKitAuthored", "plannedWorkoutID", "loggedFromGuidedSession",
+        "offPlan", "intensity", "unknownIntensityToken", "healthLevelSource", "completedAt", "loggedAt", "exerciseResults",
+        "plannedExercises", "rowingLog", "cameAlong", "walkedWith", "cardioPartResults", "elevationGainMeters",
+        "elevationLossMeters", "pauses", "cardioFeel", "parkedUnknownKeys"
+    ]
     /// `CardioPartResult` syncs whole: pace, time, and lengths Fernlet measured itself. A heart rate, or a
     /// distance read back from Health, must not be added to it.
     private static let cardioPartFields: Set<String> = [
@@ -93,7 +105,9 @@ struct HealthKitCloudBoundaryTests {
         #expect(Self.labels(of: DailyHealthScore(dateKey: "d", score: 0, companionState: .okay, computedAt: .now))
                 == Self.strippedScoreFields.union(Self.keptScoreFields))
         #expect(Self.labels(of: SleepLog(quality: .ok, note: "")) == Self.sleepLogFields)
-        #expect(Self.labels(of: DeviceHealthResidue(context: nil, importedWorkouts: [])) == ["context", "importedWorkouts", "hotLifts"])
+        #expect(Self.labels(of: DeviceHealthResidue(context: nil, importedWorkouts: [])) == ["context", "importedWorkouts", "hotLifts", "cardioAboveTarget"])
+        #expect(Self.labels(of: Workout(name: "n", type: .cardio, exercises: "", rpe: nil, notes: "", duration: nil, intensity: .moderate))
+                == Self.syncedWorkoutFields.union(Self.deviceOnlyWorkoutFields))
         #expect(Self.labels(of: ExerciseResult(name: "n", prescribedSets: 1, targetReps: 1))
                 == Self.syncedResultFields.union(Self.deviceOnlyResultFields))
         #expect(Self.labels(of: CardioPartResult(paceToken: nil, seconds: 1)) == Self.cardioPartFields)
@@ -231,6 +245,49 @@ struct HealthKitCloudBoundaryTests {
         #expect(restored.overlayingHealthKitResidue(residue).workouts == day.workouts)
         // Another device read nothing, so it has nothing to put back.
         #expect(stripped.healthKitResidue == nil && stripped.overlayingHealthKitResidue(nil).workouts == stripped.workouts)
+    }
+
+    /// A cardio workout above its target: what the person typed syncs, the mark stays, and deleting the workout
+    /// leaves nothing of it.
+    @Test func cardioAboveItsTargetStaysOnThisDevice() throws {
+        var ride = Workout(name: "Bike", type: .cardio, exercises: "", rpe: nil, notes: "", duration: 30, intensity: .moderate)
+        ride.cardioFeel = .tough
+        ride.cardioAboveTarget = true
+        let day = FernletDay(date: "2026-09-20", workouts: [ride])
+        #expect(day.carriesHealthKitValues)
+        let stripped = SanitizedDay.sanitizing(day, sealedJournalIDs: []).day
+        #expect(!(try Self.encodedString(stripped)).contains("cardioAboveTarget"))
+        #expect(stripped.workouts.first?.cardioFeel == .tough && !stripped.carriesHealthKitValues)
+
+        let saved = try JSONEncoder().encode(try #require(day.healthKitResidue))
+        let residue = try JSONDecoder().decode(DeviceHealthResidue.self, from: saved)
+        #expect(residue.cardioAboveTarget == [ride.id.uuidString])
+        #expect(stripped.overlayingHealthKitResidue(residue).workouts == day.workouts)
+        #expect(residue.removingMarks(of: ride.id).isEmpty && !residue.removingMarks(of: UUID()).isEmpty)
+        // An entry from before the mark still reads.
+        let older = try JSONDecoder().decode(DeviceHealthResidue.self, from: Data(#"{"importedWorkouts":[]}"#.utf8))
+        #expect(older.isEmpty)
+    }
+
+    /// The marks come back after a relaunch on this device, and an edit or Health turned off does not bring them
+    /// back once the cache is empty.
+    @Test func aLoggedMarkSurvivesARelaunchOnThisDeviceOnly() throws {
+        let date = try Self.date("2026-09-20")
+        let cache = InMemoryDeviceHealthResidueStore()
+        let first = makeTestStoreWithRepositories(date: date, deviceHealthResidueStore: cache)
+        var ride = Workout(name: "Bike", type: .cardio, exercises: "", rpe: nil, notes: "", duration: 30, intensity: .moderate)
+        ride.cardioAboveTarget = true
+        first.store.addWorkout(ride, date: "2026-09-20")
+        first.store.keepHeartRateMarks(of: ride, date: "2026-09-20")
+        #expect(first.store.flushPendingSnapshotSave())
+        #expect(try #require(first.repository.loadAllDays()["2026-09-20"]).workouts.first?.cardioAboveTarget == nil)
+
+        let relaunched = makeStoreSharingStores(date: date, repository: first.repository,
+                                                narratives: first.narratives, deviceHealthResidueStore: cache)
+        #expect(relaunched.day.workouts.first?.cardioAboveTarget == true)
+        #expect(cache.clearAll())
+        #expect(relaunched.removeWorkout(id: ride.id, date: "2026-09-20"))
+        #expect(cache.residue(for: "2026-09-20") == nil)
     }
 
     // MARK: - This device

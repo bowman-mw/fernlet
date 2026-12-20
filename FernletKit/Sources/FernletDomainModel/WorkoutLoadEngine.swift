@@ -36,7 +36,7 @@ public nonisolated enum LoadChange: Equatable, Sendable {
     case addWeight
     /// Completed at the top of the range: heavier, reps back to the bottom.
     case backToBottom
-    /// Tough, or a miss that doesn't yet call for less: the same again.
+    /// Tough, a miss that doesn't yet call for less, or a heart rate that stayed high: the same again.
     case same
     /// A miss on a day flagged for sleep or readiness (G10): the load holds and the miss doesn't count.
     case heldAfterFlag
@@ -475,7 +475,8 @@ extension WorkoutLoadEngine {
            recalibrationReason(anchor: anchor, history: history, scheme: inputs.scheme, ceiling: ceiling),
            let estimate, let step {
             outcome.reps = inputs.scheme.contains(outcome.reps) ? outcome.reps : inputs.scheme.low
-            weight = workingWeight(oneRepMax: estimate.oneRepMax, reps: outcome.reps, step: step)
+            let fresh = workingWeight(oneRepMax: estimate.oneRepMax, reps: outcome.reps, step: step)
+            weight = heldBack(fresh, after: history.last, base: base, assisted: inputs.assisted)
             outcome.change = .recalibrated
             if outcome.cap != nil { outcome.setsDelta = min(0, outcome.setsDelta) }
             outcome.cap = nil
@@ -498,6 +499,13 @@ extension WorkoutLoadEngine {
             plan.holdUntil = blockHoldEnd(anchor, history: history, today: inputs.today)
         }
         return plan
+    }
+
+    /// A fresh baseline is no step up either when the heart rate stayed high in the session before it
+    /// (``LiftExposure/hrHot``): no heavier than `base`, or on an assisted machine no less help.
+    static func heldBack(_ fresh: Double, after newest: LiftExposure?, base: Double?, assisted: Bool) -> Double {
+        guard newest?.hrHot == true, let base else { return fresh }
+        return assisted ? max(fresh, base) : min(fresh, base)
     }
 
     /// Why this lift can't simply step: the light-load guard's reasons for a loaded lift
@@ -589,6 +597,9 @@ extension WorkoutLoadEngine {
     /// with no sleep or readiness flag; a flagged miss (``LiftExposure/flag``) always holds and never
     /// counts toward a cut, and nor does a miss only in the later sets of a long session started
     /// without food (``LiftExposure/backOffMissUnfueled``, G12).
+    ///
+    /// A session whose heart rate stayed high (``LiftExposure/hrHot``) is the same again, completed or missed:
+    /// it never steps up, and its miss never counts.
     static func outcome(
         of anchor: LiftExposure, history: [LiftExposure], scheme: RepScheme, loadable: Bool, cap: LoadCap? = nil,
         tier: TrainingTier = .beginner, today: Date? = nil
@@ -601,6 +612,7 @@ extension WorkoutLoadEngine {
         guard anchor.completed else {
             if anchor.flag != nil { return Outcome(reps: target, setsDelta: 0, change: .heldAfterFlag, move: .hold) }
             if anchor.backOffMissUnfueled { return Outcome(reps: target, setsDelta: 0, change: .heldUnfueled, move: .hold) }
+            if anchor.hrHot { return Outcome(reps: target, setsDelta: 0, change: .same, move: .hold) }
             let misses = trailingMisses(history)
             if misses >= missesForFewerSets {
                 return Outcome(reps: target, setsDelta: -1, change: .lighterFewerSets, move: .down(repeatedMissDecrease))
@@ -610,7 +622,7 @@ extension WorkoutLoadEngine {
             }
             return Outcome(reps: target, setsDelta: 0, change: .same, move: .hold)
         }
-        if anchor.effort == .tough { return Outcome(reps: target, setsDelta: 0, change: .same, move: .hold) }
+        if anchor.effort == .tough || anchor.hrHot { return Outcome(reps: target, setsDelta: 0, change: .same, move: .hold) }
         if !readyToStep(anchor, history: history, tier: tier, today: today ?? anchor.date) {
             return Outcome(reps: target, setsDelta: 0, change: tier == .advanced ? .blockHold : .confirming, move: .hold)
         }
@@ -701,13 +713,13 @@ extension WorkoutLoadEngine {
     }
 
     /// Regular sessions in a row, newest backwards, that missed their target on an unflagged day. A
-    /// flagged miss, or a back-off-only miss with nothing eaten for a while (G12), neither counts nor
-    /// breaks the run; a completed session ends it.
+    /// flagged miss, a back-off-only miss with nothing eaten for a while (G12), or one whose heart rate stayed
+    /// high, neither counts nor breaks the run; a completed session ends it.
     static func trailingMisses(_ history: [LiftExposure]) -> Int {
         var count = 0
         for exposure in history.reversed() where !exposure.easierSession && exposure.calibration == nil {
             guard !exposure.completed else { break }
-            if exposure.flag == nil && !exposure.backOffMissUnfueled { count += 1 }
+            if exposure.flag == nil && !exposure.backOffMissUnfueled && !exposure.hrHot { count += 1 }
         }
         return count
     }

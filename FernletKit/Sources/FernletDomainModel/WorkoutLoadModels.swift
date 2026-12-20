@@ -420,6 +420,9 @@ public nonisolated struct LiftExposure: Equatable, Sendable {
     /// (``WorkoutAssistedLifts``): less of it is stronger. Set where the session is read from its
     /// name — never persisted, and the one flag the engine, the trend and the plateau check read.
     public var assisted: Bool
+    /// The heart rate stayed high in this session (``ExerciseResult/hrHot``). It only ever holds the lift back:
+    /// no step up from it, and a miss in it does not count.
+    public var hrHot: Bool
 
     public init(
         date: Date, weight: Double?, unit: LoadUnit?, targetReps: Int, repsPerSet: [Int],
@@ -427,7 +430,7 @@ public nonisolated struct LiftExposure: Equatable, Sendable {
         overrideReason: OverrideReason? = nil, calibration: CalibrationStep? = nil,
         easierSession: Bool = false, compoundsBefore: Int = 0, structured: Bool = false,
         setWeights: [Double]? = nil, flag: WorkoutSessionFlag? = nil, unfueled: Bool = false,
-        assisted: Bool = false
+        assisted: Bool = false, hrHot: Bool = false
     ) {
         self.date = date
         self.weight = weight
@@ -447,6 +450,7 @@ public nonisolated struct LiftExposure: Equatable, Sendable {
         self.flag = flag
         self.unfueled = unfueled
         self.assisted = assisted
+        self.hrHot = hrHot
     }
 
     /// A structured result, dated by the day it was logged. Its working weight (the weight most sets
@@ -458,7 +462,7 @@ public nonisolated struct LiftExposure: Equatable, Sendable {
             rangeHigh: result.rangeHigh, overrideReason: result.overrideReason, calibration: result.calibration,
             easierSession: result.easierSession == true, compoundsBefore: result.compoundsBefore,
             structured: true, setWeights: result.alignedSetWeights, flag: flag, unfueled: result.unfueled == true,
-            assisted: WorkoutAssistedLifts.contains(result.name)
+            assisted: WorkoutAssistedLifts.contains(result.name), hrHot: result.hrHot == true
         )
     }
 

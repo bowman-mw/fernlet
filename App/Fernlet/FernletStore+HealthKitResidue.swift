@@ -12,8 +12,8 @@ import LocalPersistence
 ///
 /// The strip itself lives in `FernletPersistence` and runs on every synced write; the overlay that
 /// gives the values back on read lives in `DiaryStore`. What is left for the facade is WHEN today's
-/// residue is recorded: at the HealthKit ingestion points only (`updateHealthContext` and the
-/// workout-sync upsert/removal) — never on an ordinary save. That is deliberate: after a HealthKit
+/// residue is recorded: at the HealthKit ingestion points only (`updateHealthContext`, the
+/// workout-sync upsert/removal, and a guided workout logged with a heart-rate mark, which needs sharing on) — never on an ordinary save. That is deliberate: after a HealthKit
 /// opt-out the in-memory day still holds the readings until relaunch, and a save-time capture would
 /// write them straight back into the cache the opt-out just emptied. Ingestion stops with the
 /// opt-out, so the cache stays empty.
@@ -29,8 +29,8 @@ extension FernletStore {
     }
 
     /// Keeps what a guided cardio part showed about the person's maximum heart rate, on this device only
-    /// (watch plan step 5). It changes nothing by itself: a higher maximum is taken only with the notice the
-    /// owner has yet to approve.
+    /// (watch plan step 5). It changes nothing by itself: a higher maximum is taken only with the notice on
+    /// the finish screen (``noteMaxHeartRate(after:now:defaults:)``).
     ///
     /// A part can end with the phone locked, when the cache file cannot be written. The cache then holds it
     /// in memory and its next write carries it, so the cost of a relaunch before that is one observation.

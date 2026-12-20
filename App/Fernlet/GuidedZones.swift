@@ -2,14 +2,15 @@
 //  GuidedZones.swift
 //  Fernlet
 //
+//  Heart rate in a guided workout: zones for cardio, and a quiet watch while lifting (watch plan step 5).
 //  Heart-rate zones for guided cardio (comparison report idea 9, roadmap step 4b, 2026-10-20). The owner's
 //  ask: "on the live activity it should encourage the user to stay in a heart rate zone".
 //
 //  - Each timed cardio segment aims for a zone (`HeartRateZones`, FernletDomainModel): zone 2 for easy and
 //    steady parts, zone 4 for an interval's hard part, from the person's age (Tanaka) and Apple Health's
 //    resting heart rate when there is one (Karvonen).
-//  - With "Heart rate during cardio" on and Fernlet's workout sharing with Apple Health on, a cardio part
-//    starts an iPhone workout session that reads live heart rate (`LiveHeartRateSession.swift`). The runner
+//  - With "Heart rate during workouts" on and Fernlet's workout sharing with Apple Health on, a cardio part or
+//    a lift starts an iPhone workout session that reads live heart rate (`LiveHeartRateSession.swift`). The runner
 //    card, the Lock Screen and the Dynamic Island then show "118 bpm · aim 110–125" and a calm word — "in
 //    range", "a little high", "a little low" — never colour alone and never animated.
 //  - Without a reading — no switch, no sensor, or nothing for 20 seconds — the cue is the talk test, and no
@@ -17,12 +18,15 @@
 //  - "Zone nudges" (off until turned on) adds one light tap when the heart rate has sat outside the target
 //    for 30 seconds, once per drift and at most once a minute, after the part has had 30 seconds to settle
 //    (a heart takes about that long to follow a change of pace, so a one-minute interval never nudges).
+//  - While lifting the reading shows nowhere: no number, no word, nothing on the Lock Screen. When it stays
+//    high (`LiftHeartRateEasing`) the run offers one easier choice in a rest (`GuidedEasingCard.swift`).
 //
 //  Privacy: the readings live in memory only — never in the run state, the log, the synced blob or a
 //  file — and the Live Activity carries the latest number while the run lasts. No network. The finished
 //  run logs exactly as before, and nothing is written to Apple Health. One summary is kept: when a part
 //  held a rate above the person's maximum for 15 seconds, that rate and the day go into this device's
-//  health cache (`LearnedMaxHeartRate`), never synced or backed up.
+//  health cache (`LearnedMaxHeartRate`), never synced or backed up. A lift or a cardio workout whose heart
+//  rate stayed high is marked in the same cache (`GuidedRunHeartRateLog.swift`).
 //
 
 import Foundation
@@ -33,7 +37,7 @@ import FernletDomainModel
 import FernletUI
 import HealthKitGateway
 
-/// The guided runner's heart-rate switches: "Heart rate during cardio" and "Zone nudges", both off until
+/// The guided runner's heart-rate switches: "Heart rate during workouts" and "Zone nudges", both off until
 /// the person turns them on — and, beside them, the person's own maximum heart rate ("My max heart
 /// rate"), which the zones stand on in place of the age estimate when it is set.
 ///
@@ -45,7 +49,7 @@ import HealthKitGateway
 /// here and read and written only through this type, so the wipe wall resolves every access to its
 /// literal.
 struct WorkoutZonePreferences: Equatable {
-    /// `Bool`, default `false`: read live heart rate during guided cardio.
+    /// `Bool`, default `false`: read live heart rate during a guided workout.
     static let liveHeartRateKey = "fernlet.workoutCues.liveHeartRate"
     /// `Bool`, default `false`: a light tap when the heart rate drifts out of the target zone.
     static let zoneNudgesKey = "fernlet.workoutCues.zoneNudges"
@@ -53,7 +57,7 @@ struct WorkoutZonePreferences: Equatable {
     /// `HeartRateZones/ownMaximumRange` is ever read back.
     static let maxHeartRateKey = "fernlet.workoutCues.maxHeartRate"
 
-    /// Read live heart rate during guided cardio.
+    /// Read live heart rate during a guided workout.
     var liveHeartRate: Bool
     /// Tap when the heart rate has drifted out of the target zone (only with ``liveHeartRate``).
     var zoneNudges: Bool
@@ -149,18 +153,29 @@ enum GuidedZonePlan {
     /// The least time between two Live Activity updates for a changed reading (a band change is sooner).
     static let publishGapSeconds: TimeInterval = 5
 
-    /// Whether `run` wants a live heart-rate session: a live run on a timed cardio segment, the person's
-    /// switch on, and Fernlet allowed to share workouts with Apple Health. `sharingAllowed` is asked last,
-    /// and only when everything else holds — it reads the keychain-backed switches.
+    /// Whether `run` wants a live heart-rate session: a live run on a timed cardio segment or a lift, the
+    /// person's switch on, and Fernlet allowed to share workouts with Apple Health. Never for a lift in a decoy:
+    /// what it would show is kept, and a decoy keeps nothing. `sharingAllowed` is asked last, and only when
+    /// everything else holds — it reads the keychain-backed switches.
     static func wantsSession(
         run: GuidedWorkoutRunState?,
         switchOn: Bool,
         sourceAvailable: Bool,
+        isDecoy: Bool = false,
         sharingAllowed: @MainActor () -> Bool
     ) -> Bool {
-        guard switchOn, sourceAvailable, let run, run.isWorking || run.isResting,
-              run.currentExercise?.segment != nil else { return false }
+        guard switchOn, sourceAvailable, let run, run.isWorking || run.isResting else { return false }
+        guard run.currentExercise?.segment != nil || (run.isOnLift && !isDecoy) else { return false }
         return sharingAllowed()
+    }
+
+    /// What a session for `run` is told it records: its cardio line's type, strength training for a run of
+    /// lifts, mixed cardio otherwise. One session carries a run through lifts and cardio alike, so the type is
+    /// the run's, not the current step's.
+    static func sessionActivity(for run: GuidedWorkoutRunState) -> WorkoutActivityType {
+        if let timed = GuidedRunTimedLog.activityType(for: run) { return timed }
+        let lifts = run.exercises.contains { $0.segment == nil && $0.sets >= 1 && $0.block == GuidedWorkoutRunState.BlockToken.lifting }
+        return lifts ? .traditionalStrengthTraining : .mixedCardio
     }
 
     /// The cue `run` shows: nil off a cardio segment or while paused; the talk test (the target alone) without a fresh
@@ -235,18 +250,22 @@ struct GuidedZoneNudgeTracker: Equatable {
     }
 }
 
-/// Runs guided cardio's heart-rate cue: starts and ends the live session as the run moves on and off cardio
-/// segments, keeps the latest reading (in memory only) and lets it go stale, plays the opt-in zone nudge,
-/// and asks the store to refresh the Live Activity when what it shows changes.
+/// Runs a guided workout's heart rate: starts and ends the live session as the run moves on and off cardio
+/// segments and lifts. On cardio it keeps the latest reading (in memory only) and lets it go stale, plays the
+/// opt-in zone nudge, and asks the store to refresh the Live Activity when what it shows changes. On a lift it shows nothing, and
+/// only follows whether the heart rate stays high (``GuidedRunHeartRate``).
 ///
 /// Owned by `FernletStore` (`guidedZones`) and told about every change of the run through
 /// ``runChanged(to:)``, beside the cue director. The runner card observes ``reading``.
 ///
 /// **Invariants**
-/// - *Only by the person's leave.* No session without the "Heart rate during cardio" switch and Fernlet's
+/// - *Only by the person's leave.* No session without the "Heart rate during workouts" switch and Fernlet's
 ///   workout sharing; the switch itself is what asked Apple Health (``requestReadAccess()``).
-/// - *One session, only on cardio.* Started on a cardio segment of a live run, ended the moment the run
-///   leaves cardio, finishes, is abandoned or cleared; a session that fails is not retried in that run.
+/// - *One session, on cardio and lifts.* Started on either in a live run and carried from one to the other;
+///   ended the moment the run leaves both, finishes, is abandoned or cleared. A session that fails is not
+///   retried in that run.
+/// - *Silent while lifting.* ``reading`` stays nil and nothing is published, nudged or spoken, and no reading
+///   taken in a lift reaches the maximum heart rate.
 /// - *Never a second workout.* The source discards its builder's workout; the run's log is the writer.
 /// - *Only a summary leaves.* A part that held a rate above the maximum for
 ///   ``MaxHeartRateLearning/sustainedSeconds`` is reported once, as it ends; no reading is.
@@ -271,6 +290,10 @@ final class GuidedZoneDirector {
     @ObservationIgnored private let publish: @MainActor () -> Void
     /// Keeps what a finished part showed about the maximum heart rate.
     @ObservationIgnored private let recordEvidence: @MainActor (CardioHeartRateEvidence) -> Void
+    /// Whether a decoy is open, where nothing read from a heart is kept.
+    @ObservationIgnored private let isDecoy: @MainActor () -> Bool
+    /// Tells the store which lifts the heart rate stayed high in, so the run can offer something easier.
+    @ObservationIgnored private let noteHotLifts: @MainActor ([String]) -> Void
 
     /// The run as of the last ``runChanged(to:)``.
     @ObservationIgnored private var run: GuidedWorkoutRunState?
@@ -290,6 +313,8 @@ final class GuidedZoneDirector {
     /// The cardio part whose highest held rate is being followed, and that rate.
     @ObservationIgnored private var followedPart: CardioPart?
     @ObservationIgnored private var sustained = SustainedHeartRate()
+    /// What this run's heart rate has shown so far.
+    @ObservationIgnored private var shown = GuidedRunHeartRate()
     @ObservationIgnored private var staleTask: Task<Void, Never>?
     @ObservationIgnored private var lastPublished: PublishedCue?
     @ObservationIgnored private var recoveryChecked = false
@@ -342,6 +367,8 @@ final class GuidedZoneDirector {
     ///   - isAppActive: Whether the app is in front; a session starts and a nudge plays only then.
     ///   - clock: Now.
     ///   - recordEvidence: Keeps what a part showed about the maximum heart rate; nothing by default.
+    ///   - isDecoy: Whether a decoy is open; never by default.
+    ///   - noteHotLifts: Told the lifts whose heart rate stayed high, as they are found; nothing by default.
     ///   - publish: Re-publishes the Live Activity.
     init(
         source: (any LiveHeartRateSource)? = nil,
@@ -354,6 +381,8 @@ final class GuidedZoneDirector {
         isAppActive: @escaping @MainActor () -> Bool = { UIApplication.shared.applicationState == .active },
         clock: @escaping @MainActor () -> Date = { Date() },
         recordEvidence: @escaping @MainActor (CardioHeartRateEvidence) -> Void = { _ in },
+        isDecoy: @escaping @MainActor () -> Bool = { false },
+        noteHotLifts: @escaping @MainActor ([String]) -> Void = { _ in },
         publish: @escaping @MainActor () -> Void
     ) {
         self.source = source ?? HealthKitLiveHeartRateSource()
@@ -366,6 +395,8 @@ final class GuidedZoneDirector {
         self.isAppActive = isAppActive
         self.clock = clock
         self.recordEvidence = recordEvidence
+        self.isDecoy = isDecoy
+        self.noteHotLifts = noteHotLifts
         self.publish = publish
     }
 
@@ -385,14 +416,18 @@ final class GuidedZoneDirector {
     /// A session STARTS only with the app in front: a Lock Screen tap can wake Fernlet in the background,
     /// and a session refused there would count as failed for the rest of the run. The next change seen in
     /// front (the foreground reconcile adopts the run again) starts it. A running session carries on in
-    /// the background until the run leaves cardio.
+    /// the background until the run leaves cardio and lifts.
     func runChanged(to state: GuidedWorkoutRunState?) {
         run = state
         followPart(of: state)
+        shown.runChanged(to: state, maximum: zones?.maximumHeartRate, at: clock())
         retarget(for: state)
+        // A reading from the cardio before a lift has no place on it.
+        if state?.isOnLift == true, reading != nil { clearReading() }
         let switchOn = switches().liveHeartRate && failedRunID != state?.sessionID
         let wanted = GuidedZonePlan.wantsSession(
-            run: state, switchOn: switchOn, sourceAvailable: source.isAvailable, sharingAllowed: sharingAllowed
+            run: state, switchOn: switchOn, sourceAvailable: source.isAvailable, isDecoy: isDecoy(),
+            sharingAllowed: sharingAllowed
         )
         if !wanted {
             stopSession()
@@ -421,16 +456,40 @@ final class GuidedZoneDirector {
         await startTask?.value
     }
 
-    /// A reading arrived from the session.
+    /// A reading arrived from the session. On a lift it is only followed, never shown.
     func receive(bpm: Int) {
         guard isSessionRunning || startTask != nil, HeartRateZones.plausibleBPM.contains(bpm) else { return }
         let now = clock()
+        follow(bpm: bpm, at: now)
+        guard run?.isOnLift != true else { return }
         reading = GuidedZoneReading(bpm: bpm, at: now)
         if followedPart != nil, run?.isPaused != true { sustained.add(bpm: bpm, at: now) }
         armStaleCheck()
         nudgeIfDue(at: now)
         publishIfChanged(at: now)
     }
+
+    /// Adds a reading to what this run has shown, and tells the store when that marks another lift. Nothing while
+    /// paused, and nothing in a decoy.
+    private func follow(bpm: Int, at now: Date) {
+        guard let run, !run.isPaused, let zones, !isDecoy() else { return }
+        let target = run.cardioPartCounts ? run.currentZone?.target.flatMap { zones.range(zone: $0) } : nil
+        shown.reading(bpm, at: now, maximum: zones.maximumHeartRate, target: target)
+        let hot = shown.easing.hotLifts
+        guard !hot.allSatisfy((run.easing?.hotLifts ?? []).contains), mayKeepHeartRate else { return }
+        noteHotLifts(hot)
+    }
+
+    /// What the heart rate of the run with `sessionID` showed, for its log: nothing for a run not followed here,
+    /// in a decoy, or once the person stopped sharing their heart rate.
+    func heartRateShown(inRun sessionID: UUID) -> GuidedRunHeartRate? {
+        guard shown.runID == sessionID, mayKeepHeartRate else { return nil }
+        return shown
+    }
+
+    /// Whether anything worked out from a heart rate may be kept right now: the person's switch and sharing on,
+    /// and no decoy open.
+    var mayKeepHeartRate: Bool { !isDecoy() && switches().liveHeartRate && sharingAllowed() }
 
     /// Drops the reading once it is older than ``GuidedZonePlan/freshSeconds`` — the silent fallback to
     /// the talk test. The stale timer calls this; so can a test.
@@ -456,7 +515,7 @@ final class GuidedZoneDirector {
         guard let state, !isSessionRunning, startTask == nil else { return }
         zones = zonesProvider()
         let ticket = generation
-        let activity = GuidedRunTimedLog.activityType(for: state) ?? .mixedCardio
+        let activity = GuidedZonePlan.sessionActivity(for: state)
         startTask = Task { [weak self] in
             guard let self else { return }
             let began = await self.source.start(
@@ -504,10 +563,11 @@ final class GuidedZoneDirector {
         lastPublished = nil
     }
 
-    /// Forgets what the current part has shown. Delete everything calls this before it empties the health
-    /// cache, because it ends the run only later and that end must not write the summary back.
+    /// Forgets what the current part, and the run so far, has shown. Delete everything calls this before it
+    /// empties the health cache, because it ends the run only later and that end must not write the summary back.
     func forgetCurrentPart() {
         sustained = SustainedHeartRate()
+        shown = GuidedRunHeartRate()
     }
 
     /// Moves on to the part `state` is on. The one that ended is reported when it held a rate above the
@@ -518,7 +578,7 @@ final class GuidedZoneDirector {
         guard part != followedPart else { return }
         if let highest = sustained.highest, let zones {
             let maximum = Int(zones.maximumHeartRate.rounded())
-            if highest > maximum, switches().liveHeartRate, sharingAllowed() {
+            if highest > maximum, mayKeepHeartRate {
                 recordEvidence(CardioHeartRateEvidence(
                     date: clock(), highestSustainedBPM: highest, sustainedSeconds: MaxHeartRateLearning.sustainedSeconds,
                     effectiveMaximum: maximum, source: .phone

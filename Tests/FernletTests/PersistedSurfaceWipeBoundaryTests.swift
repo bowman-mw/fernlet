@@ -480,10 +480,10 @@ struct PersistedSurfaceWipeBoundaryTests {
         "fernlet.cookingCues.sounds": .kept(
             reason: "Cooking-timer configuration, not a record: whether a step's timer chimes when it runs out. The workout sounds switch's class — no content, nothing about any day — and clearing it would only hand back the default (off)."
         ),
-        // Guided cardio's heart-rate switches (2026-10-20, idea 9, WorkoutZonePreferences): device-local,
+        // The guided runner's heart-rate switches (2026-10-20, idea 9, WorkoutZonePreferences): device-local,
         // beside the cue switches. The heart rate itself is never persisted anywhere.
         "fernlet.workoutCues.liveHeartRate": .kept(
-            reason: "Guided-workout configuration, not a record: whether the runner reads live heart rate during guided cardio. No content, nothing about any day, never a heart rate — and the session it allows also needs Fernlet's workout sharing with Apple Health."
+            reason: "Guided-workout configuration, not a record: whether the runner reads live heart rate during a guided workout. No content, nothing about any day, never a heart rate — and the session it allows also needs Fernlet's workout sharing with Apple Health."
         ),
         "fernlet.workoutCues.zoneNudges": .kept(
             reason: "Guided-workout configuration, not a record: whether the runner taps when the heart rate drifts out of its target zone. Same class as the cue switches beside it, and clearing it would only hand back the default (off)."

@@ -30,7 +30,8 @@ import Foundation
 /// Per step: a rep-counted set takes ``workSecondsPerSet``, a timed set its hold plus the
 /// ``holdLeadInSeconds`` get-into-position lead-in, with the step's rest between its own sets (the
 /// step's override, else ``WorkoutRestGuidance``'s default for the goal — the same rest the runner
-/// bakes in). A descriptor line (no sets: a conditioning finisher, the fallback circuit) takes its
+/// bakes in, unless it has learned that the person rests differently, ``WorkoutRestLearning``: the plan
+/// is not trimmed or filled for that). A descriptor line (no sets: a conditioning finisher, the fallback circuit) takes its
 /// timed segments when the runner times it as cardio — an interval line its rounds — else the minutes
 /// it names ("Steady cardio - 20 min"), else ``descriptorFallbackSeconds``. Each
 /// exercise after the session's first adds ``changeoverSeconds`` (``changeovers(in:)``). The plan

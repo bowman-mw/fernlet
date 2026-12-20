@@ -413,7 +413,7 @@ struct BackgroundRefreshBoundaryTests {
         Spelling(token: "HealthKitService", why: "the gateway"),
         Spelling(token: "HealthKitServicing", why: "the gateway's seam — `load()` defaults it to nil"),
         Spelling(token: "HealthSyncCoordinator", why: "the store's health sync coordinator — and the only way to reach its own methods, since the store's handle on it is private", isAppDeclaration: true),
-        Spelling(token: "healthSyncCoordinator", why: "belt: that coordinator's property, `private` on the store today", isAppDeclaration: true),
+        Spelling(token: "healthSyncCoordinator", why: "that coordinator's property, internal on the store since 2026-12-19", isAppDeclaration: true),
         Spelling(token: "attachHealthKitServiceIfMissing", why: "the late-attach door; the handler acquires through `FernletStoreAccess`, which does the attaching, and has no business doing it itself", isAppDeclaration: true),
         // The internal store members that DRIVE the health coordinator.
         Spelling(token: "refreshWorkoutsFromHealth", why: "pulls workouts out of HealthKit — the door the import wall is green over", isAppDeclaration: true),

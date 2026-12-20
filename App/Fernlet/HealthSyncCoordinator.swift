@@ -166,8 +166,9 @@ final class HealthSyncCoordinator {
         await workoutHealthKitSync.removeAuthoredWorkoutFromHealth(fernletWorkoutID: id)
     }
 
-    /// Re-syncs an edited authored workout's immutable Health sample (delete-old + save-new).
-    func resyncWorkoutInHealth(_ workout: Workout, date: String) async {
+    /// Re-syncs an edited authored workout's immutable Health sample (delete-old + save-new), and says whether
+    /// the old one went.
+    func resyncWorkoutInHealth(_ workout: Workout, date: String) async -> WorkoutHealthResync {
         await workoutHealthKitSync.resyncAuthoredWorkoutInHealth(workout, date: date)
     }
 

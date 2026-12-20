@@ -13,6 +13,7 @@ struct GuidedRunStatePortabilityTests {
     /// The files the watch target will share, by path.
     private static let sharedFiles = [
         "App/FernletWidgets/GuidedWorkoutRunState.swift",
+        "App/FernletWidgets/GuidedWorkoutRunState+Easing.swift",
         "App/FernletWidgets/GuidedRunAuthority.swift",
         "App/FernletWidgets/WorkoutRunReadouts.swift",
         "App/FernletWidgets/AppGroupRunStateStore.swift",

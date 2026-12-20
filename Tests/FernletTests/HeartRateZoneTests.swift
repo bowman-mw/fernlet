@@ -329,9 +329,9 @@ private final class ZoneCueRecorder {
         #expect(GuidedZonePlan.zone(for: ended, zones: zones, reading: fresh, now: Self.t0) == nil)
     }
 
-    /// A session is wanted only on a live cardio part, with the switch, a source and workout sharing — and
+    /// A session is wanted only on a live cardio part or lift (a lift never in a decoy), with the switch, a source and workout sharing — and
     /// sharing (a keychain read) is asked last.
-    @Test func aSessionIsWantedOnlyOnCardioWithLeave() {
+    @Test func aSessionIsWantedOnlyOnCardioOrALiftWithLeave() {
         let cardio = Self.run([Self.segment("steady", seconds: 1200, round: nil, rounds: nil)])
         var asked = 0
         let wanted = GuidedZonePlan.wantsSession(run: cardio, switchOn: true, sourceAvailable: true, sharingAllowed: { asked += 1; return true })
@@ -344,8 +344,12 @@ private final class ZoneCueRecorder {
         #expect(!noSource)
         let noSharing = GuidedZonePlan.wantsSession(run: cardio, switchOn: true, sourceAvailable: true, sharingAllowed: { false })
         #expect(!noSharing)
-        let lifting = GuidedZonePlan.wantsSession(run: Self.run([Self.lift()], kind: "strength"), switchOn: true, sourceAvailable: true, sharingAllowed: { true })
-        #expect(!lifting)
+        let lifting = Self.run([Self.lift()], kind: "strength")
+        #expect(GuidedZonePlan.wantsSession(run: lifting, switchOn: true, sourceAvailable: true, sharingAllowed: { true }))
+        #expect(!GuidedZonePlan.wantsSession(run: lifting, switchOn: true, sourceAvailable: true, isDecoy: true, sharingAllowed: { true }))
+        var stretch = Self.lift()
+        stretch.blockRaw = GuidedWorkoutRunState.BlockToken.warmUp
+        #expect(!GuidedZonePlan.wantsSession(run: Self.run([stretch]), switchOn: true, sourceAvailable: true, sharingAllowed: { true }))
         let noRun = GuidedZonePlan.wantsSession(run: nil, switchOn: true, sourceAvailable: true, sharingAllowed: { true })
         #expect(!noRun)
     }
@@ -508,8 +512,8 @@ private final class ZoneCueRecorder {
         #expect(seen.isEmpty)
     }
 
-    /// No session without the switch, without workout sharing, without a source, or off cardio.
-    @Test func noSessionWithoutLeaveOrOffCardio() async {
+    /// No session without the switch, without workout sharing, without a source, or off cardio and lifts.
+    @Test func noSessionWithoutLeaveOrOffCardioAndLifts() async {
         let source = FakeHeartRateSource()
         let recorder = ZoneCueRecorder()
         let clock = TestClock(Self.t0)
@@ -521,9 +525,11 @@ private final class ZoneCueRecorder {
         let unshared = Self.director(source, clock: clock, recorder: recorder, sharing: false)
         unshared.runChanged(to: cardio)
         await unshared.sessionStartSettled()
-        let lifting = Self.director(source, clock: clock, recorder: recorder)
-        lifting.runChanged(to: Self.run([Self.lift()], kind: "strength"))
-        await lifting.sessionStartSettled()
+        var stretch = Self.lift()
+        stretch.blockRaw = GuidedWorkoutRunState.BlockToken.warmUp
+        let stretching = Self.director(source, clock: clock, recorder: recorder)
+        stretching.runChanged(to: Self.run([stretch], kind: "strength"))
+        await stretching.sessionStartSettled()
         source.isAvailable = false
         let noHealth = Self.director(source, clock: clock, recorder: recorder)
         noHealth.runChanged(to: cardio)
@@ -532,8 +538,9 @@ private final class ZoneCueRecorder {
         #expect(off.zone(for: cardio) == Zone(target: 2), "the talk test still shows")
     }
 
-    /// Leaving cardio ends the session and drops the reading; a reading after that is ignored.
-    @Test func leavingCardioEndsTheSession() async {
+    /// Going from cardio to a lift drops the reading and keeps the session; leaving both ends it, and a reading
+    /// after that is ignored.
+    @Test func leavingCardioAndLiftsEndsTheSession() async {
         let source = FakeHeartRateSource()
         let recorder = ZoneCueRecorder()
         let director = Self.director(source, clock: TestClock(Self.t0), recorder: recorder)
@@ -544,9 +551,11 @@ private final class ZoneCueRecorder {
         var lifting = run
         lifting.markSetDone(now: Self.t0.addingTimeInterval(60))
         director.runChanged(to: lifting)
+        #expect(director.reading == nil)
+        #expect(director.isSessionRunning && source.stopCount == 0)
+        director.runChanged(to: nil)
         #expect(source.stopCount == 1)
         #expect(!director.isSessionRunning)
-        #expect(director.reading == nil)
         director.receive(bpm: 155)
         #expect(director.reading == nil, "no session, no reading")
     }

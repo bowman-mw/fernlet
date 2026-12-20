@@ -9266,6 +9266,8 @@ struct LocalizationBoundaryTests {
             "the steps are already past the share limit",
         "of %lld continents": "seven", "of %lld countries": "every country", "of %lld oceans": "five",
         "I'm %lld or older": "the age floor", "ageGate.*": "the age floor, 13 or 18 years",
+        "Three days of hard cardio point to %lld bpm, up from an estimate of %lld. Your zones use it from now on.":
+            "a maximum heart rate worked out from an age, always far above 1",
         "lock.setup.entry.pinRule": "the PIN length", "coachPlan.issue.tooLong.*": "a length already past its limit",
         "coachPlan.decode.tooMany*": "a count already past its limit",
         "Average cycle length: %lld days": "a cycle is weeks long", "worldCorner.spoken": "rounds to 10 m and more",

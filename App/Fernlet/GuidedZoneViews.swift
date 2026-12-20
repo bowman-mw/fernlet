@@ -2,7 +2,7 @@
 //  GuidedZoneViews.swift
 //  Fernlet
 //
-//  The runner's heart-rate readout and the Workout setup switches for guided cardio's zone cue
+//  The runner's heart-rate readout and the Workout setup switches for a guided workout's heart rate
 //  (comparison report idea 9, 2026-10-20; the rules are in `GuidedZones.swift`). Calm by rule: the
 //  reading and where it sits are always words, never colour alone, and nothing here animates, so
 //  Reduce Motion has nothing to stop.
@@ -40,12 +40,12 @@ struct GuidedZoneReadout: View {
     }
 }
 
-/// Workout setup's two heart-rate switches, under "Cues during a workout": "Heart rate during cardio"
+/// Workout setup's two heart-rate switches, under "Cues during a workout": "Heart rate during workouts"
 /// and "Zone nudges", with a line saying what they do, where the reading comes from and where it goes,
 /// and one saying which sensors work (Apple Watch not yet); then "My max heart rate"
 /// (``WorkoutMaxHeartRateField``).
 ///
-/// "Heart rate during cardio" can only be turned on while Fernlet shares workouts with Apple Health
+/// "Heart rate during workouts" can only be turned on while Fernlet shares workouts with Apple Health
 /// (it can always be turned off); "Zone nudges" only with it. Edits the sheet's drafts, so Cancel
 /// discards a change like any other field; the sheet itself asks Health for heart-rate access when the
 /// first switch goes on.
@@ -61,7 +61,7 @@ struct WorkoutZoneSettingsRows: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             Toggle(isOn: $preferences.liveHeartRate) {
-                Text("Heart rate during cardio")
+                Text("Heart rate during workouts", comment: "Workout setup, a switch: Fernlet reads the live heart rate in guided workouts, cardio and lifting.")
                     .foregroundStyle(Color.bark)
             }
             .disabled(!sharingAllowed && !preferences.liveHeartRate)
@@ -72,7 +72,7 @@ struct WorkoutZoneSettingsRows: View {
             }
             .disabled(!preferences.liveHeartRate)
             .accessibilityIdentifier("workout.setup.zoneNudges")
-            Text("During guided cardio, see your heart rate against a gentle target, from AirPods Pro 3, Powerbeats Pro 2 or a Bluetooth heart-rate strap paired with this iPhone. Turning it on asks Apple Health to let Fernlet read your heart rate. Apple Health keeps the readings, as it does for any workout; Fernlet keeps none. With no reading, the talk test guides you instead. Zone nudges add one light tap when you've drifted out of range for a while.")
+            Text("During guided cardio, see your heart rate against a gentle target, from AirPods Pro 3, Powerbeats Pro 2 or a Bluetooth heart-rate strap paired with this iPhone. While you lift, Fernlet suggests taking it easier if your heart rate stays high. Turning it on asks Apple Health to let Fernlet read your heart rate. Apple Health keeps the readings, as it does for any workout; Fernlet keeps none of them, only your highest steady heart rate from your hardest cardio days, on this iPhone. With no reading, the talk test guides you instead. Zone nudges add one light tap when you've drifted out of range for a while.", comment: "Workout setup, under the switches 'Heart rate during workouts' and 'Zone nudges'.")
                 .font(.fernlet(.labelSmall))
                 .foregroundStyle(Color.slate)
                 .fernletWrappingText()

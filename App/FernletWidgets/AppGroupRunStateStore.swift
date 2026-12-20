@@ -122,6 +122,7 @@ struct AppGroupRunStateStore<State: AppGroupRunStatePersistable> {
                 try fileManager.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
                 try encoded.write(to: url, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
                 written = true
+                excludeFromBackup(url)
             } catch {
                 // Recovery: leave the previous file in place — a stale run is recoverable, a torn one is not.
                 Self.log.error("""
@@ -135,6 +136,20 @@ struct AppGroupRunStateStore<State: AppGroupRunStatePersistable> {
             return false
         }
         return written
+    }
+
+    /// Leaves the file out of device backups: a guided run can hold which lifts the heart rate stayed high in,
+    /// and nothing read from Apple Health leaves this device. Set after each write, because an atomic write
+    /// makes a new file. A failure is logged; the run itself is saved.
+    private func excludeFromBackup(_ url: URL) {
+        var file = url
+        var values = URLResourceValues()
+        values.isExcludedFromBackup = true
+        do {
+            try file.setResourceValues(values)
+        } catch {
+            Self.log.error("run-state backup exclusion failed for \(State.runStateFileName, privacy: .public)")
+        }
     }
 
     /// Clear the active run (finished, abandoned/discarded, or a new run replacing it).

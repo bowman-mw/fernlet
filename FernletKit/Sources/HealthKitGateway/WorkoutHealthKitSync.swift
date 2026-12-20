@@ -118,6 +118,14 @@ public struct WorkoutHealthKitMetadata {
     }
 }
 
+/// What a re-sync did with the Apple Health workout an edited row had.
+public nonisolated enum WorkoutHealthResync: Sendable {
+    /// The old one is gone (or there was none) and a new one was sent.
+    case replaced
+    /// Nothing was deleted and nothing saved: sharing is off, not granted, or the delete failed.
+    case leftAsItWas
+}
+
 /// Two-way reconciler between Fernlet's local workout rows and Apple Health workout samples.
 ///
 /// Owned by the app's `HealthSyncCoordinator` (one long-lived instance per launch). Outbound, it
@@ -249,14 +257,17 @@ public final class WorkoutHealthKitSync {
     ///
     /// With Fernlet's workout sharing OFF this does nothing at all — neither half. The save would be
     /// refused, and running the delete alone would turn an edit into a removal of the workout from
-    /// Health. The old sample stays as it was; the row, left un-stamped, is re-stamped by the
-    /// observer (its `fernlet.workoutID` still matches) once sharing is back on.
-    public func resyncAuthoredWorkoutInHealth(_ workout: Workout, date: String) async {
+    /// Health. A delete that FAILS saves nothing either: the old sample is still there, and a second one
+    /// beside it would count the workout twice. The old sample stays as it was in both cases.
+    ///
+    /// - Returns: Whether the old sample went. ``WorkoutHealthResync/leftAsItWas`` tells the store to put
+    ///   its id back on the row, so the next edit tries again.
+    public func resyncAuthoredWorkoutInHealth(_ workout: Workout, date: String) async -> WorkoutHealthResync {
         guard service.isWriteSharingEnabled(for: .workoutLogging) else {
             FernletAuditLog.log("healthkit.workout.resync.skippedSharingOff", context: ["workoutID": workout.id.uuidString])
-            return
+            return .leftAsItWas
         }
-        guard Self.isWorkoutLoggingAuthorized(service.currentAuthorizationSnapshot()) else { return }
+        guard Self.isWorkoutLoggingAuthorized(service.currentAuthorizationSnapshot()) else { return .leftAsItWas }
         do {
             // R7: the Bool is "a prior sample was found and deleted". `false` is legitimate for a
             // row that was never stamped, but it is ALSO what a predicate mismatch on a real old
@@ -271,8 +282,10 @@ public final class WorkoutHealthKitSync {
             }
         } catch {
             FernletAuditLog.log("healthkit.workout.resyncDelete.failed", context: ["error": error.localizedDescription])
+            return .leftAsItWas
         }
         await saveIfAuthorized(workout, date: date)
+        return .replaced
     }
 
     /// One-time (per install, tracked in `UserDefaults`) import of the trailing 30 days of Health

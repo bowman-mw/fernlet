@@ -120,12 +120,15 @@ struct MoveView: View {
     /// Fernlet's current weights beside the lines of today's workouts from a friend, by plan id. Held
     /// like the tag above: working them out reads the whole training history.
     @State private var friendWorkoutWeights: [UUID: [Int: String]] = [:]
+    /// The logged guided cardio today's card compares with, held for the same reason.
+    @State private var cardioEntries: [CardioLadder.Entry] = []
 
     /// The single seam for reloading `allDays` — keeps the derived coach-tag gate in step.
     private func refreshAllDays() {
         allDays = store.loadDays()
         showsCoachPlanSourceTag = Self.hasCoachSourcedPlans(in: allDays, today: store.day)
         friendWorkoutWeights = store.friendWorkoutWeights(in: store.day.plannedWorkouts)
+        cardioEntries = CardioLadderHistory.entries(days: allDays, todayKey: store.todayKey)
     }
 
     private func loadInitialSnapshotsIfNeeded() {
@@ -218,6 +221,7 @@ struct MoveView: View {
                 travelDay: cardTravelDay,
                 readyIsTravelReset: store.isTodaysPlanTravelDayReset,
                 readyStopCount: guidedReadyStopCount,
+                readyCardioChange: guidedReadyCardioChange,
                 onStart: startTodaysGuidedWorkout
             )
         } else {
@@ -283,6 +287,14 @@ struct MoveView: View {
         guard case .ready(let id) = guidedCardState,
               let session = store.currentGuidedWorkoutPlan?.sessions.first(where: { $0.id == id }) else { return 0 }
         return store.trailStopCount(for: session)
+    }
+
+    /// Whether the cardio session the card would start is longer or shorter than the last one of its kind,
+    /// for the card's one line.
+    private var guidedReadyCardioChange: CardioLadder.Change? {
+        guard case .ready(let id) = guidedCardState,
+              let session = store.currentGuidedWorkoutPlan?.sessions.first(where: { $0.id == id }) else { return nil }
+        return CardioLadderHistory.change(for: session, entries: cardioEntries)
     }
 
     /// The name of today's guided session that is already accounted for, so the done card can say
@@ -956,6 +968,8 @@ struct StartTodaysWorkoutCard: View {
     var readyIsTravelReset: Bool = false
     /// How many stops the `.ready` session's run will have, for the trail strip; 0 draws no strip.
     var readyStopCount: Int = 0
+    /// The `.ready` session is cardio a little longer or shorter than last time; nil draws no line.
+    var readyCardioChange: CardioLadder.Change? = nil
     /// Opens the runner (`.ready`) or the Suggest flow (`.noPlan`) — the parent decides.
     var onStart: () -> Void
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -986,8 +1000,22 @@ struct StartTodaysWorkoutCard: View {
                 if showsPrimary {
                     primaryButton
                 }
+                if isReady, let readyCardioChange {
+                    cardioChangeLine(readyCardioChange)
+                }
             }
         }
+    }
+
+    /// "A little more than last time", under the Start button: the only thing the screens say about cardio
+    /// building up.
+    private func cardioChangeLine(_ change: CardioLadder.Change) -> some View {
+        Text(change.line)
+            .font(.fernlet(.bodySmall))
+            .foregroundStyle(look?.dim ?? Color.slate)
+            .fernletWrappingText()
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityIdentifier("move.cardioChange")
     }
 
     /// The card's icon: World build, a pixel shoe (a tick when done, a leaf for a gentle day) in a framed

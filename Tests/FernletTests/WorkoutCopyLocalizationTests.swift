@@ -290,6 +290,9 @@ struct WorkoutCopyLocalizationTests {
             WorkoutSessions.easyCardio, WorkoutSessions.intervals, WorkoutSessions.longCardio, WorkoutSessions.mobility,
         ]
         var lines = conditioned.compactMap(\.conditioning)
+        lines += CardioLadder.Kind.allCases.flatMap { kind in
+            (1...CardioLadder.stepCount(of: kind)).map { CardioLadder.line(for: kind, step: $0) }
+        }
         lines += GoalType.allCases.map { WorkoutGoalStyle.style(for: $0, energy: .moderate, sport: "").conditioningLabel }
         lines += [
             WorkoutPlanningService.restDayMovementLine, "Full-body bodyweight circuit - 3 rounds",

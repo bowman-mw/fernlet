@@ -64,6 +64,12 @@ public nonisolated struct LiftHeartRateEasing: Equatable, Sendable {
         countedThisSet = false
     }
 
+    /// The workout was paused. What was read before it is no part of the set or rest that goes on after.
+    public mutating func interrupted() {
+        highSince = nil
+        lastReading = nil
+    }
+
     /// The rest after a set of `lift` ran to its end at `date`. A skipped rest is the person's choice, so the
     /// caller reports only one that ran out.
     public mutating func restEnded(at date: Date, maximum: Double, afterSetOf lift: String) {

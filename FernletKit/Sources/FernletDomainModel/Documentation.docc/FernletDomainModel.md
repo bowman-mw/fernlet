@@ -679,6 +679,7 @@ It changes no distance, score or coins.
 - ``CardioHeartRateEvidence``
 - ``SustainedHeartRate``
 - ``LiftHeartRateEasing``
+- ``CardioTargetTally``
 - ``RowingPiece``
 - ``RowingPieceKind``
 - ``RowingClock``
@@ -876,6 +877,17 @@ and eligibility judge it the same way; ``CustomExerciseLibrary`` checks the name
 with a bundled or another custom name) and the shared 500-exercise cap, and deleting one never touches
 a logged workout.
 
+Cardio builds up (``CardioLadder``, watch plan step 5, 2026-12-19). Easy cardio, steady cardio and
+intervals each have a short list of steps ("Easy cardio - 15 min" to 40; eight one-minute intervals to four
+of four minutes), and the plan takes today's from how the last ones went: Easy is a step up, Good twice in a
+row is a step up, Tough or stopped early is the same again and twice in a row a step down, and three weeks
+off is a step down. It steps up at most once a week for each kind, never past the chosen session length, not
+with a sore ankle, knee or hip, and not after a workout whose heart rate was above the target; a light day is
+one step down and counts neither way. Nothing is stored: the step is replayed from the logged workouts each
+time, so deleting one undoes it. The step is never shown; ``CardioLadder/change(to:entries:)`` only says
+whether today is longer or shorter than last time. Built without the logged cardio (`cardio: nil`),
+``WorkoutProgram`` keeps the templates' own lengths.
+
 Cardio and mobility lines stay text in the plan — the text is the source of truth, and a session-length
 budget caps it — and become timed steps only when a guided run starts
 (``WorkoutTimedSessions/expand(_:feasible:)``, roadmap step 4a, 2026-10-20). ``WorkoutTimedSessions``
@@ -966,6 +978,7 @@ The planner's words are localized without touching what it stores (2026-10-20, i
 - ``WorkoutSessionBlocks``
 - ``WorkoutTimedSessions``
 - ``WorkoutCardioMachines``
+- ``CardioLadder``
 - ``WorkoutSportActivity``
 - ``TimedDescriptor``
 - ``CardioSegment``

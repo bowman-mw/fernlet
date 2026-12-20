@@ -31248,35 +31248,6 @@
         }
       }
     },
-    "During guided cardio, see your heart rate against a gentle target, from AirPods Pro 3, Powerbeats Pro 2 or a Bluetooth heart-rate strap paired with this iPhone. Turning it on asks Apple Health to let Fernlet read your heart rate. Apple Health keeps the readings, as it does for any workout; Fernlet keeps none. With no reading, the talk test guides you instead. Zone nudges add one light tap when you've drifted out of range for a while." : {
-      "comment" : "Workout setup: what the two heart-rate switches do, where the reading comes from and where it goes. Product names stay as Apple writes them. 'The talk test' = judging effort by how easily you can talk.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "During guided cardio, see your heart rate against a gentle target, from AirPods Pro 3, Powerbeats Pro 2 or a Bluetooth heart-rate strap paired with this iPhone. Turning it on asks Apple Health to let Fernlet read your heart rate. Apple Health keeps the readings, as it does for any workout; Fernlet keeps none. With no reading, the talk test guides you instead. Zone nudges add one light tap when you've drifted out of range for a while."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Durante el cardio guiado, mira tu frecuencia cardiaca frente a un objetivo suave, desde unos AirPods Pro 3, unos Powerbeats Pro 2 o una banda de frecuencia cardiaca Bluetooth enlazada con este iPhone. Al activarlo, Salud te pedirá permiso para que Fernlet lea tu frecuencia cardiaca. Salud guarda las lecturas, como con cualquier entrenamiento; Fernlet no guarda ninguna. Sin lectura, te guía la prueba del habla. Los avisos de zona añaden un toque suave cuando llevas un rato fuera del rango."
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Durante el cardio guiado, ve tu frecuencia cardiaca frente a un objetivo suave, desde unos AirPods Pro 3, unos Powerbeats Pro 2 o una banda de frecuencia cardiaca Bluetooth enlazada con este iPhone. Al activarlo, Salud te pedirá permiso para que Fernlet lea tu frecuencia cardiaca. Salud guarda las lecturas, como con cualquier entrenamiento; Fernlet no guarda ninguna. Sin lectura, te guía la prueba del habla. Los avisos de zona agregan un toque suave cuando llevas un rato fuera del rango."
-          }
-        },
-        "es-MX" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Durante el cardio guiado, ve tu frecuencia cardiaca frente a un objetivo suave, desde unos AirPods Pro 3, unos Powerbeats Pro 2 o una banda de frecuencia cardiaca Bluetooth enlazada con este iPhone. Al activarlo, Salud te pedirá permiso para que Fernlet lea tu frecuencia cardiaca. Salud guarda las lecturas, como con cualquier entrenamiento; Fernlet no guarda ninguna. Sin lectura, te guía la prueba del habla. Los avisos de zona agregan un toque suave cuando llevas un rato fuera del rango."
-          }
-        }
-      }
-    },
     "Each exercise as logged, most recent first." : {
       "localizations" : {
         "es" : {
@@ -42642,35 +42613,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Frecuencia cardiaca un poco baja."
-          }
-        }
-      }
-    },
-    "Heart rate during cardio" : {
-      "comment" : "Workout setup, Cues during a workout: the switch that reads live heart rate during guided cardio (from earbuds or a strap, through Apple Health). Off until turned on.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Heart rate during cardio"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Frecuencia cardiaca durante el cardio"
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Frecuencia cardiaca durante el cardio"
-          }
-        },
-        "es-MX" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Frecuencia cardiaca durante el cardio"
           }
         }
       }
@@ -205759,6 +205701,513 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Puedes volver a desactivarlo en Configuración › Compartir."
+          }
+        }
+      }
+    },
+    "Your heart rate is staying high" : {
+      "comment" : "Guided workout, a card during a rest between sets of a lift: its title. Shown at most once in a workout.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu frecuencia cardiaca sigue alta"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu frecuencia cardiaca sigue alta"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu frecuencia cardiaca sigue alta"
+          }
+        }
+      }
+    },
+    "Take a longer rest or a lighter weight if you like." : {
+      "comment" : "Guided workout, the line under 'Your heart rate is staying high'. Both are optional.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si quieres, descansa un poco más o usa menos peso."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si quieres, descansa un poco más o usa menos peso."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si quieres, descansa un poco más o usa menos peso."
+          }
+        }
+      }
+    },
+    "Rest 1 more minute" : {
+      "comment" : "Guided workout, a button that lengthens the rest going on by one minute.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Descansar 1 minuto más"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Descansar 1 minuto más"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Descansar 1 minuto más"
+          }
+        }
+      }
+    },
+    "Heart rate during workouts" : {
+      "comment" : "Workout setup, a switch: Fernlet reads the live heart rate in guided workouts, cardio and lifting.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Frecuencia cardiaca durante el entrenamiento"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Frecuencia cardiaca durante el entrenamiento"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Frecuencia cardiaca durante el entrenamiento"
+          }
+        }
+      }
+    },
+    "Added 1 minute of rest." : {
+      "comment" : "VoiceOver, guided workout: said after 'Rest 1 more minute'.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Se ha añadido 1 minuto de descanso."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Se agregó 1 minuto de descanso."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Se agregó 1 minuto de descanso."
+          }
+        }
+      }
+    },
+    "Your next set is %@." : {
+      "comment" : "VoiceOver, guided workout: said after a lighter weight was picked. The argument is the weight, e.g. '15 lb'.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tu próxima serie es con %@."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tu próxima serie es con %@."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tu próxima serie es con %@."
+          }
+        }
+      }
+    },
+    "During guided cardio, see your heart rate against a gentle target, from AirPods Pro 3, Powerbeats Pro 2 or a Bluetooth heart-rate strap paired with this iPhone. While you lift, Fernlet suggests taking it easier if your heart rate stays high. Turning it on asks Apple Health to let Fernlet read your heart rate. Apple Health keeps the readings, as it does for any workout; Fernlet keeps none of them, only your highest steady heart rate from your hardest cardio days, on this iPhone. With no reading, the talk test guides you instead. Zone nudges add one light tap when you've drifted out of range for a while." : {
+      "comment" : "Workout setup, under the switches 'Heart rate during workouts' and 'Zone nudges'.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Durante el cardio guiado, mira tu frecuencia cardiaca frente a un objetivo suave, desde unos AirPods Pro 3, unos Powerbeats Pro 2 o una banda de frecuencia cardiaca Bluetooth enlazada con este iPhone. Mientras levantas pesas, Fernlet te sugiere bajar el ritmo si tu frecuencia cardiaca sigue alta. Al activarlo, Salud te pedirá permiso para que Fernlet lea tu frecuencia cardiaca. Salud guarda las lecturas, como con cualquier entrenamiento; Fernlet no guarda ninguna, solo tu frecuencia estable más alta de tus días de cardio más intensos, en este iPhone. Sin lectura, te guía la prueba del habla. Los avisos de zona añaden un toque suave cuando llevas un rato fuera del rango."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Durante el cardio guiado, ve tu frecuencia cardiaca frente a un objetivo suave, desde unos AirPods Pro 3, unos Powerbeats Pro 2 o una banda de frecuencia cardiaca Bluetooth enlazada con este iPhone. Mientras levantas pesas, Fernlet te sugiere bajar el ritmo si tu frecuencia cardiaca sigue alta. Al activarlo, Salud te pedirá permiso para que Fernlet lea tu frecuencia cardiaca. Salud guarda las lecturas, como con cualquier entrenamiento; Fernlet no guarda ninguna, solo tu frecuencia estable más alta de tus días de cardio más intensos, en este iPhone. Sin lectura, te guía la prueba del habla. Los avisos de zona agregan un toque suave cuando llevas un rato fuera del rango."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Durante el cardio guiado, ve tu frecuencia cardiaca frente a un objetivo suave, desde unos AirPods Pro 3, unos Powerbeats Pro 2 o una banda de frecuencia cardiaca Bluetooth enlazada con este iPhone. Mientras levantas pesas, Fernlet te sugiere bajar el ritmo si tu frecuencia cardiaca sigue alta. Al activarlo, Salud te pedirá permiso para que Fernlet lea tu frecuencia cardiaca. Salud guarda las lecturas, como con cualquier entrenamiento; Fernlet no guarda ninguna, solo tu frecuencia estable más alta de tus días de cardio más intensos, en este iPhone. Sin lectura, te guía la prueba del habla. Los avisos de zona agregan un toque suave cuando llevas un rato fuera del rango."
+          }
+        }
+      }
+    },
+    "move.cardio.moreThanLastTime" : {
+      "comment" : "Move tab, under today's workout: today's cardio is a little longer than the last one",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "A little more than last time"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un poco más que la última vez"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un poco más que la última vez"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un poco más que la última vez"
+          }
+        }
+      }
+    },
+    "move.cardio.lessThanLastTime" : {
+      "comment" : "Move tab, under today's workout: today's cardio is a little shorter than the last one",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "A little less than last time"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un poco menos que la última vez"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un poco menos que la última vez"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un poco menos que la última vez"
+          }
+        }
+      }
+    },
+    "Your max heart rate looks higher" : {
+      "comment" : "Finish screen card title, when Fernlet raised its estimate of the maximum heart rate.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu frecuencia cardiaca máxima parece más alta"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu frecuencia cardiaca máxima parece más alta"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu frecuencia cardiaca máxima parece más alta"
+          }
+        }
+      }
+    },
+    "Three days of hard cardio point to %lld bpm, up from an estimate of %lld. Your zones use it from now on." : {
+      "comment" : "Finish screen card. The new maximum heart rate, then the estimate before it.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Three days of hard cardio point to %1$lld bpm, up from an estimate of %2$lld. Your zones use it from now on."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tres días de cardio intenso apuntan a %1$lld lpm, frente a los %2$lld calculados. Tus zonas usarán ese valor desde ahora."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tres días de cardio intenso apuntan a %1$lld lpm, frente a los %2$lld calculados. Tus zonas usarán ese valor desde ahora."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tres días de cardio intenso apuntan a %1$lld lpm, frente a los %2$lld calculados. Tus zonas usarán ese valor desde ahora."
+          }
+        }
+      }
+    },
+    "Your max may be higher than %lld" : {
+      "comment" : "Finish screen card title, when the person typed their own maximum heart rate. The number is beats per minute.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu máxima podría ser más alta que %lld"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu máxima podría ser más alta que %lld"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu máxima podría ser más alta que %lld"
+          }
+        }
+      }
+    },
+    "Three days of hard cardio point to %lld bpm. You entered %lld." : {
+      "comment" : "Finish screen card. The suggested maximum heart rate, then the one the person typed.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Three days of hard cardio point to %1$lld bpm. You entered %2$lld."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tres días de cardio intenso apuntan a %1$lld lpm. Tú escribiste %2$lld."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tres días de cardio intenso apuntan a %1$lld lpm. Tú escribiste %2$lld."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tres días de cardio intenso apuntan a %1$lld lpm. Tú escribiste %2$lld."
+          }
+        }
+      }
+    },
+    "Use %lld" : {
+      "comment" : "Finish screen: uses the suggested maximum heart rate in place of the one the person typed. The number is beats per minute.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usar %lld"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usar %lld"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usar %lld"
+          }
+        }
+      }
+    },
+    "Keep %lld" : {
+      "comment" : "Finish screen: keeps the maximum heart rate the person typed. The number is beats per minute.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dejar %lld"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dejar %lld"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dejar %lld"
+          }
+        }
+      }
+    },
+    "Fernlet uses %lld bpm, from your hard cardio." : {
+      "comment" : "Workout setup, under My max heart rate: the learned maximum heart rate in use.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fernlet usa %lld lpm, según tu cardio intenso."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fernlet usa %lld lpm, según tu cardio intenso."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fernlet usa %lld lpm, según tu cardio intenso."
+          }
+        }
+      }
+    },
+    "Back to %lld" : {
+      "comment" : "Workout setup: uses the maximum heart rate estimated from age again. The number is beats per minute.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volver a %lld"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volver a %lld"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volver a %lld"
+          }
+        }
+      }
+    },
+    "Your usual rest" : {
+      "comment" : "Guided workout: the small line under the rest timer when Fernlet learned this rest from how long the person really rests.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu descanso habitual"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu descanso habitual"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu descanso habitual"
+          }
+        }
+      }
+    },
+    "How hard was the workout?" : {
+      "comment" : "Finish screen after a guided workout, over the numbers 1 to 10. Optional.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Cómo de intenso fue el entrenamiento?"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Qué tan intenso fue el entrenamiento?"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Qué tan intenso fue el entrenamiento?"
+          }
+        }
+      }
+    },
+    "1 is very easy" : {
+      "comment" : "Finish screen: what the low end of the 1 to 10 scale means.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 es muy fácil"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 es muy fácil"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 es muy fácil"
+          }
+        }
+      }
+    },
+    "10 is all out" : {
+      "comment" : "Finish screen: what the high end of the 1 to 10 scale means.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "10 es al máximo"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "10 es al máximo"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "10 es al máximo"
           }
         }
       }

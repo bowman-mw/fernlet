@@ -1088,7 +1088,9 @@ public nonisolated enum WorkoutSessions {
         WorkoutSlotSpec(label: "Rear delts", role: .accessory, movement: .isolation, muscles: [.rearDelts]),
     ])
 
-    // Cardio / mobility / sport sessions (rendered from their descriptor, not the catalog)
+    // Cardio / mobility / sport sessions (rendered from their descriptor, not the catalog). The three cardio
+    // lines are the length everyone but a beginner starts at; `CardioLadder` picks today's when the plan is
+    // built with the logged cardio.
     public static let easyCardio = WorkoutSessionTemplate(title: "Easy cardio", kind: .cardio, conditioning: "Easy cardio - 20 min")
     public static let intervals = WorkoutSessionTemplate(title: "Intervals", kind: .cardio, conditioning: "Intervals - 8 × 1 min hard / 1 min easy")
     public static let longCardio = WorkoutSessionTemplate(title: "Steady cardio", kind: .cardio, conditioning: "Steady cardio - 40 min")
@@ -1685,6 +1687,9 @@ public nonisolated enum WorkoutProgram {
     /// ``SessionSuggestion/offPlan`` so the rotation waits, the 48-hour guard never moves it and only
     /// lightens the tired muscles it trains, and its note then says so in one gentle line
     /// (``WorkoutKindChoice/tiredLine(for:)``).
+    ///
+    /// `cardio` are the logged cardio workouts (``CardioLadder/entries(in:today:calendar:)``): with them a cardio
+    /// day's length follows how the last ones went. Nil plans each template's own line.
     public static func dayPlan(
         goal: GoalType,
         intensity: WorkoutIntensity,
@@ -1701,7 +1706,8 @@ public nonisolated enum WorkoutProgram {
         catalog: [ExerciseTarget] = WorkoutExerciseCatalog.allExercises,
         cardioSeed: Int? = nil,
         noteMayShorten: Bool = true,
-        kind: WorkoutKindChoice = .plan
+        kind: WorkoutKindChoice = .plan,
+        cardio: [CardioLadder.Entry]? = nil
     ) -> DayPlan {
         // "What kind?": an off-plan pick is planned as a one-day split of its own, so the 48-hour
         // guard can lighten it but never move it, and the rotation's own day is left for later.
@@ -1747,7 +1753,7 @@ public nonisolated enum WorkoutProgram {
                 cardioSeed: cardioSeed ?? rotationIndex,
                 blocked: limits.isEmpty ? [] : equipped.filter { !limits.allows($0) },
                 upcomingMuscles: upcomingMuscles(in: split, after: dayIndex),
-                limitsAreTodaysOnly: today.saved.isEmpty
+                limitsAreTodaysOnly: today.saved.isEmpty, cardio: cardio
             )
             let rendered = render(session: session, inputs: inputs, used: &dayUsed, calibrationOpen: &calibrationOpen)
             dropped.append(contentsOf: rendered.dropped)
@@ -1920,10 +1926,10 @@ public nonisolated enum WorkoutProgram {
 
         switch session.kind {
         case .cardio, .mobility:
-            // The descriptor IS the session, so a time budget caps the minutes it names.
+            // The descriptor IS the session: cardio takes today's step, and a time budget caps the minutes.
             // A pool swim's line is sized to the session length first (PoolSwimPlanner).
             let line = PoolSwimPlanner.sized(session.conditioning ?? inputs.style.conditioningLabel, length: inputs.options.length)
-            let capped = WorkoutSessionBudget.capped(line, length: inputs.options.length)
+            let capped = steppedDescriptor(line, inputs: inputs)
             // The machine the location has, named after the cap so the cap never drops "easy".
             let machine = WorkoutCardioMachines.named(capped.text, feasible: inputs.feasible, seed: inputs.cardioSeed)
             // No machine the person may use, and a walk ruled out: seated mobility, said plainly.
@@ -2003,6 +2009,28 @@ public nonisolated enum WorkoutProgram {
         /// True when every limit comes from today's "Anything else?" (``WorkoutDayNote``): its own
         /// line names the area, so the general "worked around your noted limits" line stays out.
         var limitsAreTodaysOnly = false
+        /// The logged cardio workouts today's cardio step is worked out from; nil keeps the template's line.
+        var cardio: [CardioLadder.Entry]?
+    }
+
+    /// A session's descriptor with a cardio line moved to today's step (``CardioLadder``), and the note when
+    /// the chosen length cut it. Any other line, and every line without logged cardio passed in, is only
+    /// capped, as before.
+    static func steppedDescriptor(_ line: String, inputs: SlotInputs) -> (text: String, note: String?) {
+        let length = inputs.options.length
+        guard let entries = inputs.cardio, let kind = CardioLadder.kind(of: line) else {
+            return WorkoutSessionBudget.capped(line, length: length)
+        }
+        var today = CardioLadder.Today(
+            isBeginner: inputs.profile.experience == .beginner, isLight: inputs.intensity == .light,
+            isSore: inputs.limits.holdsCardioBack
+        )
+        let uncut = CardioLadder.step(for: kind, entries: entries, today: today)
+        today.limitMinutes = length.minutes
+        let step = CardioLadder.step(for: kind, entries: entries, today: today)
+        let capped = WorkoutSessionBudget.capped(CardioLadder.line(for: kind, step: step), length: length)
+        guard step != uncut, let minutes = length.minutes else { return capped }
+        return (capped.text, WorkoutPlannerCopy.budgetShortened(minutes: minutes))
     }
 
     /// The safety-filtered pool split into what the planner may suggest and what the user hid.
