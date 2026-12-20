@@ -503,10 +503,10 @@ struct MeshMergeWindowPair {
         let storeA = makeTestStore()
         let storeB = makeTestStore()
         let managerA = MeshNetworkManager(
-            store: storeA, transport: FakeMeshTransportSession(), identity: idA
+            store: storeA, transport: FakeMeshTransportSession(), identity: idA, envelopeClock: MeshTestClock.now
         )
         let managerB = MeshNetworkManager(
-            store: storeB, transport: FakeMeshTransportSession(), identity: idB
+            store: storeB, transport: FakeMeshTransportSession(), identity: idB, envelopeClock: MeshTestClock.now
         )
         MeshMergeWire.start(
             managerA, ledger: aIsBehind ? short : full,
