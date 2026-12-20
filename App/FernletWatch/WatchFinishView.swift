@@ -1,0 +1,126 @@
+import FernletDomainModel
+import SwiftUI
+
+/// Easy, Good or Tough: after a lift's last set, and the one question after a workout that was only cardio.
+struct WatchFeelChoices: View {
+    let answer: (ExerciseEffort) -> Void
+
+    var body: some View {
+        Button("Easy") { answer(.easy) }.buttonStyle(WatchButtonStyle())
+        Button("Good") { answer(.good) }.buttonStyle(WatchButtonStyle())
+        Button("Tough") { answer(.tough) }.buttonStyle(WatchButtonStyle())
+    }
+}
+
+/// "How did it feel?" about the lift just finished. Closing it counts as good, as on the iPhone.
+struct WatchLiftFeelView: View {
+    let name: String
+    let title: String
+    @Environment(WatchRunKeeper.self) private var keeper
+
+    var body: some View {
+        NavigationStack {
+            WatchPage {
+                Text(verbatim: name).watchHeading()
+                Text("How did it feel?").watchLine()
+            } buttons: {
+                WatchFeelChoices { keeper.answerLift($0.rawValue) }
+            }
+            .modifier(WatchTitle(title: Text(verbatim: title), isOpened: true))
+        }
+    }
+}
+
+/// After the last step: one question, then where the workout is kept.
+struct WatchFinishView: View {
+    let run: GuidedWorkoutRunState
+    @Environment(WatchRunKeeper.self) private var keeper
+
+    var body: some View {
+        if keeper.carrier.isFinishSettled {
+            WatchSavedView(run: run)
+        } else if run.isCardioOnly {
+            WatchPage {
+                Text("How did it feel?").watchHeading()
+            } buttons: {
+                WatchFeelChoices { feel in
+                    keeper.answerFinish { $0.finishFeelRaw = feel.rawValue }
+                    keeper.settleFinish()
+                }
+                Button("Not now", action: keeper.settleFinish).buttonStyle(WatchButtonStyle())
+            }
+            .modifier(WatchTitle(title: Text("Nicely done")))
+        } else {
+            WatchEffortView()
+        }
+    }
+}
+
+/// "How hard was the workout?", 1 to 10 with the Crown. Kept only with "Save".
+struct WatchEffortView: View {
+    @Environment(WatchRunKeeper.self) private var keeper
+    @State private var dial = WatchNumberDial.effort()
+
+    var body: some View {
+        WatchPage {
+            Text("How hard was the workout?").watchHeading()
+            WatchDialView(dial: $dial, line: Text("Effort · \(Int(dial.value)) of 10"), name: Text("How hard was the workout?"))
+        } buttons: {
+            Button("Save") {
+                keeper.answerFinish { $0.finishEffort = Int(dial.value) }
+                keeper.settleFinish()
+            }
+            .buttonStyle(WatchButtonStyle(kind: .main))
+            .accessibilityIdentifier("watch.finish.save")
+            Button("Not now", action: keeper.settleFinish)
+                .buttonStyle(WatchButtonStyle())
+                .accessibilityIdentifier("watch.finish.notNow")
+        }
+        .modifier(WatchTitle(title: Text("Nicely done")))
+    }
+}
+
+/// Where the finished workout is: on this watch until the iPhone has it, then in Fernlet.
+struct WatchSavedView: View {
+    let run: GuidedWorkoutRunState
+    @Environment(WatchRunKeeper.self) private var keeper
+
+    var body: some View {
+        let carrier = keeper.carrier
+        WatchPage {
+            if !carrier.isRunWaiting {
+                (carrier.savesToHealth
+                    ? Text("Saved to Fernlet and Apple Health", comment: "Apple Watch: the iPhone has the finished workout and copies it to Apple Health.")
+                    : Text("Saved to Fernlet", comment: "Apple Watch: the iPhone has the finished workout. Shown when workouts are not copied to Apple Health."))
+                    .watchHeading()
+                Text("\(Text(verbatim: run.title)) · \((run.finishedAt ?? run.updatedAt).formatted(.dateTime.weekday(.wide)))",
+                     comment: "Apple Watch: a saved workout's name and day, e.g. 'Full Body A · Tuesday'. Both arrive translated.")
+                    .watchLine()
+            } else if keeper.isSendingAgain {
+                Text("Sending to your iPhone again…", comment: "Apple Watch: a finished workout the iPhone has not confirmed is on its way once more.").watchHeading()
+                Text("Your workout is safe on this watch.", comment: "Apple Watch: under 'Sending to your iPhone again…'.").watchLine()
+            } else {
+                Text("Saved on Apple Watch", comment: "Apple Watch: the finished workout is kept on the watch until the iPhone is back.").watchHeading()
+                (carrier.savesToHealth
+                    ? Text("Fernlet will add this workout to your history and Apple Health when your iPhone reconnects.", comment: "Apple Watch: under 'Saved on Apple Watch'.")
+                    : Text("Fernlet will add this workout to your history when your iPhone reconnects.", comment: "Apple Watch: under 'Saved on Apple Watch', when workouts are not copied to Apple Health."))
+                    .watchLine()
+                size
+            }
+        } buttons: {
+            Button("OK", action: keeper.close).buttonStyle(WatchButtonStyle()).accessibilityIdentifier("watch.saved.ok")
+        }
+        .modifier(WatchTitle(title: WatchWords.finished))
+    }
+
+    /// "41 min · 6 exercises".
+    @ViewBuilder private var size: some View {
+        let count = WatchExerciseRow.rows(of: run).count { $0.standing == .done }
+        let exercises = Text("\(count) exercises", comment: "Apple Watch: how many exercises a finished workout had.")
+        if let minutes = run.minutesTaken {
+            Text("\(Text("\(minutes) min")) · \(exercises)", comment: "Apple Watch: a finished workout's length and size, e.g. '41 min · 6 exercises'. Both arrive translated.")
+                .watchLine()
+                .padding(.top, 4)
+        }
+    }
+}

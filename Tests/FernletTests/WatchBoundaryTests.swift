@@ -1,3 +1,4 @@
+import CoreText
 import Foundation
 import Testing
 @testable import Fernlet
@@ -60,9 +61,9 @@ struct WatchBoundaryTests {
         let block = try #require(project.components(separatedBy: opener).dropFirst().first?.components(separatedBy: ");").first)
         let files = block.components(separatedBy: "\n")
             .map { $0.trimmingCharacters(in: CharacterSet(charactersIn: " \t,\"")) }.filter { $0.hasSuffix(".swift") }
-        #expect(files == ["WatchConnectivityLink.swift", "WatchLink.swift", "WatchRunCarrier.swift"])
+        #expect(files == ["WatchConnectivityLink.swift", "WatchLink.swift", "WatchRunCarrier.swift", "WatchRunMoves.swift"])
         // The rules of who may move a run take their time from the caller.
-        for path in ["App/FernletWatch/WatchRunCarrier.swift", "App/Fernlet/WatchDesk.swift"] {
+        for path in ["App/FernletWatch/WatchRunCarrier.swift", "App/FernletWatch/WatchRunMoves.swift", "App/Fernlet/WatchDesk.swift"] {
             let source = try RepoRoot.source(path)
             #expect(!source.contains("Date()") && !source.contains("Date.now"), "\(path) reads the clock")
         }
@@ -83,6 +84,19 @@ struct WatchBoundaryTests {
                 if case .some(.some(let file)) = allowance { #expect(path == file, "\(module) belongs in \(file), not \(path)") }
             }
         }
+    }
+
+    /// A font asked for by a name its file doesn't have falls back to the system's without a word.
+    @Test func theWatchsLettersAreInTheFontsItCarries() throws {
+        let plist = try #require(NSDictionary(contentsOf: RepoRoot.url.appending(path: Self.root + "/Info.plist")))
+        let files = try #require(plist["UIAppFonts"] as? [String])
+        let carried = files.flatMap { file -> [String] in
+            let url = RepoRoot.url.appending(path: "App/FernletWidgets/Fonts/" + file) as CFURL
+            let faces = CTFontManagerCreateFontDescriptorsFromURL(url) as? [CTFontDescriptor] ?? []
+            return faces.compactMap { CTFontDescriptorCopyAttribute($0, kCTFontNameAttribute) as? String }
+        }
+        let asked = try RepoRoot.source(Self.root + "/WatchLook.swift").matches(of: /Font\.custom\("([^"]+)"/).map { String($0.1) }
+        #expect(!asked.isEmpty && Set(asked) == Set(carried), "asked for \(Set(asked).sorted()), carried \(carried.sorted())")
     }
 
     @Test func theWatchOpensNoConnectionAndReachesNoSharedData() throws {

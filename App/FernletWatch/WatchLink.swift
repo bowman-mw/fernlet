@@ -131,6 +131,8 @@ struct WatchContext: Codable, Hashable {
     var fences: [Fence]
     /// The plan the watch should hold, or nil when there is none to start.
     var offer: Offer?
+    /// Whether the iPhone copies workouts to Apple Health, so the watch can say where one goes. Nil reads as no.
+    var savesToHealth: Bool?
 
     /// A session the iPhone took: no grant up to `through` counts for it any more. Kept by session, so taking
     /// today's workout never costs an earlier one that is still waiting on the watch to be saved.

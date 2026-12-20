@@ -13,5 +13,10 @@
     "path": "App/FernletMessagesExtension/FernletMessagesHaptic.swift",
     "token": "UINotificationFeedbackGenerator",
     "reason": "Report B23. The Messages extension links FernletExchange alone (MessagesExtensionBoundaryTests), so FernletFeedback is out of reach; this one file holds the extension's three feels, each copied from FernletFeedback's table. This one is `failed`'s error notification, played only beside a status line saying why the person's own tap didn't land (nothing picked, too large for a card, Messages refused the card, or a received card couldn't be handed to Fernlet). UIKit's generator plays nothing when the system Sounds & Haptics switch is off; the app-wide All / Fewer / Off level lives in the app's own defaults, which this process cannot read. Haptic only, never a sound."
+  },
+  {
+    "path": "App/FernletWatch/FernletWatchApp.swift",
+    "token": ".sensoryFeedback(",
+    "reason": "Watch plan step 8. The watch app links WatchReady alone (WatchBoundaryTests), so FernletFeedback, which is UIKit's, is out of reach. This one modifier plays every tap on the wrist: the end of a rest or a timed part, a finished workout, and a light tick under the person's own tap, each beside a change on the screen. Haptic only, never a sound; watchOS's own Sounds & Haptics settings apply."
   }
 ]

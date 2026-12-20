@@ -101986,6 +101986,36 @@
         }
       }
     },
+    "workoutPlanLine.intervalRounds" : {
+      "comment" : "A line of a workout plan: rounds of a hard part and an easy part. Arguments: the number of rounds, the minutes of each hard part, the minutes of each easy part.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Intervals - %1$lld × %2$lld min hard / %3$lld min easy"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Intervalos - %1$lld × %2$lld min intenso / %3$lld min suave"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Intervalos - %1$lld × %2$lld min intenso / %3$lld min suave"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Intervalos - %1$lld × %2$lld min intenso / %3$lld min suave"
+          }
+        }
+      }
+    },
     "workoutPlanLine.intervals" : {
       "comment" : "A line of a workout plan: eight rounds of one hard minute and one easy minute",
       "extractionState" : "extracted_with_value",
@@ -102054,6 +102084,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ - %2$lld min, suave"
+          }
+        }
+      }
+    },
+    "workoutPlanLine.machineIntervalRounds" : {
+      "comment" : "A line of a workout plan: rounds of a hard part and an easy part on a cardio machine. Arguments: the machine (e.g. Rowing machine), the number of rounds, the minutes of each hard part, the minutes of each easy part.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ - %2$lld × %3$lld min hard / %4$lld min easy"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ - %2$lld × %3$lld min intenso / %4$lld min suave"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ - %2$lld × %3$lld min intenso / %4$lld min suave"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ - %2$lld × %3$lld min intenso / %4$lld min suave"
           }
         }
       }
@@ -104856,64 +104916,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Corto"
-          }
-        }
-      }
-    },
-    "workoutPlanLine.intervalRounds" : {
-      "comment" : "A line of a workout plan: rounds of a hard part and an easy part. Arguments: the number of rounds, the minutes of each hard part, the minutes of each easy part.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Intervals - %1$lld × %2$lld min hard / %3$lld min easy"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Intervalos - %1$lld × %2$lld min intenso / %3$lld min suave"
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Intervalos - %1$lld × %2$lld min intenso / %3$lld min suave"
-          }
-        },
-        "es-MX" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Intervalos - %1$lld × %2$lld min intenso / %3$lld min suave"
-          }
-        }
-      }
-    },
-    "workoutPlanLine.machineIntervalRounds" : {
-      "comment" : "A line of a workout plan: rounds of a hard part and an easy part on a cardio machine. Arguments: the machine (e.g. Rowing machine), the number of rounds, the minutes of each hard part, the minutes of each easy part.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@ - %2$lld × %3$lld min hard / %4$lld min easy"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ - %2$lld × %3$lld min intenso / %4$lld min suave"
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ - %2$lld × %3$lld min intenso / %4$lld min suave"
-          }
-        },
-        "es-MX" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ - %2$lld × %3$lld min intenso / %4$lld min suave"
           }
         }
       }

@@ -531,6 +531,11 @@ struct GuidedWorkoutRunState: Codable, Hashable {
     /// value (watch plan step 6). Nil for a run indoors or never asked, and in an older run. Only the choice:
     /// this file never holds a place, a distance or a climb, which the app keeps sealed on its own side.
     var outdoorRaw: String?
+    /// What the person answered on the watch after the finish: how hard the workout was, 1 to 10, or how a cardio
+    /// workout felt (an `ExerciseEffort` raw value). On the iPhone the answer goes straight onto the logged row,
+    /// so these stay nil there, and in an older run.
+    var finishEffort: Int?
+    var finishFeelRaw: String?
     /// The form of this file and the rules that moved the run, stamped when it starts, so a phone and a
     /// watch on different builds know what the other wrote. Nil in a run started before they were kept.
     var schemaVersion: Int?
