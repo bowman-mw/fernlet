@@ -232,13 +232,18 @@ struct GuidedDoneTrailCard: View {
     /// (``GuidedRunDuration``), the log's own choice. No time for a run that recorded neither.
     private var header: some View {
         let timed = GuidedRunDuration.minutes(startedAt: run.startedAt, finishedAt: run.finishedAt)?.minutes
-        return HStack(alignment: .firstTextBaseline, spacing: 8) {
+        let words = String(localized: "Your trail").uppercased(with: .current)
+        // The minutes under the label where a word of it would break beside them (large text). Beside the
+        // label's letters: its framed square and gap, and the caption's letter spacing.
+        return WholeWordsStack(alignment: .firstTextBaseline, spacing: 16, stackSpacing: 2) {
             SectionLabel("Your trail")
-            Spacer(minLength: 8)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .keepsWholeWords(words, font: FernletFramedFont.sectionLabel, beside: 18 + CGFloat(words.count))
             if let minutes = GuidedRunTimedLog.heldMinutes(for: run) ?? timed {
                 Text("\(minutes) min")
                     .font(MoveFont.rowValue)
                     .foregroundStyle(look?.text ?? Color.bark)
+                    .layoutPriority(1)
             }
         }
     }
