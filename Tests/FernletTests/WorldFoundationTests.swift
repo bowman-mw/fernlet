@@ -242,6 +242,39 @@ struct WorldFoundationTests {
         #expect(FernletStepperMath.canStep(5, by: -1, in: 1...5))
     }
 
+    /// The size `view` takes in `width`, under the World look at the largest text size.
+    @MainActor private func largestTextSize(of view: some View, in width: CGFloat) -> CGSize {
+        UIHostingController(rootView: view.environment(\.fernletFramedLook, WorldTheme.framedLook).dynamicTypeSize(.accessibility5))
+            .sizeThatFits(in: CGSize(width: width, height: 4000))
+    }
+
+    /// A value wider than the screen wraps inside its stepper, so the stepper is never wider than the room it
+    /// is given. At its ideal width it drew the whole Workout setup sheet off both edges (2026-12-19).
+    @MainActor @Test(arguments: ["3 days a week", "3 días a la semana"])
+    func aStepperIsNoWiderThanItsRoom(value: String) {
+        let stepper = FernletStepper("Days per week", value: Text(verbatim: value), onDecrement: {}, onIncrement: {})
+        let ideal = largestTextSize(of: stepper, in: 4000)
+        #expect(ideal.width > 402)
+        let fitted = largestTextSize(of: stepper, in: 330)
+        #expect(fitted.width <= 330)
+        #expect(fitted.height > ideal.height)
+    }
+
+    /// Where the room is there, the stepper keeps its ideal width and the words beside it are what wraps.
+    @MainActor @Test func aStepperKeepsItsIdealWidthBesideWordsThatWrap() {
+        let stepper = FernletStepper("Intensity", value: Text(verbatim: "Intensity 5"), onDecrement: {}, onIncrement: {})
+        let ideal = largestTextSize(of: stepper, in: 4000)
+        let row = HStack(spacing: 8) {
+            Text(verbatim: "How strong it is today, from one to ten")
+            stepper
+        }
+        let fitted = largestTextSize(of: row, in: ideal.width + 200)
+        #expect(fitted.height > ideal.height)
+        #expect(largestTextSize(of: stepper, in: ideal.width).height == ideal.height)
+        let titled = largestTextSize(of: stepper.titled(Text(verbatim: "How strong it is today")), in: ideal.width + 200)
+        #expect(titled.width <= ideal.width + 200)
+    }
+
     @Test func theTileGridIsTwoWideUntilTheLargestTextSizes() {
         #expect(FernletTileGrid<EmptyView>.columnCount(accessibilitySize: false) == 2)
         #expect(FernletTileGrid<EmptyView>.columnCount(accessibilitySize: true) == 1)

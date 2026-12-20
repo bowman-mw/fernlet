@@ -64,6 +64,19 @@ struct FittingLayoutsTests {
         #expect(height(of: view, at: 220) == line + 12 + 10)
     }
 
+    // MARK: FlowLayout
+
+    /// A child wider than a whole row wraps its words at the row's width; one that fits keeps its ideal size.
+    @Test func aFlowedChildWiderThanTheRowWraps() {
+        func flow(_ words: String) -> some View {
+            FlowLayout(spacing: 6) { Text(verbatim: words).font(.system(size: 30)) }
+        }
+        let ideal = width(of: "Push / Pull / Legs", size: 30)
+        let line = height(of: flow("Push / Pull / Legs"), at: ideal + 1)
+        #expect(height(of: flow("Push / Pull / Legs"), at: ideal - 20) > line * 1.5)
+        #expect(height(of: flow("Push"), at: ideal - 20) == line)
+    }
+
     // MARK: WholeWordsLayout
 
     /// A planner day's heading: the weekday and date beside a 44-pt button.

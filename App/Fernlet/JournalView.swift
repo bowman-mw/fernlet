@@ -2343,11 +2343,11 @@ struct DayEditSheet: View {
     /// the framed stepper.
     private var waterField: some View {
         FernletCard {
-            HStack {
+            // The word over the stepper where the two don't fit side by side (large text).
+            SpreadOrStackLayout(spacing: 8, minimumGap: 24) {
                 Text("Water")
                     .font(FernletFramedFont.rowTitleBold)
                     .foregroundStyle(WorldPalette.bark)
-                Spacer(minLength: 8)
                 FernletStepper("Bottles: \(bottleCount)", value: steppedBottleCount, in: 0...WaterSheet.maximumBottles, step: 1,
                                display: Text("Bottles: \(bottleCount)"))
             }

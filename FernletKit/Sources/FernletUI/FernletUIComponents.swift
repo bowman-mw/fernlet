@@ -1052,6 +1052,14 @@ public struct FlowLayout: Layout {
     /// to what it holds), not a row that does not fit.
     private static let slack: CGFloat = 0.5
 
+    /// What a child is offered: its ideal size, or the whole width where its ideal is wider than a row can be.
+    /// Its words then wrap instead of running off the edge (a split's name, or a long chip, at the largest
+    /// text sizes).
+    private func offer(to view: LayoutSubview, in width: CGFloat) -> ProposedViewSize {
+        guard view.sizeThatFits(.unspecified).width > width + Self.slack else { return .unspecified }
+        return ProposedViewSize(width: width, height: nil)
+    }
+
     /// Simulates the row-wrapping pass to report the total size needed at the proposed width.
     ///
     /// With no width proposed (`.fixedSize()`, an ideal-size pass, a FlowLayout inside another) every
@@ -1065,7 +1073,7 @@ public struct FlowLayout: Layout {
         var rowHeight: CGFloat = 0
         var widestRow: CGFloat = 0
         for view in subviews {
-            let size = view.sizeThatFits(.unspecified)
+            let size = view.sizeThatFits(offer(to: view, in: width))
             if x > 0 && x + size.width > width + Self.slack {
                 widestRow = max(widestRow, x - spacing)
                 y += rowHeight + spacing
@@ -1079,20 +1087,21 @@ public struct FlowLayout: Layout {
         return CGSize(width: width.isFinite ? width : widestRow, height: y + rowHeight)
     }
 
-    /// Places each subview at its ideal size, wrapping to a new row when the next item would
-    /// overflow `bounds`.
+    /// Places each subview at its ideal size (or the whole width, when it is wider than that), wrapping to a
+    /// new row when the next item would overflow `bounds`.
     public func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
         var x = bounds.minX
         var y = bounds.minY
         var rowHeight: CGFloat = 0
         for view in subviews {
-            let size = view.sizeThatFits(.unspecified)
+            let offered = offer(to: view, in: bounds.width)
+            let size = view.sizeThatFits(offered)
             if x > bounds.minX && x + size.width > bounds.maxX + Self.slack {
                 y += rowHeight + spacing
                 x = bounds.minX
                 rowHeight = 0
             }
-            view.place(at: CGPoint(x: x, y: y), proposal: .unspecified)
+            view.place(at: CGPoint(x: x, y: y), proposal: offered)
             x += size.width + spacing
             rowHeight = max(rowHeight, size.height)
         }
