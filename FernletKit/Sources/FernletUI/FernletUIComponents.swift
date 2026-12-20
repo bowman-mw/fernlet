@@ -833,9 +833,12 @@ public extension View {
     ///
     /// The title/subtitle literals are harvested into the calling target's string catalog — every
     /// sheet lives in the app target, so `Bundle.main` is the right lookup.
+    /// - Parameter titleWords: The title's text, for a title whose longest word is wider than the sheet at the
+    ///   largest text sizes: it draws smaller there rather than break.
     func fernletDraftGuard(
         isDirty: Bool,
         title: LocalizedStringKey,
+        titleWords: String? = nil,
         subtitle: LocalizedStringKey? = nil,
         onDone: (() -> Void)? = nil,
         onDismiss: @escaping () -> Void
@@ -843,6 +846,7 @@ public extension View {
         modifier(FernletDraftGuardModifier(
             isDirty: isDirty,
             title: Text(title),
+            titleWords: titleWords,
             subtitle: subtitle.map { Text($0) },
             onDone: onDone,
             onDismiss: onDismiss
@@ -930,6 +934,8 @@ public struct FernletDraftGuardModifier: ViewModifier {
     /// When set, the top inset renders the full ``SheetHeader`` (Cancel + title/subtitle) instead
     /// of the bare ``SheetCancelBar`` — the 2026-08-21 template's pinned header (artboard 2a).
     let title: Text?
+    /// The title's text, when a word of it may be wider than the sheet (``SheetHeader/keepingTitleWhole(_:)``).
+    let titleWords: String?
     let subtitle: Text?
     /// Optional trailing Done for a draft sheet's dismiss-only state; nil hides the slot.
     var onDone: (() -> Void)?
@@ -941,6 +947,7 @@ public struct FernletDraftGuardModifier: ViewModifier {
         self.showsCancelBar = showsCancelBar
         self.onDismiss = onDismiss
         self.title = nil
+        self.titleWords = nil
         self.subtitle = nil
         self.onDone = nil
     }
@@ -953,6 +960,7 @@ public struct FernletDraftGuardModifier: ViewModifier {
     public init(
         isDirty: Bool,
         title: Text,
+        titleWords: String? = nil,
         subtitle: Text? = nil,
         onDone: (() -> Void)? = nil,
         onDismiss: @escaping () -> Void
@@ -961,6 +969,7 @@ public struct FernletDraftGuardModifier: ViewModifier {
         self.showsCancelBar = true
         self.onDismiss = onDismiss
         self.title = title
+        self.titleWords = titleWords
         self.subtitle = subtitle
         self.onDone = onDone
     }
@@ -982,6 +991,7 @@ public struct FernletDraftGuardModifier: ViewModifier {
     private var topInset: some View {
         if let title {
             SheetHeader(title: title, subtitle: subtitle, onCancel: cancelTapped, onDone: onDone)
+                .keepingTitleWhole(titleWords)
         } else if showsCancelBar {
             SheetCancelBar(action: cancelTapped)
                 .background(look?.paper ?? Color.parchment)

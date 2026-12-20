@@ -175,7 +175,8 @@ struct WorkoutSetupSheet: View {
         .keyboardDoneToolbar()
         // The 2026-08-21 template chrome in one line: the pinned SheetHeader (Cancel + title),
         // blocked swipe-dismiss while dirty, and the discard prompt on Cancel.
-        .fernletDraftGuard(isDirty: isDirty, title: "Workout setup") { dismiss() }
+        .fernletDraftGuard(isDirty: isDirty, title: "Workout setup",
+                           titleWords: String(localized: "Workout setup")) { dismiss() }
         .sheet(isPresented: $showingLocations) {
             WorkoutLocationSetupView(store: store)
                 .fernletSheet()

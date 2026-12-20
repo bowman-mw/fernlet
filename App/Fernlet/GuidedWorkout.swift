@@ -1508,7 +1508,7 @@ private struct GuidedReadyList: View {
         let warmUp = exercises.filter { $0.block == .warmUp }
         let coolDown = exercises.filter { $0.block == .coolDown }
         if !warmUp.isEmpty {
-            row(Text("Warm-up · \(warmUp.count) stretches · \(WorkoutSessionBlocks.minutes(of: warmUp)) min"), kind: .warmUp)
+            stretchRow(String(localized: "Warm-up · \(warmUp.count) stretches · \(WorkoutSessionBlocks.minutes(of: warmUp)) min"), kind: .warmUp)
         }
         // A lift's warm-up sets fold into one row ("Back squat · 3 warm-up sets"); a planned workout's
         // own written line comes first, else the step's line in the user's language.
@@ -1524,19 +1524,24 @@ private struct GuidedReadyList: View {
                 kind: stop.kind)
         }
         if !coolDown.isEmpty {
-            row(Text("Cool-down · \(coolDown.count) stretches · \(WorkoutSessionBlocks.minutes(of: coolDown)) min"), kind: .coolDown)
+            stretchRow(String(localized: "Cool-down · \(coolDown.count) stretches · \(WorkoutSessionBlocks.minutes(of: coolDown)) min"), kind: .coolDown)
         }
     }
 
     /// World build (the Move trail, `b1`): each step of the plan is a stop on the trail.
     @Environment(\.fernletFramedLook) private var look
 
+    /// The warm-up's or the cool-down's row; its long words ("Calentamiento") draw smaller rather than break.
+    private func stretchRow(_ words: String, kind: MoveTrailStopKind) -> some View {
+        row(Text(verbatim: words), words: words, kind: kind)
+    }
+
     /// One row: `text`, under `above` when the stop also holds its lift's warm-up sets (World build only).
-    @ViewBuilder private func row(_ text: Text, above: Text? = nil, gear: String? = nil, kind: MoveTrailStopKind) -> some View {
+    @ViewBuilder private func row(_ text: Text, words: String? = nil, above: Text? = nil, gear: String? = nil, kind: MoveTrailStopKind) -> some View {
         if look != nil {
             VStack(alignment: .leading, spacing: 0) {
                 if let above { GuidedTrailRowText(text: above) }
-                GuidedTrailRowText(text: text)
+                GuidedTrailRowText(text: text, words: words)
                 ExerciseGearLine(gear: gear)
             }
             .moveTrailStop(kind)
