@@ -20,6 +20,8 @@ final class WatchPhoneLink {
     static let answerWait: TimeInterval = 5
     /// Whether workouts are copied to Apple Health, as the next context tells the watch.
     @ObservationIgnored var savesToHealth = false
+    /// Whether the watch may read heart rate during a workout, as the next context tells it.
+    @ObservationIgnored var readsHeartRate = false
     /// The watch's Fernlet writes a newer form than this one reads.
     private(set) var needsUpdate = false
     @ObservationIgnored private(set) var transport: (any WatchTransport)?
@@ -100,6 +102,7 @@ final class WatchPhoneLink {
                                     linkID: desk.linkID, sentAt: Date())
         var context = desk.context
         context.savesToHealth = savesToHealth
+        context.readsHeartRate = readsHeartRate
         if !send(head, context, as: .latest) { FernletAuditLog.log("watch.context.notSent") }
     }
 
@@ -145,14 +148,24 @@ extension FernletStore {
             : nil
         let run = next.flatMap { newGuidedRun(for: $0, unfueled: false) }
         let savesToHealth = healthSyncCoordinator.copiesWorkouts
-        let healthChanged = watchLink.savesToHealth != savesToHealth
+        let readsHeartRate = watchReadsHeartRate()
+        let healthChanged = watchLink.savesToHealth != savesToHealth || watchLink.readsHeartRate != readsHeartRate
         watchLink.savesToHealth = savesToHealth
+        watchLink.readsHeartRate = readsHeartRate
         guard watchLink.change({ $0.offer(run) }) else {
             if healthChanged { watchLink.sendContext() }
             return
         }
         watchLink.sendContext()
         watchLink.sendPlan()
+    }
+
+    /// Whether the watch may read heart rate during a workout: the same rule as this iPhone's lifts and kept results
+    /// (`WorkoutZonePreferences.usesHeartRateFully`), not the switch alone, with workouts shared with Apple Health and
+    /// no decoy open. Someone who turned the switch on before it did all it does now is not read on the watch until
+    /// they say yes.
+    func watchReadsHeartRate(defaults: UserDefaults = .standard) -> Bool {
+        !duressSessionActive && WorkoutZonePreferences.current(in: defaults).usesHeartRateFully && isWorkoutHealthSharingEnabled
     }
 
     /// `sessionID` was started on this iPhone, so the watch must not start it too.
@@ -211,6 +224,7 @@ extension FernletStore {
         case WatchLink.Kind.state:
             guard let run = WatchLink.body(GuidedWorkoutRunState.self, of: opened), head.names(run) else { return }
             takeFromWatch(run)
+            sendZoneRanges(for: run)
         default: return
         }
     }
@@ -235,6 +249,26 @@ extension FernletStore {
         let head = WatchMessageHead.about(run, kind: WatchLink.Kind.saved, sender: GuidedWorkoutRunState.CarrierToken.phone,
                                           linkID: desk.linkID, now: Date())
         if !watchLink.send(head, WatchNothing(), as: .result) { FernletAuditLog.log("watch.saved.notSent") }
+    }
+
+    /// Sends the watch the ranges its workout's cardio parts aim for, live, while it carries the workout and may read
+    /// heart rate (owner, 2026-12-20: "Send ranges, memory only"). The ranges alone: the maximum they come from stays
+    /// here. Again after every change the watch reports, so a watch app that started over has them back; the watch keeps
+    /// them in memory only.
+    private func sendZoneRanges(for run: GuidedWorkoutRunState) {
+        guard let ranges = zoneRangesForWatch(run, reads: watchReadsHeartRate()), let desk = watchLink.desk else { return }
+        let head = WatchMessageHead.about(run, kind: WatchLink.Kind.zones, sender: GuidedWorkoutRunState.CarrierToken.phone,
+                                          linkID: desk.linkID, now: Date())
+        // Live only: nothing on the way keeps it, and a watch out of reach gets it with its next change.
+        if !watchLink.send(head, ranges, as: .live) { FernletAuditLog.log("watch.zones.notSent") }
+    }
+
+    /// The ranges for the watch, or nil: heart rate is not to be read there (`reads`), the run is not the watch's
+    /// workout under way here, or it has no cardio part.
+    func zoneRangesForWatch(_ run: GuidedWorkoutRunState, reads: Bool) -> WatchZoneRanges? {
+        guard reads, !run.isDone, run.isCarriedByWatch, guidedRunState?.sessionID == run.sessionID else { return nil }
+        let zones = heartRateZones()
+        return WatchZoneRanges.of(run) { zones.range(zone: $0) }
     }
 
     /// Puts what the person answered on the watch after the finish onto the logged row. An answer the row has

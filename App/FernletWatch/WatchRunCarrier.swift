@@ -29,6 +29,11 @@ struct WatchRunCarrier: Codable, Hashable, AppGroupRunStatePersistable {
     private(set) var isFinishSettled = false
     /// Whether the iPhone copies workouts to Apple Health, as it last said.
     private(set) var savesToHealth = false
+    /// Whether the iPhone lets this watch read heart rate during a workout, as it last said. Optional in the file, so
+    /// a carrier kept by an earlier build still opens.
+    private var heartRateAllowed: Bool?
+    /// Whether the iPhone lets this watch read heart rate during a workout, as it last said.
+    var readsHeartRate: Bool { heartRateAllowed == true }
     /// The iPhone's Fernlet writes a newer form than this build reads.
     private(set) var needsUpdate = false
     var updatedAt = Date(timeIntervalSince1970: 0)
@@ -45,7 +50,13 @@ struct WatchRunCarrier: Codable, Hashable, AppGroupRunStatePersistable {
 
     /// Takes in one message and says what to send back, in order.
     mutating func receive(_ data: Data, now: Date) -> [Reply] {
-        switch WatchLink.read(data) {
+        receive(WatchLink.read(data), now: now)
+    }
+
+    /// Takes in one message already read, and says what to send back, in order. The heart-rate ranges are not the
+    /// carrier's: they stay in memory, never in this file (`WatchRunKeeper`).
+    mutating func receive(_ reading: WatchLink.Reading, now: Date) -> [Reply] {
+        switch reading {
         case .tooNew:
             needsUpdate = true
             return []
@@ -90,6 +101,7 @@ struct WatchRunCarrier: Codable, Hashable, AppGroupRunStatePersistable {
         }
         fences = context.fences
         savesToHealth = context.savesToHealth == true
+        heartRateAllowed = context.readsHeartRate
         if let run, isFenced(run) {
             continuedTitle = run.title
             continuedOnPhone = !run.isDone || waiting.contains { $0.sessionID == run.sessionID }

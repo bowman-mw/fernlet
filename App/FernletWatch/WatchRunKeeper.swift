@@ -1,10 +1,18 @@
 import Foundation
 import Observation
 import SwiftUI
+import WatchKit
 import os
 
 /// The watch app's one holder of the plan and the run: it keeps ``WatchRunCarrier`` in a file on the watch, hands it
 /// what the iPhone sends, and sends back every change. The rules themselves are the carrier's.
+///
+/// After every change it has the workout session follow the run (``WatchSessionRules``), and counts down to the end of
+/// a hold or a rest itself rather than on a screen, so a timed step moves on and the wrist is tapped with the screen
+/// off too, while the session keeps the app running.
+///
+/// The ranges the cardio parts aim for, which the iPhone sends while a workout runs, are held here in memory and never
+/// in the file, and go when the workout ends (owner, 2026-12-20: "Send ranges, memory only").
 @Observable
 final class WatchRunKeeper {
     private(set) var carrier: WatchRunCarrier
@@ -16,8 +24,17 @@ final class WatchRunKeeper {
     private(set) var liftAsked: UUID?
     /// The tap on the wrist to give, counted so the same one can follow itself.
     private(set) var cue = WatchCue()
+    /// The ranges the workout under way's cardio parts aim for, as the iPhone sent them. In memory only.
+    private(set) var ranges: WatchSessionRules.HeldRanges?
     @ObservationIgnored private let file: AppGroupRunStateStore<WatchRunCarrier>
     @ObservationIgnored private let transport: any WatchTransport
+    /// The Apple Health workout session that keeps the app running with the wrist down.
+    @ObservationIgnored private let workout = WatchWorkoutSession()
+    /// The countdown to the next hold or rest end, and that end.
+    @ObservationIgnored private var countdown: Task<Void, Never>?
+    @ObservationIgnored private var countdownEnd: Date?
+    /// Whether the app is on screen. With the wrist down the keeper taps the wrist itself.
+    @ObservationIgnored private var isInFront = true
     private static let log = Logger(subsystem: "MBO.Fernlet", category: "watch-run")
 
     init(transport: any WatchTransport = WatchConnectivityLink(), directory: URL = .applicationSupportDirectory) {
@@ -28,6 +45,17 @@ final class WatchRunKeeper {
         transport.onChange = { [weak self] in self?.reachChanged() }
         transport.start()
         isPhoneInReach = transport.isReachable
+        follow()
+    }
+
+    /// The countdown ends with the keeper (the memory wall's ML1).
+    isolated deinit {
+        countdown?.cancel()
+    }
+
+    /// The app came on screen or left it (the wrist went down).
+    func sceneChanged(isActive: Bool) {
+        isInFront = isActive
     }
 
     /// Starts the plan. False when there is none to start.
@@ -35,7 +63,7 @@ final class WatchRunKeeper {
         guard let run = carrier.start(now: Date()) else { return false }
         liftAsked = nil
         isSendingAgain = false
-        cue.give(.start)
+        give(.start)
         keepAndSend([.state(run)])
         return true
     }
@@ -44,26 +72,26 @@ final class WatchRunKeeper {
     func move(_ change: (inout GuidedWorkoutRunState) -> Void) -> Bool {
         guard let before = carrier.run, let run = carrier.move(change) else { return false }
         if let lift = run.liftToAskAbout(after: before) { liftAsked = lift }
-        if run.isFinishedNaturally { cue.give(.success) }
+        if run.isFinishedNaturally { give(.success) }
         keepAndSend([.state(run)])
         return true
     }
 
     /// A person's tap on one of the run's buttons: the change, then a light tap on the wrist.
     func tap(_ change: (inout GuidedWorkoutRunState) -> Void) {
-        if move(change), carrier.run?.isDone == false { cue.give(.selection) }
+        if move(change), carrier.run?.isDone == false { give(.selection) }
     }
 
     /// Moves on from a timed step whose countdown has run out, if it is still the one at `end`.
-    func holdEnded(at end: Date, now: Date) {
+    private func holdEnded(at end: Date, now: Date) {
         guard let run = carrier.run, !run.isPaused, run.holdWindow?.upperBound == end, now >= end else { return }
-        if move({ $0.markSetDone(now: now) }), carrier.run?.isDone == false { cue.give(.start) }
+        if move({ $0.markSetDone(now: now) }), carrier.run?.isDone == false { give(.start) }
     }
 
     /// The rest's countdown has run out. The rest goes on until the person ends it, as on the iPhone.
-    func restEnded(at end: Date) {
+    private func restEnded(at end: Date) {
         guard let run = carrier.run, run.isResting, !run.isPaused, run.restEndsAt == end else { return }
-        cue.give(.success)
+        give(.success)
     }
 
     /// Keeps how the lift felt; nil leaves it unanswered, which counts as good.
@@ -73,14 +101,14 @@ final class WatchRunKeeper {
         if carrier.run?.isDone == true {
             answerFinish { $0.setEffort(raw, forExercise: lift) }
         } else if move({ $0.setEffort(raw, forExercise: lift) }) {
-            cue.give(.selection)
+            give(.selection)
         }
     }
 
     /// Adds an answer to the finished run and sends it once more.
     func answerFinish(_ answer: (inout GuidedWorkoutRunState) -> Void) {
         guard let run = carrier.answerFinish(answer) else { return }
-        cue.give(.selection)
+        give(.selection)
         keepAndSend([.state(run)])
     }
 
@@ -97,9 +125,22 @@ final class WatchRunKeeper {
         keepAndSend([])
     }
 
+    /// The heart-rate line on a cardio part at `now`, or nil when there is none to show
+    /// (``WatchSessionRules/heartRateLine(for:ranges:reading:now:)``).
+    func heartRateLine(at now: Date) -> WorkoutRunZone? {
+        WatchSessionRules.heartRateLine(for: carrier.run, ranges: ranges?.ranges, reading: workout.freshReading(at: now), now: now)
+    }
+
+    /// When the latest heart-rate reading came, so the screen looks again once it is too old.
+    var latestReadingAt: Date? { workout.reading?.at }
+
     private func receive(_ data: Data) {
+        let reading = WatchLink.read(data)
+        if case .message(let head, let opened) = reading, head.kind == WatchLink.Kind.zones {
+            return takeRanges(head, opened)
+        }
         let before = carrier
-        let replies = carrier.receive(data, now: Date())
+        let replies = carrier.receive(reading, now: Date())
         // The iPhone may have moved or ended the run under the question.
         if let lift = liftAsked, carrier.run?.exercises.contains(where: { $0.id == lift }) != true { liftAsked = nil }
         if carrier != before || !replies.isEmpty { keepAndSend(replies) }
@@ -118,6 +159,66 @@ final class WatchRunKeeper {
     private func keepAndSend(_ replies: [WatchRunCarrier.Reply]) {
         if !file.write(carrier) { Self.log.error("the watch's run was not kept") }
         send(replies)
+        follow()
+    }
+
+    /// Holds the ranges the iPhone sent for the workout under way, in memory only.
+    private func takeRanges(_ head: WatchMessageHead, _ opened: Data) {
+        guard WatchSessionRules.takesRanges(head, for: carrier), let run = carrier.run,
+              let sent = WatchLink.body(WatchZoneRanges.self, of: opened), sent.aims.count <= WatchZoneRanges.maxAims else { return }
+        let held = WatchSessionRules.HeldRanges(sessionID: run.sessionID, ranges: sent)
+        if held != ranges { ranges = held }
+    }
+
+    // MARK: With the wrist down
+
+    /// Has the workout session, the ranges and the countdown follow the run as it is now.
+    private func follow() {
+        workout.follow(WatchSessionRules.wanted(for: carrier))
+        let kept = WatchSessionRules.keeps(ranges, for: carrier)
+        if kept != ranges { ranges = kept }
+        armCountdown(now: Date())
+    }
+
+    /// Counts down to the next hold or rest end, unless it already does. A rest already over was tapped for when it
+    /// ended; a hold already over still moves on, at once.
+    private func armCountdown(now: Date) {
+        let end = WatchSessionRules.nextDeadline(of: carrier.run)
+        guard end != countdownEnd else { return }
+        countdown?.cancel()
+        countdownEnd = end
+        guard let end, end > now || carrier.run?.isResting == false else {
+            countdown = nil
+            return
+        }
+        countdown = Task { [weak self] in
+            do {
+                try await Task.sleep(for: .seconds(max(0, end.timeIntervalSinceNow)))
+            } catch {
+                return
+            }
+            self?.countdownEnded(at: end)
+        }
+    }
+
+    /// The countdown to `end` ran out: the hold moves on, or the rest's tap is given.
+    private func countdownEnded(at end: Date) {
+        countdown = nil
+        if carrier.run?.isResting == true { restEnded(at: end) } else { holdEnded(at: end, now: Date()) }
+    }
+
+    /// A tap on the wrist: on screen it is the root view's to play, with the wrist down the keeper's.
+    private func give(_ feedback: SensoryFeedback) {
+        cue.give(feedback, playedHere: !isInFront)
+        guard !isInFront else { return }
+        WKInterfaceDevice.current().play(Self.haptic(for: feedback))
+    }
+
+    /// The watch's own tap for each of the app's three.
+    private static func haptic(for feedback: SensoryFeedback) -> WKHapticType {
+        if feedback == .start { return .start }
+        if feedback == .success { return .success }
+        return .click
     }
 
     private func send(_ replies: [WatchRunCarrier.Reply]) {
@@ -153,9 +254,12 @@ final class WatchRunKeeper {
 struct WatchCue: Equatable {
     private(set) var count = 0
     private(set) var feedback = SensoryFeedback.selection
+    /// The keeper played it already, with the wrist down; the screen must not play it again.
+    private(set) var playedHere = false
 
-    mutating func give(_ feedback: SensoryFeedback) {
+    mutating func give(_ feedback: SensoryFeedback, playedHere: Bool) {
         self.feedback = feedback
+        self.playedHere = playedHere
         count += 1
     }
 }

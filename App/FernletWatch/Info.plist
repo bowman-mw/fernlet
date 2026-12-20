@@ -4,11 +4,19 @@
 <dict>
 	<key>CFBundleDisplayName</key>
 	<string>Fernlet</string>
+	<key>NSHealthShareUsageDescription</key>
+	<string>Fernlet shows your heart rate on your watch during a guided workout.</string>
+	<key>NSHealthUpdateUsageDescription</key>
+	<string>Apple Watch needs this so Fernlet can run a workout on your wrist. Your iPhone saves the finished workout.</string>
 	<key>UIAppFonts</key>
 	<array>
 		<string>DMSans-Bold.ttf</string>
 		<string>DMSans-Medium.ttf</string>
 		<string>Fraunces-SemiBold.ttf</string>
+	</array>
+	<key>WKBackgroundModes</key>
+	<array>
+		<string>workout-processing</string>
 	</array>
 	<key>WKApplication</key>
 	<true/>

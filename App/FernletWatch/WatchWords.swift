@@ -38,6 +38,19 @@ enum WatchWords {
         return Text("\(count) reps")
     }
 
+    /// Where the heart rate sits against the part's aim, in a calm word. The Lock Screen's words; in Spanish "un poco
+    /// alta / baja" (owner, 2026-12-20).
+    static func band(_ band: WorkoutRunZone.Band) -> Text {
+        switch band {
+        case .inRange:
+            Text("in range", comment: "Guided cardio: the live heart rate is inside the target range. Calm, lower case, said beside the reading.")
+        case .high:
+            Text("a little high", comment: "Guided cardio: the live heart rate is above the target range. Gentle — never a warning; the person may ease off if they like.")
+        case .low:
+            Text("a little low", comment: "Guided cardio: the live heart rate is below the target range. Gentle — never a push.")
+        }
+    }
+
     /// What a safety or check step needs the person to know. The iPhone's own lines.
     static func cue(_ raw: String?) -> Text? {
         switch raw {

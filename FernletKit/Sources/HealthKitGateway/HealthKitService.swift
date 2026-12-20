@@ -3455,3 +3455,152 @@ extension HealthKitLiveHeartRateSource: HKLiveWorkoutBuilderDelegate {
         // Events (pause, resume, laps) carry nothing the zone cue reads.
     }
 }
+
+// MARK: - The Apple Watch's workout session, mirrored to this iPhone (watch plan step 8, 2026-12-20)
+
+/// One heart-rate reading from the Apple Watch's workout session, in memory only.
+public struct MirroredHeartRateReading: Equatable, Sendable {
+    /// How long a reading counts, as for the iPhone's own (`GuidedZonePlan.freshSeconds`).
+    public static let freshSeconds: TimeInterval = 20
+    /// Whole beats per minute.
+    public let bpm: Int
+    /// When it arrived on this iPhone.
+    public let at: Date
+
+    /// A reading of `bpm` that arrived at `at`.
+    public init(bpm: Int, at: Date) {
+        self.bpm = bpm
+        self.at = at
+    }
+
+    /// Whether it is recent enough to show at `now`.
+    public func isFresh(at now: Date) -> Bool {
+        let age = now.timeIntervalSince(at)
+        return age >= -1 && age <= Self.freshSeconds
+    }
+}
+
+/// The Apple Watch's workout session as this iPhone sees it: Apple Health mirrors a session the watch runs for a
+/// workout it carries, and this source holds it and its latest heart-rate reading.
+///
+/// **The mirroring handler is set at launch** (``listen()``), because Apple Health hands a mirrored session over only
+/// to a handler already in place, and may launch Fernlet in the background to do so.
+///
+/// **Only read, never ended.** The watch runs the session, ends it and discards its workout
+/// (`App/FernletWatch/WatchWorkoutSession.swift`); this iPhone never ends, discards or finishes it, so the guided
+/// run's log stays the one workout Fernlet writes (`HealthKitWriteGateTests`). It makes no session of its own.
+///
+/// **Only by the person's leave.** A reading is kept only while ``allowed`` says so (the same rule as the iPhone's own
+/// lifts and kept results, a run carried by the watch, and no decoy), in memory only, and dropped when the session
+/// ends or the rule says no. Nothing is worked out from it here: what is worked out from heart rate stays on the
+/// device that read it. No iPhone screen shows it yet; the "Running on Apple Watch" card (watch plan step 9) will.
+///
+/// Concurrency: main-actor (this module's default); HealthKit calls the handler and the delegates on its own queue,
+/// so they hop to the main actor before touching any state.
+@Observable
+public final class MirroredLiveHeartRateSource: NSObject {
+    /// The latest reading from the watch, or nil. In memory only.
+    public private(set) var reading: MirroredHeartRateReading?
+    /// Whether a reading may be kept right now. Read at every reading.
+    @ObservationIgnored private let allowed: @MainActor () -> Bool
+    /// The Health store the handler is set on, made at ``listen()``.
+    @ObservationIgnored private var healthStore: HKHealthStore?
+    /// The watch's session, while it runs.
+    @ObservationIgnored private var session: HKWorkoutSession?
+
+    /// Creates a source that keeps a reading only while `allowed` says so. Nothing touches HealthKit until ``listen()``.
+    public init(allowed: @escaping @MainActor () -> Bool) {
+        self.allowed = allowed
+        super.init()
+    }
+
+    /// Whether a session from the watch is being followed.
+    public var isFollowing: Bool { session != nil }
+
+    /// Sets the mirroring handler. Called once at launch; a device without Apple Health is left alone.
+    public func listen() {
+        guard healthStore == nil, HKHealthStore.isHealthDataAvailable() else { return }
+        let store = HKHealthStore()
+        healthStore = store
+        store.workoutSessionMirroringStartHandler = { [weak self] mirrored in
+            Task { @MainActor [weak self] in self?.follow(mirrored) }
+        }
+    }
+
+    /// The latest reading if it is fresh and still allowed, else nil.
+    public func freshReading(at now: Date) -> MirroredHeartRateReading? {
+        guard let reading, reading.isFresh(at: now), allowed() else { return nil }
+        return reading
+    }
+
+    /// A reading from the watch arrived (the builder's delegate calls this): kept only while allowed, dropped otherwise.
+    public func receive(bpm: Int, at now: Date) {
+        guard allowed(), HeartRateZones.plausibleBPM.contains(bpm) else {
+            reading = nil
+            return
+        }
+        reading = MirroredHeartRateReading(bpm: bpm, at: now)
+    }
+
+    /// The watch's session ended or the line to it broke: forget it and its reading.
+    public func sessionEnded() {
+        session = nil
+        reading = nil
+    }
+
+    /// Follows the session the watch mirrored here, in place of any before it.
+    private func follow(_ mirrored: HKWorkoutSession) {
+        session = mirrored
+        reading = nil
+        mirrored.delegate = self
+        mirrored.associatedWorkoutBuilder().delegate = self
+    }
+
+    /// Whether `workoutSession` is the one followed now.
+    private func isFollowing(_ workoutSession: HKWorkoutSession) -> Bool {
+        workoutSession === session
+    }
+}
+
+extension MirroredLiveHeartRateSource: HKWorkoutSessionDelegate {
+    nonisolated public func workoutSession(
+        _ workoutSession: HKWorkoutSession,
+        didChangeTo toState: HKWorkoutSessionState,
+        from fromState: HKWorkoutSessionState,
+        date: Date
+    ) {
+        guard toState == .ended || toState == .stopped else { return }
+        Task { @MainActor [weak self] in
+            guard let self, self.isFollowing(workoutSession) else { return }
+            self.sessionEnded()
+        }
+    }
+
+    nonisolated public func workoutSession(_ workoutSession: HKWorkoutSession, didFailWithError error: Error) {
+        Task { @MainActor [weak self] in
+            guard let self, self.isFollowing(workoutSession) else { return }
+            self.sessionEnded()
+        }
+    }
+
+    nonisolated public func workoutSession(_ workoutSession: HKWorkoutSession, didDisconnectFromRemoteDeviceWithError error: Error?) {
+        Task { @MainActor [weak self] in
+            guard let self, self.isFollowing(workoutSession) else { return }
+            self.sessionEnded()
+        }
+    }
+}
+
+extension MirroredLiveHeartRateSource: HKLiveWorkoutBuilderDelegate {
+    nonisolated public func workoutBuilder(_ workoutBuilder: HKLiveWorkoutBuilder, didCollectDataOf collectedTypes: Set<HKSampleType>) {
+        let heartRate = HKQuantityType(.heartRate)
+        guard collectedTypes.contains(heartRate),
+              let quantity = workoutBuilder.statistics(for: heartRate)?.mostRecentQuantity(),
+              let bpm = HealthKitLiveHeartRateSource.beatsPerMinute(quantity) else { return }
+        Task { @MainActor [weak self] in self?.receive(bpm: bpm, at: Date()) }
+    }
+
+    nonisolated public func workoutBuilderDidCollectEvent(_ workoutBuilder: HKLiveWorkoutBuilder) {
+        // Pauses and laps carry nothing read here.
+    }
+}

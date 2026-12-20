@@ -23,6 +23,10 @@ struct WatchBoundaryTests {
         "SwiftUI": nil, "Foundation": nil, "Observation": nil, "os": nil,
         "FernletFoundation": nil, "FernletDomainModel": nil,
         "WatchConnectivity": root + "/WatchConnectivityLink.swift",
+        // The workout session that keeps the app running with the wrist down, always discarded (`HealthKitWriteGateTests`).
+        "HealthKit": root + "/WatchWorkoutSession.swift",
+        // The tap on the wrist while the screen is off.
+        "WatchKit": root + "/WatchRunKeeper.swift",
     ]
 
     // MARK: What it links and compiles
@@ -61,9 +65,11 @@ struct WatchBoundaryTests {
         let block = try #require(project.components(separatedBy: opener).dropFirst().first?.components(separatedBy: ");").first)
         let files = block.components(separatedBy: "\n")
             .map { $0.trimmingCharacters(in: CharacterSet(charactersIn: " \t,\"")) }.filter { $0.hasSuffix(".swift") }
-        #expect(files == ["WatchConnectivityLink.swift", "WatchLink.swift", "WatchRunCarrier.swift", "WatchRunMoves.swift"])
+        #expect(files == ["WatchConnectivityLink.swift", "WatchLink.swift", "WatchRunCarrier.swift", "WatchRunMoves.swift",
+                          "WatchSessionRules.swift"])
         // The rules of who may move a run take their time from the caller.
-        for path in ["App/FernletWatch/WatchRunCarrier.swift", "App/FernletWatch/WatchRunMoves.swift", "App/Fernlet/WatchDesk.swift"] {
+        for path in ["App/FernletWatch/WatchRunCarrier.swift", "App/FernletWatch/WatchRunMoves.swift",
+                     "App/FernletWatch/WatchSessionRules.swift", "App/Fernlet/WatchDesk.swift"] {
             let source = try RepoRoot.source(path)
             #expect(!source.contains("Date()") && !source.contains("Date.now"), "\(path) reads the clock")
         }
@@ -119,7 +125,8 @@ struct WatchBoundaryTests {
         let data = try Data(contentsOf: RepoRoot.url(Self.root + "/FernletWatch.entitlements"))
         let entitlements = try #require(try PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any])
         let others = entitlements.keys.filter { !$0.hasPrefix("com.apple.security.hardened-process") }
-        #expect(others.isEmpty, "the watch app asks for \(others.sorted())")
+        // Apple Health, for the workout session alone; nothing else.
+        #expect(others == ["com.apple.developer.healthkit"], "the watch app asks for \(others.sorted())")
     }
 
     /// The watch app goes into the iPhone app in step 9, after the owner has archived version 1. Until then

@@ -32,8 +32,11 @@ enum WatchLink {
         static let request = "request"
         /// Watch to iPhone: what became of a request, as a ``WatchAnswer``.
         static let answer = "answer"
+        /// iPhone to watch, live only, while the watch carries a workout and may read heart rate: ``WatchZoneRanges``.
+        /// The watch holds it in memory, never in its file.
+        static let zones = "zones"
 
-        static let all: Set<String> = [plan, ready, needPlan, context, state, saved, request, answer]
+        static let all: Set<String> = [plan, ready, needPlan, context, state, saved, request, answer, zones]
     }
 
     /// The largest live message WatchConnectivity takes, and the largest context.
@@ -133,6 +136,10 @@ struct WatchContext: Codable, Hashable {
     var offer: Offer?
     /// Whether the iPhone copies workouts to Apple Health, so the watch can say where one goes. Nil reads as no.
     var savesToHealth: Bool?
+    /// Whether the watch may read heart rate during a workout: "Heart rate during workouts" is on, the person agreed to
+    /// what it does now (`WorkoutZonePreferences.usesHeartRateFully`), workouts go to Apple Health, and no decoy is open.
+    /// Nil reads as no.
+    var readsHeartRate: Bool?
 
     /// A session the iPhone took: no grant up to `through` counts for it any more. Kept by session, so taking
     /// today's workout never costs an earlier one that is still waiting on the watch to be saved.
@@ -159,6 +166,45 @@ struct WatchAnswer: Codable, Hashable {
     var requestID: UUID
     /// Whether the run was moved by it, now or the first time it came.
     var carriedOut: Bool
+}
+
+/// The heart-rate range each cardio part of a workout aims for, by zone (owner, 2026-12-20: "Send ranges, memory
+/// only"). The iPhone works them out from the person's zones and sends these alone, live, while the watch carries the
+/// workout and may read heart rate; the maximum they come from never leaves the iPhone. The watch keeps them in memory
+/// (`WatchRunKeeper`), never in its file (``WatchRunCarrier`` has no place for them), and lets them go when the
+/// workout ends.
+struct WatchZoneRanges: Codable, Hashable {
+    /// One zone's range, in whole beats per minute.
+    struct Aim: Codable, Hashable {
+        /// The zone, 1 to 5.
+        var zone: Int
+        var low: Int
+        var high: Int
+    }
+
+    /// One for each zone the workout's cardio parts aim for.
+    var aims: [Aim]
+    /// The most a message carries: one for each of the five zones.
+    static let maxAims = 5
+    /// No range outside this is taken: no heart beats like that.
+    static let plausible = 25...250
+
+    /// The range `zone` aims for, or nil when none came or it makes no sense.
+    func range(zone: Int) -> ClosedRange<Int>? {
+        guard aims.count <= Self.maxAims, let aim = aims.first(where: { $0.zone == zone }), aim.low <= aim.high,
+              Self.plausible.contains(aim.low), Self.plausible.contains(aim.high) else { return nil }
+        return aim.low...aim.high
+    }
+
+    /// The ranges `run`'s cardio parts aim for, each zone once, from `range` (the iPhone's own zones). Nil when it has
+    /// no cardio part, or no range for any.
+    static func of(_ run: GuidedWorkoutRunState, range: (Int) -> ClosedRange<Int>?) -> WatchZoneRanges? {
+        let zones = Set(run.exercises.compactMap { $0.segment.map { GuidedWorkoutRunState.targetZone(paceRaw: $0.paceRaw) } })
+        let aims = zones.sorted().prefix(maxAims).compactMap { zone in
+            range(zone).map { Aim(zone: zone, low: $0.lowerBound, high: $0.upperBound) }
+        }
+        return aims.isEmpty ? nil : WatchZoneRanges(aims: aims)
+    }
 }
 
 /// The body of a message whose head says it all.

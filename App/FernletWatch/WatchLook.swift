@@ -61,9 +61,13 @@ struct WatchButtonStyle: ButtonStyle {
 }
 
 /// A screen: what it says at the top, what to press at the bottom, and never a scroll (the owner's rule,
-/// 2026-12-20: nobody should have to look for a button). When the letters are too large for both, the page takes
-/// the largest text size at which everything fits. A button keeps its height whatever the size.
+/// 2026-12-20: nobody should have to look for a button). When the letters are too large for both, rows that may give
+/// way go first, the last first (``yielding``); then the page takes the largest text size at which everything fits.
+/// A button keeps its height whatever the size.
 struct WatchPage<Content: View, Buttons: View>: View {
+    /// How many rows of the content may give way before the letters get smaller. Each such row reads how many have
+    /// gone from `watchRowsGivenWay` in the environment.
+    var yielding = 0
     @ViewBuilder var content: Content
     @ViewBuilder var buttons: Buttons
     @Environment(\.dynamicTypeSize) private var size
@@ -73,10 +77,18 @@ struct WatchPage<Content: View, Buttons: View>: View {
 
     var body: some View {
         ViewThatFits(in: .vertical) {
-            ForEach(DynamicTypeSize.allCases.reversed().filter { $0 <= size }, id: \.self) { page.dynamicTypeSize($0) }
+            ForEach(attempts, id: \.self) { page.dynamicTypeSize($0.size).environment(\.watchRowsGivenWay, $0.givenWay) }
         }
         .padding(.bottom, bottom)
         .ignoresSafeArea(.container, edges: .bottom)
+    }
+
+    /// What is tried, in order: the person's text size with every row, then with fewer, then each smaller size
+    /// without them.
+    private var attempts: [WatchPageAttempt] {
+        let sizes = DynamicTypeSize.allCases.reversed().filter { $0 <= size }
+        let yielded = (0...max(0, yielding)).map { WatchPageAttempt(size: sizes.first ?? size, givenWay: $0) }
+        return yielded + sizes.dropFirst().map { WatchPageAttempt(size: $0, givenWay: max(0, yielding)) }
     }
 
     private var page: some View {
@@ -88,6 +100,17 @@ struct WatchPage<Content: View, Buttons: View>: View {
         }
         .padding(.horizontal, 4)
     }
+}
+
+/// One way ``WatchPage`` tries to fit: a text size, and how many rows have given way.
+struct WatchPageAttempt: Hashable {
+    let size: DynamicTypeSize
+    let givenWay: Int
+}
+
+extension EnvironmentValues {
+    /// How many of a ``WatchPage``'s rows that may give way have gone, the last row first.
+    @Entry var watchRowsGivenWay = 0
 }
 
 /// A screen's name in the top left corner, beside the clock. A page opened over another has its close or back

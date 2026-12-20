@@ -31,7 +31,8 @@ struct WatchTopLine: ViewModifier {
     }
 }
 
-/// Where the run is: a pause, a rest, a countdown or a set. It moves a timed step on when its countdown runs out.
+/// Where the run is: a pause, a rest, a countdown or a set. The keeper moves a timed step on when its countdown runs
+/// out, with the screen on or off.
 struct WatchStepPage: View {
     let run: GuidedWorkoutRunState
     @Environment(WatchRunKeeper.self) private var keeper
@@ -60,24 +61,6 @@ struct WatchStepPage: View {
             guard reach == .words else { return }
             do { try await Task.sleep(for: Self.words) } catch { return }
             reach = .mark
-        }
-        .task(id: run.isPaused ? nil : run.holdWindow?.upperBound) {
-            guard !run.isPaused, let end = run.holdWindow?.upperBound, await Self.wait(until: end) else { return }
-            keeper.holdEnded(at: end, now: Date())
-        }
-        .task(id: run.isPaused ? nil : run.restEndsAt) {
-            guard !run.isPaused, let end = run.restEndsAt, end > Date(), await Self.wait(until: end) else { return }
-            keeper.restEnded(at: end)
-        }
-    }
-
-    /// Waits for `end`. False when the step changed first.
-    private static func wait(until end: Date) async -> Bool {
-        do {
-            try await Task.sleep(for: .seconds(max(0, end.timeIntervalSinceNow)))
-            return true
-        } catch {
-            return false
         }
     }
 }
@@ -126,7 +109,8 @@ struct WatchSetPage: View {
     @State private var editing: WatchNumberKind?
 
     var body: some View {
-        WatchPage {
+        // A cardio part's two heart-rate rows give way before anything else gets smaller.
+        WatchPage(yielding: run.currentExercise?.segment == nil ? 0 : WatchHeartRateRows.count) {
             if let exercise = run.currentExercise {
                 (exercise.segment.map { WatchWords.pace($0.paceRaw) } ?? Text(verbatim: exercise.displayedName)).watchHeading()
                 if let window = run.holdWindow {
@@ -135,6 +119,7 @@ struct WatchSetPage: View {
                         WatchHoldLine(window: window, place: WatchWords.place(of: run), reach: reach)
                     } else {
                         WatchStatusLine(line: WatchWords.place(of: run), reach: reach, isCentred: true)
+                        WatchHeartRateRows()
                     }
                 } else {
                     WatchStatusLine(line: exercise.sets < 1 ? Text("Take it at your own pace.") : WatchWords.place(of: run), reach: reach)
@@ -161,6 +146,49 @@ struct WatchSetPage: View {
             }
         }
         .sheet(item: $editing) { WatchNumberView(kind: $0, run: run) }
+    }
+}
+
+/// The heart rate on a cardio part (owner, 2026-12-20, pick C): the reading against the part's aim, then a calm word
+/// for where it sits, as on the iPhone's workout card. No colour, so never colour alone; nothing while lifting; gone 20
+/// seconds after the last reading, with nothing said. When the page is full the word gives way first, then the
+/// reading (``WatchPage``); VoiceOver reads the whole of it as one sentence while the reading shows.
+struct WatchHeartRateRows: View {
+    /// The rows that may give way: the reading, then the word.
+    static let count = 2
+    @Environment(WatchRunKeeper.self) private var keeper
+    @Environment(\.watchRowsGivenWay) private var givenWay
+
+    var body: some View {
+        if givenWay < Self.count, let at = keeper.latestReadingAt {
+            // Looks again once the reading is too old, so the line goes.
+            TimelineView(.periodic(from: at, by: WatchHeartRateReading.freshSeconds + 1)) { moment in
+                if let line = keeper.heartRateLine(at: moment.date), let bpm = line.bpm, let range = line.range, let band = line.band {
+                    rows(bpm: bpm, range: range, word: WatchWords.band(band))
+                }
+            }
+        }
+    }
+
+    private func rows(bpm: Int, range: ClosedRange<Int>, word: Text) -> some View {
+        VStack(spacing: 0) {
+            Text("\(bpm) bpm · aim \(range.lowerBound)–\(range.upperBound)",
+                 comment: "Apple Watch, guided cardio: the live heart rate in beats per minute and the target range to aim for, e.g. '118 bpm · aim 110–125'. Gentle: 'aim', never a limit.")
+                .watchLine(WatchLook.ink)
+                .lineLimit(1)
+            if givenWay < 1 { word.watchLine() }
+        }
+        .multilineTextAlignment(.center)
+        .frame(maxWidth: .infinity)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Self.spoken(bpm: bpm, range: range, word: word))
+        .accessibilityAddTraits(.updatesFrequently)
+    }
+
+    /// The rows as VoiceOver reads them, as one sentence whatever has given way. Nothing to tap.
+    private static func spoken(bpm: Int, range: ClosedRange<Int>, word: Text) -> Text {
+        Text("Heart rate \(bpm), aiming for \(range.lowerBound) to \(range.upperBound), \(word)",
+             comment: "VoiceOver, Apple Watch guided cardio: the live heart rate, the range to aim for and where it sits, e.g. 'Heart rate 118, aiming for 110 to 125, a little high'. The last part is 'in range', 'a little high' or 'a little low'.")
     }
 }
 
