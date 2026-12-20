@@ -342,8 +342,8 @@ import Testing
     // MARK: - Clocks
 
     /// Of the rows and the talk alone: no clock has to be right for them. There is no radio here. A connection bears far
-    /// less, about 30 seconds (ProximityKit's heartbeat says when it lapses, and a late one ends the connection), so two
-    /// phones further apart than that do not get as far as this.
+    /// less, five minutes (ProximityKit's envelopes say when they lapse, and a late introduction or payload ends the
+    /// connection), so two phones further apart than that do not get as far as this.
     @Test(arguments: [3 * 3_600.0, -600, -3 * 3_600]) func theRowsBearAClockALittleWrong(offset: TimeInterval) async throws {
         let room = HouseholdTodayRoom(seed: 14)
         await room.house.setClockOffset("b", seconds: offset)
