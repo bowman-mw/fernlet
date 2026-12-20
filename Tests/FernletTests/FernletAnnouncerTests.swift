@@ -64,7 +64,7 @@ private final class SpeechRecorder {
     /// which `PowerOfTenBoundaryTests.everyShippingCodeWallScansEveryShippingRoot()` holds it to. The
     /// Messages extension was missing until 2026-09-23.
     static let announcementScanRoots = [
-        "App/Fernlet", "App/FernletWidgets", "App/FernletShareExtension", "App/FernletMessagesExtension", "App/FernletFoodDownloader",
+        "App/Fernlet", "App/FernletWidgets", "App/FernletShareExtension", "App/FernletMessagesExtension", "App/FernletFoodDownloader", "App/FernletWatch",
         "FernletKit/Sources"
     ]
 

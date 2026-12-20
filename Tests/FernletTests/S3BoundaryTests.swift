@@ -39,7 +39,7 @@ struct S3BoundaryTests {
         // widget code can't silently grow an AI-facing file that names sealed tokens.
         "App/FernletWidgets",
         // The other three extensions, on the same terms: no AI-facing file today.
-        "App/FernletShareExtension", "App/FernletMessagesExtension", "App/FernletFoodDownloader"
+        "App/FernletShareExtension", "App/FernletMessagesExtension", "App/FernletFoodDownloader", "App/FernletWatch"
     ]
 
     /// Markers identifying an on-device-AI prompt builder (Apple FoundationModels API). Any Swift file

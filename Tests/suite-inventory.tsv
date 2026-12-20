@@ -837,6 +837,7 @@ TransportNeutralityBoundaryTests	Tests/FernletTests/TransportNeutralityBoundaryT
 TypedPluralSearchTests	Tests/FernletTests/TypedPluralSearchTests.swift	food-search
 TypicalPortionTableTests	Tests/FernletTests/TypicalPortionTableTests.swift	food-search
 VouchListBroadcastGateTests	Tests/FernletTests/FriendMintingTests.swift	mesh-features
+WatchBoundaryTests	Tests/FernletTests/WatchBoundaryTests.swift	s3-grep
 WeatherComfortTests	Tests/FernletTests/GentleOffersTests.swift	-
 WebNutritionLookupConsentTests	Tests/FernletTests/WebNutritionLookupConsentTests.swift	-
 WebScrapingKitTests	Tests/FernletTests/WebScrapingKitTests.swift	-
