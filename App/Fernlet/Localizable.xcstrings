@@ -121904,25 +121904,25 @@
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "The fog, the walk and run lines, Where you've been, your homes and hotels, and the pins on this iPhone go. Your workouts stay in Move."
+            "value" : "The fog, the walk, run and ride lines, Where you've been, your homes and hotels, and the pins on this iPhone go. Your workouts stay in Move."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Se borran la niebla, las líneas de paseos y carreras, Dónde has estado, tus casas y hoteles, y las marcas de este iPhone. Tus entrenamientos se quedan en Moverse."
+            "value" : "Se borran la niebla, las líneas de paseos, carreras y salidas en bici, Dónde has estado, tus casas y hoteles, y las marcas de este iPhone. Tus entrenamientos se quedan en Moverse."
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Se borran la niebla, las líneas de caminatas y carreras, Dónde has estado, tus casas y hoteles, y las marcas de este iPhone. Tus entrenamientos se quedan en Moverse."
+            "value" : "Se borran la niebla, las líneas de caminatas, carreras y paseos en bici, Dónde has estado, tus casas y hoteles, y las marcas de este iPhone. Tus entrenamientos se quedan en Moverse."
           }
         },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Se borran la niebla, las líneas de caminatas y carreras, Dónde has estado, tus casas y hoteles, y las marcas de este iPhone. Tus entrenamientos se quedan en Moverse."
+            "value" : "Se borran la niebla, las líneas de caminatas, carreras y paseos en bici, Dónde has estado, tus casas y hoteles, y las marcas de este iPhone. Tus entrenamientos se quedan en Moverse."
           }
         }
       }
@@ -190981,31 +190981,31 @@
       }
     },
     "worldLocationIntro.saved" : {
-      "comment" : "World map intro, row 2: walk and run lines are kept on the phone",
+      "comment" : "World map intro, row 2: walk, run and ride lines are kept on the phone",
       "extractionState" : "extracted_with_value",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Walks and runs are saved"
+            "value" : "Walks, runs and rides are saved"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Se guardan paseos y carreras"
+            "value" : "Se guardan paseos, carreras y salidas en bici"
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Se guardan caminatas y carreras"
+            "value" : "Se guardan caminatas, carreras y paseos en bici"
           }
         },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Se guardan caminatas y carreras"
+            "value" : "Se guardan caminatas, carreras y paseos en bici"
           }
         }
       }

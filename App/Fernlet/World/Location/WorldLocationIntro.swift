@@ -152,8 +152,8 @@ nonisolated enum WorldLocationIntroCopy {
     static let uncoversDetail = LocalizedStringResource("worldLocationIntro.uncovers.detail",
                                                         defaultValue: "The fog lifts where you walk, from today. Turn it off in Settings.",
                                                         comment: "World map intro, row 1's line")
-    static let saved = LocalizedStringResource("worldLocationIntro.saved", defaultValue: "Walks and runs are saved",
-                                               comment: "World map intro, row 2: walk and run lines are kept on the phone")
+    static let saved = LocalizedStringResource("worldLocationIntro.saved", defaultValue: "Walks, runs and rides are saved",
+                                               comment: "World map intro, row 2: walk, run and ride lines are kept on the phone")
     static let savedDetail = LocalizedStringResource("worldLocationIntro.saved.detail",
                                                      defaultValue: "On this iPhone, so the blue button can start them again.",
                                                      comment: "World map intro, row 2's line")
