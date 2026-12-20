@@ -43,9 +43,11 @@ struct WorldIdentityBoundaryTests {
         "MBO.Fernlet.ShareExtension",
         "MBO.Fernlet.MessagesExtension",
         "MBO.Fernlet.FoodDownloader",
+        "MBO.Fernlet.watchkitapp",
     ]
 
-    /// The five entitlements files, the app's first.
+    /// The entitlements files of the app and its extensions, the app's first. The Apple Watch app reaches no
+    /// shared data, so its own is held to that by `WatchBoundaryTests`.
     static let entitlementsPaths = [
         "App/Fernlet/Fernlet.entitlements",
         "App/FernletWidgets/FernletWidgets.entitlements",
@@ -57,7 +59,7 @@ struct WorldIdentityBoundaryTests {
     /// The shipping Swift roots (the same six every code wall scans).
     static let shippingRoots = [
         "App/Fernlet", "App/FernletWidgets", "App/FernletShareExtension",
-        "App/FernletMessagesExtension", "App/FernletFoodDownloader", "FernletKit/Sources",
+        "App/FernletMessagesExtension", "App/FernletFoodDownloader", "App/FernletWatch", "FernletKit/Sources",
     ]
 
     /// Every installable target carries its shipping bundle ID, in every configuration, and the app
@@ -79,7 +81,8 @@ struct WorldIdentityBoundaryTests {
 
     /// Each extension shows the app's own name in the share sheet, Messages and the widget gallery.
     @Test func extensionsAreNamedFernlet() throws {
-        for path in ["App/FernletWidgets/Info.plist", "App/FernletShareExtension/Info.plist", "App/FernletMessagesExtension/Info.plist"] {
+        for path in ["App/FernletWidgets/Info.plist", "App/FernletShareExtension/Info.plist", "App/FernletMessagesExtension/Info.plist",
+                     "App/FernletWatch/Info.plist"] {
             let plist = try Self.plist(path)
             #expect(plist["CFBundleDisplayName"] as? String == Self.displayName, "\(path) is not named Fernlet")
         }

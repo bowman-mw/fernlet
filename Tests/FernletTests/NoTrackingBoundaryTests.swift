@@ -79,7 +79,7 @@ struct NoTrackingBoundaryTests {
         "FernletKit/Sources",
         "App/FernletWidgets",
         "App/FernletShareExtension",
-        "App/FernletMessagesExtension", "App/FernletFoodDownloader",
+        "App/FernletMessagesExtension", "App/FernletFoodDownloader", "App/FernletWatch",
         "Tests/FernletTests",
         "Tests/FernletUITests"
     ]
@@ -92,7 +92,7 @@ struct NoTrackingBoundaryTests {
         "FernletKit/Sources",
         "App/FernletWidgets",
         "App/FernletShareExtension",
-        "App/FernletMessagesExtension", "App/FernletFoodDownloader"
+        "App/FernletMessagesExtension", "App/FernletFoodDownloader", "App/FernletWatch"
     ]
 
     /// Floor for the all-target Swift scan (536 files at the time of writing). Set well below the real
@@ -108,7 +108,7 @@ struct NoTrackingBoundaryTests {
     /// `PowerOfTenBoundaryTests.everyAppTargetIsInTheListsOfItsBundleFiles()` holds it to the `App/`
     /// directories on disk, so a new target cannot ship plists this wall never opens.
     static let bundleRoots = [
-        "App/Fernlet", "App/FernletWidgets", "App/FernletShareExtension", "App/FernletMessagesExtension", "App/FernletFoodDownloader"
+        "App/Fernlet", "App/FernletWidgets", "App/FernletShareExtension", "App/FernletMessagesExtension", "App/FernletFoodDownloader", "App/FernletWatch"
     ]
 
     /// Floor for the plist-family scan (15 files at the time of writing: 5 Info.plist, 5
@@ -524,7 +524,8 @@ struct NoTrackingBoundaryTests {
         "App/FernletShareExtension/PrivacyInfo.xcprivacy",
         "App/FernletWidgets/PrivacyInfo.xcprivacy",
         "App/FernletMessagesExtension/PrivacyInfo.xcprivacy",
-        "App/FernletFoodDownloader/PrivacyInfo.xcprivacy"
+        "App/FernletFoodDownloader/PrivacyInfo.xcprivacy",
+        "App/FernletWatch/PrivacyInfo.xcprivacy"
     ]
 
     /// Declared-purpose values that mean "this data feeds advertising or developer-side measurement".

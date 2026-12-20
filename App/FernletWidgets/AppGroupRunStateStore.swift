@@ -85,6 +85,9 @@ struct AppGroupRunStateStore<State: AppGroupRunStatePersistable> {
         return decoder
     }
 
+    /// Whether there is a file at all, so a caller can tell "none" from "cannot be read yet".
+    var hasFile: Bool { fileManager.fileExists(atPath: fileURL.path) }
+
     /// The active run, or nil when there is none (missing/corrupt/protected file).
     func read() -> State? {
         var result: State?

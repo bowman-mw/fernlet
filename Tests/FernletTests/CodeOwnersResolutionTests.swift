@@ -103,6 +103,8 @@ struct CodeOwnersResolutionTests {
         "/Tests/FernletTests/ProximityPlatformBoundaryTests.swift",
         "/Scripts/macos-build-check.sh",
         "/Scripts/macos-build-selftest.sh",
+        "/Scripts/watchos-build-check.sh",
+        "/Scripts/watchos-build-selftest.sh",
         "/Scripts/run-gated-suites.sh",
         "/FernletKit/Package.swift",
         // The two resolved files that pin one revision of each outside package, ProximityKit's tag among
@@ -123,6 +125,7 @@ struct CodeOwnersResolutionTests {
         "/App/FernletShareExtension/PrivacyInfo.xcprivacy",
         "/App/FernletMessagesExtension/PrivacyInfo.xcprivacy",
         "/App/FernletFoodDownloader/PrivacyInfo.xcprivacy",
+        "/App/FernletWatch/PrivacyInfo.xcprivacy",
     ]
 
     /// The wall files named in Docs/Verifiability.md and Docs/Release-Process.md stay covered, and

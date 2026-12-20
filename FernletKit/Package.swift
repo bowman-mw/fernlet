@@ -32,9 +32,12 @@ let package = Package(
     // Scripts/macos-build-check.sh builds on every push (plan step A0.6). ProximityKit builds for macOS
     // in its own repository, whose CI builds and tests it there (plan step A1.3). Every other target is
     // iOS-only until a plan step says otherwise (FernletUI: workstream B).
+    // watchOS 27 is declared for the same reason and as narrowly: the Apple Watch app links the
+    // `WatchReady` product and nothing else here, and Scripts/watchos-build-check.sh builds it.
     platforms: [
         .iOS("27.0"),
         .macOS(.v26),
+        .watchOS("27.0"),
     ],
     products: [
         // The app and its tests link the umbrella product, and ProximityKit's own product from its
@@ -49,6 +52,10 @@ let package = Package(
         // Scripts/macos-build-check.sh builds this product's scheme for native macOS on every push, and
         // ProximityPlatformBoundaryTests pins this line. No app target links it.
         .library(name: "MacReady", targets: ["FernletFoundation", "FernletCrypto", "FernletDomainModel"]),
+        // The Apple Watch app's one product (watch plan step 8): the portable value types and nothing
+        // that stores, syncs, seals or reads Health. WatchBoundaryTests pins this line and that the
+        // FernletWatch target links no other product.
+        .library(name: "WatchReady", targets: ["FernletFoundation", "FernletDomainModel"]),
     ],
     dependencies: [
         // CryptoSwift supplies the memory-hard Scrypt KDF used by FernletLock's passphrase

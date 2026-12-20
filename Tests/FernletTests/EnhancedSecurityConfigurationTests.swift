@@ -12,7 +12,7 @@ import Testing
 ///
 /// What it pins is the SHAPE, not the rollout stage: soft-mode memory tagging is the first stage and
 /// is expected to come out once device testing is clean, so the suite only requires that every
-/// process is in the SAME tagging mode — turning soft mode off is one decision, made for all four.
+/// process is in the SAME tagging mode — turning soft mode off is one decision, made for all of them together.
 @Suite
 struct EnhancedSecurityConfigurationTests {
     /// Required `true` in every process target's entitlements. Xcode's capability editor enforces
@@ -44,12 +44,13 @@ struct EnhancedSecurityConfigurationTests {
     /// Product types that run as their own process and so sign their own entitlements.
     private static let processProductTypes = [
         "com.apple.product-type.application",
-        "com.apple.product-type.app-extension"
+        "com.apple.product-type.app-extension",
+        "com.apple.product-type.extensionkit-extension"
     ]
 
     @Test func everyProcessTargetCarriesTheHardenedProcessEntitlements() throws {
         let files = try Self.entitlementsFiles()
-        // Non-vacuous: the app and its three extensions.
+        // Non-vacuous: the app and its four extensions.
         #expect(files.count >= 4, "only \(files.count) entitlements files were found in the project")
         for file in files {
             let plist = try Self.entitlements(file)

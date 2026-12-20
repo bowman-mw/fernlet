@@ -1,0 +1,191 @@
+import Foundation
+
+/// The messages the iPhone and the Apple Watch send each other (the watch plan, step 8), read and written the
+/// same way on both. Compiled into the iPhone app and the watch app.
+///
+/// A message is a head and a body. The head alone says what it is, so a build meeting a kind it does not know,
+/// or a form newer than it reads, can say which without touching the body. Bytes are JSON squeezed as a whole:
+/// a run holds its step list, which repeats itself a great deal, and WatchConnectivity refuses a live message
+/// over 65,536 bytes.
+enum WatchLink {
+    /// The form of message this build writes, and the newest it reads. The first goes up with any change, the
+    /// head's ``WatchMessageHead/minReaderVersion`` only when an older build could not make sense of it.
+    static let schemaVersion = 1
+    static let readsThrough = 1
+
+    /// The frozen tokens of ``WatchMessageHead/kind``. Sent between devices: never renamed.
+    enum Kind {
+        /// iPhone to watch: an approved plan, as a run that has not begun, under the grant it may start on.
+        static let plan = "plan"
+        /// Watch to iPhone: that plan and that grant are on the watch.
+        static let ready = "ready"
+        /// Watch to iPhone: the context names a plan the watch does not hold.
+        static let needPlan = "needPlan"
+        /// iPhone to watch, kept as the latest: ``WatchContext``.
+        static let context = "context"
+        /// Watch to iPhone: the whole run after a change. The step list can change during a run, so a place
+        /// in it is not enough.
+        static let state = "state"
+        /// iPhone to watch: the finished run the head names is in the Fernlet log, so the watch can let it go.
+        static let saved = "saved"
+        /// iPhone to watch: a ``GuidedWorkoutRunState/Request``.
+        static let request = "request"
+        /// Watch to iPhone: what became of a request, as a ``WatchAnswer``.
+        static let answer = "answer"
+
+        static let all: Set<String> = [plan, ready, needPlan, context, state, saved, request, answer]
+    }
+
+    /// The largest live message WatchConnectivity takes, and the largest context.
+    static let maxLiveBytes = 65_536
+    static let maxContextBytes = 262_144
+    /// A message opens to no more than this (R2). The largest run, every step with its history, is about a tenth.
+    static let maxOpenedBytes = 2_097_152
+
+    /// What the bytes of a message turned out to be.
+    enum Reading {
+        case message(WatchMessageHead, Data)
+        /// Written for a newer build than this one. Kept apart so the person can be told to update Fernlet.
+        case tooNew(WatchMessageHead)
+        /// A kind this build does not know. Ignored.
+        case unknownKind(WatchMessageHead)
+        case unreadable
+    }
+
+    static func write<Body: Encodable>(_ head: WatchMessageHead, _ body: Body) throws -> Data {
+        let json = try encoder.encode(Whole(head: head, body: body))
+        return try (json as NSData).compressed(using: .lzfse) as Data
+    }
+
+    static func read(_ data: Data) -> Reading {
+        guard data.count <= maxContextBytes, let opened = try? (data as NSData).decompressed(using: .lzfse) as Data,
+              opened.count <= maxOpenedBytes, let head = try? decoder.decode(HeadOnly.self, from: opened).head else {
+            return .unreadable
+        }
+        if head.minReaderVersion > readsThrough { return .tooNew(head) }
+        return Kind.all.contains(head.kind) ? .message(head, opened) : .unknownKind(head)
+    }
+
+    /// The body of a message ``read(_:)`` opened, or nil when it is not a `Body`.
+    static func body<Body: Decodable>(_ type: Body.Type, of opened: Data) -> Body? {
+        (try? decoder.decode(BodyOnly<Body>.self, from: opened))?.body
+    }
+
+    /// Dates keep JSON's own form, the exact number: a rest's end must be the same instant on both.
+    private static var encoder: JSONEncoder {
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = [.sortedKeys]
+        return encoder
+    }
+
+    private static var decoder: JSONDecoder { JSONDecoder() }
+
+    /// A message as written.
+    private struct Whole<Body: Encodable>: Encodable { let head: WatchMessageHead, body: Body }
+    /// A message read no further than its head.
+    private struct HeadOnly: Decodable { let head: WatchMessageHead }
+    /// A message read for its body alone.
+    private struct BodyOnly<Body: Decodable>: Decodable { let body: Body }
+}
+
+/// What a message is about, readable without its body.
+struct WatchMessageHead: Codable, Hashable {
+    var schemaVersion = WatchLink.schemaVersion
+    /// The oldest reader that can make sense of this message.
+    var minReaderVersion = 1
+    /// The rules that moved the run (``GuidedWorkoutRunState/currentEngineVersion``).
+    var engineVersion = GuidedWorkoutRunState.currentEngineVersion
+    /// ``WatchLink/Kind``.
+    var kind: String
+    /// ``GuidedWorkoutRunState/CarrierToken`` of the device that sent it.
+    var sender: String
+    /// The pairing it belongs to (``WatchContext/linkID``).
+    var linkID: UUID
+    var sessionID: UUID?
+    var planRevision: Int?
+    var authorityEpoch: Int?
+    var seq: Int?
+    var requestID: UUID?
+    /// For a person reading a log. Nothing is ordered by it.
+    var sentAt: Date
+
+    /// Whether this names exactly the plan and grant `run` is under.
+    func names(_ run: GuidedWorkoutRunState) -> Bool {
+        sessionID == run.sessionID && planRevision == run.authority?.planRevision
+            && authorityEpoch == run.authority?.epoch && authorityEpoch != nil
+    }
+
+    /// A head of `kind` about `run`.
+    static func about(_ run: GuidedWorkoutRunState, kind: String, sender: String, linkID: UUID, now: Date) -> WatchMessageHead {
+        WatchMessageHead(kind: kind, sender: sender, linkID: linkID, sessionID: run.sessionID,
+                         planRevision: run.authority?.planRevision, authorityEpoch: run.authority?.epoch,
+                         seq: run.authority?.seq, sentAt: now)
+    }
+}
+
+/// What the watch must know whatever else it missed. The latest one replaces every one before.
+struct WatchContext: Codable, Hashable {
+    /// Made new when Fernlet is erased on the iPhone. A watch holding another one erases what it has.
+    var linkID: UUID
+    /// The sessions taken back, latest last.
+    var fences: [Fence]
+    /// The plan the watch should hold, or nil when there is none to start.
+    var offer: Offer?
+
+    /// A session the iPhone took: no grant up to `through` counts for it any more. Kept by session, so taking
+    /// today's workout never costs an earlier one that is still waiting on the watch to be saved.
+    struct Fence: Codable, Hashable {
+        var sessionID: UUID
+        var through: Int
+
+        /// Whether it ends the grant `run` is under.
+        func covers(_ run: GuidedWorkoutRunState) -> Bool {
+            run.sessionID == sessionID && (run.authority?.epoch ?? 0) <= through
+        }
+    }
+
+    /// The name of a plan and its grant.
+    struct Offer: Codable, Hashable {
+        var sessionID: UUID
+        var planRevision: Int
+        var epoch: Int
+    }
+}
+
+/// The watch's answer to a request from the iPhone.
+struct WatchAnswer: Codable, Hashable {
+    var requestID: UUID
+    /// Whether the run was moved by it, now or the first time it came.
+    var carriedOut: Bool
+}
+
+/// The body of a message whose head says it all.
+struct WatchNothing: Codable, Hashable {}
+
+/// How a message travels.
+enum WatchDelivery {
+    /// Now, or not at all when the other device cannot be reached.
+    case live
+    /// Kept as the only one of its sender's, and handed over when the other device next runs.
+    case latest
+    /// Now, or else as a file that arrives later.
+    case plan
+    /// Now, or else in a queue that arrives later and keeps every message.
+    case result
+}
+
+/// The line between the two devices. WatchConnectivity on both (`WatchConnectivityLink.swift`); a test's own
+/// in a test.
+protocol WatchTransport: AnyObject {
+    /// A message came in.
+    var onMessage: ((Data) -> Void)? { get set }
+    /// The other device came within reach or left it, or its app was installed or removed.
+    var onChange: (() -> Void)? { get set }
+    /// Whether the other device has Fernlet, so anything is worth sending.
+    var hasCounterpart: Bool { get }
+    /// Whether the other device would get a live message now.
+    var isReachable: Bool { get }
+    func start()
+    /// Sends `data`. Returns whether it was handed over for delivery, not whether it arrived.
+    func send(_ data: Data, as delivery: WatchDelivery) -> Bool
+}
