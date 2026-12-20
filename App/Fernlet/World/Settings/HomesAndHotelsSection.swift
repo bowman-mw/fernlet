@@ -31,7 +31,7 @@ struct HomesAndHotelsSection: View {
 
     var body: some View {
         let book = store.worldHomes
-        FernletFramedSection(header: Text(WorldHomeSettingsCopy.title), footer: Text(WorldHomeSettingsCopy.footnote)) {
+        FernletFramedSection(header: Text(WorldHomeSettingsCopy.title)) {
             ForEach(book.homes) { home in
                 row(sprite: YourSpacesSprites.house, title: Text(verbatim: home.label), detail: Text(verbatim: WorldHomeSettingsCopy.houseHere(companion: store.worldCompanionName)),
                     id: "settings.homeMap.home") { sheet = .edit(home) }
@@ -43,6 +43,7 @@ struct HomesAndHotelsSection: View {
             }
             hotelRow(book.hotel)
         }
+        .settingsMoreFooter(short: Text(WorldHomeSettingsCopy.shortFootnote), full: Text(WorldHomeSettingsCopy.footnote))
         .sheet(item: $sheet) { mode in
             WorldRememberPlaceSheet(store: store, mode: mode) { sheet = nil }
         }
@@ -106,6 +107,10 @@ nonisolated enum WorldHomeSettingsCopy {
     static let footnote = LocalizedStringResource("homeMap.homes.footnote",
                                                   defaultValue: "Each home uncovers the map for 1 km around it and your hotel for 500 m; each stays encrypted on this iPhone only. Getting home checks you out of a hotel; Fernlet remembers hotels for a welcome back.",
                                                   comment: "Settings, Household, Homes and hotels: under Homes and hotels")
+    /// ``footnote`` cut short, before its More.
+    static let shortFootnote = LocalizedStringResource("homeMap.homes.footnote.short",
+                                                       defaultValue: "Homes and hotels uncover the map around them. Each stays encrypted on this iPhone only.",
+                                                       comment: "Settings, Household, Homes and hotels: the short line under the list; More shows the whole text")
     static let checkOut = LocalizedStringResource("homeMap.homes.checkOut", defaultValue: "Check out",
                                                   comment: "The hotel's sheet from Settings: ends the stay; the hotel is remembered for a welcome back")
 

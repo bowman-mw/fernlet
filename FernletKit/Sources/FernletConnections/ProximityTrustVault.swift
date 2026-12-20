@@ -138,7 +138,13 @@ public final class ProximityTrustVault: ProximityTrustStore {
         onChange()
     }
 
-    public func block(signingPublicKey: Data) {
+    /// Blocks the person whose key this is, filing a record for someone the vault never held.
+    ///
+    /// - Parameters:
+    ///   - signingPublicKey: Their full signing key.
+    ///   - shownName: The name they showed, already cleaned for display: kept on a record that has none, so
+    ///     the list of people blocked says who this is.
+    public func block(signingPublicKey: Data, shownName: String? = nil) {
         // R5: the vault keys records on the FULL signing key, so an empty key would mint a stub
         // keyed on nothing (and fingerprinted from nothing) that no real peer can ever match.
         guard !signingPublicKey.isEmpty else { return }
@@ -146,7 +152,7 @@ public final class ProximityTrustVault: ProximityTrustStore {
         guard let index = trustedPeers.firstIndex(where: { $0.signingPublicKey == signingPublicKey }) else {
             let fingerprint = IdentityService.fingerprint(of: signingPublicKey)
             trustedPeers.append(ProximityTrustedPeerRecord(
-                displayName: fingerprint,
+                displayName: shownName ?? fingerprint,
                 fingerprint: fingerprint,
                 signingPublicKey: signingPublicKey,
                 keyAgreementPublicKey: Data(),
@@ -158,6 +164,9 @@ public final class ProximityTrustVault: ProximityTrustStore {
             ))
             onChange()
             return
+        }
+        if let shownName, trustedPeers[index].displayName == trustedPeers[index].fingerprint {
+            trustedPeers[index].displayName = shownName
         }
         trustedPeers[index].blockedAt = now
         trustedPeers[index].revokedAt = now

@@ -158,7 +158,7 @@ struct WorldCustomizePlaceSheet: View {
     /// The name on the map: the same rename as in Where you've been.
     private var nameField: some View {
         HStack(spacing: 8) {
-            WorldSpriteView(sprite: WorldSprites.pen, scale: 2)
+            WorldPlaqueIcon(sprite: WorldSprites.pen, scale: 2)
             TextField(AddressedCopy.plain(WorldCustomizeCopy.nameOnMap), text: $name,
                       prompt: .fieldPrompt(verbatim: shownName))
                 .font(FernletFramedFont.fieldBold)

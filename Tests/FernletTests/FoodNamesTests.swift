@@ -306,7 +306,7 @@ struct FoodNamesTests {
             ("App/Fernlet/MealBuilder.swift", "FoodNames.shown($0)", 1, "the review's unweighed line"),
             ("App/Fernlet/World/Food/FoodTray.swift", ".shownName", 4, "the tray's captions and spoken labels"),
             ("App/Fernlet/World/Food/FoodTraySlotSheet.swift", "\\(meal.shownName)", 1, "the remove confirmation"),
-            ("App/Fernlet/World/Food/MealUsualsRow.swift", "usual.meal.shownName", 3, "the usuals"),
+            ("App/Fernlet/World/Food/MealUsualsRow.swift", "usual.meal.shownName", 4, "the usuals and the hidden ones"),
             ("App/Fernlet/World/Theme/WorldSharedPieces.swift", "meal.shownName", 2, "the World's meal toast"),
             ("App/Fernlet/ContentView.swift", "\\(meal.shownName) logged", 1, "the meal toast"),
             ("App/Fernlet/JournalView.swift", "meal.shownName", 2, "Journal's meals"),

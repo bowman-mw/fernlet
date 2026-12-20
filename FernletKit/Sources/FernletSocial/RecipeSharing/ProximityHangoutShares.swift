@@ -160,6 +160,7 @@ extension ProximityRecipeShareManager {
     public func receiveHangoutShare(
         _ type: PayloadType, senderName: String, plaintext: Data, from peer: ProximityCoordinator.PeerIdentity
     ) {
-        receive(type, senderName: senderName, plaintext: plaintext, from: peer)
+        // A hangout's members meet under their own identities, so the key is one they will show again.
+        receive(type, senderName: senderName, plaintext: plaintext, from: peer, keyLasts: true)
     }
 }

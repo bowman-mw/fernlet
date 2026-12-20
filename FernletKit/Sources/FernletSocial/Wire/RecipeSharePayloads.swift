@@ -342,17 +342,27 @@ public struct PendingProximityRecipeShare: Identifiable, Equatable {
     public var id: UUID { payload.id }
     public var senderDisplayName: String
     public var senderFingerprint: String?
+    /// The name the sender showed, cleaned for display; nil when they showed none and
+    /// ``senderDisplayName`` is the floor that stands in.
+    public var senderShownName: String?
+    /// The sender's verified signing key, when it is one they will show again; nil for a key that may have
+    /// been made for that one connection, which nothing lasting is filed under. Memory only.
+    public var senderSigningPublicKey: Data?
     public var receivedAt: Date
     public var payload: ProximityRecipeSharePayload
 
     public init(
         senderDisplayName: String,
         senderFingerprint: String?,
+        senderShownName: String? = nil,
+        senderSigningPublicKey: Data? = nil,
         receivedAt: Date,
         payload: ProximityRecipeSharePayload
     ) {
         self.senderDisplayName = senderDisplayName
         self.senderFingerprint = senderFingerprint
+        self.senderShownName = senderShownName
+        self.senderSigningPublicKey = senderSigningPublicKey
         self.receivedAt = receivedAt
         self.payload = payload
     }

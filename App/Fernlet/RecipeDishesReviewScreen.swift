@@ -356,7 +356,7 @@ struct RecipeDishesQuestion: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
-                FernletNotice(text: question) { WorldSpriteView(sprite: WorldSprites.pen, scale: 2) }
+                FernletNotice(text: question) { WorldPlaqueIcon(sprite: WorldSprites.pen, scale: 2) }
                     .accessibilityIdentifier("recipeDishes.question")
                 AdaptiveStack(spacing: 10) {
                     Button(action: onSeparate) {
@@ -408,7 +408,7 @@ struct RecipeDishesListScreen: View {
         VStack(spacing: 0) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
-                    FernletNotice(text: intro) { WorldSpriteView(sprite: WorldSprites.pen, scale: 2) }
+                    FernletNotice(text: intro) { WorldPlaqueIcon(sprite: WorldSprites.pen, scale: 2) }
                         .accessibilityIdentifier("recipeDishes.intro")
                     SectionLabel("Recipes")
                     ForEach(rows) { row in

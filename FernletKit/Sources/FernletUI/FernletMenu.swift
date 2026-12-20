@@ -92,6 +92,9 @@ public struct FernletMenuSection {
 ///
 /// Drawn by the paper menu alone: a system menu (no framed look) holds only choices, so it leaves the
 /// control out and its choices act on the control's own starting value.
+///
+/// VoiceOver starts on the menu's choices. A control that is the whole menu (a filter panel) has no rule
+/// under it, and says itself where VoiceOver starts.
 public struct FernletMenuControl {
     let content: (FernletCoverClose) -> AnyView
 
@@ -426,10 +429,13 @@ struct FernletMenuPanel: View {
         .onAppear { focusedRow = firstFocus }
     }
 
-    /// The rows without a rule that would open the menu.
-    private var shownRows: [FernletMenuRow] {
+    private var shownRows: [FernletMenuRow] { Self.shown(rows) }
+
+    /// The rows without a rule that would open or close the menu (a section first, a control last).
+    static func shown(_ rows: [FernletMenuRow]) -> [FernletMenuRow] {
         var shown = rows
         if case .divider = shown.first?.content { shown.removeFirst() }
+        if case .divider = shown.last?.content { shown.removeLast() }
         return shown
     }
 

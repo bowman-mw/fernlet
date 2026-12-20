@@ -5346,8 +5346,10 @@ struct LocalizationBoundaryTests {
         // their display text as `String`, so every literal behind them was drawn verbatim.
         ForkedMember(path: "App/Fernlet/NutritionTargetsEditor.swift", declaration: "let unit: LocalizedStringKey",
                      role: "the target row's unit ('cal', 'g')"),
-        ForkedMember(path: "App/Fernlet/NutritionTargetsEditor.swift", declaration: "private var footerText: LocalizedStringKey {",
-                     role: "the targets card's footnote, all four variants"),
+        ForkedMember(path: "App/Fernlet/NutritionTargetsEditor.swift", declaration: "private var totalsCaution: LocalizedStringKey? {",
+                     role: "the targets card's caution, both variants"),
+        ForkedMember(path: "App/Fernlet/NutritionTargetsEditor.swift", declaration: "private var derivationText: LocalizedStringKey {",
+                     role: "the targets card's whole footnote behind More, all four variants"),
         ForkedMember(path: "App/Fernlet/NutritionTargetsEditor.swift", declaration: "private var lowTargetNote: LocalizedStringKey? {",
                      role: "the low-target heads-up"),
         ForkedMember(path: "App/Fernlet/FoodView.swift", declaration: "var value: LocalizedStringKey",

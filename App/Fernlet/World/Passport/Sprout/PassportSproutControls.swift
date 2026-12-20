@@ -132,7 +132,7 @@ struct PassportSproutCloset: View {
     private func rowButton(_ action: PassportSproutAction, sprite: WorldSprite, title: Text, identifier: String) -> some View {
         Button { act(action) } label: {
             HStack(spacing: 8) {
-                WorldSpriteView(sprite: sprite, scale: 2).frame(width: 26, height: 26)
+                WorldPlaqueIcon(sprite: sprite, scale: 2).frame(width: 26, height: 26)
                 // One line in the narrow two-up buttons ("Creation Studio" shrinks a little rather than wrap).
                 title
                     .font(PassportSproutFont.value())

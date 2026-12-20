@@ -2951,7 +2951,14 @@ final class FernletStore {
     var hangoutBlockNotice: HangoutBlockNotice?
 
     func blockProximityPeer(signingPublicKey: Data) {
-        proximityTrustVault.block(signingPublicKey: signingPublicKey)
+        blockProximityPeer(signingPublicKey: signingPublicKey, shownName: nil)
+    }
+
+    /// Blocks the person whose key this is, and drops any recipe or workout of theirs that waits for review.
+    /// `shownName` is kept for someone this phone has no name for.
+    func blockProximityPeer(signingPublicKey: Data, shownName: String?) {
+        proximityTrustVault.block(signingPublicKey: signingPublicKey, shownName: shownName)
+        recipeShareManager.dismissShares(fromFingerprint: IdentityService.fingerprint(of: signingPublicKey))
         forgetProximityFriendCaches(signingPublicKey: signingPublicKey)
         // Pairwise-DH tags mean a blocked friend's tag disappears from our broadcast (and their
         // ads stop matching) at the next roster rebuild — do that rebuild NOW.

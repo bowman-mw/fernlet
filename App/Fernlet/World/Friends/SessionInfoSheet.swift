@@ -102,7 +102,7 @@ struct SessionInfoSheet: View {
     private var renameButton: some View {
         if manager.currentMesh != nil {
             Button { renamingMesh = true } label: {
-                WorldSpriteView(sprite: WorldSprites.pen, scale: 3)
+                WorldPlaqueIcon(sprite: WorldSprites.pen, scale: 3)
                     .frame(width: 44, height: 44, alignment: .leading)
                     .contentShape(Rectangle())
             }

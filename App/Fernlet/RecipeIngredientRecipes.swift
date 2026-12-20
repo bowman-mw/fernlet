@@ -103,7 +103,7 @@ struct RecipeChoiceRow: View {
     var body: some View {
         Button(action: onPick) {
             HStack(spacing: 8) {
-                WorldSpriteView(sprite: WorldSprites.pen, scale: 1)
+                WorldPlaqueIcon(sprite: WorldSprites.pen, scale: 1)
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(verbatim: recipe.name)
@@ -259,7 +259,7 @@ struct RecipeUsedInNote: View {
     var body: some View {
         if let first = users.first {
             FernletNotice(text: text(first: first.name)) {
-                WorldSpriteView(sprite: WorldSprites.pen, scale: 2)
+                WorldPlaqueIcon(sprite: WorldSprites.pen, scale: 2)
             }
             .accessibilityIdentifier("recipeEditor.usedIn")
         }
@@ -383,7 +383,7 @@ struct RecipePartsMigratedNote: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             FernletNotice("Your recipe parts are now their own recipes. A dressing you made as a part is a recipe of its own, and the recipe that used it lists it as an ingredient, with its steps first.") {
-                WorldSpriteView(sprite: WorldSprites.pen, scale: 2)
+                WorldPlaqueIcon(sprite: WorldSprites.pen, scale: 2)
             }
             Button("Got it", action: onDismiss)
                 .buttonStyle(ActionPillButtonStyle(.secondary))

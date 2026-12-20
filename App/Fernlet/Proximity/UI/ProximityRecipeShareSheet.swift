@@ -176,7 +176,7 @@ struct ProximityRecipeShareSheet: View {
                     RecipeShareStepLimitNotice(steps: steps)
                 } else if isWorkoutTooLong {
                     FernletNotice(text: Text("This workout is too long to send to a nearby Fernlet. Share it as text or a file instead.")) {
-                        WorldSpriteView(sprite: WorldSprites.pen, scale: 2)
+                        WorldPlaqueIcon(sprite: WorldSprites.pen, scale: 2)
                     }
                     .accessibilityIdentifier("workoutShare.nearby.tooLong")
                 } else {
@@ -550,7 +550,7 @@ struct RecipeShareStepLimitNotice: View {
 
     var body: some View {
         FernletNotice(text: Text("This recipe and the recipes it uses have \(steps) steps. A share can carry at most \(SharedRecipeLimits.maxSteps), so it can't go to a nearby Fernlet or in Messages. Share it as text, or turn off notes in Settings › Sharing to send it without steps.")) {
-            WorldSpriteView(sprite: WorldSprites.pen, scale: 2)
+            WorldPlaqueIcon(sprite: WorldSprites.pen, scale: 2)
         }
         .accessibilityIdentifier("recipeShare.stepLimit")
     }

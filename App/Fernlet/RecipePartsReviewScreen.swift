@@ -296,7 +296,7 @@ struct RecipePartsScreen: View {
         VStack(spacing: 0) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
-                    FernletNotice(text: intro) { WorldSpriteView(sprite: WorldSprites.pen, scale: 2) }
+                    FernletNotice(text: intro) { WorldPlaqueIcon(sprite: WorldSprites.pen, scale: 2) }
                         .accessibilityIdentifier("recipeParts.intro")
                     ForEach(rows) { row in
                         RecipePartCard(
@@ -542,7 +542,7 @@ struct RecipePartLinkRow: View {
 
     private var checkNote: some View {
         HStack(alignment: .firstTextBaseline, spacing: 6) {
-            WorldSpriteView(sprite: WorldSprites.pen, scale: 1)
+            WorldPlaqueIcon(sprite: WorldSprites.pen, scale: 1)
                 .accessibilityHidden(true)
             Text("Check this link. I wasn't sure they're the same thing.")
                 .font(FernletFramedFont.note)

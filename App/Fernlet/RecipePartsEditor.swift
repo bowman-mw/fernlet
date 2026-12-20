@@ -100,7 +100,7 @@ struct RecipeEditorActionLabel: View {
     var body: some View {
         HStack(spacing: 7) {
             if let sprite {
-                WorldSpriteView(sprite: sprite, scale: 2)
+                WorldPlaqueIcon(sprite: sprite, scale: 2)
             } else {
                 FernletIcon(.plus, scale: 2)
             }

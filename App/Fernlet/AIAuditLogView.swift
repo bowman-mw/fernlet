@@ -228,8 +228,12 @@ struct AIAuditLogView: View {
         FernletScrollSection("What this is") {
             VStack(alignment: .leading, spacing: 8) {
                 disclosureLine("Every AI call this device has made, newest first.")
-                disclosureLine("Fernlet records metadata only: which feature asked, where the call went, when, how it turned out, and the names of the fields that were sent — never your words, your entries, or the model's reply.")
-                disclosureLine("This log stays on this device. It is never synced to iCloud, is kept out of your device backup, and is never part of a data export. “Delete everything” erases it.")
+                SettingsMoreText(short: "Fernlet records metadata only, never your words, your entries, or the model's reply.",
+                                 full: "Fernlet records metadata only: which feature asked, where the call went, when, how it turned out, and the names of the fields that were sent — never your words, your entries, or the model's reply.",
+                                 font: .fernlet(.bodySmall), ink: .slate)
+                SettingsMoreText(short: "This log stays on this device and is never synced to iCloud.",
+                                 full: "This log stays on this device. It is never synced to iCloud, is kept out of your device backup, and is never part of a data export. “Delete everything” erases it.",
+                                 font: .fernlet(.bodySmall), ink: .slate)
                 disclosureLine("Fernlet keeps the most recent \(AIAuditLog.entryLimit) calls.")
             }
             .frame(maxWidth: .infinity, alignment: .leading)

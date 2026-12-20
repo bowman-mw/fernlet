@@ -1498,7 +1498,7 @@ struct DayDetailView: View {
     private var editDayButton: some View {
         Button { showEditSheet = true } label: {
             HStack(spacing: 8) {
-                WorldSpriteView(sprite: WorldSprites.pen, scale: 2)
+                WorldPlaqueIcon(sprite: WorldSprites.pen, scale: 2)
                     .accessibilityHidden(true)
                 Text("Edit day")
             }
@@ -2404,7 +2404,7 @@ struct DayEditSheet: View {
                         // `displayLabel`: see the same chip on ``DayDetailView``'s care card. World
                         // (b3-day-edit): a framed chip with the task's pixel icon.
                         HStack(spacing: 6) {
-                            WorldSpriteView(sprite: PersonalCareSprites.sprite(forSymbol: task.systemImage), scale: 2,
+                            WorldPlaqueIcon(sprite: PersonalCareSprites.sprite(forSymbol: task.systemImage), scale: 2,
                                     tint: PersonalCareSprites.tint(forSymbol: task.systemImage))
                                 .accessibilityHidden(true)
                             Text(task.displayLabel)

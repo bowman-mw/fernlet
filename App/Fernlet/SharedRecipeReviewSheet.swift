@@ -383,7 +383,7 @@ struct SharedRecipeReviewSheet: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
                     FernletNotice(text: Text("I read the recipe, but I couldn't find its name. What do you call it?")) {
-                        WorldSpriteView(sprite: WorldSprites.pen, scale: 2)
+                        WorldPlaqueIcon(sprite: WorldSprites.pen, scale: 2)
                     }
                     .accessibilityIdentifier("sharedRecipe.nameNote")
                     SheetField("Recipe name", namesControl: true) {
@@ -431,7 +431,7 @@ struct SharedRecipeReviewSheet: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
                     FernletNotice(text: Self.message(for: gap)) {
-                        WorldSpriteView(sprite: WorldSprites.pen, scale: 2)
+                        WorldPlaqueIcon(sprite: WorldSprites.pen, scale: 2)
                     }
                     .accessibilityIdentifier("sharedRecipe.gapNote")
                     if let host = source.displayHost {
@@ -493,7 +493,7 @@ struct SharedRecipeReviewSheet: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
                     FernletNotice(text: Self.untranslatedMessage(reading)) {
-                        WorldSpriteView(sprite: WorldSprites.pen, scale: 2)
+                        WorldPlaqueIcon(sprite: WorldSprites.pen, scale: 2)
                     }
                     .accessibilityIdentifier("sharedRecipe.untranslatedNote")
                     SectionLabel("Recipe text")

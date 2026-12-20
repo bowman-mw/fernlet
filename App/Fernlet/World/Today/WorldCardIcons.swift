@@ -12,7 +12,7 @@ struct WorldIconTile: View {
     let look: FernletFramedLook
 
     var body: some View {
-        WorldSpriteView(sprite: sprite, scale: 3, tint: tinted ? look.text : nil)
+        WorldPlaqueIcon(sprite: sprite, scale: 3, tint: tinted ? look.text : nil)
             .frame(width: 38, height: 38)
             // The frame rule (`ref-frames-today`): bare inside a card, framed on its own.
             .fernletFrameRulePiece(.iconSquare, fill: look.raised, cornerRadius: 9)
@@ -117,7 +117,7 @@ struct WorldInlineSprite: View {
     }
 
     var body: some View {
-        WorldSpriteView(sprite: sprite, scale: max(1, scale.rounded()), tint: tint)
+        WorldPlaqueIcon(sprite: sprite, scale: max(1, scale.rounded()), tint: tint)
             .accessibilityHidden(true)
     }
 }

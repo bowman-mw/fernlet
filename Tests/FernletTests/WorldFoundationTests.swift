@@ -304,6 +304,23 @@ struct WorldFoundationTests {
         #expect(rows(showsSizes: true).first?.button?.isSelected == true)
     }
 
+    /// A rule divides; it never opens or closes a menu. So a control that is the whole menu (the recipe book's
+    /// filter) has none, and one above choices keeps its own.
+    @Test func aMenuNeverOpensOrEndsWithARule() {
+        @FernletMenuRows func alone() -> [FernletMenuRow] { FernletMenuControl { _ in Color.clear } }
+        @FernletMenuRows func aboveAChoice() -> [FernletMenuRow] {
+            FernletMenuControl { _ in Color.clear }
+            FernletMenuButton(Text(verbatim: "Dinner")) {}
+        }
+        @FernletMenuRows func section() -> [FernletMenuRow] {
+            FernletMenuSection(Text(verbatim: "Show again")) { FernletMenuButton(Text(verbatim: "Ramen")) {} }
+        }
+        #expect(FernletMenuPanel.shown(alone()).count == 1, "the control alone")
+        #expect(FernletMenuPanel.shown(aboveAChoice()).count == 3, "the control, its rule, the choice")
+        #expect(FernletMenuPanel.shown(section()).count == 2, "the heading and its row")
+        #expect(FernletMenuPanel.shown([]).isEmpty)
+    }
+
     /// Side by side the way out is on the left; stacked it is last; a serious prompt always stacks and
     /// closes only by a button.
     @Test func aPromptOrdersItsButtonsAndKnowsItsWayOut() {

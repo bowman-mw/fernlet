@@ -366,7 +366,7 @@ struct PastedRowNoteView: View {
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 6) {
-            WorldSpriteView(sprite: WorldSprites.pen, scale: 1)
+            WorldPlaqueIcon(sprite: WorldSprites.pen, scale: 1)
                 .accessibilityHidden(true)
             Self.text(for: note)
                 .font(FernletFramedFont.note)
@@ -423,7 +423,7 @@ struct PastedRowNoteView: View {
 struct PastedMakesNoteView: View {
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 6) {
-            WorldSpriteView(sprite: WorldSprites.pen, scale: 1)
+            WorldPlaqueIcon(sprite: WorldSprites.pen, scale: 1)
                 .accessibilityHidden(true)
             Text("Check this amount. I filled it in from the recipe.")
                 .font(FernletFramedFont.note)
