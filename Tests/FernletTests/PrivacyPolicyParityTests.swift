@@ -88,9 +88,9 @@ struct PrivacyPolicyParityTests {
     ///
     /// The four markers added 2026-10-20 (workout round 2; every passage approved by the owner as written on
     /// 2026-12-01) pin its disclosures:
-    /// - `Heart rate during cardio` — the opt-in live heart rate, the first Health read that happens
-    ///   during a workout, while the run is on screen and on the Lock Screen;
-    /// - `holds the reading in memory only` — that reading is never saved, synced or exported, and
+    /// - `Heart rate during workouts` (`during cardio` until 2026-12-20) — the opt-in live heart rate, the first
+    ///   Health read that happens during a workout;
+    /// - `holds the readings in memory only` — a reading is never saved, synced or exported, and
     ///   Fernlet writes no heart-rate value (`GuidedZones.swift`); a copy that drifted here would
     ///   under-describe a sensor read;
     /// - `Easy, Good or Tough` — the stored workout details: per-set weights, warm-up sets, the effort
@@ -101,14 +101,15 @@ struct PrivacyPolicyParityTests {
     /// The seven markers added 2026-10-24 (World build step 5c; the owner approved the "Location and the
     /// map" paragraph and the added sentence word for word) pin what the map keeps and who sees it:
     /// - `cells about 35 m across` — the fog is a coarse record, on this iPhone only;
-    /// - `only during a walk you started` — the only times location runs in the background (with the
-    ///   optional low-power mapping);
-    /// - `it never receives your map history or your walks` — Apple Maps gets the area on screen, nothing kept;
+    /// - `only during a walk you started or a guided run, walk or ride outdoors` — the only times location runs in
+    ///   the background (with the optional mapping); the guided part joined it 2026-12-20;
+    /// - `it never receives your map history or the lines of your walks and workouts` — Apple Maps gets the area on screen, nothing kept;
     /// - `keeps a rolling 30-day timeline of the places` — Where you've been;
     /// - `which holds only a visit count, never dates` — Places you return to;
     /// - `so Home can gently suggest a place you haven't visited in a while`, `apart from that small summary for Home`
     ///   — the quiet-place card's on-device summary (#225, 2026-11-29);
-    /// - `so the walk isn't lost if Fernlet closes` — the walk in progress kept until it is logged (2026-11-30);
+    /// - `so it isn't lost if Fernlet closes` — the walk (2026-11-30) or guided workout in progress kept until it is
+    ///   logged;
     /// - `Fernlet keeps a few records of your time with friends`, `until you delete them, even after Delete Everything.` — the social-ledger
     ///   line (owner-approved word for word, 2026-11-30): what stays on this iPhone, what syncs, and the photo wall
     ///   that outlasts Delete Everything;
@@ -155,7 +156,7 @@ struct PrivacyPolicyParityTests {
     /// for word) pin what driving and cycling detection do:
     /// - `you're driving or riding, the road you take` — background mapping traces a detected drive or bike
     ///   ride in full ("or riding" added with Refinements group 19, approved 2026-10-29), so the
-    ///   background sentence no longer says "low-power" (`only during a walk you started` stays pinned);
+    ///   background sentence no longer says "low-power" (that sentence's first half stays pinned);
     /// - `If you turn on background mapping or Log my bike` — Motion & Fitness is read only behind one of those
     ///   two switches (background mapping joined it 2026-11-09, with the owner's approved Motion permission text);
     /// - `never keeps the motion data itself` — bike rides log as exercise, and the motion data is never kept.
@@ -191,6 +192,18 @@ struct PrivacyPolicyParityTests {
     /// The two markers added 2026-12-02 (Log meal's usual meals lean toward where you are; the owner chose
     /// option A that day, with the wording as proposed on the review page) pin what a meal logged at a known
     /// place keeps: its name with that place, and no time or day.
+    ///
+    /// The markers added 2026-12-20 (watch plan step 7; every passage approved by the owner that day) pin what
+    /// guided workouts do since the watch work, beside the four reworded above:
+    /// - `how long you rested`, `none of them is in your data export` — the rests, pauses and answers a workout saves;
+    /// - `a higher one Fernlet learns from your hard cardio`, `a mark on a lift where your heart rate stayed high` and
+    ///   `never in your phone's device backup` — what is kept from the readings, and where
+    ///   (`DeviceHealthResidueStore`);
+    /// - `you can undo it` — a raised maximum is told and can be taken back;
+    /// - `with their distance, climb, pauses and energy` — what a workout in Apple Health carries;
+    /// - `When you open a workout's route, that area is the one the route covers` — Apple Maps and an old route;
+    /// - `delete one route from its workout in Move`, `never syncs and never goes to Apple Health` — a route's way
+    ///   out, and where it never goes.
     private static let substanceMarkers = [
         // Households (2026-12-17, the switch-on; owner-approved word for word): sealed sync, in person only,
         // what stays after leaving, and the nearby-tools line.
@@ -228,18 +241,29 @@ struct PrivacyPolicyParityTests {
         "never synced to iCloud, never shown to friends",
         "if you made it in parts",
         "work with or without a Fernlet passcode",
-        "Heart rate during cardio",
-        "holds the reading in memory only",
+        "Heart rate during workouts",
+        "holds the readings in memory only",
         "Easy, Good or Tough",
         "Workout suggestions.",
         "cells about 35 m across",
-        "only during a walk you started",
-        "it never receives your map history or your walks",
+        "only during a walk you started or a guided run, walk or ride outdoors",
+        "it never receives your map history or the lines of your walks and workouts",
         "keeps a rolling 30-day timeline of the places",
         "which holds only a visit count, never dates",
         "so Home can gently suggest a place you haven't visited in a while",
         "apart from that small summary for Home",
-        "so the walk isn't lost if Fernlet closes",
+        "so it isn't lost if Fernlet closes",
+        // Guided workouts since the watch work (2026-12-20, owner-approved).
+        "how long you rested",
+        "none of them is in your data export",
+        "a higher one Fernlet learns from your hard cardio",
+        "a mark on a lift where your heart rate stayed high",
+        "never in your phone's device backup",
+        "you can undo it",
+        "with their distance, climb, pauses and energy",
+        "When you open a workout's route, that area is the one the route covers",
+        "delete one route from its workout in Move",
+        "never syncs and never goes to Apple Health",
         "Fernlet keeps a few records of your time with friends",
         "until you delete them, even after Delete Everything.",
         "therapists are never named for you",

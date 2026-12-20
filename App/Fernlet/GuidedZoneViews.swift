@@ -40,6 +40,34 @@ struct GuidedZoneReadout: View {
     }
 }
 
+/// Asks someone who turned the heart-rate switch on when it read cardio only and kept nothing whether it may do
+/// more now: once, as they open a guided workout (owner, 2026-12-20). Serious by tone, so a tap beside it answers
+/// nothing.
+struct GuidedHeartRateQuestion: ViewModifier {
+    var store: FernletStore
+    @State private var asks = false
+
+    func body(content: Content) -> some View {
+        content
+            .onAppear { asks = store.asksAboutHeartRateUse() }
+            .fernletPrompt(
+                Text("Heart rate does more now", comment: "Guided workout: title of a question asked once to someone who already uses heart rate during workouts."),
+                isPresented: $asks, tone: .serious
+            ) {
+                FernletPromptButton(Text("Use it", comment: "Guided workout: agrees that Fernlet reads heart rate while lifting too and keeps what it showed."),
+                                    role: .main, identifier: "workout.guided.heartRateQuestion.use") {
+                    store.answerHeartRateUse(true)
+                }
+                FernletPromptButton(Text("Keep it as it was", comment: "Guided workout: heart rate stays as it was, read during cardio only and nothing kept."),
+                                    role: .cancel, identifier: "workout.guided.heartRateQuestion.keep") {
+                    store.answerHeartRateUse(false)
+                }
+            } message: {
+                Text("Fernlet can now read it while you lift too, and suggest taking it easier. It keeps your highest steady heart rate and which workouts ran high, on this iPhone. It never keeps the readings.", comment: "Guided workout: the words under 'Heart rate does more now'. 'It' is the person's heart rate.")
+            }
+    }
+}
+
 /// Workout setup's two heart-rate switches, under "Cues during a workout": "Heart rate during workouts"
 /// and "Zone nudges", with a line saying what they do, where the reading comes from and where it goes,
 /// and one saying which sensors work (Apple Watch not yet); then "My max heart rate"
@@ -72,7 +100,7 @@ struct WorkoutZoneSettingsRows: View {
             }
             .disabled(!preferences.liveHeartRate)
             .accessibilityIdentifier("workout.setup.zoneNudges")
-            Text("During guided cardio, see your heart rate against a gentle target, from AirPods Pro 3, Powerbeats Pro 2 or a Bluetooth heart-rate strap paired with this iPhone. While you lift, Fernlet suggests taking it easier if your heart rate stays high. Turning it on asks Apple Health to let Fernlet read your heart rate. Apple Health keeps the readings, as it does for any workout; Fernlet keeps none of them, only your highest steady heart rate from your hardest cardio days, on this iPhone. With no reading, the talk test guides you instead. Zone nudges add one light tap when you've drifted out of range for a while.", comment: "Workout setup, under the switches 'Heart rate during workouts' and 'Zone nudges'.")
+            Text("During guided cardio, see your heart rate against a gentle target, from AirPods Pro 3, Powerbeats Pro 2 or a Bluetooth heart-rate strap paired with this iPhone. While you lift, Fernlet suggests taking it easier if your heart rate stays high. Turning it on asks Apple Health to let Fernlet read your heart rate. Apple Health keeps the readings, as it does for any workout; Fernlet keeps none of them, only your highest steady heart rate from your hardest cardio days and which workouts ran high, on this iPhone. With no reading, the talk test guides you instead. Zone nudges add one light tap when you've drifted out of range for a while.", comment: "Workout setup, under the switches 'Heart rate during workouts' and 'Zone nudges'.")
                 .font(.fernlet(.labelSmall))
                 .foregroundStyle(Color.slate)
                 .fernletWrappingText()

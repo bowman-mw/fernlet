@@ -104,10 +104,11 @@ extension FernletStore {
         if !keepLearnedMaxHeartRate(learned) { FernletAuditLog.log("workout.maxHeartRate.goBack.failed") }
     }
 
-    /// Whether the maximum may change now: the person still shares their heart rate, and this is no decoy. An
+    /// Whether the maximum may change now: the person still shares their heart rate and agreed to Fernlet keeping
+    /// what it shows, and this is no decoy. An
     /// answer after they turned it off must not write into the cache that emptied.
     private func mayChangeMaxHeartRate(_ defaults: UserDefaults) -> Bool {
-        !duressSessionActive && WorkoutZonePreferences.current(in: defaults).liveHeartRate && isWorkoutHealthSharingEnabled
+        !duressSessionActive && WorkoutZonePreferences.current(in: defaults).usesHeartRateFully && isWorkoutHealthSharingEnabled
     }
 
     /// Keeps `learned` on this device. A write the disk refused still counts for this session, and the cache's

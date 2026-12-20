@@ -33,7 +33,7 @@ import FernletDomainModel
         let health = HealthCopies()
         let store = makeTestStore(deviceHealthResidueStore: cache, healthKitService: health)
         let defaults = try #require(UserDefaults(suiteName: "fernlet.tests.maxHeartRate.\(UUID().uuidString)"))
-        WorkoutZonePreferences.save(WorkoutZonePreferences(liveHeartRate: true, zoneNudges: false), in: defaults)
+        WorkoutZonePreferences.save(WorkoutZonePreferences(liveHeartRate: true, zoneNudges: false, fullUseAgreed: true), in: defaults)
         let estimate = Int(HeartRateZones.tanakaMaximum(age: store.effectiveUserProfile.age).rounded())
         WorkoutZonePreferences.saveMaxHeartRate(typed.map { estimate + $0 }, in: defaults)
         let made = Fixture(store: store, cache: cache, health: health, defaults: defaults, estimate: estimate)
@@ -126,14 +126,15 @@ import FernletDomainModel
     }
 
     @Test func nothingHappensWhereItMayNot() throws {
-        for block in 0..<5 {
+        for block in 0..<6 {
             let made = try fixture()
             var run = run()
             switch block {
             case 0: made.store.duressSessionActive = true
             case 1: made.health.sharing = false
-            case 2: WorkoutZonePreferences.save(WorkoutZonePreferences(liveHeartRate: false, zoneNudges: false), in: made.defaults)
+            case 2: WorkoutZonePreferences.save(WorkoutZonePreferences(liveHeartRate: false, zoneNudges: false, fullUseAgreed: true), in: made.defaults)
             case 3: run = self.run(cardio: false)
+            case 4: WorkoutZonePreferences.answerFullUse(false, in: made.defaults)
             default: run = self.run(finished: false)
             }
             made.note(run)

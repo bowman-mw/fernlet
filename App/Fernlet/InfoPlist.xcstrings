@@ -179,25 +179,25 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fernlet writes the workouts and health observations you explicitly log into Apple Health, so they appear in Apple Fitness and across your devices."
+            "value" : "Fernlet writes the workouts and health observations you explicitly log into Apple Health, including a workout's distance, climb and effort, so they appear in Apple Fitness and across your devices."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fernlet guarda en Salud los entrenamientos y los datos de salud que registras tú, para que aparezcan en Fitness y en todos tus dispositivos."
+            "value" : "Fernlet guarda en Salud los entrenamientos y los datos de salud que registras tú, incluidos la distancia, la subida y el esfuerzo de un entrenamiento, para que aparezcan en Fitness y en todos tus dispositivos."
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fernlet guarda en Salud los entrenamientos y los datos de salud que registras tú, para que aparezcan en Fitness y en todos tus dispositivos."
+            "value" : "Fernlet guarda en Salud los entrenamientos y los datos de salud que registras tú, incluidos la distancia, la subida y el esfuerzo de un entrenamiento, para que aparezcan en Fitness y en todos tus dispositivos."
           }
         },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fernlet guarda en Salud los entrenamientos y los datos de salud que registras tú, para que aparezcan en Fitness y en todos tus dispositivos."
+            "value" : "Fernlet guarda en Salud los entrenamientos y los datos de salud que registras tú, incluidos la distancia, la subida y el esfuerzo de un entrenamiento, para que aparezcan en Fitness y en todos tus dispositivos."
           }
         }
       }
@@ -266,25 +266,25 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your companion lives on a map of where you are. The map uncovers as you go, and the history stays on this iPhone."
+            "value" : "Your companion lives on a map of where you are. The map uncovers as you go, and Fernlet can measure a walk, run or ride outdoors. Your map and routes stay on this iPhone."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tu compañero vive en un mapa de dónde estás. El mapa se descubre mientras vas, y el historial se queda en este iPhone."
+            "value" : "Tu compañero vive en un mapa de dónde estás. El mapa se descubre mientras vas, y Fernlet puede medir un paseo, una carrera o una salida en bici. Tu mapa y tus rutas se quedan en este iPhone."
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tu compañero vive en un mapa de dónde estás. El mapa se descubre mientras vas, y el historial se queda en este iPhone."
+            "value" : "Tu compañero vive en un mapa de dónde estás. El mapa se descubre mientras vas, y Fernlet puede medir una caminata, una carrera o un paseo en bici. Tu mapa y tus rutas se quedan en este iPhone."
           }
         },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tu compañero vive en un mapa de dónde estás. El mapa se descubre mientras vas, y el historial se queda en este iPhone."
+            "value" : "Tu compañero vive en un mapa de dónde estás. El mapa se descubre mientras vas, y Fernlet puede medir una caminata, una carrera o un paseo en bici. Tu mapa y tus rutas se quedan en este iPhone."
           }
         }
       }

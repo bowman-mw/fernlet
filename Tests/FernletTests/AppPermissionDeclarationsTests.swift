@@ -22,9 +22,12 @@ struct AppPermissionDeclarationsTests {
         "NSCameraUsageDescription": "Fernlet uses your camera to scan barcodes and nutrition labels, photograph meals, take progress photos, and take photos during hangouts with friends.",
         // The World map's location (owner, 2026-10-24; World build step 5c): `b1-loc-prompt`'s purpose
         // line, approved. The background-mapping text is the car round's (owner, 2026-10-26: a detected
-        // drive is traced in full, so "using little battery" went).
-        "NSLocationWhenInUseUsageDescription": "Your companion lives on a map of where you are. The map uncovers as you go, and the history stays on this iPhone.",
+        // drive is traced in full, so "using little battery" went). A guided workout outdoors joined the first one
+        // with the watch work (owner, 2026-12-20).
+        "NSLocationWhenInUseUsageDescription": "Your companion lives on a map of where you are. The map uncovers as you go, and Fernlet can measure a walk, run or ride outdoors. Your map and routes stay on this iPhone.",
         "NSLocationAlwaysAndWhenInUseUsageDescription": "With background mapping on, Fernlet uncovers the map from the places you visit and the roads you drive or ride. It stays on this iPhone.",
+        // What a workout saved to Apple Health carries (owner, 2026-12-20: the climb and the effort are new).
+        "NSHealthUpdateUsageDescription": "Fernlet writes the workouts and health observations you explicitly log into Apple Health, including a workout's distance, climb and effort, so they appear in Apple Fitness and across your devices.",
         // Car and bike detection (owner, 2026-10-25: "Approve both"; round 7), reworded when background mapping
         // began reading Motion too (owner, 2026-11-09: "The motion permission looks good"): asked when "Log my
         // bike rides" or background mapping is turned on.

@@ -147,7 +147,7 @@ private final class ZoneCueRecorder {
         foreground: TestForeground? = nil,
         recordEvidence: @escaping @MainActor (CardioHeartRateEvidence) -> Void = { _ in }
     ) -> GuidedZoneDirector {
-        let chosen = switches ?? WorkoutZonePreferences(liveHeartRate: true, zoneNudges: true)
+        let chosen = switches ?? WorkoutZonePreferences(liveHeartRate: true, zoneNudges: true, fullUseAgreed: true)
         let front = foreground ?? TestForeground()
         return GuidedZoneDirector(
             source: source,
@@ -334,23 +334,25 @@ private final class ZoneCueRecorder {
     @Test func aSessionIsWantedOnlyOnCardioOrALiftWithLeave() {
         let cardio = Self.run([Self.segment("steady", seconds: 1200, round: nil, rounds: nil)])
         var asked = 0
-        let wanted = GuidedZonePlan.wantsSession(run: cardio, switchOn: true, sourceAvailable: true, sharingAllowed: { asked += 1; return true })
+        let wanted = GuidedZonePlan.wantsSession(run: cardio, switchOn: true, readsLifts: true, sourceAvailable: true, sharingAllowed: { asked += 1; return true })
         #expect(wanted)
         #expect(asked == 1)
-        let switchedOff = GuidedZonePlan.wantsSession(run: cardio, switchOn: false, sourceAvailable: true, sharingAllowed: { asked += 1; return true })
+        let switchedOff = GuidedZonePlan.wantsSession(run: cardio, switchOn: false, readsLifts: true, sourceAvailable: true, sharingAllowed: { asked += 1; return true })
         #expect(!switchedOff)
         #expect(asked == 1, "sharing is not asked when the switch is off")
-        let noSource = GuidedZonePlan.wantsSession(run: cardio, switchOn: true, sourceAvailable: false, sharingAllowed: { true })
+        let noSource = GuidedZonePlan.wantsSession(run: cardio, switchOn: true, readsLifts: true, sourceAvailable: false, sharingAllowed: { true })
         #expect(!noSource)
-        let noSharing = GuidedZonePlan.wantsSession(run: cardio, switchOn: true, sourceAvailable: true, sharingAllowed: { false })
+        let noSharing = GuidedZonePlan.wantsSession(run: cardio, switchOn: true, readsLifts: true, sourceAvailable: true, sharingAllowed: { false })
         #expect(!noSharing)
         let lifting = Self.run([Self.lift()], kind: "strength")
-        #expect(GuidedZonePlan.wantsSession(run: lifting, switchOn: true, sourceAvailable: true, sharingAllowed: { true }))
-        #expect(!GuidedZonePlan.wantsSession(run: lifting, switchOn: true, sourceAvailable: true, isDecoy: true, sharingAllowed: { true }))
+        #expect(GuidedZonePlan.wantsSession(run: lifting, switchOn: true, readsLifts: true, sourceAvailable: true, sharingAllowed: { true }))
+        #expect(!GuidedZonePlan.wantsSession(run: lifting, switchOn: true, readsLifts: true, sourceAvailable: true, isDecoy: true, sharingAllowed: { true }))
+        #expect(!GuidedZonePlan.wantsSession(run: lifting, switchOn: true, readsLifts: false, sourceAvailable: true, sharingAllowed: { true }))
+        #expect(GuidedZonePlan.wantsSession(run: cardio, switchOn: true, readsLifts: false, sourceAvailable: true, sharingAllowed: { true }), "cardio as before")
         var stretch = Self.lift()
         stretch.blockRaw = GuidedWorkoutRunState.BlockToken.warmUp
-        #expect(!GuidedZonePlan.wantsSession(run: Self.run([stretch]), switchOn: true, sourceAvailable: true, sharingAllowed: { true }))
-        let noRun = GuidedZonePlan.wantsSession(run: nil, switchOn: true, sourceAvailable: true, sharingAllowed: { true })
+        #expect(!GuidedZonePlan.wantsSession(run: Self.run([stretch]), switchOn: true, readsLifts: true, sourceAvailable: true, sharingAllowed: { true }))
+        let noRun = GuidedZonePlan.wantsSession(run: nil, switchOn: true, readsLifts: true, sourceAvailable: true, sharingAllowed: { true })
         #expect(!noRun)
     }
 
@@ -519,7 +521,7 @@ private final class ZoneCueRecorder {
         let clock = TestClock(Self.t0)
         let cardio = Self.run([Self.segment("easy")])
         let off = Self.director(source, clock: clock, recorder: recorder,
-                                switches: WorkoutZonePreferences(liveHeartRate: false, zoneNudges: true))
+                                switches: WorkoutZonePreferences(liveHeartRate: false, zoneNudges: true, fullUseAgreed: true))
         off.runChanged(to: cardio)
         await off.sessionStartSettled()
         let unshared = Self.director(source, clock: clock, recorder: recorder, sharing: false)
@@ -637,7 +639,7 @@ private final class ZoneCueRecorder {
         let clock = TestClock(Self.t0)
         let front = TestForeground()
         let off = Self.director(FakeHeartRateSource(), clock: clock, recorder: quiet,
-                                switches: WorkoutZonePreferences(liveHeartRate: true, zoneNudges: false))
+                                switches: WorkoutZonePreferences(liveHeartRate: true, zoneNudges: false, fullUseAgreed: true))
         let away = Self.director(FakeHeartRateSource(), clock: clock, recorder: quiet, foreground: front)
         for director in [off, away] {
             clock.now = Self.t0
@@ -771,11 +773,38 @@ private final class ZoneCueRecorder {
         #expect(WorkoutZonePreferences.current(in: defaults) == WorkoutZonePreferences.defaultSwitches)
         #expect(!WorkoutZonePreferences.defaultSwitches.liveHeartRate)
         #expect(!WorkoutZonePreferences.defaultSwitches.zoneNudges)
-        let on = WorkoutZonePreferences(liveHeartRate: true, zoneNudges: true)
+        let on = WorkoutZonePreferences(liveHeartRate: true, zoneNudges: true, fullUseAgreed: true)
         WorkoutZonePreferences.save(on, in: defaults)
         #expect(WorkoutZonePreferences.current(in: defaults) == on)
         #expect(WorkoutZonePreferences.liveHeartRateKey == "fernlet.workoutCues.liveHeartRate")
         #expect(WorkoutZonePreferences.zoneNudgesKey == "fernlet.workoutCues.zoneNudges")
+        #expect(WorkoutZonePreferences.fullUseAgreedKey == "fernlet.workoutCues.heartRateFullUse")
+    }
+
+    /// Turning the switch on agrees to what it does now; a switch already on agrees to nothing, however often
+    /// another setting is saved beside it.
+    @Test func turningHeartRateOnIsAgreeingAndAnOlderSwitchIsNot() throws {
+        let suite = "fernlet.tests.zones.agreed.\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        defaults.set(true, forKey: WorkoutZonePreferences.liveHeartRateKey)
+        var draft = WorkoutZonePreferences.current(in: defaults)
+        #expect(!draft.usesHeartRateFully)
+        draft.zoneNudges = true
+        draft.liveHeartRate = true
+        WorkoutZonePreferences.save(draft, in: defaults)
+        #expect(WorkoutZonePreferences.asksAboutFullUse(in: defaults), "saving a nudge answers nothing")
+
+        WorkoutZonePreferences.answerFullUse(false, in: defaults)
+        WorkoutZonePreferences.save(WorkoutZonePreferences.current(in: defaults), in: defaults)
+        #expect(!WorkoutZonePreferences.asksAboutFullUse(in: defaults) && !WorkoutZonePreferences.current(in: defaults).usesHeartRateFully)
+
+        var again = WorkoutZonePreferences.current(in: defaults)
+        again.liveHeartRate = false
+        again.liveHeartRate = true
+        #expect(again != WorkoutZonePreferences.current(in: defaults), "Workout setup sees something to save")
+        WorkoutZonePreferences.save(again, in: defaults)
+        #expect(WorkoutZonePreferences.current(in: defaults).usesHeartRateFully)
     }
 
     /// "My max heart rate" lives on this device under a frozen key, reads back only in range, and clears —
@@ -799,7 +828,7 @@ private final class ZoneCueRecorder {
         defaults.set(90, forKey: WorkoutZonePreferences.maxHeartRateKey)
         #expect(WorkoutZonePreferences.maxHeartRate(in: defaults) == nil, "a stored value out of range is never trusted")
 
-        let on = WorkoutZonePreferences(liveHeartRate: true, zoneNudges: true)
+        let on = WorkoutZonePreferences(liveHeartRate: true, zoneNudges: true, fullUseAgreed: true)
         WorkoutZonePreferences.save(on, in: defaults)
         WorkoutZonePreferences.saveMaxHeartRate(185, in: defaults)
         WorkoutZonePreferences.clearMaxHeartRate(in: defaults)

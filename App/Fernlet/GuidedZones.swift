@@ -20,6 +20,8 @@
 //    (a heart takes about that long to follow a change of pace, so a one-minute interval never nudges).
 //  - While lifting the reading shows nowhere: no number, no word, nothing on the Lock Screen. When it stays
 //    high (`LiftHeartRateEasing`) the run offers one easier choice in a rest (`GuidedEasingCard.swift`).
+//  - Someone who turned the switch on when it read cardio only and kept nothing is asked once, as they next
+//    open a guided workout (`GuidedHeartRateQuestion`). Until they say yes it works as it did then.
 //
 //  Privacy: the readings live in memory only — never in the run state, the log, the synced blob or a
 //  file — and the Live Activity carries the latest number while the run lasts. No network. The finished
@@ -57,26 +59,55 @@ struct WorkoutZonePreferences: Equatable {
     /// `HeartRateZones/ownMaximumRange` is ever read back.
     static let maxHeartRateKey = "fernlet.workoutCues.maxHeartRate"
 
-    /// Read live heart rate during a guided workout.
-    var liveHeartRate: Bool
+    /// `Bool`, unset until answered: whether the person agreed to what ``liveHeartRateKey`` has done since the
+    /// watch update, reading while they lift and keeping what the readings showed.
+    static let fullUseAgreedKey = "fernlet.workoutCues.heartRateFullUse"
+
+    /// Read live heart rate during a guided workout. Turning it on, under the words that say what it does now,
+    /// is agreeing to all of it (``fullUseAgreed``).
+    var liveHeartRate: Bool {
+        didSet { if liveHeartRate, !oldValue { fullUseAgreed = true } }
+    }
     /// Tap when the heart rate has drifted out of the target zone (only with ``liveHeartRate``).
     var zoneNudges: Bool
+    /// Whether the person agreed that the heart rate is also read while they lift, and that Fernlet keeps what it
+    /// showed. False for someone who turned the switch on before it did either, until they say yes.
+    var fullUseAgreed: Bool
 
-    /// Both off: the switches until the person changes them.
-    static let defaultSwitches = WorkoutZonePreferences(liveHeartRate: false, zoneNudges: false)
+    /// All off: the switches until the person changes them.
+    static let defaultSwitches = WorkoutZonePreferences(liveHeartRate: false, zoneNudges: false, fullUseAgreed: false)
+
+    /// Whether lifts are read and results kept: the switch is on and the person agreed to both.
+    var usesHeartRateFully: Bool { liveHeartRate && fullUseAgreed }
 
     /// The person's current switches, falling back to ``defaultSwitches`` for a switch never set.
     static func current(in defaults: UserDefaults = .standard) -> WorkoutZonePreferences {
         WorkoutZonePreferences(
             liveHeartRate: defaults.object(forKey: liveHeartRateKey) as? Bool ?? defaultSwitches.liveHeartRate,
-            zoneNudges: defaults.object(forKey: zoneNudgesKey) as? Bool ?? defaultSwitches.zoneNudges
+            zoneNudges: defaults.object(forKey: zoneNudgesKey) as? Bool ?? defaultSwitches.zoneNudges,
+            fullUseAgreed: defaults.object(forKey: fullUseAgreedKey) as? Bool ?? defaultSwitches.fullUseAgreed
         )
     }
 
-    /// Stores both switches — the Workout setup sheet's Save.
+    /// Stores both switches — the Workout setup sheet's Save. An agreement is stored with them; its absence is
+    /// not, so saving another setting never answers the question for the person.
     static func save(_ preferences: WorkoutZonePreferences, in defaults: UserDefaults = .standard) {
         defaults.set(preferences.liveHeartRate, forKey: liveHeartRateKey)
         defaults.set(preferences.zoneNudges, forKey: zoneNudgesKey)
+        if preferences.fullUseAgreed { answerFullUse(true, in: defaults) }
+    }
+
+    // MARK: What the switch does since the watch update
+
+    /// Whether to ask: the switch is on, and the person has neither agreed to what it does now nor said to keep
+    /// it as it was.
+    static func asksAboutFullUse(in defaults: UserDefaults = .standard) -> Bool {
+        current(in: defaults).liveHeartRate && defaults.object(forKey: fullUseAgreedKey) as? Bool == nil
+    }
+
+    /// Stores the person's answer. No keeps the switch as it was: cardio only, and nothing kept.
+    static func answerFullUse(_ agreed: Bool, in defaults: UserDefaults = .standard) {
+        defaults.set(agreed, forKey: fullUseAgreedKey)
     }
 
     // MARK: My max heart rate
@@ -154,18 +185,19 @@ enum GuidedZonePlan {
     static let publishGapSeconds: TimeInterval = 5
 
     /// Whether `run` wants a live heart-rate session: a live run on a timed cardio segment or a lift, the
-    /// person's switch on, and Fernlet allowed to share workouts with Apple Health. Never for a lift in a decoy:
-    /// what it would show is kept, and a decoy keeps nothing. `sharingAllowed` is asked last, and only when
-    /// everything else holds — it reads the keychain-backed switches.
+    /// person's switch on, and Fernlet allowed to share workouts with Apple Health. A lift also needs their yes to
+    /// it (`readsLifts`), and never starts one in a decoy: what it would show is kept, and a decoy keeps nothing.
+    /// `sharingAllowed` is asked last, and only when everything else holds — it reads the keychain-backed switches.
     static func wantsSession(
         run: GuidedWorkoutRunState?,
         switchOn: Bool,
+        readsLifts: Bool,
         sourceAvailable: Bool,
         isDecoy: Bool = false,
         sharingAllowed: @MainActor () -> Bool
     ) -> Bool {
         guard switchOn, sourceAvailable, let run, run.isWorking || run.isResting else { return false }
-        guard run.currentExercise?.segment != nil || (run.isOnLift && !isDecoy) else { return false }
+        guard run.currentExercise?.segment != nil || (run.isOnLift && readsLifts && !isDecoy) else { return false }
         return sharingAllowed()
     }
 
@@ -260,7 +292,8 @@ struct GuidedZoneNudgeTracker: Equatable {
 ///
 /// **Invariants**
 /// - *Only by the person's leave.* No session without the "Heart rate during workouts" switch and Fernlet's
-///   workout sharing; the switch itself is what asked Apple Health (``requestReadAccess()``).
+///   workout sharing; the switch itself is what asked Apple Health (``requestReadAccess()``). No lift is read
+///   and nothing is kept without ``WorkoutZonePreferences/usesHeartRateFully``.
 /// - *One session, on cardio and lifts.* Started on either in a live run and carried from one to the other;
 ///   ended the moment the run leaves both, finishes, is abandoned or cleared. A session that fails is not
 ///   retried in that run.
@@ -424,9 +457,10 @@ final class GuidedZoneDirector {
         retarget(for: state)
         // A reading from the cardio before a lift has no place on it.
         if state?.isOnLift == true, reading != nil { clearReading() }
-        let switchOn = switches().liveHeartRate && failedRunID != state?.sessionID
+        let chosen = switches()
         let wanted = GuidedZonePlan.wantsSession(
-            run: state, switchOn: switchOn, sourceAvailable: source.isAvailable, isDecoy: isDecoy(),
+            run: state, switchOn: chosen.liveHeartRate && failedRunID != state?.sessionID,
+            readsLifts: chosen.usesHeartRateFully, sourceAvailable: source.isAvailable, isDecoy: isDecoy(),
             sharingAllowed: sharingAllowed
         )
         if !wanted {
@@ -434,6 +468,11 @@ final class GuidedZoneDirector {
         } else if isAppActive() {
             startIfNeeded(for: state)
         }
+    }
+
+    /// The person answered what the switch may do: the run under way follows it from here.
+    func switchesChanged() {
+        runChanged(to: run)
     }
 
     /// Asks Apple Health to let Fernlet read heart rate — only ever from the person turning the switch on.
@@ -487,9 +526,9 @@ final class GuidedZoneDirector {
         return shown
     }
 
-    /// Whether anything worked out from a heart rate may be kept right now: the person's switch and sharing on,
-    /// and no decoy open.
-    var mayKeepHeartRate: Bool { !isDecoy() && switches().liveHeartRate && sharingAllowed() }
+    /// Whether anything worked out from a heart rate may be kept right now: the person's switch on with their yes
+    /// to keeping it, sharing on, and no decoy open.
+    var mayKeepHeartRate: Bool { !isDecoy() && switches().usesHeartRateFully && sharingAllowed() }
 
     /// Drops the reading once it is older than ``GuidedZonePlan/freshSeconds`` — the silent fallback to
     /// the talk test. The stale timer calls this; so can a test.

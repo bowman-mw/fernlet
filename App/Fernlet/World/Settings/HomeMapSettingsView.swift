@@ -127,7 +127,7 @@ struct HomeMapSettingsView: View {
                 .accessibilityIdentifier("settings.homeMap.uncover")
             Toggle(isOn: $savesRoutes) {
                 SettingsIconRowLabel(sprite: WorldSprites.shoe, title: Text("Save new routes"),
-                                     detail: Text("Walk and run lines, on this iPhone.")).padding(.vertical, 7)
+                                     detail: Text("Walk, run and ride lines, on this iPhone.")).padding(.vertical, 7)
             }
             .onChange(of: savesRoutes) { _, on in WorldMapPreferences.setSaveNewRoutes(on) }
             .accessibilityIdentifier("settings.homeMap.saveRoutes")
@@ -400,7 +400,7 @@ nonisolated enum HomeMapDeletion: String, Identifiable, Sendable {
         switch self {
         case .routes:
             LocalizedStringResource("homeMap.delete.routes.message",
-                                    defaultValue: "The walk and run lines on this iPhone go. Your walks and runs stay in Move.",
+                                    defaultValue: "The walk, run and ride lines on this iPhone go. Your workouts stay in Move.",
                                     comment: "Settings, Home map: what deleting all stored routes does")
         case .spaces:
             LocalizedStringResource("homeMap.delete.spaces.message",

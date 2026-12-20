@@ -17,6 +17,19 @@ import FernletFoundation
 import FernletPersistence
 
 extension FernletStore {
+    /// Whether to ask, as a guided workout opens, if the heart-rate switch may do what it does now. Only where it
+    /// would do anything: workouts shared with Apple Health, and no decoy.
+    func asksAboutHeartRateUse(defaults: UserDefaults = .standard) -> Bool {
+        !duressSessionActive && WorkoutZonePreferences.asksAboutFullUse(in: defaults) && isWorkoutHealthSharingEnabled
+    }
+
+    /// Keeps the person's answer, and lets a run under way follow it at once.
+    func answerHeartRateUse(_ agreed: Bool, defaults: UserDefaults = .standard) {
+        guard !duressSessionActive else { return }
+        WorkoutZonePreferences.answerFullUse(agreed, in: defaults)
+        guidedZones.switchesChanged()
+    }
+
     /// `workout`, the log of the finished run `state`, with what its heart rate showed marked on it. Unmarked when
     /// nothing did, in a decoy, and once the person turned the switch or sharing off.
     func markingHeartRate(_ workout: Workout, from state: GuidedWorkoutRunState) -> Workout {

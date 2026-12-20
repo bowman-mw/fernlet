@@ -150,6 +150,7 @@ struct GuidedWorkoutSheet: View {
         // `b3-howto` draft 2: the how-to keeps where the run is at its foot, with the runner's primary.
         .environment(\.exerciseHowToRunFooter, howToFooter)
         .modifier(GuidedRunChangeSheet(store: store, request: $changeRequest))
+        .modifier(GuidedHeartRateQuestion(store: store))
         .modifier(GuidedRunnerAlerts(
             showEndConfirm: $showEndConfirm,
             showReplaceConfirm: $showReplaceConfirm,

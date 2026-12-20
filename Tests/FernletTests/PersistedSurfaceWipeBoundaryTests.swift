@@ -485,6 +485,9 @@ struct PersistedSurfaceWipeBoundaryTests {
         "fernlet.workoutCues.liveHeartRate": .kept(
             reason: "Guided-workout configuration, not a record: whether the runner reads live heart rate during a guided workout. No content, nothing about any day, never a heart rate — and the session it allows also needs Fernlet's workout sharing with Apple Health."
         ),
+        "fernlet.workoutCues.heartRateFullUse": .kept(
+            reason: "The answer to one question about the switch above, not a record: whether it may also read while lifting and keep what it showed. No content, nothing about any day, never a heart rate. Clearing it would only ask again; the results it allows live in the device's health cache, which the wipe empties."
+        ),
         "fernlet.workoutCues.zoneNudges": .kept(
             reason: "Guided-workout configuration, not a record: whether the runner taps when the heart rate drifts out of its target zone. Same class as the cue switches beside it, and clearing it would only hand back the default (off)."
         ),

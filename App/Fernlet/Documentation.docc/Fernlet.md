@@ -269,6 +269,7 @@ The app's front door and its conscience: first-run onboarding, the Settings hub 
 - ``GuidedUsualRestLine``
 - ``WorkoutHealthWrites``
 - ``GuidedZoneReadout``
+- ``GuidedHeartRateQuestion``
 - ``LiveHeartRateSource``
 - ``WorkoutCueSettingsSection``
 - ``WorkoutLoadContextBuilder``

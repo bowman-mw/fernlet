@@ -34,6 +34,8 @@ private final class Rig {
     var now = Date()
     var sharing = true
     var switchOn = true
+    /// Whether the person agreed to lifts being read and results kept.
+    var agreed = true
     var decoy = false
     private(set) var published = 0
     private(set) var evidence: [CardioHeartRateEvidence] = []
@@ -45,7 +47,7 @@ private final class Rig {
     /// for the rest of the test run.
     lazy var director = GuidedZoneDirector(
         source: source,
-        switches: { [self] in WorkoutZonePreferences(liveHeartRate: switchOn, zoneNudges: true) },
+        switches: { [self] in WorkoutZonePreferences(liveHeartRate: switchOn, zoneNudges: true, fullUseAgreed: agreed) },
         sharingAllowed: { [self] in sharing },
         zones: { HeartRateZones(age: 40) },
         feedback: FernletFeedback { [self] _ in cues += 1 },
@@ -129,6 +131,69 @@ private final class Rig {
         #expect(rig.director.reading?.bpm == 150)
         #expect(rig.source.started.count == 1 && rig.source.stops == 0)
         #expect(rig.evidence.isEmpty, "the 190 was lifting")
+    }
+
+    /// Someone who turned the switch on before it read lifts, and has not said yes: cardio is read and shown as it
+    /// was, a lift is not read, and nothing is kept. Their yes starts the lift they are on.
+    @Test func withoutTheNewYesItWorksAsBefore() async {
+        let rig = Rig()
+        rig.agreed = false
+        var run = run([cardio(), lift()])
+        rig.director.runChanged(to: run)
+        await rig.director.sessionStartSettled()
+        rig.hold(190, seconds: 60)
+        #expect(rig.director.reading?.bpm == 190, "cardio is shown as before")
+
+        run.exerciseIndex = 1
+        rig.director.runChanged(to: run)
+        await rig.director.sessionStartSettled()
+        #expect(rig.evidence.isEmpty, "a held 190 is not kept")
+        #expect(!rig.director.isSessionRunning && rig.source.stops == 1)
+        #expect(!rig.director.mayKeepHeartRate && rig.director.heartRateShown(inRun: run.sessionID) == nil)
+
+        rig.agreed = true
+        rig.director.switchesChanged()
+        await rig.director.sessionStartSettled()
+        #expect(rig.director.isSessionRunning && rig.source.started.count == 2)
+        #expect(rig.director.mayKeepHeartRate)
+    }
+
+    @Test func cardioIsNotMarkedWithoutTheNewYes() async {
+        let cache = InMemoryDeviceHealthResidueStore()
+        let store = makeTestStore(deviceHealthResidueStore: cache, healthKitService: HealthCopies())
+        let rig = Rig()
+        rig.agreed = false
+        let state = run([cardio()], day: store.todayKey, kind: "cardio")
+        rig.director.runChanged(to: state)
+        await rig.director.sessionStartSettled()
+        rig.hold(150, seconds: 300)
+        store.guidedZones = rig.director
+        let workout = Workout(name: "Bike", type: .cardio, exercises: "", rpe: nil, notes: "", duration: 10, intensity: .moderate)
+        #expect(!store.markingHeartRate(workout, from: state).carriesHeartRateMark)
+    }
+
+    /// The question is asked only where it would do anything, and an answer ends it.
+    @Test func theQuestionIsAskedOnceWhereItWouldDoAnything() throws {
+        for answer in [true, false] {
+            let defaults = try #require(UserDefaults(suiteName: "fernlet.tests.heartRateQuestion.\(UUID().uuidString)"))
+            let health = HealthCopies()
+            let store = makeTestStore(healthKitService: health)
+            #expect(!store.asksAboutHeartRateUse(defaults: defaults), "the switch is off")
+            defaults.set(true, forKey: WorkoutZonePreferences.liveHeartRateKey)
+            #expect(store.asksAboutHeartRateUse(defaults: defaults))
+            health.sharing = false
+            #expect(!store.asksAboutHeartRateUse(defaults: defaults), "nothing is read without sharing")
+            health.sharing = true
+            store.duressSessionActive = true
+            #expect(!store.asksAboutHeartRateUse(defaults: defaults), "never in a decoy")
+            store.answerHeartRateUse(answer, defaults: defaults)
+            store.duressSessionActive = false
+            #expect(store.asksAboutHeartRateUse(defaults: defaults), "a decoy cannot answer it")
+            store.answerHeartRateUse(answer, defaults: defaults)
+            #expect(!store.asksAboutHeartRateUse(defaults: defaults))
+            #expect(WorkoutZonePreferences.current(in: defaults).usesHeartRateFully == answer)
+            #expect(WorkoutZonePreferences.current(in: defaults).liveHeartRate, "the switch stays on either way")
+        }
     }
 
     @Test func noLiftIsReadWithoutLeaveOrInADecoy() async {

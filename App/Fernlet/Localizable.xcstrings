@@ -34748,6 +34748,29 @@
         }
       }
     },
+    "Fernlet can now read it while you lift too, and suggest taking it easier. It keeps your highest steady heart rate and which workouts ran high, on this iPhone. It never keeps the readings." : {
+      "comment" : "Guided workout: the words under 'Heart rate does more now'. 'It' is the person's heart rate.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fernlet ahora también puede leerla mientras levantas pesas y sugerirte bajar el ritmo. Guarda en este iPhone tu frecuencia estable más alta y en qué entrenamientos fue alta. Nunca guarda las lecturas."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fernlet ahora también puede leerla mientras levantas pesas y sugerirte bajar el ritmo. Guarda en este iPhone tu frecuencia estable más alta y en qué entrenamientos fue alta. Nunca guarda las lecturas."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fernlet ahora también puede leerla mientras levantas pesas y sugerirte bajar el ritmo. Guarda en este iPhone tu frecuencia estable más alta y en qué entrenamientos fue alta. Nunca guarda las lecturas."
+          }
+        }
+      }
+    },
     "Fernlet QR code for the other phone to scan" : {
       "localizations" : {
         "es" : {
@@ -42617,6 +42640,29 @@
         }
       }
     },
+    "Heart rate does more now" : {
+      "comment" : "Guided workout: title of a question asked once to someone who already uses heart rate during workouts.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La frecuencia cardiaca ahora hace más"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La frecuencia cardiaca ahora hace más"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La frecuencia cardiaca ahora hace más"
+          }
+        }
+      }
+    },
     "Hearts" : {
       "localizations" : {
         "es" : {
@@ -47525,6 +47571,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mantener el seguimiento de intimidad"
+          }
+        }
+      }
+    },
+    "Keep it as it was" : {
+      "comment" : "Guided workout: heart rate stays as it was, read during cardio only and nothing kept.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dejarlo como estaba"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dejarlo como estaba"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dejarlo como estaba"
           }
         }
       }
@@ -91888,6 +91957,29 @@
         }
       }
     },
+    "Use it" : {
+      "comment" : "Guided workout: agrees that Fernlet reads heart rate while lifting too and keeps what it showed.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usarlo"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usarlo"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usarlo"
+          }
+        }
+      }
+    },
     "Use manual nutrition" : {
       "localizations" : {
         "es" : {
@@ -92652,24 +92744,24 @@
         }
       }
     },
-    "Walk and run lines, on this iPhone." : {
+    "Walk, run and ride lines, on this iPhone." : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Líneas de paseos y carreras, en este iPhone."
+            "value" : "Líneas de paseos, carreras y salidas en bici, en este iPhone."
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Líneas de caminatas y carreras, en este iPhone."
+            "value" : "Líneas de caminatas, carreras y paseos en bici, en este iPhone."
           }
         },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Líneas de caminatas y carreras, en este iPhone."
+            "value" : "Líneas de caminatas, carreras y paseos en bici, en este iPhone."
           }
         }
       }
@@ -121872,25 +121964,25 @@
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "The walk and run lines on this iPhone go. Your walks and runs stay in Move."
+            "value" : "The walk, run and ride lines on this iPhone go. Your workouts stay in Move."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Se borran las líneas de paseos y carreras de este iPhone. Tus paseos y carreras se quedan en Moverse."
+            "value" : "Se borran las líneas de paseos, carreras y salidas en bici de este iPhone. Tus entrenamientos se quedan en Moverse."
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Se borran las líneas de caminatas y carreras de este iPhone. Tus caminatas y carreras se quedan en Moverse."
+            "value" : "Se borran las líneas de caminatas, carreras y paseos en bici de este iPhone. Tus entrenamientos se quedan en Moverse."
           }
         },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Se borran las líneas de caminatas y carreras de este iPhone. Tus caminatas y carreras se quedan en Moverse."
+            "value" : "Se borran las líneas de caminatas, carreras y paseos en bici de este iPhone. Tus entrenamientos se quedan en Moverse."
           }
         }
       }
@@ -207193,25 +207285,25 @@
         }
       }
     },
-    "During guided cardio, see your heart rate against a gentle target, from AirPods Pro 3, Powerbeats Pro 2 or a Bluetooth heart-rate strap paired with this iPhone. While you lift, Fernlet suggests taking it easier if your heart rate stays high. Turning it on asks Apple Health to let Fernlet read your heart rate. Apple Health keeps the readings, as it does for any workout; Fernlet keeps none of them, only your highest steady heart rate from your hardest cardio days, on this iPhone. With no reading, the talk test guides you instead. Zone nudges add one light tap when you've drifted out of range for a while." : {
+    "During guided cardio, see your heart rate against a gentle target, from AirPods Pro 3, Powerbeats Pro 2 or a Bluetooth heart-rate strap paired with this iPhone. While you lift, Fernlet suggests taking it easier if your heart rate stays high. Turning it on asks Apple Health to let Fernlet read your heart rate. Apple Health keeps the readings, as it does for any workout; Fernlet keeps none of them, only your highest steady heart rate from your hardest cardio days and which workouts ran high, on this iPhone. With no reading, the talk test guides you instead. Zone nudges add one light tap when you've drifted out of range for a while." : {
       "comment" : "Workout setup, under the switches 'Heart rate during workouts' and 'Zone nudges'.",
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Durante el cardio guiado, mira tu frecuencia cardiaca frente a un objetivo suave, desde unos AirPods Pro 3, unos Powerbeats Pro 2 o una banda de frecuencia cardiaca Bluetooth enlazada con este iPhone. Mientras levantas pesas, Fernlet te sugiere bajar el ritmo si tu frecuencia cardiaca sigue alta. Al activarlo, Salud te pedirá permiso para que Fernlet lea tu frecuencia cardiaca. Salud guarda las lecturas, como con cualquier entrenamiento; Fernlet no guarda ninguna, solo tu frecuencia estable más alta de tus días de cardio más intensos, en este iPhone. Sin lectura, te guía la prueba del habla. Los avisos de zona añaden un toque suave cuando llevas un rato fuera del rango."
+            "value" : "Durante el cardio guiado, mira tu frecuencia cardiaca frente a un objetivo suave, desde unos AirPods Pro 3, unos Powerbeats Pro 2 o una banda de frecuencia cardiaca Bluetooth enlazada con este iPhone. Mientras levantas pesas, Fernlet te sugiere bajar el ritmo si tu frecuencia cardiaca sigue alta. Al activarlo, Salud te pedirá permiso para que Fernlet lea tu frecuencia cardiaca. Salud guarda las lecturas, como con cualquier entrenamiento; Fernlet no guarda ninguna, solo tu frecuencia estable más alta de tus días de cardio más intensos y en qué entrenamientos fue alta, en este iPhone. Sin lectura, te guía la prueba del habla. Los avisos de zona añaden un toque suave cuando llevas un rato fuera del rango."
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Durante el cardio guiado, ve tu frecuencia cardiaca frente a un objetivo suave, desde unos AirPods Pro 3, unos Powerbeats Pro 2 o una banda de frecuencia cardiaca Bluetooth enlazada con este iPhone. Mientras levantas pesas, Fernlet te sugiere bajar el ritmo si tu frecuencia cardiaca sigue alta. Al activarlo, Salud te pedirá permiso para que Fernlet lea tu frecuencia cardiaca. Salud guarda las lecturas, como con cualquier entrenamiento; Fernlet no guarda ninguna, solo tu frecuencia estable más alta de tus días de cardio más intensos, en este iPhone. Sin lectura, te guía la prueba del habla. Los avisos de zona agregan un toque suave cuando llevas un rato fuera del rango."
+            "value" : "Durante el cardio guiado, ve tu frecuencia cardiaca frente a un objetivo suave, desde unos AirPods Pro 3, unos Powerbeats Pro 2 o una banda de frecuencia cardiaca Bluetooth enlazada con este iPhone. Mientras levantas pesas, Fernlet te sugiere bajar el ritmo si tu frecuencia cardiaca sigue alta. Al activarlo, Salud te pedirá permiso para que Fernlet lea tu frecuencia cardiaca. Salud guarda las lecturas, como con cualquier entrenamiento; Fernlet no guarda ninguna, solo tu frecuencia estable más alta de tus días de cardio más intensos y en qué entrenamientos fue alta, en este iPhone. Sin lectura, te guía la prueba del habla. Los avisos de zona agregan un toque suave cuando llevas un rato fuera del rango."
           }
         },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Durante el cardio guiado, ve tu frecuencia cardiaca frente a un objetivo suave, desde unos AirPods Pro 3, unos Powerbeats Pro 2 o una banda de frecuencia cardiaca Bluetooth enlazada con este iPhone. Mientras levantas pesas, Fernlet te sugiere bajar el ritmo si tu frecuencia cardiaca sigue alta. Al activarlo, Salud te pedirá permiso para que Fernlet lea tu frecuencia cardiaca. Salud guarda las lecturas, como con cualquier entrenamiento; Fernlet no guarda ninguna, solo tu frecuencia estable más alta de tus días de cardio más intensos, en este iPhone. Sin lectura, te guía la prueba del habla. Los avisos de zona agregan un toque suave cuando llevas un rato fuera del rango."
+            "value" : "Durante el cardio guiado, ve tu frecuencia cardiaca frente a un objetivo suave, desde unos AirPods Pro 3, unos Powerbeats Pro 2 o una banda de frecuencia cardiaca Bluetooth enlazada con este iPhone. Mientras levantas pesas, Fernlet te sugiere bajar el ritmo si tu frecuencia cardiaca sigue alta. Al activarlo, Salud te pedirá permiso para que Fernlet lea tu frecuencia cardiaca. Salud guarda las lecturas, como con cualquier entrenamiento; Fernlet no guarda ninguna, solo tu frecuencia estable más alta de tus días de cardio más intensos y en qué entrenamientos fue alta, en este iPhone. Sin lectura, te guía la prueba del habla. Los avisos de zona agregan un toque suave cuando llevas un rato fuera del rango."
           }
         }
       }
