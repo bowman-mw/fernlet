@@ -24,15 +24,17 @@ struct WatchStepPage: View {
     @State private var reach = WatchReachNote.none
     /// How long the words stand before the mark takes their place.
     private static let words = Duration.seconds(5)
+    /// The set being done. A new one gets a fresh page, which starts at its top however far the last was scrolled.
+    private var place: [Int] { [run.exerciseIndex, run.currentSet] }
 
     var body: some View {
         Group {
             if run.isPaused {
                 WatchPausedPage(run: run)
             } else if run.isResting {
-                WatchRestPage(run: run, reach: reach)
+                WatchRestPage(run: run, reach: reach).id(place)
             } else {
-                WatchSetPage(run: run, reach: reach)
+                WatchSetPage(run: run, reach: reach).id(place)
             }
         }
         .task(id: keeper.isPhoneInReach) {

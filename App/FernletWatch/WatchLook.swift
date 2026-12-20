@@ -88,10 +88,16 @@ struct WatchTitle: ViewModifier {
     /// The row's height and the room under it, the screen's round corner, and the clock's width.
     private static let row = 20.0, gap = 8.0, corner = 12.0, clock = 64.0
 
+    /// One line whatever the text size: it shares its row, and shrinks before it is cut.
+    private var name: some View {
+        title.font(WatchLook.name).foregroundStyle(color).lineLimit(1).minimumScaleFactor(0.6)
+            .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+    }
+
     func body(content: Content) -> some View {
         if isOpened {
             content
-                .navigationTitle { title.foregroundStyle(color) }
+                .navigationTitle { name }
                 .navigationBarTitleDisplayMode(.inline)
         } else {
             // Drawn in the clock's row: a toolbar item there keeps a second row empty under it.
@@ -104,9 +110,7 @@ struct WatchTitle: ViewModifier {
                             .frame(height: room.safeAreaInsets.top)
                             .offset(y: -room.safeAreaInsets.top)
                             .accessibilityHidden(true)
-                        title.font(WatchLook.name).foregroundStyle(color).lineLimit(1).minimumScaleFactor(0.6)
-                            .dynamicTypeSize(...DynamicTypeSize.xxLarge)
-                            .accessibilityAddTraits(.isHeader)
+                        name.accessibilityAddTraits(.isHeader)
                             .frame(width: max(0, room.size.width - Self.corner - Self.clock), height: Self.row, alignment: .leading)
                             .offset(x: Self.corner, y: -Self.row - Self.gap)
                     }
