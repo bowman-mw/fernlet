@@ -36,7 +36,7 @@
       }
     },
     "%@ · %@" : {
-      "comment" : "Apple Watch workout: the next cardio part and its length, e.g. 'Easy pace · 1 min'.\nApple Watch workout: the set, then its reps, e.g. 'Set 2 of 3 · 10 reps'.\nApple Watch: a finished workout's length and size, e.g. '41 min · 6 exercises'. Both arrive translated.\nApple Watch: a saved workout's name and day, e.g. 'Full Body A · Tuesday'. Both arrive translated.",
+      "comment" : "Apple Watch workout, a hold: what to do now, then its side or set, e.g. 'Hold · Left side'. Both arrive translated.\nApple Watch workout: the next cardio part and its length, e.g. 'Easy pace · 1 min'.\nApple Watch workout: the set, then its reps, e.g. 'Set 2 of 3 · 10 reps'.\nApple Watch: a finished workout's length and size, e.g. '41 min · 6 exercises'. Both arrive translated.\nApple Watch: a saved workout's name and day, e.g. 'Full Body A · Tuesday'. Both arrive translated.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -1040,6 +1040,29 @@
         }
       }
     },
+    "Next page" : {
+      "comment" : "Apple Watch workout, Exercises, spoken: the arrow to the page after.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Página siguiente"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Página siguiente"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Página siguiente"
+          }
+        }
+      }
+    },
     "Nicely done" : {
       "localizations" : {
         "es" : {
@@ -1230,6 +1253,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "En pausa"
+          }
+        }
+      }
+    },
+    "Previous page" : {
+      "comment" : "Apple Watch workout, Exercises, spoken: the arrow to the page before.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Página anterior"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Página anterior"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Página anterior"
           }
         }
       }

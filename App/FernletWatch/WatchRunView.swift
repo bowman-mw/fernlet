@@ -4,16 +4,30 @@ import SwiftUI
 struct WatchRunView: View {
     let run: GuidedWorkoutRunState
     @State private var side = false
-    /// The room the two page dots take at the bottom.
-    private static let dots = 10.0
+    /// Where the pages begin: under the name and the clock.
+    @State private var top: CGFloat = 0
 
     var body: some View {
         TabView(selection: $side) {
-            WatchStepPage(run: run).safeAreaPadding(.bottom, Self.dots).tag(false)
-            WatchControlsPage(run: run) { side = false }.safeAreaPadding(.bottom, Self.dots).tag(true)
+            WatchStepPage(run: run).modifier(WatchTopLine(top: top)).tag(false)
+            WatchControlsPage(run: run) { side = false }.modifier(WatchTopLine(top: top)).tag(true)
         }
         .tabViewStyle(.page)
+        .onGeometryChange(for: CGFloat.self) { $0.safeAreaInsets.top } action: { top = $0 }
         .modifier(WatchTitle(title: Text(verbatim: run.title), color: run.isPaused ? WatchLook.dim : WatchLook.moss))
+    }
+}
+
+/// Begins a page of the workout at the line the other begins at. watchOS gives the second page less room at its
+/// top, which would put its first button under the clock.
+struct WatchTopLine: ViewModifier {
+    let top: CGFloat
+    @State private var own: CGFloat?
+
+    func body(content: Content) -> some View {
+        content
+            .padding(.top, max(0, top - (own ?? top)))
+            .onGeometryChange(for: CGFloat.self) { $0.safeAreaInsets.top } action: { own = $0 }
     }
 }
 
@@ -22,9 +36,11 @@ struct WatchStepPage: View {
     let run: GuidedWorkoutRunState
     @Environment(WatchRunKeeper.self) private var keeper
     @State private var reach = WatchReachNote.none
+    /// The safety or check note read last.
+    @State private var noteRead: String?
     /// How long the words stand before the mark takes their place.
     private static let words = Duration.seconds(5)
-    /// The set being done. A new one gets a fresh page, which starts at its top however far the last was scrolled.
+    /// The set being done. A new one gets a fresh page.
     private var place: [Int] { [run.exerciseIndex, run.currentSet] }
 
     var body: some View {
@@ -33,6 +49,8 @@ struct WatchStepPage: View {
                 WatchPausedPage(run: run)
             } else if run.isResting {
                 WatchRestPage(run: run, reach: reach).id(place)
+            } else if let note = run.checkNote, note != noteRead {
+                WatchCheckNotePage(run: run) { noteRead = note }
             } else {
                 WatchSetPage(run: run, reach: reach).id(place)
             }
@@ -64,36 +82,66 @@ struct WatchStepPage: View {
     }
 }
 
+/// What a test set or a max attempt needs the person to know, on a page of its own before the first such set.
+struct WatchCheckNotePage: View {
+    let run: GuidedWorkoutRunState
+    let read: () -> Void
+
+    var body: some View {
+        WatchPage {
+            if let exercise = run.currentExercise {
+                Text(verbatim: exercise.displayedName).watchHeading()
+                WatchWords.cue(exercise.tracking?.calibrationRaw)?.watchLine()
+            }
+        } buttons: {
+            HStack(spacing: 6) {
+                WatchPutOffButton(run: run)
+                Button("OK", action: read)
+                    .buttonStyle(WatchButtonStyle(kind: .main, fills: true))
+                    .handGestureShortcut(.primaryAction)
+                    .accessibilityIdentifier("watch.run.noteRead")
+            }
+            .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+}
+
+/// "Not now" beside the button of a strength check: it puts the check off. Nothing at any other time.
+struct WatchPutOffButton: View {
+    let run: GuidedWorkoutRunState
+    @Environment(WatchRunKeeper.self) private var keeper
+
+    var body: some View {
+        if run.canPutOffStrengthCheck {
+            Button("Not now") { keeper.tap { $0.putOffStrengthCheck(now: Date()) } }.buttonStyle(WatchButtonStyle(fills: true))
+        }
+    }
+}
+
 /// A set to do, a hold or a cardio part.
 struct WatchSetPage: View {
     let run: GuidedWorkoutRunState
     let reach: WatchReachNote
     @Environment(WatchRunKeeper.self) private var keeper
+    @State private var editing: WatchNumberKind?
 
     var body: some View {
         WatchPage {
-            if reach == .words { WatchReachTag(note: .words) }
             if let exercise = run.currentExercise {
-                HStack(alignment: .top, spacing: 4) {
-                    (exercise.segment.map { WatchWords.pace($0.paceRaw) } ?? Text(verbatim: exercise.displayedName)).watchHeading()
-                    Spacer(minLength: 0)
-                    if reach == .mark { WatchReachTag(note: .mark) }
-                }
+                (exercise.segment.map { WatchWords.pace($0.paceRaw) } ?? Text(verbatim: exercise.displayedName)).watchHeading()
                 if let window = run.holdWindow {
                     WatchCountdown(window: window)
-                    if exercise.segment == nil { WatchHoldLine(window: window) }
-                    WatchWords.place(of: run)?.watchCentredLine()
+                    if exercise.segment == nil {
+                        WatchHoldLine(window: window, place: WatchWords.place(of: run), reach: reach)
+                    } else {
+                        WatchStatusLine(line: WatchWords.place(of: run), reach: reach, isCentred: true)
+                    }
                 } else {
-                    WatchWords.place(of: run)?.watchLine()
-                    if exercise.sets < 1 { Text("Take it at your own pace.").watchLine() }
-                    WatchWords.cue(exercise.tracking?.calibrationRaw)?.watchLine()
-                    WatchNumbers(run: run, exercise: exercise)
+                    WatchStatusLine(line: exercise.sets < 1 ? Text("Take it at your own pace.") : WatchWords.place(of: run), reach: reach)
+                    WatchNumbers(run: run, exercise: exercise, editing: $editing)
                 }
             }
         } buttons: {
-            if run.canPutOffStrengthCheck {
-                Button("Not now") { keeper.tap { $0.putOffStrengthCheck(now: Date()) } }.buttonStyle(WatchButtonStyle())
-            }
             if run.currentExercise?.segment != nil {
                 if let next = WatchWords.next(after: run) {
                     Text("\(Text("Next").font(WatchLook.lineBold).foregroundStyle(WatchLook.ink)) \(next)",
@@ -102,12 +150,37 @@ struct WatchSetPage: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
             } else {
-                Button { keeper.tap { $0.markSetDone(now: Date()) } } label: { Text(WatchWords.doneSet(run)) }
-                    .buttonStyle(WatchButtonStyle(kind: .main))
-                    .handGestureShortcut(.primaryAction)
-                    .accessibilityIdentifier("watch.run.doneSet")
+                HStack(spacing: 6) {
+                    WatchPutOffButton(run: run)
+                    Button { keeper.tap { $0.markSetDone(now: Date()) } } label: { Text(WatchWords.doneSet(run)) }
+                        .buttonStyle(WatchButtonStyle(kind: .main, fills: true))
+                        .handGestureShortcut(.primaryAction)
+                        .accessibilityIdentifier("watch.run.doneSet")
+                }
+                .fixedSize(horizontal: false, vertical: true)
             }
         }
+        .sheet(item: $editing) { WatchNumberView(kind: $0, run: run) }
+    }
+}
+
+/// The line under a name or a time. While the iPhone is out of reach it says so there for a few seconds, then
+/// keeps the mark beside the line, so nothing on the page moves.
+struct WatchStatusLine: View {
+    let line: Text?
+    let reach: WatchReachNote
+    var isCentred = false
+
+    var body: some View {
+        HStack(spacing: 6) {
+            if reach == .words {
+                WatchReachTag(note: .words)
+            } else {
+                line?.watchLine().multilineTextAlignment(isCentred ? .center : .leading)
+                if reach == .mark { WatchReachTag(note: .mark) }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: isCentred ? .center : .leading)
     }
 }
 
@@ -132,14 +205,21 @@ extension TimelineSchedule where Self == PeriodicTimelineSchedule {
     static func everySecond(on moment: Date) -> Self { .periodic(from: moment.addingTimeInterval(-86_400), by: 1) }
 }
 
-/// "Get into position" until a hold starts, then "Hold".
+/// "Get into position" until a hold starts, then "Hold", with the side it is for: "Hold · Left side".
 struct WatchHoldLine: View {
     let window: ClosedRange<Date>
+    let place: Text?
+    let reach: WatchReachNote
 
     var body: some View {
         TimelineView(.everySecond(on: window.lowerBound)) { moment in
-            (moment.date >= window.lowerBound ? Text("Hold") : Text("Get into position")).watchCentredLine()
+            WatchStatusLine(line: line(moment.date >= window.lowerBound ? Text("Hold") : Text("Get into position")), reach: reach, isCentred: true)
         }
+    }
+
+    private func line(_ now: Text) -> Text {
+        guard let place else { return now }
+        return Text("\(now) · \(place)", comment: "Apple Watch workout, a hold: what to do now, then its side or set, e.g. 'Hold · Left side'. Both arrive translated.")
     }
 }
 
@@ -147,21 +227,18 @@ struct WatchHoldLine: View {
 struct WatchNumbers: View {
     let run: GuidedWorkoutRunState
     let exercise: GuidedWorkoutRunState.Exercise
-    @State private var editing: WatchNumberKind?
-    @Environment(\.dynamicTypeSize) private var size
+    @Binding var editing: WatchNumberKind?
 
     var body: some View {
         if let tracking = exercise.tracking, let reps = run.repsOfCurrentSet {
-            let layout = size.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 6)) : AnyLayout(HStackLayout(spacing: 8))
-            layout {
+            HStack(spacing: 8) {
                 tile(.reps, value: reps.formatted(), unit: Text("reps", comment: "Apple Watch workout: the word under the number of reps of a set."))
                 if tracking.isLoadable {
                     tile(.weight, value: tracking.selected.map { WatchWords.number($0) } ?? "–",
                          unit: WatchWords.unit(tracking, perHand: exercise.perHand == true))
                 }
             }
-            .padding(.top, 3)
-            .sheet(item: $editing) { WatchNumberView(kind: $0, run: run) }
+            .padding(.top, 2)
         }
     }
 
@@ -172,7 +249,7 @@ struct WatchNumbers: View {
                 unit.font(WatchLook.line).foregroundStyle(WatchLook.dim).lineLimit(1).minimumScaleFactor(0.7)
             }
             .frame(maxWidth: .infinity)
-            .padding(.vertical, 5)
+            .padding(.vertical, 4)
             .background(WatchLook.card, in: .rect(cornerRadius: 11))
             .overlay { RoundedRectangle(cornerRadius: 11).strokeBorder(WatchLook.cardLine, lineWidth: 1.5) }
         }
@@ -214,6 +291,7 @@ struct WatchNumberView: View {
             } buttons: {
                 Button("Done", action: keep).buttonStyle(WatchButtonStyle(kind: .main)).accessibilityIdentifier("watch.number.done")
             }
+            .modifier(WatchCrown(dial: $dial))
             .modifier(WatchTitle(title: Text(verbatim: run.title), isOpened: true))
         }
     }
@@ -237,14 +315,33 @@ struct WatchNumberView: View {
     }
 }
 
-/// A number the Crown turns, with a line under it.
+/// Turns a dial with the Crown. It sits on the whole page, which stays the same view whatever text size it takes.
+struct WatchCrown: ViewModifier {
+    @Binding var dial: WatchNumberDial
+    @State private var turned = 0.0
+    @FocusState private var isFocused: Bool
+
+    func body(content: Content) -> some View {
+        content
+            .focusable()
+            .focused($isFocused)
+            .digitalCrownRotation($turned, from: 0, through: Double(dial.stops.count - 1), by: 1, sensitivity: .low,
+                                  isContinuous: false, isHapticFeedbackEnabled: true)
+            .onChange(of: turned) { dial.move(to: Int(turned.rounded())) }
+            .onChange(of: dial.place) { if Int(turned.rounded()) != dial.place { turned = Double(dial.place) } }
+            .onAppear {
+                turned = Double(dial.place)
+                isFocused = true
+            }
+    }
+}
+
+/// The number the Crown is turning, with a line under it.
 struct WatchDialView: View {
     @Binding var dial: WatchNumberDial
     var unit: Text?
     let line: Text
     let name: Text
-    @State private var turned = 0.0
-    @FocusState private var isFocused: Bool
 
     var body: some View {
         VStack(spacing: 2) {
@@ -256,19 +353,10 @@ struct WatchDialView: View {
             line.watchLine().multilineTextAlignment(.center)
         }
         .frame(maxWidth: .infinity)
-        .focusable()
-        .focused($isFocused)
-        .digitalCrownRotation($turned, from: 0, through: Double(dial.stops.count - 1), by: 1, sensitivity: .low,
-                              isContinuous: false, isHapticFeedbackEnabled: true)
-        .onChange(of: turned) { dial.move(to: Int(turned.rounded())) }
-        .onAppear {
-            turned = Double(dial.place)
-            isFocused = true
-        }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(name)
         .accessibilityValue(number)
-        .accessibilityAdjustableAction { turned = min(max(0, turned + ($0 == .increment ? 1 : -1)), Double(dial.stops.count - 1)) }
+        .accessibilityAdjustableAction { dial.move(to: dial.place + ($0 == .increment ? 1 : -1)) }
     }
 
     private var number: Text {
@@ -278,7 +366,7 @@ struct WatchDialView: View {
     }
 }
 
-/// A rest: the time left, what comes next, and 15 seconds either way.
+/// A rest: the time left with 15 seconds either way beside it, then what comes next.
 struct WatchRestPage: View {
     let run: GuidedWorkoutRunState
     let reach: WatchReachNote
@@ -286,25 +374,20 @@ struct WatchRestPage: View {
 
     var body: some View {
         WatchPage {
-            if reach == .words { WatchReachTag(note: .words) }
-            if let start = run.restStartedAt, let end = run.restEndsAt, start <= end {
-                WatchCountdown(window: start...end)
-                    .overlay(alignment: .topTrailing) { if reach == .mark { WatchReachTag(note: .mark) } }
+            HStack(spacing: 4) {
+                adjust(-GuidedWorkoutRunState.restAdjustStepSeconds, Text("−15 s"))
+                if let start = run.restStartedAt, let end = run.restEndsAt, start <= end { WatchCountdown(window: start...end) }
+                adjust(GuidedWorkoutRunState.restAdjustStepSeconds, Text("+15 s"))
             }
-            (run.currentExercise?.restIsLearned == true ? Text("Your usual rest") : Text("Rest")).watchCentredLine()
+            WatchStatusLine(line: run.currentExercise?.restIsLearned == true ? Text("Your usual rest") : Text("Rest"), reach: reach, isCentred: true)
         } buttons: {
             if let exercise = run.currentExercise {
                 VStack(alignment: .leading, spacing: 1) {
-                    Text(verbatim: exercise.displayedName).font(WatchLook.lineBold).foregroundStyle(WatchLook.ink)
-                        .fixedSize(horizontal: false, vertical: true)
+                    Text(verbatim: exercise.displayedName).font(WatchLook.lineBold).foregroundStyle(WatchLook.ink).minimumScaleFactor(0.7)
                     WatchWords.place(of: run)?.watchLine()
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .accessibilityElement(children: .combine)
-            }
-            HStack(spacing: 6) {
-                adjust(-GuidedWorkoutRunState.restAdjustStepSeconds, Text("−15 s"))
-                adjust(GuidedWorkoutRunState.restAdjustStepSeconds, Text("+15 s"))
             }
             Button { keeper.tap { $0.skipRest(now: Date()) } } label: { WatchRestWords(end: run.restEndsAt) }
                 .buttonStyle(WatchButtonStyle(kind: .main))
@@ -314,8 +397,9 @@ struct WatchRestPage: View {
     }
 
     private func adjust(_ seconds: Int, _ label: Text) -> some View {
-        Button { keeper.tap { run in if !run.adjustRest(by: seconds, now: Date()) { return } } } label: { label.lineLimit(1).minimumScaleFactor(0.6) }
+        Button { keeper.tap { run in if !run.adjustRest(by: seconds, now: Date()) { return } } } label: { label.lineLimit(1) }
             .buttonStyle(WatchButtonStyle())
+            .frame(width: 46)
     }
 }
 
@@ -364,7 +448,6 @@ enum WatchReachNote { case none, words, mark }
 /// "Continuing on Apple Watch", or the mark that stands for it.
 struct WatchReachTag: View {
     let note: WatchReachNote
-    @Environment(\.dynamicTypeSize) private var size
 
     var body: some View {
         let words = Text("Continuing on Apple Watch", comment: "Apple Watch workout: the iPhone is out of reach, so the watch carries on alone.")
@@ -372,14 +455,13 @@ struct WatchReachTag: View {
             if note == .mark {
                 Image(systemName: "iphone.slash").accessibilityLabel(words)
             } else {
-                words.lineLimit(size.isAccessibilitySize ? nil : 1).minimumScaleFactor(0.8)
-                    .fixedSize(horizontal: false, vertical: true)
+                words.lineLimit(1).minimumScaleFactor(0.6)
             }
         }
         .font(WatchLook.tag)
         .foregroundStyle(WatchLook.gold)
         .padding(.horizontal, 6)
-        .padding(.vertical, 3)
+        .padding(.vertical, 1.5)
         .background(WatchLook.goldFill, in: .rect(cornerRadius: 7))
     }
 }

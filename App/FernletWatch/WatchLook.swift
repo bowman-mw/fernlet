@@ -32,14 +32,18 @@ struct WatchButtonStyle: ButtonStyle {
     /// How much the button stands out.
     enum Kind { case main, quiet, ending }
     var kind = Kind.quiet
+    /// Whether it shares out the height that is left with the others beside it.
+    var fills = false
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(WatchLook.button)
             .multilineTextAlignment(.center)
+            .lineLimit(2)
+            .minimumScaleFactor(0.6)
             .foregroundStyle(kind == .main ? .white : kind == .ending ? WatchLook.ending : WatchLook.ink)
-            .frame(maxWidth: .infinity, minHeight: 24)
-            .padding(.vertical, 7)
+            .frame(maxWidth: .infinity, minHeight: 24, maxHeight: fills ? .infinity : nil)
+            .padding(.vertical, fills ? 5 : 7)
             .padding(.horizontal, 6)
             .background(kind == .main ? WatchLook.mossFill : WatchLook.card, in: .rect(cornerRadius: 11))
             .overlay { RoundedRectangle(cornerRadius: 11).strokeBorder(line, lineWidth: 1.5) }
@@ -56,26 +60,33 @@ struct WatchButtonStyle: ButtonStyle {
     }
 }
 
-/// A screen: what it says at the top, what to press at the bottom, and a scroll when the letters are too large for
-/// both to fit.
+/// A screen: what it says at the top, what to press at the bottom, and never a scroll (the owner's rule,
+/// 2026-12-20: nobody should have to look for a button). When the letters are too large for both, the page takes
+/// the largest text size at which everything fits. A button keeps its height whatever the size.
 struct WatchPage<Content: View, Buttons: View>: View {
     @ViewBuilder var content: Content
     @ViewBuilder var buttons: Buttons
+    @Environment(\.dynamicTypeSize) private var size
+    /// The room kept free at the bottom: less than watchOS keeps, and enough that the screen's round corners miss
+    /// the lowest button and the page dots stay under it.
+    private let bottom = 18.0
 
     var body: some View {
-        GeometryReader { room in
-            ScrollView {
-                VStack(alignment: .leading, spacing: 0) {
-                    VStack(alignment: .leading, spacing: 5) { content }
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                    Spacer(minLength: 6)
-                    VStack(spacing: 6) { buttons }
-                }
-                .padding(.horizontal, 4)
-                .frame(minHeight: room.size.height)
-            }
-            .scrollBounceBehavior(.basedOnSize)
+        ViewThatFits(in: .vertical) {
+            ForEach(DynamicTypeSize.allCases.reversed().filter { $0 <= size }, id: \.self) { page.dynamicTypeSize($0) }
         }
+        .padding(.bottom, bottom)
+        .ignoresSafeArea(.container, edges: .bottom)
+    }
+
+    private var page: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            VStack(alignment: .leading, spacing: 4) { content }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            Spacer(minLength: 5)
+            VStack(spacing: 5) { buttons }
+        }
+        .padding(.horizontal, 4)
     }
 }
 
@@ -105,11 +116,6 @@ struct WatchTitle: ViewModifier {
                 .toolbar(.hidden, for: .navigationBar)
                 .overlay {
                     GeometryReader { room in
-                        // What is scrolled up ends here instead of running through the name and the clock.
-                        LinearGradient(stops: [.init(color: .black, location: 0.9), .init(color: .clear, location: 1)], startPoint: .top, endPoint: .bottom)
-                            .frame(height: room.safeAreaInsets.top)
-                            .offset(y: -room.safeAreaInsets.top)
-                            .accessibilityHidden(true)
                         name.accessibilityAddTraits(.isHeader)
                             .frame(width: max(0, room.size.width - Self.corner - Self.clock), height: Self.row, alignment: .leading)
                             .offset(x: Self.corner, y: -Self.row - Self.gap)
@@ -124,7 +130,7 @@ extension Text {
     /// A screen's heading. It stops growing two sizes before the largest: past that "entrenamiento?" no longer
     /// fits the small watch in one piece.
     func watchHeading() -> some View {
-        font(WatchLook.title).foregroundStyle(WatchLook.ink).fixedSize(horizontal: false, vertical: true)
+        font(WatchLook.title).foregroundStyle(WatchLook.ink).minimumScaleFactor(0.7)
             .dynamicTypeSize(...DynamicTypeSize.accessibility1)
             .accessibilityAddTraits(.isHeader)
     }
@@ -136,6 +142,6 @@ extension Text {
 
     /// A line under a heading.
     func watchLine(_ color: Color = WatchLook.dim) -> some View {
-        font(WatchLook.line).foregroundStyle(color).fixedSize(horizontal: false, vertical: true)
+        font(WatchLook.line).foregroundStyle(color).minimumScaleFactor(0.7)
     }
 }
