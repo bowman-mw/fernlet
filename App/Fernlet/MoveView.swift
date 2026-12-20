@@ -960,13 +960,17 @@ struct StartTodaysWorkoutCard: View {
     @Environment(\.fernletFramedLook) private var look
 
     var body: some View {
+        let title = String(localized: "Today's workout")
+        let titleFont = look == nil ? Font.fernlet(.headerMedium) : FernletFramedFont.cardTitle
         FernletCard {
             VStack(alignment: .leading, spacing: 12) {
-                HStack(alignment: look == nil ? .center : .top, spacing: 12) {
+                // The icon over the words where a word of the title would break beside it, and the title smaller
+                // where the word is wider than the card too ("Entrenamiento" at the largest text size).
+                WholeWordsStack(alignment: look == nil ? .center : .top, spacing: 12) {
                     cardIcon
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("Today's workout")
-                            .font(look == nil ? .fernlet(.headerMedium) : FernletFramedFont.cardTitle)
+                        Text(title)
+                            .shrinksToWholeWords(title, font: titleFont)
                             .foregroundStyle(look?.text ?? Color.bark)
                             // The guided workout's way in, findable from the Headings rotor.
                             .accessibilityAddTraits(.isHeader)
@@ -975,7 +979,7 @@ struct StartTodaysWorkoutCard: View {
                             .foregroundStyle(look?.dim ?? Color.slate)
                             .fernletWrappingText()
                     }
-                    Spacer(minLength: 0)
+                    .keepsWholeWords(title, font: titleFont)
                 }
 
                 if look != nil, isReady, readyStopCount > 0 {
@@ -1045,15 +1049,18 @@ struct StartTodaysWorkoutCard: View {
             .accessibilityIdentifier("workout.startToday")
         } else if look != nil {
             // World build: the framed primary, full width, the word alone (`b2-move-root`).
-            Button(action: onStart) { primaryLabel.frame(maxWidth: .infinity) }
-                .buttonStyle(ActionPillButtonStyle(.primary))
-                .accessibilityIdentifier(state == .noPlan ? "workout.suggestToday" : "workout.startToday")
+            Button(action: onStart) {
+                Text(primaryLabel)
+                    .shrinksToWholeWords(primaryLabel, font: FernletFramedFont.button, alignment: .center)
+            }
+            .buttonStyle(ActionPillButtonStyle(.primary))
+            .accessibilityIdentifier(state == .noPlan ? "workout.suggestToday" : "workout.startToday")
         } else {
             Button(action: onStart) {
                 HStack(spacing: 8) {
                     Image(systemName: "play.circle.fill")
                         .font(.body.weight(.semibold))
-                    primaryLabel
+                    Text(primaryLabel)
                         .font(.fernlet(.label))
                 }
                 .foregroundStyle(Color.onMoss)
@@ -1067,20 +1074,20 @@ struct StartTodaysWorkoutCard: View {
     }
 
     /// 1a·AX3: labels shorten at accessibility sizes so they hold one line in the button.
-    private var primaryLabel: Text {
+    private var primaryLabel: String {
         if case .noPlan = state, isRestDay {
             return dynamicTypeSize.isAccessibilitySize
-                ? Text(MoveRestDayCopy.suggestGentleShort)
-                : Text(MoveRestDayCopy.suggestGentle)
+                ? AddressedCopy.plain(MoveRestDayCopy.suggestGentleShort)
+                : AddressedCopy.plain(MoveRestDayCopy.suggestGentle)
         }
         if case .noPlan = state {
             return dynamicTypeSize.isAccessibilitySize
-                ? Text("Suggest workout")
-                : Text("Suggest today's workout")
+                ? String(localized: "Suggest workout")
+                : String(localized: "Suggest today's workout")
         }
         return dynamicTypeSize.isAccessibilitySize
-            ? Text("Start workout")
-            : Text("Start today's workout")
+            ? String(localized: "Start workout")
+            : String(localized: "Start today's workout")
     }
 
     private var iconName: String {

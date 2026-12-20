@@ -1,4 +1,5 @@
 import SwiftUI
+import FernletDomainModel
 import FernletUI
 
 // The blue Start (the Move trail review, approved 2026-12-02): "Start now" on the plan sheet and
@@ -89,11 +90,12 @@ struct MoveStartButtonStyle: ButtonStyle {
 
 /// The blue Start's label: the pixel flag in the teal's ink, then the title, filling the button's width.
 struct MoveStartLabel: View {
-    private let title: LocalizedStringKey
+    private let title: String
+    @Environment(\.fernletFramedLook) private var look
 
     /// - Parameter title: The button's word ("Start", "Start now"), from the app's string catalog.
-    init(_ title: LocalizedStringKey) {
-        self.title = title
+    init(_ title: LocalizedStringResource) {
+        self.title = AddressedCopy.plain(title)
     }
 
     var body: some View {
@@ -101,6 +103,8 @@ struct MoveStartLabel: View {
             WorldSpriteView(sprite: MoveSprites.flag, scale: 2, tint: WorldQuickStartPalette.onTeal)
             Text(title)
         }
-        .frame(maxWidth: .infinity)
+        // A word too wide for the button at the largest text sizes ("entrenamiento") draws smaller, not broken.
+        .shrinksToWholeWords(title, font: look == nil ? .fernlet(.label) : FernletFramedFont.button,
+                             beside: CGFloat(MoveSprites.flag.width * 2 + 8), alignment: .center)
     }
 }

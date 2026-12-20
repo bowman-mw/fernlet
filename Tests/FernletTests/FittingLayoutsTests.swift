@@ -226,6 +226,39 @@ struct FittingLayoutsTests {
                 == blueColumns(of: VStack(alignment: .leading, spacing: 0) { pieces }, row: 14))
     }
 
+    // MARK: shrinksToWholeWords
+
+    /// The font context of a view at `size`, as the modifier reads it.
+    private func fontContext(at size: DynamicTypeSize) -> Font.Context {
+        var values = EnvironmentValues()
+        values.dynamicTypeSize = size
+        return values.fontResolutionContext
+    }
+
+    /// A word wider than its room is drawn small enough to stay whole, and no smaller than it has to be.
+    @Test(arguments: [FernletFramedFont.sheetTitle, FernletFramedFont.cardTitle, FernletFramedFont.button, FernletFramedFont.rowTitle])
+    func aWordWiderThanItsRoomIsDrawnSmaller(font: Font) {
+        let context = fontContext(at: .accessibility5), words = "Empezar entrenamiento"
+        let whole = font.narrowestWidth(of: words, in: context)
+        let room = (whole * 0.8).rounded()
+        let shrunk = font.shrunk(toKeepWhole: words, in: room, context: context).narrowestWidth(of: words, in: context)
+        #expect(shrunk <= room && shrunk >= room * 0.95)
+        #expect(font.shrunk(toKeepWhole: words, in: whole, context: context) == font)
+        #expect(font.shrunk(toKeepWhole: words, in: 0, context: context) == font)
+    }
+
+    /// Where every word fits, and for words that were not given, the text is drawn as it would be without it.
+    @Test func wordsThatFitAreDrawnAsTheyAre() {
+        let font = Font.system(size: 30)
+        let plain = Text(verbatim: "Empezar entrenamiento").fixedSize(horizontal: false, vertical: true)
+        let room = width(of: "entrenamiento", size: 30) + 1
+        #expect(height(of: plain.shrinksToWholeWords("Empezar entrenamiento", font: font), at: room)
+                == height(of: plain.font(font), at: room))
+        let alone = UIHostingController(rootView: plain.shrinksToWholeWords(nil, font: font))
+            .sizeThatFits(in: CGSize(width: 1000, height: 1000))
+        #expect(alone == UIHostingController(rootView: plain.font(font)).sizeThatFits(in: CGSize(width: 1000, height: 1000)))
+    }
+
     // MARK: EqualColumnGrid
 
     /// Macro tiles: as many columns as keep every name whole and leave no row short.
