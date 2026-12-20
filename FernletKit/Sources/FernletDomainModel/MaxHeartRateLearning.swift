@@ -74,19 +74,70 @@ public nonisolated enum MaxHeartRateLearning {
         return zip(days, days.dropFirst()).first { $0 - $1 <= agreement }?.1
     }
 
-    /// `evidence` with `new` added, newest first, without what has expired or never counted.
+    /// `evidence` with `new` added, newest first, without what has expired or never counted. Each day keeps
+    /// only its highest, the one ``candidate(from:current:after:now:calendar:)`` reads.
     public static func keeping(
         _ evidence: [CardioHeartRateEvidence], adding new: CardioHeartRateEvidence, now: Date, calendar: Calendar = .current
     ) -> [CardioHeartRateEvidence] {
         let oldest = calendar.date(byAdding: .day, value: -windowDays, to: now) ?? .distantPast
-        let kept = (evidence + [new]).filter { qualifies($0) && $0.date >= oldest }.sorted { $0.date > $1.date }
-        return Array(kept.prefix(maxKept))
+        var best: [Date: CardioHeartRateEvidence] = [:]
+        for seen in evidence + [new] where qualifies(seen) && seen.date >= oldest {
+            let day = calendar.startOfDay(for: seen.date)
+            if let held = best[day], held.highestSustainedBPM >= seen.highestSustainedBPM { continue }
+            best[day] = seen
+        }
+        return Array(best.values.sorted { $0.date > $1.date }.prefix(maxKept))
     }
 
     /// Whether an observation can count at all: held long enough, above the maximum then, and believable.
     static func qualifies(_ seen: CardioHeartRateEvidence) -> Bool {
         seen.sustainedSeconds >= sustainedSeconds && seen.highestSustainedBPM > seen.effectiveMaximum
             && seen.highestSustainedBPM <= highestBelieved
+    }
+}
+
+/// What this device has learned about the person's maximum heart rate: the observations that count, and the
+/// higher maximum in use, if any.
+///
+/// Worked out from Apple Health readings, so it lives only in the device's health cache
+/// (`DeviceHealthResidueStoring`): never synced, never backed up, and gone with Delete everything and with
+/// turning Apple Health off. A maximum the person typed is kept elsewhere and always wins over ``learned``.
+public nonisolated struct LearnedMaxHeartRate: Codable, Equatable, Sendable {
+    /// The observations that count, newest first, one a day (``MaxHeartRateLearning/maxKept`` at most).
+    public private(set) var evidence: [CardioHeartRateEvidence] = []
+    /// The higher maximum in use, in beats per minute; nil while the age estimate stands.
+    public private(set) var learned: Int?
+    /// Observations up to this moment never count: when the person last went back.
+    public private(set) var countsAfter: Date?
+
+    public init() {}
+
+    /// Whether there is nothing to keep.
+    public var isEmpty: Bool { self == LearnedMaxHeartRate() }
+
+    /// Keeps what one cardio part showed, unless the person has gone back since.
+    public mutating func add(_ seen: CardioHeartRateEvidence, now: Date, calendar: Calendar = .current) {
+        guard seen.date > (countsAfter ?? .distantPast) else { return }
+        evidence = MaxHeartRateLearning.keeping(evidence, adding: seen, now: now, calendar: calendar)
+    }
+
+    /// The higher maximum the observations support now, above `current`; nil when they support none.
+    public func candidate(current: Int, now: Date, calendar: Calendar = .current) -> Int? {
+        MaxHeartRateLearning.candidate(from: evidence, current: current, after: countsAfter, now: now, calendar: calendar)
+    }
+
+    /// Uses `maximum` from now on. Only ever raises, and only to a believable rate.
+    public mutating func raise(to maximum: Int) {
+        guard HeartRateZones.ownMaximumRange.contains(maximum), maximum > (learned ?? 0) else { return }
+        learned = maximum
+    }
+
+    /// Goes back to `previous` (nil for the age estimate) and forgets what led here, so the same days cannot
+    /// raise it again.
+    public mutating func goBack(to previous: Int?, at now: Date) {
+        learned = previous.flatMap { HeartRateZones.ownMaximumRange.contains($0) ? $0 : nil }
+        evidence = []
+        countsAfter = now
     }
 }
 

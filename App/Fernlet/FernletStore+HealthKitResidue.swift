@@ -1,6 +1,7 @@
 import Foundation
 import CloudKitSync
 import DiaryStore
+import FernletDomainModel
 import FernletFoundation
 import FernletPersistence
 import LocalPersistence
@@ -23,6 +24,21 @@ extension FernletStore {
     func captureTodayHealthKitResidue() {
         guard deviceHealthResidueStore.record(day.healthKitResidue, for: todayKey) else {
             PersistenceFailureAudit.record("healthResidue.captureToday.failed")
+            return
+        }
+    }
+
+    /// Keeps what a guided cardio part showed about the person's maximum heart rate, on this device only
+    /// (watch plan step 5). It changes nothing by itself: a higher maximum is taken only with the notice the
+    /// owner has yet to approve.
+    ///
+    /// A part can end with the phone locked, when the cache file cannot be written. The cache then holds it
+    /// in memory and its next write carries it, so the cost of a relaunch before that is one observation.
+    func keepHeartRateEvidence(_ seen: CardioHeartRateEvidence, now: Date = Date()) {
+        var learned = deviceHealthResidueStore.learnedMaxHeartRate
+        learned.add(seen, now: now)
+        guard deviceHealthResidueStore.recordLearnedMaxHeartRate(learned) else {
+            PersistenceFailureAudit.record("healthResidue.heartRateEvidence.failed")
             return
         }
     }

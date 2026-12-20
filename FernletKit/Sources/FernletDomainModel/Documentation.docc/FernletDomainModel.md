@@ -896,7 +896,7 @@ walking; with no machine the generic line stays. The Log sheet logs the same mac
 (``ExerciseInputKind/timed``). A guided sport session logs the sport
 named in Workout setup when Fernlet models it (``WorkoutSportActivity``: pickleball, tennis, volleyball,
 golf, hockey, boxing, skiing…, with bare "football" American football in the US and Canada and soccer
-elsewhere), else the generic type — as it does for a distance sport, whose gym session is not a run. Each segment's pace aims for a heart-rate zone (roadmap step 4b): ``HeartRateZones`` builds five zones from the person's own maximum heart rate when they gave one (120–220 bpm), else from age by Tanaka (208 − 0.7 × age), and, when a trusted resting heart rate is given, by Karvonen's heart-rate reserve (percent of maximum otherwise), and maps easy and steady to zone 2 and hard to zone 4. Pure; the live reading is the app's.
+elsewhere), else the generic type — as it does for a distance sport, whose gym session is not a run. Each segment's pace aims for a heart-rate zone (roadmap step 4b): ``HeartRateZones`` builds five zones from the person's own maximum heart rate when they gave one (120–220 bpm), else from age by Tanaka (208 − 0.7 × age) or, when higher, the maximum hard cardio has shown (``LearnedMaxHeartRate``, device-only), and, when a trusted resting heart rate is given, by Karvonen's heart-rate reserve (percent of maximum otherwise), and maps easy and steady to zone 2 and hard to zone 4. Pure; the live reading is the app's.
 
 A ``PlannedWorkout`` — planned ahead by the person or put on the calendar by a coach's plan — runs in the
 guided runner as written (comparison report idea 17, 2026-10-20). The app reads each line with its own

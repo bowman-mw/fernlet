@@ -1,4 +1,5 @@
 import Foundation
+import FernletDomainModel
 import FernletFoundation
 import FernletPersistence
 
@@ -21,6 +22,8 @@ import FernletPersistence
 /// - Since 2026-09-23 (the body-profile follow-up) it also holds the ONE `DeviceHealthBodyProfile`
 ///   this device imported from HealthKit — the age, sex, height and weight a Health import used to
 ///   write into the synced `settings.userProfile`.
+/// - Since 2026-12-19 it also holds what hard cardio has shown about the maximum heart rate
+///   (`LearnedMaxHeartRate`): summaries, one a day at most, never the readings.
 ///
 /// Cleared by "Reset everything" / "Delete everything" (`FernletStore.resetAll`) and by the
 /// HealthKit opt-out (`CoreDataHealthKitCacheCleaner`). Both reach the SAME instance in production
@@ -43,11 +46,13 @@ final class FileDeviceHealthResidueStore: DeviceHealthResidueStoring {
     static let fileName = "health-residue.json"
 
     /// On-disk shape: the residues, this device's HealthKit body-profile import, and the one-time
-    /// scrub marker. `bodyProfile` is optional, so a file written before it existed decodes unchanged.
+    /// scrub marker. `bodyProfile` and `learnedMaxHeartRate` are optional, so a file written before they
+    /// existed decodes unchanged.
     private struct Payload: Codable, Equatable {
         var legacySyncedRowsScrubbed = false
         var days: [String: DeviceHealthResidue] = [:]
         var bodyProfile: DeviceHealthBodyProfile?
+        var learnedMaxHeartRate: LearnedMaxHeartRate?
     }
 
     private let directory: URL
@@ -99,6 +104,19 @@ final class FileDeviceHealthResidueStore: DeviceHealthResidueStoring {
         let normalized = (profile?.isEmpty ?? true) ? nil : profile
         guard next.bodyProfile != normalized else { return true }
         next.bodyProfile = normalized
+        return persist(next)
+    }
+
+    var learnedMaxHeartRate: LearnedMaxHeartRate {
+        loadedPayload()?.learnedMaxHeartRate ?? LearnedMaxHeartRate()
+    }
+
+    func recordLearnedMaxHeartRate(_ learned: LearnedMaxHeartRate) -> Bool {
+        // Unreadable right now: refuse rather than overwrite a file holding every day's residue.
+        guard var next = loadedPayload() else { return false }
+        let normalized = learned.isEmpty ? nil : learned
+        guard next.learnedMaxHeartRate != normalized else { return true }
+        next.learnedMaxHeartRate = normalized
         return persist(next)
     }
 
@@ -192,6 +210,7 @@ final class InMemoryDeviceHealthResidueStore: DeviceHealthResidueStoring {
     private var days: [String: DeviceHealthResidue] = [:]
     private(set) var legacySyncedRowsScrubbed = false
     private(set) var importedBodyProfile: DeviceHealthBodyProfile?
+    private(set) var learnedMaxHeartRate = LearnedMaxHeartRate()
 
     init() {}
 
@@ -211,9 +230,15 @@ final class InMemoryDeviceHealthResidueStore: DeviceHealthResidueStoring {
         return true
     }
 
+    func recordLearnedMaxHeartRate(_ learned: LearnedMaxHeartRate) -> Bool {
+        learnedMaxHeartRate = learned
+        return true
+    }
+
     func clearAll() -> Bool {
         days = [:]
         importedBodyProfile = nil
+        learnedMaxHeartRate = LearnedMaxHeartRate()
         legacySyncedRowsScrubbed = false
         return true
     }

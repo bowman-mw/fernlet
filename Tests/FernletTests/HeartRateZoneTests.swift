@@ -20,6 +20,7 @@ import HealthKit
 import SwiftUI
 import Testing
 import FernletDomainModel
+import FernletPersistence
 import FernletUI
 import HealthKitGateway
 @testable import Fernlet
@@ -142,20 +143,23 @@ private final class ZoneCueRecorder {
         recorder: ZoneCueRecorder,
         switches: WorkoutZonePreferences? = nil,
         sharing: Bool = true,
-        foreground: TestForeground? = nil
+        sharingNow: (@MainActor () -> Bool)? = nil,
+        foreground: TestForeground? = nil,
+        recordEvidence: @escaping @MainActor (CardioHeartRateEvidence) -> Void = { _ in }
     ) -> GuidedZoneDirector {
         let chosen = switches ?? WorkoutZonePreferences(liveHeartRate: true, zoneNudges: true)
         let front = foreground ?? TestForeground()
         return GuidedZoneDirector(
             source: source,
             switches: { chosen },
-            sharingAllowed: { sharing },
+            sharingAllowed: sharingNow ?? { sharing },
             zones: { HeartRateZones(age: 40) },
             feedback: recorder.feedback,
             announcer: recorder.announcer,
             cuePreferences: { FernletFeedbackPreferences(hapticsEnabled: true, soundsEnabled: false) },
             isAppActive: { front.isActive },
             clock: { clock.now },
+            recordEvidence: recordEvidence,
             publish: { recorder.published += 1 }
         )
     }
@@ -411,6 +415,97 @@ private final class ZoneCueRecorder {
         #expect(director.zone(for: run) == Zone(target: 4, bpm: 150, low: 144, high: 162))
         #expect(recorder.published == 1)
         #expect(recorder.played.isEmpty, "no nudge in range")
+    }
+
+    /// Delivers `bpm` once a second for `seconds`.
+    private static func hold(_ bpm: Int, seconds: Int, from source: FakeHeartRateSource, clock: TestClock) {
+        for _ in 0...seconds {
+            source.deliver(bpm)
+            clock.now += 1
+        }
+    }
+
+    /// A part that held a rate above the maximum (180 here) is reported once, as it ends; a part that did not,
+    /// and the time spent paused, report nothing.
+    @Test func aPartHeldAboveTheMaximumIsReportedWhenItEnds() async {
+        let source = FakeHeartRateSource()
+        let clock = TestClock(Self.t0)
+        var seen: [CardioHeartRateEvidence] = []
+        let director = Self.director(source, clock: clock, recorder: ZoneCueRecorder(), recordEvidence: { seen.append($0) })
+        var run = Self.run([Self.segment("hard"), Self.segment("easy"), Self.segment("hard")])
+        director.runChanged(to: run)
+        await director.sessionStartSettled()
+        Self.hold(186, seconds: 16, from: source, clock: clock)
+        #expect(seen.isEmpty, "not before the part ends")
+
+        run.exerciseIndex = 1
+        director.runChanged(to: run)
+        #expect(seen.map(\.highestSustainedBPM) == [186])
+        #expect(seen.first?.effectiveMaximum == 180 && seen.first?.sustainedSeconds == 15 && seen.first?.source == .phone)
+
+        Self.hold(170, seconds: 16, from: source, clock: clock)
+        run.exerciseIndex = 2
+        director.runChanged(to: run)
+        Self.hold(190, seconds: 10, from: source, clock: clock)
+        director.runChanged(to: nil)
+        #expect(seen.count == 1, "below the maximum, or too short, shows nothing")
+    }
+
+    /// Turning Health sharing off in the middle of a part keeps nothing of it: the opt-out has emptied the cache.
+    @Test func aPartThatEndsAfterSharingStopsShowsNothing() async {
+        let source = FakeHeartRateSource()
+        let clock = TestClock(Self.t0)
+        let sharing = TestForeground()
+        var seen: [CardioHeartRateEvidence] = []
+        let director = Self.director(source, clock: clock, recorder: ZoneCueRecorder(),
+                                     sharingNow: { sharing.isActive }) { seen.append($0) }
+        director.runChanged(to: Self.run([Self.segment("hard")]))
+        await director.sessionStartSettled()
+        Self.hold(190, seconds: 16, from: source, clock: clock)
+        sharing.isActive = false
+        director.runChanged(to: nil)
+        #expect(seen.isEmpty)
+    }
+
+    /// Delete everything during a hard part leaves nothing of it, though the run ends after the cache is emptied.
+    @Test func deleteEverythingDuringAPartKeepsNothingOfIt() async {
+        let store = makeTestStore(appGroupDirectory: uniqueAppGroupDirectory())
+        let source = FakeHeartRateSource()
+        let clock = TestClock(Date(timeIntervalSinceNow: -120))
+        let director = Self.director(source, clock: clock, recorder: ZoneCueRecorder(), recordEvidence: { [weak store] in
+            store?.keepHeartRateEvidence($0)
+        })
+        store.guidedZones = director
+        let hard = Self.run([Self.segment("hard")])
+        director.runChanged(to: hard)
+        await director.sessionStartSettled()
+        Self.hold(190, seconds: 16, from: source, clock: clock)
+        _ = store.resetAll()
+        director.runChanged(to: nil)
+        #expect(store.deviceHealthResidueStore.learnedMaxHeartRate.isEmpty)
+
+        // The same part without the wipe is kept, so the line above is about the wipe.
+        director.runChanged(to: hard)
+        await director.sessionStartSettled()
+        Self.hold(190, seconds: 16, from: source, clock: clock)
+        director.runChanged(to: nil)
+        #expect(store.deviceHealthResidueStore.learnedMaxHeartRate.evidence.map(\.highestSustainedBPM) == [190])
+    }
+
+    /// What a paused run reads is not the part's effort.
+    @Test func aPausedPartShowsNothing() async {
+        let source = FakeHeartRateSource()
+        let clock = TestClock(Self.t0)
+        var seen: [CardioHeartRateEvidence] = []
+        let director = Self.director(source, clock: clock, recorder: ZoneCueRecorder(), recordEvidence: { seen.append($0) })
+        var run = Self.run([Self.segment("hard")])
+        director.runChanged(to: run)
+        await director.sessionStartSettled()
+        run.pause(now: clock.now)
+        director.runChanged(to: run)
+        Self.hold(190, seconds: 20, from: source, clock: clock)
+        director.runChanged(to: nil)
+        #expect(seen.isEmpty)
     }
 
     /// No session without the switch, without workout sharing, without a source, or off cardio.
@@ -675,7 +770,7 @@ private final class ZoneCueRecorder {
     }
 
     /// "My max heart rate" lives on this device under a frozen key, reads back only in range, and clears —
-    /// by an emptied field, an unusable one, or Delete everything's call — while the switches stay.
+    /// by an emptied field or Delete everything's call — while the switches stay.
     @Test func myMaxHeartRateIsStoredInRangeAndClears() throws {
         let suite = "fernlet.tests.zones.max.\(UUID().uuidString)"
         let defaults = try #require(UserDefaults(suiteName: suite))
@@ -690,8 +785,7 @@ private final class ZoneCueRecorder {
 
         WorkoutZonePreferences.saveMaxHeartRate(185, in: defaults)
         WorkoutZonePreferences.saveMaxHeartRate(250, in: defaults)
-        let afterUnusable = defaults.object(forKey: WorkoutZonePreferences.maxHeartRateKey)
-        #expect(afterUnusable == nil, "an out-of-range save clears rather than storing")
+        #expect(WorkoutZonePreferences.maxHeartRate(in: defaults) == 185, "a number that cannot be one keeps the saved one")
 
         defaults.set(90, forKey: WorkoutZonePreferences.maxHeartRateKey)
         #expect(WorkoutZonePreferences.maxHeartRate(in: defaults) == nil, "a stored value out of range is never trusted")
@@ -702,6 +796,29 @@ private final class ZoneCueRecorder {
         WorkoutZonePreferences.clearMaxHeartRate(in: defaults)
         #expect(WorkoutZonePreferences.maxHeartRate(in: defaults) == nil)
         #expect(WorkoutZonePreferences.current(in: defaults) == on, "the switches beside it are kept")
+    }
+
+    /// Workout setup's Save writes the maximum only when the person changed it: a slip keeps the saved one, and
+    /// a field left alone never puts an old one back over what was saved since.
+    @Test func workoutSetupSavesOnlyAChangedMaximum() throws {
+        let suite = "fernlet.tests.zones.max.setup.\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        WorkoutZonePreferences.saveMaxHeartRate(185, in: defaults)
+
+        for slip in ["221", "1850", "max", "185.5"] {
+            WorkoutZonePreferences.saveMaxHeartRate(typed: slip, opened: "185", in: defaults)
+            #expect(WorkoutZonePreferences.maxHeartRate(in: defaults) == 185, "\(slip)")
+        }
+        WorkoutZonePreferences.saveMaxHeartRate(190, in: defaults)
+        WorkoutZonePreferences.saveMaxHeartRate(typed: "185", opened: "185", in: defaults)
+        WorkoutZonePreferences.saveMaxHeartRate(typed: "", opened: "", in: defaults)
+        #expect(WorkoutZonePreferences.maxHeartRate(in: defaults) == 190, "an untouched field writes nothing")
+
+        WorkoutZonePreferences.saveMaxHeartRate(typed: " 192 ", opened: "190", in: defaults)
+        #expect(WorkoutZonePreferences.maxHeartRate(in: defaults) == 192)
+        WorkoutZonePreferences.saveMaxHeartRate(typed: " ", opened: "192", in: defaults)
+        #expect(WorkoutZonePreferences.maxHeartRate(in: defaults) == nil, "an emptied field clears it")
     }
 
     /// What the field takes: a whole number of beats per minute from 120 to 220, nothing else.

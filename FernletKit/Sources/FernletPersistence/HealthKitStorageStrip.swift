@@ -108,7 +108,15 @@ public protocol DeviceHealthResidueStoring: AnyObject {
     /// - Returns: `false` when the change could not be persisted; the in-memory view may still hold
     ///   it. A success/failure signal, so not discardable (R7).
     func recordImportedBodyProfile(_ profile: DeviceHealthBodyProfile?) -> Bool
-    /// Removes every recorded residue, the imported body profile, and the migration marker below —
+    /// What hard cardio has shown about the person's maximum heart rate (watch plan step 5); empty when
+    /// nothing is recorded or the cache cannot be read right now.
+    var learnedMaxHeartRate: LearnedMaxHeartRate { get }
+    /// Records (or, for an empty value, removes) ``learnedMaxHeartRate``.
+    ///
+    /// - Returns: `false` when the change could not be persisted; the in-memory view may still hold
+    ///   it. A success/failure signal, so not discardable (R7).
+    func recordLearnedMaxHeartRate(_ learned: LearnedMaxHeartRate) -> Bool
+    /// Removes every recorded residue, the imported body profile, the learned maximum heart rate and the migration marker below —
     /// the wipe and the HealthKit opt-out. Returns `false` when something could not be removed.
     func clearAll() -> Bool
     /// Whether this device has run the one-time scrub of HealthKit values out of the rows written

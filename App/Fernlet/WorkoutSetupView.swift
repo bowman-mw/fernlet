@@ -50,7 +50,7 @@ struct WorkoutSetupSheet: View {
     private let initialDeloadThisWeek: Bool
     /// The heart-rate switches' draft (device-local, like the cue switches).
     @State private var zonePreferences: WorkoutZonePreferences
-    /// "My max heart rate" as typed (device-local, stored on Save; empty or unusable clears it).
+    /// "My max heart rate" as typed (device-local, stored on Save when changed; emptied clears it).
     @State private var maxHeartRateText: String
     private let initialMaxHeartRateText: String
     /// The age estimate of the maximum heart rate (Tanaka), in whole bpm, for the field's footnote.
@@ -465,7 +465,7 @@ struct WorkoutSetupSheet: View {
         store.setWorkoutFoodAware(foodAware)
         if deloadThisWeek != initialDeloadThisWeek { store.markDeloadWeek(start: store.todayKey, isDeload: deloadThisWeek) }
         WorkoutZonePreferences.save(zonePreferences)
-        WorkoutZonePreferences.saveMaxHeartRate(WorkoutZonePreferences.maxHeartRate(typed: maxHeartRateText))
+        WorkoutZonePreferences.saveMaxHeartRate(typed: maxHeartRateText, opened: initialMaxHeartRateText)
         dismiss()
     }
 }

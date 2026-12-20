@@ -5785,6 +5785,7 @@ final class FernletStore {
     @ObservationIgnored lazy var guidedZones: GuidedZoneDirector = GuidedZoneDirector(
         sharingAllowed: { [weak self] in self?.isWorkoutHealthSharingEnabled ?? false },
         zones: { [weak self] in self?.heartRateZones() },
+        recordEvidence: { [weak self] in self?.keepHeartRateEvidence($0) },
         publish: { [weak self] in self?.publishGuidedZone() }
     )
     /// On THIS store's app-group root. `resetAll` clears this file and `GuidedWorkoutRunStoreTests`
@@ -6084,12 +6085,14 @@ final class FernletStore {
 
     /// The person's heart-rate zones: their own maximum heart rate when they gave one in Workout setup
     /// (``WorkoutZonePreferences/maxHeartRate(in:)``), else their age as this device has it (typed, with
-    /// any Apple Health date of birth laid over it); and, when Health supplied one today, their resting
+    /// any Apple Health date of birth laid over it), raised by what hard cardio has shown on this device
+    /// (``LearnedMaxHeartRate``; nothing raises it yet); and, when Health supplied one today, their resting
     /// heart rate.
     func heartRateZones() -> HeartRateZones {
         HeartRateZones(
             age: effectiveUserProfile.age, restingHeartRate: day.healthContext?.body?.restingHeartRateBPM,
-            ownMaximum: WorkoutZonePreferences.maxHeartRate()
+            ownMaximum: WorkoutZonePreferences.maxHeartRate(),
+            learnedMaximum: deviceHealthResidueStore.learnedMaxHeartRate.learned
         )
     }
 
@@ -8624,9 +8627,8 @@ final class FernletStore {
         // workouts per day — device-local since no synced write may carry them). Same class as the
         // stress sidecar above: HealthKit-derived values must not outlive the reset. The cache stops
         // serving them at once even when the file removal fails, which is reported.
-        if !deviceHealthResidueStore.clearAll() {
-            incompleteStores.append("your cached Apple Health readings")
-        }
+        guidedZones.forgetCurrentPart()
+        if !deviceHealthResidueStore.clearAll() { incompleteStores.append("your cached Apple Health readings") }
         // The AI day summaries an older build kept in their own device-only file (retired 2026-12-12).
         // The launch pass removes it; this covers a phone on which that failed.
         if retiredDaySummaryFile?.remove() == false { incompleteStores.append("your day summaries") }

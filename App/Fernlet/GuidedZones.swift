@@ -18,9 +18,11 @@
 //    for 30 seconds, once per drift and at most once a minute, after the part has had 30 seconds to settle
 //    (a heart takes about that long to follow a change of pace, so a one-minute interval never nudges).
 //
-//  Privacy: the heart rate lives in memory only — never in the run state, the log, the synced blob or a
+//  Privacy: the readings live in memory only — never in the run state, the log, the synced blob or a
 //  file — and the Live Activity carries the latest number while the run lasts. No network. The finished
-//  run logs exactly as before; Fernlet writes no heart-rate value anywhere.
+//  run logs exactly as before, and nothing is written to Apple Health. One summary is kept: when a part
+//  held a rate above the person's maximum for 15 seconds, that rate and the day go into this device's
+//  health cache (`LearnedMaxHeartRate`), never synced or backed up.
 //
 
 import Foundation
@@ -83,15 +85,30 @@ struct WorkoutZonePreferences: Equatable {
         return value
     }
 
-    /// Stores `value` as the person's own maximum heart rate — the Workout setup sheet's Save. Nil, or a
-    /// value outside `HeartRateZones/ownMaximumRange`, clears it, so the zones go back to the age
-    /// estimate.
+    /// Stores `value` as the person's own maximum heart rate. Nil clears it, so the zones go back to
+    /// Fernlet's estimate. A value outside `HeartRateZones/ownMaximumRange` is a slip and changes nothing.
     static func saveMaxHeartRate(_ value: Int?, in defaults: UserDefaults = .standard) {
-        guard let value, HeartRateZones.ownMaximumRange.contains(value) else {
+        guard let value else {
             clearMaxHeartRate(in: defaults)
             return
         }
+        guard HeartRateZones.ownMaximumRange.contains(value) else { return }
         defaults.set(value, forKey: maxHeartRateKey)
+    }
+
+    /// The Workout setup sheet's Save: stores what the person typed in "My max heart rate".
+    ///
+    /// A field left as it was when the sheet opened (`opened`) writes nothing, so saving another setting
+    /// never puts an old maximum back. An emptied field clears it; text that is no usable maximum keeps
+    /// the one already saved.
+    static func saveMaxHeartRate(typed text: String, opened: String, in defaults: UserDefaults = .standard) {
+        guard text != opened else { return }
+        guard !text.trimmingCharacters(in: .whitespaces).isEmpty else {
+            clearMaxHeartRate(in: defaults)
+            return
+        }
+        guard let value = maxHeartRate(typed: text) else { return }
+        saveMaxHeartRate(value, in: defaults)
     }
 
     /// Removes the stored maximum heart rate: an emptied field's Save, and "Delete everything".
@@ -231,6 +248,8 @@ struct GuidedZoneNudgeTracker: Equatable {
 /// - *One session, only on cardio.* Started on a cardio segment of a live run, ended the moment the run
 ///   leaves cardio, finishes, is abandoned or cleared; a session that fails is not retried in that run.
 /// - *Never a second workout.* The source discards its builder's workout; the run's log is the writer.
+/// - *Only a summary leaves.* A part that held a rate above the maximum for
+///   ``MaxHeartRateLearning/sustainedSeconds`` is reported once, as it ends; no reading is.
 /// - *Silent fallback.* A reading older than ``GuidedZonePlan/freshSeconds`` is dropped and the cue becomes
 ///   the talk test, with no message.
 @MainActor
@@ -250,6 +269,8 @@ final class GuidedZoneDirector {
     @ObservationIgnored private let clock: @MainActor () -> Date
     /// Asks the store to re-publish the Live Activity with ``zone(for:)``.
     @ObservationIgnored private let publish: @MainActor () -> Void
+    /// Keeps what a finished part showed about the maximum heart rate.
+    @ObservationIgnored private let recordEvidence: @MainActor (CardioHeartRateEvidence) -> Void
 
     /// The run as of the last ``runChanged(to:)``.
     @ObservationIgnored private var run: GuidedWorkoutRunState?
@@ -266,6 +287,9 @@ final class GuidedZoneDirector {
     /// The target zone the nudge tracker is on, and the segment it belongs to.
     @ObservationIgnored private var trackedTarget: TrackedTarget?
     @ObservationIgnored private var tracker = GuidedZoneNudgeTracker()
+    /// The cardio part whose highest held rate is being followed, and that rate.
+    @ObservationIgnored private var followedPart: CardioPart?
+    @ObservationIgnored private var sustained = SustainedHeartRate()
     @ObservationIgnored private var staleTask: Task<Void, Never>?
     @ObservationIgnored private var lastPublished: PublishedCue?
     @ObservationIgnored private var recoveryChecked = false
@@ -278,6 +302,23 @@ final class GuidedZoneDirector {
         let set: Int
         /// The zone it aims for.
         let target: Int
+    }
+
+    /// One timed cardio part of one run, in its current set.
+    private struct CardioPart: Equatable {
+        /// The run.
+        let run: UUID
+        /// The segment step.
+        let step: UUID
+        /// Its set.
+        let set: Int
+
+        /// The part `state` is on, or nil off cardio.
+        init?(_ state: GuidedWorkoutRunState?) {
+            guard let state, state.isWorking || state.isResting, let exercise = state.currentExercise,
+                  exercise.segment != nil else { return nil }
+            (run, step, set) = (state.sessionID, exercise.id, state.currentSet)
+        }
     }
 
     /// What the Live Activity was last asked to show, and when.
@@ -300,6 +341,7 @@ final class GuidedZoneDirector {
     ///   - cuePreferences: The runner's haptics and sounds switches, which a nudge also obeys.
     ///   - isAppActive: Whether the app is in front; a session starts and a nudge plays only then.
     ///   - clock: Now.
+    ///   - recordEvidence: Keeps what a part showed about the maximum heart rate; nothing by default.
     ///   - publish: Re-publishes the Live Activity.
     init(
         source: (any LiveHeartRateSource)? = nil,
@@ -311,6 +353,7 @@ final class GuidedZoneDirector {
         cuePreferences: @escaping @MainActor () -> FernletFeedbackPreferences = { WorkoutCuePreferences.current() },
         isAppActive: @escaping @MainActor () -> Bool = { UIApplication.shared.applicationState == .active },
         clock: @escaping @MainActor () -> Date = { Date() },
+        recordEvidence: @escaping @MainActor (CardioHeartRateEvidence) -> Void = { _ in },
         publish: @escaping @MainActor () -> Void
     ) {
         self.source = source ?? HealthKitLiveHeartRateSource()
@@ -322,6 +365,7 @@ final class GuidedZoneDirector {
         self.cuePreferences = cuePreferences
         self.isAppActive = isAppActive
         self.clock = clock
+        self.recordEvidence = recordEvidence
         self.publish = publish
     }
 
@@ -344,6 +388,7 @@ final class GuidedZoneDirector {
     /// the background until the run leaves cardio.
     func runChanged(to state: GuidedWorkoutRunState?) {
         run = state
+        followPart(of: state)
         retarget(for: state)
         let switchOn = switches().liveHeartRate && failedRunID != state?.sessionID
         let wanted = GuidedZonePlan.wantsSession(
@@ -381,6 +426,7 @@ final class GuidedZoneDirector {
         guard isSessionRunning || startTask != nil, HeartRateZones.plausibleBPM.contains(bpm) else { return }
         let now = clock()
         reading = GuidedZoneReading(bpm: bpm, at: now)
+        if followedPart != nil, run?.isPaused != true { sustained.add(bpm: bpm, at: now) }
         armStaleCheck()
         nudgeIfDue(at: now)
         publishIfChanged(at: now)
@@ -456,6 +502,31 @@ final class GuidedZoneDirector {
         reading = nil
         tracker.readingLost()
         lastPublished = nil
+    }
+
+    /// Forgets what the current part has shown. Delete everything calls this before it empties the health
+    /// cache, because it ends the run only later and that end must not write the summary back.
+    func forgetCurrentPart() {
+        sustained = SustainedHeartRate()
+    }
+
+    /// Moves on to the part `state` is on. The one that ended is reported when it held a rate above the
+    /// maximum its zones stood on, and only while the person still shares their heart rate: a part that ends
+    /// after they turned that off must not write into the cache the opt-out emptied.
+    private func followPart(of state: GuidedWorkoutRunState?) {
+        let part = CardioPart(state)
+        guard part != followedPart else { return }
+        if let highest = sustained.highest, let zones {
+            let maximum = Int(zones.maximumHeartRate.rounded())
+            if highest > maximum, switches().liveHeartRate, sharingAllowed() {
+                recordEvidence(CardioHeartRateEvidence(
+                    date: clock(), highestSustainedBPM: highest, sustainedSeconds: MaxHeartRateLearning.sustainedSeconds,
+                    effectiveMaximum: maximum, source: .phone
+                ))
+            }
+        }
+        followedPart = part
+        sustained = SustainedHeartRate()
     }
 
     /// Re-aims the nudge when the run moved onto a different part.

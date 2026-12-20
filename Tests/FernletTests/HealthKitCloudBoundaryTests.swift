@@ -79,6 +79,12 @@ struct HealthKitCloudBoundaryTests {
         "paceToken", "seconds", "distanceMeters", "elevationGainMeters", "parkedUnknownKeys"
     ]
 
+    /// What hard cardio showed about the maximum heart rate (2026-12-19): device-only whole, every field of it.
+    private static let deviceOnlyMaxHeartRateFields: Set<String> = ["evidence", "learned", "countsAfter"]
+    private static let deviceOnlyEvidenceFields: Set<String> = [
+        "date", "highestSustainedBPM", "sustainedSeconds", "effectiveMaximum", "source"
+    ]
+
     @Test func everyStoredFieldOfTheHealthBearingTypesIsClassified() {
         #expect(Self.labels(of: FernletDay(date: "2026-01-01"))
                 == Self.userAuthoredDayFields.union(Self.mixedDayFields).union(Self.healthKitDayFields)
@@ -91,6 +97,8 @@ struct HealthKitCloudBoundaryTests {
         #expect(Self.labels(of: ExerciseResult(name: "n", prescribedSets: 1, targetReps: 1))
                 == Self.syncedResultFields.union(Self.deviceOnlyResultFields))
         #expect(Self.labels(of: CardioPartResult(paceToken: nil, seconds: 1)) == Self.cardioPartFields)
+        #expect(Self.labels(of: LearnedMaxHeartRate()) == Self.deviceOnlyMaxHeartRateFields)
+        #expect(Self.labels(of: Self.evidence(217)) == Self.deviceOnlyEvidenceFields)
     }
 
     /// The sentinel fixture must set EVERY optional field of every HealthKit sub-struct — so a field
@@ -320,6 +328,32 @@ struct HealthKitCloudBoundaryTests {
         #expect(cache.residue(for: "2026-09-20")?.importedWorkouts.isEmpty ?? true)
     }
 
+    /// What a hard cardio part showed stays in this device's cache: the synced blob and rows never hold it, it
+    /// raises nothing by itself, and Delete everything removes it.
+    @Test func whatHardCardioShowedStaysOnThisDevice() throws {
+        let cache = InMemoryDeviceHealthResidueStore()
+        let built = makeTestStoreWithRepositories(date: try Self.date("2026-09-20"), deviceHealthResidueStore: cache)
+        let before = built.store.heartRateZones().maximumHeartRate
+        built.store.addBottle()
+        built.store.keepHeartRateEvidence(Self.evidence(217))
+        #expect(built.store.flushPendingSnapshotSave())
+
+        #expect(cache.learnedMaxHeartRate.evidence == [Self.evidence(217)])
+        #expect(built.store.heartRateZones().maximumHeartRate == before)
+        let row = try #require(built.repository.loadAllDays()["2026-09-20"])
+        let saved = try Self.encodedString(row) + Self.encodedString(built.store.settings)
+        for word in ["highestSustainedBPM", "learnedMaxHeartRate"] { #expect(!saved.contains(word), "\(word)") }
+
+        var raised = cache.learnedMaxHeartRate
+        raised.raise(to: 212)
+        #expect(cache.recordLearnedMaxHeartRate(raised))
+        #expect(built.store.heartRateZones().maximumHeartRate == 212)
+
+        #expect(!built.store.resetAll().contains("your cached Apple Health readings"))
+        #expect(cache.learnedMaxHeartRate.isEmpty)
+        #expect(built.store.heartRateZones().maximumHeartRate < 212)
+    }
+
     @Test func resetAllEmptiesTheDeviceCache() throws {
         let cache = InMemoryDeviceHealthResidueStore()
         let store = makeTestStore(date: try Self.date("2026-09-20"), deviceHealthResidueStore: cache)
@@ -381,6 +415,11 @@ struct HealthKitCloudBoundaryTests {
     }
 
     // MARK: - Fixtures
+
+    private static let evidenceDate = Date(timeIntervalSinceNow: -60)
+    private static func evidence(_ bpm: Int) -> CardioHeartRateEvidence {
+        CardioHeartRateEvidence(date: evidenceDate, highestSustainedBPM: bpm, sustainedSeconds: 15, effectiveMaximum: 190, source: .phone)
+    }
 
     private static let steps = 91_357
     private static let sleepHours = 6.3

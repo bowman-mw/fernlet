@@ -97,8 +97,8 @@ struct WorkoutZoneSettingsRows: View {
 /// and what it gives for this person.
 ///
 /// Edits the sheet's text draft; the sheet's Save stores it through
-/// ``WorkoutZonePreferences/saveMaxHeartRate(_:in:)``, where an empty field — or anything that is not a
-/// whole number from 120 to 220, which a calm line here points out — clears it. The caption names the
+/// ``WorkoutZonePreferences/saveMaxHeartRate(typed:opened:in:)``, where an emptied field clears it.
+/// Anything that is not a whole number from 120 to 220 keeps the saved one, and a calm line here says so. The caption names the
 /// field for VoiceOver (`SheetField`'s `namesControl`), Voice Control also answers to "Max heart
 /// rate" and "Max" (A9), and every line wraps at any Dynamic Type size.
 struct WorkoutMaxHeartRateField: View {
@@ -107,7 +107,7 @@ struct WorkoutMaxHeartRateField: View {
     /// The age estimate, in whole beats per minute: what the zones use while the field is empty.
     let estimate: Int
 
-    /// Whether the field holds something that is not a usable maximum (it would save as a clear).
+    /// Whether the field holds something that is not a usable maximum (Save keeps the one already saved).
     private var isUnusable: Bool {
         let typed = text.trimmingCharacters(in: .whitespaces)
         return !typed.isEmpty && WorkoutZonePreferences.maxHeartRate(typed: typed) == nil

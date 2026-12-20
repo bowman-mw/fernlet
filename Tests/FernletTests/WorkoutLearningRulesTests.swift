@@ -75,10 +75,48 @@ private let day: TimeInterval = 86_400
     }
 
     @Test func theEvidenceKeptIsBoundedAndCounts() {
-        let many = Array(repeating: seen(2, 190), count: 90)
+        let many = (1...90).map { seen(Double($0), 190) }
         let kept = MaxHeartRateLearning.keeping(many, adding: seen(0, 191), now: now)
         #expect(kept.count == MaxHeartRateLearning.maxKept && kept.first?.highestSustainedBPM == 191)
         #expect(MaxHeartRateLearning.keeping([seen(200, 190)], adding: seen(0, 170), now: now).isEmpty)
+    }
+
+    /// An interval session has many parts: the day keeps its highest only, so a few busy days never push out
+    /// the others.
+    @Test func eachDayKeepsItsHighest() {
+        let once = MaxHeartRateLearning.keeping([seen(3, 188)], adding: seen(3, 192), now: now)
+        #expect(once == [seen(3, 192)])
+        #expect(MaxHeartRateLearning.keeping(once, adding: seen(3, 186), now: now) == once)
+    }
+
+    @Test func whatWasLearnedOnlyRisesUntilThePersonGoesBack() {
+        var learned = LearnedMaxHeartRate()
+        #expect(learned.isEmpty)
+        for one in [seen(1, 190), seen(3, 186), seen(5, 188)] { learned.add(one, now: now) }
+        #expect(learned.candidate(current: 180, now: now) == 188)
+        #expect(learned.learned == nil, "what was seen raises nothing by itself")
+
+        learned.raise(to: 188)
+        learned.raise(to: 184)
+        learned.raise(to: 230)
+        #expect(learned.learned == 188)
+
+        learned.goBack(to: nil, at: now)
+        #expect(learned.learned == nil && learned.evidence.isEmpty)
+        // A watch can hand in an older day later: it still does not count.
+        for one in [seen(1, 190), seen(3, 186), seen(5, 188)] { learned.add(one, now: now) }
+        #expect(learned.evidence.isEmpty && learned.candidate(current: 180, now: now) == nil)
+        #expect(!learned.isEmpty, "the moment they went back is kept")
+    }
+
+    /// One maximum everywhere: the typed one, else the higher of the estimate and the learned one.
+    @Test(arguments: [
+        (nil, 190, 190), (nil, 170, 180), (nil, nil, 180), (nil, 900, 180), (175, 190, 175), (195, nil, 195), (90, 190, 190)
+    ] as [(Int?, Int?, Double)])
+    func zonesStandOnOneMaximum(typed: Int?, learned: Int?, expected: Double) {
+        let zones = HeartRateZones(age: 40, ownMaximum: typed, learnedMaximum: learned)
+        #expect(abs(zones.maximumHeartRate - expected) < 1e-9)
+        #expect(zones.isOwnMaximum == (typed.map { HeartRateZones.ownMaximumRange.contains($0) } ?? false))
     }
 
     @Test func aRateCountsOnceHeldFifteenSeconds() {
