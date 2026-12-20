@@ -133,20 +133,23 @@ struct WatchExercisesView: View {
     }
 }
 
-/// A row: a name, and a word or two at its end.
+/// A row: a name, and a word or two at its end, or under it when the two don't fit on one line.
 struct WatchRow: View {
     let name: String
     let end: Text?
     let isOn: Bool
-    @Environment(\.dynamicTypeSize) private var size
 
     var body: some View {
-        let layout = size.isAccessibilitySize
-            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 1)) : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 6))
-        layout {
-            Text(verbatim: name).font(WatchLook.lineBold).fixedSize(horizontal: false, vertical: true)
-            if !size.isAccessibilitySize { Spacer(minLength: 0) }
-            end?.font(isOn ? WatchLook.lineBold : WatchLook.line).foregroundStyle(isOn ? .white : WatchLook.dim).lineLimit(1)
+        ViewThatFits(in: .horizontal) {
+            HStack(alignment: .firstTextBaseline, spacing: 6) {
+                title.lineLimit(1)
+                Spacer(minLength: 0)
+                state
+            }
+            VStack(alignment: .leading, spacing: 1) {
+                title.fixedSize(horizontal: false, vertical: true)
+                state
+            }
         }
         .foregroundStyle(isOn ? .white : WatchLook.ink)
         .frame(maxWidth: .infinity, minHeight: 28, alignment: .leading)
@@ -155,5 +158,11 @@ struct WatchRow: View {
         .background(isOn ? WatchLook.mossFill : WatchLook.card, in: .rect(cornerRadius: 11))
         .overlay { RoundedRectangle(cornerRadius: 11).strokeBorder(isOn ? WatchLook.mossLine : WatchLook.cardLine, lineWidth: 1.5) }
         .contentShape(.rect(cornerRadius: 11))
+    }
+
+    private var title: some View { Text(verbatim: name).font(WatchLook.lineBold) }
+
+    private var state: some View {
+        end?.font(isOn ? WatchLook.lineBold : WatchLook.line).foregroundStyle(isOn ? .white : WatchLook.dim).lineLimit(1)
     }
 }

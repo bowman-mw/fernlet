@@ -82,7 +82,7 @@ struct WatchSetPage: View {
                 if let window = run.holdWindow {
                     WatchCountdown(window: window)
                     if exercise.segment == nil { WatchHoldLine(window: window) }
-                    WatchWords.place(of: run)?.watchLine().frame(maxWidth: .infinity)
+                    WatchWords.place(of: run)?.watchCentredLine()
                 } else {
                     WatchWords.place(of: run)?.watchLine()
                     if exercise.sets < 1 { Text("Take it at your own pace.").watchLine() }
@@ -138,7 +138,7 @@ struct WatchHoldLine: View {
 
     var body: some View {
         TimelineView(.everySecond(on: window.lowerBound)) { moment in
-            (moment.date >= window.lowerBound ? Text("Hold") : Text("Get into position")).watchLine().frame(maxWidth: .infinity)
+            (moment.date >= window.lowerBound ? Text("Hold") : Text("Get into position")).watchCentredLine()
         }
     }
 }
@@ -291,7 +291,7 @@ struct WatchRestPage: View {
                 WatchCountdown(window: start...end)
                     .overlay(alignment: .topTrailing) { if reach == .mark { WatchReachTag(note: .mark) } }
             }
-            (run.currentExercise?.restIsLearned == true ? Text("Your usual rest") : Text("Rest")).watchLine().frame(maxWidth: .infinity)
+            (run.currentExercise?.restIsLearned == true ? Text("Your usual rest") : Text("Rest")).watchCentredLine()
         } buttons: {
             if let exercise = run.currentExercise {
                 VStack(alignment: .leading, spacing: 1) {
@@ -348,7 +348,7 @@ struct WatchPausedPage: View {
             } else if let exercise = run.currentExercise {
                 Text(verbatim: exercise.displayedName).watchHeading()
             }
-            Text("Paused").watchLine().frame(maxWidth: .infinity)
+            Text("Paused").watchCentredLine()
         } buttons: {
             Button("Resume") { keeper.tap { $0.resume(now: Date()) } }
                 .buttonStyle(WatchButtonStyle(kind: .main))

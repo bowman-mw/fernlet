@@ -16,7 +16,7 @@ enum WatchLook {
     static let ending = Color(red: 0.941, green: 0.643, blue: 0.553)
     static let endingLine = Color(red: 0.545, green: 0.298, blue: 0.227)
 
-    static let title = Font.custom("Fraunces-72ptSemiBoldNonWonky", size: 20, relativeTo: .title3)
+    static let title = Font.custom("Fraunces-72ptSemiBoldNonWonky", size: 19, relativeTo: .title3)
     static let name = Font.custom("DMSans-Bold", size: 15, relativeTo: .footnote)
     static let number = Font.custom("Fraunces-72ptSemiBoldNonWonky", size: 25, relativeTo: .title2)
     static let dial = Font.custom("Fraunces-72ptSemiBoldNonWonky", size: 40, relativeTo: .title)
@@ -121,10 +121,17 @@ struct WatchTitle: ViewModifier {
 }
 
 extension Text {
-    /// A screen's heading.
+    /// A screen's heading. It stops growing two sizes before the largest: past that "entrenamiento?" no longer
+    /// fits the small watch in one piece.
     func watchHeading() -> some View {
         font(WatchLook.title).foregroundStyle(WatchLook.ink).fixedSize(horizontal: false, vertical: true)
+            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
             .accessibilityAddTraits(.isHeader)
+    }
+
+    /// A line in the middle of its row, also when it wraps.
+    func watchCentredLine() -> some View {
+        watchLine().multilineTextAlignment(.center).frame(maxWidth: .infinity)
     }
 
     /// A line under a heading.
