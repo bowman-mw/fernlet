@@ -166,7 +166,7 @@ struct MeshFoundingRig {
             else { continue }
             let envelope = try JSONDecoder().decode(ProximityIdentityEnvelope.self, from: frame.data)
             let plaintext = try envelope.verify(
-                identityService: node.manager.identityForTesting, replayCache: node.replayCache
+                identityService: node.manager.identityForTesting, replayCache: node.replayCache, now: MeshTestClock.instant
             )
             DeviceBindingID.$testOverride.withValue(.identifier(MeshP3Acceptance.install)) {
                 node.manager.proximityCoordinator(
@@ -211,7 +211,7 @@ struct MeshFoundingRig {
         )
         let coordinator = try #require(node.coordinators[nodes[sender].handle.endpoint])
         let plaintext = try envelope.verify(
-            identityService: node.manager.identityForTesting, replayCache: node.replayCache
+            identityService: node.manager.identityForTesting, replayCache: node.replayCache, now: MeshTestClock.instant
         )
         DeviceBindingID.$testOverride.withValue(.identifier(MeshP3Acceptance.install)) {
             node.manager.proximityCoordinator(
@@ -839,7 +839,7 @@ struct MeshPairwiseFoundingTests {
         let peer = try MeshPartitionFixtures.identity("\(label)-peer")
         let stranger = try MeshPartitionFixtures.identity("\(label)-stranger")
         let manager = MeshNetworkManager(
-            store: store, transport: FakeMeshTransportSession(), identity: local
+            store: store, transport: FakeMeshTransportSession(), identity: local, envelopeClock: MeshTestClock.now
         )
         defer { manager.leaveMesh() }
         let coordinator = Self.seatUncommittedSlot(on: manager)
@@ -2213,7 +2213,7 @@ struct MeshPairwiseFoundingTests {
         let identity = try MeshPartitionFixtures.identity("evict-cause-hold")
         let transport = FakeMeshTransportSession()
         let manager = MeshNetworkManager(
-            store: store, transport: transport, identity: identity
+            store: store, transport: transport, identity: identity, envelopeClock: MeshTestClock.now
         )
         let coordinator = MeshP3Acceptance.coordinator()
         let peer = PeerHandle(
