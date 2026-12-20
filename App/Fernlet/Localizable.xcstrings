@@ -117968,6 +117968,366 @@
         }
       }
     },
+    "guidedOutdoor.note.locationOff" : {
+      "comment" : "Guided workout start screen, over the 'Open Settings' button, when the person refused location",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Location is off for Fernlet, so this workout won't have a distance."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La ubicación está desactivada para Fernlet, así que este entrenamiento no tendrá distancia."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La ubicación está desactivada para Fernlet, así que este entrenamiento no tendrá distancia."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La ubicación está desactivada para Fernlet, así que este entrenamiento no tendrá distancia."
+          }
+        }
+      }
+    },
+    "guidedOutdoor.note.measuresAndKeepsRoute" : {
+      "comment" : "Guided workout start screen, under 'Going outside?' once Run, Walk or Ride is picked",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Fernlet measures your distance and climb, and keeps your route on this iPhone."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fernlet mide tu distancia y la subida, y guarda tu ruta en este iPhone."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fernlet mide tu distancia y la subida, y guarda tu ruta en este iPhone."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fernlet mide tu distancia y la subida, y guarda tu ruta en este iPhone."
+          }
+        }
+      }
+    },
+    "guidedOutdoor.note.measuresOnly" : {
+      "comment" : "Guided workout start screen, under 'Going outside?'. 'Save new routes' is the switch in Settings, Home map, and is named as it is there.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Fernlet measures your distance and climb. Your route isn't kept, because “Save new routes” is off."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fernlet mide tu distancia y la subida. Tu ruta no se guarda porque «Guardar rutas nuevas» está desactivado."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fernlet mide tu distancia y la subida. Tu ruta no se guarda porque “Guardar rutas nuevas” está desactivado."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fernlet mide tu distancia y la subida. Tu ruta no se guarda porque “Guardar rutas nuevas” está desactivado."
+          }
+        }
+      }
+    },
+    "guidedOutdoor.note.needsLocation" : {
+      "comment" : "Guided workout start screen, over the 'Turn on location' button",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Fernlet needs your location to measure this."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fernlet necesita tu ubicación para medirlo."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fernlet necesita tu ubicación para medirlo."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fernlet necesita tu ubicación para medirlo."
+          }
+        }
+      }
+    },
+    "guidedOutdoor.pick.inside" : {
+      "comment" : "Guided workout start screen, 'Going outside?': not outdoors, so nothing is measured",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Inside"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dentro"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adentro"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adentro"
+          }
+        }
+      }
+    },
+    "guidedOutdoor.pick.ride" : {
+      "comment" : "Guided workout start screen, 'Going outside?': a bike ride outdoors",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Ride"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bici"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bici"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bici"
+          }
+        }
+      }
+    },
+    "guidedOutdoor.pick.run" : {
+      "comment" : "Guided workout start screen, 'Going outside?': a run outdoors",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Run"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Correr"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Correr"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Correr"
+          }
+        }
+      }
+    },
+    "guidedOutdoor.pick.walk" : {
+      "comment" : "Guided workout start screen, 'Going outside?': a walk outdoors",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Walk"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Caminar"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Caminar"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Caminar"
+          }
+        }
+      }
+    },
+    "guidedOutdoor.progress.finding" : {
+      "comment" : "Guided workout outdoors, before the first good location reading",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Finding where you are…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buscando dónde estás…"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buscando dónde estás…"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buscando dónde estás…"
+          }
+        }
+      }
+    },
+    "guidedOutdoor.progress.notPrecise" : {
+      "comment" : "Guided workout outdoors, when only approximate location is allowed",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Precise location is off, so there's no distance."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La ubicación exacta está desactivada, así que no hay distancia."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La ubicación exacta está desactivada, así que no hay distancia."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La ubicación exacta está desactivada, así que no hay distancia."
+          }
+        }
+      }
+    },
+    "guidedOutdoor.progress.soFar" : {
+      "comment" : "Guided workout outdoors: under the distance covered, as in '1.1 mi so far'",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "so far"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "hasta ahora"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "hasta ahora"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "hasta ahora"
+          }
+        }
+      }
+    },
+    "guidedOutdoor.question" : {
+      "comment" : "Guided workout start screen, over the chips Inside, Run, Walk and Ride. Optional.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Going outside?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Vas a salir?"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Vas a salir?"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Vas a salir?"
+          }
+        }
+      }
+    },
     "hangout.blockNotice.leave" : {
       "comment" : "Destructive alert button: leave the in-person hangout now, after blocking someone in it.",
       "extractionState" : "extracted_with_value",
@@ -157462,6 +157822,96 @@
         }
       }
     },
+    "outdoor.climb.down" : {
+      "comment" : "How far a run, walk or ride went downhill, when it didn't climb, as in 'down 80 ft'. The argument is the height with its unit.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "down %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "bajada %@"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "bajada %@"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "bajada %@"
+          }
+        }
+      }
+    },
+    "outdoor.climb.up" : {
+      "comment" : "How far a run, walk or ride climbed, as in 'up 84 ft'. The argument is the height with its unit.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "up %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "subida %@"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "subida %@"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "subida %@"
+          }
+        }
+      }
+    },
+    "outdoor.climb.upAndDown" : {
+      "comment" : "How far a run, walk or ride climbed, then went downhill, as in 'up 84 ft · down 80 ft'. The arguments are heights with their unit.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "up %1$@ · down %2$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "subida %1$@ · bajada %2$@"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "subida %1$@ · bajada %2$@"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "subida %1$@ · bajada %2$@"
+          }
+        }
+      }
+    },
     "palette.bark" : {
       "comment" : "Design-canvas colour name: the app's dark brown",
       "extractionState" : "extracted_with_value",
@@ -182364,6 +182814,906 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "%1$@ %2$@"
+          }
+        }
+      }
+    },
+    "workoutRoute.away.kilometers" : {
+      "comment" : "Workout route sheet: how far the end is from the start, inside 'a route that ends 1.3 kilometers from where it started'. The argument is a number with a decimal, such as 0.8 or 1.0.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%@ kilometers"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ km"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ km"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ km"
+          }
+        }
+      }
+    },
+    "workoutRoute.away.miles" : {
+      "comment" : "Workout route sheet: how far the end is from the start, inside 'a route that ends 0.8 miles from where it started'. The argument is a number with a decimal, such as 0.8 or 1.0.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%@ miles"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ mi"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ mi"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ mi"
+          }
+        }
+      }
+    },
+    "workoutRoute.button" : {
+      "comment" : "Button on a logged workout in Move, beside Share and Edit: opens the map of where it went",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Route"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ruta"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ruta"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ruta"
+          }
+        }
+      }
+    },
+    "workoutRoute.delete" : {
+      "comment" : "Workout route sheet: deletes the saved line, after a question; the workout stays",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Delete route"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Borrar ruta"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Borrar ruta"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Borrar ruta"
+          }
+        }
+      }
+    },
+    "workoutRoute.delete.keep" : {
+      "comment" : "Cancel button of the delete-route question: keeps the route",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Keep it"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conservarla"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conservarla"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conservarla"
+          }
+        }
+      }
+    },
+    "workoutRoute.delete.message" : {
+      "comment" : "The question before deleting a workout's route: what stays",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Your workout keeps its distance and climb. This can't be undone."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu entrenamiento conserva la distancia y la subida. No se puede deshacer."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu entrenamiento conserva la distancia y la subida. No se puede deshacer."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu entrenamiento conserva la distancia y la subida. No se puede deshacer."
+          }
+        }
+      }
+    },
+    "workoutRoute.delete.title" : {
+      "comment" : "Title of the question before deleting a workout's route",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Delete this route?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Borrar esta ruta?"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Borrar esta ruta?"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Borrar esta ruta?"
+          }
+        }
+      }
+    },
+    "workoutRoute.expand" : {
+      "comment" : "Workout route sheet: shows the map at full height",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Expand map"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ampliar mapa"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ampliar mapa"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ampliar mapa"
+          }
+        }
+      }
+    },
+    "workoutRoute.loop.e" : {
+      "comment" : "Workout route sheet: describes the route's line, also for VoiceOver. The argument is a distance, as in '2.4-mile'.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "A %@ loop that ends where it started, heading east first."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un recorrido circular de %@ que termina donde empezó, primero hacia el este."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un recorrido circular de %@ que termina donde empezó, primero hacia el este."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un recorrido circular de %@ que termina donde empezó, primero hacia el este."
+          }
+        }
+      }
+    },
+    "workoutRoute.loop.n" : {
+      "comment" : "Workout route sheet: describes the route's line, also for VoiceOver. The argument is a distance, as in '2.4-mile'.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "A %@ loop that ends where it started, heading north first."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un recorrido circular de %@ que termina donde empezó, primero hacia el norte."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un recorrido circular de %@ que termina donde empezó, primero hacia el norte."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un recorrido circular de %@ que termina donde empezó, primero hacia el norte."
+          }
+        }
+      }
+    },
+    "workoutRoute.loop.ne" : {
+      "comment" : "Workout route sheet: describes the route's line, also for VoiceOver. The argument is a distance, as in '2.4-mile'.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "A %@ loop that ends where it started, heading north-east first."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un recorrido circular de %@ que termina donde empezó, primero hacia el noreste."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un recorrido circular de %@ que termina donde empezó, primero hacia el noreste."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un recorrido circular de %@ que termina donde empezó, primero hacia el noreste."
+          }
+        }
+      }
+    },
+    "workoutRoute.loop.noHeading" : {
+      "comment" : "Workout route sheet: describes the route's line, also for VoiceOver. The argument is a distance, as in '2.4-mile'.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "A %@ loop that ends where it started."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un recorrido circular de %@ que termina donde empezó."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un recorrido circular de %@ que termina donde empezó."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un recorrido circular de %@ que termina donde empezó."
+          }
+        }
+      }
+    },
+    "workoutRoute.loop.nw" : {
+      "comment" : "Workout route sheet: describes the route's line, also for VoiceOver. The argument is a distance, as in '2.4-mile'.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "A %@ loop that ends where it started, heading north-west first."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un recorrido circular de %@ que termina donde empezó, primero hacia el noroeste."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un recorrido circular de %@ que termina donde empezó, primero hacia el noroeste."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un recorrido circular de %@ que termina donde empezó, primero hacia el noroeste."
+          }
+        }
+      }
+    },
+    "workoutRoute.loop.s" : {
+      "comment" : "Workout route sheet: describes the route's line, also for VoiceOver. The argument is a distance, as in '2.4-mile'.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "A %@ loop that ends where it started, heading south first."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un recorrido circular de %@ que termina donde empezó, primero hacia el sur."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un recorrido circular de %@ que termina donde empezó, primero hacia el sur."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un recorrido circular de %@ que termina donde empezó, primero hacia el sur."
+          }
+        }
+      }
+    },
+    "workoutRoute.loop.se" : {
+      "comment" : "Workout route sheet: describes the route's line, also for VoiceOver. The argument is a distance, as in '2.4-mile'.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "A %@ loop that ends where it started, heading south-east first."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un recorrido circular de %@ que termina donde empezó, primero hacia el sureste."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un recorrido circular de %@ que termina donde empezó, primero hacia el sureste."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un recorrido circular de %@ que termina donde empezó, primero hacia el sureste."
+          }
+        }
+      }
+    },
+    "workoutRoute.loop.sw" : {
+      "comment" : "Workout route sheet: describes the route's line, also for VoiceOver. The argument is a distance, as in '2.4-mile'.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "A %@ loop that ends where it started, heading south-west first."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un recorrido circular de %@ que termina donde empezó, primero hacia el suroeste."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un recorrido circular de %@ que termina donde empezó, primero hacia el suroeste."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un recorrido circular de %@ que termina donde empezó, primero hacia el suroeste."
+          }
+        }
+      }
+    },
+    "workoutRoute.loop.w" : {
+      "comment" : "Workout route sheet: describes the route's line, also for VoiceOver. The argument is a distance, as in '2.4-mile'.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "A %@ loop that ends where it started, heading west first."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un recorrido circular de %@ que termina donde empezó, primero hacia el oeste."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un recorrido circular de %@ que termina donde empezó, primero hacia el oeste."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un recorrido circular de %@ que termina donde empezó, primero hacia el oeste."
+          }
+        }
+      }
+    },
+    "workoutRoute.noMap" : {
+      "comment" : "Workout route sheet, under the route drawn on plain paper, when Apple's map didn't load",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "The map can't load right now. Your route is still saved."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El mapa no se puede cargar ahora. Tu ruta sigue guardada."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El mapa no se puede cargar ahora. Tu ruta sigue guardada."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El mapa no se puede cargar ahora. Tu ruta sigue guardada."
+          }
+        }
+      }
+    },
+    "workoutRoute.oneWay.e" : {
+      "comment" : "Workout route sheet: describes the route's line, also for VoiceOver. The arguments are distances, as in '2.4-mile' and '0.8 miles'.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "A %1$@ route that ends %2$@ from where it started, heading east first."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una ruta de %1$@ que termina a %2$@ de donde empezó, primero hacia el este."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una ruta de %1$@ que termina a %2$@ de donde empezó, primero hacia el este."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una ruta de %1$@ que termina a %2$@ de donde empezó, primero hacia el este."
+          }
+        }
+      }
+    },
+    "workoutRoute.oneWay.n" : {
+      "comment" : "Workout route sheet: describes the route's line, also for VoiceOver. The arguments are distances, as in '2.4-mile' and '0.8 miles'.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "A %1$@ route that ends %2$@ from where it started, heading north first."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una ruta de %1$@ que termina a %2$@ de donde empezó, primero hacia el norte."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una ruta de %1$@ que termina a %2$@ de donde empezó, primero hacia el norte."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una ruta de %1$@ que termina a %2$@ de donde empezó, primero hacia el norte."
+          }
+        }
+      }
+    },
+    "workoutRoute.oneWay.ne" : {
+      "comment" : "Workout route sheet: describes the route's line, also for VoiceOver. The arguments are distances, as in '2.4-mile' and '0.8 miles'.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "A %1$@ route that ends %2$@ from where it started, heading north-east first."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una ruta de %1$@ que termina a %2$@ de donde empezó, primero hacia el noreste."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una ruta de %1$@ que termina a %2$@ de donde empezó, primero hacia el noreste."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una ruta de %1$@ que termina a %2$@ de donde empezó, primero hacia el noreste."
+          }
+        }
+      }
+    },
+    "workoutRoute.oneWay.noHeading" : {
+      "comment" : "Workout route sheet: describes the route's line, also for VoiceOver. The arguments are distances, as in '2.4-mile' and '0.8 miles'.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "A %1$@ route that ends %2$@ from where it started."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una ruta de %1$@ que termina a %2$@ de donde empezó."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una ruta de %1$@ que termina a %2$@ de donde empezó."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una ruta de %1$@ que termina a %2$@ de donde empezó."
+          }
+        }
+      }
+    },
+    "workoutRoute.oneWay.nw" : {
+      "comment" : "Workout route sheet: describes the route's line, also for VoiceOver. The arguments are distances, as in '2.4-mile' and '0.8 miles'.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "A %1$@ route that ends %2$@ from where it started, heading north-west first."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una ruta de %1$@ que termina a %2$@ de donde empezó, primero hacia el noroeste."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una ruta de %1$@ que termina a %2$@ de donde empezó, primero hacia el noroeste."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una ruta de %1$@ que termina a %2$@ de donde empezó, primero hacia el noroeste."
+          }
+        }
+      }
+    },
+    "workoutRoute.oneWay.s" : {
+      "comment" : "Workout route sheet: describes the route's line, also for VoiceOver. The arguments are distances, as in '2.4-mile' and '0.8 miles'.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "A %1$@ route that ends %2$@ from where it started, heading south first."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una ruta de %1$@ que termina a %2$@ de donde empezó, primero hacia el sur."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una ruta de %1$@ que termina a %2$@ de donde empezó, primero hacia el sur."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una ruta de %1$@ que termina a %2$@ de donde empezó, primero hacia el sur."
+          }
+        }
+      }
+    },
+    "workoutRoute.oneWay.se" : {
+      "comment" : "Workout route sheet: describes the route's line, also for VoiceOver. The arguments are distances, as in '2.4-mile' and '0.8 miles'.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "A %1$@ route that ends %2$@ from where it started, heading south-east first."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una ruta de %1$@ que termina a %2$@ de donde empezó, primero hacia el sureste."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una ruta de %1$@ que termina a %2$@ de donde empezó, primero hacia el sureste."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una ruta de %1$@ que termina a %2$@ de donde empezó, primero hacia el sureste."
+          }
+        }
+      }
+    },
+    "workoutRoute.oneWay.sw" : {
+      "comment" : "Workout route sheet: describes the route's line, also for VoiceOver. The arguments are distances, as in '2.4-mile' and '0.8 miles'.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "A %1$@ route that ends %2$@ from where it started, heading south-west first."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una ruta de %1$@ que termina a %2$@ de donde empezó, primero hacia el suroeste."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una ruta de %1$@ que termina a %2$@ de donde empezó, primero hacia el suroeste."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una ruta de %1$@ que termina a %2$@ de donde empezó, primero hacia el suroeste."
+          }
+        }
+      }
+    },
+    "workoutRoute.oneWay.w" : {
+      "comment" : "Workout route sheet: describes the route's line, also for VoiceOver. The arguments are distances, as in '2.4-mile' and '0.8 miles'.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "A %1$@ route that ends %2$@ from where it started, heading west first."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una ruta de %1$@ que termina a %2$@ de donde empezó, primero hacia el oeste."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una ruta de %1$@ que termina a %2$@ de donde empezó, primero hacia el oeste."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una ruta de %1$@ que termina a %2$@ de donde empezó, primero hacia el oeste."
+          }
+        }
+      }
+    },
+    "workoutRoute.span.kilometers" : {
+      "comment" : "Workout route sheet: how long the route is, inside 'A 3.9-kilometer loop that ends where it started'. The argument is the number.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%@-kilometer"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ km"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ km"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ km"
+          }
+        }
+      }
+    },
+    "workoutRoute.span.miles" : {
+      "comment" : "Workout route sheet: how long the route is, inside 'A 2.4-mile loop that ends where it started'. The argument is the number.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%@-mile"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ mi"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ mi"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ mi"
+          }
+        }
+      }
+    },
+    "workoutRoute.unreadable" : {
+      "comment" : "Workout route sheet, when the saved line can't be opened",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "This route can't be read. Your workout is still saved."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se puede leer esta ruta. Tu entrenamiento sigue guardado."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se puede leer esta ruta. Tu entrenamiento sigue guardado."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se puede leer esta ruta. Tu entrenamiento sigue guardado."
           }
         }
       }

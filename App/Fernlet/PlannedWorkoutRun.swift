@@ -192,13 +192,18 @@ struct PlannedRunLink: Equatable {
     let writtenLines: [UUID: String]
     /// Steps whose weight the line named: preselected as written, with no range around it.
     let writtenWeightIDs: Set<UUID>
+    /// The activity the plan names (a planned run, ride or swim), which says whether it can be done outdoors
+    /// (`GuidedOutdoorChoice`); nil for a lifting plan.
+    let activity: WorkoutActivityType?
 
     /// The link for a session built from `steps`.
-    init(sessionID: UUID, plannedWorkoutID: UUID, dayKey: String, steps: [WorkoutPlanRun.Step]) {
+    init(sessionID: UUID, plannedWorkoutID: UUID, dayKey: String, steps: [WorkoutPlanRun.Step],
+         activity: WorkoutActivityType? = nil) {
         assert(!dayKey.isEmpty, "a planned run files under its plan's day")
         self.sessionID = sessionID
         self.plannedWorkoutID = plannedWorkoutID
         self.dayKey = dayKey
+        self.activity = activity
         var lines: [UUID: String] = [:]
         var written: [UUID: String] = [:]
         var weights: Set<UUID> = []
@@ -253,7 +258,8 @@ extension FernletStore {
         let session = PlannedWorkoutRun.session(
             for: planned, steps: steps, blocks: PlannedWorkoutRun.addedBlocks(for: planned, settings: settings)
         )
-        pendingPlannedRun = PlannedRunLink(sessionID: session.id, plannedWorkoutID: planned.id, dayKey: date, steps: steps)
+        pendingPlannedRun = PlannedRunLink(sessionID: session.id, plannedWorkoutID: planned.id, dayKey: date, steps: steps,
+                                           activity: planned.mode == .activity ? planned.activityType : nil)
         return session
     }
 
@@ -281,6 +287,9 @@ extension FernletStore {
     /// relaunch empties that set, and a run-state file that failed to clear brings the finish back. That
     /// row is found here, so the finish seen again logs nothing more.
     ///
+    /// Outdoors, the distance measured takes the place of the target the plan carried
+    /// (`FernletStore+GuidedOutdoor.swift`).
+    ///
     /// The lifts are not counted toward the generated plan's rep ladder (`recordCompletedExercises`),
     /// just as "log it" does not count them, so removing the row undoes everything it did; the load
     /// engine still reads their structured results.
@@ -300,10 +309,12 @@ extension FernletStore {
             FernletAuditLog.log("workout.plannedRun.planGone", context: ["date": dayKey])
             return false
         }
-        let workout = markingHeartRate(
-            PlannedWorkoutRun.loggedWorkout(for: planned, run: state, todayKey: todayKey), from: state)
+        let logged = PlannedWorkoutRun.loggedWorkout(for: planned, run: state, todayKey: todayKey)
+        let outdoors = takeGuidedOutdoor(for: state)
+        let workout = markingHeartRate(measuringOutdoors(logged, from: state, outdoors: outdoors), from: state)
         addWorkout(workout, date: dayKey)
         keepHeartRateMarks(of: workout, date: dayKey)
+        keepGuidedOutdoor(outdoors, of: workout, from: state)
         diary.removePlannedWorkout(planned, date: dayKey)
         markGuidedSessionCompleted(state.sessionID)
         if pendingPlannedRun?.sessionID == state.sessionID { pendingPlannedRun = nil }

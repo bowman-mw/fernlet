@@ -73,12 +73,12 @@ extension FernletStore {
 
     /// The spot "Remember this place" offers while the person stays (`ref-tag-home` draft 2, `ref-tag-how`):
     /// stayed more than 2 minutes, within 50 m, not a home, a hotel or a place they keep. Nil otherwise,
-    /// while a walk is recording, or in a decoy. DEBUG scenes `refused`, `unnamedSpot` and `namedSpot` stand
+    /// while a walk or a guided outdoor run is recording, or in a decoy. DEBUG scenes `refused`, `unnamedSpot` and `namedSpot` stand
     /// one in where the person stands (display only).
     func worldRememberSpot(near fix: WorldFix?, now: Date = Date()) -> WorldRememberSpot? {
         guard !duressSessionActive else { return nil }
         if let fix, let stand = WorldPlacesTestScenes.rememberSpot(at: fix.point, now: now) { return stand }
-        guard !worldLocation.isWalking else { return nil }
+        guard !worldLocation.isRecordingWalk else { return nil }
         return worldPlaces.shownRememberSpot(near: fix?.point, now: now)
     }
 

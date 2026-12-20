@@ -89,7 +89,7 @@ final class WorldWidgetMapWriter {
     /// Where the picture is centred now (the person, precisely), or nil when none may be drawn.
     static func eligibleCenter(_ store: FernletStore, now: Date) -> GeoPoint? {
         center(of: store.worldLocation.latest, decoy: store.duressSessionActive, wiping: store.deleteAllInProgress,
-               walking: store.worldLocation.isWalking, now: now)
+               walking: store.worldLocation.isRecordingWalk, now: now)
     }
 
     /// The pure rule behind ``eligibleCenter(_:now:)``: `fix`'s point when it is precise, valid and under

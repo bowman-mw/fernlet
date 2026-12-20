@@ -21,6 +21,20 @@
 
 import Foundation
 
+/// What a guided run outdoors is, as the person chose it before starting (watch plan step 6, 2026-12-19).
+///
+/// The raw values are FROZEN tokens: a run in progress stores one. Foundation alone, so the watch reads
+/// the same choice; the iPhone's side of it (the activity it logs as, the fastest a reading may be) is
+/// `GuidedOutdoorRun.swift` in the app.
+nonisolated enum GuidedOutdoorActivity: String, Codable, Hashable, Sendable, CaseIterable {
+    /// A run.
+    case run
+    /// A walk or a hike.
+    case walk
+    /// A bike ride.
+    case ride
+}
+
 /// A guided workout in progress, captured as a flat value so it survives process death in the
 /// app-group container and can be advanced by an App Intent with no live app state.
 ///
@@ -513,6 +527,10 @@ struct GuidedWorkoutRunState: Codable, Hashable {
     /// The lifts whose heart rate stayed high in this workout, and the one offer to ease off it makes
     /// (`GuidedWorkoutRunState+Easing.swift`). Nil until a heart rate has, and in an older run.
     var easing: Easing?
+    /// What the run is when the person said at its start that it is outdoors: a ``GuidedOutdoorActivity`` raw
+    /// value (watch plan step 6). Nil for a run indoors or never asked, and in an older run. Only the choice:
+    /// this file never holds a place, a distance or a climb, which the app keeps sealed on its own side.
+    var outdoorRaw: String?
     /// The form of this file and the rules that moved the run, stamped when it starts, so a phone and a
     /// watch on different builds know what the other wrote. Nil in a run started before they were kept.
     var schemaVersion: Int?
@@ -610,6 +628,10 @@ struct GuidedWorkoutRunState: Codable, Hashable {
         let start = setStartedAt.addingTimeInterval(TimeInterval(exercise.holdLeadIn))
         return start...start.addingTimeInterval(TimeInterval(hold))
     }
+
+    /// What the run is outdoors (``outdoorRaw``); nil indoors, when never asked, and for a token a newer
+    /// build wrote.
+    var outdoor: GuidedOutdoorActivity? { outdoorRaw.flatMap(GuidedOutdoorActivity.init(rawValue:)) }
 
     /// The current step's block, or lifting when there is none.
     var currentBlock: String { currentExercise?.block ?? BlockToken.lifting }

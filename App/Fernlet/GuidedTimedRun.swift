@@ -82,11 +82,16 @@ enum GuidedRunTimedLog {
     }
 
     /// Each timed cardio part the run held, in order, for the log (`Workout.cardioPartResults`): its pace
-    /// and the seconds held. Nil when none was. Bounded by the run's steps and the log's own cap.
-    static func cardioParts(of state: GuidedWorkoutRunState) -> [CardioPartResult]? {
+    /// and the seconds held, and what was measured over it outdoors (`measured`, by step id). Nil when none was.
+    /// Bounded by the run's steps and the log's own cap.
+    static func cardioParts(
+        of state: GuidedWorkoutRunState, measured: [UUID: GuidedOutdoorSummary.Part] = [:]
+    ) -> [CardioPartResult]? {
         let parts = state.exercises.compactMap { step -> CardioPartResult? in
             guard step.block == GuidedWorkoutRunState.BlockToken.cardio, let held = step.heldSeconds, held > 0 else { return nil }
-            return CardioPartResult(paceToken: step.segment?.paceRaw, seconds: held)
+            let outdoors = measured[step.id]
+            return CardioPartResult(paceToken: step.segment?.paceRaw, seconds: held,
+                                    distanceMeters: outdoors?.metres, elevationGainMeters: outdoors?.climb)
         }
         return parts.isEmpty ? nil : Array(parts.prefix(Workout.maxCardioParts))
     }

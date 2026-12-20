@@ -2,8 +2,9 @@
 //  GuidedFinishCards.swift
 //  Fernlet
 //
-//  What the guided runner's finish screen asks and tells (watch plan step 5, B, E and F): a higher maximum heart
-//  rate, then one optional question. Only cardio: "How did it feel?". Anything else: "How hard was the workout?",
+//  What the guided runner's finish screen asks and tells (watch plan step 5, B, E and F): the distance and climb of a run
+//  outdoors (step 6, C; `GuidedOutdoorCards.swift`), a higher maximum heart rate, then one optional question. Only cardio: "How did it feel?".
+//  Anything else: "How hard was the workout?",
 //  1 to 10. Never both. The answer goes on the row the run logged, through the same `updateWorkout` the Edit sheet
 //  uses.
 //
@@ -35,8 +36,8 @@ extension FernletStore {
     }
 }
 
-/// The finish screen's cards for a finished run: the maximum heart rate's, when there is something to say, then
-/// the workout's one question.
+/// The finish screen's cards for a finished run: the distance and climb when it was measured outdoors, the maximum heart
+/// rate's, when there is something to say, then the workout's one question.
 struct GuidedFinishCards: View {
     let run: GuidedWorkoutRunState
     var store: FernletStore
@@ -44,6 +45,10 @@ struct GuidedFinishCards: View {
     var body: some View {
         // Always a stack, so its onAppear runs with nothing in it too.
         VStack(spacing: 16) {
+            if let logged = store.loggedWorkout(forGuidedRun: run),
+               GuidedOutdoorFinishCard.isShown(for: logged, outdoorRaw: run.outdoorRaw, hasRoute: store.hasWorkoutRoute(logged.id)) {
+                GuidedOutdoorFinishCard(workout: logged)
+            }
             if let notice = store.maxHeartRateCard(after: run) {
                 GuidedMaxHeartRateCard(notice: notice, store: store)
             }
@@ -268,8 +273,8 @@ private struct GuidedEffortSquare: View {
     }
 }
 
-/// The finish screen's card: the runner's framed paper, its content from the leading edge.
-private struct GuidedFinishCardFrame: ViewModifier {
+/// The finish screen's card, and the Ready screen's: the runner's framed paper, its content from the leading edge.
+struct GuidedFinishCardFrame: ViewModifier {
     @Environment(\.fernletFramedLook) private var look
 
     func body(content: Content) -> some View {

@@ -8,7 +8,7 @@ import WorldMapStore
 ///
 /// **The only file in the app that imports MapKit** (`MapAndLocationConfinementBoundaryTests`). MapKit
 /// fetches Apple's map tiles for the visible area; with the place lookups below (``ApplePlaceLookup``)
-/// and the map widget's still picture of the area around the person (``AppleMapSnapshot``, round 6b)
+/// and two still pictures (``AppleMapSnapshot``: the map widget's, round 6b, and an opened workout route's, watch plan step 6)
 /// that is the whole of what Apple receives (`Docs/No-Tracking-Wall.md` §4a, "Apple Maps (MapKit)").
 /// Fernlet's fog, trails, pins and location are drawn on top by Fernlet and never handed to MapKit.
 ///
@@ -229,14 +229,17 @@ enum AppleMapGeometry {
     }
 }
 
-/// The map widget's base picture (owner's Q36, `b4-new-map`, round 6b): Apple's muted map for one area,
-/// as a still image, from `MKMapSnapshotter`. The same muted style as the live map, points of interest
+/// A base picture: Apple's muted map for one area, as a still image, from `MKMapSnapshotter`. The same muted style as the live map, points of interest
 /// hidden, north-up and flat, so Fernlet's own layers place themselves on it from the `MapViewport` alone.
 ///
-/// Asked only by the map widget's writer (`WorldWidgetMapWriter`), only while the World Home's map is on
-/// screen and following the person, for the area around them that the map is already showing: the same
-/// destination, and the same area, as the live map's own tile requests (`Docs/No-Tracking-Wall.md` §4a).
-/// Only the rectangle goes to Apple; the places and trails drawn over the picture never do.
+/// Two callers, both to the live map's own destination (`Docs/No-Tracking-Wall.md` §4a):
+/// - **The map widget's writer** (`WorldWidgetMapWriter`; owner's Q36, `b4-new-map`, round 6b), only while the World
+///   Home's map is on screen and following the person, for the area around them that the map is already showing.
+/// - **A workout's route** (`WorkoutRouteSheet`, watch plan step 6), only while the person has that route open, for the
+///   rectangle that holds it. That can be an area they were in on another day, so Apple learns that this iPhone looked
+///   at it. Never asked from the list of workouts.
+///
+/// Only the rectangle goes to Apple; the places, trails and lines drawn over the picture never do.
 enum AppleMapSnapshot {
     /// The muted map of `viewport` at `size` points and `scale` pixels per point, light or `dark`; nil
     /// when the snapshot fails (offline, throttled) or the viewport is unusable.

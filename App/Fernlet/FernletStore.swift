@@ -320,6 +320,9 @@ final class FernletStore {
             // a real edge: the flag is re-mirrored on every lock-state change, and a re-lock inside
             // one decoy must not drop what that decoy wrote.
             if oldValue != duressSessionActive {
+                // A guided run outdoors: neither side keeps the other's line, and the run isn't measured partway.
+                guidedOutdoor.decoyChanged(during: guidedRunState)
+                workoutRoutesChanged()
                 decoyJournal = DecoyJournal()
                 decoyProgressPhotos = DecoyProgressPhotos()
                 decoySwitches = DecoySwitches()
@@ -970,6 +973,8 @@ final class FernletStore {
     @ObservationIgnored private(set) lazy var worldFog: WorldFogKeeper = {
         let keeper = WorldFogKeeper(vault: worldMapVault)
         keeper.widgetMap = WorldWidgetMapFile(directory: appGroupDirectory)
+        // The saved lines go with the vault. ``worldLocation`` takes this over with its diary's part added.
+        keeper.onCleared = { [weak self] in self?.workoutRoutesChanged() }
         // The passport's own Sealed backup owes an upload after a saved first visit or a wipe (round 7).
         keeper.atlas.onPassportChanged = { [weak self] in self?.markSealedBackupDirty(.worldPassport) }
         // A ride a cycling workout overlaps is no drive (F13 2B): the log holds Fernlet's own bike rides and Health's.
@@ -1007,8 +1012,10 @@ final class FernletStore {
         source.onFix = { [weak self] fix in
             self?.liftWorldFog(fix)
             self?.recordWorldWalk(fix)
+            self?.guidedOutdoor.record(fix, in: self?.guidedRunState)
             self?.noteWorldPlace(from: fix)
         }
+        source.onGuidedLocationLost = { [weak self] in self?.guidedOutdoor.locationLost() }
         source.onVisit = { [weak self] visit in
             self?.worldPlaces.handleVisit(visit)
         }
@@ -1020,7 +1027,10 @@ final class FernletStore {
         // The tracker diary (owner 2026-11-21): sealed in the map's vault, nothing in a decoy, gone with every wipe.
         source.diary.attach(vault: worldMapVault)
         source.diary.mayWrite = { [weak self] in !(self?.duressSessionActive ?? true) }
-        worldFog.onCleared = { [weak source] in source?.diary.forget() }
+        worldFog.onCleared = { [weak self, weak source] in
+            source?.diary.forget()
+            self?.workoutRoutesChanged()
+        }
         wireWorldRoadTrip(to: source, adopted: adopted != nil)
         return source
     }()
@@ -1046,6 +1056,15 @@ final class FernletStore {
     @ObservationIgnored private(set) lazy var worldRoutes = WorldRouteStore(vault: worldMapVault)
     /// The walk recording now, if any (`WorldWalkRecorder`; `FernletStore+WorldWalk`).
     @ObservationIgnored let worldWalk = WorldWalkRecorder()
+    /// The guided run, walk or ride outdoors recording now, if any (watch plan step 6): the same recorder as a map
+    /// walk's, fed the same readings. ``guidedOutdoor`` starts, feeds and drops it.
+    @ObservationIgnored let guidedOutdoorRecorder = WorldWalkRecorder()
+    /// The workouts with a line on this iPhone, for `hasWorkoutRoute(_:)`: read from the vault on the first ask and
+    /// kept until a line is saved or deleted (`workoutRoutesChanged()`). Nil when not read, or when it couldn't be.
+    @ObservationIgnored var workoutRouteIDs: Set<UUID>?
+    /// Goes up whenever ``workoutRouteIDs`` is forgotten, so a view that asked asks again. Apart from the set, so
+    /// that reading the set for a view's first ask changes nothing the view watches.
+    var workoutRouteRevision = 0
     /// A walk logged without the walk bar's End (owner 2026-11-30): it ended by itself, or an earlier launch saved it.
     /// Home takes it for its note and sets it back to nil. Memory only.
     var worldWalkEndedBySelf: WorldLoggedWalk?
@@ -4007,7 +4026,7 @@ final class FernletStore {
 
         // A World walk's saved line goes with its workout (World build; nothing to do for any other row).
         // Never in a decoy, which hides every saved line and deletes nothing it hides.
-        if !duressSessionActive { worldRoutes.delete(for: id) }
+        if !duressSessionActive { removeWorkoutLines([id]) }
 
         // Tombstone synchronously (survives relaunch; the observer anchor persists immediately while the
         // snapshot save is debounced), then delete the app-authored Health sample by `fernlet.workoutID`.
@@ -5766,6 +5785,7 @@ final class FernletStore {
         didSet {
             guidedRunCues.runChanged(to: guidedRunState)
             guidedZones.runChanged(to: guidedRunState)
+            guidedOutdoor.runChanged(to: guidedRunState)
             if oldValue?.sessionID != guidedRunState?.sessionID || oldValue?.isDone != guidedRunState?.isDone { guidedPlanChangedForHouseholdGym() }
         }
     }
@@ -5793,6 +5813,10 @@ final class FernletStore {
         noteHotLifts: { [weak self] lifts in self?.editGuidedRun { $0.noteHotLifts(lifts) } },
         publish: { [weak self] in self?.publishGuidedZone() }
     )
+    /// A guided run outdoors (`GuidedOutdoorRun.swift`): its claim on location, its line and its metres. Internal and
+    /// settable so a test can inject a director over its own clock.
+    @ObservationIgnored lazy var guidedOutdoor = GuidedOutdoorDirector(
+        recorder: guidedOutdoorRecorder, seams: guidedOutdoorSeams())
     /// The finish screen's higher-maximum card (`FernletStore+MaxHeartRate.swift`). In memory only.
     var maxHeartRateNotice: MaxHeartRateNotice?
     /// On THIS store's app-group root. `resetAll` clears this file and `GuidedWorkoutRunStoreTests`
@@ -5871,9 +5895,11 @@ final class FernletStore {
     /// would otherwise overwrite the in-progress run — state, app-group mirror and Live Activity — with
     /// no prompt. `replacingActiveRun` is the caller's word that the user was asked and said yes.
     /// `unfueled` is a "no" to the Ready screen's optional food question (G12), which the finished
-    /// run's results carry. Returns whether the run actually started.
+    /// run's results carry. `outdoor` is the Ready screen's answer about outdoors, nil for indoors or not asked; it is
+    /// ignored for a session that can't be done outdoors. Returns whether the run actually started.
     func startGuidedRun(
-        _ session: WorkoutProgram.SessionSuggestion, replacingActiveRun: Bool = false, unfueled: Bool = false
+        _ session: WorkoutProgram.SessionSuggestion, replacingActiveRun: Bool = false, unfueled: Bool = false,
+        outdoor: GuidedOutdoorActivity? = nil
     ) -> Bool {
         guard replacingActiveRun || activeGuidedRunBlockingStart(of: session) == nil else { return false }
         // A planned workout's run files under its plan's day and carries the plan's id and its lines as
@@ -5901,6 +5927,7 @@ final class FernletStore {
         // The form the background rest-over alert is worded in when a Lock Screen tap cold-launches the
         // app before this profile is loaded (state-map risk `guided-workout-run#0`).
         state.addressRaw = GuidedRunCuePlan.addressToken(for: effectiveUserProfile.sex.termOfAddress)
+        chooseGuidedOutdoor(outdoor, for: session, on: &state)
         // Stamps the session's start, for the logged duration: the run carries it, so it survives a relaunch.
         state.begin(now: Date())
         guidedRunState = state
@@ -6175,6 +6202,7 @@ final class FernletStore {
         // Active run. Retire only one untouched for hours (abandoned — the process outlived it); a
         // recently-touched run, even one resting across midnight, is adopted so it stays resumable.
         if Date().timeIntervalSince(fileState.updatedAt) > GuidedWorkoutRunState.abandonedAfter {
+            // Setting the run to nil also drops what an outdoor one had recorded, its sealed copy included.
             guidedRunState = nil
             clearGuidedRunStateFile()
             syncActivity { await GuidedWorkoutActivityBridge.end() }
@@ -6194,6 +6222,8 @@ final class FernletStore {
     /// live.
     private func keepOrRetireGuidedActivityWithoutFile() {
         guard let live = guidedRunState, !live.isDone else {
+            // No run to go on with, so no line of one either: an earlier launch's sealed copy goes.
+            guidedOutdoor.drop()
             syncActivity { await GuidedWorkoutActivityBridge.end() }
             return
         }
@@ -6218,6 +6248,8 @@ final class FernletStore {
     /// durable backstop is its id instead: the row is filed under the run's session id, which
     /// `logPlannedRun` finds when the finish is seen again.
     private func finishGuidedRunLogging(_ state: GuidedWorkoutRunState) {
+        // Outdoors, the log below takes the run's line; a finish already logged leaves none behind.
+        defer { guidedOutdoor.drop() }
         guard !guidedCompletedSessionIDs.contains(state.sessionID) else { return }
         // A run that ends with its strength check's test set skipped counts as "Not now" (w4).
         WorkoutCalibrationDeferral.noteFinished(state, in: calibrationDeferralDefaults)
@@ -6269,9 +6301,11 @@ final class FernletStore {
             workout.completedAt = completedAt
             workout.loggedAt = completedAt
         }
-        workout = markingHeartRate(workout, from: state)
+        let outdoors = takeGuidedOutdoor(for: state)
+        workout = markingHeartRate(measuringOutdoors(workout, from: state, outdoors: outdoors), from: state)
         addWorkout(workout, date: dayKey)
         keepHeartRateMarks(of: workout, date: dayKey)
+        keepGuidedOutdoor(outdoors, of: workout, from: state)
         // Only the lifting block progresses: stretches, the light activation work and the cool-down
         // are never counted (the same rule as `SessionSuggestion.catalogExerciseNames`). A plan's run
         // never counts, as `logPlannedRun` does not.
@@ -8851,6 +8885,9 @@ final class FernletStore {
         // UNCONDITIONALLY: a Live-Activity finish can leave the run only in the file with
         // `guidedRunState` already nil, so `abandonGuidedRun`'s non-nil guard is too weak here.
         guidedRunState = nil
+        // An outdoor run's line so far, whether or not this launch ever adopted the run; the map's own wipe
+        // (`worldFog.clearAll()`) takes the saved and waiting lines with the rest of its vault.
+        guidedOutdoor.drop()
         maxHeartRateNotice = nil
         // R7: a file that survives the wipe is re-adopted by the next reconcile — the very
         // resurrection this leg exists to prevent — so name it with the other app-group files.

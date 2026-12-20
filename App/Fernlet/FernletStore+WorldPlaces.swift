@@ -73,11 +73,13 @@ extension FernletStore {
     /// The map's location while Fernlet is open (W-09 (i)), from the app's own edges (the launch screen
     /// lifting, the app back in front), so it runs even when Home isn't drawn (a launch straight into a
     /// panel). A no-op without permission or when already running. Each edge also looks for bike rides the
-    /// motion history holds from while the app was closed (round 7), and logs a walk Fernlet closed on.
+    /// motion history holds from while the app was closed (round 7), logs a walk Fernlet closed on, and saves the line
+    /// of a guided run that finished with the phone locked.
     func startWorldMapLocation() {
         wireWorldRides()
         // A walk Fernlet closed on is logged now, ending at its last saved reading (owner 2026-11-30).
         restoreWorldWalkCheckpoint()
+        moveWaitingGuidedLines()
         Task { await catchUpWorldBikeRides() }
         worldFog.load()
         worldLocation.startForeground()
@@ -117,11 +119,14 @@ extension FernletStore {
         }
     }
 
-    /// "Delete all stored routes": every walk and run line; the workouts stay. Nothing real in a decoy.
+    /// "Delete all stored routes": every walk and run line, one still waiting to be saved included; the workouts stay.
+    /// Nothing real in a decoy.
     func deleteAllWorldRoutes() -> Bool {
         guard !duressSessionActive else { return true }
+        defer { workoutRoutesChanged() }
+        let waitingGone = removeWaitingGuidedLines()
         do {
-            return try worldRoutes.deleteAll()
+            return try worldRoutes.deleteAll() && waitingGone
         } catch {
             FernletAuditLog.log("worldMap.routes.deleteAllFailed")
             return false
@@ -191,7 +196,7 @@ extension FernletStore {
         guard let key = worldPlacesKey else { return false }
         do {
             let workouts = try worldPlaces.store.deleteDay(day, hubKey: key, now: now)
-            for id in workouts { worldRoutes.delete(for: id) }
+            removeWorkoutLines(workouts)
             return true
         } catch {
             FernletAuditLog.log("worldMap.places.deleteDayFailed")
@@ -204,7 +209,7 @@ extension FernletStore {
     func deleteAllWorldPlaces(now: Date = Date()) -> Bool {
         guard !duressSessionActive else { return false }
         if let log = worldPlaceLog(now: now) {
-            for id in log.stops.compactMap(\.workoutID) { worldRoutes.delete(for: id) }
+            removeWorkoutLines(log.stops.compactMap(\.workoutID))
         }
         worldPlaces.forget()
         // Round 7: the "Not here" spots and the places remembered go with Where you've been.

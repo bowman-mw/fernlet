@@ -77,6 +77,8 @@ struct GuidedWorkoutSheet: View {
     @State private var finishedRestEnd: Date?
     /// The Ready screen's optional "Eaten in the last few hours?" (G12): nil until answered.
     @State private var fuelAnswer: Bool?
+    /// The Ready screen's optional "Going outside?" (watch plan step 6): nil until answered.
+    @State private var outdoorPick: GuidedOutdoorPick?
     /// The swap or add sheet opened from the exercise card; nil when none is.
     @State private var changeRequest: GuidedRunChangeRequest?
 
@@ -167,7 +169,7 @@ struct GuidedWorkoutSheet: View {
             onReplaceActiveRun: {
                 // R7: a replace can still be refused (the plan moved on under us) — name it and get
                 // out of the way rather than leaving the sheet pretending the run began.
-                if !store.startGuidedRun(session, replacingActiveRun: true, unfueled: fuelAnswer == false) {
+                if !store.startGuidedRun(session, replacingActiveRun: true, unfueled: fuelAnswer == false, outdoor: outdoorPick?.activity) {
                     FernletAuditLog.log("workout.guided.startRefused", context: ["replacing": "true"])
                     dismiss()
                 }
@@ -483,6 +485,10 @@ struct GuidedWorkoutSheet: View {
                 GuidedFuelQuestion(answer: $fuelAnswer)
             }
 
+            if store.offersGuidedOutdoor(for: session) {
+                GuidedOutdoorQuestion(pick: $outdoorPick, store: store)
+            }
+
             if look == nil {
                 primaryButton("Start", identifier: "workout.guided.start", action: startTapped)
             }
@@ -508,7 +514,7 @@ struct GuidedWorkoutSheet: View {
         // fresh session, so this Start can arrive with sets already done elsewhere. Ask first.
         if store.activeGuidedRunBlockingStart(of: session) != nil {
             showReplaceConfirm = true
-        } else if !store.startGuidedRun(session, unfueled: fuelAnswer == false) {
+        } else if !store.startGuidedRun(session, unfueled: fuelAnswer == false, outdoor: outdoorPick?.activity) {
             // R7: the only refusal left is a run that became blocking between the check and
             // the start — ask before throwing it away, instead of a Start that does nothing.
             showReplaceConfirm = true
@@ -521,6 +527,7 @@ struct GuidedWorkoutSheet: View {
         VStack(alignment: .leading, spacing: 22) {
             if let exercise = run.currentExercise {
                 exerciseCard(run, exercise)
+                GuidedOutdoorDistanceCard(store: store)
                 GuidedPreviousLiftFix(store: store, run: run)
                 GuidedLoadPanel(store: store, exercise: exercise, isLastSet: run.currentSet >= run.totalSetsForCurrent,
                                 onPutOffStrengthCheck: { announcingTransition(store.guidedPutOffStrengthCheck, cue: .skip) })

@@ -3543,6 +3543,7 @@ struct WorkoutRow: View {
     @State private var showEditSheet = false
     @State private var showShareSheet = false
     @State private var showHealthRefusalAlert = false
+    @State private var showRoute = false
     /// World build (`b2-move-day`): a Fraunces title, a framed RPE tag, framed exercise rows.
     @Environment(\.fernletFramedLook) private var look
 
@@ -3635,29 +3636,35 @@ struct WorkoutRow: View {
         }
     }
 
-    /// Category, duration, distance, and intensity, all in the row's full-strength `slate`. The category
-    /// used to be drawn in its accent hue, which as small text measured 3.95:1 for moss (bundle 6,
+    /// Category, duration, distance, climb, and intensity, in a line that wraps between them, all in the
+    /// row's full-strength `slate`. The category used to be drawn in its accent hue, which as small text measured 3.95:1 for moss (bundle 6,
     /// 2026-10-20) and less for goldenrod and dusty rose; the word itself carries the category. The
     /// distance is stored in miles and read in the device's units ("3.1 mi", "5 km").
     private var metaRow: some View {
-        HStack(spacing: look == nil ? 12 : 6) {
-            Text(verbatim: category.displayName)
-            if let duration = workout.duration { metaDot; Text("\(duration) min") }
+        PassportFlowLayout(spacing: look == nil ? 12 : 6, lineSpacing: 2) {
+            metaPiece(Text(verbatim: category.displayName))
+            if let duration = workout.duration { metaPiece(Text("\(duration) min")) }
             if workout.isWholeRow, let row = workout.rowingLog {
                 // A row reads in meters, as the monitor showed it, whatever the mi/km setting.
-                metaDot
-                RowingWords.meters(row.totalMeters)
+                metaPiece(RowingWords.meters(row.totalMeters))
             } else if let miles = workout.distanceMiles, miles > 0 {
-                metaDot
-                Text(verbatim: WorkoutMeasurementEntry.distanceText(miles: miles))
+                metaPiece(Text(verbatim: WorkoutMeasurementEntry.distanceText(miles: miles)))
             }
-            metaDot
+            if let climbed = OutdoorWords.climbed(workout.elevationGainMeters) { metaPiece(Text(verbatim: climbed)) }
             // Both halves of the fork are now localized: `WorkoutType.displayName` exists and this
             // site was still rendering the FROZEN `rawValue` beside the translated intensity word.
             Text(verbatim: workout.intensity.displayWord)
         }
         .font(look == nil ? .fernlet(.labelSmall) : FernletFramedFont.body)
         .foregroundStyle(look?.dim ?? Color.slate)
+    }
+
+    /// One meta word with the dot after it, kept together where the line wraps.
+    private func metaPiece(_ word: Text) -> some View {
+        HStack(spacing: 6) {
+            word
+            metaDot
+        }
     }
 
     /// The World look's middle dot between the meta words (`b2-move-day`); nothing without it, where
@@ -3690,8 +3697,21 @@ struct WorkoutRow: View {
         }
     }
 
-    /// Share / Edit / Remove, or the gentle "manage it in Health" note for a genuine import. Share is left
-    /// out for a workout with no exercises to send (a run, a swim). The three wrap at the large text sizes.
+    /// Opens the map of where the workout went; only on the iPhone that holds its line.
+    @ViewBuilder private var routeButton: some View {
+        if store.hasWorkoutRoute(workout.id) {
+            Button { showRoute = true } label: { Text(WorkoutRouteWords.route) }
+                .font(look == nil ? .fernlet(.label) : FernletFramedFont.sheetControl)
+                .foregroundStyle(look?.link ?? Color.moss)
+                // The tap target at the word's left edge: "Ruta" is narrower than 44 points and stood right of the card's text.
+                .frame(minWidth: 44, minHeight: 44, alignment: .leading)
+                .contentShape(Rectangle())
+                .accessibilityIdentifier("workout.log.route")
+        }
+    }
+
+    /// Route / Share / Edit / Remove, or the gentle "manage it in Health" note for a genuine import. Share is left
+    /// out for a workout with no exercises to send (a run, a swim). They wrap where they don't fit a line.
     @ViewBuilder private var footerActions: some View {
         if isHealthImported {
             HStack(spacing: 8) {
@@ -3706,6 +3726,7 @@ struct WorkoutRow: View {
             .padding(.top, 2)
         } else {
             PassportFlowLayout(spacing: look == nil ? 10 : 18, lineSpacing: 4) {
+                routeButton
                 if let share = FinishedWorkoutShare(workout) {
                     Button("Share") { showShareSheet = true }
                         .font(look == nil ? .fernlet(.label) : FernletFramedFont.sheetControl)
@@ -3777,6 +3798,8 @@ struct WorkoutRow: View {
             EditWorkoutSheet(store: store, workout: workout, date: date, onSaved: onChanged)
                 .fernletSheet()
         }
+        // On the row, not on its button: the button goes once the line does, and would take the route's page with it.
+        .fullScreenCover(isPresented: $showRoute) { WorkoutRouteSheet(workout: workout, store: store) }
     }
 }
 
