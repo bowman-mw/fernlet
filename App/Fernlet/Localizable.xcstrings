@@ -205802,19 +205802,19 @@
       "localizations" : {
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Se ha añadido 1 minuto de descanso."
           }
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Se agregó 1 minuto de descanso."
           }
         },
         "es-MX" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Se agregó 1 minuto de descanso."
           }
         }
@@ -205825,19 +205825,19 @@
       "localizations" : {
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Tu próxima serie es con %@."
           }
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Tu próxima serie es con %@."
           }
         },
         "es-MX" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Tu próxima serie es con %@."
           }
         }
@@ -205848,19 +205848,19 @@
       "localizations" : {
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Durante el cardio guiado, mira tu frecuencia cardiaca frente a un objetivo suave, desde unos AirPods Pro 3, unos Powerbeats Pro 2 o una banda de frecuencia cardiaca Bluetooth enlazada con este iPhone. Mientras levantas pesas, Fernlet te sugiere bajar el ritmo si tu frecuencia cardiaca sigue alta. Al activarlo, Salud te pedirá permiso para que Fernlet lea tu frecuencia cardiaca. Salud guarda las lecturas, como con cualquier entrenamiento; Fernlet no guarda ninguna, solo tu frecuencia estable más alta de tus días de cardio más intensos, en este iPhone. Sin lectura, te guía la prueba del habla. Los avisos de zona añaden un toque suave cuando llevas un rato fuera del rango."
           }
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Durante el cardio guiado, ve tu frecuencia cardiaca frente a un objetivo suave, desde unos AirPods Pro 3, unos Powerbeats Pro 2 o una banda de frecuencia cardiaca Bluetooth enlazada con este iPhone. Mientras levantas pesas, Fernlet te sugiere bajar el ritmo si tu frecuencia cardiaca sigue alta. Al activarlo, Salud te pedirá permiso para que Fernlet lea tu frecuencia cardiaca. Salud guarda las lecturas, como con cualquier entrenamiento; Fernlet no guarda ninguna, solo tu frecuencia estable más alta de tus días de cardio más intensos, en este iPhone. Sin lectura, te guía la prueba del habla. Los avisos de zona agregan un toque suave cuando llevas un rato fuera del rango."
           }
         },
         "es-MX" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Durante el cardio guiado, ve tu frecuencia cardiaca frente a un objetivo suave, desde unos AirPods Pro 3, unos Powerbeats Pro 2 o una banda de frecuencia cardiaca Bluetooth enlazada con este iPhone. Mientras levantas pesas, Fernlet te sugiere bajar el ritmo si tu frecuencia cardiaca sigue alta. Al activarlo, Salud te pedirá permiso para que Fernlet lea tu frecuencia cardiaca. Salud guarda las lecturas, como con cualquier entrenamiento; Fernlet no guarda ninguna, solo tu frecuencia estable más alta de tus días de cardio más intensos, en este iPhone. Sin lectura, te guía la prueba del habla. Los avisos de zona agregan un toque suave cuando llevas un rato fuera del rango."
           }
         }

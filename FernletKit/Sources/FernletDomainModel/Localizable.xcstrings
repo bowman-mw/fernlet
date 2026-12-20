@@ -104871,19 +104871,19 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Intervalos - %1$lld × %2$lld min intenso / %3$lld min suave"
           }
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Intervalos - %1$lld × %2$lld min intenso / %3$lld min suave"
           }
         },
         "es-MX" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Intervalos - %1$lld × %2$lld min intenso / %3$lld min suave"
           }
         }
@@ -104900,19 +104900,19 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "%1$@ - %2$lld × %3$lld min intenso / %4$lld min suave"
           }
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "%1$@ - %2$lld × %3$lld min intenso / %4$lld min suave"
           }
         },
         "es-MX" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "%1$@ - %2$lld × %3$lld min intenso / %4$lld min suave"
           }
         }
