@@ -1,0 +1,142 @@
+# The workout pack
+
+Every catalog exercise in one data format: its catalog row, its animation row, its search aliases, its
+how-to text in every language, its two stills and its **baked motion**, the poses the approved motion
+engine draws, saved frame by frame. The same files will ship in two places: bundled in the app as the
+offline floor, and as an Apple-hosted Background Assets pack (like `BrandedFoodPack/`), so an exercise can
+be added or changed without an App Store update. The pack holds numbers and text only; nothing in it
+runs.
+
+**Build step 1 of 5 (2026-12-21): the format and a converter.** Nothing in the app reads these files
+yet. `Scripts/workout-pack/convert` writes them from today's sources, and `WorkoutPackFormatTests`
+fails when they stop matching those sources. The later steps: (2) the app reads the bundled copy; (3) the
+baked frames replace the live engine; (4) the Background Assets pack; (5) the first exercise added through
+the pack.
+
+```sh
+Scripts/workout-pack/convert                # rewrite WorkoutPack/Workouts from today's sources (~25 s)
+Scripts/workout-pack/convert --assemble DIR # the same, plus the whole pack, stills included, in DIR/Workouts
+Scripts/workout-pack/validate               # check the pack in the repo (--pack DIR for an assembled one)
+Scripts/workout-pack/selftest               # the pack is current, the text matches, the validator refuses bad packs
+```
+
+## Files
+
+Everything is under `Workouts/`, and every file name carries the schema number, as `BrandedFoods-v1.sqlite`
+does. All text is UTF-8 JSON.
+
+| File | What | Today's source |
+|---|---|---|
+| `Manifest-v1.json` | The pack: schema, version, the names, the languages, and the size and SHA-256 of every file | (written by `convert`) |
+| `Exercises-v1.json` | One catalog row per exercise, in catalog order, the same fields as today | `App/Fernlet/WorkoutExercises.json` |
+| `Animations-v1.json` | One animation row per exercise (`id`, `duration`, `hold`, `stillProgress`) | `App/Fernlet/ExerciseAnimationCatalog.json` |
+| `Aliases-v1.json` | Other names people type, keyed by the frozen name | `WorkoutExerciseCatalog.searchAliases` |
+| `HowTo-v1.json` | Per exercise: `name`, `keyStem` and the number of cues (3 to 5) | `FernletDomainModel/ExerciseHowTo+*.swift` |
+| `Text-v1/<language>.json` | Per language, string key → text, the keys unchanged (`exercise.<keyStem>.name`, `.cue1`…`.cueN`, `.mistake`, `.easier`) | `FernletDomainModel/Localizable.xcstrings` |
+| `Motions-v1/exercise-NNN.json` | One baked motion per exercise (below) | `ExerciseAnimations.bundle/{movements,motion-engine}.js`, run |
+| `Stills-v1/{female,male}/exercise-NNN.png` | The two stills | `App/Fernlet/ExerciseAnimationStills.bundle` |
+
+The stills are not copied into the repo in step 1: the manifest lists each one with its hash, and
+`convert --assemble` copies them from the app's bundle into the assembled pack. They move here when the
+app stops bundling them in its own folder (step 2), so the repo never holds two copies.
+
+### Manifest
+
+```json
+{ "schema": 1, "packVersion": 1, "exerciseCount": 218,
+  "framesPerLoop": [48, 96, 192, 384, 768], "languages": ["de", "en", "es", "es-419", "es-MX", "fr"],
+  "names": ["Bench press", …],
+  "engine": { "movements.js": "<sha256>", "motion-engine.js": "<sha256>" },
+  "files": [ { "path": "Exercises-v1.json", "bytes": 151745, "sha256": "…" }, … ],
+  "stills": [ { "path": "Stills-v1/female/exercise-001.png", "bytes": 10605, "sha256": "…" }, … ] }
+```
+
+`names` is the catalog in order, and the one place the count is pinned. `engine` names the approved
+engine the motions were baked from: the bake keeps the approval because the frames come from those exact
+bytes. `packVersion` goes up by one with every published pack; `convert --pack-version N` sets it.
+
+### Text
+
+A language file holds only the keys that language has text for. A missing key falls back to English, as
+the string catalog does today. English must have every key. The translators keep working in the string
+catalog, with its review states. The pack carries only the text.
+
+## Motions
+
+The engine (`motion-engine.js`) is a function of loop progress `t` (0 to 1) that returns a pose: 11
+joints, the spine, the feet, the arm and hip sockets, and a list of shapes (bench, bar, cable, the
+weight stack). `convert` runs `movements.js`, `motion-engine.js` and `bake.js` in macOS JavaScriptCore
+(`osascript -l JavaScript`; this Mac has no node), and saves the pose that the app's bridge
+(`ExerciseAnimationEngine.bridgeSource`) returns, at `t = i / N` for `i = 0 … N`. `N` is the motion's
+`framesPerLoop`.
+
+```json
+{ "id": "exercise-001", "schema": 1, "framesPerLoop": 48, "frameCount": 49, "hold": false,
+  "viewPreset": null, "viewElevation": 25, "cuts": [],
+  "body": { "hip": {"value": [0, 0, 39]},
+            "j.lh": {"template": [-21, 29, 83], "tracks": [[-2100, 0, 0, …], [2900, 0, -2, …], [8300, -15, -45, …]]}, … },
+  "shapeRuns": [ { "from": 0, "count": 49, "slots": [ {"value": {"type": "line", "color": "metal", …}}, … ] } ] }
+```
+
+- **Numbers** are rounded to hundredths of a model unit (the figure is about 110 units tall).
+- **A channel** is one pose field (`hip`, `spine`, `feet`, `sockets`, …) or one joint (`j.le`). Each
+  is stored one of three ways:
+  - `{"value": v}`: it never changes, so it is stored once. Most props are stored this way.
+  - `{"template": v0, "tracks": [...]}`: only its numbers change. There is one track per number, taken in
+    depth-first order with object keys sorted. A track is the first frame's value in hundredths, then
+    the change from each frame to the next. Frame `f`'s number is the sum of the track's first `f + 1`
+    entries divided by 100. The template keeps the strings and nulls.
+  - `{"frames": [v0, v1, …]}`: its shape changes, so it is stored whole for every frame. No motion
+    needs this today.
+- **Shapes** come in runs of frames that draw the same kinds of shape in the same order (`shapeRuns`).
+  Within a run, each slot is a channel like those above. A new run starts where a shape enters or leaves
+  the scene: the Stair climber's steps and the Sled push's turf stripes scroll.
+- **`framesPerLoop`** is 48, 96, 192, 384 or 768. `convert` picks the fewest frames at which a straight
+  blend between two frames stays within **0.5 model units** of the live engine everywhere in the loop
+  (under a point on screen). Each count is a multiple of 48, so the 49 poses the camera frames
+  (`t = i / 48`) are always baked frames, and framing needs nothing extra. A held pose (`hold`) has one
+  frame.
+- **`cuts`** are jumps in the motion. Bird dog switches sides at `t = 0.5`. A jump is a step that
+  bisection narrows to under 1e-9 of the loop while the figure still moves more than one unit. For each
+  jump the poses just before it and at it are stored after the loop's frames (`beforeFrame`, `atFrame`).
+  Playback never blends across one.
+
+**Playback** (the reference is `sample` in `Scripts/workout-pack/workout_pack.py`, with a Swift twin in
+`WorkoutPackFormatTests`): find the frames `i` and `i + 1` around `t`, and blend their numbers in a
+straight line. Strings and nulls come from frame `i`. When the two frames draw different shapes, the
+nearer frame's shapes are used. If a cut lies between the two frames, blend from frame `i` to the
+before-frame up to the cut, and from the at-frame to frame `i + 1` after it. Direction vectors (`up`,
+`forward`, a basis) come out slightly short mid-blend. A player should renormalize them. The test
+measures only positions.
+
+### Measured (2026-12-21, engine of fernlet#425)
+
+| | |
+|---|---|
+| Exercises baked | 218 of 218. None threw, none reported a limb out of reach |
+| Frames per loop | 48 ×194, 96 ×8, 192 ×3, 384 ×12, 768 ×1 (Snatch). The fast ones are the Olympic lifts, jumps, slams, the get-up, a few cardio machines and leg swings |
+| At a baked frame | at most 0.008 units off the live engine (rounding only) |
+| Half-way between frames | at most 0.47 units for the body (Clean), 0.43 for shapes (with the scrolling props compared against the frame that draws the same set) |
+| Cuts | 1: Bird dog, at t = 0.5 |
+| Motions | 3.36 MB for all 218 (median about 12 KB for a 48-frame motion, largest 322 KB) |
+| All pack files | 4.46 MB, plus 3.65 MB of stills: 8.2 MB on disk |
+| Compressed | 0.50 MB for the pack files as an lzfse `.aar` (`aa archive -a lzfse`). The PNG stills do not compress, so the download is about 4.1 MB |
+
+## Rules
+
+1. **Names are frozen** (the localization wall). An exercise's English name is its identity in plans,
+   logs, progression and the how-to lookup. A pack may add exercises and change their details. It may
+   never rename or remove one. `Published/` keeps a copy of the names of every manifest that went out,
+   starting with the 218 the App Store app already ships (`Manifest-v1-app-floor.json`). The validator
+   refuses a pack missing any of them, or holding two names that are the same once case and spacing
+   are ignored. When a pack is published, copy its manifest into `Published/`.
+2. **A published file never changes.** A new layout gets a new schema number in every file name, and the
+   pack keeps the old files while app versions that read them are still in use.
+3. **All or nothing.** The app will take the whole pack or none of it. A row with a token this build
+   does not know, missing English text or a bad frame makes it fall back to the bundled copy, never a
+   mix. `validate` checks the same rules before anything is published: the schema of every file, the
+   manifest's sizes and hashes, the frozen names, every muscle, gear, area and load token against
+   `Scripts/workout-pack/tokens.json` (which `WorkoutPackFormatTests` pins to the domain enums), English
+   for every key, and whole poses in every motion.
+4. **The source of truth stays in the repo.** Adding an exercise is still a PR. It just stops being an
+   app release.

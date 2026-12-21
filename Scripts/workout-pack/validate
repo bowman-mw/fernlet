@@ -1,0 +1,259 @@
+#!/usr/bin/env python3
+"""Validates a workout pack: all or nothing, as the app will load it (WorkoutPack/README.md, "Rules").
+
+    Scripts/workout-pack/validate                 # the pack in the repo, WorkoutPack/Workouts
+    Scripts/workout-pack/validate --pack DIR      # an assembled pack (DIR/Workouts), stills included
+
+Checks the schema of every file, the manifest's sizes and hashes, the frozen names against every
+manifest in WorkoutPack/Published (a name once published is never dropped or renamed, and no two names
+are one after case and spacing are folded), every muscle, gear, area and load token against
+tokens.json, English text for every how-to key, and that every motion expands to whole poses.
+Prints every problem and exits 1 when there is one; prints one summary line and exits 0 when none.
+"""
+from __future__ import annotations
+
+import argparse
+import math
+import os
+import re
+import sys
+
+sys.dont_write_bytecode = True  # no __pycache__ beside the scripts
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import workout_pack as wp  # noqa: E402
+
+ROW_KEYS = {"name", "primaryMuscles", "secondaryMuscles", "equipment", "movementPattern", "inputKind",
+            "difficulty", "areaLoads", "areaLoadNotes"}
+OPTIONAL_ROW_KEYS = {"plane", "modality", "measure", "alternativeEquipment", "requiredGear", "unilateral",
+                     "variation", "perHand"}
+ANIMATION_KEYS = {"name", "equipment", "id", "duration", "hold", "stillProgress"}
+# The 11 points every pose names; a motion may add its own (a ball, fingertips).
+JOINTS = {"le", "re", "lh", "rh", "lk", "rk", "la", "ra", "hip", "shoulder", "head"}
+FIGURES = ["female", "male"]
+
+
+def normalized(name: str) -> str:
+    """WorkoutExerciseCatalog.normalizedName: trimmed, lowercased, inner whitespace collapsed."""
+    return " ".join(name.lower().split())
+
+
+class Report:
+    def __init__(self) -> None:
+        self.problems: list[str] = []
+
+    def check(self, condition: bool, message: str) -> bool:
+        if not condition:
+            self.problems.append(message)
+        return condition
+
+
+def check_manifest(report: Report, files_dir: str) -> dict | None:
+    path = os.path.join(files_dir, wp.MANIFEST)
+    if not report.check(os.path.exists(path), f"no {wp.MANIFEST}"):
+        return None
+    manifest = wp.read_json(path)
+    report.check(manifest.get("schema") == wp.SCHEMA, f"manifest schema is {manifest.get('schema')}, not {wp.SCHEMA}")
+    report.check(isinstance(manifest.get("packVersion"), int) and manifest["packVersion"] >= 1, "packVersion must be an int >= 1")
+    names = manifest.get("names", [])
+    report.check(manifest.get("exerciseCount") == len(names), "exerciseCount differs from the names list")
+    report.check("en" in manifest.get("languages", []), "English is not among the languages")
+    folded: dict[str, str] = {}
+    for name in names:
+        report.check(isinstance(name, str) and name == name.strip() and name != "", f"bad name {name!r}")
+        report.check(normalized(name) not in folded, f"{name!r} clashes with {folded.get(normalized(name))!r}")
+        folded[normalized(name)] = name
+    listed = set()
+    for entry in manifest.get("files", []):
+        listed.add(entry["path"])
+        full = os.path.join(files_dir, entry["path"])
+        if report.check(os.path.exists(full), f"listed file missing: {entry['path']}"):
+            report.check(os.path.getsize(full) == entry["bytes"] and wp.sha256_file(full) == entry["sha256"],
+                         f"{entry['path']} differs from its manifest size or hash")
+    for folder, _, here in os.walk(files_dir):
+        for name in here:
+            relative = os.path.relpath(os.path.join(folder, name), files_dir)
+            if relative != wp.MANIFEST and not relative.startswith(wp.STILLS_PACK_DIR + os.sep):
+                report.check(relative in listed, f"file not in the manifest: {relative}")
+    return manifest
+
+
+def check_published(report: Report, names: list[str]) -> int:
+    """Every name any published manifest carried is still here, spelled the same."""
+    present = set(names)
+    count = 0
+    for file_name in sorted(os.listdir(wp.PUBLISHED_DIR)):
+        if not file_name.endswith(".json"):
+            continue
+        count += 1
+        for name in wp.read_json(os.path.join(wp.PUBLISHED_DIR, file_name)).get("names", []):
+            report.check(name in present, f"{name!r} was published ({file_name}) and is gone or renamed")
+    report.check(count > 0, "WorkoutPack/Published holds no manifest to compare names with")
+    return count
+
+
+def check_rows(report: Report, rows: list, names: list[str], tokens: dict) -> None:
+    report.check([row.get("name") for row in rows] == names, "Exercises rows differ from the manifest names, or their order")
+    for row in rows:
+        label = row.get("name", "?")
+        keys = set(row)
+        report.check(ROW_KEYS <= keys, f"{label}: missing {sorted(ROW_KEYS - keys)}")
+        report.check(keys <= ROW_KEYS | OPTIONAL_ROW_KEYS, f"{label}: unknown fields {sorted(keys - ROW_KEYS - OPTIONAL_ROW_KEYS)}")
+        report.check(bool(row.get("primaryMuscles")), f"{label}: no primary muscle")
+        for field in ("primaryMuscles", "secondaryMuscles"):
+            for token in row.get(field, []):
+                report.check(token in tokens["muscle"], f"{label}: unknown muscle {token!r}")
+        for field, kind in (("equipment", "equipment"), ("movementPattern", "movementPattern"),
+                            ("inputKind", "inputKind"), ("plane", "plane"), ("modality", "modality"),
+                            ("difficulty", "difficulty"), ("measure", "measure")):
+            if field in row:
+                report.check(row[field] in tokens[kind], f"{label}: unknown {field} {row[field]!r}")
+        for token in row.get("alternativeEquipment", []):
+            report.check(token in tokens["equipment"], f"{label}: unknown alternative equipment {token!r}")
+        for token in row.get("requiredGear", []):
+            report.check(token in tokens["gear"], f"{label}: unknown gear {token!r}")
+        for flag in ("unilateral", "variation", "perHand"):
+            if flag in row:
+                report.check(isinstance(row[flag], bool), f"{label}: {flag} is not true or false")
+        loads, notes = row.get("areaLoads", {}), row.get("areaLoadNotes", {})
+        for area, load in loads.items():
+            report.check(area in tokens["bodyArea"], f"{label}: unknown area {area!r}")
+            report.check(load in tokens["areaLoad"], f"{label}: unknown load {load!r} on {area}")
+        report.check(set(notes) == set(loads), f"{label}: areaLoadNotes and areaLoads name different areas")
+        for area, note in notes.items():
+            report.check(isinstance(note, str) and note.strip() != "", f"{label}: empty note for {area}")
+
+
+def check_animations(report: Report, animations: list, rows: list, files_dir: str, stills: str) -> None:
+    by_name = {row["name"]: row for row in rows}
+    report.check([a.get("name") for a in animations] == [row["name"] for row in rows],
+                 "Animations rows differ from the catalog rows, or their order")
+    ids = set()
+    for animation in animations:
+        label = animation.get("name", "?")
+        report.check(set(animation) == ANIMATION_KEYS, f"{label}: animation fields {sorted(animation)}")
+        identifier = animation.get("id", "")
+        report.check(re.fullmatch(r"exercise-\d{3}", identifier) is not None and identifier not in ids,
+                     f"{label}: bad or repeated animation id {identifier!r}")
+        ids.add(identifier)
+        report.check(by_name.get(label, {}).get("equipment") == animation.get("equipment"), f"{label}: equipment differs from its row")
+        duration = animation.get("duration")
+        report.check(isinstance(duration, (int, float)) and 0 < duration <= 60, f"{label}: bad duration {duration!r}")
+        report.check(isinstance(animation.get("hold"), bool), f"{label}: hold is not true or false")
+        progress = animation.get("stillProgress")
+        report.check(isinstance(progress, (int, float)) and 0 <= progress <= 1, f"{label}: bad stillProgress")
+        report.check(os.path.exists(os.path.join(files_dir, wp.MOTIONS_DIR, f"{identifier}.json")), f"{label}: no motion {identifier}")
+        for figure in FIGURES:
+            report.check(os.path.exists(os.path.join(stills, figure, f"{identifier}.png")), f"{label}: no {figure} still")
+
+
+def check_stills(report: Report, manifest: dict, stills: str) -> None:
+    for still in manifest.get("stills", []):
+        relative = still["path"].split("/", 1)[1]
+        full = os.path.join(stills, relative)
+        if report.check(os.path.exists(full), f"still missing: {still['path']}"):
+            report.check(wp.sha256_file(full) == still["sha256"], f"{still['path']} differs from its manifest hash")
+
+
+def check_text(report: Report, files_dir: str, entries: list, names: list[str], languages: list[str]) -> None:
+    report.check(sorted(entry["name"] for entry in entries) == sorted(names), "how-to entries differ from the names")
+    stems = [entry["keyStem"] for entry in entries]
+    report.check(len(stems) == len(set(stems)), "a keyStem repeats")
+    keys = set()
+    for entry in entries:
+        report.check(re.fullmatch(r"[a-z0-9][A-Za-z0-9]*", entry["keyStem"]) is not None, f"{entry['name']}: bad keyStem")
+        report.check(3 <= entry["cues"] <= 5, f"{entry['name']}: {entry['cues']} cues, not 3 to 5")
+        stem = entry["keyStem"]
+        keys |= {f"exercise.{stem}.{part}" for part in ("name", "mistake", "easier")}
+        keys |= {f"exercise.{stem}.cue{n}" for n in range(1, entry["cues"] + 1)}
+    for language in languages:
+        path = os.path.join(files_dir, wp.TEXT_DIR, f"{language}.json")
+        if not report.check(os.path.exists(path), f"no text for {language}"):
+            continue
+        text = wp.read_json(path)
+        report.check(set(text) <= keys, f"{language}: keys no entry uses: {sorted(set(text) - keys)[:5]}")
+        for key, value in text.items():
+            report.check(isinstance(value, str) and value.strip() != "", f"{language}: empty text for {key}")
+        if language == "en":
+            report.check(keys <= set(text), f"English text missing for {sorted(keys - set(text))[:5]}")
+
+
+def finite(value) -> bool:
+    if isinstance(value, bool) or value is None or isinstance(value, str):
+        return True
+    if isinstance(value, (int, float)):
+        return math.isfinite(value)
+    if isinstance(value, list):
+        return all(finite(item) for item in value)
+    return all(finite(item) for item in value.values())
+
+
+def check_motion(report: Report, path: str, animation: dict) -> None:
+    motion = wp.read_json(path)
+    label = animation["id"]
+    report.check(motion.get("id") == label and motion.get("schema") == wp.SCHEMA, f"{label}: id or schema")
+    report.check(motion.get("hold") == animation["hold"], f"{label}: hold differs from its animation row")
+    steps = motion.get("framesPerLoop")
+    report.check(steps in wp.FRAME_STEPS, f"{label}: framesPerLoop {steps} is not one of {wp.FRAME_STEPS}")
+    cuts = motion.get("cuts", [])
+    expected = 1 if motion.get("hold") else (steps or 0) + 1 + 2 * len(cuts)
+    report.check(motion.get("frameCount") == expected, f"{label}: frameCount {motion.get('frameCount')}, expected {expected}")
+    for cut in cuts:
+        report.check(0 < cut["before"] < cut["at"] <= 1, f"{label}: bad cut {cut}")
+    runs = motion.get("shapeRuns", [])
+    report.check(sum(run["count"] for run in runs) == motion.get("frameCount")
+                 and all(run["from"] == sum(r["count"] for r in runs[:i]) for i, run in enumerate(runs)),
+                 f"{label}: shape runs do not cover the frames in order")
+    try:
+        poses = wp.expand_motion(motion)
+    except (KeyError, IndexError, TypeError, ValueError) as error:
+        report.check(False, f"{label}: does not expand: {error!r}")
+        return
+    for number, pose in enumerate(poses):
+        whole = JOINTS <= set(pose.get("j", {})) and len(pose.get("sockets") or []) == 4 \
+            and len(pose.get("feet") or []) >= 1 and isinstance(pose.get("objects"), list) and finite(pose)
+        if not report.check(whole, f"{label}: frame {number} is not a whole pose"):
+            return
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--pack", metavar="DIR", help="an assembled pack (its Workouts folder holds the stills)")
+    args = parser.parse_args()
+    files_dir = os.path.join(args.pack, "Workouts") if args.pack else wp.FILES_DIR
+    stills = os.path.join(files_dir, wp.STILLS_PACK_DIR) if args.pack else wp.STILLS_DIR
+    report = Report()
+    tokens = wp.read_json(wp.TOKENS_PATH)
+    manifest = check_manifest(report, files_dir)
+    if manifest is None:
+        print("\n".join(report.problems))
+        return 1
+    names = manifest["names"]
+    published = check_published(report, names)
+    rows = wp.read_json(os.path.join(files_dir, wp.EXERCISES))
+    animations = wp.read_json(os.path.join(files_dir, wp.ANIMATIONS))
+    check_rows(report, rows, names, tokens)
+    check_animations(report, animations, rows, files_dir, stills)
+    check_stills(report, manifest, stills)
+    aliases = wp.read_json(os.path.join(files_dir, wp.ALIASES))
+    folded = {normalized(name) for name in names}
+    for name, values in aliases.items():
+        report.check(name in names, f"aliases for unknown exercise {name!r}")
+        for alias in values:
+            report.check(alias == alias.lower().strip() and alias != "", f"{name}: alias {alias!r} is not lowercase text")
+            report.check(normalized(alias) not in folded, f"{name}: alias {alias!r} is another exercise's name")
+    check_text(report, files_dir, wp.read_json(os.path.join(files_dir, wp.HOWTO)), names, manifest["languages"])
+    for animation in animations:
+        path = os.path.join(files_dir, wp.MOTIONS_DIR, f"{animation['id']}.json")
+        if os.path.exists(path):
+            check_motion(report, path, animation)
+    if report.problems:
+        print("\n".join(report.problems))
+        print(f"INVALID: {len(report.problems)} problem(s)")
+        return 1
+    print(f"valid: pack {manifest['packVersion']}, {len(names)} exercises, {len(manifest['languages'])} languages, "
+          f"names checked against {published} published manifest(s)")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

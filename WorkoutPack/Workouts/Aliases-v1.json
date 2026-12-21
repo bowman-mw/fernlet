@@ -1,0 +1,101 @@
+{
+  "Ab wheel": [
+    "ab roller"
+  ],
+  "Leg extension": [
+    "quad extension"
+  ],
+  "Leg curl": [
+    "hamstring curl"
+  ],
+  "Lying leg raise": [
+    "laying leg raise"
+  ],
+  "Hanging knee raise": [
+    "hanging tuck",
+    "hanging knee tuck"
+  ],
+  "Alternating knee tuck": [
+    "alt knee tuck"
+  ],
+  "Cable lat pullover": [
+    "lat pull over",
+    "straight-arm pulldown"
+  ],
+  "Neutral-grip lat pulldown": [
+    "mag grip pulldown",
+    "mag grip pull down"
+  ],
+  "Chest press machine": [
+    "machine chest press"
+  ],
+  "Chest-supported dumbbell row": [
+    "chest-supported row"
+  ],
+  "Cable overhead triceps extension": [
+    "overhead cable triceps extension"
+  ],
+  "Side lunge": [
+    "lateral lunge"
+  ],
+  "Knee push-up": [
+    "modified push-up"
+  ],
+  "Dumbbell overhead triceps extension": [
+    "overhead dumbbell triceps extension"
+  ],
+  "Trap-bar deadlift": [
+    "hex bar deadlift",
+    "hex-bar deadlift",
+    "trap bar deadlift"
+  ],
+  "Rotary torso machine": [
+    "rotary torso",
+    "torso rotation",
+    "oblique machine"
+  ],
+  "Squish the bug": [
+    "bug squish",
+    "squash the bug"
+  ],
+  "Machine biceps curl": [
+    "biceps curl machine",
+    "seated curl machine",
+    "machine bicep curl"
+  ],
+  "Dumbbell preacher curl": [
+    "preacher curl dumbbell",
+    "single-arm preacher curl",
+    "one-arm preacher curl"
+  ],
+  "Machine lateral raise": [
+    "lateral raise machine",
+    "side raise machine"
+  ],
+  "Machine shrug": [
+    "shrug machine"
+  ],
+  "Machine high row": [
+    "high row machine"
+  ],
+  "Machine glute kickback": [
+    "glute kickback machine",
+    "glute machine"
+  ],
+  "Machine triceps extension": [
+    "triceps extension machine",
+    "seated triceps extension",
+    "machine tricep extension"
+  ],
+  "Glute push-through": [
+    "glute push through",
+    "glute push throughs",
+    "glute push-throughs",
+    "cable push-through",
+    "cable push through",
+    "glute press-through",
+    "glute press through",
+    "glute press throughs",
+    "glute press-throughs"
+  ]
+}

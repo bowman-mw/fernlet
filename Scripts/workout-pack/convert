@@ -1,0 +1,257 @@
+#!/usr/bin/env python3
+"""Builds WorkoutPack/Workouts/ from today's sources (build step 1 of the exercises-as-a-pack design).
+
+    Scripts/workout-pack/convert              # rewrite the pack files, bake the motions
+    Scripts/workout-pack/convert --assemble DIR   # also lay out the whole pack (stills too) in DIR
+
+Reads, never writes, the app's sources: App/Fernlet/WorkoutExercises.json,
+ExerciseAnimationCatalog.json, ExerciseAnimations.bundle/{movements,motion-engine}.js,
+ExerciseAnimationStills.bundle, FernletDomainModel's ExerciseHowTo+*.swift, Localizable.xcstrings and
+WorkoutExerciseCatalog.searchAliases. The motions are baked by running the approved engine, unchanged,
+in macOS JavaScriptCore (`osascript -l JavaScript`); see bake.js. Format: WorkoutPack/README.md.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+
+sys.dont_write_bytecode = True  # no __pycache__ beside the scripts
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import workout_pack as wp  # noqa: E402
+
+
+def how_to_entries() -> list[dict]:
+    """name, keyStem and cue count of every bundled how-to, read from the ExerciseHowTo+*.swift files."""
+    entries = []
+    for family in wp.HOWTO_FAMILIES:
+        with open(os.path.join(wp.DOMAIN_DIR, f"ExerciseHowTo+{family}.swift"), encoding="utf-8") as handle:
+            source = handle.read()
+        for name, stem in re.findall(r'name: "((?:[^"\\]|\\.)*)", keyStem: "(\w+)"', source):
+            cues = sorted(set(re.findall(rf'"exercise\.{stem}\.cue(\d)"', source)))
+            if cues != [str(n) for n in range(1, len(cues) + 1)]:
+                raise SystemExit(f"how-to {stem}: cue keys are not 1...n: {cues}")
+            entries.append({"name": json.loads(f'"{name}"'), "keyStem": stem, "cues": len(cues)})
+    return entries
+
+
+def text_keys(entry: dict) -> list[str]:
+    stem = entry["keyStem"]
+    cues = [f"exercise.{stem}.cue{n}" for n in range(1, entry["cues"] + 1)]
+    return [f"exercise.{stem}.name", *cues, f"exercise.{stem}.mistake", f"exercise.{stem}.easier"]
+
+
+def how_to_text(entries: list[dict]) -> dict[str, dict[str, str]]:
+    """Per language, key → text, from the module's string catalog (the same keys, the same text)."""
+    strings = wp.read_json(wp.XCSTRINGS)["strings"]
+    by_language: dict[str, dict[str, str]] = {}
+    for entry in entries:
+        for key in text_keys(entry):
+            record = strings.get(key)
+            if record is None:
+                raise SystemExit(f"{key} is not in {wp.XCSTRINGS}")
+            for language, localization in sorted(record.get("localizations", {}).items()):
+                unit = localization.get("stringUnit")
+                if unit is None:
+                    raise SystemExit(f"{key} [{language}] is not a plain string unit")
+                by_language.setdefault(language, {})[key] = unit["value"]
+    english = by_language.get("en", {})
+    missing = [key for entry in entries for key in text_keys(entry) if key not in english]
+    if missing:
+        raise SystemExit(f"no English text for {missing[:5]}")
+    return by_language
+
+
+def search_aliases() -> dict[str, list[str]]:
+    """WorkoutExerciseCatalog.searchAliases, read from its Swift dictionary literal, in source order."""
+    with open(wp.MODELS_SWIFT, encoding="utf-8") as handle:
+        source = handle.read()
+    match = re.search(r"static let searchAliases: \[String: \[String\]\] = \[\n(.*?)\n    \]\n", source, re.S)
+    if match is None:
+        raise SystemExit("searchAliases not found in WorkoutModels.swift")
+    body = "\n".join(line for line in match.group(1).splitlines() if not line.strip().startswith("//"))
+    aliases: dict[str, list[str]] = {}
+    for name, values in re.findall(r'"((?:[^"\\]|\\.)*)":\s*\[(.*?)\]', body, re.S):
+        aliases[json.loads(f'"{name}"')] = wp.swift_string_literals(values)
+    return aliases
+
+
+def run_bake(mode: str, frames: int = 48, cuts: dict | None = None, ids: list[str] | None = None) -> list[dict]:
+    """Runs movements.js + motion-engine.js + bake.js in macOS JavaScriptCore; one row per exercise."""
+    with tempfile.TemporaryDirectory() as scratch:
+        script = os.path.join(scratch, "bake-all.js")
+        with open(script, "w", encoding="utf-8") as handle:
+            for name in ("movements.js", "motion-engine.js"):
+                with open(os.path.join(wp.ENGINE_DIR, name), encoding="utf-8") as source:
+                    handle.write(source.read() + "\n")
+            handle.write('ObjC.import("Foundation");\n')
+            with open(os.path.join(os.path.dirname(__file__), "bake.js"), encoding="utf-8") as source:
+                handle.write(source.read())
+        out = os.path.join(scratch, "raw.jsonl")
+        args = ["osascript", "-l", "JavaScript", script, out, mode, str(frames),
+                json.dumps(cuts or {}), ",".join(ids or [])]
+        result = subprocess.run(args, capture_output=True, text=True, check=False)
+        if result.returncode != 0 or not result.stdout.startswith("baked"):
+            raise SystemExit(f"bake failed: {result.stdout}{result.stderr}")
+        with open(out, encoding="utf-8") as handle:
+            return [json.loads(line) for line in handle if line.strip()]
+
+
+def blend_error(motion: dict, midpoints: dict) -> tuple[float, float]:
+    """The worst body and shape error of the reference player half-way between every two frames."""
+    poses = wp.expand_motion(motion)
+    body = props = 0.0
+    steps = motion["framesPerLoop"]
+    for i, live in enumerate(midpoints["frames"] if not motion["hold"] else []):
+        played = wp.sample(motion, poses, (i + 0.5) / steps)
+        b, p = wp.largest_error(played, live)
+        if len(played["objects"]) != len(live["objects"]):
+            # A scrolling prop (a stair, a turf stripe) leaves or enters the scene inside this interval in
+            # the live engine too: compare the shapes with the neighbouring frame that has the same set.
+            same = [pose for pose in (poses[i], poses[i + 1]) if len(pose["objects"]) == len(live["objects"])]
+            p = min((wp.largest_error(pose, live)[1] for pose in same), default=float("inf"))
+        body, props = max(body, b), max(props, p)
+    return body, props
+
+
+def bake_all() -> tuple[list[dict], dict]:
+    """Bakes every exercise at the fewest frames (FRAME_STEPS) whose blend stays within BLEND_TOLERANCE.
+    Returns the raw rows (in catalog order) and, per id, the measured errors."""
+    cuts = {row["id"]: row["cuts"] for row in run_bake("cuts") if row["cuts"]}
+    chosen: dict[str, dict] = {}
+    measured: dict[str, dict] = {}
+    pending = None
+    for frames in wp.FRAME_STEPS:
+        rows = run_bake("frames", frames, cuts, pending)
+        mids = {row["id"]: row for row in run_bake("midpoints", frames, cuts, pending)}
+        still_pending = []
+        for row in rows:
+            if row["error"]:
+                chosen[row["id"]] = row
+                continue
+            motion = wp.compact_motion(row)
+            body, props = blend_error(motion, mids[row["id"]])
+            exact = max((wp.largest_error(a, b)[0] for a, b in zip(wp.expand_motion(motion), row["frames"])),
+                        default=0.0)
+            measured[row["id"]] = {"frames": frames, "body": body, "shapes": props, "atFrames": exact}
+            chosen[row["id"]] = row
+            if max(body, props) > wp.BLEND_TOLERANCE:
+                still_pending.append(row["id"])
+        if not still_pending:
+            break
+        pending = still_pending
+    return [chosen[key] for key in sorted(chosen)], measured
+
+
+def stills() -> list[dict]:
+    rows = []
+    for figure in sorted(os.listdir(wp.STILLS_DIR)):
+        folder = os.path.join(wp.STILLS_DIR, figure)
+        if not os.path.isdir(folder):
+            continue
+        for name in sorted(os.listdir(folder)):
+            if name.endswith(".png"):
+                path = os.path.join(folder, name)
+                rows.append({"path": f"{wp.STILLS_PACK_DIR}/{figure}/{name}",
+                             "bytes": os.path.getsize(path), "sha256": wp.sha256_file(path)})
+    return rows
+
+
+def write_pack(pack_version: int) -> tuple[dict, list[dict]]:
+    catalog = wp.read_json(wp.CATALOG_JSON)
+    animations = wp.read_json(wp.ANIMATION_JSON)
+    names = [row["name"] for row in catalog]
+    entries = how_to_entries()
+    order = {name: i for i, name in enumerate(names)}
+    entries.sort(key=lambda entry: order.get(entry["name"], len(order)))
+    text = how_to_text(entries)
+    aliases = search_aliases()
+    raw, measured = bake_all()
+    if os.path.isdir(wp.FILES_DIR):
+        shutil.rmtree(wp.FILES_DIR)
+    wp.write_json(os.path.join(wp.FILES_DIR, wp.EXERCISES), catalog)
+    wp.write_json(os.path.join(wp.FILES_DIR, wp.ANIMATIONS), animations)
+    wp.write_json(os.path.join(wp.FILES_DIR, wp.ALIASES), aliases)
+    wp.write_json(os.path.join(wp.FILES_DIR, wp.HOWTO), entries)
+    for language, values in sorted(text.items()):
+        wp.write_json(os.path.join(wp.FILES_DIR, wp.TEXT_DIR, f"{language}.json"), values)
+    for row in raw:
+        if row["error"]:
+            print(f"NOT BAKED {row['id']}: {row['error']}", file=sys.stderr)
+            continue
+        wp.write_json(os.path.join(wp.FILES_DIR, wp.MOTIONS_DIR, f"{row['id']}.json"),
+                      wp.compact_motion(row), compact=True)
+    files = []
+    for folder, _, names_here in sorted(os.walk(wp.FILES_DIR)):
+        for name in sorted(names_here):
+            path = os.path.join(folder, name)
+            files.append({"path": os.path.relpath(path, wp.FILES_DIR), "bytes": os.path.getsize(path),
+                          "sha256": wp.sha256_file(path)})
+    manifest = {
+        "schema": wp.SCHEMA, "packVersion": pack_version, "exerciseCount": len(names),
+        "framesPerLoop": sorted({row["framesPerLoop"] for row in raw}), "languages": sorted(text), "names": names,
+        "engine": {name: wp.sha256_file(os.path.join(wp.ENGINE_DIR, name))
+                   for name in ("movements.js", "motion-engine.js")},
+        "files": files, "stills": stills(),
+    }
+    wp.write_json(os.path.join(wp.FILES_DIR, wp.MANIFEST), manifest)
+    return manifest, raw, measured
+
+
+def report(measured: dict) -> None:
+    """The measured equivalence of the baked frames with the live engine (see README "Motions")."""
+    def worst(key):
+        return max(((values[key], key_id) for key_id, values in measured.items()), default=(0.0, ""))
+    for key, label in (("atFrames", "at a baked frame (rounding)"), ("body", "half-way, body"),
+                       ("shapes", "half-way, shapes")):
+        error, where = worst(key)
+        print(f"worst {label:28s}: {error:.3f} model units ({where})")
+    counts: dict[int, int] = {}
+    for values in measured.values():
+        counts[values["frames"]] = counts.get(values["frames"], 0) + 1
+    print("frames per loop:", ", ".join(f"{n} x{count}" for n, count in sorted(counts.items())))
+    over = sorted(key for key, values in measured.items()
+                  if max(values["body"], values["shapes"]) > wp.BLEND_TOLERANCE)
+    print(f"over the {wp.BLEND_TOLERANCE} tolerance: {over or 'none'}")
+    print("baked above 48:", ", ".join(f"{key} {values['frames']}" for key, values in sorted(measured.items())
+                                       if values["frames"] > 48))
+
+
+def assemble(target: str, manifest: dict) -> None:
+    if os.path.exists(target):
+        shutil.rmtree(target)
+    shutil.copytree(wp.FILES_DIR, os.path.join(target, "Workouts"))
+    for still in manifest["stills"]:
+        relative = still["path"].split("/", 1)[1]
+        destination = os.path.join(target, "Workouts", still["path"])
+        os.makedirs(os.path.dirname(destination), exist_ok=True)
+        shutil.copyfile(os.path.join(wp.STILLS_DIR, relative), destination)
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--pack-version", type=int, default=None)
+    parser.add_argument("--assemble", metavar="DIR")
+    args = parser.parse_args()
+    previous = os.path.join(wp.FILES_DIR, wp.MANIFEST)
+    version = args.pack_version or (wp.read_json(previous)["packVersion"] if os.path.exists(previous) else 1)
+    manifest, raw, measured = write_pack(version)
+    text_bytes = sum(f["bytes"] for f in manifest["files"])
+    motion_bytes = sum(f["bytes"] for f in manifest["files"] if f["path"].startswith(wp.MOTIONS_DIR))
+    still_bytes = sum(s["bytes"] for s in manifest["stills"])
+    failed = [row["id"] for row in raw if row["error"]]
+    print(f"{manifest['exerciseCount']} exercises, {len(raw) - len(failed)} baked, not baked: {failed or 'none'}")
+    print(f"pack files {text_bytes:,} bytes (motions {motion_bytes:,}), stills {still_bytes:,} bytes, "
+          f"total {text_bytes + still_bytes + os.path.getsize(previous):,} bytes")
+    report(measured)
+    if args.assemble:
+        assemble(args.assemble, manifest)
+
+
+if __name__ == "__main__":
+    main()
