@@ -1,0 +1,29 @@
+# Offline topographic map: size measurements (step 10c, after v1)
+
+The owner moved the offline topographic map to after v1 on 2026-12-21. These two scripts are what the
+size round used; they are not the pack builder.
+
+- `measure_topo_pack.py` packs one region the planned way (0.1-degree squares; heights to the metre with a
+  median-edge predictor, zigzag, byte planes, LZMA; map lines simplified, quantized and delta-coded, LZMA)
+  at 30, 60 and 90 m and reports the sizes. It checks that the height coding decodes back exactly.
+- `draw_sample_pictures.py` draws the 10 km picture and a watch-screen crop from those results.
+
+Measured for Colorado (state plus about 5 km, 2,800 squares), 2026-12-21:
+
+| Detail | Heights | Map lines | Pack |
+|---|---|---|---|
+| 30 m, all roads | 108.5 MB | 30.0 MB | 139 MB |
+| 60 m, all roads | 37.4 MB | 30.0 MB | 67 MB |
+| 90 m, no town streets | 19.4 MB | 23.2 MB | 43 MB |
+
+A 10 km picture at 5 m a pixel is about 1 MB with contours alone (1600 px: 0.7 MB); the same cut as data
+is 30 to 85 KB.
+
+Sources: OpenStreetMap extracts from download.geofabrik.de and USGS 3DEP 1 arc-second tiles from the USGS
+National Map. Ask the owner before downloading either. Run with `python3 -I`; it needs numpy, rasterio,
+scipy, matplotlib and Pillow, and osmium-tool to make the `.geojsonseq` input:
+
+    osmium tags-filter colorado-latest.osm.pbf w/highway w/waterway=stream,river,canal \
+        wr/natural=wood,water wr/landuse=forest,reservoir wr/waterway=riverbank n/natural=peak \
+        -O -o filtered.osm.pbf
+    osmium export filtered.osm.pbf -f geojsonseq -O -o features.geojsonseq
