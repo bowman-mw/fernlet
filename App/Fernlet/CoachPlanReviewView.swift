@@ -584,7 +584,8 @@ struct CoachPlanReviewView: View {
                 }
                 ForEach(Array(session.exercises.enumerated()), id: \.offset) { _, exercise in
                     let struck = struckKeys.contains(CoachPlan.normalizedName(exercise.name))
-                    Text(exercise.line)
+                    // The superset and drop-set cues in the app's language; the plan keeps the frozen ones.
+                    Text(verbatim: exercise.displayLine)
                         .font(.fernlet(.bodySmall))
                         .foregroundStyle(struck ? dimInk : textInk)
                         .strikethrough(struck)

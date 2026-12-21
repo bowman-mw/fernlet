@@ -8,6 +8,12 @@
 // Deterministic on purpose: no model reads these lines, so nothing in the plan can be invented. A line
 // becomes an exercise only when it carries sets AND reps, every line that isn't used is handed back to
 // be shown, and the result goes through the same checks and review screen as a JSON plan.
+//
+// Supersets and drop sets (2026-12-21): a "Superset:" / "Circuit:" / "Giant set:" / "Tri-set:" heading groups
+// the lifts under it until a blank line or the next heading; "A1." / "A2." marks group lifts of the same
+// letter one after another; "X 3x8 superset with Y 3x8" is two lifts in one group. A day's groups are
+// labelled A, B … in order, a group of one is none, and a seventh lift starts a new group. Drop-set words
+// ("drop to half, to failure") become the lift's drop set (`CoachPlanGroupWords`).
 
 import Foundation
 import FernletFoundation
@@ -48,8 +54,15 @@ public nonisolated struct CoachPlanTextReader {
     ///   - calendar: the calendar that day is read in.
     public static func read(_ text: String, today: Date = Date(), calendar: Calendar = .current) -> CoachPlanReading? {
         var reader = CoachPlanTextReader()
-        let lines = text.split(whereSeparator: \.isNewline).prefix(maxLines)
-        for line in lines.compactMap({ CoachPlanTextLine(String($0.prefix(maxLineCharacters))) }) { reader.take(line) }
+        let lines = text.split(omittingEmptySubsequences: false, whereSeparator: \.isNewline).prefix(maxLines)
+        for raw in lines {
+            // A blank line (or a rule) ends a "Superset:" heading's group.
+            guard let line = CoachPlanTextLine(String(raw.prefix(maxLineCharacters))) else {
+                reader.openGroup = nil
+                continue
+            }
+            reader.take(line)
+        }
         return reader.finished(today: today, calendar: calendar)
     }
 
@@ -60,6 +73,8 @@ public nonisolated struct CoachPlanTextReader {
         var indices: [Int]
         var title: String
         var exercises: [CoachExercise] = []
+        /// Each exercise's group while the day is read, nil for none; labelled when the day closes.
+        var groupKeys: [Int?] = []
         var conditioning: [String] = []
     }
 
@@ -92,14 +107,37 @@ public nonisolated struct CoachPlanTextReader {
     private var firstWeekday: Int?
     /// How many times a plan without week headings has started its days again.
     private var weeksRepeated = 0
+    /// The group a "Superset:" heading opened, until a blank line or the next heading.
+    private var openGroup: Int?
+    /// The superset mark ("A" of "A1.") of the line being read.
+    private var lineMark: String?
+    /// The group of the line being read when it joins lifts ("… superset with …").
+    private var lineGroup: Int?
+    /// The mark of the last lift added, and its group: the next lift with the same mark joins it.
+    private var lastMark: (mark: String, group: Int)?
+    /// The groups handed out so far; only their sameness matters.
+    private var groupCount = 0
 
     // MARK: - Lines
 
     private mutating func take(_ line: CoachPlanTextLine) {
+        lineMark = line.groupMark
+        if line.isHeading { endGroups() }
         if takeTable(line) || takeWeek(line) || takeDay(line.text) || takeNotesHeading(line) { return }
         if isInNotes || isPastLimit { return setAside(line.text) }
-        if takeExercises(line.text) || takeLabel(line.text) || takeConditioning(line.text) { return }
+        if takeGroupHeading(line) || takeExercises(line.text) || takeLabel(line.text) || takeConditioning(line.text) { return }
         hold(line)
+    }
+
+    /// Ends every open group: a heading, a day, a week or the notes divide the plan.
+    private mutating func endGroups() {
+        openGroup = nil
+        lastMark = nil
+    }
+
+    private mutating func newGroup() -> Int {
+        groupCount += 1
+        return groupCount
     }
 
     private mutating func setAside(_ text: String) {
@@ -114,6 +152,7 @@ public nonisolated struct CoachPlanTextReader {
         let opensDay = CoachPlanDayHeading(heading.rest) != nil
         guard heading.rest.isEmpty || opensDay || line.isHeading else { return false }
         closeDay()
+        endGroups()
         isInNotes = false
         firstWeek = firstWeek ?? heading.week
         week = heading.week
@@ -124,6 +163,7 @@ public nonisolated struct CoachPlanTextReader {
     private mutating func takeDay(_ text: String) -> Bool {
         guard let heading = CoachPlanDayHeading(text) else { return false }
         closeDay()
+        endGroups()
         isInNotes = false
         hasDayHeadings = true
         var indices: [Int] = []
@@ -142,6 +182,7 @@ public nonisolated struct CoachPlanTextReader {
               line.text.prefixMatch(of: /(?:notes?|tips?|progression|nutrition|guidelines?|general|key|how to|deload|reminders?|why|recovery tips)\b/.ignoresCase()) != nil,
               line.isHeading || line.text.split(separator: " ").count <= 3 else { return false }
         closeDay()
+        endGroups()
         isInNotes = true
         setAside(line.text)
         return true
@@ -190,6 +231,14 @@ public nonisolated struct CoachPlanTextReader {
 
     /// Takes every exercise on the line, or says it holds none.
     private mutating func takeExercises(_ text: String) -> Bool {
+        let joined = CoachPlanGroupWords.joinedParts(text)
+        if !joined.isEmpty {
+            settleHeld()
+            lineGroup = newGroup()
+            for prescription in joined { add(prescription) }
+            lineGroup = nil
+            return true
+        }
         guard let first = CoachPlanPrescription(text) else { return false }
         let several = Self.severalExercises(in: text)
         if !several.isEmpty {
@@ -201,6 +250,7 @@ public nonisolated struct CoachPlanTextReader {
         if prescription.name.isEmpty {
             guard let named = held.popLast() else { return false }
             prescription.name = Self.withoutColon(named.text)
+            lineMark = named.groupMark ?? lineMark
         }
         guard CoachPlanTextLine.couldBeAName(prescription.name) else { return false }
         settleHeld()
@@ -222,19 +272,67 @@ public nonisolated struct CoachPlanTextReader {
     }
 
     private mutating func add(_ prescription: CoachPlanPrescription) {
+        // "Drop set: 1 x 12" under a lift is that lift's drop, not a lift of its own.
+        if CoachPlanGroupWords.namesOnlyADrop(prescription.name), let last = current?.exercises.indices.last {
+            let percent = CoachPlanGroupWords.percent(in: [prescription.name, prescription.rest].joined(separator: " "))
+            current?.exercises[last].dropSet = WorkoutDropSet(weightPercent: percent, reps: Int(prescription.reps))
+            return
+        }
         if current == nil { openUnnumberedDay(title: "") }
         guard let day = current, day.exercises.count < CoachPlanLimits.maxExercisesPerSession else {
             return setAside("\(prescription.name) \(prescription.sets) x \(prescription.reps)")
         }
-        let guidance = String(prescription.rest.prefix(CoachPlanLimits.maxTextCharacters))
+        let lift = CoachPlanGroupWords.lift(prescription)
+        let guidance = String(lift.guidance.prefix(CoachPlanLimits.maxTextCharacters))
         current?.exercises.append(CoachExercise(
-            name: prescription.name, sets: prescription.sets, reps: prescription.reps,
-            restSeconds: CoachPlanPrescription.restSeconds(in: guidance), guidance: guidance.isEmpty ? nil : guidance))
+            name: lift.name, sets: prescription.sets, reps: prescription.reps,
+            restSeconds: CoachPlanPrescription.restSeconds(in: guidance), guidance: guidance.isEmpty ? nil : guidance,
+            dropSet: lift.dropSet))
+        let key = group(marked: lineMark ?? lift.cueLabel)
+        current?.groupKeys.append(key)
+    }
+
+    /// The group of the lift being added: the line's own ("… superset with …"), its mark's (lifts with the
+    /// same mark one after another share one), or the open heading's.
+    private mutating func group(marked mark: String?) -> Int? {
+        if let lineGroup { return lineGroup }
+        guard let mark else {
+            lastMark = nil
+            return openGroup
+        }
+        if let lastMark, lastMark.mark == mark { return lastMark.group }
+        let group = newGroup()
+        lastMark = (mark, group)
+        return group
+    }
+
+    /// Takes a "Superset:" / "Circuit:" / "Giant set:" / "Tri-set:" heading: it opens a group, and the lifts
+    /// written on its own line ("Superset: Bench press 3x8 / Row 3x8") are its first members.
+    private mutating func takeGroupHeading(_ line: CoachPlanTextLine) -> Bool {
+        guard let body = CoachPlanGroupWords.groupHeadingBody(line) else { return false }
+        openGroup = newGroup()
+        lastMark = nil
+        lineMark = nil
+        guard !body.isEmpty else { return true }
+        let parts = CoachPlanGroupWords.headingParts(body)
+        if !parts.isEmpty {
+            settleHeld()
+            for prescription in parts { add(prescription) }
+        } else if !takeExercises(body) {
+            setAside(body)
+        }
+        return true
     }
 
     /// Takes a line that says more about the exercise above it ("Rest: 2 min"), or gives its sets or reps
     /// on a line of their own.
     private mutating func takeLabel(_ text: String) -> Bool {
+        // "Then drop to half and go to failure" under a lift is its drop set.
+        if held.isEmpty, let last = current?.exercises.indices.last, let read = CoachPlanGroupWords.dropSet(in: text),
+           read.before.isEmpty, read.rest.isEmpty {
+            current?.exercises[last].dropSet = read.dropSet
+            return true
+        }
         if let sets = text.wholeMatch(of: /sets?\s*[:=]\s*(.{1,20})/.ignoresCase()), !held.isEmpty {
             heldSets = String(sets.output.1)
             return true
@@ -390,7 +488,7 @@ public nonisolated struct CoachPlanTextReader {
         for line in held where !useAsTitle(line) { setAside(line.text) }
         held = []
         heldSets = nil
-        guard let day = current else { return }
+        guard var day = current else { return }
         current = nil
         // "Day 4: 30 min easy run" says its session in the heading; "Day 3: Rest" says there is none.
         let titleKind = Self.kind(of: day.title) ?? Self.activityKind(of: day.title)
@@ -404,6 +502,8 @@ public nonisolated struct CoachPlanTextReader {
             }
             return
         }
+        let labels = Self.supersetLabels(day.groupKeys)
+        for index in day.exercises.indices where labels.indices.contains(index) { day.exercises[index].superset = labels[index] }
         // Cardio on a lifting day is a workout of its own; a short warm-up stays a note on the lifting.
         let apart = day.exercises.isEmpty ? [] : conditioning.filter(Self.isOwnWorkout).prefix(CoachPlanLimits.maxSessionsPerDay - 1)
         conditioning.removeAll { apart.contains($0) }
@@ -416,6 +516,27 @@ public nonisolated struct CoachPlanTextReader {
                          kind: (Self.kind(of: line) ?? Self.activityKind(of: line) ?? .cardio).rawValue, conditioning: line)
         }
         days += day.indices.map { CoachPlanDay(dayIndex: $0, title: day.title, sessions: [session] + others) }
+    }
+
+    /// The superset label of each of a day's lifts from their groups: a run of lifts in one group is labelled
+    /// A, B … in order, cut into groups of ``WorkoutSupersets/maximumMembers``; a lone lift has none.
+    static func supersetLabels(_ groups: [Int?]) -> [String?] {
+        var labels = [String?](repeating: nil, count: groups.count)
+        var runs: [Range<Int>] = []
+        var start = 0
+        for index in groups.indices.dropFirst()
+        where groups[index] == nil || groups[index] != groups[index - 1] || index - start >= WorkoutSupersets.maximumMembers {
+            runs.append(start..<index)
+            start = index
+        }
+        if !groups.isEmpty { runs.append(start..<groups.count) }
+        var next = 0
+        for run in runs where groups[run.lowerBound] != nil && run.count >= 2 {
+            guard next < WorkoutSupersets.labels.count else { break }
+            for index in run { labels[index] = WorkoutSupersets.labels[next] }
+            next += 1
+        }
+        return labels
     }
 
     /// Whether a cardio line is long enough to be more than a warm-up or a finisher's note.

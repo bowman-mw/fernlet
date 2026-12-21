@@ -341,7 +341,17 @@ public nonisolated struct CoachSession: Codable, Equatable, Sendable {
     }
 }
 
-/// One prescribed exercise: what to do, how much, and how long to rest.
+/// One prescribed exercise: what to do, how much, how long to rest, and whether it is done as a superset or
+/// with a drop set.
+///
+/// **Supersets and drop sets (2026-12-21), still schema version 1.** `superset` ("A") and `dropSet`
+/// (`{ "weightPercent": 50, "reps": 8 }`, reps left out for to failure) are optional keys read leniently and
+/// kept in bounds. An older build ignores them on paste and imports ordinary sets; ``line`` writes them as the
+/// FROZEN cues " (drop set: 50%, to failure) (superset A)", so an imported calendar plan keeps them with no
+/// other change. They are NEVER encoded: a `WorkoutPlanExchangePacket` hashes the plan as encoded, and an
+/// older reader re-hashes without keys it doesn't know and would call an honest packet corrupt. Fernlet's
+/// own shares carry the cues in their text lines; a packet of structured exercises gets the keys only with
+/// a new `formatVersion`.
 ///
 /// `reps` is a STRING, not an Int, because real programming says "8-10", "AMRAP", "30s each side" —
 /// and the shipped `PrescribedExercise.reps` is already a string for exactly that reason.
@@ -356,15 +366,23 @@ public nonisolated struct CoachExercise: Codable, Equatable, Sendable {
     public var restSeconds: Int?
     /// Coaching cue carried through to the plan notes — "RPE 7", "2s pause at the bottom".
     public var guidance: String?
+    /// The superset group the exercise is done in, one of ``WorkoutSupersets/labels``; the exercises next
+    /// to it with the same label are its group. Decoded, never encoded (see the type's note).
+    public var superset: String?
+    /// The drop set after each working set. Decoded, never encoded (see the type's note).
+    public var dropSet: WorkoutDropSet?
 
     public init(name: String, catalogID: String? = nil, sets: Int, reps: String,
-                restSeconds: Int? = nil, guidance: String? = nil) {
+                restSeconds: Int? = nil, guidance: String? = nil, superset: String? = nil,
+                dropSet: WorkoutDropSet? = nil) {
         self.name = name
         self.catalogID = catalogID
         self.sets = sets
         self.reps = reps
         self.restSeconds = restSeconds
         self.guidance = guidance
+        self.superset = superset.flatMap(Self.supersetLabel)
+        self.dropSet = dropSet
     }
 
     public init(from decoder: Decoder) throws {
@@ -391,14 +409,67 @@ public nonisolated struct CoachExercise: Codable, Equatable, Sendable {
         } else {
             guidance = cue
         }
+        superset = try Self.decodedSuperset(c)
+        dropSet = try Self.decodedDropSet(c)
+    }
+
+    /// Writes the keys every build reads, in their old order, and never ``superset`` or ``dropSet``: an
+    /// exchange packet's hash covers these bytes (see the type's note).
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(name, forKey: .name)
+        try c.encodeIfPresent(catalogID, forKey: .catalogID)
+        try c.encode(sets, forKey: .sets)
+        try c.encode(reps, forKey: .reps)
+        try c.encodeIfPresent(restSeconds, forKey: .restSeconds)
+        try c.encodeIfPresent(guidance, forKey: .guidance)
     }
 
     /// Wire JSON keys for one prescribed exercise; mirrored in the export prompt's schema description.
-    private enum CodingKeys: String, CodingKey { case name, catalogID, sets, reps, restSeconds, guidance }
+    private enum CodingKeys: String, CodingKey { case name, catalogID, sets, reps, restSeconds, guidance, superset, dropSet }
+
+    /// The keys of a `dropSet` object.
+    private enum DropSetKeys: String, CodingKey { case weightPercent, reps }
+
+    /// `raw` as a superset label ("a" → "A"), or nil when it is none of ``WorkoutSupersets/labels``.
+    private static func supersetLabel(_ raw: String) -> String? {
+        let label = raw.trimmingCharacters(in: .whitespaces).uppercased()
+        return WorkoutSupersets.labels.contains(label) ? label : nil
+    }
+
+    /// The `superset` key: a label as text; any other text, a number or null is no group.
+    private static func decodedSuperset(_ c: KeyedDecodingContainer<CodingKeys>) throws -> String? {
+        guard c.contains(.superset), try !c.decodeNil(forKey: .superset) else { return nil }
+        guard let text = try? c.decode(String.self, forKey: .superset) else { return nil }
+        return supersetLabel(text)
+    }
+
+    /// The `dropSet` key: an object with `weightPercent` (30–90, default 50) and `reps` (left out for to
+    /// failure), or `true` for half the weight to failure. `false`, null or another shape is no drop set.
+    private static func decodedDropSet(_ c: KeyedDecodingContainer<CodingKeys>) throws -> WorkoutDropSet? {
+        guard c.contains(.dropSet), try !c.decodeNil(forKey: .dropSet) else { return nil }
+        if let flag = try? c.decode(Bool.self, forKey: .dropSet) { return flag ? WorkoutDropSet() : nil }
+        guard let drop = try? c.nestedContainer(keyedBy: DropSetKeys.self, forKey: .dropSet) else { return nil }
+        // A wrong shape inside the drop costs the drop's own number, never the whole plan.
+        let percent = (try? drop.looseInt(forKey: .weightPercent))?.value ?? WorkoutDropSet.defaultPercent
+        let reps = (try? drop.looseInt(forKey: .reps))?.value
+        return WorkoutDropSet(weightPercent: percent, reps: reps.flatMap { $0 > 0 ? $0 : nil })
+    }
 
     /// The logged/planned free-text line this becomes, matching `PrescribedExercise.line`'s shape so
-    /// coach-sourced and app-generated plans read identically in the UI.
+    /// coach-sourced and app-generated plans read identically in the UI: the guidance, then the FROZEN
+    /// drop-set cue, then the FROZEN superset cue.
     public var line: String {
+        plainLine + (dropSet?.cue ?? "") + (superset.map(WorkoutSupersets.cue) ?? "")
+    }
+
+    /// ``line`` with its cues in the app's language, for a screen to draw.
+    public var displayLine: String {
+        plainLine + (dropSet?.displayedCue ?? "") + (superset.map(WorkoutSupersets.displayedCue) ?? "")
+    }
+
+    /// The line without its cues.
+    private var plainLine: String {
         var text = "\(name) - \(sets) x \(reps)"
         if let guidance, !guidance.isEmpty { text += " (\(guidance))" }
         return text

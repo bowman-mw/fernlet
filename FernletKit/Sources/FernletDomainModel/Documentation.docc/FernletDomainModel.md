@@ -1279,6 +1279,12 @@ the person's own with ``CoachPlanExerciseMatcher``: a name with one possible rea
 so, any other is a question only the person can answer. An exercise its author marks new stays new, and
 may bring its own short how-to steps (`ExerciseTarget.howTo`). A plan from Messages skips all of this.
 
+Supersets and drop sets (2026-12-21) ride the same schema version: ``CoachExercise`` decodes an
+optional `superset` letter and `dropSet` (`weightPercent`, `reps`), writes them into its `line` as the
+frozen cues of ``WorkoutSupersets`` and ``WorkoutDropSet``, and never encodes them, so an exchange
+packet's hash is what an older build computes. The text reader groups lifts under a "Superset:" heading,
+by A1 / A2 marks or "… superset with …", and reads drop-set words ("drop to half, to failure").
+
 The `edits` half is what makes "a coach adjusts my month" possible rather than only "a coach
 hands me a new block": `days` proposes new workouts, while ``CoachPlanEdit`` rewrites or removes
 ones already on the calendar, targeted by the `PlannedWorkout.id` the trainer export echoes.

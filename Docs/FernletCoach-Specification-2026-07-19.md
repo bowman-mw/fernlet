@@ -288,8 +288,26 @@ CoachPlan v1
       CoachSession { title, kind (SessionKind raw), notes?, conditioning?,
                      exercises: [CoachExercise] }
         CoachExercise { name, catalogID?, sets: Int, reps: String,
-                        restSeconds?, guidance? (e.g. "RPE 7", "2s pause") }
+                        restSeconds?, guidance? (e.g. "RPE 7", "2s pause"),
+                        superset? ("A"…"K"), dropSet? { weightPercent, reps? } }
 ```
+
+**Supersets and drop sets (2026-12-21), still `schemaVersion` 1.** `superset` is a group letter
+(`WorkoutSupersets.labels`): exercises next to each other with the same letter are done one set of
+each in turn, with a short switch between them and the first one's `restSeconds` after each round;
+a group holds 2–6. `dropSet` is a drop straight after each working set with no rest: `weightPercent`
+of the set's weight (30–90, 50 is half) and `reps`, absent for to failure. Both keys are optional and
+read leniently (a letter outside the labels is no group; the percent is clamped). Older builds:
+
+- **On paste,** an unknown key is ignored, so an older Fernlet imports the exercises as ordinary
+  straight sets — nothing is rejected.
+- **In the plan's lines,** `CoachExercise.line` writes the frozen cues " (drop set: 50%, to failure)
+  (superset A)", so an accepted plan's calendar rows, a friend's share and the trainee's logs keep
+  them as text; an older build shows them as a cue in parentheses.
+- **In exchange packets,** the keys are never encoded: a packet's hash covers the plan as encoded,
+  and an older reader re-hashes without keys it doesn't know and would call an honest packet
+  corrupt. A packet of structured exercises (the Coach app's) gets them only with a new
+  `formatVersion`; until then the cues in the lines carry them.
 
 Mapping onto shipped types: `CoachExercise` → `PrescribedExercise` (with `restSecondsOverride` —
 the field already documented as "the coach app will write"); `CoachSession` →
@@ -340,7 +358,9 @@ internal `PendingIntentSheet` token). New work:
    Every failure path has a distinct, honest screen; the wrong-recipient screen shows "Incorrect
    message sent" plus the plaintext summary only; a retracted plan says so plainly.
 2. **Review screen:** day-by-day preview of the full 1–30-day plan (sessions, exercises,
-   sets × reps, rest, coach notes), with the coach's name and trust badge. The trainee can edit any
+   sets × reps, rest, coach notes, and each exercise's superset and drop-set cues — "(superset A)",
+   "(drop set: 50%, to failure)" — in the trainee's language), with the coach's name and trust
+   badge. The trainee can edit any
    session before accepting (same editor as `GuidedWorkoutEditorSheet`) — coach proposes, user
    disposes (memo §6: review-gated, nothing applies silently).
 3. **Safety pass before accept:** the plan is run through the existing safety filter against the
@@ -361,7 +381,9 @@ internal `PendingIntentSheet` token). New work:
   gate** (`approveTodaysGuidedPlan`) — labeled "From your coach" per the provenance-aware handling
   rule, replacing the self-generated suggestion for that day.
 - The guided runner and Live Activity work unchanged; `restSeconds` comes from the coach's
-  overrides. Completions log with `WorkoutPlanSource.coach` and `loggedFromGuidedSession`, and a
+  overrides. A superset runs one set of each member in turn with the switch between them and the
+  round rest after the last, and a drop set follows its set with no rest; the session's time
+  estimate counts both. Completions log with `WorkoutPlanSource.coach` and `loggedFromGuidedSession`, and a
   completed coach-plan day emits an allowlisted `workoutCompletion` receipt when receipts are
   enabled (§3.4).
 - Missed days: plan days don't shift automatically; the trainee can slide the remaining plan
@@ -469,6 +491,12 @@ trainee-agnostic until assigned).
 - **Plan builder:** compose 1–30 day plans (`CoachPlan v1`): day grid → sessions → exercises with
   sets / reps / rest / guidance. Rest pre-fills from `WorkoutRestGuidance` and is overridable per
   exercise (that's `restSecondsOverride` on the wire).
+- **Supersets and drop sets:** "Link as superset" joins an exercise to the one below it (up to six
+  in a group, relabelled A, B… in order after every change); the group's first exercise's rest is
+  "Rest after each round", and each member but the last has a switch (0–30 s, default 10). The
+  wire carries only the letter for now, so the trainee's default switch applies until a later
+  schema carries the seconds. A drop-set switch per exercise sets the drop's weight (30–90 % of
+  the set's, in steps of 10) and to-failure or a rep count (§3.5 `dropSet`).
 - **Reuse the open engine:** exercise catalog (`WorkoutExercises.json`), split catalog
   (`WorkoutSplitCatalog`'s 14 splits) as starting scaffolds, movement/muscle metadata. Licensing of
   open FernletKit modules inside the closed Coach app is **D5**.
@@ -695,7 +723,9 @@ navigation. "Reuses" notes a shipped Fernlet surface the design should extend, n
 15. **Plan settings** — title, length (1–30), start policy.
 16. **Day grid** — 1–30 day overview, rest-day toggles, duplicate-day.
 17. **Day / session editor** — session list → exercise editor (catalog picker, sets/reps
-    steppers, rest override showing the `WorkoutRestGuidance` default).
+    steppers, rest override showing the `WorkoutRestGuidance` default, "Link as superset" with
+    the group's bracket, round rest and switch seconds, and the drop-set switch with weight % and
+    to-failure or reps).
 18. ▲ **Safety-conflict flags** — when a trainee is attached and the plan hits their avoid-list.
 19. **Preview as trainee** — renders exactly the F3 review screen (screen 2 above).
 20. **Send flow** — pick trainee → message preview (summary text + card mock) → hand-off
