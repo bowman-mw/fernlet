@@ -277,10 +277,12 @@ struct WatchRouteReceivingTests {
         #expect(store.hasWorkoutRoute(planned.id) && store.watchLink.desk?.hasLine(run.sessionID) == true)
     }
 
-    /// With "Save new routes" off the line still comes (E): the iPhone throws it away, keeps the workout's distance and
-    /// Where you've been entry, and answers `saved`.
+    /// With "Save new routes" off the line still comes (E): the iPhone uncovers the map along it as a walk on the iPhone
+    /// would (owner, 2026-12-21), throws it away, keeps the workout's distance and Where you've been entry, and answers
+    /// `saved`.
     @Test func withSaveNewRoutesOffTheLineIsThrownAwayAndTheRunSaved() throws {
         let (store, watch, planned) = try linked()
+        store.worldFog.load()
         _ = try runOutdoors(watch)
         let defaults = try #require(UserDefaults(suiteName: "WatchRouteReceivingTests.\(UUID().uuidString)"))
         WorldMapPreferences.setSaveNewRoutes(false, in: defaults)
@@ -293,6 +295,8 @@ struct WatchRouteReceivingTests {
         store.takeLineFromWatch(head, body, defaults: defaults)
         #expect(watch.savedCount == 1 && watch.carrier.waiting.isEmpty && watch.carrier.routes.isEmpty)
         #expect(!store.hasWorkoutRoute(planned.id), "a line kept with Save new routes off")
+        let along = MercatorHexGrid.cell(containing: R.park.offset(east: 100, north: 0))
+        #expect(store.worldFog.visibleCells.contains(along), "the map along the line, as a walk uncovers it")
         #expect(abs(Self.metres(store.day.workouts.first { $0.id == planned.id }) - 200) < 1)
         #expect(try store.worldPlaces.store.deviceState().pending.contains { $0.workoutID == planned.id })
     }
@@ -399,9 +403,11 @@ struct WatchRouteReceivingTests {
         var isOn = true
     }
 
-    private static func keeper(_ vault: WorldMapVault, unlocked: Unlock = Unlock(), uncovers: Bool = true) throws -> WorldFogKeeper {
+    private static func keeper(_ vault: WorldMapVault, unlocked: Unlock = Unlock(), uncovers: Bool = true,
+                               savesRoutes: Bool = true) throws -> WorldFogKeeper {
         let defaults = try #require(UserDefaults(suiteName: "WatchRouteFogTests.\(UUID().uuidString)"))
         WorldMapPreferences.setUncoverAsYouGo(uncovers, in: defaults)
+        WorldMapPreferences.setSaveNewRoutes(savesRoutes, in: defaults)
         let keeper = WorldFogKeeper(vault: vault, defaults: defaults, isProtectedDataAvailable: { unlocked.isOn })
         keeper.load()
         return keeper
@@ -441,12 +447,19 @@ struct WatchRouteReceivingTests {
                 "the lane, not the walked circle")
     }
 
-    /// Nothing in a decoy, nothing with uncovering off; a locked phone keeps the cells for the unlock.
+    /// Nothing in a decoy, nothing with uncovering off; a locked phone keeps the cells for the unlock. "Save new routes"
+    /// plays no part, as for a walk on the iPhone (owner, 2026-12-21).
     @Test func nothingInADecoyOrWithUncoveringOff() throws {
         let vault = WorldMapVault.ephemeral()
         defer { _ = vault.clearAll() }
         let off = try Self.keeper(vault, uncovers: false)
         #expect(off.liftReceivedWalk(Self.straight, fast: []) == 0 && off.visibleCells.isEmpty)
+        let offRoutesOff = try Self.keeper(vault, uncovers: false, savesRoutes: false)
+        #expect(offRoutesOff.liftReceivedWalk(Self.straight, fast: []) == 0 && offRoutesOff.visibleCells.isEmpty)
+        let another = WorldMapVault.ephemeral()
+        defer { _ = another.clearAll() }
+        let routesOff = try Self.keeper(another, savesRoutes: false)
+        #expect(routesOff.liftReceivedWalk(Self.straight, fast: []) > 0, "routes off, uncovering on: the map is uncovered")
         let decoy = try Self.keeper(vault)
         decoy.setDecoy(true)
         #expect(decoy.liftReceivedWalk(Self.straight, fast: []) == 0 && decoy.visibleCells.isEmpty)

@@ -4,8 +4,9 @@
 //
 //  A run outdoors the Apple Watch measured, as the iPhone takes it in (watch plan step 10, 2026-12-21, shape 6 and picks
 //  E and H). The watch sends the finished run's distance, climb and parts with the run, and its line as a file beside
-//  it, always. With "Save new routes" off the iPhone throws the line away unread; with it on the line goes on Home's
-//  map with its workout (waiting under the buffer key until the workout is in the log) and uncovers the map along it.
+//  it, always. It uncovers the map along the line as a walk on the iPhone does, by "Uncover the map as you go" alone
+//  (owner, 2026-12-21). With "Save new routes" off the line is then thrown away; with it on it goes on Home's map with
+//  its workout (waiting under the buffer key until the workout is in the log).
 //  The iPhone says `saved` only once the workout is in the log and its line is handled, and the watch then deletes both.
 //  Nothing of it in a decoy: the line waits on the watch until the decoy is gone.
 //
@@ -19,8 +20,8 @@ import WorldMapStore
 
 extension FernletStore {
 
-    /// A finished run's line from the watch, under `head`. Handled once: kept with "Save new routes" on, thrown away with
-    /// it off; a copy sent again is only answered. Never a line of a session taken back from the watch (G), and nothing
+    /// A finished run's line from the watch, under `head`. Handled once: it uncovers the map, then is kept with "Save new
+    /// routes" on and thrown away with it off; a copy sent again is only answered. Never a line of a session taken back from the watch (G), and nothing
     /// in a decoy, where it is not counted as handled, so the watch keeps it. Its run already in the log, the watch is
     /// told it can let both go.
     func takeLineFromWatch(_ head: WatchMessageHead, _ body: WatchRouteBody, defaults: UserDefaults = .standard) {
@@ -33,13 +34,14 @@ extension FernletStore {
         sayWatchRunSaved(head)
     }
 
-    /// Keeps the line of `sessionID` when "Save new routes" is on: uncovers the map along it, and saves it on its logged
-    /// workout, or keeps it waiting until the workout is in the log. With the setting off nothing is read or kept.
+    /// The line of `sessionID`: uncovers the map along it as a walk on the iPhone does, whatever "Save new routes" says
+    /// (owner, 2026-12-21; the fog keeper asks "Uncover the map as you go" itself). With "Save new routes" on it is saved
+    /// on its logged workout, or kept waiting until the workout is in the log; with it off nothing is kept.
     private func fileWatchLine(_ body: WatchRouteBody, of sessionID: UUID, defaults: UserDefaults) {
-        guard WorldMapPreferences.saveNewRoutes(in: defaults), let points = WorldRouteCodec.decode(body.line),
-              points.count >= 2 else { return }
-        let dayKey = FernletDate.date(fromDayKey: body.dayKey) == nil ? todayKey : body.dayKey
+        guard let points = WorldRouteCodec.decode(body.line), points.count >= 2 else { return }
         worldFog.liftReceivedWalk(points.map(\.point), fast: Set(body.fast ?? []))
+        guard WorldMapPreferences.saveNewRoutes(in: defaults) else { return }
+        let dayKey = FernletDate.date(fromDayKey: body.dayKey) == nil ? todayKey : body.dayKey
         defer { workoutRoutesChanged() }
         guard let logged = loggedWatchWorkoutID(sessionID, planned: body.plannedWorkoutID, dayKey: dayKey) else {
             keepWaitingGuidedLine(points, for: sessionID, dayKey: dayKey)
