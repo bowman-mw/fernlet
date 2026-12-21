@@ -21,7 +21,9 @@ import os
 /// D): ``WatchLocation`` reads only while the run is on its measured parts, each reading goes into a ``WatchRouteLine``
 /// by the iPhone's rules (J), whose metres the round line shows (C), and the line so far is kept in its own file about
 /// once a minute, so a relaunch goes on from it. A natural finish keeps the line's summary and bytes with the waiting
-/// run in the carrier (F); any other end, and the iPhone taking the run back (G), deletes it.
+/// run in the carrier (F); any other end, and the iPhone taking the run back (G), deletes it. The summary goes with the
+/// finished run's state, and the line as a file beside it, always (E), each time the run is sent; the iPhone says the
+/// run is saved only once it has both, and the carrier then lets both go.
 @Observable
 final class WatchRunKeeper {
     private(set) var carrier: WatchRunCarrier
@@ -319,7 +321,12 @@ final class WatchRunKeeper {
             case .ready(let plan): send(WatchLink.Kind.ready, WatchNothing(), about: plan, as: .result)
             case .needPlan: send(WatchLink.Kind.needPlan, WatchNothing(), about: nil, as: .result)
             case .answer(let answer): send(WatchLink.Kind.answer, answer, about: nil, as: .live)
-            case .state(let run): send(WatchLink.Kind.state, run, about: run, as: run.isDone ? .result : .latest)
+            case .state(let run):
+                send(WatchLink.Kind.state, carrier.stateBody(for: run), about: run, as: run.isDone ? .result : .latest)
+                // The line goes with its finished run, again whenever the run does; one still on its way is not doubled.
+                if let line = carrier.routeBody(for: run) {
+                    send(WatchLink.Kind.route, line, about: run, as: .route(run.sessionID))
+                }
             }
         }
     }

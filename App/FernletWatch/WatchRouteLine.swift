@@ -30,6 +30,9 @@ struct WatchRouteLine: Codable, Hashable {
     private(set) var kept: [RouteKept] = []
     /// The metres covered so far, the round line's: nil before the first good reading, then the director's sum.
     private(set) var metres: Double?
+    /// The points reached faster than a car (``RouteLineRules/carSpeed``) by the reading's own speed, by their place in
+    /// ``points``; nil for none, and in a file kept by an earlier build.
+    private(set) var fastPoints: [Int]?
     /// When the line was last written to its file.
     var savedAt: Date?
 
@@ -60,6 +63,10 @@ struct WatchRouteLine: Codable, Hashable {
             seconds += step.seconds
             moved += step.metres
         }
+        if RouteLineRules.isTooFast(reading.speed, cap: RouteLineRules.carSpeed) {
+            fastPoints = fastPoints ?? []
+            fastPoints?.append(points.count)
+        }
         points.append(reading.point)
         altitudes.append(RouteLineRules.height(of: reading))
         kept.append(RouteKept(at: reading.at, movingSeconds: seconds, movingMetres: moved))
@@ -81,13 +88,15 @@ struct WatchRouteLine: Codable, Hashable {
         return savedAt.map { date.timeIntervalSince($0) >= Self.saveInterval } ?? true
     }
 
-    /// What the finished run `run` keeps of the line: its summary and the line as the iPhone saves one; nil when the
-    /// line holds nothing to keep.
+    /// What the finished run `run` keeps of the line: its summary, the line as the iPhone saves one, and which of the
+    /// saved line's points were reached faster than a car; nil when the line holds nothing to keep.
     func finished(in run: GuidedWorkoutRunState) -> WatchRoute? {
         guard run.sessionID == sessionID, points.count >= 2 else { return nil }
-        let line = routePoints
+        let line = routePoints, filled = GuidedOutdoorSummary.filledHeights(routePoints)
+        let fast = Set(fastPoints ?? []), saved = WorldRouteCodec.keptIndices(of: filled)
+        let fastSaved = saved.indices.filter { fast.contains(saved[$0]) }
         return WatchRoute(sessionID: sessionID, summary: GuidedOutdoorSummary.make(points: line, kept: kept, state: run),
-                          line: WorldRouteCodec.encode(GuidedOutdoorSummary.filledHeights(line)))
+                          line: WorldRouteCodec.encode(filled), fast: fastSaved.isEmpty ? nil : fastSaved)
     }
 }
 
@@ -100,6 +109,9 @@ struct WatchRoute: Codable, Hashable {
     var summary: GuidedOutdoorSummary?
     /// The line, as `WorldRouteCodec` writes it.
     var line: Data
+    /// The points of ``line``, by their place in it as `WorldRouteCodec` reads it back, reached faster than a car; nil
+    /// for none.
+    var fast: [Int]?
 }
 
 /// The file the line so far is kept in: the watch app's own folder, never the app group and never a face, with

@@ -144,6 +144,9 @@ nonisolated enum RouteLineRules {
     static let footSpeedCap = 7.0
     /// The fastest a reading on a bike ride may be, about 80 km/h.
     static let rideSpeedCap = 22.0
+    /// A car's speed (`WorldRideWatch.carSpeed`): a point of a watch line reached faster than this uncovers the map as a
+    /// drive does, as the iPhone's own readings do (owner, 2026-12-21).
+    static let carSpeed = 7.0
     /// The worst accuracy a reading may have and still join the line, in metres.
     static let maxAccuracy = 25.0
     /// The worst vertical accuracy a reading's height may have and still be kept, in metres.

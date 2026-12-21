@@ -221,6 +221,27 @@ struct WatchRunCarrier: Codable, Hashable, AppGroupRunStatePersistable {
     /// The finished outdoor runs' distance, climb and line, waiting with their runs.
     var routes: [WatchRoute] { routesKept ?? [] }
 
+    /// What a state message about `run` carries: the run, and for a finished run outdoors with a line, what the line
+    /// adds up to and that the line follows (step 10, shape 5). Never a field of the run itself.
+    func stateBody(for run: GuidedWorkoutRunState) -> WatchStateBody {
+        guard let route = route(of: run) else { return WatchStateBody(run: run) }
+        return WatchStateBody(run: run, outdoor: route.summary, line: true)
+    }
+
+    /// The route file that goes with `run`'s state, every time it goes (pick E: whatever "Save new routes" says); nil
+    /// when no line waits with it.
+    func routeBody(for run: GuidedWorkoutRunState) -> WatchRouteBody? {
+        route(of: run).map {
+            WatchRouteBody(dayKey: run.committedDayKey, plannedWorkoutID: run.plannedWorkoutID, line: $0.line, fast: $0.fast)
+        }
+    }
+
+    /// The line waiting with the finished run `run`.
+    private func route(of run: GuidedWorkoutRunState) -> WatchRoute? {
+        guard run.isFinishedNaturally else { return nil }
+        return routes.first { $0.sessionID == run.sessionID }
+    }
+
     /// Keeps `route` with its waiting run, in place of one it had. Nothing for a run that isn't waiting.
     mutating func keepRoute(_ route: WatchRoute) {
         guard waiting.contains(where: { $0.sessionID == route.sessionID }) else { return }
