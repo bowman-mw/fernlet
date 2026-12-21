@@ -120,7 +120,7 @@ struct WatchSetPage: View {
                     if exercise.segment == nil {
                         WatchHoldLine(window: window, place: WatchWords.place(of: run), reach: reach)
                     } else {
-                        WatchStatusLine(line: WatchWords.place(of: run), reach: reach, isCentred: true)
+                        WatchRoundLine(run: run, reach: reach)
                         WatchHeartRateRows()
                     }
                 } else {
@@ -223,13 +223,15 @@ struct WatchStatusLine: View {
     let line: Text?
     let reach: WatchReachNote
     var isCentred = false
+    /// What VoiceOver reads for the line, when it differs from what it shows.
+    var spoken: Text?
 
     var body: some View {
         HStack(spacing: 6) {
             if reach == .words {
                 WatchReachTag(note: .words)
             } else {
-                line?.watchLine().multilineTextAlignment(isCentred ? .center : .leading)
+                (spoken.map { line?.accessibilityLabel($0) } ?? line)?.watchLine().multilineTextAlignment(isCentred ? .center : .leading)
                 if reach == .mark { WatchReachTag(note: .mark) }
             }
         }

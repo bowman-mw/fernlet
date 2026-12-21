@@ -22,19 +22,26 @@ struct FernletWatchApp: App {
 struct WatchRootView: View {
     @Environment(WatchRunKeeper.self) private var keeper
     @Environment(\.scenePhase) private var scenePhase
+    /// The pages Start opened before a workout outdoors (watch plan step 10). Gone once a run starts.
+    @State private var outdoorSteps: [WatchOutdoorStep] = []
 
     var body: some View {
-        NavigationStack {
-            if let run = keeper.carrier.run {
-                if run.isDone { WatchFinishView(run: run) } else { WatchRunView(run: run) }
-            } else if keeper.carrier.continuedOnPhone {
-                WatchContinuedView(title: keeper.carrier.continuedTitle)
-            } else if keeper.carrier.needsUpdate {
-                WatchUpdateView()
-            } else {
-                WatchHomeView()
+        NavigationStack(path: $outdoorSteps) {
+            Group {
+                if let run = keeper.carrier.run {
+                    if run.isDone { WatchFinishView(run: run) } else { WatchRunView(run: run) }
+                } else if keeper.carrier.continuedOnPhone {
+                    WatchContinuedView(title: keeper.carrier.continuedTitle)
+                } else if keeper.carrier.needsUpdate {
+                    WatchUpdateView()
+                } else {
+                    WatchHomeView { outdoorSteps = [.question] }
+                }
             }
+            .navigationDestination(for: WatchOutdoorStep.self) { step in outdoorPage(step) }
         }
+        .onChange(of: keeper.carrier.run?.sessionID) { outdoorSteps = [] }
+        .onChange(of: keeper.carrier.canStart) { if !keeper.carrier.canStart { outdoorSteps = [] } }
         .sheet(isPresented: isAsking) {
             if let run = keeper.carrier.run, let lift = run.exercises.first(where: { $0.id == keeper.liftAsked }) {
                 WatchLiftFeelView(name: lift.displayedName, title: run.title)
@@ -44,6 +51,15 @@ struct WatchRootView: View {
         .onChange(of: scenePhase, initial: true) { _, phase in keeper.sceneChanged(isActive: phase == .active) }
     }
 
+    /// A page Start opened, for the plan on offer.
+    @ViewBuilder private func outdoorPage(_ step: WatchOutdoorStep) -> some View {
+        let title = keeper.carrier.plan?.title ?? ""
+        switch step {
+        case .question: WatchOutdoorQuestionView(title: title) { outdoorSteps.append($0) }
+        case .locationOff(let isApproximate): WatchLocationOffView(title: title, isApproximate: isApproximate)
+        }
+    }
+
     private var isAsking: Binding<Bool> {
         Binding { keeper.liftAsked != nil } set: { if !$0 { keeper.answerLift(nil) } }
     }
@@ -51,6 +67,8 @@ struct WatchRootView: View {
 
 /// The first page: today's workout, ready to start, or what to do to get one.
 struct WatchHomeView: View {
+    /// Opens "Going outside?", for a plan the iPhone would ask about (watch plan step 10).
+    let askGoingOutside: () -> Void
     @Environment(WatchRunKeeper.self) private var keeper
     /// Finished workouts on the watch before the page says so.
     private static let nearlyFull = 3
@@ -62,7 +80,9 @@ struct WatchHomeView: View {
         WatchPage {
             if isNearlyFull { waiting(carrier.waiting.count, isFull: carrier.isFull) }
             if let plan = carrier.plan {
-                Button { if !keeper.start() { return } } label: {
+                Button {
+                    if keeper.asksGoingOutside { askGoingOutside() } else if !keeper.start() { return }
+                } label: {
                     WatchRow(name: plan.title, end: Text("Start"), isOn: carrier.canStart)
                 }
                 .buttonStyle(.plain)

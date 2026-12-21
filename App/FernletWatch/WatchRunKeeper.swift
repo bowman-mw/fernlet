@@ -16,6 +16,12 @@ import os
 /// ``WatchHeartRateFollower``, which marks a lift the heart rate stayed high in, so the run offers to ease off (pick B),
 /// taps the wrist when it drifts out of a cardio part's range with the iPhone's "Zone nudges" on (pick C), and keeps the
 /// summary that leaves with the finished workout (D).
+///
+/// A run outdoors (watch plan step 10) has its line recorded here, the watch always recording the run it carries (pick
+/// D): ``WatchLocation`` reads only while the run is on its measured parts, each reading goes into a ``WatchRouteLine``
+/// by the iPhone's rules (J), whose metres the round line shows (C), and the line so far is kept in its own file about
+/// once a minute, so a relaunch goes on from it. A natural finish keeps the line's summary and bytes with the waiting
+/// run in the carrier (F); any other end, and the iPhone taking the run back (G), deletes it.
 @Observable
 final class WatchRunKeeper {
     private(set) var carrier: WatchRunCarrier
@@ -27,12 +33,19 @@ final class WatchRunKeeper {
     private(set) var liftAsked: UUID?
     /// The tap on the wrist to give, counted so the same one can follow itself.
     private(set) var cue = WatchCue()
+    /// The metres the outdoor run under way has covered; nil before the first good reading, and for a run indoors.
+    private(set) var metres: Double?
     @ObservationIgnored private let file: AppGroupRunStateStore<WatchRunCarrier>
     @ObservationIgnored private let transport: any WatchTransport
     /// The Apple Health workout session that keeps the app running with the wrist down.
     @ObservationIgnored private let workout = WatchWorkoutSession()
     /// What the heart rate shows in the run under way, in memory.
     @ObservationIgnored private var follower = WatchHeartRateFollower()
+    /// Location, for a run outdoors.
+    @ObservationIgnored private let location = WatchLocation()
+    /// The line of the outdoor run under way, and its file.
+    @ObservationIgnored private var route: WatchRouteLine?
+    @ObservationIgnored private let routeFile: WatchRouteFile
     /// The countdown to the next hold or rest end, and that end.
     @ObservationIgnored private var countdown: Task<Void, Never>?
     @ObservationIgnored private var countdownEnd: Date?
@@ -43,12 +56,15 @@ final class WatchRunKeeper {
     init(transport: any WatchTransport = WatchConnectivityLink(), directory: URL = .applicationSupportDirectory) {
         self.transport = transport
         file = AppGroupRunStateStore(directory: directory)
+        routeFile = WatchRouteFile(directory: directory)
         carrier = file.read() ?? WatchRunCarrier()
         transport.onMessage = { [weak self] in self?.receive($0) }
         transport.onChange = { [weak self] in self?.reachChanged() }
         workout.onReading = { [weak self] in self?.heard($0) }
+        location.onReading = { [weak self] in self?.located($0) }
         transport.start()
         isPhoneInReach = transport.isReachable
+        followRoute()
         follow()
     }
 
@@ -62,9 +78,15 @@ final class WatchRunKeeper {
         isInFront = isActive
     }
 
-    /// Starts the plan. False when there is none to start.
-    func start() -> Bool {
-        guard let run = carrier.start(now: Date()) else { return false }
+    /// Whether Start asks "Going outside?" first (``WatchRunCarrier/asksGoingOutside(canRun:)``).
+    var asksGoingOutside: Bool { carrier.asksGoingOutside(canRun: WatchWorkoutSession.canRun) }
+
+    /// Asks watchOS about location at the first outdoor tap, and says what Fernlet may read.
+    func askLocation() async -> WatchLocationAccess { await location.ask() }
+
+    /// Starts the plan, outdoors as `outdoor` (nil: inside). False when there is none to start.
+    func start(outdoor: GuidedOutdoorActivity? = nil) -> Bool {
+        guard let run = carrier.start(now: Date(), outdoor: outdoor) else { return false }
         liftAsked = nil
         isSendingAgain = false
         give(.start)
@@ -160,6 +182,7 @@ final class WatchRunKeeper {
 
     /// The file first: a change the iPhone has heard of must outlive the app here.
     private func keepAndSend(_ replies: [WatchRunCarrier.Reply]) {
+        followRoute()
         if !file.write(carrier) { Self.log.error("the watch's run was not kept") }
         send(replies)
         follow()
@@ -194,9 +217,57 @@ final class WatchRunKeeper {
 
     // MARK: With the wrist down
 
-    /// Has the workout session, the heart-rate follower and the countdown follow the run as it is now.
+    // MARK: Outdoors
+
+    /// Has the outdoor line follow the run, before the carrier is written: a run under way outdoors goes on with its
+    /// line (from its file after a relaunch, unless the file can't be opened yet); a natural finish keeps the line with
+    /// the waiting run; any other end, or the iPhone taking the run back, deletes it.
+    private func followRoute() {
+        let run = carrier.run
+        if let line = route, line.sessionID != run?.sessionID || run?.isDone == true {
+            if let run, run.sessionID == line.sessionID, run.isFinishedNaturally, let kept = line.finished(in: run) {
+                carrier.keepRoute(kept)
+            }
+            dropRoute()
+        }
+        guard route == nil, let run, !run.isDone, run.outdoor != nil else {
+            if route == nil, run?.isDone != false || run?.outdoor == nil { routeFile.remove() }
+            return
+        }
+        switch routeFile.read() {
+        case .found(let line) where line.sessionID == run.sessionID: route = line
+        case .later: return
+        default: route = WatchRouteLine(for: run)
+        }
+        metres = route?.metres
+    }
+
+    private func dropRoute() {
+        route = nil
+        metres = nil
+        routeFile.remove()
+    }
+
+    /// A reading: added to the line when it counts, and the line so far kept about once a minute.
+    private func located(_ reading: RouteReading) {
+        guard let run = carrier.run, route?.record(reading, in: run) == true, let line = route else { return }
+        metres = line.metres
+        guard line.isSaveDue(at: reading.at) else { return }
+        if routeFile.write(line) { route?.savedAt = reading.at } else { Self.log.info("the line so far was not kept yet") }
+    }
+
+    /// Whether the round line shows the distance for `run`: it is the outdoor run being recorded, on a part that is
+    /// measured.
+    func showsDistance(of run: GuidedWorkoutRunState) -> Bool {
+        route?.sessionID == run.sessionID && GuidedOutdoorGate.isOnMeasuredPart(run)
+    }
+
+    // MARK: Following the run
+
+    /// Has the workout session, the heart-rate follower, location and the countdown follow the run as it is now.
     private func follow() {
         workout.follow(WatchSessionRules.wanted(for: carrier))
+        location.follow(recording: route != nil && carrier.run.map { GuidedOutdoorGate.wantsClaim($0) } == true)
         follower.runChanged(to: carrier.run, zones: carrier.zones?.ranges, kept: carrier.heartRateShown, at: Date())
         armCountdown(now: Date())
     }

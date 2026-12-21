@@ -2,7 +2,7 @@
   "sourceLanguage" : "en",
   "strings" : {
     "%@ %@" : {
-      "comment" : "Apple Watch workout, spoken: a number and its unit. Both arrive translated.\nApple Watch workout: what follows a cardio part, e.g. 'Next Easy pace · 1 min'. Both parts arrive translated.",
+      "comment" : "Apple Watch workout, spoken: a number and its unit. Both arrive translated.\nApple Watch workout: what follows a cardio part, e.g. 'Next Easy pace · 1 min'. Both parts arrive translated.\nApple Watch, VoiceOver, guided cardio outdoors: the distance, then 'so far', e.g. '2.4 km so far'. Both arrive translated.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -36,7 +36,7 @@
       }
     },
     "%@ · %@" : {
-      "comment" : "Apple Watch workout, a hold: what to do now, then its side or set, e.g. 'Hold · Left side'. Both arrive translated.\nApple Watch workout: the next cardio part and its length, e.g. 'Easy pace · 1 min'.\nApple Watch workout: the set, then its reps, e.g. 'Set 2 of 3 · 10 reps'.\nApple Watch: a finished workout's length and size, e.g. '41 min · 6 exercises'. Both arrive translated.\nApple Watch: a saved workout's name and day, e.g. 'Full Body A · Tuesday'. Both arrive translated.",
+      "comment" : "Apple Watch workout, a hold: what to do now, then its side or set, e.g. 'Hold · Left side'. Both arrive translated.\nApple Watch workout: the next cardio part and its length, e.g. 'Easy pace · 1 min'.\nApple Watch workout: the set, then its reps, e.g. 'Set 2 of 3 · 10 reps'.\nApple Watch, guided cardio outdoors: the round, then the distance so far, e.g. 'Round 3 of 8 · 2.4 km'. Both arrive translated.\nApple Watch: a finished workout's length and size, e.g. '41 min · 6 exercises'. Both arrive translated.\nApple Watch: a saved workout's name and day, e.g. 'Full Body A · Tuesday'. Both arrive translated.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -900,6 +900,216 @@
         }
       }
     },
+    "guidedOutdoor.pick.inside" : {
+      "comment" : "Guided workout start screen, 'Going outside?': not outdoors, so nothing is measured",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Inside"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dentro"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adentro"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adentro"
+          }
+        }
+      }
+    },
+    "guidedOutdoor.pick.ride" : {
+      "comment" : "Guided workout start screen, 'Going outside?': a bike ride outdoors",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Ride"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bici"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bici"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bici"
+          }
+        }
+      }
+    },
+    "guidedOutdoor.pick.run" : {
+      "comment" : "Guided workout start screen, 'Going outside?': a run outdoors",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Run"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Correr"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Correr"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Correr"
+          }
+        }
+      }
+    },
+    "guidedOutdoor.pick.walk" : {
+      "comment" : "Guided workout start screen, 'Going outside?': a walk outdoors",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Walk"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Caminar"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Caminar"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Caminar"
+          }
+        }
+      }
+    },
+    "guidedOutdoor.progress.finding" : {
+      "comment" : "Guided workout outdoors, before the first good location reading",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Finding where you are…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buscando dónde estás…"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buscando dónde estás…"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buscando dónde estás…"
+          }
+        }
+      }
+    },
+    "guidedOutdoor.progress.soFar" : {
+      "comment" : "Guided workout outdoors: under the distance covered, as in '1.1 mi so far'",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "so far"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "hasta ahora"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "hasta ahora"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "hasta ahora"
+          }
+        }
+      }
+    },
+    "guidedOutdoor.question" : {
+      "comment" : "Guided workout start screen: asked over the choice of Run, Walk, Ride or Inside",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Going outside?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Vas a salir?"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Vas a salir?"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Vas a salir?"
+          }
+        }
+      }
+    },
     "Hard pace" : {
       "comment" : "Workout Live Activity, guided cardio: a hard steady segment.",
       "localizations" : {
@@ -1131,6 +1341,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lado izquierdo"
+          }
+        }
+      }
+    },
+    "Location is off" : {
+      "comment" : "Apple Watch, after 'Going outside?': location is off for Fernlet, so the workout has no distance.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La ubicación está desactivada"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La ubicación está desactivada"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La ubicación está desactivada"
           }
         }
       }
@@ -1392,6 +1625,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "En pausa"
+          }
+        }
+      }
+    },
+    "Precise location is off" : {
+      "comment" : "Apple Watch, after 'Going outside?': only approximate location is allowed for Fernlet, so the workout has no distance.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La ubicación exacta está desactivada"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La ubicación exacta está desactivada"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La ubicación exacta está desactivada"
           }
         }
       }
@@ -2197,6 +2453,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Difícil"
+          }
+        }
+      }
+    },
+    "Turn it on for Fernlet in Settings on this watch. This workout won’t have a distance." : {
+      "comment" : "Apple Watch, under 'Location is off' or 'Precise location is off': where to turn location on (the watch can't open Settings itself), and that the workout will start without a distance. 'Settings' is the watch's Settings app.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Actívala para Fernlet en Ajustes de este reloj. Este entrenamiento no tendrá distancia."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Actívala para Fernlet en Configuración de este reloj. Este entrenamiento no tendrá distancia."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Actívala para Fernlet en Configuración de este reloj. Este entrenamiento no tendrá distancia."
           }
         }
       }

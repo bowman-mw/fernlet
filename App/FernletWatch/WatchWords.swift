@@ -31,6 +31,24 @@ enum WatchWords {
         return Text("\(set) · \(reps)", comment: "Apple Watch workout: the set, then its reps, e.g. 'Set 2 of 3 · 10 reps'.")
     }
 
+    /// "Round 3 of 8 · 2.4 km" outdoors, or the distance alone with no round (watch plan step 10, pick C).
+    static func besideRound(_ place: Text?, _ distance: String) -> Text {
+        guard let place else { return Text(verbatim: distance) }
+        return Text("\(place) · \(distance)", comment: "Apple Watch, guided cardio outdoors: the round, then the distance so far, e.g. 'Round 3 of 8 · 2.4 km'. Both arrive translated.")
+    }
+
+    /// The round line as VoiceOver reads it outdoors: "Round 3 of 8 · 2.4 km so far", or "Finding where you are…" before
+    /// the first good reading, in the iPhone's words.
+    static func spokenDistance(_ place: Text?, _ distance: String?) -> Text {
+        let soFar = Text(LocalizedStringResource("guidedOutdoor.progress.soFar", defaultValue: "so far",
+                                                 comment: "Guided workout outdoors: under the distance covered, as in '1.1 mi so far'"))
+        let finding = Text(LocalizedStringResource("guidedOutdoor.progress.finding", defaultValue: "Finding where you are…",
+                                                   comment: "Guided workout outdoors, before the first good location reading"))
+        let said = distance.map { Text("\($0) \(soFar)", comment: "Apple Watch, VoiceOver, guided cardio outdoors: the distance, then 'so far', e.g. '2.4 km so far'. Both arrive translated.") } ?? finding
+        guard let place else { return said }
+        return Text("\(place) · \(said)", comment: "Apple Watch, guided cardio outdoors: the round, then the distance so far, e.g. 'Round 3 of 8 · 2.4 km'. Both arrive translated.")
+    }
+
     /// "10 reps", or a range or a hold as the plan wrote it.
     private static func reps(of exercise: Run.Exercise) -> Text? {
         guard !exercise.reps.isEmpty else { return nil }

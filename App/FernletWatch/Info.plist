@@ -8,6 +8,8 @@
 	<string>Fernlet shows your heart rate on your watch during a guided workout.</string>
 	<key>NSHealthUpdateUsageDescription</key>
 	<string>Apple Watch needs this so Fernlet can run a workout on your wrist. Your iPhone saves the finished workout.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Fernlet measures the distance and climb of a run, walk or ride outdoors that you start on this watch. Nothing stays on the watch once your iPhone has it.</string>
 	<key>UIAppFonts</key>
 	<array>
 		<string>DMSans-Bold.ttf</string>
@@ -16,6 +18,7 @@
 	</array>
 	<key>WKBackgroundModes</key>
 	<array>
+		<string>location</string>
 		<string>workout-processing</string>
 	</array>
 	<key>WKApplication</key>
