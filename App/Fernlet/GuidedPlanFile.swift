@@ -204,6 +204,10 @@ nonisolated struct GuidedPlanRecord: Codable, Equatable {
         var superset: String? = nil
         /// The switch to the next superset member, in seconds; left out when the plan names none.
         var supersetSwitchSeconds: Int? = nil
+        /// A prescribed drop set's weight, percent of the set's (``WorkoutDropSet``); left out when there is none.
+        var dropSetPercent: Int? = nil
+        /// A prescribed drop set's reps; left out for "to failure" and when there is no drop set.
+        var dropSetReps: Int? = nil
     }
 
     /// A lift's load plan (`LoadGuidance`).
@@ -306,6 +310,8 @@ nonisolated extension GuidedPlanRecord.StoredStep {
         guidance = step.guidance.map(GuidedPlanRecord.StoredGuidance.init)
         superset = step.superset
         supersetSwitchSeconds = step.supersetSwitchSeconds
+        dropSetPercent = step.dropSet?.weightPercent
+        dropSetReps = step.dropSet?.reps
     }
 
     /// The step this holds.
@@ -315,7 +321,8 @@ nonisolated extension GuidedPlanRecord.StoredStep {
             restSecondsOverride: restSecondsOverride, block: block, holdSeconds: holdSeconds, side: side,
             guidance: guidance?.guidance,
             superset: superset.flatMap { WorkoutSupersets.labels.contains($0) ? $0 : nil },
-            supersetSwitchSeconds: supersetSwitchSeconds.map { min(WorkoutSupersets.switchRange.upperBound, max(0, $0)) }
+            supersetSwitchSeconds: supersetSwitchSeconds.map { min(WorkoutSupersets.switchRange.upperBound, max(0, $0)) },
+            dropSet: dropSetPercent.map { WorkoutDropSet(weightPercent: $0, reps: dropSetReps) }
         )
     }
 

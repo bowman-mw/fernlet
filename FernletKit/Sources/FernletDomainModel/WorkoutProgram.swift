@@ -1489,8 +1489,9 @@ public nonisolated struct PrescribedExercise: Identifiable, Equatable {
         id: UUID = UUID(), name: String, sets: Int, reps: String, role: SlotRole, fromCatalog: Bool,
         restSecondsOverride: Int? = nil, block: SessionBlock = .lifting, holdSeconds: Int? = nil,
         side: ExerciseSide? = nil, guidance: LoadGuidance? = nil, segment: CardioSegment? = nil,
-        superset: String? = nil, supersetSwitchSeconds: Int? = nil
+        superset: String? = nil, supersetSwitchSeconds: Int? = nil, dropSet: WorkoutDropSet? = nil
     ) {
+        self.dropSet = dropSet
         self.superset = superset
         self.supersetSwitchSeconds = supersetSwitchSeconds
         self.id = id
@@ -1533,6 +1534,9 @@ public nonisolated struct PrescribedExercise: Identifiable, Equatable {
     /// Seconds from this lift's set to the next member's, in a superset; nil takes
     /// ``WorkoutSupersets/defaultSwitchSeconds``. Kept with today's plan only, never in plan text.
     public var supersetSwitchSeconds: Int?
+    /// The drop set after each working set (``WorkoutDropSet``), straight after it with no rest; nil for none.
+    /// A rep-counted lift only. The line carries it as a cue, " (drop set: 50%, to failure)".
+    public var dropSet: WorkoutDropSet?
 
     /// The display text for a timed hold: "40 s".
     public static func holdText(seconds: Int) -> String { "\(seconds) s" }
@@ -1547,12 +1551,13 @@ public nonisolated struct PrescribedExercise: Identifiable, Equatable {
     /// The line's layout around `exerciseName` — ``name`` for the stored ``line``, the display name
     /// for ``displayLine``, which also gives the words for the side and the calibration tag. A
     /// non-catalog step is its name alone. A superset member ends with its cue: the FROZEN " (superset A)" in
-    /// ``line``, the app's words in ``displayLine``.
+    /// ``line``, the app's words in ``displayLine``; a prescribed drop set's cue comes before it.
     func planLine(
         naming exerciseName: String,
         side sideWord: (ExerciseSide) -> String = \.rawValue,
         tag tagWord: (CalibrationStep) -> String = ExerciseResult.calibrationTag,
-        cue cueText: (String) -> String = WorkoutSupersets.cue
+        cue cueText: (String) -> String = WorkoutSupersets.cue,
+        drop dropText: (WorkoutDropSet) -> String = \.cue
     ) -> String {
         guard fromCatalog else { return exerciseName }
         let label = side.map { "\(exerciseName) (\(sideWord($0)))" } ?? exerciseName
@@ -1562,7 +1567,8 @@ public nonisolated struct PrescribedExercise: Identifiable, Equatable {
             return (sets > 1 ? "\(label) - \(sets) x \(hold)" : "\(label) - \(hold)") + cue
         }
         let tag = guidance?.calibration.map { " (\(tagWord($0)))" } ?? ""
-        return "\(label) - \(sets) x \(reps)\(tag)\(cue)"
+        let drop = dropSet.map(dropText) ?? ""
+        return "\(label) - \(sets) x \(reps)\(tag)\(drop)\(cue)"
     }
 }
 

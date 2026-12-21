@@ -61,9 +61,11 @@ public nonisolated enum WorkoutSessionTime {
         return step.sets * setSeconds(of: step) + (step.sets - 1) * max(0, restSeconds)
     }
 
-    /// Seconds one set of a step takes: its hold plus the lead-in, else ``workSecondsPerSet``.
+    /// Seconds one set of a step takes: its hold plus the lead-in, else ``workSecondsPerSet`` and a prescribed
+    /// drop set's ``WorkoutDropSet/dropSeconds`` (no rest before the drop).
     public static func setSeconds(of step: PrescribedExercise) -> Int {
-        step.holdSeconds.map { $0 + holdLeadInSeconds } ?? workSecondsPerSet
+        if let hold = step.holdSeconds { return hold + holdLeadInSeconds }
+        return workSecondsPerSet + (step.dropSet == nil ? 0 : WorkoutDropSet.dropSeconds)
     }
 
     /// Seconds `steps` take with `rest` giving each step's rest between sets: each step on its own, a
