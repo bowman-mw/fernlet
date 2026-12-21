@@ -69,6 +69,7 @@ extension ExerciseHowToCatalog {
             tibialisRaise,
             squishTheBug,
             machineGluteKickback,
+            glutePushThrough,
         ]
     }
 
@@ -1391,6 +1392,30 @@ extension ExerciseHowToCatalog {
                             bundle: .module, comment: "Machine glute kickback: the one common mistake to avoid, as a short phrase"),
             easier: String(localized: "exercise.machineGluteKickback.easier", defaultValue: "Use a lighter weight, or do donkey kicks on the floor.",
                            bundle: .module, comment: "Machine glute kickback: an easier version, as a short instruction")
+        )
+    }
+
+    static var glutePushThrough: ExerciseHowTo {
+        ExerciseHowTo(
+            name: "Glute push-through", keyStem: "glutePushThrough",
+            displayName: String(localized: "exercise.glutePushThrough.name", defaultValue: "Glute push-through",
+                                bundle: .module, comment: "Exercise name shown on screen (cable machine exercise: one foot strapped to a hip-high cable, standing on a step: the knee drawn up, the heel pressed down, then the leg driven back)"),
+            cues: [
+                String(localized: "exercise.glutePushThrough.cue1", defaultValue: "Strap one foot to a hip-high pulley; stand on a low step.",
+                       bundle: .module, comment: "Glute push-through: how-to cue 1 of 5, a short imperative step"),
+                String(localized: "exercise.glutePushThrough.cue2", defaultValue: "Face the machine, hold the handles, and keep your spine neutral.",
+                       bundle: .module, comment: "Glute push-through: how-to cue 2 of 5, a short imperative step"),
+                String(localized: "exercise.glutePushThrough.cue3", defaultValue: "Let the cable lift your knee to hip height, ankle forward.",
+                       bundle: .module, comment: "Glute push-through: how-to cue 3 of 5, a short imperative step"),
+                String(localized: "exercise.glutePushThrough.cue4", defaultValue: "Press down through your heel first, then drive the leg back.",
+                       bundle: .module, comment: "Glute push-through: how-to cue 4 of 5, a short imperative step"),
+                String(localized: "exercise.glutePushThrough.cue5", defaultValue: "Move only the leg; finish your reps, then switch sides.",
+                       bundle: .module, comment: "Glute push-through: how-to cue 5 of 5, a short imperative step"),
+            ],
+            mistake: String(localized: "exercise.glutePushThrough.mistake", defaultValue: "Rounding your back as the knee rises, or arching as the leg goes back.",
+                            bundle: .module, comment: "Glute push-through: the one common mistake to avoid, as a short phrase"),
+            easier: String(localized: "exercise.glutePushThrough.easier", defaultValue: "Use a lighter weight, or do cable glute kickbacks.",
+                           bundle: .module, comment: "Glute push-through: an easier version, as a short instruction")
         )
     }
 }

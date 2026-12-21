@@ -400,3 +400,88 @@ struct CatalogAdditions20261213Tests {
         #expect(WorkoutExerciseCatalog.search("shrug").first?.name == "Shrug")
     }
 }
+
+/// The owner's addition of 2026-12-21: the Glute push-through (the reference video calls it a glute press-through).
+/// One foot is strapped to a hip-high cable and the person stands on a low step facing the machine, hinged forward
+/// on the frame with a neutral spine; the cable brings the knee to hip height, the heel presses down, then the leg
+/// drives back past the step. Not the Cable
+/// glute kickback (a straight leg swung back) and not the Cable pull-through (a two-footed hinge with the
+/// rope between the legs). A one-sided variation, logged set by set, with a motion of its own.
+@MainActor
+struct CatalogAdditions20261221Tests {
+
+    static let name = "Glute push-through"
+
+    @Test func itIsAOneSidedCableVariationWithItsHowToAndOwnMotion() throws {
+        let row = try #require(WorkoutExerciseCatalog.baseExercises.first { $0.name == Self.name }, "not bundled")
+        #expect(row.variation, "it would compete with the staples")
+        #expect(row.modality == .strength && row.inputKind == .strength, "not logged set by set")
+        #expect(row.equipment == .cable && row.requiredGear.isEmpty && row.unilateral)
+        #expect(row.primaryMuscles == [.glutes])
+        // A heavy move (the reference video's words), one step up from the other glute isolation moves, so a
+        // lifter who tops out on a kickback is offered it as the harder variation.
+        #expect(row.difficulty == .standard)
+        let others = WorkoutExerciseCatalog.baseExercises.filter {
+            $0.name != Self.name && $0.movementPattern == .isolation && $0.primaryMuscles.contains(.glutes) && $0.modality == .strength
+        }
+        #expect(!others.isEmpty && others.allSatisfy { $0.difficulty < row.difficulty }, "\(others.map(\.name))")
+        #expect(ExerciseHowToCatalog.entry(for: Self.name)?.cues.count == 5)
+        let entry = try #require(ExerciseAnimationCatalog.entry(forExerciseName: Self.name))
+        #expect(entry.id == "exercise-218")
+    }
+
+    /// Without an injury it never moves a plan that had no gap, and a full gym's plans never change (see
+    /// the 2026-11-13 suite).
+    @Test func withoutAnInjuryItOnlyFillsDroppedSlots() {
+        let all = WorkoutExerciseCatalog.allExercises
+        let before = all.filter { $0.name != Self.name }
+        let locations = LocationTemplate.all.map { $0.makeLocation() } + [
+            WorkoutLocation(name: "Park", ownedEquipment: []),
+            WorkoutLocation(name: "Cable", ownedEquipment: [.cableMachine]),
+        ]
+        for split in WorkoutSplitCatalog.all {
+            for location in locations {
+                for experience in ExperienceLevel.allCases {
+                    for rotation in 0..<max(split.days.count, 1) {
+                        let profile = WorkoutProfile(trainingDaysPerWeek: 4, experience: experience)
+                        let plans = [before, all].map { catalog in
+                            WorkoutProgram.dayPlan(goal: .strength, intensity: .moderate, profile: profile, location: location,
+                                                   context: "", split: split, rotationIndex: rotation, catalog: catalog)
+                        }
+                        let old = plans[0].sessions.flatMap(\.exercises).map(\.name)
+                        let new = plans[1].sessions.flatMap(\.exercises).map(\.name)
+                        guard old != new else { continue }
+                        let what = "\(split.name), \(location.name), \(experience), day \(rotation)"
+                        #expect(location.name != "Full gym", "\(what): \(old) became \(new)")
+                        #expect(plans[1].droppedSlots.count < plans[0].droppedSlots.count, "\(what): \(old) became \(new)")
+                    }
+                }
+            }
+        }
+    }
+
+    /// The owner's own words find it in the picker, spaced or hyphenated, one or many, in any case, and
+    /// the older glute moves still come first for the names they own.
+    @Test func theOwnersNameFindsIt() {
+        for query in ["glute push-through", "glute push through", "glute push throughs", "push-through", "push through",
+                      "cable push through", "glute press-through", "glute press throughs"] {
+            #expect(WorkoutExerciseCatalog.search(query).map(\.name).contains(Self.name), "\"\(query)\" does not find it")
+            #expect(WorkoutExerciseCatalog.search(" \(query.uppercased()) ").map(\.name).contains(Self.name),
+                    "\"\(query)\" in capitals does not find it")
+        }
+        #expect(WorkoutExerciseCatalog.search("glute kickback").first?.name == "Cable glute kickback")
+        #expect(!WorkoutExerciseCatalog.search("pull-through").map(\.name).contains(Self.name))
+    }
+
+    /// A pasted plan that writes it the owner's way gets this exercise, and the neighbouring cable glute
+    /// moves keep their own names.
+    @Test func aPastedPlanReadsTheOwnersSpellings() {
+        let matcher = CoachPlanExerciseMatcher(catalog: WorkoutExerciseCatalog.baseExercises)
+        #expect(matcher.match("Glute push-through") == .known)
+        for written in ["Glute push throughs", "glute push-throughs", "Cable glute push-through", "Glute press throughs"] {
+            #expect(matcher.match(written) == .same(as: Self.name), "\(written)")
+        }
+        #expect(matcher.match("Cable glute kickback") == .known)
+        #expect(matcher.match("Cable pull-through") == .known)
+    }
+}

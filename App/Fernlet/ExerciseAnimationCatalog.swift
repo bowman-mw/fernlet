@@ -19,7 +19,8 @@
 //  Round 14 block), so seven of the nine still borrow. Seven more joined on 2026-12-13 with motions of
 //  their own (the Round 15 block): exercise-211 to exercise-217, the machine biceps curl, dumbbell
 //  preacher curl, and machine lateral raise, shrug, high row, glute kickback and triceps extension.
-//  Also awaiting the owner's look.
+//  On 2026-12-21 exercise-218 Glute push-through joined with a motion of its own (the Round 16 block),
+//  drawn from the owner's reference video. Also awaiting the owner's look.
 //
 
 import Foundation
@@ -44,8 +45,8 @@ nonisolated enum ExerciseAnimationCharacter: String, CaseIterable, Sendable {
 /// (`exercise-NNN`), the loop length in seconds, whether it is a held pose, and the loop progress
 /// its generated still shows.
 nonisolated struct ExerciseAnimationEntry: Equatable, Sendable {
-    /// The package's stable ID, `exercise-001` through `exercise-217` (200-208: the 2026-11-13
-    /// additions, each an approved motion reused; 209-210: the 2026-11-29 ones and 211-217: the 2026-12-13 ones, with motions of their own).
+    /// The package's stable ID, `exercise-001` through `exercise-218` (200-208: the 2026-11-13
+    /// additions, each an approved motion reused; 209-210: the 2026-11-29 ones, 211-217: the 2026-12-13 ones and 218: the 2026-12-21 one, with motions of their own).
     let id: String
     /// The demonstration loop's length in seconds (not a workout prescription).
     let duration: Double
