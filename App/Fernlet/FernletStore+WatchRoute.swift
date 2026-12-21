@@ -4,8 +4,8 @@
 //
 //  A run outdoors the Apple Watch measured, as the iPhone takes it in (watch plan step 10, 2026-12-21, shape 6 and picks
 //  E and H). The watch sends the finished run's distance, climb and parts with the run, and its line as a file beside
-//  it, always. It uncovers the map along the line as a walk on the iPhone does, by "Uncover the map as you go" alone
-//  (owner, 2026-12-21). With "Save new routes" off the line is then thrown away; with it on it goes on Home's map with
+//  it, always. It uncovers the map along the line and stamps the passport as a walk on the iPhone does, by "Uncover the
+//  map as you go" alone (owner, 2026-12-21). With "Save new routes" off the line is then thrown away; with it on it goes on Home's map with
 //  its workout (waiting under the buffer key until the workout is in the log).
 //  The iPhone says `saved` only once the workout is in the log and its line is handled, and the watch then deletes both.
 //  Nothing of it in a decoy: the line waits on the watch until the decoy is gone.
@@ -34,12 +34,13 @@ extension FernletStore {
         sayWatchRunSaved(head)
     }
 
-    /// The line of `sessionID`: uncovers the map along it as a walk on the iPhone does, whatever "Save new routes" says
-    /// (owner, 2026-12-21; the fog keeper asks "Uncover the map as you go" itself). With "Save new routes" on it is saved
-    /// on its logged workout, or kept waiting until the workout is in the log; with it off nothing is kept.
+    /// The line of `sessionID`: uncovers the map and stamps the passport along it as a walk on the iPhone does, whatever
+    /// "Save new routes" says (owner, 2026-12-21; the fog keeper asks "Uncover the map as you go" itself). With "Save new
+    /// routes" on it is saved on its logged workout, or kept waiting until the workout is in the log; with it off
+    /// nothing is kept.
     private func fileWatchLine(_ body: WatchRouteBody, of sessionID: UUID, defaults: UserDefaults) {
         guard let points = WorldRouteCodec.decode(body.line), points.count >= 2 else { return }
-        worldFog.liftReceivedWalk(points.map(\.point), fast: Set(body.fast ?? []))
+        worldFog.liftReceivedWalk(points.map(\.point), fast: Set(body.fast ?? []), span: Self.span(of: body))
         guard WorldMapPreferences.saveNewRoutes(in: defaults) else { return }
         let dayKey = FernletDate.date(fromDayKey: body.dayKey) == nil ? todayKey : body.dayKey
         defer { workoutRoutesChanged() }
@@ -52,6 +53,13 @@ extension FernletStore {
         } catch {
             keepWaitingGuidedLine(points, for: logged, dayKey: dayKey)
         }
+    }
+
+    /// When the line's run began and finished, for the passport's stamps; nil when the watch didn't say or the times
+    /// run backwards.
+    nonisolated static func span(of body: WatchRouteBody) -> ClosedRange<Date>? {
+        guard let start = body.startedAt, let end = body.finishedAt, start <= end else { return nil }
+        return start...end
     }
 
     /// The watch's finished run `run` is now in the log: a line of it that came first and waits under its session id

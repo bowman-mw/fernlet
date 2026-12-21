@@ -499,10 +499,12 @@ final class WorldFogKeeper {
     /// drive's lane up to a point reached faster than a car (`fast`, by place in `points`), as a reading faster than a car
     /// lifts it off a drive (``ridesOffADrive(_:)``). A walked cell is walked, never driven. Only with "Uncover the map as
     /// you go" on, never in a decoy; with the phone locked the cells wait in their buffers. Nothing joins a road trip, a
-    /// ride, the drive widget or the passport (the readings' times stay on the watch); a walked cell can reach the week's
-    /// corner. Written at once. How many cells were new.
+    /// ride or the drive widget; a walked cell can reach the week's corner. With the run's `span` each point goes to the
+    /// passport as an accepted reading does, dated evenly by distance from the run's start to its finish (owner,
+    /// 2026-12-21: stamps need only the day and the order), fast stretches too, as a drive's readings stamp. Written at
+    /// once. How many cells were new.
     @discardableResult
-    func liftReceivedWalk(_ points: [GeoPoint], fast: Set<Int>) -> Int {
+    func liftReceivedWalk(_ points: [GeoPoint], fast: Set<Int>, span: ClosedRange<Date>? = nil) -> Int {
         guard !isDecoy, WorldMapPreferences.uncoverAsYouGo(in: defaults), !points.isEmpty else { return 0 }
         let cells = Self.receivedWalk(points, fast: fast)
         guard !cells.walked.isEmpty || !cells.driven.isEmpty else { return 0 }
@@ -524,7 +526,32 @@ final class WorldFogKeeper {
         visibleCells = store.cells
         drivenCells = driven.cells
         flush()
+        if let span { stampReceivedWalk(points, over: span) }
         return added
+    }
+
+    /// Hands a received line's points to the passport in order, each dated by ``receivedTimes(_:over:)``. The atlas
+    /// itself skips asking about a point within its spacing of the last.
+    private func stampReceivedWalk(_ points: [GeoPoint], over span: ClosedRange<Date>) {
+        let line = Array(points.prefix(WorldRouteCodec.maxPoints))
+        for (point, date) in zip(line, Self.receivedTimes(line, over: span)) where point.isValid {
+            atlas.observe(point: point, at: date)
+        }
+    }
+
+    /// A time for each of `points` within `span`, spread evenly by the distance along the line: the first at the start,
+    /// the last at the finish. All at the start for a line that never moves.
+    static func receivedTimes(_ points: [GeoPoint], over span: ClosedRange<Date>) -> [Date] {
+        var along: [Double] = []
+        var total = 0.0
+        var last: GeoPoint?
+        for point in points.prefix(WorldRouteCodec.maxPoints) {
+            if let last, last.isValid, point.isValid { total += last.distance(to: point) }
+            if point.isValid { last = point }
+            along.append(total)
+        }
+        let seconds = span.upperBound.timeIntervalSince(span.lowerBound)
+        return along.map { span.lowerBound.addingTimeInterval(total > 0 ? seconds * $0 / total : 0) }
     }
 
     /// The cells a line from the watch lifts (``liftReceivedWalk(_:fast:)``): walked around each stretch reached on foot

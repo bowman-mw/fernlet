@@ -232,7 +232,8 @@ struct WatchRunCarrier: Codable, Hashable, AppGroupRunStatePersistable {
     /// when no line waits with it.
     func routeBody(for run: GuidedWorkoutRunState) -> WatchRouteBody? {
         route(of: run).map {
-            WatchRouteBody(dayKey: run.committedDayKey, plannedWorkoutID: run.plannedWorkoutID, line: $0.line, fast: $0.fast)
+            WatchRouteBody(dayKey: run.committedDayKey, plannedWorkoutID: run.plannedWorkoutID, line: $0.line, fast: $0.fast,
+                           startedAt: run.startedAt, finishedAt: run.finishedAt)
         }
     }
 

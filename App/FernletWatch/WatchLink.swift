@@ -329,6 +329,10 @@ struct WatchRouteBody: Codable, Hashable {
     /// The points of the line, by their place in it as `WorldRouteCodec` reads it back, that were reached faster than a
     /// car (``RouteLineRules/carSpeed``): they uncover the map as a drive does (owner, 2026-12-21). Nil for none.
     var fast: [Int]?
+    /// When the run began and finished, so the iPhone dates the passport's stamps along the line (owner, 2026-12-21).
+    /// Nil from a watch that doesn't send them: the line then stamps nothing.
+    var startedAt: Date? = nil
+    var finishedAt: Date? = nil
 }
 
 /// The body of a message whose head says it all.

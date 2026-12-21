@@ -297,6 +297,8 @@ struct WatchRouteReceivingTests {
         #expect(!store.hasWorkoutRoute(planned.id), "a line kept with Save new routes off")
         let along = MercatorHexGrid.cell(containing: R.park.offset(east: 100, north: 0))
         #expect(store.worldFog.visibleCells.contains(along), "the map along the line, as a walk uncovers it")
+        let stamped = try #require(store.worldFog.atlas.book.firstVisit(.country, token: "US"), "the passport's stamp")
+        #expect(body.startedAt.map { Calendar.current.isDate(stamped, inSameDayAs: $0) } == true, "on the run's day")
         #expect(abs(Self.metres(store.day.workouts.first { $0.id == planned.id }) - 200) < 1)
         #expect(try store.worldPlaces.store.deviceState().pending.contains { $0.workoutID == planned.id })
     }
@@ -445,6 +447,34 @@ struct WatchRouteReceivingTests {
         #expect(Set(cells.driven).isDisjoint(with: Set(cells.walked)))
         #expect(!cells.driven.contains(MercatorHexGrid.cell(containing: Self.here.offset(east: 800, north: 60))),
                 "the lane, not the walked circle")
+    }
+
+    /// The passport takes a watch line's points in order, as a walk's readings (owner, 2026-12-21), dated evenly by the
+    /// distance along it from the run's start to its finish; a stretch faster than a car too, as a drive's readings
+    /// stamp. "Save new routes" plays no part; nothing in a decoy, with uncovering off or without the run's times.
+    @Test func aWatchLineStampsThePassport() throws {
+        let start = Date(timeIntervalSince1970: 2_000_000_000), end = start.addingTimeInterval(1_000)
+        let times = WorldFogKeeper.receivedTimes(Self.straight, over: start...end)
+        #expect(times.map { $0.timeIntervalSince(start).rounded() } == [0, 400, 1_000])
+        #expect(WorldFogKeeper.receivedTimes([Self.here, Self.here], over: start...end) == [start, start], "a line that never moves")
+        for saves in [true, false] {
+            let vault = WorldMapVault.ephemeral()
+            defer { _ = vault.clearAll() }
+            let keeper = try Self.keeper(vault, savesRoutes: saves)
+            keeper.liftReceivedWalk(Self.straight, fast: [2], span: start...end)
+            #expect(keeper.atlas.book.firstVisit(.country, token: "US") == start, "the first point at the run's start")
+        }
+        let vault = WorldMapVault.ephemeral()
+        defer { _ = vault.clearAll() }
+        let off = try Self.keeper(vault, uncovers: false)
+        off.liftReceivedWalk(Self.straight, fast: [], span: start...end)
+        let decoy = try Self.keeper(vault)
+        decoy.setDecoy(true)
+        decoy.liftReceivedWalk(Self.straight, fast: [], span: start...end)
+        decoy.setDecoy(false)
+        let untimed = try Self.keeper(vault)
+        untimed.liftReceivedWalk(Self.straight, fast: [])
+        #expect(untimed.atlas.book.isEmpty && off.atlas.book.isEmpty && decoy.atlas.book.isEmpty)
     }
 
     /// Nothing in a decoy, nothing with uncovering off; a locked phone keeps the cells for the unlock. "Save new routes"
