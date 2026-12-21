@@ -205,7 +205,12 @@ struct MoveView: View {
     /// `guidedRunState` alone, not the plan-based card. With no approved plan the empty state's one
     /// primary opens the Suggest flow directly from the root — one sheet, not three.
     @ViewBuilder private var guidedEntryCard: some View {
-        if let activeRun = store.guidedRunState, activeRun.isWorking || activeRun.isResting {
+        if let activeRun = store.guidedRunState, activeRun.isWorking || activeRun.isResting, activeRun.isCarriedByWatch {
+            // Watch plan step 9, F: the watch carries it, so the card says so and every tap asks the watch.
+            RunningOnWatchCard(run: activeRun, store: store) {
+                if let session = store.guidedSessionForResume() { guidedSession = session }
+            }
+        } else if let activeRun = store.guidedRunState, activeRun.isWorking || activeRun.isResting {
             ResumeWorkoutCard(title: WorkoutSessionNames.drawn(activeRun.title),
                               // A paused rest isn't running down, so the card says where to pick it up.
                               isResting: activeRun.isResting && !activeRun.isPaused,
@@ -222,6 +227,7 @@ struct MoveView: View {
                 readyIsTravelReset: store.isTodaysPlanTravelDayReset,
                 readyStopCount: guidedReadyStopCount,
                 readyCardioChange: guidedReadyCardioChange,
+                watchPlan: guidedReadyWatchPlan,
                 onStart: startTodaysGuidedWorkout
             )
         } else {
@@ -297,6 +303,12 @@ struct MoveView: View {
         return CardioLadderHistory.change(for: session, entries: cardioEntries)
     }
 
+    /// What the watch has of the session the card would start (watch plan step 9, F); nil when it is not on offer there.
+    private var guidedReadyWatchPlan: WatchPlanState? {
+        guard case .ready(let id) = guidedCardState else { return nil }
+        return store.watchPlanState(for: id)
+    }
+
     /// The name of today's guided session that is already accounted for, so the done card can say
     /// WHICH session is logged instead of a nameless "That's logged for today".
     private var loggedGuidedSessionName: String? {
@@ -326,8 +338,9 @@ struct MoveView: View {
 
     /// Today's planned rows then today's logged rows, divided.
     private var todaysMovementSection: some View {
-        MoveCardList(header: Text("Today's movement")) {
-            if store.day.plannedWorkouts.isEmpty && store.day.workouts.isEmpty {
+        let onWatch = store.watchRunWaiting(on: store.todayKey)
+        return MoveCardList(header: Text("Today's movement")) {
+            if store.day.plannedWorkouts.isEmpty && store.day.workouts.isEmpty && onWatch == nil {
                 EmptyState(text: "No workouts today. No rush.")
             } else {
                 ForEach(store.day.plannedWorkouts) { plannedWorkout in
@@ -351,6 +364,8 @@ struct MoveView: View {
                         sharing: .init(store: store, dayKey: store.todayKey)
                     )
                 }
+                // Watch plan step 9, F: a workout still on the watch holds its place in the day.
+                if let onWatch { WatchWorkoutWaitingRow(run: onWatch) }
                 ForEach(store.day.workouts) { workout in
                     WorkoutRow(
                         store: store,
@@ -461,6 +476,10 @@ struct MoveView: View {
     private var scrollContent: some View {
         DuoColumns(alignment: .leading, spacing: look == nil ? 16 : 18, margin: 20) {
             headerRow
+            // Watch plan step 9, D: after a watch workout, the finish screen's card, once, at the top of Move.
+            if let notice = store.maxHeartRateCardOnMove {
+                GuidedMaxHeartRateCard(notice: notice, store: store)
+            }
             HouseholdTableAskSlot(household: store.household) { activeSheet = .householdTable(store.household.table.table.toAsk) }
 
             MoveContextStrip(
@@ -501,6 +520,7 @@ struct MoveView: View {
             #endif
         }
         .padding(20)
+        .modifier(MoveWatchMaxHeartRateCheck(store: store))
     }
 
     /// The guided runner for `session`, with the "other sessions remain" copy resolved. World build
@@ -970,6 +990,8 @@ struct StartTodaysWorkoutCard: View {
     var readyStopCount: Int = 0
     /// The `.ready` session is cardio a little longer or shorter than last time; nil draws no line.
     var readyCardioChange: CardioLadder.Change? = nil
+    /// What the Apple Watch has of the `.ready` session (watch plan step 9, F); nil draws no tag.
+    var watchPlan: WatchPlanState? = nil
     /// Opens the runner (`.ready`) or the Suggest flow (`.noPlan`) — the parent decides.
     var onStart: () -> Void
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -1002,6 +1024,9 @@ struct StartTodaysWorkoutCard: View {
                 }
                 if isReady, let readyCardioChange {
                     cardioChangeLine(readyCardioChange)
+                }
+                if isReady, let watchPlan {
+                    WatchPlanTag(state: watchPlan)
                 }
             }
         }
@@ -5946,10 +5971,13 @@ struct MoveDayDetailView: View {
     /// The day's logged workouts — hidden on future days (you can plan ahead, not log ahead).
     @ViewBuilder private var workoutsSection: some View {
         if !isFuture {
+            let onWatch = store.watchRunWaiting(on: dateKey)
             MoveCardList(header: Text("Workouts")) {
-                if day.workouts.isEmpty {
+                if day.workouts.isEmpty && onWatch == nil {
                     EmptyState(text: "No workouts logged")
                 } else {
+                    // Watch plan step 9, F: a workout still on the watch holds its place in its day.
+                    if let onWatch { WatchWorkoutWaitingRow(run: onWatch) }
                     ForEach(day.workouts) { workout in
                         WorkoutRow(
                             store: store,

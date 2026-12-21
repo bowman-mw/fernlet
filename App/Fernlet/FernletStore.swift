@@ -5832,6 +5832,10 @@ final class FernletStore {
         recorder: guidedOutdoorRecorder, seams: guidedOutdoorSeams())
     /// The finish screen's higher-maximum card (`FernletStore+MaxHeartRate.swift`). In memory only.
     var maxHeartRateNotice: MaxHeartRateNotice?
+    /// A cardio workout the Apple Watch carried, newly logged, whose higher maximum Move still has to look for
+    /// (watch plan step 9, D): the look raises it together with Move's card, so it waits for Move. In memory only: a
+    /// relaunch before then leaves the evidence kept and raises nothing.
+    var watchRunForMaxCheck: GuidedWorkoutRunState?
     /// On THIS store's app-group root. `resetAll` clears this file and `GuidedWorkoutRunStoreTests`
     /// reads it, so the process-wide container was a live cross-suite race, not a latent one.
     @ObservationIgnored private lazy var guidedRunStateStore =
@@ -6211,6 +6215,19 @@ final class FernletStore {
     func showWatchRun(_ run: GuidedWorkoutRunState) {
         guidedRunState = run.isDone && !run.completedNaturally ? nil : run
         if run.isDone { clearGuidedRunStateFile() } else { mirrorGuidedRunState(run) }
+    }
+
+    /// "Continue on iPhone": `taken`, the last copy of the watch's run under the grant this iPhone just took
+    /// (``WatchDesk/takeBack(_:)``), becomes this iPhone's run, cued, mirrored and on the Lock Screen as any run started
+    /// here. It is touched now, so the rule for a run left behind counts from the take-back, not from the watch's last
+    /// change.
+    func carryOnFromWatch(_ taken: GuidedWorkoutRunState, now: Date = Date()) {
+        guard !taken.isCarriedByWatch, !taken.isDone, taken.sessionID == guidedRunState?.sessionID else { return }
+        var run = taken
+        run.updatedAt = now
+        guidedRunState = run
+        mirrorGuidedRunState(run)
+        WorkoutLiveActivityController.start(run)
     }
 
     /// Logs a run that finished on the watch, under its own session id.
@@ -8947,6 +8964,7 @@ final class FernletStore {
         // (`worldFog.clearAll()`) takes the saved and waiting lines with the rest of its vault.
         guidedOutdoor.drop()
         maxHeartRateNotice = nil
+        watchRunForMaxCheck = nil
         // R7: a file that survives the wipe is re-adopted by the next reconcile — the very
         // resurrection this leg exists to prevent — so name it with the other app-group files.
         if !guidedRunStateStore.clear() { incomplete.append("widget data") }

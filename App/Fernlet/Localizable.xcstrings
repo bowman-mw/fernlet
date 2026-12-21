@@ -1713,6 +1713,29 @@
         }
       }
     },
+    "%@ · %@ · heart rate %lld" : {
+      "comment" : "Move, Running on Apple Watch card on cardio: the pace, the time left and the watch's heart rate.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · %2$@ · frecuencia cardiaca %3$lld"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · %2$@ · frecuencia cardiaca %3$lld"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · %2$@ · frecuencia cardiaca %3$lld"
+          }
+        }
+      }
+    },
     "%@ · %@ · P %lldg · C %lldg · F %lldg" : {
       "localizations" : {
         "en" : {
@@ -2210,6 +2233,52 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ · rinde %2$@"
+          }
+        }
+      }
+    },
+    "%@ · round %lld of %lld" : {
+      "comment" : "Move, Running on Apple Watch card: the cardio part under way on the watch, and its round.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · ronda %2$lld de %3$lld"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · ronda %2$lld de %3$lld"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · ronda %2$lld de %3$lld"
+          }
+        }
+      }
+    },
+    "%@ · set %lld of %lld" : {
+      "comment" : "Move, Running on Apple Watch card: the exercise under way on the watch, and its set.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · serie %2$lld de %3$lld"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · serie %2$lld de %3$lld"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · serie %2$lld de %3$lld"
           }
         }
       }
@@ -17064,6 +17133,29 @@
         }
       }
     },
+    "Anything your watch records after this won't be used." : {
+      "comment" : "Continue on iPhone? question, after where the workout carries on from.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo que tu reloj registre después no se usará."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo que tu reloj registre después no se usará."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo que tu reloj registre después no se usará."
+          }
+        }
+      }
+    },
     "App colors" : {
       "comment" : "App colors page title (Customize and Appearance): paper, wood and accent",
       "localizations" : {
@@ -18971,6 +19063,52 @@
         }
       }
     },
+    "Continue on iPhone" : {
+      "comment" : "Move, Running on Apple Watch card, and its question's main button: the iPhone takes the workout back from the watch.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continuar en el iPhone"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continuar en el iPhone"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continuar en el iPhone"
+          }
+        }
+      }
+    },
+    "Continue on iPhone?" : {
+      "comment" : "Title of the question before the iPhone takes a workout back from the Apple Watch.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Continuar en el iPhone?"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Continuar en el iPhone?"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Continuar en el iPhone?"
+          }
+        }
+      }
+    },
     "Distance measuring started" : {
       "localizations" : {
         "es" : {
@@ -19012,6 +19150,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Si viven juntos en un hogar, también aplica ahí: lo que esa persona puso deja de verse en tus dispositivos y nada nuevo tuyo le llega. También puedes hacerlo desde su página en el hogar."
+          }
+        }
+      }
+    },
+    "Keep it on my watch" : {
+      "comment" : "Continue on iPhone? question: leaves the workout on the Apple Watch.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seguir en mi reloj"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seguir en mi reloj"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seguir en mi reloj"
           }
         }
       }
@@ -19324,6 +19485,29 @@
         }
       }
     },
+    "On Apple Watch" : {
+      "comment" : "Move, a day's workouts: tag on a workout still on the Apple Watch.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En el Apple Watch"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En el Apple Watch"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En el Apple Watch"
+          }
+        }
+      }
+    },
     "On the air, confirmed by iOS" : {
       "localizations" : {
         "es" : {
@@ -19342,6 +19526,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Emitiendo, confirmado por iOS"
+          }
+        }
+      }
+    },
+    "On your Apple Watch" : {
+      "comment" : "Move, today's workout card: the Apple Watch holds this workout, ready to start.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En tu Apple Watch"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En tu Apple Watch"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En tu Apple Watch"
           }
         }
       }
@@ -19412,6 +19619,29 @@
         }
       }
     },
+    "Out of reach. Your workout carries on there." : {
+      "comment" : "Move, Running on Apple Watch card while the watch is out of reach of the iPhone.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fuera de alcance. Tu entrenamiento sigue en el reloj."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fuera de alcance. Tu entrenamiento sigue en el reloj."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fuera de alcance. Tu entrenamiento sigue en el reloj."
+          }
+        }
+      }
+    },
     "Reasons links ended" : {
       "localizations" : {
         "es" : {
@@ -19434,6 +19664,29 @@
         }
       }
     },
+    "Rest %@" : {
+      "comment" : "Move, Running on Apple Watch card: the rest's time left on the watch.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Descanso %@"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Descanso %@"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Descanso %@"
+          }
+        }
+      }
+    },
     "Rings, step by step" : {
       "localizations" : {
         "es" : {
@@ -19452,6 +19705,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Anillos, paso a paso"
+          }
+        }
+      }
+    },
+    "Running on Apple Watch" : {
+      "comment" : "Move, the card while the Apple Watch carries the workout, in place of Workout in progress.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En curso en el Apple Watch"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En curso en el Apple Watch"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En curso en el Apple Watch"
           }
         }
       }
@@ -19544,6 +19820,52 @@
         }
       }
     },
+    "Sending to your watch…" : {
+      "comment" : "Move, today's workout card: the workout is on its way to the Apple Watch.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enviando a tu reloj…"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enviando a tu reloj…"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enviando a tu reloj…"
+          }
+        }
+      }
+    },
+    "Started %@ on your watch. It'll appear here when your watch reconnects." : {
+      "comment" : "Move, a day's workouts: a workout still on the Apple Watch. The argument is the time it started.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Empezó a las %@ en tu reloj. Aparecerá aquí cuando tu reloj se vuelva a conectar."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Empezó a las %@ en tu reloj. Aparecerá aquí cuando tu reloj se vuelva a conectar."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Empezó a las %@ en tu reloj. Aparecerá aquí cuando tu reloj se vuelva a conectar."
+          }
+        }
+      }
+    },
     "This phone's measuring token failed" : {
       "localizations" : {
         "es" : {
@@ -19628,6 +19950,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Para revisar dos teléfonos: borra los conteos en los dos, cierra Configuración, mantén los teléfonos juntos en Inicio un minuto y vuelve para leer las dos páginas en voz alta. Estos conteos suman las radios de los anillos, de recetas y de entrenamientos, y no nombran a nadie. Las listas de arriba cuentan cada radio por separado."
+          }
+        }
+      }
+    },
+    "Waiting for your watch…" : {
+      "comment" : "Move, Running on Apple Watch card: a tap went to the watch, which has not answered yet.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esperando a tu reloj…"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esperando a tu reloj…"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esperando a tu reloj…"
           }
         }
       }
@@ -101684,6 +102029,52 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tus pesas"
+          }
+        }
+      }
+    },
+    "Your workout carries on here from %@." : {
+      "comment" : "Continue on iPhone? question, on cardio or a timed step. The argument is the step's name.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu entrenamiento sigue aquí desde %@."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu entrenamiento sigue aquí desde %@."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu entrenamiento sigue aquí desde %@."
+          }
+        }
+      }
+    },
+    "Your workout carries on here from set %lld of %lld." : {
+      "comment" : "Continue on iPhone? question, on a lift: the set the iPhone carries on from.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu entrenamiento sigue aquí desde la serie %1$lld de %2$lld."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu entrenamiento sigue aquí desde la serie %1$lld de %2$lld."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu entrenamiento sigue aquí desde la serie %1$lld de %2$lld."
           }
         }
       }

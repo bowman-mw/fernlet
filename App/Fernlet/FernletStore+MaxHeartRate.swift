@@ -32,20 +32,41 @@ struct MaxHeartRateNotice: Equatable {
     let higher: Int
     /// The person tapped one of its buttons.
     var isAnswered = false
+    /// Drawn at the top of Move, not on a finish screen: it came after a workout the Apple Watch carried, which never
+    /// opens one (watch plan step 9, D). Either place draws it, never both.
+    var onMove = false
 }
 
 extension FernletStore {
     /// The card to draw for `run`: the notice worked out after it, until it is answered. Never in a decoy.
     func maxHeartRateCard(after run: GuidedWorkoutRunState) -> MaxHeartRateNotice? {
-        guard !duressSessionActive, let notice = maxHeartRateNotice, notice.runID == run.sessionID, !notice.isAnswered else { return nil }
+        guard !duressSessionActive, let notice = maxHeartRateNotice, notice.runID == run.sessionID, !notice.isAnswered,
+              !notice.onMove else { return nil }
         return notice
+    }
+
+    /// The card at the top of Move after a watch workout (watch plan step 9, D): the same card, until one of its buttons
+    /// is tapped. Never in a decoy.
+    var maxHeartRateCardOnMove: MaxHeartRateNotice? {
+        guard !duressSessionActive, let notice = maxHeartRateNotice, notice.onMove, !notice.isAnswered else { return nil }
+        return notice
+    }
+
+    /// Move's look after a watch workout was logged (``learnFromWatchRun(_:now:defaults:)``): once, as the finish screen
+    /// looks after an iPhone workout, so the raise and Move's card come together. A workout whose finish screen did look
+    /// already gets nothing more.
+    func noteMaxHeartRateAfterWatchRun(now: Date = Date(), defaults: UserDefaults = .standard) {
+        guard let run = watchRunForMaxCheck else { return }
+        watchRunForMaxCheck = nil
+        noteMaxHeartRate(after: run, onMove: true, now: now, defaults: defaults)
     }
 
     /// Looks, once for each finished run with guided cardio, whether hard cardio has shown a higher maximum. The
     /// age estimate is raised here, together with the notice that says so; a typed maximum only gets a suggestion.
     ///
     /// Nothing happens in a decoy, with Apple Health sharing off or with the heart rate switch off.
-    func noteMaxHeartRate(after run: GuidedWorkoutRunState, now: Date = Date(), defaults: UserDefaults = .standard) {
+    func noteMaxHeartRate(after run: GuidedWorkoutRunState, onMove: Bool = false, now: Date = Date(),
+                          defaults: UserDefaults = .standard) {
         guard run.isFinishedNaturally, maxHeartRateNotice?.runID != run.sessionID,
               run.exercises.contains(where: { $0.segment != nil }), mayChangeMaxHeartRate(defaults) else { return }
         let typed = WorkoutZonePreferences.maxHeartRate(in: defaults)
@@ -55,14 +76,15 @@ extension FernletStore {
         let current = Int(inUse.maximumHeartRate.rounded())
         guard let higher = learned.candidate(current: current, now: now) else { return }
         guard typed == nil else {
-            maxHeartRateNotice = MaxHeartRateNotice(runID: run.sessionID, kind: .suggested, current: current, higher: higher)
+            maxHeartRateNotice = MaxHeartRateNotice(runID: run.sessionID, kind: .suggested, current: current, higher: higher,
+                                                    onMove: onMove)
             return
         }
         learned.raise(to: higher)
         // No card for a raise that did not happen.
         guard learned.learned == higher, keepLearnedMaxHeartRate(learned) else { return }
         maxHeartRateNotice = MaxHeartRateNotice(
-            runID: run.sessionID, kind: .raised(previous: previous), current: current, higher: higher
+            runID: run.sessionID, kind: .raised(previous: previous), current: current, higher: higher, onMove: onMove
         )
     }
 

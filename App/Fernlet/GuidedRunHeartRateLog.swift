@@ -39,7 +39,8 @@ extension FernletStore {
         guard guidedZones.mayKeepHeartRate else { return workout }
         let shown = guidedZones.heartRateShown(inRun: state.sessionID)
         let hot = Set((state.easing?.hotLifts ?? []) + (shown?.easing.hotLifts ?? []))
-        let above = state.isCardioOnly && shown?.tally.isAboveTarget == true
+        // A workout the Apple Watch carried brings the watch's own tally (watch plan step 9, D).
+        let above = state.isCardioOnly && (shown?.tally.isAboveTarget == true || state.watchHeartRate?.cardioAboveTarget == true)
         guard !hot.isEmpty || above else { return workout }
         return workout.markingHeartRate(hotLifts: hot, aboveTarget: above)
     }

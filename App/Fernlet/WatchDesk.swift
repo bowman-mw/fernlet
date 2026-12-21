@@ -70,6 +70,28 @@ struct WatchDesk: Codable, Hashable, AppGroupRunStatePersistable {
         return true
     }
 
+    /// "Continue on iPhone" (watch plan step 9, F): takes `run`, this iPhone's last copy of a workout the watch carries,
+    /// back. Issues the next grant, carried by the iPhone, and fences the session through every grant before it, so
+    /// whatever the watch records after this, a finished copy included, is never taken. Returns the run as this iPhone
+    /// carries on with it, or nil when it is not the watch's run under way.
+    mutating func takeBack(_ run: GuidedWorkoutRunState) -> GuidedWorkoutRunState? {
+        guard let grant = run.authority, run.isCarriedByWatch, !run.isDone, grant.epoch <= lastEpoch else { return nil }
+        let fenced = lastEpoch
+        lastEpoch += 1
+        var taken = run
+        var phone = grant.takenBackByPhone()
+        // The desk's next number, not the run's: a later plan may have had grants of its own since.
+        phone.epoch = lastEpoch
+        phone.fencedThrough = fenced
+        taken.authority = phone
+        fences = Array((fences + [.init(sessionID: run.sessionID, through: fenced)]).suffix(Self.maxSaved))
+        if offered?.sessionID == run.sessionID {
+            offered = nil
+            isReady = false
+        }
+        return taken
+    }
+
     /// Whether `run` is the plan already offered: everything but the stamps of making it again.
     private static func isSamePlan(_ offered: GuidedWorkoutRunState, _ run: GuidedWorkoutRunState) -> Bool {
         func plain(_ run: GuidedWorkoutRunState) -> GuidedWorkoutRunState {

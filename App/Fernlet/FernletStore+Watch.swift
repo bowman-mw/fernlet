@@ -24,6 +24,9 @@ final class WatchPhoneLink {
     @ObservationIgnored var readsHeartRate = false
     /// The watch's Fernlet writes a newer form than this one reads.
     private(set) var needsUpdate = false
+    /// Where the watch stands, as Move's cards say it (watch plan step 9, F). Read from the line when it changes, when
+    /// a message comes and when the app comes to the front: never counted on to wake this iPhone.
+    private(set) var reach = WatchReach.none
     @ObservationIgnored private(set) var transport: (any WatchTransport)?
     @ObservationIgnored private let file: AppGroupRunStateStore<WatchDesk>
 
@@ -37,6 +40,13 @@ final class WatchPhoneLink {
     func start(over transport: any WatchTransport) {
         self.transport = transport
         transport.start()
+        noteReach()
+    }
+
+    /// Reads ``reach`` from the line again; writes only a change, so a redraw is not set off for nothing.
+    func noteReach() {
+        let now = WatchReach(transport)
+        if reach != now { reach = now }
     }
 
     /// The grants, read from their file the first time, or begun when there is none. A new pairing is used only
@@ -132,6 +142,7 @@ extension FernletStore {
     }
 
     private func watchReachChanged() {
+        watchLink.noteReach()
         guard watchLink.isOn else { return }
         // A request that went out to a watch that has left is not waited for.
         if watchLink.transport?.isReachable != true { watchLink.noteAsked(nil) }
@@ -247,6 +258,7 @@ extension FernletStore {
         case .message(let head, let opened):
             guard head.sender == GuidedWorkoutRunState.CarrierToken.watch else { return }
             watchLink.noteNeedsUpdate(false)
+            watchLink.noteReach()
             if head.linkID == desk.linkID {
                 take(head, opened)
             } else if head.kind == WatchLink.Kind.needPlan {
@@ -284,7 +296,11 @@ extension FernletStore {
         case .save: showWatchRun(run)
         case .saveQuietly, .alreadySaved: break
         }
-        if verdict != .alreadySaved { logWatchRun(run) }
+        if verdict != .alreadySaved {
+            let wasLogged = isWatchRunLogged(run)
+            logWatchRun(run)
+            if !wasLogged, isWatchRunLogged(run) { learnFromWatchRun(run) }
+        }
         // The watch lets its copy go on this word, so it is given only for a workout that is in the log.
         guard isWatchRunLogged(run) else { return }
         applyWatchAnswers(of: run)
