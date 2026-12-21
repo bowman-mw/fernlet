@@ -199,6 +199,11 @@ nonisolated struct GuidedPlanRecord: Codable, Equatable {
         var holdSeconds: Int?
         var side: ExerciseSide?
         var guidance: StoredGuidance?
+        /// The superset label (``PrescribedExercise/superset``); left out for a lift done on its own, and in every
+        /// record written before supersets (2026-12-21).
+        var superset: String? = nil
+        /// The switch to the next superset member, in seconds; left out when the plan names none.
+        var supersetSwitchSeconds: Int? = nil
     }
 
     /// A lift's load plan (`LoadGuidance`).
@@ -299,6 +304,8 @@ nonisolated extension GuidedPlanRecord.StoredStep {
         holdSeconds = step.holdSeconds
         side = step.side
         guidance = step.guidance.map(GuidedPlanRecord.StoredGuidance.init)
+        superset = step.superset
+        supersetSwitchSeconds = step.supersetSwitchSeconds
     }
 
     /// The step this holds.
@@ -306,7 +313,9 @@ nonisolated extension GuidedPlanRecord.StoredStep {
         PrescribedExercise(
             id: id, name: name, sets: sets, reps: reps, role: Self.role(role), fromCatalog: fromCatalog,
             restSecondsOverride: restSecondsOverride, block: block, holdSeconds: holdSeconds, side: side,
-            guidance: guidance?.guidance
+            guidance: guidance?.guidance,
+            superset: superset.flatMap { WorkoutSupersets.labels.contains($0) ? $0 : nil },
+            supersetSwitchSeconds: supersetSwitchSeconds.map { min(WorkoutSupersets.switchRange.upperBound, max(0, $0)) }
         )
     }
 

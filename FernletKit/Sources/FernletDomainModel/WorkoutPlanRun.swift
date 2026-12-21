@@ -115,7 +115,8 @@ public nonisolated enum WorkoutPlanRun {
         var exercise = PrescribedExercise(
             name: target?.name ?? parsed.name, sets: sets,
             reps: hold.map { PrescribedExercise.holdText(seconds: $0) } ?? parsed.reps,
-            role: role(for: target), fromCatalog: true, holdSeconds: hold
+            role: role(for: target), fromCatalog: true, holdSeconds: hold,
+            superset: WorkoutSupersets.label(inLine: line)
         )
         var asWritten = false
         if hold == nil {
@@ -202,14 +203,15 @@ public nonisolated enum WorkoutPlanRun {
     ///
     /// Compared without case, spaces or separators against the forms a step reads as ("Bench press - 3 x
     /// 8 @ 135 lb", "Plank - 45 s"), so "Squat 5x5 @225lb" and "Squat - 5 x 5 @ 225 lb" are one line,
-    /// while "Bench press - 3 x 8 (RPE 7)" keeps its cue on screen.
+    /// while "Bench press - 3 x 8 (RPE 7)" keeps its cue on screen. A superset cue ("(superset A)") is not
+    /// compared: the run shows the group itself.
     static func writtenLine(_ line: String, parsed: ParsedLine) -> String? {
         let load = parsed.weight.map { weight in
             " @ \(WorkoutLoadEngine.weightText(weight))" + (parsed.unit.map { " \($0.rawValue)" } ?? "")
         } ?? ""
         var forms = ["\(parsed.name) - \(parsed.sets) x \(parsed.reps)\(load)"]
         if parsed.sets == 1 { forms.append("\(parsed.name) - \(parsed.reps)\(load)") }
-        let written = comparable(line)
+        let written = comparable(WorkoutSupersets.removingCue(line))
         return forms.contains { comparable($0) == written } ? nil : line
     }
 
