@@ -18,6 +18,10 @@
 		FE41000000000000000000B3 /* FernletKit in Frameworks */ = {isa = PBXBuildFile; productRef = FE41000000000000000000B2 /* FernletKit */; };
 		F0DD00000000000000000009 /* FernletFoodDownloader.appex in Embed ExtensionKit Extensions */ = {isa = PBXBuildFile; fileRef = F0DD00000000000000000004 /* FernletFoodDownloader.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		A7C40000000000000000000E /* WatchReady in Frameworks */ = {isa = PBXBuildFile; productRef = A7C40000000000000000000F /* WatchReady */; };
+		A7C400000000000000000034 /* GeoPoint.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7C400000000000000000030 /* GeoPoint.swift */; };
+		A7C400000000000000000035 /* Polyline.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7C400000000000000000031 /* Polyline.swift */; };
+		A7C400000000000000000036 /* RouteClimb.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7C400000000000000000032 /* RouteClimb.swift */; };
+		A7C400000000000000000037 /* WorldRouteCodec.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7C400000000000000000033 /* WorldRouteCodec.swift */; };
 		A7C400000000000000000020 /* FernletWatch.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = A7C400000000000000000004 /* FernletWatch.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
 
@@ -125,6 +129,10 @@
 		68FE5E00000000000000A011 /* FernletShareExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = FernletShareExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		68FE5E00000000000000B011 /* FernletWidgets.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = FernletWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		F0DD00000000000000000004 /* FernletFoodDownloader.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.extensionkit-extension"; includeInIndex = 0; path = FernletFoodDownloader.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		A7C400000000000000000030 /* GeoPoint.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GeoPoint.swift; sourceTree = "<group>"; };
+		A7C400000000000000000031 /* Polyline.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Polyline.swift; sourceTree = "<group>"; };
+		A7C400000000000000000032 /* RouteClimb.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RouteClimb.swift; sourceTree = "<group>"; };
+		A7C400000000000000000033 /* WorldRouteCodec.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorldRouteCodec.swift; sourceTree = "<group>"; };
 		A7C400000000000000000004 /* FernletWatch.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = FernletWatch.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
@@ -223,9 +231,11 @@
 		A7C400000000000000000011 /* Exceptions for "FernletWatch" folder in "Fernlet" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
+				GuidedOutdoorMeasure.swift,
 				GuidedRunHeartRate.swift,
 				WatchConnectivityLink.swift,
 				WatchLink.swift,
+				WatchRouteLine.swift,
 				WatchRunCarrier.swift,
 				WatchRunMoves.swift,
 				WatchSessionRules.swift,
@@ -377,6 +387,7 @@
 				4D5347000000000000000001 /* FernletMessagesExtension */,
 				F0DD00000000000000000001 /* FernletFoodDownloader */,
 				A7C400000000000000000001 /* FernletWatch */,
+				A7C400000000000000000038 /* WorldMapStore route codec */,
 				6869C2E32FB8D39D0098A0F3 /* Products */,
 				6869C37B2FBBF3450098A0F3 /* ../Docs */,
 			);
@@ -408,6 +419,18 @@
 				68187DDC2FD261F7004E15E9 /* StoreRepositoryFunctionIndex.md */,
 			);
 			path = ../Docs;
+			sourceTree = "<group>";
+		};
+		A7C400000000000000000038 /* WorldMapStore route codec */ = {
+			isa = PBXGroup;
+			children = (
+				A7C400000000000000000030 /* GeoPoint.swift */,
+				A7C400000000000000000031 /* Polyline.swift */,
+				A7C400000000000000000032 /* RouteClimb.swift */,
+				A7C400000000000000000033 /* WorldRouteCodec.swift */,
+			);
+			name = "WorldMapStore route codec";
+			path = ../FernletKit/Sources/WorldMapStore;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -816,6 +839,10 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				A7C400000000000000000034 /* GeoPoint.swift in Sources */,
+				A7C400000000000000000035 /* Polyline.swift in Sources */,
+				A7C400000000000000000036 /* RouteClimb.swift in Sources */,
+				A7C400000000000000000037 /* WorldRouteCodec.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
