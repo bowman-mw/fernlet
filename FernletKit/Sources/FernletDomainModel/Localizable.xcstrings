@@ -37620,6 +37620,342 @@
         }
       }
     },
+    "exercise.glutePushThrough.cue1" : {
+      "comment" : "Glute push-through: how-to cue 1 of 5, a short imperative step",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Häng eine Fußschlaufe in Hüfthöhe an den Kabelzug und stell dich auf eine niedrige Stufe."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Strap one foot to a hip-high pulley; stand on a low step."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Engancha una correa al pie en la polea a la altura de la cadera y súbete a un escalón bajo."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Engancha una correa al pie en la polea a la altura de la cadera y súbete a un escalón bajo."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Engancha una correa al pie en la polea a la altura de la cadera y súbete a un escalón bajo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Attache une sangle au pied sur la poulie à hauteur de hanche et monte sur une marche basse."
+          }
+        }
+      }
+    },
+    "exercise.glutePushThrough.cue2" : {
+      "comment" : "Glute push-through: how-to cue 2 of 5, a short imperative step",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Stell dich vor die Maschine, halt die Griffe und den Rücken neutral."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Face the machine, hold the handles, and keep your spine neutral."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ponte frente a la máquina, agarra las asas y mantén la espalda neutra."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ponte frente a la máquina, agarra las asas y mantén la espalda neutra."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ponte frente a la máquina, agarra las asas y mantén la espalda neutra."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mets-toi face à la machine, tiens les poignées et garde le dos neutre."
+          }
+        }
+      }
+    },
+    "exercise.glutePushThrough.cue3" : {
+      "comment" : "Glute push-through: how-to cue 3 of 5, a short imperative step",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Lass den Zug dein Knie auf Hüfthöhe heben, Knöchel vorn."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Let the cable lift your knee to hip height, ankle forward."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Deja que el cable suba la rodilla a la altura de la cadera, con el tobillo por delante."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Deja que el cable suba la rodilla a la altura de la cadera, con el tobillo adelante."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Deja que el cable suba la rodilla a la altura de la cadera, con el tobillo adelante."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Laisse le câble monter ton genou à hauteur de hanche, cheville en avant."
+          }
+        }
+      }
+    },
+    "exercise.glutePushThrough.cue4" : {
+      "comment" : "Glute push-through: how-to cue 4 of 5, a short imperative step",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Drück zuerst über die Ferse nach unten, dann führ das Bein nach hinten."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Press down through your heel first, then drive the leg back."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Empuja primero hacia abajo con el talón y luego lleva la pierna hacia atrás."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Empuja primero hacia abajo con el talón y luego lleva la pierna hacia atrás."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Empuja primero hacia abajo con el talón y luego lleva la pierna hacia atrás."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Appuie d'abord vers le bas avec le talon, puis pousse la jambe en arrière."
+          }
+        }
+      }
+    },
+    "exercise.glutePushThrough.cue5" : {
+      "comment" : "Glute push-through: how-to cue 5 of 5, a short imperative step",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Beweg nur das Bein; mach deine Wiederholungen fertig, dann Seite wechseln."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Move only the leg; finish your reps, then switch sides."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mueve solo la pierna; termina tus repeticiones y cambia de lado."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mueve solo la pierna; termina tus repeticiones y cambia de lado."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mueve solo la pierna; termina tus repeticiones y cambia de lado."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ne bouge que la jambe ; termine tes répétitions, puis change de côté."
+          }
+        }
+      }
+    },
+    "exercise.glutePushThrough.easier" : {
+      "comment" : "Glute push-through: an easier version, as a short instruction",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nimm weniger Gewicht oder mach Gesäß-Kickbacks am Kabelzug."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Use a lighter weight, or do cable glute kickbacks."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Usa menos peso o haz patadas de glúteo en polea."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Usa menos peso o haz patadas de glúteo en polea."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Usa menos peso o haz patadas de glúteo en polea."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Prends une charge plus légère, ou fais des kickbacks fessiers à la poulie."
+          }
+        }
+      }
+    },
+    "exercise.glutePushThrough.mistake" : {
+      "comment" : "Glute push-through: the one common mistake to avoid, as a short phrase",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Den Rücken rund machen, wenn das Knie hochkommt, oder ins Hohlkreuz gehen, wenn das Bein nach hinten geht."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Rounding your back as the knee rises, or arching as the leg goes back."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Redondear la espalda al subir la rodilla o arquearla al llevar la pierna hacia atrás."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Redondear la espalda al subir la rodilla o arquearla al llevar la pierna hacia atrás."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Redondear la espalda al subir la rodilla o arquearla al llevar la pierna hacia atrás."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Arrondir le dos quand le genou monte, ou le cambrer quand la jambe part en arrière."
+          }
+        }
+      }
+    },
+    "exercise.glutePushThrough.name" : {
+      "comment" : "Exercise name shown on screen (cable machine exercise: one foot strapped to a hip-high cable, standing on a step: the knee drawn up, the heel pressed down, then the leg driven back)",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Gesäß-Push-Through am Kabelzug"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Glute push-through"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Empuje de glúteo en polea"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Empuje de glúteo en polea"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Empuje de glúteo en polea"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Poussée fessière à la poulie"
+          }
+        }
+      }
+    },
     "exercise.gobletSquat.cue1" : {
       "comment" : "Goblet squat: how-to cue 1 of 5, a short imperative step",
       "extractionState" : "extracted_with_value",

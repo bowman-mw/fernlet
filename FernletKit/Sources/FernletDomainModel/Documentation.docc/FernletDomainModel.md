@@ -718,7 +718,7 @@ first for trained lifters' main lifts, dumbbells and machines for beginners, ban
 fallbacks), and an ``ExerciseDifficulty`` fit; only then does the name break a tie. A row marked
 ``ExerciseTarget/variation`` (an easier or harder step, or a staple's work with another tool — 37 of
 the 59 exercises added to the catalog on 2026-10-21, all 22 of the owner's additions on
-2026-10-27, all nine of 2026-11-13, both of 2026-11-29, and all seven of 2026-12-13) competes only where no staple is eligible, or as the supported
+2026-10-27, all nine of 2026-11-13, both of 2026-11-29, all seven of 2026-12-13, and the Glute push-through of 2026-12-21) competes only where no staple is eligible, or as the supported
 variant for a mild injury, so adding variations fills gaps without moving the plans people already
 follow. A variation stretch (the 90/90 hip switch) joins a cool-down only where no staple stretch is
 feasible, for the same reason. The trap bar, the sled, the rotary torso machine and the six machines of 2026-12-13 (biceps curl,

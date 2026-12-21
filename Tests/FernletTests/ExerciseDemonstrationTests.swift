@@ -20,7 +20,7 @@ struct ExerciseDemonstrationTests {
     static let flaggedIDs = ["029213", "037813", "041013", "157613", "209913", "430113", "068413",
                              "394413", "600213", "600313", "086213", "120813", "022813", "088013", "232413"]
 
-    /// The 2026-11-13, 2026-11-29 and 2026-12-13 additions, which have no legacy fallback IDs and need none (the
+    /// The 2026-11-13, 2026-11-29, 2026-12-13 and 2026-12-21 additions, which have no legacy fallback IDs and need none (the
     /// owner, 2026-12-01): each has its own row in the animation catalog.
     static let withoutFallbackIDs: Set<String> = [
         "Trap-bar deadlift", "Sumo deadlift", "Hamstring slider curl", "Landmine press", "Single-leg hip thrust",
@@ -28,6 +28,7 @@ struct ExerciseDemonstrationTests {
         "Rotary torso machine", "Squish the bug",
         "Machine biceps curl", "Dumbbell preacher curl", "Machine lateral raise", "Machine shrug", "Machine high row",
         "Machine glute kickback", "Machine triceps extension",
+        "Glute push-through",
     ]
 
     /// Every version of one exercise, with short IDs so the expectations read easily.
@@ -116,7 +117,7 @@ struct ExerciseDemonstrationTests {
     @Test func theMappingDecodesAndNamesEveryCatalogExerciseByItsFrozenName() throws {
         let mapping = try Self.committedMapping()
         let names = try Self.catalogRows().map(\.name)
-        #expect(names.count == 217, "the catalog changed size: add the new exercise to withoutFallbackIDs")
+        #expect(names.count == 218, "the catalog changed size: add the new exercise to withoutFallbackIDs")
         #expect(Self.withoutFallbackIDs.isSubset(of: names) && Self.withoutFallbackIDs.isDisjoint(with: mapping.keys))
         #expect(Set(mapping.keys) == Set(names).subtracting(Self.withoutFallbackIDs),
                 "unmapped: \(Set(names).subtracting(mapping.keys).sorted()); not in the catalog: \(Set(mapping.keys).subtracting(names).sorted())")

@@ -1821,6 +1821,10 @@ public nonisolated enum WorkoutExerciseCatalog {
         "Machine high row": ["high row machine"],
         "Machine glute kickback": ["glute kickback machine", "glute machine"],
         "Machine triceps extension": ["triceps extension machine", "seated triceps extension", "machine tricep extension"],
+        // 2026-12-21, the owner's name for it and the reference video's, spaced and plural as people type them.
+        "Glute push-through": ["glute push through", "glute push throughs", "glute push-throughs", "cable push-through",
+                               "cable push through", "glute press-through", "glute press through", "glute press throughs",
+                               "glute press-throughs"],
     ]
 
     /// The exercises a picker query finds. An alias only ever adds results after every exercise the

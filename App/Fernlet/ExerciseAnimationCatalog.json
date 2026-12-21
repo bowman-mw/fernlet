@@ -215,5 +215,6 @@
   {"name": "Machine shrug", "equipment": "machine", "id": "exercise-214", "duration": 5.2, "hold": false, "stillProgress": 0.5},
   {"name": "Machine high row", "equipment": "machine", "id": "exercise-215", "duration": 5.2, "hold": false, "stillProgress": 0.5},
   {"name": "Machine glute kickback", "equipment": "machine", "id": "exercise-216", "duration": 5.2, "hold": false, "stillProgress": 0.5},
-  {"name": "Machine triceps extension", "equipment": "machine", "id": "exercise-217", "duration": 5.2, "hold": false, "stillProgress": 0.5}
+  {"name": "Machine triceps extension", "equipment": "machine", "id": "exercise-217", "duration": 5.2, "hold": false, "stillProgress": 0.5},
+  {"name": "Glute push-through", "equipment": "cable", "id": "exercise-218", "duration": 5.2, "hold": false, "stillProgress": 0.5}
 ]

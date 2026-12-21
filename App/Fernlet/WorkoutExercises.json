@@ -6228,5 +6228,32 @@
       "elbow": "elbows straighten against the machine",
       "wristHand": "machine handles gripped"
     }
+  },
+  {
+    "name": "Glute push-through",
+    "primaryMuscles": [
+      "glutes"
+    ],
+    "secondaryMuscles": [
+      "hamstrings"
+    ],
+    "equipment": "cable",
+    "movementPattern": "isolation",
+    "inputKind": "strength",
+    "difficulty": 2,
+    "unilateral": true,
+    "variation": true,
+    "areaLoads": {
+      "lowerBack": "light",
+      "hip": "light",
+      "knee": "light",
+      "ankleFoot": "light"
+    },
+    "areaLoadNotes": {
+      "lowerBack": "bent over the frame with a neutral spine while the leg moves",
+      "hip": "hip travels from knee at hip height to straight behind",
+      "knee": "knee bends and straightens against the cable",
+      "ankleFoot": "cable strapped round the working foot; the standing foot bears the load on a step"
+    }
   }
 ]

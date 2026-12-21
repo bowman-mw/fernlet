@@ -1186,3 +1186,24 @@ function r15Triceps(e,t){
  r15ElbowLever(p,21);r15Stack(p,0,-42,26*q);return p;
 }
 Object.assign(R7D_MODELS,{211:r15Curl,212:r15Preacher,213:r15Lateral,214:r15Shrug,215:r15HighRow,216:r15Kickback,217:r15Triceps});
+
+// Round 16 (Fernlet, 2026-12-21): a motion of its own for the owner's Glute push-through, from the owner's reference video.
+// 218 Glute push-through: standing on a low step facing a hip-high cable, the near (left) foot in a strap on it, hinged
+// about 40 degrees with a neutral spine and holding the frame. The cable brings the knee up to hip height with the ankle
+// ahead of the knee; the heel presses down first, then the leg drives back past the step until it is long behind, and
+// returns. Only the leg moves.
+function r16PushThrough(e,t){
+ const q=rep(t),hip=[0,-1,71.5],p=model(hip,[0,.64,.77]);p.view=67;p.headUp=V.unit([0,.35,.94]);
+ // the step under the standing foot
+ block(p,[10,4,6],[16,34,12],'pad');leg(p,1,[8,2,16.3],[0,1,0],0,true);
+ // knee up (thigh level, shin leaning forward) -> pressed down under the hip -> long behind; straight lines between
+ const path=(k)=>q<.5?mix(k[0],k[1],q*2):mix(k[1],k[2],q*2-1),a=path([90,20,-25])*RAD,b=path([15,0,-32])*RAD;
+ legFK(p,-1,[0,Math.sin(a),-Math.cos(a)],[0,Math.sin(b),-Math.cos(b)]);r4ShinFoot(p,-1);
+ const f=p.feet.find(v=>v.s<0),strap=V.add(f.ankle,V.add(V.mul(f.forward,3),V.mul(f.up,-3)));
+ // the frame both hands hold, a little below the shoulders
+ pipe(p,[[-23,46,0],[-23,46,80],[23,46,80],[23,46,0]],4);for(const s of [-1,1])arm(p,s,[s*18,44,79],[s,0,-1]);
+ // the pulley at hip height on the tower ahead; the stack rides up half as far as the foot moves away (a 2:1 cable)
+ const origin=[-6,64,85],top=V.add([-6,-1,71.5],[0,29+29*Math.sin(15*RAD),-29*Math.cos(15*RAD)]);
+ r7DTower(p,origin,strap,Math.max(0,V.len(V.sub(strap,origin))-V.len(V.sub(top,origin)))/2);shape(p,'cuff',{center:strap});return p;
+}
+R7D_MODELS[218]=r16PushThrough;
