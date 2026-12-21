@@ -50,9 +50,11 @@ struct GuidedWorkoutEditorSheet: View {
         _rows = State(initialValue: Self.liftingRows(of: session))
     }
 
-    /// The session's lifting-block rows — what this editor shows and edits — without the warm-up sets.
+    /// The session's lifting-block rows — what this editor shows and edits — without the warm-up sets,
+    /// their supersets lettered A, B, C… in order (``GuidedEditorSupersets/normalized(_:)``).
     static func liftingRows(of session: WorkoutProgram.SessionSuggestion) -> [PrescribedExercise] {
-        WorkoutWarmUpSets.removingWarmUpSets(from: session.exercises.filter { $0.block == .lifting })
+        GuidedEditorSupersets.normalized(
+            WorkoutWarmUpSets.removingWarmUpSets(from: session.exercises.filter { $0.block == .lifting }))
     }
 
     private var goal: GoalType { store.settings.selectedGoal }
@@ -93,9 +95,10 @@ struct GuidedWorkoutEditorSheet: View {
                 onCancel: { attemptCancel() }
             )
             ScrollView {
-                VStack(alignment: .leading, spacing: 14) {
+                VStack(alignment: .leading, spacing: Self.rowGap) {
+                    let groups = WorkoutSupersets.groups(in: rows)
                     ForEach(Array(rows.enumerated()), id: \.element.id) { index, row in
-                        exerciseCard(index: index, row: row)
+                        rowItem(index: index, row: row, position: GuidedEditorGroupPosition.of(index, in: groups))
                     }
 
                     addExerciseSection
@@ -134,7 +137,43 @@ struct GuidedWorkoutEditorSheet: View {
 
     // MARK: Exercise card
 
-    @ViewBuilder private func exerciseCard(index: Int, row: PrescribedExercise) -> some View {
+    /// The gap between editor rows; a superset's bracket bridges it.
+    private static let rowGap: CGFloat = 14
+
+    /// One row of the editor: a superset's header over its first card, the card, and the link control to
+    /// the next card. A member's link to the next member sits inside the group's bracket; the link out of
+    /// a group, or between two lifts on their own, sits below it.
+    @ViewBuilder private func rowItem(index: Int, row: PrescribedExercise,
+                                      position: GuidedEditorGroupPosition?) -> some View {
+        let showsLink = GuidedEditorSupersets.canPair(rows, at: index)
+        let linkInside = showsLink && position.map { !$0.isLast } == true
+        VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .leading, spacing: 8) {
+                if let position, position.isFirst {
+                    GuidedEditorGroupHeader(label: position.label)
+                }
+                exerciseCard(index: index, row: row, position: position)
+                if linkInside { linkControl(at: index) }
+            }
+            .modifier(GuidedEditorGroupBracket(position: position, gap: Self.rowGap))
+            if showsLink && !linkInside { linkControl(at: index) }
+        }
+    }
+
+    /// The link control between row `index` and the next row.
+    private func linkControl(at index: Int) -> some View {
+        GuidedEditorLinkControl(
+            isLinked: GuidedEditorSupersets.isLinked(rows, at: index),
+            canLink: GuidedEditorSupersets.canLink(rows, at: index),
+            firstName: rows[index].displayName,
+            nextName: rows.indices.contains(index + 1) ? rows[index + 1].displayName : "",
+            onLink: { rows = GuidedEditorSupersets.linking(rows, at: index) },
+            onUnlink: { rows = GuidedEditorSupersets.unlinking(rows, at: index) }
+        )
+    }
+
+    @ViewBuilder private func exerciseCard(index: Int, row: PrescribedExercise,
+                                           position: GuidedEditorGroupPosition?) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .top, spacing: 8) {
                 VStack(alignment: .leading, spacing: 2) {
@@ -146,8 +185,8 @@ struct GuidedWorkoutEditorSheet: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 GuidedEditorRowControls(
                     exerciseName: row.displayName,
-                    canMoveUp: index > 0,
-                    canMoveDown: index < rows.count - 1,
+                    canMoveUp: GuidedEditorSupersets.canMove(rows, from: index, by: -1),
+                    canMoveDown: GuidedEditorSupersets.canMove(rows, from: index, by: 1),
                     // Keep at least one exercise — an empty session isn't guidable and would leave a
                     // contradictory plan (no exercises, but stale display text).
                     canRemove: rows.count > 1,
@@ -160,34 +199,7 @@ struct GuidedWorkoutEditorSheet: View {
             lastTimeLine(for: row.name)
 
             if row.fromCatalog {
-                // Top-aligned under the look, so the Sets and Reps labels share a line over a stepper and a
-                // taller field.
-                HStack(alignment: look == nil ? .center : .top, spacing: 12) {
-                    stepperField(title: "Sets", value: "\(row.sets)",
-                                 decrementLabel: "Fewer sets", incrementLabel: "More sets",
-                                 onDecrement: { setSets(index, row.sets - 1) },
-                                 onIncrement: { setSets(index, row.sets + 1) })
-                    VStack(alignment: .leading, spacing: 4) {
-                        if look != nil {
-                            SectionLabel("Reps")
-                        } else {
-                            Text("REPS")
-                                .font(.fernlet(.labelSmall)).tracking(0.6)
-                                .foregroundStyle(Color.slate)
-                        }
-                        TextField("8-12", text: repsBinding(index), prompt: .fieldPrompt("8-12"))
-                            .sheetTextInput()
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                }
-
-                stepperField(title: "Rest", value: restLabel(effectiveRest(row)),
-                             decrementLabel: "Shorter rest", incrementLabel: "Longer rest",
-                             onDecrement: { setRest(index, effectiveRest(row) - 15) },
-                             onIncrement: { setRest(index, effectiveRest(row) + 15) },
-                             fullWidth: true)
-
-                preferenceActions(for: row)
+                catalogControls(index: index, row: row, position: position)
             } else {
                 Text("Conditioning / mobility — walked as a single step, no rest timer.")
                     .font(.fernlet(.bubble))
@@ -197,6 +209,106 @@ struct GuidedWorkoutEditorSheet: View {
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
         .modifier(EditorCardFrame(isFramed: look != nil))
+    }
+
+    /// A catalog card's controls: sets and reps, the rest (or the round's), the switch to the next member,
+    /// the drop set, and the exercise preferences.
+    @ViewBuilder private func catalogControls(index: Int, row: PrescribedExercise,
+                                              position: GuidedEditorGroupPosition?) -> some View {
+        // Top-aligned under the look, so the Sets and Reps labels share a line over a stepper and a
+        // taller field.
+        HStack(alignment: look == nil ? .center : .top, spacing: 12) {
+            stepperField(title: "Sets", value: "\(row.sets)",
+                         decrementLabel: "Fewer sets", incrementLabel: "More sets",
+                         onDecrement: { setSets(index, row.sets - 1) },
+                         onIncrement: { setSets(index, row.sets + 1) })
+            VStack(alignment: .leading, spacing: 4) {
+                if look != nil {
+                    SectionLabel("Reps")
+                } else {
+                    Text("REPS")
+                        .font(.fernlet(.labelSmall)).tracking(0.6)
+                        .foregroundStyle(Color.slate)
+                }
+                TextField("8-12", text: repsBinding(index), prompt: .fieldPrompt("8-12"))
+                    .sheetTextInput()
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+
+        restControls(index: index, row: row, position: position)
+        if row.holdSeconds == nil {
+            dropSetControls(index: index, row: row)
+        }
+
+        preferenceActions(for: row)
+    }
+
+    /// The rest stepper, or a superset member's share of the round: the first member holds the round's
+    /// rest ("Rest after each round", the step's own rest field), later members rest with the round, and
+    /// every member but the last sets the switch to the next one.
+    @ViewBuilder private func restControls(index: Int, row: PrescribedExercise,
+                                           position: GuidedEditorGroupPosition?) -> some View {
+        if let position, !position.isFirst {
+            Text("Rests with the round", comment: "Plan editor: a superset member has no rest of its own; the group rests after each round")
+                .font(look == nil ? .fernlet(.bubble) : FernletFramedFont.note)
+                .foregroundStyle(look?.dim ?? Color.slate)
+                .fernletWrappingText()
+        } else if position != nil {
+            stepperField(title: "Rest after each round", value: restLabel(effectiveRest(row)),
+                         decrementLabel: "Shorter rest after each round", incrementLabel: "Longer rest after each round",
+                         onDecrement: { setRest(index, effectiveRest(row) - 15) },
+                         onIncrement: { setRest(index, effectiveRest(row) + 15) },
+                         fullWidth: true)
+        } else {
+            stepperField(title: "Rest", value: restLabel(effectiveRest(row)),
+                         decrementLabel: "Shorter rest", incrementLabel: "Longer rest",
+                         onDecrement: { setRest(index, effectiveRest(row) - 15) },
+                         onIncrement: { setRest(index, effectiveRest(row) + 15) },
+                         fullWidth: true)
+        }
+        if let position, !position.isLast {
+            let seconds = WorkoutSupersets.switchSeconds(after: row)
+            stepperField(title: "Switch", value: restLabel(seconds),
+                         decrementLabel: "Shorter switch", incrementLabel: "Longer switch",
+                         onDecrement: { setSwitch(index, seconds - 5) },
+                         onIncrement: { setSwitch(index, seconds + 5) },
+                         fullWidth: true)
+        }
+    }
+
+    /// The drop set of a rep-counted lift: the switch, then the drop's weight and its reps or "To failure".
+    @ViewBuilder private func dropSetControls(index: Int, row: PrescribedExercise) -> some View {
+        Toggle(isOn: dropSetBinding(index)) {
+            Text("Drop set after each set", comment: "Plan editor: after each set, straight away, lower the weight and keep going")
+                .font(look == nil ? .fernlet(.label) : FernletFramedFont.rowTitle)
+                .foregroundStyle(look?.text ?? Color.bark)
+                .fernletWrappingText()
+        }
+        .tint(Color.moss)
+        .accessibilityIdentifier("workout.editor.dropSet")
+        if let drop = row.dropSet {
+            stepperField(title: "Drop to", value: (Double(drop.weightPercent) / 100).formatted(.percent),
+                         decrementLabel: "Lighter drop", incrementLabel: "Heavier drop",
+                         onDecrement: { setDropPercent(index, drop.weightPercent - WorkoutDropSet.percentStep) },
+                         onIncrement: { setDropPercent(index, drop.weightPercent + WorkoutDropSet.percentStep) },
+                         fullWidth: true)
+            Toggle(isOn: dropToFailureBinding(index)) {
+                Text("To failure", comment: "Plan editor: the drop set goes on until no more reps can be done")
+                    .font(look == nil ? .fernlet(.label) : FernletFramedFont.rowTitle)
+                    .foregroundStyle(look?.text ?? Color.bark)
+                    .fernletWrappingText()
+            }
+            .tint(Color.moss)
+            .accessibilityIdentifier("workout.editor.dropToFailure")
+            if let reps = drop.reps {
+                stepperField(title: "Drop reps", value: "\(reps)",
+                             decrementLabel: "Fewer drop reps", incrementLabel: "More drop reps",
+                             onDecrement: { setDropReps(index, reps - 1) },
+                             onIncrement: { setDropReps(index, reps + 1) },
+                             fullWidth: true)
+            }
+        }
     }
 
     /// - Parameters:
@@ -370,10 +482,12 @@ struct GuidedWorkoutEditorSheet: View {
     private func swapRow(_ id: UUID, to target: ExerciseTarget) {
         guard let index = rows.firstIndex(where: { $0.id == id }) else { return }
         preferenceEdits.recordSwap(row: id, from: rows[index].name, to: target.name)
-        rows[index] = Self.swapped(rows[index], to: target, goal: goal)
+        var swapped = rows
+        swapped[index] = Self.swapped(rows[index], to: target, goal: goal)
+        rows = GuidedEditorSupersets.normalized(swapped)
     }
 
-    /// `row` with `target` in its place: the same slot role, sets, rest and position, a hold when the
+    /// `row` with `target` in its place: the same slot role, sets, rest, position and superset, a hold when the
     /// new exercise is timed (and reps when it is not), and no load guidance — the weight range
     /// belonged to the lift that left. `static` so it is testable without the view.
     static func swapped(_ row: PrescribedExercise, to target: ExerciseTarget, goal: GoalType) -> PrescribedExercise {
@@ -387,6 +501,8 @@ struct GuidedWorkoutEditorSheet: View {
             let hold = row.holdSeconds ?? style.holdSeconds
             replaced.holdSeconds = hold
             replaced.reps = PrescribedExercise.holdText(seconds: hold)
+            // A drop set is for counted reps; a hold has none to drop to.
+            replaced.dropSet = nil
         } else {
             replaced.holdSeconds = nil
             replaced.reps = row.holdSeconds == nil ? row.reps : style.reps(for: row.role)
@@ -403,19 +519,67 @@ struct GuidedWorkoutEditorSheet: View {
     /// Adds a catalog pick, refusing once the session is at ``maxExercises``.
     private func appendRow(from target: ExerciseTarget) {
         guard rows.count < Self.maxExercises else { return }
-        rows.append(Self.row(from: target, goal: goal))
+        rows = GuidedEditorSupersets.normalized(rows + [Self.row(from: target, goal: goal)])
     }
 
-    /// Removes a row, keeping at least one exercise and never indexing out of range.
+    /// Removes a row, keeping at least one exercise and never indexing out of range. A superset left with
+    /// one lift is no superset (``GuidedEditorSupersets/removing(_:at:)``).
     private func removeRow(at index: Int) {
         guard rows.count > 1, rows.indices.contains(index) else { return }
-        rows.remove(at: index)
+        rows = GuidedEditorSupersets.removing(rows, at: index)
     }
 
+    /// Moves a row one place; a superset moves as one block (``GuidedEditorSupersets/moving(_:from:by:)``).
     private func move(from index: Int, by delta: Int) {
-        let target = index + delta
-        guard rows.indices.contains(index), rows.indices.contains(target) else { return }
-        rows.swapAt(index, target)
+        rows = GuidedEditorSupersets.moving(rows, from: index, by: delta)
+    }
+
+    /// The switch after a superset member's set, within ``WorkoutSupersets/switchRange``.
+    private func setSwitch(_ index: Int, _ newValue: Int) {
+        guard rows.indices.contains(index) else { return }
+        let range = WorkoutSupersets.switchRange
+        rows[index].supersetSwitchSeconds = min(range.upperBound, max(range.lowerBound, newValue))
+    }
+
+    /// The drop-set switch: on prescribes half the weight to failure (the owner's own drop), off clears it.
+    private func dropSetBinding(_ index: Int) -> Binding<Bool> {
+        Binding(
+            get: { rows.indices.contains(index) && rows[index].dropSet != nil },
+            set: { isOn in
+                guard rows.indices.contains(index) else { return }
+                rows[index].dropSet = isOn ? WorkoutDropSet() : nil
+            }
+        )
+    }
+
+    /// "To failure": on clears the drop's reps, off gives it ``defaultDropReps``.
+    private func dropToFailureBinding(_ index: Int) -> Binding<Bool> {
+        Binding(
+            get: { rows.indices.contains(index) && rows[index].dropSet?.reps == nil },
+            set: { toFailure in
+                guard rows.indices.contains(index), var drop = rows[index].dropSet else { return }
+                drop.reps = toFailure ? nil : Self.defaultDropReps
+                rows[index].dropSet = drop
+            }
+        )
+    }
+
+    /// The drop's reps when "To failure" is turned off.
+    static let defaultDropReps = 8
+    /// The drop reps the editor offers.
+    static let dropRepsRange: ClosedRange<Int> = 1...30
+
+    /// The drop's weight, kept within ``WorkoutDropSet/percentRange`` by its initializer.
+    private func setDropPercent(_ index: Int, _ newValue: Int) {
+        guard rows.indices.contains(index), let drop = rows[index].dropSet else { return }
+        rows[index].dropSet = WorkoutDropSet(weightPercent: newValue, reps: drop.reps)
+    }
+
+    /// The drop's reps, within ``dropRepsRange``.
+    private func setDropReps(_ index: Int, _ newValue: Int) {
+        guard rows.indices.contains(index), let drop = rows[index].dropSet else { return }
+        let reps = min(Self.dropRepsRange.upperBound, max(Self.dropRepsRange.lowerBound, newValue))
+        rows[index].dropSet = WorkoutDropSet(weightPercent: drop.weightPercent, reps: reps)
     }
 
     private func setSets(_ index: Int, _ newValue: Int) {
