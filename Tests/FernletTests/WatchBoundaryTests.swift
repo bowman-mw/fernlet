@@ -27,7 +27,19 @@ struct WatchBoundaryTests {
         "HealthKit": root + "/WatchWorkoutSession.swift",
         // The tap on the wrist while the screen is off.
         "WatchKit": root + "/WatchRunKeeper.swift",
+        // Location for a guided run outdoors (watch plan step 10): read in this one file, handed on as plain readings.
+        "CoreLocation": root + "/WatchLocation.swift",
     ]
+
+    /// The files the iPhone app shares with the watch that measure a run outdoors (step 10). They import the map's
+    /// package on the iPhone alone (`#if os(iOS)`); the watch compiles the package's four route files itself
+    /// (``routeCodecFiles``) and links no store.
+    private static let iPhoneOnlyImports: [String: Set<String>] = [
+        "WorldMapStore": [root + "/GuidedOutdoorMeasure.swift", root + "/WatchRouteLine.swift"],
+    ]
+
+    /// The package's files the watch compiles into itself, so a line it records is saved in the iPhone's own bytes.
+    static let routeCodecFiles = ["GeoPoint.swift", "Polyline.swift", "RouteClimb.swift", "WorldRouteCodec.swift"]
 
     // MARK: What it links and compiles
 
@@ -66,11 +78,14 @@ struct WatchBoundaryTests {
         let files = block.components(separatedBy: "\n")
             .map { $0.trimmingCharacters(in: CharacterSet(charactersIn: " \t,\"")) }.filter { $0.hasSuffix(".swift") }
         // The heart-rate rules both devices judge by (watch plan step 9) are the one other file.
-        #expect(files == ["GuidedRunHeartRate.swift", "WatchConnectivityLink.swift", "WatchLink.swift", "WatchRunCarrier.swift",
-                          "WatchRunMoves.swift", "WatchSessionRules.swift"])
-        // The rules of who may move a run, and of what a heart rate shows, take their time from the caller.
+        // So are the measuring of a run outdoors and the watch's line (step 10).
+        #expect(files == ["GuidedOutdoorMeasure.swift", "GuidedRunHeartRate.swift", "WatchConnectivityLink.swift", "WatchLink.swift",
+                          "WatchRouteLine.swift", "WatchRunCarrier.swift", "WatchRunMoves.swift", "WatchSessionRules.swift"])
+        // The rules of who may move a run, of what a heart rate shows and of what a line adds up to take their time
+        // from the caller.
         for path in ["App/FernletWatch/WatchRunCarrier.swift", "App/FernletWatch/WatchRunMoves.swift",
                      "App/FernletWatch/WatchSessionRules.swift", "App/FernletWatch/GuidedRunHeartRate.swift",
+                     "App/FernletWatch/GuidedOutdoorMeasure.swift", "App/FernletWatch/WatchRouteLine.swift",
                      "App/Fernlet/WatchDesk.swift"] {
             let source = try RepoRoot.source(path)
             #expect(!source.contains("Date()") && !source.contains("Date.now"), "\(path) reads the clock")
@@ -87,10 +102,47 @@ struct WatchBoundaryTests {
         for (path, source) in try Self.sources() {
             let imports = source.components(separatedBy: "\n").compactMap(Self.importedModule)
             for module in imports {
+                if let sharers = Self.iPhoneOnlyImports[module] {
+                    #expect(sharers.contains(path), "\(path) imports \(module), which only the shared measuring files may")
+                    #expect(source.contains("#if os(iOS)\nimport \(module)\n#endif"), "\(path) imports \(module) on the watch too")
+                    continue
+                }
                 let allowance = Self.allowedImports[module]
                 #expect(allowance != nil, "\(path) imports \(module), which the watch app has no place for")
                 if case .some(.some(let file)) = allowance { #expect(path == file, "\(module) belongs in \(file), not \(path)") }
             }
+        }
+    }
+
+    /// Location is read in one file of the watch app (step 10), and no CoreLocation type leaves it.
+    @Test func locationIsReadInOneFile() throws {
+        let readers = try Self.sources().filter { _, source in
+            source.components(separatedBy: "\n").compactMap(Self.importedModule).contains("CoreLocation")
+        }
+        #expect(Set(readers.keys) == [Self.root + "/WatchLocation.swift"])
+        for (path, source) in try Self.sources() where path != Self.root + "/WatchLocation.swift" {
+            for token in ["CLLocation", "CLAuthorization", "CLAccuracy"] {
+                #expect(!source.contains(token), "\(path) names \(token)")
+            }
+        }
+    }
+
+    /// The watch compiles the map package's route files itself (step 10), and nothing else of the package: they are
+    /// plain values that import Foundation alone, so the line it records is saved in the iPhone's own bytes without a store.
+    @Test func theWatchCompilesTheRouteCodecItself() throws {
+        let project = try RepoRoot.source(Self.projectPath)
+        let phase = try #require(project.components(separatedBy: "A7C400000000000000000005 /* Sources */ = {").dropFirst().first?
+            .components(separatedBy: "};").first, "no Sources phase for the watch")
+        let compiled = phase.components(separatedBy: "\n").compactMap { line -> String? in
+            guard let open = line.range(of: "/* "), let close = line.range(of: " in Sources */") else { return nil }
+            return String(line[open.upperBound..<close.lowerBound])
+        }
+        #expect(compiled == Self.routeCodecFiles)
+        #expect(project.contains("path = ../FernletKit/Sources/WorldMapStore;"))
+        for file in Self.routeCodecFiles {
+            let source = try RepoRoot.source("FernletKit/Sources/WorldMapStore/" + file)
+            let imports = source.components(separatedBy: "\n").compactMap(Self.importedModule)
+            #expect(imports == ["Foundation"], "\(file) imports \(imports)")
         }
     }
 

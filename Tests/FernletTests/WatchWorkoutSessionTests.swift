@@ -391,7 +391,8 @@ import HealthKitGateway
         let catalogData = try Data(contentsOf: RepoRoot.url("App/FernletWatch/InfoPlist.xcstrings"))
         let catalog = try #require(try JSONSerialization.jsonObject(with: catalogData) as? [String: Any])
         let strings = try #require(catalog["strings"] as? [String: [String: Any]])
-        #expect(Set(strings.keys) == Set(approved.keys))
+        // The location sentence joined them in step 10 (`WatchOutdoorOfferTests`).
+        #expect(Set(strings.keys) == Set(approved.keys).union(["NSLocationWhenInUseUsageDescription"]))
         for (key, words) in approved {
             #expect(plist[key] as? String == words.en, "\(key) in Info.plist")
             let localizations = try #require(strings[key]?["localizations"] as? [String: [String: [String: String]]])
@@ -400,8 +401,10 @@ import HealthKitGateway
                 #expect(localizations[language]?["stringUnit"]?["value"] == words.es, "\(key) in \(language)")
             }
         }
+        // Location joined in step 10: the SDK requires it before background location may be allowed, which the watch
+        // allows only while a run outdoors records, with the session running (`WatchLocation.swift`).
         let modes = plist["WKBackgroundModes"] as? [String]
-        #expect(modes == ["workout-processing"], "the session keeps the app running, and nothing else does")
+        #expect(modes == ["location", "workout-processing"], "the session keeps the app running, and location reads only with it")
     }
 
     @Test func theMirroredReadingIsKeptOnlyWhileAllowed() {

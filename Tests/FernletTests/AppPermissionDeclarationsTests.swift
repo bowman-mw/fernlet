@@ -104,7 +104,8 @@ struct AppPermissionDeclarationsTests {
     }
 
     /// The other targets ask iOS for nothing: every permission is the app's, but for the Apple Watch app's two
-    /// Apple Health sentences (its workout session and heart rate, watch plan step 8).
+    /// Apple Health sentences (its workout session and heart rate, watch plan step 8) and its location sentence (a
+    /// guided run outdoors, step 10).
     @Test func noOtherTargetDeclaresAPermission() throws {
         let plists = try NoTrackingBoundaryTests.bundleRoots.filter { $0 != "App/Fernlet" }.map { root in
             let data = try Data(contentsOf: RepoRoot.url(root + "/Info.plist"))
@@ -113,10 +114,11 @@ struct AppPermissionDeclarationsTests {
         #expect(plists.count >= 4, "expected every extension's Info.plist, read \(plists.map(\.0))")
         for (root, plist) in plists {
             let asks = plist.keys.filter { $0.contains("UsageDescription") }
-            // The Apple Watch app's two Apple Health sentences, approved by the owner 2026-12-20; their words are
-            // pinned by `WatchWorkoutSessionTests.theWatchAsksAppleHealthInTheApprovedWords`.
+            // The Apple Watch app's two Apple Health sentences, approved by the owner 2026-12-20, and its location
+            // sentence, approved 2026-12-21; their words are pinned by `WatchWorkoutSessionTests` and
+            // `WatchOutdoorOfferTests.theWatchAsksForLocationInTheApprovedWords`.
             let allowed: Set<String> = root == "App/FernletWatch"
-                ? ["NSHealthShareUsageDescription", "NSHealthUpdateUsageDescription"] : []
+                ? ["NSHealthShareUsageDescription", "NSHealthUpdateUsageDescription", "NSLocationWhenInUseUsageDescription"] : []
             #expect(Set(asks) == allowed, "\(root)/Info.plist declares \(asks.sorted())")
         }
         let project = try RepoRoot.source("App/Fernlet.xcodeproj/project.pbxproj")
@@ -173,14 +175,15 @@ struct AppPermissionDeclarationsTests {
     /// The `location` background mode is used only while a walk or run the person started records, or
     /// (round 7) while a drive is traced with background mapping on: the one `CLBackgroundActivitySession`
     /// and the one `allowsBackgroundLocationUpdates = true` live in the World location source, and nowhere
-    /// else in shipping code.
+    /// else in the iPhone's shipping code. The Apple Watch app has its own one (watch plan step 10): a guided run
+    /// outdoors recording, with the workout session running (`WatchBoundaryTests.locationIsReadInOneFile`).
     @Test func backgroundLocationIsHeldOnlyForAWalk() throws {
         let modes = try Self.appInfoPlist()["UIBackgroundModes"] as? [String] ?? []
         #expect(modes.contains("location"))
         let holders = try Self.shippingCode().filter { _, text in
             text.contains("CLBackgroundActivitySession(") || text.contains("allowsBackgroundLocationUpdates = true")
         }
-        #expect(Set(holders.keys) == ["App/Fernlet/World/WorldLocationSource.swift"])
+        #expect(Set(holders.keys) == ["App/Fernlet/World/WorldLocationSource.swift", "App/FernletWatch/WatchLocation.swift"])
     }
 
     // MARK: - Entitlements and the settings link

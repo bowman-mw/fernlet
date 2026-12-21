@@ -43,6 +43,8 @@ struct MapAndLocationConfinementBoundaryTests {
     static let locationFiles: Set<String> = [
         "FernletKit/Sources/AppServices/WeatherKitService.swift",
         "App/Fernlet/World/WorldLocationSource.swift",
+        // The Apple Watch's location for a guided run outdoors (watch plan step 10): plain `RouteReading`s leave it.
+        "App/FernletWatch/WatchLocation.swift",
     ]
 
     @Test func mapKitIsConfinedToTheAppleBaseMap() throws {
