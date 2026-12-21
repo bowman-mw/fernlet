@@ -216,6 +216,13 @@ enum GuidedOutdoorGate {
         !state.exercises.contains { $0.segment != nil }
     }
 
+    /// Whether the line under the step says the distance in place of "Take it at your own pace." (owner, 2026-12-21): a
+    /// run outdoors measured whole, on its step with no sets, "Running / 2.4 km".
+    static func distanceTakesThePaceLine(_ state: GuidedWorkoutRunState) -> Bool {
+        guard measuresWholeRun(state), isOnMeasuredPart(state), let step = state.currentExercise else { return false }
+        return step.sets < 1
+    }
+
     /// Whether `step` is a cardio part that can be done outdoors.
     static func isMeasured(_ step: GuidedWorkoutRunState.Exercise) -> Bool {
         step.segment.map { GuidedOutdoorChoice.isOutdoorLine($0.descriptor) } ?? false

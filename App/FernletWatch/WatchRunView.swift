@@ -124,7 +124,11 @@ struct WatchSetPage: View {
                         WatchHeartRateRows()
                     }
                 } else {
-                    WatchStatusLine(line: exercise.sets < 1 ? Text("Take it at your own pace.") : WatchWords.place(of: run), reach: reach)
+                    if GuidedOutdoorGate.distanceTakesThePaceLine(run), keeper.showsDistance(of: run) {
+                        WatchRoundLine(run: run, reach: reach, isCentred: false)
+                    } else {
+                        WatchStatusLine(line: exercise.sets < 1 ? Text("Take it at your own pace.") : WatchWords.place(of: run), reach: reach)
+                    }
                     WatchNumbers(run: run, exercise: exercise, editing: $editing)
                 }
             }

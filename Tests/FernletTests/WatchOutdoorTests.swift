@@ -212,6 +212,21 @@ enum WatchOutdoorFixture {
                                      cap: RouteLineRules.footSpeedCap, afterBreak: false) == nil, "the codec's cap (F)")
     }
 
+    /// A run measured whole says its distance where "Take it at your own pace." stood (owner, 2026-12-21): "– km" until
+    /// the first good reading. Inside or without location, with cardio parts (the round line) or on a set, the line stays.
+    @Test func aRunMeasuredWholeSaysItsDistanceInPlaceOfThePaceLine() {
+        var step = Fixture.lift()
+        step.sets = 0
+        var run = Fixture.run([step])
+        #expect(GuidedOutdoorGate.distanceTakesThePaceLine(run))
+        #expect(OutdoorDistance.finding(imperial: false) == "– km" && OutdoorDistance.finding(imperial: true) == "– mi")
+        #expect(!GuidedOutdoorGate.distanceTakesThePaceLine(Fixture.run([step], outdoor: nil)), "Inside, or no location")
+        #expect(!GuidedOutdoorGate.distanceTakesThePaceLine(Fixture.run([Fixture.part(600)])), "cardio parts keep the round line")
+        #expect(!GuidedOutdoorGate.distanceTakesThePaceLine(Fixture.run([Fixture.lift()])), "a set keeps its place")
+        run.markSetDone(now: Fixture.at(900))
+        #expect(!GuidedOutdoorGate.distanceTakesThePaceLine(run), "nothing new at the finish")
+    }
+
     /// The shared rules are the map walk's: the same car speed, and the iPhone's distance words.
     @Test func theRulesAreTheIPhonesOwn() {
         #expect(RouteLineRules.footSpeedCap == WorldWalkRecorder.maxSpeed)

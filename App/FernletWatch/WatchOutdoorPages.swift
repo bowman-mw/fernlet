@@ -131,10 +131,12 @@ struct WatchLocationOffLine: View {
 /// The line under a cardio part's countdown: its round, and outdoors the distance so far beside it (pick C), "Round 3 of
 /// 8 · 2.4 km"; the distance alone with no rounds, and "– km" before the first good reading. Miles or kilometres as the
 /// iPhone shows them. VoiceOver says the iPhone's "so far", or "Finding where you are…" in its place. A view of its own,
-/// so a new reading redraws this line and nothing else.
+/// so a new reading redraws this line and nothing else. On a run measured whole it stands, not centred, where "Take it
+/// at your own pace." would (owner, 2026-12-21).
 struct WatchRoundLine: View {
     let run: GuidedWorkoutRunState
     let reach: WatchReachNote
+    var isCentred = true
     @Environment(WatchRunKeeper.self) private var keeper
     @Environment(\.locale) private var locale
 
@@ -144,9 +146,9 @@ struct WatchRoundLine: View {
             let imperial = keeper.carrier.usesImperial
             let distance = keeper.metres.map { OutdoorDistance.text(metres: $0, imperial: imperial, locale: locale) }
             WatchStatusLine(line: WatchWords.besideRound(place, distance ?? OutdoorDistance.finding(imperial: imperial)),
-                            reach: reach, isCentred: true, spoken: WatchWords.spokenDistance(place, distance))
+                            reach: reach, isCentred: isCentred, spoken: WatchWords.spokenDistance(place, distance))
         } else {
-            WatchStatusLine(line: place, reach: reach, isCentred: true)
+            WatchStatusLine(line: place, reach: reach, isCentred: isCentred)
         }
     }
 }
