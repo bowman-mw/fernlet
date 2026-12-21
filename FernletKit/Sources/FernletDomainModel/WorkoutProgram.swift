@@ -2152,11 +2152,15 @@ public nonisolated enum WorkoutProgram {
         var cardio = drills.map { [$0.step] } ?? []
         if let extra = session.conditioning { cardio.append(descriptorStep(extra)) }
         let mainLabels = Set(liftSlots.filter { $0.role == .main }.map(\.label)).union(lifting.fillMainLabels)
-        // The finishing pass (WorkoutPlanFinisher.swift): the 48-hour guard's lighter sets, then the
-        // time budget. Nothing else trims a session, here or after an edit.
+        // The opposing isolation accessories paired as supersets (WorkoutSupersetPairing.swift), here
+        // only: an edited session is never paired again. Then the finishing pass (WorkoutPlanFinisher.swift):
+        // the 48-hour guard's lighter sets, then the time budget, which counts the paired time. Nothing
+        // else trims a session, here or after an edit.
+        let draft = WorkoutSupersetPairing.paired(
+            sessionBlocks(activation: activation, lifting: lifting, cardio: cardio, mainLabels: mainLabels, inputs: inputs)
+        )
         let settled = WorkoutPlanFinisher.settle(
-            sessionBlocks(activation: activation, lifting: lifting, cardio: cardio, mainLabels: mainLabels, inputs: inputs),
-            goal: inputs.goal, recentHard: inputs.recentHard, budgetMinutes: inputs.options.length.minutes
+            draft, goal: inputs.goal, recentHard: inputs.recentHard, budgetMinutes: inputs.options.length.minutes
         )
         let fill = lifting.replaced.isEmpty ? nil : fillNote(
             sessionTitle: session.title, dropped: liftSlots.filter { lifting.replaced.contains($0.label) }, inputs: inputs

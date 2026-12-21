@@ -134,6 +134,20 @@ public nonisolated enum WorkoutSupersets {
         groups.append(group)
     }
 
+    /// `steps` with every label that makes no group taken off: a lift left alone with its label (its
+    /// partner dropped by the time budget or an AI adjustment) or no longer next to its group's other
+    /// members is done on its own again, with no cue and no switch. Steps that make a group are left as
+    /// they are, so a session whose groups all stand comes back unchanged.
+    public static func normalized(_ steps: [PrescribedExercise]) -> [PrescribedExercise] {
+        let members = Set(groups(in: steps).flatMap(\.members))
+        var result = steps
+        for index in result.indices where result[index].superset != nil && !members.contains(index) {
+            result[index].superset = nil
+            result[index].supersetSwitchSeconds = nil
+        }
+        return result
+    }
+
     /// The first label in ``labels`` that no step of `steps` carries, or nil when all are taken.
     public static func unusedLabel(in steps: [PrescribedExercise]) -> String? {
         let used = Set(steps.compactMap(\.superset))
