@@ -26,7 +26,7 @@ extension WorkoutPlanner {
     public static var travelDayWalkLine: String { "Easy walk - \(travelDayWalkMinutes) min" }
 
     /// The frozen catalog names of the travel session's eight moves, in order (§13.2): every one is in
-    /// the bundled library (`ExerciseHowTo+Conditioning`, `+Legs`, `+Stretches`). Treadmill walk is the
+    /// the bundled library (the workout pack's how-to entries). Treadmill walk is the
     /// indoor stand-in for the first. The calf raise is the bodyweight "Calf raise": "Standing calf
     /// raise" is the machine row, which an airport hotel room does not have (the owner's fix e2).
     public static let travelDayMoveNames = [

@@ -42,7 +42,7 @@ struct ExerciseDemonstrationTests {
 
     /// The catalog's rows, read from the repository.
     static func catalogRows() throws -> [ExerciseTarget] {
-        let data = try Data(contentsOf: RepoRoot.url("App/Fernlet/WorkoutExercises.json"))
+        let data = try Data(contentsOf: RepoRoot.url("WorkoutPack/Workouts/Exercises-v1.json"))
         return try JSONDecoder().decode([ExerciseTarget].self, from: data)
     }
 
@@ -117,7 +117,7 @@ struct ExerciseDemonstrationTests {
     @Test func theMappingDecodesAndNamesEveryCatalogExerciseByItsFrozenName() throws {
         let mapping = try Self.committedMapping()
         let names = try Self.catalogRows().map(\.name)
-        #expect(names.count == 218, "the catalog changed size: add the new exercise to withoutFallbackIDs")
+        #expect(names.count == WorkoutPackPins.exerciseCount, "the catalog changed size: add the new exercise to withoutFallbackIDs")
         #expect(Self.withoutFallbackIDs.isSubset(of: names) && Self.withoutFallbackIDs.isDisjoint(with: mapping.keys))
         #expect(Set(mapping.keys) == Set(names).subtracting(Self.withoutFallbackIDs),
                 "unmapped: \(Set(names).subtracting(mapping.keys).sorted()); not in the catalog: \(Set(mapping.keys).subtracting(names).sorted())")

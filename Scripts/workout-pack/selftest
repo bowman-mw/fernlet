@@ -4,8 +4,8 @@
     Scripts/workout-pack/selftest
 
 1. The pack in the repo is current: a fresh `convert` into a scratch copy of the repo's pack folder
-   writes the same bytes (so the catalog, the how-to text, the aliases and the baked motions all match
-   their sources today).
+   writes the same bytes (the row files are canonical, and the how-to text, the baked motions and the
+   manifest all match their sources today).
 2. The text round-trips the string catalog exactly: every key, every language, the same value.
 3. The validator passes the repo's pack and an assembled one, and refuses each kind of bad pack:
    a dropped published name, an unknown muscle, area or load token, missing English text, a file
@@ -57,7 +57,7 @@ def check_current() -> None:
 
 
 def check_text() -> None:
-    strings = wp.read_json(wp.XCSTRINGS)["strings"]
+    strings = wp.read_json(wp.TEXT_CATALOG)["strings"]
     entries = wp.read_json(os.path.join(wp.FILES_DIR, wp.HOWTO))
     stems = {entry["keyStem"] for entry in entries}
     languages = wp.read_json(os.path.join(wp.FILES_DIR, wp.MANIFEST))["languages"]

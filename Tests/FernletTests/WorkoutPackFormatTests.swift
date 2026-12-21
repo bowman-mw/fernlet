@@ -7,9 +7,10 @@ import Testing
 /// The workout pack in the repo (`WorkoutPack/Workouts`, built by `Scripts/workout-pack/convert`) holds
 /// exactly what the app bundles today, and its baked motions play back as the live engine draws.
 ///
-/// Build step 1 of the exercises-as-a-pack design: nothing in the app reads the pack yet, so these
-/// tests are what keeps it equal to its sources. A change to the catalog JSON, a how-to, a translation,
-/// an alias or the engine without re-running `convert` fails here. The format is WorkoutPack/README.md.
+/// Since build step 2 the app serves the pack's rows and text (WorkoutPackServingTests). These tests keep
+/// the pack equal to what the app serves, its text equal to the translators' string catalog, and its
+/// baked motions equal to the live engine: a translation or an engine change without re-running
+/// `convert` fails here. The format is WorkoutPack/README.md.
 struct WorkoutPackFormatTests {
     /// The most a body or prop point of the played-back pack may be off the live engine half-way between
     /// two baked frames (model units; the figure is about 110 tall). `convert` bakes every exercise at
@@ -28,25 +29,24 @@ struct WorkoutPackFormatTests {
 
     // MARK: - Catalog rows, animation rows, aliases
 
-    @Test func catalogRowsRoundTripTheBundledCatalog() throws {
+    @Test func catalogRowsAreWhatTheAppServes() throws {
         let packData = try Data(contentsOf: RepoRoot.url("WorkoutPack/Workouts/Exercises-v1.json"))
         let rows = try JSONDecoder().decode([ExerciseTarget].self, from: packData)
-        #expect(rows.count == 218)
+        #expect(rows.count == WorkoutPackPins.exerciseCount)
         #expect(rows == WorkoutExerciseCatalog.baseExercises)
-        let source = try JSONSerialization.jsonObject(with: Data(contentsOf: RepoRoot.url("App/Fernlet/WorkoutExercises.json")))
-        #expect((source as? NSArray) == (try JSONSerialization.jsonObject(with: packData) as? NSArray))
         let names = try #require(try Self.manifest()["names"] as? [String])
         #expect(names == WorkoutExerciseCatalog.baseExercises.map(\.name))
         #expect(try Self.manifest()["exerciseCount"] as? Int == names.count)
     }
 
-    @Test func animationRowsRoundTripTheBundledCatalog() throws {
-        let source = try JSONSerialization.jsonObject(with: Data(contentsOf: RepoRoot.url("App/Fernlet/ExerciseAnimationCatalog.json")))
-        #expect((source as? NSArray) == (try Self.packJSON("Animations-v1.json") as? NSArray))
+    @Test func animationRowsAreWhatTheAppServes() throws {
+        let rows = try ExerciseAnimationCatalog.decodeRows(Data(contentsOf: RepoRoot.url("WorkoutPack/Workouts/Animations-v1.json")))
+        #expect(ExerciseAnimationCatalog.keyed(rows) == ExerciseAnimationCatalog.entries)
     }
 
-    @Test func aliasesRoundTripTheSearchAliases() throws {
+    @Test func aliasesAreWhatTheAppServes() throws {
         let aliases = try #require(try Self.packJSON("Aliases-v1.json") as? [String: [String]])
+        #expect(!aliases.isEmpty)
         #expect(aliases == WorkoutExerciseCatalog.searchAliases)
     }
 
@@ -84,16 +84,15 @@ struct WorkoutPackFormatTests {
 
     // MARK: - How-to text
 
-    /// The pack's how-to entries are the bundled ones (name, key stem, cue count), its text for every
-    /// translation is what the app's compiled string table holds under the same keys, and its English is
-    /// what the live entries read.
+    /// The pack's how-to entries are the served ones (name, key stem, cue count), its text for every
+    /// language is what the how-to text's string catalog (WorkoutPack/ExerciseText.xcstrings) holds under the
+    /// same keys, and its English is what the live entries read.
     @Test func howToTextRoundTripsTheStringCatalog() throws {
         let entries = try #require(try Self.packJSON("HowTo-v1.json") as? [[String: Any]])
         let byName = Dictionary(uniqueKeysWithValues: entries.compactMap { entry in
             (entry["name"] as? String).map { ($0, entry) }
         })
         #expect(byName.count == ExerciseHowToCatalog.allEntries.count)
-        let domain = try #require(Bundle.main.url(forResource: "FernletKit_FernletDomainModel", withExtension: "bundle"))
         let languages = try #require(try Self.manifest()["languages"] as? [String])
         var texts: [String: [String: String]] = [:]
         for language in languages {
@@ -104,19 +103,19 @@ struct WorkoutPackFormatTests {
             #expect(entry["keyStem"] as? String == live.keyStem)
             #expect(entry["cues"] as? Int == live.cues.count)
         }
-        // English is the catalog's source language: it compiles to no strings (en.lproj holds only a
-        // stringsdict) and is the code's `defaultValue`, so it is checked against the live entries below.
-        for language in languages where language != "en" {
-            let table = try #require(Bundle(url: domain.appendingPathComponent("\(language).lproj")), "no \(language).lproj")
+        // Every language's text is what the translators' string catalog holds under the same keys.
+        let catalog = try JSONSerialization.jsonObject(with: Data(contentsOf: RepoRoot.url("WorkoutPack/ExerciseText.xcstrings")))
+        let strings = try #require((catalog as? [String: Any])?["strings"] as? [String: [String: Any]])
+        for language in languages {
             for entry in entries {
                 for key in Self.textKeys(entry) {
-                    let compiled = table.localizedString(forKey: key, value: "\u{1}", table: nil)
-                    #expect(texts[language]?[key] == (compiled == "\u{1}" ? nil : compiled), "\(language) \(key)")
+                    let unit = ((strings[key]?["localizations"] as? [String: Any])?[language] as? [String: Any])?["stringUnit"]
+                    #expect(texts[language]?[key] == (unit as? [String: Any])?["value"] as? String, "\(language) \(key)")
                 }
             }
         }
-        // The entries as the app resolves them in this process's language read the same text.
-        let language = Bundle(url: domain)?.preferredLocalizations.first ?? "en"
+        // The entries as the app serves them in this process's language read the same text.
+        let language = WorkoutPack.bundled?.language ?? "?"
         #expect(language == "en", "the suite runs in English, so the live entries check the pack's English text")
         for live in ExerciseHowToCatalog.allEntries {
             let stem = live.keyStem
@@ -146,7 +145,7 @@ struct WorkoutPackFormatTests {
         }
     }
 
-    static let groups: [ClosedRange<Int>] = stride(from: 1, through: 218, by: 25).map { $0...min($0 + 24, 218) }
+    static let groups: [ClosedRange<Int>] = stride(from: 1, through: WorkoutPackPins.exerciseCount, by: 25).map { $0...min($0 + 24, WorkoutPackPins.exerciseCount) }
 
     /// Every baked frame is the live engine's pose to the rounding, and the reference playback (two frames
     /// blended, never across a cut) is within `blendTolerance` half-way between every two frames.

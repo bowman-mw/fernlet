@@ -4,9 +4,9 @@
 The owner approved all 199 exercise animations (package revision r12) on 2026-10-29. The app
 carries the engine (App/Fernlet/ExerciseAnimations.bundle) and, from this script:
 
-- App/Fernlet/ExerciseAnimationCatalog.json: one row per exercise, {name, equipment, id, duration,
+- WorkoutPack/Workouts/Animations-v1.json: one row per exercise, {name, equipment, id, duration,
   hold, stillProgress}. `name` and `equipment` come from the package's catalog.json (they equal
-  App/Fernlet/WorkoutExercises.json); `duration` and `hold` from Resources/FernletAnimations/
+  WorkoutPack/Workouts/Exercises-v1.json); `duration` and `hold` from Resources/FernletAnimations/
   movements.json (duration is the demo loop in seconds, not a prescription); `stillProgress` from
   Stills/index.json (0.5 for an animated exercise, 0 for a hold).
 - App/Fernlet/ExerciseAnimationStills.bundle/{male,female}/exercise-NNN.png: the 398 generated
@@ -19,6 +19,9 @@ Since 2026-11-13 the repository carries additions the r12 package does not (exer
 -218, appended to movements.js with their stills; see Tests/ExerciseAnimationReference/manifest.json
 `localAdditions`). Re-running this on the r12 package drops them: use a package that includes them.
 
+Since build step 2 of the workout pack the rows are the pack's Animations-v1.json: after this script,
+run Scripts/workout-pack/convert so the manifest's sizes and hashes follow.
+
 Usage:  Scripts/exercise-animation-catalog.py <package dir>
 """
 import json
@@ -27,7 +30,7 @@ import shutil
 import sys
 
 REPO = pathlib.Path(__file__).resolve().parent.parent
-CATALOG_OUT = REPO / "App/Fernlet/ExerciseAnimationCatalog.json"
+CATALOG_OUT = REPO / "WorkoutPack/Workouts/Animations-v1.json"
 STILLS_OUT = REPO / "App/Fernlet/ExerciseAnimationStills.bundle"
 CHARACTERS = ("male", "female")
 
@@ -57,13 +60,13 @@ def rows(package: pathlib.Path) -> list:
     movements = {m["id"]: m for m in load(package, "Resources/FernletAnimations/movements.json")}
     progress = stills_progress(load(package, "Stills/index.json"))
     app = {normalized(e["name"]): e for e in json.loads(
-        (REPO / "App/Fernlet/WorkoutExercises.json").read_text(encoding="utf-8"))}
+        (REPO / "WorkoutPack/Workouts/Exercises-v1.json").read_text(encoding="utf-8"))}
     out = []
     for item in catalog:
         movement = movements[item["id"]]
         mine = app.get(normalized(item["name"]))
         if mine is None or mine["equipment"] != item["equipment"]:
-            sys.exit(f"{item['id']} {item['name']!r} does not match WorkoutExercises.json")
+            sys.exit(f"{item['id']} {item['name']!r} does not match Exercises-v1.json")
         expected = 0 if movement["hold"] else 0.5
         if progress[item["id"]] != expected:
             sys.exit(f"{item['id']} still progress {progress[item['id']]} is not {expected}")
