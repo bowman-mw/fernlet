@@ -201,6 +201,15 @@ import HealthKitGateway
                 "nothing while lifting")
     }
 
+    /// "Next" keeps to one line only while the heart rate shows and some of it still has room (pick A, 42 mm in Spanish).
+    @Test func nextKeepsToOneLineOnlyToMakeRoomForTheHeartRate() {
+        #expect(WatchSessionRules.heartRateRows == 2, "the reading and the word")
+        #expect(WatchSessionRules.nextKeepsToOneLine(showsHeartRate: true, rowsGivenWay: 0), "all of it on the page")
+        #expect(WatchSessionRules.nextKeepsToOneLine(showsHeartRate: true, rowsGivenWay: 1), "the word gave way, the reading stays")
+        #expect(!WatchSessionRules.nextKeepsToOneLine(showsHeartRate: true, rowsGivenWay: 2), "no room even so: wraps as before")
+        #expect(!WatchSessionRules.nextKeepsToOneLine(showsHeartRate: false, rowsGivenWay: 0), "no reading: nothing shrinks")
+    }
+
     /// The iPhone sends nothing without the full yes, and nothing for a workout that is not the watch's one under way.
     @Test func theIPhoneSendsRangesOnlyForTheWatchsWorkoutWithTheFullYes() throws {
         let (_, _, run) = try Self.cardioWatch(reads: true)

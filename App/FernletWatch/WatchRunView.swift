@@ -128,12 +128,7 @@ struct WatchSetPage: View {
             }
         } buttons: {
             if run.currentExercise?.segment != nil {
-                if let next = WatchWords.next(after: run) {
-                    Text("\(Text("Next").font(WatchLook.lineBold).foregroundStyle(WatchLook.ink)) \(next)",
-                         comment: "Apple Watch workout: what follows a cardio part, e.g. 'Next Easy pace · 1 min'. Both parts arrive translated.")
-                        .watchLine()
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                }
+                if let next = WatchWords.next(after: run) { WatchNextLine(next: next) }
             } else {
                 HStack(spacing: 6) {
                     WatchPutOffButton(run: run)
@@ -155,7 +150,7 @@ struct WatchSetPage: View {
 /// reading (``WatchPage``); VoiceOver reads the whole of it as one sentence while the reading shows.
 struct WatchHeartRateRows: View {
     /// The rows that may give way: the reading, then the word.
-    static let count = 2
+    static let count = WatchSessionRules.heartRateRows
     @Environment(WatchRunKeeper.self) private var keeper
     @Environment(\.watchRowsGivenWay) private var givenWay
 
@@ -189,6 +184,34 @@ struct WatchHeartRateRows: View {
     private static func spoken(bpm: Int, range: ClosedRange<Int>, word: Text) -> Text {
         Text("Heart rate \(bpm), aiming for \(range.lowerBound) to \(range.upperBound), \(word)",
              comment: "VoiceOver, Apple Watch guided cardio: the live heart rate, the range to aim for and where it sits, e.g. 'Heart rate 118, aiming for 110 to 125, a little high'. The last part is 'in range', 'a little high' or 'a little low'.")
+    }
+}
+
+/// What follows a cardio part, e.g. "Next Easy pace · 1 min". While the heart rate shows, it keeps to one line, a
+/// little smaller, so the reading has room (owner, 2026-12-20, pick A); otherwise it wraps.
+struct WatchNextLine: View {
+    let next: Text
+    @Environment(WatchRunKeeper.self) private var keeper
+    @Environment(\.watchRowsGivenWay) private var givenWay
+
+    var body: some View {
+        if let at = keeper.latestReadingAt {
+            // Looks again when the heart-rate line does, so both change together.
+            TimelineView(.periodic(from: at, by: WatchHeartRateReading.freshSeconds + 1)) { moment in
+                line(oneLine: WatchSessionRules.nextKeepsToOneLine(
+                    showsHeartRate: keeper.heartRateLine(at: moment.date) != nil, rowsGivenWay: givenWay))
+            }
+        } else {
+            line(oneLine: false)
+        }
+    }
+
+    private func line(oneLine: Bool) -> some View {
+        Text("\(Text("Next").font(WatchLook.lineBold).foregroundStyle(WatchLook.ink)) \(next)",
+             comment: "Apple Watch workout: what follows a cardio part, e.g. 'Next Easy pace · 1 min'. Both parts arrive translated.")
+            .watchLine()
+            .lineLimit(oneLine ? 1 : nil)
+            .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 

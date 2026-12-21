@@ -88,6 +88,16 @@ enum WatchSessionRules {
         line.high = range.upperBound
         return line
     }
+
+    /// The heart-rate line's rows that give way, last first: the reading, then the word.
+    static let heartRateRows = 2
+
+    /// Whether the cardio "Next" line keeps to one line, shrinking a little, before the heart rate gives way (owner,
+    /// 2026-12-20, pick A for the 42 mm watch in Spanish). Only while the line shows and some of it is still on the
+    /// page: with no reading, or once both rows have given way, "Next" wraps as before.
+    static func nextKeepsToOneLine(showsHeartRate: Bool, rowsGivenWay: Int) -> Bool {
+        showsHeartRate && rowsGivenWay < heartRateRows
+    }
 }
 
 /// One heart-rate reading on the watch, in memory only (`WatchWorkoutSession.swift`).
