@@ -157360,6 +157360,36 @@
         }
       }
     },
+    "move.watchRun.startedAtOne" : {
+      "comment" : "Move, a day's workouts: a workout still on the Apple Watch, started when the clock shows 1 (1:15). Spanish says \"a la\", not \"a las\". The argument is the time it started.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Started %@ on your watch. It'll appear here when your watch reconnects."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Empezó a la %@ en tu reloj. Aparecerá aquí cuando tu reloj se vuelva a conectar."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Empezó a la %@ en tu reloj. Aparecerá aquí cuando tu reloj se vuelva a conectar."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Empezó a la %@ en tu reloj. Aparecerá aquí cuando tu reloj se vuelva a conectar."
+          }
+        }
+      }
+    },
     "move.week.cell.a11y.logged" : {
       "comment" : "Spoken summary of a Move week-strip day: how many workouts were logged. Needs a plural variation.",
       "localizations" : {

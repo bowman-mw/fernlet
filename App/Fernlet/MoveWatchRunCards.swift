@@ -57,8 +57,25 @@ enum WatchRunWords {
     /// "Started 9:58 on your watch. It'll appear here when your watch reconnects."
     static func started(_ date: Date) -> Text {
         let time = date.formatted(date: .omitted, time: .shortened)
+        if showsOneOClock(date, calendar: .current, hourCycle: Locale.current.hourCycle) {
+            // Spanish says "a la 1:15", not "a las": the same English, its own key.
+            return Text(LocalizedStringResource(
+                "move.watchRun.startedAtOne",
+                defaultValue: "Started \(time) on your watch. It'll appear here when your watch reconnects.",
+                comment: "Move, a day's workouts: a workout still on the Apple Watch, started when the clock shows 1 (1:15). The argument is the time it started."))
+        }
         return Text("Started \(time) on your watch. It'll appear here when your watch reconnects.",
                     comment: "Move, a day's workouts: a workout still on the Apple Watch. The argument is the time it started.")
+    }
+
+    /// Whether the clock shows the hour as 1 at `date` (1:15, 1:15 p.m.; not 13:15), for "a la 1:15" in Spanish.
+    static func showsOneOClock(_ date: Date, calendar: Calendar, hourCycle: Locale.HourCycle) -> Bool {
+        let hour = calendar.component(.hour, from: date)
+        switch hourCycle {
+        case .oneToTwelve, .zeroToEleven: return hour % 12 == 1
+        case .zeroToTwentyThree, .oneToTwentyFour: return hour == 1
+        @unknown default: return hour == 1
+        }
     }
 }
 

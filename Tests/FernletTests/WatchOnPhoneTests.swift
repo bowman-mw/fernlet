@@ -232,6 +232,31 @@ struct WatchOnPhoneTests {
         #expect(!WatchRunStatusLine.showsHeartRate(lift), "no heart rate in a rest")
     }
 
+    @Test func oneOClockIsTheHourTheClockShows() throws {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = try #require(TimeZone(identifier: "UTC"))
+        func at(_ hour: Int) throws -> Date {
+            try #require(calendar.date(from: DateComponents(year: 2026, month: 12, day: 21, hour: hour, minute: 15)))
+        }
+        #expect(WatchRunWords.showsOneOClock(try at(1), calendar: calendar, hourCycle: .oneToTwelve))
+        #expect(WatchRunWords.showsOneOClock(try at(13), calendar: calendar, hourCycle: .oneToTwelve), "1:15 p.m.")
+        #expect(!WatchRunWords.showsOneOClock(try at(13), calendar: calendar, hourCycle: .zeroToTwentyThree), "13:15")
+        #expect(WatchRunWords.showsOneOClock(try at(1), calendar: calendar, hourCycle: .zeroToTwentyThree))
+        #expect(!WatchRunWords.showsOneOClock(try at(0), calendar: calendar, hourCycle: .oneToTwelve), "12:15 a.m.")
+        #expect(!WatchRunWords.showsOneOClock(try at(11), calendar: calendar, hourCycle: .zeroToTwentyThree))
+    }
+
+    @Test(arguments: ["es", "es-MX", "es-419"])
+    func spanishSaysALaAtOneAndALasOtherwise(language: String) throws {
+        let path = try #require(Bundle.main.path(forResource: language, ofType: "lproj"))
+        let table = try #require(Bundle(path: path))
+        let tail = " en tu reloj. Aparecerá aquí cuando tu reloj se vuelva a conectar."
+        #expect(table.localizedString(forKey: "move.watchRun.startedAtOne", value: "missing", table: nil)
+            == "Empezó a la %@" + tail)
+        #expect(table.localizedString(forKey: "Started %@ on your watch. It'll appear here when your watch reconnects.",
+                                      value: "missing", table: nil) == "Empezó a las %@" + tail)
+    }
+
     @Test func theQuestionSaysWhereTheWorkoutCarriesOnFrom() {
         var lift = WatchLinkFixture.plan()
         lift.begin(now: Date())
