@@ -19,11 +19,13 @@ struct WorkoutPackServingTests {
 
     // MARK: - The bundled copy
 
-    /// The app bundles the pack in the repo, byte for byte, and it loads whole.
+    /// The app bundles the pack in the repo, byte for byte (its stills too, since build step 3), and it
+    /// loads whole.
     @Test func theBundledCopyIsTheRepoPack() throws {
         let bundled = try #require(WorkoutPack.bundledFolder, "the app bundles no Workouts folder")
         let manifest = try WorkoutPackManifest.read(Self.repoPack.appendingPathComponent("Manifest-v1.json"))
-        let paths = ["Manifest-v1.json"] + manifest.files.map(\.path)
+        #expect(manifest.stills.count == 2 * WorkoutPackPins.exerciseCount, "two stills per exercise")
+        let paths = ["Manifest-v1.json"] + manifest.files.map(\.path) + manifest.stills.map(\.path)
         for path in paths {
             let repo = try Data(contentsOf: Self.repoPack.appendingPathComponent(path))
             #expect(try Data(contentsOf: bundled.appendingPathComponent(path)) == repo, "\(path) differs from the repo's")

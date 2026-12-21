@@ -1,15 +1,16 @@
 #!/usr/bin/env python3
 """exercise-animation-catalog.py — build the app's exercise-animation catalog and stills.
 
-The owner approved all 199 exercise animations (package revision r12) on 2026-10-29. The app
-carries the engine (App/Fernlet/ExerciseAnimations.bundle) and, from this script:
+The owner approved all 199 exercise animations (package revision r12) on 2026-10-29. The repository
+carries the engine (WorkoutPack/Engine, the source the workout pack's motions are baked from; the app
+plays the baked frames since build step 3) and, from this script:
 
 - WorkoutPack/Workouts/Animations-v1.json: one row per exercise, {name, equipment, id, duration,
   hold, stillProgress}. `name` and `equipment` come from the package's catalog.json (they equal
   WorkoutPack/Workouts/Exercises-v1.json); `duration` and `hold` from Resources/FernletAnimations/
   movements.json (duration is the demo loop in seconds, not a prescription); `stillProgress` from
   Stills/index.json (0.5 for an animated exercise, 0 for a hold).
-- App/Fernlet/ExerciseAnimationStills.bundle/{male,female}/exercise-NNN.png: the 398 generated
+- WorkoutPack/Workouts/Stills-v1/{male,female}/exercise-NNN.png: the 398 generated
   stills, copied byte for byte.
 
 Nothing else from the package comes in: no player, preview page, catalog/approval copies, GIFs or
@@ -31,7 +32,7 @@ import sys
 
 REPO = pathlib.Path(__file__).resolve().parent.parent
 CATALOG_OUT = REPO / "WorkoutPack/Workouts/Animations-v1.json"
-STILLS_OUT = REPO / "App/Fernlet/ExerciseAnimationStills.bundle"
+STILLS_OUT = REPO / "WorkoutPack/Workouts/Stills-v1"
 CHARACTERS = ("male", "female")
 
 

@@ -5,7 +5,7 @@ import Testing
 @testable import FernletDomainModel
 
 /// The workout pack in the repo (`WorkoutPack/Workouts`, built by `Scripts/workout-pack/convert`) holds
-/// exactly what the app bundles today, and its baked motions play back as the live engine draws.
+/// exactly what the app bundles, and the app's playback of its baked motions draws as the live engine did.
 ///
 /// Since build step 2 the app serves the pack's rows and text (WorkoutPackServingTests). These tests keep
 /// the pack equal to what the app serves, its text equal to the translators' string catalog, and its
@@ -134,12 +134,11 @@ struct WorkoutPackFormatTests {
 
     // MARK: - Baked motions against the live engine
 
-    /// The motions were baked from the engine this build bundles, unchanged.
-    @Test func motionsWereBakedFromTheBundledEngine() throws {
+    /// The motions were baked from the engine in the repository (WorkoutPack/Engine), unchanged.
+    @Test func motionsWereBakedFromTheRepositorysEngine() throws {
         let hashes = try #require(try Self.manifest()["engine"] as? [String: String])
-        let engine = try #require(Bundle.main.url(forResource: "ExerciseAnimations", withExtension: "bundle"))
         for name in ["movements.js", "motion-engine.js"] {
-            let digest = SHA256.hash(data: try Data(contentsOf: engine.appendingPathComponent(name)))
+            let digest = SHA256.hash(data: try Data(contentsOf: RepoRoot.url("WorkoutPack/Engine/\(name)")))
                 .map { String(format: "%02x", $0) }.joined()
             #expect(hashes[name] == digest, "\(name) changed since the bake: run Scripts/workout-pack/convert")
         }
@@ -147,33 +146,32 @@ struct WorkoutPackFormatTests {
 
     static let groups: [ClosedRange<Int>] = stride(from: 1, through: WorkoutPackPins.exerciseCount, by: 25).map { $0...min($0 + 24, WorkoutPackPins.exerciseCount) }
 
-    /// Every baked frame is the live engine's pose to the rounding, and the reference playback (two frames
+    /// The app's own player (`ExerciseAnimationMotion`, reading the repository's pack files) against the
+    /// live engine: every baked frame is the engine's pose to the rounding, and playback (two frames
     /// blended, never across a cut) is within `blendTolerance` half-way between every two frames.
     @Test(arguments: groups)
     func bakedFramesPlayBackAsTheLiveEngine(numbers: ClosedRange<Int>) throws {
-        let engine = try #require(ExerciseAnimationEngine(bundle: .main))
+        let engine = try #require(ExerciseAnimationLiveEngine())
         var worstFrame = 0.0, worstBlend = 0.0
         for number in numbers {
             let id = String(format: "exercise-%03d", number)
-            let motion = try #require(try Self.packJSON("Motions-v1/\(id).json") as? [String: Any])
-            let player = try WorkoutPackMotionPlayer(motion)
-            let steps = player.hold ? 1 : player.framesPerLoop
-            for frame in 0...(player.hold ? 0 : steps) {
-                let progress = Double(frame) / Double(steps)
-                let live = try #require(engine.pose(id, progress: progress))
-                let error = try Self.largestError(player.frame(frame), live)
+            let player = try Self.motion(id)
+            let steps = player.info.hold ? 1 : player.framesPerLoop
+            for frame in 0...(player.info.hold ? 0 : steps) {
+                let live = try #require(engine.pose(id, progress: Double(frame) / Double(steps)))
+                let error = try Self.largestError(player.frames[frame], live)
                 worstFrame = max(worstFrame, error)
                 #expect(error <= Self.frameTolerance, "\(id) frame \(frame): \(error)")
             }
-            for interval in 0..<(player.hold ? 0 : steps) {
+            for interval in 0..<(player.info.hold ? 0 : steps) {
                 let progress = (Double(interval) + 0.5) / Double(steps)
                 let live = try #require(engine.pose(id, progress: progress))
-                let played = try player.pose(at: progress)
+                let played = try #require(player.pose(at: progress))
                 var error = try Self.largestError(played, live)
                 if played.objects.count != live.objects.count {
                     // A scrolling prop leaves the scene inside this interval in the engine too: compare the
                     // body as played and the shapes with the neighbouring frame that has the same set.
-                    let neighbours = try [player.frame(interval), player.frame(interval + 1)]
+                    let neighbours = [player.frames[interval], player.frames[interval + 1]]
                         .filter { $0.objects.count == live.objects.count }
                     error = try neighbours.map { try Self.largestError($0, live, bodyFrom: played) }.min() ?? .infinity
                 }
@@ -182,6 +180,45 @@ struct WorkoutPackFormatTests {
             }
         }
         print("WorkoutPackFormat \(numbers): worst at a frame \(worstFrame), worst half-way \(worstBlend)")
+    }
+
+    /// The most the camera framed over the baked poses may differ from the one framed over the live
+    /// engine's raw poses: in layout units for the centre (one is two pixels of the 640-wide canvas, so
+    /// this is half a pixel), as a fraction for the scale. Measured 2026-12-21: 0.083 and 0.00034, the
+    /// rounding of the framing poses to hundredths.
+    static let cameraOffsetTolerance = 0.25
+    static let cameraScaleTolerance = 0.001
+
+    /// Camera and framing come from the baked poses as the engine's `framing` call did: the exercise
+    /// fields equal the engine's, and the camera framed over the 49 baked framing poses is the engine's
+    /// camera to the rounding, for every exercise.
+    @Test func theCameraFramedOverBakedPosesIsTheEnginesCamera() throws {
+        let engine = try #require(ExerciseAnimationLiveEngine())
+        var worstOffset = 0.0, worstScale = 0.0
+        for number in 1...WorkoutPackPins.exerciseCount {
+            let id = String(format: "exercise-%03d", number)
+            let motion = try Self.motion(id)
+            let info = try #require(engine.exercise(id))
+            #expect(motion.info.hold == info.hold && motion.info.viewPreset == info.viewPreset
+                    && motion.info.viewElevation == info.viewElevation, "\(id) exercise fields")
+            #expect(motion.framingPoses.count == 49, "\(id) framing poses")
+            let baked = try #require(ExerciseAnimationCameraRig.frame(motion.info, poses: motion.framingPoses))
+            let livePoses = try #require(engine.framingPoses(id))
+            let live = try #require(ExerciseAnimationCameraRig.frame(info, poses: livePoses))
+            let offset = max(abs(baked.x - live.x), abs(baked.y - live.y)), scale = abs(baked.scale / live.scale - 1)
+            worstOffset = max(worstOffset, offset)
+            worstScale = max(worstScale, scale)
+            #expect(offset <= Self.cameraOffsetTolerance && scale <= Self.cameraScaleTolerance,
+                    "\(id) camera: offset \(offset), scale \(scale)")
+            #expect(Self.distance(baked.axes.depth, live.axes.depth) < 1e-9, "\(id) camera direction")
+        }
+        print("WorkoutPackFormat camera: worst offset \(worstOffset), worst scale \(worstScale)")
+    }
+
+    /// The repository's motion file for `id`, decoded by the app's player.
+    static func motion(_ id: String) throws -> ExerciseAnimationMotion {
+        let data = try Data(contentsOf: RepoRoot.url("WorkoutPack/Workouts/Motions-v1/\(id).json"))
+        return try ExerciseAnimationMotion(data: data, motionID: id)
     }
 
     /// The largest distance between a body point (or, with the same shapes, a shape point) of two poses.
@@ -208,130 +245,5 @@ struct WorkoutPackFormatTests {
 
     static func distance(_ a: ExerciseAnimationVector, _ b: ExerciseAnimationVector) -> Double {
         ((a.x - b.x) * (a.x - b.x) + (a.y - b.y) * (a.y - b.y) + (a.z - b.z) * (a.z - b.z)).squareRoot()
-    }
-}
-
-/// A test-only reader of one pack motion file (WorkoutPack/README.md, "Motions"): the Swift twin of
-/// `expand_motion` and `sample` in Scripts/workout-pack/workout_pack.py. Poses decode through the
-/// app's own `ExerciseAnimationPose`, so a frame the app could not read fails here.
-struct WorkoutPackMotionPlayer {
-    /// One jump in the motion: the frames just before it and at it.
-    struct Cut {
-        let before: Double, at: Double, beforeFrame: Int, atFrame: Int
-    }
-
-    let hold: Bool
-    let framesPerLoop: Int
-    let cuts: [Cut]
-    /// Every stored frame as the bridge's JSON tree (loop frames, then the cut frames).
-    let frames: [[String: Any]]
-
-    init(_ motion: [String: Any]) throws {
-        hold = try #require(motion["hold"] as? Bool)
-        framesPerLoop = try #require(motion["framesPerLoop"] as? Int)
-        let count = try #require(motion["frameCount"] as? Int)
-        cuts = try (motion["cuts"] as? [[String: Any]] ?? []).map { cut in
-            try Cut(before: #require(cut["before"] as? Double), at: #require(cut["at"] as? Double),
-                    beforeFrame: #require(cut["beforeFrame"] as? Int), atFrame: #require(cut["atFrame"] as? Int))
-        }
-        var frames = Array(repeating: ["j": [String: Any]()] as [String: Any], count: count)
-        for (key, encoded) in try #require(motion["body"] as? [String: [String: Any]]) {
-            for (index, value) in try Self.decode(encoded, count: count).enumerated() {
-                if key.hasPrefix("j.") {
-                    var joints = frames[index]["j"] as? [String: Any] ?? [:]
-                    joints[String(key.dropFirst(2))] = value
-                    frames[index]["j"] = joints
-                } else {
-                    frames[index][key] = value
-                }
-            }
-        }
-        for run in try #require(motion["shapeRuns"] as? [[String: Any]]) {
-            let from = try #require(run["from"] as? Int), runCount = try #require(run["count"] as? Int)
-            let slots = try (run["slots"] as? [[String: Any]] ?? []).map { try Self.decode($0, count: runCount) }
-            for offset in 0..<runCount {
-                frames[from + offset]["objects"] = slots.map { $0[offset] }
-            }
-        }
-        self.frames = frames
-    }
-
-    /// Stored frame `index` as the app's pose.
-    func frame(_ index: Int) throws -> ExerciseAnimationPose {
-        try Self.pose(frames[index])
-    }
-
-    /// The pose at loop `progress`: two frames blended, never across a cut.
-    func pose(at progress: Double) throws -> ExerciseAnimationPose {
-        guard !hold else { return try frame(0) }
-        let steps = Double(framesPerLoop), t = min(max(progress, 0), 1)
-        let index = min(Int(t * steps), framesPerLoop - 1)
-        let start = Double(index) / steps, end = Double(index + 1) / steps
-        if let cut = cuts.first(where: { start < $0.at && $0.at <= end }) {
-            if t < cut.at {
-                let span = cut.before - start
-                return try Self.pose(Self.blend(frames[index], frames[cut.beforeFrame], span <= 0 ? 1 : min((t - start) / span, 1)))
-            }
-            let span = end - cut.at
-            return try Self.pose(Self.blend(frames[cut.atFrame], frames[index + 1], span <= 0 ? 0 : (t - cut.at) / span))
-        }
-        return try Self.pose(Self.blend(frames[index], frames[index + 1], t * steps - Double(index)))
-    }
-
-    static func pose(_ tree: Any) throws -> ExerciseAnimationPose {
-        try JSONDecoder().decode(ExerciseAnimationPose.self, from: JSONSerialization.data(withJSONObject: tree))
-    }
-
-    /// `decode_values`: a channel's value in each of `count` frames.
-    static func decode(_ encoded: [String: Any], count: Int) throws -> [Any] {
-        if let value = encoded["value"] { return Array(repeating: value, count: count) }
-        if let frames = encoded["frames"] as? [Any] { return frames }
-        let template = try #require(encoded["template"])
-        let tracks = try #require(encoded["tracks"] as? [[Int]])
-        let columns = tracks.map { track in
-            var total = 0
-            return track.map { step -> Double in total += step; return Double(total) / 100 }
-        }
-        return (0..<count).map { frame in
-            var position = 0
-            return fill(template, columns.map { $0[frame] }, &position)
-        }
-    }
-
-    /// `fill`: the template with its numbers replaced in track order (object keys sorted).
-    static func fill(_ template: Any, _ values: [Double], _ position: inout Int) -> Any {
-        switch template {
-        case let object as [String: Any]:
-            var out: [String: Any] = [:]
-            for key in object.keys.sorted() { out[key] = fill(object[key] as Any, values, &position) }
-            return out
-        case let array as [Any]:
-            return array.map { fill($0, values, &position) }
-        case let number as NSNumber where !isBool(number):
-            position += 1
-            return values[position - 1]
-        default:
-            return template
-        }
-    }
-
-    /// `blend`: numbers straight between two frames; a different structure keeps the nearer frame's.
-    static func blend(_ a: Any, _ b: Any, _ u: Double) -> Any {
-        switch (a, b) {
-        case let (left as [String: Any], right as [String: Any]):
-            guard Set(left.keys) == Set(right.keys), left["type"] as? String == right["type"] as? String else { return u < 0.5 ? a : b }
-            return left.mapValues { $0 }.reduce(into: [String: Any]()) { out, pair in out[pair.key] = blend(pair.value, right[pair.key] as Any, u) }
-        case let (left as [Any], right as [Any]):
-            guard left.count == right.count else { return u < 0.5 ? a : b }
-            return zip(left, right).map { blend($0, $1, u) }
-        case let (left as NSNumber, right as NSNumber) where !isBool(left):
-            return left.doubleValue + (right.doubleValue - left.doubleValue) * u
-        default:
-            return a
-        }
-    }
-
-    static func isBool(_ number: NSNumber) -> Bool {
-        CFGetTypeID(number) == CFBooleanGetTypeID()
     }
 }

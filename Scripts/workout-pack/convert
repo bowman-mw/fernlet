@@ -2,15 +2,15 @@
 """Rebuilds WorkoutPack/Workouts (the exercises-as-a-pack design; format: WorkoutPack/README.md).
 
     Scripts/workout-pack/convert              # rewrite the pack files, bake the motions
-    Scripts/workout-pack/convert --assemble DIR   # also lay out the whole pack (stills too) in DIR
+    Scripts/workout-pack/convert --assemble DIR   # also copy the whole pack (stills too) to DIR
 
 Since build step 2 the pack's row files are the source: Exercises-v1.json, Animations-v1.json,
 Aliases-v1.json and HowTo-v1.json are edited by hand, and this rewrites them in their canonical form.
 It writes everything else from them: Text-v1/<language>.json from WorkoutPack/ExerciseText.xcstrings
 (the string catalog the translators work in, review states included), the motions baked by running the
-approved engine (App/Fernlet/ExerciseAnimations.bundle), unchanged, in macOS JavaScriptCore
-(`osascript -l JavaScript`; see bake.js), and the manifest, stills (ExerciseAnimationStills.bundle)
-included.
+approved engine (WorkoutPack/Engine), unchanged, in macOS JavaScriptCore (`osascript -l JavaScript`;
+see bake.js), and the manifest, stills included. The stills (Workouts/Stills-v1, since build step 3) are
+a source too: this keeps them and lists their hashes.
 """
 from __future__ import annotations
 
@@ -148,8 +148,14 @@ def write_pack(pack_version: int) -> tuple[dict, list[dict]]:
             raise SystemExit(f"how-to {entry['keyStem']}: {entry['cues']} cues, not 3 to 5")
     text = how_to_text(entries)
     raw, measured = bake_all()
-    if os.path.isdir(wp.FILES_DIR):
-        shutil.rmtree(wp.FILES_DIR)
+    for entry in os.listdir(wp.FILES_DIR) if os.path.isdir(wp.FILES_DIR) else []:
+        path = os.path.join(wp.FILES_DIR, entry)
+        if entry == wp.STILLS_PACK_DIR:
+            continue  # a source, kept as it is
+        if os.path.isdir(path):
+            shutil.rmtree(path)
+        else:
+            os.remove(path)
     wp.write_json(os.path.join(wp.FILES_DIR, wp.EXERCISES), catalog)
     wp.write_json(os.path.join(wp.FILES_DIR, wp.ANIMATIONS), animations)
     wp.write_json(os.path.join(wp.FILES_DIR, wp.ALIASES), aliases)
@@ -164,6 +170,8 @@ def write_pack(pack_version: int) -> tuple[dict, list[dict]]:
                       wp.compact_motion(row), compact=True)
     files = []
     for folder, _, names_here in sorted(os.walk(wp.FILES_DIR)):
+        if os.path.relpath(folder, wp.FILES_DIR).split(os.sep)[0] == wp.STILLS_PACK_DIR:
+            continue  # listed under "stills"
         for name in sorted(names_here):
             path = os.path.join(folder, name)
             files.append({"path": os.path.relpath(path, wp.FILES_DIR), "bytes": os.path.getsize(path),
@@ -202,11 +210,6 @@ def assemble(target: str, manifest: dict) -> None:
     if os.path.exists(target):
         shutil.rmtree(target)
     shutil.copytree(wp.FILES_DIR, os.path.join(target, "Workouts"))
-    for still in manifest["stills"]:
-        relative = still["path"].split("/", 1)[1]
-        destination = os.path.join(target, "Workouts", still["path"])
-        os.makedirs(os.path.dirname(destination), exist_ok=True)
-        shutil.copyfile(os.path.join(wp.STILLS_DIR, relative), destination)
 
 
 def main() -> None:

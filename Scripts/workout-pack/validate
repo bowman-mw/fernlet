@@ -220,7 +220,7 @@ def main() -> int:
     parser.add_argument("--pack", metavar="DIR", help="an assembled pack (its Workouts folder holds the stills)")
     args = parser.parse_args()
     files_dir = os.path.join(args.pack, "Workouts") if args.pack else wp.FILES_DIR
-    stills = os.path.join(files_dir, wp.STILLS_PACK_DIR) if args.pack else wp.STILLS_DIR
+    stills = os.path.join(files_dir, wp.STILLS_PACK_DIR)
     report = Report()
     tokens = wp.read_json(wp.TOKENS_PATH)
     manifest = check_manifest(report, files_dir)

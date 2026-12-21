@@ -725,7 +725,10 @@ it reads must match the manifest's size and SHA-256, every row must carry tokens
 how-to key must have English, and the rows must match the manifest's names in order. One fault refuses the
 whole pack with one audit line (`workout.pack.load.failed`, ``WorkoutPackError/reason``), and the catalogs
 are then empty rather than partial. A build without the folder (the extensions) has no pack, silently.
-The baked motions ride along unread until the live engine gives way to them (build step 3).
+Since build step 3 the app plays the baked motions instead of a live engine: ``WorkoutPackContents/motionData(_:)``
+hands one motion file to the app's frame player, checked against the manifest's size and SHA-256 when it is
+first played (the 218 motions, 3.4 MB, are not hashed at load), and ``WorkoutPackContents/stillURL(_:figure:)``
+finds a still the manifest lists (`Stills-v1/{female,male}/exercise-NNN.png`).
 
 ### Workout programming
 

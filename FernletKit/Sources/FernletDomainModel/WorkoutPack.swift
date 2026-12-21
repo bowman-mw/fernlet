@@ -4,8 +4,10 @@
 //
 // The app bundles `WorkoutPack/Workouts` as the folder `Workouts`. Its catalog rows, animation rows,
 // search aliases, how-to entries and how-to text are what `WorkoutExerciseCatalog`,
-// `ExerciseHowToCatalog` and the app's animation catalog serve. The motions stay on the live engine until
-// step 3, so their files are carried but not read here.
+// `ExerciseHowToCatalog` and the app's animation catalog serve. Since step 3 the app plays the baked
+// motions (`motionData`) and shows the stills (`stillURL`) from the same folder; each motion file is
+// checked against the manifest when it is first played, not at load, so the 218 motions (3.4 MB) are not
+// hashed before the catalog is needed.
 
 import CryptoKit
 import Foundation
@@ -69,10 +71,32 @@ public nonisolated struct WorkoutPackContents: Sendable {
     public let text: [String: String]
     /// The English text, which holds every key.
     public let english: [String: String]
+    /// Reads the pack's files against its manifest (motions and stills, on demand).
+    let reader: WorkoutPackReader
 
     /// The text for `key` in ``language``, else English (as a string catalog falls back), else "".
     public func text(_ key: String) -> String {
         text[key] ?? english[key] ?? ""
+    }
+
+    /// The baked motion of `motionID` (`Motions-v1/<id>.json`, WorkoutPack/README.md "Motions"),
+    /// checked against the manifest's size and SHA-256. Throws for an ID no animation row names, so a
+    /// caller's string never becomes a path of its own.
+    public func motionData(_ motionID: String) throws -> Data {
+        guard animations.contains(where: { $0.id == motionID }) else {
+            throw WorkoutPackError.names("motion \(motionID)")
+        }
+        return try reader.data("\(WorkoutPack.motionsFolder)/\(motionID).json")
+    }
+
+    /// The still of `motionID` drawn by `figure` (`female` or `male`): its file URL in the pack, or nil
+    /// when the manifest does not list it or the file is missing. Not hashed here: list rows hand the URL
+    /// straight to an image loader.
+    public func stillURL(_ motionID: String, figure: String) -> URL? {
+        let path = "\(WorkoutPack.stillsFolder)/\(figure)/\(motionID).png"
+        guard reader.manifest.stills.contains(where: { $0.path == path }) else { return nil }
+        let url = reader.folder.appendingPathComponent(path)
+        return FileManager.default.fileExists(atPath: url.path) ? url : nil
     }
 }
 
@@ -132,6 +156,10 @@ public nonisolated enum WorkoutPack {
     static let aliasesFile = "Aliases-v1.json"
     static let howToFile = "HowTo-v1.json"
     static let textFolder = "Text-v1"
+    /// The baked motions' folder.
+    static let motionsFolder = "Motions-v1"
+    /// The stills' folder, one subfolder per figure.
+    static let stillsFolder = "Stills-v1"
 
     /// The app's bundled copy, checked whole; nil when the build carries none or it is faulty.
     public static let bundled: WorkoutPackContents? = loadBundled()
@@ -182,7 +210,7 @@ public nonisolated enum WorkoutPack {
         return WorkoutPackContents(
             packVersion: manifest.packVersion, names: manifest.names, exercises: exercises,
             exercisesData: exercisesData, animations: animations, aliases: aliases, howTo: howTo,
-            language: language, text: text, english: english)
+            language: language, text: text, english: english, reader: read)
     }
 }
 
@@ -201,6 +229,8 @@ nonisolated struct WorkoutPackManifest: Decodable, Sendable {
     let languages: [String]
     let names: [String]
     let files: [File]
+    /// The stills, listed apart from `files` (they are PNGs, not pack text).
+    let stills: [File]
 
     /// Reads and decodes the manifest at `url`.
     static func read(_ url: URL) throws -> WorkoutPackManifest {
@@ -212,7 +242,9 @@ nonisolated struct WorkoutPackManifest: Decodable, Sendable {
         }
         do {
             let manifest = try JSONDecoder().decode(WorkoutPackManifest.self, from: data)
-            guard manifest.files.count <= WorkoutPack.maxFiles else { throw WorkoutPackError.names("files") }
+            guard manifest.files.count <= WorkoutPack.maxFiles, manifest.stills.count <= WorkoutPack.maxFiles else {
+                throw WorkoutPackError.names("files")
+            }
             return manifest
         } catch let error as WorkoutPackError {
             throw error

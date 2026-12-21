@@ -2,12 +2,16 @@
 //  ExerciseAnimationRenderer.swift
 //  Fernlet
 //
-//  Draws one frame of an approved exercise animation: the approved motion engine samples the pose in
-//  JavaScriptCore, and a Swift port of the approved `renderer.js` rasterises it, pixel for pixel.
+//  Draws one frame of an approved exercise animation: the workout pack's baked motion supplies the pose
+//  (`ExerciseAnimationMotion`, frames the approved motion engine saved when the pack was built), and a
+//  Swift port of the approved `renderer.js` rasterises it, pixel for pixel. Since build step 3 of the
+//  exercises-as-a-pack design no script runs in the app.
 //
 
 import Foundation
 import CoreGraphics
+import FernletDomainModel
+import FernletFoundation
 
 /// Draws approved exercise-animation frames at the package's 640 × 480 canvas.
 ///
@@ -17,26 +21,30 @@ nonisolated final class ExerciseAnimationRenderer {
     static let pixelWidth = 640
     /// The approved canvas height in pixels.
     static let pixelHeight = 480
+    /// The most motions kept decoded at once (one loop plays at a time; bounded growth).
+    static let maxCachedMotions = 8
 
-    /// The approved engine, sampling poses.
-    private let engine: ExerciseAnimationEngine
-    /// Exercise catalog fields by ID (fetched once each).
-    private var exercises: [String: ExerciseAnimationExerciseInfo] = [:]
-    /// Framed cameras by `id|view`, as `frameCamera` caches them.
+    /// The workout pack the motions are read from.
+    private let pack: WorkoutPackContents
+    /// Decoded motions by ID.
+    private var motions: [String: ExerciseAnimationMotion] = [:]
+    /// Motion IDs that failed to load in this run (each logged once), so they are not read again.
+    private var refused: Set<String> = []
+    /// Framed cameras by ID, as `frameCamera` caches them (`id|exercise`).
     private var cameras: [String: ExerciseAnimationCamera] = [:]
     /// The packed outline ink (`COLORS.ink`).
     private let outlineInk: UInt32
 
-    /// Loads the approved engine from `bundle`; nil when the engine files are missing or fail to load.
-    init?(bundle: Bundle = .main) {
-        guard let engine = ExerciseAnimationEngine(bundle: bundle) else { return nil }
-        self.engine = engine
+    /// A renderer over `pack`'s baked motions; nil when the build carries no pack.
+    init?(pack: WorkoutPackContents? = WorkoutPack.bundled) {
+        guard let pack else { return nil }
+        self.pack = pack
         let outline = ExerciseAnimationPalette.colors["ink"] ?? ""
         outlineInk = ExerciseAnimationPalette.pixelColor(outline)
     }
 
     /// The frame for `exerciseID` (`exercise-NNN`) at normalized loop `progress` (0...1), drawn by
-    /// `character` at the exercise's approved camera; nil for an unknown ID.
+    /// `character` at the exercise's approved camera; nil for an unknown ID or a refused motion.
     func frame(exerciseID: String, progress: Double, character: ExerciseAnimationCharacter) -> CGImage? {
         guard let pixels = framePixels(exerciseID: exerciseID, progress: progress, character: character) else {
             return nil
@@ -45,45 +53,57 @@ nonisolated final class ExerciseAnimationRenderer {
         return pixels.makeImage()
     }
 
-    /// The frame's raster (packed `0xAABBGGRR` pixels): `renderExercise(ctx, e, progress, person)`.
+    /// The frame's raster (packed `0xAABBGGRR` pixels): `drawExercise(ctx, e, pose, person)` with the
+    /// pose the baked frames play back at `progress`.
     func framePixels(exerciseID: String, progress: Double,
                      character: ExerciseAnimationCharacter) -> ExerciseAnimationRaster? {
         guard let pose = pose(exerciseID: exerciseID, progress: progress) else { return nil }
         return rasterize(pose, exerciseID: exerciseID, character: character)
     }
 
-    /// `sampleExercise(e, progress)`: the pose the engine samples for this frame.
+    /// The pose the baked frames play back at `progress` (what `sampleExercise(e, progress)` drew).
     func pose(exerciseID: String, progress: Double) -> ExerciseAnimationPose? {
-        guard exercise(exerciseID) != nil else { return nil }
-        return engine.pose(exerciseID, progress: progress)
+        motion(exerciseID)?.pose(at: progress)
     }
 
-    /// `drawExercise(ctx, e, pose, person)`: frames the camera (once per exercise, after the first
-    /// pose is sampled, as the JavaScript does) and draws `pose`.
+    /// `drawExercise(ctx, e, pose, person)`: frames the camera (once per exercise, over the baked
+    /// framing poses, as the JavaScript frames over the raw loop) and draws `pose`.
     func rasterize(_ pose: ExerciseAnimationPose, exerciseID: String,
                    character: ExerciseAnimationCharacter) -> ExerciseAnimationRaster? {
-        guard let info = exercise(exerciseID), let camera = camera(for: info) else { return nil }
+        guard let camera = camera(exerciseID: exerciseID) else { return nil }
         var painter = ExerciseAnimationPainter(raster: ExerciseAnimationRaster(outlineInk: outlineInk), pose: pose,
                                                camera: camera, character: character)
         painter.draw()
         return painter.raster
     }
 
-    /// The exercise's catalog fields, cached.
-    private func exercise(_ exerciseID: String) -> ExerciseAnimationExerciseInfo? {
-        if let cached = exercises[exerciseID] { return cached }
-        guard let info = engine.exercise(exerciseID) else { return nil }
-        exercises[exerciseID] = info
-        return info
+    /// `frameCamera(e, 'exercise')` over the motion's 49 framing poses, cached.
+    func camera(exerciseID: String) -> ExerciseAnimationCamera? {
+        if let cached = cameras[exerciseID] { return cached }
+        guard let motion = motion(exerciseID),
+              let camera = ExerciseAnimationCameraRig.frame(motion.info, poses: motion.framingPoses) else { return nil }
+        cameras[exerciseID] = camera
+        return camera
     }
 
-    /// `frameCamera(e, 'exercise')`, cached by `id|exercise`.
-    private func camera(for info: ExerciseAnimationExerciseInfo) -> ExerciseAnimationCamera? {
-        let key = info.id + "|" + ExerciseAnimationCameraRig.exerciseView
-        if let cached = cameras[key] { return cached }
-        guard let poses = engine.framingPoses(info.id),
-              let camera = ExerciseAnimationCameraRig.frame(info, poses: poses) else { return nil }
-        cameras[key] = camera
-        return camera
+    /// The exercise's baked motion, read from the pack and decoded on first use; nil for an ID the pack
+    /// does not animate or a file it refuses (logged once per ID).
+    func motion(_ exerciseID: String) -> ExerciseAnimationMotion? {
+        if let cached = motions[exerciseID] { return cached }
+        guard !refused.contains(exerciseID), pack.animations.contains(where: { $0.id == exerciseID }) else { return nil }
+        do {
+            let motion = try ExerciseAnimationMotion(data: pack.motionData(exerciseID), motionID: exerciseID)
+            if motions.count >= Self.maxCachedMotions {
+                motions.removeAll()
+                cameras.removeAll()
+            }
+            motions[exerciseID] = motion
+            return motion
+        } catch {
+            refused.insert(exerciseID)
+            FernletAuditLog.log("exercise.animation.motion.refused",
+                                context: ["id": exerciseID, "reason": String(describing: error)])
+            return nil
+        }
     }
 }

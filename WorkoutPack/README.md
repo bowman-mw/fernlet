@@ -7,20 +7,25 @@ offline floor, and as an Apple-hosted Background Assets pack (like `BrandedFoodP
 be added or changed without an App Store update. The pack holds numbers and text only; nothing in it
 runs.
 
-**Build step 2 of 5 (2026-12-21): the app reads the bundled copy.** The app bundles `Workouts/` as is,
+**Build step 3 of 5 (2026-12-21): the app plays the baked frames.** The app bundles `Workouts/` as is,
 and `WorkoutPack` (FernletDomainModel) reads it once, whole, at first use: `WorkoutExerciseCatalog` serves
 its catalog rows and aliases, `ExerciseHowToCatalog` its how-to entries and text, and the app's animation
-catalog its animation rows. The motions are carried but stay on the live engine until step 3. The old
+catalog its animation rows and stills. The app's renderer plays the baked motions (`ExerciseAnimationMotion`,
+each file checked against the manifest when it is first played): **the live engine and JavaScriptCore have
+left the app**, and the engine's two files live in `WorkoutPack/Engine` as the bake's source, with their
+hashes in the manifest's `engine`. The stills moved here too (`Workouts/Stills-v1`), so they ship inside the
+bundled copy. Step 2 (the app reads the bundled copy) is fernlet#430. The old
 sources are gone (`WorkoutExercises.json`, `ExerciseAnimationCatalog.json`, `searchAliases`, the
 `ExerciseHowTo+*.swift` bodies): **the pack's row files are the source now**, edited by hand, and the
 how-to text's string catalog is `WorkoutPack/ExerciseText.xcstrings`. `WorkoutPackServingTests` holds the
-app to the pack, and `WorkoutPackFormatTests` the pack to its text catalog and the live engine. Step 1
-(the format and the converter) is fernlet#428. The later steps: (3) the baked frames replace the live
-engine; (4) the Background Assets pack; (5) the first exercise added through the pack.
+app to the pack, and `WorkoutPackFormatTests` the pack to its text catalog and the app's playback to the
+engine (run from `WorkoutPack/Engine` in a test JavaScriptCore context). Step 1 (the format and the
+converter) is fernlet#428. The later steps: (4) the Background Assets pack; (5) the first exercise added
+through the pack.
 
 **Adding or changing an exercise:** edit its row in `Exercises-v1.json` and `Animations-v1.json` (and
-`Aliases-v1.json`, `HowTo-v1.json`), its motion in `ExerciseAnimations.bundle`, and its text in
-`ExerciseText.xcstrings`; then run `convert` and `selftest`.
+`Aliases-v1.json`, `HowTo-v1.json`), its motion in `Engine/movements.js` and `Engine/motion-engine.js`, its
+stills in `Workouts/Stills-v1`, and its text in `ExerciseText.xcstrings`; then run `convert` and `selftest`.
 
 ```sh
 Scripts/workout-pack/convert                # rewrite WorkoutPack/Workouts from its sources (~75 s)
@@ -50,14 +55,12 @@ does. All text is UTF-8 JSON.
 | `Aliases-v1.json` | Other names people type, keyed by the frozen name | itself (until 2026-12-21 `WorkoutExerciseCatalog.searchAliases`) |
 | `HowTo-v1.json` | Per exercise: `name`, `keyStem` and the number of cues (3 to 5) | itself (until 2026-12-21 `FernletDomainModel/ExerciseHowTo+*.swift`) |
 | `Text-v1/<language>.json` | Per language, string key → text, the keys unchanged (`exercise.<keyStem>.name`, `.cue1`…`.cueN`, `.mistake`, `.easier`) | `WorkoutPack/ExerciseText.xcstrings` (until 2026-12-21 in `FernletDomainModel/Localizable.xcstrings`) |
-| `Motions-v1/exercise-NNN.json` | One baked motion per exercise (below) | `ExerciseAnimations.bundle/{movements,motion-engine}.js`, run |
-| `Stills-v1/{female,male}/exercise-NNN.png` | The two stills | `App/Fernlet/ExerciseAnimationStills.bundle` |
+| `Motions-v1/exercise-NNN.json` | One baked motion per exercise (below) | `WorkoutPack/Engine/{movements,motion-engine}.js`, run (until 2026-12-21 `App/Fernlet/ExerciseAnimations.bundle`) |
+| `Stills-v1/{female,male}/exercise-NNN.png` | The two stills | itself (until 2026-12-21 `App/Fernlet/ExerciseAnimationStills.bundle`) |
 
-The stills are not copied into the repo in step 1: the manifest lists each one with its hash, and
-`convert --assemble` copies them from the app's bundle into the assembled pack. They move here when the
-app stops bundling them in its own folder, so the repo never holds two copies. Step 2 leaves them in
-`ExerciseAnimationStills.bundle`, where the animation catalog reads them; they move with the motions in
-step 3.
+The stills live in the pack since step 3, one copy in the repo. The manifest lists them apart from the
+other files (`stills`, below), each with its size and hash; `convert` keeps them as they are and lists
+them, and `convert --assemble` copies the whole folder, stills included.
 
 ### Manifest
 
@@ -89,9 +92,9 @@ part J).
 The engine (`motion-engine.js`) is a function of loop progress `t` (0 to 1) that returns a pose: 11
 joints, the spine, the feet, the arm and hip sockets, and a list of shapes (bench, bar, cable, the
 weight stack). `convert` runs `movements.js`, `motion-engine.js` and `bake.js` in macOS JavaScriptCore
-(`osascript -l JavaScript`; this Mac has no node), and saves the pose that the app's bridge
-(`ExerciseAnimationEngine.bridgeSource`) returns, at `t = i / N` for `i = 0 … N`. `N` is the motion's
-`framesPerLoop`.
+(`osascript -l JavaScript`; this Mac has no node), and saves the pose that the engine's bridge (the app's
+`ExerciseAnimationEngine.bridgeSource` until step 3, now `ExerciseAnimationLiveEngine` in the tests) returns,
+at `t = i / N` for `i = 0 … N`. `N` is the motion's `framesPerLoop`.
 
 ```json
 { "id": "exercise-001", "schema": 1, "framesPerLoop": 48, "frameCount": 49, "hold": false,
@@ -124,13 +127,16 @@ weight stack). `convert` runs `movements.js`, `motion-engine.js` and `bake.js` i
   jump the poses just before it and at it are stored after the loop's frames (`beforeFrame`, `atFrame`).
   Playback never blends across one.
 
-**Playback** (the reference is `sample` in `Scripts/workout-pack/workout_pack.py`, with a Swift twin in
-`WorkoutPackFormatTests`): find the frames `i` and `i + 1` around `t`, and blend their numbers in a
+**Playback** (the reference is `sample` in `Scripts/workout-pack/workout_pack.py`; the app's player is
+`ExerciseAnimationMotion`, which `WorkoutPackFormatTests` holds to the engine): find the frames `i` and
+`i + 1` around `t`, and blend their numbers in a
 straight line. Strings and nulls come from frame `i`. When the two frames draw different shapes, the
 nearer frame's shapes are used. If a cut lies between the two frames, blend from frame `i` to the
 before-frame up to the cut, and from the at-frame to frame `i + 1` after it. Direction vectors (`up`,
-`forward`, a basis) come out slightly short mid-blend. A player should renormalize them. The test
-measures only positions.
+`forward`, a basis) come out slightly short mid-blend. A player should renormalize them; the app's does,
+for every direction whose two ends are unit vectors. The test measures only positions. The camera is framed
+over the baked frames at `t = i / 48` (49 poses, without the joints `sampleExercise` adds), and
+`WorkoutPackFormatTests` holds that camera to the one framed over the engine's raw poses.
 
 **Side by side.** `side-by-side OUT [ids]` draws each exercise twice with the approved reference
 renderer: once from the engine (`renderExercise`), once from the played-back pack pose (`drawExercise`).
