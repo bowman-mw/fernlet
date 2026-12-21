@@ -18,7 +18,15 @@ Scripts/workout-pack/convert                # rewrite WorkoutPack/Workouts from 
 Scripts/workout-pack/convert --assemble DIR # the same, plus the whole pack, stills included, in DIR/Workouts
 Scripts/workout-pack/validate               # check the pack in the repo (--pack DIR for an assembled one)
 Scripts/workout-pack/selftest               # the pack is current, the text matches, the validator refuses bad packs
+Scripts/workout-pack/side-by-side OUT       # live engine and baked frames drawn side by side (PNGs + index.html)
 ```
+
+## Download policy
+
+The Background Assets pack downloads **with the install** (`prefetch` in its `Manifest.json`; owner,
+2026-12-21), not `onDemand` as the food pack does. A fresh install then has the newest exercises from
+the first launch. The bundled copy remains the floor when the pack is missing or invalid. The pack's
+`Manifest.json` is written in step 4.
 
 ## Files
 
@@ -108,6 +116,14 @@ nearer frame's shapes are used. If a cut lies between the two frames, blend from
 before-frame up to the cut, and from the at-frame to frame `i + 1` after it. Direction vectors (`up`,
 `forward`, a basis) come out slightly short mid-blend. A player should renormalize them. The test
 measures only positions.
+
+**Side by side.** `side-by-side OUT [ids]` draws each exercise twice with the approved reference
+renderer: once from the engine (`renderExercise`), once from the played-back pack pose (`drawExercise`).
+It draws at moments half-way between two baked frames, and marks every pixel that differs. By default
+it draws the Glute push-through, the Machine biceps curl (a weight stack), the Plank (a held pose) and
+the Clean (the largest blend error). On 2026-12-21 at most 183 of 230,400 pixels differed per picture,
+all of them one-pixel edges. The Plank differed by as much with no blending at all, so that is the
+rounding to hundredths.
 
 ### Measured (2026-12-21, engine of fernlet#425)
 
