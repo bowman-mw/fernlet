@@ -67,6 +67,10 @@ extension WorkoutProgram {
         WorkoutSlotSpec(label: "Forearms / grip", role: .accessory, movement: .isolation, muscles: [.forearms]),
         WorkoutSlotSpec(label: "Core", role: .accessory, muscles: [.abs, .obliques], region: .core),
     ]
+    // Not here: the leg days' Quads, Hamstrings and Glutes extras (2026-12-21). ``fillOrder(_:role:inputs:)``
+    // tries a slot for muscles the split does not train tomorrow first, so a Hamstrings fill slot would
+    // jump ahead of the arm slots and put a leg curl into a short Upper day at a park — changing fills
+    // that stood before. Squat, Hinge, Lunge and Calves already give a fill its leg work.
 
     /// A session's lifting picks after the fill.
     struct SessionFill {
@@ -80,7 +84,8 @@ extension WorkoutProgram {
 
     /// `picks` (parallel to `slots`, nil where nothing could fill the slot) with every empty slot
     /// given a safe lift for another body area, when fewer than ``minimumLifts(for:)`` are filled.
-    /// A session that already has enough is returned as it is, its empty slots still empty.
+    /// A session that already has enough is returned as it is, its empty slots still empty; an empty
+    /// extra slot (``WorkoutSlotSpec/isExtra``) is never stood in for.
     static func filled(
         _ picks: [SlotPick?], slots: [WorkoutSlotSpec], inputs: SlotInputs, used: inout Set<String>
     ) -> SessionFill {
@@ -94,6 +99,8 @@ extension WorkoutProgram {
                 result.picks.append(pick)
                 continue
             }
+            // An extra stays empty: it was never part of the session the fill restores.
+            if slots[index].isExtra { continue }
             let role: SlotRole = slots[index].role == .main ? .main : .accessory
             guard let fill = fillPick(from: candidates, role: role, inputs: inputs, used: &used) else { continue }
             candidates.removeAll { $0.label == fill.slot.label }
