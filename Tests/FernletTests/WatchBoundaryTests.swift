@@ -7,7 +7,7 @@ import Testing
 ///
 /// The watch carries out a workout and the iPhone saves it. So the watch links the portable value types and
 /// nothing that stores, syncs, seals or reads Health; each Apple framework that reads the person or talks to the
-/// iPhone has one named file; it opens no network connection; and it is not in the iPhone app yet. The test
+/// iPhone has one named file; it opens no network connection; and the iPhone app carries it (step 9). The test
 /// bundle is an iOS one, so these are source scans, and the build itself is `Scripts/watchos-build-check.sh`.
 @MainActor
 struct WatchBoundaryTests {
@@ -131,15 +131,26 @@ struct WatchBoundaryTests {
         #expect(others == ["com.apple.developer.healthkit"], "the watch app asks for \(others.sorted())")
     }
 
-    /// The watch app goes into the iPhone app in step 9, after the owner has archived version 1. Until then
-    /// an archive of the Fernlet scheme holds no watch app.
-    @Test func theIPhoneAppDoesNotHoldTheWatchAppYet() throws {
+    /// The watch app goes into the iPhone app in step 9: the Fernlet target depends on it and copies it to
+    /// `Fernlet.app/Watch`, so the Fernlet scheme (which builds implicit dependencies) builds it, and an archive
+    /// of that scheme holds it. The watch app names the iPhone app as its companion.
+    @Test func theIPhoneAppHoldsTheWatchApp() throws {
         let app = try #require(try Self.nativeTarget("Fernlet"))
-        #expect(!app.contains("Watch"), "the Fernlet target names a watch target or an embed-watch phase")
+        let project = try RepoRoot.source(Self.projectPath)
+        let dependencies = Self.names(in: "dependencies", of: app).count
+        #expect(dependencies == 5, "the Fernlet target has \(dependencies) dependencies, not its four extensions and the watch app")
+        let dependency = "\t\t\tisa = PBXTargetDependency;\n\t\t\ttarget = A7C400000000000000000003 /* FernletWatch */;"
+        #expect(project.components(separatedBy: dependency).count == 2, "the Fernlet target does not depend on FernletWatch")
+        #expect(Self.names(in: "buildPhases", of: app).contains("Embed Watch Content"))
+        let phase = try #require(project.components(separatedBy: "/* Embed Watch Content */ = {").dropFirst().first?
+            .components(separatedBy: "\n\t\t};").first, "no Embed Watch Content phase")
+        #expect(phase.contains(#"dstPath = "$(CONTENTS_FOLDER_PATH)/Watch";"#) && phase.contains("dstSubfolderSpec = 16;"))
+        #expect(phase.contains("/* FernletWatch.app in Embed Watch Content */"))
         let scheme = try RepoRoot.source("App/Fernlet.xcodeproj/xcshareddata/xcschemes/Fernlet.xcscheme")
-        #expect(!scheme.contains("FernletWatch"))
+        #expect(scheme.contains(#"buildImplicitDependencies = "YES""#) && scheme.contains(#"BlueprintName = "Fernlet""#))
         let plist = try RepoRoot.source(Self.root + "/Info.plist")
         #expect(plist.contains("<key>WKCompanionAppBundleIdentifier</key>") && plist.contains("<string>MBO.Fernlet</string>"))
+        #expect(project.contains("PRODUCT_BUNDLE_IDENTIFIER = MBO.Fernlet.watchkitapp;"))
     }
 
     // MARK: The build

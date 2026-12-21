@@ -155,21 +155,8 @@ if ! xcodebuild build \
     exit 1
 fi
 
-# The Apple Watch app is no part of the Fernlet scheme until it goes into the iPhone app, so it is built on its
-# own, into the same DerivedData. Unsigned: nothing here runs. For arm64 alone: with these minimums Xcode 27 builds
-# the local packages for no other simulator, and the generic destination asks for x86_64 as well.
-WATCH_ARGS=(-project "$PROJECT" -scheme FernletWatch -destination 'generic/platform=watchOS Simulator')
-if [[ -n "${FERNLET_DERIVED_DATA:-}" ]]; then
-    WATCH_ARGS+=(-derivedDataPath "$FERNLET_DERIVED_DATA")
-fi
-if ! xcodebuild build \
-        "${WATCH_ARGS[@]}" \
-        SWIFT_EMIT_LOC_STRINGS=YES CODE_SIGNING_ALLOWED=NO ARCHS=arm64 \
-        > "$BUILD_LOG" 2>&1; then
-    echo "WATCH BUILD FAILED — last 40 lines:" >&2
-    tail -40 "$BUILD_LOG" >&2
-    exit 1
-fi
+# The Apple Watch app is built by the build above: the iPhone app embeds it (watch plan step 9), so the Fernlet
+# scheme builds it into the same DerivedData, and its .stringsdata is found below like any other target's.
 
 BUILD_DIR="$(xcodebuild "${XCODEBUILD_ARGS[@]}" \
     -showBuildSettings 2>/dev/null | awk -F' = ' '/[ ]BUILD_DIR = /{print $2; exit}')"

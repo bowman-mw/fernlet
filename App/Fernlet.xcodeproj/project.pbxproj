@@ -18,6 +18,7 @@
 		FE41000000000000000000B3 /* FernletKit in Frameworks */ = {isa = PBXBuildFile; productRef = FE41000000000000000000B2 /* FernletKit */; };
 		F0DD00000000000000000009 /* FernletFoodDownloader.appex in Embed ExtensionKit Extensions */ = {isa = PBXBuildFile; fileRef = F0DD00000000000000000004 /* FernletFoodDownloader.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		A7C40000000000000000000E /* WatchReady in Frameworks */ = {isa = PBXBuildFile; productRef = A7C40000000000000000000F /* WatchReady */; };
+		A7C400000000000000000020 /* FernletWatch.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = A7C400000000000000000004 /* FernletWatch.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -63,6 +64,13 @@
 			remoteGlobalIDString = F0DD00000000000000000003;
 			remoteInfo = FernletFoodDownloader;
 		};
+		A7C400000000000000000022 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 6869C2DA2FB8D39D0098A0F3 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = A7C400000000000000000003;
+			remoteInfo = FernletWatch;
+		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXCopyFilesBuildPhase section */
@@ -88,6 +96,17 @@
 				F0DD00000000000000000009 /* FernletFoodDownloader.appex in Embed ExtensionKit Extensions */,
 			);
 			name = "Embed ExtensionKit Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A7C400000000000000000023 /* Embed Watch Content */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "$(CONTENTS_FOLDER_PATH)/Watch";
+			dstSubfolderSpec = 16;
+			files = (
+				A7C400000000000000000020 /* FernletWatch.app in Embed Watch Content */,
+			);
+			name = "Embed Watch Content";
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXCopyFilesBuildPhase section */
@@ -427,6 +446,7 @@
 				6869C2E02FB8D39D0098A0F3 /* Resources */,
 				68FE5E00000000000000A018 /* Embed Foundation Extensions */,
 				F0DD00000000000000000008 /* Embed ExtensionKit Extensions */,
+				A7C400000000000000000023 /* Embed Watch Content */,
 			);
 			buildRules = (
 			);
@@ -435,6 +455,7 @@
 				68FE5E00000000000000B01A /* PBXTargetDependency */,
 				4D534700000000000000001A /* PBXTargetDependency */,
 				F0DD0000000000000000000A /* PBXTargetDependency */,
+				A7C400000000000000000021 /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				6869C2E42FB8D39D0098A0F3 /* Fernlet */,
@@ -830,6 +851,11 @@
 			isa = PBXTargetDependency;
 			target = F0DD00000000000000000003 /* FernletFoodDownloader */;
 			targetProxy = F0DD0000000000000000000B /* PBXContainerItemProxy */;
+		};
+		A7C400000000000000000021 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = A7C400000000000000000003 /* FernletWatch */;
+			targetProxy = A7C400000000000000000022 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -1680,6 +1706,7 @@
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = 3RTUPF8FFH;
 				ENABLE_PREVIEWS = YES;
+				"EXCLUDED_ARCHS[sdk=watchsimulator*]" = x86_64;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = FernletWatch/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = "@executable_path/Frameworks";
@@ -1708,6 +1735,7 @@
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = 3RTUPF8FFH;
 				ENABLE_PREVIEWS = YES;
+				"EXCLUDED_ARCHS[sdk=watchsimulator*]" = x86_64;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = FernletWatch/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = "@executable_path/Frameworks";
@@ -1736,6 +1764,7 @@
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = 3RTUPF8FFH;
 				ENABLE_PREVIEWS = YES;
+				"EXCLUDED_ARCHS[sdk=watchsimulator*]" = x86_64;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = FernletWatch/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = "@executable_path/Frameworks";
