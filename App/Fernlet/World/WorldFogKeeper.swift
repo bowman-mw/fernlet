@@ -494,6 +494,70 @@ final class WorldFogKeeper {
         return added
     }
 
+    /// A run's line received from the Apple Watch (watch plan step 10, H; owner 2026-12-21, "like walking"): the walked
+    /// circle (``liftRadius``) around the line every ``joinStep``, as the iPhone's own readings on foot lift it, and the
+    /// drive's lane up to a point reached faster than a car (`fast`, by place in `points`), as a reading faster than a car
+    /// lifts it off a drive (``ridesOffADrive(_:)``). A walked cell is walked, never driven. Only with "Uncover the map as
+    /// you go" on, never in a decoy; with the phone locked the cells wait in their buffers. Nothing joins a road trip, a
+    /// ride, the drive widget or the passport (the readings' times stay on the watch); a walked cell can reach the week's
+    /// corner. Written at once. How many cells were new.
+    @discardableResult
+    func liftReceivedWalk(_ points: [GeoPoint], fast: Set<Int>) -> Int {
+        guard !isDecoy, WorldMapPreferences.uncoverAsYouGo(in: defaults), !points.isEmpty else { return 0 }
+        let cells = Self.receivedWalk(points, fast: fast)
+        guard !cells.walked.isEmpty || !cells.driven.isEmpty else { return 0 }
+        guard isProtectedDataAvailable(), store.isLoaded else {
+            bufferWhileLocked(cells.walked, driving: false)
+            bufferWhileLocked(cells.driven, driving: true)
+            return 0
+        }
+        let fresh = cells.driven.filter { !store.cells.contains($0) }
+        var added = store.lift(cells.walked)
+        let walkedGaps = FogGapCloser.closing(around: cells.walked, in: store.cells)
+        added += store.lift(walkedGaps)
+        added += store.lift(cells.driven)
+        let drivenGaps = FogGapCloser.closing(around: cells.driven, in: store.cells)
+        added += store.lift(drivenGaps)
+        driven.remove(cells.walked + walkedGaps)
+        driven.add(fresh + drivenGaps)
+        cornerNudge.noteRevealed(cells.walked + walkedGaps)
+        visibleCells = store.cells
+        drivenCells = driven.cells
+        flush()
+        return added
+    }
+
+    /// The cells a line from the watch lifts (``liftReceivedWalk(_:fast:)``): walked around each stretch reached on foot
+    /// or by bike, the drive's lane along each reached faster than a car (`fast`), joined to the point before when it is
+    /// within ``maxJoin``. A cell on both is walked. Bounded by the codec's own bound.
+    static func receivedWalk(_ points: [GeoPoint], fast: Set<Int>) -> (walked: [HexCell], driven: [HexCell]) {
+        var walked = Set<HexCell>(), lane = Set<HexCell>()
+        var from: GeoPoint?
+        for (index, point) in points.prefix(WorldRouteCodec.maxPoints).enumerated() where point.isValid {
+            if fast.contains(index) {
+                lane.formUnion(Self.lane(from: from, to: point))
+            } else {
+                walked.formUnion(Self.walkedStretch(from: from, to: point))
+            }
+            from = point
+        }
+        return (walked.sorted(), lane.subtracting(walked).sorted())
+    }
+
+    /// The cells within ``liftRadius`` of `point` and of the points every ``joinStep`` back to `from` when that is within
+    /// ``maxJoin``: the walked circle as readings on foot would lift it along a straight stretch of a thinned line.
+    static func walkedStretch(from: GeoPoint?, to point: GeoPoint) -> [HexCell] {
+        guard let from, from.distance(to: point) <= maxJoin else {
+            return MercatorHexGrid.cells(around: point, within: liftRadius)
+        }
+        let steps = max(1, min(maxJoinSteps, Int((from.distance(to: point) / joinStep).rounded(.up))))
+        var cells = Set<HexCell>()
+        for step in 1...steps {
+            cells.formUnion(MercatorHexGrid.cells(around: from.lerp(to: point, Double(step) / Double(steps)), within: liftRadius))
+        }
+        return cells.sorted()
+    }
+
     /// A decoy's own lift, in memory only: the same rules over its own cells.
     private func liftDecoy(_ cells: [HexCell], driving: Bool) -> Int {
         let before = decoyCells.count
