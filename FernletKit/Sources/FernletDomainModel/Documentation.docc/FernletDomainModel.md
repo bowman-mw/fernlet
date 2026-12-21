@@ -720,7 +720,22 @@ fallbacks), and an ``ExerciseDifficulty`` fit; only then does the name break a t
 the 59 exercises added to the catalog on 2026-10-21, all 22 of the owner's additions on
 2026-10-27, all nine of 2026-11-13, both of 2026-11-29, all seven of 2026-12-13, and the Glute push-through of 2026-12-21) competes only where no staple is eligible, or as the supported
 variant for a mild injury, so adding variations fills gaps without moving the plans people already
-follow. A variation stretch (the 90/90 hip switch) joins a cool-down only where no staple stretch is
+follow. The one exception is an *extra* slot (``WorkoutSlotSpec/isExtra``), where staples and variations
+compete on score alone.
+
+Leg days carry isolation slots as upper-body days do (the owner's call, 2026-12-21): Lower and Legs run
+Squat, Hinge, Lunge, then **Quads** and **Hamstrings** (Leg extension and Leg curl in a full gym), Calves
+and Core. Quads and Hamstrings are extras: where the space has nothing for them they are left out
+without a word (a home gym has no quads isolation), and where only variations or harder staples fit,
+the best fit wins (a home Hamstrings slot takes the Hamstring slider curl, not the advanced Nordic
+curl). A **Glutes** slot is added last only when the person asks for it — a word of their interests,
+sport or today's note is "glute" or "glutes" (``WorkoutSlotSpec/askedFor``; the interest words are
+singularized, so "Glutes" also nudges the picks named "glute") — and takes a kickback where there is a
+cable or the machine, a Donkey kick elsewhere, rather than the Lateral band walk the staple-first rule
+would force wherever there is a band. ``ExperienceLevel/maxSlotsPerDay`` counts lifting slots only,
+the core slot and an asked-for slot planned besides (``WorkoutProgram/plannedSlots(_:experience:words:)``),
+so a beginner's leg day keeps Quads and Hamstrings and leaves Calves out, and a time budget drops
+Glutes, then Calves, then Hamstrings and Quads before the Lunge (main lifts are never dropped). A variation stretch (the 90/90 hip switch) joins a cool-down only where no staple stretch is
 feasible, for the same reason. The trap bar, the sled, the rotary torso machine and the six machines of 2026-12-13 (biceps curl,
 lateral raise, shrug, high row, glute kickback, triceps extension) are gear of their own (``GymEquipment``,
 ticked by the Full gym preset only), so only a space that has one gets Trap-bar deadlift, the sled
