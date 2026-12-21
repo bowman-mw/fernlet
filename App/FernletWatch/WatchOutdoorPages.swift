@@ -93,10 +93,12 @@ struct WatchLocationOffView: View {
     let title: String
     let isApproximate: Bool
     @Environment(WatchRunKeeper.self) private var keeper
+    @Environment(\.dynamicTypeSize) private var size
 
     var body: some View {
-        // At the largest text the line gives way first.
-        WatchPage(yielding: 1) {
+        // At the largest text sizes the line gives way first (the approved page); at the others the letters get smaller
+        // first, so the line stays (in Spanish it gave way at the usual size on both watches).
+        WatchPage(yielding: size.isAccessibilitySize ? 1 : 0) {
             heading.watchHeading()
             WatchLocationOffLine()
         } buttons: {
