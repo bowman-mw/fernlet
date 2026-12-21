@@ -265,7 +265,8 @@ struct WatchOnPhoneTests {
             == "Your workout carries on here from set 2 of 2. Anything your watch records after this won't be used.")
         let cardio = GuidedOutdoorFixture.run([GuidedOutdoorFixture.part(60)])
         #expect(WatchRunWords.carriesOn(cardio)
-            == "Your workout carries on here from Steady cardio. Anything your watch records after this won't be used.")
+            == "Your workout carries on here from Steady cardio. Anything your watch records after this won't be used."
+            + " Your distance counts from here.")
     }
 
     // MARK: A higher maximum after a watch workout (D)
