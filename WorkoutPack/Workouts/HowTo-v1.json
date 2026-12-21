@@ -1,0 +1,1092 @@
+[
+  {
+    "name": "Bench press",
+    "keyStem": "benchPress",
+    "cues": 5
+  },
+  {
+    "name": "Incline bench press",
+    "keyStem": "inclineBenchPress",
+    "cues": 5
+  },
+  {
+    "name": "Overhead press",
+    "keyStem": "overheadPress",
+    "cues": 5
+  },
+  {
+    "name": "Dumbbell bench press",
+    "keyStem": "dumbbellBenchPress",
+    "cues": 5
+  },
+  {
+    "name": "Push-up",
+    "keyStem": "pushUp",
+    "cues": 4
+  },
+  {
+    "name": "Dip",
+    "keyStem": "dip",
+    "cues": 5
+  },
+  {
+    "name": "Cable fly",
+    "keyStem": "cableFly",
+    "cues": 5
+  },
+  {
+    "name": "Lateral raise",
+    "keyStem": "lateralRaise",
+    "cues": 4
+  },
+  {
+    "name": "Front raise",
+    "keyStem": "frontRaise",
+    "cues": 5
+  },
+  {
+    "name": "Triceps pushdown",
+    "keyStem": "tricepsPushdown",
+    "cues": 4
+  },
+  {
+    "name": "Skullcrusher",
+    "keyStem": "skullcrusher",
+    "cues": 4
+  },
+  {
+    "name": "Close-grip bench",
+    "keyStem": "closeGripBench",
+    "cues": 5
+  },
+  {
+    "name": "Pull-up",
+    "keyStem": "pullUp",
+    "cues": 4
+  },
+  {
+    "name": "Chin-up",
+    "keyStem": "chinUp",
+    "cues": 4
+  },
+  {
+    "name": "Lat pulldown",
+    "keyStem": "latPulldown",
+    "cues": 4
+  },
+  {
+    "name": "Barbell row",
+    "keyStem": "barbellRow",
+    "cues": 4
+  },
+  {
+    "name": "Dumbbell row",
+    "keyStem": "dumbbellRow",
+    "cues": 4
+  },
+  {
+    "name": "Cable row",
+    "keyStem": "cableRow",
+    "cues": 4
+  },
+  {
+    "name": "Face pull",
+    "keyStem": "facePull",
+    "cues": 5
+  },
+  {
+    "name": "Biceps curl",
+    "keyStem": "bicepsCurl",
+    "cues": 4
+  },
+  {
+    "name": "Hammer curl",
+    "keyStem": "hammerCurl",
+    "cues": 4
+  },
+  {
+    "name": "Preacher curl",
+    "keyStem": "preacherCurl",
+    "cues": 4
+  },
+  {
+    "name": "Rear delt fly",
+    "keyStem": "rearDeltFly",
+    "cues": 4
+  },
+  {
+    "name": "Shrug",
+    "keyStem": "shrug",
+    "cues": 4
+  },
+  {
+    "name": "Back squat",
+    "keyStem": "backSquat",
+    "cues": 5
+  },
+  {
+    "name": "Front squat",
+    "keyStem": "frontSquat",
+    "cues": 5
+  },
+  {
+    "name": "Goblet squat",
+    "keyStem": "gobletSquat",
+    "cues": 5
+  },
+  {
+    "name": "Leg press",
+    "keyStem": "legPress",
+    "cues": 5
+  },
+  {
+    "name": "Hack squat",
+    "keyStem": "hackSquat",
+    "cues": 5
+  },
+  {
+    "name": "Bulgarian split squat",
+    "keyStem": "bulgarianSplitSquat",
+    "cues": 5
+  },
+  {
+    "name": "Lunge",
+    "keyStem": "lunge",
+    "cues": 5
+  },
+  {
+    "name": "Step-up",
+    "keyStem": "stepUp",
+    "cues": 5
+  },
+  {
+    "name": "Leg extension",
+    "keyStem": "legExtension",
+    "cues": 4
+  },
+  {
+    "name": "Deadlift",
+    "keyStem": "deadlift",
+    "cues": 5
+  },
+  {
+    "name": "Romanian deadlift",
+    "keyStem": "romanianDeadlift",
+    "cues": 5
+  },
+  {
+    "name": "Hip thrust",
+    "keyStem": "hipThrust",
+    "cues": 5
+  },
+  {
+    "name": "Glute bridge",
+    "keyStem": "gluteBridge",
+    "cues": 4
+  },
+  {
+    "name": "Good morning",
+    "keyStem": "goodMorning",
+    "cues": 5
+  },
+  {
+    "name": "Hyperextension",
+    "keyStem": "hyperextension",
+    "cues": 4
+  },
+  {
+    "name": "Leg curl",
+    "keyStem": "legCurl",
+    "cues": 4
+  },
+  {
+    "name": "Plank",
+    "keyStem": "plank",
+    "cues": 5
+  },
+  {
+    "name": "Side plank",
+    "keyStem": "sidePlank",
+    "cues": 5
+  },
+  {
+    "name": "Hanging leg raise",
+    "keyStem": "hangingLegRaise",
+    "cues": 4
+  },
+  {
+    "name": "Ab wheel",
+    "keyStem": "abWheel",
+    "cues": 4
+  },
+  {
+    "name": "Cable crunch",
+    "keyStem": "cableCrunch",
+    "cues": 4
+  },
+  {
+    "name": "Russian twist",
+    "keyStem": "russianTwist",
+    "cues": 4
+  },
+  {
+    "name": "Pallof press",
+    "keyStem": "pallofPress",
+    "cues": 5
+  },
+  {
+    "name": "Standing calf raise",
+    "keyStem": "standingCalfRaise",
+    "cues": 4
+  },
+  {
+    "name": "Seated calf raise",
+    "keyStem": "seatedCalfRaise",
+    "cues": 4
+  },
+  {
+    "name": "Treadmill walk",
+    "keyStem": "treadmillWalk",
+    "cues": 4
+  },
+  {
+    "name": "Treadmill run",
+    "keyStem": "treadmillRun",
+    "cues": 5
+  },
+  {
+    "name": "Burpee",
+    "keyStem": "burpee",
+    "cues": 4
+  },
+  {
+    "name": "Kettlebell swing",
+    "keyStem": "kettlebellSwing",
+    "cues": 5
+  },
+  {
+    "name": "Clean",
+    "keyStem": "clean",
+    "cues": 5
+  },
+  {
+    "name": "Snatch",
+    "keyStem": "snatch",
+    "cues": 5
+  },
+  {
+    "name": "Thruster",
+    "keyStem": "thruster",
+    "cues": 5
+  },
+  {
+    "name": "Turkish get-up",
+    "keyStem": "turkishGetUp",
+    "cues": 5
+  },
+  {
+    "name": "Bodyweight squat",
+    "keyStem": "bodyweightSquat",
+    "cues": 5
+  },
+  {
+    "name": "Reverse lunge",
+    "keyStem": "reverseLunge",
+    "cues": 5
+  },
+  {
+    "name": "Pike push-up",
+    "keyStem": "pikePushUp",
+    "cues": 4
+  },
+  {
+    "name": "Inverted row",
+    "keyStem": "invertedRow",
+    "cues": 5
+  },
+  {
+    "name": "Calf raise",
+    "keyStem": "calfRaise",
+    "cues": 4
+  },
+  {
+    "name": "Hollow hold",
+    "keyStem": "hollowHold",
+    "cues": 5
+  },
+  {
+    "name": "Nordic curl",
+    "keyStem": "nordicCurl",
+    "cues": 4
+  },
+  {
+    "name": "Single-leg glute bridge",
+    "keyStem": "singleLegGluteBridge",
+    "cues": 5
+  },
+  {
+    "name": "Bird dog",
+    "keyStem": "birdDog",
+    "cues": 4
+  },
+  {
+    "name": "Superman",
+    "keyStem": "superman",
+    "cues": 4
+  },
+  {
+    "name": "Mountain climber",
+    "keyStem": "mountainClimber",
+    "cues": 4
+  },
+  {
+    "name": "Band chest press",
+    "keyStem": "bandChestPress",
+    "cues": 4
+  },
+  {
+    "name": "Band overhead press",
+    "keyStem": "bandOverheadPress",
+    "cues": 4
+  },
+  {
+    "name": "Band row",
+    "keyStem": "bandRow",
+    "cues": 4
+  },
+  {
+    "name": "Band lat pulldown",
+    "keyStem": "bandLatPulldown",
+    "cues": 4
+  },
+  {
+    "name": "Band pull-apart",
+    "keyStem": "bandPullApart",
+    "cues": 4
+  },
+  {
+    "name": "Band biceps curl",
+    "keyStem": "bandBicepsCurl",
+    "cues": 4
+  },
+  {
+    "name": "Band triceps pushdown",
+    "keyStem": "bandTricepsPushdown",
+    "cues": 4
+  },
+  {
+    "name": "Band lateral raise",
+    "keyStem": "bandLateralRaise",
+    "cues": 4
+  },
+  {
+    "name": "Band good morning",
+    "keyStem": "bandGoodMorning",
+    "cues": 5
+  },
+  {
+    "name": "Band squat",
+    "keyStem": "bandSquat",
+    "cues": 4
+  },
+  {
+    "name": "Dumbbell shoulder press",
+    "keyStem": "dumbbellShoulderPress",
+    "cues": 4
+  },
+  {
+    "name": "Arnold press",
+    "keyStem": "arnoldPress",
+    "cues": 4
+  },
+  {
+    "name": "Incline dumbbell press",
+    "keyStem": "inclineDumbbellPress",
+    "cues": 4
+  },
+  {
+    "name": "Dumbbell Romanian deadlift",
+    "keyStem": "dumbbellRomanianDeadlift",
+    "cues": 5
+  },
+  {
+    "name": "Dumbbell pullover",
+    "keyStem": "dumbbellPullover",
+    "cues": 5
+  },
+  {
+    "name": "Box jump",
+    "keyStem": "boxJump",
+    "cues": 4
+  },
+  {
+    "name": "Broad jump",
+    "keyStem": "broadJump",
+    "cues": 5
+  },
+  {
+    "name": "Lateral bound",
+    "keyStem": "lateralBound",
+    "cues": 4
+  },
+  {
+    "name": "Jump rope",
+    "keyStem": "jumpRope",
+    "cues": 4
+  },
+  {
+    "name": "Sprint",
+    "keyStem": "sprint",
+    "cues": 5
+  },
+  {
+    "name": "High knees",
+    "keyStem": "highKnees",
+    "cues": 4
+  },
+  {
+    "name": "Medicine ball slam",
+    "keyStem": "medicineBallSlam",
+    "cues": 4
+  },
+  {
+    "name": "Farmer's carry",
+    "keyStem": "farmersCarry",
+    "cues": 5
+  },
+  {
+    "name": "Suitcase carry",
+    "keyStem": "suitcaseCarry",
+    "cues": 5
+  },
+  {
+    "name": "Dead bug",
+    "keyStem": "deadBug",
+    "cues": 5
+  },
+  {
+    "name": "Dumbbell floor press",
+    "keyStem": "dumbbellFloorPress",
+    "cues": 4
+  },
+  {
+    "name": "Incline push-up",
+    "keyStem": "inclinePushUp",
+    "cues": 4
+  },
+  {
+    "name": "Kettlebell deadlift",
+    "keyStem": "kettlebellDeadlift",
+    "cues": 4
+  },
+  {
+    "name": "Dumbbell fly",
+    "keyStem": "dumbbellFly",
+    "cues": 5
+  },
+  {
+    "name": "Standing forward fold",
+    "keyStem": "standingForwardFold",
+    "cues": 5
+  },
+  {
+    "name": "Low lunge stretch",
+    "keyStem": "lowLungeStretch",
+    "cues": 5
+  },
+  {
+    "name": "Side lunge stretch",
+    "keyStem": "sideLungeStretch",
+    "cues": 5
+  },
+  {
+    "name": "Lying hamstring stretch",
+    "keyStem": "lyingHamstringStretch",
+    "cues": 5
+  },
+  {
+    "name": "Butterfly stretch",
+    "keyStem": "butterflyStretch",
+    "cues": 5
+  },
+  {
+    "name": "Cat-cow",
+    "keyStem": "catCow",
+    "cues": 5
+  },
+  {
+    "name": "Downward dog",
+    "keyStem": "downwardDog",
+    "cues": 5
+  },
+  {
+    "name": "Child's pose",
+    "keyStem": "childsPose",
+    "cues": 5
+  },
+  {
+    "name": "Standing quad stretch",
+    "keyStem": "standingQuadStretch",
+    "cues": 5
+  },
+  {
+    "name": "Wide-leg forward fold",
+    "keyStem": "wideLegForwardFold",
+    "cues": 5
+  },
+  {
+    "name": "Cross-body shoulder stretch",
+    "keyStem": "crossBodyShoulderStretch",
+    "cues": 5
+  },
+  {
+    "name": "Overhead triceps stretch",
+    "keyStem": "overheadTricepsStretch",
+    "cues": 5
+  },
+  {
+    "name": "Figure-four stretch",
+    "keyStem": "figureFourStretch",
+    "cues": 5
+  },
+  {
+    "name": "Doorway chest stretch",
+    "keyStem": "doorwayChestStretch",
+    "cues": 5
+  },
+  {
+    "name": "Calf stretch",
+    "keyStem": "calfStretch",
+    "cues": 5
+  },
+  {
+    "name": "Thread the needle",
+    "keyStem": "threadTheNeedle",
+    "cues": 5
+  },
+  {
+    "name": "Supine twist",
+    "keyStem": "supineTwist",
+    "cues": 5
+  },
+  {
+    "name": "Single-leg stance",
+    "keyStem": "singleLegStance",
+    "cues": 5
+  },
+  {
+    "name": "Squat jump",
+    "keyStem": "squatJump",
+    "cues": 4
+  },
+  {
+    "name": "Lateral band walk",
+    "keyStem": "lateralBandWalk",
+    "cues": 5
+  },
+  {
+    "name": "Clamshell",
+    "keyStem": "clamshell",
+    "cues": 4
+  },
+  {
+    "name": "Dumbbell overhead triceps extension",
+    "keyStem": "dumbbellOverheadTricepsExtension",
+    "cues": 4
+  },
+  {
+    "name": "Dumbbell kickback",
+    "keyStem": "dumbbellKickback",
+    "cues": 4
+  },
+  {
+    "name": "Cable overhead triceps extension",
+    "keyStem": "cableOverheadTricepsExtension",
+    "cues": 5
+  },
+  {
+    "name": "Band overhead triceps extension",
+    "keyStem": "bandOverheadTricepsExtension",
+    "cues": 4
+  },
+  {
+    "name": "Knee push-up",
+    "keyStem": "kneePushUp",
+    "cues": 4
+  },
+  {
+    "name": "Wall push-up",
+    "keyStem": "wallPushUp",
+    "cues": 4
+  },
+  {
+    "name": "Close-grip push-up",
+    "keyStem": "closeGripPushUp",
+    "cues": 4
+  },
+  {
+    "name": "Decline push-up",
+    "keyStem": "declinePushUp",
+    "cues": 5
+  },
+  {
+    "name": "Chest press machine",
+    "keyStem": "chestPressMachine",
+    "cues": 4
+  },
+  {
+    "name": "Machine shoulder press",
+    "keyStem": "machineShoulderPress",
+    "cues": 4
+  },
+  {
+    "name": "Assisted dip",
+    "keyStem": "assistedDip",
+    "cues": 4
+  },
+  {
+    "name": "Pec deck",
+    "keyStem": "pecDeck",
+    "cues": 4
+  },
+  {
+    "name": "Cable lateral raise",
+    "keyStem": "cableLateralRaise",
+    "cues": 5
+  },
+  {
+    "name": "Chest-supported dumbbell row",
+    "keyStem": "chestSupportedDumbbellRow",
+    "cues": 4
+  },
+  {
+    "name": "Seated row machine",
+    "keyStem": "seatedRowMachine",
+    "cues": 4
+  },
+  {
+    "name": "Assisted pull-up",
+    "keyStem": "assistedPullUp",
+    "cues": 4
+  },
+  {
+    "name": "Band-assisted pull-up",
+    "keyStem": "bandAssistedPullUp",
+    "cues": 5
+  },
+  {
+    "name": "Band face pull",
+    "keyStem": "bandFacePull",
+    "cues": 5
+  },
+  {
+    "name": "Reverse pec deck",
+    "keyStem": "reversePecDeck",
+    "cues": 5
+  },
+  {
+    "name": "Band external rotation",
+    "keyStem": "bandExternalRotation",
+    "cues": 5
+  },
+  {
+    "name": "Barbell curl",
+    "keyStem": "barbellCurl",
+    "cues": 4
+  },
+  {
+    "name": "Box squat",
+    "keyStem": "boxSquat",
+    "cues": 4
+  },
+  {
+    "name": "Wall sit",
+    "keyStem": "wallSit",
+    "cues": 5
+  },
+  {
+    "name": "Dumbbell front squat",
+    "keyStem": "dumbbellFrontSquat",
+    "cues": 4
+  },
+  {
+    "name": "Pistol squat to box",
+    "keyStem": "pistolSquatToBox",
+    "cues": 5
+  },
+  {
+    "name": "Smith machine squat",
+    "keyStem": "smithMachineSquat",
+    "cues": 5
+  },
+  {
+    "name": "Split squat",
+    "keyStem": "splitSquat",
+    "cues": 5
+  },
+  {
+    "name": "Side lunge",
+    "keyStem": "sideLunge",
+    "cues": 5
+  },
+  {
+    "name": "Walking lunge",
+    "keyStem": "walkingLunge",
+    "cues": 5
+  },
+  {
+    "name": "Dumbbell single-leg Romanian deadlift",
+    "keyStem": "dumbbellSingleLegRomanianDeadlift",
+    "cues": 5
+  },
+  {
+    "name": "Bodyweight single-leg deadlift",
+    "keyStem": "bodyweightSingleLegDeadlift",
+    "cues": 5
+  },
+  {
+    "name": "Bodyweight good morning",
+    "keyStem": "bodyweightGoodMorning",
+    "cues": 5
+  },
+  {
+    "name": "Dumbbell glute bridge",
+    "keyStem": "dumbbellGluteBridge",
+    "cues": 4
+  },
+  {
+    "name": "Dumbbell hip thrust",
+    "keyStem": "dumbbellHipThrust",
+    "cues": 5
+  },
+  {
+    "name": "Band pull-through",
+    "keyStem": "bandPullThrough",
+    "cues": 4
+  },
+  {
+    "name": "Single-leg calf raise",
+    "keyStem": "singleLegCalfRaise",
+    "cues": 4
+  },
+  {
+    "name": "Dumbbell single-leg calf raise",
+    "keyStem": "dumbbellSingleLegCalfRaise",
+    "cues": 5
+  },
+  {
+    "name": "Crunch",
+    "keyStem": "crunch",
+    "cues": 4
+  },
+  {
+    "name": "Curl-up",
+    "keyStem": "curlUp",
+    "cues": 4
+  },
+  {
+    "name": "Lying leg raise",
+    "keyStem": "lyingLegRaise",
+    "cues": 4
+  },
+  {
+    "name": "Hanging knee raise",
+    "keyStem": "hangingKneeRaise",
+    "cues": 4
+  },
+  {
+    "name": "Knee plank",
+    "keyStem": "kneePlank",
+    "cues": 5
+  },
+  {
+    "name": "Bent-knee side plank",
+    "keyStem": "bentKneeSidePlank",
+    "cues": 5
+  },
+  {
+    "name": "Stationary bike",
+    "keyStem": "stationaryBike",
+    "cues": 4
+  },
+  {
+    "name": "Recumbent bike",
+    "keyStem": "recumbentBike",
+    "cues": 4
+  },
+  {
+    "name": "Elliptical",
+    "keyStem": "elliptical",
+    "cues": 4
+  },
+  {
+    "name": "Rowing machine",
+    "keyStem": "rowingMachine",
+    "cues": 5
+  },
+  {
+    "name": "Stair climber",
+    "keyStem": "stairClimber",
+    "cues": 4
+  },
+  {
+    "name": "Easy walk",
+    "keyStem": "easyWalk",
+    "cues": 4
+  },
+  {
+    "name": "Marching on the spot",
+    "keyStem": "marchingOnTheSpot",
+    "cues": 4
+  },
+  {
+    "name": "Jumping jack",
+    "keyStem": "jumpingJack",
+    "cues": 5
+  },
+  {
+    "name": "Neck side stretch",
+    "keyStem": "neckSideStretch",
+    "cues": 5
+  },
+  {
+    "name": "Cobra stretch",
+    "keyStem": "cobraStretch",
+    "cues": 5
+  },
+  {
+    "name": "Knee-to-chest stretch",
+    "keyStem": "kneeToChestStretch",
+    "cues": 5
+  },
+  {
+    "name": "Pigeon stretch",
+    "keyStem": "pigeonStretch",
+    "cues": 5
+  },
+  {
+    "name": "Seated hamstring stretch",
+    "keyStem": "seatedHamstringStretch",
+    "cues": 5
+  },
+  {
+    "name": "Wrist circles",
+    "keyStem": "wristCircles",
+    "cues": 5
+  },
+  {
+    "name": "Upper back foam roll",
+    "keyStem": "upperBackFoamRoll",
+    "cues": 5
+  },
+  {
+    "name": "Leg swings",
+    "keyStem": "legSwings",
+    "cues": 5
+  },
+  {
+    "name": "V-up",
+    "keyStem": "vUp",
+    "cues": 4
+  },
+  {
+    "name": "Weighted V-up",
+    "keyStem": "weightedVUp",
+    "cues": 4
+  },
+  {
+    "name": "Alternating knee tuck",
+    "keyStem": "alternatingKneeTuck",
+    "cues": 4
+  },
+  {
+    "name": "Tucked toe tap",
+    "keyStem": "tuckedToeTap",
+    "cues": 4
+  },
+  {
+    "name": "Reverse crunch",
+    "keyStem": "reverseCrunch",
+    "cues": 4
+  },
+  {
+    "name": "Bicycle crunch",
+    "keyStem": "bicycleCrunch",
+    "cues": 4
+  },
+  {
+    "name": "Flutter kick",
+    "keyStem": "flutterKick",
+    "cues": 5
+  },
+  {
+    "name": "Heel tap",
+    "keyStem": "heelTap",
+    "cues": 4
+  },
+  {
+    "name": "Hollow rock",
+    "keyStem": "hollowRock",
+    "cues": 4
+  },
+  {
+    "name": "Plank shoulder tap",
+    "keyStem": "plankShoulderTap",
+    "cues": 4
+  },
+  {
+    "name": "Cable woodchopper",
+    "keyStem": "cableWoodchopper",
+    "cues": 5
+  },
+  {
+    "name": "Cable lat pullover",
+    "keyStem": "cableLatPullover",
+    "cues": 4
+  },
+  {
+    "name": "Single-arm cable row",
+    "keyStem": "singleArmCableRow",
+    "cues": 5
+  },
+  {
+    "name": "Neutral-grip lat pulldown",
+    "keyStem": "neutralGripLatPulldown",
+    "cues": 4
+  },
+  {
+    "name": "T-bar row",
+    "keyStem": "tBarRow",
+    "cues": 4
+  },
+  {
+    "name": "Single-arm lat pulldown",
+    "keyStem": "singleArmLatPulldown",
+    "cues": 5
+  },
+  {
+    "name": "Cable curl",
+    "keyStem": "cableCurl",
+    "cues": 4
+  },
+  {
+    "name": "Cable glute kickback",
+    "keyStem": "cableGluteKickback",
+    "cues": 5
+  },
+  {
+    "name": "Hip abduction machine",
+    "keyStem": "hipAbductionMachine",
+    "cues": 4
+  },
+  {
+    "name": "Hip adduction machine",
+    "keyStem": "hipAdductionMachine",
+    "cues": 4
+  },
+  {
+    "name": "Cable pull-through",
+    "keyStem": "cablePullThrough",
+    "cues": 4
+  },
+  {
+    "name": "Donkey kick",
+    "keyStem": "donkeyKick",
+    "cues": 5
+  },
+  {
+    "name": "Trap-bar deadlift",
+    "keyStem": "trapBarDeadlift",
+    "cues": 4
+  },
+  {
+    "name": "Sumo deadlift",
+    "keyStem": "sumoDeadlift",
+    "cues": 4
+  },
+  {
+    "name": "Hamstring slider curl",
+    "keyStem": "hamstringSliderCurl",
+    "cues": 4
+  },
+  {
+    "name": "Landmine press",
+    "keyStem": "landminePress",
+    "cues": 4
+  },
+  {
+    "name": "Single-leg hip thrust",
+    "keyStem": "singleLegHipThrust",
+    "cues": 4
+  },
+  {
+    "name": "Tibialis raise",
+    "keyStem": "tibialisRaise",
+    "cues": 4
+  },
+  {
+    "name": "Sled push",
+    "keyStem": "sledPush",
+    "cues": 4
+  },
+  {
+    "name": "Sled pull",
+    "keyStem": "sledPull",
+    "cues": 4
+  },
+  {
+    "name": "90/90 hip switch",
+    "keyStem": "9090HipSwitch",
+    "cues": 5
+  },
+  {
+    "name": "Rotary torso machine",
+    "keyStem": "rotaryTorsoMachine",
+    "cues": 5
+  },
+  {
+    "name": "Squish the bug",
+    "keyStem": "squishTheBug",
+    "cues": 5
+  },
+  {
+    "name": "Machine biceps curl",
+    "keyStem": "machineBicepsCurl",
+    "cues": 4
+  },
+  {
+    "name": "Dumbbell preacher curl",
+    "keyStem": "dumbbellPreacherCurl",
+    "cues": 5
+  },
+  {
+    "name": "Machine lateral raise",
+    "keyStem": "machineLateralRaise",
+    "cues": 4
+  },
+  {
+    "name": "Machine shrug",
+    "keyStem": "machineShrug",
+    "cues": 4
+  },
+  {
+    "name": "Machine high row",
+    "keyStem": "machineHighRow",
+    "cues": 4
+  },
+  {
+    "name": "Machine glute kickback",
+    "keyStem": "machineGluteKickback",
+    "cues": 5
+  },
+  {
+    "name": "Machine triceps extension",
+    "keyStem": "machineTricepsExtension",
+    "cues": 4
+  },
+  {
+    "name": "Glute push-through",
+    "keyStem": "glutePushThrough",
+    "cues": 5
+  }
+]
