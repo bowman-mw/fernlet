@@ -48,6 +48,8 @@ struct WatchStepPage: View {
         Group {
             if run.isPaused {
                 WatchPausedPage(run: run)
+            } else if run.isResting, run.offersEasing {
+                WatchEasingPage(run: run).id(place)
             } else if run.isResting {
                 WatchRestPage(run: run, reach: reach).id(place)
             } else if let note = run.checkNote, note != noteRead {

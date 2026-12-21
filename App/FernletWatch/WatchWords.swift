@@ -108,6 +108,11 @@ enum WatchWords {
 
     static func number(_ value: Double) -> String { value.formatted(.number.precision(.fractionLength(0...1))) }
 
+    /// A weight with its unit, as the easing offer names it: "15 lb".
+    static func weight(_ value: Double, _ tracking: Run.Tracking) -> String {
+        "\(number(value)) \(tracking.unitRaw ?? LoadUnit.lb.rawValue)"
+    }
+
     /// "lb", or "lb each" for a dumbbell in each hand.
     static func unit(_ tracking: Run.Tracking, perHand: Bool) -> Text {
         let unit = tracking.unitRaw ?? LoadUnit.lb.rawValue

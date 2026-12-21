@@ -17,8 +17,9 @@ import os
 /// nothing else, and that only when the iPhone says the person allows it. Apple Health keeps the readings the watch's
 /// sensor recorded, as for any workout app.
 ///
-/// **Heart rate stays here.** The latest reading is held in memory while the session runs, and nothing is worked
-/// out from it or kept. The session is mirrored to the iPhone, which reads the same session through Apple Health.
+/// **Heart rate stays here.** The latest reading is held in memory while the session runs and handed to the keeper,
+/// whose rules keep only a summary that leaves with the finished workout (watch plan step 9). The session is mirrored to
+/// the iPhone, which reads the same session through Apple Health.
 ///
 /// **Asked at the first Start** (owner, 2026-12-20): Apple's own sheet, in the two sentences the owner approved the same
 /// day (the watch's `Info.plist` and `InfoPlist.xcstrings`). A build without them never asks, since Apple Health refuses
@@ -32,6 +33,8 @@ import os
 final class WatchWorkoutSession: NSObject {
     /// The latest heart-rate reading, whole beats per minute. In memory only, and gone when the session ends.
     private(set) var reading: WatchHeartRateReading?
+    /// Told each reading as it is kept (`WatchRunKeeper`, for the heart-rate rules of the workout under way).
+    @ObservationIgnored var onReading: ((WatchHeartRateReading) -> Void)?
     /// Made on first use, so a watch that never runs a session never touches Apple Health.
     @ObservationIgnored private lazy var healthStore = HKHealthStore()
     /// The running session, if any.
@@ -209,7 +212,9 @@ final class WatchWorkoutSession: NSObject {
     /// A reading arrived: kept while the session reads heart rate.
     private func deliver(_ bpm: Int) {
         guard session != nil, readsHeartRate, HeartRateZones.plausibleBPM.contains(bpm) else { return }
-        reading = WatchHeartRateReading(bpm: bpm, at: Date())
+        let kept = WatchHeartRateReading(bpm: bpm, at: Date())
+        reading = kept
+        onReading?(kept)
     }
 
     /// The session is ready: mirror it to the iPhone. The iPhone may not be there; the run goes on either way.

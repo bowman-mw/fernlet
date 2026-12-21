@@ -204,6 +204,7 @@
 		A7C400000000000000000011 /* Exceptions for "FernletWatch" folder in "Fernlet" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
+				GuidedRunHeartRate.swift,
 				WatchConnectivityLink.swift,
 				WatchLink.swift,
 				WatchRunCarrier.swift,

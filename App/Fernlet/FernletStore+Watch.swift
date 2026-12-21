@@ -106,12 +106,14 @@ final class WatchPhoneLink {
         if !send(head, context, as: .latest) { FernletAuditLog.log("watch.context.notSent") }
     }
 
-    /// Sends the plan on offer, if any.
-    func sendPlan() {
+    /// Sends the plan on offer, if any, with the heart-rate numbers `zones` works out for it (owner, 2026-12-20,
+    /// pick A), so a watch that starts it with this iPhone out of reach has them.
+    func sendPlan(zones: (GuidedWorkoutRunState) -> WatchZoneRanges? = { _ in nil }) {
         guard let desk, let offered = desk.offered else { return }
         let head = WatchMessageHead.about(offered, kind: WatchLink.Kind.plan, sender: GuidedWorkoutRunState.CarrierToken.phone,
                                           linkID: desk.linkID, now: Date())
-        if !send(head, offered, as: .plan) { FernletAuditLog.log("watch.plan.notSent") }
+        let body = WatchPlanBody(run: offered, zones: zones(offered))
+        if !send(head, body, as: .plan) { FernletAuditLog.log("watch.plan.notSent") }
     }
 }
 
@@ -150,11 +152,20 @@ extension FernletStore {
         watchLink.savesToHealth = savesToHealth
         watchLink.readsHeartRate = readsHeartRate
         guard watchLink.change({ $0.offer(run) }) else {
-            if healthChanged { watchLink.sendContext() }
+            guard healthChanged else { return }
+            watchLink.sendContext()
+            // The plan again, so it carries the heart-rate numbers as they now are, or none.
+            sendPlanToWatch()
             return
         }
         watchLink.sendContext()
-        watchLink.sendPlan()
+        sendPlanToWatch()
+    }
+
+    /// Sends the watch the plan on offer, with its heart-rate numbers.
+    private func sendPlanToWatch() {
+        let reads = watchReadsHeartRate()
+        watchLink.sendPlan { [self] in zoneRangesForWatchPlan($0, reads: reads) }
     }
 
     /// The workout the watch's first page offers, as a run that has not begun. The next session of today's approved
@@ -248,7 +259,7 @@ extension FernletStore {
     private func take(_ head: WatchMessageHead, _ opened: Data) {
         switch head.kind {
         // The plan alone: the watch asks on hearing a context, so another one here would have it ask for ever.
-        case WatchLink.Kind.needPlan: watchLink.sendPlan()
+        case WatchLink.Kind.needPlan: sendPlanToWatch()
         case WatchLink.Kind.ready:
             if !watchLink.change({ $0.noteReady(head) }) { FernletAuditLog.log("watch.ready.forAnotherPlan") }
         case WatchLink.Kind.answer:
@@ -284,10 +295,10 @@ extension FernletStore {
         if !watchLink.send(head, WatchNothing(), as: .result) { FernletAuditLog.log("watch.saved.notSent") }
     }
 
-    /// Sends the watch the ranges its workout's cardio parts aim for, live, while it carries the workout and may read
-    /// heart rate (owner, 2026-12-20: "Send ranges, memory only"). The ranges alone: the maximum they come from stays
-    /// here. Again after every change the watch reports, so a watch app that started over has them back; the watch keeps
-    /// them in memory only.
+    /// Sends the watch the heart-rate numbers of its workout, live, while it carries the workout and may read heart rate
+    /// (owner, 2026-12-20, pick A): the ranges its cardio parts aim for, the two lifting lines and the "Zone nudges"
+    /// switch. The numbers alone: the maximum they come from stays here. Again after every change the watch reports, so
+    /// a change of zones or of the switch reaches it; the watch keeps them with the workout until it ends.
     private func sendZoneRanges(for run: GuidedWorkoutRunState) {
         guard let ranges = zoneRangesForWatch(run, reads: watchReadsHeartRate()), let desk = watchLink.desk else { return }
         let head = WatchMessageHead.about(run, kind: WatchLink.Kind.zones, sender: GuidedWorkoutRunState.CarrierToken.phone,
@@ -300,8 +311,19 @@ extension FernletStore {
     /// workout under way here, or it has no cardio part.
     func zoneRangesForWatch(_ run: GuidedWorkoutRunState, reads: Bool) -> WatchZoneRanges? {
         guard reads, !run.isDone, run.isCarriedByWatch, guidedRunState?.sessionID == run.sessionID else { return nil }
+        return zoneRangesForWatchPlan(run, reads: reads)
+    }
+
+    /// The heart-rate numbers for `plan` on the watch: the ranges of its cardio parts, the two lifting lines from the
+    /// maximum in use (`LiftHeartRateEasing.Lines`), and the "Zone nudges" switch. Nil when heart rate is not to be read
+    /// there (`reads`), in a decoy, or when the plan has neither cardio nor a lift.
+    func zoneRangesForWatchPlan(
+        _ plan: GuidedWorkoutRunState, reads: Bool, defaults: UserDefaults = .standard
+    ) -> WatchZoneRanges? {
+        guard reads, !duressSessionActive else { return nil }
         let zones = heartRateZones()
-        return WatchZoneRanges.of(run) { zones.range(zone: $0) }
+        return WatchZoneRanges.of(plan, range: { zones.range(zone: $0) }, maximum: zones.maximumHeartRate,
+                                  nudges: WorkoutZonePreferences.current(in: defaults).zoneNudges)
     }
 
     /// Puts what the person answered on the watch after the finish onto the logged row. An answer the row has

@@ -1,4 +1,5 @@
 import Foundation
+import FernletDomainModel
 
 /// The messages the iPhone and the Apple Watch send each other (the watch plan, step 8), read and written the
 /// same way on both. Compiled into the iPhone app and the watch app.
@@ -32,8 +33,9 @@ enum WatchLink {
         static let request = "request"
         /// Watch to iPhone: what became of a request, as a ``WatchAnswer``.
         static let answer = "answer"
-        /// iPhone to watch, live only, while the watch carries a workout and may read heart rate: ``WatchZoneRanges``.
-        /// The watch holds it in memory, never in its file.
+        /// iPhone to watch, live only, while the watch carries a workout and may read heart rate: ``WatchZoneRanges``,
+        /// the latest for the workout under way. The same numbers come with the plan (``WatchPlanBody``); the watch keeps
+        /// them in its file with the workout and deletes them when it ends (owner, 2026-12-20, pick A).
         static let zones = "zones"
 
         static let all: Set<String> = [plan, ready, needPlan, context, state, saved, request, answer, zones]
@@ -168,11 +170,12 @@ struct WatchAnswer: Codable, Hashable {
     var carriedOut: Bool
 }
 
-/// The heart-rate range each cardio part of a workout aims for, by zone (owner, 2026-12-20: "Send ranges, memory
-/// only"). The iPhone works them out from the person's zones and sends these alone, live, while the watch carries the
-/// workout and may read heart rate; the maximum they come from never leaves the iPhone. The watch keeps them in memory
-/// (`WatchRunKeeper`), never in its file (``WatchRunCarrier`` has no place for them), and lets them go when the
-/// workout ends.
+/// The heart-rate numbers a workout on the watch works from (owner, 2026-12-20, pick A: "keep them with the workout"):
+/// the range each cardio part aims for, by zone; the two lifting lines, 90 % and 80 % of the maximum in whole beats per
+/// minute; and whether the iPhone's "Zone nudges" is on. The iPhone works them out and sends these alone, with the plan
+/// and live while the workout runs; the maximum they come from never leaves the iPhone. The watch keeps them in its file
+/// with the workout under way (``WatchRunCarrier``) and deletes them when it ends; they are never in the finished workout
+/// it sends back.
 struct WatchZoneRanges: Codable, Hashable {
     /// One zone's range, in whole beats per minute.
     struct Aim: Codable, Hashable {
@@ -184,6 +187,13 @@ struct WatchZoneRanges: Codable, Hashable {
 
     /// One for each zone the workout's cardio parts aim for.
     var aims: [Aim]
+    /// The heart rate that counts as high in a set (`LiftHeartRateEasing.highShare` of the maximum), rounded up. Nil
+    /// for a workout without lifts, and from an earlier build.
+    var liftHigh: Int?
+    /// The heart rate still too high when a rest ends (`LiftHeartRateEasing.restShare`), rounded up. Nil as ``liftHigh``.
+    var restHigh: Int?
+    /// Whether the iPhone's "Zone nudges" is on. Nil reads as off.
+    var nudges: Bool?
     /// The most a message carries: one for each of the five zones.
     static let maxAims = 5
     /// No range outside this is taken: no heart beats like that.
@@ -196,14 +206,56 @@ struct WatchZoneRanges: Codable, Hashable {
         return aim.low...aim.high
     }
 
-    /// The ranges `run`'s cardio parts aim for, each zone once, from `range` (the iPhone's own zones). Nil when it has
-    /// no cardio part, or no range for any.
-    static func of(_ run: GuidedWorkoutRunState, range: (Int) -> ClosedRange<Int>?) -> WatchZoneRanges? {
+    /// The two lifting lines, or nil when none came or they make no sense.
+    var lines: LiftHeartRateEasing.Lines? {
+        guard let liftHigh, let restHigh, Self.plausible.contains(liftHigh), Self.plausible.contains(restHigh),
+              restHigh <= liftHigh else { return nil }
+        return LiftHeartRateEasing.Lines(high: liftHigh, restHigh: restHigh)
+    }
+
+    /// Whether the watch taps the wrist when the heart rate drifts out of a cardio part's range.
+    var nudgesOn: Bool { nudges == true }
+
+    /// The ranges `run`'s cardio parts aim for, each zone once, from `range` (the iPhone's own zones), with the lifting
+    /// lines from `maximum` when the run has a lift, and the "Zone nudges" switch. Nil when there is nothing to send.
+    static func of(
+        _ run: GuidedWorkoutRunState, range: (Int) -> ClosedRange<Int>?, maximum: Double? = nil, nudges: Bool = false
+    ) -> WatchZoneRanges? {
         let zones = Set(run.exercises.compactMap { $0.segment.map { GuidedWorkoutRunState.targetZone(paceRaw: $0.paceRaw) } })
         let aims = zones.sorted().prefix(maxAims).compactMap { zone in
             range(zone).map { Aim(zone: zone, low: $0.lowerBound, high: $0.upperBound) }
         }
-        return aims.isEmpty ? nil : WatchZoneRanges(aims: aims)
+        let lifts = run.exercises.contains { $0.segment == nil && $0.sets >= 1 && $0.block == GuidedWorkoutRunState.BlockToken.lifting }
+        let lines = lifts ? maximum.flatMap { $0 > 0 ? LiftHeartRateEasing.Lines(maximum: $0) : nil } : nil
+        guard !aims.isEmpty || lines != nil else { return nil }
+        return WatchZoneRanges(aims: aims, liftHigh: lines?.wholeHigh, restHigh: lines?.wholeRestHigh,
+                               nudges: !aims.isEmpty && nudges ? true : nil)
+    }
+}
+
+/// The body of a plan message: the run that has not begun, with the heart-rate numbers beside it in the same object,
+/// so an earlier build, which reads the body as the run alone, still takes the plan (owner, 2026-12-20, pick A).
+struct WatchPlanBody: Codable, Hashable {
+    var run: GuidedWorkoutRunState
+    var zones: WatchZoneRanges?
+
+    /// The one key the body adds beside the run's own.
+    private enum Key: String, CodingKey { case watchZones }
+
+    init(run: GuidedWorkoutRunState, zones: WatchZoneRanges?) {
+        self.run = run
+        self.zones = zones
+    }
+
+    init(from decoder: any Decoder) throws {
+        run = try GuidedWorkoutRunState(from: decoder)
+        zones = try decoder.container(keyedBy: Key.self).decodeIfPresent(WatchZoneRanges.self, forKey: .watchZones)
+    }
+
+    func encode(to encoder: any Encoder) throws {
+        try run.encode(to: encoder)
+        var container = encoder.container(keyedBy: Key.self)
+        try container.encodeIfPresent(zones, forKey: .watchZones)
     }
 }
 

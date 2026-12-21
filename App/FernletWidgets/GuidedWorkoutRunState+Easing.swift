@@ -4,6 +4,10 @@
 // The one time a workout offers to ease off when the heart rate stays high while lifting (watch plan step 5):
 // which lifts it was seen in, and which rest the offer belongs to. It says "high", never a number, and none of
 // it reaches the Lock Screen card: `contentState` does not read it.
+//
+// And what the Apple Watch's heart rate showed in a workout it carried (watch plan step 9, owner 2026-12-20, D): for
+// each cardio part the highest rate held for 15 seconds, and whether a cardio workout sat above its range. The iPhone
+// decides what counts. The lifts it stayed high in travel as ``GuidedWorkoutRunState/Easing/hotLifts``.
 
 import Foundation
 
@@ -60,5 +64,45 @@ extension GuidedWorkoutRunState {
     /// The person answered: the offer is done for this workout.
     mutating func settleEasing() {
         easing?.settled = true
+    }
+}
+
+extension GuidedWorkoutRunState {
+    /// What the watch's heart rate showed in a workout it carried: a summary, never the readings.
+    struct WatchHeartRate: Codable, Hashable, Sendable {
+        /// The highest heart rate held for 15 seconds in one cardio part (`SustainedHeartRate` on the watch).
+        struct Peak: Codable, Hashable, Sendable {
+            /// The part: its step and its round.
+            var stepID: UUID
+            var set: Int
+            /// The rate, in whole beats per minute.
+            var bpm: Int
+            /// When it was reached.
+            var at: Date
+        }
+
+        /// One for each cardio part that held a rate, in the order they were done, at most ``maxPeaks``.
+        var peaks: [Peak] = []
+        /// True when the heart rate sat above its range for most of a cardio workout, as `CardioTargetTally` judges
+        /// it (`Workout.cardioAboveTarget` on the iPhone). Nil otherwise.
+        var cardioAboveTarget: Bool?
+
+        /// Parts kept at most (R2): more than any workout has.
+        static let maxPeaks = 64
+
+        /// Whether there is nothing to send.
+        var isEmpty: Bool { peaks.isEmpty && cardioAboveTarget != true }
+
+        /// Keeps `bpm` as the highest of the part at `stepID`, round `set`, if it is higher than the one kept.
+        mutating func note(_ bpm: Int, stepID: UUID, set: Int, at date: Date) {
+            if let index = peaks.firstIndex(where: { $0.stepID == stepID && $0.set == set }) {
+                guard bpm > peaks[index].bpm else { return }
+                peaks[index].bpm = bpm
+                peaks[index].at = date
+                return
+            }
+            guard peaks.count < Self.maxPeaks else { return }
+            peaks.append(Peak(stepID: stepID, set: set, bpm: bpm, at: date))
+        }
     }
 }

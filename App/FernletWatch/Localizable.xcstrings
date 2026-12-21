@@ -416,6 +416,29 @@
         }
       }
     },
+    "Added 1 minute of rest." : {
+      "comment" : "VoiceOver, guided workout: said after 'Rest 1 more minute'.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se ha añadido 1 minuto de descanso."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se agregó 1 minuto de descanso."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se agregó 1 minuto de descanso."
+          }
+        }
+      }
+    },
     "Approve today’s workout on your iPhone, and it shows up here." : {
       "comment" : "Apple Watch, first page: under 'No workout ready'.",
       "localizations" : {
@@ -935,6 +958,64 @@
         }
       }
     },
+    "Heart rate a little high." : {
+      "comment" : "VoiceOver, guided cardio: spoken with the opt-in zone nudge when the heart rate has sat above the target range for a while. Gentle — never a warning.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Heart rate a little high."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Frecuencia cardiaca un poco alta."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Frecuencia cardiaca un poco alta."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Frecuencia cardiaca un poco alta."
+          }
+        }
+      }
+    },
+    "Heart rate a little low." : {
+      "comment" : "VoiceOver, guided cardio: spoken with the opt-in zone nudge when the heart rate has sat below the target range for a while. Gentle — never a push.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Heart rate a little low."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Frecuencia cardiaca un poco baja."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Frecuencia cardiaca un poco baja."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Frecuencia cardiaca un poco baja."
+          }
+        }
+      }
+    },
     "Hold" : {
       "comment" : "Shown and spoken while the breathing pacer rests between breaths. It means 'hold your breath', not 'keep' or 'wait'.",
       "localizations" : {
@@ -1401,6 +1482,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Descanso"
+          }
+        }
+      }
+    },
+    "Rest 1 more minute" : {
+      "comment" : "Guided workout, a button that lengthens the rest going on by one minute.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Descansar 1 minuto más"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Descansar 1 minuto más"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Descansar 1 minuto más"
           }
         }
       }
@@ -1908,6 +2012,29 @@
         }
       }
     },
+    "Take a longer rest or a lighter weight if you like." : {
+      "comment" : "Guided workout, the line under 'Your heart rate is staying high'. Both are optional.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si quieres, descansa un poco más o usa menos peso."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si quieres, descansa un poco más o usa menos peso."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si quieres, descansa un poco más o usa menos peso."
+          }
+        }
+      }
+    },
     "Take it at your own pace." : {
       "localizations" : {
         "es" : {
@@ -2120,6 +2247,29 @@
         }
       }
     },
+    "Use %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usar %@"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usar %@"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usar %@"
+          }
+        }
+      },
+      "comment" : "Guided workout, a button that picks a lighter weight for the sets still to do. The argument is the weight, e.g. '15 lb'."
+    },
     "Warm-up set %lld of %lld" : {
       "comment" : "Guided workout: the label on a lighter warm-up set before a lift's working sets, e.g. 'Warm-up set 1 of 3'.",
       "localizations" : {
@@ -2195,6 +2345,29 @@
         }
       }
     },
+    "Your heart rate is staying high" : {
+      "comment" : "Guided workout, a card during a rest between sets of a lift: its title. Shown at most once in a workout.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu frecuencia cardiaca sigue alta"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu frecuencia cardiaca sigue alta"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu frecuencia cardiaca sigue alta"
+          }
+        }
+      }
+    },
     "Your iPhone has a newer version. Update Fernlet on this watch to go on." : {
       "comment" : "Apple Watch: under 'Update Fernlet'.",
       "localizations" : {
@@ -2214,6 +2387,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tu iPhone tiene una versión más reciente. Actualiza Fernlet en este reloj para continuar."
+          }
+        }
+      }
+    },
+    "Your next set is %@." : {
+      "comment" : "VoiceOver, guided workout: said after a lighter weight was picked. The argument is the weight, e.g. '15 lb'.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu próxima serie es con %@."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu próxima serie es con %@."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu próxima serie es con %@."
           }
         }
       }

@@ -527,6 +527,10 @@ struct GuidedWorkoutRunState: Codable, Hashable {
     /// The lifts whose heart rate stayed high in this workout, and the one offer to ease off it makes
     /// (`GuidedWorkoutRunState+Easing.swift`). Nil until a heart rate has, and in an older run.
     var easing: Easing?
+    /// What the heart rate showed in a workout the Apple Watch carried, for the iPhone to learn a higher maximum from
+    /// (`GuidedWorkoutRunState+Easing.swift`, watch plan step 9). Stamped by the watch as the workout finishes, so it
+    /// leaves the watch with the finished workout. Nil on the iPhone's own runs, without heart rate, and in an older run.
+    var watchHeartRate: WatchHeartRate?
     /// What the run is when the person said at its start that it is outdoors: a ``GuidedOutdoorActivity`` raw
     /// value (watch plan step 6). Nil for a run indoors or never asked, and in an older run. Only the choice:
     /// this file never holds a place, a distance or a climb, which the app keeps sealed on its own side.

@@ -57,9 +57,10 @@ struct WatchHomeView: View {
 
     var body: some View {
         let carrier = keeper.carrier
-        let isNearlyFull = carrier.waiting.count >= Self.nearlyFull
+        // Full by size too (1 MB, step 9's pick G), which can come before the count.
+        let isNearlyFull = carrier.waiting.count >= Self.nearlyFull || carrier.isFull
         WatchPage {
-            if isNearlyFull { waiting(carrier.waiting.count) }
+            if isNearlyFull { waiting(carrier.waiting.count, isFull: carrier.isFull) }
             if let plan = carrier.plan {
                 Button { if !keeper.start() { return } } label: {
                     WatchRow(name: plan.title, end: Text("Start"), isOn: carrier.canStart)
@@ -80,8 +81,8 @@ struct WatchHomeView: View {
         .modifier(WatchTitle(title: Text("Fernlet"), color: isNearlyFull ? WatchLook.gold : WatchLook.moss))
     }
 
-    @ViewBuilder private func waiting(_ count: Int) -> some View {
-        let room = WatchRunCarrier.maxWaiting - count
+    @ViewBuilder private func waiting(_ count: Int, isFull: Bool) -> some View {
+        let room = isFull ? 0 : WatchRunCarrier.maxWaiting - count
         Text("Reconnect your iPhone soon", comment: "Apple Watch, first page: finished workouts are waiting for the iPhone and space is running short.").watchHeading()
         Text("\(count) workouts are waiting on this watch.", comment: "Apple Watch, first page: finished workouts the iPhone has not taken in yet.").watchLine()
         if room > 0 {

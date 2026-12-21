@@ -1,4 +1,5 @@
 import Foundation
+import FernletDomainModel
 
 /// When the watch runs an Apple Health workout session, and what it reads in it (the watch plan, step 8).
 ///
@@ -46,9 +47,9 @@ enum WatchSessionRules {
 
     // MARK: The heart-rate line on a cardio part
 
-    /// The ranges the watch holds for the workout under way, in memory only (owner, 2026-12-20: "Send ranges, memory
-    /// only").
-    struct HeldRanges: Equatable {
+    /// The heart-rate numbers the watch holds for one workout, in its file until the workout ends (owner, 2026-12-20,
+    /// pick A, in place of "memory only").
+    struct HeldRanges: Codable, Hashable {
         /// The workout they belong to.
         let sessionID: UUID
         let ranges: WatchZoneRanges
@@ -112,5 +113,124 @@ struct WatchHeartRateReading: Equatable {
     /// Whether it is recent enough to show at `now`.
     func isFresh(at now: Date) -> Bool {
         now.timeIntervalSince(at) <= Self.freshSeconds
+    }
+}
+
+/// What the heart rate shows in the workout the watch carries (watch plan step 9, owner 2026-12-20, picks B, C and D),
+/// by the iPhone's own rules: the lifts it stays high in (``GuidedRunHeartRate``, so the run offers to ease off), a zone
+/// tap when it drifts out of a cardio part's range (``GuidedZoneNudgeTracker``), and for each cardio part the highest rate
+/// held for 15 seconds (`SustainedHeartRate`), which leaves the watch with the finished workout.
+///
+/// In memory, fed by `WatchRunKeeper`; its summary goes into the carrier's file so a watch app that starts over keeps
+/// it. Pure: the time comes from the caller.
+struct WatchHeartRateFollower {
+    /// What one reading asks of the watch.
+    struct Heard: Equatable {
+        /// The lifts the heart rate stayed high in, when the run has not marked all of them yet.
+        var hotLifts: [String]?
+        /// A zone tap is due, the heart rate having drifted this way. Only with "Zone nudges" on.
+        var nudge: WorkoutRunZone.Band?
+    }
+
+    /// A cardio part: its step and round.
+    private struct Part: Equatable {
+        let stepID: UUID
+        let set: Int
+    }
+
+    /// The part and the zone a zone tap is aimed at: a new one settles before a drift counts.
+    private struct Aim: Equatable {
+        let stepID: UUID
+        let set: Int
+        let zone: Int
+    }
+
+    /// What the heart rate showed so far in the run under way, as the finished workout carries it.
+    private(set) var summary = GuidedWorkoutRunState.WatchHeartRate()
+    /// The run being followed.
+    private(set) var sessionID: UUID?
+    private var shown = GuidedRunHeartRate()
+    private var part: Part?
+    private var sustained = SustainedHeartRate()
+    private var tracker = GuidedZoneNudgeTracker()
+    /// The part and zone the zone tap is aimed at.
+    private var aim: Aim?
+    private var lastReadingAt: Date?
+
+    /// The lifts the heart rate stayed high in, once it has shown enough to say so.
+    var hotLifts: [String] { shown.easing.hotLifts }
+
+    /// The run moved on to `run`, or the numbers changed. A new run starts over from `kept`, what the carrier's file
+    /// held of it.
+    mutating func runChanged(to run: GuidedWorkoutRunState?, zones: WatchZoneRanges?, kept: GuidedWorkoutRunState.WatchHeartRate?,
+                             at now: Date) {
+        guard let run else { return }
+        if run.sessionID != sessionID {
+            self = WatchHeartRateFollower()
+            sessionID = run.sessionID
+            summary = kept ?? GuidedWorkoutRunState.WatchHeartRate()
+        }
+        shown.runChanged(to: run, lines: zones?.lines, at: now)
+        let next = Self.part(of: run)
+        if next != part {
+            part = next
+            sustained = SustainedHeartRate()
+        }
+        let nextAim = run.currentExercise.flatMap { step in
+            run.currentZone?.target.map { Aim(stepID: step.id, set: run.currentSet, zone: $0) }
+        }
+        guard nextAim != aim else { return }
+        aim = nextAim
+        if nextAim != nil { tracker.retarget(at: now) }
+    }
+
+    /// A reading in `run`, judged against `zones`. Nothing without the iPhone's numbers, and nothing while paused.
+    mutating func heard(_ reading: WatchHeartRateReading, in run: GuidedWorkoutRunState, zones: WatchZoneRanges?) -> Heard {
+        guard let zones, run.sessionID == sessionID, !run.isDone else { return Heard() }
+        defer { lastReadingAt = reading.at }
+        if let lastReadingAt, reading.at.timeIntervalSince(lastReadingAt) > WatchHeartRateReading.freshSeconds {
+            tracker.readingLost()
+        }
+        guard !run.isPaused else {
+            tracker.retarget(at: reading.at)
+            return Heard()
+        }
+        let target = run.cardioPartCounts ? run.currentZone?.target.flatMap { zones.range(zone: $0) } : nil
+        // Without the lifting lines nothing counts as high: a cardio workout still has its range.
+        shown.reading(reading.bpm, at: reading.at, lines: zones.lines ?? LiftHeartRateEasing.Lines(high: 0, restHigh: 0),
+                      target: target)
+        var heard = Heard()
+        if !hotLifts.allSatisfy((run.easing?.hotLifts ?? []).contains) { heard.hotLifts = hotLifts }
+        guard !run.isOnLift else { return heard }
+        noteHeld(reading, cardioOnly: run.isCardioOnly)
+        heard.nudge = nudge(reading, in: run, zones: zones)
+        return heard
+    }
+
+    /// Adds the reading to the cardio part's highest held rate, and to whether the workout sat above its range.
+    private mutating func noteHeld(_ reading: WatchHeartRateReading, cardioOnly: Bool) {
+        guard let part else { return }
+        let before = sustained.highest
+        sustained.add(bpm: reading.bpm, at: reading.at)
+        if let highest = sustained.highest, highest != before {
+            summary.note(highest, stepID: part.stepID, set: part.set, at: reading.at)
+        }
+        // A tally that has counted enough judges the workout; before that, what the file kept stands.
+        guard shown.tally.countedSeconds >= CardioTargetTally.minimumSeconds else { return }
+        summary.cardioAboveTarget = cardioOnly && shown.tally.isAboveTarget ? true : nil
+    }
+
+    /// The zone tap due now, if any: the iPhone's rule (`GuidedZoneDirector.nudgeIfDue`), followed whatever the switch
+    /// says, and given only with it on.
+    private mutating func nudge(_ reading: WatchHeartRateReading, in run: GuidedWorkoutRunState, zones: WatchZoneRanges) -> WorkoutRunZone.Band? {
+        guard let band = WatchSessionRules.heartRateLine(for: run, ranges: zones, reading: reading, now: reading.at)?.band,
+              tracker.observe(inRange: band == .inRange, at: reading.at), zones.nudgesOn else { return nil }
+        return band
+    }
+
+    /// The cardio part `run` is in, or nil off one.
+    private static func part(of run: GuidedWorkoutRunState) -> Part? {
+        guard run.isWorking || run.isResting, let exercise = run.currentExercise, exercise.segment != nil else { return nil }
+        return Part(stepID: exercise.id, set: run.currentSet)
     }
 }

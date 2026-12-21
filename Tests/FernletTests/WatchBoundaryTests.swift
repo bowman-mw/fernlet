@@ -65,11 +65,13 @@ struct WatchBoundaryTests {
         let block = try #require(project.components(separatedBy: opener).dropFirst().first?.components(separatedBy: ");").first)
         let files = block.components(separatedBy: "\n")
             .map { $0.trimmingCharacters(in: CharacterSet(charactersIn: " \t,\"")) }.filter { $0.hasSuffix(".swift") }
-        #expect(files == ["WatchConnectivityLink.swift", "WatchLink.swift", "WatchRunCarrier.swift", "WatchRunMoves.swift",
-                          "WatchSessionRules.swift"])
-        // The rules of who may move a run take their time from the caller.
+        // The heart-rate rules both devices judge by (watch plan step 9) are the one other file.
+        #expect(files == ["GuidedRunHeartRate.swift", "WatchConnectivityLink.swift", "WatchLink.swift", "WatchRunCarrier.swift",
+                          "WatchRunMoves.swift", "WatchSessionRules.swift"])
+        // The rules of who may move a run, and of what a heart rate shows, take their time from the caller.
         for path in ["App/FernletWatch/WatchRunCarrier.swift", "App/FernletWatch/WatchRunMoves.swift",
-                     "App/FernletWatch/WatchSessionRules.swift", "App/Fernlet/WatchDesk.swift"] {
+                     "App/FernletWatch/WatchSessionRules.swift", "App/FernletWatch/GuidedRunHeartRate.swift",
+                     "App/Fernlet/WatchDesk.swift"] {
             let source = try RepoRoot.source(path)
             #expect(!source.contains("Date()") && !source.contains("Date.now"), "\(path) reads the clock")
         }

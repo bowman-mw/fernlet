@@ -14,26 +14,6 @@ import SwiftUI
 import FernletDomainModel
 import FernletUI
 
-/// What the easing card offers, worked out from the run.
-enum GuidedEasing {
-    /// One step lighter than what is being lifted, by the same step the runner's − takes (`GuidedWeightStep`,
-    /// else this location's weights, else the gear's step), as the run would keep it.
-    ///
-    /// Nil when there is nothing lighter, no weight at all, in a strength check, whose weights are the test, and on
-    /// an assisted machine, where the number is help and a smaller one is harder.
-    static func lighterWeight(in run: GuidedWorkoutRunState, fineStep: Double?) -> Double? {
-        guard let exercise = run.currentExercise, let tracking = exercise.tracking, tracking.isLoadable,
-              tracking.calibrationRaw == nil, !WorkoutAssistedLifts.contains(exercise.name),
-              let selected = tracking.selected else { return nil }
-        let next = fineStep.map { tracking.finelyStepped(direction: -1, by: $0, start: nil) }
-            ?? tracking.steppedWeight(direction: -1, start: nil)
-        var eased = run
-        eased.selectWeight(next, forExercise: exercise.id, asPicked: fineStep != nil)
-        guard let placed = eased.currentExercise?.tracking?.selected, placed > 0, placed < selected - 0.01 else { return nil }
-        return placed
-    }
-}
-
 extension FernletStore {
     /// Whether the runner draws the easing card for `run` now. Never in a decoy.
     func offersEasing(in run: GuidedWorkoutRunState) -> Bool {

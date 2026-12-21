@@ -18,9 +18,19 @@ struct WatchRunCarrier: Codable, Hashable, AppGroupRunStatePersistable {
     /// The run being carried, kept once finished until the person closes it.
     private(set) var run: GuidedWorkoutRunState?
     /// Finished runs the iPhone has not said it saved, oldest first. Never dropped to make room: at
-    /// ``maxWaiting`` no new run starts.
+    /// ``maxWaiting``, or at ``maxWaitingBytes`` together, no new run starts.
     private(set) var waiting: [GuidedWorkoutRunState] = []
     static let maxWaiting = 5
+    /// The most the waiting runs may take together, as JSON before it is squeezed (owner, 2026-12-20, pick G), so an
+    /// unusually long one cannot fill the watch. A run is a few kilobytes, so in practice the count is the limit.
+    static let maxWaitingBytes = 1_000_000
+    /// The heart-rate numbers that came with ``plan``, for its session (owner, 2026-12-20, pick A). Nil without them.
+    private(set) var planZones: WatchSessionRules.HeldRanges?
+    /// The heart-rate numbers of the run under way: those that came with its plan, then the latest the iPhone sent.
+    /// Deleted when the run ends, and whenever the iPhone says heart rate is no longer read. Never in a run it sends.
+    private(set) var zones: WatchSessionRules.HeldRanges?
+    /// What the heart rate showed so far in the run under way (``WatchHeartRateFollower``), stamped on it as it finishes.
+    private(set) var heartRateShown: GuidedWorkoutRunState.WatchHeartRate?
     /// The run was picked up on the iPhone; what this watch had of it is gone. Until the person closes the note.
     private(set) var continuedOnPhone = false
     /// The title of that run, for the note.
@@ -53,9 +63,9 @@ struct WatchRunCarrier: Codable, Hashable, AppGroupRunStatePersistable {
         receive(WatchLink.read(data), now: now)
     }
 
-    /// Takes in one message already read, and says what to send back, in order. The heart-rate ranges are not the
-    /// carrier's: they stay in memory, never in this file (`WatchRunKeeper`).
+    /// Takes in one message already read, and says what to send back, in order.
     mutating func receive(_ reading: WatchLink.Reading, now: Date) -> [Reply] {
+        defer { tidy() }
         switch reading {
         case .tooNew:
             needsUpdate = true
@@ -78,8 +88,13 @@ struct WatchRunCarrier: Codable, Hashable, AppGroupRunStatePersistable {
         guard let linkID, head.linkID == linkID else { return linkID == nil ? [.needPlan] : [] }
         switch head.kind {
         case WatchLink.Kind.plan:
-            guard let offered = WatchLink.body(GuidedWorkoutRunState.self, of: opened), head.names(offered) else { return [] }
-            return stage(offered)
+            guard let body = WatchLink.body(WatchPlanBody.self, of: opened), head.names(body.run) else { return [] }
+            return stage(body.run, zones: body.zones)
+        case WatchLink.Kind.zones:
+            guard WatchSessionRules.takesRanges(head, for: self), let run,
+                  let sent = WatchLink.body(WatchZoneRanges.self, of: opened), sent.aims.count <= WatchZoneRanges.maxAims else { return [] }
+            zones = WatchSessionRules.HeldRanges(sessionID: run.sessionID, ranges: sent)
+            return []
         case WatchLink.Kind.request:
             guard let request = WatchLink.body(GuidedWorkoutRunState.Request.self, of: opened) else { return [] }
             return carryOut(request, for: head, now: now)
@@ -133,11 +148,12 @@ struct WatchRunCarrier: Codable, Hashable, AppGroupRunStatePersistable {
 
     /// Keeps `offered` ready to start, and says so. A plan the watch is already carrying, or whose grant does
     /// not count any more, or older than the one held, is not taken.
-    private mutating func stage(_ offered: GuidedWorkoutRunState) -> [Reply] {
+    private mutating func stage(_ offered: GuidedWorkoutRunState, zones sent: WatchZoneRanges?) -> [Reply] {
         guard let grant = offered.authority, grant.carrierRaw == GuidedWorkoutRunState.CarrierToken.watch,
               !isFenced(offered), grant.epoch > run?.authority?.epoch ?? 0,
               grant.epoch >= plan?.authority?.epoch ?? 0, !offered.exercises.isEmpty else { return [] }
         plan = offered
+        planZones = sent.flatMap { $0.aims.count <= WatchZoneRanges.maxAims ? .init(sessionID: offered.sessionID, ranges: $0) : nil }
         return [.ready(offered)]
     }
 
@@ -148,8 +164,8 @@ struct WatchRunCarrier: Codable, Hashable, AppGroupRunStatePersistable {
             return [.answer(WatchAnswer(requestID: request.id, carriedOut: false))]
         }
         let answer = moving.carryOut(request, now: now)
-        keep(moving)
-        return [.answer(WatchAnswer(requestID: request.id, carriedOut: answer != .refused)), .state(moving)]
+        let kept = keep(moving)
+        return [.answer(WatchAnswer(requestID: request.id, carriedOut: answer != .refused)), .state(kept)]
     }
 
     // MARK: On the watch
@@ -158,7 +174,19 @@ struct WatchRunCarrier: Codable, Hashable, AppGroupRunStatePersistable {
     /// there is room to keep it until the iPhone has saved it.
     var canStart: Bool {
         guard let plan, plan.authority != nil else { return false }
-        return !isFenced(plan) && (run == nil || run?.isDone == true) && waiting.count < Self.maxWaiting
+        return !isFenced(plan) && (run == nil || run?.isDone == true) && !isFull
+    }
+
+    /// Whether the finished runs waiting for the iPhone leave no room for another: ``maxWaiting`` of them, or
+    /// ``maxWaitingBytes`` together.
+    var isFull: Bool { waiting.count >= Self.maxWaiting || waitingBytes >= Self.maxWaitingBytes }
+
+    /// What the waiting runs take together, as JSON. A run that cannot be written counts as full.
+    var waitingBytes: Int {
+        let encoder = JSONEncoder()
+        return waiting.reduce(0) { total, run in
+            total + ((try? encoder.encode(run))?.count ?? Self.maxWaitingBytes)
+        }
     }
 
     /// Starts the plan as a run this watch carries. Returns the run to send, or nil when nothing started.
@@ -166,7 +194,10 @@ struct WatchRunCarrier: Codable, Hashable, AppGroupRunStatePersistable {
         guard canStart, var starting = plan else { return nil }
         guard starting.commit({ $0.begin(now: now) }) else { return nil }
         run = starting
+        zones = planZones?.sessionID == starting.sessionID ? planZones : nil
+        heartRateShown = nil
         plan = nil
+        planZones = nil
         continuedOnPhone = false
         isFinishSettled = false
         return starting
@@ -175,8 +206,15 @@ struct WatchRunCarrier: Codable, Hashable, AppGroupRunStatePersistable {
     /// Makes one change to the run being carried. Returns the run to send, or nil when nothing moved.
     mutating func move(_ change: (inout GuidedWorkoutRunState) -> Void) -> GuidedWorkoutRunState? {
         guard var moving = run, !moving.isDone, moving.commit(change) else { return nil }
-        keep(moving)
-        return moving
+        defer { tidy() }
+        return keep(moving)
+    }
+
+    /// Keeps what the heart rate showed so far in the run under way, to go with it when it finishes. Nothing for
+    /// another run, without heart rate, or once it is over.
+    mutating func noteHeartRate(_ shown: GuidedWorkoutRunState.WatchHeartRate?, for sessionID: UUID) {
+        guard readsHeartRate, let run, !run.isDone, run.sessionID == sessionID else { return }
+        heartRateShown = shown?.isEmpty == false ? shown : nil
     }
 
     /// Adds what the person answered to the finished run, which goes to the iPhone once more. Returns the run to
@@ -199,12 +237,29 @@ struct WatchRunCarrier: Codable, Hashable, AppGroupRunStatePersistable {
     mutating func close() {
         if run?.isDone == true { run = nil }
         continuedOnPhone = false
+        tidy()
     }
 
-    /// Holds on to the run after a change: one that finished waits to be saved, one ended without logging is gone.
-    private mutating func keep(_ moved: GuidedWorkoutRunState) {
-        run = moved.isDone && !moved.completedNaturally ? nil : moved
-        if moved.isFinishedNaturally { waiting.append(moved) }
+    /// Holds on to the run after a change: one that finished waits to be saved, with what its heart rate showed, and
+    /// one ended without logging is gone. Returns the run as kept.
+    private mutating func keep(_ moved: GuidedWorkoutRunState) -> GuidedWorkoutRunState {
+        var kept = moved
+        if kept.isFinishedNaturally, run?.isDone == false, kept.watchHeartRate == nil, readsHeartRate {
+            kept.watchHeartRate = heartRateShown
+        }
+        run = kept.isDone && !kept.completedNaturally ? nil : kept
+        if kept.isFinishedNaturally { waiting.append(kept) }
+        return kept
+    }
+
+    /// Deletes the heart-rate numbers and what the heart rate showed once they no longer belong to anything: the plan's
+    /// with another plan or none, the run's once it ended or another began, and all of them once the iPhone says heart
+    /// rate is not read.
+    private mutating func tidy() {
+        let underWay = run?.isDone == false ? run?.sessionID : nil
+        if planZones?.sessionID != plan?.sessionID || !readsHeartRate { planZones = nil }
+        zones = WatchSessionRules.keeps(zones, for: self)
+        if underWay == nil || !readsHeartRate { heartRateShown = nil }
     }
 }
 

@@ -11,8 +11,11 @@ import os
 /// a hold or a rest itself rather than on a screen, so a timed step moves on and the wrist is tapped with the screen
 /// off too, while the session keeps the app running.
 ///
-/// The ranges the cardio parts aim for, which the iPhone sends while a workout runs, are held here in memory and never
-/// in the file, and go when the workout ends (owner, 2026-12-20: "Send ranges, memory only").
+/// The heart-rate numbers the iPhone sends with the plan and while a workout runs are the carrier's, kept in its file
+/// with the workout and deleted when it ends (owner, 2026-12-20, pick A). Each reading goes to the
+/// ``WatchHeartRateFollower``, which marks a lift the heart rate stayed high in, so the run offers to ease off (pick B),
+/// taps the wrist when it drifts out of a cardio part's range with the iPhone's "Zone nudges" on (pick C), and keeps the
+/// summary that leaves with the finished workout (D).
 @Observable
 final class WatchRunKeeper {
     private(set) var carrier: WatchRunCarrier
@@ -24,12 +27,12 @@ final class WatchRunKeeper {
     private(set) var liftAsked: UUID?
     /// The tap on the wrist to give, counted so the same one can follow itself.
     private(set) var cue = WatchCue()
-    /// The ranges the workout under way's cardio parts aim for, as the iPhone sent them. In memory only.
-    private(set) var ranges: WatchSessionRules.HeldRanges?
     @ObservationIgnored private let file: AppGroupRunStateStore<WatchRunCarrier>
     @ObservationIgnored private let transport: any WatchTransport
     /// The Apple Health workout session that keeps the app running with the wrist down.
     @ObservationIgnored private let workout = WatchWorkoutSession()
+    /// What the heart rate shows in the run under way, in memory.
+    @ObservationIgnored private var follower = WatchHeartRateFollower()
     /// The countdown to the next hold or rest end, and that end.
     @ObservationIgnored private var countdown: Task<Void, Never>?
     @ObservationIgnored private var countdownEnd: Date?
@@ -43,6 +46,7 @@ final class WatchRunKeeper {
         carrier = file.read() ?? WatchRunCarrier()
         transport.onMessage = { [weak self] in self?.receive($0) }
         transport.onChange = { [weak self] in self?.reachChanged() }
+        workout.onReading = { [weak self] in self?.heard($0) }
         transport.start()
         isPhoneInReach = transport.isReachable
         follow()
@@ -70,7 +74,9 @@ final class WatchRunKeeper {
 
     /// Makes one change to the run, and asks about the lift it finished. False when nothing moved.
     func move(_ change: (inout GuidedWorkoutRunState) -> Void) -> Bool {
-        guard let before = carrier.run, let run = carrier.move(change) else { return false }
+        guard let before = carrier.run else { return false }
+        noteHeartRate()
+        guard let run = carrier.move(change) else { return false }
         if let lift = run.liftToAskAbout(after: before) { liftAsked = lift }
         if run.isFinishedNaturally { give(.success) }
         keepAndSend([.state(run)])
@@ -128,19 +134,16 @@ final class WatchRunKeeper {
     /// The heart-rate line on a cardio part at `now`, or nil when there is none to show
     /// (``WatchSessionRules/heartRateLine(for:ranges:reading:now:)``).
     func heartRateLine(at now: Date) -> WorkoutRunZone? {
-        WatchSessionRules.heartRateLine(for: carrier.run, ranges: ranges?.ranges, reading: workout.freshReading(at: now), now: now)
+        WatchSessionRules.heartRateLine(for: carrier.run, ranges: carrier.zones?.ranges, reading: workout.freshReading(at: now), now: now)
     }
 
     /// When the latest heart-rate reading came, so the screen looks again once it is too old.
     var latestReadingAt: Date? { workout.reading?.at }
 
     private func receive(_ data: Data) {
-        let reading = WatchLink.read(data)
-        if case .message(let head, let opened) = reading, head.kind == WatchLink.Kind.zones {
-            return takeRanges(head, opened)
-        }
+        noteHeartRate()
         let before = carrier
-        let replies = carrier.receive(reading, now: Date())
+        let replies = carrier.receive(data, now: Date())
         // The iPhone may have moved or ended the run under the question.
         if let lift = liftAsked, carrier.run?.exercises.contains(where: { $0.id == lift }) != true { liftAsked = nil }
         if carrier != before || !replies.isEmpty { keepAndSend(replies) }
@@ -162,21 +165,39 @@ final class WatchRunKeeper {
         follow()
     }
 
-    /// Holds the ranges the iPhone sent for the workout under way, in memory only.
-    private func takeRanges(_ head: WatchMessageHead, _ opened: Data) {
-        guard WatchSessionRules.takesRanges(head, for: carrier), let run = carrier.run,
-              let sent = WatchLink.body(WatchZoneRanges.self, of: opened), sent.aims.count <= WatchZoneRanges.maxAims else { return }
-        let held = WatchSessionRules.HeldRanges(sessionID: run.sessionID, ranges: sent)
-        if held != ranges { ranges = held }
+    // MARK: Heart rate
+
+    /// Hands the carrier what the heart rate showed so far, so a change that finishes the run carries it.
+    private func noteHeartRate() {
+        guard let sessionID = follower.sessionID else { return }
+        carrier.noteHeartRate(follower.summary, for: sessionID)
+    }
+
+    /// A heart-rate reading from the session: a lift it stayed high in is marked on the run, so the rest after it
+    /// offers to ease off, and a drift out of a cardio part's range taps the wrist when the iPhone's switch is on.
+    private func heard(_ reading: WatchHeartRateReading) {
+        guard carrier.readsHeartRate, let run = carrier.run, !run.isDone else { return }
+        let heard = follower.heard(reading, in: run, zones: carrier.zones?.ranges)
+        if let band = heard.nudge { nudge(band) }
+        // Marked without a tap: the offer is there when the person looks.
+        if let lifts = heard.hotLifts { _ = move { $0.noteHotLifts(lifts) } }
+    }
+
+    /// The zone tap: one light tap, and the iPhone's words for VoiceOver.
+    private func nudge(_ band: WorkoutRunZone.Band) {
+        give(.selection)
+        let words = band == .high
+            ? LocalizedStringResource("Heart rate a little high.", comment: "VoiceOver, guided cardio: spoken with the opt-in zone nudge when the heart rate has sat above the target range for a while. Gentle — never a warning.")
+            : LocalizedStringResource("Heart rate a little low.", comment: "VoiceOver, guided cardio: spoken with the opt-in zone nudge when the heart rate has sat below the target range for a while. Gentle — never a push.")
+        WatchAnnouncer.say(words)
     }
 
     // MARK: With the wrist down
 
-    /// Has the workout session, the ranges and the countdown follow the run as it is now.
+    /// Has the workout session, the heart-rate follower and the countdown follow the run as it is now.
     private func follow() {
         workout.follow(WatchSessionRules.wanted(for: carrier))
-        let kept = WatchSessionRules.keeps(ranges, for: carrier)
-        if kept != ranges { ranges = kept }
+        follower.runChanged(to: carrier.run, zones: carrier.zones?.ranges, kept: carrier.heartRateShown, at: Date())
         armCountdown(now: Date())
     }
 

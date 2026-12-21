@@ -38,10 +38,46 @@ public nonisolated struct LiftHeartRateEasing: Equatable, Sendable {
     /// The lifts to mark (``ExerciseResult/hrHot``): none until easing is suggested.
     public var hotLifts: [String] { suggestsEasing ? liftsSeen : [] }
 
+    /// The two heart rates the rules compare with: ``highShare`` and ``restShare`` of the maximum. The Apple Watch is
+    /// given these two numbers, never the maximum itself (owner, 2026-12-20, pick A).
+    public struct Lines: Equatable, Sendable {
+        /// The heart rate that counts as high in a set, in beats per minute.
+        public let high: Double
+        /// The heart rate still too high when a rest ends, in beats per minute.
+        public let restHigh: Double
+
+        /// The lines for `maximum`.
+        public init(maximum: Double) {
+            high = LiftHeartRateEasing.highShare * maximum
+            restHigh = LiftHeartRateEasing.restShare * maximum
+        }
+
+        /// Lines given as whole beats per minute, as the watch receives them.
+        public init(high: Int, restHigh: Int) {
+            self.high = Double(high)
+            self.restHigh = Double(restHigh)
+        }
+
+        /// ``high`` as the lowest whole heart rate that reaches it: for a whole reading, at or above one is at or
+        /// above the other, so the watch, given this, judges exactly as the iPhone does.
+        public var wholeHigh: Int { Int(high.rounded(.up)) }
+        /// ``restHigh`` the same way.
+        public var wholeRestHigh: Int { Int(restHigh.rounded(.up)) }
+    }
+
     /// A reading during a set of `lift`.
     public mutating func reading(_ bpm: Int, at date: Date, maximum: Double, inSetOf lift: String) {
-        guard note(bpm, at: date), maximum > 0 else { return }
-        guard Double(bpm) >= Self.highShare * maximum else {
+        guard maximum > 0 else {
+            _ = note(bpm, at: date)
+            return
+        }
+        reading(bpm, at: date, lines: Lines(maximum: maximum), inSetOf: lift)
+    }
+
+    /// A reading during a set of `lift`, judged against `lines`.
+    public mutating func reading(_ bpm: Int, at date: Date, lines: Lines, inSetOf lift: String) {
+        guard note(bpm, at: date), lines.high > 0 else { return }
+        guard Double(bpm) >= lines.high else {
             highSince = nil
             return
         }
@@ -73,8 +109,14 @@ public nonisolated struct LiftHeartRateEasing: Equatable, Sendable {
     /// The rest after a set of `lift` ran to its end at `date`. A skipped rest is the person's choice, so the
     /// caller reports only one that ran out.
     public mutating func restEnded(at date: Date, maximum: Double, afterSetOf lift: String) {
-        guard maximum > 0, let last = lastReading, date.timeIntervalSince(last.at) <= Self.maxGap,
-              Double(last.bpm) >= Self.restShare * maximum else { return }
+        guard maximum > 0 else { return }
+        restEnded(at: date, lines: Lines(maximum: maximum), afterSetOf: lift)
+    }
+
+    /// The rest after a set of `lift` ran to its end at `date`, judged against `lines`.
+    public mutating func restEnded(at date: Date, lines: Lines, afterSetOf lift: String) {
+        guard lines.restHigh > 0, let last = lastReading, date.timeIntervalSince(last.at) <= Self.maxGap,
+              Double(last.bpm) >= lines.restHigh else { return }
         sign(in: lift)
     }
 

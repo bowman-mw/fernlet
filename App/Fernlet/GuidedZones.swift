@@ -228,60 +228,6 @@ enum GuidedZonePlan {
     }
 }
 
-/// When a zone nudge is due: the heart rate has sat outside the target for ``driftSeconds``, the part has
-/// had ``settleSeconds`` to take effect, this drift has not been nudged already, and the last nudge was
-/// at least ``minimumGapSeconds`` ago. A pure value; the director feeds it readings and asks.
-struct GuidedZoneNudgeTracker: Equatable {
-    /// How long a reading must stay outside the target before a nudge.
-    static let driftSeconds: TimeInterval = 30
-    /// The least time between two nudges.
-    static let minimumGapSeconds: TimeInterval = 60
-    /// How long after a new target (a new part, a new pace) drift starts to count: a heart takes about
-    /// this long to follow a change of pace.
-    static let settleSeconds: TimeInterval = 30
-
-    /// When the current target began; nil before any.
-    private(set) var targetSince: Date?
-    /// When the current drift began counting; nil while in range.
-    private(set) var driftSince: Date?
-    /// Whether this drift has been nudged already.
-    private(set) var driftNudged = false
-    /// When the last nudge was due.
-    private(set) var lastNudgeAt: Date?
-
-    /// A new target began at `now`: the drift clock starts over after the settle time.
-    mutating func retarget(at now: Date) {
-        targetSince = now
-        driftSince = nil
-        driftNudged = false
-    }
-
-    /// The reading went away (stale, or the session ended): any drift stops counting.
-    mutating func readingLost() {
-        driftSince = nil
-        driftNudged = false
-    }
-
-    /// Takes one reading's verdict at `now`; returns true when a nudge is due now.
-    mutating func observe(inRange: Bool, at now: Date) -> Bool {
-        guard !inRange else {
-            driftSince = nil
-            driftNudged = false
-            return false
-        }
-        if let targetSince, now.timeIntervalSince(targetSince) < Self.settleSeconds { return false }
-        guard let since = driftSince else {
-            driftSince = now
-            return false
-        }
-        guard !driftNudged, now.timeIntervalSince(since) >= Self.driftSeconds else { return false }
-        if let lastNudgeAt, now.timeIntervalSince(lastNudgeAt) < Self.minimumGapSeconds { return false }
-        driftNudged = true
-        lastNudgeAt = now
-        return true
-    }
-}
-
 /// Runs a guided workout's heart rate: starts and ends the live session as the run moves on and off cardio
 /// segments and lifts. On cardio it keeps the latest reading (in memory only) and lets it go stale, plays the
 /// opt-in zone nudge, and asks the store to refresh the Live Activity when what it shows changes. On a lift it shows nothing, and

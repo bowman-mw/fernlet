@@ -154,25 +154,123 @@ import HealthKitGateway
         #expect(!WatchSessionRules.takesRanges(Self.rangesHead(run, link: desk.linkID), for: watch))
     }
 
-    /// The owner's pick (2026-12-20, "Send ranges, memory only"): the ranges never reach the watch's file. A ranges
-    /// message leaves the carrier as it was, the carrier has no place for one, and its file names none.
-    @Test func theCarrierFileHoldsNoRange() throws {
-        var (desk, watch, run) = try Self.cardioWatch(reads: true)
-        let before = watch
-        let message = try WatchLink.write(Self.rangesHead(run, link: desk.linkID), Self.sample)
-        #expect(watch.receive(message, now: F.start).isEmpty)
-        #expect(watch == before)
+    /// What the carrier's file holds, as text, and the carrier read back from it.
+    private static func file(_ watch: WatchRunCarrier) throws -> (text: String, reopened: WatchRunCarrier?) {
         let directory = uniqueAppGroupDirectory()
-        let file = AppGroupRunStateStore<WatchRunCarrier>(directory: directory)
-        #expect(file.write(watch))
+        let store = AppGroupRunStateStore<WatchRunCarrier>(directory: directory)
+        #expect(store.write(watch))
         let kept = try Data(contentsOf: directory.appendingPathComponent(WatchRunCarrier.runStateFileName))
-        let text = String(decoding: kept, as: UTF8.self)
+        return (String(decoding: kept, as: UTF8.self), store.read())
+    }
+
+    /// The owner's pick A (2026-12-20, "keep them with the workout", in place of "memory only"): the numbers the iPhone
+    /// sends are kept in the watch's file with the workout under way, so a watch app that starts over still has them.
+    @Test func theCarrierFileKeepsTheNumbersWithTheWorkout() throws {
+        var (desk, watch, run) = try Self.cardioWatch(reads: true)
+        let message = try WatchLink.write(Self.rangesHead(run, link: desk.linkID), Self.sample)
+        #expect(watch.receive(message, now: F.start).isEmpty, "nothing to say back")
+        #expect(watch.zones == WatchSessionRules.HeldRanges(sessionID: run.sessionID, ranges: Self.sample))
+        let (text, reopened) = try Self.file(watch)
         #expect(text.contains("\"linkID\""), "the file is the carrier's, written as text")
         for token in ["\"aims\"", "\"low\"", "\"high\"", "\"zone\""] {
-            #expect(!text.contains(token), "the carrier's file holds \(token)")
+            #expect(text.contains(token), "the carrier's file lost \(token)")
         }
-        let source = try RepoRoot.source("App/FernletWatch/WatchRunCarrier.swift")
-        #expect(!source.contains("WatchZoneRanges") && !source.contains("HeldRanges"))
+        #expect(reopened?.zones == watch.zones && reopened?.zones != nil, "a watch app that starts over has them back")
+    }
+
+    /// And deleted when the workout ends: never in the file after it, never in the finished workout it sends back.
+    @Test func theNumbersAreGoneOnceTheWorkoutEnds() throws {
+        var (desk, watch, run) = try Self.cardioWatch(reads: true)
+        var sent = Self.sample
+        sent.liftHigh = 166
+        sent.restHigh = 148
+        sent.nudges = true
+        _ = watch.receive(try WatchLink.write(Self.rangesHead(run, link: desk.linkID), sent), now: F.start)
+        #expect(watch.zones != nil)
+        let finished = try F.finish(&watch)
+        #expect(watch.zones == nil, "the workout ended: the numbers go")
+        let text = try Self.file(watch).text
+        for token in ["\"aims\"", "\"liftHigh\"", "\"restHigh\"", "\"nudges\"", "\"watchZones\""] {
+            #expect(!text.contains(token), "the carrier's file still holds \(token)")
+        }
+        let object = try #require(try JSONSerialization.jsonObject(with: JSONEncoder().encode(finished)) as? [String: Any])
+        #expect(Set(object.keys).isDisjoint(with: ["aims", "liftHigh", "restHigh", "nudges", "watchZones", "zones"]))
+        // An end without logging lets them go too, and so does the iPhone saying heart rate is no longer read.
+        var (endDesk, ending, endRun) = try Self.cardioWatch(reads: true)
+        _ = ending.receive(try WatchLink.write(Self.rangesHead(endRun, link: endDesk.linkID), sent), now: F.start)
+        _ = try F.move(&ending) { $0.end(now: F.at(5)) }
+        #expect(ending.zones == nil)
+        var (offDesk, turnedOff, offRun) = try Self.cardioWatch(reads: true)
+        _ = turnedOff.receive(try WatchLink.write(Self.rangesHead(offRun, link: offDesk.linkID), sent), now: F.start)
+        var context = offDesk.context
+        context.savesToHealth = true
+        context.readsHeartRate = false
+        _ = turnedOff.receive(try F.message(WatchLink.Kind.context, context, link: offDesk.linkID), now: F.start)
+        #expect(turnedOff.zones == nil, "heart rate is no longer read: the numbers go")
+    }
+
+    /// The numbers come with the plan, so a workout started with the iPhone out of reach has them; an earlier build,
+    /// which reads the plan's body as the run alone, still takes the plan.
+    @Test func theNumbersComeWithThePlan() throws {
+        var desk = WatchDesk(), watch = WatchRunCarrier()
+        #expect(desk.offer(F.plan()) == true)
+        var context = desk.context
+        context.savesToHealth = true
+        context.readsHeartRate = true
+        _ = watch.receive(try F.message(WatchLink.Kind.context, context, link: desk.linkID), now: F.start)
+        let offered = try #require(desk.offered)
+        let numbers = WatchZoneRanges(aims: [], liftHigh: 166, restHigh: 148)
+        let body = WatchPlanBody(run: offered, zones: numbers)
+        #expect(watch.receive(try F.message(WatchLink.Kind.plan, body, about: offered, link: desk.linkID), now: F.start) == [.ready(offered)])
+        #expect(watch.planZones == WatchSessionRules.HeldRanges(sessionID: offered.sessionID, ranges: numbers))
+        let run = try F.begin(&watch)
+        #expect(watch.zones?.ranges == numbers && watch.zones?.sessionID == run.sessionID && watch.planZones == nil)
+        #expect(run.watchHeartRate == nil, "the run itself carries no number")
+
+        // Read as an earlier build reads it: the run alone, the numbers passed over.
+        let bytes = try F.message(WatchLink.Kind.plan, body, about: offered, link: desk.linkID)
+        guard case .message(_, let opened) = WatchLink.read(bytes) else { Issue.record("unreadable"); return }
+        #expect(WatchLink.body(GuidedWorkoutRunState.self, of: opened) == offered)
+        // And a plan from an earlier iPhone, the run alone, is still taken, with no numbers.
+        var older = WatchRunCarrier()
+        _ = older.receive(try F.message(WatchLink.Kind.context, context, link: desk.linkID), now: F.start)
+        #expect(older.receive(try F.offer(desk), now: F.start) == [.ready(offered)])
+        #expect(older.plan == offered && older.planZones == nil)
+    }
+
+    /// The iPhone's numbers for a plan: the ranges, the two lifting lines from the maximum, and the switch.
+    @Test func theIPhoneSendsTheLinesAndTheSwitchWithThePlan() throws {
+        let defaults = try #require(UserDefaults(suiteName: "fernlet.tests.watchNumbers.\(UUID().uuidString)"))
+        let store = makeTestStore()
+        let (_, _, cardio) = try Self.cardioWatch(reads: true)
+        #expect(store.zoneRangesForWatchPlan(cardio, reads: false, defaults: defaults) == nil, "no full yes: nothing goes")
+        let maximum = store.heartRateZones().maximumHeartRate
+        let lifting = try #require(store.zoneRangesForWatchPlan(F.plan(), reads: true, defaults: defaults))
+        #expect(lifting.aims.isEmpty && lifting.nudges == nil)
+        #expect(lifting.liftHigh == Int((0.9 * maximum).rounded(.up)) && lifting.restHigh == Int((0.8 * maximum).rounded(.up)))
+        let quiet = try #require(store.zoneRangesForWatchPlan(cardio, reads: true, defaults: defaults))
+        #expect(quiet.aims.map(\.zone) == [2, 4] && quiet.liftHigh == nil && !quiet.nudgesOn, "Zone nudges is off until turned on")
+        defaults.set(true, forKey: WorkoutZonePreferences.zoneNudgesKey)
+        #expect(try #require(store.zoneRangesForWatchPlan(cardio, reads: true, defaults: defaults)).nudgesOn)
+        store.duressSessionActive = true
+        #expect(store.zoneRangesForWatchPlan(cardio, reads: true, defaults: defaults) == nil, "never in a decoy")
+    }
+
+    /// The whole numbers the watch is given judge every whole reading as the maximum does on the iPhone.
+    @Test func theWholeLinesJudgeAsTheMaximumDoes() {
+        var differ: [String] = []
+        for maximum in stride(from: 140.0, through: 215.0, by: 0.5) {
+            let lines = LiftHeartRateEasing.Lines(maximum: maximum)
+            let whole = LiftHeartRateEasing.Lines(high: lines.wholeHigh, restHigh: lines.wholeRestHigh)
+            for bpm in 90...230 where (Double(bpm) >= lines.high) != (Double(bpm) >= whole.high)
+                || (Double(bpm) >= lines.restHigh) != (Double(bpm) >= whole.restHigh) {
+                differ.append("\(bpm) against \(maximum)")
+            }
+        }
+        #expect(differ.isEmpty, "judged differently: \(differ.prefix(5))")
+        #expect(WatchZoneRanges(aims: [], liftHigh: 150, restHigh: 160).lines == nil, "a rest line above the set's makes no sense")
+        #expect(WatchZoneRanges(aims: [], liftHigh: 400, restHigh: 160).lines == nil)
+        #expect(WatchZoneRanges(aims: []).lines == nil)
     }
 
     /// On a cardio part with a fresh reading and its range; otherwise nothing, with nothing said why.

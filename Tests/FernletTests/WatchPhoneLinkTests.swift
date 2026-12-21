@@ -239,6 +239,38 @@ struct WatchPhoneLinkTests {
         #expect(watch.sent.filter { $0 == WatchLink.Kind.saved }.count == 3, "a workout sent again was not answered")
     }
 
+    /// What the watch's heart rate showed (watch plan step 9, D) arrives with the finished workout and opens on this
+    /// iPhone: each cardio part's highest rate held for 15 seconds, whether a cardio workout sat above its range, and the
+    /// lifts it stayed high in. What the iPhone learns from it is Move's, not this test's.
+    @Test func theWatchsHeartRateSummaryArrivesWithTheFinishedWorkout() throws {
+        let planned = session()
+        let (store, watch) = linked(planned)
+        let begun = try watch.begin()
+        let shown = Run.WatchHeartRate(peaks: [.init(stepID: begun.exercises[0].id, set: 1, bpm: 188, at: Date())],
+                                       cardioAboveTarget: true)
+        var sent: Run?
+        for _ in 1...200 {
+            guard var moved = watch.carrier.move({ $0.isResting ? $0.skipRest(now: Date()) : $0.markSetDone(now: Date()) }) else { break }
+            if moved.isDone {
+                // As the watch's carrier stamps it on the finishing change.
+                moved.watchHeartRate = shown
+                moved.easing = Run.Easing(hotLifts: ["Bench"])
+                sent = moved
+            }
+            watch.deliver([.state(moved)])
+        }
+        let finished = try #require(sent)
+        let arrived = try #require(store.guidedRunState)
+        #expect(arrived.sessionID == finished.sessionID && arrived.isFinishedNaturally)
+        #expect(arrived.watchHeartRate == shown && arrived.easing?.hotLifts == ["Bench"])
+        #expect(store.day.workouts.map(\.id) == [planned.id], "logged once, as any watch workout")
+        // Through the line itself, as the iPhone reads the message.
+        let bytes = try WatchLinkFixture.message(WatchLink.Kind.state, finished, about: finished, link: try #require(watch.carrier.linkID),
+                                                 sender: Run.CarrierToken.watch)
+        guard case .message(_, let opened) = WatchLink.read(bytes) else { Issue.record("unreadable"); return }
+        #expect(WatchLink.body(Run.self, of: opened)?.watchHeartRate == shown)
+    }
+
     /// What the person answers on the watch after the finish lands on the row already logged, and an answer
     /// changed here since is not put back by a copy that comes again.
     @Test func anAnswerGivenOnTheWatchLandsOnTheLoggedWorkout() throws {
