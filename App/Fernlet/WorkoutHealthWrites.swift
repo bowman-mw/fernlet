@@ -118,8 +118,8 @@ extension FernletStore {
     }
 
     /// Writes `id`'s row again for as long as it keeps changing, and ends the write. There is no await between
-    /// the last look and the end, so no edit falls between them.
-    private func writeLaterChangesToHealth(_ id: UUID, date: String) async {
+    /// the last look and the end, so no edit falls between them. Also ends a retry's write (`WorkoutHealthRetry.swift`).
+    func writeLaterChangesToHealth(_ id: UUID, date: String) async {
         for _ in 0..<WorkoutHealthWrites.maxRounds {
             guard workoutHealthWrites.takeChange(id), let row = rowReadyToRewrite(id, date: date) else { break }
             let old = workoutHealthWrites.lastRetired(of: id)
@@ -148,7 +148,7 @@ extension FernletStore {
     }
 
     /// The logged workout `id` on `date`.
-    private func loggedWorkout(id: UUID, date: String) -> Workout? {
+    func loggedWorkout(id: UUID, date: String) -> Workout? {
         loadDay(for: date).workouts.first { $0.id == id }
     }
 }

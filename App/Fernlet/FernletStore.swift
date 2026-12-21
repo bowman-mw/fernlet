@@ -667,6 +667,9 @@ final class FernletStore {
     /// Persisted tombstones for locally-removed workouts, so the workout observer can delete-and-skip an
     /// app-authored Health sample that resurfaces after its row was already removed (see `removeWorkout`).
     @ObservationIgnored private let workoutTombstones = WorkoutTombstoneStore()
+    /// Workouts whose Apple Health save failed, tried again (watch plan step 9, E). In the store's device-local
+    /// suite, so a test store keeps its own; never synced. Observable itself: the rows read ``WorkoutHealthRetryList/waiting``.
+    @ObservationIgnored lazy var workoutHealthRetries = WorkoutHealthRetryList(defaults: sensitiveVisibilityDefaults)
     /// The one contextual Apple Health ask for workouts ("Asked the first time you log a workout…"),
     /// wired by `ContentView` at launch through ``installWorkoutHealthAccessOffer(service:preferencesStore:)``.
     /// Nil in headless stores and in tests that do not drive it — then no workout log ever prompts.
@@ -3929,6 +3932,8 @@ final class FernletStore {
     /// before the offer is wired.
     func recordWorkoutHealthOfferResolvedBySettings() {
         WorkoutHealthAccessOffer.markResolved(in: sensitiveVisibilityDefaults)
+        // Workouts stop going to Apple Health, so none waits to be saved there (watch plan step 9, E).
+        stopWorkoutHealthRetries()
     }
 
     /// "Delete everything": the install returns to a fresh start, so the one ask becomes available
@@ -4044,6 +4049,8 @@ final class FernletStore {
         // Fired even for a not-yet-stamped row: if a save is still in flight the delete no-ops now and the
         // tombstone catches the sample when it lands (reconcile deletes + skips it).
         workoutTombstones.insert(id)
+        // A deleted workout no longer waits for Apple Health (watch plan step 9, E).
+        workoutHealthRetries.remove(id)
         Task { [weak self] in
             await self?.healthSyncCoordinator.removeWorkoutFromHealth(fernletWorkoutID: id)
         }
@@ -4167,8 +4174,11 @@ final class FernletStore {
         }
     }
 
+    /// Pulls Apple Health's workouts in, then tries the waiting saves again: this runs when Health access
+    /// may just have changed (Settings closed, the first-workout ask answered).
     func refreshWorkoutsFromHealth() async {
         await healthSyncCoordinator.refreshWorkoutsFromHealth()
+        await retryWorkoutHealthSaves()
     }
 
     /// Asks Apple Health about workout types added since this person last answered (the workout
@@ -8835,6 +8845,10 @@ final class FernletStore {
         // wipe choices: the delete path already removed the samples, the keep path wants re-import,
         // not deletion. No failure signal.
         workoutTombstones.clearAll()
+        // The workouts waiting for Apple Health (`fernlet.workout.healthRetries`, watch plan step 9, E): ids and
+        // day keys of workouts this wipe deletes. A survivor would only be dropped at the next try, but a wipe
+        // leaves no trace of the log. No failure signal.
+        workoutHealthRetries.clearAll()
         // Group activities (hosted/joined rosters + join tokens) — device-local social data, never synced;
         // clear the sidecar too (the manager owns it, mirroring the clothing-shop clearAll seam).
         meshFeatures.activities.clearAll()
@@ -9878,6 +9892,8 @@ extension FernletStore: WorkoutSyncContext {
     func setWorkoutHealthKitUUID(workoutID: UUID, hkUUID: UUID, date: String) {
         guard !workoutHealthWrites.isRetired(hkUUID) else { return }
         diary.setWorkoutHealthKitUUID(workoutID: workoutID, hkUUID: hkUUID, date: date)
+        // Apple Health has it: it no longer waits there (watch plan step 9, E).
+        workoutHealthRetries.remove(workoutID)
     }
 
     /// NOTE J: routes to the PURE diary append, NOT facade `addWorkout`, so a workout imported FROM

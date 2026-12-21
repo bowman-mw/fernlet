@@ -855,6 +855,8 @@ struct ContentView: View {
         // runs when the app is woken in the background.
         if scenePhase != .background {
             Task { await store.requestNewWorkoutReadsIfNeeded() }
+            // Workouts Apple Health did not take are tried again (watch plan step 9, E), with the app in front.
+            Task { await store.retryWorkoutHealthSaves() }
         }
     }
 

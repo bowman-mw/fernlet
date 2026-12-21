@@ -168,6 +168,18 @@ final class HealthSyncCoordinator {
         await workoutHealthKitSync.saveIfAuthorized(workout, date: date)
     }
 
+    /// Whether workouts are copied to Apple Health (``copiesWorkouts``), or nil when this coordinator has no
+    /// gateway to ask, so nothing may be decided from it (watch plan step 9, E).
+    var sharesWorkoutsIfKnown: Bool? {
+        providedHealthKitService == nil ? nil : copiesWorkouts
+    }
+
+    /// Tries again a save Apple Health did not take, unless Apple Health holds Fernlet's copy already
+    /// (watch plan step 9, E).
+    func retryWorkoutSaveInHealth(_ workout: Workout, date: String) async -> WorkoutHealthSave {
+        await workoutHealthKitSync.retrySave(workout, date: date)
+    }
+
     /// Deletes the app-authored Health sample for a locally-removed workout (tombstone-guarded).
     func removeWorkoutFromHealth(fernletWorkoutID id: UUID) async {
         await workoutHealthKitSync.removeAuthoredWorkoutFromHealth(fernletWorkoutID: id)

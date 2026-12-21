@@ -370,6 +370,8 @@ struct PersistedSurfaceWipeBoundaryTests {
         // The iCloud account the synced store last attached CloudKit under (`persistence-icloud-reload#2`).
         "fernlet.iCloud.accountTag": .cleared(token: "PersistenceController.shared.clearAccountTagForWipe"),
         "fernlet.workout.tombstones": .cleared(token: "workoutTombstones.clearAll"),
+        // Workouts whose Apple Health save failed, tried again (watch plan step 9, E).
+        "fernlet.workout.healthRetries": .cleared(token: "workoutHealthRetries.clearAll"),
         "sensitiveVisibilityResolved": .cleared(token: "clearSensitiveVisibilityResolution"),
         "sensitiveVisibilityResolvedPeriodVisible": .cleared(token: "clearSensitiveVisibilityResolution"),
         "sensitiveVisibilityResolvedIntimacyVisible": .cleared(token: "clearSensitiveVisibilityResolution"),

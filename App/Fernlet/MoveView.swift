@@ -3794,6 +3794,8 @@ struct WorkoutRow: View {
         VStack(alignment: .leading, spacing: 8) {
             titleRow
             metaRow
+            // Watch plan step 9, E: Apple Health has not taken it yet, and Fernlet tries again.
+            if store.workoutHealthRetries.isWaiting(workout.id) { WorkoutHealthSavingLine() }
             // Who came along (household step 4b): "With Biscuit"; never in a decoy.
             if let names = workout.cameAlong, !store.duressSessionActive { HouseholdWalkWithCaption(names: names) }
             // Who walked together (household step 4c): "With Rae"; not editable, never in a decoy.

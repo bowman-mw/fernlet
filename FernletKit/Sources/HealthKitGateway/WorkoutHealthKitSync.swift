@@ -44,6 +44,10 @@ public protocol WorkoutSyncContext: AnyObject {
     func setImportedWorkoutLevel(
         _ measured: MeasuredHealthWorkoutLevel?, healthKitUUID: UUID, date: String, keepingEffortLevel: Bool
     ) -> Bool
+    /// Apple Health refused or lost the save of workout `workoutID` on `date` (watch plan step 9, E): the
+    /// host keeps it on its list of saves to try again. Every failed save comes here, a first save's and a
+    /// retry's alike.
+    func noteWorkoutHealthSaveFailed(workoutID: UUID, date: String)
 }
 
 public extension WorkoutSyncContext {
@@ -56,6 +60,19 @@ public extension WorkoutSyncContext {
     ) -> Bool {
         false
     }
+
+    /// Test-double compatibility: a context that keeps no list of saves to try again forgets the failure.
+    func noteWorkoutHealthSaveFailed(workoutID: UUID, date: String) {}
+}
+
+/// How one save of a workout to Apple Health went.
+public nonisolated enum WorkoutHealthSave: Sendable, Equatable {
+    /// Apple Health has it now: saved, or found there already.
+    case saved
+    /// Nothing was sent: Fernlet's workout sharing is off, or Apple's permission is not given.
+    case notShared
+    /// Apple Health refused it or could not be reached; the workout is on the host's list to try again.
+    case failed
 }
 
 /// The read-only surface of a Health workout sample that reconciliation needs.
@@ -196,16 +213,47 @@ public final class WorkoutHealthKitSync {
     /// Checking the grant alone is how turning Fernlet's Health off kept writing workouts
     /// (DPA-118). The service's own write gate refuses regardless; this check keeps a refused
     /// write from being audited as a failure on every log.
-    public func saveIfAuthorized(_ workout: Workout, date: String) async {
-        guard service.isWriteSharingEnabled(for: .workoutLogging) else { return }
-        let snapshot = service.currentAuthorizationSnapshot()
-        guard Self.isWorkoutLoggingAuthorized(snapshot) else { return }
+    ///
+    /// A failed save goes to the host's list of saves to try again (watch plan step 9, E), for every
+    /// workout Fernlet saves: ``retrySave(_:date:)`` is the second try.
+    @discardableResult
+    public func saveIfAuthorized(_ workout: Workout, date: String) async -> WorkoutHealthSave {
+        guard sharesWorkouts else { return .notShared }
         do {
             let hkUUID = try await service.saveWorkout(workout)
             context?.setWorkoutHealthKitUUID(workoutID: workout.id, hkUUID: hkUUID, date: date)
+            return .saved
         } catch {
             FernletAuditLog.log("healthkit.workout.save.failed", context: ["error": error.localizedDescription])
+            context?.noteWorkoutHealthSaveFailed(workoutID: workout.id, date: date)
+            return .failed
         }
+    }
+
+    /// Both halves ``saveIfAuthorized(_:date:)`` asks: Fernlet's workout sharing switch and Apple's grant.
+    public var sharesWorkouts: Bool {
+        service.isWriteSharingEnabled(for: .workoutLogging)
+            && Self.isWorkoutLoggingAuthorized(service.currentAuthorizationSnapshot())
+    }
+
+    /// Tries again a save that failed (watch plan step 9, E). Apple Health is asked first whether it holds
+    /// Fernlet's own copy of the workout after all, under its `fernlet.workoutID`: then the row is stamped
+    /// with it and nothing is saved, so a save that landed late is never written twice. When Apple Health
+    /// cannot be asked, nothing is saved and the failure counts.
+    public func retrySave(_ workout: Workout, date: String) async -> WorkoutHealthSave {
+        guard sharesWorkouts else { return .notShared }
+        do {
+            if let copy = try await service.authoredWorkoutSampleUUID(fernletWorkoutID: workout.id) {
+                context?.setWorkoutHealthKitUUID(workoutID: workout.id, hkUUID: copy, date: date)
+                FernletAuditLog.log("healthkit.workout.retry.foundInHealth")
+                return .saved
+            }
+        } catch {
+            FernletAuditLog.log("healthkit.workout.retry.checkFailed", context: ["errorType": "\(type(of: error))"])
+            context?.noteWorkoutHealthSaveFailed(workoutID: workout.id, date: date)
+            return .failed
+        }
+        return await saveIfAuthorized(workout, date: date)
     }
 
     /// Starts (or restarts) the anchored workout observation, wiring added samples into

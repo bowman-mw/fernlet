@@ -76,6 +76,11 @@ public protocol HealthKitServicing {
     /// access, so it is the implementation's `sourceRevision` filter, not the metadata, that guarantees it.
     /// Like ``delete(_:)``, not gated on Fernlet's sharing switches.
     func deleteWorkout(fernletWorkoutID: UUID) async throws -> Bool
+    /// The Apple Health id of the workout Fernlet itself wrote for `fernletWorkoutID`, or nil when Apple
+    /// Health holds none. Read before a failed save is tried again, so a save that landed after all is
+    /// never written twice. Only our own samples count (the same source filter as
+    /// ``deleteWorkout(fernletWorkoutID:)``); throws when Apple Health cannot be asked.
+    func authoredWorkoutSampleUUID(fernletWorkoutID: UUID) async throws -> UUID?
     /// Interval-bucketed statistics for one quantity type from `anchor` to now.
     func statistics(for type: HKQuantityType, options: HKStatisticsOptions, interval: DateComponents, anchor: Date) async throws -> [HKStatistics]
     /// Prompts for body-profile read/write authorization, then loads the profile.
@@ -125,6 +130,12 @@ public extension HealthKitServicing {
     /// behind it never reads as "nobody rated anything".
     func recentWorkoutEffortRatings(referenceDate: Date) async -> [UUID: WorkoutEffortRatings]? {
         nil
+    }
+
+    /// Test-double compatibility: a conformer that cannot look throws, so a failed save is never
+    /// tried again on the strength of "nothing there" nobody checked (a second copy is the worse fault).
+    func authoredWorkoutSampleUUID(fernletWorkoutID: UUID) async throws -> UUID? {
+        throw HealthKitServiceError.healthDataUnavailable
     }
 }
 
@@ -1506,6 +1517,20 @@ public final class HealthKitService: HealthKitServicing {
         try await storeController.delete(ownSamples)
         await deleteEffort(matching: byWorkoutID)
         return true
+    }
+
+    /// Finds our own workout for `id` by the same two metadata keys ``deleteWorkout(fernletWorkoutID:)``
+    /// matches, kept only when this app wrote it. Not gated on the sharing switches: it reads, and only to
+    /// decide whether a write is still owed.
+    public func authoredWorkoutSampleUUID(fernletWorkoutID id: UUID) async throws -> UUID? {
+        guard isHealthDataAvailable() else { throw HealthKitServiceError.healthDataUnavailable }
+        let idString = id.uuidString
+        let predicate = NSCompoundPredicate(orPredicateWithSubpredicates: [
+            HKQuery.predicateForObjects(withMetadataKey: "fernlet.workoutID", allowedValues: [idString]),
+            HKQuery.predicateForObjects(withMetadataKey: HKMetadataKeySyncIdentifier, allowedValues: [idString])
+        ])
+        let samples = try await fetchWorkouts(matching: predicate)
+        return Self.ownAuthoredSamples(samples, ownBundleID: Bundle.main.bundleIdentifier ?? "").first?.uuid
     }
 
     /// Deletes the effort rating Fernlet linked to a workout just deleted: a sample of its own, which would
