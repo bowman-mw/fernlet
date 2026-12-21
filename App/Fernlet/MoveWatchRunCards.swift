@@ -24,6 +24,10 @@ enum WatchRunWords {
     static let continueQuestion: LocalizedStringResource = "Continue on iPhone?"
     static let keepOnWatch: LocalizedStringResource = "Keep it on my watch"
     static let notUsed: LocalizedStringResource = "Anything your watch records after this won't be used."
+    /// New on 21 December (watch plan step 10, G): the question's last line, only for a run outdoors.
+    static let distanceFromHere = LocalizedStringResource(
+        "Your distance counts from here.",
+        comment: "Continue on iPhone? question, last line, only for a run, walk or ride outdoors: the iPhone measures the distance from now on and the watch's part is not used.")
     static let onYourWatch: LocalizedStringResource = "On your Apple Watch"
     static let sending: LocalizedStringResource = "Sending to your watch…"
     static let onWatch: LocalizedStringResource = "On Apple Watch"
@@ -41,7 +45,8 @@ enum WatchRunWords {
                     comment: "Move, Running on Apple Watch card: the exercise under way on the watch, and its set.")
     }
 
-    /// The question's words: where the workout carries on here from, then what happens to what the watch records.
+    /// The question's words: where the workout carries on here from, then what happens to what the watch records, and
+    /// for a run outdoors that the distance counts from here.
     static func carriesOn(_ run: GuidedWorkoutRunState) -> String {
         let from: String
         if let exercise = run.currentExercise, exercise.segment != nil || exercise.holdSeconds != nil {
@@ -51,7 +56,8 @@ enum WatchRunWords {
             from = String(localized: "Your workout carries on here from set \(run.currentSet) of \(run.totalSetsForCurrent).",
                           comment: "Continue on iPhone? question, on a lift: the set the iPhone carries on from.")
         }
-        return from + " " + AddressedCopy.plain(notUsed)
+        let outdoors = run.outdoor == nil ? "" : " " + AddressedCopy.plain(distanceFromHere)
+        return from + " " + AddressedCopy.plain(notUsed) + outdoors
     }
 
     /// "Started 9:58 on your watch. It'll appear here when your watch reconnects."

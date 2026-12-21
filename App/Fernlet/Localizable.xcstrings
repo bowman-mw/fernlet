@@ -20023,6 +20023,29 @@
         }
       }
     },
+    "Your distance counts from here." : {
+      "comment" : "Continue on iPhone? question, last line, only for a run, walk or ride outdoors: the iPhone measures the distance from now on and the watch's part is not used.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu distancia cuenta desde aquí."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu distancia cuenta desde aquí."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu distancia cuenta desde aquí."
+          }
+        }
+      }
+    },
     "beef stew" : {
       "comment" : "Log meal with a photo on it: the example in the empty name field.",
       "localizations" : {

@@ -68,6 +68,8 @@ struct GuidedOutdoorTrace {
 /// - **The trace** belongs to one run. A natural finish leaves it for the log to take (``take(for:)``); a run given up,
 ///   wiped or replaced, and a decoy opening or closing, drop it with its sealed copy.
 /// - **A decoy** measures a run started in it, and seals nothing.
+/// - **A run taken back from the Apple Watch** ("Continue on iPhone", watch plan step 10, G) is measured from the moment
+///   this iPhone began on it (``measuresFrom(_:now:)``); the watch's part of the line is never used.
 @MainActor
 @Observable
 final class GuidedOutdoorDirector {
@@ -166,11 +168,20 @@ final class GuidedOutdoorDirector {
             break
         }
         if !recorder.isRecording {
-            recorder.start(at: state.startedAt ?? seams.now(), kind: activity == .run ? .run : .walk,
+            recorder.start(at: Self.measuresFrom(state, now: seams.now()), kind: activity == .run ? .run : .walk,
                            speedCap: activity.speedCap, keepsHeight: true)
         }
         tracedRunID = state.sessionID
         return true
+    }
+
+    /// When `state`'s line starts: the run's own start, or `now` for a run this iPhone took back from the watch partway
+    /// ("Continue on iPhone", watch plan step 10, G), so its distance counts from there and nothing the watch covered
+    /// is counted here.
+    static func measuresFrom(_ state: GuidedWorkoutRunState, now: Date) -> Date {
+        let takenBack = state.authority?.carrierRaw == GuidedWorkoutRunState.CarrierToken.phone
+            && state.authority?.fencedThrough != nil
+        return takenBack ? now : (state.startedAt ?? now)
     }
 
     /// The run needs no more readings, or none for now: the claim goes back and the line stays.
