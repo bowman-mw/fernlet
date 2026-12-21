@@ -1650,8 +1650,9 @@ public nonisolated struct ExerciseTarget: Identifiable, Codable, Equatable, Send
 
 /// The bundled exercise catalog plus name-based category/target inference.
 ///
-/// Loads `WorkoutExercises.json` from `Bundle.main` once (silently empty if the hosting bundle
-/// lacks it — the resource lives in the APP target, not `Bundle.module`). `inferredCategory`
+/// Serves the catalog rows of the workout pack's bundled copy (``WorkoutPack/bundled``), read once
+/// (empty if the hosting bundle carries no pack — the `Workouts` folder lives in the APP target, not
+/// `Bundle.module`). `inferredCategory`
 /// scores free text against catalog names for legacy rows without muscle data; `search` powers the
 /// exercise picker.
 public nonisolated enum WorkoutExerciseCatalog {
@@ -1792,8 +1793,15 @@ public nonisolated enum WorkoutExerciseCatalog {
     /// Other names people call a bundled exercise by, keyed by its frozen catalog name, so typing
     /// one finds it (the owner's own words, 2026-10-27: "ab roller" is the Ab wheel). Matching
     /// inputs, never display text: they stay English, like the frozen names they point at, and a
-    /// name here is never a second identity for the exercise.
-    static let searchAliases: [String: [String]] = [
+    /// name here is never a second identity for the exercise. Served from the workout pack
+    /// (`Aliases-v1.json`); empty when the build carries no pack.
+    static var searchAliases: [String: [String]] {
+        WorkoutPack.bundled?.aliases ?? [:]
+    }
+
+    /// The aliases as this module compiled them before the pack served them. Build step 2 keeps them
+    /// only until `WorkoutPackServingTests` proves the pack serves the same; then they go.
+    static let compiledSearchAliases: [String: [String]] = [
         "Ab wheel": ["ab roller"],
         "Leg extension": ["quad extension"],
         "Leg curl": ["hamstring curl"],
@@ -1863,19 +1871,9 @@ public nonisolated enum WorkoutExerciseCatalog {
     }
 
     private static func loadBaseExercises() -> [ExerciseTarget] {
-        // An ABSENT resource is legitimate (test bundles and the extensions don't carry it), so it
-        // stays silent. A PRESENT-but-unreadable one is not: without this line a corrupt
-        // WorkoutExercises.json empties the whole catalog and every planning/safety consumer
-        // degrades with no trace (R7). The recovery in both cases is an empty catalog.
-        guard let url = Bundle.main.url(forResource: "WorkoutExercises", withExtension: "json") else {
-            return []
-        }
-        do {
-            return try JSONDecoder().decode([ExerciseTarget].self, from: Data(contentsOf: url))
-        } catch {
-            FernletAuditLog.log("workout.catalog.load.failed",
-                                context: ["error": error.localizedDescription])
-            return []
-        }
+        // The workout pack's bundled copy, checked whole on its first read: an absent pack (test
+        // bundles, the extensions) is silent, a faulty one leaves one audit line
+        // (`workout.pack.load.failed`, R7). Either way the catalog is empty rather than partial.
+        WorkoutPack.bundled?.exercises ?? []
     }
 }

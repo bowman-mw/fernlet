@@ -71,7 +71,7 @@ def search_aliases() -> dict[str, list[str]]:
     """WorkoutExerciseCatalog.searchAliases, read from its Swift dictionary literal, in source order."""
     with open(wp.MODELS_SWIFT, encoding="utf-8") as handle:
         source = handle.read()
-    match = re.search(r"static let searchAliases: \[String: \[String\]\] = \[\n(.*?)\n    \]\n", source, re.S)
+    match = re.search(r"static let compiledSearchAliases: \[String: \[String\]\] = \[\n(.*?)\n    \]\n", source, re.S)
     if match is None:
         raise SystemExit("searchAliases not found in WorkoutModels.swift")
     body = "\n".join(line for line in match.group(1).splitlines() if not line.strip().startswith("//"))

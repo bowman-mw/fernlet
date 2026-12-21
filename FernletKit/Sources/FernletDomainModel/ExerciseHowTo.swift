@@ -2,9 +2,9 @@
 // FernletDomainModel — the bundled how-to text for every catalog exercise, and the one lookup that
 // draws an exercise's FROZEN catalog name in the user's language.
 //
-// The text itself lives in the six `ExerciseHowTo+<Family>.swift` files beside this one, one computed
-// property per exercise, each string a `String(localized:bundle: .module)` key under
-// `exercise.<keyStem>.` in this module's Localizable.xcstrings.
+// The entries and their text are served from the workout pack (`HowTo-v1.json` and `Text-v1/<language>.json`,
+// WorkoutPack/README.md), read through ``WorkoutPack/bundled``: the one sanctioned lookup of display text
+// outside a string catalog (LocalizationBoundaryTests, part J).
 
 import Foundation
 
@@ -15,8 +15,8 @@ import Foundation
 /// plans, logs, history, progression keys, exports, AI prompts and the coach-plan wire all carry it.
 /// ``displayName`` is the only half a screen draws. In English the two are the same text, save one:
 /// the bodyweight "Calf raise" draws as "Calf raise (body weight)" (2026-11-13), so it reads apart
-/// from the machine's Standing calf raise; a translation changes only ``displayName``. Every string resolves against this module's catalog
-/// under `exercise.<keyStem>.` (`.name`, `.cue1`…`.cue5`, `.mistake`, `.easier`), where
+/// from the machine's Standing calf raise; a translation changes only ``displayName``. Every string is the
+/// workout pack's text under `exercise.<keyStem>.` (`.name`, `.cue1`…`.cue5`, `.mistake`, `.easier`), where
 /// ``keyStem`` is ``name`` in lower camel case ("Farmer's carry" → `farmersCarry`).
 ///
 /// Stretches and timed holds also say where the stretch or effort is felt and how to breathe. The one
@@ -37,7 +37,8 @@ public nonisolated struct ExerciseHowTo: Equatable, Sendable {
     public let easier: String
 }
 
-/// The bundled how-to entries, keyed by frozen catalog name, and the display-name lookup.
+/// The bundled how-to entries (served by the workout pack), keyed by frozen catalog name, and the
+/// display-name lookup.
 ///
 /// The ONE place a frozen exercise name becomes the name a screen draws (``displayName(for:)``): the
 /// plan card, the guided runner and its spoken transitions, the editor, exercise history, the
@@ -55,8 +56,27 @@ public nonisolated enum ExerciseHowToCatalog {
     /// The most cues an entry carries.
     public static let maxCues = 5
 
-    /// Every entry, in the bundled catalog's order within each family.
+    /// Every entry, in the workout pack's order (the catalog's), its text in
+    /// the language this module's strings resolve in. Empty when the build carries no pack.
     public static var allEntries: [ExerciseHowTo] {
+        guard let pack = WorkoutPack.bundled else { return [] }
+        return entries(from: pack)
+    }
+
+    /// The entries `pack` serves, each string its text in the pack's language, else English.
+    public static func entries(from pack: WorkoutPackContents) -> [ExerciseHowTo] {
+        pack.howTo.map { entry in
+            let stem = "exercise.\(entry.keyStem)"
+            return ExerciseHowTo(
+                name: entry.name, keyStem: entry.keyStem, displayName: pack.text("\(stem).name"),
+                cues: entry.textKeys.filter { $0.hasPrefix("\(stem).cue") }.map(pack.text),
+                mistake: pack.text("\(stem).mistake"), easier: pack.text("\(stem).easier"))
+        }
+    }
+
+    /// The entries as this module compiled them before the pack served them. Build step 2 keeps them
+    /// only until `WorkoutPackServingTests` proves the pack serves the same; then they go.
+    static var compiledEntries: [ExerciseHowTo] {
         pushEntries + pullEntries + legEntries + coreEntries + conditioningEntries + stretchEntries
     }
 

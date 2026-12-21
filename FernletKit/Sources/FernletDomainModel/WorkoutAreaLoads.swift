@@ -98,17 +98,16 @@ extension WorkoutExerciseCatalog {
     }
 
     private static func loadAreaLoads() -> [String: ExerciseAreaLoads] {
-        // Absent is legitimate and silent, unreadable is logged — the same contract as the
-        // catalogue's own load. Either way the planner falls back to the muscle and pattern rules.
-        guard let url = Bundle.main.url(forResource: "WorkoutExercises", withExtension: "json") else {
-            return [:]
-        }
+        // The workout pack's catalog rows, already checked whole by `WorkoutPack`, which logs a
+        // faulty pack once. No pack leaves the planner on the muscle and pattern rules.
+        guard let data = WorkoutPack.bundled?.exercisesData else { return [:] }
         do {
-            return try areaLoadTable(from: Data(contentsOf: url))
+            return try areaLoadTable(from: data)
         } catch {
             FernletAuditLog.log("workout.catalog.areaLoads.failed",
                                 context: ["error": error.localizedDescription])
             return [:]
         }
     }
+
 }
