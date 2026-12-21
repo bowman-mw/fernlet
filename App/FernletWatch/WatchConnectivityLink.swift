@@ -37,6 +37,7 @@ final class WatchConnectivityLink: NSObject, WatchTransport {
 
     func send(_ data: Data, as delivery: WatchDelivery) -> Bool {
         guard let session, hasCounterpart else { return false }
+        if case .route(let sessionID) = delivery { return sendRoute(data, of: sessionID, over: session) }
         if delivery != .latest, isReachable, data.count <= WatchLink.maxLiveBytes {
             session.sendMessageData(data, replyHandler: nil) { error in
                 Self.log.error("live message failed: \(error.localizedDescription, privacy: .public)")
@@ -44,14 +45,21 @@ final class WatchConnectivityLink: NSObject, WatchTransport {
             return true
         }
         switch delivery {
-        case .live: return false
+        case .live, .route: return false
         case .latest: return sendLatest(data, over: session)
-        case .plan: return sendFile(data, over: session)
+        case .plan: return sendFile(data, over: session, as: .plan)
         case .result:
             let isWaiting = session.outstandingUserInfoTransfers.contains { $0.userInfo[Self.key] as? Data == data }
             if !isWaiting { session.transferUserInfo([Self.key: data]) }
             return true
         }
+    }
+
+    /// Hands a finished run's line over as a file, unless one for that run is still on its way.
+    private func sendRoute(_ data: Data, of sessionID: UUID, over session: WCSession) -> Bool {
+        let outstanding = session.outstandingFileTransfers.map { $0.file.metadata }
+        guard !WatchFileTag.isOnItsWay(sessionID, among: outstanding) else { return true }
+        return sendFile(data, over: session, as: .route(sessionID))
     }
 
     private func sendLatest(_ data: Data, over session: WCSession) -> Bool {
@@ -65,17 +73,22 @@ final class WatchConnectivityLink: NSObject, WatchTransport {
         }
     }
 
-    /// Hands the plan over as a file. An older one still waiting is dropped: only the newest can be started.
-    private func sendFile(_ data: Data, over session: WCSession) -> Bool {
-        for waiting in session.outstandingFileTransfers { waiting.cancel() }
-        let url = FileManager.default.temporaryDirectory.appendingPathComponent("watch-plan-\(UUID().uuidString)")
+    /// Hands a plan or a line over as a file, tagged with what it is. With a plan, an older plan still waiting is
+    /// dropped (only the newest can be started); a line on its way never is.
+    private func sendFile(_ data: Data, over session: WCSession, as delivery: WatchDelivery) -> Bool {
+        if delivery == .plan {
+            for waiting in session.outstandingFileTransfers where WatchFileTag.isReplacedByNewPlan(waiting.file.metadata) {
+                waiting.cancel()
+            }
+        }
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("watch-file-\(UUID().uuidString)")
         do {
             try data.write(to: url, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
         } catch {
-            Self.log.error("plan file failed: \(error.localizedDescription, privacy: .public)")
+            Self.log.error("file failed: \(error.localizedDescription, privacy: .public)")
             return false
         }
-        session.transferFile(url, metadata: nil)
+        session.transferFile(url, metadata: WatchFileTag.metadata(for: delivery))
         return true
     }
 
@@ -119,7 +132,7 @@ extension WatchConnectivityLink: WCSessionDelegate {
         do {
             try FileManager.default.removeItem(at: fileTransfer.file.fileURL)
         } catch {
-            Logger(subsystem: "MBO.Fernlet", category: "watch-link").error("a sent plan file was left behind")
+            Logger(subsystem: "MBO.Fernlet", category: "watch-link").error("a sent file was left behind")
         }
     }
 
@@ -133,4 +146,33 @@ extension WatchConnectivityLink: WCSessionDelegate {
     #else
     nonisolated func sessionCompanionAppInstalledDidChange(_ session: WCSession) { changed() }
     #endif
+}
+
+/// What a file on its way between the devices is, written in its metadata (watch plan step 10): a plan, or the line of a
+/// finished run. Pure, so the rules are tested without a watch.
+enum WatchFileTag {
+    static let kindKey = "kind"
+    static let sessionKey = "session"
+    static let plan = "plan"
+    static let route = "route"
+
+    /// The metadata a file sent as `delivery` carries; nil for a delivery that is never a file.
+    static func metadata(for delivery: WatchDelivery) -> [String: Any]? {
+        switch delivery {
+        case .plan: return [kindKey: plan]
+        case .route(let sessionID): return [kindKey: route, sessionKey: sessionID.uuidString]
+        case .live, .latest, .result: return nil
+        }
+    }
+
+    /// Whether a file on its way with `metadata` goes when a newer plan is sent: a plan, or a file sent by an earlier
+    /// build, which sent only plans. Never a line.
+    static func isReplacedByNewPlan(_ metadata: [String: Any]?) -> Bool {
+        metadata?[kindKey] as? String != route
+    }
+
+    /// Whether the line of `sessionID` is among the files on their way, by their metadata.
+    static func isOnItsWay(_ sessionID: UUID, among outstanding: [[String: Any]?]) -> Bool {
+        outstanding.contains { $0?[kindKey] as? String == route && $0?[sessionKey] as? String == sessionID.uuidString }
+    }
 }

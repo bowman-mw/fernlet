@@ -37,8 +37,12 @@ enum WatchLink {
         /// the latest for the workout under way. The same numbers come with the plan (``WatchPlanBody``); the watch keeps
         /// them in its file with the workout and deletes them when it ends (owner, 2026-12-20, pick A).
         static let zones = "zones"
+        /// Watch to iPhone, always as a file (watch plan step 10, pick E): a finished run's line, as a
+        /// ``WatchRouteBody``. The iPhone keeps it only when "Save new routes" is on, and says `saved` for the run once it
+        /// has the line too.
+        static let route = "route"
 
-        static let all: Set<String> = [plan, ready, needPlan, context, state, saved, request, answer, zones]
+        static let all: Set<String> = [plan, ready, needPlan, context, state, saved, request, answer, zones, route]
     }
 
     /// The largest live message WatchConnectivity takes, and the largest context.
@@ -46,6 +50,9 @@ enum WatchLink {
     static let maxContextBytes = 262_144
     /// A message opens to no more than this (R2). The largest run, every step with its history, is about a tenth.
     static let maxOpenedBytes = 2_097_152
+    /// The largest route file read (step 10). A line of the codec's 50,000 points is a few hundred kilobytes; every
+    /// other kind stays within ``maxContextBytes``.
+    static let maxFileBytes = 1_048_576
 
     /// What the bytes of a message turned out to be.
     enum Reading {
@@ -63,8 +70,9 @@ enum WatchLink {
     }
 
     static func read(_ data: Data) -> Reading {
-        guard data.count <= maxContextBytes, let opened = try? (data as NSData).decompressed(using: .lzfse) as Data,
-              opened.count <= maxOpenedBytes, let head = try? decoder.decode(HeadOnly.self, from: opened).head else {
+        guard data.count <= maxFileBytes, let opened = try? (data as NSData).decompressed(using: .lzfse) as Data,
+              opened.count <= maxOpenedBytes, let head = try? decoder.decode(HeadOnly.self, from: opened).head,
+              data.count <= maxContextBytes || head.kind == Kind.route else {
             return .unreadable
         }
         if head.minReaderVersion > readsThrough { return .tooNew(head) }
@@ -273,11 +281,61 @@ struct WatchPlanBody: Codable, Hashable {
     }
 }
 
+/// The body of a state message: the run, with what a finished run outdoors adds beside it in the same object, so an
+/// earlier build, which reads the body as the run alone, still takes it (watch plan step 10, shape 5). The distance,
+/// climb and parts travel here and never as a field of the run: the iPhone writes the run to its app-group file, which
+/// never holds a place, a distance or a climb.
+struct WatchStateBody: Codable, Hashable {
+    var run: GuidedWorkoutRunState
+    /// What the run's line adds up to; nil for a run indoors, one not finished, and from an earlier build.
+    var outdoor: GuidedOutdoorSummary?
+    /// Whether the run's line follows as a ``WatchLink/Kind/route`` file, so the iPhone waits for it before it says
+    /// `saved`. Nil for no.
+    var line: Bool?
+
+    /// The keys the body adds beside the run's own.
+    private enum Key: String, CodingKey { case watchOutdoor, watchLine }
+
+    init(run: GuidedWorkoutRunState, outdoor: GuidedOutdoorSummary? = nil, line: Bool? = nil) {
+        self.run = run
+        self.outdoor = outdoor
+        self.line = line
+    }
+
+    init(from decoder: any Decoder) throws {
+        run = try GuidedWorkoutRunState(from: decoder)
+        let container = try decoder.container(keyedBy: Key.self)
+        outdoor = try container.decodeIfPresent(GuidedOutdoorSummary.self, forKey: .watchOutdoor)
+        line = try container.decodeIfPresent(Bool.self, forKey: .watchLine)
+    }
+
+    func encode(to encoder: any Encoder) throws {
+        try run.encode(to: encoder)
+        var container = encoder.container(keyedBy: Key.self)
+        try container.encodeIfPresent(outdoor, forKey: .watchOutdoor)
+        try container.encodeIfPresent(line, forKey: .watchLine)
+    }
+}
+
+/// The body of a route file (watch plan step 10): a finished run's line, the day its workout is filed on, and the
+/// planned workout it ran, so the iPhone finds the logged row whichever comes first, the line or the run.
+struct WatchRouteBody: Codable, Hashable {
+    /// The day the workout is filed on (`GuidedWorkoutRunState.committedDayKey`).
+    var dayKey: String
+    /// The planned workout the run completes; nil for any other.
+    var plannedWorkoutID: UUID?
+    /// The line, as `WorldRouteCodec` writes it.
+    var line: Data
+    /// The points of the line, by their place in it as `WorldRouteCodec` reads it back, that were reached faster than a
+    /// car (``RouteLineRules/carSpeed``): they uncover the map as a drive does (owner, 2026-12-21). Nil for none.
+    var fast: [Int]?
+}
+
 /// The body of a message whose head says it all.
 struct WatchNothing: Codable, Hashable {}
 
 /// How a message travels.
-enum WatchDelivery {
+enum WatchDelivery: Equatable {
     /// Now, or not at all when the other device cannot be reached.
     case live
     /// Kept as the only one of its sender's, and handed over when the other device next runs.
@@ -286,6 +344,9 @@ enum WatchDelivery {
     case plan
     /// Now, or else in a queue that arrives later and keeps every message.
     case result
+    /// Always as a file, never live (step 10, pick E): the line of the finished run `UUID`. One for a session still on
+    /// its way is not handed over again, and a newer plan never cancels it.
+    case route(UUID)
 }
 
 /// The line between the two devices. WatchConnectivity on both (`WatchConnectivityLink.swift`); a test's own
