@@ -142,6 +142,12 @@ struct WatchContext: Codable, Hashable {
     /// what it does now (`WorkoutZonePreferences.usesHeartRateFully`), workouts go to Apple Health, and no decoy is open.
     /// Nil reads as no.
     var readsHeartRate: Bool?
+    /// Whether the iPhone keeps new routes ("Save new routes", watch plan step 10). The watch sends a route either way
+    /// (pick E); the iPhone decides. Nil reads as no, and comes from an earlier build.
+    var savesNewRoutes: Bool?
+    /// Whether the iPhone shows distances in miles (`WorkoutMeasurementEntry.usesImperial`), so the watch's round line
+    /// says them the same way (pick C). Nil reads as kilometres.
+    var usesImperial: Bool?
 
     /// A session the iPhone took: no grant up to `through` counts for it any more. Kept by session, so taking
     /// today's workout never costs an earlier one that is still waiting on the watch to be saved.
@@ -233,29 +239,37 @@ struct WatchZoneRanges: Codable, Hashable {
     }
 }
 
-/// The body of a plan message: the run that has not begun, with the heart-rate numbers beside it in the same object,
-/// so an earlier build, which reads the body as the run alone, still takes the plan (owner, 2026-12-20, pick A).
+/// The body of a plan message: the run that has not begun, with the heart-rate numbers and the outdoor offer beside it in
+/// the same object, so an earlier build, which reads the body as the run alone, still takes the plan (owner, 2026-12-20,
+/// pick A; step 10, pick A).
 struct WatchPlanBody: Codable, Hashable {
     var run: GuidedWorkoutRunState
     var zones: WatchZoneRanges?
+    /// Whether the iPhone would ask "Going outside?" for this plan (`FernletStore.offersGuidedOutdoor`), so the watch
+    /// asks after Start. Nil for no, and from an earlier build.
+    var outdoor: Bool?
 
-    /// The one key the body adds beside the run's own.
-    private enum Key: String, CodingKey { case watchZones }
+    /// The keys the body adds beside the run's own.
+    private enum Key: String, CodingKey { case watchZones, watchOutdoor }
 
-    init(run: GuidedWorkoutRunState, zones: WatchZoneRanges?) {
+    init(run: GuidedWorkoutRunState, zones: WatchZoneRanges?, outdoor: Bool? = nil) {
         self.run = run
         self.zones = zones
+        self.outdoor = outdoor
     }
 
     init(from decoder: any Decoder) throws {
         run = try GuidedWorkoutRunState(from: decoder)
-        zones = try decoder.container(keyedBy: Key.self).decodeIfPresent(WatchZoneRanges.self, forKey: .watchZones)
+        let container = try decoder.container(keyedBy: Key.self)
+        zones = try container.decodeIfPresent(WatchZoneRanges.self, forKey: .watchZones)
+        outdoor = try container.decodeIfPresent(Bool.self, forKey: .watchOutdoor)
     }
 
     func encode(to encoder: any Encoder) throws {
         try run.encode(to: encoder)
         var container = encoder.container(keyedBy: Key.self)
         try container.encodeIfPresent(zones, forKey: .watchZones)
+        try container.encodeIfPresent(outdoor, forKey: .watchOutdoor)
     }
 }
 

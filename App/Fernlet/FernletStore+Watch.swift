@@ -22,6 +22,10 @@ final class WatchPhoneLink {
     @ObservationIgnored var savesToHealth = false
     /// Whether the watch may read heart rate during a workout, as the next context tells it.
     @ObservationIgnored var readsHeartRate = false
+    /// Whether "Save new routes" is on and whether distances read in miles, as the next context tells the watch (watch
+    /// plan step 10).
+    @ObservationIgnored var savesNewRoutes = false
+    @ObservationIgnored var usesImperial = false
     /// The watch's Fernlet writes a newer form than this one reads.
     private(set) var needsUpdate = false
     /// Where the watch stands, as Move's cards say it (watch plan step 9, F). Read from the line when it changes, when
@@ -113,16 +117,20 @@ final class WatchPhoneLink {
         var context = desk.context
         context.savesToHealth = savesToHealth
         context.readsHeartRate = readsHeartRate
+        context.savesNewRoutes = savesNewRoutes
+        context.usesImperial = usesImperial
         if !send(head, context, as: .latest) { FernletAuditLog.log("watch.context.notSent") }
     }
 
     /// Sends the plan on offer, if any, with the heart-rate numbers `zones` works out for it (owner, 2026-12-20,
-    /// pick A), so a watch that starts it with this iPhone out of reach has them.
-    func sendPlan(zones: (GuidedWorkoutRunState) -> WatchZoneRanges? = { _ in nil }) {
+    /// pick A), so a watch that starts it with this iPhone out of reach has them, and whether `outdoor` says the iPhone
+    /// would ask "Going outside?" about it (step 10, pick A).
+    func sendPlan(zones: (GuidedWorkoutRunState) -> WatchZoneRanges? = { _ in nil },
+                  outdoor: (GuidedWorkoutRunState) -> Bool = { _ in false }) {
         guard let desk, let offered = desk.offered else { return }
         let head = WatchMessageHead.about(offered, kind: WatchLink.Kind.plan, sender: GuidedWorkoutRunState.CarrierToken.phone,
                                           linkID: desk.linkID, now: Date())
-        let body = WatchPlanBody(run: offered, zones: zones(offered))
+        let body = WatchPlanBody(run: offered, zones: zones(offered), outdoor: outdoor(offered) ? true : nil)
         if !send(head, body, as: .plan) { FernletAuditLog.log("watch.plan.notSent") }
     }
 }
@@ -138,6 +146,8 @@ extension FernletStore {
     func startWatchLink(over transport: any WatchTransport) {
         transport.onMessage = { [weak self] in self?.receiveFromWatch($0) }
         transport.onChange = { [weak self] in self?.watchReachChanged() }
+        // The first context carries them; only a later change sends the context and the plan again.
+        _ = noteOutdoorSettingsForWatch()
         watchLink.start(over: transport)
     }
 
@@ -162,8 +172,9 @@ extension FernletStore {
         let healthChanged = watchLink.savesToHealth != savesToHealth || watchLink.readsHeartRate != readsHeartRate
         watchLink.savesToHealth = savesToHealth
         watchLink.readsHeartRate = readsHeartRate
+        let outdoorsChanged = noteOutdoorSettingsForWatch()
         guard watchLink.change({ $0.offer(run) }) else {
-            guard healthChanged else { return }
+            guard healthChanged || outdoorsChanged else { return }
             watchLink.sendContext()
             // The plan again, so it carries the heart-rate numbers as they now are, or none.
             sendPlanToWatch()
@@ -173,10 +184,20 @@ extension FernletStore {
         sendPlanToWatch()
     }
 
-    /// Sends the watch the plan on offer, with its heart-rate numbers.
+    /// Notes "Save new routes" and the distance unit for the next context (watch plan step 10). Whether either changed.
+    private func noteOutdoorSettingsForWatch(defaults: UserDefaults = .standard) -> Bool {
+        let saves = WorldMapPreferences.saveNewRoutes(in: defaults), imperial = WorkoutMeasurementEntry.usesImperial
+        let changed = watchLink.savesNewRoutes != saves || watchLink.usesImperial != imperial
+        watchLink.savesNewRoutes = saves
+        watchLink.usesImperial = imperial
+        return changed
+    }
+
+    /// Sends the watch the plan on offer, with its heart-rate numbers and whether it asks "Going outside?".
     private func sendPlanToWatch() {
         let reads = watchReadsHeartRate()
-        watchLink.sendPlan { [self] in zoneRangesForWatchPlan($0, reads: reads) }
+        watchLink.sendPlan(zones: { [self] in zoneRangesForWatchPlan($0, reads: reads) },
+                           outdoor: { [self] in watchOffersOutdoor($0) })
     }
 
     /// The workout the watch's first page offers, as a run that has not begun. The next session of today's approved
@@ -184,15 +205,29 @@ extension FernletStore {
     /// them: one the person planned, pasted from a coach or an AI, took from a friend or repeated. Never the one under
     /// way here or on the watch, nor one already done. Nil when there is none.
     func nextRunForWatch() -> GuidedWorkoutRunState? {
+        guard let next = nextSessionForWatch() else { return nil }
+        return newGuidedRun(for: next.session, unfueled: false, link: next.link)
+    }
+
+    /// Whether the watch asks "Going outside?" after Start for `run` (watch plan step 10, pick A): it is the workout on
+    /// offer, and this iPhone's Ready screen would ask about it (``GuidedOutdoorChoice/isOffered(for:planActivity:)``).
+    func watchOffersOutdoor(_ run: GuidedWorkoutRunState) -> Bool {
+        guard let next = nextSessionForWatch(), next.session.id == run.sessionID else { return false }
+        let activity = (next.link ?? plannedRunLink(for: next.session))?.activity
+        return GuidedOutdoorChoice.isOffered(for: next.session, planActivity: activity)
+    }
+
+    /// The session ``nextRunForWatch()`` makes its run from, with a planned workout's link; nil when there is none.
+    private func nextSessionForWatch() -> (session: WorkoutProgram.SessionSuggestion, link: PlannedRunLink?)? {
         let underWay = guidedRunState?.isDone == false ? guidedRunState : nil
         if isTodaysGuidedPlanApproved, let session = currentGuidedWorkoutPlan?.sessions.first(where: {
             !guidedCompletedSessionIDs.contains($0.id) && $0.id != guidedRunState?.sessionID
         }) {
-            return newGuidedRun(for: session, unfueled: false)
+            return (session, nil)
         }
         let planned = day.plannedWorkouts.first { PlannedWorkoutRun.canGuide($0) && $0.id != underWay?.plannedWorkoutID }
         guard let planned, let built = plannedSession(for: planned, date: todayKey) else { return nil }
-        return newGuidedRun(for: built.session, unfueled: false, link: built.link)
+        return (built.session, built.link)
     }
 
     /// Whether the watch may read heart rate during a workout: the same rule as this iPhone's lifts and kept results
