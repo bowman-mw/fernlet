@@ -534,14 +534,34 @@ final class WorldFogKeeper {
         var walked = Set<HexCell>(), lane = Set<HexCell>()
         var from: GeoPoint?
         for (index, point) in points.prefix(WorldRouteCodec.maxPoints).enumerated() where point.isValid {
-            if fast.contains(index) {
-                lane.formUnion(Self.lane(from: from, to: point))
-            } else {
-                walked.formUnion(Self.walkedStretch(from: from, to: point))
+            for piece in Self.receivedPieces(from: from, to: point) {
+                if fast.contains(index) {
+                    lane.formUnion(Self.lane(from: piece.from, to: piece.to))
+                } else {
+                    walked.formUnion(Self.walkedStretch(from: piece.from, to: piece.to))
+                }
             }
             from = point
         }
         return (walked.sorted(), lane.subtracting(walked).sorted())
+    }
+
+    /// The most pieces one straight stretch of a received line is joined in (``receivedPieces(from:to:)``): 50 km at
+    /// ``maxJoin`` each. A longer stretch is a jump, not a run, and is not joined.
+    static let maxReceivedPieces = 100
+
+    /// The straight stretch from `from` to `point` of a received line, in pieces no longer than ``maxJoin``: a thinned
+    /// line keeps only its bends, so one straight stretch can be longer than two readings ever are apart. With no
+    /// `from`, or a stretch longer than ``maxReceivedPieces`` pieces, just `point` on its own.
+    static func receivedPieces(from: GeoPoint?, to point: GeoPoint) -> [(from: GeoPoint?, to: GeoPoint)] {
+        guard let from else { return [(nil, point)] }
+        let count = Int((from.distance(to: point) / maxJoin).rounded(.up))
+        guard count <= maxReceivedPieces else { return [(nil, point)] }
+        let pieces = max(1, count)
+        // R2: bounded by maxReceivedPieces.
+        return (1...pieces).map { piece in
+            (from.lerp(to: point, Double(piece - 1) / Double(pieces)), from.lerp(to: point, Double(piece) / Double(pieces)))
+        }
     }
 
     /// The cells within ``liftRadius`` of `point` and of the points every ``joinStep`` back to `from` when that is within
