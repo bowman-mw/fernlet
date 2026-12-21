@@ -26,15 +26,12 @@ FILES_DIR = os.path.join(PACK_DIR, "Workouts")
 PUBLISHED_DIR = os.path.join(PACK_DIR, "Published")
 TOKENS_PATH = os.path.join(os.path.dirname(__file__), "tokens.json")
 
-# Today's sources (step 1 reads them; nothing in the app reads the pack yet).
-CATALOG_JSON = os.path.join(ROOT, "App", "Fernlet", "WorkoutExercises.json")
-ANIMATION_JSON = os.path.join(ROOT, "App", "Fernlet", "ExerciseAnimationCatalog.json")
+# The sources the pack is built from (build step 2 on): the pack's own row files (Exercises, Animations,
+# Aliases, HowTo), edited by hand in WorkoutPack/Workouts; the how-to text's string catalog, where the
+# translators work; the approved engine, which the motions are baked from; and the app's stills.
 ENGINE_DIR = os.path.join(ROOT, "App", "Fernlet", "ExerciseAnimations.bundle")
 STILLS_DIR = os.path.join(ROOT, "App", "Fernlet", "ExerciseAnimationStills.bundle")
-DOMAIN_DIR = os.path.join(ROOT, "FernletKit", "Sources", "FernletDomainModel")
-XCSTRINGS = os.path.join(DOMAIN_DIR, "Localizable.xcstrings")
-MODELS_SWIFT = os.path.join(DOMAIN_DIR, "WorkoutModels.swift")
-HOWTO_FAMILIES = ["Push", "Pull", "Legs", "Core", "Conditioning", "Stretches"]
+TEXT_CATALOG = os.path.join(PACK_DIR, "ExerciseText.xcstrings")
 
 # File names inside WorkoutPack/Workouts/. The schema number is part of every name: a published file
 # never changes, and a new layout gets a new name (as BrandedFoods-v1.sqlite).

@@ -1,21 +1,22 @@
 #!/usr/bin/env python3
-"""Builds WorkoutPack/Workouts/ from today's sources (build step 1 of the exercises-as-a-pack design).
+"""Rebuilds WorkoutPack/Workouts (the exercises-as-a-pack design; format: WorkoutPack/README.md).
 
     Scripts/workout-pack/convert              # rewrite the pack files, bake the motions
     Scripts/workout-pack/convert --assemble DIR   # also lay out the whole pack (stills too) in DIR
 
-Reads, never writes, the app's sources: App/Fernlet/WorkoutExercises.json,
-ExerciseAnimationCatalog.json, ExerciseAnimations.bundle/{movements,motion-engine}.js,
-ExerciseAnimationStills.bundle, FernletDomainModel's ExerciseHowTo+*.swift, Localizable.xcstrings and
-WorkoutExerciseCatalog.searchAliases. The motions are baked by running the approved engine, unchanged,
-in macOS JavaScriptCore (`osascript -l JavaScript`); see bake.js. Format: WorkoutPack/README.md.
+Since build step 2 the pack's row files are the source: Exercises-v1.json, Animations-v1.json,
+Aliases-v1.json and HowTo-v1.json are edited by hand, and this rewrites them in their canonical form.
+It writes everything else from them: Text-v1/<language>.json from WorkoutPack/ExerciseText.xcstrings
+(the string catalog the translators work in, review states included), the motions baked by running the
+approved engine (App/Fernlet/ExerciseAnimations.bundle), unchanged, in macOS JavaScriptCore
+(`osascript -l JavaScript`; see bake.js), and the manifest, stills (ExerciseAnimationStills.bundle)
+included.
 """
 from __future__ import annotations
 
 import argparse
 import json
 import os
-import re
 import shutil
 import subprocess
 import sys
@@ -26,20 +27,6 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import workout_pack as wp  # noqa: E402
 
 
-def how_to_entries() -> list[dict]:
-    """name, keyStem and cue count of every bundled how-to, read from the ExerciseHowTo+*.swift files."""
-    entries = []
-    for family in wp.HOWTO_FAMILIES:
-        with open(os.path.join(wp.DOMAIN_DIR, f"ExerciseHowTo+{family}.swift"), encoding="utf-8") as handle:
-            source = handle.read()
-        for name, stem in re.findall(r'name: "((?:[^"\\]|\\.)*)", keyStem: "(\w+)"', source):
-            cues = sorted(set(re.findall(rf'"exercise\.{stem}\.cue(\d)"', source)))
-            if cues != [str(n) for n in range(1, len(cues) + 1)]:
-                raise SystemExit(f"how-to {stem}: cue keys are not 1...n: {cues}")
-            entries.append({"name": json.loads(f'"{name}"'), "keyStem": stem, "cues": len(cues)})
-    return entries
-
-
 def text_keys(entry: dict) -> list[str]:
     stem = entry["keyStem"]
     cues = [f"exercise.{stem}.cue{n}" for n in range(1, entry["cues"] + 1)]
@@ -47,14 +34,14 @@ def text_keys(entry: dict) -> list[str]:
 
 
 def how_to_text(entries: list[dict]) -> dict[str, dict[str, str]]:
-    """Per language, key → text, from the module's string catalog (the same keys, the same text)."""
-    strings = wp.read_json(wp.XCSTRINGS)["strings"]
+    """Per language, key → text, from the how-to text's string catalog (the same keys, the same text)."""
+    strings = wp.read_json(wp.TEXT_CATALOG)["strings"]
     by_language: dict[str, dict[str, str]] = {}
     for entry in entries:
         for key in text_keys(entry):
             record = strings.get(key)
             if record is None:
-                raise SystemExit(f"{key} is not in {wp.XCSTRINGS}")
+                raise SystemExit(f"{key} is not in {wp.TEXT_CATALOG}")
             for language, localization in sorted(record.get("localizations", {}).items()):
                 unit = localization.get("stringUnit")
                 if unit is None:
@@ -65,20 +52,6 @@ def how_to_text(entries: list[dict]) -> dict[str, dict[str, str]]:
     if missing:
         raise SystemExit(f"no English text for {missing[:5]}")
     return by_language
-
-
-def search_aliases() -> dict[str, list[str]]:
-    """WorkoutExerciseCatalog.searchAliases, read from its Swift dictionary literal, in source order."""
-    with open(wp.MODELS_SWIFT, encoding="utf-8") as handle:
-        source = handle.read()
-    match = re.search(r"static let compiledSearchAliases: \[String: \[String\]\] = \[\n(.*?)\n    \]\n", source, re.S)
-    if match is None:
-        raise SystemExit("searchAliases not found in WorkoutModels.swift")
-    body = "\n".join(line for line in match.group(1).splitlines() if not line.strip().startswith("//"))
-    aliases: dict[str, list[str]] = {}
-    for name, values in re.findall(r'"((?:[^"\\]|\\.)*)":\s*\[(.*?)\]', body, re.S):
-        aliases[json.loads(f'"{name}"')] = wp.swift_string_literals(values)
-    return aliases
 
 
 def run_bake(mode: str, frames: int = 48, cuts: dict | None = None, ids: list[str] | None = None) -> list[dict]:
@@ -163,14 +136,17 @@ def stills() -> list[dict]:
 
 
 def write_pack(pack_version: int) -> tuple[dict, list[dict]]:
-    catalog = wp.read_json(wp.CATALOG_JSON)
-    animations = wp.read_json(wp.ANIMATION_JSON)
+    catalog = wp.read_json(os.path.join(wp.FILES_DIR, wp.EXERCISES))
+    animations = wp.read_json(os.path.join(wp.FILES_DIR, wp.ANIMATIONS))
+    aliases = wp.read_json(os.path.join(wp.FILES_DIR, wp.ALIASES))
+    entries = wp.read_json(os.path.join(wp.FILES_DIR, wp.HOWTO))
     names = [row["name"] for row in catalog]
-    entries = how_to_entries()
-    order = {name: i for i, name in enumerate(names)}
-    entries.sort(key=lambda entry: order.get(entry["name"], len(order)))
+    if [row["name"] for row in animations] != names:
+        raise SystemExit(f"{wp.ANIMATIONS} does not list the catalog's names in order")
+    for entry in entries:
+        if not 3 <= entry["cues"] <= 5:
+            raise SystemExit(f"how-to {entry['keyStem']}: {entry['cues']} cues, not 3 to 5")
     text = how_to_text(entries)
-    aliases = search_aliases()
     raw, measured = bake_all()
     if os.path.isdir(wp.FILES_DIR):
         shutil.rmtree(wp.FILES_DIR)

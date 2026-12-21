@@ -74,12 +74,6 @@ public nonisolated enum ExerciseHowToCatalog {
         }
     }
 
-    /// The entries as this module compiled them before the pack served them. Build step 2 keeps them
-    /// only until `WorkoutPackServingTests` proves the pack serves the same; then they go.
-    static var compiledEntries: [ExerciseHowTo] {
-        pushEntries + pullEntries + legEntries + coreEntries + conditioningEntries + stretchEntries
-    }
-
     /// The entries by frozen name, resolved once. A duplicate name keeps its first entry (a test pins
     /// that there is none) rather than trapping.
     private static let entriesByName: [String: ExerciseHowTo] = Dictionary(

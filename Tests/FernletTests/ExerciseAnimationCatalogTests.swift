@@ -21,11 +21,11 @@ import FernletDomainModel
 /// movements and the nine additions' stills, this repository changed since r12).
 struct ExerciseAnimationCatalogTests {
 
-    static let catalogPath = "App/Fernlet/ExerciseAnimationCatalog.json"
+    static let catalogPath = "WorkoutPack/Workouts/Animations-v1.json"
     static let enginePath = "App/Fernlet/ExerciseAnimations.bundle"
     static let stillsPath = "App/Fernlet/ExerciseAnimationStills.bundle"
     static let manifestPath = "Tests/ExerciseAnimationReference/manifest.json"
-    static let expectedIDs = (1...218).map { String(format: "exercise-%03d", $0) }
+    static let expectedIDs = (1...WorkoutPackPins.exerciseCount).map { String(format: "exercise-%03d", $0) }
 
     /// The committed rows, decoded the way the app decodes them.
     static func committedRows() throws -> [ExerciseAnimationCatalogRow] {
@@ -34,7 +34,7 @@ struct ExerciseAnimationCatalogTests {
 
     /// The app catalog's rows, read from the repository.
     static func appCatalogRows() throws -> [ExerciseTarget] {
-        let data = try Data(contentsOf: RepoRoot.url("App/Fernlet/WorkoutExercises.json"))
+        let data = try Data(contentsOf: RepoRoot.url("WorkoutPack/Workouts/Exercises-v1.json"))
         return try JSONDecoder().decode([ExerciseTarget].self, from: data)
     }
 
@@ -52,8 +52,8 @@ struct ExerciseAnimationCatalogTests {
 
     @Test func everyBundledExerciseHasAnAnimation() throws {
         let bundled = WorkoutExerciseCatalog.baseExercises
-        #expect(bundled.count == 218, "the hosted app's catalog has \(bundled.count) exercises")
-        #expect(ExerciseAnimationCatalog.entries.count == 218)
+        #expect(bundled.count == WorkoutPackPins.exerciseCount, "the hosted app's catalog has \(bundled.count) exercises")
+        #expect(ExerciseAnimationCatalog.entries.count == WorkoutPackPins.exerciseCount)
         var ids = Set<String>()
         for exercise in bundled {
             let entry = ExerciseAnimationCatalog.entry(forExerciseName: exercise.name)
@@ -88,7 +88,7 @@ struct ExerciseAnimationCatalogTests {
     @Test func theIDsAreTheNumbered218() throws {
         let ids = try Self.committedRows().map(\.id)
         #expect(ids == Self.expectedIDs)
-        #expect(Set(ids).count == 218)
+        #expect(Set(ids).count == WorkoutPackPins.exerciseCount)
     }
 
     @Test func rowsCarryTheAppCatalogsExactNamesAndEquipment() throws {

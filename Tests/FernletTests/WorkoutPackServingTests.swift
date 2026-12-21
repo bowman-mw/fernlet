@@ -6,9 +6,10 @@ import Testing
 /// The app serves its exercises from the workout pack's bundled copy (build step 2 of the
 /// exercises-as-a-pack design, WorkoutPack/README.md), and serves exactly what it served before.
 ///
-/// Before the old sources go, these tests prove the pack serves what they served: the catalog rows, the
-/// animation rows, the aliases, and every how-to string in every language the module's string catalog
-/// compiled.
+/// The old sources (WorkoutExercises.json, ExerciseAnimationCatalog.json, `searchAliases` and the
+/// `ExerciseHowTo+*.swift` bodies) went once this suite proved, at commit "Workout pack step 2: the app
+/// reads the bundled pack", that the pack served exactly what they did in every language. It now holds
+/// the app to the pack, and the pack's text to the translators' catalog.
 struct WorkoutPackServingTests {
     static let repoPack = RepoRoot.url("WorkoutPack/Workouts")
 
@@ -31,69 +32,67 @@ struct WorkoutPackServingTests {
         #expect(pack.names == manifest.names)
     }
 
-    // MARK: - Identical data
+    // MARK: - What the app serves is the pack
 
-    @Test func theCatalogRowsAreTheOldOnes() throws {
-        let old = try JSONDecoder().decode([ExerciseTarget].self,
-                                           from: Data(contentsOf: RepoRoot.url("App/Fernlet/WorkoutExercises.json")))
-        #expect(WorkoutExerciseCatalog.baseExercises == old)
-        #expect(WorkoutExerciseCatalog.baseExercises.count == WorkoutPack.bundled?.names.count)
+    @Test func theCatalogRowsAreThePacks() throws {
+        let pack = try JSONDecoder().decode([ExerciseTarget].self,
+                                            from: Data(contentsOf: Self.repoPack.appendingPathComponent("Exercises-v1.json")))
+        #expect(WorkoutExerciseCatalog.baseExercises == pack)
+        #expect(pack.count == WorkoutPackPins.exerciseCount)
     }
 
-    @Test func theAnimationRowsAreTheOldOnes() throws {
-        let old = try ExerciseAnimationCatalog.decodeRows(
-            Data(contentsOf: RepoRoot.url("App/Fernlet/ExerciseAnimationCatalog.json")))
-        #expect(ExerciseAnimationCatalog.entries == ExerciseAnimationCatalog.keyed(old))
-        #expect(WorkoutPack.bundled?.animations.map(ExerciseAnimationCatalogRow.init) == old)
+    @Test func theAnimationRowsAreThePacks() throws {
+        let rows = try ExerciseAnimationCatalog.decodeRows(
+            Data(contentsOf: Self.repoPack.appendingPathComponent("Animations-v1.json")))
+        #expect(rows.count == WorkoutPackPins.exerciseCount)
+        #expect(ExerciseAnimationCatalog.entries == ExerciseAnimationCatalog.keyed(rows))
     }
 
-    @Test func theAliasesAreTheOldOnes() {
-        #expect(!WorkoutExerciseCatalog.searchAliases.isEmpty)
-        #expect(WorkoutExerciseCatalog.searchAliases == WorkoutExerciseCatalog.compiledSearchAliases)
+    @Test func theAliasesAreThePacks() throws {
+        let pack = try JSONDecoder().decode([String: [String]].self,
+                                            from: Data(contentsOf: Self.repoPack.appendingPathComponent("Aliases-v1.json")))
+        #expect(!pack.isEmpty)
+        #expect(WorkoutExerciseCatalog.searchAliases == pack)
     }
 
-    @Test func theAreaLoadsAreTheOldOnes() throws {
-        let old = try WorkoutExerciseCatalog.areaLoadTable(
-            from: Data(contentsOf: RepoRoot.url("App/Fernlet/WorkoutExercises.json")))
-        #expect(!old.isEmpty)
-        #expect(WorkoutExerciseCatalog.bundledAreaLoads == old)
+    @Test func theAreaLoadsAreThePacks() throws {
+        let pack = try WorkoutExerciseCatalog.areaLoadTable(
+            from: Data(contentsOf: Self.repoPack.appendingPathComponent("Exercises-v1.json")))
+        #expect(pack.count == WorkoutPackPins.exerciseCount)
+        #expect(WorkoutExerciseCatalog.bundledAreaLoads == pack)
     }
 
-    /// In this process's language (English), the served entries are the compiled ones, string for string.
-    /// Only their order differs (the pack lists them in catalog order, the compiled aggregate family by
-    /// family), and nothing reads it: the catalog serves entries by name.
-    @Test func theHowToEntriesAreTheOldOnes() {
+    /// In this process's language (English), the served entries are the pack's English entries.
+    @Test func theHowToEntriesAreThePacks() throws {
         #expect(WorkoutPack.bundled?.language == "en")
-        let served = Dictionary(uniqueKeysWithValues: ExerciseHowToCatalog.allEntries.map { ($0.name, $0) })
-        let compiled = Dictionary(uniqueKeysWithValues: ExerciseHowToCatalog.compiledEntries.map { ($0.name, $0) })
-        #expect(served == compiled)
-        for name in compiled.keys where served[name] != compiled[name] { Issue.record("\(name) differs") }
+        let english = try WorkoutPack.load(from: Self.repoPack, localizations: ["en"])
+        #expect(ExerciseHowToCatalog.allEntries == ExerciseHowToCatalog.entries(from: english))
+        #expect(ExerciseHowToCatalog.allEntries.count == WorkoutPackPins.exerciseCount)
     }
 
-    /// In every language, the pack serves each how-to string the module's compiled table held, and
-    /// English where the table held none (as the string catalog fell back to the code's English).
-    @Test func everyLanguageServesTheCompiledText() throws {
-        let domain = try Self.domainBundle()
-        let compiledEnglish = Dictionary(uniqueKeysWithValues: ExerciseHowToCatalog.compiledEntries.map { ($0.name, $0) })
+    /// In every language, each how-to string served is the translators' string catalog's text for that
+    /// language, else its English (as the module's string catalog fell back before the pack).
+    @Test func everyLanguageServesTheCatalogsText() throws {
+        let catalog = try JSONSerialization.jsonObject(
+            with: Data(contentsOf: RepoRoot.url("WorkoutPack/ExerciseText.xcstrings"))) as? [String: Any]
+        let strings = try #require(catalog?["strings"] as? [String: [String: Any]])
+        func value(_ key: String, _ language: String) -> String? {
+            let unit = ((strings[key]?["localizations"] as? [String: Any])?[language] as? [String: Any])?["stringUnit"]
+            return (unit as? [String: Any])?["value"] as? String
+        }
         let languages = try WorkoutPackManifest.read(Self.repoPack.appendingPathComponent("Manifest-v1.json")).languages
         #expect(languages.count == 6)
         for language in languages {
             let pack = try WorkoutPack.load(from: Self.repoPack, localizations: [language])
             #expect(pack.language == language)
             let served = ExerciseHowToCatalog.entries(from: pack)
-            #expect(served.count == compiledEnglish.count)
-            let table = try #require(Bundle(url: domain.appendingPathComponent("\(language).lproj")))
+            #expect(served.count == WorkoutPackPins.exerciseCount)
             for entry in served {
-                let english = try #require(compiledEnglish[entry.name])
-                func compiled(_ key: String, _ fallback: String) -> String {
-                    let text = table.localizedString(forKey: "exercise.\(entry.keyStem).\(key)", value: "\u{1}", table: nil)
-                    return text == "\u{1}" ? fallback : text
-                }
-                #expect(entry.displayName == compiled("name", english.displayName), "\(language) \(entry.name)")
-                #expect(entry.cues == english.cues.indices.map { compiled("cue\($0 + 1)", english.cues[$0]) },
-                        "\(language) \(entry.name)")
-                #expect(entry.mistake == compiled("mistake", english.mistake), "\(language) \(entry.name)")
-                #expect(entry.easier == compiled("easier", english.easier), "\(language) \(entry.name)")
+                let stem = "exercise.\(entry.keyStem)"
+                func expected(_ part: String) -> String? { value("\(stem).\(part)", language) ?? value("\(stem).\(part)", "en") }
+                #expect(entry.displayName == expected("name"), "\(language) \(entry.name)")
+                #expect(entry.cues == entry.cues.indices.compactMap { expected("cue\($0 + 1)") }, "\(language) \(entry.name)")
+                #expect(entry.mistake == expected("mistake") && entry.easier == expected("easier"), "\(language) \(entry.name)")
             }
         }
     }
@@ -157,4 +156,15 @@ struct WorkoutPackServingTests {
         try FileManager.default.copyItem(at: repoPack, to: copy)
         return copy
     }
+}
+
+/// The one place the catalog's size is pinned: the pack manifest's `exerciseCount` (WorkoutPack/README.md).
+enum WorkoutPackPins {
+    /// The exercises the repo's pack holds; -1 when its manifest cannot be read, which fails every pin.
+    static let exerciseCount: Int = {
+        let url = RepoRoot.url("WorkoutPack/Workouts/Manifest-v1.json")
+        guard let data = try? Data(contentsOf: url),
+              let manifest = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { return -1 }
+        return manifest["exerciseCount"] as? Int ?? -1
+    }()
 }

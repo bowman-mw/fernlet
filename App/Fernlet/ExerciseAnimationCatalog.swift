@@ -59,9 +59,9 @@ nonisolated struct ExerciseAnimationEntry: Equatable, Sendable {
 /// One row of the workout pack's `Animations-v1.json`: the catalog exercise's exact name and equipment token
 /// beside its animation's package fields.
 nonisolated struct ExerciseAnimationCatalogRow: Codable, Equatable, Sendable {
-    /// The exercise's name exactly as `WorkoutExercises.json` spells it.
+    /// The exercise's name exactly as the workout pack's `Exercises-v1.json` spells it.
     let name: String
-    /// The exercise's `Equipment` raw value, as `WorkoutExercises.json` spells it.
+    /// The exercise's `Equipment` raw value, as the workout pack's `Exercises-v1.json` spells it.
     let equipment: String
     /// The package's stable ID, `exercise-NNN`.
     let id: String

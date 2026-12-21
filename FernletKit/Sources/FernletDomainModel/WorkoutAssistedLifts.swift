@@ -31,7 +31,7 @@ import Foundation
 public nonisolated enum WorkoutAssistedLifts {
 
     /// The assisted lifts, by ``WorkoutExerciseCatalog/normalizedName(_:)``. FROZEN tokens: they match
-    /// the catalogue's own frozen names (`WorkoutExercises.json`), which logged rows are saved under.
+    /// the catalogue's own frozen names (the workout pack's `Exercises-v1.json`), which logged rows are saved under.
     /// Both are `machine` rows. A band-assisted pull-up is not here: a band has no number to step, so
     /// it progresses on reps like any unloaded lift. `WorkoutAssistedLiftTests` holds this list to the
     /// catalogue: every name must be a machine row, and every machine row named "Assisted …" must be

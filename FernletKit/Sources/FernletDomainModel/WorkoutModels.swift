@@ -1799,42 +1799,6 @@ public nonisolated enum WorkoutExerciseCatalog {
         WorkoutPack.bundled?.aliases ?? [:]
     }
 
-    /// The aliases as this module compiled them before the pack served them. Build step 2 keeps them
-    /// only until `WorkoutPackServingTests` proves the pack serves the same; then they go.
-    static let compiledSearchAliases: [String: [String]] = [
-        "Ab wheel": ["ab roller"],
-        "Leg extension": ["quad extension"],
-        "Leg curl": ["hamstring curl"],
-        "Lying leg raise": ["laying leg raise"],
-        "Hanging knee raise": ["hanging tuck", "hanging knee tuck"],
-        "Alternating knee tuck": ["alt knee tuck"],
-        "Cable lat pullover": ["lat pull over", "straight-arm pulldown"],
-        "Neutral-grip lat pulldown": ["mag grip pulldown", "mag grip pull down"],
-        "Chest press machine": ["machine chest press"],
-        "Chest-supported dumbbell row": ["chest-supported row"],
-        "Cable overhead triceps extension": ["overhead cable triceps extension"],
-        // 2026-11-13.
-        "Side lunge": ["lateral lunge"],
-        "Knee push-up": ["modified push-up"],
-        "Dumbbell overhead triceps extension": ["overhead dumbbell triceps extension"],
-        "Trap-bar deadlift": ["hex bar deadlift", "hex-bar deadlift", "trap bar deadlift"],
-        // 2026-11-29, the owner's picks.
-        "Rotary torso machine": ["rotary torso", "torso rotation", "oblique machine"],
-        "Squish the bug": ["bug squish", "squash the bug"],
-        // 2026-12-13, with the owner's seven machine and bench additions.
-        "Machine biceps curl": ["biceps curl machine", "seated curl machine", "machine bicep curl"],
-        "Dumbbell preacher curl": ["preacher curl dumbbell", "single-arm preacher curl", "one-arm preacher curl"],
-        "Machine lateral raise": ["lateral raise machine", "side raise machine"],
-        "Machine shrug": ["shrug machine"],
-        "Machine high row": ["high row machine"],
-        "Machine glute kickback": ["glute kickback machine", "glute machine"],
-        "Machine triceps extension": ["triceps extension machine", "seated triceps extension", "machine tricep extension"],
-        // 2026-12-21, the owner's name for it and the reference video's, spaced and plural as people type them.
-        "Glute push-through": ["glute push through", "glute push throughs", "glute push-throughs", "cable push-through",
-                               "cable push through", "glute press-through", "glute press through", "glute press throughs",
-                               "glute press-throughs"],
-    ]
-
     /// The exercises a picker query finds. An alias only ever adds results after every exercise the
     /// query finds by name, muscle or category, so a caller that takes `.first` (a Recent chip, a
     /// logged line read back) resolves exactly as it did before the aliases, a custom exercise

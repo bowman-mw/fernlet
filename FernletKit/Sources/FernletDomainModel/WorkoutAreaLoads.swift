@@ -6,7 +6,7 @@
 // The muscle tags, movement patterns and spine rule in WorkoutInjury.swift cannot see how an exercise
 // is held: a push-up puts the body's weight on the wrists, a pull-up hangs from the shoulders, a
 // barbell row bends the lower back under a bar, and none of those is a muscle the row is tagged with.
-// So every row of `WorkoutExercises.json` carries an explicit `areaLoads` map, area token → load
+// So every row of the workout pack's `Exercises-v1.json` carries an explicit `areaLoads` map, area token → load
 // token, judged the way a careful strength coach would (when unsure, the load is recorded):
 // - `hard`: the area bears the load unsupported — body weight on the hands, a hang, a heavy bar, a
 //   jump. Left out for a mild area and for a severe one.

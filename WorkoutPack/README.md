@@ -7,14 +7,23 @@ offline floor, and as an Apple-hosted Background Assets pack (like `BrandedFoodP
 be added or changed without an App Store update. The pack holds numbers and text only; nothing in it
 runs.
 
-**Build step 1 of 5 (2026-12-21): the format and a converter.** Nothing in the app reads these files
-yet. `Scripts/workout-pack/convert` writes them from today's sources, and `WorkoutPackFormatTests`
-fails when they stop matching those sources. The later steps: (2) the app reads the bundled copy; (3) the
-baked frames replace the live engine; (4) the Background Assets pack; (5) the first exercise added through
-the pack.
+**Build step 2 of 5 (2026-12-21): the app reads the bundled copy.** The app bundles `Workouts/` as is,
+and `WorkoutPack` (FernletDomainModel) reads it once, whole, at first use: `WorkoutExerciseCatalog` serves
+its catalog rows and aliases, `ExerciseHowToCatalog` its how-to entries and text, and the app's animation
+catalog its animation rows. The motions are carried but stay on the live engine until step 3. The old
+sources are gone (`WorkoutExercises.json`, `ExerciseAnimationCatalog.json`, `searchAliases`, the
+`ExerciseHowTo+*.swift` bodies): **the pack's row files are the source now**, edited by hand, and the
+how-to text's string catalog is `WorkoutPack/ExerciseText.xcstrings`. `WorkoutPackServingTests` holds the
+app to the pack, and `WorkoutPackFormatTests` the pack to its text catalog and the live engine. Step 1
+(the format and the converter) is fernlet#428. The later steps: (3) the baked frames replace the live
+engine; (4) the Background Assets pack; (5) the first exercise added through the pack.
+
+**Adding or changing an exercise:** edit its row in `Exercises-v1.json` and `Animations-v1.json` (and
+`Aliases-v1.json`, `HowTo-v1.json`), its motion in `ExerciseAnimations.bundle`, and its text in
+`ExerciseText.xcstrings`; then run `convert` and `selftest`.
 
 ```sh
-Scripts/workout-pack/convert                # rewrite WorkoutPack/Workouts from today's sources (~25 s)
+Scripts/workout-pack/convert                # rewrite WorkoutPack/Workouts from its sources (~75 s)
 Scripts/workout-pack/convert --assemble DIR # the same, plus the whole pack, stills included, in DIR/Workouts
 Scripts/workout-pack/validate               # check the pack in the repo (--pack DIR for an assembled one)
 Scripts/workout-pack/selftest               # the pack is current, the text matches, the validator refuses bad packs
@@ -33,20 +42,22 @@ the first launch. The bundled copy remains the floor when the pack is missing or
 Everything is under `Workouts/`, and every file name carries the schema number, as `BrandedFoods-v1.sqlite`
 does. All text is UTF-8 JSON.
 
-| File | What | Today's source |
+| File | What | Source |
 |---|---|---|
 | `Manifest-v1.json` | The pack: schema, version, the names, the languages, and the size and SHA-256 of every file | (written by `convert`) |
-| `Exercises-v1.json` | One catalog row per exercise, in catalog order, the same fields as today | `App/Fernlet/WorkoutExercises.json` |
-| `Animations-v1.json` | One animation row per exercise (`id`, `duration`, `hold`, `stillProgress`) | `App/Fernlet/ExerciseAnimationCatalog.json` |
-| `Aliases-v1.json` | Other names people type, keyed by the frozen name | `WorkoutExerciseCatalog.searchAliases` |
-| `HowTo-v1.json` | Per exercise: `name`, `keyStem` and the number of cues (3 to 5) | `FernletDomainModel/ExerciseHowTo+*.swift` |
-| `Text-v1/<language>.json` | Per language, string key → text, the keys unchanged (`exercise.<keyStem>.name`, `.cue1`…`.cueN`, `.mistake`, `.easier`) | `FernletDomainModel/Localizable.xcstrings` |
+| `Exercises-v1.json` | One catalog row per exercise, in catalog order (`ExerciseTarget`'s fields, plus area loads) | itself (until 2026-12-21 `App/Fernlet/WorkoutExercises.json`) |
+| `Animations-v1.json` | One animation row per exercise (`id`, `duration`, `hold`, `stillProgress`) | itself (until 2026-12-21 `App/Fernlet/ExerciseAnimationCatalog.json`) |
+| `Aliases-v1.json` | Other names people type, keyed by the frozen name | itself (until 2026-12-21 `WorkoutExerciseCatalog.searchAliases`) |
+| `HowTo-v1.json` | Per exercise: `name`, `keyStem` and the number of cues (3 to 5) | itself (until 2026-12-21 `FernletDomainModel/ExerciseHowTo+*.swift`) |
+| `Text-v1/<language>.json` | Per language, string key → text, the keys unchanged (`exercise.<keyStem>.name`, `.cue1`…`.cueN`, `.mistake`, `.easier`) | `WorkoutPack/ExerciseText.xcstrings` (until 2026-12-21 in `FernletDomainModel/Localizable.xcstrings`) |
 | `Motions-v1/exercise-NNN.json` | One baked motion per exercise (below) | `ExerciseAnimations.bundle/{movements,motion-engine}.js`, run |
 | `Stills-v1/{female,male}/exercise-NNN.png` | The two stills | `App/Fernlet/ExerciseAnimationStills.bundle` |
 
 The stills are not copied into the repo in step 1: the manifest lists each one with its hash, and
 `convert --assemble` copies them from the app's bundle into the assembled pack. They move here when the
-app stops bundling them in its own folder (step 2), so the repo never holds two copies.
+app stops bundling them in its own folder, so the repo never holds two copies. Step 2 leaves them in
+`ExerciseAnimationStills.bundle`, where the animation catalog reads them; they move with the motions in
+step 3.
 
 ### Manifest
 
@@ -66,8 +77,12 @@ bytes. `packVersion` goes up by one with every published pack; `convert --pack-v
 ### Text
 
 A language file holds only the keys that language has text for. A missing key falls back to English, as
-the string catalog does today. English must have every key. The translators keep working in the string
-catalog, with its review states. The pack carries only the text.
+the string catalog does today. English must have every key. The translators keep working in a string
+catalog, `WorkoutPack/ExerciseText.xcstrings` (the keys and records moved whole from FernletDomainModel's
+catalog, review states included; no target compiles it). The pack carries only the text. The app reads
+it in the language FernletDomainModel's own strings resolve in (`WorkoutPack.textLocalizations`), else
+English: the one sanctioned lookup of display text outside a compiled catalog (LocalizationBoundaryTests,
+part J).
 
 ## Motions
 

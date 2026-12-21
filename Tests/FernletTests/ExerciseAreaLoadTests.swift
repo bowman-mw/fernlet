@@ -24,13 +24,13 @@ struct ExerciseAreaLoadTests {
 
     /// The catalogue rows read from the repository, so a check cannot pass against an empty bundle.
     static func rows() throws -> [ExerciseTarget] {
-        let data = try Data(contentsOf: RepoRoot.url("App/Fernlet/WorkoutExercises.json"))
+        let data = try Data(contentsOf: RepoRoot.url("WorkoutPack/Workouts/Exercises-v1.json"))
         return try JSONDecoder().decode([ExerciseTarget].self, from: data)
     }
 
     /// Each row's raw record by frozen name; a row without an `areaLoads` key is absent.
     static func rawRecords() throws -> [String: RawRecord] {
-        let data = try Data(contentsOf: RepoRoot.url("App/Fernlet/WorkoutExercises.json"))
+        let data = try Data(contentsOf: RepoRoot.url("WorkoutPack/Workouts/Exercises-v1.json"))
         let json = try #require(JSONSerialization.jsonObject(with: data) as? [[String: Any]])
         var records: [String: RawRecord] = [:]
         for row in json {
@@ -56,7 +56,7 @@ struct ExerciseAreaLoadTests {
     @Test func everyBundledExerciseHasAnExplicitRecord() throws {
         let rows = try Self.rows()
         let raw = try Self.rawRecords()
-        #expect(rows.count == 218)
+        #expect(rows.count == WorkoutPackPins.exerciseCount)
         #expect(WorkoutExerciseCatalog.baseExercises.map(\.name) == rows.map(\.name), "the host bundle carries this catalogue")
         let areaTokens = Set(BodyArea.allCases.map(\.rawValue))
         let loadTokens = Set(AreaLoad.allCases.map(\.rawValue))
@@ -296,7 +296,7 @@ struct ExerciseAreaLoadTests {
         }
         guard let path = ProcessInfo.processInfo.environment["EXERCISE_AREA_LOADS_OUT"], !path.isEmpty else { return }
         let listing: [String: Any] = [
-            "source": "App/Fernlet/WorkoutExercises.json (areaLoads, areaLoadNotes), asked through InjuryLimits.allows",
+            "source": "WorkoutPack/Workouts/Exercises-v1.json (areaLoads, areaLoadNotes), asked through InjuryLimits.allows",
             "regenerate": "TEST_RUNNER_EXERCISE_AREA_LOADS_OUT=<this file> xcodebuild test-without-building … -only-testing:FernletTests/ExerciseAreaLoadTests",
             "meaning": [
                 "removedWhenMild": "loads the area hard: left out for Mild and Severe",

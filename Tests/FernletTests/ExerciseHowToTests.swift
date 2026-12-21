@@ -13,16 +13,16 @@ import FernletDomainModel
 @MainActor
 struct ExerciseHowToTests {
 
-    static let domainCatalogPath = "FernletKit/Sources/FernletDomainModel/Localizable.xcstrings"
+    static let domainCatalogPath = "WorkoutPack/ExerciseText.xcstrings"
 
     /// The bundled catalog's rows, read from the repository rather than the host bundle, so the
     /// coverage check cannot pass against an empty catalog.
     static func catalogRows() throws -> [ExerciseTarget] {
-        let data = try Data(contentsOf: RepoRoot.url("App/Fernlet/WorkoutExercises.json"))
+        let data = try Data(contentsOf: RepoRoot.url("WorkoutPack/Workouts/Exercises-v1.json"))
         return try JSONDecoder().decode([ExerciseTarget].self, from: data)
     }
 
-    /// The domain String Catalog's `strings` table.
+    /// The how-to text's String Catalog's `strings` table (moved out of the domain module in build step 2).
     static func catalogStrings() throws -> [String: Any] {
         let data = try Data(contentsOf: RepoRoot.url(domainCatalogPath))
         let json = try JSONSerialization.jsonObject(with: data) as? [String: Any]
@@ -53,7 +53,7 @@ struct ExerciseHowToTests {
 
     @Test func everyCatalogRowHasThreeToFiveCuesOneMistakeAndOneEasierVersion() throws {
         let rows = try Self.catalogRows()
-        #expect(rows.count == 218, "the catalog changed size — write how-to text for any new row")
+        #expect(rows.count == WorkoutPackPins.exerciseCount, "the catalog changed size — write how-to text for any new row")
         for row in rows {
             let entry = try #require(ExerciseHowToCatalog.entry(for: row.name), "\(row.name) has no how-to entry")
             #expect(entry.name == row.name)
@@ -80,7 +80,7 @@ struct ExerciseHowToTests {
             expected += [(prefix + "mistake", entry.mistake), (prefix + "easier", entry.easier)]
             for (key, value) in expected {
                 #expect(Self.englishValue(strings, key) == value,
-                        "\(key) is missing from the domain catalog or differs from the code — re-run Scripts/sync-string-catalogs.sh")
+                        "\(key) is missing from the how-to text catalog or differs from what the pack serves — re-run Scripts/workout-pack/convert")
             }
             #expect(strings[prefix + "cue\(entry.cues.count + 1)"] == nil, "\(entry.name) has a stray cue key")
         }
