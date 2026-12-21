@@ -197,6 +197,46 @@ import FernletDomainModel
         #expect(run.authority?.seq == 40)
     }
 
+    /// "Skip to next exercise" and "Do this now" asked from the iPhone (watch plan step 8): the watch does what its own
+    /// tap would, once, and only on the run as the iPhone showed it.
+    @Test func skipAndDoThisNowAreCarriedOutAsTheWatchsOwnTaps() {
+        var run = carried(), own = carried()
+        own.skipToNextExercise(now: at(30))
+        let skip = request(Run.RequestToken.skipExercise, seen: 0)
+        #expect(run.carryOut(skip, now: at(30)) == .applied)
+        #expect(run.exerciseIndex == own.exerciseIndex && run.currentExercise?.name == "Row")
+        #expect(run.exercises.map(\.leftAfterSets) == own.exercises.map(\.leftAfterSets) && run.exercises[0].leftAfterSets == 0)
+        #expect(run.carryOut(skip, now: at(31)) == .repeated && run.authority?.seq == 1)
+        #expect(run.carryOut(request(Run.RequestToken.skipExercise, seen: 0), now: at(32)) == .refused, "the run moved since")
+
+        let squat = run.exercises[0].id
+        var doNow = request(Run.RequestToken.doNow, seen: 0)
+        doNow.stepID = squat
+        #expect(run.carryOut(doNow, now: at(33)) == .refused, "the run moved since it was shown")
+        doNow.seenSeq = 1
+        #expect(run.carryOut(doNow, now: at(33)) == .applied)
+        #expect(run.currentExercise?.id == squat && run.authority?.seq == 2)
+        // Nothing to do now: no step named, one that is not in the run, or the exercise under way.
+        for stepID in [nil, UUID(), squat] {
+            var other = request(Run.RequestToken.doNow, seen: 2)
+            other.stepID = stepID
+            #expect(run.carryOut(other, now: at(34)) == .refused)
+        }
+        // On the last exercise there is nothing to skip to.
+        var last = carried()
+        last.exercises.removeLast()
+        #expect(last.carryOut(request(Run.RequestToken.skipExercise, seen: 0), now: at(35)) == .refused)
+    }
+
+    /// A request an earlier build sent has no step, and opens.
+    @Test func aRequestWithoutAStepOpens() throws {
+        let id = UUID()
+        let json = Data(#"{"id":"\#(id.uuidString)","actionRaw":"pause","seenSeq":2}"#.utf8)
+        let request = try JSONDecoder().decode(Run.Request.self, from: json)
+        #expect(request == Run.Request(id: id, actionRaw: Run.RequestToken.pause, seconds: nil, seenSeq: 2))
+        #expect(request.stepID == nil)
+    }
+
     // MARK: Builds that differ
 
     /// A run an older build saved has none of these keys, and opens.

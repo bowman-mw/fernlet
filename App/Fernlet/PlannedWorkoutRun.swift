@@ -97,13 +97,15 @@ enum PlannedWorkoutRun {
 
     /// The session the runner walks for `planned`: its steps (wrapped in any ``addedBlocks(for:settings:)``)
     /// under the plan's displayed name, with the plan's text and notes as the session's own.
+    /// `id` is the session's: the one this plan's run keeps (``FernletStore/plannedRunSessionID(for:)``), a new one
+    /// when nothing names the run yet.
     static func session(
         for planned: PlannedWorkout, steps: [WorkoutPlanRun.Step],
-        blocks: (warmUp: [PrescribedExercise], coolDown: [PrescribedExercise]) = ([], [])
+        blocks: (warmUp: [PrescribedExercise], coolDown: [PrescribedExercise]) = ([], []), id: UUID = UUID()
     ) -> WorkoutProgram.SessionSuggestion {
         let name = planned.displayedName
         return WorkoutProgram.SessionSuggestion(
-            title: name, timeLabel: "", kind: sessionKind(for: planned),
+            id: id, title: name, timeLabel: "", kind: sessionKind(for: planned),
             exercises: blocks.warmUp + steps.map(\.exercise) + blocks.coolDown,
             suggestion: WorkoutSuggestion(name: name, exercises: planned.exercises, notes: planned.notes)
         )
@@ -251,16 +253,42 @@ extension FernletStore {
         if let run = guidedRunState, !run.isDone, run.plannedWorkoutID == planned.id {
             return guidedSessionForResume()
         }
+        guard let built = plannedSession(for: planned, date: date) else { return nil }
+        pendingPlannedRun = built.link
+        return built.session
+    }
+
+    /// `planned`'s session and its ``PlannedRunLink``, built from its lines under the session id its run keeps.
+    /// Keeps nothing: the Apple Watch's offer is made from it too, and must not replace what the runner's Ready
+    /// screen holds. Nil when the plan is not today's or cannot be guided.
+    func plannedSession(
+        for planned: PlannedWorkout, date: String
+    ) -> (session: WorkoutProgram.SessionSuggestion, link: PlannedRunLink)? {
+        guard date == todayKey, PlannedWorkoutRun.canGuide(planned) else { return nil }
         let load = WorkoutLoadContextBuilder.build(days: loadDays(), today: day, todayKey: todayKey, settings: settings,
                                                    body: effectiveUserProfile, travelDays: workoutTravelDayKeys)
         let steps = PlannedWorkoutRun.steps(for: planned, location: trainingSettings.activeWorkoutLocation, load: load)
         guard !steps.isEmpty else { return nil }
         let session = PlannedWorkoutRun.session(
-            for: planned, steps: steps, blocks: PlannedWorkoutRun.addedBlocks(for: planned, settings: settings)
+            for: planned, steps: steps, blocks: PlannedWorkoutRun.addedBlocks(for: planned, settings: settings),
+            id: plannedRunSessionID(for: planned)
         )
-        pendingPlannedRun = PlannedRunLink(sessionID: session.id, plannedWorkoutID: planned.id, dayKey: date, steps: steps,
-                                           activity: planned.mode == .activity ? planned.activityType : nil)
-        return session
+        let link = PlannedRunLink(sessionID: session.id, plannedWorkoutID: planned.id, dayKey: date, steps: steps,
+                                  activity: planned.mode == .activity ? planned.activityType : nil)
+        return (session, link)
+    }
+
+    /// The session id a run of `planned` goes under (watch plan step 8): the one the runner's Ready screen or the
+    /// Apple Watch already has for it, else a new one. Opening the plan again must not make another, or the iPhone
+    /// and the watch would lose track of which run is which, and a Start here would not take the watch's copy back.
+    /// An id whose run was logged is never used again: a plan put back by removing its logged row is a new run.
+    func plannedRunSessionID(for planned: PlannedWorkout) -> UUID {
+        let ready = pendingPlannedRun.flatMap { $0.plannedWorkoutID == planned.id ? $0.sessionID : nil }
+        let offered = watchLink.desk?.offered.flatMap { $0.plannedWorkoutID == planned.id ? $0.sessionID : nil }
+        let saved = watchLink.desk?.saved ?? []
+        return [ready, offered].compactMap(\.self).first {
+            !guidedCompletedSessionIDs.contains($0) && !saved.contains($0)
+        } ?? UUID()
     }
 
     /// The planned workout `session` was built for, until its run starts; nil for every other session.

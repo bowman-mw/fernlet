@@ -29,17 +29,6 @@ extension GuidedWorkoutRunState {
     /// Whether the current step is one countdown and nothing to count: a stretch, a balance hold, a cardio part.
     var isOneHold: Bool { currentExercise?.holdSeconds != nil && (currentExercise?.sets ?? 0) <= 1 }
 
-    /// Moves past the rest of the current exercise to the next one, as the iPhone's "Skip to next exercise"
-    /// does: the lift is marked skipped, and what was done stays done. Nothing on the last exercise.
-    mutating func skipToNextExercise(now: Date) {
-        guard canSkipToNextExercise else { return }
-        markCurrentSkipped()
-        let from = exerciseIndex
-        for _ in 0...(2 * totalSetsForCurrent) where !isDone && exerciseIndex == from {
-            if isResting { skipRest(now: now) } else { markSetDone(now: now) }
-        }
-    }
-
     /// The reps the current set counts: the person's own number, else the plan's. Nil for a step not counted so.
     var repsOfCurrentSet: Int? {
         guard let exercise = currentExercise, exercise.holdSeconds == nil, let tracking = exercise.tracking else { return nil }

@@ -1633,6 +1633,8 @@ extension FernletStore {
     /// counts are capped, so the budget below is generous and the loop always terminates.
     func guidedSkipToNextExercise() {
         guard let start = guidedRunState, start.canSkipToNextExercise else { return }
+        // A run the watch carries is the watch's to skip: one request, never a walk of set-done requests.
+        if askWatch(GuidedWorkoutRunState.RequestToken.skipExercise) { return }
         // A skipped lift is logged as skipped, never as "completed as prescribed".
         editGuidedRun { $0.markCurrentSkipped() }
         let startIndex = start.exerciseIndex

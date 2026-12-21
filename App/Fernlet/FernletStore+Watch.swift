@@ -140,13 +140,10 @@ extension FernletStore {
     // MARK: Offering today's workout
 
     /// Keeps the watch's copy of today's workout up to date: called whenever the plan, its approval or its
-    /// completions change. Sends nothing when the watch already has it.
+    /// completions change, and whenever today's planned workouts do. Sends nothing when the watch already has it.
     func offerTodaysPlanToWatch() {
         guard watchLink.isOn, !duressSessionActive else { return }
-        let next = isTodaysGuidedPlanApproved
-            ? currentGuidedWorkoutPlan?.sessions.first { !guidedCompletedSessionIDs.contains($0.id) && $0.id != guidedRunState?.sessionID }
-            : nil
-        let run = next.flatMap { newGuidedRun(for: $0, unfueled: false) }
+        let run = nextRunForWatch()
         let savesToHealth = healthSyncCoordinator.copiesWorkouts
         let readsHeartRate = watchReadsHeartRate()
         let healthChanged = watchLink.savesToHealth != savesToHealth || watchLink.readsHeartRate != readsHeartRate
@@ -158,6 +155,22 @@ extension FernletStore {
         }
         watchLink.sendContext()
         watchLink.sendPlan()
+    }
+
+    /// The workout the watch's first page offers, as a run that has not begun. The next session of today's approved
+    /// plan comes first, as before; then today's first planned workout the runner can walk, in the order Move lists
+    /// them: one the person planned, pasted from a coach or an AI, took from a friend or repeated. Never the one under
+    /// way here or on the watch, nor one already done. Nil when there is none.
+    func nextRunForWatch() -> GuidedWorkoutRunState? {
+        let underWay = guidedRunState?.isDone == false ? guidedRunState : nil
+        if isTodaysGuidedPlanApproved, let session = currentGuidedWorkoutPlan?.sessions.first(where: {
+            !guidedCompletedSessionIDs.contains($0.id) && $0.id != guidedRunState?.sessionID
+        }) {
+            return newGuidedRun(for: session, unfueled: false)
+        }
+        let planned = day.plannedWorkouts.first { PlannedWorkoutRun.canGuide($0) && $0.id != underWay?.plannedWorkoutID }
+        guard let planned, let built = plannedSession(for: planned, date: todayKey) else { return nil }
+        return newGuidedRun(for: built.session, unfueled: false, link: built.link)
     }
 
     /// Whether the watch may read heart rate during a workout: the same rule as this iPhone's lifts and kept results
@@ -181,17 +194,37 @@ extension FernletStore {
 
     /// Sends the person's tap to the watch when the run is the watch's to move, one at a time. False when the
     /// run is this iPhone's, which then makes the change itself.
-    func askWatch(_ action: String, seconds: Int? = nil) -> Bool {
-        guard let run = guidedRunState, run.isCarriedByWatch else { return false }
-        guard !watchLink.isAwaitingAnswer(), !run.isDone, let desk = watchLink.open() else { return true }
-        let request = GuidedWorkoutRunState.Request(id: UUID(), actionRaw: action, seconds: seconds, seenSeq: run.authority?.seq ?? 0)
+    func askWatch(_ action: String, seconds: Int? = nil, stepID: UUID? = nil) -> Bool {
+        requestOfWatch(action, seconds: seconds, stepID: stepID) != .notTheWatchs
+    }
+
+    /// What became of a tap on a run the watch may carry.
+    enum WatchRequestOutcome: Equatable {
+        /// The run is this iPhone's: it makes the change itself.
+        case notTheWatchs
+        /// Sent: the watch moves the run, and this iPhone shows what it sends back.
+        case sent
+        /// The watch's run, and nothing went: a request is still out, the run is over, or the watch is out of reach.
+        case notSent
+    }
+
+    /// Sends the person's tap to the watch when the run is the watch's to move, one at a time, and says what
+    /// became of it. `stepID` names a "Do this now"'s exercise.
+    func requestOfWatch(_ action: String, seconds: Int? = nil, stepID: UUID? = nil) -> WatchRequestOutcome {
+        guard let run = guidedRunState, run.isCarriedByWatch else { return .notTheWatchs }
+        guard !watchLink.isAwaitingAnswer(), !run.isDone, let desk = watchLink.open() else { return .notSent }
+        let request = GuidedWorkoutRunState.Request(id: UUID(), actionRaw: action, seconds: seconds,
+                                                    seenSeq: run.authority?.seq ?? 0, stepID: stepID)
         var head = WatchMessageHead.about(run, kind: WatchLink.Kind.request, sender: GuidedWorkoutRunState.CarrierToken.phone,
                                           linkID: desk.linkID, now: Date())
         head.requestID = request.id
         // Noted before it goes: the answer may be back before the sending returns.
         watchLink.noteAsked(request.id)
-        if !watchLink.send(head, request, as: .live) { watchLink.noteAsked(nil) }
-        return true
+        guard watchLink.send(head, request, as: .live) else {
+            watchLink.noteAsked(nil)
+            return .notSent
+        }
+        return .sent
     }
 
     /// Takes in one message from the watch.

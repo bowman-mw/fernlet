@@ -3941,6 +3941,14 @@ final class FernletStore {
 
     func planWorkout(_ plannedWorkout: PlannedWorkout, date: String) {
         diary.planWorkout(plannedWorkout, date: date)
+        plannedWorkoutsChanged(on: date)
+    }
+
+    /// Today's planned workouts changed: the Apple Watch's first page may offer another one
+    /// (`FernletStore+Watch.swift`). Nothing for another day's.
+    private func plannedWorkoutsChanged(on date: String) {
+        guard date == todayKey else { return }
+        offerTodaysPlanToWatch()
     }
 
     func copiedForwardWorkoutSplit(before date: String) -> WorkoutSplit? {
@@ -3953,6 +3961,7 @@ final class FernletStore {
 
     func deletePlannedWorkout(_ plannedWorkout: PlannedWorkout, date: String) {
         diary.deletePlannedWorkout(plannedWorkout, date: date)
+        plannedWorkoutsChanged(on: date)
     }
 
     // MARK: - Planned recipes (F3 weekly shopping-list planner)
@@ -3975,6 +3984,7 @@ final class FernletStore {
         }
         addWorkout(workout, date: date)
         diary.removePlannedWorkout(plannedWorkout, date: date)
+        plannedWorkoutsChanged(on: date)
     }
 
     /// Removes a logged workout and reverses the bookkeeping its completion set up, so an accidental
@@ -4022,6 +4032,7 @@ final class FernletStore {
         // and a repeat remove finds no row (so no double-restore on double-remove).
         if let plannedID = workout.plannedWorkoutID {
             diary.planWorkout(Self.reconstructPlannedWorkout(from: workout, plannedID: plannedID), date: date)
+            plannedWorkoutsChanged(on: date)
         }
 
         // A World walk's saved line goes with its workout (World build; nothing to do for any other row).
@@ -5934,11 +5945,13 @@ final class FernletStore {
     }
 
     /// `session` as a run that has not begun: what Start begins here, and what the watch is given. Nil when it
-    /// has no step to guide.
-    func newGuidedRun(for session: WorkoutProgram.SessionSuggestion, unfueled: Bool) -> GuidedWorkoutRunState? {
+    /// has no step to guide. `link` is a planned workout's, for a run made without the Ready screen's (the watch's).
+    func newGuidedRun(
+        for session: WorkoutProgram.SessionSuggestion, unfueled: Bool, link: PlannedRunLink? = nil
+    ) -> GuidedWorkoutRunState? {
         // A planned workout's run files under its plan's day and carries the plan's id and its lines as
         // written (`PlannedWorkoutRun.swift`); nil for the app's own sessions.
-        let plan = plannedRunLink(for: session)
+        let plan = link ?? plannedRunLink(for: session)
         let dayKey = plan?.dayKey ?? guidedPlanDayKey ?? todayKey
         let intensity = plan?.intensity ?? committedGuidedIntensityStorage ?? recommendedWorkoutIntensity() ?? .moderate
         var exercises = guidedRunExercises(for: session)

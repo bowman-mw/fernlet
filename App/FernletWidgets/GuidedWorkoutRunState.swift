@@ -1283,6 +1283,18 @@ struct GuidedWorkoutRunState: Codable, Hashable {
         exercises[exerciseIndex].tracking?.skipped = true
     }
 
+    /// Moves past the rest of the current exercise to the next one, as the iPhone's "Skip to next exercise"
+    /// does: the lift is marked skipped, and what was done stays done. Nothing on the last exercise. The watch's
+    /// own skip and a skip the iPhone asks of the watch (``RequestToken/skipExercise``).
+    mutating func skipToNextExercise(now: Date) {
+        guard canSkipToNextExercise else { return }
+        markCurrentSkipped()
+        let from = exerciseIndex
+        for _ in 0...(2 * totalSetsForCurrent) where !isDone && exerciseIndex == from {
+            if isResting { skipRest(now: now) } else { markSetDone(now: now) }
+        }
+    }
+
     /// Removes the remaining max attempts of the same lift after a miss: only steps after both
     /// `index` and the cursor, so the cursor stays on the step it was on.
     private mutating func dropAttempts(after index: Int) {

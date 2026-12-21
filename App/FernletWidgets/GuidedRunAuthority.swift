@@ -78,6 +78,9 @@ extension GuidedWorkoutRunState {
         var seconds: Int?
         /// The run's ``Authority/seq`` as the asking device showed it.
         var seenSeq: Int
+        /// The step a "Do this now" is for: the first step of that exercise, as the asking device showed it. Nil for
+        /// every other action. Optional, so a request from an earlier build still opens.
+        var stepID: UUID?
     }
 
     /// The frozen tokens of ``Request/actionRaw``. Sent between devices: never renamed.
@@ -88,6 +91,10 @@ extension GuidedWorkoutRunState {
         static let pause = "pause"
         static let resume = "resume"
         static let abandon = "abandon"
+        /// "Skip to next exercise" (``GuidedWorkoutRunState/skipToNextExercise(now:)``).
+        static let skipExercise = "skipExercise"
+        /// "Do this now" on the exercise holding ``Request/stepID`` (``GuidedWorkoutRunState/doNow(stepAt:now:)``).
+        static let doNow = "doNow"
     }
 
     /// What became of a ``Request``.
@@ -113,8 +120,9 @@ extension GuidedWorkoutRunState {
 
     /// Carries out a request from the other device, at most once.
     ///
-    /// "Done set", "Skip rest" and a rest change act on the set the person was looking at, so they are
-    /// refused once the run has changed since. Pausing, resuming and ending mean the same at any set.
+    /// "Done set", "Skip rest", a rest change, skipping an exercise and "Do this now" act on what the person was
+    /// looking at, so they are refused once the run has changed since. Pausing, resuming and ending mean the same at
+    /// any set.
     mutating func carryOut(_ request: Request, now: Date) -> RequestAnswer {
         guard let grant = authority else { return .refused }
         if grant.appliedRequests?.contains(request.id) == true { return .repeated }
@@ -136,6 +144,10 @@ extension GuidedWorkoutRunState {
         case RequestToken.pause: pause(now: now)
         case RequestToken.resume: resume(now: now)
         case RequestToken.abandon: end(now: now)
+        case RequestToken.skipExercise: skipToNextExercise(now: now)
+        case RequestToken.doNow:
+            // Found again by its id: the list may have changed order since it was shown.
+            guard let index = exercises.firstIndex(where: { $0.id == request.stepID }), doNow(stepAt: index, now: now) else { return }
         default: return
         }
     }

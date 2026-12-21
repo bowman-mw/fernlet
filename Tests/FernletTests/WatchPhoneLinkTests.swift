@@ -68,8 +68,8 @@ struct WatchPhoneLinkTests {
 
     private let directory = uniqueAppGroupDirectory()
 
-    private func session(_ name: String = "Push") -> WorkoutProgram.SessionSuggestion {
-        let lifts = [PrescribedExercise(name: "Bench", sets: 2, reps: "8", role: .main, fromCatalog: true)]
+    private func session(_ name: String = "Push", lifts names: [String] = ["Bench"]) -> WorkoutProgram.SessionSuggestion {
+        let lifts = names.map { PrescribedExercise(name: $0, sets: 2, reps: "8", role: .main, fromCatalog: true) }
         return WorkoutProgram.SessionSuggestion(
             title: name, timeLabel: "", kind: .strength, exercises: lifts,
             suggestion: WorkoutSuggestion(name: name, exercises: lifts.map(\.line).joined(separator: "\n"), notes: ""))
@@ -161,6 +161,45 @@ struct WatchPhoneLinkTests {
         store.abandonGuidedRun()
         #expect(watch.carrier.run == nil && store.guidedRunState == nil)
         #expect(store.day.workouts.isEmpty)
+    }
+
+    /// "Skip to next exercise" and "Do this now" on the iPhone ask the watch, once each, and the iPhone shows what the
+    /// watch did (watch plan step 8).
+    @Test func skipAndDoThisNowAreAskedOfTheWatch() throws {
+        let (store, watch) = linked(session(lifts: ["Move one", "Move two", "Move three"]))
+        let begun = try watch.begin()
+        let bench = try #require(begun.currentExercise?.id)
+        // Out of reach: nothing moves, and the trail is told so. (Read back from its file, the run has a new stamp.)
+        store.reconcileGuidedRunFromAppGroup()
+        let shown = try #require(store.guidedRunState)
+        watch.isReachable = false
+        store.guidedSkipToNextExercise()
+        #expect(!store.guidedDoNow(begun.exercises[2].id))
+        #expect(watch.carrier.run == begun && store.guidedRunState == shown && store.watchLink.asking == nil)
+
+        watch.isReachable = true
+        let before = watch.sent.count
+        store.guidedSkipToNextExercise()
+        #expect(watch.sent.count == before + 1, "one request, not a walk of set-done requests")
+        let skipped = try #require(watch.carrier.run)
+        #expect(skipped.currentExercise?.name == "Move two" && skipped.exercises.first { $0.id == bench }?.leftAfterSets == 0)
+        #expect(store.guidedRunState == skipped && store.watchLink.asking == nil)
+
+        // Bring the skipped lift back.
+        #expect(store.guidedDoNow(bench))
+        #expect(watch.carrier.run?.currentExercise?.id == bench && store.guidedRunState == watch.carrier.run)
+        // An exercise that cannot be done now is not asked for.
+        let sent = watch.sent.count
+        #expect(!store.guidedDoNow(bench) && !store.guidedDoNow(UUID()))
+        #expect(watch.sent.count == sent)
+        // A request still out holds the next tap.
+        store.watchLink.noteAsked(UUID())
+        let squat = try #require(watch.carrier.run?.exercises.first { $0.name == "Move three" }?.id)
+        #expect(!store.guidedDoNow(squat))
+        #expect(watch.carrier.run?.currentExercise?.id == bench)
+        store.watchLink.noteAsked(nil)
+        store.abandonGuidedRun()
+        #expect(watch.carrier.run == nil)
     }
 
     /// A lost answer holds the buttons for a moment, not for good.
@@ -288,6 +327,95 @@ struct WatchPhoneLinkTests {
         _ = store.resetAll()
         #expect(watch.carrier.linkID != before && watch.carrier.run == nil && watch.carrier.plan == nil)
         #expect(store.guidedRunState == nil)
+    }
+
+    // MARK: Planned and pasted workouts
+
+    private static func planned(_ name: String = "Coach push", source: WorkoutPlanSource = .coach,
+                                lines: [String] = ["Sandbag carry - 2 x 8", "Wall walk - 1 x 5"]) -> PlannedWorkout {
+        PlannedWorkout(name: name, split: .push, source: source, exercises: lines.joined(separator: "\n"),
+                       muscleGroups: [.chest], notes: "", duration: 30)
+    }
+
+    /// A store with a watch on the line and no approved workout.
+    private func linkedWithoutPlan() -> (store: FernletStore, watch: FakeWatch) {
+        let store = makeTestStore(appGroupDirectory: directory), watch = FakeWatch()
+        store.startWatchLink(over: watch)
+        watch.onChange?()
+        return (store, watch)
+    }
+
+    /// A workout planned for today, or pasted from a coach or an AI, goes to the watch under the one session id the
+    /// iPhone's own Start uses, however often it is opened; a Start here takes it back.
+    @Test func aPlannedWorkoutIsReadyOnTheWatchUnderOneSessionID() throws {
+        let (store, watch) = linkedWithoutPlan()
+        #expect(watch.carrier.plan == nil)
+        let planned = Self.planned()
+        store.planWorkout(planned, date: store.todayKey)
+        let offered = try #require(watch.carrier.plan)
+        #expect(offered.plannedWorkoutID == planned.id && offered.committedDayKey == store.todayKey && watch.carrier.canStart)
+        #expect(offered.title == planned.displayedName && offered.exercises.count == 2)
+        // Opened again and again on the iPhone: the same run, so nothing new goes to the watch.
+        let before = watch.sent
+        let first = try #require(store.guidedSession(forPlanned: planned, date: store.todayKey))
+        let second = try #require(store.guidedSession(forPlanned: planned, date: store.todayKey))
+        store.offerTodaysPlanToWatch()
+        #expect(first.id == offered.sessionID && second.id == offered.sessionID)
+        #expect(watch.sent == before)
+        // Another day's plan is not offered.
+        store.planWorkout(Self.planned("Tomorrow"), date: FernletDate.dayKey(for: Date().addingTimeInterval(86_400)))
+        #expect(watch.carrier.plan == offered)
+        // Started here: the watch can no longer start it.
+        #expect(store.startGuidedRun(second))
+        #expect(!watch.carrier.canStart && watch.carrier.plan == nil)
+        #expect(store.guidedRunState?.sessionID == offered.sessionID && !store.isGuidedRunOnWatch)
+        store.abandonGuidedRun()
+    }
+
+    /// A planned workout run on the watch completes its row, as "log it" does, and is logged once.
+    @Test func aPlannedWorkoutFinishedOnTheWatchCompletesItsRow() throws {
+        let (store, watch) = linkedWithoutPlan()
+        let planned = Self.planned()
+        store.planWorkout(planned, date: store.todayKey)
+        let begun = try watch.begin()
+        #expect(store.guidedRunState == begun && store.isGuidedRunOnWatch)
+        // On the iPhone the row's Start opens the run the watch carries.
+        #expect(store.guidedSession(forPlanned: planned, date: store.todayKey)?.id == begun.sessionID)
+        let finished = try watch.finish()
+        #expect(store.day.plannedWorkouts.isEmpty)
+        #expect(store.day.workouts.map(\.plannedWorkoutID) == [planned.id])
+        #expect(watch.carrier.waiting.isEmpty && watch.carrier.plan == nil)
+        watch.deliver([.state(finished)])
+        #expect(store.day.workouts.count == 1)
+
+        // Its logged row removed, the plan comes back as a new run, never under the id already logged.
+        let logged = try #require(store.day.workouts.first)
+        #expect(store.removeWorkout(id: logged.id, date: store.todayKey))
+        let again = try #require(watch.carrier.plan)
+        #expect(again.plannedWorkoutID == planned.id && again.sessionID != finished.sessionID)
+    }
+
+    /// Today's approved workout goes first; the planned one follows once it is done. A planned row changed or
+    /// removed here changes what the watch holds.
+    @Test func theApprovedWorkoutComesBeforeAPlannedOne() throws {
+        let approved = session()
+        let (store, watch) = linked(approved)
+        let planned = Self.planned(source: .user)
+        store.planWorkout(planned, date: store.todayKey)
+        #expect(watch.carrier.plan?.sessionID == approved.id)
+        _ = try watch.begin()
+        _ = try watch.finish()
+        let next = try #require(watch.carrier.plan)
+        #expect(next.plannedWorkoutID == planned.id && watch.carrier.canStart)
+
+        var changed = planned
+        changed.exercises = "Bear crawl - 2 x 10"
+        store.planWorkout(changed, date: store.todayKey)
+        let revised = try #require(watch.carrier.plan)
+        #expect(revised.sessionID == next.sessionID && revised.exercises.count == 1)
+        #expect((revised.authority?.planRevision ?? 0) > (next.authority?.planRevision ?? 0))
+        store.deletePlannedWorkout(changed, date: store.todayKey)
+        #expect(watch.carrier.plan == nil)
     }
 
     /// No watch, or a watch without Fernlet: nothing is made, kept or sent.
