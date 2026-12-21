@@ -313,14 +313,20 @@ extension FernletStore {
             guard let answer = WatchLink.body(WatchAnswer.self, of: opened), answer.requestID == watchLink.asking else { return }
             watchLink.noteAsked(nil)
         case WatchLink.Kind.state:
-            guard let run = WatchLink.body(GuidedWorkoutRunState.self, of: opened), head.names(run) else { return }
-            takeFromWatch(run)
-            sendZoneRanges(for: run)
+            guard let body = WatchLink.body(WatchStateBody.self, of: opened), head.names(body.run) else { return }
+            takeFromWatch(body)
+            sendZoneRanges(for: body.run)
+        case WatchLink.Kind.route:
+            guard let body = WatchLink.body(WatchRouteBody.self, of: opened) else { return }
+            takeLineFromWatch(head, body)
         default: return
         }
     }
 
-    private func takeFromWatch(_ run: GuidedWorkoutRunState) {
+    /// A run as the watch sent it, with what a finished run outdoors adds (step 10): logged with the watch's distance,
+    /// climb and parts, and said to be saved once it is in the log and, when its line follows, the line is handled too.
+    private func takeFromWatch(_ body: WatchStateBody) {
+        let run = body.run
         guard let verdict = watchLink.open()?.verdict(on: run, over: guidedRunState) else { return }
         switch verdict {
         case .ignore: return
@@ -333,16 +339,30 @@ extension FernletStore {
         }
         if verdict != .alreadySaved {
             let wasLogged = isWatchRunLogged(run)
-            logWatchRun(run)
+            logWatchRun(run, outdoors: body.outdoor)
             if !wasLogged, isWatchRunLogged(run) { learnFromWatchRun(run) }
         }
         // The watch lets its copy go on this word, so it is given only for a workout that is in the log.
         guard isWatchRunLogged(run) else { return }
         applyWatchAnswers(of: run)
         if !watchLink.change({ $0.noteSaved(run.sessionID); return true }) { return }
+        // The watch deletes the line with its run on this word, so a run whose line follows waits for the line.
+        if body.line == true {
+            fileWaitingWatchLine(of: run)
+            guard watchLink.desk?.hasLine(run.sessionID) == true else { return }
+        }
         guard let desk = watchLink.desk else { return }
-        let head = WatchMessageHead.about(run, kind: WatchLink.Kind.saved, sender: GuidedWorkoutRunState.CarrierToken.phone,
-                                          linkID: desk.linkID, now: Date())
+        sayWatchRunSaved(WatchMessageHead.about(run, kind: WatchLink.Kind.saved, sender: GuidedWorkoutRunState.CarrierToken.phone,
+                                                linkID: desk.linkID, now: Date()))
+    }
+
+    /// Tells the watch the finished run `about` names is in the log (and its line, if it had one, handled), so it can
+    /// let both go. Only up to the change `about` names.
+    func sayWatchRunSaved(_ about: WatchMessageHead) {
+        guard let desk = watchLink.desk else { return }
+        let head = WatchMessageHead(kind: WatchLink.Kind.saved, sender: GuidedWorkoutRunState.CarrierToken.phone,
+                                    linkID: desk.linkID, sessionID: about.sessionID, planRevision: about.planRevision,
+                                    authorityEpoch: about.authorityEpoch, seq: about.seq, sentAt: Date())
         if !watchLink.send(head, WatchNothing(), as: .result) { FernletAuditLog.log("watch.saved.notSent") }
     }
 

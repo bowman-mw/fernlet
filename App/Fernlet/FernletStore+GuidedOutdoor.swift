@@ -15,8 +15,8 @@ import WorldMapStore
 
 /// What a finished guided run outdoors covered, between the log's marks and its saved line.
 struct GuidedOutdoorFinish {
-    /// Its readings.
-    let trace: GuidedOutdoorTrace
+    /// Its readings; nil for a run the Apple Watch measured, whose line comes as a file of its own (watch plan step 10).
+    let trace: GuidedOutdoorTrace?
     /// What they add up to.
     let summary: GuidedOutdoorSummary
 }
@@ -160,9 +160,13 @@ extension FernletStore {
 
     /// Takes the finished run's readings, once, and what they add up to; nil for a run indoors or with nothing
     /// measured. Both finish paths call it just before they log. A run the watch carried is never asked about: taking
-    /// drops whatever is being recorded, which then belongs to another run.
-    func takeGuidedOutdoor(for state: GuidedWorkoutRunState) -> GuidedOutdoorFinish? {
-        guard !state.isCarriedByWatch, let trace = guidedOutdoor.take(for: state),
+    /// drops whatever is being recorded, which then belongs to another run. Its finish is what the watch measured,
+    /// `watchSummary` (step 10), with no readings.
+    func takeGuidedOutdoor(for state: GuidedWorkoutRunState, watchSummary: GuidedOutdoorSummary? = nil) -> GuidedOutdoorFinish? {
+        guard !state.isCarriedByWatch else {
+            return watchSummary?.checked(for: state).map { GuidedOutdoorFinish(trace: nil, summary: $0) }
+        }
+        guard let trace = guidedOutdoor.take(for: state),
               let summary = GuidedOutdoorSummary.make(points: trace.points, kept: trace.kept, state: state) else { return nil }
         return GuidedOutdoorFinish(trace: trace, summary: summary)
     }
@@ -190,15 +194,16 @@ extension FernletStore {
     }
 
     /// Puts a logged run outdoors on Where you've been's timeline and keeps its line when "Save new routes" is on, as a
-    /// map walk's. Nothing in a decoy.
+    /// map walk's. Nothing in a decoy. A run the watch measured goes on the timeline from its distance, whatever the
+    /// setting says (step 10, H); its line comes on its own (`FernletStore+WatchRoute.swift`).
     func keepGuidedOutdoor(_ outdoors: GuidedOutdoorFinish?, of workout: Workout, from state: GuidedWorkoutRunState,
                            defaults: UserDefaults = .standard) {
         guard let outdoors, let activity = state.outdoor, !duressSessionActive else { return }
-        let started = outdoors.trace.kept.first?.at ?? workout.completedAt
+        let started = outdoors.trace?.kept.first?.at ?? state.startedAt ?? workout.completedAt
         worldPlaces.recordOuting(activity.outing, at: started, metres: outdoors.summary.metres, workoutID: workout.id)
-        guard WorldMapPreferences.saveNewRoutes(in: defaults) else { return }
+        guard let trace = outdoors.trace, WorldMapPreferences.saveNewRoutes(in: defaults) else { return }
         defer { workoutRoutesChanged() }
-        let line = GuidedOutdoorSummary.filledHeights(outdoors.trace.points)
+        let line = GuidedOutdoorSummary.filledHeights(trace.points)
         do {
             try worldRoutes.save(line, for: workout.id)
         } catch {
@@ -221,8 +226,9 @@ extension FernletStore {
                            role: .buffer, context: Data("guided-outdoor:line:\(id.uuidString)".utf8))
     }
 
-    /// Keeps `line` under the buffer key until it can be saved: the phone was locked when the run finished.
-    private func keepWaitingGuidedLine(_ line: [RoutePoint], for id: UUID, dayKey: String) {
+    /// Keeps `line` under the buffer key until it can be saved: the phone was locked when the run finished, or a line
+    /// from the watch came before its workout.
+    func keepWaitingGuidedLine(_ line: [RoutePoint], for id: UUID, dayKey: String) {
         let waiting = GuidedOutdoorWaitingLine(dayKey: dayKey, line: WorldRouteCodec.encode(line))
         do {
             try worldMapVault.write(PropertyListEncoder().encode(waiting), to: Self.waitingGuidedLineFile(for: id))

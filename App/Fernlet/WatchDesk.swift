@@ -23,6 +23,9 @@ struct WatchDesk: Codable, Hashable, AppGroupRunStatePersistable {
     private(set) var isReady = false
     /// Sessions of finished runs that are in the Fernlet log.
     private(set) var saved: [UUID] = []
+    /// Sessions whose line from the watch was handled: kept, or thrown away with "Save new routes" off (watch plan step
+    /// 10, pick E). Ids only, never the line. Optional in the file, so a desk kept by an earlier build still opens.
+    private var linesHandled: [UUID]?
     var updatedAt = Date(timeIntervalSince1970: 0)
 
     var context: WatchContext {
@@ -132,6 +135,22 @@ struct WatchDesk: Codable, Hashable, AppGroupRunStatePersistable {
             return copy.isDone ? .save : .show
         }
         return copy.isFinishedNaturally ? .saveQuietly : .ignore
+    }
+
+    /// Whether a line the watch sent under `head` may be used: its grant was issued here, and the session was not taken
+    /// back from it (step 10, G: the watch's part of a run continued on the iPhone is not used).
+    func takesLine(_ head: WatchMessageHead) -> Bool {
+        guard let sessionID = head.sessionID, let epoch = head.authorityEpoch, epoch <= lastEpoch else { return false }
+        return !fences.contains { $0.sessionID == sessionID && epoch <= $0.through }
+    }
+
+    /// Whether the line of `sessionID` was handled.
+    func hasLine(_ sessionID: UUID) -> Bool { linesHandled?.contains(sessionID) == true }
+
+    /// Notes that the line of `sessionID` was handled, keeping the latest ``maxSaved``.
+    mutating func noteLineHandled(_ sessionID: UUID) {
+        guard !hasLine(sessionID) else { return }
+        linesHandled = Array(((linesHandled ?? []) + [sessionID]).suffix(Self.maxSaved))
     }
 
     /// Notes that the finished run `sessionID` is in the log.

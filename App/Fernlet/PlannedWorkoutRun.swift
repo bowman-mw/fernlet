@@ -321,7 +321,7 @@ extension FernletStore {
     /// The lifts are not counted toward the generated plan's rep ladder (`recordCompletedExercises`),
     /// just as "log it" does not count them, so removing the row undoes everything it did; the load
     /// engine still reads their structured results.
-    func logPlannedRun(_ state: GuidedWorkoutRunState) -> Bool {
+    func logPlannedRun(_ state: GuidedWorkoutRunState, watchSummary: GuidedOutdoorSummary? = nil) -> Bool {
         guard let plannedID = state.plannedWorkoutID else { return false }
         let dayKey = state.committedDayKey
         let record = loadDay(for: dayKey)
@@ -338,7 +338,7 @@ extension FernletStore {
             return false
         }
         let logged = PlannedWorkoutRun.loggedWorkout(for: planned, run: state, todayKey: todayKey)
-        let outdoors = takeGuidedOutdoor(for: state)
+        let outdoors = takeGuidedOutdoor(for: state, watchSummary: watchSummary)
         let workout = markingHeartRate(measuringOutdoors(logged, from: state, outdoors: outdoors), from: state)
         addWorkout(workout, date: dayKey)
         keepHeartRateMarks(of: workout, date: dayKey)

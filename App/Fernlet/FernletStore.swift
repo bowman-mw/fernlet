@@ -6240,10 +6240,11 @@ final class FernletStore {
         WorkoutLiveActivityController.start(run)
     }
 
-    /// Logs a run that finished on the watch, under its own session id.
-    func logWatchRun(_ run: GuidedWorkoutRunState) {
+    /// Logs a run that finished on the watch, under its own session id; outdoors with the distance, climb and parts the
+    /// watch measured (`outdoors`, step 10).
+    func logWatchRun(_ run: GuidedWorkoutRunState, outdoors: GuidedOutdoorSummary? = nil) {
         guard run.isCarriedByWatch, run.isFinishedNaturally else { return }
-        finishGuidedRunLogging(run)
+        finishGuidedRunLogging(run, watchSummary: outdoors)
     }
 
     /// Clear a finished run once the user closes the done screen (the activity was already ended on
@@ -6328,7 +6329,7 @@ final class FernletStore {
     /// it keeps): no name backstop against the generated plan, and no step up its rep ladder. Its
     /// durable backstop is its id instead: the row is filed under the run's session id, which
     /// `logPlannedRun` finds when the finish is seen again.
-    private func finishGuidedRunLogging(_ state: GuidedWorkoutRunState) {
+    private func finishGuidedRunLogging(_ state: GuidedWorkoutRunState, watchSummary: GuidedOutdoorSummary? = nil) {
         // Outdoors, the log below takes the run's line; a finish already logged leaves none behind. The watch's own
         // finish has no line here, and one being recorded then is another run's.
         defer { if !state.isCarriedByWatch { guidedOutdoor.drop() } }
@@ -6336,7 +6337,7 @@ final class FernletStore {
         // A run that ends with its strength check's test set skipped counts as "Not now" (w4).
         WorkoutCalibrationDeferral.noteFinished(state, in: calibrationDeferralDefaults)
         // A planned workout's run completes its planned row, as "log it" does (`PlannedWorkoutRun.swift`).
-        if logPlannedRun(state) { return }
+        if logPlannedRun(state, watchSummary: watchSummary) { return }
         let dayKey = state.committedDayKey
         let isPlanRun = state.plannedWorkoutID != nil
         // A run the watch carried may be sent again: its row keeps the session's id, so the day itself says.
@@ -6386,7 +6387,7 @@ final class FernletStore {
             workout.completedAt = completedAt
             workout.loggedAt = completedAt
         }
-        let outdoors = takeGuidedOutdoor(for: state)
+        let outdoors = takeGuidedOutdoor(for: state, watchSummary: watchSummary)
         workout = markingHeartRate(measuringOutdoors(workout, from: state, outdoors: outdoors), from: state)
         addWorkout(workout, date: dayKey)
         keepHeartRateMarks(of: workout, date: dayKey)
