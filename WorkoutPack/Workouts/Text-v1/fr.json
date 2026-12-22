@@ -1629,5 +1629,12 @@
   "exercise.glutePushThrough.cue4": "Appuie d'abord vers le bas avec le talon, puis pousse la jambe en arrière.",
   "exercise.glutePushThrough.cue5": "Ne bouge que la jambe ; termine tes répétitions, puis change de côté.",
   "exercise.glutePushThrough.mistake": "Arrondir le dos quand le genou monte, ou le cambrer quand la jambe part en arrière.",
-  "exercise.glutePushThrough.easier": "Prends une charge plus légère, ou fais des kickbacks fessiers à la poulie."
+  "exercise.glutePushThrough.easier": "Prends une charge plus légère, ou fais des kickbacks fessiers à la poulie.",
+  "exercise.reverseCurl.name": "Curl inversé à la barre",
+  "exercise.reverseCurl.cue1": "Debout, tiens la barre en pronation à largeur d'épaules, paumes vers les cuisses.",
+  "exercise.reverseCurl.cue2": "Garde les coudes près du corps et les poignets droits.",
+  "exercise.reverseCurl.cue3": "Monte la barre vers les épaules sans te pencher en arrière.",
+  "exercise.reverseCurl.cue4": "Redescends lentement jusqu'à tendre les bras.",
+  "exercise.reverseCurl.mistake": "Charger trop lourd et laisser les poignets plier sous la barre.",
+  "exercise.reverseCurl.easier": "Utilise la barre à vide, ou fais des curls marteau avec des haltères légers."
 }

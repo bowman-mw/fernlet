@@ -28,7 +28,7 @@ struct ExerciseDemonstrationTests {
         "Rotary torso machine", "Squish the bug",
         "Machine biceps curl", "Dumbbell preacher curl", "Machine lateral raise", "Machine shrug", "Machine high row",
         "Machine glute kickback", "Machine triceps extension",
-        "Glute push-through",
+        "Glute push-through", "Reverse curl",
     ]
 
     /// Every version of one exercise, with short IDs so the expectations read easily.

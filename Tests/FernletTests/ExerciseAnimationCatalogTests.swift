@@ -10,10 +10,10 @@ import FernletDomainModel
 /// 2026-10-29).
 ///
 /// Pinned here: every bundled catalog exercise has exactly one animation, keyed by its normalized
-/// name, and a custom name has none; the 218 IDs are `exercise-001` through `exercise-218`
+/// name, and a custom name has none; the 219 IDs are `exercise-001` through `exercise-219`
 /// (200-208 are the 2026-11-13 additions, each reusing an approved motion except 205 and 206, whose own
 /// motions are motion-engine.js's Round 14, and 209-210 the 2026-11-29 ones, with motions of their own
-/// in its Round 13, 211-217 the 2026-12-13 ones, in its Round 15, and 218 the 2026-12-21 one, in its Round 16; owner review owed); the
+/// in its Round 13, 211-217 the 2026-12-13 ones, in its Round 15, 218 the 2026-12-21 one, in its Round 16, and 219 the Reverse curl, which reuses the Barbell curl's); the
 /// committed rows carry the app catalog's exact names and equipment and the engine's own loop lengths
 /// and holds (the engine is the bake source in WorkoutPack/Engine since build step 3, not shipped); the
 /// character follows the profile's Sex; both stills of every exercise are in the built app's workout
@@ -61,7 +61,7 @@ struct ExerciseAnimationCatalogTests {
             #expect(entry != nil, "\(exercise.name) has no animation")
             if let entry { ids.insert(entry.id) }
         }
-        #expect(ids == Set(Self.expectedIDs), "the bundled exercises do not map one-to-one onto the 218 IDs")
+        #expect(ids == Set(Self.expectedIDs), "the bundled exercises do not map one-to-one onto the numbered IDs")
     }
 
     @Test func lookupIgnoresCaseAndSpacingLikeTheCatalog() throws {
@@ -86,7 +86,7 @@ struct ExerciseAnimationCatalogTests {
 
     // MARK: - The committed rows
 
-    @Test func theIDsAreTheNumbered218() throws {
+    @Test func theIDsAreNumberedInOrder() throws {
         let ids = try Self.committedRows().map(\.id)
         #expect(ids == Self.expectedIDs)
         #expect(Set(ids).count == WorkoutPackPins.exerciseCount)
@@ -157,7 +157,7 @@ struct ExerciseAnimationCatalogTests {
     @Test func theApprovedFilesInTheRepositoryMatchTheManifest() throws {
         let manifest = try Self.manifestHashes()
         let files = Self.approvedFiles()
-        #expect(files.count == 3 + 436)
+        #expect(files.count == 3 + 2 * WorkoutPackPins.exerciseCount)
         for (packaged, repoPath) in files {
             let expected = try #require(manifest[packaged], "the manifest does not list \(packaged)")
             #expect(try Self.sha256(RepoRoot.url(repoPath)) == expected, "\(repoPath) differs from the approved \(packaged)")
@@ -173,7 +173,7 @@ struct ExerciseAnimationCatalogTests {
             #expect(try Self.sha256(inApp) == manifest[packaged], "the built app's \(inApp.lastPathComponent) differs from \(packaged)")
             checked += 1
         }
-        #expect(checked == 436)
+        #expect(checked == 2 * WorkoutPackPins.exerciseCount)
     }
 
     /// Since build step 3 the engine is the bake source only: the app ships the baked frames, and neither

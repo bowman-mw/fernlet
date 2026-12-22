@@ -88,7 +88,7 @@ struct ExerciseAnimationRendererTests {
 
     @Test func anUnknownExerciseDrawsNothing() throws {
         let renderer = try #require(ExerciseAnimationRenderer())
-        #expect(renderer.frame(exerciseID: "exercise-219", progress: 0, character: .female) == nil)
+        #expect(renderer.frame(exerciseID: "exercise-999", progress: 0, character: .female) == nil)
         #expect(renderer.frame(exerciseID: "", progress: 0.5, character: .male) == nil)
     }
 

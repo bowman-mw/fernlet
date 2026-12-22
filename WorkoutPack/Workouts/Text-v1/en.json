@@ -1629,5 +1629,12 @@
   "exercise.glutePushThrough.cue4": "Press down through your heel first, then drive the leg back.",
   "exercise.glutePushThrough.cue5": "Move only the leg; finish your reps, then switch sides.",
   "exercise.glutePushThrough.mistake": "Rounding your back as the knee rises, or arching as the leg goes back.",
-  "exercise.glutePushThrough.easier": "Use a lighter weight, or do cable glute kickbacks."
+  "exercise.glutePushThrough.easier": "Use a lighter weight, or do cable glute kickbacks.",
+  "exercise.reverseCurl.name": "Reverse curl",
+  "exercise.reverseCurl.cue1": "Stand tall, gripping the bar shoulder-width apart, palms facing your thighs.",
+  "exercise.reverseCurl.cue2": "Keep your elbows close to your sides and your wrists straight.",
+  "exercise.reverseCurl.cue3": "Curl the bar toward your shoulders without leaning back.",
+  "exercise.reverseCurl.cue4": "Lower slowly until your arms are straight.",
+  "exercise.reverseCurl.mistake": "Going too heavy, so the wrists bend under the bar.",
+  "exercise.reverseCurl.easier": "Use just the empty bar, or do hammer curls with light dumbbells."
 }

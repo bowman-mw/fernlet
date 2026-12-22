@@ -13,6 +13,9 @@ import Testing
 /// Serialized because the audit lines are counted, and other suites never write these events.
 @Suite(.serialized)
 struct DownloadedWorkoutPackTests {
+    /// The first `packVersion` above the bundled copy's, which goes up with every published pack.
+    private static let newer = (WorkoutPack.bundled?.packVersion ?? 0) + 1
+
     /// A pack on "the device": a folder a test made, or none.
     private struct StandInPack: DownloadedWorkoutPack {
         var folder: URL?
@@ -100,10 +103,10 @@ struct DownloadedWorkoutPackTests {
     // MARK: - The newer pack
 
     @Test func aValidNewerPackIsServedWhole() throws {
-        let scratch = try Scratch(version: 2)
+        let scratch = try Scratch(version: Self.newer)
         try scratch.write(Data(#"{"Bench press": ["from the pack"]}"#.utf8), at: "Aliases-v1.json")
         let (served, events, _) = try Self.choose(scratch.pack, copies: scratch.copies)
-        #expect(served.packVersion == 2)
+        #expect(served.packVersion == Self.newer)
         #expect(served.aliases == ["Bench press": ["from the pack"]])
         #expect(events == ["workout.pack.download.serving"])
         // Everything it reads later comes from the app's own copy, never the system's folder or the bundle.
@@ -115,7 +118,7 @@ struct DownloadedWorkoutPackTests {
 
     /// The reason the pack exists: an exercise the app has never heard of.
     @Test func aPackMayAddAnExercise() throws {
-        let scratch = try Scratch(version: 2)
+        let scratch = try Scratch(version: Self.newer)
         for path in ["Exercises-v1.json", "Animations-v1.json"] {
             let data = try Data(contentsOf: scratch.downloaded.appendingPathComponent(path))
             var rows = try #require(JSONSerialization.jsonObject(with: data) as? [[String: Any]])
@@ -138,13 +141,13 @@ struct DownloadedWorkoutPackTests {
     // MARK: - The bundled copy
 
     @Test func aMissingPackIsTheBundledCopyWithNoAuditLine() throws {
-        let scratch = try Scratch(version: 2)
+        let scratch = try Scratch(version: Self.newer)
         let (served, events, _) = try Self.choose(StandInPack(folder: nil), copies: scratch.copies)
         #expect(Self.isBundled(served))
         #expect(events.isEmpty)
     }
 
-    @Test(arguments: [0, 1]) func anOlderOrEqualPackIsNotUsed(version: Int) throws {
+    @Test(arguments: [newer - 2, newer - 1]) func anOlderOrEqualPackIsNotUsed(version: Int) throws {
         let scratch = try Scratch(version: version)
         let (served, events, reasons) = try Self.choose(scratch.pack, copies: scratch.copies)
         #expect(Self.isBundled(served))
@@ -154,7 +157,7 @@ struct DownloadedWorkoutPackTests {
     }
 
     @Test func aPackThatRenamesAnExerciseIsNotUsed() throws {
-        let scratch = try Scratch(version: 2)
+        let scratch = try Scratch(version: Self.newer)
         try scratch.rename("Bench press", to: "Flat bench press")
         let (served, events, reasons) = try Self.choose(scratch.pack, copies: scratch.copies)
         #expect(Self.isBundled(served))
@@ -165,7 +168,7 @@ struct DownloadedWorkoutPackTests {
     /// One bad file of any kind refuses the whole pack, stills and motions included, with one audit line.
     @Test(arguments: ["Aliases-v1.json", "Text-v1/fr.json", "Motions-v1/exercise-100.json", "Stills-v1/male/exercise-100.png"])
     func aChangedOrMissingFileIsNotUsed(path: String) throws {
-        let scratch = try Scratch(version: 2)
+        let scratch = try Scratch(version: Self.newer)
         let file = scratch.downloaded.appendingPathComponent(path)
         var data = try Data(contentsOf: file)
         data[data.count / 2] ^= 1
@@ -183,11 +186,11 @@ struct DownloadedWorkoutPackTests {
     }
 
     @Test func aManifestThisBuildCannotTakeIsNotUsed() throws {
-        let scratch = try Scratch(version: 2)
+        let scratch = try Scratch(version: Self.newer)
         try scratch.editManifest { $0["schema"] = 2 }
         #expect(try Self.choose(scratch.pack, copies: scratch.copies).reasons == ["schema 2"])
 
-        try scratch.publish(version: 2)
+        try scratch.publish(version: Self.newer)
         try scratch.editManifest { manifest in
             let stills = try #require(manifest["stills"] as? [[String: Any]])
             manifest["stills"] = stills.filter { $0["path"] as? String != "Stills-v1/female/exercise-001.png" }
@@ -205,18 +208,18 @@ struct DownloadedWorkoutPackTests {
     /// iOS replaces, then deletes, the pack while the app runs: the running app keeps its version, motions
     /// and stills included, and the next launch takes the new one.
     @Test func anUpdateWhileTheAppRunsWaitsForTheNextLaunch() throws {
-        let scratch = try Scratch(version: 2)
+        let scratch = try Scratch(version: Self.newer)
         let running = try Self.choose(scratch.pack, copies: scratch.copies).served
         let motion = try running.motionData("exercise-001")
 
-        try scratch.publish(version: 3)
+        try scratch.publish(version: Self.newer + 1)
         let other = try Data(contentsOf: scratch.downloaded.appendingPathComponent("Motions-v1/exercise-002.json"))
         try scratch.write(other, at: "Motions-v1/exercise-001.json")
         #expect(try running.motionData("exercise-001") == motion)
         #expect(running.stillURL("exercise-001", figure: "male") != nil)
 
         let nextLaunch = try Self.choose(scratch.pack, copies: scratch.copies).served
-        #expect(nextLaunch.packVersion == 3)
+        #expect(nextLaunch.packVersion == Self.newer + 1)
         #expect(try nextLaunch.motionData("exercise-001") == other)
 
         try FileManager.default.removeItem(at: scratch.downloaded)
@@ -225,14 +228,14 @@ struct DownloadedWorkoutPackTests {
 
     /// The app's own copy is hashed at every launch too, and made again when it went bad.
     @Test func aDamagedCopyIsMadeAgain() throws {
-        let scratch = try Scratch(version: 2)
+        let scratch = try Scratch(version: Self.newer)
         _ = try Self.choose(scratch.pack, copies: scratch.copies)
         let still = scratch.copies.appendingPathComponent("current/Stills-v1/female/exercise-001.png")
         let whole = try Data(contentsOf: still)
         #expect(try Self.choose(scratch.pack, copies: scratch.copies).events == ["workout.pack.download.serving"])
         try Data("damaged".utf8).write(to: still)
         let (served, events, _) = try Self.choose(scratch.pack, copies: scratch.copies)
-        #expect(served.packVersion == 2)
+        #expect(served.packVersion == Self.newer)
         #expect(events == ["workout.pack.copy.damaged", "workout.pack.download.serving"])
         #expect(try Data(contentsOf: still) == whole)
     }
@@ -242,7 +245,7 @@ struct DownloadedWorkoutPackTests {
     /// Once the catalog has been read, an offer changes nothing. Under the test harness none was made
     /// before it, so every other suite runs on the bundled copy.
     @Test func aLateOfferChangesNothing() throws {
-        let scratch = try Scratch(version: 2)
+        let scratch = try Scratch(version: Self.newer)
         let served = try #require(WorkoutPack.served)
         #expect(Self.isBundled(served))
         #expect(!scratch.pack.offerToCatalog())

@@ -1629,5 +1629,12 @@
   "exercise.glutePushThrough.cue4": "Drück zuerst über die Ferse nach unten, dann führ das Bein nach hinten.",
   "exercise.glutePushThrough.cue5": "Beweg nur das Bein; mach deine Wiederholungen fertig, dann Seite wechseln.",
   "exercise.glutePushThrough.mistake": "Den Rücken rund machen, wenn das Knie hochkommt, oder ins Hohlkreuz gehen, wenn das Bein nach hinten geht.",
-  "exercise.glutePushThrough.easier": "Nimm weniger Gewicht oder mach Gesäß-Kickbacks am Kabelzug."
+  "exercise.glutePushThrough.easier": "Nimm weniger Gewicht oder mach Gesäß-Kickbacks am Kabelzug.",
+  "exercise.reverseCurl.name": "Reverse Curl mit Langhantel",
+  "exercise.reverseCurl.cue1": "Steh aufrecht und halte die Stange schulterbreit im Obergriff, Handflächen zu den Oberschenkeln.",
+  "exercise.reverseCurl.cue2": "Halte die Ellbogen nah am Körper und die Handgelenke gerade.",
+  "exercise.reverseCurl.cue3": "Beug die Arme und bring die Stange zu den Schultern, ohne dich zurückzulehnen.",
+  "exercise.reverseCurl.cue4": "Senk langsam ab, bis die Arme gestreckt sind.",
+  "exercise.reverseCurl.mistake": "Zu viel Gewicht nehmen, sodass die Handgelenke unter der Stange abknicken.",
+  "exercise.reverseCurl.easier": "Nimm nur die leere Stange oder mach Hammercurls mit leichten Kurzhanteln."
 }
