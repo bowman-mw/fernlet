@@ -50695,6 +50695,300 @@
         }
       }
     },
+    "exercise.reverseCurl.cue1" : {
+      "comment" : "Reverse curl: how-to cue 1 of 4, a short imperative step",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Steh aufrecht und halte die Stange schulterbreit im Obergriff, Handflächen zu den Oberschenkeln."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Stand tall, gripping the bar shoulder-width apart, palms facing your thighs."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ponte de pie y sujeta la barra al ancho de los hombros, con las palmas hacia los muslos."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ponte de pie y sujeta la barra al ancho de los hombros, con las palmas hacia los muslos."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ponte de pie y sujeta la barra al ancho de los hombros, con las palmas hacia los muslos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Debout, tiens la barre en pronation à largeur d'épaules, paumes vers les cuisses."
+          }
+        }
+      }
+    },
+    "exercise.reverseCurl.cue2" : {
+      "comment" : "Reverse curl: how-to cue 2 of 4, a short imperative step",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Halte die Ellbogen nah am Körper und die Handgelenke gerade."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Keep your elbows close to your sides and your wrists straight."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mantén los codos pegados a los costados y las muñecas rectas."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mantén los codos pegados a los costados y las muñecas rectas."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mantén los codos pegados a los costados y las muñecas rectas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Garde les coudes près du corps et les poignets droits."
+          }
+        }
+      }
+    },
+    "exercise.reverseCurl.cue3" : {
+      "comment" : "Reverse curl: how-to cue 3 of 4, a short imperative step",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Beug die Arme und bring die Stange zu den Schultern, ohne dich zurückzulehnen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Curl the bar toward your shoulders without leaning back."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Sube la barra hacia los hombros sin echarte atrás."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Sube la barra hacia los hombros sin echarte atrás."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Sube la barra hacia los hombros sin echarte atrás."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Monte la barre vers les épaules sans te pencher en arrière."
+          }
+        }
+      }
+    },
+    "exercise.reverseCurl.cue4" : {
+      "comment" : "Reverse curl: how-to cue 4 of 4, a short imperative step",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Senk langsam ab, bis die Arme gestreckt sind."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Lower slowly until your arms are straight."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Baja despacio hasta estirar los brazos."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Baja despacio hasta estirar los brazos."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Baja despacio hasta estirar los brazos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Redescends lentement jusqu'à tendre les bras."
+          }
+        }
+      }
+    },
+    "exercise.reverseCurl.easier" : {
+      "comment" : "Reverse curl: an easier version, as a short instruction",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nimm nur die leere Stange oder mach Hammercurls mit leichten Kurzhanteln."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Use just the empty bar, or do hammer curls with light dumbbells."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Usa solo la barra vacía o haz curl martillo con mancuernas ligeras."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Usa solo la barra vacía o haz curl martillo con mancuernas ligeras."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Usa solo la barra vacía o haz curl martillo con mancuernas ligeras."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Utilise la barre à vide, ou fais des curls marteau avec des haltères légers."
+          }
+        }
+      }
+    },
+    "exercise.reverseCurl.mistake" : {
+      "comment" : "Reverse curl: the one common mistake to avoid, as a short phrase",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Zu viel Gewicht nehmen, sodass die Handgelenke unter der Stange abknicken."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Going too heavy, so the wrists bend under the bar."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Usar demasiado peso y dejar que las muñecas se doblen bajo la barra."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Usar demasiado peso y dejar que las muñecas se doblen bajo la barra."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Usar demasiado peso y dejar que las muñecas se doblen bajo la barra."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Charger trop lourd et laisser les poignets plier sous la barre."
+          }
+        }
+      }
+    },
+    "exercise.reverseCurl.name" : {
+      "comment" : "Exercise name shown on screen (barbell exercise: a biceps curl with the palms down)",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Reverse Curl mit Langhantel"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Reverse curl"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Curl inverso con barra"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Curl inverso con barra"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Curl inverso con barra"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Curl inversé à la barre"
+          }
+        }
+      }
+    },
     "exercise.reverseLunge.cue1" : {
       "comment" : "Reverse lunge: how-to cue 1 of 5, a short imperative step",
       "extractionState" : "extracted_with_value",

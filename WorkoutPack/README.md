@@ -7,9 +7,14 @@ offline floor, and as an Apple-hosted Background Assets pack (like `BrandedFoodP
 be added or changed without an App Store update. The pack holds numbers and text only; nothing in it
 runs.
 
-**Build step 4 of 5 (2026-12-21): the same files as a downloadable pack.** `Manifest.json` and
+**Build step 5 of 5 (2026-12-21): the first exercise added through the pack.** Pack version 2 adds the
+Reverse curl (exercise-219), drawn with the approved Barbell curl motion. It is the first pack
+uploaded: TestFlight internal testers got it on 2026-12-22, and a phone showed the new exercise. It has not been
+submitted for the App Store yet.
+
+**Step 4 (2026-12-21): the same files as a downloadable pack.** `Manifest.json` and
 `Scripts/workout-pack/make-pack.sh` build the Apple-hosted pack, and the app serves whichever copy is newest
-and valid ("Which copy the app uses", below). Nothing has been uploaded yet.
+and valid ("Which copy the app uses", below).
 
 **Step 3 (2026-12-21): the app plays the baked frames.** The app bundles `Workouts/` as is,
 and `WorkoutPack` (FernletDomainModel) reads it once, whole, at first use: `WorkoutExerciseCatalog` serves
@@ -24,12 +29,15 @@ sources are gone (`WorkoutExercises.json`, `ExerciseAnimationCatalog.json`, `sea
 how-to text's string catalog is `WorkoutPack/ExerciseText.xcstrings`. `WorkoutPackServingTests` holds the
 app to the pack, and `WorkoutPackFormatTests` the pack to its text catalog and the app's playback to the
 engine (run from `WorkoutPack/Engine` in a test JavaScriptCore context). Step 1 (the format and the
-converter) is fernlet#428. Step 3 is fernlet#431. The last step: (5) the first exercise added through the
-pack.
+converter) is fernlet#428. Step 3 is fernlet#431, step 4 fernlet#432.
 
 **Adding or changing an exercise:** edit its row in `Exercises-v1.json` and `Animations-v1.json` (and
 `Aliases-v1.json`, `HowTo-v1.json`), its motion in `Engine/movements.js` and `Engine/motion-engine.js`, its
 stills in `Workouts/Stills-v1`, and its text in `ExerciseText.xcstrings`; then run `convert` and `selftest`.
+To borrow an approved motion, copy its record in `movements.js`, keep its `number` (the engine picks the pose by
+number), and give it the new `id`, `title` and `fingerprint` (the first 16 hex digits of the SHA-256 of the record's
+compact JSON without `fingerprint`). List the new stills and `movements.js` in
+`Tests/ExerciseAnimationReference/manifest.json`.
 
 ```sh
 Scripts/workout-pack/convert                # rewrite WorkoutPack/Workouts from its sources (~75 s)
@@ -105,7 +113,7 @@ them, and `convert --assemble` copies the whole folder, stills included.
 ### Manifest
 
 ```json
-{ "schema": 1, "packVersion": 1, "exerciseCount": 218,
+{ "schema": 1, "packVersion": 2, "exerciseCount": 219,
   "framesPerLoop": [48, 96, 192, 384, 768], "languages": ["de", "en", "es", "es-419", "es-MX", "fr"],
   "names": ["Bench press", …],
   "engine": { "movements.js": "<sha256>", "motion-engine.js": "<sha256>" },
@@ -186,17 +194,17 @@ the Clean (the largest blend error). On 2026-12-21 at most 183 of 230,400 pixels
 all of them one-pixel edges. The Plank differed by as much with no blending at all, so that is the
 rounding to hundredths.
 
-### Measured (2026-12-21, engine of fernlet#425)
+### Measured (2026-12-21, engine of fernlet#425; the Reverse curl added since)
 
 | | |
 |---|---|
-| Exercises baked | 218 of 218. None threw, none reported a limb out of reach |
-| Frames per loop | 48 ×194, 96 ×8, 192 ×3, 384 ×12, 768 ×1 (Snatch). The fast ones are the Olympic lifts, jumps, slams, the get-up, a few cardio machines and leg swings |
+| Exercises baked | 219 of 219. None threw, none reported a limb out of reach |
+| Frames per loop | 48 ×195, 96 ×8, 192 ×3, 384 ×12, 768 ×1 (Snatch). The fast ones are the Olympic lifts, jumps, slams, the get-up, a few cardio machines and leg swings |
 | At a baked frame | at most 0.008 units off the live engine (rounding only) |
 | Half-way between frames | at most 0.47 units for the body (Clean), 0.43 for shapes (with the scrolling props compared against the frame that draws the same set) |
 | Cuts | 1: Bird dog, at t = 0.5 |
-| Motions | 3.36 MB for all 218 (median about 12 KB for a 48-frame motion, largest 322 KB) |
-| All pack files | 4.46 MB, plus 3.65 MB of stills: 8.2 MB on disk |
+| Motions | 3.37 MB for all 219 (median about 12 KB for a 48-frame motion, largest 322 KB) |
+| All pack files | 4.47 MB, plus 3.66 MB of stills: 8.2 MB on disk |
 | Compressed | 0.50 MB for the pack files as an lzfse `.aar` (`aa archive -a lzfse`). The PNG stills do not compress, so the download is about 4.1 MB |
 
 ## Rules

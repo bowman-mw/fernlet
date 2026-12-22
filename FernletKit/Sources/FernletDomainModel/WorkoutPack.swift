@@ -6,7 +6,7 @@
 // search aliases, how-to entries and how-to text are what `WorkoutExerciseCatalog`,
 // `ExerciseHowToCatalog` and the app's animation catalog serve. Since step 3 the app plays the baked
 // motions (`motionData`) and shows the stills (`stillURL`) from the same folder; each motion file is
-// checked against the manifest when it is first played, not at load, so the 218 motions (3.4 MB) are not
+// checked against the manifest when it is first played, not at load, so the 219 motions (3.4 MB) are not
 // hashed before the catalog is needed. Since step 4 a downloaded copy of the same files can be served
 // instead (WorkoutPack+Download.swift); that one has every file hashed before any of it is used.
 
@@ -151,7 +151,7 @@ public nonisolated enum WorkoutPack {
     public static let schema = 1
     /// The bundled copy's folder in the app bundle.
     public static let folderName = "Workouts"
-    /// The most exercises a pack may hold (bounded growth; the catalog holds 218).
+    /// The most exercises a pack may hold (bounded growth; the catalog holds 219).
     public static let maxExercises = 2_000
     /// The most files a manifest may list.
     static let maxFiles = 4_000

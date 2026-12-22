@@ -17,7 +17,7 @@ Nothing else from the package comes in: no player, preview page, catalog/approva
 reference material. The script refuses a package whose files disagree with each other.
 
 Since 2026-11-13 the repository carries additions the r12 package does not (exercise-200 to
--218, appended to movements.js with their stills; see Tests/ExerciseAnimationReference/manifest.json
+-219, appended to movements.js with their stills; see Tests/ExerciseAnimationReference/manifest.json
 `localAdditions`). Re-running this on the r12 package drops them: use a package that includes them.
 
 Since build step 2 of the workout pack the rows are the pack's Animations-v1.json: after this script,

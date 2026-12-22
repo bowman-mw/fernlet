@@ -1629,5 +1629,12 @@
   "exercise.glutePushThrough.cue4": "Empuja primero hacia abajo con el talón y luego lleva la pierna hacia atrás.",
   "exercise.glutePushThrough.cue5": "Mueve solo la pierna; termina tus repeticiones y cambia de lado.",
   "exercise.glutePushThrough.mistake": "Redondear la espalda al subir la rodilla o arquearla al llevar la pierna hacia atrás.",
-  "exercise.glutePushThrough.easier": "Usa menos peso o haz patadas de glúteo en polea."
+  "exercise.glutePushThrough.easier": "Usa menos peso o haz patadas de glúteo en polea.",
+  "exercise.reverseCurl.name": "Curl inverso con barra",
+  "exercise.reverseCurl.cue1": "Ponte de pie y sujeta la barra al ancho de los hombros, con las palmas hacia los muslos.",
+  "exercise.reverseCurl.cue2": "Mantén los codos pegados a los costados y las muñecas rectas.",
+  "exercise.reverseCurl.cue3": "Sube la barra hacia los hombros sin echarte atrás.",
+  "exercise.reverseCurl.cue4": "Baja despacio hasta estirar los brazos.",
+  "exercise.reverseCurl.mistake": "Usar demasiado peso y dejar que las muñecas se doblen bajo la barra.",
+  "exercise.reverseCurl.easier": "Usa solo la barra vacía o haz curl martillo con mancuernas ligeras."
 }

@@ -452,6 +452,10 @@ down, then the leg drives back). No new gear.
 Every new key carries es, es-MX, es-419, fr and de drafts marked `needs_review`. Its search aliases ("glute
 push through"…) stay English, like the rest.
 
+**Addendum (2026-12-21, one through the pack).** The catalog grows from 218 to 219 (the Reverse curl, the first
+exercise added through the workout pack). No new gear. Its keys live in `WorkoutPack/ExerciseText.xcstrings` and
+carry es, es-MX, es-419, fr and de drafts marked `needs_review`; its search aliases ("overhand curl"…) stay English.
+
 ---
 
 ## 4. Phase 2 — Translation pass (es / fr / de)

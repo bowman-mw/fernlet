@@ -1742,5 +1742,13 @@
     "duration": 5.2,
     "hold": false,
     "stillProgress": 0.5
+  },
+  {
+    "name": "Reverse curl",
+    "equipment": "barbell",
+    "id": "exercise-219",
+    "duration": 5.2,
+    "hold": false,
+    "stillProgress": 0.5
   }
 ]

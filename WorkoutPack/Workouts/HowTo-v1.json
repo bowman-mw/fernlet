@@ -1088,5 +1088,10 @@
     "name": "Glute push-through",
     "keyStem": "glutePushThrough",
     "cues": 5
+  },
+  {
+    "name": "Reverse curl",
+    "keyStem": "reverseCurl",
+    "cues": 4
   }
 ]

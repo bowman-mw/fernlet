@@ -6255,5 +6255,32 @@
       "knee": "knee bends and straightens against the cable",
       "ankleFoot": "cable strapped round the working foot; the standing foot bears the load on a step"
     }
+  },
+  {
+    "name": "Reverse curl",
+    "primaryMuscles": [
+      "forearms"
+    ],
+    "secondaryMuscles": [
+      "biceps"
+    ],
+    "equipment": "barbell",
+    "movementPattern": "isolation",
+    "inputKind": "strength",
+    "difficulty": 1,
+    "requiredGear": [
+      "weightPlates"
+    ],
+    "variation": true,
+    "areaLoads": {
+      "elbow": "hard",
+      "wristHand": "hard",
+      "lowerBack": "light"
+    },
+    "areaLoadNotes": {
+      "elbow": "bar curled by the elbows with the palms down",
+      "wristHand": "overhand grip holds the wrists straight against the bar",
+      "lowerBack": "standing with a bar held in front"
+    }
   }
 ]

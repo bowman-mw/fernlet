@@ -13,13 +13,13 @@ import Testing
 /// stand-in like the package's `jsc-bench.js`. Since build step 3 the app's poses come from the workout
 /// pack's baked frames, so the reference draws the pose the app played (`drawExercise`), framing its
 /// camera over the same 49 baked poses the app frames over: the painter and the camera port are held
-/// byte for byte, and WorkoutPackFormatTests holds the baked poses to the engine. Every one of the 218
+/// byte for byte, and WorkoutPackFormatTests holds the baked poses to the engine. Every one of the 219
 /// exercises is drawn by both characters at three loop phases (0, 0.5, and one spread across the loop by
 /// the exercise number): 1,308 frames, each drawn once in JavaScript and once in Swift, and the RGBA
 /// buffers must be identical byte for byte: no tolerance.
 struct ExerciseAnimationRendererEquivalenceTests {
     /// The exercises in groups of 25, one test case each, so the cases can run side by side.
-    static let groups: [ClosedRange<Int>] = stride(from: 1, through: 218, by: 25).map { $0...min($0 + 24, 218) }
+    static let groups: [ClosedRange<Int>] = stride(from: 1, through: WorkoutPackPins.exerciseCount, by: 25).map { $0...min($0 + 24, WorkoutPackPins.exerciseCount) }
 
     /// The phases drawn for exercise `number`: the loop's start and middle, and one more spread across
     /// the loop by the number.

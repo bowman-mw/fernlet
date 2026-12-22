@@ -8,7 +8,7 @@
 //  and the app only reads the poses it saved. A frame decodes into the same `ExerciseAnimationPose` the
 //  engine's bridge returned, and playback blends the two baked frames around a progress in a straight
 //  line, never across a cut, so the painter draws exactly as before. WorkoutPackFormatTests holds the
-//  playback to the engine (from the repo's JavaScript) within the bake's tolerance, for all 218.
+//  playback to the engine (from the repo's JavaScript) within the bake's tolerance, for all 219.
 //
 
 import Foundation

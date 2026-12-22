@@ -727,7 +727,7 @@ whole pack with one audit line (`workout.pack.load.failed`, ``WorkoutPackError/r
 are then empty rather than partial. A build without the folder (the extensions) has no pack, silently.
 Since build step 3 the app plays the baked motions instead of a live engine: ``WorkoutPackContents/motionData(_:)``
 hands one motion file to the app's frame player, checked against the manifest's size and SHA-256 when it is
-first played (the 218 motions, 3.4 MB, are not hashed at load), and ``WorkoutPackContents/stillURL(_:figure:)``
+first played (the 219 motions, 3.4 MB, are not hashed at load), and ``WorkoutPackContents/stillURL(_:figure:)``
 finds a still the manifest lists (`Stills-v1/{female,male}/exercise-NNN.png`).
 
 Since build step 4 the same files can also arrive as a downloaded pack. The app offers its folder with

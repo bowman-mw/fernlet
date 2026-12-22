@@ -504,3 +504,99 @@ struct CatalogAdditions20261221Tests {
         #expect(matcher.match("Cable pull-through") == .known)
     }
 }
+
+/// The first exercise added through the workout pack (2026-12-21, build step 5, pack version 2): the Reverse
+/// curl, a barbell curl with the palms down. A variation for the forearms, logged set by set, drawn with the
+/// approved Barbell curl motion (the owner's pick).
+@MainActor
+struct WorkoutPackFirstAdditionTests {
+
+    static let name = "Reverse curl"
+
+    @Test func itIsABarbellForearmVariationWithItsHowToAndTheBarbellCurlsMotion() throws {
+        let row = try #require(WorkoutExerciseCatalog.baseExercises.first { $0.name == Self.name }, "not bundled")
+        #expect(row.variation, "it would compete with the staples")
+        #expect(row.modality == .strength && row.inputKind == .strength, "not logged set by set")
+        #expect(row.equipment == .barbell && row.requiredGear == [.weightPlates] && !row.unilateral)
+        #expect(row.primaryMuscles == [.forearms] && row.secondaryMuscles == [.biceps])
+        #expect(ExerciseHowToCatalog.entry(for: Self.name)?.cues.count == 4)
+
+        let pack = try #require(WorkoutPack.bundled)
+        let own = try #require(ExerciseAnimationCatalog.entry(forExerciseName: Self.name))
+        let source = try #require(ExerciseAnimationCatalog.entry(forExerciseName: "Barbell curl"))
+        #expect(own.id == "exercise-219")
+        let motions = try [own, source].map { entry in
+            var motion = try #require(JSONSerialization.jsonObject(with: pack.motionData(entry.id)) as? [String: Any])
+            motion["id"] = nil
+            return motion as NSDictionary
+        }
+        #expect(motions[0] == motions[1], "it no longer moves as the Barbell curl does")
+    }
+
+    /// Without an injury it never moves a plan that had no gap, and a full gym's plans never change (see
+    /// the 2026-11-13 suite). With only a barbell and plates it also takes the place of a stand-in: a Plank or
+    /// a Push-up from another body area that filled a short session. A lift that fits one of its session's
+    /// own slots is never displaced.
+    @Test func withoutAnInjuryItOnlyFillsDroppedSlots() {
+        let all = WorkoutExerciseCatalog.allExercises
+        let before = all.filter { $0.name != Self.name }
+        #expect(before.count == all.count - 1)
+        let lifts = Set(all.filter { $0.modality == .strength }.map(\.name))
+        let locations = LocationTemplate.all.map { $0.makeLocation() } + [
+            WorkoutLocation(name: "Park", ownedEquipment: []),
+            WorkoutLocation(name: "Barbell", ownedEquipment: [.barbell, .weightPlates]),
+        ]
+        for split in WorkoutSplitCatalog.all {
+            for location in locations {
+                for experience in ExperienceLevel.allCases {
+                    for rotation in 0..<max(split.days.count, 1) {
+                        let profile = WorkoutProfile(trainingDaysPerWeek: 4, experience: experience)
+                        let plans = [before, all].map { catalog in
+                            WorkoutProgram.dayPlan(goal: .strength, intensity: .moderate, profile: profile, location: location,
+                                                   context: "", split: split, rotationIndex: rotation, catalog: catalog)
+                        }
+                        let old = AdditionsComparison.namesOutsideExtras(plans[0], split: split, rotation: rotation)
+                        let new = AdditionsComparison.namesOutsideExtras(plans[1], split: split, rotation: rotation)
+                        guard old != new else { continue }
+                        let what = "\(split.name), \(location.name), \(experience), day \(rotation)"
+                        #expect(location.name != "Full gym", "\(what): \(old) became \(new)")
+                        #expect(Set(new).subtracting(old).intersection(lifts) == [Self.name], "\(what): \(old) became \(new)")
+                        let templates = split.days.indices.contains(rotation) ? split.days[rotation].sessions : []
+                        let displaced = Self.displacedLifts(from: plans[0], to: plans[1], templates: templates, lifts: lifts)
+                        #expect(displaced.isEmpty, "\(what): \(displaced) displaced")
+                        if location.name != "Barbell" {
+                            #expect(plans[1].droppedSlots.count < plans[0].droppedSlots.count, "\(what): \(old) became \(new)")
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    /// The lifts of `old` that are gone from the same session of `new` though they fit one of its own slots.
+    static func displacedLifts(from old: WorkoutProgram.DayPlan, to new: WorkoutProgram.DayPlan,
+                               templates: [WorkoutSessionTemplate], lifts: Set<String>) -> [String] {
+        let rows = WorkoutExerciseCatalog.allExercises
+        return old.sessions.enumerated().flatMap { index, session -> [String] in
+            let slots = templates.indices.contains(index) ? templates[index].slots : []
+            let kept = Set(new.sessions.indices.contains(index) ? new.sessions[index].exercises.map(\.name) : [])
+            return session.exercises.map(\.name).filter { name in
+                guard lifts.contains(name), !kept.contains(name), let row = rows.first(where: { $0.name == name }) else { return false }
+                return slots.contains { WorkoutProgram.isEligible(row, for: $0) }
+            }
+        }
+    }
+
+    /// Its own names find it in the picker and in a pasted plan, and the other curls keep theirs.
+    @Test func theNamesPeopleUseFindIt() {
+        let matcher = CoachPlanExerciseMatcher(catalog: WorkoutExerciseCatalog.baseExercises)
+        #expect(matcher.match(Self.name) == .known)
+        for query in ["reverse barbell curl", "Reverse-grip curl", "overhand curl", "EZ-bar reverse curl"] {
+            #expect(WorkoutExerciseCatalog.search(query).map(\.name).contains(Self.name), "\"\(query)\" does not find it")
+            #expect(matcher.match(query) == .same(as: Self.name), "\(query)")
+        }
+        #expect(WorkoutExerciseCatalog.search("barbell curl").first?.name == "Barbell curl")
+        #expect(matcher.match("Barbell curl") == .known && matcher.match("EZ-bar curl") == .same(as: "Barbell curl"))
+        #expect(matcher.match("Hammer curl") == .known)
+    }
+}

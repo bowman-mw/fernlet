@@ -21,7 +21,8 @@
 //  their own (the Round 15 block): exercise-211 to exercise-217, the machine biceps curl, dumbbell
 //  preacher curl, and machine lateral raise, shrug, high row, glute kickback and triceps extension.
 //  On 2026-12-21 exercise-218 Glute push-through joined with a motion of its own (the Round 16 block),
-//  drawn from the owner's reference video. Also awaiting the owner's look.
+//  drawn from the owner's reference video. Also awaiting the owner's look. exercise-219 Reverse curl, the
+//  first exercise added through the workout pack, reuses the approved Barbell curl motion (the owner's pick).
 //
 
 import Foundation
@@ -46,8 +47,8 @@ nonisolated enum ExerciseAnimationCharacter: String, CaseIterable, Sendable {
 /// (`exercise-NNN`), the loop length in seconds, whether it is a held pose, and the loop progress
 /// its generated still shows.
 nonisolated struct ExerciseAnimationEntry: Equatable, Sendable {
-    /// The package's stable ID, `exercise-001` through `exercise-218` (200-208: the 2026-11-13
-    /// additions, each an approved motion reused; 209-210: the 2026-11-29 ones, 211-217: the 2026-12-13 ones and 218: the 2026-12-21 one, with motions of their own).
+    /// The package's stable ID, `exercise-001` through `exercise-219` (200-208: the 2026-11-13
+    /// additions, each an approved motion reused; 209-210: the 2026-11-29 ones, 211-217: the 2026-12-13 ones and 218: the 2026-12-21 one, with motions of their own; 219: the Reverse curl, the Barbell curl's motion reused).
     let id: String
     /// The demonstration loop's length in seconds (not a workout prescription).
     let duration: Double
