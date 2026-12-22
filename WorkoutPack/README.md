@@ -8,11 +8,13 @@ be added or changed without an App Store update. The pack holds numbers and text
 runs.
 
 **Build step 5 of 5 (2026-12-21): the first exercise added through the pack.** Pack version 2 adds the
-Reverse curl (exercise-219), drawn with the approved Barbell curl motion. It is the first pack meant for upload.
+Reverse curl (exercise-219), drawn with the approved Barbell curl motion. It is the first pack
+uploaded: TestFlight internal testers got it on 2026-12-22, and a phone showed the new exercise. It has not been
+submitted for the App Store yet.
 
 **Step 4 (2026-12-21): the same files as a downloadable pack.** `Manifest.json` and
 `Scripts/workout-pack/make-pack.sh` build the Apple-hosted pack, and the app serves whichever copy is newest
-and valid ("Which copy the app uses", below). Nothing has been uploaded yet.
+and valid ("Which copy the app uses", below).
 
 **Step 3 (2026-12-21): the app plays the baked frames.** The app bundles `Workouts/` as is,
 and `WorkoutPack` (FernletDomainModel) reads it once, whole, at first use: `WorkoutExerciseCatalog` serves
@@ -54,11 +56,20 @@ the first launch if the download has finished by then, else from the next one. T
 updates as well as first installs, so people who already have the app get the pack too. The bundled copy
 remains the floor when the pack is missing or invalid.
 
+iOS treats that download as optional and drops it when Background App Refresh is off or Low Power Mode is on
+(BAErrorDomain 111; seen on a phone, 2026-12-22, with build 722). So the app also asks for the newest pack
+while it is open (`WorkoutPackRequest`): once per launch, and again at the next return to the app if that
+failed. The audit lines are `workout.pack.request.ready` and `workout.pack.request.failed`. What arrives is
+used from the next launch. That the request gets past those two settings is still to be checked on a phone.
+
 ## Which copy the app uses
 
 `App/Fernlet/DownloadedWorkoutPack.swift` is the one file that talks to `AssetPackManager` for this pack. At
 launch, before anything reads the catalog, it offers the folder iOS unpacked to `WorkoutPack`
-(FernletDomainModel, `WorkoutPack+Download.swift`), which chooses once per launch (`WorkoutPack.served`):
+(FernletDomainModel, `WorkoutPack+Download.swift`), which chooses once per launch (`WorkoutPack.served`).
+It asks iOS for the whole `Workouts` folder: iOS stages only the items an app asks for, so asking for the
+manifest gave a folder with the manifest alone, and the pack was refused (seen on a phone, 2026-12-22).
+The choice:
 
 1. **Newer:** the pack's `packVersion` must be above the bundled copy's. After an app update the bundled
    copy is usually as new, and it is used.

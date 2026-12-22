@@ -705,7 +705,9 @@ struct GuidedWorkoutRunState: Codable, Hashable {
     ///   (``changeoverSecondsAhead()``); the current step's own changeover is already behind it.
     ///
     /// At the start of a run this is the plan card's estimate to the second (the domain's
-    /// `WorkoutSessionTime`, which a session-length budget fits by; pinned by a test).
+    /// `WorkoutSessionTime`, which a session-length budget fits by; pinned by a test), except for a plan
+    /// with a superset or a drop set: the run does not walk those yet, so it counts the lifts one after
+    /// the other, as it walks them, and the card's estimate differs.
     /// Pure over the value's own fields — no clock — so it stays deterministic and testable.
     /// Bounded: one pass over `exercises` (capped by the plan-session exercise limit).
     func estimatedSecondsRemaining(workSecondsPerSet: Int = 45, descriptorSeconds: Int = 300) -> Int {
