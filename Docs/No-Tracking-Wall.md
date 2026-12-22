@@ -182,14 +182,14 @@ on the default store would move the tracking channel rather than close it. The r
 written *now*, while the answer is "there are none": the first `WKWebView` to appear must use
 `WKWebsiteDataStore.nonPersistent()` and must edit this document.
 
-**The exercise animations run JavaScript, but not in a web view** (round 7, 2026-10-29). The owner's
-199 approved animations are a procedural engine written in JavaScript; the app runs it in a bare
-JavaScriptCore `JSContext` only to work out each frame's pose, and Swift draws the picture. A bare
-context has no DOM and no network API at all: no `fetch`, no `XMLHttpRequest`, no `WebSocket`, no
-storage jar. It evaluates only the two approved files bundled in `ExerciseAnimations.bundle`.
-`ExerciseAnimationNoNetworkTests` pins both halves: the approved scripts name none of the browser's
-network or module-loading APIs, and a `JSContext` or JavaScriptCore import in shipping Swift exists
-only in the `App/Fernlet/ExerciseAnimation*` files.
+**The exercise animations run no script in the app** (since workout pack build step 3, 2026-12-21;
+from round 7, 2026-10-29, until then the app ran the engine in a bare JavaScriptCore `JSContext`). The
+owner's approved animations are a procedural engine written in JavaScript (`WorkoutPack/Engine`). It runs
+on the Mac when the workout pack is built, and the app plays the poses it saved: numbers only, read from
+the bundled pack, and Swift draws the picture. The app no longer imports JavaScriptCore.
+`ExerciseAnimationNoNetworkTests` pins both halves: the approved scripts (still run by the bake and the
+tests, in a bare context with no DOM and no network API) name none of the browser's network or
+module-loading APIs, and no shipping Swift imports JavaScriptCore or makes a `JSContext`.
 
 **`SFSafariViewController` is the one exception, and it is honest about being one.** `App/Fernlet/FoodView.swift`
 presents one — the "view the source page" affordance on the product-import review sheet, opening the
@@ -628,7 +628,7 @@ Coverage at the time of writing (2026-08-09; the manifest and plist-family rows 
 | Other sharing, identity and push-registration spellings (since 2026-12-03) | 0 | 28 spellings banned outright | none; two of them are the app's push methods, still absent with households switched on |
 | What a subscription's push may hold (since 2026-12-03) | 1 file makes one | exact set | `shouldSendContentAvailable` alone |
 | Household files that read somebody's identity (since 2026-12-03) | 46 scanned | 35 | `userRecordID` alone, in `HouseholdCloudKitDatabase.swift` |
-| Script runtimes in shipping code (since 2026-10-29, `ExerciseAnimationNoNetworkTests`) | 1 | 300 Swift files scanned; prefix pin | JavaScriptCore in `App/Fernlet/ExerciseAnimation*` only; its 3 approved scripts name no network API |
+| Script runtimes in shipping code (since 2026-10-29, `ExerciseAnimationNoNetworkTests`) | 0 (since 2026-12-21) | 300 Swift files scanned | none: no JavaScriptCore import or `JSContext` in shipping Swift; the 3 approved scripts (bake and tests only) name no network API |
 | Package manifests | 2 | must be non-empty | 2 dependencies: CryptoSwift and, since plan step A1.3, ProximityKit |
 | `Package.resolved` (since plan step A1.3's review fixes) | 2 | exact set (`CIGateSelectorBoundaryTests`) | 2 pins each, `cryptoswift` and `proximitykit`, one revision of each |
 | `PrivacyInfo.xcprivacy` | 4 | pinned by path | tracking `false`, 0 tracking domains, 0 collected data types |

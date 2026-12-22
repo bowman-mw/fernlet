@@ -9407,6 +9407,8 @@ extension LocalizationBoundaryTests {
         "FernletKit/Sources/FernletDomainModel/WorkoutModels.swift",
         "FernletKit/Sources/FernletDomainModel/WorkoutAreaLoads.swift",
         "App/Fernlet/ExerciseAnimationCatalog.swift",
+        // The baked motions (numbers, read through `motionData`), never text: since build step 3.
+        "App/Fernlet/ExerciseAnimationRenderer.swift",
     ]
 
     /// Every shipping Swift file under the package sources and the app targets, repo-relative, with its text.

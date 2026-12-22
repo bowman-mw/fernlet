@@ -28,9 +28,9 @@ TOKENS_PATH = os.path.join(os.path.dirname(__file__), "tokens.json")
 
 # The sources the pack is built from (build step 2 on): the pack's own row files (Exercises, Animations,
 # Aliases, HowTo), edited by hand in WorkoutPack/Workouts; the how-to text's string catalog, where the
-# translators work; the approved engine, which the motions are baked from; and the app's stills.
-ENGINE_DIR = os.path.join(ROOT, "App", "Fernlet", "ExerciseAnimations.bundle")
-STILLS_DIR = os.path.join(ROOT, "App", "Fernlet", "ExerciseAnimationStills.bundle")
+# translators work; the approved engine, which the motions are baked from (since build step 3 it lives
+# here and no longer ships in the app); and the stills, which live in the pack itself since step 3.
+ENGINE_DIR = os.path.join(PACK_DIR, "Engine")
 TEXT_CATALOG = os.path.join(PACK_DIR, "ExerciseText.xcstrings")
 
 # File names inside WorkoutPack/Workouts/. The schema number is part of every name: a published file
@@ -43,6 +43,7 @@ HOWTO = f"HowTo-v{SCHEMA}.json"
 TEXT_DIR = f"Text-v{SCHEMA}"
 MOTIONS_DIR = f"Motions-v{SCHEMA}"
 STILLS_PACK_DIR = f"Stills-v{SCHEMA}"
+STILLS_DIR = os.path.join(FILES_DIR, STILLS_PACK_DIR)
 
 # The pose channels that hold model-space points (measured by the equivalence check).
 POINT_CHANNELS = ["hip", "shoulder", "head", "center"]

@@ -1,20 +1,21 @@
 import Foundation
 import Testing
 
-/// The exercise-animation runtime has no way to the network (Docs/No-Tracking-Wall.md).
+/// The exercise animations have no way to the network (Docs/No-Tracking-Wall.md).
 ///
-/// The approved engine runs in a bare JavaScriptCore `JSContext`: no DOM, no `fetch`, no
-/// `XMLHttpRequest`, no `WebSocket`, no web view. Pinned here: the approved JavaScript files (the two
-/// in the app bundle and the reference renderer the Swift port is proven against) name none of the
-/// browser's network or module-loading APIs, and a `JSContext` (or any JavaScriptCore import) in
-/// shipping Swift lives only in the exercise-animation files, so a second script runtime cannot
-/// appear elsewhere unnoticed.
+/// Since build step 3 of the exercises-as-a-pack design the app runs no script at all: it plays the
+/// workout pack's baked frames, numbers only. The approved engine runs on the Mac when the pack is built,
+/// and in the tests, in a bare JavaScriptCore `JSContext`: no DOM, no `fetch`, no `XMLHttpRequest`, no
+/// `WebSocket`, no web view. Pinned here: the approved JavaScript files (the engine in WorkoutPack/Engine
+/// and the reference renderer the Swift port is proven against) name none of the browser's network or
+/// module-loading APIs, and no shipping Swift imports JavaScriptCore or makes a `JSContext`, so a script
+/// runtime cannot come back unnoticed.
 struct ExerciseAnimationNoNetworkTests {
 
     /// The approved JavaScript the app or its tests evaluate.
     static let approvedScripts = [
-        "App/Fernlet/ExerciseAnimations.bundle/motion-engine.js",
-        "App/Fernlet/ExerciseAnimations.bundle/movements.js",
+        "WorkoutPack/Engine/motion-engine.js",
+        "WorkoutPack/Engine/movements.js",
         "Tests/ExerciseAnimationReference/renderer.js",
     ]
 
@@ -28,11 +29,9 @@ struct ExerciseAnimationNoNetworkTests {
     /// The shipping source roots scanned for a script runtime.
     static let shippingRoots = ["App", "FernletKit/Sources"]
 
-    /// The one place a script runtime may live: the animation renderer and its siblings.
-    static let runtimeFilePrefix = "App/Fernlet/ExerciseAnimation"
-
-    /// The script-runtime spellings, matched as raw substrings.
-    static let runtimeTokens = ["JSContext", "JavaScriptCore", "JSVirtualMachine"]
+    /// The script-runtime spellings, matched as raw substrings (the framework's name alone may appear in
+    /// prose: the vector helpers document the JavaScriptCore arithmetic they match).
+    static let runtimeTokens = ["import JavaScriptCore", "JSContext", "JSVirtualMachine", "JSValue", "evaluateScript"]
 
     /// Far fewer Swift files than this means the scan is broken, not the tree clean.
     static let swiftFileFloor = 300
@@ -49,24 +48,23 @@ struct ExerciseAnimationNoNetworkTests {
         }
     }
 
-    @Test func aScriptRuntimeAppearsOnlyInTheAnimationFiles() throws {
+    @Test func noShippingSwiftRunsAScript() throws {
         let files = try Self.shippingSwiftFiles()
         #expect(files.count >= Self.swiftFileFloor, "only \(files.count) shipping Swift files were scanned")
-        var runtimeFiles: [String] = []
+        #expect(files.contains("App/Fernlet/ExerciseAnimationRenderer.swift"), "the renderer was not scanned: the scan is broken")
         for path in files {
             let source = try RepoRoot.source(path)
-            guard Self.runtimeTokens.contains(where: { source.contains($0) }) else { continue }
-            runtimeFiles.append(path)
-            #expect(path.hasPrefix(Self.runtimeFilePrefix), "\(path) uses JavaScriptCore outside the animation files")
+            let hits = Self.runtimeTokens.filter { source.contains($0) }
+            #expect(hits.isEmpty, "\(path) names a script runtime: \(hits)")
         }
-        #expect(runtimeFiles.contains("App/Fernlet/ExerciseAnimationRenderer.swift"),
-                "the renderer no longer names its runtime: the scan is broken")
     }
 
     @Test func theMatchersFlagPlantedUsesOnly() {
         let planted = "const r = await fetch('x'); new WebSocket(u)"
         #expect(Self.networkTokens.filter { planted.contains($0) } == ["fetch", "WebSocket"])
         #expect(Self.runtimeTokens.contains { "import JavaScriptCore".contains($0) })
+        #expect(Self.runtimeTokens.contains { "let c = JSContext()".contains($0) })
+        #expect(!Self.runtimeTokens.contains { "as JavaScriptCore computes it".contains($0) })
         #expect(!Self.runtimeTokens.contains { "import Foundation".contains($0) })
     }
 

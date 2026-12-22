@@ -417,7 +417,7 @@ struct ExerciseDemonstrationTests {
         #expect(rules == ["*", "!.gitignore", "!README.md"], "the drop folder's .gitignore must ignore everything but itself and the README")
         let readme = try RepoRoot.source("\(Self.dropFolder)/README.md")
         for needle in ["Leave this legacy folder empty", "Never commit", "placeholder", "Reduce Motion",
-                       "../ExerciseAnimations.bundle/", "../ExerciseAnimationStills.bundle/"] {
+                       "WorkoutPack/Workouts/Motions-v1/", "WorkoutPack/Workouts/Stills-v1/"] {
             #expect(readme.contains(needle), "the drop folder's README lost \"\(needle)\"")
         }
     }

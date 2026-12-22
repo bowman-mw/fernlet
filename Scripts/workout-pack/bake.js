@@ -1,8 +1,8 @@
 /* Workout pack bake driver (macOS JavaScriptCore through `osascript -l JavaScript`).
    Never run on its own: `Scripts/workout-pack/convert` evaluates it AFTER the approved, unchanged
-   `movements.js` and `motion-engine.js` (concatenated in that order, as the app's
-   ExerciseAnimationEngine evaluates them), so it reads their global `movements`, `sampleExercise`,
-   `socket` and `V` exactly as the app's bridge does. It only samples and copies fields; rounding and
+   `movements.js` and `motion-engine.js` from WorkoutPack/Engine (concatenated in that order, as the
+   tests' ExerciseAnimationLiveEngine evaluates them, and the app's engine did until build step 3), so it
+   reads their global `movements`, `sampleExercise`, `socket` and `V` exactly as that bridge does. It only samples and copies fields; rounding and
    the compact layout happen in `convert`.
 
    Arguments: OUT MODE [FRAMES] [CUTS] [IDS]
