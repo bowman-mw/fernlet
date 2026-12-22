@@ -7,7 +7,8 @@
 // `ExerciseHowToCatalog` and the app's animation catalog serve. Since step 3 the app plays the baked
 // motions (`motionData`) and shows the stills (`stillURL`) from the same folder; each motion file is
 // checked against the manifest when it is first played, not at load, so the 218 motions (3.4 MB) are not
-// hashed before the catalog is needed.
+// hashed before the catalog is needed. Since step 4 a downloaded copy of the same files can be served
+// instead (WorkoutPack+Download.swift); that one has every file hashed before any of it is used.
 
 import CryptoKit
 import Foundation
@@ -91,7 +92,7 @@ public nonisolated struct WorkoutPackContents: Sendable {
 
     /// The still of `motionID` drawn by `figure` (`female` or `male`): its file URL in the pack, or nil
     /// when the manifest does not list it or the file is missing. Not hashed here: list rows hand the URL
-    /// straight to an image loader.
+    /// straight to an image loader. A downloaded pack's stills were hashed before the pack was taken.
     public func stillURL(_ motionID: String, figure: String) -> URL? {
         let path = "\(WorkoutPack.stillsFolder)/\(figure)/\(motionID).png"
         guard reader.manifest.stills.contains(where: { $0.path == path }) else { return nil }
@@ -116,6 +117,10 @@ public nonisolated enum WorkoutPackError: Error, Equatable, Sendable {
     case howTo(String)
     /// An alias is keyed by a name the pack does not hold.
     case alias(String)
+    /// A downloaded pack's version is not above the bundled copy's.
+    case notNewer(Int)
+    /// A downloaded pack lacks a name the bundled copy holds (names are frozen).
+    case nameGone(String)
 
     /// A short line for the audit log.
     public var reason: String {
@@ -127,6 +132,8 @@ public nonisolated enum WorkoutPackError: Error, Equatable, Sendable {
         case .token(let detail): "token \(detail)"
         case .howTo(let detail): "howTo \(detail)"
         case .alias(let detail): "alias \(detail)"
+        case .notNewer(let version): "version \(version) is not newer"
+        case .nameGone(let name): "nameGone \(name)"
         }
     }
 }
@@ -134,6 +141,7 @@ public nonisolated enum WorkoutPackError: Error, Equatable, Sendable {
 /// The workout pack: where the bundled copy lives, and the one loader that reads a pack whole or not
 /// at all.
 ///
+/// ``served`` is the copy the catalogs read: a valid, newer downloaded pack, else ``bundled``.
 /// ``bundled`` is read once per process. A build without the `Workouts` folder (the extensions, a
 /// bare test bundle) has no pack, silently, as it had no `WorkoutExercises.json` before. A folder that
 /// is present but faulty leaves ONE audit line, `workout.pack.load.failed`, and no pack: never a mix
@@ -160,6 +168,8 @@ public nonisolated enum WorkoutPack {
     static let motionsFolder = "Motions-v1"
     /// The stills' folder, one subfolder per figure.
     static let stillsFolder = "Stills-v1"
+    /// The figures each still is drawn by, and their folders' names.
+    static let figures = ["female", "male"]
 
     /// The app's bundled copy, checked whole; nil when the build carries none or it is faulty.
     public static let bundled: WorkoutPackContents? = loadBundled()
@@ -264,15 +274,33 @@ nonisolated struct WorkoutPackReader: Sendable {
         guard let listed = manifest.files.first(where: { $0.path == path }) else {
             throw WorkoutPackError.unreadable(path)
         }
+        return try data(listed)
+    }
+
+    /// The bytes of `listed`, which must have its size and SHA-256.
+    private func data(_ listed: WorkoutPackManifest.File) throws -> Data {
+        let path = listed.path
         let data: Data
         do {
             data = try Data(contentsOf: folder.appendingPathComponent(path))
         } catch {
             throw WorkoutPackError.unreadable(path)
         }
-        let digest = SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
-        guard data.count == listed.bytes, digest == listed.sha256 else { throw WorkoutPackError.changed(path) }
+        guard data.count == listed.bytes, Self.hex(SHA256.hash(data: data)) == listed.sha256 else { throw WorkoutPackError.changed(path) }
         return data
+    }
+
+    /// Hashes every file and still the manifest lists, one at a time, and throws on the first that is
+    /// missing or changed.
+    func checkEveryFile() throws {
+        for file in manifest.files + manifest.stills { _ = try data(file) }
+    }
+
+    /// `digest` in lowercase hex. By table, not `String(format:)`, which took longer than the hashing when a
+    /// downloaded pack's 660 files are checked at launch.
+    private static func hex(_ digest: SHA256.Digest) -> String {
+        let digits = Array("0123456789abcdef".utf8)
+        return String(decoding: digest.flatMap { [digits[Int($0 >> 4)], digits[Int($0 & 15)]] }, as: UTF8.self)
     }
 
     /// The file at `path`, checked, decoded as `type`.

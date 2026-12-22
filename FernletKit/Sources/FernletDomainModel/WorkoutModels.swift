@@ -1650,7 +1650,7 @@ public nonisolated struct ExerciseTarget: Identifiable, Codable, Equatable, Send
 
 /// The bundled exercise catalog plus name-based category/target inference.
 ///
-/// Serves the catalog rows of the workout pack's bundled copy (``WorkoutPack/bundled``), read once
+/// Serves the catalog rows of the workout pack the app serves (``WorkoutPack/served``), read once
 /// (empty if the hosting bundle carries no pack — the `Workouts` folder lives in the APP target, not
 /// `Bundle.module`). `inferredCategory`
 /// scores free text against catalog names for legacy rows without muscle data; `search` powers the
@@ -1796,7 +1796,7 @@ public nonisolated enum WorkoutExerciseCatalog {
     /// name here is never a second identity for the exercise. Served from the workout pack
     /// (`Aliases-v1.json`); empty when the build carries no pack.
     static var searchAliases: [String: [String]] {
-        WorkoutPack.bundled?.aliases ?? [:]
+        WorkoutPack.served?.aliases ?? [:]
     }
 
     /// The exercises a picker query finds. An alias only ever adds results after every exercise the
@@ -1835,9 +1835,9 @@ public nonisolated enum WorkoutExerciseCatalog {
     }
 
     private static func loadBaseExercises() -> [ExerciseTarget] {
-        // The workout pack's bundled copy, checked whole on its first read: an absent pack (test
-        // bundles, the extensions) is silent, a faulty one leaves one audit line
+        // The workout pack the app serves (a newer download, else the bundled copy), checked whole on its
+        // first read: an absent pack (test bundles, the extensions) is silent, a faulty one leaves one audit line
         // (`workout.pack.load.failed`, R7). Either way the catalog is empty rather than partial.
-        WorkoutPack.bundled?.exercises ?? []
+        WorkoutPack.served?.exercises ?? []
     }
 }

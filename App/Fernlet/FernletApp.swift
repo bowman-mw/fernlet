@@ -89,6 +89,9 @@ struct FernletApp: App {
         // tests are hosted in this app, and their audit captures see ProximityKit's lines only
         // through it.
         ProximityAudit.install(FernletAuditBridge())
+        // The exercise catalog is read once per process, so a downloaded workout pack is offered before
+        // anything can read it. Not under a test harness: the planner and safety tests run on the bundled copy.
+        if !UITestSupport.isTestHarnessActive { AppleHostedWorkoutPack().offerToCatalog() }
         // App Intents resolve this dependency before any scene exists. Registering it at process
         // startup gives background file exchange the same main-process store access as the UI.
         ExchangeIntentService.registerAppDependency()

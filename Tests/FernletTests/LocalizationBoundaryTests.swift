@@ -9404,6 +9404,8 @@ extension LocalizationBoundaryTests {
     static let packReaders: Set<String> = [
         packTextReader, packTextLookup,
         "FernletKit/Sources/FernletDomainModel/WorkoutPack+Check.swift",
+        // Chooses between the downloaded and the bundled copy (build step 4); reads no text of its own.
+        "FernletKit/Sources/FernletDomainModel/WorkoutPack+Download.swift",
         "FernletKit/Sources/FernletDomainModel/WorkoutModels.swift",
         "FernletKit/Sources/FernletDomainModel/WorkoutAreaLoads.swift",
         "App/Fernlet/ExerciseAnimationCatalog.swift",
@@ -9430,7 +9432,7 @@ extension LocalizationBoundaryTests {
         #expect(sources.count >= Self.minimumPackageFilesScanned)
         let namesTextFiles = sources.filter { $0.text.contains("\"Text-v1\"") }.map(\.path)
         #expect(namesTextFiles == [Self.packTextReader], "only WorkoutPack reads the pack's text files: \(namesTextFiles)")
-        let readsPack = Set(sources.filter { $0.text.contains("WorkoutPack.bundled") || $0.text.contains("WorkoutPack.load(") }.map(\.path))
+        let readsPack = Set(sources.filter { $0.text.contains("WorkoutPack.bundled") || $0.text.contains("WorkoutPack.served") || $0.text.contains("WorkoutPack.load(") }.map(\.path))
         #expect(readsPack.isSubset(of: Self.packReaders), "new readers of the pack: \(readsPack.subtracting(Self.packReaders).sorted())")
         let readsText = sources.filter { $0.text.contains("pack.text(") || $0.text.contains("ExerciseHowToCatalog.entries(from:") }
             .map(\.path).filter { $0 != Self.packTextReader }

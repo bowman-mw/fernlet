@@ -100,7 +100,7 @@ extension WorkoutExerciseCatalog {
     private static func loadAreaLoads() -> [String: ExerciseAreaLoads] {
         // The workout pack's catalog rows, already checked whole by `WorkoutPack`, which logs a
         // faulty pack once. No pack leaves the planner on the muscle and pattern rules.
-        guard let data = WorkoutPack.bundled?.exercisesData else { return [:] }
+        guard let data = WorkoutPack.served?.exercisesData else { return [:] }
         do {
             return try areaLoadTable(from: data)
         } catch {
