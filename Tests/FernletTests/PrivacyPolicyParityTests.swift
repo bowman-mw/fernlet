@@ -210,6 +210,7 @@ struct PrivacyPolicyParityTests {
         "They talk directly to each other, not through us",
         "A workout you finish without your iPhone stays on the watch until your iPhone has saved it",
         "is deleted from the watch once your iPhone has it",
+        "apart from the part of your map near you that goes to your Apple Watch if you use Fernlet there",
         "your iPhone sends the watch the part of your map near you, with your worn paths there",
         "The watch keeps it only while Fernlet is open or the workout runs",
         "Outside a workout, the watch uses your location only to show where you are on the map, and keeps none of it",

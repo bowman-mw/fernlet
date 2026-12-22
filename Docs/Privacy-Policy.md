@@ -376,8 +376,9 @@
      And 2026-12-21 (the Apple Watch app's own location and map, watch plan steps 10 and 10b): §2 ends with "On Apple
      Watch". The passages were approved by the owner that day: what goes between the iPhone and the watch (drafted
      2026-12-19), then picks K and M on the two steps' pages, and the place. It says what the watch does with its location, that a route is deleted from the watch once the iPhone has it,
-     and that the iPhone sends the watch the map near you, kept only while Fernlet is open or the workout runs. The
-     effective date is unchanged: it is reset to the release day just before this merges. -->
+     and that the iPhone sends the watch the map near you, kept only while Fernlet is open or the workout runs. §6's
+     "encrypted on this iPhone only", on the uncovered map and saved lines, now names that part as the exception (the
+     owner approved the sentence as written the same day). The effective date is unchanged: it is reset to the release day just before this merges. -->
 
 **Effective date:** December 20, 2026
 **Developer:** Michael Bowman Olay
@@ -742,7 +743,7 @@ weather-based prompts and, if you choose, to tag an in-person group activity. Wh
 a coarse record of the parts of the map you have uncovered (cells about 35 m across) and, while
 "Save new routes" is on, the line of each walk you record yourself and of each guided run, walk or ride you take outdoors, plus where your workout spaces
 are if you ask it to remember them. The record also marks, more lightly, the ground you only drove or rode past, and Delete map history removes it with the rest of your map. While a walk you started or a guided workout outdoors is under way, Fernlet also keeps its line so far, so it isn't lost if Fernlet closes; that copy is deleted once the walk or workout is logged, or, if your iPhone was locked then, when you next open Fernlet.
-All of it is encrypted on this iPhone only: never synced, backed
+All of it is encrypted on this iPhone only, apart from the part of your map near you that goes to your Apple Watch if you use Fernlet there ("On Apple Watch", above): never synced, backed
 up, exported, shared with friends (apart from a road trip's road, below), given to the AI or sent to us,
 and you can delete it at any time in Settings → Home map. You can also delete one route from its workout in Move. A guided workout's distance and climb are part of the workout you log, so they stay with it, sync if you use iCloud sync, and go to Apple Health if you share workouts. Its line never syncs and never goes to Apple Health.
 The one exception is your passport: its stamps, trips and flights go in the passport's own sealed backup if you use it.
