@@ -192,14 +192,19 @@ public nonisolated enum WorkoutPlanFinisher {
     /// The pass's two trims, in order: a set off every lifting step whose primary muscles worked hard
     /// inside the 48-hour window (``WorkoutRecoveryGuard``), then the time budget
     /// (``WorkoutSessionBudget``). The planner's tail and every edit run this, and nothing else trims.
+    ///
+    /// Last, a superset label that no longer makes a group — its partner dropped by the budget or by an
+    /// adjustment — is taken off (``WorkoutSupersets/normalized(_:)``). The pass never pairs lifts: only
+    /// the planner's own sessions are paired, before they reach it (``WorkoutSupersetPairing``).
     static func settle(_ draft: Draft, goal: GoalType, recentHard: Set<MuscleGroup>, budgetMinutes: Int?) -> Settled {
         let recovery = trimmedForRecovery(draft, recentHard: recentHard)
         var blocks = draft.blocks
-        blocks.lifting = recovery.lifting
+        blocks.lifting = WorkoutSupersets.normalized(recovery.lifting)
         guard let budgetMinutes else { return Settled(blocks: blocks, lightened: recovery.names, budget: nil) }
         var outcome = WorkoutSessionBudget.fit(blocks, budgetMinutes: budgetMinutes, goal: goal,
                                                shortWarmUp: draft.shortWarmUp)
         if draft.liftingIsFixed { outcome = keepingLifting(of: blocks, in: outcome, goal: goal) }
+        outcome.blocks.lifting = WorkoutSupersets.normalized(outcome.blocks.lifting)
         return Settled(blocks: outcome.blocks, lightened: recovery.names, budget: outcome)
     }
 

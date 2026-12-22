@@ -109,6 +109,7 @@ extension PrescribedExercise {
     /// screens only. ``line`` is the plan text the logged row stores and the history parser reads back, so it keeps the
     /// frozen name; this is never stored.
     public var displayLine: String {
-        planLine(naming: displayName, side: \.displayName, tag: ExerciseResult.displayedCalibrationTag)
+        planLine(naming: displayName, side: \.displayName, tag: ExerciseResult.displayedCalibrationTag,
+                 cue: WorkoutSupersets.displayedCue, drop: \.displayedCue)
     }
 }

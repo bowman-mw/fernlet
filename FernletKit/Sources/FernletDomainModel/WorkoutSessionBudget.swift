@@ -58,8 +58,30 @@ public nonisolated enum WorkoutSessionTime {
     /// Seconds one step takes, given the rest between its sets.
     public static func seconds(of step: PrescribedExercise, restSeconds: Int) -> Int {
         guard step.sets >= 1 else { return descriptorSeconds(step.name) }
-        let perSet = step.holdSeconds.map { $0 + holdLeadInSeconds } ?? workSecondsPerSet
-        return step.sets * perSet + (step.sets - 1) * max(0, restSeconds)
+        return step.sets * setSeconds(of: step) + (step.sets - 1) * max(0, restSeconds)
+    }
+
+    /// Seconds one set of a step takes: its hold plus the lead-in, else ``workSecondsPerSet`` and a prescribed
+    /// drop set's ``WorkoutDropSet/dropSeconds`` (no rest before the drop).
+    public static func setSeconds(of step: PrescribedExercise) -> Int {
+        if let hold = step.holdSeconds { return hold + holdLeadInSeconds }
+        return workSecondsPerSet + (step.dropSet == nil ? 0 : WorkoutDropSet.dropSeconds)
+    }
+
+    /// Seconds `steps` take with `rest` giving each step's rest between sets: each step on its own, a
+    /// superset (``WorkoutSupersets``) round after round, and the changeovers.
+    public static func seconds(of steps: [PrescribedExercise], rest: (PrescribedExercise) -> Int) -> Int {
+        let groups = WorkoutSupersets.groups(in: steps)
+        let grouped = Set(groups.flatMap(\.members))
+        var total = 0
+        for index in steps.indices where !grouped.contains(index) {
+            let step = steps[index]
+            total += seconds(of: step, restSeconds: step.sets > 1 ? rest(step) : 0)
+        }
+        for group in groups {
+            total += WorkoutSupersets.seconds(of: group, in: steps, rest: rest)
+        }
+        return total + changeovers(in: steps) * changeoverSeconds
     }
 
     /// Seconds one step takes under `goal`'s rest defaults.
@@ -68,9 +90,10 @@ public nonisolated enum WorkoutSessionTime {
         return seconds(of: step, restSeconds: restSeconds(for: step, goal: goal))
     }
 
-    /// Seconds a whole session takes: its steps, plus a changeover before each exercise after the first.
+    /// Seconds a whole session takes: its steps (a superset round after round), plus a changeover before
+    /// each exercise after the first.
     public static func seconds(of steps: [PrescribedExercise], goal: GoalType) -> Int {
-        steps.reduce(0) { $0 + seconds(of: $1, goal: goal) } + changeovers(in: steps) * changeoverSeconds
+        seconds(of: steps) { restSeconds(for: $0, goal: goal) }
     }
 
     /// The exercise a step belongs to, for counting changeovers — nil for a step that takes none.
@@ -91,11 +114,18 @@ public nonisolated enum WorkoutSessionTime {
 
     /// How many changeovers a session has: one before each exercise after its first. A step starts an
     /// exercise when it belongs to one (``exerciseKey(_:)``) and the step before it belongs to another.
+    ///
+    /// A superset is one exercise here, its members' warm-up sets included: the switches inside it are
+    /// counted with the group (``WorkoutSupersets``).
     public static func changeovers(in steps: [PrescribedExercise]) -> Int {
+        var groupKeys: [Int: String] = [:]
+        for group in WorkoutSupersets.groups(in: steps) {
+            for index in group.span { groupKeys[index] = "superset \(group.span.lowerBound)" }
+        }
         var previousKey: String?
         var exercises = 0
-        for step in steps {
-            let key = exerciseKey(step)
+        for (index, step) in steps.enumerated() {
+            let key = groupKeys[index] ?? exerciseKey(step)
             if let key, key != previousKey { exercises += 1 }
             previousKey = key
         }
@@ -272,7 +302,7 @@ public nonisolated enum WorkoutSessionBudget {
         private var rests: [UUID: Int] = [:]
 
         init(goal: GoalType, steps: [PrescribedExercise]) {
-            for step in steps where step.sets > 1 && step.restSecondsOverride == nil {
+            for step in steps where (step.sets > 1 || step.superset != nil) && step.restSecondsOverride == nil {
                 rests[step.id] = WorkoutSessionTime.restSeconds(for: step, goal: goal)
             }
         }
@@ -280,11 +310,7 @@ public nonisolated enum WorkoutSessionBudget {
         /// Seconds `steps` take (``WorkoutSessionTime``), with each step's rest from the lookup and a
         /// changeover before each exercise after the first — so dropping a lift gives back its changeover.
         func seconds(_ steps: [PrescribedExercise]) -> Int {
-            let work = steps.reduce(0) { total, step in
-                let rest = step.restSecondsOverride ?? rests[step.id] ?? 0
-                return total + WorkoutSessionTime.seconds(of: step, restSeconds: rest)
-            }
-            return work + WorkoutSessionTime.changeovers(in: steps) * WorkoutSessionTime.changeoverSeconds
+            WorkoutSessionTime.seconds(of: steps) { $0.restSecondsOverride ?? rests[$0.id] ?? 0 }
         }
     }
 

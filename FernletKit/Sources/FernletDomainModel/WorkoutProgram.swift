@@ -1488,8 +1488,12 @@ public nonisolated struct PrescribedExercise: Identifiable, Equatable {
     public init(
         id: UUID = UUID(), name: String, sets: Int, reps: String, role: SlotRole, fromCatalog: Bool,
         restSecondsOverride: Int? = nil, block: SessionBlock = .lifting, holdSeconds: Int? = nil,
-        side: ExerciseSide? = nil, guidance: LoadGuidance? = nil, segment: CardioSegment? = nil
+        side: ExerciseSide? = nil, guidance: LoadGuidance? = nil, segment: CardioSegment? = nil,
+        superset: String? = nil, supersetSwitchSeconds: Int? = nil, dropSet: WorkoutDropSet? = nil
     ) {
+        self.dropSet = dropSet
+        self.superset = superset
+        self.supersetSwitchSeconds = supersetSwitchSeconds
         self.id = id
         self.name = name
         self.sets = sets
@@ -1524,6 +1528,15 @@ public nonisolated struct PrescribedExercise: Identifiable, Equatable {
     /// The timed cardio segment this step is, when the runner expanded a cardio line into countdowns
     /// (``WorkoutTimedSessions/expand(_:feasible:)``); nil on every plan step.
     public var segment: CardioSegment?
+    /// The superset this lift belongs to (``WorkoutSupersets``): its group's FROZEN label, "A", "B" …; nil
+    /// for a lift done on its own. The line carries it as a cue, " (superset A)".
+    public var superset: String?
+    /// Seconds from this lift's set to the next member's, in a superset; nil takes
+    /// ``WorkoutSupersets/defaultSwitchSeconds``. Kept with today's plan only, never in plan text.
+    public var supersetSwitchSeconds: Int?
+    /// The drop set after each working set (``WorkoutDropSet``), straight after it with no rest; nil for none.
+    /// A rep-counted lift only. The line carries it as a cue, " (drop set: 50%, to failure)".
+    public var dropSet: WorkoutDropSet?
 
     /// The display text for a timed hold: "40 s".
     public static func holdText(seconds: Int) -> String { "\(seconds) s" }
@@ -1537,20 +1550,25 @@ public nonisolated struct PrescribedExercise: Identifiable, Equatable {
 
     /// The line's layout around `exerciseName` — ``name`` for the stored ``line``, the display name
     /// for ``displayLine``, which also gives the words for the side and the calibration tag. A
-    /// non-catalog step is its name alone.
+    /// non-catalog step is its name alone. A superset member ends with its cue: the FROZEN " (superset A)" in
+    /// ``line``, the app's words in ``displayLine``; a prescribed drop set's cue comes before it.
     func planLine(
         naming exerciseName: String,
         side sideWord: (ExerciseSide) -> String = \.rawValue,
-        tag tagWord: (CalibrationStep) -> String = ExerciseResult.calibrationTag
+        tag tagWord: (CalibrationStep) -> String = ExerciseResult.calibrationTag,
+        cue cueText: (String) -> String = WorkoutSupersets.cue,
+        drop dropText: (WorkoutDropSet) -> String = \.cue
     ) -> String {
         guard fromCatalog else { return exerciseName }
         let label = side.map { "\(exerciseName) (\(sideWord($0)))" } ?? exerciseName
+        let cue = superset.map(cueText) ?? ""
         if let holdSeconds {
             let hold = Self.holdText(seconds: holdSeconds)
-            return sets > 1 ? "\(label) - \(sets) x \(hold)" : "\(label) - \(hold)"
+            return (sets > 1 ? "\(label) - \(sets) x \(hold)" : "\(label) - \(hold)") + cue
         }
         let tag = guidance?.calibration.map { " (\(tagWord($0)))" } ?? ""
-        return "\(label) - \(sets) x \(reps)\(tag)"
+        let drop = dropSet.map(dropText) ?? ""
+        return "\(label) - \(sets) x \(reps)\(tag)\(drop)\(cue)"
     }
 }
 
@@ -2134,11 +2152,15 @@ public nonisolated enum WorkoutProgram {
         var cardio = drills.map { [$0.step] } ?? []
         if let extra = session.conditioning { cardio.append(descriptorStep(extra)) }
         let mainLabels = Set(liftSlots.filter { $0.role == .main }.map(\.label)).union(lifting.fillMainLabels)
-        // The finishing pass (WorkoutPlanFinisher.swift): the 48-hour guard's lighter sets, then the
-        // time budget. Nothing else trims a session, here or after an edit.
+        // The opposing isolation accessories paired as supersets (WorkoutSupersetPairing.swift), here
+        // only: an edited session is never paired again. Then the finishing pass (WorkoutPlanFinisher.swift):
+        // the 48-hour guard's lighter sets, then the time budget, which counts the paired time. Nothing
+        // else trims a session, here or after an edit.
+        let draft = WorkoutSupersetPairing.paired(
+            sessionBlocks(activation: activation, lifting: lifting, cardio: cardio, mainLabels: mainLabels, inputs: inputs)
+        )
         let settled = WorkoutPlanFinisher.settle(
-            sessionBlocks(activation: activation, lifting: lifting, cardio: cardio, mainLabels: mainLabels, inputs: inputs),
-            goal: inputs.goal, recentHard: inputs.recentHard, budgetMinutes: inputs.options.length.minutes
+            draft, goal: inputs.goal, recentHard: inputs.recentHard, budgetMinutes: inputs.options.length.minutes
         )
         let fill = lifting.replaced.isEmpty ? nil : fillNote(
             sessionTitle: session.title, dropped: liftSlots.filter { lifting.replaced.contains($0.label) }, inputs: inputs
