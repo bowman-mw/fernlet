@@ -23,6 +23,7 @@
 		A7C400000000000000000036 /* RouteClimb.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7C400000000000000000032 /* RouteClimb.swift */; };
 		A7C400000000000000000037 /* WorldRouteCodec.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7C400000000000000000033 /* WorldRouteCodec.swift */; };
 		A7C40000000000000000003B /* MercatorHexGrid.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7C400000000000000000039 /* MercatorHexGrid.swift */; };
+		A7C40000000000000000003E /* AtlasSeason.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7C40000000000000000003D /* AtlasSeason.swift */; };
 		A7C40000000000000000003C /* WebMercator.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7C40000000000000000003A /* WebMercator.swift */; };
 		A7C400000000000000000020 /* FernletWatch.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = A7C400000000000000000004 /* FernletWatch.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
@@ -136,6 +137,7 @@
 		A7C400000000000000000032 /* RouteClimb.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RouteClimb.swift; sourceTree = "<group>"; };
 		A7C400000000000000000033 /* WorldRouteCodec.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorldRouteCodec.swift; sourceTree = "<group>"; };
 		A7C400000000000000000039 /* MercatorHexGrid.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MercatorHexGrid.swift; sourceTree = "<group>"; };
+		A7C40000000000000000003D /* AtlasSeason.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AtlasSeason.swift; sourceTree = "<group>"; };
 		A7C40000000000000000003A /* WebMercator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebMercator.swift; sourceTree = "<group>"; };
 		A7C400000000000000000004 /* FernletWatch.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = FernletWatch.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
@@ -217,6 +219,27 @@
 			);
 			target = A7C400000000000000000003 /* FernletWatch */;
 		};
+		A7C400000000000000000012 /* Exceptions for "Fernlet" folder in "FernletWatch" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				World/Companion/WorldCompanionPainter.swift,
+				World/Map/NatureFog/NatureFogArt.swift,
+				World/Map/NatureFog/NatureFogAtlas.swift,
+				World/Map/NatureFog/NatureFogDrawing.swift,
+				World/Map/NatureFog/NatureFogField.swift,
+				"World/Map/NatureFog/NatureFogGrower+Layout.swift",
+				World/Map/NatureFog/NatureFogGrower.swift,
+				World/Map/NatureFog/NatureFogNoise.swift,
+				World/Map/NatureFog/NatureFogPalette.swift,
+				World/Map/NatureFog/NatureFogTreeArt.swift,
+				"World/Map/Terrain/NatureFogGrower+Terrain.swift",
+				World/Map/Terrain/TerrainArt.swift,
+				World/Map/Terrain/TerrainPalettes.swift,
+				World/Map/Terrain/TerrainRules.swift,
+				World/Map/Terrain/TerrainSet.swift,
+			);
+			target = A7C400000000000000000003 /* FernletWatch */;
+		};
 		A7C400000000000000000010 /* Exceptions for "FernletWidgets" folder in "FernletWatch" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
@@ -241,6 +264,7 @@
 				WatchLink.swift,
 				WatchMapHolder.swift,
 				WatchMapPiece.swift,
+				WatchMapRules.swift,
 				WatchRouteLine.swift,
 				WatchRunCarrier.swift,
 				WatchRunMoves.swift,
@@ -265,6 +289,7 @@
 			isa = PBXFileSystemSynchronizedRootGroup;
 			exceptions = (
 				6869C3082FB8D39D0098A0F3 /* Exceptions for "Fernlet" folder in "Fernlet" target */,
+				A7C400000000000000000012 /* Exceptions for "Fernlet" folder in "FernletWatch" target */,
 			);
 			path = Fernlet;
 			sourceTree = "<group>";
@@ -437,6 +462,7 @@
 				A7C400000000000000000033 /* WorldRouteCodec.swift */,
 				A7C400000000000000000039 /* MercatorHexGrid.swift */,
 				A7C40000000000000000003A /* WebMercator.swift */,
+				A7C40000000000000000003D /* AtlasSeason.swift */,
 			);
 			name = "WorldMapStore route codec and hex grid";
 			path = ../FernletKit/Sources/WorldMapStore;
@@ -854,6 +880,7 @@
 				A7C400000000000000000037 /* WorldRouteCodec.swift in Sources */,
 				A7C40000000000000000003B /* MercatorHexGrid.swift in Sources */,
 				A7C40000000000000000003C /* WebMercator.swift in Sources */,
+				A7C40000000000000000003E /* AtlasSeason.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

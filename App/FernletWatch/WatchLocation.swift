@@ -1,18 +1,6 @@
 import CoreLocation
 import Foundation
 
-/// What Fernlet on the watch may know of where the person is.
-enum WatchLocationAccess: Equatable {
-    /// watchOS hasn't asked yet.
-    case notAsked
-    /// Location is off, for Fernlet or for the watch.
-    case off
-    /// Only approximate location is allowed: no reading would join a line.
-    case approximate
-    /// Precise location, while Fernlet is in use.
-    case precise
-}
-
 /// The Apple Watch app's one file that reads location (watch plan step 10, 2026-12-21; `WatchBoundaryTests`,
 /// `MapAndLocationConfinementBoundaryTests`). Its readings leave it as plain ``RouteReading``s; no CoreLocation type does.
 ///
@@ -21,8 +9,9 @@ enum WatchLocationAccess: Equatable {
 ///   `NSLocationWhenInUseUsageDescription`. Only "while in use": nothing is read in the background but a run outdoors.
 /// - **Read** while a guided run outdoors is on its measured parts, or goes back to its start (step 10b, pick G;
 ///   ``follow(recording:)``), with the fitness activity type and the best accuracy. Background updates are allowed only
-///   then: the workout session keeps the app running with the wrist down (pick I), and the SDK requires `location` in
-///   `WKBackgroundModes` before `allowsBackgroundLocationUpdates` may be set.
+///   then: the workout session keeps the app running with the wrist down (pick I), and CoreLocation requires
+///   `location` in `UIBackgroundModes` (not `WKBackgroundModes`, where it does not count) before
+///   `allowsBackgroundLocationUpdates` may be set: without it the app is stopped.
 /// - **Read** also while the map is on screen (``showMap(_:)``, step 10b), without background updates, together with the
 ///   compass where the watch has one. Those readings only say where the person is: whether one joins a line is the
 ///   keeper's to decide (``isRecording``).
