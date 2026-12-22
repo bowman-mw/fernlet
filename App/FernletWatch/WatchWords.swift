@@ -102,7 +102,7 @@ enum WatchWords {
 
     /// The map as VoiceOver reads it: "You are here, facing north-east. 2.4 km so far.", without what isn't known.
     static func youAreHere(facing: WatchCompassPoint?, distance: String?) -> LocalizedStringResource {
-        switch (facing.map { String(localized: direction($0)) }, distance) {
+        switch (facing.map(direction), distance) {
         case (let facing?, let distance?):
             LocalizedStringResource("You are here, facing \(facing). \(distance) so far.", comment: "Apple Watch map, VoiceOver: where the person is on the map, the way they face, and the distance of the workout. The first is a direction such as 'north-east', the second arrives formatted, e.g. '2.4 km'.")
         case (let facing?, nil):
