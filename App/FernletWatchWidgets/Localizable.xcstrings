@@ -214,6 +214,28 @@
         }
       }
     },
+    "Adds one bottle of water to today's Fernlet diary." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añade una botella de agua al registro de hoy en Fernlet."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agrega una botella de agua al registro de hoy en Fernlet."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agrega una botella de agua al registro de hoy en Fernlet."
+          }
+        }
+      }
+    },
     "Asleep" : {
       "comment" : "Watch face, one word in a corner: it is past bedtime.",
       "localizations" : {

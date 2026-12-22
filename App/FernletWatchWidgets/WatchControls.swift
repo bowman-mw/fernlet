@@ -17,6 +17,8 @@ struct WatchWaterControl: ControlWidget {
             }
         }
         .displayName("Log a bottle of water")
+        // The iPhone control's own words.
+        .description("Adds one bottle of water to today's Fernlet diary.")
     }
 }
 

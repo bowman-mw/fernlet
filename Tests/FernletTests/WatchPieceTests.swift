@@ -190,6 +190,9 @@ import Testing
             "Set %lld of %lld": same("Serie %1$lld de %2$lld"),
             "Breathe": same("Respirar"), "Winding down": same("Bajando el ritmo"),
             "Log a bottle of water": same("Registrar una botella de agua"),
+            // The iPhone control's own description (the owner, 2026-12-22).
+            "Adds one bottle of water to today's Fernlet diary.": ("Añade una botella de agua al registro de hoy en Fernlet.",
+                                                                   "Agrega una botella de agua al registro de hoy en Fernlet."),
             "Opens slow breathing on your watch.": same("Abre la respiración lenta en tu reloj."),
         ]
         let strings = try Self.catalog(Self.folder + "Localizable.xcstrings")
