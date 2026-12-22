@@ -401,10 +401,11 @@ import HealthKitGateway
                 #expect(localizations[language]?["stringUnit"]?["value"] == words.es, "\(key) in \(language)")
             }
         }
-        // Location joined in step 10: the SDK requires it before background location may be allowed, which the watch
-        // allows only while a run outdoors records, with the session running (`WatchLocation.swift`).
-        let modes = plist["WKBackgroundModes"] as? [String]
-        #expect(modes == ["location", "workout-processing"], "the session keeps the app running, and location reads only with it")
+        // Location joined in step 10: CoreLocation stops the app when background location is allowed without it, which the
+        // watch does only while a run outdoors records, with the session running (`WatchLocation.swift`). It counts only
+        // under `UIBackgroundModes`: `WKBackgroundModes` has no such value (found in step 10b, at the first run started).
+        #expect(plist["WKBackgroundModes"] as? [String] == ["workout-processing"], "the session keeps the app running")
+        #expect(plist["UIBackgroundModes"] as? [String] == ["location"], "and location reads only with it")
     }
 
     @Test func theMirroredReadingIsKeptOnlyWhileAllowed() {

@@ -16,9 +16,12 @@
 		<string>DMSans-Medium.ttf</string>
 		<string>Fraunces-SemiBold.ttf</string>
 	</array>
-	<key>WKBackgroundModes</key>
+	<key>UIBackgroundModes</key>
 	<array>
 		<string>location</string>
+	</array>
+	<key>WKBackgroundModes</key>
+	<array>
 		<string>workout-processing</string>
 	</array>
 	<key>WKApplication</key>
