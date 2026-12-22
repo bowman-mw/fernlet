@@ -772,15 +772,22 @@ struct WatchArrivalTests {
         return desk
     }
 
-    /// It stays within 120 m of where the watch heard it, goes beyond, and doesn't come back with the same offer.
+    /// It stays through the walk in from the car park, goes well beyond, and doesn't come back with the same offer.
     @Test func theWordGoesOnceThePersonLeaves() throws {
         let desk = desk(), said = context(desk: desk), offer = try #require(said.offer)
         var holder = WatchArrivalHolder()
         holder.hear(said, sentAt: F.start, now: F.start, here: F.park)
         #expect(holder.place == .gym)
-        let near = holder.located(at: F.park.offset(east: 110, north: 0))
-        #expect(near == nil && holder.place == .gym)
-        let left = holder.located(at: F.park.offset(east: 130, north: 0))
+        for _ in 0..<3 {
+            let walkedIn = holder.located(F.reading(F.park.offset(east: 150, north: 0)))
+            #expect(walkedIn == nil && holder.place == .gym, "the gym is across the car park")
+        }
+        // Indoors: a bad reading far off, one good one far off, and back.
+        for (metres, accuracy) in [(340.0, 90.0), (340, 90), (300, 8), (20, 8), (300, 8)] {
+            let noisy = holder.located(F.reading(F.park.offset(east: metres, north: 0), accuracy: accuracy))
+            #expect(noisy == nil && holder.place == .gym)
+        }
+        let left = holder.located(F.reading(F.park.offset(east: 320, north: 0)))
         #expect(left == offer && holder.place == nil)
         holder.hear(said, sentAt: F.at(60), now: F.at(60), here: F.park)
         #expect(holder.place == nil, "the same offer after the person left")
@@ -789,15 +796,18 @@ struct WatchArrivalTests {
         holder.hear(context("home", desk: next), sentAt: F.at(90), now: F.at(90), here: nil)
         #expect(holder.place == .home)
         // Heard before the watch knew where it was: measured from its first position.
-        let first = holder.located(at: F.park), later = holder.located(at: F.park.offset(east: 200, north: 0))
-        #expect(first == nil && later != nil)
+        let first = holder.located(F.reading(F.park)), far = F.reading(F.park.offset(east: 300, north: 0))
+        let once = holder.located(far), twice = holder.located(far)
+        #expect(first == nil && once == nil && twice != nil)
     }
 
     /// Today's own workout stays when the person leaves; only the word goes.
     @Test func todaysWorkoutOutlivesTheWord() {
         var holder = WatchArrivalHolder()
         holder.hear(context(suggestion: nil, desk: desk()), sentAt: F.start, now: F.start, here: F.park)
-        let left = holder.located(at: F.park.offset(east: 500, north: 0))
+        let far = F.reading(F.park.offset(east: 500, north: 0))
+        _ = holder.located(far)
+        let left = holder.located(far)
         #expect(left == nil && holder.place == nil)
     }
 
@@ -889,6 +899,19 @@ struct WatchArrivalTests {
         store.worldLocation.hotelOffers.clearArrival()
         #expect(store.watchLink.arrival == nil && store.watchLink.suggestion == nil && watch.carrier.plan == nil)
         #expect(store.watchLink.desk?.offered == nil)
+    }
+
+    /// Without background mapping nothing here notices the person leaving, so an arrival nobody saw for an hour isn't said
+    /// again when the watch comes near at home; a reading since keeps it.
+    @Test func aGymFoundHoursAgoIsNotSaid() throws {
+        let (store, watch) = arriving()
+        let hoursAgo = Date().addingTimeInterval(-10_800), found = Self.gymOffer
+        store.worldLocation.hotelOffers.arrive(WorldArrivalOffer(kind: .gym, name: found.name, point: found.point,
+                                                                 anchor: found.anchor, since: hoursAgo))
+        watch.onChange?()
+        #expect(store.watchArrivalNow() == nil && store.watchLink.arrival == nil && !watch.carrier.canStart)
+        store.worldLocation.deliver(WorldFix(point: F.park, accuracy: 8, at: Date(), isPrecise: true))
+        #expect(store.watchArrivalNow()?.place == .gym, "still there")
     }
 
     /// The suggestion started on the watch is one workout, carried and logged once, and ends the arrival's offer.

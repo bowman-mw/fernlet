@@ -36,11 +36,12 @@ struct WatchSuggestion {
 ///   grant at a time. The suggestion never becomes today's plan here, approves nothing, and leaves the workout space the
 ///   person picked as it is.
 /// - **Not** on a resting or unwell day, in a decoy, or while a workout is under way.
-/// - **It goes** when the arrival ends here (left, a workout logged), and the watch lets it go itself once it is 120 m away
-///   (``WatchArrivalHolder``).
+/// - **It goes** when the arrival ends here (left, a workout logged), and the watch lets it go itself once the person is
+///   well away (``WatchArrivalHolder``).
 extension FernletStore {
-    /// An older reading than this says nothing about being at home now, in seconds.
-    static let watchHomeFreshness: TimeInterval = 3_600
+    /// An older reading than this says nothing about being at home or at the gym now, in seconds. Without background mapping
+    /// the last one can be hours old, and each time the watch comes near it is told again.
+    static let watchArrivalFreshness: TimeInterval = 3_600
 
     /// Whether today is for resting: the blue button's rule (``worldQuickStartContext(spaceID:arrivalSpaceID:includingPlans:)``).
     var isRestingForWatch: Bool { needsRestToday || isSick(on: todayKey) }
@@ -51,11 +52,12 @@ extension FernletStore {
               let location = worldLocationIfStarted else { return nil }
         if let base = worldQuickStartBase(at: location.latest) {
             guard !base.isHotel, day.workouts.isEmpty, let fix = location.latest,
-                  now.timeIntervalSince(fix.at) <= Self.watchHomeFreshness,
+                  now.timeIntervalSince(fix.at) <= Self.watchArrivalFreshness,
                   let space = worldHomeSpace(at: fix, standingAt: nil) else { return nil }
             return WatchArrivalNow(place: .home, spaceID: space.id)
         }
-        guard let offer = worldArrivalOffer, offer.kind == .gym else { return nil }
+        guard let offer = worldArrivalOffer, offer.kind == .gym,
+              now.timeIntervalSince(max(offer.since, location.latest?.at ?? offer.since)) <= Self.watchArrivalFreshness else { return nil }
         return WatchArrivalNow(place: .gym, spaceID: WorldMapMarker.space(atArrival: offer, in: worldSpaceMarkers(near: nil)))
     }
 

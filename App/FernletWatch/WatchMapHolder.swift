@@ -206,9 +206,15 @@ struct WatchArrivalHolder: Hashable {
     private var anchor: GeoPoint?
     /// The offer the person walked away from: heard again, it says nothing.
     private var left: WatchContext.Offer?
+    /// How many readings in a row stood too far away.
+    private var readingsAway = 0
 
-    /// Farther than this the person has left, in metres (`HomeBook.atRadius`).
-    static let leftMetres = 120.0
+    /// Farther than this from the anchor the person has left, in metres, past the reading's own error and twice in a row.
+    /// The iPhone's rule is 120 m (`HomeBook.atRadius`) from the gym and from where they stopped, and it still withdraws the
+    /// offer at that. The watch knows neither point, and a drive's end finds a gym up to 150 m away: the walk in from the
+    /// car park is no leaving.
+    static let leftMetres = 270.0
+    static let readingsToLeave = 2
 
     /// Takes in what `context` says, sent at `sentAt`, with the watch at `here`.
     mutating func hear(_ context: WatchContext, sentAt: Date, now: Date, here: GeoPoint?) {
@@ -220,7 +226,10 @@ struct WatchArrivalHolder: Hashable {
             place = nil
             return
         }
-        if place != said || self.offer != offer { anchor = here }
+        if place != said || self.offer != offer {
+            anchor = here
+            readingsAway = 0
+        }
         place = said
         self.offer = offer
         isSuggestion = arrival.isSuggestion == true
@@ -229,13 +238,15 @@ struct WatchArrivalHolder: Hashable {
 
     /// Notes where the watch is. The offer to let go when the person has left and the workout was there only for the
     /// arrival; nil otherwise.
-    mutating func located(at point: GeoPoint) -> WatchContext.Offer? {
+    mutating func located(_ reading: RouteReading) -> WatchContext.Offer? {
         guard place != nil else { return nil }
         guard let anchor else {
-            self.anchor = point
+            self.anchor = reading.point
             return nil
         }
-        guard anchor.distance(to: point) > Self.leftMetres else { return nil }
+        readingsAway = anchor.distance(to: reading.point) > Self.leftMetres + max(0, reading.accuracy) ? readingsAway + 1 : 0
+        guard readingsAway >= Self.readingsToLeave else { return nil }
+        readingsAway = 0
         place = nil
         left = offer
         self.anchor = nil

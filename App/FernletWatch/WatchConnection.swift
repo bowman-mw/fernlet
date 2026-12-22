@@ -8,6 +8,8 @@ import Observation
 final class WatchConnection {
     /// True until watchOS says otherwise, so the page never says "no street map" before it knows.
     private(set) var isConnected = true
+    /// How many times it was lost, so a page says so once for each (``WatchMapRules/saysNoStreets(isConnected:isWorkout:losses:said:)``).
+    private(set) var losses = 0
     @ObservationIgnored private let monitor = NWPathMonitor()
 
     init() {
@@ -21,6 +23,8 @@ final class WatchConnection {
     isolated deinit { monitor.cancel() }
 
     private func changed(to isConnected: Bool) {
-        if self.isConnected != isConnected { self.isConnected = isConnected }
+        guard self.isConnected != isConnected else { return }
+        if !isConnected { losses += 1 }
+        self.isConnected = isConnected
     }
 }

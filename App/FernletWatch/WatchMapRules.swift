@@ -55,8 +55,11 @@ nonisolated enum WatchMapRules {
     /// How long "No street map here. Your line still works." stands in place of the scale bar (pick H), in seconds.
     static let noStreetsSeconds = 4.0
 
-    /// Whether that line is due: the streets are gone, on the map of a workout. The first screen has no line to speak of.
-    static func saysNoStreets(isConnected: Bool, isWorkout: Bool) -> Bool { !isConnected && isWorkout }
+    /// Whether that line is due: the streets are gone, on the map of a workout, and it wasn't said for this loss yet
+    /// (`losses` counts them, `said` is the last one told). The first screen has no line to speak of.
+    static func saysNoStreets(isConnected: Bool, isWorkout: Bool, losses: Int, said: Int) -> Bool {
+        !isConnected && isWorkout && losses != said
+    }
 }
 
 /// The three steps the map zooms between (pick F): how far across the screen reaches.

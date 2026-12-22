@@ -437,7 +437,7 @@ final class WatchRunKeeper {
     /// Notes where the watch is, lets go of a workout suggested for a place the person left, and asks for the map when due.
     private func noteWhere(_ reading: RouteReading) {
         guard map.located(reading) else { return }
-        if let offer = arriving.located(at: reading.point), carrier.passUp(offer) { keepAndSend([]) }
+        if let offer = arriving.located(reading), carrier.passUp(offer) { keepAndSend([]) }
         askForMap()
     }
 

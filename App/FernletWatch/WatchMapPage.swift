@@ -17,6 +17,8 @@ struct WatchMapPage<Top: View, Bottom: View, Right: View>: View {
     @Environment(\.isLuminanceReduced) private var isWristDown
     @Environment(WatchConnection.self) private var connection
     @State private var saysNoStreets = false
+    /// The last loss of the streets this page told of.
+    @State private var lossSaid = 0
     /// This page, to the keeper.
     @State private var page = UUID()
     /// How tall the plate along the bottom is.
@@ -34,11 +36,17 @@ struct WatchMapPage<Top: View, Bottom: View, Right: View>: View {
             }
         }
         .modifier(WatchMapCrown(zoom: $zoom, isOn: isInFront && !isCovered))
-        .onChange(of: WatchMapRules.readsLocation(isPageInFront: isInFront, isCovered: isCovered, isWristDown: isWristDown), initial: true) {
+        .onChange(of: readsLocation, initial: true) {
             keeper.showMap($1, on: page)
         }
+        // A quick swipe away and back can end without a change to tell above, after `onDisappear` said the map had gone.
+        .onAppear { keeper.showMap(readsLocation, on: page) }
         .onDisappear { keeper.showMap(false, on: page) }
-        .task(id: isInFront && WatchMapRules.saysNoStreets(isConnected: connection.isConnected, isWorkout: run != nil)) { await sayNoStreets() }
+        .task(id: isInFront && !connection.isConnected) { await sayNoStreets() }
+    }
+
+    private var readsLocation: Bool {
+        WatchMapRules.readsLocation(isPageInFront: isInFront, isCovered: isCovered, isWristDown: isWristDown)
     }
 
     /// Apple's "Legal": above the first screen's plate on the right, where nothing else is, or low on the left in a workout.
@@ -61,10 +69,12 @@ struct WatchMapPage<Top: View, Bottom: View, Right: View>: View {
 
     /// "No street map here. Your line still works." for four seconds, once each time the streets go (pick H).
     private func sayNoStreets() async {
-        guard isInFront, WatchMapRules.saysNoStreets(isConnected: connection.isConnected, isWorkout: run != nil) else {
+        guard isInFront, WatchMapRules.saysNoStreets(isConnected: connection.isConnected, isWorkout: run != nil,
+                                                     losses: connection.losses, said: lossSaid) else {
             saysNoStreets = false
             return
         }
+        lossSaid = connection.losses
         saysNoStreets = true
         WatchAnnouncer.say(WatchWords.noStreets)
         do { try await Task.sleep(for: .seconds(WatchMapRules.noStreetsSeconds)) } catch { return }

@@ -37,9 +37,11 @@ import WorldMapStore
     }
 
     @Test func theLineAboutStreetsIsForAWorkoutWithNoConnection() {
-        #expect(WatchMapRules.saysNoStreets(isConnected: false, isWorkout: true))
-        #expect(!WatchMapRules.saysNoStreets(isConnected: true, isWorkout: true))
-        #expect(!WatchMapRules.saysNoStreets(isConnected: false, isWorkout: false), "the first screen has no line to speak of")
+        #expect(WatchMapRules.saysNoStreets(isConnected: false, isWorkout: true, losses: 1, said: 0))
+        #expect(!WatchMapRules.saysNoStreets(isConnected: false, isWorkout: true, losses: 1, said: 1), "said again at a turn back to the map")
+        #expect(WatchMapRules.saysNoStreets(isConnected: false, isWorkout: true, losses: 2, said: 1), "lost once more")
+        #expect(!WatchMapRules.saysNoStreets(isConnected: true, isWorkout: true, losses: 1, said: 0))
+        #expect(!WatchMapRules.saysNoStreets(isConnected: false, isWorkout: false, losses: 1, said: 0), "the first screen has no line to speak of")
         #expect(WatchMapRules.noStreetsSeconds == 4)
     }
 
