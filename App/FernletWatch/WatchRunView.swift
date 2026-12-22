@@ -1,18 +1,36 @@
 import SwiftUI
 
-/// The workout being done, and one swipe to the side the four things needed less often.
+/// The pages of a workout, side by side.
+enum WatchRunSide: Hashable {
+    /// Left of the workout, outdoors alone (watch plan step 10b, pick B).
+    case map
+    /// The workout itself, shown first.
+    case step
+    /// The four things needed less often.
+    case controls
+}
+
+/// The workout being done, with the things needed less often one swipe to the side, and outdoors the map one swipe to the
+/// other.
 struct WatchRunView: View {
     let run: GuidedWorkoutRunState
-    @State private var side = false
+    @State private var side = WatchRunSide.step
     /// Where the pages begin: under the name and the clock.
     @State private var top: CGFloat = 0
+    @Environment(WatchRunKeeper.self) private var keeper
 
     var body: some View {
+        let hasMap = WatchMapRules.hasMapPage(isOutdoors: run.outdoor != nil, access: keeper.locationAccess)
         TabView(selection: $side) {
-            WatchStepPage(run: run).modifier(WatchTopLine(top: top)).tag(false)
-            WatchControlsPage(run: run) { side = false }.modifier(WatchTopLine(top: top)).tag(true)
+            if hasMap {
+                WatchRunMap(run: run, isInFront: side == .map).modifier(WatchTopLine(top: top)).tag(WatchRunSide.map)
+            }
+            WatchStepPage(run: run).modifier(WatchTopLine(top: top)).tag(WatchRunSide.step)
+            WatchControlsPage(run: run) { side = .step }.modifier(WatchTopLine(top: top)).tag(WatchRunSide.controls)
         }
         .tabViewStyle(.page)
+        // Location was turned off with the map in front: its page is gone, and the workout takes its place.
+        .onChange(of: hasMap) { if !hasMap, side == .map { side = .step } }
         .onGeometryChange(for: CGFloat.self) { $0.safeAreaInsets.top } action: { top = $0 }
         .modifier(WatchTitle(title: Text(verbatim: run.title), color: run.isPaused ? WatchLook.dim : WatchLook.moss))
     }

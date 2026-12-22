@@ -485,6 +485,29 @@
         }
       }
     },
+    "At home" : {
+      "comment" : "Apple Watch, first page: over the workout offered on arriving at a home with a workout space. Never the home's name.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En casa"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En casa"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En casa"
+          }
+        }
+      }
+    },
     "Back at the start" : {
       "comment" : "Apple Watch map: the person came back to where their workout outdoors began. Shown for 10 seconds.",
       "localizations" : {
@@ -640,6 +663,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Terminar serie"
+          }
+        }
+      }
+    },
+    "east" : {
+      "comment" : "Apple Watch map, VoiceOver: a direction, put into 'You are here, facing %@.'",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "este"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "este"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "este"
           }
         }
       }
@@ -1437,6 +1483,52 @@
         }
       }
     },
+    "Map" : {
+      "comment" : "Apple Watch: VoiceOver's name for the map page.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mapa"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mapa"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mapa"
+          }
+        }
+      }
+    },
+    "Map options" : {
+      "comment" : "Apple Watch map, during a workout: VoiceOver's name for the ≡ button, which opens Pause, Back to start and End workout.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opciones del mapa"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opciones del mapa"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opciones del mapa"
+          }
+        }
+      }
+    },
     "Max attempt — use a spotter or safety arms, and stop if your form breaks. Missed it? Set the reps to 0 and the rest are skipped." : {
       "localizations" : {
         "es" : {
@@ -1526,6 +1618,29 @@
         }
       }
     },
+    "No street map here. Your line still works." : {
+      "comment" : "Apple Watch map, during a workout outdoors with no connection: Apple's streets can't load. 'Your line' is the way the person has come, drawn on the map; 'Back to start' follows it.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aquí no hay mapa de calles. Tu línea sigue funcionando."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aquí no hay mapa de calles. Tu línea sigue funcionando."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aquí no hay mapa de calles. Tu línea sigue funcionando."
+          }
+        }
+      }
+    },
     "No workout ready" : {
       "comment" : "Apple Watch, first page: there is no workout to start.",
       "localizations" : {
@@ -1545,6 +1660,75 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No hay entrenamiento listo"
+          }
+        }
+      }
+    },
+    "north" : {
+      "comment" : "Apple Watch map, VoiceOver: a direction, put into 'You are here, facing %@.'",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "norte"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "norte"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "norte"
+          }
+        }
+      }
+    },
+    "north-east" : {
+      "comment" : "Apple Watch map, VoiceOver: a direction, put into 'You are here, facing %@.'",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "noreste"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "noreste"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "noreste"
+          }
+        }
+      }
+    },
+    "north-west" : {
+      "comment" : "Apple Watch map, VoiceOver: a direction, put into 'You are here, facing %@.'",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "noroeste"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "noroeste"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "noroeste"
           }
         }
       }
@@ -2287,6 +2471,75 @@
         }
       }
     },
+    "south" : {
+      "comment" : "Apple Watch map, VoiceOver: a direction, put into 'You are here, facing %@.'",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sur"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sur"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sur"
+          }
+        }
+      }
+    },
+    "south-east" : {
+      "comment" : "Apple Watch map, VoiceOver: a direction, put into 'You are here, facing %@.'",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sureste"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sureste"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sureste"
+          }
+        }
+      }
+    },
+    "south-west" : {
+      "comment" : "Apple Watch map, VoiceOver: a direction, put into 'You are here, facing %@.'",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "suroeste"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "suroeste"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "suroeste"
+          }
+        }
+      }
+    },
     "Start" : {
       "localizations" : {
         "es" : {
@@ -2716,6 +2969,157 @@
         }
       }
     },
+    "west" : {
+      "comment" : "Apple Watch map, VoiceOver: a direction, put into 'You are here, facing %@.'",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "oeste"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "oeste"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "oeste"
+          }
+        }
+      }
+    },
+    "worldQuickStart.arrival.heading.gym" : {
+      "comment" : "World Home quick-start card heading at a gym the person just arrived at; no place name (Spanish: En el gimnasio)",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "At the gym"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En el gimnasio"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En el gimnasio"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En el gimnasio"
+          }
+        }
+      }
+    },
+    "You are here, facing %@." : {
+      "comment" : "Apple Watch map, VoiceOver: where the person is on the map and the way they face, a direction such as 'north-east'.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estás aquí, mirando al %@."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estás aquí, mirando al %@."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estás aquí, mirando al %@."
+          }
+        }
+      }
+    },
+    "You are here, facing %@. %@ so far." : {
+      "comment" : "Apple Watch map, VoiceOver: where the person is on the map, the way they face, and the distance of the workout. The first is a direction such as 'north-east', the second arrives formatted, e.g. '2.4 km'.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "You are here, facing %1$@. %2$@ so far."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estás aquí, mirando al %1$@. %2$@ hasta ahora."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estás aquí, mirando al %1$@. %2$@ hasta ahora."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estás aquí, mirando al %1$@. %2$@ hasta ahora."
+          }
+        }
+      }
+    },
+    "You are here." : {
+      "comment" : "Apple Watch map, VoiceOver: Sprout in the middle of the map is the person.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estás aquí."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estás aquí."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estás aquí."
+          }
+        }
+      }
+    },
+    "You are here. %@ so far." : {
+      "comment" : "Apple Watch map, VoiceOver: where the person is on the map, and the distance of the workout, e.g. '2.4 km'. It arrives formatted.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estás aquí. %@ hasta ahora."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estás aquí. %@ hasta ahora."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estás aquí. %@ hasta ahora."
+          }
+        }
+      }
+    },
     "You picked it up on your iPhone, so what this watch recorded after that isn’t used." : {
       "comment" : "Apple Watch: under 'Continued on iPhone'.",
       "localizations" : {
@@ -3091,6 +3495,52 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Terminado"
+          }
+        }
+      }
+    },
+    "Zoom in" : {
+      "comment" : "Apple Watch map: VoiceOver's name for the + button.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acercar"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acercar"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acercar"
+          }
+        }
+      }
+    },
+    "Zoom out" : {
+      "comment" : "Apple Watch map: VoiceOver's name for the − button.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alejar"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alejar"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alejar"
           }
         }
       }

@@ -74,6 +74,59 @@ enum WatchWords {
         }
     }
 
+    // MARK: The map (step 10b)
+
+    static var map: LocalizedStringResource {
+        LocalizedStringResource("Map", comment: "Apple Watch: VoiceOver's name for the map page.")
+    }
+    static var zoomIn: LocalizedStringResource {
+        LocalizedStringResource("Zoom in", comment: "Apple Watch map: VoiceOver's name for the + button.")
+    }
+    static var zoomOut: LocalizedStringResource {
+        LocalizedStringResource("Zoom out", comment: "Apple Watch map: VoiceOver's name for the − button.")
+    }
+    static var mapOptions: LocalizedStringResource {
+        LocalizedStringResource("Map options", comment: "Apple Watch map, during a workout: VoiceOver's name for the ≡ button, which opens Pause, Back to start and End workout.")
+    }
+
+    /// With no connection, in place of the scale bar for four seconds.
+    static var noStreets: LocalizedStringResource {
+        LocalizedStringResource("No street map here. Your line still works.", comment: "Apple Watch map, during a workout outdoors with no connection: Apple's streets can't load. 'Your line' is the way the person has come, drawn on the map; 'Back to start' follows it.")
+    }
+
+    /// Before the first good reading, in the iPhone's words.
+    static var finding: LocalizedStringResource {
+        LocalizedStringResource("guidedOutdoor.progress.finding", defaultValue: "Finding where you are…",
+                                comment: "Guided workout outdoors, before the first good location reading")
+    }
+
+    /// The map as VoiceOver reads it: "You are here, facing north-east. 2.4 km so far.", without what isn't known.
+    static func youAreHere(facing: WatchCompassPoint?, distance: String?) -> LocalizedStringResource {
+        switch (facing.map { String(localized: direction($0)) }, distance) {
+        case (let facing?, let distance?):
+            LocalizedStringResource("You are here, facing \(facing). \(distance) so far.", comment: "Apple Watch map, VoiceOver: where the person is on the map, the way they face, and the distance of the workout. The first is a direction such as 'north-east', the second arrives formatted, e.g. '2.4 km'.")
+        case (let facing?, nil):
+            LocalizedStringResource("You are here, facing \(facing).", comment: "Apple Watch map, VoiceOver: where the person is on the map and the way they face, a direction such as 'north-east'.")
+        case (nil, let distance?):
+            LocalizedStringResource("You are here. \(distance) so far.", comment: "Apple Watch map, VoiceOver: where the person is on the map, and the distance of the workout, e.g. '2.4 km'. It arrives formatted.")
+        case (nil, nil):
+            LocalizedStringResource("You are here.", comment: "Apple Watch map, VoiceOver: Sprout in the middle of the map is the person.")
+        }
+    }
+
+    private static func direction(_ point: WatchCompassPoint) -> LocalizedStringResource {
+        switch point {
+        case .north: LocalizedStringResource("north", comment: "Apple Watch map, VoiceOver: a direction, put into 'You are here, facing %@.'")
+        case .northEast: LocalizedStringResource("north-east", comment: "Apple Watch map, VoiceOver: a direction, put into 'You are here, facing %@.'")
+        case .east: LocalizedStringResource("east", comment: "Apple Watch map, VoiceOver: a direction, put into 'You are here, facing %@.'")
+        case .southEast: LocalizedStringResource("south-east", comment: "Apple Watch map, VoiceOver: a direction, put into 'You are here, facing %@.'")
+        case .south: LocalizedStringResource("south", comment: "Apple Watch map, VoiceOver: a direction, put into 'You are here, facing %@.'")
+        case .southWest: LocalizedStringResource("south-west", comment: "Apple Watch map, VoiceOver: a direction, put into 'You are here, facing %@.'")
+        case .west: LocalizedStringResource("west", comment: "Apple Watch map, VoiceOver: a direction, put into 'You are here, facing %@.'")
+        case .northWest: LocalizedStringResource("north-west", comment: "Apple Watch map, VoiceOver: a direction, put into 'You are here, facing %@.'")
+        }
+    }
+
     /// "10 reps", or a range or a hold as the plan wrote it.
     private static func reps(of exercise: Run.Exercise) -> Text? {
         guard !exercise.reps.isEmpty else { return nil }

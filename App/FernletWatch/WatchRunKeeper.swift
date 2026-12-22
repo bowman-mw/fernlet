@@ -45,6 +45,9 @@ final class WatchRunKeeper {
     private(set) var cue = WatchCue()
     /// The metres the outdoor run under way has covered; nil before the first good reading, and for a run indoors.
     private(set) var metres: Double?
+    /// The line of the outdoor run under way, for the map to draw: one stretch for each part recorded without a gap, empty
+    /// for a run indoors. It grows with ``metres`` and ``position``, which are what a view watches.
+    var line: [ArraySlice<GeoPoint>] { route?.stretches ?? [] }
     /// Whether there is a line to go back along: an outdoor run under way with two points recorded.
     private(set) var canGoBack = false
     /// Going back to the start, or nil when not. After arriving it stays ``WatchWayBack/arrivedSeconds`` for "Back at the
@@ -69,8 +72,8 @@ final class WatchRunKeeper {
     @ObservationIgnored private let mapFile: WatchMapFile
     /// The workout the piece in the file belongs to, and that piece, so it is written once.
     @ObservationIgnored private var mapKept: WatchMapFile.Kept?
-    /// Whether the map is the page on screen, as its view says.
-    @ObservationIgnored private var isMapShown = false
+    /// The pages showing the map on screen, as they say themselves.
+    @ObservationIgnored private var mapPages: Set<UUID> = []
     @ObservationIgnored private let file: AppGroupRunStateStore<WatchRunCarrier>
     @ObservationIgnored private let transport: any WatchTransport
     /// The Apple Health workout session that keeps the app running with the wrist down.
@@ -119,7 +122,7 @@ final class WatchRunKeeper {
     func sceneChanged(isActive: Bool) {
         let cameUp = isActive && !isInFront
         isInFront = isActive
-        location.showMap(isMapShown && isInFront)
+        location.showMap(!mapPages.isEmpty && isInFront)
         guard isActive else { return }
         if cameUp { map.opened() }
         askForMap()
@@ -140,10 +143,11 @@ final class WatchRunKeeper {
         askForMap()
     }
 
-    /// The map came on screen or left it: location and the compass are read while it shows.
-    func showMap(_ shown: Bool) {
-        isMapShown = shown
-        location.showMap(isMapShown && isInFront)
+    /// The map of `page` came on screen or left it: location and the compass are read while one shows. Told by page, since
+    /// one that leaves can say so after the next has come.
+    func showMap(_ shown: Bool, on page: UUID) {
+        if shown { mapPages.insert(page) } else { mapPages.remove(page) }
+        location.showMap(!mapPages.isEmpty && isInFront)
     }
 
     /// Whether Start asks "Going outside?" first (``WatchRunCarrier/asksGoingOutside(canRun:)``).

@@ -9,11 +9,14 @@ import SwiftUI
 struct FernletWatchApp: App {
     /// Made with the app, so a plan the iPhone sent while it was closed is taken in at once.
     @State private var keeper = WatchRunKeeper()
+    /// Whether Apple's street map can load.
+    @State private var connection = WatchConnection()
 
     var body: some Scene {
         WindowGroup {
             WatchRootView()
                 .environment(keeper)
+                .environment(connection)
         }
     }
 }
@@ -35,7 +38,7 @@ struct WatchRootView: View {
                 } else if keeper.carrier.needsUpdate {
                     WatchUpdateView()
                 } else {
-                    WatchHomeView { outdoorSteps = [.question] }
+                    WatchFirstPage(isCovered: !outdoorSteps.isEmpty) { outdoorSteps = [.question] }
                 }
             }
             .navigationDestination(for: WatchOutdoorStep.self) { step in outdoorPage(step) }
@@ -67,52 +70,6 @@ struct WatchRootView: View {
 
     private var isAsking: Binding<Bool> {
         Binding { keeper.liftAsked != nil } set: { if !$0 { keeper.answerLift(nil) } }
-    }
-}
-
-/// The first page: today's workout, ready to start, or what to do to get one.
-struct WatchHomeView: View {
-    /// Opens "Going outside?", for a plan the iPhone would ask about (watch plan step 10).
-    let askGoingOutside: () -> Void
-    @Environment(WatchRunKeeper.self) private var keeper
-    /// Finished workouts on the watch before the page says so.
-    private static let nearlyFull = 3
-
-    var body: some View {
-        let carrier = keeper.carrier
-        // Full by size too (1 MB, step 9's pick G), which can come before the count.
-        let isNearlyFull = carrier.waiting.count >= Self.nearlyFull || carrier.isFull
-        WatchPage {
-            if isNearlyFull { waiting(carrier.waiting.count, isFull: carrier.isFull) }
-            if let plan = carrier.plan {
-                Button {
-                    if keeper.asksGoingOutside { askGoingOutside() } else if !keeper.start() { return }
-                } label: {
-                    WatchRow(name: plan.title, end: Text("Start"), isOn: carrier.canStart)
-                }
-                .buttonStyle(.plain)
-                .disabled(!carrier.canStart)
-                .handGestureShortcut(.primaryAction)
-                .accessibilityIdentifier("watch.home.start")
-            } else if !isNearlyFull {
-                Text("No workout ready", comment: "Apple Watch, first page: there is no workout to start.").watchHeading()
-                Text("Approve today’s workout on your iPhone, and it shows up here.", comment: "Apple Watch, first page: under 'No workout ready'.").watchLine()
-            }
-        } buttons: {
-            if isNearlyFull {
-                Text("Nothing is deleted", comment: "Apple Watch: under 'Reconnect your iPhone soon'. The waiting workouts stay on the watch.").watchLine()
-            }
-        }
-        .modifier(WatchTitle(title: Text("Fernlet"), color: isNearlyFull ? WatchLook.gold : WatchLook.moss))
-    }
-
-    @ViewBuilder private func waiting(_ count: Int, isFull: Bool) -> some View {
-        let room = isFull ? 0 : WatchRunCarrier.maxWaiting - count
-        Text("Reconnect your iPhone soon", comment: "Apple Watch, first page: finished workouts are waiting for the iPhone and space is running short.").watchHeading()
-        Text("\(count) workouts are waiting on this watch.", comment: "Apple Watch, first page: finished workouts the iPhone has not taken in yet.").watchLine()
-        if room > 0 {
-            Text("There’s room for \(room) more.", comment: "Apple Watch, first page: how many more finished workouts the watch can hold.").watchLine()
-        }
     }
 }
 

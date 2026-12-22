@@ -30,6 +30,8 @@ struct WatchBoundaryTests {
         // Location for a guided run outdoors (watch plan step 10) and for the map on screen (step 10b): read in this one
         // file, handed on as plain readings and a heading in degrees.
         "CoreLocation": root + "/WatchLocation.swift",
+        // Apple's streets under the map's forest (step 10b), and whether there is a connection to load them with.
+        "MapKit": root + "/WatchMapStreets.swift", "Network": root + "/WatchConnection.swift",
     ]
 
     /// The files the iPhone app shares with the watch that measure a run outdoors (step 10), and the piece of the map the
@@ -37,13 +39,28 @@ struct WatchBoundaryTests {
     /// package's route and hex grid files itself (``routeCodecFiles``) and links no store.
     private static let iPhoneOnlyImports: [String: Set<String>] = [
         "WorldMapStore": [root + "/GuidedOutdoorMeasure.swift", root + "/WatchRouteLine.swift", root + "/WatchMapPiece.swift",
-                          root + "/WatchMapHolder.swift", root + "/WatchWayBack.swift"],
+                          root + "/WatchMapHolder.swift", root + "/WatchMapRules.swift", root + "/WatchWayBack.swift"],
     ]
 
+    /// The iPhone app's own drawing the watch compiles (step 10b): the pixel forest of the World map, and Sprout. What each
+    /// may import, beside the map's package on the iPhone alone.
+    private static let iPhoneArt: [String: Set<String>] = [
+        "World/Companion/WorldCompanionPainter.swift": ["Foundation", "FernletDomainModel"],
+        "World/Map/NatureFog/NatureFogArt.swift": artModules, "World/Map/NatureFog/NatureFogAtlas.swift": artModules,
+        "World/Map/NatureFog/NatureFogDrawing.swift": artModules, "World/Map/NatureFog/NatureFogField.swift": artModules,
+        "World/Map/NatureFog/NatureFogGrower+Layout.swift": artModules, "World/Map/NatureFog/NatureFogGrower.swift": artModules,
+        "World/Map/NatureFog/NatureFogNoise.swift": artModules, "World/Map/NatureFog/NatureFogPalette.swift": artModules,
+        "World/Map/NatureFog/NatureFogTreeArt.swift": artModules, "World/Map/Terrain/NatureFogGrower+Terrain.swift": artModules,
+        "World/Map/Terrain/TerrainArt.swift": artModules, "World/Map/Terrain/TerrainPalettes.swift": artModules,
+        "World/Map/Terrain/TerrainRules.swift": artModules, "World/Map/Terrain/TerrainSet.swift": artModules,
+    ]
+    private static let artModules: Set<String> = ["CoreGraphics", "Foundation", "SwiftUI"]
+
     /// The package's files the watch compiles into itself: the route's, so a line it records is saved in the iPhone's own
-    /// bytes, and the hex grid's (step 10b), so both devices mean the same hex.
+    /// bytes, and the hex grid's (step 10b), so both devices mean the same hex. The season's
+    /// name is there for the forest's colours.
     static let routeCodecFiles = ["GeoPoint.swift", "Polyline.swift", "RouteClimb.swift", "WorldRouteCodec.swift",
-                                  "MercatorHexGrid.swift", "WebMercator.swift"]
+                                  "MercatorHexGrid.swift", "WebMercator.swift", "AtlasSeason.swift"]
 
     // MARK: What it links and compiles
 
@@ -83,9 +100,9 @@ struct WatchBoundaryTests {
             .map { $0.trimmingCharacters(in: CharacterSet(charactersIn: " \t,\"")) }.filter { $0.hasSuffix(".swift") }
         // The heart-rate rules both devices judge by (watch plan step 9) are the one other file.
         // So are the measuring of a run outdoors and the watch's line (step 10), and the piece of the map, what the watch
-        // holds of it and the way back along the line (step 10b).
+        // holds of it, the rules its page draws by and the way back along the line (step 10b).
         #expect(files == ["GuidedOutdoorMeasure.swift", "GuidedRunHeartRate.swift", "WatchConnectivityLink.swift", "WatchLink.swift",
-                          "WatchMapHolder.swift", "WatchMapPiece.swift", "WatchRouteLine.swift", "WatchRunCarrier.swift", "WatchRunMoves.swift", "WatchSessionRules.swift", "WatchWayBack.swift"])
+                          "WatchMapHolder.swift", "WatchMapPiece.swift", "WatchMapRules.swift", "WatchRouteLine.swift", "WatchRunCarrier.swift", "WatchRunMoves.swift", "WatchSessionRules.swift", "WatchWayBack.swift"])
         // The rules of who may move a run, of what a heart rate shows, of what a line adds up to and of when the map is
         // asked for take their time
         // from the caller.
@@ -93,7 +110,7 @@ struct WatchBoundaryTests {
                      "App/FernletWatch/WatchSessionRules.swift", "App/FernletWatch/GuidedRunHeartRate.swift",
                      "App/FernletWatch/GuidedOutdoorMeasure.swift", "App/FernletWatch/WatchRouteLine.swift",
                      "App/FernletWatch/WatchMapHolder.swift", "App/FernletWatch/WatchMapPiece.swift",
-                     "App/FernletWatch/WatchWayBack.swift",
+                     "App/FernletWatch/WatchMapRules.swift", "App/FernletWatch/WatchWayBack.swift",
                      "App/Fernlet/WatchDesk.swift"] {
             let source = try RepoRoot.source(path)
             #expect(!source.contains("Date()") && !source.contains("Date.now"), "\(path) reads the clock")
@@ -119,6 +136,25 @@ struct WatchBoundaryTests {
                 #expect(allowance != nil, "\(path) imports \(module), which the watch app has no place for")
                 if case .some(.some(let file)) = allowance { #expect(path == file, "\(module) belongs in \(file), not \(path)") }
             }
+        }
+    }
+
+    /// The watch's forest and Sprout are the iPhone's own drawing (step 10b), compiled from the iPhone app's folder: exactly
+    /// these files, which import plain drawing and nothing that stores, syncs or reads a sensor.
+    @Test func theWatchCompilesExactlyTheMapsArt() throws {
+        let project = try RepoRoot.source(Self.projectPath)
+        let opener = "/* Exceptions for \"Fernlet\" folder in \"FernletWatch\" target */ = {"
+        let block = try #require(project.components(separatedBy: opener).dropFirst().first?.components(separatedBy: ");").first)
+        let files = block.components(separatedBy: "\n")
+            .map { $0.trimmingCharacters(in: CharacterSet(charactersIn: " \t,\"")) }.filter { $0.hasSuffix(".swift") }
+        #expect(Set(files) == Set(Self.iPhoneArt.keys) && files.count == Self.iPhoneArt.count)
+        for (file, allowed) in Self.iPhoneArt {
+            let source = try RepoRoot.source("App/Fernlet/" + file)
+            var imports = Set(source.components(separatedBy: "\n").compactMap(Self.importedModule))
+            if imports.remove("WorldMapStore") != nil {
+                #expect(source.contains("#if os(iOS)\nimport WorldMapStore\n#endif"), "\(file) imports the map's package on the watch too")
+            }
+            #expect(imports.isSubset(of: allowed), "\(file) imports \(imports.subtracting(allowed).sorted())")
         }
     }
 

@@ -8,7 +8,8 @@ import Testing
 /// - **MapKit** (and SwiftUI's `_MapKit_SwiftUI`) only in `AppleMutedBaseMap.swift`, the phase-1 base map
 ///   behind the map seam. Everything else draws from plain `GeoPoint`s and the `MapViewport` the base map
 ///   reports, which is what lets phase 2 swap in MapLibre, and what keeps Apple's map service to one
-///   documented destination (`Docs/No-Tracking-Wall.md` §4a, "Apple Maps (MapKit)").
+///   documented destination (`Docs/No-Tracking-Wall.md` §4a, "Apple Maps (MapKit)"). On the Apple Watch, only in
+///   `WatchMapStreets.swift` (watch plan step 10b).
 /// - **CoreLocation** (and `CoreLocationUI`, and `WeatherKit`, whose API carries `CLLocation`) only in
 ///   `WeatherKitService.swift`, where weather has always asked for a coarse fix, and
 ///   `WorldLocationSource.swift`, the World map's location (plan step 5a), whose readings leave the file as
@@ -38,7 +39,11 @@ struct MapAndLocationConfinementBoundaryTests {
     static let motionModules: Set<String> = ["CoreMotion"]
 
     /// The only files that may import a map module.
-    static let mapFiles: Set<String> = ["App/Fernlet/World/Map/AppleMutedBaseMap.swift"]
+    static let mapFiles: Set<String> = [
+        "App/Fernlet/World/Map/AppleMutedBaseMap.swift",
+        // The Apple Watch's streets (watch plan step 10b), placed by a plain `WatchMapCamera`.
+        "App/FernletWatch/WatchMapStreets.swift",
+    ]
     /// The only files that may import a location module.
     static let locationFiles: Set<String> = [
         "FernletKit/Sources/AppServices/WeatherKitService.swift",

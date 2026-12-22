@@ -55,6 +55,17 @@ struct WatchRouteLine: Codable, Hashable {
         zip(points, altitudes).map { RoutePoint($0, altitude: $1) }
     }
 
+    /// The points as the map draws them: a new stretch after ground nobody recorded, as "Back to start" sees it.
+    var stretches: [ArraySlice<GeoPoint>] {
+        var stretches: [ArraySlice<GeoPoint>] = [], start = 0
+        for index in points.indices.dropFirst() where points[index - 1].distance(to: points[index]) > WatchLineBack.longestStep {
+            stretches.append(points[start..<index])
+            start = index
+        }
+        if start < points.count { stretches.append(points[start...]) }
+        return stretches
+    }
+
     /// Adds `reading` when it counts in `run` and joins the line. Whether it was added.
     mutating func record(_ reading: RouteReading, in run: GuidedWorkoutRunState) -> Bool {
         guard run.sessionID == sessionID, GuidedOutdoorGate.keepsReading(run, at: reading.at) else { return false }
