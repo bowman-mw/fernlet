@@ -378,7 +378,11 @@
      2026-12-19), then picks K and M on the two steps' pages, and the place. It says what the watch does with its location, that a route is deleted from the watch once the iPhone has it,
      and that the iPhone sends the watch the map near you, kept only while Fernlet is open or the workout runs. §6's
      "encrypted on this iPhone only", on the uncovered map and saved lines, now names that part as the exception (the
-     owner approved the sentence as written the same day). The effective date is unchanged: it is reset to the release day just before this merges. -->
+     owner approved the sentence as written the same day). The effective date is unchanged: it is reset to the release day just before this merges.
+     And 2026-12-22 (the watch's faces, cards and Today page, watch plan step 11): "On Apple Watch" ends with three
+     sentences, approved by the owner word for word on 2026-12-21 (pick L): what the iPhone sends for them, that water,
+     a feeling and a breathing session logged there leave the watch once the iPhone has them, and what is never recorded
+     or sent. The effective date is unchanged. -->
 
 **Effective date:** December 20, 2026
 **Developer:** Michael Bowman Olay
@@ -477,7 +481,7 @@ photo files (see Section 5). Some files are kept out of device backups whatever 
 them your sensitive memories (above) and the file of daily readings Fernlet takes from Apple Health
 (Section 3 names the one Health-derived file that is not).
 
-**On Apple Watch.** If you use Fernlet on Apple Watch, your iPhone sends it today's workout, and the watch sends back what you did. They talk directly to each other, not through us. A workout you finish without your iPhone stays on the watch until your iPhone has saved it, and is then removed from the watch. During a run, walk or ride outdoors that you start on the watch, it uses your location to measure the distance, climb and route, and to guide you back to the start if you ask. The route goes to your iPhone, which keeps it only if "Save new routes" is on, and is deleted from the watch once your iPhone has it. When you open Fernlet on the watch, or during a workout outdoors, your iPhone sends the watch the part of your map near you, with your worn paths there, so the watch can draw it. The watch keeps it only while Fernlet is open or the workout runs. Outside a workout, the watch uses your location only to show where you are on the map, to ask your iPhone for the part near you, and to notice when you leave a place, and keeps none of it. Your routes and places stay on your iPhone.
+**On Apple Watch.** If you use Fernlet on Apple Watch, your iPhone sends it today's workout, and the watch sends back what you did. They talk directly to each other, not through us. A workout you finish without your iPhone stays on the watch until your iPhone has saved it, and is then removed from the watch. During a run, walk or ride outdoors that you start on the watch, it uses your location to measure the distance, climb and route, and to guide you back to the start if you ask. The route goes to your iPhone, which keeps it only if "Save new routes" is on, and is deleted from the watch once your iPhone has it. When you open Fernlet on the watch, or during a workout outdoors, your iPhone sends the watch the part of your map near you, with your worn paths there, so the watch can draw it. The watch keeps it only while Fernlet is open or the workout runs. Outside a workout, the watch uses your location only to show where you are on the map, to ask your iPhone for the part near you, and to notice when you leave a place, and keeps none of it. Your routes and places stay on your iPhone. For the watch face, the Smart Stack and the Today page, your iPhone also sends the watch your companion's name, look and how it's doing, today's water, whether today is a rest day, your bedtime and wake-up time, and how Fernlet addresses you; the watch keeps only the latest. Water, a feeling or a breathing session you log on the watch goes to your iPhone and is removed from the watch once your iPhone has it. Grounding is never recorded, and your cycle, intimacy log, journal text, calories and body weight are never sent to the watch.
 
 ## 3. HealthKit (Apple Health)
 

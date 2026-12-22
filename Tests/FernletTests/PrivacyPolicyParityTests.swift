@@ -215,6 +215,11 @@ struct PrivacyPolicyParityTests {
         "your iPhone sends the watch the part of your map near you, with your worn paths there",
         "The watch keeps it only while Fernlet is open or the workout runs",
         "Outside a workout, the watch uses your location only to show where you are on the map, to ask your iPhone for the part near you, and to notice when you leave a place, and keeps none of it",
+        // The watch's faces, cards and Today page (2026-12-22, watch plan step 11, pick L; owner-approved word for word):
+        // the list the iPhone sends, what is logged on the watch and when it leaves it, and what never goes there.
+        "For the watch face, the Smart Stack and the Today page, your iPhone also sends the watch your companion's name, look and how it's doing, today's water, whether today is a rest day, your bedtime and wake-up time, and how Fernlet addresses you; the watch keeps only the latest.",
+        "Water, a feeling or a breathing session you log on the watch goes to your iPhone and is removed from the watch once your iPhone has it.",
+        "Grounding is never recorded, and your cycle, intimacy log, journal text, calories and body weight are never sent to the watch.",
         // Households (2026-12-17, the switch-on; owner-approved word for word): sealed sync, in person only,
         // what stays after leaving, and the nearby-tools line.
         "sealed on your device first so that only the household can open them",
