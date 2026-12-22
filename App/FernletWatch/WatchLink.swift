@@ -41,8 +41,13 @@ enum WatchLink {
         /// ``WatchRouteBody``. The iPhone keeps it only when "Save new routes" is on, and says `saved` for the run once it
         /// has the line too.
         static let route = "route"
+        /// Watch to iPhone, live only, so a position is never kept on its way (watch plan step 10b, pick A): the watch wants
+        /// the piece of the map near it, as a ``WatchMapAsk``.
+        static let needMap = "needMap"
+        /// iPhone to watch, live only, so the map is never kept on its way: the answer, a ``WatchMapPiece``.
+        static let map = "map"
 
-        static let all: Set<String> = [plan, ready, needPlan, context, state, saved, request, answer, zones, route]
+        static let all: Set<String> = [plan, ready, needPlan, context, state, saved, request, answer, zones, route, needMap, map]
     }
 
     /// The largest live message WatchConnectivity takes, and the largest context.
@@ -119,7 +124,7 @@ struct WatchMessageHead: Codable, Hashable {
     var authorityEpoch: Int?
     var seq: Int?
     var requestID: UUID?
-    /// For a person reading a log. Nothing is ordered by it.
+    /// For a person reading a log, and to tell an old arrival (``WatchContext/Arrival/maxAge``). Nothing is ordered by it.
     var sentAt: Date
 
     /// Whether this names exactly the plan and grant `run` is under.
@@ -156,6 +161,31 @@ struct WatchContext: Codable, Hashable {
     /// Whether the iPhone shows distances in miles (`WorkoutMeasurementEntry.usesImperial`), so the watch's round line
     /// says them the same way (pick C). Nil reads as kilometres.
     var usesImperial: Bool?
+    /// The person arrived at a gym, or at a home with a workout space, and the plan on offer goes with it (watch plan step
+    /// 10b, pick P). Nil for neither, in a decoy, on a resting day, and from an earlier build.
+    var arrival: Arrival?
+
+    /// An arrival, as the iPhone's own rules decided it: what kind of place, never which, its name or where it is.
+    struct Arrival: Codable, Hashable {
+        /// The frozen tokens of ``placeRaw``. Sent between devices: never renamed.
+        enum Place: String, CaseIterable {
+            case gym, home
+        }
+
+        /// ``Place``'s token. One this build does not know says nothing.
+        var placeRaw: String
+        /// Whether the plan on offer is the iPhone's suggestion, there only for the arrival, and not today's workout: the
+        /// watch lets it go once the person leaves. Nil for no.
+        var isSuggestion: Bool?
+
+        var place: Place? { Place(rawValue: placeRaw) }
+
+        /// The watch hands over the last context again each time Fernlet opens there, however old it is; an arrival sent
+        /// longer ago than this no longer counts, in seconds.
+        static let maxAge: TimeInterval = 7_200
+
+        func isOld(sentAt: Date, now: Date) -> Bool { now.timeIntervalSince(sentAt) > Self.maxAge }
+    }
 
     /// A session the iPhone took: no grant up to `through` counts for it any more. Kept by session, so taking
     /// today's workout never costs an earlier one that is still waiting on the watch to be saved.

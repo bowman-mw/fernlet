@@ -55,6 +55,9 @@ struct WatchRunCarrier: Codable, Hashable, AppGroupRunStatePersistable {
     /// The finished outdoor runs' distance, climb and line, one for each waiting run that has them, deleted with it.
     /// Optional in the file, so a carrier kept by an earlier build still opens.
     private var routesKept: [WatchRoute]?
+    /// The suggested workout the person left behind with the place it was for (watch plan step 10b, pick P): its plan is not
+    /// taken again. Nil once the iPhone offers anything else, and in a file kept by an earlier build.
+    private var passedUp: WatchContext.Offer?
     /// The iPhone's Fernlet writes a newer form than this build reads.
     private(set) var needsUpdate = false
     var updatedAt = Date(timeIntervalSince1970: 0)
@@ -92,7 +95,8 @@ struct WatchRunCarrier: Codable, Hashable, AppGroupRunStatePersistable {
     private mutating func take(_ head: WatchMessageHead, _ opened: Data, now: Date) -> [Reply] {
         if head.kind == WatchLink.Kind.context {
             guard let context = WatchLink.body(WatchContext.self, of: opened) else { return [] }
-            return adopt(context)
+            let isOld = context.arrival?.isSuggestion == true && context.arrival?.isOld(sentAt: head.sentAt, now: now) == true
+            return adopt(context, isOld: isOld)
         }
         // Only the context says which pairing holds, so a plan sent before an erase and delivered after it is
         // left alone.
@@ -120,7 +124,8 @@ struct WatchRunCarrier: Codable, Hashable, AppGroupRunStatePersistable {
         }
     }
 
-    private mutating func adopt(_ context: WatchContext) -> [Reply] {
+    /// `isOld`: it offers a suggestion for an arrival too long ago, so that offer is left alone until it is made again.
+    private mutating func adopt(_ context: WatchContext, isOld: Bool) -> [Reply] {
         if linkID != context.linkID {
             self = WatchRunCarrier()
             linkID = context.linkID
@@ -137,7 +142,8 @@ struct WatchRunCarrier: Codable, Hashable, AppGroupRunStatePersistable {
         }
         waiting.removeAll(where: isFenced)
         // Anything the iPhone may have missed goes again with every context; it takes each once.
-        return unsent.map(Reply.state) + answer(to: context.offer)
+        if passedUp != context.offer { passedUp = nil }
+        return unsent.map(Reply.state) + answer(to: isOld || passedUp != nil ? nil : context.offer)
     }
 
     private func isFenced(_ run: GuidedWorkoutRunState) -> Bool { fences.contains { $0.covers(run) } }
@@ -164,7 +170,8 @@ struct WatchRunCarrier: Codable, Hashable, AppGroupRunStatePersistable {
     private mutating func stage(_ offered: GuidedWorkoutRunState, zones sent: WatchZoneRanges?, outdoor: Bool) -> [Reply] {
         guard let grant = offered.authority, grant.carrierRaw == GuidedWorkoutRunState.CarrierToken.watch,
               !isFenced(offered), grant.epoch > run?.authority?.epoch ?? 0,
-              grant.epoch >= plan?.authority?.epoch ?? 0, !offered.exercises.isEmpty else { return [] }
+              grant.epoch >= plan?.authority?.epoch ?? 0, !offered.exercises.isEmpty,
+              passedUp == nil || passedUp != WatchContext.Offer(offered) else { return [] }
         plan = offered
         planOutdoor = outdoor ? true : nil
         planZones = sent.flatMap { $0.aims.count <= WatchZoneRanges.maxAims ? .init(sessionID: offered.sessionID, ranges: $0) : nil }
@@ -189,6 +196,16 @@ struct WatchRunCarrier: Codable, Hashable, AppGroupRunStatePersistable {
     var canStart: Bool {
         guard let plan, plan.authority != nil else { return false }
         return !isFenced(plan) && (run == nil || run?.isDone == true) && !isFull
+    }
+
+    /// The person left the place `offer`'s workout was suggested for: it is let go, and not taken again. Whether it was the
+    /// plan here.
+    mutating func passUp(_ offer: WatchContext.Offer) -> Bool {
+        passedUp = offer
+        guard let plan, WatchContext.Offer(plan) == offer else { return false }
+        self.plan = nil
+        tidy()
+        return true
     }
 
     /// Whether the finished runs waiting for the iPhone leave no room for another: ``maxWaiting`` of them, or

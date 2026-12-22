@@ -305,6 +305,8 @@ final class FernletStore {
             if duressSessionActive { lookBackRequest = nil }
             // The World map's fog follows the decoy on the same flag: history hidden, nothing written.
             worldFog.setDecoy(duressSessionActive)
+            // The watch's ask for the map isn't answered in a decoy, nor kept for after it.
+            if duressSessionActive, watchMapStarted { watchMap.forget() }
             // A road trip's invite, catch-up note and short hangout are the real person's: neither side keeps the other's.
             roadTripMesh.forget()
             // The household stops (its gate closes first) and its screens forget, and goes on when the decoy ends.
@@ -1017,7 +1019,9 @@ final class FernletStore {
             self?.recordWorldWalk(fix)
             self?.guidedOutdoor.record(fix, in: self?.guidedRunState)
             self?.noteWorldPlace(from: fix)
+            self?.watchArrivalMayHaveChanged()
         }
+        source.hotelOffers.onArrivalChange = { [weak self] in self?.watchArrivalMayHaveChanged() }
         source.onGuidedLocationLost = { [weak self] in self?.guidedOutdoor.locationLost() }
         source.onVisit = { [weak self] visit in
             self?.worldPlaces.handleVisit(visit)
@@ -3893,6 +3897,8 @@ final class FernletStore {
         startInjuryEasingForLoggedWorkout(on: date)
         // Place buildings (2026-12-01): a workout logged at a kept gym or workout space refines its building.
         if date == todayKey { noteWorldWorkoutsAtPlaces() }
+        // The watch's offer on arriving goes once a workout is logged (watch plan step 10b, pick P).
+        if date == todayKey { watchArrivalMayHaveChanged() }
         guard workout.healthKitUUID == nil else { return }
         writeNewWorkoutToHealth(workout, date: date)
     }
@@ -5509,14 +5515,14 @@ final class FernletStore {
     /// sheet's "What kind?" (`WorkoutKindChoice`); anything but `.plan` is a one-off the rotation waits for.
     func workoutDayPlan(
         intensity: WorkoutIntensity, context: String, sessionLength: WorkoutSessionLength? = nil,
-        kind: WorkoutKindChoice = .plan
+        kind: WorkoutKindChoice = .plan, location: WorkoutLocation? = nil
     ) -> WorkoutProgram.DayPlan {
         if needsRestToday {
             return WorkoutPlanningService.restDayPlan(locationName: settings.activeWorkoutLocation.name,
                                                       limits: settings.workoutProfile.injuryLimits)
         }
         return workoutPlanningService.workoutDayPlan(intensity: intensity, context: context, sessionLength: sessionLength,
-                                                     kind: kind)
+                                                     kind: kind, location: location)
     }
 
     /// Records that catalog exercises were completed, advancing their week-to-week progression.
@@ -5852,6 +5858,12 @@ final class FernletStore {
         GuidedWorkoutRunStateStore(directory: appGroupDirectory)
     /// The line to the Apple Watch (`FernletStore+Watch.swift`).
     @ObservationIgnored lazy var watchLink = WatchPhoneLink(directory: appGroupDirectory)
+    /// Cuts the piece of the map the Apple Watch asks for (`FernletStore+WatchMap.swift`), made at the first ask.
+    @ObservationIgnored private(set) lazy var watchMap: WatchMapAnswerer = {
+        watchMapStarted = true
+        return WatchMapAnswerer()
+    }()
+    @ObservationIgnored private(set) var watchMapStarted = false
     /// The Apple Watch's workout session, mirrored here, and its latest heart rate (in memory only): kept only for a run
     /// the watch carries, by the rule the watch reads by (``watchReadsHeartRate(defaults:)``).
     @ObservationIgnored lazy var watchHeartRate = MirroredLiveHeartRateSource(allowed: { [weak self] in
@@ -5960,15 +5972,16 @@ final class FernletStore {
 
     /// `session` as a run that has not begun: what Start begins here, and what the watch is given. Nil when it
     /// has no step to guide. `link` is a planned workout's, for a run made without the Ready screen's (the watch's).
+    /// `location` is the space it is for when that isn't the one in use (the watch's suggestion on arriving).
     func newGuidedRun(
-        for session: WorkoutProgram.SessionSuggestion, unfueled: Bool, link: PlannedRunLink? = nil
+        for session: WorkoutProgram.SessionSuggestion, unfueled: Bool, link: PlannedRunLink? = nil, location: WorkoutLocation? = nil
     ) -> GuidedWorkoutRunState? {
         // A planned workout's run files under its plan's day and carries the plan's id and its lines as
         // written (`PlannedWorkoutRun.swift`); nil for the app's own sessions.
         let plan = link ?? plannedRunLink(for: session)
         let dayKey = plan?.dayKey ?? guidedPlanDayKey ?? todayKey
         let intensity = plan?.intensity ?? committedGuidedIntensityStorage ?? recommendedWorkoutIntensity() ?? .moderate
-        var exercises = guidedRunExercises(for: session)
+        var exercises = guidedRunExercises(for: session, at: location)
         guard !exercises.isEmpty else { return nil }
         plan?.annotate(&exercises)
 
@@ -5999,13 +6012,15 @@ final class FernletStore {
     /// cardio or mobility line is walked as its countdown segments or stretches
     /// (``WorkoutTimedSessions/expand(_:feasible:)``), the stretches drawn from what this space and
     /// these limits allow, minus the ones the person hid.
-    func guidedRunExercises(for session: WorkoutProgram.SessionSuggestion) -> [GuidedWorkoutRunState.Exercise] {
+    func guidedRunExercises(
+        for session: WorkoutProgram.SessionSuggestion, at location: WorkoutLocation? = nil
+    ) -> [GuidedWorkoutRunState.Exercise] {
         guard !session.exercises.isEmpty else { return [] }
         let goal = settings.selectedGoal
         // The planner's own pool, so a hidden stretch stays hidden here too (e6).
         let stretches = WorkoutTimedSessions.needsStretches(session.exercises)
             ? WorkoutProgram.suggestablePool(in: WorkoutExerciseCatalog.allExercises,
-                                             location: trainingSettings.activeWorkoutLocation, profile: settings.workoutProfile,
+                                             location: location ?? trainingSettings.activeWorkoutLocation, profile: settings.workoutProfile,
                                              preferences: settings.workoutExercisePreferences)
             : []
         let steps = WorkoutTimedSessions.expand(session.exercises, feasible: stretches)
@@ -8985,6 +9000,7 @@ final class FernletStore {
         if !guidedRunStateStore.clear() { incomplete.append("widget data") }
         // The watch erases what it holds when it hears of the new pairing this starts.
         if !watchLink.wipe() { incomplete.append("widget data") }
+        if watchMapStarted { watchMap.forget() }
         syncActivity { await GuidedWorkoutActivityBridge.end() }
         // Today's workout plan (e7): the sessions, "Anything else?" as it was typed, and the limits
         // the plan was built around. Memory first, so the session stops showing it whatever the disk

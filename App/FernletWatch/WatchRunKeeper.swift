@@ -24,6 +24,10 @@ import os
 /// run in the carrier (F); any other end, and the iPhone taking the run back (G), deletes it. The summary goes with the
 /// finished run's state, and the line as a file beside it, always (E), each time the run is sent; the iPhone says the
 /// run is saved only once it has both, and the carrier then lets both go.
+///
+/// The map (watch plan step 10b) reads its plain values here, and never touches the line to the iPhone: ``mapArea``, the
+/// forest, water and worn paths near the person with Sprout's look; ``position`` and ``heading``; ``locationAccess``; and
+/// ``arrival`` with the plan on offer. ``WatchMapHolder`` says when the piece is asked for and how long it is kept.
 @Observable
 final class WatchRunKeeper {
     private(set) var carrier: WatchRunCarrier
@@ -37,6 +41,23 @@ final class WatchRunKeeper {
     private(set) var cue = WatchCue()
     /// The metres the outdoor run under way has covered; nil before the first good reading, and for a run indoors.
     private(set) var metres: Double?
+    /// The piece of the map near the person, or nil while there is none: draw plain ground.
+    var mapArea: WatchMapArea? { map.area }
+    /// Where the person is, from the latest good reading; nil before one. In memory alone.
+    var position: GeoPoint? { map.here }
+    /// Which way the pointer looks, in degrees from north; nil when neither the compass nor movement says.
+    private(set) var heading: Double?
+    /// What Fernlet may read of location, as watchOS last said. The map needs ``WatchLocationAccess/precise``.
+    private(set) var locationAccess = WatchLocationAccess.notAsked
+    /// The place the plan on offer goes with ("At the gym", "At home"); nil for none, and with no plan to start.
+    var arrival: WatchContext.Arrival.Place? { carrier.canStart ? arriving.place : nil }
+    private var map = WatchMapHolder()
+    private var arriving = WatchArrivalHolder()
+    @ObservationIgnored private let mapFile: WatchMapFile
+    /// The workout the piece in the file belongs to, and that piece, so it is written once.
+    @ObservationIgnored private var mapKept: WatchMapFile.Kept?
+    /// Whether the map is the page on screen, as its view says.
+    @ObservationIgnored private var isMapShown = false
     @ObservationIgnored private let file: AppGroupRunStateStore<WatchRunCarrier>
     @ObservationIgnored private let transport: any WatchTransport
     /// The Apple Health workout session that keeps the app running with the wrist down.
@@ -59,14 +80,19 @@ final class WatchRunKeeper {
         self.transport = transport
         file = AppGroupRunStateStore(directory: directory)
         routeFile = WatchRouteFile(directory: directory)
+        mapFile = WatchMapFile(directory: directory)
         carrier = file.read() ?? WatchRunCarrier()
         transport.onMessage = { [weak self] in self?.receive($0) }
         transport.onChange = { [weak self] in self?.reachChanged() }
         workout.onReading = { [weak self] in self?.heard($0) }
         location.onReading = { [weak self] in self?.located($0) }
+        location.onHeading = { [weak self] in self?.heading = $0 }
+        location.onAccess = { [weak self] in self?.locationAccess = $0 }
+        locationAccess = location.access
         transport.start()
         isPhoneInReach = transport.isReachable
         followRoute()
+        followMap()
         follow()
     }
 
@@ -77,7 +103,33 @@ final class WatchRunKeeper {
 
     /// The app came on screen or left it (the wrist went down).
     func sceneChanged(isActive: Bool) {
+        let cameUp = isActive && !isInFront
         isInFront = isActive
+        location.showMap(isMapShown && isInFront)
+        guard isActive else { return }
+        if cameUp { map.opened() }
+        askForMap()
+    }
+
+    /// Fernlet left the screen for good (not only the wrist going down): outside a workout outdoors the piece of the map
+    /// and the position go.
+    func sceneLeft() {
+        guard WatchMapHolder.session(of: carrier.run) == nil else { return }
+        map.forget()
+        heading = nil
+    }
+
+    /// Asks watchOS about location the first time Fernlet opens on the watch (step 10b, pick L). Nothing once it was asked.
+    func askLocationAtOpening() async {
+        guard location.access == .notAsked else { return }
+        locationAccess = await location.ask()
+        askForMap()
+    }
+
+    /// The map came on screen or left it: location and the compass are read while it shows.
+    func showMap(_ shown: Bool) {
+        isMapShown = shown
+        location.showMap(isMapShown && isInFront)
     }
 
     /// Whether Start asks "Going outside?" first (``WatchRunCarrier/asksGoingOutside(canRun:)``).
@@ -92,7 +144,10 @@ final class WatchRunKeeper {
         liftAsked = nil
         isSendingAgain = false
         give(.start)
+        arriving = WatchArrivalHolder()
+        if run.outdoor != nil { map.startedOutdoors() }
         keepAndSend([.state(run)])
+        askForMap()
         return true
     }
 
@@ -166,8 +221,15 @@ final class WatchRunKeeper {
 
     private func receive(_ data: Data) {
         noteHeartRate()
-        let before = carrier
-        let replies = carrier.receive(data, now: Date())
+        let before = carrier, now = Date(), reading = WatchLink.read(data)
+        if case .message(let head, let opened) = reading, head.kind == WatchLink.Kind.map {
+            takeMap(head, opened)
+            return
+        }
+        let replies = carrier.receive(reading, now: now)
+        // The iPhone was erased: the map goes with the rest.
+        if carrier.linkID != before.linkID { map.forget() }
+        hearArrival(reading, now: now)
         // The iPhone may have moved or ended the run under the question.
         if let lift = liftAsked, carrier.run?.exercises.contains(where: { $0.id == lift }) != true { liftAsked = nil }
         if carrier != before || !replies.isEmpty { keepAndSend(replies) }
@@ -180,11 +242,14 @@ final class WatchRunKeeper {
         isSendingAgain = isPhoneInReach && carrier.isRunWaiting
         guard isPhoneInReach else { return }
         send(carrier.unsent.map(WatchRunCarrier.Reply.state))
+        // A piece wanted while the iPhone was away: at an outdoor Start out of reach, or a kilometre on.
+        askForMap()
     }
 
     /// The file first: a change the iPhone has heard of must outlive the app here.
     private func keepAndSend(_ replies: [WatchRunCarrier.Reply]) {
         followRoute()
+        followMap()
         if !file.write(carrier) { Self.log.error("the watch's run was not kept") }
         send(replies)
         follow()
@@ -252,6 +317,9 @@ final class WatchRunKeeper {
 
     /// A reading: added to the line when it counts, and the line so far kept about once a minute.
     private func located(_ reading: RouteReading) {
+        noteWhere(reading)
+        // The map on screen reads too: only a run being recorded has a line for it to join.
+        guard location.isRecording else { return }
         guard let run = carrier.run, route?.record(reading, in: run) == true, let line = route else { return }
         metres = line.metres
         guard line.isSaveDue(at: reading.at) else { return }
@@ -262,6 +330,64 @@ final class WatchRunKeeper {
     /// measured.
     func showsDistance(of run: GuidedWorkoutRunState) -> Bool {
         route?.sessionID == run.sessionID && GuidedOutdoorGate.isOnMeasuredPart(run)
+    }
+
+    // MARK: The map and arriving
+
+    /// Notes where the watch is, lets go of a workout suggested for a place the person left, and asks for the map when due.
+    private func noteWhere(_ reading: RouteReading) {
+        guard map.located(reading) else { return }
+        if let offer = arriving.located(at: reading.point), carrier.passUp(offer) { keepAndSend([]) }
+        askForMap()
+    }
+
+    /// Asks the iPhone for the piece of the map near here, when one is due (``WatchMapHolder/ask(now:isInReach:)``).
+    private func askForMap() {
+        guard let linkID = carrier.linkID, let ask = map.ask(now: Date(), isInReach: isPhoneInReach) else { return }
+        let head = WatchMessageHead(kind: WatchLink.Kind.needMap, sender: GuidedWorkoutRunState.CarrierToken.watch,
+                                    linkID: linkID, sentAt: Date())
+        guard let data = try? WatchLink.write(head, ask), transport.send(data, as: .live) else {
+            map.notSent()
+            return
+        }
+    }
+
+    /// Takes in the iPhone's answer, and keeps it with a workout outdoors.
+    private func takeMap(_ head: WatchMessageHead, _ opened: Data) {
+        guard head.sender == GuidedWorkoutRunState.CarrierToken.phone, head.linkID == carrier.linkID,
+              let piece = WatchLink.body(WatchMapPiece.self, of: opened), map.take(piece) else { return }
+        followMap()
+    }
+
+    /// Has the map's file follow the run: the piece held is kept with a workout under way outdoors, and read back after a
+    /// relaunch; at its end, or once the iPhone took it back, the file goes. The piece on screen then follows the rule for
+    /// outside a workout.
+    private func followMap() {
+        guard let session = WatchMapHolder.session(of: carrier.run) else {
+            mapKept = nil
+            mapFile.remove()
+            // Ended with the app off screen, nothing shows the map: it goes from memory too.
+            if !isInFront { map.forget() }
+            return
+        }
+        if map.area == nil, let kept = mapFile.read(for: session) {
+            map.restore(kept)
+            mapKept = WatchMapFile.Kept(sessionID: session, piece: kept)
+        }
+        guard let piece = map.area?.piece, mapKept != WatchMapFile.Kept(sessionID: session, piece: piece) else { return }
+        if mapFile.write(piece, for: session) {
+            mapKept = WatchMapFile.Kept(sessionID: session, piece: piece)
+        } else {
+            Self.log.info("the map was not kept with the workout yet")
+        }
+    }
+
+    /// Notes what a context says about arriving.
+    private func hearArrival(_ reading: WatchLink.Reading, now: Date) {
+        guard case .message(let head, let opened) = reading, head.kind == WatchLink.Kind.context,
+              head.sender == GuidedWorkoutRunState.CarrierToken.phone,
+              let context = WatchLink.body(WatchContext.self, of: opened) else { return }
+        arriving.hear(context, sentAt: head.sentAt, now: now, here: map.here)
     }
 
     // MARK: Following the run

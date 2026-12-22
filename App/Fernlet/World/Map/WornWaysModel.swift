@@ -58,6 +58,17 @@ final class WornWaysModel {
         run(request)
     }
 
+    /// The drawing for `request` once it is worked out, for a caller that draws no map (the watch's piece of it).
+    func settledDrawing(for request: WornWaysRequest, store: FernletStore) async -> WornWaysDrawing {
+        update(request, store: store)
+        // Bounded: the update under way, then the newest that waited.
+        for _ in 0..<4 {
+            guard let running = task else { break }
+            await running.value
+        }
+        return drawing
+    }
+
     /// One update, then the newest waiting one.
     private func run(_ request: WornWaysRequest) {
         task = Task { [weak self] in

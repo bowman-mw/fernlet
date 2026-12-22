@@ -82,6 +82,7 @@ extension FernletStore {
         moveWaitingGuidedLines()
         Task { await catchUpWorldBikeRides() }
         worldFog.load()
+        answerWaitingWatchMap()
         worldLocation.startForeground()
         // Calendar flights counted without proof by earlier builds go back to the upcoming flights, once.
         upgradeUnconfirmedCalendarFlights()

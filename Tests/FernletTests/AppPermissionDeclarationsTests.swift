@@ -105,7 +105,7 @@ struct AppPermissionDeclarationsTests {
 
     /// The other targets ask iOS for nothing: every permission is the app's, but for the Apple Watch app's two
     /// Apple Health sentences (its workout session and heart rate, watch plan step 8) and its location sentence (a
-    /// guided run outdoors, step 10).
+    /// guided run outdoors, step 10; the map there, step 10b).
     @Test func noOtherTargetDeclaresAPermission() throws {
         let plists = try NoTrackingBoundaryTests.bundleRoots.filter { $0 != "App/Fernlet" }.map { root in
             let data = try Data(contentsOf: RepoRoot.url(root + "/Info.plist"))
@@ -176,7 +176,8 @@ struct AppPermissionDeclarationsTests {
     /// (round 7) while a drive is traced with background mapping on: the one `CLBackgroundActivitySession`
     /// and the one `allowsBackgroundLocationUpdates = true` live in the World location source, and nowhere
     /// else in the iPhone's shipping code. The Apple Watch app has its own one (watch plan step 10): a guided run
-    /// outdoors recording, with the workout session running (`WatchBoundaryTests.locationIsReadInOneFile`).
+    /// outdoors recording, with the workout session running (`WatchBoundaryTests.locationIsReadInOneFile`), and never
+    /// for the map on its screen (step 10b).
     @Test func backgroundLocationIsHeldOnlyForAWalk() throws {
         let modes = try Self.appInfoPlist()["UIBackgroundModes"] as? [String] ?? []
         #expect(modes.contains("location"))
@@ -184,6 +185,9 @@ struct AppPermissionDeclarationsTests {
             text.contains("CLBackgroundActivitySession(") || text.contains("allowsBackgroundLocationUpdates = true")
         }
         #expect(Set(holders.keys) == ["App/Fernlet/World/WorldLocationSource.swift", "App/FernletWatch/WatchLocation.swift"])
+        let watch = try #require(holders["App/FernletWatch/WatchLocation.swift"])
+        #expect(watch.components(separatedBy: "allowsBackgroundLocationUpdates = true").count == 2)
+        #expect(watch.contains("if isRecording && isAllowed {\n            manager.allowsBackgroundLocationUpdates = true"))
     }
 
     // MARK: - Entitlements and the settings link

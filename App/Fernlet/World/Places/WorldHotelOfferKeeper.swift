@@ -25,7 +25,11 @@ final class WorldHotelOfferKeeper {
     /// The hotel to offer a check-in at, while the person is there; nil otherwise.
     private(set) var offer: WorldHotelOffer?
     /// The restaurant or gym the person arrived at, while they are there; nil otherwise.
-    private(set) var arrival: WorldArrivalOffer?
+    private(set) var arrival: WorldArrivalOffer? {
+        didSet { if arrival != oldValue { onArrivalChange?() } }
+    }
+    /// Told when ``arrival`` came, changed or went (the Apple Watch's Start plate, watch plan step 10b).
+    @ObservationIgnored var onArrivalChange: (() -> Void)?
 
     /// Where the places come from (Apple Maps on the phone; tests stand in a fake).
     @ObservationIgnored var finder: any WorldNearbyFinding = AppleNearbyFinder()

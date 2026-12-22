@@ -48,7 +48,12 @@ struct WatchRootView: View {
             }
         }
         .sensoryFeedback(trigger: keeper.cue) { _, cue in cue.playedHere ? nil : cue.feedback }
-        .onChange(of: scenePhase, initial: true) { _, phase in keeper.sceneChanged(isActive: phase == .active) }
+        .onChange(of: scenePhase, initial: true) { _, phase in
+            keeper.sceneChanged(isActive: phase == .active)
+            if phase == .background { keeper.sceneLeft() }
+        }
+        // Only once Fernlet is on screen: watchOS also builds the scene in the background, where it asks nothing.
+        .task(id: scenePhase) { if scenePhase == .active { await keeper.askLocationAtOpening() } }
     }
 
     /// A page Start opened, for the plan on offer.

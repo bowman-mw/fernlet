@@ -27,19 +27,23 @@ struct WatchBoundaryTests {
         "HealthKit": root + "/WatchWorkoutSession.swift",
         // The tap on the wrist while the screen is off.
         "WatchKit": root + "/WatchRunKeeper.swift",
-        // Location for a guided run outdoors (watch plan step 10): read in this one file, handed on as plain readings.
+        // Location for a guided run outdoors (watch plan step 10) and for the map on screen (step 10b): read in this one
+        // file, handed on as plain readings and a heading in degrees.
         "CoreLocation": root + "/WatchLocation.swift",
     ]
 
-    /// The files the iPhone app shares with the watch that measure a run outdoors (step 10). They import the map's
-    /// package on the iPhone alone (`#if os(iOS)`); the watch compiles the package's four route files itself
-    /// (``routeCodecFiles``) and links no store.
+    /// The files the iPhone app shares with the watch that measure a run outdoors (step 10), and the piece of the map the
+    /// watch holds (step 10b). They import the map's package on the iPhone alone (`#if os(iOS)`); the watch compiles the
+    /// package's route and hex grid files itself (``routeCodecFiles``) and links no store.
     private static let iPhoneOnlyImports: [String: Set<String>] = [
-        "WorldMapStore": [root + "/GuidedOutdoorMeasure.swift", root + "/WatchRouteLine.swift"],
+        "WorldMapStore": [root + "/GuidedOutdoorMeasure.swift", root + "/WatchRouteLine.swift", root + "/WatchMapPiece.swift",
+                          root + "/WatchMapHolder.swift"],
     ]
 
-    /// The package's files the watch compiles into itself, so a line it records is saved in the iPhone's own bytes.
-    static let routeCodecFiles = ["GeoPoint.swift", "Polyline.swift", "RouteClimb.swift", "WorldRouteCodec.swift"]
+    /// The package's files the watch compiles into itself: the route's, so a line it records is saved in the iPhone's own
+    /// bytes, and the hex grid's (step 10b), so both devices mean the same hex.
+    static let routeCodecFiles = ["GeoPoint.swift", "Polyline.swift", "RouteClimb.swift", "WorldRouteCodec.swift",
+                                  "MercatorHexGrid.swift", "WebMercator.swift"]
 
     // MARK: What it links and compiles
 
@@ -78,14 +82,17 @@ struct WatchBoundaryTests {
         let files = block.components(separatedBy: "\n")
             .map { $0.trimmingCharacters(in: CharacterSet(charactersIn: " \t,\"")) }.filter { $0.hasSuffix(".swift") }
         // The heart-rate rules both devices judge by (watch plan step 9) are the one other file.
-        // So are the measuring of a run outdoors and the watch's line (step 10).
+        // So are the measuring of a run outdoors and the watch's line (step 10), and the piece of the map and what the
+        // watch holds of it (step 10b).
         #expect(files == ["GuidedOutdoorMeasure.swift", "GuidedRunHeartRate.swift", "WatchConnectivityLink.swift", "WatchLink.swift",
-                          "WatchRouteLine.swift", "WatchRunCarrier.swift", "WatchRunMoves.swift", "WatchSessionRules.swift"])
-        // The rules of who may move a run, of what a heart rate shows and of what a line adds up to take their time
+                          "WatchMapHolder.swift", "WatchMapPiece.swift", "WatchRouteLine.swift", "WatchRunCarrier.swift", "WatchRunMoves.swift", "WatchSessionRules.swift"])
+        // The rules of who may move a run, of what a heart rate shows, of what a line adds up to and of when the map is
+        // asked for take their time
         // from the caller.
         for path in ["App/FernletWatch/WatchRunCarrier.swift", "App/FernletWatch/WatchRunMoves.swift",
                      "App/FernletWatch/WatchSessionRules.swift", "App/FernletWatch/GuidedRunHeartRate.swift",
                      "App/FernletWatch/GuidedOutdoorMeasure.swift", "App/FernletWatch/WatchRouteLine.swift",
+                     "App/FernletWatch/WatchMapHolder.swift", "App/FernletWatch/WatchMapPiece.swift",
                      "App/Fernlet/WatchDesk.swift"] {
             let source = try RepoRoot.source(path)
             #expect(!source.contains("Date()") && !source.contains("Date.now"), "\(path) reads the clock")
@@ -121,14 +128,15 @@ struct WatchBoundaryTests {
         }
         #expect(Set(readers.keys) == [Self.root + "/WatchLocation.swift"])
         for (path, source) in try Self.sources() where path != Self.root + "/WatchLocation.swift" {
-            for token in ["CLLocation", "CLAuthorization", "CLAccuracy"] {
+            for token in ["CLLocation", "CLAuthorization", "CLAccuracy", "CLHeading"] {
                 #expect(!source.contains(token), "\(path) names \(token)")
             }
         }
     }
 
-    /// The watch compiles the map package's route files itself (step 10), and nothing else of the package: they are
-    /// plain values that import Foundation alone, so the line it records is saved in the iPhone's own bytes without a store.
+    /// The watch compiles the map package's route files (step 10) and hex grid (step 10b) itself, and nothing else of the
+    /// package: they are plain values that import Foundation alone (`WebMercator.swift` also CoreGraphics, for a size), so
+    /// the line it records is saved in the iPhone's own bytes without a store.
     @Test func theWatchCompilesTheRouteCodecItself() throws {
         let project = try RepoRoot.source(Self.projectPath)
         let phase = try #require(project.components(separatedBy: "A7C400000000000000000005 /* Sources */ = {").dropFirst().first?
@@ -142,7 +150,7 @@ struct WatchBoundaryTests {
         for file in Self.routeCodecFiles {
             let source = try RepoRoot.source("FernletKit/Sources/WorldMapStore/" + file)
             let imports = source.components(separatedBy: "\n").compactMap(Self.importedModule)
-            #expect(imports == ["Foundation"], "\(file) imports \(imports)")
+            #expect(imports == (file == "WebMercator.swift" ? ["CoreGraphics", "Foundation"] : ["Foundation"]), "\(file) imports \(imports)")
         }
     }
 
@@ -168,6 +176,28 @@ struct WatchBoundaryTests {
             }
         }
         #expect(try RepoRoot.source(Self.root + "/WatchLook.swift").contains("ViewThatFits(in: .vertical)"))
+    }
+
+    /// The map and the position stay out of the watch's shared data, its log and its workout file (step 10b): the piece has
+    /// one file, written by the keeper for a workout outdoors, and the carrier's file knows nothing of either.
+    @Test func theMapStaysInItsOwnFile() throws {
+        let sources = try Self.sources()
+        for (path, source) in sources {
+            for token in ["UserDefaults", "containerURL(", "forSecurityApplicationGroupIdentifier"] {
+                #expect(!source.contains(token), "\(path) names \(token)")
+            }
+        }
+        let carrier = try #require(sources[Self.root + "/WatchRunCarrier.swift"])
+        #expect(!carrier.contains("WatchMap") && !carrier.contains("GeoPoint"))
+        #expect(Set(sources.filter { $0.value.contains("WatchMapFile(") }.keys) == [Self.root + "/WatchRunKeeper.swift"])
+        // What the logs say never carries a value of a place.
+        for (path, source) in sources {
+            for line in source.components(separatedBy: "\n") where line.contains("log.") {
+                for token in ["latitude", "longitude", "point", "position", "heading"] {
+                    #expect(!line.contains(token), "\(path) logs \(token)")
+                }
+            }
+        }
     }
 
     @Test func theWatchOpensNoConnectionAndReachesNoSharedData() throws {

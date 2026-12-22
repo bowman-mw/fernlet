@@ -76,6 +76,11 @@ nonisolated struct NatureFogTerrain: Sendable, Equatable {
         return (AtlasTerrainClassifier.terrain(climateCode: climate, latitude: point.latitude), climate)
     }
 
+    /// Whether `point` is water, as ``classify(_:urban:)`` says it.
+    func isWater(at point: GeoPoint) -> Bool {
+        shore.map { !$0.isLand(at: point) } ?? (classifier.terrain(at: point) == .water)
+    }
+
     /// Whether a tile's placeholder should read as water at `point`. Asked on the main actor while tiles wait to be
     /// painted, so with a shore mask it reads the half-degree overview and never opens a tile.
     func placeholderIsWater(at point: GeoPoint) -> Bool {

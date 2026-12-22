@@ -26,6 +26,11 @@ final class WatchPhoneLink {
     /// plan step 10).
     @ObservationIgnored var savesNewRoutes = false
     @ObservationIgnored var usesImperial = false
+    /// The arrival that goes with the plan on offer, as the next context tells the watch (step 10b, pick P); the workout
+    /// suggested for it; and what the last look at arriving found. In memory only.
+    @ObservationIgnored var arrival: WatchContext.Arrival?
+    @ObservationIgnored var suggestion: WatchSuggestion?
+    @ObservationIgnored var arrivalSeen: WatchArrivalSeen?
     /// The watch's Fernlet writes a newer form than this one reads.
     private(set) var needsUpdate = false
     /// Where the watch stands, as Move's cards say it (watch plan step 9, F). Read from the line when it changes, when
@@ -88,6 +93,12 @@ final class WatchPhoneLink {
         }
     }
 
+    /// Sends bytes already written, live or not at all.
+    func sendLive(_ data: Data) -> Bool {
+        guard let transport, transport.hasCounterpart else { return false }
+        return transport.send(data, as: .live)
+    }
+
     func noteAsked(_ id: UUID?, now: Date = Date()) {
         asking = id
         askedAt = now
@@ -103,6 +114,9 @@ final class WatchPhoneLink {
     /// watch. Returns false when the old file is still there.
     func wipe() -> Bool {
         asking = nil
+        arrival = nil
+        suggestion = nil
+        arrivalSeen = nil
         desk = nil
         let cleared = file.clear()
         if cleared, isOn { sendContext() }
@@ -119,6 +133,7 @@ final class WatchPhoneLink {
         context.readsHeartRate = readsHeartRate
         context.savesNewRoutes = savesNewRoutes
         context.usesImperial = usesImperial
+        context.arrival = context.offer == nil ? nil : arrival
         if !send(head, context, as: .latest) { FernletAuditLog.log("watch.context.notSent") }
     }
 
@@ -157,6 +172,8 @@ extension FernletStore {
         // A request that went out to a watch that has left is not waited for.
         if watchLink.transport?.isReachable != true { watchLink.noteAsked(nil) }
         offerTodaysPlanToWatch()
+        // In a decoy nothing is offered anew, and the watch hears of no arrival.
+        if duressSessionActive { watchLink.arrival = nil }
         watchLink.sendContext()
     }
 
@@ -173,9 +190,14 @@ extension FernletStore {
         watchLink.savesToHealth = savesToHealth
         watchLink.readsHeartRate = readsHeartRate
         let outdoorsChanged = noteOutdoorSettingsForWatch()
-        guard watchLink.change({ $0.offer(run) }) else {
-            guard healthChanged || outdoorsChanged else { return }
+        let planChanged = watchLink.change({ $0.offer(run) }), arrival = arrivalForWatch()
+        let arrivalChanged = watchLink.arrival != arrival
+        watchLink.arrival = arrival
+        guard planChanged else {
+            guard healthChanged || outdoorsChanged || arrivalChanged else { return }
             watchLink.sendContext()
+            // The word alone needs no new plan.
+            guard healthChanged || outdoorsChanged else { return }
             // The plan again, so it carries the heart-rate numbers as they now are, or none.
             sendPlanToWatch()
             return
@@ -203,15 +225,20 @@ extension FernletStore {
     /// The workout the watch's first page offers, as a run that has not begun. The next session of today's approved
     /// plan comes first, as before; then today's first planned workout the runner can walk, in the order Move lists
     /// them: one the person planned, pasted from a coach or an AI, took from a friend or repeated. Never the one under
-    /// way here or on the watch, nor one already done. Nil when there is none.
+    /// way here or on the watch, nor one already done. With none due, the workout suggested for the gym or home the person
+    /// arrived at (step 10b, pick P; `FernletStore+WatchArrival.swift`). Nil when there is none.
     func nextRunForWatch() -> GuidedWorkoutRunState? {
-        guard let next = nextSessionForWatch() else { return nil }
+        guard let next = nextSessionForWatch() else { return suggestedRunForWatch() }
+        watchLink.suggestion = nil
         return newGuidedRun(for: next.session, unfueled: false, link: next.link)
     }
 
     /// Whether the watch asks "Going outside?" after Start for `run` (watch plan step 10, pick A): it is the workout on
     /// offer, and this iPhone's Ready screen would ask about it (``GuidedOutdoorChoice/isOffered(for:planActivity:)``).
     func watchOffersOutdoor(_ run: GuidedWorkoutRunState) -> Bool {
+        if let suggested = watchLink.suggestion?.session, suggested.id == run.sessionID {
+            return GuidedOutdoorChoice.isOffered(for: suggested, planActivity: nil)
+        }
         guard let next = nextSessionForWatch(), next.session.id == run.sessionID else { return false }
         let activity = (next.link ?? plannedRunLink(for: next.session))?.activity
         return GuidedOutdoorChoice.isOffered(for: next.session, planActivity: activity)
@@ -242,6 +269,8 @@ extension FernletStore {
     func keepGuidedRunHere(_ sessionID: UUID) {
         guard watchLink.transport != nil else { return }
         if watchLink.change({ $0.startedHere(sessionID) }) { watchLink.sendContext() }
+        // Any workout begun here ends the arrival's offer.
+        watchArrivalMayHaveChanged()
     }
 
     // MARK: A run the watch carries
@@ -319,6 +348,9 @@ extension FernletStore {
         case WatchLink.Kind.route:
             guard let body = WatchLink.body(WatchRouteBody.self, of: opened) else { return }
             takeLineFromWatch(head, body)
+        case WatchLink.Kind.needMap:
+            guard let ask = WatchLink.body(WatchMapAsk.self, of: opened) else { return }
+            answerWatchMap(ask)
         default: return
         }
     }
