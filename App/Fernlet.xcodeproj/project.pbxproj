@@ -17,6 +17,7 @@
 		FE41000000000000000000A3 /* FernletKit in Frameworks */ = {isa = PBXBuildFile; productRef = FE41000000000000000000A2 /* FernletKit */; };
 		FE41000000000000000000B3 /* FernletKit in Frameworks */ = {isa = PBXBuildFile; productRef = FE41000000000000000000B2 /* FernletKit */; };
 		F0DD00000000000000000009 /* FernletFoodDownloader.appex in Embed ExtensionKit Extensions */ = {isa = PBXBuildFile; fileRef = F0DD00000000000000000004 /* FernletFoodDownloader.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		B0A7000000000000000000A2 /* Workouts in Resources */ = {isa = PBXBuildFile; fileRef = B0A7000000000000000000A1 /* Workouts */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -105,6 +106,7 @@
 		68FE5E00000000000000A011 /* FernletShareExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = FernletShareExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		68FE5E00000000000000B011 /* FernletWidgets.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = FernletWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		F0DD00000000000000000004 /* FernletFoodDownloader.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.extensionkit-extension"; includeInIndex = 0; path = FernletFoodDownloader.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		B0A7000000000000000000A1 /* Workouts */ = {isa = PBXFileReference; lastKnownFileType = folder; name = Workouts; path = ../WorkoutPack/Workouts; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -301,6 +303,7 @@
 				F0DD00000000000000000001 /* FernletFoodDownloader */,
 				6869C2E32FB8D39D0098A0F3 /* Products */,
 				6869C37B2FBBF3450098A0F3 /* ../Docs */,
+				B0A7000000000000000000A1 /* Workouts */,
 			);
 			sourceTree = "<group>";
 		};
@@ -585,6 +588,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				B0A7000000000000000000A2 /* Workouts in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

@@ -42,7 +42,7 @@ struct ExerciseDemonstrationTests {
 
     /// The catalog's rows, read from the repository.
     static func catalogRows() throws -> [ExerciseTarget] {
-        let data = try Data(contentsOf: RepoRoot.url("App/Fernlet/WorkoutExercises.json"))
+        let data = try Data(contentsOf: RepoRoot.url("WorkoutPack/Workouts/Exercises-v1.json"))
         return try JSONDecoder().decode([ExerciseTarget].self, from: data)
     }
 
@@ -117,7 +117,7 @@ struct ExerciseDemonstrationTests {
     @Test func theMappingDecodesAndNamesEveryCatalogExerciseByItsFrozenName() throws {
         let mapping = try Self.committedMapping()
         let names = try Self.catalogRows().map(\.name)
-        #expect(names.count == 218, "the catalog changed size: add the new exercise to withoutFallbackIDs")
+        #expect(names.count == WorkoutPackPins.exerciseCount, "the catalog changed size: add the new exercise to withoutFallbackIDs")
         #expect(Self.withoutFallbackIDs.isSubset(of: names) && Self.withoutFallbackIDs.isDisjoint(with: mapping.keys))
         #expect(Set(mapping.keys) == Set(names).subtracting(Self.withoutFallbackIDs),
                 "unmapped: \(Set(names).subtracting(mapping.keys).sorted()); not in the catalog: \(Set(mapping.keys).subtracting(names).sorted())")
@@ -417,7 +417,7 @@ struct ExerciseDemonstrationTests {
         #expect(rules == ["*", "!.gitignore", "!README.md"], "the drop folder's .gitignore must ignore everything but itself and the README")
         let readme = try RepoRoot.source("\(Self.dropFolder)/README.md")
         for needle in ["Leave this legacy folder empty", "Never commit", "placeholder", "Reduce Motion",
-                       "../ExerciseAnimations.bundle/", "../ExerciseAnimationStills.bundle/"] {
+                       "WorkoutPack/Workouts/Motions-v1/", "WorkoutPack/Workouts/Stills-v1/"] {
             #expect(readme.contains(needle), "the drop folder's README lost \"\(needle)\"")
         }
     }

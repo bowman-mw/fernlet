@@ -1650,8 +1650,9 @@ public nonisolated struct ExerciseTarget: Identifiable, Codable, Equatable, Send
 
 /// The bundled exercise catalog plus name-based category/target inference.
 ///
-/// Loads `WorkoutExercises.json` from `Bundle.main` once (silently empty if the hosting bundle
-/// lacks it — the resource lives in the APP target, not `Bundle.module`). `inferredCategory`
+/// Serves the catalog rows of the workout pack the app serves (``WorkoutPack/served``), read once
+/// (empty if the hosting bundle carries no pack — the `Workouts` folder lives in the APP target, not
+/// `Bundle.module`). `inferredCategory`
 /// scores free text against catalog names for legacy rows without muscle data; `search` powers the
 /// exercise picker.
 public nonisolated enum WorkoutExerciseCatalog {
@@ -1792,40 +1793,11 @@ public nonisolated enum WorkoutExerciseCatalog {
     /// Other names people call a bundled exercise by, keyed by its frozen catalog name, so typing
     /// one finds it (the owner's own words, 2026-10-27: "ab roller" is the Ab wheel). Matching
     /// inputs, never display text: they stay English, like the frozen names they point at, and a
-    /// name here is never a second identity for the exercise.
-    static let searchAliases: [String: [String]] = [
-        "Ab wheel": ["ab roller"],
-        "Leg extension": ["quad extension"],
-        "Leg curl": ["hamstring curl"],
-        "Lying leg raise": ["laying leg raise"],
-        "Hanging knee raise": ["hanging tuck", "hanging knee tuck"],
-        "Alternating knee tuck": ["alt knee tuck"],
-        "Cable lat pullover": ["lat pull over", "straight-arm pulldown"],
-        "Neutral-grip lat pulldown": ["mag grip pulldown", "mag grip pull down"],
-        "Chest press machine": ["machine chest press"],
-        "Chest-supported dumbbell row": ["chest-supported row"],
-        "Cable overhead triceps extension": ["overhead cable triceps extension"],
-        // 2026-11-13.
-        "Side lunge": ["lateral lunge"],
-        "Knee push-up": ["modified push-up"],
-        "Dumbbell overhead triceps extension": ["overhead dumbbell triceps extension"],
-        "Trap-bar deadlift": ["hex bar deadlift", "hex-bar deadlift", "trap bar deadlift"],
-        // 2026-11-29, the owner's picks.
-        "Rotary torso machine": ["rotary torso", "torso rotation", "oblique machine"],
-        "Squish the bug": ["bug squish", "squash the bug"],
-        // 2026-12-13, with the owner's seven machine and bench additions.
-        "Machine biceps curl": ["biceps curl machine", "seated curl machine", "machine bicep curl"],
-        "Dumbbell preacher curl": ["preacher curl dumbbell", "single-arm preacher curl", "one-arm preacher curl"],
-        "Machine lateral raise": ["lateral raise machine", "side raise machine"],
-        "Machine shrug": ["shrug machine"],
-        "Machine high row": ["high row machine"],
-        "Machine glute kickback": ["glute kickback machine", "glute machine"],
-        "Machine triceps extension": ["triceps extension machine", "seated triceps extension", "machine tricep extension"],
-        // 2026-12-21, the owner's name for it and the reference video's, spaced and plural as people type them.
-        "Glute push-through": ["glute push through", "glute push throughs", "glute push-throughs", "cable push-through",
-                               "cable push through", "glute press-through", "glute press through", "glute press throughs",
-                               "glute press-throughs"],
-    ]
+    /// name here is never a second identity for the exercise. Served from the workout pack
+    /// (`Aliases-v1.json`); empty when the build carries no pack.
+    static var searchAliases: [String: [String]] {
+        WorkoutPack.served?.aliases ?? [:]
+    }
 
     /// The exercises a picker query finds. An alias only ever adds results after every exercise the
     /// query finds by name, muscle or category, so a caller that takes `.first` (a Recent chip, a
@@ -1863,19 +1835,9 @@ public nonisolated enum WorkoutExerciseCatalog {
     }
 
     private static func loadBaseExercises() -> [ExerciseTarget] {
-        // An ABSENT resource is legitimate (test bundles and the extensions don't carry it), so it
-        // stays silent. A PRESENT-but-unreadable one is not: without this line a corrupt
-        // WorkoutExercises.json empties the whole catalog and every planning/safety consumer
-        // degrades with no trace (R7). The recovery in both cases is an empty catalog.
-        guard let url = Bundle.main.url(forResource: "WorkoutExercises", withExtension: "json") else {
-            return []
-        }
-        do {
-            return try JSONDecoder().decode([ExerciseTarget].self, from: Data(contentsOf: url))
-        } catch {
-            FernletAuditLog.log("workout.catalog.load.failed",
-                                context: ["error": error.localizedDescription])
-            return []
-        }
+        // The workout pack the app serves (a newer download, else the bundled copy), checked whole on its
+        // first read: an absent pack (test bundles, the extensions) is silent, a faulty one leaves one audit line
+        // (`workout.pack.load.failed`, R7). Either way the catalog is empty rather than partial.
+        WorkoutPack.served?.exercises ?? []
     }
 }

@@ -4,8 +4,8 @@
 //
 //  The how-to sheet's demonstration for a bundled catalog exercise: the owner's approved animation
 //  (package revision r12, approved 2026-10-29), drawn as a 4:3 tile. It rests on the generated still
-//  until a loop plays; live frames come from `ExerciseAnimationFrameSource` (the approved motion
-//  engine samples each pose in JavaScriptCore, a Swift port of the approved renderer rasterises it)
+//  until a loop plays; live frames come from `ExerciseAnimationFrameSource` (the workout pack's baked
+//  frames supply each pose, a Swift port of the approved renderer rasterises it)
 //  and carry on from the still's own moment, so play never jumps. Playback stops when the tile
 //  scrolls out of view, the app leaves the foreground, the sheet closes or the person taps it (WCAG
 //  2.2.2); with Reduce Motion on it starts paused on the still. Custom exercises have no animation

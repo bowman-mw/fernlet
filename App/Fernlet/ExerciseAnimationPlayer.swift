@@ -4,8 +4,8 @@
 //
 //  Plays the owner's approved exercise animations (package revision r12) for the how-to sheet's
 //  demonstration tile (`ExerciseAnimationTile.swift`). One frame source serves the whole app: it owns
-//  the single `ExerciseAnimationRenderer` (the approved motion engine sampling each pose in
-//  JavaScriptCore, a Swift port of the approved `renderer.js` drawing it) on one serial background
+//  the single `ExerciseAnimationRenderer` (the workout pack's baked frames supplying each pose, a
+//  Swift port of the approved `renderer.js` drawing it) on one serial background
 //  queue, so at most one loop renders at a time and a tile that starts playing ends the loop before
 //  it. Frames come back to the main actor on a fixed tick, at most 24 a second; a slow frame skips
 //  to the next tick instead of queueing frames up. No web view is involved, ever.
@@ -110,7 +110,7 @@ nonisolated enum ExerciseAnimationLoopEnd: Equatable, Sendable {
 /// It owns one ``ExerciseAnimationRenderWorker``, made on the first play and kept for the app's
 /// life (an idle serial queue costs nothing), and lets one loop play at a time: ``play(_:character:from:show:)``
 /// claims it, and a newer claim ends the older loop before its next frame. When the playing loop
-/// ends, nothing plays, so the worker lets its renderer (and the JavaScriptCore context in it) go;
+/// ends, nothing plays, so the worker lets its renderer (and the motions decoded in it) go;
 /// the next play loads it again.
 final class ExerciseAnimationFrameSource {
     /// The one source every tile plays through.

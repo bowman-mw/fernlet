@@ -1,22 +1,25 @@
 //
-//  ExerciseAnimationEngine.swift
-//  Fernlet
+//  ExerciseAnimationLiveEngine.swift
+//  FernletTests
 //
-//  The approved motion engine, run unchanged in a JavaScriptCore context: `movements.js` and
-//  `motion-engine.js` from ExerciseAnimations.bundle are evaluated as classic scripts, in that order,
-//  and a small local bridge serialises the poses the Swift renderer needs. JavaScriptCore here only
-//  computes numbers: no web view, no network API, nothing leaves the process.
+//  The approved motion engine, run unchanged in a test JavaScriptCore context: the repository's
+//  `WorkoutPack/Engine/movements.js` and `motion-engine.js` (the source the workout pack's motions are
+//  baked from) are evaluated as classic scripts, in that order, and a small local bridge serialises the
+//  poses. Until build step 3 of the exercises-as-a-pack design this was the app's own pose source
+//  (`ExerciseAnimationEngine`); the app now plays the baked frames, and the tests hold those frames to
+//  this engine.
 //
 
 import Foundation
 import JavaScriptCore
+@testable import Fernlet
 
 /// The approved motion engine in a JavaScriptCore context, sampling poses for the Swift renderer.
 ///
-/// Not thread-safe: it belongs to one `ExerciseAnimationRenderer`, on that renderer's serial queue.
-nonisolated final class ExerciseAnimationEngine {
-    /// The bundle directory that carries the approved engine files, byte-identical to the package.
-    static let bundleName = "ExerciseAnimations"
+/// Not thread-safe: one test uses one instance.
+final class ExerciseAnimationLiveEngine {
+    /// The repository folder that carries the approved engine files, byte-identical to the package.
+    static let folder = "WorkoutPack/Engine"
     /// The engine files, evaluated in this order (later scripts read earlier scripts' globals).
     static let scriptNames = ["movements", "motion-engine"]
 
@@ -71,15 +74,13 @@ nonisolated final class ExerciseAnimationEngine {
     /// Decodes the bridge's JSON (JSONDecoder reads every double exactly; JSONSerialization does not).
     private let decoder = JSONDecoder()
 
-    /// Loads the engine from `bundle`'s ExerciseAnimations.bundle; nil when a file is missing or a script
-    /// throws.
-    init?(bundle: Bundle) {
-        guard let directory = bundle.url(forResource: Self.bundleName, withExtension: "bundle"),
-              let engineBundle = Bundle(url: directory) else { return nil }
+    /// Loads the engine from the repository; nil when a file is missing or a script throws.
+    init?() {
         guard let context = JSContext() else { return nil }
         for name in Self.scriptNames {
-            guard let url = engineBundle.url(forResource: name, withExtension: "js"),
-                  let source = try? String(contentsOf: url, encoding: .utf8) else { return nil }
+            guard let source = try? String(contentsOf: RepoRoot.url("\(Self.folder)/\(name).js"), encoding: .utf8) else {
+                return nil
+            }
             context.evaluateScript(source)
             guard context.exception == nil else { return nil }
         }

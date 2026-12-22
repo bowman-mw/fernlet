@@ -2,7 +2,8 @@
 //  ExerciseAnimationPose.swift
 //  Fernlet
 //
-//  The pose the approved motion engine samples, decoded into Swift, and the engine's vector helpers
+//  The pose the approved motion engine sampled (since build step 3 of the workout pack, saved in the
+//  pack's baked frames and decoded by `ExerciseAnimationMotion`), and the engine's vector helpers
 //  (`V`, `mix`, `RAD`, and the JavaScriptCore `Math` functions they rest on) ported so every
 //  floating-point step runs in the same order as the JavaScript and lands on the same bits.
 //

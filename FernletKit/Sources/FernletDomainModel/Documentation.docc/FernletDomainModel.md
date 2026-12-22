@@ -80,7 +80,10 @@ byte-identical to what already shipped and a separate reader-facing property add
 - ``ExerciseHowToCatalog/displayName(for:)`` — an exercise's ``ExerciseTarget/name`` is its identity,
   plan and log text, progression key, prompt vocabulary and coach-plan wire, so it never translates;
   screens draw it through this exact-match lookup (``ExerciseTarget/displayName``,
-  ``PrescribedExercise/displayLine``), which also carries each exercise's localized how-to text.
+  ``PrescribedExercise/displayLine``), which also carries each exercise's localized how-to text. That
+  text is the workout pack's (`Text-v1/<language>.json`), the one display text this module resolves
+  outside its string catalog: ``WorkoutPack`` picks the language this module's strings resolve in
+  (``WorkoutPack/textLocalizations``), else English, as the catalog did (LocalizationBoundaryTests, part J).
 
 Two more strings read exactly like UI copy and are not: ProximityKit's `PayloadSummary` `title`, `subtitle`,
 and every `extraDetails` key and value are folded into the Ed25519 canonical signing bytes by
@@ -697,6 +700,11 @@ It changes no distance, score or coins.
 - ``WorkoutExerciseCatalog``
 - ``ExerciseHowTo``
 - ``ExerciseHowToCatalog``
+- ``WorkoutPack``
+- ``WorkoutPackContents``
+- ``WorkoutPackHowTo``
+- ``WorkoutPackAnimation``
+- ``WorkoutPackError``
 - ``WorkoutSuggestion``
 - ``PoolLength``
 - ``PoolSwimPlanner``
@@ -706,6 +714,29 @@ It changes no distance, score or coins.
 - ``PoolSwimDrill``
 - ``PoolSwimStroke``
 - ``PoolSwimCopy``
+
+### The workout pack
+
+The exercise catalog is data, not code: ``WorkoutPack`` reads the app's bundled copy of the workout pack
+(the `Workouts` folder, from `WorkoutPack/Workouts` in the repository; the format is `WorkoutPack/README.md`),
+and ``WorkoutExerciseCatalog`` (catalog rows, area loads, search aliases), ``ExerciseHowToCatalog`` (how-to
+entries and text) and the app's animation catalog serve what it read. It is read once, whole: every file
+it reads must match the manifest's size and SHA-256, every row must carry tokens this build knows, every
+how-to key must have English, and the rows must match the manifest's names in order. One fault refuses the
+whole pack with one audit line (`workout.pack.load.failed`, ``WorkoutPackError/reason``), and the catalogs
+are then empty rather than partial. A build without the folder (the extensions) has no pack, silently.
+Since build step 3 the app plays the baked motions instead of a live engine: ``WorkoutPackContents/motionData(_:)``
+hands one motion file to the app's frame player, checked against the manifest's size and SHA-256 when it is
+first played (the 218 motions, 3.4 MB, are not hashed at load), and ``WorkoutPackContents/stillURL(_:figure:)``
+finds a still the manifest lists (`Stills-v1/{female,male}/exercise-NNN.png`).
+
+Since build step 4 the same files can also arrive as a downloaded pack. The app offers its folder with
+``WorkoutPack/offerDownloaded(_:)`` before anything reads the catalog, and ``WorkoutPack/served``, the copy
+every catalog reads, chooses once per process: the download when its version is above the bundled copy's,
+every file it lists (motions and stills too) matches its hash and no bundled name is gone; else
+``WorkoutPack/bundled``, whole, with one audit line (`workout.pack.download.notUsed`). The download is read
+from the app's own clone in Caches, because iOS may replace the original while the app runs; an update is
+taken at the next launch. This module downloads nothing itself.
 
 ### Workout programming
 
@@ -740,7 +771,7 @@ feasible, for the same reason. The trap bar, the sled, the rotary torso machine 
 lateral raise, shrug, high row, glute kickback, triceps extension) are gear of their own (``GymEquipment``,
 ticked by the Full gym preset only), so only a space that has one gets Trap-bar deadlift, the sled
 moves, the Rotary torso machine or those machines' exercises. The picker's
-`WorkoutExerciseCatalog.search` also matches `searchAliases`, the names people call a bundled exercise
+`WorkoutExerciseCatalog.search` also matches `searchAliases` (the pack's `Aliases-v1.json`), the names people call a bundled exercise
 by ("ab roller" for the Ab wheel); an alias only adds results after the direct matches, so a lookup
 that takes the first result resolves as before.
 ``WorkoutSafetyFilter`` gates equipment on the exercise's tool or any alternative plus every piece of

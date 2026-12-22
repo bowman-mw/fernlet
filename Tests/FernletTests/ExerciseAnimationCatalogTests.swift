@@ -14,18 +14,19 @@ import FernletDomainModel
 /// (200-208 are the 2026-11-13 additions, each reusing an approved motion except 205 and 206, whose own
 /// motions are motion-engine.js's Round 14, and 209-210 the 2026-11-29 ones, with motions of their own
 /// in its Round 13, 211-217 the 2026-12-13 ones, in its Round 15, and 218 the 2026-12-21 one, in its Round 16; owner review owed); the
-/// committed rows carry the app catalog's exact names and equipment and the bundled engine's own
-/// loop lengths and holds; the character follows the profile's Sex; both stills of every exercise
-/// are in the built app at 640 × 480; and every approved file in the repository and in the built app
-/// is byte-identical to the package manifest (whose `localAdditions` note says which hashes, the
+/// committed rows carry the app catalog's exact names and equipment and the engine's own loop lengths
+/// and holds (the engine is the bake source in WorkoutPack/Engine since build step 3, not shipped); the
+/// character follows the profile's Sex; both stills of every exercise are in the built app's workout
+/// pack at 640 × 480; and every approved file in the repository and in the built app is byte-identical
+/// to the package manifest (whose `localAdditions` note says which hashes, the
 /// movements and the nine additions' stills, this repository changed since r12).
 struct ExerciseAnimationCatalogTests {
 
-    static let catalogPath = "App/Fernlet/ExerciseAnimationCatalog.json"
-    static let enginePath = "App/Fernlet/ExerciseAnimations.bundle"
-    static let stillsPath = "App/Fernlet/ExerciseAnimationStills.bundle"
+    static let catalogPath = "WorkoutPack/Workouts/Animations-v1.json"
+    static let enginePath = "WorkoutPack/Engine"
+    static let stillsPath = "WorkoutPack/Workouts/Stills-v1"
     static let manifestPath = "Tests/ExerciseAnimationReference/manifest.json"
-    static let expectedIDs = (1...218).map { String(format: "exercise-%03d", $0) }
+    static let expectedIDs = (1...WorkoutPackPins.exerciseCount).map { String(format: "exercise-%03d", $0) }
 
     /// The committed rows, decoded the way the app decodes them.
     static func committedRows() throws -> [ExerciseAnimationCatalogRow] {
@@ -34,7 +35,7 @@ struct ExerciseAnimationCatalogTests {
 
     /// The app catalog's rows, read from the repository.
     static func appCatalogRows() throws -> [ExerciseTarget] {
-        let data = try Data(contentsOf: RepoRoot.url("App/Fernlet/WorkoutExercises.json"))
+        let data = try Data(contentsOf: RepoRoot.url("WorkoutPack/Workouts/Exercises-v1.json"))
         return try JSONDecoder().decode([ExerciseTarget].self, from: data)
     }
 
@@ -52,8 +53,8 @@ struct ExerciseAnimationCatalogTests {
 
     @Test func everyBundledExerciseHasAnAnimation() throws {
         let bundled = WorkoutExerciseCatalog.baseExercises
-        #expect(bundled.count == 218, "the hosted app's catalog has \(bundled.count) exercises")
-        #expect(ExerciseAnimationCatalog.entries.count == 218)
+        #expect(bundled.count == WorkoutPackPins.exerciseCount, "the hosted app's catalog has \(bundled.count) exercises")
+        #expect(ExerciseAnimationCatalog.entries.count == WorkoutPackPins.exerciseCount)
         var ids = Set<String>()
         for exercise in bundled {
             let entry = ExerciseAnimationCatalog.entry(forExerciseName: exercise.name)
@@ -88,7 +89,7 @@ struct ExerciseAnimationCatalogTests {
     @Test func theIDsAreTheNumbered218() throws {
         let ids = try Self.committedRows().map(\.id)
         #expect(ids == Self.expectedIDs)
-        #expect(Set(ids).count == 218)
+        #expect(Set(ids).count == WorkoutPackPins.exerciseCount)
     }
 
     @Test func rowsCarryTheAppCatalogsExactNamesAndEquipment() throws {
@@ -139,11 +140,13 @@ struct ExerciseAnimationCatalogTests {
         }
     }
 
-    @Test func theStillsBundleKeepsOneFolderPerCharacterInTheBuiltApp() throws {
+    @Test func theStillsKeepOneFolderPerCharacterInTheBuiltAppsPack() throws {
         let entry = try #require(ExerciseAnimationCatalog.entry(forExerciseName: "Bench press"))
         let url = try #require(ExerciseAnimationCatalog.stillURL(for: entry, character: .female))
-        #expect(url.path.hasSuffix("Fernlet.app/ExerciseAnimationStills.bundle/female/exercise-001.png"))
-        #expect(ExerciseAnimationCatalog.stillPath(for: entry, character: .male) == "male/exercise-001.png")
+        #expect(url.path.hasSuffix("Fernlet.app/Workouts/Stills-v1/female/exercise-001.png"))
+        let male = try #require(ExerciseAnimationCatalog.stillURL(for: entry, character: .male))
+        #expect(male.path.hasSuffix("Fernlet.app/Workouts/Stills-v1/male/exercise-001.png"))
+        #expect(ExerciseAnimationCatalog.stillURL(for: entry, character: .male, in: nil) == nil, "no pack, no still")
         let root = try #require(Bundle.main.resourceURL)
         let flattened = root.appendingPathComponent("exercise-001.png")
         #expect(!FileManager.default.fileExists(atPath: flattened.path), "a still was flattened into the app root")
@@ -165,12 +168,30 @@ struct ExerciseAnimationCatalogTests {
         let manifest = try Self.manifestHashes()
         let root = try #require(Bundle.main.resourceURL)
         var checked = 0
-        for (packaged, repoPath) in Self.approvedFiles() where repoPath.hasPrefix("App/Fernlet/") {
-            let inApp = root.appendingPathComponent(String(repoPath.dropFirst("App/Fernlet/".count)))
+        for (packaged, repoPath) in Self.approvedFiles() where repoPath.hasPrefix("WorkoutPack/Workouts/") {
+            let inApp = root.appendingPathComponent("Workouts").appendingPathComponent(String(repoPath.dropFirst("WorkoutPack/Workouts/".count)))
             #expect(try Self.sha256(inApp) == manifest[packaged], "the built app's \(inApp.lastPathComponent) differs from \(packaged)")
             checked += 1
         }
-        #expect(checked == 2 + 436)
+        #expect(checked == 436)
+    }
+
+    /// Since build step 3 the engine is the bake source only: the app ships the baked frames, and neither
+    /// the engine's scripts nor the old stills bundle.
+    @Test func theBuiltAppCarriesNoEngineOrStillsBundle() throws {
+        let root = try #require(Bundle.main.resourceURL)
+        for name in ["ExerciseAnimations.bundle", "ExerciseAnimationStills.bundle", "movements.js", "motion-engine.js"] {
+            #expect(!FileManager.default.fileExists(atPath: root.appendingPathComponent(name).path), "the app still carries \(name)")
+        }
+        let walker = try #require(FileManager.default.enumerator(at: root, includingPropertiesForKeys: nil))
+        var scripts: [String] = []
+        for _ in 0..<200_000 {
+            guard let url = walker.nextObject() as? URL else { break }
+            // The share extension's Safari preprocessing file is Safari's to run, not the app's.
+            if url.lastPathComponent == "PlugIns" { walker.skipDescendants() }
+            if url.pathExtension == "js" { scripts.append(url.lastPathComponent) }
+        }
+        #expect(scripts.isEmpty, "the app bundle carries scripts: \(scripts)")
     }
 
     @Test func noExcludedPackageMaterialIsInTheRepositoryCopies() throws {

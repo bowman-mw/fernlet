@@ -211,7 +211,7 @@ struct BrandedFoodPackTests {
 
     // MARK: The wiring
 
-    /// One file talks to `AssetPackManager`, the download is wired with Apple's hosting, and nothing of
+    /// One file per pack talks to `AssetPackManager` (the workout pack's is `DownloadedWorkoutPack`), the download is wired with Apple's hosting, and nothing of
     /// On-Demand Resources is left in the project.
     @Test func thePackIsWiredInOnePlace() throws {
         var naming: Set<String> = []
@@ -223,7 +223,7 @@ struct BrandedFoodPackTests {
                 if text.contains("import BackgroundAssets") { naming.insert(file.lastPathComponent) }
             }
         }
-        #expect(naming == ["BrandedFoodPack.swift", "FoodPackDownloader.swift"])
+        #expect(naming == ["BrandedFoodPack.swift", "DownloadedWorkoutPack.swift", "FoodPackDownloader.swift"])
 
         let info = Bundle.main.infoDictionary ?? [:]
         #expect(info["BAAppGroupID"] as? String == "group.MBO.Fernlet")

@@ -27,10 +27,10 @@ that read the real database.
 
 ## How the app is wired
 - `App/Fernlet/BrandedFoodPack.swift`: `AppleHostedFoodPack`, the one file that talks to
-  `AssetPackManager`. It opens nothing itself; the file is opened read-only with `immutable=1`
+  `AssetPackManager` for this pack (the workout pack has its own, `WorkoutPack/README.md`). It opens nothing itself; the file is opened read-only with `immutable=1`
   (`CatalogDatabaseFile`), and its URL is asked for again each time.
-- `App/FernletFoodDownloader`: the downloader extension Apple requires (`StoreDownloaderExtension`). It
-  decides nothing and takes Apple's behaviour as it is.
+- `App/FernletFoodDownloader`: the downloader extension Apple requires (`StoreDownloaderExtension`), shared by
+  both packs. It decides nothing and takes Apple's behaviour as it is.
 - `App/Fernlet/Info.plist`: `BAAppGroupID` (`group.MBO.Fernlet`, shared with the extension),
   `BAHasManagedAssetPacks`, `BAUsesAppleHosting`.
 

@@ -2,22 +2,41 @@
 
 Every catalog exercise in one data format: its catalog row, its animation row, its search aliases, its
 how-to text in every language, its two stills and its **baked motion**, the poses the approved motion
-engine draws, saved frame by frame. The same files will ship in two places: bundled in the app as the
+engine draws, saved frame by frame. The same files ship in two places: bundled in the app as the
 offline floor, and as an Apple-hosted Background Assets pack (like `BrandedFoodPack/`), so an exercise can
 be added or changed without an App Store update. The pack holds numbers and text only; nothing in it
 runs.
 
-**Build step 1 of 5 (2026-12-21): the format and a converter.** Nothing in the app reads these files
-yet. `Scripts/workout-pack/convert` writes them from today's sources, and `WorkoutPackFormatTests`
-fails when they stop matching those sources. The later steps: (2) the app reads the bundled copy; (3) the
-baked frames replace the live engine; (4) the Background Assets pack; (5) the first exercise added through
-the pack.
+**Build step 4 of 5 (2026-12-21): the same files as a downloadable pack.** `Manifest.json` and
+`Scripts/workout-pack/make-pack.sh` build the Apple-hosted pack, and the app serves whichever copy is newest
+and valid ("Which copy the app uses", below). Nothing has been uploaded yet.
+
+**Step 3 (2026-12-21): the app plays the baked frames.** The app bundles `Workouts/` as is,
+and `WorkoutPack` (FernletDomainModel) reads it once, whole, at first use: `WorkoutExerciseCatalog` serves
+its catalog rows and aliases, `ExerciseHowToCatalog` its how-to entries and text, and the app's animation
+catalog its animation rows and stills. The app's renderer plays the baked motions (`ExerciseAnimationMotion`,
+each file checked against the manifest when it is first played): **the live engine and JavaScriptCore have
+left the app**, and the engine's two files live in `WorkoutPack/Engine` as the bake's source, with their
+hashes in the manifest's `engine`. The stills moved here too (`Workouts/Stills-v1`), so they ship inside the
+bundled copy. Step 2 (the app reads the bundled copy) is fernlet#430. The old
+sources are gone (`WorkoutExercises.json`, `ExerciseAnimationCatalog.json`, `searchAliases`, the
+`ExerciseHowTo+*.swift` bodies): **the pack's row files are the source now**, edited by hand, and the
+how-to text's string catalog is `WorkoutPack/ExerciseText.xcstrings`. `WorkoutPackServingTests` holds the
+app to the pack, and `WorkoutPackFormatTests` the pack to its text catalog and the app's playback to the
+engine (run from `WorkoutPack/Engine` in a test JavaScriptCore context). Step 1 (the format and the
+converter) is fernlet#428. Step 3 is fernlet#431. The last step: (5) the first exercise added through the
+pack.
+
+**Adding or changing an exercise:** edit its row in `Exercises-v1.json` and `Animations-v1.json` (and
+`Aliases-v1.json`, `HowTo-v1.json`), its motion in `Engine/movements.js` and `Engine/motion-engine.js`, its
+stills in `Workouts/Stills-v1`, and its text in `ExerciseText.xcstrings`; then run `convert` and `selftest`.
 
 ```sh
-Scripts/workout-pack/convert                # rewrite WorkoutPack/Workouts from today's sources (~25 s)
+Scripts/workout-pack/convert                # rewrite WorkoutPack/Workouts from its sources (~75 s)
 Scripts/workout-pack/convert --assemble DIR # the same, plus the whole pack, stills included, in DIR/Workouts
 Scripts/workout-pack/validate               # check the pack in the repo (--pack DIR for an assembled one)
 Scripts/workout-pack/selftest               # the pack is current, the text matches, the validator refuses bad packs
+Scripts/workout-pack/make-pack.sh           # build workout-exercises.aar, the pack to upload (--trial N for ba-serve)
 Scripts/workout-pack/side-by-side OUT       # live engine and baked frames drawn side by side (PNGs + index.html)
 ```
 
@@ -25,28 +44,54 @@ Scripts/workout-pack/side-by-side OUT       # live engine and baked frames drawn
 
 The Background Assets pack downloads **with the install** (`prefetch` in its `Manifest.json`; owner,
 2026-12-21), not `onDemand` as the food pack does. A fresh install then has the newest exercises from
-the first launch. The bundled copy remains the floor when the pack is missing or invalid. The pack's
-`Manifest.json` is written in step 4.
+the first launch if the download has finished by then, else from the next one. The policy covers app
+updates as well as first installs, so people who already have the app get the pack too. The bundled copy
+remains the floor when the pack is missing or invalid.
+
+## Which copy the app uses
+
+`App/Fernlet/DownloadedWorkoutPack.swift` is the one file that talks to `AssetPackManager` for this pack. At
+launch, before anything reads the catalog, it offers the folder iOS unpacked to `WorkoutPack`
+(FernletDomainModel, `WorkoutPack+Download.swift`), which chooses once per launch (`WorkoutPack.served`):
+
+1. **Newer:** the pack's `packVersion` must be above the bundled copy's. After an app update the bundled
+   copy is usually as new, and it is used.
+2. **Valid, all or nothing:** the app clones the pack into its own `Caches/WorkoutPack` and checks the clone:
+   every rule the bundled copy meets, every bundled name still there, a motion and two stills per exercise,
+   and the size and SHA-256 of **every** file, motions and stills included. This runs at every launch.
+3. **Else the whole bundled copy**, never a mix, with one audit line, `workout.pack.download.notUsed`, and
+   the reason. A pack that is simply not there leaves none. A pack in use leaves `workout.pack.download.serving`
+   and its version.
+
+**An update while the app runs.** Everyone is served the same live pack, and iOS may replace or delete its
+files at any time under the same names. The app reads motions and stills on demand, so it reads them from its
+own clone, which nothing changes while it runs. The new version is taken at the next launch: the catalog, the
+how-tos and the planner's tables are built once per run, and a list that changed mid-workout would be worse
+than one that waits.
+
+The downloader extension (`App/FernletFoodDownloader`) and the `BA…` Info.plist keys serve every pack the app
+has, and needed no change. Under the test harness no pack is offered, so the planner and safety tests always
+run on the bundled copy.
 
 ## Files
 
 Everything is under `Workouts/`, and every file name carries the schema number, as `BrandedFoods-v1.sqlite`
 does. All text is UTF-8 JSON.
 
-| File | What | Today's source |
+| File | What | Source |
 |---|---|---|
 | `Manifest-v1.json` | The pack: schema, version, the names, the languages, and the size and SHA-256 of every file | (written by `convert`) |
-| `Exercises-v1.json` | One catalog row per exercise, in catalog order, the same fields as today | `App/Fernlet/WorkoutExercises.json` |
-| `Animations-v1.json` | One animation row per exercise (`id`, `duration`, `hold`, `stillProgress`) | `App/Fernlet/ExerciseAnimationCatalog.json` |
-| `Aliases-v1.json` | Other names people type, keyed by the frozen name | `WorkoutExerciseCatalog.searchAliases` |
-| `HowTo-v1.json` | Per exercise: `name`, `keyStem` and the number of cues (3 to 5) | `FernletDomainModel/ExerciseHowTo+*.swift` |
-| `Text-v1/<language>.json` | Per language, string key → text, the keys unchanged (`exercise.<keyStem>.name`, `.cue1`…`.cueN`, `.mistake`, `.easier`) | `FernletDomainModel/Localizable.xcstrings` |
-| `Motions-v1/exercise-NNN.json` | One baked motion per exercise (below) | `ExerciseAnimations.bundle/{movements,motion-engine}.js`, run |
-| `Stills-v1/{female,male}/exercise-NNN.png` | The two stills | `App/Fernlet/ExerciseAnimationStills.bundle` |
+| `Exercises-v1.json` | One catalog row per exercise, in catalog order (`ExerciseTarget`'s fields, plus area loads) | itself (until 2026-12-21 `App/Fernlet/WorkoutExercises.json`) |
+| `Animations-v1.json` | One animation row per exercise (`id`, `duration`, `hold`, `stillProgress`) | itself (until 2026-12-21 `App/Fernlet/ExerciseAnimationCatalog.json`) |
+| `Aliases-v1.json` | Other names people type, keyed by the frozen name | itself (until 2026-12-21 `WorkoutExerciseCatalog.searchAliases`) |
+| `HowTo-v1.json` | Per exercise: `name`, `keyStem` and the number of cues (3 to 5) | itself (until 2026-12-21 `FernletDomainModel/ExerciseHowTo+*.swift`) |
+| `Text-v1/<language>.json` | Per language, string key → text, the keys unchanged (`exercise.<keyStem>.name`, `.cue1`…`.cueN`, `.mistake`, `.easier`) | `WorkoutPack/ExerciseText.xcstrings` (until 2026-12-21 in `FernletDomainModel/Localizable.xcstrings`) |
+| `Motions-v1/exercise-NNN.json` | One baked motion per exercise (below) | `WorkoutPack/Engine/{movements,motion-engine}.js`, run (until 2026-12-21 `App/Fernlet/ExerciseAnimations.bundle`) |
+| `Stills-v1/{female,male}/exercise-NNN.png` | The two stills | itself (until 2026-12-21 `App/Fernlet/ExerciseAnimationStills.bundle`) |
 
-The stills are not copied into the repo in step 1: the manifest lists each one with its hash, and
-`convert --assemble` copies them from the app's bundle into the assembled pack. They move here when the
-app stops bundling them in its own folder (step 2), so the repo never holds two copies.
+The stills live in the pack since step 3, one copy in the repo. The manifest lists them apart from the
+other files (`stills`, below), each with its size and hash; `convert` keeps them as they are and lists
+them, and `convert --assemble` copies the whole folder, stills included.
 
 ### Manifest
 
@@ -66,17 +111,21 @@ bytes. `packVersion` goes up by one with every published pack; `convert --pack-v
 ### Text
 
 A language file holds only the keys that language has text for. A missing key falls back to English, as
-the string catalog does today. English must have every key. The translators keep working in the string
-catalog, with its review states. The pack carries only the text.
+the string catalog does today. English must have every key. The translators keep working in a string
+catalog, `WorkoutPack/ExerciseText.xcstrings` (the keys and records moved whole from FernletDomainModel's
+catalog, review states included; no target compiles it). The pack carries only the text. The app reads
+it in the language FernletDomainModel's own strings resolve in (`WorkoutPack.textLocalizations`), else
+English: the one sanctioned lookup of display text outside a compiled catalog (LocalizationBoundaryTests,
+part J).
 
 ## Motions
 
 The engine (`motion-engine.js`) is a function of loop progress `t` (0 to 1) that returns a pose: 11
 joints, the spine, the feet, the arm and hip sockets, and a list of shapes (bench, bar, cable, the
 weight stack). `convert` runs `movements.js`, `motion-engine.js` and `bake.js` in macOS JavaScriptCore
-(`osascript -l JavaScript`; this Mac has no node), and saves the pose that the app's bridge
-(`ExerciseAnimationEngine.bridgeSource`) returns, at `t = i / N` for `i = 0 … N`. `N` is the motion's
-`framesPerLoop`.
+(`osascript -l JavaScript`; this Mac has no node), and saves the pose that the engine's bridge (the app's
+`ExerciseAnimationEngine.bridgeSource` until step 3, now `ExerciseAnimationLiveEngine` in the tests) returns,
+at `t = i / N` for `i = 0 … N`. `N` is the motion's `framesPerLoop`.
 
 ```json
 { "id": "exercise-001", "schema": 1, "framesPerLoop": 48, "frameCount": 49, "hold": false,
@@ -109,13 +158,16 @@ weight stack). `convert` runs `movements.js`, `motion-engine.js` and `bake.js` i
   jump the poses just before it and at it are stored after the loop's frames (`beforeFrame`, `atFrame`).
   Playback never blends across one.
 
-**Playback** (the reference is `sample` in `Scripts/workout-pack/workout_pack.py`, with a Swift twin in
-`WorkoutPackFormatTests`): find the frames `i` and `i + 1` around `t`, and blend their numbers in a
+**Playback** (the reference is `sample` in `Scripts/workout-pack/workout_pack.py`; the app's player is
+`ExerciseAnimationMotion`, which `WorkoutPackFormatTests` holds to the engine): find the frames `i` and
+`i + 1` around `t`, and blend their numbers in a
 straight line. Strings and nulls come from frame `i`. When the two frames draw different shapes, the
 nearer frame's shapes are used. If a cut lies between the two frames, blend from frame `i` to the
 before-frame up to the cut, and from the at-frame to frame `i + 1` after it. Direction vectors (`up`,
-`forward`, a basis) come out slightly short mid-blend. A player should renormalize them. The test
-measures only positions.
+`forward`, a basis) come out slightly short mid-blend. A player should renormalize them; the app's does,
+for every direction whose two ends are unit vectors. The test measures only positions. The camera is framed
+over the baked frames at `t = i / 48` (49 poses, without the joints `sampleExercise` adds), and
+`WorkoutPackFormatTests` holds that camera to the one framed over the engine's raw poses.
 
 **Side by side.** `side-by-side OUT [ids]` draws each exercise twice with the approved reference
 renderer: once from the engine (`renderExercise`), once from the played-back pack pose (`drawExercise`).
@@ -146,13 +198,72 @@ rounding to hundredths.
    starting with the 218 the App Store app already ships (`Manifest-v1-app-floor.json`). The validator
    refuses a pack missing any of them, or holding two names that are the same once case and spacing
    are ignored. When a pack is published, copy its manifest into `Published/`.
-2. **A published file never changes.** A new layout gets a new schema number in every file name, and the
-   pack keeps the old files while app versions that read them are still in use.
-3. **All or nothing.** The app will take the whole pack or none of it. A row with a token this build
+2. **A file name's layout never changes.** An update replaces the contents under the same names (the
+   manifest's hashes say which contents belong together). A new layout gets a new schema number in every
+   file name, and the pack keeps the old files, and keeps them up to date, while app versions that read
+   them are still in use.
+3. **All or nothing.** The app takes the whole pack or none of it. A row with a token this build
    does not know, missing English text or a bad frame makes it fall back to the bundled copy, never a
    mix. `validate` checks the same rules before anything is published: the schema of every file, the
    manifest's sizes and hashes, the frozen names, every muscle, gear, area and load token against
    `Scripts/workout-pack/tokens.json` (which `WorkoutPackFormatTests` pins to the domain enums), English
-   for every key, and whole poses in every motion.
+   for every key, and whole poses in every motion. So a new token (a new kind of gear, say) needs an app
+   release first: older versions of the app refuse the pack and stay on their bundled copy.
 4. **The source of truth stays in the repo.** Adding an exercise is still a PR. It just stops being an
    app release.
+
+## Upload
+
+The pack is uploaded apart from the app and gets its own review; no app build changes. Uploading, and each
+release below, needs the owner's OK.
+
+1. Merge the change to `main`, with `packVersion` raised: `Scripts/workout-pack/convert --pack-version N`.
+   `packVersion` is ours, inside our manifest, and it is what the app compares. App Store Connect also
+   numbers each upload by itself; the two numbers need not match.
+2. `Scripts/workout-pack/make-pack.sh`. It validates the pack, refuses a version no phone would take, and
+   writes `WorkoutPack/workout-exercises.aar` (about 4 MB). Use a release Xcode: Apple does not accept a pack
+   packaged by a beta for review.
+3. Upload the `.aar` in one of three ways. The App Store Connect role must be Account Holder, Admin, App
+   Manager or Developer.
+   - **Transporter** (Mac App Store): drag the file in and press Deliver.
+   - **Command line:** `xcrun altool --upload-asset-pack WorkoutPack/workout-exercises.aar --apple-id <the
+     app's Apple ID> --wait`, with altool's usual sign-in options.
+   - **App Store Connect API:** create a `backgroundAssets` record once (`assetPackIdentifier`
+     `workout-exercises`), then for each upload a `backgroundAssetVersions` record and a
+     `backgroundAssetUploadFiles` one (`assetType` `ASSET`), send the bytes where the answer says, and mark the
+     file `uploaded`.
+4. **TestFlight, internal testers:** no review. They are served the newest processed version by itself. Open
+   the app twice (an update is taken at the launch after it arrives) and check the audit line
+   `workout.pack.download.serving` or the changed exercise.
+5. **TestFlight, external testers:** TestFlight › Builds & Assets › Asset Packs › Set Up External Testing (or
+   Replace) › pick the version › Submit for Review. The app build must have been submitted first.
+6. **App Store:** General › Asset Packs › Select Asset Pack Version (or Replace) › Add for Review › Submit for
+   Review. Once approved it replaces the live pack for every installed version of the app.
+7. Copy the manifest that went out into `Published/` (`Manifest-v1-pack-N.json`) in the next commit, so its
+   names are frozen too and `make-pack.sh` asks for a higher version next time.
+
+**A bad pack cannot be taken back.** Apple documents no roll-back. Publish the fix, or the old contents, under
+a higher `packVersion`. Archiving the pack in App Store Connect removes every version of it.
+
+The first upload also needs what the food pack needs: the app group `group.MBO.Fernlet` on the extension's
+identifier `MBO.Fernlet.FoodDownloader` (BrandedFoodPack/README.md, "Upload").
+
+## Trying a pack without App Store Connect
+
+```sh
+Scripts/workout-pack/make-pack.sh --trial 2
+xcrun ba-serve --host <this Mac's name or address> WorkoutPack/workout-exercises-trial.aar
+```
+
+- `--trial N` makes a pack that says version N without touching the repo's, so an app built from the same
+  commit takes it. The trial archive is never uploaded. To see a difference on screen, change something in
+  `Workouts/` after building the app (and run `convert`), then build the trial pack.
+- `ba-serve` serves over HTTPS only. It asks for a TLS certificate from the keychain whose name is the
+  `--host` value; if a certificate authority of your own signed it, the phone must trust that authority.
+- On the phone: Developer Mode on, then Settings › Developer › Development Overrides › URL Override (under
+  Background Assets Testing), and enter the address `ba-serve` prints. Then run the app from Xcode, and open
+  it a second time once the pack has arrived.
+- To serve an update, build `--trial 3` and serve it with `--asset-pack-versions 3`: `ba-serve` numbers
+  every pack 0 unless told otherwise.
+- Clear the override afterwards. With no server and no App Store the app has no pack and stays on the
+  bundled copy.
