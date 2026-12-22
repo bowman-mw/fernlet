@@ -223,11 +223,27 @@ extension FernletStore {
         return WatchMapGround(clearing: clearing, terrain: .home(worldFog.atlas.openedAtlas, shore: worldFog.atlas.openedShore))
     }
 
+    /// The map history, or the saved lines its worn paths come from, was deleted here: the piece on the watch goes too, as
+    /// soon as it hears the next context, which is the kept kind, so also one out of reach now. A piece being cut from what
+    /// was there is thrown away. False when that could not be kept in this iPhone's file, so the watch would not hear.
+    ///
+    /// Delete Everything needs none of this: it starts a new pairing, at which the watch erases all it has.
+    func forgetMapOnWatch() -> Bool {
+        if watchMapStarted { watchMap.forget() }
+        // No line to a watch was ever opened: a store in a test or a preview.
+        guard watchLink.transport != nil else { return true }
+        guard watchLink.change({ $0.startNewMap(); return true }) else { return false }
+        watchLink.sendContext()
+        return true
+    }
+
     /// Sends the watch `piece`, live alone: out of reach it is dropped, and the watch asks again.
     func sendWatchMap(_ piece: WatchMapPiece) {
         guard mayAnswerWatchMap, let desk = watchLink.desk else { return }
         let head = WatchMessageHead(kind: WatchLink.Kind.map, sender: GuidedWorkoutRunState.CarrierToken.phone,
                                     linkID: desk.linkID, sentAt: Date())
+        var piece = piece
+        piece.mapID = desk.mapID
         do {
             guard let data = try WatchMapCutter.message(head, piece), watchLink.sendLive(data) else {
                 FernletAuditLog.log("watch.map.notSent")

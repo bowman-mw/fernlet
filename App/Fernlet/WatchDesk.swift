@@ -26,11 +26,19 @@ struct WatchDesk: Codable, Hashable, AppGroupRunStatePersistable {
     /// Sessions whose line from the watch was handled: kept, or thrown away with "Save new routes" off (watch plan step
     /// 10, pick E). Ids only, never the line. Optional in the file, so a desk kept by an earlier build still opens.
     private var linesHandled: [UUID]?
+    /// Which map this iPhone has, for the piece the watch holds (watch plan step 10b): new each time the map history is
+    /// deleted. Nil until then, and in a desk kept by an earlier build.
+    private(set) var mapID: UUID?
     var updatedAt = Date(timeIntervalSince1970: 0)
 
     var context: WatchContext {
-        WatchContext(linkID: linkID, fences: fences, offer: offered.flatMap(WatchContext.Offer.init))
+        var context = WatchContext(linkID: linkID, fences: fences, offer: offered.flatMap(WatchContext.Offer.init))
+        context.mapID = mapID
+        return context
     }
+
+    /// The map history was deleted here: whatever piece of it the watch holds is of another map now.
+    mutating func startNewMap() { mapID = UUID() }
 
     // MARK: Offering
 

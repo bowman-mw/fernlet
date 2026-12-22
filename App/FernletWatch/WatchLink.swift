@@ -164,6 +164,10 @@ struct WatchContext: Codable, Hashable {
     /// The person arrived at a gym, or at a home with a workout space, and the plan on offer goes with it (watch plan step
     /// 10b, pick P). Nil for neither, in a decoy, on a resting day, and from an earlier build.
     var arrival: Arrival?
+    /// Which map the iPhone has (step 10b): made new when the map history is deleted there, so a watch holding a piece of
+    /// another one lets it go, however late it hears. It says nothing else. Nil until the first time, and from an earlier
+    /// build.
+    var mapID: UUID?
 
     /// An arrival, as the iPhone's own rules decided it: what kind of place, never which, its name or where it is.
     struct Arrival: Codable, Hashable {

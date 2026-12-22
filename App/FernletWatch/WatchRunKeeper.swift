@@ -242,8 +242,8 @@ final class WatchRunKeeper {
         }
         let replies = carrier.receive(reading, now: now)
         // The iPhone was erased: the map goes with the rest.
-        if carrier.linkID != before.linkID { map.forget() }
-        hearArrival(reading, now: now)
+        if carrier.linkID != before.linkID { map = WatchMapHolder() }
+        hearContext(reading, now: now)
         // The iPhone may have moved or ended the run under the question.
         if let lift = liftAsked, carrier.run?.exercises.contains(where: { $0.id == lift }) != true { liftAsked = nil }
         if carrier != before || !replies.isEmpty { keepAndSend(replies) }
@@ -467,8 +467,12 @@ final class WatchRunKeeper {
             return
         }
         if map.area == nil, let kept = mapFile.read(for: session) {
-            map.restore(kept)
-            mapKept = WatchMapFile.Kept(sessionID: session, piece: kept)
+            if map.restore(kept) {
+                mapKept = WatchMapFile.Kept(sessionID: session, piece: kept)
+            } else {
+                // Of a map deleted on the iPhone while the watch couldn't open the file.
+                mapFile.remove()
+            }
         }
         guard let piece = map.area?.piece, mapKept != WatchMapFile.Kept(sessionID: session, piece: piece) else { return }
         if mapFile.write(piece, for: session) {
@@ -478,11 +482,16 @@ final class WatchRunKeeper {
         }
     }
 
-    /// Notes what a context says about arriving.
-    private func hearArrival(_ reading: WatchLink.Reading, now: Date) {
+    /// Notes what a context says about arriving, and lets the piece of a map deleted on the iPhone go, here and in the file.
+    private func hearContext(_ reading: WatchLink.Reading, now: Date) {
         guard case .message(let head, let opened) = reading, head.kind == WatchLink.Kind.context,
               head.sender == GuidedWorkoutRunState.CarrierToken.phone,
               let context = WatchLink.body(WatchContext.self, of: opened) else { return }
+        if map.hear(mapID: context.mapID) {
+            mapKept = nil
+            mapFile.remove()
+            askForMap()
+        }
         arriving.hear(context, sentAt: head.sentAt, now: now, here: map.here)
     }
 

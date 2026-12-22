@@ -127,7 +127,9 @@ extension FernletStore {
         defer { workoutRoutesChanged() }
         let waitingGone = removeWaitingGuidedLines()
         do {
-            return try worldRoutes.deleteAll() && waitingGone
+            let gone = try worldRoutes.deleteAll() && waitingGone
+            // The worn paths on the Apple Watch come from these lines.
+            return forgetMapOnWatch() && gone
         } catch {
             FernletAuditLog.log("worldMap.routes.deleteAllFailed")
             return false
@@ -152,7 +154,8 @@ extension FernletStore {
         let cleared = worldFog.clearAll()
         // Road trip photos (PR 3) stay, as solo photos do; their places went with the vault, so their prints go.
         roadTripPhotos.mapHistoryDeleted()
-        return cleared
+        // The piece of it on the Apple Watch goes too.
+        return forgetMapOnWatch() && cleared
     }
 
     /// The delete funnel's (`resetAll()`) World map step between the fog and the settings: Where you've been's

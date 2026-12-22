@@ -411,8 +411,8 @@ private struct SplitMix {
         #expect(WatchMapFile(directory: folder).read(for: run.sessionID) == piece, "a relaunch still has it")
         #expect(file.read(for: UUID()) == nil, "another workout's")
         var relaunched = WatchMapHolder()
-        relaunched.restore(piece)
-        #expect(relaunched.area?.piece == piece)
+        let restored = relaunched.restore(piece)
+        #expect(restored && relaunched.area?.piece == piece)
         #expect(file.remove())
         #expect(try FileManager.default.contentsOfDirectory(atPath: folder.path).isEmpty)
     }
@@ -485,7 +485,7 @@ struct WatchMapAnswerTests {
         #expect(area.look == WatchSproutLook(store.widgetCompanionLook))
         // What is in the message, key by key: there is no other place for anything to hide.
         let object = try #require(try JSONSerialization.jsonObject(with: JSONEncoder().encode(piece)) as? [String: Any])
-        #expect(Set(object.keys).isSubset(of: ["q", "r", "reach", "forest", "worn", "look"]), "\(object.keys.sorted())")
+        #expect(Set(object.keys).isSubset(of: ["q", "r", "reach", "forest", "worn", "look", "mapID"]), "\(object.keys.sorted())")
         let text = String(decoding: try JSONEncoder().encode(piece), as: UTF8.self)
         for word in ["Grandmas", "Cottage", "45.51", "122.6", "home", "latitude", "name", "state", "feeling"] {
             #expect(!text.contains(word), "the piece says \(word)")
@@ -555,6 +555,197 @@ struct WatchMapAnswerTests {
         #expect(source.contains("guard fog.store.isLoaded else { return false }"))
         #expect(!source.contains("latitude, context") && !source.contains("print("))
         #expect(try RepoRoot.source("App/Fernlet/FernletStore+WorldPlaces.swift").contains("worldFog.load()\n        answerWaitingWatchMap()"))
+    }
+}
+
+// MARK: - Delete map history
+
+/// Deleting the map history on the iPhone takes the piece on the watch with it, whenever the watch next hears.
+@MainActor
+@Suite(.serialized)
+struct WatchMapForgottenTests {
+    private typealias F = WatchMapFixture
+    private typealias L = WatchLinkFixture
+
+    /// A watch that keeps the latest context and every map, as WatchConnectivity would for one out of reach.
+    private final class KeptWatch: WatchTransport {
+        var onMessage: ((Data) -> Void)?
+        var onChange: (() -> Void)?
+        var hasCounterpart = true
+        var isReachable = true
+        private(set) var context: WatchContext?
+        private(set) var contexts = 0
+        private(set) var pieces: [WatchMapPiece] = []
+        func start() {}
+
+        func send(_ data: Data, as delivery: WatchDelivery) -> Bool {
+            guard isReachable || delivery != .live, case .message(let head, let opened) = WatchLink.read(data) else { return false }
+            if head.kind == WatchLink.Kind.context {
+                context = WatchLink.body(WatchContext.self, of: opened)
+                contexts += 1
+            }
+            if head.kind == WatchLink.Kind.map, let piece = WatchLink.body(WatchMapPiece.self, of: opened) { pieces.append(piece) }
+            return true
+        }
+    }
+
+    private func piece(of mapID: UUID?) throws -> WatchMapPiece {
+        var piece = try F.piece()
+        piece.mapID = mapID
+        return piece
+    }
+
+    /// A holder at the park with a piece of `mapID`, told the iPhone has that map.
+    private func holding(_ mapID: UUID?) throws -> WatchMapHolder {
+        var holder = WatchMapHolder()
+        let changed = holder.hear(mapID: mapID)
+        #expect(!changed && holder.located(F.reading(F.park)) == true)
+        #expect(holder.ask(now: F.start, isInReach: true) != nil)
+        let took = holder.take(try piece(of: mapID))
+        #expect(took)
+        return holder
+    }
+
+    private func linked() throws -> (store: FernletStore, watch: KeptWatch, link: UUID) {
+        let store = makeTestStore(), watch = KeptWatch()
+        store.startWatchLink(over: watch)
+        watch.onChange?()
+        store.worldFog.load()
+        return (store, watch, try #require(watch.context?.linkID))
+    }
+
+    private func ask(_ store: FernletStore, _ watch: KeptWatch, _ link: UUID) async throws {
+        watch.onMessage?(try L.message(WatchLink.Kind.needMap, WatchMapAsk(near: F.park), link: link,
+                                       sender: GuidedWorkoutRunState.CarrierToken.watch))
+        if store.watchMapStarted { await store.watchMap.settled() }
+    }
+
+    // MARK: On the watch
+
+    /// The same map said again changes nothing; another one takes the piece, and a new one is asked for at once.
+    @Test func thePieceGoesWithItsMap() throws {
+        for (before, after) in [(nil, UUID()), (UUID(), UUID()), (UUID(), nil)] as [(UUID?, UUID?)] {
+            var holder = try holding(before)
+            let same = holder.hear(mapID: before)
+            #expect(!same && holder.area != nil && holder.ask(now: F.at(1), isInReach: true) == nil)
+            let changed = holder.hear(mapID: after)
+            #expect(changed && holder.area == nil && holder.here != nil)
+            #expect(holder.ask(now: F.at(2), isInReach: true) != nil)
+            // One cut before the deletion, late on its way.
+            let late = holder.take(try piece(of: before))
+            #expect(!late && holder.area == nil)
+            let took = holder.take(try piece(of: after))
+            #expect(took)
+        }
+    }
+
+    /// A relaunch reads the piece kept with the workout before the iPhone is heard, and lets it go on the first word. One
+    /// the watch couldn't open until later isn't taken either, nor one still on its way after Fernlet left the screen.
+    @Test func aPieceKeptWithAWorkoutGoesToo() throws {
+        let old = UUID(), new = UUID()
+        var relaunched = WatchMapHolder()
+        let restored = relaunched.restore(try piece(of: old))
+        #expect(restored)
+        let changed = relaunched.hear(mapID: new)
+        #expect(changed && relaunched.area == nil)
+        let again = relaunched.restore(try piece(of: old))
+        #expect(!again && relaunched.area == nil)
+        relaunched.forget()
+        #expect(relaunched.located(F.reading(F.park)) == true && relaunched.ask(now: F.start, isInReach: true) != nil)
+        let late = relaunched.take(try piece(of: old))
+        #expect(!late)
+        // The first word about the map it has is no change.
+        var kept = WatchMapHolder()
+        _ = kept.restore(try piece(of: old))
+        let first = kept.hear(mapID: old)
+        #expect(!first && kept.area != nil)
+    }
+
+    /// A build before this one says and hears nothing of it, and all else reads as before.
+    @Test func earlierBuildsReadOn() throws {
+        struct OldContext: Codable { var linkID: UUID; var offer: WatchContext.Offer? }
+        struct OldPiece: Codable { var q: Int; var r: Int; var reach: Int; var forest: Data }
+        var desk = WatchDesk()
+        #expect(desk.context.mapID == nil)
+        let earlier = try JSONEncoder().encode(desk)
+        #expect(!String(decoding: earlier, as: UTF8.self).contains("mapID"))
+        #expect(try JSONDecoder().decode(WatchDesk.self, from: earlier) == desk)
+        desk.startNewMap()
+        let first = try #require(desk.context.mapID)
+        #expect(try JSONDecoder().decode(OldContext.self, from: JSONEncoder().encode(desk.context)).linkID == desk.linkID)
+        #expect(try JSONDecoder().decode(OldPiece.self, from: JSONEncoder().encode(piece(of: first))).reach > 0)
+        #expect(!String(decoding: try JSONEncoder().encode(F.piece()), as: UTF8.self).contains("mapID"))
+        desk.startNewMap()
+        #expect(desk.context.mapID != first)
+    }
+
+    /// The keeper, which only the watch compiles, drops the file with the piece.
+    @Test func theKeeperDropsTheFileToo() throws {
+        let keeper = try RepoRoot.source("App/FernletWatch/WatchRunKeeper.swift")
+        #expect(keeper.contains("if map.hear(mapID: context.mapID) {\n            mapKept = nil\n            mapFile.remove()\n            askForMap()"))
+        #expect(keeper.contains("if carrier.linkID != before.linkID { map = WatchMapHolder() }"), "an iPhone erased")
+    }
+
+    // MARK: From the iPhone
+
+    /// Delete map history says so in the context, which waits for a watch out of reach, and the next piece is of the new map.
+    @Test func deletingTheMapHistoryTellsTheWatch() async throws {
+        let (store, watch, link) = try linked()
+        store.worldFog.handle(WorldFix(point: F.park, accuracy: 8, at: Date(), isPrecise: true))
+        try await ask(store, watch, link)
+        let old = try #require(watch.pieces.last)
+        #expect(old.mapID == nil && watch.context?.mapID == nil)
+        #expect(WatchMapArea(old)?.ground(at: MercatorHexGrid.cell(containing: F.park))?.forest == .clear)
+        watch.isReachable = false
+        #expect(store.deleteWorldMapHistory())
+        let mapID = try #require(watch.context?.mapID)
+        #expect(watch.context?.linkID == link, "the workouts on the watch stay")
+        watch.isReachable = true
+        store.worldFog.load()
+        try await ask(store, watch, link)
+        let new = try #require(watch.pieces.last)
+        #expect(new.mapID == mapID && watch.pieces.count == 2)
+        #expect(WatchMapArea(new)?.ground(at: MercatorHexGrid.cell(containing: F.park))?.forest == .wild)
+        // Kept in this iPhone's file, for a watch that hears only after a relaunch here.
+        #expect(store.watchLink.desk?.mapID == mapID)
+        let before = watch.contexts
+        #expect(store.deleteAllWorldRoutes(), "the worn paths go with the lines")
+        #expect(watch.contexts == before + 1 && watch.context?.mapID != mapID)
+    }
+
+    /// One being cut while the history is deleted never goes.
+    @Test func aPieceBeingCutIsThrownAway() async throws {
+        let (store, watch, link) = try linked()
+        watch.onMessage?(try L.message(WatchLink.Kind.needMap, WatchMapAsk(near: F.park), link: link,
+                                       sender: GuidedWorkoutRunState.CarrierToken.watch))
+        #expect(store.deleteWorldMapHistory())
+        try await Task.sleep(for: .milliseconds(500))
+        #expect(watch.pieces.isEmpty && store.watchMap.waiting == nil)
+    }
+
+    /// Delete Everything starts a new pairing, at which the watch erases all it has, the map with it.
+    @Test func deleteEverythingIsANewPairing() throws {
+        let (store, watch, link) = try linked()
+        #expect(store.deleteWorldMapHistory())
+        #expect(store.watchLink.wipe())
+        #expect(watch.context?.linkID != link && watch.context?.mapID == nil)
+    }
+
+    /// In a decoy nothing real is deleted, so the watch hears nothing, as it would show.
+    @Test func aDecoyTellsTheWatchNothing() throws {
+        let (store, watch, _) = try linked()
+        store.duressSessionActive = true
+        let before = watch.contexts
+        #expect(store.deleteWorldMapHistory() && store.deleteAllWorldRoutes())
+        #expect(watch.contexts == before && watch.context?.mapID == nil)
+        store.duressSessionActive = false
+    }
+
+    /// The recovery lock deletes the map's history too, past the two buttons.
+    @Test func everyWayTheHistoryGoesTellsTheWatch() throws {
+        let view = try RepoRoot.source("App/Fernlet/ContentView.swift")
+        let purge = try #require(view.components(separatedBy: "installRecoveryLockPurgeHook").dropFirst().first?.components(separatedBy: "\n        }\n").first)
+        #expect(purge.contains("worldFog.clearAll()") && purge.contains("store.forgetMapOnWatch()"))
     }
 }
 

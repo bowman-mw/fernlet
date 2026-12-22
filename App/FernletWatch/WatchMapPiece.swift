@@ -222,6 +222,9 @@ nonisolated struct WatchMapPiece: Codable, Hashable, Sendable {
     var worn: [WatchWornPath]?
     /// Sprout's look. Nil draws the plain one.
     var look: WatchSproutLook?
+    /// Which map it was cut from (``WatchContext/mapID``): a made-up id, new after Delete map history. Nil before the first,
+    /// and from an earlier build.
+    var mapID: UUID?
 
     /// How far a piece reaches, in metres.
     static let metres = 2_000.0

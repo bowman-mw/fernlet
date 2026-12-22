@@ -29,6 +29,13 @@ struct WatchMapHolder: Hashable {
     private var wantsFresh = false
     /// The ask the iPhone has not answered.
     private var asked: Asked?
+    /// Which map the iPhone last said it has (``WatchContext/mapID``); nil until a context came.
+    private var edition: Edition?
+
+    /// The iPhone's map, by its id. Nil in it is the first one, from before any was deleted.
+    private struct Edition: Hashable {
+        let mapID: UUID?
+    }
 
     /// An ask on its way.
     private struct Asked: Hashable {
@@ -58,6 +65,21 @@ struct WatchMapHolder: Hashable {
         asked = nil
     }
 
+    /// Takes in which map the iPhone has. Whether it is another than the one known, or than the held piece's: Delete map
+    /// history made it new there, so the piece goes, and so must the one in the file. A new one is then asked for.
+    mutating func hear(mapID: UUID?) -> Bool {
+        let isOther = edition.map { $0.mapID != mapID } ?? false
+        edition = Edition(mapID: mapID)
+        let isHeldOld = area.map { !fits($0.piece) } ?? false
+        guard isOther || isHeldOld else { return false }
+        if isHeldOld { area = nil }
+        asked = nil
+        return true
+    }
+
+    /// Whether `piece` is of the map the iPhone has, as far as the watch knows.
+    private func fits(_ piece: WatchMapPiece) -> Bool { edition.map { $0.mapID == piece.mapID } ?? true }
+
     /// Notes where the watch is. Whether the reading was good enough.
     mutating func located(_ reading: RouteReading) -> Bool {
         guard reading.isPrecise, reading.point.isValid, reading.accuracy <= Self.maxAccuracy else { return false }
@@ -86,9 +108,9 @@ struct WatchMapHolder: Hashable {
     /// The ask could not be handed over: it counts as not sent.
     mutating func notSent() { asked = nil }
 
-    /// Takes `piece` in when it answers the ask still out. Whether it did.
+    /// Takes `piece` in when it answers the ask still out, and is not of a map deleted since. Whether it did.
     mutating func take(_ piece: WatchMapPiece) -> Bool {
-        guard let place = asked?.ask.point, let opened = WatchMapArea(piece),
+        guard fits(piece), let place = asked?.ask.point, let opened = WatchMapArea(piece),
               opened.middle.distance(to: place) <= Self.answerMetres else { return false }
         area = opened
         asked = nil
@@ -96,13 +118,20 @@ struct WatchMapHolder: Hashable {
         return true
     }
 
-    /// Goes on with the piece kept with the workout under way, after a relaunch.
-    mutating func restore(_ piece: WatchMapPiece) {
+    /// Goes on with the piece kept with the workout under way, after a relaunch. False for one of a map deleted since.
+    mutating func restore(_ piece: WatchMapPiece) -> Bool {
+        guard fits(piece) else { return false }
         if area == nil { area = WatchMapArea(piece) }
+        return true
     }
 
-    /// Everything goes: Fernlet left the screen outside a workout outdoors, or the iPhone was erased.
-    mutating func forget() { self = WatchMapHolder() }
+    /// The piece and the position go: Fernlet left the screen outside a workout outdoors. Which map the iPhone has stays
+    /// known, so a piece of an older one still on its way is not taken.
+    mutating func forget() {
+        let known = edition
+        self = WatchMapHolder()
+        edition = known
+    }
 
     /// The workout a piece is kept with: the run under way outdoors. Nil keeps none.
     static func session(of run: GuidedWorkoutRunState?) -> UUID? {
