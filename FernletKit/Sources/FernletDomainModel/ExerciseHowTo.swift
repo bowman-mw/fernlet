@@ -3,7 +3,7 @@
 // draws an exercise's FROZEN catalog name in the user's language.
 //
 // The entries and their text are served from the workout pack (`HowTo-v1.json` and `Text-v1/<language>.json`,
-// WorkoutPack/README.md), read through ``WorkoutPack/bundled``: the one sanctioned lookup of display text
+// WorkoutPack/README.md), read through ``WorkoutPack/served``: the one sanctioned lookup of display text
 // outside a string catalog (LocalizationBoundaryTests, part J).
 
 import Foundation
@@ -59,7 +59,7 @@ public nonisolated enum ExerciseHowToCatalog {
     /// Every entry, in the workout pack's order (the catalog's), its text in
     /// the language this module's strings resolve in. Empty when the build carries no pack.
     public static var allEntries: [ExerciseHowTo] {
-        guard let pack = WorkoutPack.bundled else { return [] }
+        guard let pack = WorkoutPack.served else { return [] }
         return entries(from: pack)
     }
 

@@ -117,7 +117,7 @@ nonisolated enum ExerciseAnimationCatalog {
     /// The still's file URL in `pack` (`Stills-v1/female/exercise-086.png`), or nil when the pack does
     /// not list it (list rows can hand this to an image loader without decoding here).
     static func stillURL(for entry: ExerciseAnimationEntry, character: ExerciseAnimationCharacter,
-                         in pack: WorkoutPackContents? = WorkoutPack.bundled) -> URL? {
+                         in pack: WorkoutPackContents? = WorkoutPack.served) -> URL? {
         pack?.stillURL(entry.id, figure: character.rawValue)
     }
 
@@ -140,7 +140,7 @@ nonisolated enum ExerciseAnimationCatalog {
         // The workout pack's animation rows, checked whole by `WorkoutPack` (which logs a faulty pack
         // once). The pack ships in every app build, so a missing one is a broken build and leaves a
         // trace here too. The recovery is the old tile everywhere.
-        guard let pack = WorkoutPack.bundled else {
+        guard let pack = WorkoutPack.served else {
             FernletAuditLog.log("exercise.animations.catalog.missing")
             return [:]
         }

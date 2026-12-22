@@ -17,6 +17,23 @@ nonisolated enum WorkoutPackCheck {
         guard keys.count == names.count, !keys.contains("") else { throw WorkoutPackError.names("repeated") }
     }
 
+    /// A downloaded pack's names: every name the bundled copy holds, spelled the same. Names are the
+    /// identity of plans, logs and progression, so a pack may add them, never rename or drop one.
+    static func keepsNames(_ bundled: [String], in names: [String]) throws {
+        let held = Set(names)
+        if let gone = bundled.first(where: { !held.contains($0) }) { throw WorkoutPackError.nameGone(gone) }
+    }
+
+    /// The manifest lists a motion and a still per figure for every animation row.
+    static func media(_ animations: [WorkoutPackAnimation], manifest: WorkoutPackManifest) throws {
+        let listed = Set((manifest.files + manifest.stills).map(\.path))
+        for animation in animations {
+            let paths = ["\(WorkoutPack.motionsFolder)/\(animation.id).json"]
+                + WorkoutPack.figures.map { "\(WorkoutPack.stillsFolder)/\($0)/\(animation.id).png" }
+            if let missing = paths.first(where: { !listed.contains($0) }) { throw WorkoutPackError.unreadable(missing) }
+        }
+    }
+
     /// The catalog rows: one per name, in order, every token one this build knows.
     static func exercises(_ data: Data, names: [String]) throws -> [ExerciseTarget] {
         // The tokens first, as plain strings: `ExerciseTarget` decodes some of them strictly, and an

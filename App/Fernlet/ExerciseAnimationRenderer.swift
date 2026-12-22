@@ -36,7 +36,7 @@ nonisolated final class ExerciseAnimationRenderer {
     private let outlineInk: UInt32
 
     /// A renderer over `pack`'s baked motions; nil when the build carries no pack.
-    init?(pack: WorkoutPackContents? = WorkoutPack.bundled) {
+    init?(pack: WorkoutPackContents? = WorkoutPack.served) {
         guard let pack else { return nil }
         self.pack = pack
         let outline = ExerciseAnimationPalette.colors["ink"] ?? ""

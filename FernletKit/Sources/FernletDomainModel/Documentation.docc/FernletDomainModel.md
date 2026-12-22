@@ -730,6 +730,14 @@ hands one motion file to the app's frame player, checked against the manifest's 
 first played (the 218 motions, 3.4 MB, are not hashed at load), and ``WorkoutPackContents/stillURL(_:figure:)``
 finds a still the manifest lists (`Stills-v1/{female,male}/exercise-NNN.png`).
 
+Since build step 4 the same files can also arrive as a downloaded pack. The app offers its folder with
+``WorkoutPack/offerDownloaded(_:)`` before anything reads the catalog, and ``WorkoutPack/served``, the copy
+every catalog reads, chooses once per process: the download when its version is above the bundled copy's,
+every file it lists (motions and stills too) matches its hash and no bundled name is gone; else
+``WorkoutPack/bundled``, whole, with one audit line (`workout.pack.download.notUsed`). The download is read
+from the app's own clone in Caches, because iOS may replace the original while the app runs; an update is
+taken at the next launch. This module downloads nothing itself.
+
 ### Workout programming
 
 ``WorkoutProgram`` fills each ``WorkoutSlotSpec`` with the best *eligible* catalog exercise. Eligibility

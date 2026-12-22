@@ -1,0 +1,264 @@
+import CryptoKit
+import FernletFoundation
+import Foundation
+import os
+import Testing
+@testable import Fernlet
+@testable import FernletDomainModel
+
+/// Which copy of the workout pack the app serves (build step 4 of the exercises-as-a-pack design,
+/// WorkoutPack/README.md): a valid, newer download, else the bundled copy, whole.
+///
+/// A stand-in pack holds a changed copy of the repo's pack. A download from Apple is a device check.
+/// Serialized because the audit lines are counted, and other suites never write these events.
+@Suite(.serialized)
+struct DownloadedWorkoutPackTests {
+    /// A pack on "the device": a folder a test made, or none.
+    private struct StandInPack: DownloadedWorkoutPack {
+        var folder: URL?
+        func localFolder() -> URL? { folder }
+    }
+
+    /// One test's scratch folder: the downloaded pack, and where the app keeps its copy.
+    private final class Scratch {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent("workout-download-\(UUID().uuidString)")
+        var downloaded: URL { root.appendingPathComponent("Workouts") }
+        var copies: URL { root.appendingPathComponent("Copies") }
+        var pack: StandInPack { StandInPack(folder: downloaded) }
+
+        init(version: Int) throws {
+            try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+            try publish(version: version)
+        }
+
+        deinit { try? FileManager.default.removeItem(at: root) }
+
+        /// Replaces the downloaded pack, as an update does, with the repo's pack at `version`.
+        func publish(version: Int) throws {
+            if FileManager.default.fileExists(atPath: downloaded.path) { try FileManager.default.removeItem(at: downloaded) }
+            try FileManager.default.copyItem(at: WorkoutPackServingTests.repoPack, to: downloaded)
+            try editManifest { $0["packVersion"] = version }
+        }
+
+        func editManifest(_ edit: (inout [String: Any]) throws -> Void) throws {
+            let url = downloaded.appendingPathComponent("Manifest-v1.json")
+            var manifest = try #require(JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: Any])
+            try edit(&manifest)
+            try JSONSerialization.data(withJSONObject: manifest).write(to: url)
+        }
+
+        /// Writes `data` at `path` and puts its size and hash in the manifest, as `convert` does.
+        func write(_ data: Data, at path: String) throws {
+            try data.write(to: downloaded.appendingPathComponent(path))
+            let sha256 = SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
+            try editManifest { manifest in
+                for list in ["files", "stills"] {
+                    var files = try #require(manifest[list] as? [[String: Any]])
+                    if let index = files.firstIndex(where: { $0["path"] as? String == path }) {
+                        files[index]["bytes"] = data.count
+                        files[index]["sha256"] = sha256
+                    }
+                    manifest[list] = files
+                }
+            }
+        }
+
+        /// Renames an exercise in every file that names it, hashes and all: a pack only the frozen names refuse.
+        func rename(_ name: String, to other: String) throws {
+            for path in ["Exercises-v1.json", "Animations-v1.json", "Aliases-v1.json", "HowTo-v1.json"] {
+                let text = try String(contentsOf: downloaded.appendingPathComponent(path), encoding: .utf8)
+                try write(Data(text.replacingOccurrences(of: "\"\(name)\"", with: "\"\(other)\"").utf8), at: path)
+            }
+            try editManifest { manifest in
+                let names = try #require(manifest["names"] as? [String])
+                manifest["names"] = names.map { $0 == name ? other : $0 }
+            }
+        }
+    }
+
+    /// What `newest` serves for `pack`, and the audit lines it left.
+    private static func choose(_ pack: some DownloadedWorkoutPack, copies: URL?) throws
+        -> (served: WorkoutPackContents, events: [String], reasons: [String]) {
+        let bundled = try #require(WorkoutPack.bundled)
+        let lines = OSAllocatedUnfairLock<[(String, String?)]>(initialState: [])
+        let token = FernletAuditLog.addCaptureHandler { event, context in
+            guard event.hasPrefix("workout.pack.") else { return }
+            lines.withLock { $0.append((event, context["reason"])) }
+        }
+        defer { FernletAuditLog.removeCaptureHandler(token) }
+        let served = WorkoutPack.newest(downloaded: pack.localFolder(), bundled: bundled, copies: copies, localizations: ["en"])
+        let heard = lines.withLock { $0 }
+        return (served, heard.map(\.0), heard.compactMap(\.1))
+    }
+
+    private static let notUsed = ["workout.pack.download.notUsed"]
+
+    private static func isBundled(_ pack: WorkoutPackContents) -> Bool {
+        pack.reader.folder == WorkoutPack.bundledFolder
+    }
+
+    // MARK: - The newer pack
+
+    @Test func aValidNewerPackIsServedWhole() throws {
+        let scratch = try Scratch(version: 2)
+        try scratch.write(Data(#"{"Bench press": ["from the pack"]}"#.utf8), at: "Aliases-v1.json")
+        let (served, events, _) = try Self.choose(scratch.pack, copies: scratch.copies)
+        #expect(served.packVersion == 2)
+        #expect(served.aliases == ["Bench press": ["from the pack"]])
+        #expect(events == ["workout.pack.download.serving"])
+        // Everything it reads later comes from the app's own copy, never the system's folder or the bundle.
+        #expect(served.reader.folder.path.hasPrefix(scratch.copies.path))
+        #expect(try #require(served.stillURL("exercise-001", figure: "female")).path.hasPrefix(scratch.copies.path))
+        _ = try served.motionData("exercise-001")
+        #expect(try FileManager.default.contentsOfDirectory(atPath: scratch.copies.path) == ["current"])
+    }
+
+    /// The reason the pack exists: an exercise the app has never heard of.
+    @Test func aPackMayAddAnExercise() throws {
+        let scratch = try Scratch(version: 2)
+        for path in ["Exercises-v1.json", "Animations-v1.json"] {
+            let data = try Data(contentsOf: scratch.downloaded.appendingPathComponent(path))
+            var rows = try #require(JSONSerialization.jsonObject(with: data) as? [[String: Any]])
+            var added = try #require(rows.first)
+            added["name"] = "Moon press"
+            rows.append(added)
+            try scratch.write(JSONSerialization.data(withJSONObject: rows), at: path)
+        }
+        try scratch.editManifest { manifest in
+            let names = try #require(manifest["names"] as? [String])
+            manifest["names"] = names + ["Moon press"]
+            manifest["exerciseCount"] = names.count + 1
+        }
+        let (served, _, reasons) = try Self.choose(scratch.pack, copies: scratch.copies)
+        #expect(reasons.isEmpty)
+        #expect(served.exercises.last?.name == "Moon press")
+        #expect(served.exercises.count == WorkoutPackPins.exerciseCount + 1)
+    }
+
+    // MARK: - The bundled copy
+
+    @Test func aMissingPackIsTheBundledCopyWithNoAuditLine() throws {
+        let scratch = try Scratch(version: 2)
+        let (served, events, _) = try Self.choose(StandInPack(folder: nil), copies: scratch.copies)
+        #expect(Self.isBundled(served))
+        #expect(events.isEmpty)
+    }
+
+    @Test(arguments: [0, 1]) func anOlderOrEqualPackIsNotUsed(version: Int) throws {
+        let scratch = try Scratch(version: version)
+        let (served, events, reasons) = try Self.choose(scratch.pack, copies: scratch.copies)
+        #expect(Self.isBundled(served))
+        #expect(events == Self.notUsed)
+        #expect(reasons == ["version \(version) is not newer"])
+        #expect(!FileManager.default.fileExists(atPath: scratch.copies.path), "nothing is copied for a pack that cannot win")
+    }
+
+    @Test func aPackThatRenamesAnExerciseIsNotUsed() throws {
+        let scratch = try Scratch(version: 2)
+        try scratch.rename("Bench press", to: "Flat bench press")
+        let (served, events, reasons) = try Self.choose(scratch.pack, copies: scratch.copies)
+        #expect(Self.isBundled(served))
+        #expect(events == Self.notUsed)
+        #expect(reasons == ["nameGone Bench press"])
+    }
+
+    /// One bad file of any kind refuses the whole pack, stills and motions included, with one audit line.
+    @Test(arguments: ["Aliases-v1.json", "Text-v1/fr.json", "Motions-v1/exercise-100.json", "Stills-v1/male/exercise-100.png"])
+    func aChangedOrMissingFileIsNotUsed(path: String) throws {
+        let scratch = try Scratch(version: 2)
+        let file = scratch.downloaded.appendingPathComponent(path)
+        var data = try Data(contentsOf: file)
+        data[data.count / 2] ^= 1
+        try data.write(to: file)
+        let changed = try Self.choose(scratch.pack, copies: scratch.copies)
+        #expect(Self.isBundled(changed.served))
+        #expect(changed.events == Self.notUsed)
+        #expect(changed.reasons == ["changed \(path)"])
+
+        try FileManager.default.removeItem(at: file)
+        let missing = try Self.choose(scratch.pack, copies: scratch.copies)
+        #expect(Self.isBundled(missing.served))
+        #expect(missing.reasons == ["unreadable \(path)"])
+        #expect(try FileManager.default.contentsOfDirectory(atPath: scratch.copies.path).isEmpty, "a refused pack leaves no copy")
+    }
+
+    @Test func aManifestThisBuildCannotTakeIsNotUsed() throws {
+        let scratch = try Scratch(version: 2)
+        try scratch.editManifest { $0["schema"] = 2 }
+        #expect(try Self.choose(scratch.pack, copies: scratch.copies).reasons == ["schema 2"])
+
+        try scratch.publish(version: 2)
+        try scratch.editManifest { manifest in
+            let stills = try #require(manifest["stills"] as? [[String: Any]])
+            manifest["stills"] = stills.filter { $0["path"] as? String != "Stills-v1/female/exercise-001.png" }
+        }
+        #expect(try Self.choose(scratch.pack, copies: scratch.copies).reasons
+                == ["unreadable Stills-v1/female/exercise-001.png"], "an unlisted still is a missing one")
+
+        try Data("not json".utf8).write(to: scratch.downloaded.appendingPathComponent("Manifest-v1.json"))
+        #expect(try Self.choose(scratch.pack, copies: scratch.copies).reasons == ["unreadable Manifest-v1.json"])
+        #expect(try Self.choose(scratch.pack, copies: nil).served.packVersion == WorkoutPack.bundled?.packVersion)
+    }
+
+    // MARK: - Updates
+
+    /// iOS replaces, then deletes, the pack while the app runs: the running app keeps its version, motions
+    /// and stills included, and the next launch takes the new one.
+    @Test func anUpdateWhileTheAppRunsWaitsForTheNextLaunch() throws {
+        let scratch = try Scratch(version: 2)
+        let running = try Self.choose(scratch.pack, copies: scratch.copies).served
+        let motion = try running.motionData("exercise-001")
+
+        try scratch.publish(version: 3)
+        let other = try Data(contentsOf: scratch.downloaded.appendingPathComponent("Motions-v1/exercise-002.json"))
+        try scratch.write(other, at: "Motions-v1/exercise-001.json")
+        #expect(try running.motionData("exercise-001") == motion)
+        #expect(running.stillURL("exercise-001", figure: "male") != nil)
+
+        let nextLaunch = try Self.choose(scratch.pack, copies: scratch.copies).served
+        #expect(nextLaunch.packVersion == 3)
+        #expect(try nextLaunch.motionData("exercise-001") == other)
+
+        try FileManager.default.removeItem(at: scratch.downloaded)
+        #expect(try nextLaunch.motionData("exercise-001") == other)
+    }
+
+    /// The app's own copy is hashed at every launch too, and made again when it went bad.
+    @Test func aDamagedCopyIsMadeAgain() throws {
+        let scratch = try Scratch(version: 2)
+        _ = try Self.choose(scratch.pack, copies: scratch.copies)
+        let still = scratch.copies.appendingPathComponent("current/Stills-v1/female/exercise-001.png")
+        let whole = try Data(contentsOf: still)
+        #expect(try Self.choose(scratch.pack, copies: scratch.copies).events == ["workout.pack.download.serving"])
+        try Data("damaged".utf8).write(to: still)
+        let (served, events, _) = try Self.choose(scratch.pack, copies: scratch.copies)
+        #expect(served.packVersion == 2)
+        #expect(events == ["workout.pack.copy.damaged", "workout.pack.download.serving"])
+        #expect(try Data(contentsOf: still) == whole)
+    }
+
+    // MARK: - The wiring
+
+    /// Once the catalog has been read, an offer changes nothing. Under the test harness none was made
+    /// before it, so every other suite runs on the bundled copy.
+    @Test func aLateOfferChangesNothing() throws {
+        let scratch = try Scratch(version: 2)
+        let served = try #require(WorkoutPack.served)
+        #expect(Self.isBundled(served))
+        #expect(!scratch.pack.offerToCatalog())
+        #expect(WorkoutPack.served?.packVersion == served.packVersion)
+    }
+
+    /// The manifest the pack is built from names the same pack, the folder the app asks for, and the
+    /// owner's download policy (with the install, 2026-12-21).
+    @Test func theManifestAndTheAppAgree() throws {
+        let manifest = try #require(JSONSerialization.jsonObject(
+            with: Data(contentsOf: RepoRoot.url("WorkoutPack/Manifest.json"))) as? [String: Any])
+        #expect(manifest["assetPackID"] as? String == AppleHostedWorkoutPack.packID)
+        let selectors = try #require(manifest["fileSelectors"] as? [[String: String]])
+        #expect(selectors == [["directory": WorkoutPack.folderName]])
+        #expect(AppleHostedWorkoutPack.manifestPath == "\(WorkoutPack.folderName)/\(WorkoutPack.manifestFile)")
+        let policy = try #require(manifest["downloadPolicy"] as? [String: [String: [String]]])
+        #expect(policy == ["prefetch": ["installationEventTypes": ["firstInstallation", "subsequentUpdate"]]])
+    }
+}
