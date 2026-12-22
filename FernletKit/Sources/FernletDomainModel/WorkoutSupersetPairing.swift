@@ -21,9 +21,10 @@
 // only where both are loaded on a machine or with weights, never with a band or bodyweight. The drop belongs
 // to the pair: when the time budget leaves one of the two alone, that lift is a normal lift again.
 //
-// It runs on the planner's own sessions only (`WorkoutProgram`'s session building), before the finishing
-// pass's trims. An edited session — the plan editor's rows, an AI adjustment — is never paired again, so a
-// pair the person unlinked stays unlinked. Pure and deterministic.
+// It runs on the planner's own sessions (`WorkoutProgram`'s session building), before the finishing pass's
+// trims, and on a session "Adjust with AI" changed, where it pairs mostly the lifts that are new
+// (WorkoutSupersetPairing+Adjustment.swift). A session edited by hand in the plan editor is never paired
+// again, so a pair the person unlinked stays unlinked. Pure and deterministic.
 
 import Foundation
 
@@ -97,37 +98,44 @@ public nonisolated enum WorkoutSupersetPairing {
 
     /// `lifting` with its opposing isolation accessories paired: for each pairable lift in order, the first
     /// later pairable lift that opposes it and can be brought next to it takes the next free label with it,
-    /// and the hip pair its drop sets where `experience` allows them (``dropSet(for:_:experience:)``).
+    /// and the hip pair its drop sets where `experience` allows them (``dropSet(for:_:experience:)``);
+    /// a lift that has a drop set keeps its own. `allowing` can refuse a pair that would match.
     /// Comes back unchanged when its arrays are not parallel.
-    public static func paired(_ lifting: Lifting, experience: ExperienceLevel) -> Lifting {
+    public static func paired(
+        _ lifting: Lifting, experience: ExperienceLevel,
+        allowing: (ExerciseTarget, ExerciseTarget) -> Bool = { _, _ in true }
+    ) -> Lifting {
         let count = lifting.steps.count
         guard lifting.targets.count == count, lifting.mainLift.count == count,
               count <= WorkoutPlanFinisher.maximumLifts else { return lifting }
         var result = lifting
         for _ in 0..<WorkoutSupersets.labels.count {
             guard let label = WorkoutSupersets.unusedLabel(in: result.steps),
-                  let (first, second) = nextPair(in: result) else { break }
+                  let (first, second) = nextPair(in: result, allowing: allowing) else { break }
             moveNext(second, after: first, in: &result)
             result.steps[first].superset = label
             result.steps[first + 1].superset = label
             guard let lead = result.targets[first], let partner = result.targets[first + 1],
                   let drop = dropSet(for: lead, partner, experience: experience) else { continue }
-            result.steps[first].dropSet = drop
-            result.steps[first + 1].dropSet = drop
+            for index in [first, first + 1] where result.steps[index].dropSet == nil {
+                result.steps[index].dropSet = drop
+            }
         }
         return result
     }
 
     /// The first pair still to make in `lifting`: indices of an earlier and a later pairable lift that
-    /// oppose each other, with only accessory lifts between them; nil when there is none.
-    static func nextPair(in lifting: Lifting) -> (Int, Int)? {
+    /// oppose each other, that `allowing` accepts, with only accessory lifts between them; nil when there is none.
+    static func nextPair(
+        in lifting: Lifting, allowing: (ExerciseTarget, ExerciseTarget) -> Bool
+    ) -> (Int, Int)? {
         let open = lifting.steps.indices.filter {
             canPair(lifting.steps[$0], target: lifting.targets[$0], isMainLift: lifting.mainLift[$0])
         }
         for first in open {
             guard let target = lifting.targets[first] else { continue }
             for second in open where second > first {
-                guard let other = lifting.targets[second], opposes(target, other) else { continue }
+                guard let other = lifting.targets[second], opposes(target, other), allowing(target, other) else { continue }
                 if mayMove(across: (first + 1)..<second, in: lifting) { return (first, second) }
             }
         }
@@ -160,12 +168,13 @@ public nonisolated enum WorkoutSupersetPairing {
         }
     }
 
-    /// `steps` of a planner session after its trims, with the drop set taken off a lift no longer in a
-    /// superset: the budget dropped its partner, so it is a normal lift again. The planner prescribes a drop
-    /// set only with a pair; an edited session, whose drops can be the person's own, never comes here.
-    static func withoutLoneDrops(_ steps: [PrescribedExercise]) -> [PrescribedExercise] {
+    /// `steps` of a planned or adjusted session after its trims, with the drop set taken off a lift no longer
+    /// in a superset: the budget dropped its partner, so it is a normal lift again. `keeping` holds the
+    /// comparison keys of lifts that had a drop set before an adjustment, which can be the person's own.
+    static func withoutLoneDrops(_ steps: [PrescribedExercise], keeping: Set<String> = []) -> [PrescribedExercise] {
         steps.map { step in
-            guard step.superset == nil, step.dropSet != nil else { return step }
+            guard step.superset == nil, step.dropSet != nil,
+                  !keeping.contains(WorkoutExerciseCatalog.normalizedName(step.name)) else { return step }
             var normal = step
             normal.dropSet = nil
             return normal
@@ -178,6 +187,11 @@ public nonisolated enum WorkoutSupersetPairing {
     ) -> WorkoutPlanFinisher.Draft {
         let lifting = paired(Lifting(steps: draft.blocks.lifting, targets: draft.targets, mainLift: draft.blocks.mainLift),
                              experience: experience)
+        return with(lifting, in: draft)
+    }
+
+    /// `draft` with `lifting` as its lifting block; as it was when a step went missing.
+    static func with(_ lifting: Lifting, in draft: WorkoutPlanFinisher.Draft) -> WorkoutPlanFinisher.Draft {
         guard lifting.steps.count == draft.blocks.lifting.count else { return draft }
         var result = draft
         result.blocks.lifting = lifting.steps

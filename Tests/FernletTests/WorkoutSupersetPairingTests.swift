@@ -6,7 +6,8 @@ import Testing
 /// Pins the planner pairing good matches (the owner's pick D, 2026-12-21): opposing isolation accessories —
 /// Leg extension and Leg curl, a curl and a triceps lift, the hip adduction and abduction machines — are
 /// planned as a superset whatever the session length, main lifts never are, the time counts the pair, an AI
-/// adjustment keeps the labels of the lifts it keeps, and an edited session is never paired again.
+/// adjustment keeps the labels of the lifts it keeps and pairs the lifts it brings in, and a session edited by
+/// hand is never paired again.
 @MainActor
 struct WorkoutSupersetPairingTests {
 
@@ -265,5 +266,136 @@ struct WorkoutSupersetPairingTests {
         #expect(saved.exercises.allSatisfy { $0.superset == nil }, "\(lifting(saved).map(\.line))")
         let same = WorkoutPlanFinisher.finish(session, previous: session, origin: .handEdit, context: context())
         #expect(same.exercises == session.exercises)
+    }
+
+    // MARK: - "Adjust with AI" (the owner, 2026-12-22)
+
+    /// `session` adjusted: the reply is its own lifts with `edit` applied to their names.
+    private func adjust(
+        _ session: WorkoutProgram.SessionSuggestion, request: String, experience: ExperienceLevel = .intermediate,
+        _ edit: ([String]) -> [String] = { $0 }
+    ) throws -> WorkoutProgram.SessionSuggestion {
+        var context = context()
+        context.experience = experience
+        let standing = lifting(session)
+        let picks = edit(standing.map(\.name)).map { name in
+            let kept = standing.first { $0.name == name }
+            return PrescribedExercise(name: name, sets: kept?.sets ?? 3, reps: kept?.reps ?? "10-12",
+                                      role: kept?.role ?? .accessory, fromCatalog: true)
+        }
+        switch WorkoutPlanFinisher.adjusted(session, picks: picks, request: .read(request),
+                                            pool: WorkoutExerciseCatalog.allExercises, context: context) {
+        case .changed(let adjusted): return adjusted
+        case .unchanged: return session
+        case .tooFewLifts:
+            Issue.record("the reply was refused")
+            return session
+        }
+    }
+
+    /// The leg day with its pair unlinked by hand.
+    private func unlinkedLegDay() throws -> WorkoutProgram.SessionSuggestion {
+        let session = try #require(plan().sessions.first)
+        var edited = session
+        for index in edited.exercises.indices { edited.exercises[index].superset = nil }
+        let saved = WorkoutPlanFinisher.finish(edited, previous: session, origin: .handEdit, context: context())
+        #expect(pairs(saved).isEmpty)
+        return saved
+    }
+
+    /// A lift swapped in for one half of a pair pairs with the half that stayed.
+    @Test func aSwapInsideAPairPairsTheNewLift() throws {
+        let session = try #require(plan().sessions.first)
+        let adjusted = try adjust(session, request: "swap the leg curl") { $0.map { $0 == "Leg curl" ? "Nordic curl" : $0 } }
+        #expect(pairs(adjusted) == [["Leg extension", "Nordic curl"]], "\(lifting(adjusted).map(\.line))")
+    }
+
+    /// Two new lifts that match pair with each other.
+    @Test func twoNewLiftsPair() throws {
+        let adjusted = try adjust(unlinkedLegDay(), request: "add some arm work") {
+            $0.filter { $0 != "Seated calf raise" } + ["Biceps curl", "Triceps pushdown"]
+        }
+        #expect(pairs(adjusted) == [["Biceps curl", "Triceps pushdown"]], "\(lifting(adjusted).map(\.line))")
+    }
+
+    /// A pair the person unlinked stays unlinked through an adjustment about something else.
+    @Test func anUnlinkedPairSurvivesAnUnrelatedAdjustment() throws {
+        let adjusted = try adjust(unlinkedLegDay(), request: "swap the calf raise") {
+            $0.map { $0 == "Seated calf raise" ? "Standing calf raise" : $0 }
+        }
+        #expect(lifting(adjusted).contains { $0.name == "Standing calf raise" })
+        #expect(pairs(adjusted).isEmpty, "\(lifting(adjusted).map(\.line))")
+    }
+
+    /// A request for a shorter workout or for supersets pairs two lifts that were already there.
+    @Test(arguments: ["I only have 30 minutes", "make it shorter", "use supersets", "haz superseries", "tengo 30 minutos"])
+    func aShorterOrSupersetRequestPairsStandingLifts(_ request: String) throws {
+        let session = try unlinkedLegDay()
+        let adjusted = try adjust(session, request: request)
+        #expect(pairs(adjusted) == [["Leg extension", "Leg curl"]], "\(lifting(adjusted).map(\.line))")
+        #expect(WorkoutSessionTime.minutes(of: adjusted.exercises, goal: .strength) < unpairedMinutes(session))
+    }
+
+    /// A request for no supersets pairs nothing new and leaves a standing pair alone.
+    @Test func aRequestForNoSupersetsPairsNothing() throws {
+        let session = try #require(plan().sessions.first)
+        let adjusted = try adjust(session, request: "add arms, no supersets") { $0 + ["Biceps curl", "Triceps pushdown"] }
+        #expect(pairs(adjusted) == [["Leg extension", "Leg curl"]], "\(lifting(adjusted).map(\.line))")
+    }
+
+    /// A reply that puts a new lift between the two halves of a pair leaves the pair standing.
+    @Test func aStandingPairStaysTogetherWhenTheReplySplitsIt() throws {
+        let session = try #require(plan().sessions.first)
+        let adjusted = try adjust(session, request: "add a curl") { names in
+            names.flatMap { $0 == "Leg curl" ? ["Biceps curl", "Leg curl"] : [$0] }
+        }
+        #expect(pairs(adjusted) == [["Leg extension", "Leg curl"]], "\(lifting(adjusted).map(\.line))")
+        #expect(lifting(adjusted).contains { $0.name == "Biceps curl" && $0.superset == nil })
+    }
+
+    /// The hip machines an adjustment brings in drop for an intermediate or advanced lifter, not a beginner;
+    /// when the time budget leaves one alone, it has no drop set.
+    @Test func hipMachinesBroughtInDropByTheSameRule() throws {
+        let session = try #require(plan().sessions.first)
+        let hips = ["Hip adduction machine", "Hip abduction machine"]
+        for experience in ExperienceLevel.allCases {
+            let adjusted = try adjust(session, request: "add inner and outer thigh", experience: experience) { $0 + hips }
+            #expect(pairs(adjusted).contains(hips), "\(lifting(adjusted).map(\.line))")
+            let drops = lifting(adjusted).filter { $0.dropSet != nil }.map(\.name)
+            #expect(drops == (experience == .beginner ? [] : hips), "\(experience)")
+        }
+        let steps = paired(lifting(hips)).steps
+        #expect(WorkoutSupersetPairing.withoutLoneDrops(WorkoutSupersets.normalized([steps[0]]), keeping: ["hip adduction machine"])
+            .first?.dropSet == WorkoutDropSet(), "a drop set the person had stays")
+    }
+
+    /// A hand edit that brings in matching lifts pairs nothing.
+    @Test func aHandEditPairsNothingNew() throws {
+        let session = try unlinkedLegDay()
+        var edited = session
+        edited.exercises += [step("Biceps curl"), step("Triceps pushdown")]
+        let saved = WorkoutPlanFinisher.finish(edited, previous: session, origin: .handEdit, context: context())
+        #expect(lifting(saved).contains { $0.name == "Triceps pushdown" })
+        #expect(pairs(saved).isEmpty, "\(lifting(saved).map(\.line))")
+    }
+
+    /// What a request asks of supersets, in English and Spanish.
+    @Test(arguments: [
+        ("I only have 30 minutes", WorkoutAdjustmentRequest.Pairing.anyMatch), ("30 min max", .anyMatch),
+        ("make it 45 minutes", .anyMatch), ("half an hour", .anyMatch), ("I have an hour", .anyMatch),
+        ("no more than 40 minutes", .anyMatch), ("short on time", .anyMatch), ("don't have much time", .anyMatch),
+        ("a faster workout please", .anyMatch), ("super sets please", .anyMatch), ("no barbell, superset the rest", .anyMatch),
+        ("no barbell and superset the rest", .anyMatch), ("not much time, superset it", .anyMatch),
+        ("Más corto", .anyMatch), ("solo tengo media hora", .anyMatch), ("no más de 40 minutos", .anyMatch),
+        ("tengo poco tiempo", .anyMatch), ("con superseries", .anyMatch), ("superséries", .anyMatch),
+        ("no supersets", .none), ("I don't want any supersets", .none), ("shorter, but no supersets", .none),
+        ("no time for supersets", .none), ("sin superseries", .none), ("no quiero superseries", .none),
+        ("swap the squat", .newLifts), ("no barbell today", .newLifts), ("shorter rests", .newLifts),
+        ("rest only 2 minutes", .newLifts), ("add 10 minutes", .newLifts), ("20 minutes longer", .newLifts),
+        ("don't make it shorter", .newLifts), ("descanso más corto", .newLifts), ("cambia la sentadilla", .newLifts),
+        ("", .newLifts),
+    ])
+    func aRequestSaysWhatToPair(_ text: String, _ pairing: WorkoutAdjustmentRequest.Pairing) {
+        #expect(WorkoutAdjustmentRequest.read(text).pairing == pairing)
     }
 }

@@ -920,7 +920,9 @@ weight down to 30–90 % (half by default) for a set number of reps or to failur
 " (drop set: 50%, to failure)". ``WorkoutSupersetPairing`` has the planner pair two opposing isolation
 accessories in its own sessions (Leg extension with Leg curl, a curl with a pushdown, hip adduction with
 abduction, Pec deck with Reverse pec deck, Front raise with Rear delt fly), always on, whatever the session
-length; an edited session is never paired again. The hip pair, for an intermediate or advanced lifter and
+length. After "Adjust with AI" it pairs a match with at least one lift new to the session, or any match when
+the request asks for a shorter workout or for supersets (`WorkoutAdjustmentRequest.Pairing`, English and
+Spanish frozen words); a session edited by hand is never paired again. The hip pair, for an intermediate or advanced lifter and
 only where both lifts are loaded, also drops to half the weight, to failure, after each working set.
 
 Exercise preferences (``WorkoutExercisePreferences``, synced at the top level of the settings blob as

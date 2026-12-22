@@ -3,19 +3,20 @@
 //
 // The second half of the finishing pass for an edited session (WorkoutPlanFinisher.swift): once the
 // lifts stand as a planner's picks would, give each new or changed one its weight, put the warm-up ramp
-// where the planner would, count the fatigue context again when the order changed, run the pass's two
-// trims, and rebuild the note from what was done.
+// where the planner would, count the fatigue context again when the order changed, pair an AI
+// adjustment's new lifts as supersets (WorkoutSupersetPairing+Adjustment.swift), run the pass's
+// two trims, and rebuild the note from what was done.
 
 import Foundation
 
 extension WorkoutPlanFinisher {
 
     /// `lifts` — the edited session's working lifts, from ``lifts(of:previous:others:origin:context:)``
-    /// — loaded, ramped, trimmed, fitted and noted. Comes back as `previous` itself when every step is
-    /// the step it was.
+    /// — loaded, ramped, paired (an adjustment only, as `pairing` allows), trimmed, fitted
+    /// and noted. Comes back as `previous` itself when every step is the step it was.
     static func finished(
         _ lifts: [Lift], edited: WorkoutProgram.SessionSuggestion, previous: WorkoutProgram.SessionSuggestion,
-        origin: Origin, context: Context
+        origin: Origin, context: Context, pairing: WorkoutAdjustmentRequest.Pairing = .newLifts
     ) -> WorkoutProgram.SessionSuggestion {
         guard !lifts.isEmpty else { return previous }
         let before = standingLifts(previous)
@@ -23,10 +24,20 @@ extension WorkoutPlanFinisher {
         var block = ramped(weighted, previous: previous, context: context)
         let was = WorkoutWarmUpSets.removingWarmUpSets(from: previous.exercises.filter { $0.block == .lifting })
         if weighted.map(\.step.name) != was.map(\.name) { block = recounted(block) }
-        let settled = settle(
-            draft(block, edited: edited, before: before, origin: origin, context: context),
-            goal: context.goal, recentHard: context.recentHard, budgetMinutes: context.budgetMinutes
+        var pairable = self.draft(block, edited: edited, before: before, origin: origin, context: context)
+        if origin == .adjustment {
+            // Every lift the session had, one under a strength check included.
+            let known = Set(previous.exercises.filter { $0.block == .lifting }
+                .map { WorkoutExerciseCatalog.normalizedName($0.name) })
+            pairable = WorkoutSupersetPairing.adjusted(pairable, known: known, pairing: pairing, experience: context.experience)
+        }
+        var settled = settle(
+            pairable, goal: context.goal, recentHard: context.recentHard, budgetMinutes: context.budgetMinutes
         )
+        if origin == .adjustment {
+            let dropped = Set(before.filter { $0.value.dropSet != nil }.keys)
+            settled.blocks.lifting = WorkoutSupersetPairing.withoutLoneDrops(settled.blocks.lifting, keeping: dropped)
+        }
         let exercises = settled.blocks.exercises
         guard exercises != previous.exercises else { return previous }
         var result = edited

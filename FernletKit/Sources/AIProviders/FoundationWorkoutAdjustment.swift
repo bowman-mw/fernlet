@@ -219,7 +219,10 @@ public enum FoundationWorkoutAdjustmentModel {
             "I only have 30 minutes", "no barbell today", "go easier on my knee".
             Rebuild the session as 3–6 exercises chosen ONLY from the numbered candidate list, using \
             candidateNumber values. Keep what already works; change only what the request asks for. \
-            For a shorter session, return fewer exercises. Honour any equipment the person rules out.
+            For a shorter session, keep pairs of single-joint lifts for opposing muscles (such as leg \
+            extension and leg curl), because the app runs them as supersets to save time; drop other \
+            accessory exercises first. If the person asks for supersets, include such a pair. \
+            Honour any equipment the person rules out.
             Give realistic sets (2–6) and reps (e.g. "5", "8-12", or "30 sec").
             """,
             payload.promptLanguage.inputInstruction(keepingEnglish: "reps")

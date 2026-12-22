@@ -16,7 +16,8 @@
 
 import Foundation
 
-/// What an adjustment request rules out, and which of its words may favour an exercise by name.
+/// What an adjustment request rules out, which of its words may favour an exercise by name, and what it
+/// asks of supersets (WorkoutAdjustmentRequest+Pairing.swift).
 ///
 /// Pure and deterministic; bounded by ``maxWords``.
 public nonisolated struct WorkoutAdjustmentRequest: Equatable, Sendable {
@@ -25,9 +26,12 @@ public nonisolated struct WorkoutAdjustmentRequest: Equatable, Sendable {
     /// The words that may favour an exercise whose name shares one: three letters or more, and none
     /// from a phrase that rules something out.
     public var bonusWords: Set<String>
+    /// Which lifts the adjusted session may newly pair as supersets.
+    public var pairing: Pairing
 
     /// Creates a request's rules.
-    public init(excludedEquipment: Set<Equipment> = [], bonusWords: Set<String> = []) {
+    public init(excludedEquipment: Set<Equipment> = [], bonusWords: Set<String> = [], pairing: Pairing = .newLifts) {
+        self.pairing = pairing
         self.excludedEquipment = excludedEquipment
         self.bonusWords = bonusWords
     }
@@ -59,10 +63,10 @@ public nonisolated struct WorkoutAdjustmentRequest: Equatable, Sendable {
         "gear": [.barbell, .dumbbell, .kettlebell, .machine, .cable, .band, .bench],
     ]
 
-    /// What `text` rules out. Read clause by clause (a comma or a full stop ends one), so "no
+    /// What `text` rules out, and what it asks of supersets. Read clause by clause (a comma or a full stop ends one), so "no
     /// barbell, more dumbbell work" rules out the barbell alone.
     public static func read(_ text: String) -> WorkoutAdjustmentRequest {
-        var request = WorkoutAdjustmentRequest()
+        var request = WorkoutAdjustmentRequest(pairing: pairing(in: text))
         let clauses = text.lowercased().split(whereSeparator: { ",.;!?\n".contains($0) }).prefix(maxClauses)
         for clause in clauses {
             let words = clause.split(whereSeparator: { !$0.isLetter }).prefix(maxWords).map(String.init)
