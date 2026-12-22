@@ -25,6 +25,8 @@
 		A7C40000000000000000003B /* MercatorHexGrid.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7C400000000000000000039 /* MercatorHexGrid.swift */; };
 		A7C40000000000000000003E /* AtlasSeason.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7C40000000000000000003D /* AtlasSeason.swift */; };
 		A7C40000000000000000003C /* WebMercator.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7C40000000000000000003A /* WebMercator.swift */; };
+		A7C40000000000000000004E /* WatchReady in Frameworks */ = {isa = PBXBuildFile; productRef = A7C40000000000000000004F /* WatchReady */; };
+		A7C400000000000000000048 /* FernletWatchWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = A7C400000000000000000044 /* FernletWatchWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		A7C400000000000000000020 /* FernletWatch.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = A7C400000000000000000004 /* FernletWatch.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
 
@@ -78,6 +80,13 @@
 			remoteGlobalIDString = A7C400000000000000000003;
 			remoteInfo = FernletWatch;
 		};
+		A7C40000000000000000004B /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 6869C2DA2FB8D39D0098A0F3 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = A7C400000000000000000043;
+			remoteInfo = FernletWatchWidgets;
+		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXCopyFilesBuildPhase section */
@@ -116,6 +125,17 @@
 			name = "Embed Watch Content";
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		A7C400000000000000000049 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				A7C400000000000000000048 /* FernletWatchWidgets.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
@@ -140,6 +160,7 @@
 		A7C40000000000000000003D /* AtlasSeason.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AtlasSeason.swift; sourceTree = "<group>"; };
 		A7C40000000000000000003A /* WebMercator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebMercator.swift; sourceTree = "<group>"; };
 		A7C400000000000000000004 /* FernletWatch.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = FernletWatch.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		A7C400000000000000000044 /* FernletWatchWidgets.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = FernletWatchWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -261,6 +282,7 @@
 				GuidedOutdoorMeasure.swift,
 				GuidedRunHeartRate.swift,
 				WatchConnectivityLink.swift,
+				WatchDoor.swift,
 				WatchEveryday.swift,
 				WatchKeptLog.swift,
 				WatchLink.swift,
@@ -270,6 +292,7 @@
 				WatchMapPiece.swift,
 				WatchMapRules.swift,
 				WatchNextWorkout.swift,
+				WatchPieces.swift,
 				WatchRouteLine.swift,
 				WatchRunCarrier.swift,
 				WatchRunMoves.swift,
@@ -279,6 +302,38 @@
 				WatchWayBack.swift,
 			);
 			target = 6869C2E12FB8D39D0098A0F3 /* Fernlet */;
+		};
+		A7C400000000000000000042 /* Exceptions for "FernletWatchWidgets" folder in "FernletWatchWidgets" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = A7C400000000000000000043 /* FernletWatchWidgets */;
+		};
+		A7C400000000000000000050 /* Exceptions for "FernletWatch" folder in "FernletWatchWidgets" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				WatchDoor.swift,
+				WatchList.swift,
+				WatchLogged.swift,
+				WatchNextWorkout.swift,
+				WatchPieceIntents.swift,
+				WatchPieces.swift,
+				WatchShared.swift,
+				WatchSproutLook.swift,
+				WatchWater.swift,
+			);
+			target = A7C400000000000000000043 /* FernletWatchWidgets */;
+		};
+		A7C400000000000000000051 /* Exceptions for "FernletWidgets" folder in "FernletWatchWidgets" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Artwork/WidgetPixelArt.swift,
+				"Fonts/DMSans-Bold.ttf",
+				"Fonts/DMSans-Medium.ttf",
+				WidgetPixelCompanion.swift,
+			);
+			target = A7C400000000000000000043 /* FernletWatchWidgets */;
 		};
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
@@ -324,6 +379,7 @@
 			exceptions = (
 				68FE5E00000000000000B003 /* Exceptions for "FernletWidgets" folder in "Fernlet" target */,
 				A7C400000000000000000010 /* Exceptions for "FernletWidgets" folder in "FernletWatch" target */,
+				A7C400000000000000000051 /* Exceptions for "FernletWidgets" folder in "FernletWatchWidgets" target */,
 				68FE5E00000000000000B002 /* Exceptions for "FernletWidgets" folder in "FernletWidgets" target */,
 			);
 			path = FernletWidgets;
@@ -342,8 +398,17 @@
 			exceptions = (
 				A7C400000000000000000011 /* Exceptions for "FernletWatch" folder in "Fernlet" target */,
 				A7C400000000000000000002 /* Exceptions for "FernletWatch" folder in "FernletWatch" target */,
+				A7C400000000000000000050 /* Exceptions for "FernletWatch" folder in "FernletWatchWidgets" target */,
 			);
 			path = FernletWatch;
+			sourceTree = "<group>";
+		};
+		A7C400000000000000000041 /* FernletWatchWidgets */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				A7C400000000000000000042 /* Exceptions for "FernletWatchWidgets" folder in "FernletWatchWidgets" target */,
+			);
+			path = FernletWatchWidgets;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -412,6 +477,14 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		A7C400000000000000000046 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A7C40000000000000000004E /* WatchReady in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -426,6 +499,7 @@
 				4D5347000000000000000001 /* FernletMessagesExtension */,
 				F0DD00000000000000000001 /* FernletFoodDownloader */,
 				A7C400000000000000000001 /* FernletWatch */,
+				A7C400000000000000000041 /* FernletWatchWidgets */,
 				A7C400000000000000000038 /* WorldMapStore route codec and hex grid */,
 				6869C2E32FB8D39D0098A0F3 /* Products */,
 				6869C37B2FBBF3450098A0F3 /* ../Docs */,
@@ -443,6 +517,7 @@
 				4D5347000000000000000011 /* FernletMessagesExtension.appex */,
 				F0DD00000000000000000004 /* FernletFoodDownloader.appex */,
 				A7C400000000000000000004 /* FernletWatch.app */,
+				A7C400000000000000000044 /* FernletWatchWidgets.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -656,10 +731,12 @@
 				A7C400000000000000000005 /* Sources */,
 				A7C400000000000000000006 /* Frameworks */,
 				A7C400000000000000000007 /* Resources */,
+				A7C400000000000000000049 /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				A7C40000000000000000004A /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				A7C400000000000000000001 /* FernletWatch */,
@@ -671,6 +748,29 @@
 			productName = FernletWatch;
 			productReference = A7C400000000000000000004 /* FernletWatch.app */;
 			productType = "com.apple.product-type.application";
+		};
+		A7C400000000000000000043 /* FernletWatchWidgets */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A7C400000000000000000052 /* Build configuration list for PBXNativeTarget "FernletWatchWidgets" */;
+			buildPhases = (
+				A7C400000000000000000045 /* Sources */,
+				A7C400000000000000000046 /* Frameworks */,
+				A7C400000000000000000047 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				A7C400000000000000000041 /* FernletWatchWidgets */,
+			);
+			name = FernletWatchWidgets;
+			packageProductDependencies = (
+				A7C40000000000000000004F /* WatchReady */,
+			);
+			productName = FernletWatchWidgets;
+			productReference = A7C400000000000000000044 /* FernletWatchWidgets.appex */;
+			productType = "com.apple.product-type.app-extension";
 		};
 /* End PBXNativeTarget section */
 
@@ -686,6 +786,9 @@
 						CreatedOnToolsVersion = 26.5;
 					};
 					A7C400000000000000000003 = {
+						CreatedOnToolsVersion = 27.2;
+					};
+					A7C400000000000000000043 = {
 						CreatedOnToolsVersion = 27.2;
 					};
 					F0DD00000000000000000003 = {
@@ -742,6 +845,7 @@
 				4D5347000000000000000010 /* FernletMessagesExtension */,
 				F0DD00000000000000000003 /* FernletFoodDownloader */,
 				A7C400000000000000000003 /* FernletWatch */,
+				A7C400000000000000000043 /* FernletWatchWidgets */,
 			);
 		};
 /* End PBXProject section */
@@ -797,6 +901,13 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		A7C400000000000000000007 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A7C400000000000000000047 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -891,6 +1002,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		A7C400000000000000000045 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -928,6 +1046,11 @@
 			isa = PBXTargetDependency;
 			target = A7C400000000000000000003 /* FernletWatch */;
 			targetProxy = A7C400000000000000000022 /* PBXContainerItemProxy */;
+		};
+		A7C40000000000000000004A /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = A7C400000000000000000043 /* FernletWatchWidgets */;
+			targetProxy = A7C40000000000000000004B /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -1856,6 +1979,93 @@
 			};
 			name = Demo;
 		};
+		A7C400000000000000000053 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = FernletWatchWidgets/FernletWatchWidgets.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 3RTUPF8FFH;
+				"EXCLUDED_ARCHS[sdk=watchsimulator*]" = x86_64;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = FernletWatchWidgets/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = MBO.Fernlet.watchkitapp.widgets;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "watchos watchsimulator";
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 27.0;
+			};
+			name = Debug;
+		};
+		A7C400000000000000000054 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = FernletWatchWidgets/FernletWatchWidgets.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 3RTUPF8FFH;
+				"EXCLUDED_ARCHS[sdk=watchsimulator*]" = x86_64;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = FernletWatchWidgets/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = MBO.Fernlet.watchkitapp.widgets;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "watchos watchsimulator";
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 27.0;
+			};
+			name = Release;
+		};
+		A7C400000000000000000055 /* Demo */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = FernletWatchWidgets/FernletWatchWidgets.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 3RTUPF8FFH;
+				"EXCLUDED_ARCHS[sdk=watchsimulator*]" = x86_64;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = FernletWatchWidgets/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = MBO.Fernlet.watchkitapp.widgets;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "watchos watchsimulator";
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 27.0;
+			};
+			name = Demo;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -1949,6 +2159,16 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
+		A7C400000000000000000052 /* Build configuration list for PBXNativeTarget "FernletWatchWidgets" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A7C400000000000000000053 /* Debug */,
+				A7C400000000000000000054 /* Release */,
+				A7C400000000000000000055 /* Demo */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 /* End XCConfigurationList section */
 
 /* Begin XCLocalSwiftPackageReference section */
@@ -2006,6 +2226,10 @@
 			productName = FernletKit;
 		};
 		A7C40000000000000000000F /* WatchReady */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = WatchReady;
+		};
+		A7C40000000000000000004F /* WatchReady */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = WatchReady;
 		};

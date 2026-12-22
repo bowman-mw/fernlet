@@ -7,8 +7,9 @@ import SwiftUI
 /// network code of its own; `WatchBoundaryTests` holds both.
 @main
 struct FernletWatchApp: App {
-    /// Made with the app, so a plan the iPhone sent while it was closed is taken in at once.
-    @State private var keeper = WatchRunKeeper()
+    /// Made with the app, so a plan the iPhone sent while it was closed is taken in at once. What changes in it redraws the
+    /// faces and cards (step 11).
+    @State private var keeper = WatchPieceReloads.followedKeeper()
     /// Whether Apple's street map can load.
     @State private var connection = WatchConnection()
 
@@ -29,6 +30,10 @@ struct WatchRootView: View {
     @Environment(\.scenePhase) private var scenePhase
     /// The pages Start opened before a workout outdoors (watch plan step 10). Gone once a run starts.
     @State private var outdoorSteps: [WatchOutdoorStep] = []
+    /// The page a face's piece, a card or a control asked for (step 11), taken in outside a workout only. `.workout` asks for
+    /// the first page itself.
+    @State private var page: WatchDoor?
+    private let doorway = WatchDoorway.shared
 
     var body: some View {
         NavigationStack(path: $outdoorSteps) {
@@ -56,6 +61,10 @@ struct WatchRootView: View {
         .onChange(of: scenePhase, initial: true) { _, phase in
             keeper.sceneChanged(isActive: phase == .active)
             if phase == .background { keeper.sceneLeft() }
+        }
+        .onOpenURL { url in if let door = WatchDoor(url) { doorway.ask(for: door) } }
+        .onChange(of: doorway.asked, initial: true) {
+            if doorway.asked != nil { page = doorway.answer(duringWorkout: keeper.carrier.run != nil) }
         }
         // Only once Fernlet is on screen: watchOS also builds the scene in the background, where it asks nothing.
         .task(id: scenePhase) { if scenePhase == .active { await keeper.askLocationAtOpening() } }

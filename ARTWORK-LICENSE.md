@@ -23,7 +23,7 @@ in code or data: pixel rows, shapes, palettes, coordinate tables and pose tables
 | Buildings, landmarks, terrain and map pictures | `App/Fernlet/Artwork/WorldPlaceBuildingArt.swift`, `App/Fernlet/Artwork/WorldPlaceSprites.swift`, `App/Fernlet/World/Map/`, `App/Fernlet/World/Atlas/WorldLandmarkArt.json` |
 | Exercise animations and stills | `App/Fernlet/ExerciseAnimations.bundle/`, `App/Fernlet/ExerciseAnimationStills.bundle/` |
 | Food and recipe pictures | `App/Fernlet/Artwork/FoodSprites.swift`, `App/Fernlet/Artwork/RecipeWorldArt.swift`, `App/Fernlet/World/Recipes/` |
-| Other pictures in the app, its widgets and its Messages extension | `App/Fernlet/Artwork/`, `App/Fernlet/World/Household/`, `App/FernletWidgets/`, `App/FernletMessagesExtension/` |
+| Other pictures in the app, its widgets, its Messages extension and its Apple Watch widgets | `App/Fernlet/Artwork/`, `App/Fernlet/World/Household/`, `App/FernletWidgets/`, `App/FernletMessagesExtension/`, `App/FernletWatchWidgets/` |
 | App icon, logo, website pictures and screenshots | `App/Fernlet/AppIcon.icon/`, `App/Fernlet/Assets.xcassets/`, `App/FernletWatch/Assets.xcassets/`, `Site/assets/` |
 | Sound effects | `App/Fernlet/*.wav` |
 
