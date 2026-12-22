@@ -58,7 +58,10 @@ used from the next launch. That the request gets past those two settings is stil
 
 `App/Fernlet/DownloadedWorkoutPack.swift` is the one file that talks to `AssetPackManager` for this pack. At
 launch, before anything reads the catalog, it offers the folder iOS unpacked to `WorkoutPack`
-(FernletDomainModel, `WorkoutPack+Download.swift`), which chooses once per launch (`WorkoutPack.served`):
+(FernletDomainModel, `WorkoutPack+Download.swift`), which chooses once per launch (`WorkoutPack.served`).
+It asks iOS for the whole `Workouts` folder: iOS stages only the items an app asks for, so asking for the
+manifest gave a folder with the manifest alone, and the pack was refused (seen on a phone, 2026-12-22).
+The choice:
 
 1. **Newer:** the pack's `packVersion` must be above the bundled copy's. After an app update the bundled
    copy is usually as new, and it is used.

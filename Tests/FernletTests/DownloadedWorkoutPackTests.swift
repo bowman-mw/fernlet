@@ -205,6 +205,21 @@ struct DownloadedWorkoutPackTests {
         #expect(try FileManager.default.contentsOfDirectory(atPath: scratch.copies.path).isEmpty, "a refused pack leaves no copy")
     }
 
+    /// What iOS hands over when the app asks for the manifest and not its folder (a phone, 2026-12-22): a
+    /// folder with the manifest alone. It is refused and leaves an empty copies folder.
+    @Test func aManifestAloneIsNotUsed() throws {
+        let scratch = try Scratch(version: 2)
+        let files = FileManager.default
+        for item in try files.contentsOfDirectory(atPath: scratch.downloaded.path) where item != "Manifest-v1.json" {
+            try files.removeItem(at: scratch.downloaded.appendingPathComponent(item))
+        }
+        let (served, events, reasons) = try Self.choose(scratch.pack, copies: scratch.copies)
+        #expect(Self.isBundled(served))
+        #expect(events == Self.notUsed)
+        #expect(reasons == ["unreadable Exercises-v1.json"])
+        #expect(try files.contentsOfDirectory(atPath: scratch.copies.path).isEmpty)
+    }
+
     @Test func aManifestThisBuildCannotTakeIsNotUsed() throws {
         let scratch = try Scratch(version: 2)
         try scratch.editManifest { $0["schema"] = 2 }
@@ -312,7 +327,9 @@ struct DownloadedWorkoutPackTests {
         #expect(manifest["assetPackID"] as? String == AppleHostedWorkoutPack.packID)
         let selectors = try #require(manifest["fileSelectors"] as? [[String: String]])
         #expect(selectors == [["directory": WorkoutPack.folderName]])
-        #expect(AppleHostedWorkoutPack.manifestPath == "\(WorkoutPack.folderName)/\(WorkoutPack.manifestFile)")
+        // The whole folder: iOS stages only what is asked for (`aManifestAloneIsNotUsed`).
+        #expect(AppleHostedWorkoutPack.folderPath == WorkoutPack.folderName)
+        #expect(AppleHostedWorkoutPack.manifestFile == WorkoutPack.manifestFile)
         let policy = try #require(manifest["downloadPolicy"] as? [String: [String: [String]]])
         #expect(policy == ["prefetch": ["installationEventTypes": ["firstInstallation", "subsequentUpdate"]]])
     }

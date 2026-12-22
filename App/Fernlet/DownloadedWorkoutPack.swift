@@ -38,21 +38,27 @@ nonisolated extension DownloadedWorkoutPack {
 nonisolated struct AppleHostedWorkoutPack: DownloadedWorkoutPack {
     /// The pack's id in App Store Connect and in `WorkoutPack/Manifest.json`.
     static let packID = "workout-exercises"
-    /// This build's manifest inside the pack; the pack's other files are beside it. The schema is in its name.
-    static let manifestPath = "Workouts/Manifest-v1.json"
+    /// The pack's folder, asked for whole. iOS hands the app a staging folder holding only the items it asked
+    /// for, so asking for one file gives a folder with that file and nothing beside it (seen on a phone,
+    /// 2026-12-22: the manifest alone, and the pack was refused at every launch).
+    static let folderPath = "Workouts"
+    /// This build's manifest in that folder. The schema is in its name.
+    static let manifestFile = "Manifest-v1.json"
 
     func localFolder() -> URL? {
-        let manifest: URL
+        let folder: URL
         do {
-            manifest = try AssetPackManager.shared.url(for: FilePath(Self.manifestPath))
+            folder = try AssetPackManager.shared.url(for: FilePath(Self.folderPath))
         } catch {
             FernletAuditLog.log("workout.pack.download.noURL", context: ["error": error.localizedDescription])
             return nil
         }
-        // Apple returns a URL whether or not a pack holds the file, so the file itself is the answer.
+        // Apple returns a URL whether or not a pack holds the folder, so a file in it is the answer.
+        let manifest = folder.appending(path: Self.manifestFile, directoryHint: .notDirectory)
         guard FileManager.default.fileExists(atPath: manifest.path(percentEncoded: false)) else { return nil }
-        return manifest.deletingLastPathComponent()
+        return folder
     }
+
     func requestNewest() async throws {
         let manager = AssetPackManager.shared
         guard let pack = try await manager.manifest.assetPack(withID: Self.packID) else {
