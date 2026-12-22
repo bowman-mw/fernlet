@@ -313,6 +313,41 @@ struct WatchBoundaryTests {
         #expect(hook.contains(#"if [ "${SKIP_WATCHOS_BUILD_CHECK:-0}" = "1" ]; then"#), "the hook's watch leg is off by default")
     }
 
+    /// The watch build check reads the build's output and fails on any warning, since the compiler keeps some main-actor
+    /// slips at a warning whatever the flags say. It builds from scratch unless the last run passed: a second build
+    /// prints no warning for a file it does not compile again.
+    @Test func theWatchBuildFailsOnAWarningTheFlagsLeave() throws {
+        typealias Reader = ProximityPlatformBoundaryTests
+        let check = try RepoRoot.source("Scripts/watchos-build-check.sh")
+        let command = try #require(Reader.xcodebuildBuildCommands(in: check).first)
+        #expect(Reader.carries(#"2>&1 | tee "$LOG""#, in: command), "the build's output is not kept to be read")
+        let lines = Reader.runLines(of: check)
+        #expect(lines.contains("set -o pipefail"), "without pipefail, tee's exit hides a failed build")
+        // In this order: forget the last pass, build, read the output, fail on what is left, and only then mark a pass.
+        let steps = [
+            #"[ -f "$PASSED" ] || rm -rf "$DERIVED/Build""#, #"rm -f "$PASSED""#, "CODE=$?",
+            #"WARNINGS="$(grep -a 'warning:' "$LOG" | grep -aEv "$APP_INTENTS_NOTICE" | grep -aEv '^ *\|.*- warning:' | sort -u)""#,
+            #"if [ -n "$WARNINGS" ]; then"#, #"printf '%s\n' "$WARNINGS""#, #"touch "$PASSED""#,
+        ]
+        let places = steps.map { lines.firstIndex(of: $0) }
+        let missing = zip(steps, places).filter { $0.1 == nil }.map(\.0)
+        #expect(missing.isEmpty, "Scripts/watchos-build-check.sh no longer runs \(missing)")
+        #expect(places.compactMap(\.self) == places.compactMap(\.self).sorted(), "its steps run out of order")
+        // The one line left out is the App Intents tool's, named in full.
+        let notice = #"APP_INTENTS_NOTICE='appintentsmetadataprocessor\[[0-9:]+\] warning: Metadata extraction skipped, "#
+            + #"no AppIntents\.framework dependency found$'"#
+        #expect(lines.contains(notice), "the warning left out is no longer the App Intents notice alone")
+
+        let selfTest = try RepoRoot.source("Scripts/watchos-build-selftest.sh")
+        for leg in ["App/FernletWatch/__WatchOSBuildSelfTestSlip.swift",
+                    "nonisolated func watchOSBuildSelfTestSlip() -> Int { WatchOSBuildSelfTestHome.number() }",
+                    "__WatchOSBuildSelfTestSlip.swift:.* warning: call to main actor-isolated"] {
+            #expect(selfTest.contains(leg), "the self-test lost \(leg)")
+        }
+        let captures = Reader.runLines(of: selfTest).count { $0 == #"OUT="$(Scripts/watchos-build-check.sh 2>&1)""# }
+        #expect(captures == 2, "the self-test runs the check on \(captures) planted probes, not two")
+    }
+
     // MARK: Readers
 
     /// Every Swift file of the watch app, comments dropped, by path.
