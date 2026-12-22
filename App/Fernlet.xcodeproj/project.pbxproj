@@ -266,6 +266,7 @@
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
 				AppGroupRunStateStore.swift,
+				Artwork/WidgetPixelArt.swift,
 				"Fonts/DMSans-Bold.ttf",
 				"Fonts/DMSans-Medium.ttf",
 				"Fonts/Fraunces-SemiBold.ttf",
@@ -282,9 +283,12 @@
 			membershipExceptions = (
 				GuidedOutdoorMeasure.swift,
 				GuidedRunHeartRate.swift,
+				WatchBreather.swift,
+				WatchBreathingClock.swift,
 				WatchConnectivityLink.swift,
 				WatchDoor.swift,
 				WatchEveryday.swift,
+				WatchHomeRoute.swift,
 				WatchKeptLog.swift,
 				WatchLink.swift,
 				WatchList.swift,
@@ -310,6 +314,13 @@
 				Info.plist,
 			);
 			target = A7C400000000000000000043 /* FernletWatchWidgets */;
+		};
+		A7C400000000000000000056 /* Exceptions for "FernletWatchWidgets" folder in "FernletWatch" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				WatchPieceArt.swift,
+			);
+			target = A7C400000000000000000003 /* FernletWatch */;
 		};
 		A7C400000000000000000050 /* Exceptions for "FernletWatch" folder in "FernletWatchWidgets" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
@@ -407,6 +418,7 @@
 		A7C400000000000000000041 /* FernletWatchWidgets */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			exceptions = (
+				A7C400000000000000000056 /* Exceptions for "FernletWatchWidgets" folder in "FernletWatch" target */,
 				A7C400000000000000000042 /* Exceptions for "FernletWatchWidgets" folder in "FernletWatchWidgets" target */,
 			);
 			path = FernletWatchWidgets;

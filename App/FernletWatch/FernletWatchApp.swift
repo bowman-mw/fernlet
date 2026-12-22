@@ -28,15 +28,16 @@ struct FernletWatchApp: App {
 struct WatchRootView: View {
     @Environment(WatchRunKeeper.self) private var keeper
     @Environment(\.scenePhase) private var scenePhase
-    /// The pages Start opened before a workout outdoors (watch plan step 10). Gone once a run starts.
-    @State private var outdoorSteps: [WatchOutdoorStep] = []
-    /// The page a face's piece, a card or a control asked for (step 11), taken in outside a workout only. `.workout` asks for
-    /// the first page itself.
+    /// The page turned to outside a workout, and what is opened over it: the pages Start opens before a workout outdoors
+    /// (watch plan step 10) and Today's own (step 11). Gone once a run starts.
+    @State private var route = WatchHomeRoute()
+    /// The page a face's piece, a card or a control asked for (step 11), taken in outside a workout only, and gone once
+    /// ``route`` has it.
     @State private var page: WatchDoor?
     private let doorway = WatchDoorway.shared
 
     var body: some View {
-        NavigationStack(path: $outdoorSteps) {
+        NavigationStack(path: $route.path) {
             Group {
                 if let run = keeper.carrier.run {
                     if run.isDone { WatchFinishView(run: run) } else { WatchRunView(run: run) }
@@ -45,13 +46,13 @@ struct WatchRootView: View {
                 } else if keeper.carrier.needsUpdate {
                     WatchUpdateView()
                 } else {
-                    WatchFirstPage(isCovered: !outdoorSteps.isEmpty) { outdoorSteps = [.question] }
+                    WatchHomePages(route: $route)
                 }
             }
-            .navigationDestination(for: WatchOutdoorStep.self) { step in outdoorPage(step) }
+            .navigationDestination(for: WatchHomeRoute.Step.self) { step in opened(step) }
         }
-        .onChange(of: keeper.carrier.run?.sessionID) { outdoorSteps = [] }
-        .onChange(of: keeper.carrier.canStart) { if !keeper.carrier.canStart { outdoorSteps = [] } }
+        .onChange(of: keeper.carrier.run?.sessionID) { route.runChanged() }
+        .onChange(of: keeper.carrier.canStart) { if !keeper.carrier.canStart { route.cannotStart() } }
         .sheet(isPresented: isAsking) {
             if let run = keeper.carrier.run, let lift = run.exercises.first(where: { $0.id == keeper.liftAsked }) {
                 WatchLiftFeelView(name: lift.displayedName, title: run.title)
@@ -66,15 +67,33 @@ struct WatchRootView: View {
         .onChange(of: doorway.asked, initial: true) {
             if doorway.asked != nil { page = doorway.answer(duringWorkout: keeper.carrier.run != nil) }
         }
+        .onChange(of: page, initial: true) {
+            guard let door = page else { return }
+            route.open(door)
+            page = nil
+        }
         // Only once Fernlet is on screen: watchOS also builds the scene in the background, where it asks nothing.
         .task(id: scenePhase) { if scenePhase == .active { await keeper.askLocationAtOpening() } }
     }
+
+    /// A page opened over the first two.
+    @ViewBuilder private func opened(_ step: WatchHomeRoute.Step) -> some View {
+        switch step {
+        case .outdoor(let step): outdoorPage(step)
+        case .today(.water): WatchWaterPage(close: close)
+        case .today(.feeling): WatchFeelingPage(close: close)
+        case .today(.breathe): WatchSlowBreathingPage(close: close)
+        case .today(.grounding): WatchGroundingPage(close: close)
+        }
+    }
+
+    private func close() { route.path = [] }
 
     /// A page Start opened, for the plan on offer.
     @ViewBuilder private func outdoorPage(_ step: WatchOutdoorStep) -> some View {
         let title = keeper.carrier.plan?.title ?? ""
         switch step {
-        case .question: WatchOutdoorQuestionView(title: title) { outdoorSteps.append($0) }
+        case .question: WatchOutdoorQuestionView(title: title) { route.path.append(.outdoor($0)) }
         case .locationOff(let isApproximate): WatchLocationOffView(title: title, isApproximate: isApproximate)
         }
     }

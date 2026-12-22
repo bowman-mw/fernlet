@@ -574,6 +574,10 @@ final class WatchRunKeeper {
         if carrier.run?.isResting == true { restEnded(at: end) } else { holdEnded(at: end, now: Date()) }
     }
 
+    /// A light tap under the person's own on a page of today, or one of a breath's; `done` is the one that
+    /// ends a breathing session (watch plan step 11).
+    func tapWrist(done: Bool = false) { give(done ? .success : .selection) }
+
     /// A tap on the wrist: on screen it is the root view's to play, with the wrist down the keeper's.
     private func give(_ feedback: SensoryFeedback) {
         cue.give(feedback, playedHere: !isInFront)

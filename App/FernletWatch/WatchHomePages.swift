@@ -1,29 +1,51 @@
 import SwiftUI
 
-/// The first page (watch plan step 10b, picks K and L): the map with today's workout along its bottom, or today's page as
-/// built when there is no map to show. Step 11 puts its own page one swipe to the side of either.
+/// The pages outside a workout, side by side (watch plan step 11, pick G): the first page, and Today one swipe to the right.
+struct WatchHomePages: View {
+    @Binding var route: WatchHomeRoute
+    /// Where the pages begin: under the name and the clock.
+    @State private var top: CGFloat = 0
+    @Environment(WatchRunKeeper.self) private var keeper
+
+    var body: some View {
+        TabView(selection: $route.side) {
+            WatchFirstPage(route: $route).modifier(WatchTopLine(top: top)).tag(WatchHomeSide.first)
+            WatchTodayPage { route.open($0) }.modifier(WatchTopLine(top: top)).tag(WatchHomeSide.today)
+        }
+        .tabViewStyle(.page)
+        .onGeometryChange(for: CGFloat.self) { $0.safeAreaInsets.top } action: { top = $0 }
+        .modifier(WatchTitle(title: isToday ? Text("Today") : Text("Fernlet"), color: isToday || !isNearlyFull ? WatchLook.moss : WatchLook.gold))
+        .sheet(item: $route.note) { WatchPlateNoteView(note: $0) }
+    }
+
+    private var isToday: Bool { route.side == .today }
+    private var isNearlyFull: Bool { WatchHomePlates(keeper.carrier, arrival: nil).isNearlyFull }
+}
+
+/// The first page (watch plan step 10b, picks K and L): the map with today's workout along its bottom, or today's workout as
+/// built when there is no map to show.
 struct WatchFirstPage: View {
-    /// Whether a page is open over this one, so location isn't read for a map nobody sees.
-    let isCovered: Bool
-    /// Opens "Going outside?", for a plan the iPhone would ask about (watch plan step 10).
-    let askGoingOutside: () -> Void
+    @Binding var route: WatchHomeRoute
     @Environment(WatchRunKeeper.self) private var keeper
 
     var body: some View {
         if WatchMapRules.hasMap(keeper.locationAccess) {
-            WatchHomeMap(isCovered: isCovered, start: start)
+            WatchHomeMap(route: $route, start: start)
         } else {
-            WatchHomeView(start: start)
+            WatchHomeView(isInFront: route.isFirstInFront, start: start)
         }
     }
 
+    /// Starts the plan, or opens "Going outside?" for one the iPhone would ask about (watch plan step 10).
     private func start() {
-        if keeper.asksGoingOutside { askGoingOutside() } else if !keeper.start() { return }
+        if keeper.asksGoingOutside { route.path = [.outdoor(.question)] } else if !keeper.start() { return }
     }
 }
 
 /// Today's workout, ready to start, or what to do to get one. The first page without a map.
 struct WatchHomeView: View {
+    /// Whether it is the page turned to, so a double pinch starts the workout from here alone.
+    let isInFront: Bool
     let start: () -> Void
     @Environment(WatchRunKeeper.self) private var keeper
 
@@ -38,7 +60,7 @@ struct WatchHomeView: View {
                 }
                 .buttonStyle(.plain)
                 .disabled(!canStart)
-                .handGestureShortcut(.primaryAction)
+                .handGestureShortcut(.primaryAction, isEnabled: isInFront)
                 .accessibilityIdentifier("watch.home.start")
             case .none: WatchNoWorkoutLines()
             case .nothing: EmptyView()
@@ -46,7 +68,6 @@ struct WatchHomeView: View {
         } buttons: {
             if plates.isNearlyFull { WatchHomeWords.nothingDeleted.watchLine() }
         }
-        .modifier(WatchTitle(title: Text("Fernlet"), color: plates.isNearlyFull ? WatchLook.gold : WatchLook.moss))
     }
 }
 
@@ -95,18 +116,17 @@ struct WatchWaitingLines: View {
 
 /// The map as the first page (pick K): + and − on the left edge, the scale bar, and the workout along the bottom.
 struct WatchHomeMap: View {
-    let isCovered: Bool
+    @Binding var route: WatchHomeRoute
     let start: () -> Void
     @Environment(WatchRunKeeper.self) private var keeper
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var zoom = WatchMapZoom.near
-    @State private var explained: WatchPlateNote?
 
     var body: some View {
         let plates = WatchHomePlates(keeper.carrier, arrival: keeper.arrival)
-        WatchMapPage(zoom: $zoom, run: nil, isInFront: true, isCovered: isCovered || explained != nil) {
+        WatchMapPage(zoom: $zoom, run: nil, isInFront: route.side == .first, isCovered: route.isCovered) {
             if plates.isNearlyFull {
-                Button { explained = .waiting } label: { WatchFittedText(text: WatchHomeWords.reconnect, height: 29) }
+                Button { route.note = .waiting } label: { WatchFittedText(text: WatchHomeWords.reconnect, height: 29) }
                     .buttonStyle(WatchPlateStyle(isGold: true))
                     .accessibilityIdentifier("watch.home.waiting")
             }
@@ -114,8 +134,6 @@ struct WatchHomeMap: View {
             bottom(plates)
         }
         .animation(reduceMotion ? nil : .easeOut(duration: 0.35), value: plates)
-        .modifier(WatchTitle(title: Text("Fernlet"), color: plates.isNearlyFull ? WatchLook.gold : WatchLook.moss))
-        .sheet(item: $explained) { WatchPlateNoteView(note: $0) }
     }
 
     @ViewBuilder private func bottom(_ plates: WatchHomePlates) -> some View {
@@ -124,24 +142,18 @@ struct WatchHomeMap: View {
             Button(action: start) { WatchStartPlate(title: title, place: place, canStart: canStart) }
                 .buttonStyle(.plain)
                 .disabled(!canStart)
-                .handGestureShortcut(.primaryAction)
+                .handGestureShortcut(.primaryAction, isEnabled: route.isFirstInFront)
                 .accessibilityIdentifier("watch.home.start")
                 .transition(reduceMotion ? .identity : .move(edge: .bottom).combined(with: .opacity))
                 // Arriving somewhere brings a new plate up from the bottom, with no tap on the wrist (pick P).
                 .id(place)
         case .none:
-            Button { explained = .noWorkout } label: { WatchFittedText(text: WatchHomeWords.noWorkout, height: 41) }
+            Button { route.note = .noWorkout } label: { WatchFittedText(text: WatchHomeWords.noWorkout, height: 41) }
                 .buttonStyle(WatchPlateStyle())
                 .accessibilityIdentifier("watch.home.noWorkout")
         case .nothing: EmptyView()
         }
     }
-}
-
-/// What a tap on one of the first page's plates tells.
-enum WatchPlateNote: Int, Identifiable {
-    case noWorkout, waiting
-    var id: Int { rawValue }
 }
 
 /// Today's page's lines, opened from the map's plate.

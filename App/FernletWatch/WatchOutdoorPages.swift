@@ -1,13 +1,5 @@
 import SwiftUI
 
-/// A page Start opens before a workout outdoors (watch plan step 10, picks A and B).
-enum WatchOutdoorStep: Hashable {
-    /// "Going outside?"
-    case question
-    /// Location is off, or only approximate (`isApproximate`): the workout can still start, without a distance.
-    case locationOff(isApproximate: Bool)
-}
-
 /// One of the four answers to "Going outside?", in the iPhone's words.
 enum WatchOutdoorPick: CaseIterable {
     case run, walk, ride, inside
