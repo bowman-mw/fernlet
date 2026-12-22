@@ -189,7 +189,7 @@ struct WidgetMapMonoTests {
         #expect(mono.contains("WidgetCompanionMotifPlacement(rows: motif.sprite.rows, on: grid, movable: motif != .twinkle,"),
                 "the ring follows the sprite's own placement")
         #expect(mono.contains("Self.ring(around: Self.besideCells(grid: grid, motif: motif, showsZee: showsZee),"))
-        let sprite = try RepoRoot.source("App/FernletWidgets/WidgetPixelCompanion.swift")
+        let sprite = try RepoRoot.source("App/FernletWidgets/WidgetCompanionSprite.swift")
         #expect(sprite.contains(".offset(x: scale * 2.5, y: scale)"), "the z sits where the ring expects it")
         #expect(mono.contains("CGFloat(WidgetCompanionGrid.frameWidth) + 2.5 - CGFloat(zee.width)"))
     }
