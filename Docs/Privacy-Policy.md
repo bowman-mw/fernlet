@@ -372,7 +372,13 @@
      Apple Maps the area it covers. Reading while lifting and keeping results is a less protective use under
      §13, so it needs a fresh yes: someone who had the switch on is asked once (`GuidedHeartRateQuestion`),
      and until they agree it works as before. The effective date moves to December 20, 2026, and is reset to
-     the release day just before this merges. -->
+     the release day just before this merges.
+     And 2026-12-21 (the Apple Watch app's own location and map, watch plan steps 10 and 10b): §2 ends with "On Apple
+     Watch". Both sentences were approved by the owner that day, picks K and M on the two steps' pages, and so was the
+     place. It says what the watch does with its location, that a route is deleted from the watch once the iPhone has it,
+     and that the iPhone sends the watch the map near you, kept only while Fernlet is open or the workout runs. The
+     paragraph drafted for the watch's workouts on 2026-12-19 is not in: it has no approval on record. The effective
+     date is unchanged: it is reset to the release day just before this merges. -->
 
 **Effective date:** December 20, 2026
 **Developer:** Michael Bowman Olay
@@ -470,6 +476,8 @@ existed, the app asks you once, plainly, which you prefer. You can change this a
 photo files (see Section 5). Some files are kept out of device backups whatever it says — among
 them your sensitive memories (above) and the file of daily readings Fernlet takes from Apple Health
 (Section 3 names the one Health-derived file that is not).
+
+**On Apple Watch.** During a run, walk or ride outdoors that you start on the watch, it uses your location to measure the distance, climb and route. The route goes to your iPhone, which keeps it only if "Save new routes" is on, and is deleted from the watch once your iPhone has it. When you open Fernlet on the watch, or during a workout outdoors, your iPhone sends the watch the part of your map near you, with your worn paths there, so the watch can draw it. The watch keeps it only while Fernlet is open or the workout runs. Outside a workout, the watch uses your location only to show where you are on the map, and keeps none of it. Your routes and places stay on your iPhone.
 
 ## 3. HealthKit (Apple Health)
 

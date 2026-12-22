@@ -205,6 +205,12 @@ struct PrivacyPolicyParityTests {
     /// - `delete one route from its workout in Move`, `never syncs and never goes to Apple Health` — a route's way
     ///   out, and where it never goes.
     private static let substanceMarkers = [
+        // On Apple Watch (2026-12-21, watch plan steps 10 and 10b; both sentences owner-approved word for word): what
+        // the watch does with location, when a route leaves it, and what of the map goes to it and for how long.
+        "is deleted from the watch once your iPhone has it",
+        "your iPhone sends the watch the part of your map near you, with your worn paths there",
+        "The watch keeps it only while Fernlet is open or the workout runs",
+        "Outside a workout, the watch uses your location only to show where you are on the map, and keeps none of it",
         // Households (2026-12-17, the switch-on; owner-approved word for word): sealed sync, in person only,
         // what stays after leaving, and the nearby-tools line.
         "sealed on your device first so that only the household can open them",
