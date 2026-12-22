@@ -38,7 +38,14 @@ struct WaterPieceView: View {
         case .accessoryCorner:
             WatchFittedPixels(pixels: WatchPieceArt.drop.height, share: 0.8) { drop($0) }
                 .modifier(WaterSpoken(count: count))
-                .widgetLabel { if let count { Text(verbatim: count) } }
+                .widgetLabel {
+                    if let today, let count {
+                        ViewThatFits(in: .horizontal) {
+                            Text(verbatim: count)
+                            Text(verbatim: WatchPieceWords.short(today.bottles, of: today.target))
+                        }
+                    }
+                }
         case .accessoryRectangular:
             WaterCardView(today: today)
         default:

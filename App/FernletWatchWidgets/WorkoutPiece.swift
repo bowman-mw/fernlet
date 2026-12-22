@@ -32,7 +32,13 @@ struct WorkoutPieceView: View {
             WatchFittedPixels(pixels: WatchPieceArt.dumbbell.width, share: 0.9) { dumbbell($0) }
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(Text(verbatim: words.spoken))
-                .widgetLabel { Text(verbatim: words.line).minimumScaleFactor(0.6) }
+                .widgetLabel {
+                    // The curve cuts what is too long and never draws it smaller.
+                    ViewThatFits(in: .horizontal) {
+                        Text(verbatim: words.line)
+                        if let brief = words.brief { Text(verbatim: brief) }
+                    }
+                }
         case .accessoryRectangular:
             HStack(spacing: 6) {
                 ViewThatFits(in: .vertical) {

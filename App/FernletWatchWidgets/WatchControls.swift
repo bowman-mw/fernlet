@@ -12,8 +12,7 @@ struct WatchWaterControl: ControlWidget {
                     Text(verbatim: WatchPieceWords.water)
                     if let count { Text(verbatim: count) }
                 } icon: {
-                    // VoiceOver would read the picture's file name.
-                    Image(WatchPieceArt.dropSymbol, label: Text(verbatim: WatchPieceWords.water))
+                    Image(WatchPieceArt.dropSymbol)
                 }
             }
         }
@@ -40,7 +39,7 @@ struct WatchBreatheControl: ControlWidget {
                 Label {
                     Text(verbatim: WatchPieceWords.breathe)
                 } icon: {
-                    Image(WatchPieceArt.leafSymbol, label: Text(verbatim: WatchPieceWords.breathe))
+                    Image(WatchPieceArt.leafSymbol)
                 }
             }
         }

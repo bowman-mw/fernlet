@@ -186,7 +186,7 @@ import Testing
             "Water": same("Agua"), "%lld of %lld": same("%1$lld de %2$lld"), "widget.water.fraction": same("%1$lld / %2$lld"),
             "Add a bottle of water": ("Añadir una botella de agua", "Agregar una botella de agua"),
             "Next workout": same("Siguiente entrenamiento"), "About %lld min": same("Unos %lld min"), "Rest day": same("Día de descanso"),
-            "No workout ready": same("No hay entrenamiento listo"), "Done for today": same("Hecho por hoy"),
+            "No workout ready": same("No hay entrenamiento listo"), "Workout": same("Entrenamiento"), "Done for today": same("Hecho por hoy"),
             "Set %lld of %lld": same("Serie %1$lld de %2$lld"),
             "Breathe": same("Respirar"), "Winding down": same("Bajando el ritmo"),
             "Log a bottle of water": same("Registrar una botella de agua"),
@@ -224,6 +224,9 @@ import Testing
                      "case nil:\n            self.init(main: next)"] {
             #expect(words.contains(each), "the next workout lost \(each)")
         }
+        // A corner cuts what is too long, so the two long phrases have a short word, and a workout's own name never has.
+        #expect(words.components(separatedBy: "brief = Self.workout").count == 3)
+        #expect(words.contains("there is no workout to start.\"))\n            brief = Self.workout"))
     }
 
     // MARK: Pictures and letters

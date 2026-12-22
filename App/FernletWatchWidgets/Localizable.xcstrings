@@ -732,6 +732,29 @@
           }
         }
       }
+    },
+    "Workout" : {
+      "comment" : "Apple Watch face, curved in a corner beside a dumbbell: where 'No workout ready' has no room.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entrenamiento"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entrenamiento"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entrenamiento"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

@@ -65,6 +65,8 @@ struct WatchWorkoutWords: Equatable {
     var top: String?
     var main: String
     var bottom: String?
+    /// What a corner says instead where ``line`` is too long for its curve. Nil for a workout's or an exercise's own name.
+    var brief: String?
     /// An exercise is under way.
     var isRunning = false
 
@@ -84,8 +86,10 @@ struct WatchWorkoutWords: Equatable {
             self.init(top: next, main: String(localized: "Rest day", comment: "Apple Watch, under 'Next workout': today is a rest day."))
         case .nothing:
             self.init(top: next, main: String(localized: "No workout ready", comment: "Apple Watch, under 'Next workout': there is no workout to start."))
+            brief = Self.workout
         case nil:
             self.init(main: next)
+            brief = Self.workout
         }
     }
 
@@ -94,6 +98,8 @@ struct WatchWorkoutWords: Equatable {
         self.main = main
         self.bottom = bottom
     }
+
+    private static var workout: String { String(localized: "Workout", comment: "Apple Watch face, curved in a corner beside a dumbbell: where 'No workout ready' has no room.") }
 
     /// "Set 2 of 3"; nil for a step with one set.
     private static func set(_ run: WatchWorkoutNow.Running) -> String? {
