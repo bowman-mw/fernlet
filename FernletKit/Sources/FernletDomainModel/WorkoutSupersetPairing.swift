@@ -3,8 +3,8 @@
 //
 // The planner pairs good matches (the owner's pick D, 2026-12-21): when a planner session holds two
 // isolation accessories that work opposing muscles — Leg extension and Leg curl, a biceps curl and a
-// triceps pushdown or extension, the Hip adduction and Hip abduction machines — it plans them as a
-// superset (``WorkoutSupersets``). Always on, whatever the session length: pairing opposing muscles is good
+// triceps pushdown or extension, the Hip adduction and Hip abduction machines, the Pec deck and the Reverse
+// pec deck — it plans them as a superset (``WorkoutSupersets``). Always on, whatever the session length: pairing opposing muscles is good
 // training, not only a way to save time. The time budget then counts the paired, shorter time.
 //
 // Opposition is read from the catalog: each lift's primary muscles, against a small frozen table of
@@ -14,7 +14,12 @@
 //
 // The members end up next to each other: when they are not, the later one moves up to sit right after the
 // earlier one, but only across other accessory lifts — never past a main lift or a warm-up set. Which
-// lifts the session holds is unchanged; only their labels and, at most, their order.
+// lifts the session holds is unchanged; only their labels, the hip pair's drop sets and, at most, their order.
+//
+// The hip pair also gets the owner's drop set (2026-12-21): for an intermediate or advanced lifter, each of
+// the two lifts drops to half its weight and goes to failure after every working set (``WorkoutDropSet``) —
+// only where both are loaded on a machine or with weights, never with a band or bodyweight. The drop belongs
+// to the pair: when the time budget leaves one of the two alone, that lift is a normal lift again.
 //
 // It runs on the planner's own sessions only (`WorkoutProgram`'s session building), before the finishing
 // pass's trims. An edited session — the plan editor's rows, an AI adjustment — is never paired again, so a
@@ -26,12 +31,18 @@ import Foundation
 public nonisolated enum WorkoutSupersetPairing {
 
     /// The muscles that oppose each other, FROZEN: the front and back of the thigh, the front and back of
-    /// the upper arm, the inside and outside of the hip.
+    /// the upper arm, the inside and outside of the hip, the chest and the rear shoulder (Pec deck and Reverse
+    /// pec deck), the front and rear shoulder (Front raise and Rear delt fly).
     public static let opposingMuscles: [(MuscleGroup, MuscleGroup)] = [
         (.quads, .hamstrings),
         (.biceps, .triceps),
         (.adductors, .abductors),
+        (.chest, .rearDelts),
+        (.frontDelts, .rearDelts),
     ]
+
+    /// The equipment a drop set can take weight off: a machine or weights, never a band or bodyweight.
+    static let loadedEquipment: Set<Equipment> = [.machine, .cable, .barbell, .dumbbell, .kettlebell]
 
     /// A lifting block on its way through the pairing: its steps, with the catalog row behind each and
     /// whether each is one of the session's main lifts (both parallel to `steps`).
@@ -61,6 +72,20 @@ public nonisolated enum WorkoutSupersetPairing {
         }
     }
 
+    /// The drop set lifts `first` and `second`, paired, both get after each working set: half the weight, to
+    /// failure, for the inside and outside of the hip at the intermediate and advanced levels. Nil for any
+    /// other pair, for a beginner, and where either lift can be done with a band or bodyweight.
+    static func dropSet(
+        for first: ExerciseTarget, _ second: ExerciseTarget, experience: ExperienceLevel
+    ) -> WorkoutDropSet? {
+        guard experience != .beginner, opposes(first, second) else { return nil }
+        let hips = [first, second].allSatisfy { !$0.primaryMuscles.isDisjoint(with: [.adductors, .abductors]) }
+        let loaded = [first, second].allSatisfy { lift in
+            loadedEquipment.contains(lift.equipment) && lift.alternativeEquipment.allSatisfy(loadedEquipment.contains)
+        }
+        return hips && loaded ? WorkoutDropSet() : nil
+    }
+
     /// Whether `step` may be paired: an isolation accessory of the lifting block, counted in reps, from the
     /// catalog, not a main lift, not yet in a group, and not a warm-up set or a strength check's step.
     public static func canPair(_ step: PrescribedExercise, target: ExerciseTarget?, isMainLift: Bool) -> Bool {
@@ -71,9 +96,10 @@ public nonisolated enum WorkoutSupersetPairing {
     }
 
     /// `lifting` with its opposing isolation accessories paired: for each pairable lift in order, the first
-    /// later pairable lift that opposes it and can be brought next to it takes the next free label with it.
+    /// later pairable lift that opposes it and can be brought next to it takes the next free label with it,
+    /// and the hip pair its drop sets where `experience` allows them (``dropSet(for:_:experience:)``).
     /// Comes back unchanged when its arrays are not parallel.
-    public static func paired(_ lifting: Lifting) -> Lifting {
+    public static func paired(_ lifting: Lifting, experience: ExperienceLevel) -> Lifting {
         let count = lifting.steps.count
         guard lifting.targets.count == count, lifting.mainLift.count == count,
               count <= WorkoutPlanFinisher.maximumLifts else { return lifting }
@@ -84,6 +110,10 @@ public nonisolated enum WorkoutSupersetPairing {
             moveNext(second, after: first, in: &result)
             result.steps[first].superset = label
             result.steps[first + 1].superset = label
+            guard let lead = result.targets[first], let partner = result.targets[first + 1],
+                  let drop = dropSet(for: lead, partner, experience: experience) else { continue }
+            result.steps[first].dropSet = drop
+            result.steps[first + 1].dropSet = drop
         }
         return result
     }
@@ -130,9 +160,24 @@ public nonisolated enum WorkoutSupersetPairing {
         }
     }
 
-    /// A planner draft with its lifting block paired (``paired(_:)-swift.type.method``).
-    static func paired(_ draft: WorkoutPlanFinisher.Draft) -> WorkoutPlanFinisher.Draft {
-        let lifting = paired(Lifting(steps: draft.blocks.lifting, targets: draft.targets, mainLift: draft.blocks.mainLift))
+    /// `steps` of a planner session after its trims, with the drop set taken off a lift no longer in a
+    /// superset: the budget dropped its partner, so it is a normal lift again. The planner prescribes a drop
+    /// set only with a pair; an edited session, whose drops can be the person's own, never comes here.
+    static func withoutLoneDrops(_ steps: [PrescribedExercise]) -> [PrescribedExercise] {
+        steps.map { step in
+            guard step.superset == nil, step.dropSet != nil else { return step }
+            var normal = step
+            normal.dropSet = nil
+            return normal
+        }
+    }
+
+    /// A planner draft with its lifting block paired (``paired(_:experience:)``).
+    static func paired(
+        _ draft: WorkoutPlanFinisher.Draft, experience: ExperienceLevel
+    ) -> WorkoutPlanFinisher.Draft {
+        let lifting = paired(Lifting(steps: draft.blocks.lifting, targets: draft.targets, mainLift: draft.blocks.mainLift),
+                             experience: experience)
         guard lifting.steps.count == draft.blocks.lifting.count else { return draft }
         var result = draft
         result.blocks.lifting = lifting.steps

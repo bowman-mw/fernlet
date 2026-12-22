@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-import FernletDomainModel
+@testable import FernletDomainModel
 @testable import Fernlet
 
 /// Pins the planner pairing good matches (the owner's pick D, 2026-12-21): opposing isolation accessories —
@@ -51,6 +51,13 @@ struct WorkoutSupersetPairingTests {
         return WorkoutSupersetPairing.Lifting(steps: steps, targets: names.map(WorkoutExerciseCatalog.exercise(named:)))
     }
 
+    /// The pass on its own, at a level (intermediate unless a test says otherwise).
+    private func paired(
+        _ lifting: WorkoutSupersetPairing.Lifting, _ experience: ExperienceLevel = .intermediate
+    ) -> WorkoutSupersetPairing.Lifting {
+        WorkoutSupersetPairing.paired(lifting, experience: experience)
+    }
+
     // MARK: - Planner sessions
 
     /// A full gym's leg day (Upper / Lower, intermediate) pairs Leg extension and Leg curl, and the plan runs
@@ -90,6 +97,30 @@ struct WorkoutSupersetPairingTests {
         #expect(muscles.contains { $0.contains(.biceps) } && muscles.contains { $0.contains(.triceps) })
     }
 
+    /// A shoulder day pairs its front and rear delt lifts, with no drop set.
+    @Test func aShoulderDayPairsFrontAndRearDelts() throws {
+        for experience in [ExperienceLevel.intermediate, .advanced] {
+            let session = try #require(plan(WorkoutSessions.shoulders, experience: experience).sessions.first)
+            let rows = lifting(session)
+            #expect(pairs(session) == [["Rear delt fly", "Front raise"]], "\(rows.map(\.line))")
+            #expect(rows.allSatisfy { $0.dropSet == nil }, "\(rows.map(\.line))")
+        }
+    }
+
+    /// Every library session at every level: a planned drop set only ever sits on a paired hip lift, never
+    /// for a beginner.
+    @Test func plannedDropSetsOnlySitOnPairedHipLifts() {
+        for template in WorkoutSplitCatalog.all.flatMap({ $0.days.flatMap(\.sessions) }) {
+            for experience in ExperienceLevel.allCases {
+                for step in plan(template, experience: experience).sessions.flatMap(\.exercises) where step.dropSet != nil {
+                    let muscles = WorkoutExerciseCatalog.exercise(named: step.name)?.primaryMuscles ?? []
+                    #expect(experience != .beginner && step.superset != nil
+                            && !muscles.isDisjoint(with: [.adductors, .abductors]), "\(template.title): \(step.line)")
+                }
+            }
+        }
+    }
+
     /// Pairing is always on: a time budget still sees the pair, and planning twice pairs the same way.
     @Test func pairingIsAlwaysOnAndDeterministic() throws {
         let short = try #require(plan(options: WorkoutSessionOptions(length: .min60)).sessions.first)
@@ -106,17 +137,69 @@ struct WorkoutSupersetPairingTests {
     /// The hip adduction and abduction machines pair, the later one moving up across an accessory lift to
     /// sit right after the earlier one.
     @Test func adductionAndAbductionPairAndSitTogether() {
-        let result = WorkoutSupersetPairing.paired(lifting(["Hip adduction machine", "Seated calf raise", "Hip abduction machine"]))
+        let result = paired(lifting(["Hip adduction machine", "Seated calf raise", "Hip abduction machine"]))
         #expect(result.steps.map(\.name) == ["Hip adduction machine", "Hip abduction machine", "Seated calf raise"])
         #expect(result.steps.map(\.superset) == ["A", "A", nil])
         #expect(result.targets.map { $0?.name } == result.steps.map(\.name), "the parallel rows move along")
     }
 
+    /// The hip machines drop to half the weight, to failure, after each set — both of them, for an
+    /// intermediate or advanced lifter; a beginner's pair has no drop, and no other pair ever does.
+    @Test func theHipMachinesDropForIntermediateAndAdvancedOnly() {
+        let hips = lifting(["Hip adduction machine", "Hip abduction machine"])
+        for experience in [ExperienceLevel.intermediate, .advanced] {
+            let steps = paired(hips, experience).steps
+            #expect(steps.map(\.dropSet) == [WorkoutDropSet(), WorkoutDropSet()], "\(experience)")
+            #expect(steps.first?.line == "Hip adduction machine - 3 x 10-12 (drop set: 50%, to failure) (superset A)")
+        }
+        let beginner = paired(hips, .beginner).steps
+        #expect(beginner.map(\.superset) == ["A", "A"])
+        #expect(beginner.allSatisfy { $0.dropSet == nil })
+        let others = paired(lifting(["Leg extension", "Leg curl", "Pec deck", "Reverse pec deck"]), .advanced).steps
+        #expect(others.map(\.superset) == ["A", "A", "B", "B"])
+        #expect(others.allSatisfy { $0.dropSet == nil })
+    }
+
+    /// A hip lift done with a band or bodyweight pairs without a drop set, and so does one that could be.
+    @Test func aBandOrBodyweightHipLiftNeverDrops() throws {
+        for name in ["Lateral band walk", "Clamshell"] {
+            let steps = paired(lifting(["Hip adduction machine", name]), .advanced).steps
+            #expect(steps.map(\.superset) == ["A", "A"], "\(name)")
+            #expect(steps.allSatisfy { $0.dropSet == nil }, "\(name)")
+        }
+        var either = lifting(["Hip adduction machine", "Hip abduction machine"])
+        either.targets[1]?.alternativeEquipment = [.band]
+        let steps = paired(either, .advanced).steps
+        #expect(steps.map(\.superset) == ["A", "A"])
+        #expect(steps.allSatisfy { $0.dropSet == nil })
+    }
+
+    /// A hip lift whose partner the budget dropped is a normal lift again; a standing pair keeps its drops.
+    @Test func aHipLiftLeftAloneLosesItsDropSet() {
+        let steps = paired(lifting(["Hip adduction machine", "Hip abduction machine"])).steps
+        #expect(WorkoutSupersetPairing.withoutLoneDrops(steps) == steps)
+        let alone = WorkoutSupersetPairing.withoutLoneDrops(WorkoutSupersets.normalized([steps[0]]))
+        #expect(alone.map(\.line) == ["Hip adduction machine - 3 x 10-12"])
+    }
+
+    /// The chest and the front delts pair with the rear delts; lifts for muscles that do not oppose never do.
+    @Test(arguments: [
+        ("Pec deck", "Reverse pec deck", true), ("Cable fly", "Rear delt fly", true),
+        ("Front raise", "Reverse pec deck", true), ("Front raise", "Rear delt fly", true),
+        ("Pec deck", "Front raise", false), ("Lateral raise", "Rear delt fly", false), ("Shrug", "Front raise", false),
+    ])
+    func chestAndFrontDeltsPairWithRearDelts(_ first: String, _ second: String, _ pair: Bool) {
+        for names in [[first, second], [second, first]] {
+            let steps = paired(lifting(names)).steps
+            #expect(steps.map(\.superset) == (pair ? ["A", "A"] : [nil, nil]), "\(names)")
+        }
+    }
+
     /// A main lift never pairs, and no lift moves across one.
     @Test func mainLiftsNeverPairOrMove() {
-        let mains = WorkoutSupersetPairing.paired(lifting(["Biceps curl", "Triceps pushdown"], roles: [.main, .main]))
+        let mains = paired(lifting(["Biceps curl", "Triceps pushdown"], roles: [.main, .main]))
         #expect(mains.steps.allSatisfy { $0.superset == nil })
-        let across = WorkoutSupersetPairing.paired(lifting(["Leg extension", "Back squat", "Leg curl"],
+        let across = paired(lifting(["Leg extension", "Back squat", "Leg curl"],
                                                            roles: [.accessory, .main, .accessory]))
         #expect(across.steps.map(\.name) == ["Leg extension", "Back squat", "Leg curl"])
         #expect(across.steps.allSatisfy { $0.superset == nil })
@@ -125,14 +208,14 @@ struct WorkoutSupersetPairingTests {
     /// Each lift is in one pair at most, a labelled lift keeps its label, and a timed hold or core move
     /// never pairs.
     @Test func eachLiftPairsOnceAndExistingLabelsStand() {
-        let two = WorkoutSupersetPairing.paired(lifting(["Biceps curl", "Triceps pushdown", "Hammer curl", "Skullcrusher"]))
+        let two = paired(lifting(["Biceps curl", "Triceps pushdown", "Hammer curl", "Skullcrusher"]))
         #expect(two.steps.map(\.superset) == ["A", "A", "B", "B"])
         var labelled = lifting(["Biceps curl", "Triceps pushdown", "Leg extension", "Leg curl"])
         labelled.steps[0].superset = "A"
         labelled.steps[1].superset = "A"
-        let kept = WorkoutSupersetPairing.paired(labelled)
+        let kept = paired(labelled)
         #expect(kept.steps.map(\.superset) == ["A", "A", "B", "B"])
-        let core = WorkoutSupersetPairing.paired(lifting(["Plank", "Cable crunch"], roles: [.core, .core]))
+        let core = paired(lifting(["Plank", "Cable crunch"], roles: [.core, .core]))
         #expect(core.steps.allSatisfy { $0.superset == nil })
     }
 

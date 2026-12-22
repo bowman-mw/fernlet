@@ -2157,11 +2157,13 @@ public nonisolated enum WorkoutProgram {
         // the 48-hour guard's lighter sets, then the time budget, which counts the paired time. Nothing
         // else trims a session, here or after an edit.
         let draft = WorkoutSupersetPairing.paired(
-            sessionBlocks(activation: activation, lifting: lifting, cardio: cardio, mainLabels: mainLabels, inputs: inputs)
+            sessionBlocks(activation: activation, lifting: lifting, cardio: cardio, mainLabels: mainLabels, inputs: inputs),
+            experience: inputs.profile.experience
         )
-        let settled = WorkoutPlanFinisher.settle(
+        var settled = WorkoutPlanFinisher.settle(
             draft, goal: inputs.goal, recentHard: inputs.recentHard, budgetMinutes: inputs.options.length.minutes
         )
+        settled.blocks.lifting = WorkoutSupersetPairing.withoutLoneDrops(settled.blocks.lifting)
         let fill = lifting.replaced.isEmpty ? nil : fillNote(
             sessionTitle: session.title, dropped: liftSlots.filter { lifting.replaced.contains($0.label) }, inputs: inputs
         )
