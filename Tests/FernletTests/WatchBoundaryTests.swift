@@ -49,6 +49,8 @@ struct WatchBoundaryTests {
     /// The iPhone app's own drawing the watch compiles (step 10b): the pixel forest of the World map, and Sprout. What each
     /// may import, beside the map's package on the iPhone alone.
     private static let iPhoneArt: [String: Set<String>] = [
+        // The two breathing patterns, their taps and their words (step 11).
+        "BreathingPattern.swift": ["Foundation"],
         "World/Companion/WorldCompanionPainter.swift": ["Foundation", "FernletDomainModel"],
         "World/Map/NatureFog/NatureFogArt.swift": artModules, "World/Map/NatureFog/NatureFogAtlas.swift": artModules,
         "World/Map/NatureFog/NatureFogDrawing.swift": artModules, "World/Map/NatureFog/NatureFogField.swift": artModules,

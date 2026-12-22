@@ -243,6 +243,7 @@
 		A7C400000000000000000012 /* Exceptions for "Fernlet" folder in "FernletWatch" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
+				BreathingPattern.swift,
 				World/Companion/WorldCompanionPainter.swift,
 				World/Map/NatureFog/NatureFogArt.swift,
 				World/Map/NatureFog/NatureFogAtlas.swift,
