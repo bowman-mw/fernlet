@@ -33,6 +33,10 @@ struct WatchRouteLine: Codable, Hashable {
     /// The points reached faster than a car (``RouteLineRules/carSpeed``) by the reading's own speed, by their place in
     /// ``points``; nil for none, and in a file kept by an earlier build.
     private(set) var fastPoints: [Int]?
+    /// How many of ``points`` "Back to start" follows (step 10b, pick G): those there were at the tap. Nil while not going
+    /// back, and in a file kept by an earlier build. In the file so that going back outlives a relaunch: with the wrist
+    /// down, no tap means "still on your line", so it must not stop without a word.
+    private(set) var followedBack: Int?
     /// When the line was last written to its file.
     var savedAt: Date?
 
@@ -86,6 +90,26 @@ struct WatchRouteLine: Codable, Hashable {
     func isSaveDue(at date: Date) -> Bool {
         guard points.count >= 2 else { return false }
         return savedAt.map { date.timeIntervalSince($0) >= Self.saveInterval } ?? true
+    }
+
+    // MARK: Back to start
+
+    /// Whether there is a line to go back along: two points of it.
+    var leadsBack: Bool { points.count >= 2 }
+
+    /// Begins going back along the points there are now. Whether there is a line to follow.
+    mutating func beginWayBack() -> Bool {
+        guard leadsBack else { return false }
+        followedBack = points.count
+        return true
+    }
+
+    /// Going back is over: the person arrived, or stopped it.
+    mutating func endWayBack() { followedBack = nil }
+
+    /// The way back under way, from `here` at `date`; nil while not going back. The points recorded since are no part of it.
+    func wayBack(here: GeoPoint?, at date: Date) -> WatchWayBack? {
+        followedBack.flatMap { WatchWayBack(points: points, count: $0, here: here, at: date) }
     }
 
     /// What the finished run `run` keeps of the line: its summary, the line as the iPhone saves one, and which of the

@@ -176,8 +176,8 @@ struct AppPermissionDeclarationsTests {
     /// (round 7) while a drive is traced with background mapping on: the one `CLBackgroundActivitySession`
     /// and the one `allowsBackgroundLocationUpdates = true` live in the World location source, and nowhere
     /// else in the iPhone's shipping code. The Apple Watch app has its own one (watch plan step 10): a guided run
-    /// outdoors recording, with the workout session running (`WatchBoundaryTests.locationIsReadInOneFile`), and never
-    /// for the map on its screen (step 10b).
+    /// outdoors recording, or going back to its start (`WatchSessionRules.wantsLocation`), with the workout session
+    /// running (`WatchBoundaryTests.locationIsReadInOneFile`), and never for the map on its screen (step 10b).
     @Test func backgroundLocationIsHeldOnlyForAWalk() throws {
         let modes = try Self.appInfoPlist()["UIBackgroundModes"] as? [String] ?? []
         #expect(modes.contains("location"))

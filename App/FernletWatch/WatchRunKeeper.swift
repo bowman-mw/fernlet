@@ -28,6 +28,10 @@ import os
 /// The map (watch plan step 10b) reads its plain values here, and never touches the line to the iPhone: ``mapArea``, the
 /// forest, water and worn paths near the person with Sprout's look; ``position`` and ``heading``; ``locationAccess``; and
 /// ``arrival`` with the plan on offer. ``WatchMapHolder`` says when the piece is asked for and how long it is kept.
+///
+/// "Back to start" (step 10b, pick G) follows the line recorded so far, with no iPhone and no connection: the page reads
+/// ``wayBack`` and ``canGoBack``, and starts and stops it. The rules are ``WatchWayBack``'s; its taps are given here, so
+/// they come with the wrist down too.
 @Observable
 final class WatchRunKeeper {
     private(set) var carrier: WatchRunCarrier
@@ -41,6 +45,15 @@ final class WatchRunKeeper {
     private(set) var cue = WatchCue()
     /// The metres the outdoor run under way has covered; nil before the first good reading, and for a run indoors.
     private(set) var metres: Double?
+    /// Whether there is a line to go back along: an outdoor run under way with two points recorded.
+    private(set) var canGoBack = false
+    /// Going back to the start, or nil when not. After arriving it stays ``WatchWayBack/arrivedSeconds`` for "Back at the
+    /// start", no longer ``WatchWayBack/isFollowing``.
+    private(set) var wayBack: WatchWayBack?
+    /// Whether the person is on the way back, so the button is lit and stops it.
+    var isGoingBack: Bool { wayBack?.isFollowing == true }
+    /// Takes "Back at the start" away again.
+    @ObservationIgnored private var arrivalEnd: Task<Void, Never>?
     /// The piece of the map near the person, or nil while there is none: draw plain ground.
     var mapArea: WatchMapArea? { map.area }
     /// Where the person is, from the latest good reading; nil before one. In memory alone.
@@ -96,9 +109,10 @@ final class WatchRunKeeper {
         follow()
     }
 
-    /// The countdown ends with the keeper (the memory wall's ML1).
+    /// The countdowns end with the keeper (the memory wall's ML1).
     isolated deinit {
         countdown?.cancel()
+        arrivalEnd?.cancel()
     }
 
     /// The app came on screen or left it (the wrist went down).
@@ -302,34 +316,116 @@ final class WatchRunKeeper {
             return
         }
         switch routeFile.read() {
-        case .found(let line) where line.sessionID == run.sessionID: route = line
+        case .found(let line) where line.sessionID == run.sessionID:
+            route = line
+            // Going back outlives a relaunch.
+            wayBack = line.wayBack(here: nil, at: Date())
         case .later: return
         default: route = WatchRouteLine(for: run)
         }
+        noteLine()
+    }
+
+    /// Notes what the screens show of the line.
+    private func noteLine() {
         metres = route?.metres
+        let leadsBack = route?.leadsBack == true
+        if canGoBack != leadsBack { canGoBack = leadsBack }
     }
 
     private func dropRoute() {
         route = nil
-        metres = nil
+        noteLine()
+        endWayBack()
         routeFile.remove()
     }
 
     /// A reading: added to the line when it counts, and the line so far kept about once a minute.
     private func located(_ reading: RouteReading) {
         noteWhere(reading)
+        followWayBack(reading)
         // The map on screen reads too: only a run being recorded has a line for it to join.
         guard location.isRecording else { return }
         guard let run = carrier.run, route?.record(reading, in: run) == true, let line = route else { return }
-        metres = line.metres
+        noteLine()
         guard line.isSaveDue(at: reading.at) else { return }
-        if routeFile.write(line) { route?.savedAt = reading.at } else { Self.log.info("the line so far was not kept yet") }
+        saveLine(at: reading.at)
+    }
+
+    private func saveLine(at date: Date) {
+        guard let line = route else { return }
+        if routeFile.write(line) { route?.savedAt = date } else { Self.log.info("the line so far was not kept yet") }
     }
 
     /// Whether the round line shows the distance for `run`: it is the outdoor run being recorded, on a part that is
     /// measured.
     func showsDistance(of run: GuidedWorkoutRunState) -> Bool {
         route?.sessionID == run.sessionID && GuidedOutdoorGate.isOnMeasuredPart(run)
+    }
+
+    // MARK: Back to start
+
+    /// Goes back along the line recorded so far (pick G). False when there is none to follow.
+    @discardableResult
+    func goBack() -> Bool {
+        guard !isGoingBack, carrier.run?.isDone == false, route?.beginWayBack() == true else { return false }
+        arrivalEnd?.cancel()
+        wayBack = route?.wayBack(here: map.here, at: Date())
+        // At once, so a relaunch before the next save goes on with it.
+        saveLine(at: Date())
+        sayPlate()
+        follow()
+        return true
+    }
+
+    /// Stops going back by hand, without a tap or a word.
+    func stopGoingBack() {
+        guard wayBack != nil else { return }
+        route?.endWayBack()
+        endWayBack()
+        saveLine(at: Date())
+        follow()
+    }
+
+    /// Going back is over, and so is "Back at the start".
+    private func endWayBack() {
+        arrivalEnd?.cancel()
+        arrivalEnd = nil
+        if wayBack != nil { wayBack = nil }
+    }
+
+    /// Hands a reading to the way back, and gives the tap it calls for.
+    private func followWayBack(_ reading: RouteReading) {
+        guard isGoingBack, let tap = wayBack?.heard(reading) else { return }
+        switch tap {
+        case .strayed: give(.start)
+        case .rejoined: give(.selection)
+        case .arrived:
+            give(.success)
+            arrivedBack()
+        }
+        sayPlate()
+    }
+
+    /// The person is back at the start: the plate says so for ten seconds, and the run goes on until they end it.
+    private func arrivedBack() {
+        route?.endWayBack()
+        saveLine(at: Date())
+        follow()
+        arrivalEnd = Task { [weak self] in
+            do {
+                try await Task.sleep(for: .seconds(WatchWayBack.arrivedSeconds))
+            } catch {
+                return
+            }
+            self?.endWayBack()
+        }
+    }
+
+    /// Has VoiceOver say the top plate's line, when it is another one than before; not each time the distance goes down.
+    private func sayPlate() {
+        guard let plate = wayBack?.plate else { return }
+        WatchAnnouncer.say(WatchWords.wayBack(plate, imperial: carrier.usesImperial, locale: .current))
     }
 
     // MARK: The map and arriving
@@ -395,7 +491,7 @@ final class WatchRunKeeper {
     /// Has the workout session, the heart-rate follower, location and the countdown follow the run as it is now.
     private func follow() {
         workout.follow(WatchSessionRules.wanted(for: carrier))
-        location.follow(recording: route != nil && carrier.run.map { GuidedOutdoorGate.wantsClaim($0) } == true)
+        location.follow(recording: route != nil && WatchSessionRules.wantsLocation(for: carrier.run, isGoingBack: isGoingBack))
         follower.runChanged(to: carrier.run, zones: carrier.zones?.ranges, kept: carrier.heartRateShown, at: Date())
         armCountdown(now: Date())
     }

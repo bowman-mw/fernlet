@@ -19,10 +19,10 @@ enum WatchLocationAccess: Equatable {
 /// - **Asked** the first time Fernlet opens on the watch (step 10b, pick L), or at the first tap on Run, Walk or Ride for
 ///   someone never asked (step 10, pick B): watchOS shows its own question, once, with the watch's
 ///   `NSLocationWhenInUseUsageDescription`. Only "while in use": nothing is read in the background but a run outdoors.
-/// - **Read** while a guided run outdoors is on its measured parts (``follow(recording:)``), with the fitness activity
-///   type and the best accuracy. Background updates are allowed only then: the workout session keeps the app running with
-///   the wrist down (pick I), and the SDK requires `location` in `WKBackgroundModes` before
-///   `allowsBackgroundLocationUpdates` may be set.
+/// - **Read** while a guided run outdoors is on its measured parts, or goes back to its start (step 10b, pick G;
+///   ``follow(recording:)``), with the fitness activity type and the best accuracy. Background updates are allowed only
+///   then: the workout session keeps the app running with the wrist down (pick I), and the SDK requires `location` in
+///   `WKBackgroundModes` before `allowsBackgroundLocationUpdates` may be set.
 /// - **Read** also while the map is on screen (``showMap(_:)``, step 10b), without background updates, together with the
 ///   compass where the watch has one. Those readings only say where the person is: whether one joins a line is the
 ///   keeper's to decide (``isRecording``).

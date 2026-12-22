@@ -12,6 +12,29 @@
         }
       }
     },
+    "%@ back" : {
+      "comment" : "Apple Watch map, going back to the start: the distance left along the person's own line, e.g. '1.8 km back' or '1.1 mi back'. The distance arrives formatted.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ para volver"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ para volver"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ para volver"
+          }
+        }
+      }
+    },
     "%@ each" : {
       "comment" : "The weight of each of two dumbbells, one in each hand, e.g. '20 lb each'. The weight arrives formatted with its unit.",
       "localizations" : {
@@ -458,6 +481,52 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aprueba el entrenamiento de hoy en tu iPhone y aparecerá aquí."
+          }
+        }
+      }
+    },
+    "Back at the start" : {
+      "comment" : "Apple Watch map: the person came back to where their workout outdoors began. Shown for 10 seconds.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De vuelta en el inicio"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De vuelta en el inicio"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De vuelta en el inicio"
+          }
+        }
+      }
+    },
+    "Back to start" : {
+      "comment" : "Apple Watch map, during a workout outdoors: the button that leads the person back along their own line to where they began. VoiceOver's name for it, and a row in Map options.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volver al inicio"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volver al inicio"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volver al inicio"
           }
         }
       }
@@ -1571,6 +1640,29 @@
         }
       }
     },
+    "Off your line" : {
+      "comment" : "Apple Watch map, going back to the start: the person is more than 40 m from the line they recorded.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fuera de tu línea"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fuera de tu línea"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fuera de tu línea"
+          }
+        }
+      }
+    },
     "Pause" : {
       "comment" : "Exercise how-to sheet: the action that pauses the looping demonstration; also its Voice Control name while it plays",
       "localizations" : {
@@ -2264,6 +2356,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ritmo constante"
+          }
+        }
+      }
+    },
+    "Stop going back" : {
+      "comment" : "Apple Watch map: the lit Back to start button, which stops leading the person back. VoiceOver's name for it, and a row in Map options.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dejar de volver"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dejar de volver"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dejar de volver"
           }
         }
       }

@@ -37,7 +37,7 @@ struct WatchBoundaryTests {
     /// package's route and hex grid files itself (``routeCodecFiles``) and links no store.
     private static let iPhoneOnlyImports: [String: Set<String>] = [
         "WorldMapStore": [root + "/GuidedOutdoorMeasure.swift", root + "/WatchRouteLine.swift", root + "/WatchMapPiece.swift",
-                          root + "/WatchMapHolder.swift"],
+                          root + "/WatchMapHolder.swift", root + "/WatchWayBack.swift"],
     ]
 
     /// The package's files the watch compiles into itself: the route's, so a line it records is saved in the iPhone's own
@@ -82,10 +82,10 @@ struct WatchBoundaryTests {
         let files = block.components(separatedBy: "\n")
             .map { $0.trimmingCharacters(in: CharacterSet(charactersIn: " \t,\"")) }.filter { $0.hasSuffix(".swift") }
         // The heart-rate rules both devices judge by (watch plan step 9) are the one other file.
-        // So are the measuring of a run outdoors and the watch's line (step 10), and the piece of the map and what the
-        // watch holds of it (step 10b).
+        // So are the measuring of a run outdoors and the watch's line (step 10), and the piece of the map, what the watch
+        // holds of it and the way back along the line (step 10b).
         #expect(files == ["GuidedOutdoorMeasure.swift", "GuidedRunHeartRate.swift", "WatchConnectivityLink.swift", "WatchLink.swift",
-                          "WatchMapHolder.swift", "WatchMapPiece.swift", "WatchRouteLine.swift", "WatchRunCarrier.swift", "WatchRunMoves.swift", "WatchSessionRules.swift"])
+                          "WatchMapHolder.swift", "WatchMapPiece.swift", "WatchRouteLine.swift", "WatchRunCarrier.swift", "WatchRunMoves.swift", "WatchSessionRules.swift", "WatchWayBack.swift"])
         // The rules of who may move a run, of what a heart rate shows, of what a line adds up to and of when the map is
         // asked for take their time
         // from the caller.
@@ -93,6 +93,7 @@ struct WatchBoundaryTests {
                      "App/FernletWatch/WatchSessionRules.swift", "App/FernletWatch/GuidedRunHeartRate.swift",
                      "App/FernletWatch/GuidedOutdoorMeasure.swift", "App/FernletWatch/WatchRouteLine.swift",
                      "App/FernletWatch/WatchMapHolder.swift", "App/FernletWatch/WatchMapPiece.swift",
+                     "App/FernletWatch/WatchWayBack.swift",
                      "App/Fernlet/WatchDesk.swift"] {
             let source = try RepoRoot.source(path)
             #expect(!source.contains("Date()") && !source.contains("Date.now"), "\(path) reads the clock")
@@ -198,6 +199,19 @@ struct WatchBoundaryTests {
                 }
             }
         }
+    }
+
+    /// Going back to the start needs no iPhone (step 10b, pick G): its rules know of no message, no piece of the map and no
+    /// file, and what it follows is kept with the run's own line alone.
+    @Test func theWayBackStaysOnTheWatch() throws {
+        let sources = try Self.sources()
+        let rules = try #require(sources[Self.root + "/WatchWayBack.swift"])
+        for token in ["WatchLink.", "WatchMapPiece", "WatchMapArea", "FileManager", "Logger", "Codable"] {
+            #expect(!rules.contains(token), "the way back names \(token)")
+        }
+        #expect(Set(sources.filter { $0.value.contains("WatchWayBack(points:") }.keys) == [Self.root + "/WatchRouteLine.swift"])
+        let link = try #require(sources[Self.root + "/WatchLink.swift"])
+        #expect(!link.contains("WayBack") && !link.contains("followedBack"))
     }
 
     @Test func theWatchOpensNoConnectionAndReachesNoSharedData() throws {

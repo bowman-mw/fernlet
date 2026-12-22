@@ -49,6 +49,31 @@ enum WatchWords {
         return Text("\(place) · \(said)", comment: "Apple Watch, guided cardio outdoors: the round, then the distance so far, e.g. 'Round 3 of 8 · 2.4 km'. Both arrive translated.")
     }
 
+    // MARK: Back to start (step 10b, pick G)
+
+    /// The button's name for VoiceOver, and the row in Map options.
+    static var backToStart: LocalizedStringResource {
+        LocalizedStringResource("Back to start", comment: "Apple Watch map, during a workout outdoors: the button that leads the person back along their own line to where they began. VoiceOver's name for it, and a row in Map options.")
+    }
+
+    /// The lit button's name while going back, and the row.
+    static var stopGoingBack: LocalizedStringResource {
+        LocalizedStringResource("Stop going back", comment: "Apple Watch map: the lit Back to start button, which stops leading the person back. VoiceOver's name for it, and a row in Map options.")
+    }
+
+    /// The top plate while going back: "1.8 km back", "Off your line" or "Back at the start".
+    static func wayBack(_ plate: WatchWayBackPlate, imperial: Bool, locale: Locale) -> LocalizedStringResource {
+        switch plate {
+        case .left(let metres):
+            let distance = OutdoorDistance.text(metres: metres, imperial: imperial, locale: locale)
+            return LocalizedStringResource("\(distance) back", comment: "Apple Watch map, going back to the start: the distance left along the person's own line, e.g. '1.8 km back' or '1.1 mi back'. The distance arrives formatted.")
+        case .offLine:
+            return LocalizedStringResource("Off your line", comment: "Apple Watch map, going back to the start: the person is more than 40 m from the line they recorded.")
+        case .arrived:
+            return LocalizedStringResource("Back at the start", comment: "Apple Watch map: the person came back to where their workout outdoors began. Shown for 10 seconds.")
+        }
+    }
+
     /// "10 reps", or a range or a hold as the plan wrote it.
     private static func reps(of exercise: Run.Exercise) -> Text? {
         guard !exercise.reps.isEmpty else { return nil }
