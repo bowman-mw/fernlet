@@ -165,7 +165,8 @@ nonisolated enum WatchMapCutter {
 
     /// The message with `piece`, small enough to go live: the least worn paths are left out first, then what Sprout wears.
     /// Nil when even the forest alone is too large, which its size rules out (``WatchHexDisc/maxReach``).
-    static func message(_ head: WatchMessageHead, _ piece: WatchMapPiece) throws -> Data? {
+    /// On the main actor, as ``WatchLink`` is: the store writes it as it sends it.
+    @MainActor static func message(_ head: WatchMessageHead, _ piece: WatchMapPiece) throws -> Data? {
         var piece = piece
         for _ in 0..<12 {
             let data = try WatchLink.write(head, piece)

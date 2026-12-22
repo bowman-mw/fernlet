@@ -32,7 +32,7 @@ struct WatchDesk: Codable, Hashable, AppGroupRunStatePersistable {
     var updatedAt = Date(timeIntervalSince1970: 0)
 
     var context: WatchContext {
-        var context = WatchContext(linkID: linkID, fences: fences, offer: offered.flatMap(WatchContext.Offer.init))
+        var context = WatchContext(linkID: linkID, fences: fences, offer: offered.flatMap { WatchContext.Offer($0) })
         context.mapID = mapID
         return context
     }

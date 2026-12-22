@@ -91,9 +91,9 @@ struct WatchOnPhoneTests {
     }
 
     /// A store with `planned` as today's approved workout, and the watch on the line.
-    private func linked(_ planned: WorkoutProgram.SessionSuggestion, watch: AwayWatch = AwayWatch()) -> FernletStore {
+    private func linked(_ planned: WorkoutProgram.SessionSuggestion, watch: AwayWatch? = nil) -> FernletStore {
         let store = makeTestStore(appGroupDirectory: directory)
-        store.startWatchLink(over: watch)
+        store.startWatchLink(over: watch ?? AwayWatch())
         let base = store.commitTodaysGuidedWorkoutPlan(intensity: .moderate)
         store.replaceGuidedWorkoutPlan(
             WorkoutProgram.DayPlan(splitName: "Test", dayTitle: "Day", sessions: [planned], droppedSlots: [], locationName: "Test"),
