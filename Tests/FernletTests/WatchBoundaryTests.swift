@@ -20,7 +20,8 @@ struct WatchBoundaryTests {
     private static let watchReadyProduct =
         #".library(name: "WatchReady", targets: ["FernletFoundation", "FernletDomainModel"])"#
 
-    /// Every module the watch app may import, with the one file that may, or nil for any file.
+    /// Every module the watch app may import, with the one file that may, or nil for any file. WatchKit has a second
+    /// (``watchKitIsForATapAndForBreathing()``).
     private static let allowedImports: [String: String?] = [
         "SwiftUI": nil, "Foundation": nil, "Observation": nil, "os": nil,
         "FernletFoundation": nil, "FernletDomainModel": nil,
@@ -91,7 +92,8 @@ struct WatchBoundaryTests {
                 == ["FernletDomainModel", "FernletFoundation"])
     }
 
-    /// The watch compiles exactly the files `GuidedRunStatePortabilityTests` holds to what watchOS has.
+    /// The watch compiles exactly the files `GuidedRunStatePortabilityTests` holds to what watchOS has, and the iPhone
+    /// widgets' pixel pictures for its Today page (step 11), which import SwiftUI alone.
     @Test func theWatchCompilesExactlyThePortableRunFiles() throws {
         let project = try RepoRoot.source(Self.projectPath)
         let opener = "/* Exceptions for \"FernletWidgets\" folder in \"FernletWatch\" target */ = {"
@@ -100,8 +102,10 @@ struct WatchBoundaryTests {
             .map { $0.trimmingCharacters(in: CharacterSet(charactersIn: " \t,\"")) }
             .filter { $0.hasSuffix(".swift") }
             .map { "App/FernletWidgets/" + $0 }
-        #expect(Set(files) == Set(GuidedRunStatePortabilityTests.sharedFiles))
-        #expect(files.count == GuidedRunStatePortabilityTests.sharedFiles.count)
+        #expect(Set(files) == Set(GuidedRunStatePortabilityTests.sharedFiles + [Self.widgetArt[0]]))
+        #expect(files.count == GuidedRunStatePortabilityTests.sharedFiles.count + 1)
+        // And from its own widgets their pictures, the same drops and leaf its pages show, and nothing else of them.
+        #expect(try Self.shared(from: "FernletWatchWidgets", with: "FernletWatch") == ["WatchPieceArt.swift"])
     }
 
     /// The iPhone app compiles the line's own files and nothing else of the watch app, and speaks
@@ -116,8 +120,10 @@ struct WatchBoundaryTests {
         // So are the measuring of a run outdoors and the watch's line (step 10), and the piece of the map, what the watch
         // holds of it, the rules its page draws by and the way back along the line (step 10b).
         // And what the faces, cards and the Today page show and log, whose rules the iPhone's tests run (step 11).
-        #expect(files == ["GuidedOutdoorMeasure.swift", "GuidedRunHeartRate.swift", "WatchConnectivityLink.swift",
-                          "WatchDoor.swift", "WatchEveryday.swift", "WatchKeptLog.swift", "WatchLink.swift", "WatchList.swift", "WatchLogged.swift",
+        // So are the rules of the pages behind Today: which is open, and slow breathing's time and leading (step 11).
+        #expect(files == ["GuidedOutdoorMeasure.swift", "GuidedRunHeartRate.swift", "WatchBreather.swift", "WatchBreathingClock.swift",
+                          "WatchConnectivityLink.swift",
+                          "WatchDoor.swift", "WatchEveryday.swift", "WatchHomeRoute.swift", "WatchKeptLog.swift", "WatchLink.swift", "WatchList.swift", "WatchLogged.swift",
                           "WatchMapHolder.swift", "WatchMapPiece.swift", "WatchMapRules.swift", "WatchNextWorkout.swift",
                           "WatchPieces.swift", "WatchRouteLine.swift", "WatchRunCarrier.swift", "WatchRunMoves.swift", "WatchSessionRules.swift",
                           "WatchShared.swift", "WatchSproutLook.swift", "WatchWayBack.swift"])
@@ -133,6 +139,8 @@ struct WatchBoundaryTests {
                      "App/FernletWatch/WatchKeptLog.swift", "App/FernletWatch/WatchNextWorkout.swift",
                      "App/FernletWatch/WatchShared.swift", "App/FernletWatch/WatchSproutLook.swift",
                      "App/FernletWatch/WatchPieces.swift", "App/FernletWatch/WatchDoor.swift",
+                     "App/FernletWatch/WatchHomeRoute.swift", "App/FernletWatch/WatchBreathingClock.swift",
+                     "App/Fernlet/BreathingPattern.swift",
                      "App/Fernlet/WatchDesk.swift"] {
             let source = try RepoRoot.source(path)
             #expect(!source.contains("Date()") && !source.contains("Date.now"), "\(path) reads the clock")
@@ -156,8 +164,25 @@ struct WatchBoundaryTests {
                 }
                 let allowance = Self.allowedImports[module]
                 #expect(allowance != nil, "\(path) imports \(module), which the watch app has no place for")
+                if module == "WatchKit", path == Self.mindfulFile { continue }
                 if case .some(.some(let file)) = allowance { #expect(path == file, "\(module) belongs in \(file), not \(path)") }
             }
+        }
+    }
+
+    private static let mindfulFile = root + "/WatchMindfulSession.swift"
+
+    /// WatchKit has two uses, each in its one file: the tap on the wrist, and slow breathing's session (step 11), which
+    /// keeps Fernlet running with the wrist down and is told nothing about the person.
+    @Test func watchKitIsForATapAndForBreathing() throws {
+        let sources = try Self.sources()
+        for (token, file) in [("WKInterfaceDevice", Self.root + "/WatchRunKeeper.swift"), ("WKExtendedRuntimeSession", Self.mindfulFile)] {
+            #expect(sources.filter { $0.value.contains(token) }.keys.sorted() == [file], "\(token)")
+        }
+        #expect(Set(sources.filter { $0.value.contains("WatchMindfulSession(") }.keys) == [Self.root + "/WatchSlowBreathingPage.swift"])
+        let session = try #require(sources[Self.mindfulFile])
+        for token in ["WatchKeptLog", "WatchEveryday", "keeper", "Logger", "notifyUser", "start(at"] {
+            #expect(!session.contains(token), "the session names \(token)")
         }
     }
 

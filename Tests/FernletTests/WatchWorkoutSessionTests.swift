@@ -404,7 +404,8 @@ import HealthKitGateway
         // Location joined in step 10: CoreLocation stops the app when background location is allowed without it, which the
         // watch does only while a run outdoors records, with the session running (`WatchLocation.swift`). It counts only
         // under `UIBackgroundModes`: `WKBackgroundModes` has no such value (found in step 10b, at the first run started).
-        #expect(plist["WKBackgroundModes"] as? [String] == ["workout-processing"], "the session keeps the app running")
+        // Slow breathing's own session joined in step 11 (`WatchMindfulSession.swift`), and that value counts only here.
+        #expect(plist["WKBackgroundModes"] as? [String] == ["workout-processing", "mindfulness"], "the sessions keep the app running")
         #expect(plist["UIBackgroundModes"] as? [String] == ["location"], "and location reads only with it")
     }
 

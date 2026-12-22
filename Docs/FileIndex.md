@@ -245,6 +245,7 @@ wall and not a review checklist.
 | `Fernlet/App/Fernlet/FirstAidView.swift` | `FirstAidView` / `FirstAidTool` — calm first-aid sheet routing to breathing, 5-4-3-2-1 grounding, and the Worry Box, plus the static region-keyed crisis-line card (`CrisisSupportCard`). |
 | `Fernlet/App/Fernlet/CrisisSupportCard.swift` | `CrisisSupportCard` — the gentle-support card: the crisis line for the device's region (`CrisisResources`) with its call/text buttons, or supportive copy and no number where Fernlet has no verified line. Extracted from First Aid's support row (2026-10-16) so Settings → Safety & reporting carries the same card; each host names its accessibility-identifier prefix. |
 | `Fernlet/App/Fernlet/BreathingExerciseView.swift` | `BreathingExerciseView` — animated breathing circle (box 4-4-4-4 / relax 4-7-8, 1–3 min, optional haptics); a completed session reports its interval to the caller for Apple Health. |
+| `Fernlet/App/Fernlet/BreathingPattern.swift` | `BreathPhase`, `BreathingPreset` and `BreathingCopy` — the two breathing patterns, when their taps fall, and the pacer's words. Compiled into the watch app too (watch plan step 11). |
 | `Fernlet/App/Fernlet/GroundingView.swift` | `GroundingView` — 5-4-3-2-1 grounding: a stepped tap-to-advance sensory flow with a per-sense colour wash, ending on a soft affirmation. |
 | `Fernlet/App/Fernlet/WorryBoxView.swift` | Worry Box surfaces: `WorryEntryView` write-and-let-go entry flow (hosted in First Aid) and the Private hub's Worry box book (2026-12-02): `WorryBoxView` hosts a two-page `PrivateBook` (write on page 1, kept worries on page 2) and owns the draft, the release ceremony and its "Keep it" window. The pages are in `World/Private/WorryBook*.swift`. |
 | `Fernlet/App/Fernlet/WorryBoxService.swift` | `WorryBoxService` — app-side owner of sealed, local-only Worry Box notes (hub-key read while the Private tab is open by passcode or tap, device-key write fallback while closed, folded on open; never synced, absent from SealedBackup). |
@@ -1355,11 +1356,20 @@ the whole directory to keep it that way.
 | `Fernlet/App/FernletWatch/WatchDoor.swift` | `WatchDoor` (what a piece, card or control opens, and its address) and `WatchDoorway` (holds it until the first screen looks; ignored during a workout). |
 | `Fernlet/App/FernletWatch/WatchPieceIntents.swift` | `WatchAddBottleIntent` (+ and the Water control; runs in the watch app) and `WatchOpenBreathingIntent` (the Breathe control). Compiled into the watch app and its widgets. |
 | `Fernlet/App/FernletWatch/WatchPieceReloads.swift` | The watch app's one WidgetKit file: reloads only the kinds whose content changed. |
+| `Fernlet/App/FernletWatch/WatchHomeRoute.swift` | Step 11 (2026-12-22): `WatchHomeRoute` — outside a workout, the page turned to (the first page or Today), what is open over it, and what each `WatchDoor` opens; plus `WatchGroundingWalk`. Compiled into the iPhone app (tests). |
+| `Fernlet/App/FernletWatch/WatchTodayPage.swift` | The Today page's four buttons (pick G), and the Water page with its drops (pick C). |
+| `Fernlet/App/FernletWatch/WatchFeelingPage.swift` | "How's today feeling?" (pick H): six buttons, one tap, "Logged"; it never shows which, nor that anything waits. |
+| `Fernlet/App/FernletWatch/WatchSlowBreathingPage.swift` | Slow breathing (pick I): the choice, the circle, and the closing line. |
+| `Fernlet/App/FernletWatch/WatchBreathingClock.swift` | `WatchBreathingClock` — one session told from the moment it began alone: the part of the breath, the seconds left, the taps and the end. Compiled into the iPhone app (tests). |
+| `Fernlet/App/FernletWatch/WatchBreather.swift` | `WatchBreather` — leads a session: the taps, and the one word that it was finished; one cut short is told to nobody. Compiled into the iPhone app (tests). |
+| `Fernlet/App/FernletWatch/WatchMindfulSession.swift` | `WatchMindfulSession` — watchOS's mindfulness session, which keeps the app running with the wrist down while someone breathes. It records nothing. |
+| `Fernlet/App/FernletWatch/WatchGroundingPage.swift` | Grounding (pick J): the iPhone's five steps and its end page, with no timer and nothing kept. |
+| `Fernlet/App/FernletWatch/WatchTodayWords.swift` | The words of Today and the pages behind it. |
 | `Fernlet/App/FernletWatchWidgets/FernletWatchWidgetsBundle.swift` | The Apple Watch's widget extension (step 11, picks B to F): Sprout, Water, Next workout, Breathe, and two controls. Links `WatchReady` alone and reads the one shared file (`WatchBoundaryTests`). |
 | `Fernlet/App/FernletWatchWidgets/WatchPieceTimeline.swift` | `WatchPieceEntry` and `WatchPieceProvider`: the timeline, a stand-in without a number, a state or a name, and the Smart Stack's relevance (Breathe alone). |
 | `Fernlet/App/FernletWatchWidgets/WatchPieceWords.swift` | The pieces' approved words, and `WatchWorkoutWords` for the five next-workout cases. |
 | `Fernlet/App/FernletWatchWidgets/WatchPieceLook.swift` | The pieces' colours and letters, `staysOnShow()` (keeps Water, Next workout and Breathe where private pieces are hidden), and pixel pictures fitted to a round piece. |
-| `Fernlet/App/FernletWatchWidgets/WatchPieceArt.swift` | The leaf, the dumbbell and the drops in colours for a watch's black. |
+| `Fernlet/App/FernletWatchWidgets/WatchPieceArt.swift` | The leaf, the dumbbell, the drops, the tree and the minus in colours for a watch's black. Compiled into the watch app too. |
 | `Fernlet/App/FernletWatchWidgets/SproutPiece.swift` | Sprout on a face, drawn by the iPhone widgets' painter and marked private; `SproutStates.swift` maps `CompanionState` to the painter's name for it. |
 | `Fernlet/App/FernletWatchWidgets/WaterPiece.swift` | Water: the ring, the line, and the card with + (on the card only). |
 | `Fernlet/App/FernletWatchWidgets/WorkoutPiece.swift` | Next workout: ready, under way, done, a rest day, nothing ready. |
