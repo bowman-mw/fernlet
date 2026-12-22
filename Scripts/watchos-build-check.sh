@@ -14,15 +14,30 @@
 #
 # WHY ITS OWN DERIVED DATA: FERNLET_WATCHOS_DERIVED_DATA, or FernletKit/build/watchos-check (gitignored).
 # It does not read FERNLET_DERIVED_DATA, so a watch build never mixes into an iOS one.
+# Give the variable a folder nothing else builds into: this script empties its Build folder (below).
 #
 # POWER-OF-10 RULE 10: the third strict build, with the same overrides as the other two, because Xcode
 # passes `-suppress-warnings` to every local-package target unless the command lifts it.
+#
+# WHY IT READS THE OUTPUT: those flags do not raise every warning. The watch app is in Swift 5 mode with
+# SWIFT_DEFAULT_ACTOR_ISOLATION=MainActor. When nonisolated code uses something that is main-actor only by that
+# default, the compiler holds the diagnostic at a warning, and neither -warnings-as-errors nor
+# `-Werror ActorIsolatedCall` raises it (Swift 6.4). With @MainActor written out, or in Swift 6 mode, it is an
+# error. So any `warning:` line fails this check but one: the App Intents tool saying it had nothing to do.
+#
+# WHY IT MAY BUILD FROM SCRATCH: xcodebuild prints a file's warnings only when it compiles that file, so a second
+# run over the same derived data would print none and pass. Only a run that passed leaves the marker that lets
+# the next one build on it.
 #
 # USAGE:  Scripts/watchos-build-check.sh
 set -o pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 DERIVED="${FERNLET_WATCHOS_DERIVED_DATA:-$REPO_ROOT/FernletKit/build/watchos-check}"
+
+LOG="$DERIVED/watchos-build-check.log"
+PASSED="$DERIVED/watchos-build-check.passed"
+APP_INTENTS_NOTICE='appintentsmetadataprocessor\[[0-9:]+\] warning: Metadata extraction skipped, no AppIntents\.framework dependency found$'
 
 cd "$REPO_ROOT" || exit 99
 # A git hook's environment would send SwiftPM's own `git` calls to this repository (see macos-build-check.sh).
@@ -32,10 +47,15 @@ echo "==> The Apple Watch app for watchOS 27 (FernletWatch, with WatchReady)"
 echo "    derived data: $DERIVED"
 echo
 
+mkdir -p "$DERIVED" || exit 99
+[ -f "$PASSED" ] || rm -rf "$DERIVED/Build"
+rm -f "$PASSED"
+
 xcodebuild build -workspace Fernlet.xcworkspace -scheme FernletWatch -destination 'generic/platform=watchOS' \
   -derivedDataPath "$DERIVED" CODE_SIGNING_ALLOWED=NO \
   DIAGNOSE_MISSING_TARGET_DEPENDENCIES=YES_ERROR \
-  SUPPRESS_WARNINGS=NO SWIFT_TREAT_WARNINGS_AS_ERRORS=YES GCC_TREAT_WARNINGS_AS_ERRORS=YES
+  SUPPRESS_WARNINGS=NO SWIFT_TREAT_WARNINGS_AS_ERRORS=YES GCC_TREAT_WARNINGS_AS_ERRORS=YES \
+  2>&1 | tee "$LOG"
 CODE=$?
 
 echo
@@ -48,4 +68,12 @@ if [ ! -d "$DERIVED/Build/Products/Debug-watchos/FernletWatch.app" ]; then
   echo "WATCHOS BUILD FAILED: no watch app under $DERIVED/Build/Products/Debug-watchos."
   exit 1
 fi
+# The compiler draws each warning a second time under the source line ("   |   `- warning:"); one copy is enough.
+WARNINGS="$(grep -a 'warning:' "$LOG" | grep -aEv "$APP_INTENTS_NOTICE" | grep -aEv '^ *\|.*- warning:' | sort -u)"
+if [ -n "$WARNINGS" ]; then
+  echo "WATCHOS BUILD FAILED: the build finished, but with these warnings:"
+  printf '%s\n' "$WARNINGS"
+  exit 1
+fi
+touch "$PASSED"
 echo "WATCHOS BUILD PASSED — the Apple Watch app built for watchOS 27 with zero warnings."
