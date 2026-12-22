@@ -65,7 +65,7 @@ fi
 
 wall_relevant_regex='^(FernletKit/Package\.(swift|resolved)|FernletKit/Sources/|App/.*\.swift|Tests/.*\.swift|App/Fernlet\.xcodeproj/project\.pbxproj|App/Fernlet\.xcodeproj/project\.xcworkspace/xcshareddata/swiftpm/Package\.resolved|App/Fernlet\.xcodeproj/xcshareddata/xcschemes/|Fernlet\.xcworkspace/|.*\.xcprivacy|Scripts/spm-wall-check\.sh|Scripts/spm-wall-selftest\.sh)'
 macos_relevant_regex='^(FernletKit/Package\.(swift|resolved)|FernletKit/Sources/(FernletCrypto|FernletDomainModel|FernletFoundation)/|Scripts/macos-build-(check|selftest)\.sh)'
-watchos_relevant_regex='^(FernletKit/Package\.(swift|resolved)|FernletKit/Sources/(FernletDomainModel|FernletFoundation)/|App/FernletWatch/|App/FernletWidgets/(AppGroupRunStateStore|Guided|WorkoutRunReadouts)|App/Fernlet\.xcodeproj/|Scripts/watchos-build-(check|selftest)\.sh)'
+watchos_relevant_regex='^(FernletKit/Package\.(swift|resolved)|FernletKit/Sources/(FernletDomainModel|FernletFoundation)/|App/FernletWatch(Widgets)?/|App/FernletWidgets/(AppGroupRunStateStore|Guided|WorkoutRunReadouts|WidgetPixelCompanion|Artwork/WidgetPixelArt)|App/Fernlet\.xcodeproj/|Scripts/watchos-build-(check|selftest)\.sh)'
 zero="0000000000000000000000000000000000000000"
 
 changed_files=""

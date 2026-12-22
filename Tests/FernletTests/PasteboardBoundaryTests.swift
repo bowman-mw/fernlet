@@ -26,12 +26,12 @@ struct PasteboardBoundaryTests {
 
     // MARK: - Scope, floors, allowlist
 
-    /// The seven shipping roots — same set as the Power-of-10 scanner's `SHIPPING_ROOTS`, which
+    /// The eight shipping roots — same set as the Power-of-10 scanner's `SHIPPING_ROOTS`, which
     /// `PowerOfTenBoundaryTests.everyShippingCodeWallScansEveryShippingRoot()` now enforces (the
     /// Messages extension was missing here until 2026-09-23).
     static let shippingRoots = [
         "FernletKit/Sources", "App/Fernlet", "App/FernletWidgets", "App/FernletShareExtension",
-        "App/FernletMessagesExtension", "App/FernletFoodDownloader", "App/FernletWatch"
+        "App/FernletMessagesExtension", "App/FernletFoodDownloader", "App/FernletWatch", "App/FernletWatchWidgets"
     ]
 
     /// Floor for the shipping scan; a root that stops resolving trips it rather than passing empty.
@@ -71,7 +71,7 @@ struct PasteboardBoundaryTests {
 
     static let sharedScan: TreeScan = scan(repoRoot: RepoRoot.url)
 
-    /// Scans the seven shipping roots. Never throws or traps: unreadable files are listed for the
+    /// Scans the eight shipping roots. Never throws or traps: unreadable files are listed for the
     /// enforcement tests to fail on.
     static func scan(repoRoot: URL) -> TreeScan {
         var result = TreeScan()

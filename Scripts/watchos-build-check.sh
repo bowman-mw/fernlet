@@ -2,7 +2,7 @@
 #
 # watchos-build-check.sh — prove Fernlet's Apple Watch app builds for watchOS 27 (watch plan step 8).
 #
-# WHAT IT CHECKS: the `FernletWatch` scheme, so the watch app, the guided run's shared files and the
+# WHAT IT CHECKS: the `FernletWatch` scheme, so the watch app, its widgets, the guided run's shared files and the
 # `WatchReady` product (FernletFoundation and FernletDomainModel) compile for `generic/platform=watchOS`
 # with warnings as errors. The app and its tests build for iOS alone, so an API watchOS lacks compiles clean
 # there and fails only here. Tests/FernletTests/WatchBoundaryTests pins this script, its self-test, the CI
@@ -66,6 +66,11 @@ if [ $CODE -ne 0 ]; then
 fi
 if [ ! -d "$DERIVED/Build/Products/Debug-watchos/FernletWatch.app" ]; then
   echo "WATCHOS BUILD FAILED: no watch app under $DERIVED/Build/Products/Debug-watchos."
+  exit 1
+fi
+# Its widgets (watch plan step 11) are a target the app embeds: without them no face and no card, and nothing else says so.
+if [ ! -d "$DERIVED/Build/Products/Debug-watchos/FernletWatch.app/PlugIns/FernletWatchWidgets.appex" ]; then
+  echo "WATCHOS BUILD FAILED: the watch app holds no FernletWatchWidgets.appex."
   exit 1
 fi
 # The compiler draws each warning a second time under the source line ("   |   `- warning:"); one copy is enough.

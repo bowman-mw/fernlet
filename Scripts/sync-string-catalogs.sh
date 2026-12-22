@@ -96,6 +96,7 @@ TARGETS=(
     "HealthKitGateway:FernletKit/Sources/HealthKitGateway/Localizable.xcstrings"
     "FernletScoring:FernletKit/Sources/FernletScoring/Localizable.xcstrings"
     "FernletWatch:App/FernletWatch/Localizable.xcstrings"
+    "FernletWatchWidgets:App/FernletWatchWidgets/Localizable.xcstrings"
 )
 
 echo "==> Building (SWIFT_EMIT_LOC_STRINGS=YES) to emit .stringsdata"

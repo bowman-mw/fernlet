@@ -126,6 +126,7 @@ struct CodeOwnersResolutionTests {
         "/App/FernletMessagesExtension/PrivacyInfo.xcprivacy",
         "/App/FernletFoodDownloader/PrivacyInfo.xcprivacy",
         "/App/FernletWatch/PrivacyInfo.xcprivacy",
+        "/App/FernletWatchWidgets/PrivacyInfo.xcprivacy",
     ]
 
     /// The wall files named in Docs/Verifiability.md and Docs/Release-Process.md stay covered, and

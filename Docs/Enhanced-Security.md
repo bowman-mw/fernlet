@@ -37,9 +37,9 @@ crash reporter (the class of SDK that `platform-restrictions` is known to break)
   2026-10-17). This is Apple's documented switch (BrowserEngineKit, *Creating browser extensions in
   Xcode* → "Build for pointer authentication"); the macOS equivalent is reported not to work, which
   does not matter here.
-- **Entitlements**, identical in all five process targets — `App/Fernlet`, `FernletShareExtension`,
+- **Entitlements**, identical in all six of these process targets — `App/Fernlet`, `FernletShareExtension`,
   `FernletMessagesExtension`, `FernletWidgets` and, since 2026-12-19, the Apple Watch app
-  `FernletWatch` (built, and not in the iPhone app yet; not signed or run on a watch yet) — and exactly the set Xcode 26.5's own "Enhanced
+  `FernletWatch` and, since 2026-12-22, its widgets `FernletWatchWidgets` (neither signed or run on a watch yet) — and exactly the set Xcode 26.5's own "Enhanced
   Security Extension" template writes:
 
   | Key | Value |

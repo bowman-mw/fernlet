@@ -95,6 +95,7 @@
 /App/FernletMessagesExtension/PrivacyInfo.xcprivacy @bowman-mw
 /App/FernletFoodDownloader/PrivacyInfo.xcprivacy @bowman-mw
 /App/FernletWatch/PrivacyInfo.xcprivacy @bowman-mw
+/App/FernletWatchWidgets/PrivacyInfo.xcprivacy @bowman-mw
 
 # Key custody and at-rest formats (what the tripwire/format tests protect)
 /FernletKit/Sources/FernletCrypto/            @bowman-mw

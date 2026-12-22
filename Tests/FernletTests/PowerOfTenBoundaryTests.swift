@@ -49,7 +49,7 @@ struct PowerOfTenBoundaryTests {
 
     // MARK: - Scope, floors, and constants mirrored from the canonical scanner
 
-    /// The seven shipping roots — exactly the scanner's `SHIPPING_ROOTS`. Test targets are excluded on
+    /// The eight shipping roots — exactly the scanner's `SHIPPING_ROOTS`. Test targets are excluded on
     /// purpose (tests trap on purpose); ``constantsMatchTheCanonicalScanner()`` pins the two lists equal.
     ///
     /// `App/FernletMessagesExtension` was added on 2026-08-27. It had been missing since `a814ac4`
@@ -58,7 +58,7 @@ struct PowerOfTenBoundaryTests {
     /// when it was finally scanned, which is the point: nobody knew that, because nothing checked.
     static let shippingRoots = [
         "FernletKit/Sources", "App/Fernlet", "App/FernletWidgets", "App/FernletShareExtension",
-        "App/FernletMessagesExtension", "App/FernletFoodDownloader", "App/FernletWatch",
+        "App/FernletMessagesExtension", "App/FernletFoodDownloader", "App/FernletWatch", "App/FernletWatchWidgets",
     ]
 
     /// Floor for the shipping scan (366 files at the time of writing). Set below the real count so

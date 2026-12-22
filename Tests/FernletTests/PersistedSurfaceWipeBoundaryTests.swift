@@ -817,7 +817,7 @@ struct PersistedSurfaceWipeBoundaryTests {
         // The iMessage extension is shipping Swift, and anything it writes to defaults lands in a
         // domain the funnel cannot reach — precisely the thing that must be visible here rather
         // than outside the wall. It persists nothing today (its one key was removed 2026-09-23).
-        "App/FernletMessagesExtension", "App/FernletFoodDownloader", "App/FernletWatch",
+        "App/FernletMessagesExtension", "App/FernletFoodDownloader", "App/FernletWatch", "App/FernletWatchWidgets",
         "FernletKit/Sources"
     ]
 

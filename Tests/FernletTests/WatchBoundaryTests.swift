@@ -11,7 +11,9 @@ import Testing
 /// bundle is an iOS one, so these are source scans, and the build itself is `Scripts/watchos-build-check.sh`.
 @MainActor
 struct WatchBoundaryTests {
-    private static let root = "App/FernletWatch"
+    private nonisolated static let root = "App/FernletWatch"
+    /// The watch's faces, cards and controls (step 11).
+    private static let widgetRoot = "App/FernletWatchWidgets"
     private static let projectPath = "App/Fernlet.xcodeproj/project.pbxproj"
 
     /// The manifest's one line for the watch's product.
@@ -32,6 +34,8 @@ struct WatchBoundaryTests {
         "CoreLocation": root + "/WatchLocation.swift",
         // Apple's streets under the map's forest (step 10b), and whether there is a connection to load them with.
         "MapKit": root + "/WatchMapStreets.swift", "Network": root + "/WatchConnection.swift",
+        // Redrawing the faces and cards, and what their buttons and controls run (step 11).
+        "WidgetKit": root + "/WatchPieceReloads.swift", "AppIntents": root + "/WatchPieceIntents.swift",
     ]
 
     /// The files the iPhone app shares with the watch that measure a run outdoors (step 10), and the piece of the map the
@@ -67,7 +71,15 @@ struct WatchBoundaryTests {
     @Test func theWatchLinksOnlyWatchReady() throws {
         let target = try #require(try Self.nativeTarget("FernletWatch"), "no FernletWatch native target")
         #expect(Self.names(in: "packageProductDependencies", of: target) == ["WatchReady"])
-        #expect(Self.names(in: "dependencies", of: target).isEmpty, "the watch app depends on another target")
+        // Its widgets are the one target it depends on (step 11), and it carries them.
+        let project = try RepoRoot.source(Self.projectPath)
+        #expect(Self.names(in: "dependencies", of: target).count == 1, "the watch app depends on more than its widgets")
+        let dependency = "\t\t\tisa = PBXTargetDependency;\n\t\t\ttarget = A7C400000000000000000043 /* FernletWatchWidgets */;"
+        #expect(project.components(separatedBy: dependency).count == 2 && target.contains("A7C40000000000000000004A"))
+        #expect(target.contains("A7C400000000000000000049 /* Embed Foundation Extensions */"))
+        let phase = try #require(project.components(separatedBy: "A7C400000000000000000049 /* Embed Foundation Extensions */ = {")
+            .dropFirst().first?.components(separatedBy: "\n\t\t};").first)
+        #expect(phase.contains("dstSubfolderSpec = 13;") && phase.contains("/* FernletWatchWidgets.appex in Embed Foundation Extensions */"))
         let manifest = ProximityPlatformBoundaryTests.nonCommentLines(
             try RepoRoot.source("FernletKit/Package.swift"), commentPrefix: "//")
             .map(ProximityPlatformBoundaryTests.droppingTrailingComma)
@@ -103,9 +115,9 @@ struct WatchBoundaryTests {
         // holds of it, the rules its page draws by and the way back along the line (step 10b).
         // And what the faces, cards and the Today page show and log, whose rules the iPhone's tests run (step 11).
         #expect(files == ["GuidedOutdoorMeasure.swift", "GuidedRunHeartRate.swift", "WatchConnectivityLink.swift",
-                          "WatchEveryday.swift", "WatchKeptLog.swift", "WatchLink.swift", "WatchList.swift", "WatchLogged.swift",
+                          "WatchDoor.swift", "WatchEveryday.swift", "WatchKeptLog.swift", "WatchLink.swift", "WatchList.swift", "WatchLogged.swift",
                           "WatchMapHolder.swift", "WatchMapPiece.swift", "WatchMapRules.swift", "WatchNextWorkout.swift",
-                          "WatchRouteLine.swift", "WatchRunCarrier.swift", "WatchRunMoves.swift", "WatchSessionRules.swift",
+                          "WatchPieces.swift", "WatchRouteLine.swift", "WatchRunCarrier.swift", "WatchRunMoves.swift", "WatchSessionRules.swift",
                           "WatchShared.swift", "WatchSproutLook.swift", "WatchWayBack.swift"])
         // The rules of who may move a run, of what a heart rate shows, of what a line adds up to and of when the map is
         // asked for take their time
@@ -118,6 +130,7 @@ struct WatchBoundaryTests {
                      "App/FernletWatch/WatchList.swift", "App/FernletWatch/WatchLogged.swift",
                      "App/FernletWatch/WatchKeptLog.swift", "App/FernletWatch/WatchNextWorkout.swift",
                      "App/FernletWatch/WatchShared.swift", "App/FernletWatch/WatchSproutLook.swift",
+                     "App/FernletWatch/WatchPieces.swift", "App/FernletWatch/WatchDoor.swift",
                      "App/Fernlet/WatchDesk.swift"] {
             let source = try RepoRoot.source(path)
             #expect(!source.contains("Date()") && !source.contains("Date.now"), "\(path) reads the clock")
@@ -226,9 +239,13 @@ struct WatchBoundaryTests {
         #expect(try RepoRoot.source(Self.root + "/WatchLook.swift").contains("ViewThatFits(in: .vertical)"))
     }
 
-    /// The files the watch's widgets read what is shared with (step 11): no other file of the watch app may go there.
-    private static let widgetFiles = ["WatchList.swift", "WatchLogged.swift", "WatchNextWorkout.swift", "WatchShared.swift",
-                                      "WatchSproutLook.swift", "WatchWater.swift"].map { root + "/" + $0 }
+    /// The files of the watch app its widgets compile (step 11): what they read what is shared with, their rules, what their
+    /// buttons run and what a tap opens. No other file of the watch app may go there.
+    private static let widgetFiles = ["WatchDoor.swift", "WatchList.swift", "WatchLogged.swift", "WatchNextWorkout.swift",
+                                      "WatchPieceIntents.swift", "WatchPieces.swift", "WatchShared.swift", "WatchSproutLook.swift",
+                                      "WatchWater.swift"].map { root + "/" + $0 }
+    /// The iPhone widgets' files they compile: Sprout's painter and the pixel pictures, which import SwiftUI alone.
+    private static let widgetArt = ["App/FernletWidgets/Artwork/WidgetPixelArt.swift", "App/FernletWidgets/WidgetPixelCompanion.swift"]
 
     /// The map and the position stay out of the watch's shared data, its log and its workout file (step 10b): the piece has
     /// one file, written by the keeper for a workout outdoors, and the carrier's file knows nothing of either. The App Group
@@ -273,6 +290,12 @@ struct WatchBoundaryTests {
                 #expect(!source.contains(token), "\(path) names \(token)")
             }
         }
+        #expect(try Self.shared(from: "FernletWatch", with: "FernletWatchWidgets").map { "App/FernletWatch/" + $0 } == Self.widgetFiles)
+        let art = try Self.shared(from: "FernletWidgets", with: "FernletWatchWidgets").map { "App/FernletWidgets/" + $0 }
+        #expect(art == Self.widgetArt)
+        for path in art {
+            #expect(try RepoRoot.source(path).components(separatedBy: "\n").compactMap(Self.importedModule) == ["SwiftUI"], "\(path)")
+        }
         let shared = try #require(sources[Self.root + "/WatchShared.swift"])
         #expect(!shared.contains("WatchFeeling") && !shared.contains("WatchBreath"))
         #expect(shared.contains(".completeFileProtectionUntilFirstUserAuthentication"))
@@ -282,6 +305,84 @@ struct WatchBoundaryTests {
                 #expect(!line.contains("\\("), "\(path) logs a value")
             }
         }
+    }
+
+    /// The faces' pieces, cards and controls (step 11) link the portable value types alone, and reach nothing but the small
+    /// shared file: no iPhone, no Apple Health, no place, no network and no store, and no file of their own.
+    @Test func theWidgetsReachNothingButTheSharedFile() throws {
+        let target = try #require(try Self.nativeTarget("FernletWatchWidgets"), "no FernletWatchWidgets native target")
+        #expect(Self.names(in: "packageProductDependencies", of: target) == ["WatchReady"])
+        #expect(Self.names(in: "dependencies", of: target).isEmpty)
+        #expect(target.contains(#"productType = "com.apple.product-type.app-extension";"#))
+        let allowed: [String: Set<String>] = [
+            "SwiftUI": [], "WidgetKit": [], "Foundation": ["WatchPieceWords.swift"], "FernletDomainModel": ["SproutStates.swift"],
+            "AppIntents": ["WaterPiece.swift", "WatchControls.swift"],
+            // When the Smart Stack may bring Breathe up: a date alone, which needs no permission.
+            "RelevanceKit": ["WatchPieceTimeline.swift"],
+        ]
+        let sources = try Self.sources(in: Self.widgetRoot)
+        for (path, source) in sources {
+            let file = String(path.dropFirst(Self.widgetRoot.count + 1))
+            for module in source.components(separatedBy: "\n").compactMap(Self.importedModule) {
+                let files = allowed[module]
+                #expect(files != nil, "\(file) imports \(module), which the watch's widgets have no place for")
+                #expect(files?.isEmpty != false || files?.contains(file) == true, "\(file) imports \(module)")
+            }
+            for token in ["URLSession", "URLRequest", "NWConnection", "FileManager", "UserDefaults", "containerURL(", "Logger",
+                          "HKHealthStore", "CLLocation", "WCSession", "openURL", "NotificationCenter"] {
+                #expect(!source.contains(token), "\(file) names \(token)")
+            }
+        }
+        let data = try Data(contentsOf: RepoRoot.url(Self.widgetRoot + "/FernletWatchWidgets.entitlements"))
+        let entitlements = try #require(try PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any])
+        #expect(entitlements.keys.filter { !$0.hasPrefix("com.apple.security.hardened-process") } == ["com.apple.security.application-groups"])
+        #expect(entitlements["com.apple.security.application-groups"] as? [String] == ["group.MBO.Fernlet.watchkitapp"])
+    }
+
+    /// What never goes on a face (the owner, 2026-12-19 and pick A): nothing the widgets compile names one of these. The one
+    /// feeling the painter's own notes speak of is in a comment, which ``sources(in:)`` drops.
+    @Test func nothingPrivateIsNamedByTheWidgets() throws {
+        var sources = try Self.sources(in: Self.widgetRoot)
+        let app = try Self.sources()
+        for file in ["WatchPieces.swift", "WatchPieceIntents.swift", "WatchDoor.swift", "WatchNextWorkout.swift", "WatchShared.swift"] {
+            let source: String = try #require(app[Self.root + "/" + file], "\(file) moved")
+            sources[file] = source
+        }
+        let banned = ["score", "heartrate", "calor", "protein", "carbs", "macro", "weight", "cycle", "period", "intimacy", "journal",
+                      "friend", "emotion", "hungry", "thirsty", "feeling"]
+        for (path, source) in sources {
+            // The one approved sentence with "feeling" in it.
+            let read = source.lowercased().replacingOccurrences(of: "isn’t feeling well", with: "")
+                .replacingOccurrences(of: ".fontweight", with: "")
+            for word in banned { #expect(!read.contains(word), "\(path) names \(word)") }
+        }
+        let words = try RepoRoot.source(Self.widgetRoot + "/Localizable.xcstrings").lowercased()
+        for word in ["calor", "score", "heart", "cycle", "journal", "hungry", "thirsty"] { #expect(!words.contains(word), "the catalog says \(word)") }
+    }
+
+    /// Sprout and its words are marked private wherever they are drawn, and the pieces that say nothing about the person keep
+    /// themselves on show ("Follow watch setting", the owner, 2026-12-22).
+    @Test func onlySproutIsPrivate() throws {
+        let sources = try Self.sources(in: Self.widgetRoot)
+        let sprout = try #require(sources[Self.widgetRoot + "/SproutPiece.swift"])
+        #expect(sprout.components(separatedBy: ".privacySensitive()").count == 4, "the picture, the line and the corner word")
+        #expect(sprout.contains(".opacity(isHidden ? 0 : 1)") && !sprout.contains(".staysOnShow()"))
+        for file in ["WaterPiece", "WorkoutPiece", "BreathePiece"] {
+            let source = try #require(sources[Self.widgetRoot + "/\(file).swift"])
+            #expect(source.components(separatedBy: ".staysOnShow()").count == 2 && !source.contains("privacySensitive"), "\(file)")
+        }
+        for (path, source) in sources {
+            #expect(!source.contains("privacySensitive(false)"), "\(path) would show the stand-in's number")
+            // Only the words of the one line on a face's edge stay readable in the stand-in, and never Sprout's.
+            let isLook = path.hasSuffix("/WatchPieceLook.swift")
+            #expect(source.components(separatedBy: "unredacted").count == (isLook ? 2 : 1), "\(path)")
+            let isOpen = ["WaterPiece", "WorkoutPiece", "BreathePiece"].contains { path.hasSuffix("/\($0).swift") }
+            #expect(source.components(separatedBy: ".readableStandIn()").count == (isOpen ? 2 : 1), "\(path)")
+        }
+        let water = try #require(sources[Self.widgetRoot + "/WaterPiece.swift"])
+        #expect(water.contains("Text(verbatim: WatchPieceWords.water).readableStandIn()"), "the title alone, never a count")
+        let timeline = try #require(sources[Self.widgetRoot + "/WatchPieceTimeline.swift"])
+        #expect(timeline.contains("func placeholder(in context: Context) -> WatchPieceEntry { .unknown(at: Date()) }"))
     }
 
     /// Going back to the start needs no iPhone (step 10b, pick G): its rules know of no message, no piece of the map and no
@@ -401,8 +502,17 @@ struct WatchBoundaryTests {
 
     // MARK: Readers
 
-    /// Every Swift file of the watch app, comments dropped, by path.
-    private static func sources() throws -> [String: String] {
+    /// The Swift files `folder` lends to `target`, in the project's order.
+    private static func shared(from folder: String, with target: String) throws -> [String] {
+        let opener = "/* Exceptions for \"\(folder)\" folder in \"\(target)\" target */ = {"
+        let project = try RepoRoot.source(projectPath)
+        let block = try #require(project.components(separatedBy: opener).dropFirst().first?.components(separatedBy: ");").first)
+        return block.components(separatedBy: "\n")
+            .map { $0.trimmingCharacters(in: CharacterSet(charactersIn: " \t,\"")) }.filter { $0.hasSuffix(".swift") }
+    }
+
+    /// Every Swift file of the watch app, or of its widgets, comments dropped, by path.
+    private static func sources(in root: String = WatchBoundaryTests.root) throws -> [String: String] {
         let folder = RepoRoot.url(root)
         let files = (FileManager.default.enumerator(at: folder, includingPropertiesForKeys: nil)?.allObjects as? [URL] ?? [])
             .filter { $0.pathExtension == "swift" }

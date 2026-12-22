@@ -22,7 +22,7 @@ Two enforcement layers, mirroring the S3 and no-tracking walls:
 
 Scope: the scanner's `SHIPPING_ROOTS` — among them `FernletKit/Sources`, `App/Fernlet`,
 `App/FernletWidgets`, `App/FernletShareExtension`, `App/FernletMessagesExtension` and, since
-2026-12-19, the Apple Watch app `App/FernletWatch`. Test code is exempt from R4/R5/R7 (tests trap on purpose) but
+2026-12-19, the Apple Watch app `App/FernletWatch`, with its widgets `App/FernletWatchWidgets` since 2026-12-22. Test code is exempt from R4/R5/R7 (tests trap on purpose) but
 not from R10 (zero warnings everywhere).
 
 | # | NASA rule (C) | Fernlet rule (Swift) | Enforced by |

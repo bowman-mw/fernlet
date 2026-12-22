@@ -44,7 +44,7 @@
 //       are held to the same rule. ProximityKit's own package tests hold its two holders'
 //       constructions in their tests (`PackageTestTreeWallTests`), so that half travels with the package.
 //
-// ML1-ML4 read the seven shipping roots; ProximityKit is a package dependency, not one of them (plan
+// ML1-ML4 read the eight shipping roots; ProximityKit is a package dependency, not one of them (plan
 // step A1.3): its package suite `ProximityMemoryLifecycleTests` holds its code to the same four rules
 // (since ProximityKit plan step A1.1.17), its one sanctioned `withObservationTracking` home and its two
 // `unowned` host holders, the mesh manager and the pair session, among them, so that half travels with
@@ -57,19 +57,19 @@
 import Foundation
 import Testing
 
-/// Grep-wall for the five memory-lifecycle disciplines (ML1-ML5). Scans the seven shipping roots whole
+/// Grep-wall for the five memory-lifecycle disciplines (ML1-ML5). Scans the eight shipping roots whole
 /// once (``sharedScan``), none of which holds ProximityKit's sources since ProximityKit plan step A1.3;
 /// every enforcement test reads from that immutable value.
 struct MemoryLifecycleBoundaryTests {
 
     // MARK: - Scope, floors, allowlist
 
-    /// The seven shipping roots — same set as the Power-of-10 scanner's `SHIPPING_ROOTS`, which
+    /// The eight shipping roots — same set as the Power-of-10 scanner's `SHIPPING_ROOTS`, which
     /// `PowerOfTenBoundaryTests.everyShippingCodeWallScansEveryShippingRoot()` now enforces (the
     /// Messages extension was missing here until 2026-09-23).
     static let shippingRoots = [
         "FernletKit/Sources", "App/Fernlet", "App/FernletWidgets", "App/FernletShareExtension",
-        "App/FernletMessagesExtension", "App/FernletFoodDownloader", "App/FernletWatch"
+        "App/FernletMessagesExtension", "App/FernletFoodDownloader", "App/FernletWatch", "App/FernletWatchWidgets"
     ]
 
     /// Floor for the shipping scan (366 files at the time of writing, 552 with ProximityKit's folder left
@@ -282,12 +282,12 @@ struct MemoryLifecycleBoundaryTests {
         return result
     }
 
-    /// Scans the seven shipping roots. ProximityKit's code is its package suite
+    /// Scans the eight shipping roots. ProximityKit's code is its package suite
     /// `ProximityMemoryLifecycleTests`' to hold to ML1-ML4 (since plan step A1.1.17).
     /// Never throws or traps: unreadable files are listed for the enforcement tests to fail on.
     static func scan(repoRoot: URL) -> TreeScan {
         var result = TreeScan()
-        // R2: bounded by the seven shipping roots.
+        // R2: bounded by the eight shipping roots.
         for root in shippingRoots {
             // R2: bounded by the Swift files under the root.
             for path in PowerOfTenBoundaryTests.swiftFiles(under: root, repoRoot: repoRoot) {

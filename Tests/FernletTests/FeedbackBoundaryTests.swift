@@ -30,10 +30,10 @@ struct FeedbackBoundaryTests {
 
     // MARK: - Scope, floors, seams
 
-    /// The seven shipping roots — the canonical set `PowerOfTenBoundaryTests` holds every wall to.
+    /// The eight shipping roots — the canonical set `PowerOfTenBoundaryTests` holds every wall to.
     static let shippingRoots = [
         "FernletKit/Sources", "App/Fernlet", "App/FernletWidgets", "App/FernletShareExtension",
-        "App/FernletMessagesExtension", "App/FernletFoodDownloader", "App/FernletWatch"
+        "App/FernletMessagesExtension", "App/FernletFoodDownloader", "App/FernletWatch", "App/FernletWatchWidgets"
     ]
 
     /// Floor for the shipping scan; a root that stops resolving trips it rather than passing empty.
@@ -103,7 +103,7 @@ struct FeedbackBoundaryTests {
 
     static let sharedScan: TreeScan = scan(repoRoot: RepoRoot.url)
 
-    /// Scans the seven shipping roots. Never throws or traps: unreadable files are listed for the
+    /// Scans the eight shipping roots. Never throws or traps: unreadable files are listed for the
     /// enforcement tests to fail on.
     static func scan(repoRoot: URL) -> TreeScan {
         var result = TreeScan()

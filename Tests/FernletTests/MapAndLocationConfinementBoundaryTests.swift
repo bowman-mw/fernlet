@@ -27,7 +27,7 @@ struct MapAndLocationConfinementBoundaryTests {
     /// The five shipping Swift roots.
     static let shippingRoots = [
         "App/Fernlet", "App/FernletWidgets", "App/FernletShareExtension",
-        "App/FernletMessagesExtension", "App/FernletFoodDownloader", "App/FernletWatch", "FernletKit/Sources",
+        "App/FernletMessagesExtension", "App/FernletFoodDownloader", "App/FernletWatch", "App/FernletWatchWidgets", "FernletKit/Sources",
     ]
 
     /// Modules that draw or query Apple's map.
