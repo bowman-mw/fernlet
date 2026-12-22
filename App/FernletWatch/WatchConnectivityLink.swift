@@ -11,6 +11,9 @@ final class WatchConnectivityLink: NSObject, WatchTransport {
     var onChange: (() -> Void)?
 
     private static let key = "m"
+    /// Beside a context, the list (watch plan step 11); beside a queued message, that it is the watch's log.
+    private static let listKey = "l"
+    private static let loggedKey = "g"
     private static let log = Logger(subsystem: "MBO.Fernlet", category: "watch-link")
     private let session: WCSession?
 
@@ -30,6 +33,8 @@ final class WatchConnectivityLink: NSObject, WatchTransport {
 
     var isReachable: Bool { hasCounterpart && session?.isReachable == true }
 
+    var isExpectingMore: Bool { session?.activationState != .activated || session?.hasContentPending == true }
+
     func start() {
         session?.delegate = self
         session?.activate()
@@ -38,21 +43,43 @@ final class WatchConnectivityLink: NSObject, WatchTransport {
     func send(_ data: Data, as delivery: WatchDelivery) -> Bool {
         guard let session, hasCounterpart else { return false }
         if case .route(let sessionID) = delivery { return sendRoute(data, of: sessionID, over: session) }
-        if delivery != .latest, isReachable, data.count <= WatchLink.maxLiveBytes {
-            session.sendMessageData(data, replyHandler: nil) { error in
-                Self.log.error("live message failed: \(error.localizedDescription, privacy: .public)")
-            }
-            return true
-        }
+        if case .logged = delivery { return sendLogged(data, over: session) }
+        if case .latestWithList(let list) = delivery { return sendLatest(data, list: list, over: session) }
+        if delivery != .latest, sendLive(data, over: session) { return true }
         switch delivery {
-        case .live, .route: return false
-        case .latest: return sendLatest(data, over: session)
+        case .live, .route, .latestWithList, .logged: return false
+        case .latest: return sendLatest(data, list: nil, over: session)
         case .plan: return sendFile(data, over: session, as: .plan)
         case .result:
             let isWaiting = session.outstandingUserInfoTransfers.contains { $0.userInfo[Self.key] as? Data == data }
             if !isWaiting { session.transferUserInfo([Self.key: data]) }
             return true
         }
+    }
+
+    /// Sends `data` now, when the other device is there and it fits.
+    private func sendLive(_ data: Data, over session: WCSession) -> Bool {
+        guard isReachable, data.count <= WatchLink.maxLiveBytes else { return false }
+        session.sendMessageData(data, replyHandler: nil) { error in
+            Self.log.error("live message failed: \(error.localizedDescription, privacy: .public)")
+        }
+        return true
+    }
+
+    /// Queues the watch's log in place of an older one still on its way, and sends it now as well when it can: a live
+    /// message can be lost, and the iPhone counts each thing once.
+    private func sendLogged(_ data: Data, over session: WCSession) -> Bool {
+        _ = sendLive(data, over: session)
+        let onTheirWay = session.outstandingUserInfoTransfers.filter { $0.userInfo[Self.loggedKey] != nil }
+        guard !onTheirWay.contains(where: { $0.userInfo[Self.key] as? Data == data }) else { return true }
+        session.transferUserInfo([Self.key: data, Self.loggedKey: true])
+        // The older ones go only once the new one, which holds all they did, is in the queue.
+        onTheirWay.forEach { $0.cancel() }
+        return true
+    }
+
+    func dropLogged() {
+        for waiting in session?.outstandingUserInfoTransfers ?? [] where waiting.userInfo[Self.loggedKey] != nil { waiting.cancel() }
     }
 
     /// Hands a finished run's line over as a file, unless one for that run is still on its way.
@@ -62,10 +89,10 @@ final class WatchConnectivityLink: NSObject, WatchTransport {
         return sendFile(data, over: session, as: .route(sessionID))
     }
 
-    private func sendLatest(_ data: Data, over session: WCSession) -> Bool {
-        guard data.count <= WatchLink.maxContextBytes else { return false }
+    private func sendLatest(_ data: Data, list: Data?, over session: WCSession) -> Bool {
+        guard data.count + (list?.count ?? 0) <= WatchLink.maxContextBytes else { return false }
         do {
-            try session.updateApplicationContext([Self.key: data])
+            try session.updateApplicationContext(list.map { [Self.key: data, Self.listKey: $0] } ?? [Self.key: data])
             return true
         } catch {
             Self.log.error("context failed: \(error.localizedDescription, privacy: .public)")
@@ -97,6 +124,12 @@ final class WatchConnectivityLink: NSObject, WatchTransport {
         DispatchQueue.main.async { MainActor.assumeIsolated { self.onMessage?(data) } }
     }
 
+    /// A context, then the list beside it: the context says which pairing the list belongs to.
+    private nonisolated func latestArrived(_ kept: [String: Any]) {
+        arrived(kept["m"] as? Data)
+        arrived(kept["l"] as? Data)
+    }
+
     private nonisolated func changed() {
         DispatchQueue.main.async { MainActor.assumeIsolated { self.onChange?() } }
     }
@@ -107,7 +140,7 @@ extension WatchConnectivityLink: WCSessionDelegate {
         _ session: WCSession, activationDidCompleteWith activationState: WCSessionActivationState, error: (any Error)?
     ) {
         // What came while the app was not running is handed over once here.
-        arrived(session.receivedApplicationContext["m"] as? Data)
+        latestArrived(session.receivedApplicationContext)
         changed()
     }
 
@@ -116,7 +149,7 @@ extension WatchConnectivityLink: WCSessionDelegate {
     nonisolated func session(_ session: WCSession, didReceiveMessageData messageData: Data) { arrived(messageData) }
 
     nonisolated func session(_ session: WCSession, didReceiveApplicationContext applicationContext: [String: Any]) {
-        arrived(applicationContext["m"] as? Data)
+        latestArrived(applicationContext)
     }
 
     nonisolated func session(_ session: WCSession, didReceiveUserInfo userInfo: [String: Any] = [:]) {
@@ -161,7 +194,7 @@ enum WatchFileTag {
         switch delivery {
         case .plan: return [kindKey: plan]
         case .route(let sessionID): return [kindKey: route, sessionKey: sessionID.uuidString]
-        case .live, .latest, .result: return nil
+        case .live, .latest, .latestWithList, .result, .logged: return nil
         }
     }
 

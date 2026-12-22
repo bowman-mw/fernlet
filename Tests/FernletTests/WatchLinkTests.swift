@@ -116,7 +116,7 @@ enum WatchLinkFixture {
     /// The words between the devices are frozen: an older build on the other wrist reads them.
     @Test func theTokensAreFrozen() {
         #expect(WatchLink.Kind.all == ["plan", "ready", "needPlan", "context", "state", "saved", "request", "answer", "zones",
-                                       "route", "needMap", "map"])
+                                       "route", "needMap", "map", "list", "logged"])
         #expect(WatchContext.Arrival.Place.allCases.map(\.rawValue) == ["gym", "home"])
         #expect(WatchFileTag.kindKey == "kind" && WatchFileTag.sessionKey == "session" && WatchFileTag.plan == "plan"
                     && WatchFileTag.route == "route")

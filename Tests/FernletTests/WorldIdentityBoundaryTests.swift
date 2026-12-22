@@ -46,8 +46,8 @@ struct WorldIdentityBoundaryTests {
         "MBO.Fernlet.watchkitapp",
     ]
 
-    /// The entitlements files of the app and its extensions, the app's first. The Apple Watch app reaches no
-    /// shared data, so its own is held to that by `WatchBoundaryTests`.
+    /// The entitlements files of the app and its extensions, the app's first. The Apple Watch app cannot reach the
+    /// iPhone's group: it has one of its own on the watch, which `WatchBoundaryTests` pins.
     static let entitlementsPaths = [
         "App/Fernlet/Fernlet.entitlements",
         "App/FernletWidgets/FernletWidgets.entitlements",

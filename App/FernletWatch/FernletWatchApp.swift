@@ -18,6 +18,8 @@ struct FernletWatchApp: App {
                 .environment(keeper)
                 .environment(connection)
         }
+        // A list for the faces and cards, or the word that a bottle was counted, with Fernlet off screen (step 11).
+        .backgroundTask(.watchConnectivity) { await keeper.takeWhatCame() }
     }
 }
 

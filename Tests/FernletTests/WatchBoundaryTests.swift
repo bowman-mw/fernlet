@@ -101,8 +101,12 @@ struct WatchBoundaryTests {
         // The heart-rate rules both devices judge by (watch plan step 9) are the one other file.
         // So are the measuring of a run outdoors and the watch's line (step 10), and the piece of the map, what the watch
         // holds of it, the rules its page draws by and the way back along the line (step 10b).
-        #expect(files == ["GuidedOutdoorMeasure.swift", "GuidedRunHeartRate.swift", "WatchConnectivityLink.swift", "WatchLink.swift",
-                          "WatchMapHolder.swift", "WatchMapPiece.swift", "WatchMapRules.swift", "WatchRouteLine.swift", "WatchRunCarrier.swift", "WatchRunMoves.swift", "WatchSessionRules.swift", "WatchWayBack.swift"])
+        // And what the faces, cards and the Today page show and log, whose rules the iPhone's tests run (step 11).
+        #expect(files == ["GuidedOutdoorMeasure.swift", "GuidedRunHeartRate.swift", "WatchConnectivityLink.swift",
+                          "WatchEveryday.swift", "WatchKeptLog.swift", "WatchLink.swift", "WatchList.swift", "WatchLogged.swift",
+                          "WatchMapHolder.swift", "WatchMapPiece.swift", "WatchMapRules.swift", "WatchNextWorkout.swift",
+                          "WatchRouteLine.swift", "WatchRunCarrier.swift", "WatchRunMoves.swift", "WatchSessionRules.swift",
+                          "WatchShared.swift", "WatchSproutLook.swift", "WatchWayBack.swift"])
         // The rules of who may move a run, of what a heart rate shows, of what a line adds up to and of when the map is
         // asked for take their time
         // from the caller.
@@ -111,6 +115,9 @@ struct WatchBoundaryTests {
                      "App/FernletWatch/GuidedOutdoorMeasure.swift", "App/FernletWatch/WatchRouteLine.swift",
                      "App/FernletWatch/WatchMapHolder.swift", "App/FernletWatch/WatchMapPiece.swift",
                      "App/FernletWatch/WatchMapRules.swift", "App/FernletWatch/WatchWayBack.swift",
+                     "App/FernletWatch/WatchList.swift", "App/FernletWatch/WatchLogged.swift",
+                     "App/FernletWatch/WatchKeptLog.swift", "App/FernletWatch/WatchNextWorkout.swift",
+                     "App/FernletWatch/WatchShared.swift", "App/FernletWatch/WatchSproutLook.swift",
                      "App/Fernlet/WatchDesk.swift"] {
             let source = try RepoRoot.source(path)
             #expect(!source.contains("Date()") && !source.contains("Date.now"), "\(path) reads the clock")
@@ -205,22 +212,40 @@ struct WatchBoundaryTests {
     }
 
     /// Nobody looks for a button during a workout (owner, 2026-12-20): every page fits the screen, so no file of the
-    /// watch app may use a view that scrolls. ``WatchPage`` gives its letters a smaller size instead.
+    /// watch app may use a view that scrolls. ``WatchPage`` gives its letters a smaller size instead. `List` and `Form`
+    /// count as whole words: ``WatchList`` (step 11) is what the iPhone sends, not a view.
     @Test func noScreenOfTheWatchScrolls() throws {
+        let views = /(?:^|\W)(?:List|Form)\s*[({<]/  // not \b, which sees no word's end at the dot of `SwiftUI.List`
+        #expect("SwiftUI.List(days) {".contains(views) && "  Form {".contains(views) && !"-> WatchList {".contains(views))
         for (path, source) in try Self.sources() {
-            for token in ["ScrollView", "List(", "List {", "Form {", "Form(", ".verticalPage", "TextEditor"] {
+            for token in ["ScrollView", ".verticalPage", "TextEditor"] {
                 #expect(!source.contains(token), "\(path) uses \(token), which scrolls")
             }
+            #expect(!source.contains(views), "\(path) uses a List or a Form, which scrolls")
         }
         #expect(try RepoRoot.source(Self.root + "/WatchLook.swift").contains("ViewThatFits(in: .vertical)"))
     }
 
+    /// The files the watch's widgets read what is shared with (step 11): no other file of the watch app may go there.
+    private static let widgetFiles = ["WatchList.swift", "WatchLogged.swift", "WatchNextWorkout.swift", "WatchShared.swift",
+                                      "WatchSproutLook.swift", "WatchWater.swift"].map { root + "/" + $0 }
+
     /// The map and the position stay out of the watch's shared data, its log and its workout file (step 10b): the piece has
-    /// one file, written by the keeper for a workout outdoors, and the carrier's file knows nothing of either.
+    /// one file, written by the keeper for a workout outdoors, and the carrier's file knows nothing of either. The App Group
+    /// the watch app shares with its widgets (step 11) is opened in one file, and none of the files that write there knows
+    /// the map.
     @Test func theMapStaysInItsOwnFile() throws {
         let sources = try Self.sources()
         for (path, source) in sources {
-            for token in ["UserDefaults", "containerURL(", "forSecurityApplicationGroupIdentifier"] {
+            #expect(!source.contains("UserDefaults"), "\(path) names UserDefaults")
+            guard path != Self.root + "/WatchWater.swift" else { continue }
+            for token in ["containerURL(", "forSecurityApplicationGroupIdentifier"] {
+                #expect(!source.contains(token), "\(path) names \(token)")
+            }
+        }
+        for path in Self.widgetFiles + [Self.root + "/WatchEveryday.swift", Self.root + "/WatchKeptLog.swift"] {
+            let source = try #require(sources[path], "no \(path)")
+            for token in ["WatchMap", "GeoPoint", "RouteReading", "WatchRouteLine", "WatchArrival"] {
                 #expect(!source.contains(token), "\(path) names \(token)")
             }
         }
@@ -233,6 +258,28 @@ struct WatchBoundaryTests {
                 for token in ["latitude", "longitude", "point", "position", "heading"] {
                     #expect(!line.contains(token), "\(path) logs \(token)")
                 }
+            }
+        }
+    }
+
+    /// What the widgets can read (step 11) holds no feeling and no breathing session waiting for the iPhone, and the files
+    /// they compile reach no line to it: only the watch app speaks to the iPhone. What waits, and that it does, is never in
+    /// a log line.
+    @Test func theWidgetsReadOnlyWhatIsTheirs() throws {
+        let sources = try Self.sources()
+        for path in Self.widgetFiles {
+            let source = try #require(sources[path], "no \(path)")
+            for token in ["WatchKeptLog", "WatchTransport", "WCSession", "WatchRunCarrier", "WatchLink.", "WatchEveryday"] {
+                #expect(!source.contains(token), "\(path) names \(token)")
+            }
+        }
+        let shared = try #require(sources[Self.root + "/WatchShared.swift"])
+        #expect(!shared.contains("WatchFeeling") && !shared.contains("WatchBreath"))
+        #expect(shared.contains(".completeFileProtectionUntilFirstUserAuthentication"))
+        #expect(shared.contains("NSFileCoordinator().coordinate(writingItemAt: url, options: .forMerging"))
+        for path in Self.widgetFiles + [Self.root + "/WatchEveryday.swift", Self.root + "/WatchKeptLog.swift"] {
+            for line in (sources[path] ?? "").components(separatedBy: "\n") where line.contains("log.") {
+                #expect(!line.contains("\\("), "\(path) logs a value")
             }
         }
     }
@@ -259,8 +306,12 @@ struct WatchBoundaryTests {
         let data = try Data(contentsOf: RepoRoot.url(Self.root + "/FernletWatch.entitlements"))
         let entitlements = try #require(try PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any])
         let others = entitlements.keys.filter { !$0.hasPrefix("com.apple.security.hardened-process") }
-        // Apple Health, for the workout session alone; nothing else.
-        #expect(others == ["com.apple.developer.healthkit"], "the watch app asks for \(others.sorted())")
+        // Apple Health, for the workout session alone, and the watch's own App Group, which it shares with its widgets
+        // (step 11); nothing else. Never the iPhone's group, which holds what does not belong on a wrist.
+        #expect(Set(others) == ["com.apple.developer.healthkit", "com.apple.security.application-groups"], "the watch app asks for \(others.sorted())")
+        let group = "group.MBO.Fernlet.watchkitapp"
+        #expect(entitlements["com.apple.security.application-groups"] as? [String] == [group])
+        #expect(try RepoRoot.source(Self.root + "/WatchWater.swift").contains("static let id = \"\(group)\""))
     }
 
     /// The watch app goes into the iPhone app in step 9: the Fernlet target depends on it and copies it to

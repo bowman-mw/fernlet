@@ -46,8 +46,15 @@ enum WatchLink {
         static let needMap = "needMap"
         /// iPhone to watch, live only, so the map is never kept on its way: the answer, a ``WatchMapPiece``.
         static let map = "map"
+        /// iPhone to watch, kept as the latest beside the context (watch plan step 11, pick A): what the watch's faces, cards
+        /// and Today page show, as a ``WatchListBody``.
+        static let list = "list"
+        /// Watch to iPhone (step 11): the bottles, feelings and breathing sessions logged on the watch that the iPhone has not
+        /// said it has, as a ``WatchLoggedBody``.
+        static let logged = "logged"
 
-        static let all: Set<String> = [plan, ready, needPlan, context, state, saved, request, answer, zones, route, needMap, map]
+        static let all: Set<String> = [plan, ready, needPlan, context, state, saved, request, answer, zones, route, needMap, map,
+                                       list, logged]
     }
 
     /// The largest live message WatchConnectivity takes, and the largest context.
@@ -378,6 +385,9 @@ enum WatchDelivery: Equatable {
     case live
     /// Kept as the only one of its sender's, and handed over when the other device next runs.
     case latest
+    /// As ``latest``, with a list beside it (step 11): the two are kept together, and either may be the one that is new. Sent
+    /// by the iPhone; an earlier watch build reads the first and never sees the list.
+    case latestWithList(Data)
     /// Now, or else as a file that arrives later.
     case plan
     /// Now, or else in a queue that arrives later and keeps every message.
@@ -385,6 +395,9 @@ enum WatchDelivery: Equatable {
     /// Always as a file, never live (step 10, pick E): the line of the finished run `UUID`. One for a session still on
     /// its way is not handed over again, and a newer plan never cancels it.
     case route(UUID)
+    /// In the queue that arrives later, whatever else, in place of one still on its way: it holds all that one did (step
+    /// 11). Also now, when the other device can be reached; the iPhone counts each thing once.
+    case logged
 }
 
 /// The line between the two devices. WatchConnectivity on both (`WatchConnectivityLink.swift`); a test's own
@@ -401,4 +414,14 @@ protocol WatchTransport: AnyObject {
     func start()
     /// Sends `data`. Returns whether it was handed over for delivery, not whether it arrived.
     func send(_ data: Data, as delivery: WatchDelivery) -> Bool
+    /// Takes back what went ``WatchDelivery/logged`` and has not arrived: Fernlet was erased.
+    func dropLogged()
+    /// Whether the system holds something from the other device that has not been handed over yet.
+    var isExpectingMore: Bool { get }
+}
+
+/// What only the watch's own line has.
+extension WatchTransport {
+    func dropLogged() {}
+    var isExpectingMore: Bool { false }
 }

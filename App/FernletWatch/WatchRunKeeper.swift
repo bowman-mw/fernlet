@@ -76,6 +76,10 @@ final class WatchRunKeeper {
     @ObservationIgnored private var mapPages: Set<UUID> = []
     @ObservationIgnored private let file: AppGroupRunStateStore<WatchRunCarrier>
     @ObservationIgnored private let transport: any WatchTransport
+    /// The everyday side (watch plan step 11): what the faces, cards and the Today page show, and what is logged there.
+    let everyday: WatchEveryday
+    /// The last context taken in. The iPhone hands the same one over again with a new list, and it is not answered twice.
+    @ObservationIgnored private var lastContext: Data?
     /// The Apple Health workout session that keeps the app running with the wrist down.
     @ObservationIgnored private let workout = WatchWorkoutSession()
     /// What the heart rate shows in the run under way, in memory.
@@ -92,8 +96,10 @@ final class WatchRunKeeper {
     @ObservationIgnored private var isInFront = true
     private static let log = Logger(subsystem: "MBO.Fernlet", category: "watch-run")
 
-    init(transport: any WatchTransport = WatchConnectivityLink(), directory: URL = .applicationSupportDirectory) {
+    init(transport: any WatchTransport = WatchConnectivityLink(), directory: URL = .applicationSupportDirectory,
+         container: URL? = WatchGroup.folder) {
         self.transport = transport
+        everyday = WatchEveryday(transport: transport, container: container ?? directory, directory: directory)
         file = AppGroupRunStateStore(directory: directory)
         routeFile = WatchRouteFile(directory: directory)
         mapFile = WatchMapFile(directory: directory)
@@ -105,6 +111,9 @@ final class WatchRunKeeper {
         location.onHeading = { [weak self] in self?.heading = $0 }
         location.onAccess = { [weak self] in self?.locationAccess = $0 }
         locationAccess = location.access
+        WatchWater.count(through: { [weak self] in await self?.everyday.tapWaterAndHandOver($0) ?? false })
+        everyday.belong(to: carrier.linkID)
+        everyday.note(carrier)
         transport.start()
         isPhoneInReach = transport.isReachable
         followRoute()
@@ -124,9 +133,27 @@ final class WatchRunKeeper {
         isInFront = isActive
         location.showMap(!mapPages.isEmpty && isInFront)
         guard isActive else { return }
+        // The widgets may have counted a bottle, and the day may be another one.
+        everyday.refresh()
         if cameUp { map.opened() }
         askForMap()
     }
+
+    /// watchOS woke Fernlet, off screen, for something the iPhone sent: it runs only until this returns, so this waits for
+    /// the message to be handed over, for ``wakeWait`` at most.
+    func takeWhatCame() async {
+        for _ in 0..<Self.wakeTries {
+            do {
+                try await Task.sleep(for: Self.wakeWait / Self.wakeTries)
+            } catch {
+                return
+            }
+            if !transport.isExpectingMore { return }
+        }
+    }
+
+    private static let wakeWait = Duration.seconds(5)
+    private static let wakeTries = 20
 
     /// Fernlet left the screen for good (not only the wrist going down): outside a workout outdoors the piece of the map
     /// and the position go.
@@ -238,24 +265,34 @@ final class WatchRunKeeper {
     var latestReadingAt: Date? { workout.reading?.at }
 
     private func receive(_ data: Data) {
+        guard data != lastContext else { return }
         noteHeartRate()
         let before = carrier, now = Date(), reading = WatchLink.read(data)
-        if case .message(let head, let opened) = reading, head.kind == WatchLink.Kind.map {
-            takeMap(head, opened)
-            return
+        if case .message(let head, let opened) = reading {
+            switch head.kind {
+            case WatchLink.Kind.map: return takeMap(head, opened)
+            case WatchLink.Kind.list: return everyday.hear(head, opened)
+            case WatchLink.Kind.context: lastContext = data
+            default: break
+            }
         }
         let replies = carrier.receive(reading, now: now)
         // The iPhone was erased: the map goes with the rest.
         if carrier.linkID != before.linkID { map = WatchMapHolder() }
+        everyday.belong(to: carrier.linkID)
         hearContext(reading, now: now)
         // The iPhone may have moved or ended the run under the question.
         if let lift = liftAsked, carrier.run?.exercises.contains(where: { $0.id == lift }) != true { liftAsked = nil }
         if carrier != before || !replies.isEmpty { keepAndSend(replies) }
+        // The iPhone spoke, so what it has not said it has goes again: after a decoy, this is how it hears of it.
+        _ = everyday.sendLogged()
     }
 
     /// Back in reach: the iPhone gets what it may have missed, and takes each run once.
     private func reachChanged() {
         isPhoneInReach = transport.isReachable
+        // Before the iPhone is within reach too: a bottle waits in the system's queue, not only here.
+        _ = everyday.sendLogged()
         // Out of reach again before the iPhone's word: the run is waiting here, not on its way.
         isSendingAgain = isPhoneInReach && carrier.isRunWaiting
         guard isPhoneInReach else { return }
@@ -269,6 +306,7 @@ final class WatchRunKeeper {
         followRoute()
         followMap()
         if !file.write(carrier) { Self.log.error("the watch's run was not kept") }
+        everyday.note(carrier)
         send(replies)
         follow()
     }
