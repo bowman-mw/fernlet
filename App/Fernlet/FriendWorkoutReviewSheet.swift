@@ -170,7 +170,7 @@ struct FriendWorkoutReviewSheet: View {
             .fernletKeyboardOverlap($keyboardOverlap)
             .background(WorldPalette.paper)
             // The sender's own words: drawn verbatim, never as a catalog key.
-            .fernletSheetToolbar(title: Text(verbatim: title), subtitle: sender.map(Self.sharedBy), onCancel: cancelAction)
+            .fernletSheetToolbar(title: Text(verbatim: title), subtitle: sender.map { Self.sharedBy($0) }, onCancel: cancelAction)
             .modifier(ShareSenderBlock(sender: sender, subject: .workout, isHidden: isAdding, onBlock: onBlock))
             .keyboardDoneToolbar()
         }
