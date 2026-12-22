@@ -598,8 +598,8 @@ today's feelings in the file it shares with the widget on your device, which **D
 removes. Lock Screen widgets show only your companion's daily state, never a feeling, except
 asleep, which shows nothing about your day. You can turn
 the hunger and thirst cues off, and set your companion's bedtime, in Settings → Appearance →
-Companion feelings; those settings are kept on this device and never synced, though your
-bedtime and wake-up time also go to your Apple Watch if you use Fernlet there.
+Companion feelings; those settings are kept on this device and
+never synced, though your bedtime and wake-up time also go to your Apple Watch if you use Fernlet there.
 
 ## 4. iCloud sync and encrypted backup (optional, you choose)
 
