@@ -220,6 +220,8 @@ struct PrivacyPolicyParityTests {
         "For the watch face, the Smart Stack and the Today page, your iPhone also sends the watch your companion's name, look and how it's doing, today's water, whether today is a rest day, your bedtime and wake-up time, and how Fernlet addresses you; the watch keeps only the latest.",
         "Water, a feeling or a breathing session you log on the watch goes to your iPhone and is removed from the watch once your iPhone has it.",
         "Grounding is never recorded, and your cycle, intimacy log, journal text, calories and body weight are never sent to the watch.",
+        // §3, the one exception to the companion's settings staying on the iPhone (owner, 2026-12-22).
+        "never synced, though your bedtime and wake-up time also go to your Apple Watch if you use Fernlet there",
         // Households (2026-12-17, the switch-on; owner-approved word for word): sealed sync, in person only,
         // what stays after leaving, and the nearby-tools line.
         "sealed on your device first so that only the household can open them",

@@ -382,7 +382,8 @@
      And 2026-12-22 (the watch's faces, cards and Today page, watch plan step 11): "On Apple Watch" ends with three
      sentences, approved by the owner word for word on 2026-12-21 (pick L): what the iPhone sends for them, that water,
      a feeling and a breathing session logged there leave the watch once the iPhone has them, and what is never recorded
-     or sent. The effective date is unchanged. -->
+     or sent. §3's "kept on this device and never synced", on the companion's settings, now names the bedtime and
+     wake-up time as the exception (owner, 2026-12-22). The effective date is unchanged. -->
 
 **Effective date:** December 20, 2026
 **Developer:** Michael Bowman Olay
@@ -597,7 +598,8 @@ today's feelings in the file it shares with the widget on your device, which **D
 removes. Lock Screen widgets show only your companion's daily state, never a feeling, except
 asleep, which shows nothing about your day. You can turn
 the hunger and thirst cues off, and set your companion's bedtime, in Settings → Appearance →
-Companion feelings; those settings are kept on this device and never synced.
+Companion feelings; those settings are kept on this device and never synced, though your
+bedtime and wake-up time also go to your Apple Watch if you use Fernlet there.
 
 ## 4. iCloud sync and encrypted backup (optional, you choose)
 
