@@ -141,6 +141,9 @@ import Testing
         #expect(try RepoRoot.source("App/FernletWatch/FernletWatchApp.swift").contains("keeper = WatchPieceReloads.followedKeeper()"))
         let timeline = try RepoRoot.source(Self.folder + "WatchPieceTimeline.swift")
         #expect(timeline.contains("guard piece == .breathe, let shared = WatchWater.shared() else { return WidgetRelevance([]) }"))
+        // The Water control's count of yesterday goes when Water's piece is made anew after midnight, and by nothing else here.
+        #expect(timeline.components(separatedBy: "ControlCenter.shared.reloadControls").count == 2 && !timeline.contains("reloadTimelines"))
+        #expect(timeline.contains("if piece == .water { ControlCenter.shared.reloadControls(ofKind: WatchPiece.waterControl) }"))
     }
 
     // MARK: What a tap opens

@@ -43,6 +43,9 @@ struct WatchPieceProvider: TimelineProvider {
             completion(Timeline(entries: [.unknown(at: now)], policy: .after(now.addingTimeInterval(Self.lookAgain))))
             return
         }
+        // The control has no timeline of its own. This one is made anew after midnight, so the control's count of yesterday
+        // goes with the piece's.
+        if piece == .water { ControlCenter.shared.reloadControls(ofKind: WatchPiece.waterControl) }
         let changes = piece.changes(shared, after: now)
         completion(Timeline(entries: ([now] + changes).map { WatchPieceEntry(shared, at: $0) }, policy: changes.isEmpty ? .never : .atEnd))
     }
