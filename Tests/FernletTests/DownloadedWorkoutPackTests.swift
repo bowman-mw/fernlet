@@ -17,6 +17,29 @@ struct DownloadedWorkoutPackTests {
     private struct StandInPack: DownloadedWorkoutPack {
         var folder: URL?
         func localFolder() -> URL? { folder }
+        func requestNewest() async throws {}
+    }
+
+    /// A pack whose first `failures` requests fail, as they do offline. Each request waits for `gate`.
+    private actor CountingPack: DownloadedWorkoutPack {
+        private(set) var requests = 0
+        private var failures: Int
+        private let gate: AsyncStream<Void>?
+
+        init(failures: Int = 0, gate: AsyncStream<Void>? = nil) {
+            self.failures = failures
+            self.gate = gate
+        }
+
+        nonisolated func localFolder() -> URL? { nil }
+
+        func requestNewest() async throws {
+            requests += 1
+            if let gate { for await _ in gate { break } }
+            guard failures > 0 else { return }
+            failures -= 1
+            throw CocoaError(.fileNoSuchFile)
+        }
     }
 
     /// One test's scratch folder: the downloaded pack, and where the app keeps its copy.
@@ -235,6 +258,38 @@ struct DownloadedWorkoutPackTests {
         #expect(served.packVersion == 2)
         #expect(events == ["workout.pack.copy.damaged", "workout.pack.download.serving"])
         #expect(try Data(contentsOf: still) == whole)
+    }
+
+    // MARK: - Asking while the app is open
+
+    /// One request per launch once it has succeeded, however often the app comes to the front.
+    @MainActor @Test func theAppAsksOnce() async {
+        let pack = CountingPack()
+        let request = WorkoutPackRequest(pack: pack)
+        await request.askIfNeeded()
+        await request.askIfNeeded()
+        #expect(await pack.requests == 1)
+    }
+
+    /// A failed request is made again at the next return to the app, and no more after it succeeds.
+    @MainActor @Test func aFailedRequestIsMadeAgain() async {
+        let pack = CountingPack(failures: 1)
+        let request = WorkoutPackRequest(pack: pack)
+        for _ in 0..<3 { await request.askIfNeeded() }
+        #expect(await pack.requests == 2)
+    }
+
+    /// Coming to the front while a request still runs starts no second one.
+    @MainActor @Test func aRunningRequestIsNotDoubled() async {
+        let (gate, opener) = AsyncStream<Void>.makeStream()
+        let pack = CountingPack(gate: gate)
+        let request = WorkoutPackRequest(pack: pack)
+        let first = Task { await request.askIfNeeded() }
+        while await pack.requests == 0 { await Task.yield() }
+        await request.askIfNeeded()
+        #expect(await pack.requests == 1)
+        opener.finish()
+        await first.value
     }
 
     // MARK: - The wiring

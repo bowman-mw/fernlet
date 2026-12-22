@@ -384,6 +384,8 @@ struct FernletApp: App {
             // acquires its own store through `FernletStoreAccess` when it runs.
             CompanionRefreshCoordinator.shared.appDidEnterBackground()
         } else if newPhase == .active {
+            // iOS drops the exercise pack's background download when Background App Refresh is off, so ask here too.
+            if !UITestSupport.isTestHarnessActive { Task { await WorkoutPackRequest.shared.askIfNeeded() } }
             // A launch that could not read the keychain (background relaunch / pre-first-unlock
             // prewarm) failed CLOSED to `.locked`, which is right but sticky: on an
             // UNCONFIGURED device it paints "unlock Fernlet" over a lock that does not exist
