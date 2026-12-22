@@ -2439,6 +2439,28 @@
         }
       }
     },
+    "%@ — you're resting between lifts." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ — estás descansando entre ejercicios."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ — estás descansando entre ejercicios."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ — estás descansando entre ejercicios."
+          }
+        }
+      }
+    },
     "%@ — you're resting between sets." : {
       "localizations" : {
         "es" : {
@@ -20380,6 +20402,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Descanso %@"
+          }
+        }
+      }
+    },
+    "Rest after this lift" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Descanso después de este ejercicio"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Descanso después de este ejercicio"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Descanso después de este ejercicio"
           }
         }
       }

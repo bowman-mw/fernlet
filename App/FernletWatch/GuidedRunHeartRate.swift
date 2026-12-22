@@ -26,7 +26,7 @@ struct GuidedRunHeartRate {
     private enum Place: Equatable {
         /// Working on a set of a lift.
         case set(step: UUID, number: Int, lift: String)
-        /// Resting after a set of a lift.
+        /// Resting after a set of `lift`: between two lifts the one just finished, while `step` is the next.
         case rest(step: UUID, number: Int, lift: String)
         /// In a timed cardio part.
         case cardio(step: UUID, number: Int)
@@ -115,7 +115,7 @@ struct GuidedRunHeartRate {
         guard let exercise = state.currentExercise else { return nil }
         if state.isOnLift {
             return state.isResting
-                ? .rest(step: exercise.id, number: state.currentSet, lift: exercise.name)
+                ? .rest(step: exercise.id, number: state.currentSet, lift: state.restedLift?.name ?? exercise.name)
                 : .set(step: exercise.id, number: state.currentSet, lift: exercise.name)
         }
         guard state.isWorking || state.isResting, exercise.segment != nil else { return nil }

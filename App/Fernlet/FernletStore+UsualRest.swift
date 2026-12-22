@@ -71,7 +71,7 @@ extension FernletStore {
 /// "Your usual rest" under the rest timer: only on a rest Fernlet learned, so a rest that changed by itself
 /// does not look like a mistake.
 struct GuidedUsualRestLine: View {
-    /// The step being rested from.
+    /// The step being rested from (`GuidedWorkoutRunState.restedLift`).
     let exercise: GuidedWorkoutRunState.Exercise?
     @Environment(\.fernletFramedLook) private var look
 

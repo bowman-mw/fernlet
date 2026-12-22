@@ -214,6 +214,7 @@ struct MoveView: View {
             ResumeWorkoutCard(title: WorkoutSessionNames.drawn(activeRun.title),
                               // A paused rest isn't running down, so the card says where to pick it up.
                               isResting: activeRun.isResting && !activeRun.isPaused,
+                              isBetweenLifts: activeRun.isBetweenLifts,
                               trail: activeRun.trailProgress) {
                 if let session = store.guidedSessionForResume() { guidedSession = session }
             }
@@ -828,10 +829,17 @@ enum GuidedWorkoutCardState: Equatable {
 struct ResumeWorkoutCard: View {
     var title: String
     var isResting: Bool
+    /// The rest is the one before the next lift.
+    var isBetweenLifts = false
     /// The run as a trail, for the strip; nil, or a run with no stops, draws no strip.
     var trail: MoveTrailProgress? = nil
     var onResume: () -> Void
     @Environment(\.fernletFramedLook) private var look
+
+    private var whereItStands: LocalizedStringKey {
+        guard isResting else { return "\(title) — pick up where you left off." }
+        return isBetweenLifts ? "\(title) — you're resting between lifts." : "\(title) — you're resting between sets."
+    }
 
     var body: some View {
         FernletCard {
@@ -854,7 +862,7 @@ struct ResumeWorkoutCard: View {
                             .font(look == nil ? .fernlet(.headerMedium) : FernletFramedFont.cardTitle)
                             .foregroundStyle(look?.text ?? Color.bark)
                             .accessibilityAddTraits(.isHeader)
-                        Text(isResting ? "\(title) — you're resting between sets." : "\(title) — pick up where you left off.")
+                        Text(whereItStands)
                             .font(look == nil ? .fernlet(.bubble) : FernletFramedFont.body)
                             .foregroundStyle(look?.dim ?? Color.slate)
                             .fernletWrappingText()

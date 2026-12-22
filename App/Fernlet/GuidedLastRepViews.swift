@@ -316,8 +316,8 @@ struct LastRepCard: View {
 
 // MARK: - Where it is asked and shown
 
-/// The question about the lift just finished, over the step the run moved on to, with that lift's "Edit reps". Gone once
-/// a set of the next step is done. A run the watch carries is asked there.
+/// The question about the lift just finished, in the rest before the next lift, with that lift's "Edit reps". With no
+/// such rest it is over the step the run moved on to. Gone once the rest is left, or a set of the next step is done. A run the watch carries is asked there.
 struct GuidedLastRepCard: View {
     var store: FernletStore
     let run: GuidedWorkoutRunState

@@ -79,6 +79,13 @@ enum GuidedLoadFormat {
         WorkoutActivityLoadText.range(low: tracking.rangeLow, high: tracking.rangeHigh, unit: unit(tracking), locale: .current)
     }
 
+    /// What to set up for a lift: "70 lb · Cable", or the weight alone; nil without a weight.
+    static func setUp(_ exercise: GuidedWorkoutRunState.Exercise) -> String? {
+        guard let tracking = exercise.tracking, tracking.isLoadable, let weight = tracking.selected, weight > 0 else { return nil }
+        let shown = WorkoutActivityLoadText.each(self.weight(weight, unit: unit(tracking)), perHand: exercise.perHand == true)
+        return [shown, exercise.gearName].compactMap { $0 }.joined(separator: " · ")
+    }
+
     /// Where the picker starts when there is no suggestion yet and the location's weights are not
     /// known: an empty bar, a light dumbbell, a light stack. With its weights known it starts at the
     /// lightest load the location owns (``GuidedWorkoutRunState/Tracking/steppedWeight(direction:start:)``, w1).

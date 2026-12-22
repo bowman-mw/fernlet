@@ -456,7 +456,7 @@ struct WatchRestPage: View {
                 if let start = run.restStartedAt, let end = run.restEndsAt, start <= end { WatchCountdown(window: start...end) }
                 adjust(GuidedWorkoutRunState.restAdjustStepSeconds, Text("+15 s"))
             }
-            WatchStatusLine(line: run.currentExercise?.restIsLearned == true ? Text("Your usual rest") : Text("Rest"), reach: reach, isCentred: true)
+            WatchStatusLine(line: run.restedLift?.restIsLearned == true ? Text("Your usual rest") : Text("Rest"), reach: reach, isCentred: true)
         } buttons: {
             if let exercise = run.currentExercise {
                 VStack(alignment: .leading, spacing: 1) {

@@ -2178,6 +2178,29 @@
         }
       }
     },
+    "Rest %@" : {
+      "comment" : "Apple Watch, under 'How was the last rep?': the rest's time left, e.g. 'Rest 1:24'.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Descanso %@"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Descanso %@"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Descanso %@"
+          }
+        }
+      }
+    },
     "Rest 1 more minute" : {
       "comment" : "Guided workout, a button that lengthens the rest going on by one minute.",
       "localizations" : {

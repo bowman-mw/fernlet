@@ -730,32 +730,43 @@ struct GuidedWorkoutSheet: View {
     }
 
     /// The rest screen's "Set 1 of 4" line ("1/4" at accessibility sizes).
-    private func restingSetLine(_ run: GuidedWorkoutRunState) -> Text {
-        dynamicTypeSize.isAccessibilitySize
+    /// Before another lift, its reps too: "Set 1 of 3 · 10 reps".
+    private func restingSetLine(_ run: GuidedWorkoutRunState, _ exercise: GuidedWorkoutRunState.Exercise) -> Text {
+        let set = dynamicTypeSize.isAccessibilitySize
             ? Text(verbatim: "\(run.currentSet)/\(run.totalSetsForCurrent)")
             : Text("Set \(run.currentSet) of \(run.totalSetsForCurrent)")
+        guard run.isBetweenLifts, let reps = exercise.tracking?.targetReps else { return set }
+        return Text("\(set) · \(Text("\(reps) reps"))")
+    }
+
+    /// The rest after the current set and the words over it; nil when none follows. A lift's last set has the rest
+    /// before the next lift.
+    private func restAhead(_ run: GuidedWorkoutRunState, _ exercise: GuidedWorkoutRunState.Exercise) -> (seconds: Int, title: LocalizedStringKey)? {
+        guard run.isWorking else { return nil }
+        if run.currentSet < run.totalSetsForCurrent { return exercise.restSeconds > 0 ? (exercise.restSeconds, "Rest after this set") : nil }
+        return run.restBeforeNextLift(after: run.exerciseIndex).map { ($0, "Rest after this lift") }
     }
 
     /// The rest that will follow this set — shown DURING the work phase so the rest is never a
-    /// surprise (MOVE-26). Absent on the exercise's last set (no rest follows; the run moves on).
+    /// surprise (MOVE-26). Absent when no rest follows.
     @ViewBuilder private func restPreview(_ run: GuidedWorkoutRunState, _ exercise: GuidedWorkoutRunState.Exercise) -> some View {
-        if run.isWorking, run.currentSet < run.totalSetsForCurrent, exercise.restSeconds > 0 {
+        if let rest = restAhead(run, exercise) {
             VStack(alignment: .leading, spacing: 2) {
                 if look != nil {
-                    SectionLabel(dynamicTypeSize.isAccessibilitySize ? "Rest next" : "Rest after this set")
+                    SectionLabel(dynamicTypeSize.isAccessibilitySize ? "Rest next" : rest.title)
                 } else {
-                    Text(dynamicTypeSize.isAccessibilitySize ? "Rest next" : "Rest after this set")
+                    Text(dynamicTypeSize.isAccessibilitySize ? "Rest next" : rest.title)
                         .font(.fernlet(.labelSmall))
                         .tracking(0.6)
                         .textCase(.uppercase)
                         .foregroundStyle(Color.slate)
                 }
                 if dynamicTypeSize.isAccessibilitySize {
-                    Text("\(exercise.restSeconds) seconds")
+                    Text("\(rest.seconds) seconds")
                         .font(.fernlet(.body))
                         .foregroundStyle(look?.text ?? Color.bark)
                 } else {
-                    Text("\(exercise.restSeconds) seconds — I'll count it for you")
+                    Text("\(rest.seconds) seconds — I'll count it for you")
                         .font(.fernlet(.body))
                         .foregroundStyle(look?.text ?? Color.bark)
                         .fernletWrappingText()
@@ -775,51 +786,19 @@ struct GuidedWorkoutSheet: View {
     }
 
     private func restingView(_ run: GuidedWorkoutRunState) -> some View {
-        VStack(alignment: .center, spacing: 22) {
+        // Between two lifts the question and the next lift share the screen with the countdown, so it is smaller.
+        VStack(alignment: .center, spacing: run.isBetweenLifts ? 12 : 22) {
             Text("Rest")
                 .font(look == nil ? .fernlet(.headerMedium) : FernletFramedFont.cardTitle)
                 .foregroundStyle(look?.link ?? Color.moss)
                 .accessibilityAddTraits(.isHeader)
 
-            if let restStartedAt = run.restStartedAt, let restEndsAt = run.restEndsAt, restStartedAt <= restEndsAt {
-                if run.isPaused {
-                    GuidedPausedRest(secondsLeft: run.pausedSecondsLeft)
-                } else {
-                    restTimer(restStartedAt...restEndsAt)
-                }
-                GuidedUsualRestLine(exercise: run.currentExercise).padding(.top, -12)
-                // Its room stays while paused, so nothing under the ring moves.
-                GuidedRestAdjustRow(store: store).keepingItsRoom(whilePaused: run.isPaused)
-            }
+            if let window = run.restWindow { restClock(run, window) }
             GuidedEasingCard(run: run, store: store).keepingItsRoom(whilePaused: run.isPaused)
 
-            if let exercise = run.currentExercise {
-                VStack(spacing: 4) {
-                    if look != nil {
-                        SectionLabel("Next up")
-                    } else {
-                        Text("Next up")
-                            .font(.fernlet(.labelSmall))
-                            .foregroundStyle(Color.slate)
-                    }
-                    Text(verbatim: exercise.displayedName)
-                        .font(look == nil ? .fernlet(.body) : MoveFont.rowTitle)
-                        .foregroundStyle(look?.text ?? Color.bark)
-                    ExerciseGearLine(gear: exercise.gearName)
-                    if exercise.fromCatalog && exercise.sets >= 1 {
-                        restingSetLine(run)
-                            .font(.fernlet(.labelSmall))
-                            .foregroundStyle(look?.dim ?? Color.slate)
-                    }
-                    if exercise.tracking != nil {
-                        GuidedEditRepsButton(store: store, exercise: exercise, label: Text("Edit reps so far"))
-                            .padding(.top, 6)
-                    }
-                }
-                .frame(maxWidth: .infinity)
-                .padding(look == nil ? 0 : 16)
-                .modifier(RunnerCardFrame(isFramed: look != nil))
-            }
+            // Between two lifts the question is about the one just done, so it comes before the next.
+            if run.isBetweenLifts { GuidedLastRepCard(store: store, run: run) }
+            nextUpCard(run)
 
             Text("Rest as long as you need — the timer's only a nudge.")
                 .font(look == nil ? .fernlet(.bubble) : FernletFramedFont.body)
@@ -828,24 +807,93 @@ struct GuidedWorkoutSheet: View {
                 .fernletWrappingText()
         }
         .frame(maxWidth: .infinity)
-        .padding(.top, 12)
+        .padding(.top, run.isBetweenLifts ? 0 : 12)
+    }
+
+    /// The countdown with "−15 s" and "+15 s": under it, or between two lifts on either side of it, so the next lift
+    /// is on screen without scrolling (owner, 2026-12-22). At the largest text sizes they stay under it.
+    @ViewBuilder private func restClock(_ run: GuidedWorkoutRunState, _ window: ClosedRange<Date>) -> some View {
+        // The buttons' room stays while paused, so nothing around them moves.
+        if run.isBetweenLifts, !dynamicTypeSize.isAccessibilitySize {
+            HStack(spacing: 12) {
+                GuidedRestAdjustButton(store: store, adds: false).keepingItsRoom(whilePaused: run.isPaused)
+                restRing(run, window).frame(maxWidth: .infinity)
+                GuidedRestAdjustButton(store: store, adds: true).keepingItsRoom(whilePaused: run.isPaused)
+            }
+            .padding(.horizontal, 28)
+            GuidedUsualRestLine(exercise: run.restedLift)
+        } else {
+            restRing(run, window)
+            GuidedUsualRestLine(exercise: run.restedLift).padding(.top, -12)
+            GuidedRestAdjustRow(store: store).keepingItsRoom(whilePaused: run.isPaused)
+        }
+    }
+
+    /// The time left, running or paused.
+    @ViewBuilder private func restRing(_ run: GuidedWorkoutRunState, _ window: ClosedRange<Date>) -> some View {
+        if run.isPaused {
+            GuidedPausedRest(secondsLeft: run.pausedSecondsLeft, isSmall: run.isBetweenLifts)
+        } else {
+            restTimer(window, isSmall: run.isBetweenLifts)
+        }
+    }
+
+    /// "Next up": the exercise and set after this rest. After a lift's last set it is the next lift, with its weight
+    /// and gear to set up.
+    @ViewBuilder private func nextUpCard(_ run: GuidedWorkoutRunState) -> some View {
+        if let exercise = run.currentExercise {
+            VStack(spacing: 4) {
+                if look != nil {
+                    SectionLabel("Next up")
+                } else {
+                    Text("Next up")
+                        .font(.fernlet(.labelSmall))
+                        .foregroundStyle(Color.slate)
+                }
+                Text(verbatim: exercise.displayedName)
+                    .font(look == nil ? .fernlet(.body) : MoveFont.rowTitle)
+                    .foregroundStyle(look?.text ?? Color.bark)
+                    .multilineTextAlignment(.center)
+                if run.isBetweenLifts, let setUp = GuidedLoadFormat.setUp(exercise) {
+                    Text(verbatim: setUp)
+                        .font(look == nil ? .fernlet(.label) : FernletFramedFont.bodyBold)
+                        .foregroundStyle(look?.text ?? Color.bark)
+                        .fernletWrappingText()
+                        .accessibilityIdentifier("workout.guided.setUp")
+                } else {
+                    ExerciseGearLine(gear: exercise.gearName)
+                }
+                if exercise.fromCatalog && exercise.sets >= 1 {
+                    restingSetLine(run, exercise)
+                        .font(.fernlet(.labelSmall))
+                        .foregroundStyle(look?.dim ?? Color.slate)
+                }
+                if exercise.tracking != nil, !run.isBetweenLifts {
+                    GuidedEditRepsButton(store: store, exercise: exercise, label: Text("Edit reps so far"))
+                        .padding(.top, 6)
+                }
+            }
+            .frame(maxWidth: .infinity)
+            .padding(look == nil ? 0 : 16)
+            .modifier(RunnerCardFrame(isFramed: look != nil))
+        }
     }
 
     /// The rest countdown over a fixed window: Text(timerInterval:) clamps to 0:00 once it expires, and
     /// the range stays valid however long the user over-rests. A live `Date()` lower bound would invert
     /// past the deadline and trap on the next body re-evaluation. World build (`b3-runner-rest`): big
     /// Fraunces in a framed ring; today, the design system's timer face (DM Sans, monospaced digits).
-    @ViewBuilder private func restTimer(_ window: ClosedRange<Date>) -> some View {
+    @ViewBuilder private func restTimer(_ window: ClosedRange<Date>, isSmall: Bool) -> some View {
         let timer = Text(timerInterval: window, countsDown: true)
         if look != nil {
-            FernletRing(diameter: 210) {
-                FernletBigTime(timer, size: 66)
+            FernletRing(diameter: GuidedPausedRest.diameter(isSmall: isSmall)) {
+                FernletBigTime(timer, size: GuidedPausedRest.timeSize(isSmall: isSmall))
                     .accessibilityIdentifier("workout.guided.restTimer")
                     .task(id: window.upperBound) { await announceRestOver(at: window.upperBound) }
             }
         } else {
             timer
-                .font(.fernletTimer(size: 68))
+                .font(.fernletTimer(size: isSmall ? 46 : 68))
                 .foregroundStyle(Color.bark)
                 // Without it VoiceOver keeps the time it read when the cursor arrived, as the
                 // Live Activity's own timer already notes (`WorkoutLiveActivity.swift`).
@@ -1283,6 +1331,28 @@ private struct GuidedRestAdjustRow: View {
 
     var body: some View {
         HStack(spacing: 12) {
+            GuidedRestAdjustButton(store: store, adds: false)
+            GuidedRestAdjustButton(store: store, adds: true)
+        }
+    }
+}
+
+/// "+15 s", or "−15 s".
+private struct GuidedRestAdjustButton: View {
+    var store: FernletStore
+    let adds: Bool
+
+    var body: some View {
+        if adds {
+            Button { adjust(by: GuidedWorkoutRunState.restAdjustStepSeconds) } label: {
+                Text("+15 s")
+            }
+            .buttonStyle(ChipButtonStyle(selected: false))
+            .fernletTapTarget()
+            .accessibilityLabel("Add 15 seconds of rest")
+            .accessibilityInputLabels([Text("Plus 15 seconds"), Text("Plus 15"), Text("Longer rest")])
+            .accessibilityIdentifier("workout.guided.rest.longer")
+        } else {
             Button { adjust(by: -GuidedWorkoutRunState.restAdjustStepSeconds) } label: {
                 Text("−15 s")
             }
@@ -1292,15 +1362,6 @@ private struct GuidedRestAdjustRow: View {
             // Voice Control: the drawn "−15 s", spoken, plus the plain verbs.
             .accessibilityInputLabels([Text("Minus 15 seconds"), Text("Minus 15"), Text("Shorter rest")])
             .accessibilityIdentifier("workout.guided.rest.shorter")
-
-            Button { adjust(by: GuidedWorkoutRunState.restAdjustStepSeconds) } label: {
-                Text("+15 s")
-            }
-            .buttonStyle(ChipButtonStyle(selected: false))
-            .fernletTapTarget()
-            .accessibilityLabel("Add 15 seconds of rest")
-            .accessibilityInputLabels([Text("Plus 15 seconds"), Text("Plus 15"), Text("Longer rest")])
-            .accessibilityIdentifier("workout.guided.rest.longer")
         }
     }
 

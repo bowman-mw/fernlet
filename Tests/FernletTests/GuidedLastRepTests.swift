@@ -40,6 +40,7 @@ import FernletFoundation
         run.skipRest(now: now)
         run.markSetDone(now: now)
         #expect(run.lastRepLift?.name == "Bench press" && run.currentExercise?.name == "Row")
+        run.skipRest(now: now)
         run.markSetDone(now: now)
         #expect(run.lastRepLift == nil, "the next lift is under way")
         run.skipRest(now: now)
@@ -72,6 +73,7 @@ import FernletFoundation
         var run = run([lift("Bench press", sets: 1), lift("Row")])
         run.markSetDone(now: now)
         let asked = try #require(run.lastRepLift)
+        run.skipRest(now: now)
         run.markSetDone(now: now)
         run.setLastRep(LastRepNote.missedHalfway.rawValue, effort: ExerciseEffort.tough.rawValue, forExercise: asked.id)
         let results = run.exercises.compactMap { GuidedRunLoadLog.result(for: $0) }

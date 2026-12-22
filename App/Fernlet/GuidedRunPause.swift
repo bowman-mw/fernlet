@@ -61,13 +61,20 @@ struct GuidedPauseButton: View {
 struct GuidedPausedRest: View {
     /// The whole seconds left, or nil for a rest with no timer.
     let secondsLeft: Int?
+    /// The rest between two lifts, which leaves room for the question and the next lift.
+    var isSmall = false
     @Environment(\.fernletFramedLook) private var look
 
+    /// The ring's width, running or paused, so pausing moves nothing.
+    static func diameter(isSmall: Bool) -> CGFloat { isSmall ? 130 : 210 }
+    /// The size of the time in it.
+    static func timeSize(isSmall: Bool) -> CGFloat { isSmall ? 42 : 66 }
+
     var body: some View {
-        FernletRing(diameter: 210, rim: look?.dim) {
+        FernletRing(diameter: Self.diameter(isSmall: isSmall), rim: look?.dim) {
             VStack(spacing: 2) {
                 if let secondsLeft {
-                    FernletBigTime(Text(verbatim: GuidedPausedTime.clock(secondsLeft)).foregroundStyle(look?.dim ?? Color.slate), size: 66)
+                    FernletBigTime(Text(verbatim: GuidedPausedTime.clock(secondsLeft)).foregroundStyle(look?.dim ?? Color.slate), size: Self.timeSize(isSmall: isSmall))
                 }
                 Text("Paused")
                     .font(look == nil ? .fernlet(.label) : FernletFramedFont.rowTitleBold)

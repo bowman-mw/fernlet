@@ -8,6 +8,8 @@ struct WatchLiftFeelView: View {
     let title: String
     /// The rep "Missed" is about.
     let nextRep: Int
+    /// The rest that goes on meanwhile, when there is one.
+    var rest: ClosedRange<Date>?
     @Environment(WatchRunKeeper.self) private var keeper
     @State private var isMissed = false
 
@@ -25,6 +27,12 @@ struct WatchLiftFeelView: View {
         WatchPage {
             Text(verbatim: name).watchHeading()
             Text("How was the last rep?").watchLine()
+            if let rest {
+                Text("Rest \(Text(timerInterval: rest, countsDown: true))", comment: "Apple Watch, under 'How was the last rep?': the rest's time left, e.g. 'Rest 1:24'.")
+                    .watchLine()
+                    .monospacedDigit()
+                    .accessibilityAddTraits(.updatesFrequently)
+            }
         } buttons: {
             HStack(spacing: 6) {
                 Button("Easy") { keeper.answerLift(.easy) }
