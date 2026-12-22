@@ -4508,7 +4508,10 @@ public nonisolated struct NutritionTargets: Equatable {
 /// the user's chosen deficit (``weightManagementDeficitPercent(for:)`` — 10% by default, 0–20% in 5%
 /// steps) below maintenance, never under ``deficitFloorKilocalories(for:)``, and never above
 /// maintenance (so a body whose maintenance is already under the floor gets no deficit at all). The
-/// floors bind whatever the user chooses. See `Docs/Calorie-Deficit-Research-2026-09-23.md`.
+/// floors bind whatever the user chooses. It also has the highest protein of any goal
+/// (`weightManagementProteinGramsPerKilogram`), and its automatic fat gives way so the four macros
+/// still fit the calorie target. Every goal's protein is worked out from the same height-aware weight,
+/// `proteinReferenceKilograms(for:)`. See `Docs/Calorie-Deficit-Research-2026-09-23.md`.
 public nonisolated enum NutritionTargetCalculator {
     /// The Weight Management goal's default deficit, in whole percent below estimated maintenance.
     ///
@@ -4608,11 +4611,11 @@ public nonisolated enum NutritionTargetCalculator {
         // little ABOVE the stated calories. Overrides only ever reach here as a positive integer (the
         // editor maps 0/blank → nil).
         let calories = settings.calorieTargetOverride ?? adjustedCalories(for: settings)
-        let protein = settings.proteinTargetOverride ?? proteinTarget(for: settings)
-        let fat = settings.fatTargetOverride ?? fatTarget(calories: calories, preferences: settings.nutritionPreferences)
+        let protein = settings.proteinTargetOverride ?? proteinTarget(for: settings, calories: calories)
+        let fat = settings.fatTargetOverride ?? derivedFatTarget(for: settings, calories: calories, protein: protein)
         let proteinCalories = protein * 4
         let fatCalories = fat * 9
-        let remainingCalories = max(calories - proteinCalories - fatCalories, Int(Double(calories) * 0.30))
+        let remainingCalories = max(calories - proteinCalories - fatCalories, Int(Double(calories) * carbFloorShare))
         let carbs = max(Int((Double(remainingCalories) / 4).rounded()), 50)
         let fiber = max(Int((Double(calories) / 1_000 * 14).rounded()), fiberFloor(for: profile))
         let saturatedFatLimit = Int((Double(calories) * 0.10 / 9).rounded())
@@ -4684,8 +4687,70 @@ public nonisolated enum NutritionTargetCalculator {
         return (10 * profile.weightKilograms) + (6.25 * profile.heightCentimeters) - (5 * Double(profile.age)) + sexAdjustment
     }
 
-    private static func proteinTarget(for settings: FernletSettings) -> Int {
-        let kilograms = settings.userProfile.weightKilograms
+    /// The Weight Management goal's protein, in grams per kilogram of
+    /// ``proteinReferenceKilograms(for:)``.
+    ///
+    /// Owner decision, 2026-12-22: "raise the protein to the same 2.2-3.3g/kg range … For cutting,
+    /// protein needs to be higher". The automatic target is the bottom of that range; a user who wants
+    /// more types it in the Protein field. It was 1.5 until then, less than Strength's 1.7.
+    static let weightManagementProteinGramsPerKilogram: Double = 2.2
+
+    /// The body mass index above whose weight protein counts only half of the extra: the top of the healthy adult range.
+    static let proteinReferenceBodyMassIndex: Double = 25
+
+    /// The body weight every goal's automatic protein is worked out from: the profile's own up to the
+    /// weight ``proteinReferenceBodyMassIndex`` gives for its height, and above that the average of the two.
+    ///
+    /// Owner decision, 2026-12-22: "a soft cap", the average of the two numbers, so protein still
+    /// rises above the height weight, at half the rate; "Apply to all" goals the same day. Protein need follows lean mass, which the app does
+    /// not know; grams per kilogram of total weight overshoot for heavier people. This is a
+    /// practical stand-in for lean mass, not a published formula. A height the user never gave
+    /// (the profile then carries a stand-in) caps nothing.
+    static func proteinReferenceKilograms(for profile: UserNutritionProfile) -> Double {
+        let meters = profile.heightCentimeters / 100
+        guard profile.isHeightGiven, meters.isFinite, meters > 0 else { return profile.weightKilograms }
+        let heightWeight = proteinReferenceBodyMassIndex * meters * meters
+        guard profile.weightKilograms > heightWeight else { return profile.weightKilograms }
+        return (profile.weightKilograms + heightWeight) / 2
+    }
+
+    /// The most of the calorie target the Weight Management goal's automatic protein may fill: a
+    /// backstop for a very low calorie target the user typed. Half leaves the carb floor and 20% for fat.
+    static let weightManagementProteinCalorieShareCap: Double = 0.50
+
+    /// The everyday protein, in grams per kilogram of ``proteinReferenceKilograms(for:)``, for the goals with no protein
+    /// rule of their own.
+    ///
+    /// Owner decision, 2026-12-22: "bump up everday protien closer to the 1.6g/kg number". The 2025–2030
+    /// US guidelines give adults 1.2–1.6. It was 1.2, and 0.9 for a sedentary profile, until then; the
+    /// guideline makes no such split. The Plant-forward (1.4, was 1.1) and Higher protein (1.6, was
+    /// 1.4) patterns moved with it, so they still sit either side.
+    static let everydayProteinGramsPerKilogram: Double = 1.5
+
+    /// The least of the calorie target carbs are given, however much protein and fat take.
+    static let carbFloorShare: Double = 0.30
+
+    /// The Weight Management goal's protein in grams: ``weightManagementProteinGramsPerKilogram``,
+    /// never more than ``weightManagementProteinCalorieShareCap`` of `calories`.
+    private static func weightManagementProteinTarget(kilograms: Double, calories: Int) -> Int {
+        let wanted = (kilograms * weightManagementProteinGramsPerKilogram).rounded()
+        let cap = (Double(calories) * weightManagementProteinCalorieShareCap / 4).rounded(.down)
+        return Int(min(wanted, cap))
+    }
+
+    /// The automatic fat target. Under Weight Management, whose protein is high, fat gives way so that
+    /// protein, fat and the carb floor fit inside `calories`: otherwise meeting every ring would eat
+    /// part of the deficit back. A protein target the user typed leaves fat where the eating pattern
+    /// puts it, as under every other goal, and the targets card explains the overshoot.
+    private static func derivedFatTarget(for settings: FernletSettings, calories: Int, protein: Int) -> Int {
+        let preferred = fatTarget(calories: calories, preferences: settings.nutritionPreferences)
+        guard settings.selectedGoal == .weightManagement, settings.proteinTargetOverride == nil else { return preferred }
+        let room = (Double(calories) * (1 - carbFloorShare) - Double(protein * 4)) / 9
+        return min(preferred, max(Int(room.rounded(.down)), 0))
+    }
+
+    private static func proteinTarget(for settings: FernletSettings, calories: Int) -> Int {
+        let kilograms = proteinReferenceKilograms(for: settings.userProfile)
         let gramsPerKilogram: Double
         switch (settings.selectedGoal, settings.nutritionPreferences.dietaryPattern) {
         case (.bodybuilding, _):
@@ -4696,13 +4761,13 @@ public nonisolated enum NutritionTargetCalculator {
         case (.sportsPrep, _):
             gramsPerKilogram = 1.6
         case (.weightManagement, _):
-            gramsPerKilogram = 1.5
+            return weightManagementProteinTarget(kilograms: kilograms, calories: calories)
         case (_, .higherProtein):
-            gramsPerKilogram = 1.4
+            gramsPerKilogram = 1.6
         case (_, .plantForward):
-            gramsPerKilogram = 1.1
+            gramsPerKilogram = 1.4
         default:
-            gramsPerKilogram = settings.userProfile.activityLevel == .sedentary ? 0.9 : 1.2
+            gramsPerKilogram = everydayProteinGramsPerKilogram
         }
         return Int((kilograms * gramsPerKilogram).rounded())
     }

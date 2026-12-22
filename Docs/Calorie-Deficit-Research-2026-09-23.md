@@ -139,7 +139,7 @@ bodies are smallest.
 - It never goes below 1,200 kcal (female) or 1,500 kcal (male), and never below estimated RMR.
 - It never goes above maintenance. When maintenance is already under the floor, the goal simply
   doesn't cut calories.
-- Higher protein is unchanged (1.5 g/kg).
+- Higher protein is unchanged (1.5 g/kg). **Superseded 2026-12-22:** see owner decision 5.
 
 The goal card now reads "A gentle calorie deficit (up to 10%) · higher protein". It says "up to"
 because the floor can make the cut smaller. The copy makes no health claim and uses no rate or
@@ -163,6 +163,22 @@ calories (no deficit, your choice)".
    `WeightManagementDeficitTests.underEighteensGetTheSameRuleAndTheSameFloors`.
 4. **Showing a number on the card.** The card says "up to 10%", or the user's own value with "your
    choice". Still open only if the owner prefers no number at all; the math is unaffected.
+
+5. **Protein. DECIDED 2026-12-22** — *"raise the protein to the same 2.2-3.3g/kg range … For cutting,
+   protein needs to be higher."* The automatic target is 2.2 g/kg (it was 1.5, below Strength's 1.7);
+   a user who wants more, up to 3.3 or beyond, types it in the Protein field. The calorie floors are
+   unchanged. Two limits keep the macros inside the calories: automatic protein stops at 50% of the
+   target, and automatic fat gives way (never under about 20%) before the 30% carb minimum does.
+   Pinned in `WeightManagementDeficitTests`.
+   - **Soft cap by height, every goal (same day, "Apply to all").** Above the weight a BMI of 25 gives
+     for the person's height, protein uses the average of that weight and their own. It is a practical
+     stand-in for lean mass, not a published formula. Why: the 2.3–3.1 g/kg evidence is per kg of
+     FAT-FREE mass in lean lifters (Helms 2014, https://pubmed.ncbi.nlm.nih.gov/24092765/), and in
+     adults with overweight or obesity the benefit appears above about 1.3 g/kg
+     (https://pubmed.ncbi.nlm.nih.gov/39002131/). Known cost: BMI cannot tell muscle from fat, so a
+     muscular user gets slightly less.
+   - **Everyday goals: 1.5 g/kg** (was 1.2, or 0.9 when sedentary), Plant-forward 1.4 (was 1.1),
+     Higher protein 1.6 (was 1.4). The 2025–2030 US guidelines give adults 1.2–1.6.
 
 Proposed spec wording (§5, replacing L349's first sentence): *"The Weight Management goal applies a
 gentle starting deficit — 10% below estimated maintenance, never below 1,200 kcal (female) /
