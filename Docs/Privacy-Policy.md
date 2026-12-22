@@ -374,11 +374,10 @@
      and until they agree it works as before. The effective date moves to December 20, 2026, and is reset to
      the release day just before this merges.
      And 2026-12-21 (the Apple Watch app's own location and map, watch plan steps 10 and 10b): §2 ends with "On Apple
-     Watch". Both sentences were approved by the owner that day, picks K and M on the two steps' pages, and so was the
-     place. It says what the watch does with its location, that a route is deleted from the watch once the iPhone has it,
+     Watch". The passages were approved by the owner that day: what goes between the iPhone and the watch (drafted
+     2026-12-19), then picks K and M on the two steps' pages, and the place. It says what the watch does with its location, that a route is deleted from the watch once the iPhone has it,
      and that the iPhone sends the watch the map near you, kept only while Fernlet is open or the workout runs. The
-     paragraph drafted for the watch's workouts on 2026-12-19 is not in: it has no approval on record. The effective
-     date is unchanged: it is reset to the release day just before this merges. -->
+     effective date is unchanged: it is reset to the release day just before this merges. -->
 
 **Effective date:** December 20, 2026
 **Developer:** Michael Bowman Olay
@@ -477,7 +476,7 @@ photo files (see Section 5). Some files are kept out of device backups whatever 
 them your sensitive memories (above) and the file of daily readings Fernlet takes from Apple Health
 (Section 3 names the one Health-derived file that is not).
 
-**On Apple Watch.** During a run, walk or ride outdoors that you start on the watch, it uses your location to measure the distance, climb and route. The route goes to your iPhone, which keeps it only if "Save new routes" is on, and is deleted from the watch once your iPhone has it. When you open Fernlet on the watch, or during a workout outdoors, your iPhone sends the watch the part of your map near you, with your worn paths there, so the watch can draw it. The watch keeps it only while Fernlet is open or the workout runs. Outside a workout, the watch uses your location only to show where you are on the map, and keeps none of it. Your routes and places stay on your iPhone.
+**On Apple Watch.** If you use Fernlet on Apple Watch, your iPhone sends it today's workout, and the watch sends back what you did. They talk directly to each other, not through us. A workout you finish without your iPhone stays on the watch until your iPhone has saved it, and is then removed from the watch. During a run, walk or ride outdoors that you start on the watch, it uses your location to measure the distance, climb and route. The route goes to your iPhone, which keeps it only if "Save new routes" is on, and is deleted from the watch once your iPhone has it. When you open Fernlet on the watch, or during a workout outdoors, your iPhone sends the watch the part of your map near you, with your worn paths there, so the watch can draw it. The watch keeps it only while Fernlet is open or the workout runs. Outside a workout, the watch uses your location only to show where you are on the map, and keeps none of it. Your routes and places stay on your iPhone.
 
 ## 3. HealthKit (Apple Health)
 

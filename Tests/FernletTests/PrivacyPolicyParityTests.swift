@@ -205,8 +205,10 @@ struct PrivacyPolicyParityTests {
     /// - `delete one route from its workout in Move`, `never syncs and never goes to Apple Health` — a route's way
     ///   out, and where it never goes.
     private static let substanceMarkers = [
-        // On Apple Watch (2026-12-21, watch plan steps 10 and 10b; both sentences owner-approved word for word): what
-        // the watch does with location, when a route leaves it, and what of the map goes to it and for how long.
+        // On Apple Watch (2026-12-21, watch plan steps 7, 10 and 10b; owner-approved word for word): what goes
+        // between the iPhone and the watch, what the watch does with location, when a route leaves it, and what of the map goes to it and for how long.
+        "They talk directly to each other, not through us",
+        "A workout you finish without your iPhone stays on the watch until your iPhone has saved it",
         "is deleted from the watch once your iPhone has it",
         "your iPhone sends the watch the part of your map near you, with your worn paths there",
         "The watch keeps it only while Fernlet is open or the workout runs",
