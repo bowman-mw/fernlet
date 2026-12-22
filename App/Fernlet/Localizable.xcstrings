@@ -29901,18 +29901,6 @@
             "state" : "translated",
             "value" : "Reps de la descendente"
           }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Répétitions dégressives"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Drop-Wiederholungen"
-          }
         }
       }
     },
@@ -29958,18 +29946,6 @@
             "state" : "translated",
             "value" : "Serie descendente después de cada serie"
           }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Série dégressive après chaque série"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dropsatz nach jedem Satz"
-          }
         }
       }
     },
@@ -29991,18 +29967,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bajar a"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Baisser à"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Senken auf"
           }
         }
       }
@@ -36393,18 +36357,6 @@
             "state" : "translated",
             "value" : "Menos reps en la descendente"
           }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Moins de répétitions dégressives"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Weniger Drop-Wiederholungen"
-          }
         }
       }
     },
@@ -42091,18 +42043,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Descendente más pesada"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dégressive plus lourde"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Schwererer Drop"
           }
         }
       }
@@ -48603,18 +48543,6 @@
             "state" : "translated",
             "value" : "Descendente más ligera"
           }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dégressive plus légère"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Leichterer Drop"
-          }
         }
       }
     },
@@ -50987,18 +50915,6 @@
             "state" : "translated",
             "value" : "Más descanso después de cada ronda"
           }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Repos plus long après chaque tour"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Längere Pause nach jeder Runde"
-          }
         }
       }
     },
@@ -51020,18 +50936,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cambio más largo"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Transition plus longue"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Längerer Wechsel"
           }
         }
       }
@@ -53955,18 +53859,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Más reps en la descendente"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Plus de répétitions dégressives"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mehr Drop-Wiederholungen"
           }
         }
       }
@@ -71283,18 +71175,6 @@
             "state" : "translated",
             "value" : "Descanso después de cada ronda"
           }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Repos après chaque tour"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pause nach jeder Runde"
-          }
         }
       }
     },
@@ -71993,18 +71873,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Descansa con la ronda"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Repos avec le tour"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pause mit der Runde"
           }
         }
       }
@@ -77347,18 +77215,6 @@
             "state" : "translated",
             "value" : "Menos descanso después de cada ronda"
           }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Repos plus court après chaque tour"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kürzere Pause nach jeder Runde"
-          }
         }
       }
     },
@@ -77380,18 +77236,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cambio más corto"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Transition plus courte"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kürzerer Wechsel"
           }
         }
       }
@@ -81958,18 +81802,6 @@
             "state" : "translated",
             "value" : "Superserie"
           }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Superset"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Supersatz"
-          }
         }
       }
     },
@@ -81992,18 +81824,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Superserie %@"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Superset %@"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Supersatz %@"
           }
         }
       }
@@ -82034,18 +81854,6 @@
             "state" : "translated",
             "value" : "Superserie de %1$@ con %2$@"
           }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ en superset avec %2$@"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ im Supersatz mit %2$@"
-          }
         }
       }
     },
@@ -82068,18 +81876,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Superserie con el siguiente"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Superset avec le suivant"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Supersatz mit der nächsten Übung"
           }
         }
       }
@@ -82303,18 +82099,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cambio"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Transition"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wechsel"
           }
         }
       }
@@ -89837,18 +89621,6 @@
             "state" : "translated",
             "value" : "Hasta el fallo"
           }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Jusqu’à l’échec"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bis zum Muskelversagen"
-          }
         }
       }
     },
@@ -92389,18 +92161,6 @@
             "state" : "translated",
             "value" : "Desvincular"
           }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dissocier"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Trennen"
-          }
         }
       }
     },
@@ -92429,18 +92189,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Desvincular %1$@ y %2$@"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dissocier %1$@ et %2$@"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ und %2$@ trennen"
           }
         }
       }
