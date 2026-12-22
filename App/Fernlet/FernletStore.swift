@@ -4281,6 +4281,7 @@ final class FernletStore {
         // The decoy persists nothing (state-map gap 1): its check-in lives in the decoy journal.
         guard !duressSessionActive else { return logDecoyQuickMood(tag) }
         if let last = day.journals.last, last.isQuickMood, last.text.isEmpty {
+            watchLink.noteCheckIn(last.id, at: Date())
             guard last.tag != tag else { return }
             var updated = last
             updated.tag = tag
@@ -9028,6 +9029,7 @@ final class FernletStore {
         Task { [weak self] in
             await Task.yield()
             self?.rebuildDerivedSignals()
+            self?.watchDecoyMayHaveEnded()
         }
     }
 
@@ -9293,8 +9295,11 @@ final class FernletStore {
     /// roll or a queue drain, each of which is a change by construction. The diffing alternative is
     /// `WidgetSnapshotMirror.publishIfContentChanged(_:)`, which only the background refresh uses.
     func publishWidgetSnapshot() {
-        guard let widgetSnapshotMirror else { return }
-        widgetSnapshotMirror.publish(currentWidgetSnapshot())
+        // The watch's faces show what the widgets do (watch plan step 11), with or without a widget here.
+        guard let widgetSnapshotMirror else { return sendListToWatch() }
+        let snapshot = currentWidgetSnapshot()
+        widgetSnapshotMirror.publish(snapshot)
+        sendListToWatch(showing: snapshot)
     }
 
     /// Publishes bounded packet metadata for the Messages extension. A failed App Group write is

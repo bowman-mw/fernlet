@@ -22,11 +22,23 @@ struct WatchPhoneLinkTests {
         var carrier = WatchRunCarrier()
         /// The kinds sent to the watch, in order.
         private(set) var sent: [String] = []
+        /// How often the last context was handed over again with a new list beside it.
+        private(set) var repeats = 0
+        private var lastContext: Data?
         func start() {}
 
         func send(_ data: Data, as delivery: WatchDelivery) -> Bool {
             guard isReachable || delivery != .live else { return false }
-            if case .message(let head, _) = WatchLink.read(data) { sent.append(head.kind) }
+            // The same context again, for the list beside it (step 11): the watch app does not answer it twice
+            // (`WatchRunKeeper.receive`).
+            guard data != lastContext else {
+                repeats += 1
+                return true
+            }
+            if case .message(let head, _) = WatchLink.read(data) {
+                sent.append(head.kind)
+                if head.kind == WatchLink.Kind.context { lastContext = data }
+            }
             deliver(carrier.receive(data, now: Date()))
             return true
         }
@@ -107,19 +119,25 @@ struct WatchPhoneLinkTests {
         let planned = session()
         let (store, watch) = linked(planned)
         let context = WatchLink.Kind.context, plan = WatchLink.Kind.plan
-        // The context, the plan it made the watch ask for, and the one that was on its way anyway.
-        #expect(watch.sent == [context, plan, plan])
+        // The first list took a context with it, before anything was approved: a watch must know the pairing to take it.
+        // Then the context, the plan it made the watch ask for, and the one that was on its way anyway.
+        #expect(watch.sent == [context, context, plan, plan])
         // Back in reach with the plan still there: the context alone.
         watch.onChange?()
-        #expect(watch.sent.dropFirst(3) == [context])
+        #expect(watch.sent.dropFirst(4) == [context])
         // A watch that lost everything asks once.
         watch.carrier = WatchRunCarrier()
         watch.onChange?()
-        #expect(watch.sent.dropFirst(4) == [context, plan])
+        #expect(watch.sent.dropFirst(5) == [context, plan])
         // One that hears the plan before it knows the pairing is told the pairing first.
         watch.carrier = WatchRunCarrier()
         store.watchLink.sendPlan()
-        #expect(watch.sent.dropFirst(6) == [plan, context, plan])
+        #expect(watch.sent.dropFirst(7) == [plan, context, plan])
+        // And the list ends too: with nothing new to say, neither it nor the context goes again.
+        let repeats = watch.repeats, sent = watch.sent
+        store.sendListToWatch()
+        store.offerTodaysPlanToWatch()
+        #expect(repeats > 0 && watch.repeats == repeats && watch.sent == sent)
         #expect(watch.carrier.plan?.sessionID == planned.id)
     }
 

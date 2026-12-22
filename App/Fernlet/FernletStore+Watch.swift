@@ -31,6 +31,25 @@ final class WatchPhoneLink {
     @ObservationIgnored var arrival: WatchContext.Arrival?
     @ObservationIgnored var suggestion: WatchSuggestion?
     @ObservationIgnored var arrivalSeen: WatchArrivalSeen?
+    /// About how many minutes the workout on offer takes, and whether the day is one for resting, as the next list tells the
+    /// watch (step 11, pick A). In memory only: a decoy leaves both as they were.
+    @ObservationIgnored var nextMinutes: Int?
+    @ObservationIgnored var restDay: RestDay?
+    /// What saves a breathing session done on the watch to Apple Health; nil in a test or a preview.
+    @ObservationIgnored var mindful: (any WatchMindfulSaving)?
+    /// The breathing sessions on their way to Apple Health: the watch is not told of them until that is settled.
+    @ObservationIgnored var savingBreaths: Set<UUID> = []
+    /// The context and the list as last handed over, which the system keeps as one, and what that list said.
+    @ObservationIgnored private var lastContext: Data?
+    @ObservationIgnored private var lastList: Data?
+    @ObservationIgnored private var listSent: WatchListBody?
+
+    /// Whether `dayKey` is a day for resting.
+    struct RestDay: Equatable {
+        let dayKey: String
+        let isRestDay: Bool
+    }
+
     /// The watch's Fernlet writes a newer form than this one reads.
     private(set) var needsUpdate = false
     /// Where the watch stands, as Move's cards say it (watch plan step 9, F). Read from the line when it changes, when
@@ -117,6 +136,13 @@ final class WatchPhoneLink {
         arrival = nil
         suggestion = nil
         arrivalSeen = nil
+        nextMinutes = nil
+        restDay = nil
+        savingBreaths = []
+        // The next context goes alone, so the system keeps no list from before.
+        lastContext = nil
+        lastList = nil
+        listSent = nil
         desk = nil
         let cleared = file.clear()
         if cleared, isOn { sendContext() }
@@ -134,7 +160,39 @@ final class WatchPhoneLink {
         context.savesNewRoutes = savesNewRoutes
         context.usesImperial = usesImperial
         context.arrival = context.offer == nil ? nil : arrival
-        if !send(head, context, as: .latest) { FernletAuditLog.log("watch.context.notSent") }
+        let before = lastContext
+        guard let transport, transport.hasCounterpart, let data = try? WatchLink.write(head, context) else { return }
+        // Noted before it goes: the watch may answer before the sending returns.
+        lastContext = data
+        guard !transport.send(data, as: lastList.map { .latestWithList($0) } ?? .latest) else { return }
+        lastContext = before
+        FernletAuditLog.log("watch.context.notSent")
+    }
+
+    /// Sends the watch `list`, with the ids of what this iPhone took from it, unless it has just that. The context goes with
+    /// it as it last went, byte for byte: the system keeps the two as one, and the watch answers only a new context.
+    func sendList(_ list: WatchList) {
+        guard let desk = open(), let transport, transport.hasCounterpart else { return }
+        let got = desk.got.filter { !savingBreaths.contains($0) }
+        let body = WatchListBody(list: list, got: got.isEmpty ? nil : got)
+        guard body != listSent else { return }
+        if lastContext == nil { sendContext() }
+        let head = WatchMessageHead(kind: WatchLink.Kind.list, sender: GuidedWorkoutRunState.CarrierToken.phone,
+                                    linkID: desk.linkID, sentAt: Date())
+        guard let lastContext, let data = try? WatchLink.write(head, body) else { return }
+        // Noted before it goes, as the context is.
+        lastList = data
+        listSent = body
+        guard !transport.send(lastContext, as: .latestWithList(data)) else { return }
+        listSent = nil
+        FernletAuditLog.log("watch.list.notSent")
+    }
+
+    /// Notes that the check-in `id` was changed in place at `date`, so one tapped before that on the watch, and only now
+    /// here, does not change it back. Nothing without a watch.
+    func noteCheckIn(_ id: UUID, at date: Date) {
+        guard transport != nil else { return }
+        if !change({ $0.noteCheckIn(id, at: date); return true }) { FernletAuditLog.log("watch.checkIn.notNoted") }
     }
 
     /// Sends the plan on offer, if any, with the heart-rate numbers `zones` works out for it (owner, 2026-12-20,
@@ -157,8 +215,9 @@ final class WatchPhoneLink {
 /// logged here, once, under its own session id.
 extension FernletStore {
 
-    /// Opens the line, at launch.
-    func startWatchLink(over transport: any WatchTransport) {
+    /// Opens the line, at launch. `mindful` saves a breathing session done on the watch.
+    func startWatchLink(over transport: any WatchTransport, mindful: (any WatchMindfulSaving)? = nil) {
+        watchLink.mindful = mindful
         transport.onMessage = { [weak self] in self?.receiveFromWatch($0) }
         transport.onChange = { [weak self] in self?.watchReachChanged() }
         // The first context carries them; only a later change sends the context and the plan again.
@@ -175,6 +234,7 @@ extension FernletStore {
         // In a decoy nothing is offered anew, and the watch hears of no arrival.
         if duressSessionActive { watchLink.arrival = nil }
         watchLink.sendContext()
+        sendListToWatch()
     }
 
     // MARK: Offering today's workout
@@ -184,6 +244,9 @@ extension FernletStore {
     func offerTodaysPlanToWatch() {
         guard watchLink.isOn, !duressSessionActive else { return }
         let run = nextRunForWatch()
+        watchLink.nextMinutes = minutesOfNextRunForWatch()
+        // After the context below, which says what the minutes are of.
+        defer { sendListToWatch() }
         let savesToHealth = healthSyncCoordinator.copiesWorkouts
         let readsHeartRate = watchReadsHeartRate()
         let healthChanged = watchLink.savesToHealth != savesToHealth || watchLink.readsHeartRate != readsHeartRate
@@ -231,6 +294,12 @@ extension FernletStore {
         guard let next = nextSessionForWatch() else { return suggestedRunForWatch() }
         watchLink.suggestion = nil
         return newGuidedRun(for: next.session, unfueled: false, link: next.link)
+    }
+
+    /// About how many minutes the workout ``nextRunForWatch()`` just made takes, as Move says it; nil when there is none.
+    private func minutesOfNextRunForWatch() -> Int? {
+        guard let session = nextSessionForWatch()?.session ?? watchLink.suggestion?.session else { return nil }
+        return WorkoutSessionTime.minutes(of: session.exercises, goal: settings.selectedGoal)
     }
 
     /// Whether the watch asks "Going outside?" after Start for `run` (watch plan step 10, pick A): it is the workout on
@@ -351,6 +420,9 @@ extension FernletStore {
         case WatchLink.Kind.needMap:
             guard let ask = WatchLink.body(WatchMapAsk.self, of: opened) else { return }
             answerWatchMap(ask)
+        case WatchLink.Kind.logged:
+            guard let body = WatchLink.body(WatchLoggedBody.self, of: opened) else { return }
+            takeLoggedFromWatch(body)
         default: return
         }
     }

@@ -29,6 +29,13 @@ struct WatchDesk: Codable, Hashable, AppGroupRunStatePersistable {
     /// Which map this iPhone has, for the piece the watch holds (watch plan step 10b): new each time the map history is
     /// deleted. Nil until then, and in a desk kept by an earlier build.
     private(set) var mapID: UUID?
+    /// The ids of the bottles, feelings and breathing sessions taken from the watch (watch plan step 11), the latest last,
+    /// and how many of them came with its last message. Ids the watch made up, never what they were. Optional in the file,
+    /// so a desk kept by an earlier build still opens.
+    private var taken: [UUID]?
+    private var takenLast: Int?
+    /// When a check-in was last changed in place, which its date does not say (``WatchFeelingRule``): the latest few.
+    private var checkInChanges: [CheckInChange]?
     var updatedAt = Date(timeIntervalSince1970: 0)
 
     var context: WatchContext {
@@ -39,6 +46,50 @@ struct WatchDesk: Codable, Hashable, AppGroupRunStatePersistable {
 
     /// The map history was deleted here: whatever piece of it the watch holds is of another map now.
     mutating func startNewMap() { mapID = UUID() }
+
+    // MARK: What was logged on the watch
+
+    /// When the check-in `id` was last changed in place.
+    private struct CheckInChange: Codable, Hashable {
+        var id: UUID
+        var at: Date
+    }
+
+    /// The most ids remembered: more than twice what a watch can hold at once.
+    static let maxTaken = 800
+    /// The fewest ids the watch is told of, when there are that many.
+    static let minGot = 32
+    static let maxCheckInChanges = 14
+
+    /// Whether the bottle, feeling or breathing session `id` was taken already.
+    func has(_ id: UUID) -> Bool { taken?.contains(id) == true }
+
+    /// Notes that `ids`, all of one message, were taken. One known already counts as the latest again, so the watch is told
+    /// of it once more.
+    mutating func noteTaken(_ ids: [UUID]) {
+        guard !ids.isEmpty else { return }
+        let come = Set(ids), before = taken ?? []
+        taken = Array((before.filter { !come.contains($0) } + ids).suffix(Self.maxTaken))
+        takenLast = max(ids.count, Self.minGot)
+    }
+
+    /// Takes `id` back: it could not be kept, and the watch sends it again. Whether it was there.
+    mutating func forgetTaken(_ id: UUID) -> Bool {
+        guard has(id) else { return false }
+        taken?.removeAll { $0 == id }
+        return true
+    }
+
+    /// The ids the watch is told of: at least all of its last message's.
+    var got: [UUID] { Array((taken ?? []).suffix(takenLast ?? Self.minGot)) }
+
+    /// When the check-in `id` was last changed in place; nil when it was not, or long ago.
+    func checkInChange(of id: UUID) -> Date? { checkInChanges?.last { $0.id == id }?.at }
+
+    mutating func noteCheckIn(_ id: UUID, at date: Date) {
+        let others = (checkInChanges ?? []).filter { $0.id != id }
+        checkInChanges = Array((others + [CheckInChange(id: id, at: date)]).suffix(Self.maxCheckInChanges))
+    }
 
     // MARK: Offering
 
