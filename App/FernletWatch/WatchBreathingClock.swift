@@ -75,3 +75,14 @@ struct WatchBreathingClock: Equatable {
 
     private var breath: Double { pattern.preset.phases.reduce(0) { $0 + $1.seconds } }
 }
+
+extension WatchBreath {
+    /// From its first breath to its last, which is a little longer than the minutes chosen: the breath under way when they
+    /// are over goes to its end. Nil for one that makes no sense, or of a pattern this Fernlet doesn't know.
+    var session: DateInterval? {
+        guard let pattern = Pattern(rawValue: pattern),
+              let clock = WatchBreathingClock(pattern, minutes: minutes, startedAt: endedAt) else { return nil }
+        let length = clock.end.timeIntervalSince(clock.startedAt)
+        return DateInterval(start: endedAt.addingTimeInterval(-length), end: endedAt)
+    }
+}

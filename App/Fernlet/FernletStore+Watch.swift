@@ -37,8 +37,13 @@ final class WatchPhoneLink {
     @ObservationIgnored var restDay: RestDay?
     /// What saves a breathing session done on the watch to Apple Health; nil in a test or a preview.
     @ObservationIgnored var mindful: (any WatchMindfulSaving)?
-    /// The breathing sessions on their way to Apple Health: the watch is not told of them until that is settled.
+    /// The breathing sessions on their way to Apple Health: their ids are noted once that is settled.
     @ObservationIgnored var savingBreaths: Set<UUID> = []
+    /// What the watch logged is being taken in just now; and the last save of it failed, so it is in memory alone.
+    @ObservationIgnored var isTaking = false
+    @ObservationIgnored var hasUnsaved = false
+    /// Whether no list may go: it would count what the watch still adds on top, or have it delete what is not saved here.
+    var holdsList: Bool { isTaking || hasUnsaved }
     /// The context and the list as last handed over, which the system keeps as one, and what that list said.
     @ObservationIgnored private var lastContext: Data?
     @ObservationIgnored private var lastList: Data?
@@ -139,6 +144,7 @@ final class WatchPhoneLink {
         nextMinutes = nil
         restDay = nil
         savingBreaths = []
+        hasUnsaved = false
         // The next context goes alone, so the system keeps no list from before.
         lastContext = nil
         lastList = nil
@@ -173,7 +179,7 @@ final class WatchPhoneLink {
     /// it as it last went, byte for byte: the system keeps the two as one, and the watch answers only a new context.
     func sendList(_ list: WatchList) {
         guard let desk = open(), let transport, transport.hasCounterpart else { return }
-        let got = desk.got.filter { !savingBreaths.contains($0) }
+        let got = desk.got
         let body = WatchListBody(list: list, got: got.isEmpty ? nil : got)
         guard body != listSent else { return }
         if lastContext == nil { sendContext() }

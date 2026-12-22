@@ -16,7 +16,7 @@ import Foundation
 extension FernletStore {
     /// Sends the watch the list as it is now, unless it has it. `snapshot` is the one the widgets were just given.
     func sendListToWatch(showing snapshot: WidgetSnapshot? = nil) {
-        guard !deleteAllInProgress, watchLink.isOn else { return }
+        guard !deleteAllInProgress, !watchLink.holdsList, watchLink.isOn else { return }
         watchLink.sendList(listForWatch(showing: snapshot))
     }
 

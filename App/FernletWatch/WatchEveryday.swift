@@ -57,7 +57,9 @@ final class WatchEveryday {
     /// line to the iPhone to open, so the tap is handed over now and not when Fernlet next runs. The tap counts either way.
     func tapWaterAndHandOver(_ change: Int, at now: Date = Date()) async -> Bool {
         guard changeShared({ $0.add(WatchWaterTap(change, at: now)) }) else { return false }
-        for _ in 0..<Self.handOverTries where linkID != nil && !sendLogged() {
+        for _ in 0..<Self.handOverTries {
+            // Handed over, or answered while this waited, or no iPhone to speak to yet.
+            guard linkID != nil, !shared.taps.isEmpty, !sendLogged() else { break }
             do {
                 try await Task.sleep(for: Self.handOverWait / Self.handOverTries)
             } catch {

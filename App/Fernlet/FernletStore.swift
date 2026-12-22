@@ -9057,6 +9057,8 @@ final class FernletStore {
         // and inert once every stat has its stamp).
         sillyStats.scheduleRetally(store: self)
         guard didPersist else { return }
+        // Whatever the watch logged is on disk with the rest of today, so it can hear of it again.
+        watchLink.hasUnsaved = false
         // Mirror the benign widget snapshot on the same flush path every mutation funnels through
         // (SnapshotSaveCoordinator.schedule()/flushPending() → performSnapshotSave → here).
         publishWidgetSnapshot()

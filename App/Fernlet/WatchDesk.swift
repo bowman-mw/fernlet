@@ -73,10 +73,17 @@ struct WatchDesk: Codable, Hashable, AppGroupRunStatePersistable {
         takenLast = max(ids.count, Self.minGot)
     }
 
-    /// Takes `id` back: it could not be kept, and the watch sends it again. Whether it was there.
-    mutating func forgetTaken(_ id: UUID) -> Bool {
-        guard has(id) else { return false }
-        taken?.removeAll { $0 == id }
+    /// Notes one more of the last message's, settled after the rest of it.
+    mutating func noteTaken(later id: UUID) {
+        let count = min((takenLast ?? Self.minGot) + 1, Self.maxTaken)
+        noteTaken([id])
+        takenLast = count
+    }
+
+    /// Takes `ids` back: they could not be kept, and the watch sends them again. Whether any was there.
+    mutating func forgetTaken(_ ids: [UUID]) -> Bool {
+        guard ids.contains(where: has) else { return false }
+        taken?.removeAll { ids.contains($0) }
         return true
     }
 

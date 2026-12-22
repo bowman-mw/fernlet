@@ -1,5 +1,6 @@
 import FernletDomainModel
 import FernletFoundation
+import FernletPersistence
 import Foundation
 import HealthKitGateway
 import Testing
@@ -108,6 +109,22 @@ struct WatchLoggedTests {
         }
     }
 
+    /// The real store, whose writes can be made to fail.
+    @MainActor final class Failing: @MainActor FernletRepository {
+        private let real: any FernletRepository
+        var fails = false
+        init(_ real: any FernletRepository) { self.real = real }
+        func loadSnapshot(todayKey: String) -> FernletSnapshot { real.loadSnapshot(todayKey: todayKey) }
+        func saveSnapshot(_ snapshot: SanitizedSnapshot) -> Bool { !fails && real.saveSnapshot(snapshot) }
+        func updateDay(_ day: SanitizedDay, for dateKey: String, todayKey: String) -> Bool {
+            !fails && real.updateDay(day, for: dateKey, todayKey: todayKey)
+        }
+        func storageDescription() -> String { real.storageDescription() }
+        func loadAllDays() -> [String: FernletDay] { real.loadAllDays() }
+        func loadTierTwoMemories() -> [TierTwoMemoryRecord] { real.loadTierTwoMemories() }
+        func loadDay(for dateKey: String, todayKey: String) -> FernletDay { real.loadDay(for: dateKey, todayKey: todayKey) }
+    }
+
     private let directory = uniqueAppGroupDirectory()
     private let health = Health()
     private var today: String { FernletDate.dayKey(for: Date()) }
@@ -118,6 +135,21 @@ struct WatchLoggedTests {
         store.startWatchLink(over: line.phone, mindful: health)
         line.phone.onChange?()
         return (store, line)
+    }
+
+    /// The same over a store whose writes can be made to fail.
+    private func linkedToFailing() throws -> (store: FernletStore, line: Line, disk: Failing) {
+        var made: Failing?
+        let store = makeTestStoreWithRepositories(appGroupDirectory: directory, wrapRepository: { real in
+            let failing = Failing(real)
+            made = failing
+            return failing
+        }).store
+        let line = Line(folder: directory.appendingPathComponent("watch"))
+        store.activateWidgetBridge()
+        store.startWatchLink(over: line.phone, mindful: health)
+        line.phone.onChange?()
+        return (store, line, try #require(made))
     }
 
     private func shown(_ line: Line) -> WatchToday { line.everyday.today(at: Date()) }
@@ -265,6 +297,75 @@ struct WatchLoggedTests {
         #expect(alone.today(at: Date()).bottles == 1)
     }
 
+    /// Once handed over it is not sent again and again, with an answer or without one.
+    @Test(arguments: [true, false]) func anIntentsTapIsSentOnce(answered: Bool) async {
+        let (_, line) = linked()
+        if !answered { line.isCut = true }
+        #expect(await line.everyday.tapWaterAndHandOver(1))
+        #expect(line.toPhone.count == 1)
+    }
+
+    /// A tap on the iPhone's own widget, not counted yet, does not go from sight because the watch spoke.
+    @Test func aTapWaitingInTheWidgetStays() throws {
+        let (store, line) = linked()
+        #expect(store.pendingWidgetActionQueue.append(PendingWidgetAction(
+            id: UUID(), dateKey: today, action: PendingWidgetAction.waterPlusOne, createdAt: Date())))
+        #expect(line.everyday.tapWater(1))
+        #expect(store.day.bottleCount == 2 && shown(line).bottles == 2 && !store.hasUndrainedWidgetActions)
+        #expect(try #require(store.publishedWidgetSnapshot()).bottleCount == 2)
+    }
+
+    // MARK: A save that fails
+
+    /// The watch keeps what the iPhone could not write, shows the right number meanwhile, and lets go once it is written.
+    @Test(arguments: [true, false]) func whatIsNotSavedStaysOnTheWatch(watchSpeaksFirst: Bool) throws {
+        let (store, line, disk) = try linkedToFailing()
+        disk.fails = true
+        #expect(line.everyday.tapWater(1) && line.everyday.feel(.good))
+        // Nothing the iPhone does meanwhile, and no message come again, makes the watch delete them.
+        store.sendListToWatch()
+        store.publishWidgetSnapshot()
+        line.phone.onChange?()
+        line.toPhone.forEach { line.phone.onMessage?($0) }
+        #expect(line.everyday.shared.taps.count == 1 && line.everyday.kept.feelings.count == 1)
+        #expect(shown(line).bottles == 1 && shown(line).isWaitingForPhone)
+        disk.fails = false
+        if watchSpeaksFirst {
+            line.everyday.refresh()
+        } else {
+            store.scheduleSnapshotSave()
+            #expect(store.flushPendingSnapshotSave())
+        }
+        #expect(line.everyday.shared.taps.isEmpty && line.everyday.kept.feelings.isEmpty && shown(line).bottles == 1)
+        let day = disk.loadDay(for: today, todayKey: today)
+        #expect(day.bottleCount == 1 && day.journals.count == 1 && store.day.bottleCount == 1 && store.day.journals.count == 1)
+    }
+
+    /// The same for a bottle of a day gone by, which is written at once.
+    @Test func aBottleOfYesterdayNotSavedComesAgain() throws {
+        let (store, line, disk) = try linkedToFailing()
+        let yesterday = Date().addingTimeInterval(-86_400), key = FernletDate.dayKey(for: yesterday)
+        disk.fails = true
+        #expect(line.everyday.tapWater(1, at: yesterday))
+        #expect(line.everyday.shared.taps.count == 1 && store.loadDay(for: key).bottleCount == 0)
+        disk.fails = false
+        line.everyday.refresh()
+        #expect(line.everyday.shared.taps.isEmpty && store.loadDay(for: key).bottleCount == 1)
+        line.toPhone.forEach { line.phone.onMessage?($0) }
+        #expect(store.loadDay(for: key).bottleCount == 1)
+    }
+
+    /// A long time apart: the answer names all of one message, however much was in it.
+    @Test func everyIdOfALongMessageIsNamed() {
+        let (store, line) = linked()
+        line.isCut = true
+        for tap in 0..<41 { #expect(line.everyday.tapWater(tap.isMultiple(of: 2) ? 1 : -1)) }
+        #expect(line.everyday.feel(.good))
+        line.meet()
+        #expect(store.day.bottleCount == 1 && shown(line).bottles == 1 && !shown(line).isWaitingForPhone)
+        #expect(line.toPhone.count == 42, "the watch had to send what was left over again")
+    }
+
     // MARK: A feeling
 
     @Test func aFeelingIsFiledOnceAndLeavesTheWatch() throws {
@@ -315,7 +416,8 @@ struct WatchLoggedTests {
         await settle { line.everyday.kept.breaths.isEmpty }
         #expect(health.saved.count == 1 && line.everyday.kept.breaths.isEmpty)
         let saved = try #require(health.saved.first)
-        #expect(saved.duration == 180 && abs(saved.end.timeIntervalSince(end)) < 1)
+        // Ten whole breaths of 19 seconds, as the iPhone's own session is saved: not the three minutes chosen.
+        #expect(saved.duration == 190 && abs(saved.end.timeIntervalSince(end)) < 1)
         line.toPhone.forEach { line.phone.onMessage?($0) }
         await settle { false }
         #expect(health.saved.count == 1)
@@ -340,6 +442,25 @@ struct WatchLoggedTests {
         line.meet()
         await settle { line.everyday.kept.breaths.isEmpty }
         #expect(health.saved.count == 1 && line.everyday.kept.breaths.isEmpty)
+    }
+
+    /// A session cut off on its way to Apple Health, by Fernlet closing, is not said to be had. While Health keeps failing,
+    /// the iPhone and the watch do not go on sending each other the same.
+    @Test func aSessionNotSettledIsNotSaidToBeHad() async throws {
+        let (store, line) = linked()
+        for _ in 0..<40 { #expect(line.everyday.tapWater(1) && line.everyday.tapWater(-1)) }
+        health.failure = CocoaError(.fileWriteUnknown)
+        let lists = line.lists.count
+        #expect(line.everyday.breathed(.box, minutes: 1))
+        let breath = try #require(line.everyday.kept.breaths.first)
+        #expect(WatchPhoneLink(directory: directory).open()?.has(breath.id) == false, "noted before Apple Health had it")
+        await settle { store.watchLink.savingBreaths.isEmpty }
+        await settle { false }
+        #expect(line.lists.count == lists && line.everyday.kept.breaths.count == 1)
+        health.failure = nil
+        line.everyday.refresh()
+        await settle { line.everyday.kept.breaths.isEmpty }
+        #expect(health.saved.map(\.duration) == [64] && line.everyday.kept.breaths.isEmpty)
     }
 
     @Test func theWatchRemembersHowYouBreathe() {
