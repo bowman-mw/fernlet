@@ -65,25 +65,25 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fernlet measures the distance and climb of a run, walk or ride outdoors that you start on this watch. Nothing stays on the watch once your iPhone has it."
+            "value" : "Fernlet shows where you are on your map, and measures the distance and climb of a run, walk or ride outdoors that you start on this watch. Nothing stays on the watch once your iPhone has it."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fernlet mide la distancia y la subida de una carrera, un paseo o una salida en bici al aire libre que empiezas en este reloj. Nada se queda en el reloj cuando tu iPhone ya lo tiene."
+            "value" : "Fernlet muestra dónde estás en tu mapa y mide la distancia y la subida de una carrera, un paseo o una salida en bici al aire libre que empiezas en este reloj. Nada se queda en el reloj cuando tu iPhone ya lo tiene."
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fernlet mide la distancia y la subida de una carrera, una caminata o un paseo en bici al aire libre que empiezas en este reloj. Nada se queda en el reloj cuando tu iPhone ya lo tiene."
+            "value" : "Fernlet muestra dónde estás en tu mapa y mide la distancia y la subida de una carrera, una caminata o un paseo en bici al aire libre que empiezas en este reloj. Nada se queda en el reloj cuando tu iPhone ya lo tiene."
           }
         },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fernlet mide la distancia y la subida de una carrera, una caminata o un paseo en bici al aire libre que empiezas en este reloj. Nada se queda en el reloj cuando tu iPhone ya lo tiene."
+            "value" : "Fernlet muestra dónde estás en tu mapa y mide la distancia y la subida de una carrera, una caminata o un paseo en bici al aire libre que empiezas en este reloj. Nada se queda en el reloj cuando tu iPhone ya lo tiene."
           }
         }
       }

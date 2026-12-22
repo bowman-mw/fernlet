@@ -9,7 +9,7 @@
 	<key>NSHealthUpdateUsageDescription</key>
 	<string>Apple Watch needs this so Fernlet can run a workout on your wrist. Your iPhone saves the finished workout.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>Fernlet measures the distance and climb of a run, walk or ride outdoors that you start on this watch. Nothing stays on the watch once your iPhone has it.</string>
+	<string>Fernlet shows where you are on your map, and measures the distance and climb of a run, walk or ride outdoors that you start on this watch. Nothing stays on the watch once your iPhone has it.</string>
 	<key>UIAppFonts</key>
 	<array>
 		<string>DMSans-Bold.ttf</string>

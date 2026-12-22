@@ -118,17 +118,17 @@ enum WatchOutdoorFixture {
         #expect(watch.carrier.plan != nil && !watch.carrier.asksGoingOutside(canRun: true), "a plan sent without the offer")
     }
 
-    /// The watch's location sentence and the "Location is off" page, in the approved words (pick B), with Mexico's
-    /// "Configuración" (owner, 2026-12-21).
+    /// The watch's location sentence and the "Location is off" page, in the approved words (pick B; the sentence is step 10b's pick L,
+    /// which adds the map), with Mexico's "Configuración" (owner, 2026-12-21).
     @Test func theWatchAsksForLocationInTheApprovedWords() throws {
         let key = "NSLocationWhenInUseUsageDescription"
-        let en = "Fernlet measures the distance and climb of a run, walk or ride outdoors that you start on this watch. Nothing stays on the watch once your iPhone has it."
+        let en = "Fernlet shows where you are on your map, and measures the distance and climb of a run, walk or ride outdoors that you start on this watch. Nothing stays on the watch once your iPhone has it."
         let plist = try #require(NSDictionary(contentsOf: RepoRoot.url("App/FernletWatch/Info.plist")))
         #expect(plist[key] as? String == en)
         let sentence = try Self.values(of: key, in: "App/FernletWatch/InfoPlist.xcstrings")
         #expect(sentence["en"] == en)
-        #expect(sentence["es"] == "Fernlet mide la distancia y la subida de una carrera, un paseo o una salida en bici al aire libre que empiezas en este reloj. Nada se queda en el reloj cuando tu iPhone ya lo tiene.")
-        let mexico = "Fernlet mide la distancia y la subida de una carrera, una caminata o un paseo en bici al aire libre que empiezas en este reloj. Nada se queda en el reloj cuando tu iPhone ya lo tiene."
+        #expect(sentence["es"] == "Fernlet muestra dónde estás en tu mapa y mide la distancia y la subida de una carrera, un paseo o una salida en bici al aire libre que empiezas en este reloj. Nada se queda en el reloj cuando tu iPhone ya lo tiene.")
+        let mexico = "Fernlet muestra dónde estás en tu mapa y mide la distancia y la subida de una carrera, una caminata o un paseo en bici al aire libre que empiezas en este reloj. Nada se queda en el reloj cuando tu iPhone ya lo tiene."
         #expect(sentence["es-MX"] == mexico && sentence["es-419"] == mexico)
 
         let catalog = "App/FernletWatch/Localizable.xcstrings"
