@@ -138,7 +138,12 @@ struct GuidedEditorGroupBracket: ViewModifier {
             content
                 .padding(.leading, 12)
                 .overlay(alignment: .topLeading) {
-                    RoundedRectangle(cornerRadius: 2)
+                    // Only the group's two ends are rounded: a member's bar meets the next member's square
+                    // on, or the two round caps leave a notch in the line.
+                    UnevenRoundedRectangle(topLeadingRadius: position.isFirst ? 2 : 0,
+                                           bottomLeadingRadius: position.isLast ? 2 : 0,
+                                           bottomTrailingRadius: position.isLast ? 2 : 0,
+                                           topTrailingRadius: position.isFirst ? 2 : 0)
                         .fill(look?.accent ?? Color.moss)
                         .frame(width: 4)
                         .padding(.bottom, position.isLast ? 0 : -gap)
