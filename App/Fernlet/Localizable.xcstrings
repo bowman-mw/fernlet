@@ -52924,24 +52924,24 @@
         }
       }
     },
-    "Map history stays on this iPhone. A decoy session shows none of it." : {
+    "Map history stays on this iPhone, apart from the part near you that your Apple Watch shows. A decoy session shows none of it." : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El historial del mapa se queda en este iPhone. Una sesión señuelo no muestra nada."
+            "value" : "El historial del mapa se queda en este iPhone, salvo la parte cerca de ti que muestra tu Apple Watch. Una sesión señuelo no muestra nada."
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El historial del mapa se queda en este iPhone. Una sesión señuelo no muestra nada."
+            "value" : "El historial del mapa se queda en este iPhone, salvo la parte cerca de ti que muestra tu Apple Watch. Una sesión señuelo no muestra nada."
           }
         },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El historial del mapa se queda en este iPhone. Una sesión señuelo no muestra nada."
+            "value" : "El historial del mapa se queda en este iPhone, salvo la parte cerca de ti que muestra tu Apple Watch. Una sesión señuelo no muestra nada."
           }
         }
       }

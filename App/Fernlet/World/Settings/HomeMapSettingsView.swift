@@ -193,7 +193,7 @@ struct HomeMapSettingsView: View {
 
     /// Delete map history, under its note.
     private var historySection: some View {
-        FernletFramedSection(footer: "Map history stays on this iPhone. A decoy session shows none of it.") {
+        FernletFramedSection(footer: "Map history stays on this iPhone, apart from the part near you that your Apple Watch shows. A decoy session shows none of it.") {
             Button { confirming = .history } label: {
                 FernletRowLabel("Delete map history", destructive: true)
             }
