@@ -21,7 +21,7 @@ extension WorkoutSupersetPairing {
     /// `pairing` allows. `known` holds the comparison keys of the lifts the session had before.
     static func adjusted(
         _ draft: WorkoutPlanFinisher.Draft, known: Set<String>, pairing: WorkoutAdjustmentRequest.Pairing,
-        experience: ExperienceLevel
+        experience: ExperienceLevel, limits: InjuryLimits
     ) -> WorkoutPlanFinisher.Draft {
         let count = draft.blocks.lifting.count
         guard draft.targets.count == count, draft.blocks.mainLift.count == count else { return draft }
@@ -30,9 +30,9 @@ extension WorkoutSupersetPairing {
         lifting.steps = WorkoutSupersets.normalized(lifting.steps)
         switch pairing {
         case .none: break
-        case .anyMatch: lifting = paired(lifting, experience: experience)
+        case .anyMatch: lifting = paired(lifting, experience: experience, limits: limits)
         case .newLifts:
-            lifting = paired(lifting, experience: experience) { first, second in
+            lifting = paired(lifting, experience: experience, limits: limits) { first, second in
                 [first, second].contains { !known.contains(WorkoutExerciseCatalog.normalizedName($0.name)) }
             }
         }

@@ -18,7 +18,8 @@
 //
 // The hip pair also gets the owner's drop set (2026-12-21): for an intermediate or advanced lifter, each of
 // the two lifts drops to half its weight and goes to failure after every working set (``WorkoutDropSet``) —
-// only where both are loaded on a machine or with weights, never with a band or bodyweight. The drop belongs
+// only where both are loaded on a machine or with weights, never with a band or bodyweight, and never where
+// one of them loads an area being trained around (``InjuryLimits/eases(_:)``). The drop belongs
 // to the pair: when the time budget leaves one of the two alone, that lift is a normal lift again.
 //
 // It runs on the planner's own sessions (`WorkoutProgram`'s session building), before the finishing pass's
@@ -75,11 +76,13 @@ public nonisolated enum WorkoutSupersetPairing {
 
     /// The drop set lifts `first` and `second`, paired, both get after each working set: half the weight, to
     /// failure, for the inside and outside of the hip at the intermediate and advanced levels. Nil for any
-    /// other pair, for a beginner, and where either lift can be done with a band or bodyweight.
+    /// other pair, for a beginner, where either lift can be done with a band or bodyweight, and where
+    /// `limits` ease either one: a lift eased for a sore area is never taken to failure.
     static func dropSet(
-        for first: ExerciseTarget, _ second: ExerciseTarget, experience: ExperienceLevel
+        for first: ExerciseTarget, _ second: ExerciseTarget, experience: ExperienceLevel, limits: InjuryLimits = .empty
     ) -> WorkoutDropSet? {
-        guard experience != .beginner, opposes(first, second) else { return nil }
+        guard experience != .beginner, opposes(first, second),
+              !limits.eases(first), !limits.eases(second) else { return nil }
         let hips = [first, second].allSatisfy { !$0.primaryMuscles.isDisjoint(with: [.adductors, .abductors]) }
         let loaded = [first, second].allSatisfy { lift in
             loadedEquipment.contains(lift.equipment) && lift.alternativeEquipment.allSatisfy(loadedEquipment.contains)
@@ -98,11 +101,11 @@ public nonisolated enum WorkoutSupersetPairing {
 
     /// `lifting` with its opposing isolation accessories paired: for each pairable lift in order, the first
     /// later pairable lift that opposes it and can be brought next to it takes the next free label with it,
-    /// and the hip pair its drop sets where `experience` allows them (``dropSet(for:_:experience:)``);
+    /// and the hip pair its drop sets where `experience` and `limits` allow them (``dropSet(for:_:experience:limits:)``);
     /// a lift that has a drop set keeps its own. `allowing` can refuse a pair that would match.
     /// Comes back unchanged when its arrays are not parallel.
     public static func paired(
-        _ lifting: Lifting, experience: ExperienceLevel,
+        _ lifting: Lifting, experience: ExperienceLevel, limits: InjuryLimits = .empty,
         allowing: (ExerciseTarget, ExerciseTarget) -> Bool = { _, _ in true }
     ) -> Lifting {
         let count = lifting.steps.count
@@ -116,7 +119,7 @@ public nonisolated enum WorkoutSupersetPairing {
             result.steps[first].superset = label
             result.steps[first + 1].superset = label
             guard let lead = result.targets[first], let partner = result.targets[first + 1],
-                  let drop = dropSet(for: lead, partner, experience: experience) else { continue }
+                  let drop = dropSet(for: lead, partner, experience: experience, limits: limits) else { continue }
             for index in [first, first + 1] where result.steps[index].dropSet == nil {
                 result.steps[index].dropSet = drop
             }
@@ -181,12 +184,12 @@ public nonisolated enum WorkoutSupersetPairing {
         }
     }
 
-    /// A planner draft with its lifting block paired (``paired(_:experience:)``).
+    /// A planner draft with its lifting block paired (``paired(_:experience:limits:allowing:)``).
     static func paired(
-        _ draft: WorkoutPlanFinisher.Draft, experience: ExperienceLevel
+        _ draft: WorkoutPlanFinisher.Draft, experience: ExperienceLevel, limits: InjuryLimits
     ) -> WorkoutPlanFinisher.Draft {
         let lifting = paired(Lifting(steps: draft.blocks.lifting, targets: draft.targets, mainLift: draft.blocks.mainLift),
-                             experience: experience)
+                             experience: experience, limits: limits)
         return with(lifting, in: draft)
     }
 

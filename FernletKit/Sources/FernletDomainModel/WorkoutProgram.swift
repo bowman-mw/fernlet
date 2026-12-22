@@ -819,13 +819,18 @@ public nonisolated enum ExerciseSide: String, Codable, CaseIterable, Sendable {
 /// The leg days' isolation slots (Quads, Hamstrings, and Glutes when asked for, the owner's call of
 /// 2026-12-21) are *extras* (``isExtra``): planned where the space has something for them, left out
 /// without a word where it has not. Glutes is also an *asked-for* slot (``askedFor``): planned only
-/// when the person's interests, sport or today's note name glutes.
+/// when the person's interests, sport or today's note name glutes. The hip pair, Adductors and Abductors
+/// (the owner, 2026-12-22), is planned past the cap for trained lifters (``beyondCapFor``) and only on the
+/// hip machine (``gear``).
 public nonisolated struct WorkoutSlotSpec: Sendable {
 
     public init(
         label: String, role: SlotRole, movement: MovementPattern? = nil, plane: MovementPlane? = nil,
-        muscles: Set<MuscleGroup> = [], region: BodyRegion? = nil, isExtra: Bool = false, askedFor: Set<String> = []
+        muscles: Set<MuscleGroup> = [], region: BodyRegion? = nil, isExtra: Bool = false, askedFor: Set<String> = [],
+        beyondCapFor: Set<ExperienceLevel> = [], gear: GymEquipment? = nil
     ) {
+        self.beyondCapFor = beyondCapFor
+        self.gear = gear
         self.label = label
         self.role = role
         self.movement = movement
@@ -852,6 +857,11 @@ public nonisolated struct WorkoutSlotSpec: Sendable {
     /// slot to be planned at all (``WorkoutProgram/plannedSlots(_:experience:words:)``). Empty: always
     /// planned. Matching input, so FROZEN English, like the note's own vocabulary.
     public var askedFor: Set<String> = []
+    /// The levels that plan the slot, for them besides ``ExperienceLevel/maxSlotsPerDay``; no other level
+    /// plans it. Empty: every level, counted under the cap.
+    public var beyondCapFor: Set<ExperienceLevel> = []
+    /// The one piece of gear the slot is for: only an exercise that needs it fits. Nil for any.
+    public var gear: GymEquipment?
 
     /// True when an empty slot is left out without the note naming it: an extra nobody asked for.
     public var dropsQuietly: Bool { isExtra && askedFor.isEmpty }
@@ -1054,10 +1064,18 @@ public nonisolated enum WorkoutSessions {
     /// both (an extra it cannot fill takes no place under the cap), and a time budget, which
     /// drops accessory lifts from the last one up, takes Calves before them. Glutes, asked for, is
     /// planned past the cap (``WorkoutProgram/plannedSlots(_:experience:words:)``).
+    ///
+    /// After Calves, an intermediate or advanced lifter gets the hip machine's two lifts, Adductors and
+    /// Abductors (the owner, 2026-12-22), past the cap and only where the space has the machine. They run as
+    /// a superset with drop sets (``WorkoutSupersetPairing``), and a time budget takes them before Calves.
     static let legIsolation: [WorkoutSlotSpec] = [
         WorkoutSlotSpec(label: "Quads", role: .accessory, movement: .isolation, muscles: [.quads], isExtra: true),
         WorkoutSlotSpec(label: "Hamstrings", role: .accessory, movement: .isolation, muscles: [.hamstrings], isExtra: true),
         WorkoutSlotSpec(label: "Calves", role: .accessory, movement: .isolation, muscles: [.calves]),
+        WorkoutSlotSpec(label: "Adductors", role: .accessory, movement: .isolation, muscles: [.adductors], isExtra: true,
+                        beyondCapFor: [.intermediate, .advanced], gear: .hipAbductionAdduction),
+        WorkoutSlotSpec(label: "Abductors", role: .accessory, movement: .isolation, muscles: [.abductors], isExtra: true,
+                        beyondCapFor: [.intermediate, .advanced], gear: .hipAbductionAdduction),
         WorkoutSlotSpec(label: "Core", role: .core, muscles: [.abs, .obliques], region: .core),
         WorkoutSlotSpec(label: "Glutes", role: .accessory, movement: .isolation, muscles: [.glutes], isExtra: true,
                         askedFor: ["glute"]),
@@ -2158,7 +2176,7 @@ public nonisolated enum WorkoutProgram {
         // else trims a session, here or after an edit.
         let draft = WorkoutSupersetPairing.paired(
             sessionBlocks(activation: activation, lifting: lifting, cardio: cardio, mainLabels: mainLabels, inputs: inputs),
-            experience: inputs.profile.experience
+            experience: inputs.profile.experience, limits: inputs.limits
         )
         var settled = WorkoutPlanFinisher.settle(
             draft, goal: inputs.goal, recentHard: inputs.recentHard, budgetMinutes: inputs.options.length.minutes
@@ -2179,7 +2197,8 @@ public nonisolated enum WorkoutProgram {
 
     /// The template slots one person's session plans, in template order: its core slots; its other
     /// slots up to the level's cap (``ExperienceLevel/maxSlotsPerDay``), counting lifting slots only;
-    /// and, past the cap, each slot the person asked for — one whose ``WorkoutSlotSpec/askedFor``
+    /// past the cap, each slot kept for the level (``WorkoutSlotSpec/beyondCapFor``); and, past it too,
+    /// each slot the person asked for — one whose ``WorkoutSlotSpec/askedFor``
     /// shares a word with `words` (the person's interest, sport and note words, `selectionTokens`).
     /// An asked-for slot nobody asked for is never planned, and neither is an extra nobody asked for
     /// that `canFill` says nothing could fill: it would be left out without a word anyway
@@ -2197,6 +2216,8 @@ public nonisolated enum WorkoutProgram {
         for slot in slots where !slot.dropsQuietly || canFill(slot) {
             if !slot.askedFor.isEmpty {
                 if !slot.askedFor.isDisjoint(with: words) { planned.append(slot) }
+            } else if !slot.beyondCapFor.isEmpty {
+                if slot.beyondCapFor.contains(experience) { planned.append(slot) }
             } else if slot.role == .core {
                 planned.append(slot)
             } else if lifting < experience.maxSlotsPerDay {
@@ -2527,6 +2548,7 @@ public nonisolated enum WorkoutProgram {
         if let movement = slot.movement, exercise.movementPattern != movement { return false }
         if let plane = slot.plane, let own = exercise.plane, own != plane { return false }
         if !slot.muscles.isEmpty, exercise.primaryMuscles.isDisjoint(with: slot.muscles) { return false }
+        if let gear = slot.gear, !exercise.requiredGear.contains(gear) { return false }
         return true
     }
 

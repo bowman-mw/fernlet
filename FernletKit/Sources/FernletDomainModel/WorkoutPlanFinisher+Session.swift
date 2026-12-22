@@ -29,7 +29,8 @@ extension WorkoutPlanFinisher {
             // Every lift the session had, one under a strength check included.
             let known = Set(previous.exercises.filter { $0.block == .lifting }
                 .map { WorkoutExerciseCatalog.normalizedName($0.name) })
-            pairable = WorkoutSupersetPairing.adjusted(pairable, known: known, pairing: pairing, experience: context.experience)
+            pairable = WorkoutSupersetPairing.adjusted(pairable, known: known, pairing: pairing,
+                                                       experience: context.experience, limits: context.limits)
         }
         var settled = settle(
             pairable, goal: context.goal, recentHard: context.recentHard, budgetMinutes: context.budgetMinutes

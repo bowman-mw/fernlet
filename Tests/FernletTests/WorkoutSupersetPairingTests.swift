@@ -13,16 +13,22 @@ struct WorkoutSupersetPairingTests {
 
     // MARK: - Fixtures
 
+    /// Every piece of gear but the hip machine, whose own pair `LegIsolationSlotsTests` pins on leg days.
+    nonisolated private static var gym: WorkoutLocation {
+        WorkoutLocation(name: "Gym", ownedEquipment: Set(GymEquipment.allCases).subtracting([.hipAbductionAdduction]))
+    }
+
     private func plan(
         _ session: WorkoutSessionTemplate = WorkoutSessions.lower, experience: ExperienceLevel = .intermediate,
-        interests: [String] = [], options: WorkoutSessionOptions = WorkoutSessionOptions()
+        interests: [String] = [], options: WorkoutSessionOptions = WorkoutSessionOptions(),
+        at location: WorkoutLocation = Self.gym
     ) -> WorkoutProgram.DayPlan {
         let split = TrainingSplit(id: "probe", name: "Probe", specificity: .balanced, goalFit: [.strength],
                                   days: [WorkoutSplitDay(title: "Day", sessions: [session])])
         return WorkoutProgram.dayPlan(
             goal: .strength, intensity: .moderate,
             profile: WorkoutProfile(interests: interests, trainingDaysPerWeek: 4, experience: experience),
-            location: .fullGym, context: "", split: split, rotationIndex: 0, options: options
+            location: location, context: "", split: split, rotationIndex: 0, options: options
         )
     }
 
@@ -111,15 +117,19 @@ struct WorkoutSupersetPairingTests {
     /// Every library session at every level: a planned drop set only ever sits on a paired hip lift, never
     /// for a beginner.
     @Test func plannedDropSetsOnlySitOnPairedHipLifts() {
+        var drops = 0
         for template in WorkoutSplitCatalog.all.flatMap({ $0.days.flatMap(\.sessions) }) {
             for experience in ExperienceLevel.allCases {
-                for step in plan(template, experience: experience).sessions.flatMap(\.exercises) where step.dropSet != nil {
+                for step in plan(template, experience: experience, at: .fullGym).sessions.flatMap(\.exercises)
+                where step.dropSet != nil {
+                    drops += 1
                     let muscles = WorkoutExerciseCatalog.exercise(named: step.name)?.primaryMuscles ?? []
                     #expect(experience != .beginner && step.superset != nil
                             && !muscles.isDisjoint(with: [.adductors, .abductors]), "\(template.title): \(step.line)")
                 }
             }
         }
+        #expect(drops > 0, "the sweep must reach a leg day")
     }
 
     /// Pairing is always on: a time budget still sees the pair, and planning twice pairs the same way.
