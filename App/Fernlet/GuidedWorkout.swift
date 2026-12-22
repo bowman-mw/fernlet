@@ -527,10 +527,11 @@ struct GuidedWorkoutSheet: View {
     private func workingView(_ run: GuidedWorkoutRunState) -> some View {
         VStack(alignment: .leading, spacing: 22) {
             if let exercise = run.currentExercise {
+                GuidedLastRepCard(store: store, run: run)
                 exerciseCard(run, exercise)
                 GuidedOutdoorDistanceCard(store: store)
                 GuidedPreviousLiftFix(store: store, run: run)
-                GuidedLoadPanel(store: store, exercise: exercise, isLastSet: run.currentSet >= run.totalSetsForCurrent,
+                GuidedLoadPanel(store: store, exercise: exercise,
                                 onPutOffStrengthCheck: { announcingTransition(store.guidedPutOffStrengthCheck, cue: .skip) })
 
                 // A warm-up set is one set: its card says "Warm-up set 1 of 3", so no strip of one.
@@ -639,6 +640,7 @@ struct GuidedWorkoutSheet: View {
                     .font(.fernlet(.body))
                     .foregroundStyle(look?.dim ?? Color.slate)
             }
+            GuidedLastRepLine(exercise: exercise)
             GuidedChangeButtons(store: store, run: run, request: $changeRequest)
         }
         .frame(maxWidth: .infinity, alignment: .leading)

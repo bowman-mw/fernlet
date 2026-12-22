@@ -80,8 +80,12 @@ struct WatchPhoneLinkTests {
 
     private let directory = uniqueAppGroupDirectory()
 
-    private func session(_ name: String = "Push", lifts names: [String] = ["Bench"]) -> WorkoutProgram.SessionSuggestion {
-        let lifts = names.map { PrescribedExercise(name: $0, sets: 2, reps: "8", role: .main, fromCatalog: true) }
+    private func session(_ name: String = "Push", lifts names: [String] = ["Bench"], weighed: Bool = false) -> WorkoutProgram.SessionSuggestion {
+        let weight = WeightPrescription(low: 95, high: 110, suggested: 100, step: 5, unit: .lb, confidence: .low)
+        let guidance = LoadGuidance(targetReps: 8, prescription: weight, equipment: .barbell, unit: .lb)
+        let lifts = names.map {
+            PrescribedExercise(name: $0, sets: 2, reps: "8", role: .main, fromCatalog: true, guidance: weighed ? guidance : nil)
+        }
         return WorkoutProgram.SessionSuggestion(
             title: name, timeLabel: "", kind: .strength, exercises: lifts,
             suggestion: WorkoutSuggestion(name: name, exercises: lifts.map(\.line).joined(separator: "\n"), notes: ""))
@@ -306,6 +310,28 @@ struct WatchPhoneLinkTests {
         watch.deliver([.state(answered)])
         #expect(store.loggedWorkout(forGuidedRun: finished)?.effort == 3)
         #expect(store.loadDay(for: finished.committedDayKey).workouts.count { $0.id == finished.sessionID } == 1)
+    }
+
+    /// "Missed" reaches the logged row as it is tapped, how far the rep got after it, and neither undoes an answer
+    /// changed here since.
+    @Test func theLastRepAnsweredOnTheWatchLandsOnTheLoggedLift() throws {
+        let (store, watch) = linked(session(weighed: true))
+        _ = try watch.begin()
+        let finished = try watch.finish()
+        let lift = try #require(finished.lastRepLift?.id)
+        func answer(_ note: LastRepNote) throws {
+            let sent = watch.carrier.answerFinish { $0.setLastRep(note.rawValue, effort: note.effort.rawValue, forExercise: lift) }
+            watch.deliver([.state(try #require(sent))])
+        }
+        func logged() -> ExerciseResult? { store.loggedWorkout(forGuidedRun: finished)?.exerciseResults?.first }
+        try answer(.missed)
+        #expect(logged()?.lastRep == .missed && logged()?.effort == .tough)
+        try answer(.missedHalfway)
+        #expect(logged()?.lastRep == .missedHalfway)
+        let run = try #require(store.guidedRunState)
+        #expect(store.saveLastRep(.easy, reps: 8, forGuidedRun: run) != nil)
+        try answer(.missedAlmost)
+        #expect(logged()?.lastRep == .easy)
     }
 
     /// Two workouts of the same name are two workouts: the watch's own id says which is which.

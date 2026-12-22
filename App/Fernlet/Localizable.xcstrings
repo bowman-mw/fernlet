@@ -2339,6 +2339,35 @@
         }
       }
     },
+    "%@ × %lld" : {
+      "comment" : "A set: its weight, formatted with its unit, and its reps, e.g. '40 lb × 6'.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ × %2$lld"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ × %2$lld"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ × %2$lld"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ × %2$lld"
+          }
+        }
+      }
+    },
     "%@ – %@" : {
       "localizations" : {
         "en" : {
@@ -12609,6 +12638,29 @@
         }
       }
     },
+    "Almost" : {
+      "comment" : "Answer to 'How far did rep 7 get?': it nearly went up.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Casi"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Casi"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Casi"
+          }
+        }
+      }
+    },
     "AM or PM" : {
       "comment" : "Settings game feel (item 3): Time wheel column on Settings: morning or afternoon (twelve-hour phones only).",
       "localizations" : {
@@ -18754,6 +18806,29 @@
         }
       }
     },
+    "Barely moved" : {
+      "comment" : "Answer to 'How far did rep 7 get?'",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apenas se movió"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apenas se movió"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apenas se movió"
+          }
+        }
+      }
+    },
     "Basal body temperature" : {
       "localizations" : {
         "es" : {
@@ -19064,6 +19139,52 @@
         }
       }
     },
+    "Change how the last rep went" : {
+      "comment" : "VoiceOver, guided workout: the button that opens the answers to 'How was the last rep?' again.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cambiar cómo fue la última repetición"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cambiar cómo fue la última repetición"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cambiar cómo fue la última repetición"
+          }
+        }
+      }
+    },
+    "Clean" : {
+      "comment" : "Answer to 'How was the last rep?': it went up well.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Limpia"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Limpia"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Limpia"
+          }
+        }
+      }
+    },
     "Coming up · %@" : {
       "localizations" : {
         "es" : {
@@ -19154,6 +19275,75 @@
         }
       }
     },
+    "Halfway" : {
+      "comment" : "Answer to 'How far did rep 7 get?'",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A la mitad"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A la mitad"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A la mitad"
+          }
+        }
+      }
+    },
+    "How far did rep %lld get?" : {
+      "comment" : "Asked after 'Missed the next one', with the number of the rep that did not go up. The answers are Barely moved, Halfway and Almost. Optional.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Hasta dónde llegó la rep. %lld?"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Hasta dónde llegó la rep. %lld?"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Hasta dónde llegó la rep. %lld?"
+          }
+        }
+      }
+    },
+    "How was the last rep?" : {
+      "comment" : "Guided workout, Log and Edit workout: asked once a lift's last set is done. The answers are Easy, Clean, Slow and Missed the next one. Optional.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Qué tal fue la última repetición?"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Cómo estuvo la última repetición?"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Cómo estuvo la última repetición?"
+          }
+        }
+      }
+    },
     "If you live together in a household, that holds there too: what they put in stops showing on your devices, and nothing new from you reaches them. You can also do it from their page in the household." : {
       "comment" : "Safety & reporting, Report or block a person: the household sentence (approved 2026-12-03)",
       "localizations" : {
@@ -19196,6 +19386,260 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Seguir en mi reloj"
+          }
+        }
+      }
+    },
+    "Last rep clean" : {
+      "comment" : "Guided workout: the answer just given to 'How was the last rep?'",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Última rep. limpia"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Última rep. limpia"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Última rep. limpia"
+          }
+        }
+      }
+    },
+    "Last rep easy" : {
+      "comment" : "Guided workout: the answer just given to 'How was the last rep?'",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Última rep. fácil"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Última rep. fácil"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Última rep. fácil"
+          }
+        }
+      }
+    },
+    "Last rep slow" : {
+      "comment" : "Guided workout: the answer just given to 'How was the last rep?'",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Última rep. lenta"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Última rep. lenta"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Última rep. lenta"
+          }
+        }
+      }
+    },
+    "Last time: %@, last rep clean" : {
+      "comment" : "Guided workout, on a lift's card: the last set of the session before, e.g. '40 lb × 6', and how its last rep went.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Última vez: %@, última rep. limpia"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Última vez: %@, última rep. limpia"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Última vez: %@, última rep. limpia"
+          }
+        }
+      }
+    },
+    "Last time: %@, last rep easy" : {
+      "comment" : "Guided workout, on a lift's card: the last set of the session before, e.g. '40 lb × 6', and how its last rep went.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Última vez: %@, última rep. fácil"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Última vez: %@, última rep. fácil"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Última vez: %@, última rep. fácil"
+          }
+        }
+      }
+    },
+    "Last time: %@, last rep slow" : {
+      "comment" : "Guided workout, on a lift's card: the last set of the session before, e.g. '40 lb × 6', and how its last rep went.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Última vez: %@, última rep. lenta"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Última vez: %@, última rep. lenta"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Última vez: %@, última rep. lenta"
+          }
+        }
+      }
+    },
+    "Last time: %@, missed rep %lld" : {
+      "comment" : "Guided workout, on a lift's card: the last set of the session before, e.g. '40 lb × 6', and the number of the rep that did not go up.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Last time: %1$@, missed rep %2$lld"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Última vez: %1$@, fallé la rep. %2$lld"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Última vez: %1$@, fallé la rep. %2$lld"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Última vez: %1$@, fallé la rep. %2$lld"
+          }
+        }
+      }
+    },
+    "Last time: %@, rep %lld almost went up" : {
+      "comment" : "Guided workout, on a lift's card: the last set of the session before, e.g. '40 lb × 6', and how far the missed rep got.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Last time: %1$@, rep %2$lld almost went up"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Última vez: %1$@, la rep. %2$lld casi subió"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Última vez: %1$@, la rep. %2$lld casi subió"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Última vez: %1$@, la rep. %2$lld casi subió"
+          }
+        }
+      }
+    },
+    "Last time: %@, rep %lld barely moved" : {
+      "comment" : "Guided workout, on a lift's card: the last set of the session before, e.g. '40 lb × 6', and how far the missed rep got.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Last time: %1$@, rep %2$lld barely moved"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Última vez: %1$@, la rep. %2$lld apenas se movió"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Última vez: %1$@, la rep. %2$lld apenas se movió"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Última vez: %1$@, la rep. %2$lld apenas se movió"
+          }
+        }
+      }
+    },
+    "Last time: %@, rep %lld got halfway" : {
+      "comment" : "Guided workout, on a lift's card: the last set of the session before, e.g. '40 lb × 6', and how far the missed rep got.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Last time: %1$@, rep %2$lld got halfway"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Última vez: %1$@, la rep. %2$lld llegó a la mitad"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Última vez: %1$@, la rep. %2$lld llegó a la mitad"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Última vez: %1$@, la rep. %2$lld llegó a la mitad"
           }
         }
       }
@@ -19508,6 +19952,52 @@
         }
       }
     },
+    "Missed rep %lld" : {
+      "comment" : "Guided workout: the answer just given to 'How was the last rep?', with the number of the rep that did not go up.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fallé la rep. %lld"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fallé la rep. %lld"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fallé la rep. %lld"
+          }
+        }
+      }
+    },
+    "Missed the next one" : {
+      "comment" : "Answer to 'How was the last rep?': the person tried one more rep and it did not go up.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fallé la siguiente"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fallé la siguiente"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fallé la siguiente"
+          }
+        }
+      }
+    },
     "On Apple Watch" : {
       "comment" : "Move, a day's workouts: tag on a workout still on the Apple Watch.",
       "localizations" : {
@@ -19687,6 +20177,190 @@
         }
       }
     },
+    "Rep %lld almost went up" : {
+      "comment" : "Guided workout: the answer just given to 'How far did rep 7 get?'",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La rep. %lld casi subió"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La rep. %lld casi subió"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La rep. %lld casi subió"
+          }
+        }
+      }
+    },
+    "Rep %lld almost went up. Something to aim past next time." : {
+      "comment" : "Guided workout, after a lift: how far the missed rep got.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La rep. %lld casi subió. La próxima vez, a superarlo."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La rep. %lld casi subió. La próxima vez, a superarlo."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La rep. %lld casi subió. La próxima vez, a superarlo."
+          }
+        }
+      }
+    },
+    "Rep %lld barely moved" : {
+      "comment" : "Guided workout: the answer just given to 'How far did rep 7 get?'",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La rep. %lld apenas se movió"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La rep. %lld apenas se movió"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La rep. %lld apenas se movió"
+          }
+        }
+      }
+    },
+    "Rep %lld barely moved. Something to aim past next time." : {
+      "comment" : "Guided workout, after a lift: how far the missed rep got.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La rep. %lld apenas se movió. La próxima vez, a superarlo."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La rep. %lld apenas se movió. La próxima vez, a superarlo."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La rep. %lld apenas se movió. La próxima vez, a superarlo."
+          }
+        }
+      }
+    },
+    "Rep %lld got further than last time. That's progress." : {
+      "comment" : "Guided workout, after a lift: the rep missed last time was missed again, but moved further.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La rep. %lld llegó más lejos que la última vez. Eso es progreso."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La rep. %lld llegó más lejos que la última vez. Eso es progreso."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La rep. %lld llegó más lejos que la última vez. Eso es progreso."
+          }
+        }
+      }
+    },
+    "Rep %lld got halfway" : {
+      "comment" : "Guided workout: the answer just given to 'How far did rep 7 get?'",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La rep. %lld llegó a la mitad"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La rep. %lld llegó a la mitad"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La rep. %lld llegó a la mitad"
+          }
+        }
+      }
+    },
+    "Rep %lld got halfway. Something to aim past next time." : {
+      "comment" : "Guided workout, after a lift: how far the missed rep got.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La rep. %lld llegó a la mitad. La próxima vez, a superarlo."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La rep. %lld llegó a la mitad. La próxima vez, a superarlo."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La rep. %lld llegó a la mitad. La próxima vez, a superarlo."
+          }
+        }
+      }
+    },
+    "Reps you finished" : {
+      "comment" : "Guided workout, after 'Missed the next one': how many reps the last set got, beside − and +.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reps completadas"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reps completadas"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reps completadas"
+          }
+        }
+      }
+    },
     "Rest %@" : {
       "comment" : "Move, Running on Apple Watch card: the rest's time left on the watch.",
       "localizations" : {
@@ -19751,6 +20425,98 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "En curso en el Apple Watch"
+          }
+        }
+      }
+    },
+    "Same %@, with a cleaner last rep. That's progress." : {
+      "comment" : "Guided workout, after a lift: the same set as last time, e.g. '40 lb × 6', and the last rep went better.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los mismos %@, con la última rep. más limpia. Eso es progreso."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los mismos %@, con la última rep. más limpia. Eso es progreso."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los mismos %@, con la última rep. más limpia. Eso es progreso."
+          }
+        }
+      }
+    },
+    "Same %@, with an easier last rep. That's progress." : {
+      "comment" : "Guided workout, after a lift: the same set as last time, e.g. '40 lb × 6', and the last rep was easier.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los mismos %@, con la última rep. más fácil. Eso es progreso."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los mismos %@, con la última rep. más fácil. Eso es progreso."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los mismos %@, con la última rep. más fácil. Eso es progreso."
+          }
+        }
+      }
+    },
+    "Same reps, with a cleaner last rep. That's progress." : {
+      "comment" : "Guided workout, after a lift with no weight: as many reps as last time, and the last one went better.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las mismas reps, con la última rep. más limpia. Eso es progreso."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las mismas reps, con la última rep. más limpia. Eso es progreso."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las mismas reps, con la última rep. más limpia. Eso es progreso."
+          }
+        }
+      }
+    },
+    "Same reps, with an easier last rep. That's progress." : {
+      "comment" : "Guided workout, after a lift with no weight: as many reps as last time, and the last one was easier.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las mismas reps, con la última rep. más fácil. Eso es progreso."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las mismas reps, con la última rep. más fácil. Eso es progreso."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las mismas reps, con la última rep. más fácil. Eso es progreso."
           }
         }
       }
@@ -19862,6 +20628,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Enviando a tu reloj…"
+          }
+        }
+      }
+    },
+    "Slow" : {
+      "comment" : "Answer to 'How was the last rep?': it went up slowly.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lenta"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lenta"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lenta"
           }
         }
       }
@@ -20019,6 +20808,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lo que las personas con las que vives ponen en un hogar también te llega a través de iCloud."
+          }
+        }
+      }
+    },
+    "You got rep %lld this time. That's progress." : {
+      "comment" : "Guided workout, after a lift: the rep missed last time went up.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta vez te salió la rep. %lld. Eso es progreso."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta vez te salió la rep. %lld. Eso es progreso."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta vez te salió la rep. %lld. Eso es progreso."
           }
         }
       }
@@ -44425,6 +45237,7 @@
       }
     },
     "How's it feeling?" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {

@@ -55,7 +55,7 @@ struct WatchRootView: View {
         .onChange(of: keeper.carrier.canStart) { if !keeper.carrier.canStart { route.cannotStart() } }
         .sheet(isPresented: isAsking) {
             if let run = keeper.carrier.run, let lift = run.exercises.first(where: { $0.id == keeper.liftAsked }) {
-                WatchLiftFeelView(name: lift.displayedName, title: run.title)
+                WatchLiftFeelView(name: lift.displayedName, title: run.title, nextRep: GuidedWorkoutRunState.nextRep(of: lift))
             }
         }
         .sensoryFeedback(trigger: keeper.cue) { _, cue in cue.playedHere ? nil : cue.feedback }

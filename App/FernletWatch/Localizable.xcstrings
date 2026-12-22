@@ -462,6 +462,29 @@
         }
       }
     },
+    "Almost" : {
+      "comment" : "Answer to 'How far did rep 7 get?': it nearly went up.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Casi"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Casi"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Casi"
+          }
+        }
+      }
+    },
     "Approve today’s workout on your iPhone, and it shows up here." : {
       "comment" : "Apple Watch, first page: under 'No workout ready'.",
       "localizations" : {
@@ -550,6 +573,52 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Volver al inicio"
+          }
+        }
+      }
+    },
+    "Barely moved" : {
+      "comment" : "Answer to 'How far did rep 7 get?'",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apenas se movió"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apenas se movió"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apenas se movió"
+          }
+        }
+      }
+    },
+    "Clean" : {
+      "comment" : "Answer to 'How was the last rep?': it went up well.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Limpia"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Limpia"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Limpia"
           }
         }
       }
@@ -1225,6 +1294,29 @@
         }
       }
     },
+    "Halfway" : {
+      "comment" : "Answer to 'How far did rep 7 get?'",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A la mitad"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A la mitad"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A la mitad"
+          }
+        }
+      }
+    },
     "Hard pace" : {
       "comment" : "Workout Live Activity, guided cardio: a hard steady segment.",
       "localizations" : {
@@ -1393,6 +1485,29 @@
         }
       }
     },
+    "How far did rep %lld get?" : {
+      "comment" : "Asked after 'Missed the next one', with the number of the rep that did not go up. The answers are Barely moved, Halfway and Almost. Optional.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Hasta dónde llegó la rep. %lld?"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Hasta dónde llegó la rep. %lld?"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Hasta dónde llegó la rep. %lld?"
+          }
+        }
+      }
+    },
     "How hard was the workout?" : {
       "comment" : "Finish screen after a guided workout, over the numbers 1 to 10. Optional.",
       "localizations" : {
@@ -1412,6 +1527,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "¿Qué tan intenso fue el entrenamiento?"
+          }
+        }
+      }
+    },
+    "How was the last rep?" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Qué tal fue la última repetición?"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Cómo estuvo la última repetición?"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Cómo estuvo la última repetición?"
           }
         }
       }
@@ -1547,6 +1684,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Intento máximo: pide a alguien que te asista o usa barras de seguridad, y detente si pierdes la técnica. ¿No salió? Pon las reps en 0 y se omiten las demás."
+          }
+        }
+      }
+    },
+    "Missed" : {
+      "comment" : "Apple Watch, answer to 'How was the last rep?': the person tried one more rep and it did not go up.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fallé"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fallé"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fallé"
           }
         }
       }
@@ -2467,6 +2627,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Omitido"
+          }
+        }
+      }
+    },
+    "Slow" : {
+      "comment" : "Answer to 'How was the last rep?': it went up slowly.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lenta"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lenta"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lenta"
           }
         }
       }

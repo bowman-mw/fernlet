@@ -2,7 +2,7 @@ import Foundation
 import FernletDomainModel
 
 /// The rules behind the watch's workout screens (watch plan step 8): what "Skip" does now, how the Crown moves a
-/// number, when a lift's effort is asked, and which exercises the list shows.
+/// number, when a lift's last rep is asked about, and which exercises the list shows.
 ///
 /// Pure values over the shared run, compiled into the iPhone app too, whose tests run them. The screens decide
 /// nothing of their own. Every moment comes from the caller.
@@ -48,14 +48,18 @@ extension GuidedWorkoutRunState {
         setActualReps(sets, forExercise: exercise.id)
     }
 
-    /// The lift "How did it feel?" asks about after the run moved from `before` to this: the one whose last set
+    /// The lift "How was the last rep?" asks about after the run moved from `before` to this: the one whose last set
     /// was just done. Never for a skipped lift, a warm-up set or a max attempt, as on the iPhone.
     func liftToAskAbout(after before: GuidedWorkoutRunState) -> UUID? {
         guard let left = before.currentExercise, before.isWorking, before.currentSet >= before.totalSetsForCurrent,
               isDone || currentExercise?.id != left.id,
-              let now = exercises.first(where: { $0.id == left.id })?.tracking, now.skipped != true, now.effortRaw == nil,
-              now.calibrationRaw != CalibrationToken.ramp, now.calibrationRaw != CalibrationToken.attempt else { return nil }
+              let now = exercises.first(where: { $0.id == left.id }), now.asksLastRep, now.tracking?.effortRaw == nil else { return nil }
         return left.id
+    }
+
+    /// The rep after the last one `lift`'s last set got: the one "Missed" is about.
+    static func nextRep(of lift: Exercise) -> Int {
+        (lift.tracking?.actualReps?.last ?? lift.tracking?.targetReps ?? 0) + 1
     }
 
     /// Which note the current set needs read first: a test set's or a max attempt's, once for each lift. Nil for

@@ -383,7 +383,11 @@
      sentences, approved by the owner word for word on 2026-12-21 (pick L): what the iPhone sends for them, that water,
      a feeling and a breathing session logged there leave the watch once the iPhone has them, and what is never recorded
      or sent. §3's "kept on this device and never synced", on the companion's settings, now names the bedtime and
-     wake-up time as the exception (owner, 2026-12-22). The effective date is unchanged. -->
+     wake-up time as the exception (owner, 2026-12-22). The effective date is unchanged.
+     And 2026-12-22 ("How was the last rep?", asked after a lift in place of Easy, Good or Tough; the words approved by the
+     owner that day): §2's workout details name the answer and how far a missed rep got, and keep Easy, Good or Tough for
+     cardio. It is kept and synced as the answer it replaces was, and used on the device only, so no promise is weakened
+     under §13. The effective date is unchanged. -->
 
 **Effective date:** December 20, 2026
 **Developer:** Michael Bowman Olay
@@ -429,11 +433,12 @@ Almost everything, including:
 - **Workout details:** for each lift you log, the sets and reps, the weight of each set when they
   were not all the same, any warm-up sets (marked as warm-ups), the weight Fernlet suggested and
   how long you rested; for cardio, the time, distance and climb of each part; when you paused; your
-  optional Easy, Good or Tough answer about how a lift or your cardio felt, and your optional 1 to
+  optional answer about how a lift's last rep went (easy, clean, slow or missed, and how far a missed
+  rep got), your optional Easy, Good or Tough answer about how your cardio felt, and your optional 1 to
   10 rating of a whole workout; and, if you chose a weight outside the suggested range, the reason
   you picked, if you picked one — too heavy, too light, equipment, pain, preference, or other. A
   "pain" answer keeps that lift's weight where it was next time instead of raising it. Fernlet uses
-  your rests, the Easy, Good or Tough answers and the reason only on your device, to set your next
+  your rests, those answers and the reason only on your device, to set your next
   suggestion; none of them is in your data export or in a training summary you share (Section 7).
   Your 1 to 10 rating is in both, and a workout's distance is in the training summary. Like the rest
   of a logged workout, these details sync if you use iCloud sync (Section 4). Heart-rate readings

@@ -1,26 +1,57 @@
 import FernletDomainModel
 import SwiftUI
 
-/// "How did it feel?" about the lift just finished. Closing it counts as good, as on the iPhone.
+/// "How was the last rep?" about the lift just finished, then how far a missed one got. Closing it keeps what was
+/// answered so far; no answer counts as clean, as on the iPhone.
 struct WatchLiftFeelView: View {
     let name: String
     let title: String
+    /// The rep "Missed" is about.
+    let nextRep: Int
     @Environment(WatchRunKeeper.self) private var keeper
+    @State private var isMissed = false
 
     var body: some View {
         NavigationStack {
-            WatchPage {
-                Text(verbatim: name).watchHeading()
-                Text("How did it feel?").watchLine()
-            } buttons: {
-                HStack(spacing: 6) {
-                    Button("Easy") { keeper.answerLift(ExerciseEffort.easy.rawValue) }
-                    Button("Good") { keeper.answerLift(ExerciseEffort.good.rawValue) }
-                }
-                Button("Tough") { keeper.answerLift(ExerciseEffort.tough.rawValue) }
+            Group {
+                if isMissed { howFar } else { question }
             }
             .buttonStyle(WatchButtonStyle(fills: true))
             .modifier(WatchTitle(title: Text(verbatim: title), isOpened: true))
+        }
+    }
+
+    private var question: some View {
+        WatchPage {
+            Text(verbatim: name).watchHeading()
+            Text("How was the last rep?").watchLine()
+        } buttons: {
+            HStack(spacing: 6) {
+                Button("Easy") { keeper.answerLift(.easy) }
+                Button { keeper.answerLift(.clean) } label: { Text("Clean", comment: "Answer to 'How was the last rep?': it went up well.") }
+            }
+            HStack(spacing: 6) {
+                Button { keeper.answerLift(.slow) } label: { Text("Slow", comment: "Answer to 'How was the last rep?': it went up slowly.") }
+                Button {
+                    keeper.answerLift(.missed, asksHowFar: true)
+                    isMissed = true
+                } label: {
+                    Text("Missed", comment: "Apple Watch, answer to 'How was the last rep?': the person tried one more rep and it did not go up.")
+                }
+                .accessibilityIdentifier("watch.lastRep.missed")
+            }
+        }
+    }
+
+    private var howFar: some View {
+        WatchPage {
+            Text("How far did rep \(nextRep) get?", comment: "Asked after 'Missed the next one', with the number of the rep that did not go up. The answers are Barely moved, Halfway and Almost. Optional.").watchHeading()
+        } buttons: {
+            Button { keeper.answerLift(.missedBarely) } label: { Text("Barely moved", comment: "Answer to 'How far did rep 7 get?'") }
+            HStack(spacing: 6) {
+                Button { keeper.answerLift(.missedHalfway) } label: { Text("Halfway", comment: "Answer to 'How far did rep 7 get?'") }
+                Button { keeper.answerLift(.missedAlmost) } label: { Text("Almost", comment: "Answer to 'How far did rep 7 get?': it nearly went up.") }
+            }
         }
     }
 }

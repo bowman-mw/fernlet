@@ -5,7 +5,7 @@
 //  What the guided runner's finish screen asks and tells (watch plan step 5, B, E and F): the distance and climb of a run
 //  outdoors (step 6, C; `GuidedOutdoorCards.swift`), a higher maximum heart rate, then one optional question. Only cardio: "How did it feel?".
 //  Anything else: "How hard was the workout?",
-//  1 to 10. Never both. The answer goes on the row the run logged, through the same `updateWorkout` the Edit sheet
+//  1 to 10, after "How was the last rep?" when a lift ended the workout (`GuidedLastRepViews.swift`). Never both. The answer goes on the row the run logged, through the same `updateWorkout` the Edit sheet
 //  uses.
 //
 
@@ -37,7 +37,7 @@ extension FernletStore {
 }
 
 /// The finish screen's cards for a finished run: the distance and climb when it was measured outdoors, the maximum heart
-/// rate's, when there is something to say, then the workout's one question.
+/// rate's, when there is something to say, then how the last lift's last rep went, and the workout's one question.
 struct GuidedFinishCards: View {
     let run: GuidedWorkoutRunState
     var store: FernletStore
@@ -56,6 +56,7 @@ struct GuidedFinishCards: View {
                 if run.isCardioOnly {
                     GuidedCardioFeelCard(run: run, store: store, saved: logged.cardioFeel)
                 } else {
+                    GuidedFinishLastRepCard(run: run, store: store, logged: logged)
                     GuidedEffortCard(run: run, store: store, saved: logged.effort)
                 }
             }

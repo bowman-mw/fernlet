@@ -9257,6 +9257,9 @@ struct LocalizationBoundaryTests {
     /// Keys whose count is never 1 where the string is used, or whose wording is someone else's call, each with why.
     /// An entry ending in "*" covers every key that starts with what comes before it.
     static let countedNounExemptions: [String: String] = [
+        "You got rep %lld this time. That's progress.": "the rep's number, not a count of reps",
+        "Last time: %@, rep %lld barely moved": "the rep's number", "Rep %lld barely moved": "the rep's number",
+        "Rep %lld barely moved. Something to aim past next time.": "the rep's number",
         // One thing is drawn another way, so this only ever reads two or more.
         "%lld meals logged": "the toast names a single meal instead",
         "%lld pieces · %lld m · %@ rowing · %@ /\u{2060}500\u{00A0}m average": "RowingWords.summary says it only for intervals (two or more pieces)",

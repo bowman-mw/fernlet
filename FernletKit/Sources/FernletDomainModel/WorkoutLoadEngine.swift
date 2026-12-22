@@ -15,7 +15,7 @@
 //   months, once per block past two years); tough or a miss → repeat; lighter only after two misses
 //   on days with no sleep or readiness flag (G10, 2026-10-20: one session's estimated max moves 3–5 %
 //   from day to day, so one miss is mostly noise, and a miss after a short night or on a light day
-//   holds the load instead of counting).
+//   holds the load instead of counting; so does a miss that got further than the one before it, 2026-12-22).
 // - Weights land on what the location has (``WorkoutWeightInventory``) when it says, and a step that
 //   would raise the load by more than ``WorkoutLoadEngine/lightLoadGuardRatio`` — or a step that
 //   doesn't exist there — waits for reps first, then a set (WorkoutLoadEngine+Inventory.swift).
@@ -612,7 +612,9 @@ extension WorkoutLoadEngine {
         guard anchor.completed else {
             if anchor.flag != nil { return Outcome(reps: target, setsDelta: 0, change: .heldAfterFlag, move: .hold) }
             if anchor.backOffMissUnfueled { return Outcome(reps: target, setsDelta: 0, change: .heldUnfueled, move: .hold) }
-            if anchor.hrHot { return Outcome(reps: target, setsDelta: 0, change: .same, move: .hold) }
+            if anchor.hrHot || lastMissGotFurther(history) {
+                return Outcome(reps: target, setsDelta: 0, change: .same, move: .hold)
+            }
             let misses = trailingMisses(history)
             if misses >= missesForFewerSets {
                 return Outcome(reps: target, setsDelta: -1, change: .lighterFewerSets, move: .down(repeatedMissDecrease))
@@ -717,11 +719,40 @@ extension WorkoutLoadEngine {
     /// high, neither counts nor breaks the run; a completed session ends it.
     static func trailingMisses(_ history: [LiftExposure]) -> Int {
         var count = 0
-        for exposure in history.reversed() where !exposure.easierSession && exposure.calibration == nil {
+        let sessions = regular(history)
+        for (index, exposure) in sessions.enumerated().reversed() {
             guard !exposure.completed else { break }
+            if index > 0, gotFurther(exposure, than: sessions[index - 1]) { continue }
             if exposure.flag == nil && !exposure.backOffMissUnfueled && !exposure.hrHot { count += 1 }
         }
         return count
+    }
+
+    /// The sessions a plan follows from: no lighter plateau session, and no strength check.
+    private static func regular(_ history: [LiftExposure]) -> [LiftExposure] {
+        history.filter { !$0.easierSession && $0.calibration == nil }
+    }
+
+    /// Whether the newest regular session is a miss that got further than the miss before it.
+    static func lastMissGotFurther(_ history: [LiftExposure]) -> Bool {
+        let last = Array(regular(history).suffix(2))
+        return last.count == 2 && gotFurther(last[1], than: last[0])
+    }
+
+    /// Whether `miss` fell short of the same prescription as the miss `before` it, but by less (owner,
+    /// 2026-12-22): more reps over as many sets, or the same reps with the last, missed rep moved further
+    /// (``LastRepNote/reach``). Such a miss holds the load and is not counted, so nobody is sent lighter while
+    /// they are closing in on it. Repeating the same miss still counts.
+    static func gotFurther(_ miss: LiftExposure, than before: LiftExposure) -> Bool {
+        guard !miss.completed, !before.completed, samePrescription(miss, before),
+              miss.repsPerSet.count == before.repsPerSet.count, miss.lighterSets <= before.lighterSets else { return false }
+        let reps = miss.workingSetReps.reduce(0, +)
+        let repsBefore = before.workingSetReps.reduce(0, +)
+        guard reps == repsBefore else { return reps > repsBefore }
+        guard miss.repsPerSet == before.repsPerSet, let reach = miss.lastRep?.reach, let reached = before.lastRep?.reach else {
+            return false
+        }
+        return reach > reached
     }
 
     /// `weight` moved one decision's worth, on the equipment's steps.

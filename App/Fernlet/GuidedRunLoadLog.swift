@@ -91,7 +91,7 @@ enum GuidedRunLoadLog {
     /// is the run's answer to the Ready screen's food question (G12).
     static func result(for exercise: GuidedWorkoutRunState.Exercise, unfueled: Bool = false) -> ExerciseResult? {
         guard let tracking = exercise.tracking, tracking.skipped != true, exercise.fromCatalog else { return nil }
-        let result = ExerciseResult(
+        var result = ExerciseResult(
             name: exercise.name, prescribedSets: max(1, exercise.sets), targetReps: tracking.targetReps,
             rangeLow: tracking.rangeLow, rangeHigh: tracking.rangeHigh,
             suggestedWeight: tracking.suggested, selectedWeight: tracking.selected,
@@ -106,6 +106,7 @@ enum GuidedRunLoadLog {
             compoundsBefore: tracking.compoundsBefore,
             unfueled: unfueled, restSeconds: exercise.usualRestTaken
         )
+        result.lastRepToken = tracking.lastRepRaw
         return withDoneWeights(withEditedWeights(result, tracking: tracking), tracking: tracking)
     }
 

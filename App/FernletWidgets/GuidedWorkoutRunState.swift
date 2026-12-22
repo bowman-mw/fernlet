@@ -130,6 +130,9 @@ struct GuidedWorkoutRunState: Codable, Hashable {
         /// ``restSeconds`` is the rest the person usually takes, which Fernlet learned, so the rest screen says
         /// so. Nil otherwise, and in an older run.
         var restIsLearned: Bool?
+        /// The sets of the lift's session before this one, when it left a note about its last rep. Baked in when
+        /// the run starts; nil otherwise, and in an older run.
+        var previousSets: PreviousSets?
 
         /// The middle one of ``restTaken``, so one long wait for the rack does not count as the person's
         /// rest. The log keeps it. Nil when no rest was taken.
@@ -186,6 +189,12 @@ struct GuidedWorkoutRunState: Codable, Hashable {
         /// A ramp-up set: a warm-up set before a heavy lift, or a calibration's ramp — light, one set,
         /// never a working set. The runner calls both "Warm-up set"; the log tags both "(ramp-up)".
         var isRampSet: Bool { tracking?.calibrationRaw == CalibrationToken.ramp }
+
+        /// Whether "How was the last rep?" applies: a counted lift that was done, not a warm-up set or a max attempt.
+        var asksLastRep: Bool {
+            guard let tracking, fromCatalog, holdSeconds == nil else { return false }
+            return tracking.skipped != true && !isRampSet && tracking.calibrationRaw != CalibrationToken.attempt
+        }
     }
 
     /// One timed cardio segment (the domain `CardioSegment`), spelled as tokens because this shared
@@ -217,7 +226,7 @@ struct GuidedWorkoutRunState: Codable, Hashable {
     }
 
     /// One lift's load plan (fixed when the run starts) and what happened (set in the app as the
-    /// lifter picks a weight, edits reps, taps an effort, or says why they left the range).
+    /// lifter picks a weight, edits reps, says how the last rep went, or why they left the range).
     ///
     /// Tokens are the domain's raw values (`LoadUnit`, `Equipment`, `EstimateConfidence`,
     /// `CalibrationStep`, `ExerciseEffort`, `OverrideReason`), spelled as strings because this shared
@@ -244,6 +253,9 @@ struct GuidedWorkoutRunState: Codable, Hashable {
         /// Reps per set when they differed from the target; nil = completed as prescribed.
         var actualReps: [Int]?
         var effortRaw: String?
+        /// How the last rep went, a domain `LastRepNote` raw value, always with the ``effortRaw`` it counts as.
+        /// Nil until answered, and in an older run.
+        var lastRepRaw: String?
         var overrideReasonRaw: String?
         /// The runner skipped past this lift; it is logged as skipped and never read as a result.
         var skipped: Bool?
@@ -391,6 +403,18 @@ struct GuidedWorkoutRunState: Codable, Hashable {
         var unitRaw: String?
     }
 
+    /// One lift's sets the time before, with the note about the last rep: "Last time: 40 lb × 6, rep 7 got
+    /// halfway", and what this session's note is compared with. Only a session with a note is carried.
+    struct PreviousSets: Codable, Hashable {
+        var reps: [Int]
+        /// Lined up with ``reps``; nil for an unloaded lift.
+        var weights: [Double]?
+        /// "lb" | "kg", the domain `LoadUnit` raw value.
+        var unitRaw: String?
+        /// The domain `LastRepNote` raw value.
+        var noteRaw: String
+    }
+
     /// Calibration-step tokens, spelled here for the same reason as ``BlockToken``.
     enum CalibrationToken {
         static let ramp = "ramp"
@@ -468,6 +492,9 @@ struct GuidedWorkoutRunState: Codable, Hashable {
     /// The person closed the runner with "Close for now" while the run went on, so a launch leaves it to
     /// the Resume card (`GuidedRunReopen`). Nil otherwise, and in a run persisted before it was kept.
     var closedForNow: Bool?
+    /// The step whose last set was the last one done, while nothing was done after it (``lastRepLift``). Nil
+    /// otherwise, and in an older run.
+    var justDoneLift: UUID?
 
     /// The person's term of address when the run started, as a FROZEN ``AddressToken``: the form the
     /// background rest-over alert is worded in when a Lock Screen tap cold-launches the app before its
@@ -961,6 +988,7 @@ struct GuidedWorkoutRunState: Codable, Hashable {
         recordHeld(now: now)
         recordDoneWeight()
         let total = max(1, exercise.sets)
+        justDoneLift = currentSet >= total && exercise.asksLastRep ? exercise.id : nil
         if currentSet < total {
             currentSet += 1
             beginRest(seconds: exercise.restSeconds, now: now)
@@ -1117,6 +1145,7 @@ struct GuidedWorkoutRunState: Codable, Hashable {
         tracking.actualDrops = nil
         tracking.doneWeights = nil
         tracking.effortRaw = nil
+        tracking.lastRepRaw = nil
         tracking.overrideReasonRaw = nil
         tracking.usual = nil
         var step = Exercise(
@@ -1125,6 +1154,7 @@ struct GuidedWorkoutRunState: Codable, Hashable {
             blockRaw: source.blockRaw, tracking: tracking, displayName: source.displayName, lastTime: source.lastTime
         )
         step.restIsLearned = usual.restIsLearned
+        step.previousSets = source.previousSets
         return step
     }
 
@@ -1266,10 +1296,19 @@ struct GuidedWorkoutRunState: Codable, Hashable {
         setActualReps(Array(reps.prefix(count)), forExercise: id)
     }
 
-    /// How the lift felt; nil clears it.
-    mutating func setEffort(_ raw: String?, forExercise id: UUID) {
+    /// How the lift's last rep went, with the effort it counts as; nil clears both. By the step's id, so an
+    /// answer given during the next lift still lands on the one it is about.
+    mutating func setLastRep(_ raw: String?, effort effortRaw: String?, forExercise id: UUID) {
         guard let index = index(of: id), exercises[index].tracking != nil else { return }
-        exercises[index].tracking?.effortRaw = raw
+        exercises[index].tracking?.lastRepRaw = raw
+        exercises[index].tracking?.effortRaw = effortRaw
+    }
+
+    /// The lift to ask "How was the last rep?" about now: the one whose last set was the last thing done. Nil once
+    /// a set of the next step is done, once the next lift is skipped, and for a lift that is not asked about (``Exercise/asksLastRep``).
+    var lastRepLift: Exercise? {
+        guard let justDoneLift, let lift = exercises.first(where: { $0.id == justDoneLift }), lift.asksLastRep else { return nil }
+        return lift
     }
 
     /// Why the lifter left the range; nil clears it.
@@ -1282,6 +1321,7 @@ struct GuidedWorkoutRunState: Codable, Hashable {
     /// sets done so far are kept (``Exercise/leftAfterSets``), so the step can be come back to.
     mutating func markCurrentSkipped() {
         guard exercises.indices.contains(exerciseIndex) else { return }
+        justDoneLift = nil
         exercises[exerciseIndex].leftAfterSets = setsCompletedForCurrent
         guard exercises[exerciseIndex].tracking != nil else { return }
         exercises[exerciseIndex].tracking?.skipped = true

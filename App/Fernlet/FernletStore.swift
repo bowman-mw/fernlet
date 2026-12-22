@@ -6029,6 +6029,7 @@ final class FernletStore {
             ? GuidedRunLoadLog.lastTimes(from: exerciseHistoryEntries())
             : [:]
         let usualRests = usualRests()
+        let lastReps = lastTimes.isEmpty ? [:] : previousLastReps()
         return steps.map { pe in
             let lastTime = GuidedRunLoadLog.showsLastTime(pe)
                 ? lastTimes[WorkoutExerciseCatalog.normalizedName(pe.name)] : nil
@@ -6056,6 +6057,7 @@ final class FernletStore {
             step.gearName = ExerciseGear.name(forExercise: pe.name, weighedWith: pe.guidance?.equipment)
             step.perHand = ExerciseGear.isPerHand(pe.name, weighedWith: pe.guidance?.equipment) ? true : nil
             usualRests.apply(to: &step, for: pe, goal: goal)
+            if lastTime != nil { step.previousSets = lastReps[WorkoutExerciseCatalog.normalizedName(pe.name)] }
             return step
         }
     }

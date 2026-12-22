@@ -1,3 +1,4 @@
+import FernletDomainModel
 import Foundation
 import Observation
 import SwiftUI
@@ -39,7 +40,7 @@ final class WatchRunKeeper {
     private(set) var isPhoneInReach = false
     /// The finished run on screen was sent before and is being sent again.
     private(set) var isSendingAgain = false
-    /// The lift "How did it feel?" is asking about.
+    /// The lift "How was the last rep?" is asking about.
     private(set) var liftAsked: UUID?
     /// The tap on the wrist to give, counted so the same one can follow itself.
     private(set) var cue = WatchCue()
@@ -224,13 +225,17 @@ final class WatchRunKeeper {
         give(.success)
     }
 
-    /// Keeps how the lift felt; nil leaves it unanswered, which counts as good.
-    func answerLift(_ raw: String?) {
-        defer { liftAsked = nil }
-        guard let lift = liftAsked, let raw else { return }
+    /// Keeps how the lift's last rep went, and closes the question; nil closes it with whatever was kept so far.
+    /// `asksHowFar` keeps it open for how far a missed rep got: the miss is kept already.
+    func answerLift(_ note: LastRepNote?, asksHowFar: Bool = false) {
+        defer { if !asksHowFar { liftAsked = nil } }
+        guard let lift = liftAsked, let note else { return }
+        let answer: (inout GuidedWorkoutRunState) -> Void = {
+            $0.setLastRep(note.rawValue, effort: note.effort.rawValue, forExercise: lift)
+        }
         if carrier.run?.isDone == true {
-            answerFinish { $0.setEffort(raw, forExercise: lift) }
-        } else if move({ $0.setEffort(raw, forExercise: lift) }) {
+            answerFinish(answer)
+        } else if move(answer) {
             give(.selection)
         }
     }

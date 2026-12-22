@@ -1184,13 +1184,21 @@ same facts are in the logged text, `ExerciseResult.loggedLine`).
 
 The same record is written after the fact (idea 6): a correction re-records a lift's sets
 (`ExerciseResult.record(_:unit:)`), and a lift entered set by set in the Log sheet is recorded the
-way a run records it (`ExerciseResult.handLogged(name:sets:unit:equipment:effort:)`), each set a
+way a run records it (`ExerciseResult.handLogged(name:sets:unit:equipment:lastRep:)`), each set a
 ``LoggedSet``. When the sets were not all lifted at one weight the result keeps `setWeights` and its
 line spells them out ("(did 8 @ 100, 8 @ 100, 6 @ 95)"); the engine judges such a session at its
 heaviest set's weight, and a lighter set keeps it from counting as completed
 (`LiftExposure.workingSetReps`). `Workout.replaceExerciseLine(_:with:)` keeps the line in step
 with the record. A result parks the keys a newer build adds and writes them back, so a re-save here
 never drops them; an older build that drops `setWeights` still has them in the line.
+
+A lift is asked "How was the last rep?" instead of how it felt (2026-12-22): a ``LastRepNote``, easy, clean,
+slow, or a missed next rep and how far it got. `ExerciseResult.answerLastRep(_:)` writes it with the
+``ExerciseEffort`` it counts as, so the engine and an older build read the effort as before; an effort
+changed without the note wins over it (`ExerciseResult.lastRep`). ``LastRepComparison`` says whether the
+same sets went better than last time, and stays silent when they did not. The note never raises a weight:
+its one rule of its own is that a miss that got further than the miss before it holds the load and is not
+counted (`WorkoutLoadEngine.gotFurther(_:than:)`).
 
 - ``WorkoutLoadContext``
 - ``WorkoutLoadEngine``
@@ -1205,6 +1213,9 @@ never drops them; an older build that drops `setWeights` still has them in the l
 - ``LoggedSet``
 - ``LoadUnit``
 - ``ExerciseEffort``
+- ``LastRepNote``
+- ``LastRepSession``
+- ``LastRepComparison``
 - ``OverrideReason``
 - ``OverrideDirection``
 - ``EstimateConfidence``

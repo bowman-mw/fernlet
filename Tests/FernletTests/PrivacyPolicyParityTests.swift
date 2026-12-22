@@ -93,8 +93,8 @@ struct PrivacyPolicyParityTests {
     /// - `holds the readings in memory only` — a reading is never saved, synced or exported, and
     ///   Fernlet writes no heart-rate value (`GuidedZones.swift`); a copy that drifted here would
     ///   under-describe a sensor read;
-    /// - `Easy, Good or Tough` — the stored workout details: per-set weights, warm-up sets, the effort
-    ///   rating and the override reason, pain among them (`ExerciseResult`);
+    /// - `Easy, Good or Tough`, and `how a lift's last rep went` (2026-12-22) — the stored workout details:
+    ///   per-set weights, warm-up sets, the effort and last-rep answers and the override reason, pain among them (`ExerciseResult`);
     /// - `Workout suggestions.` — sleep, resting heart rate and heart-rate variability shape the
     ///   planner's readiness, the stalled-lift check and the heart-rate zones, on the device.
     ///
@@ -260,6 +260,7 @@ struct PrivacyPolicyParityTests {
         "work with or without a Fernlet passcode",
         "Heart rate during workouts",
         "holds the readings in memory only",
+        "how a lift's last rep went",
         "Easy, Good or Tough",
         "Workout suggestions.",
         "cells about 35 m across",

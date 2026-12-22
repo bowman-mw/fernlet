@@ -517,9 +517,14 @@ extension FernletStore {
         if let effort = run.finishEffort, GuidedEffortCard.scale.contains(effort) { answered.effort = logged.effort ?? effort }
         if let feel = run.finishFeelRaw.flatMap(ExerciseEffort.init(rawValue:)) { answered.cardioFeel = logged.cardioFeel ?? feel }
         let lifts = GuidedRunLoadLog.log(for: run)?.results ?? []
-        for (index, lift) in (logged.exerciseResults ?? []).enumerated() where lift.effortToken == nil {
-            let same = lifts.first { $0.name == lift.name && $0.calibrationToken == lift.calibrationToken && $0.effortToken != nil }
-            if let same { answered.exerciseResults?[index].effortToken = same.effortToken }
+        for (index, lift) in (logged.exerciseResults ?? []).enumerated() where lift.effortToken == nil || lift.lastRep == .missed {
+            guard let same = lifts.first(where: {
+                $0.name == lift.name && $0.calibrationToken == lift.calibrationToken && $0.effortToken != nil
+            }) else { continue }
+            // "Missed" is sent as it is tapped, and how far the rep got after it.
+            guard lift.effortToken == nil || same.lastRep?.reach != nil else { continue }
+            answered.exerciseResults?[index].effortToken = same.effortToken
+            answered.exerciseResults?[index].lastRepToken = same.lastRepToken
         }
         guard answered != logged else { return }
         if !updateWorkout(answered, date: run.committedDayKey) { FernletAuditLog.log("watch.answers.notSaved") }

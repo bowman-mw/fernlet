@@ -38,7 +38,7 @@ struct SetRowDraft: Identifiable, Equatable {
 ///
 /// Saving goes through ``WorkoutSetEditing``: a result is re-recorded in place
 /// (`ExerciseResult/record(_:unit:)`) and its line rewritten; a hand-written line or a new entry
-/// becomes a structured record (`ExerciseResult/handLogged(name:sets:unit:equipment:effort:)`)
+/// becomes a structured record (`ExerciseResult/handLogged(name:sets:unit:equipment:lastRep:)`)
 /// beside its readable line. Always at least one row once it has any; at most
 /// `ExerciseResult/maxSets`.
 struct ExerciseSetsDraft: Identifiable, Equatable {
@@ -60,14 +60,15 @@ struct ExerciseSetsDraft: Identifiable, Equatable {
     var origin: Origin
     var rows: [SetRowDraft]
     var unit: LoadUnit
-    var effort: ExerciseEffort?
+    /// How the last rep went; an older Easy / Good / Tough opens as the answer it stands for.
+    var lastRep: LastRepNote?
     var overrideReason: OverrideReason?
     /// The lift had a prescribed range, so "why outside it" applies.
     var hasRange = false
     var equipment: Equipment?
-    /// Whether "How did it feel?" applies — not to a calibration ramp-up or a max single, which
+    /// Whether "How was the last rep?" applies — not to a calibration ramp-up or a max single, which
     /// the runner never asks about either.
-    var asksEffort = true
+    var asksLastRep = true
 
     /// The rows as the log records them.
     var loggedSets: [LoggedSet] { rows.map { LoggedSet(reps: $0.reps, weight: $0.weightValue) } }
@@ -103,19 +104,19 @@ struct ExerciseSetsDraft: Identifiable, Equatable {
         rows.removeAll { $0.id == id }
     }
 
-    /// `result` with these sets, and the effort and reason when they changed (an unchanged answer
+    /// `result` with these sets, and the last rep and reason when they changed (an unchanged answer
     /// leaves the stored token alone, so one only a newer build knows survives the edit).
     func applied(to result: ExerciseResult) -> ExerciseResult {
         var updated = result
         updated.record(loggedSets, unit: unit)
-        if effort != result.effort { updated.effortToken = effort?.rawValue }
+        if lastRep != result.shownLastRep { updated.answerLastRep(lastRep) }
         if overrideReason != result.overrideReason { updated.overrideReasonToken = overrideReason?.rawValue }
         return updated
     }
 
     /// These sets as a new structured record — a hand-written line corrected, or a set-by-set entry.
     func handLoggedResult() -> ExerciseResult? {
-        ExerciseResult.handLogged(name: name, sets: loggedSets, unit: unit, equipment: equipment, effort: effort)
+        ExerciseResult.handLogged(name: name, sets: loggedSets, unit: unit, equipment: equipment, lastRep: lastRep)
     }
 }
 
@@ -125,9 +126,9 @@ extension ExerciseSetsDraft {
         self.init(
             name: result.name, origin: .result(index),
             rows: result.loggedSets.map { SetRowDraft(reps: $0.reps, weight: SetRowDraft.text(for: $0.weight)) },
-            unit: result.unit ?? defaultUnit, effort: result.effort, overrideReason: result.overrideReason,
+            unit: result.unit ?? defaultUnit, lastRep: result.shownLastRep, overrideReason: result.overrideReason,
             hasRange: result.rangeLow != nil && result.rangeHigh != nil, equipment: result.equipment,
-            asksEffort: result.calibration != .ramp && result.calibration != .attempt
+            asksLastRep: result.calibration != .ramp && result.calibration != .attempt
         )
     }
 

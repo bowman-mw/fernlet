@@ -684,7 +684,7 @@ private final class RestCueRecorder {
         let widget = try RepoRoot.source("App/FernletWidgets/WorkoutLiveActivity.swift")
         let intents = try RepoRoot.source("App/FernletWidgets/GuidedWorkoutLiveActivityIntents.swift")
         for source in [widget, intents] {
-            for edit in ["selectWeight", "setActualReps", "setEffort", "setOverrideReason", "editGuidedRun"] {
+            for edit in ["selectWeight", "setActualReps", "setLastRep", "setOverrideReason", "editGuidedRun"] {
                 #expect(!source.contains(edit), "the Live Activity reached a load edit: \(edit)")
             }
         }
