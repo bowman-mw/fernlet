@@ -880,6 +880,16 @@ main-lift sets down to two. Main lifts are never dropped and
 nothing grows, so the injury limits and the guard's lighter sets hold; when even the shortest version is
 over, the note says how long it runs. A cardio session's descriptor minutes are capped instead.
 
+Supersets and drop sets (2026-12-21). ``WorkoutSupersets`` groups neighbouring lifts under one letter
+(A–K, no I; at most six lifts): `PrescribedExercise.superset` holds the letter, the plan line ends with the
+frozen cue " (superset A)", the group rests once after each round, and the switch between members is 0–30
+seconds (10 by default). ``WorkoutSessionTime`` times a group as one exercise, with one changeover.
+``WorkoutDropSet`` prescribes a drop straight after each working set of a rep-counted lift, with no rest: the
+weight down to 30–90 % (half by default) for a set number of reps or to failure, cued as
+" (drop set: 50%, to failure)". ``WorkoutSupersetPairing`` has the planner pair two opposing isolation
+accessories in its own sessions (Leg extension with Leg curl, a curl with a pushdown, hip adduction with
+abduction), always on, whatever the session length; an edited session is never paired again.
+
 Exercise preferences (``WorkoutExercisePreferences``, synced at the top level of the settings blob as
 `workoutHiddenExercises` and `workoutExerciseAlternates`, frozen names decoded tolerantly and bounded)
 reach every block: an exercise the user hid ("Don't suggest this") leaves the feasible pool, so each
@@ -957,6 +967,9 @@ The planner's words are localized without touching what it stores (2026-10-20, i
 - ``WorkoutCoolDownMode``
 - ``WorkoutSessionTime``
 - ``WorkoutSessionBudget``
+- ``WorkoutSupersets``
+- ``WorkoutDropSet``
+- ``WorkoutSupersetPairing``
 - ``ExperienceLevel``
 - ``WorkoutLocation``
 - ``LocationTemplate``
