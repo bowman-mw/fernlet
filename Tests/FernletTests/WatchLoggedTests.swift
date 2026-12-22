@@ -13,8 +13,8 @@ import Testing
 struct WatchLoggedTests {
     /// The line, cut or whole. What is sent while it is cut waits as the system would keep it: the latest pair one way, and
     /// what was queued the other way.
-    final class Line {
-        final class End: WatchTransport {
+    @MainActor final class Line {
+        @MainActor final class End: WatchTransport {
             var onMessage: ((Data) -> Void)?
             var onChange: (() -> Void)?
             var hasCounterpart = true
@@ -99,7 +99,7 @@ struct WatchLoggedTests {
         }
     }
 
-    final class Health: WatchMindfulSaving {
+    @MainActor final class Health: WatchMindfulSaving {
         private(set) var saved: [DateInterval] = []
         var failure: (any Error)?
         func saveMindfulSession(start: Date, end: Date) async throws {

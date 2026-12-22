@@ -8990,6 +8990,10 @@ struct LocalizationBoundaryTests {
             line: "token == GuidedWorkoutRunState.AddressToken.feminine ? .feminine : .masculine",
             reason: "Reading the term the run saved at Start back for a cold-launched rest-over alert, before any profile is loaded; a run saved before the token existed reads as an unanswered profile."),
         MasculineDefault(
+            path: "App/FernletWatch/WatchShared.swift",
+            line: "address = list?.address == WatchList.feminine ? .feminine : .masculine",
+            reason: "Reading the profile's own term back from the list the iPhone sent, on a watch, which holds no profile; before the first list it reads as an unanswered profile."),
+        MasculineDefault(
             path: "FernletKit/Sources/AIContext/AIPromptLanguage.swift",
             line: "if address == .masculine { return \"When a word describes the person, use its masculine form.\" }",
             reason: "A comparison, not a default: the prompt line spells out the term the caller passed, which every prose call site reads from effectiveUserProfile.sex."),
