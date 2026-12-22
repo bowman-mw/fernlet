@@ -2176,7 +2176,7 @@ public nonisolated enum WorkoutProgram {
         // else trims a session, here or after an edit.
         let draft = WorkoutSupersetPairing.paired(
             sessionBlocks(activation: activation, lifting: lifting, cardio: cardio, mainLabels: mainLabels, inputs: inputs),
-            experience: inputs.profile.experience, limits: inputs.limits
+            experience: inputs.profile.experience, limits: inputs.limits, intensity: inputs.intensity
         )
         var settled = WorkoutPlanFinisher.settle(
             draft, goal: inputs.goal, recentHard: inputs.recentHard, budgetMinutes: inputs.options.length.minutes

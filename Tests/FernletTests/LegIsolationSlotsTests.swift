@@ -30,12 +30,13 @@ struct LegIsolationSlotsTests {
         experience: ExperienceLevel = .intermediate,
         interests: [String] = [],
         note: String = "",
-        options: WorkoutSessionOptions = WorkoutSessionOptions()
+        options: WorkoutSessionOptions = WorkoutSessionOptions(),
+        intensity: WorkoutIntensity = .moderate
     ) -> WorkoutProgram.DayPlan {
         let split = TrainingSplit(id: "probe", name: "Probe", specificity: .balanced, goalFit: [.strength],
                                   days: [WorkoutSplitDay(title: "Day", sessions: [session])])
         return WorkoutProgram.dayPlan(
-            goal: .strength, intensity: .moderate,
+            goal: .strength, intensity: intensity,
             profile: WorkoutProfile(interests: interests, trainingDaysPerWeek: 4, experience: experience),
             location: location, context: note, split: split, rotationIndex: 0, options: options
         )
@@ -185,6 +186,15 @@ struct LegIsolationSlotsTests {
                 let minutes = [shorter, day].map { WorkoutSessionTime.minutes(of: $0.sessions.flatMap(\.exercises), goal: .strength) }
                 #expect(minutes[0] < minutes[1], "\(minutes)")
             }
+        }
+    }
+
+    /// A light day keeps the pair and leaves the drop sets, which go to failure, out.
+    @Test func aLightDayPlansTheHipPairWithoutDropSets() {
+        for experience in [ExperienceLevel.intermediate, .advanced] {
+            let day = plan(experience: experience, intensity: .light)
+            let pair = day.sessions.flatMap(\.exercises).filter { Self.hips.contains($0.name) }
+            #expect(pair.count == 2 && pair.allSatisfy { $0.superset != nil && $0.dropSet == nil }, "\(pair.map(\.line))")
         }
     }
 

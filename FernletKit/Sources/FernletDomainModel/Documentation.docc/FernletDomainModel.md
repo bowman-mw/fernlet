@@ -924,7 +924,7 @@ abduction, Pec deck with Reverse pec deck, Front raise with Rear delt fly), alwa
 length. After "Adjust with AI" it pairs a match with at least one lift new to the session, or any match when
 the request asks for a shorter workout or for supersets (`WorkoutAdjustmentRequest.Pairing`, English and
 Spanish frozen words); a session edited by hand is never paired again. The hip pair, for an intermediate or advanced lifter and
-only where both lifts are loaded and neither is eased for a sore area, also drops to half the weight, to failure, after each working set.
+only where both lifts are loaded and neither is eased for a sore area, also (never on a light day) drops to half the weight, to failure, after each working set.
 
 Exercise preferences (``WorkoutExercisePreferences``, synced at the top level of the settings blob as
 `workoutHiddenExercises` and `workoutExerciseAlternates`, frozen names decoded tolerantly and bounded)

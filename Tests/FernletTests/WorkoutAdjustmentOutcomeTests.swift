@@ -115,6 +115,16 @@ struct WorkoutAdjustmentOutcomeTests {
         #expect(WorkoutAdjustmentCandidateBuilder.resolved(many, candidates: candidates)?.count == 1)
     }
 
+    /// An adjusted session holds up to ten lifts, so a trained leg day's eight all come back; more are cut.
+    @Test func aReplyHoldsUpToTenLifts() {
+        let pool = WorkoutExerciseCatalog.allExercises.filter { $0.modality == .strength }.prefix(12)
+        let candidates = pool.enumerated().map { WorkoutAdjustmentCandidate(id: $0.offset + 1, exercise: $0.element) }
+        for (asked, kept) in [(8, 8), (10, 10), (12, 10)] {
+            let picks = (1...asked).map { WorkoutAdjustmentPick(candidateNumber: $0, sets: 3, reps: "8") }
+            #expect(WorkoutAdjustmentCandidateBuilder.resolved(picks, candidates: candidates)?.count == kept)
+        }
+    }
+
     /// A call the gate did not dispatch says why: off and a device with no model read as off, a used-up
     /// budget as not now.
     @Test func aCallThatWasNotDispatchedSaysWhy() {

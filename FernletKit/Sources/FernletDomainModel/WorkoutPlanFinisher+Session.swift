@@ -30,7 +30,8 @@ extension WorkoutPlanFinisher {
             let known = Set(previous.exercises.filter { $0.block == .lifting }
                 .map { WorkoutExerciseCatalog.normalizedName($0.name) })
             pairable = WorkoutSupersetPairing.adjusted(pairable, known: known, pairing: pairing,
-                                                       experience: context.experience, limits: context.limits)
+                                                       experience: context.experience, limits: context.limits,
+                                                       intensity: context.intensity)
         }
         var settled = settle(
             pairable, goal: context.goal, recentHard: context.recentHard, budgetMinutes: context.budgetMinutes
