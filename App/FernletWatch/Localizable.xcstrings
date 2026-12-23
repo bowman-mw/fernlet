@@ -485,29 +485,6 @@
         }
       }
     },
-    "Approve today’s workout on your iPhone, and it shows up here." : {
-      "comment" : "Apple Watch, first page: under 'No workout ready'.",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aprueba el entrenamiento de hoy en tu iPhone y aparecerá aquí."
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aprueba el entrenamiento de hoy en tu iPhone y aparecerá aquí."
-          }
-        },
-        "es-MX" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aprueba el entrenamiento de hoy en tu iPhone y aparecerá aquí."
-          }
-        }
-      }
-    },
     "At home" : {
       "comment" : "Apple Watch, first page: over the workout offered on arriving at a home with a workout space. Never the home's name.",
       "localizations" : {
@@ -2003,6 +1980,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fuera de tu línea"
+          }
+        }
+      }
+    },
+    "On your iPhone, tap Save for later on today’s workout, and it shows up here." : {
+      "comment" : "Apple Watch, first page: under 'No workout ready'. 'Save for later' is the iPhone button's own label.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En tu iPhone, toca Guardar para después en el entrenamiento de hoy y aparecerá aquí."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En tu iPhone, toca Guardar para después en el entrenamiento de hoy y aparecerá aquí."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En tu iPhone, toca Guardar para después en el entrenamiento de hoy y aparecerá aquí."
           }
         }
       }

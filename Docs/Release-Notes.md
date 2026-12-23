@@ -23,6 +23,19 @@ The privacy policy changed several times since build 460. Its effective date mov
 through November 9, 10, 15, 19, 20, 21, 29 and 30 and December 1 to December 2, 2026. Each change is
 listed below.
 
+**Fernlet is on Apple Watch.**
+- *What it does.* Follow today's workout from your wrist, see your map, log water or how today feels, breathe slowly, and put
+  Sprout, Water, Next workout or Breathe on a watch face. It needs watchOS 27 and Fernlet on your iPhone.
+- *Between your devices.* Your iPhone and your watch talk directly to each other. Your iPhone sends today's workout, the part of
+  your map near you, and a short list for the watch face and the Today page (your companion's name, look and state, water, rest day,
+  bedtime and wake-up time). The watch sends back what you did there. A route is deleted from the watch once your iPhone has it.
+- *Apple Health.* The watch asks to run a workout and to read your heart rate. Only your iPhone saves the workout.
+- *Heart rate.* "Heart rate during workouts" now covers lifting too, and keeps your highest steady heart rate and which workouts ran
+  high, on your iPhone only. If you already used it, Fernlet asks you once before keeping anything.
+- *Location.* The watch asks for its own location permission, for the map and for a run, walk or ride you start there.
+- *Network.* The watch loads Apple's map for the area on its screen. No new address.
+- *Privacy policy.* A new "On Apple Watch" paragraph ends §2, and §3 and §6 say the rest. The effective date is December 23, 2026.
+
 **The Journal's day review is plain text now, not AI.**
 - *On your iPhone.* A day reads as short plain sentences ("You logged 3 meals and did a workout. You slept
   well."), worked out when you open it and never stored. The summaries the AI wrote before are deleted from

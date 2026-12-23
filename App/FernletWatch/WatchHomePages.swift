@@ -97,7 +97,7 @@ enum WatchHomeWords {
 struct WatchNoWorkoutLines: View {
     var body: some View {
         WatchHomeWords.noWorkout.watchHeading()
-        Text("Approve today’s workout on your iPhone, and it shows up here.", comment: "Apple Watch, first page: under 'No workout ready'.").watchLine()
+        Text("On your iPhone, tap Save for later on today’s workout, and it shows up here.", comment: "Apple Watch, first page: under 'No workout ready'. 'Save for later' is the iPhone button's own label.").watchLine()
     }
 }
 
