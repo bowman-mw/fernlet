@@ -10,6 +10,8 @@
 # The bundled base DB (FoodCatalog.sqlite, generics + 50k curated floor) IS committed.
 BrandedFoodPack/Foods/
 BrandedFoodPack/*.aar
+# The workout pack's archive, built by Scripts/workout-pack/make-pack.sh (its files ARE committed).
+WorkoutPack/*.aar
 # Large intermediate conversion artifacts (regenerable from the USDA FDC download)
 FoodDataSource/BrandedFoodItems.json
 FoodDataSource/BrandedODRFoodItems.json

@@ -261,7 +261,7 @@ struct MeshRoutedDrainRig {
         let node = nodes[receiver]
         let coordinator = try #require(node.coordinators[nodes[sender].handle.endpoint])
         let plaintext = try frame.verify(
-            identityService: node.manager.identityForTesting, replayCache: node.replayCache
+            identityService: node.manager.identityForTesting, replayCache: node.replayCache, now: MeshTestClock.instant
         )
         var slot = node.manager.slots.first { $0.coordinator === coordinator }
         if !committedSlot { slot?.fingerprint = nil }

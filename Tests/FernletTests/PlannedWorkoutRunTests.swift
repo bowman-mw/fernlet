@@ -225,7 +225,10 @@ import FernletFoundation
         #expect(cued.exercise.sets == 3)
         #expect(cued.exercise.reps == "8")
         #expect(cued.exercise.fromCatalog, "a counted step: set strip, pills and rests")
-        #expect(cued.exercise.guidance == nil, "no engine guess for a lift the catalog doesn't know")
+        let counting = try #require(cued.exercise.guidance)
+        #expect(counting.targetReps == 8, "its reps can be edited")
+        #expect(counting.prescription == nil, "no engine guess for a lift the catalog doesn't know")
+        #expect(counting.equipment == nil)
         #expect(cued.writtenLine == "Sandbag shouldering - 3 x 8 (slow down)")
 
         // A weight it names is still preselected, on a barbell's step.
@@ -236,6 +239,75 @@ import FernletFoundation
         #expect(fixed.step == 5)
         let guidance = try #require(weighted.exercise.guidance)
         #expect(guidance.equipment == nil)
+    }
+
+    // MARK: Lifts entered by hand (owner's report 2026-12-22)
+
+    @Test(arguments: [
+        ("Back squat 1 set of 6", 1, "6"), ("back squat - 1 set of 6 reps", 1, "6"), ("Back squat 6 reps", 1, "6"),
+        ("Back squat 3 sets 8 reps", 3, "8"), ("Back squat: 3 sets, 8-12 reps", 3, "8-12"),
+        ("Back squat 3 sets of 8–12", 3, "8-12"), ("Back squat 3 sets x 5", 3, "5"),
+    ])
+    func setsAndRepsInWordsAreCounted(line: String, sets: Int, reps: String) throws {
+        let step = Self.step(line)
+        #expect(step.exercise.name == "Back squat")
+        #expect(step.exercise.sets == sets)
+        #expect(step.exercise.reps == reps)
+        #expect(step.exercise.fromCatalog)
+        #expect(!WorkoutExerciseCatalog.howToSteps(for: step.exercise.name).isEmpty, "the how-to button shows")
+        #expect(GuidedRunLoadLog.tracking(for: step.exercise) != nil, "Edit reps shows")
+    }
+
+    @Test func wordedLinesKeepTheirWeightHoldAndCue() throws {
+        let weighed = Self.step("Back squat 1 set of 6 @ 185 lb")
+        #expect(try Self.prescription(of: weighed).suggested == 185)
+        #expect(weighed.writtenLine == nil)
+        #expect(try Self.prescription(of: Self.step("Back squat 6 reps @185")).suggested == 185)
+        #expect(Self.step("Back squat 6 reps").writtenLine == nil, "the card already says it")
+        #expect(Self.step("Back squat 1 set of 6 (RPE 7)").writtenLine == "Back squat 1 set of 6 (RPE 7)")
+        #expect(Self.step("Plank 3 sets of 30 s").exercise.holdSeconds == 30)
+    }
+
+    @Test(arguments: [
+        "Back squat 3 sets", "Back squat 3 sets 90 s rest", "Rowing machine 3 sets of 500 m", "Back squat 3 sets of 135 lb",
+        "AMRAP: burpees 10 reps", "Back squat 6 reps x 3", "Back squat 6 reps, 3 sets", "Push-up 10 reps every minute",
+    ])
+    func wordsThatDoNotSayPlainSetsAndRepsStayAsWritten(line: String) {
+        let step = Self.step(line)
+        #expect(step.exercise.name == line)
+        #expect(step.exercise.sets == 0)
+    }
+
+    @Test func aLooseNameAsksWhichExerciseItIsAndKeepsTheRestOfTheLine() throws {
+        let text = "Bench press 3x8\nSquat 3x8 @60 (slow)\nSandbag shouldering 3x8"
+        let questions = PlannedLiftNameQuestion.questions(in: text, catalog: WorkoutExerciseCatalog.baseExercises)
+        let question = try #require(questions.first)
+        #expect(questions.count == 1, "a known name and one like no other ask nothing")
+        #expect(question.name == "Squat")
+        #expect(question.candidates.count <= PlannedLiftNameQuestion.maximumCandidates)
+        let back = try #require(question.candidates.first { $0.name == "Back squat" })
+        #expect(question.answered(with: back, in: text) == "Bench press 3x8\nBack squat 3x8 @60 (slow)\nSandbag shouldering 3x8")
+        #expect(question.answered(with: back, in: "Something else") == "Something else")
+        // Gear counts as a word, but is never a name by itself.
+        let barbell = PlannedLiftNameQuestion.questions(in: "Barbell squats 1 set of 6", catalog: WorkoutExerciseCatalog.baseExercises)
+        #expect(barbell.first?.candidates.contains { $0.name == "Back squat" } == true)
+        #expect(PlannedLiftNameQuestion.questions(in: "Machine 3x8", catalog: WorkoutExerciseCatalog.baseExercises)
+            .allSatisfy { !$0.candidates.contains { !$0.name.lowercased().contains("machine") } })
+    }
+
+    /// A coach's own lift done as written logs its line, cue and all; corrected reps are recorded.
+    @Test func aLiftTheCatalogDoesNotKnowRecordsOnlyWhatWasCorrected() throws {
+        let planned = Self.plan(["Sandbag shouldering - 1 x 8 (slow down)"])
+        let store = Self.store(planning: planned)
+        var run = try Self.startedRun(of: planned, in: store)
+        let asWritten = try #require(GuidedRunLoadLog.log(for: run))
+        #expect(asWritten.text == "Sandbag shouldering - 1 x 8 (slow down)")
+        #expect(asWritten.results.isEmpty)
+
+        run.exercises[0].tracking?.actualReps = [6]
+        let corrected = try #require(GuidedRunLoadLog.log(for: run))
+        #expect(corrected.results.first?.actualReps == [6])
+        #expect(corrected.text.contains("did 6"))
     }
 
     // MARK: The load engine fills in only what the line left out

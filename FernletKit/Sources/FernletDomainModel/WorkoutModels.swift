@@ -247,6 +247,7 @@ public nonisolated struct Workout: Identifiable, Codable, Equatable {
     /// back the import's placeholder ("moderate", not measured). Does nothing to a row that is not an
     /// Apple Health import: a workout logged in Fernlet keeps the level the person gave it.
     ///
+    /// - Parameter measured: The level the readings gave, and where it came from; nil when they gave none.
     /// - Parameter keepingEffortLevel: true when the effort ratings could not be read this time. A
     ///   level that came from a rating is then left alone, so one failed read does not swap it for
     ///   the energy reading and back.
@@ -1724,8 +1725,9 @@ public nonisolated struct ExerciseTarget: Identifiable, Codable, Equatable, Send
 
 /// The bundled exercise catalog plus name-based category/target inference.
 ///
-/// Loads `WorkoutExercises.json` from `Bundle.main` once (silently empty if the hosting bundle
-/// lacks it — the resource lives in the APP target, not `Bundle.module`). `inferredCategory`
+/// Serves the catalog rows of the workout pack the app serves (``WorkoutPack/served``), read once
+/// (empty if the hosting bundle carries no pack — the `Workouts` folder lives in the APP target, not
+/// `Bundle.module`). `inferredCategory`
 /// scores free text against catalog names for legacy rows without muscle data; `search` powers the
 /// exercise picker.
 public nonisolated enum WorkoutExerciseCatalog {
@@ -1780,20 +1782,54 @@ public nonisolated enum WorkoutExerciseCatalog {
     /// silently shadowing it would let a pasted plan redefine what "Bench press" targets.
     public static var allExercises: [ExerciseTarget] {
         let base = baseExercises
-        let baseNames = Set(base.map { normalizedName($0.name) })
-        return base + customExercises.filter { !baseNames.contains(normalizedName($0.name)) }
+        let baseNames = Set(base.map { foldedName($0.name) })
+        return base + customExercises.filter { !baseNames.contains(foldedName($0.name)) }
     }
 
-    /// Case- and whitespace-insensitive comparison key for exercise names, so "Bench Press" and
-    /// "bench  press" are one exercise rather than two.
-    public static func normalizedName(_ name: String) -> String {
+    /// The drawn and former English names of the bundled exercises, resolved once from the pack.
+    static let nameIndex = ExerciseNameIndex(pack: WorkoutPack.served)
+
+    /// `name` trimmed, lowercased, its spacing collapsed: the spelling two names are compared by. Reads no
+    /// catalog, so the pack's own checks can use it.
+    public static func foldedName(_ name: String) -> String {
         name.trimmingCharacters(in: .whitespacesAndNewlines)
             .lowercased()
             .split(whereSeparator: { $0.isWhitespace })
             .joined(separator: " ")
     }
 
-    /// Looks up an exercise by name across the bundled and custom catalogs.
+    /// The comparison key for exercise names, the one history, progression and preferences are matched by.
+    /// "Bench Press" and "bench  press" are one exercise rather than two, and so are a bundled exercise's
+    /// stored name, the English name a screen draws and the ones it drew before (``storedName(for:)``).
+    public static func normalizedName(_ name: String) -> String {
+        let folded = foldedName(name)
+        return bundledName(forFolded: folded).map(foldedName) ?? folded
+    }
+
+    /// The stored name of the bundled exercise `name` is a drawn or former English name of, else `name`
+    /// unchanged. A custom exercise of that name is the person's own, and keeps it.
+    public static func storedName(for name: String) -> String {
+        bundledName(forFolded: foldedName(name)) ?? name
+    }
+
+    /// The bundled exercise a drawn or former spelling means, unless a custom exercise has that name.
+    private static func bundledName(forFolded folded: String) -> String? {
+        guard let stored = nameIndex.storedName(forFolded: folded), !isCustomName(folded) else { return nil }
+        return stored
+    }
+
+    private static func isCustomName(_ folded: String) -> Bool {
+        customExercises.contains { foldedName($0.name) == folded }
+    }
+
+    /// The other English names a line can call the exercise stored as `name`, drawn today or before, folded.
+    /// Empty for a custom exercise, and without any that is a custom exercise's name.
+    public static func otherNames(of name: String) -> [String] {
+        nameIndex.spellings(of: name).filter { !isCustomName($0) }
+    }
+
+    /// Looks up an exercise by name across the bundled and custom catalogs. A drawn or former English name
+    /// finds its exercise too.
     public static func exercise(named name: String) -> ExerciseTarget? {
         let key = normalizedName(name)
         return allExercises.first { normalizedName($0.name) == key }
@@ -1866,38 +1902,13 @@ public nonisolated enum WorkoutExerciseCatalog {
     /// Other names people call a bundled exercise by, keyed by its frozen catalog name, so typing
     /// one finds it (the owner's own words, 2026-10-27: "ab roller" is the Ab wheel). Matching
     /// inputs, never display text: they stay English, like the frozen names they point at, and a
-    /// name here is never a second identity for the exercise.
-    static let searchAliases: [String: [String]] = [
-        "Ab wheel": ["ab roller"],
-        "Leg extension": ["quad extension"],
-        "Leg curl": ["hamstring curl"],
-        "Lying leg raise": ["laying leg raise"],
-        "Hanging knee raise": ["hanging tuck", "hanging knee tuck"],
-        "Alternating knee tuck": ["alt knee tuck"],
-        "Cable lat pullover": ["lat pull over", "straight-arm pulldown"],
-        "Neutral-grip lat pulldown": ["mag grip pulldown", "mag grip pull down"],
-        "Chest press machine": ["machine chest press"],
-        "Chest-supported dumbbell row": ["chest-supported row"],
-        "Cable overhead triceps extension": ["overhead cable triceps extension"],
-        // 2026-11-13.
-        "Side lunge": ["lateral lunge"],
-        "Knee push-up": ["modified push-up"],
-        "Dumbbell overhead triceps extension": ["overhead dumbbell triceps extension"],
-        "Trap-bar deadlift": ["hex bar deadlift", "hex-bar deadlift", "trap bar deadlift"],
-        // 2026-11-29, the owner's picks.
-        "Rotary torso machine": ["rotary torso", "torso rotation", "oblique machine"],
-        "Squish the bug": ["bug squish", "squash the bug"],
-        // 2026-12-13, with the owner's seven machine and bench additions.
-        "Machine biceps curl": ["biceps curl machine", "seated curl machine", "machine bicep curl"],
-        "Dumbbell preacher curl": ["preacher curl dumbbell", "single-arm preacher curl", "one-arm preacher curl"],
-        "Machine lateral raise": ["lateral raise machine", "side raise machine"],
-        "Machine shrug": ["shrug machine"],
-        "Machine high row": ["high row machine"],
-        "Machine glute kickback": ["glute kickback machine", "glute machine"],
-        "Machine triceps extension": ["triceps extension machine", "seated triceps extension", "machine tricep extension"],
-    ]
+    /// name here is never a second identity for the exercise. Served from the workout pack
+    /// (`Aliases-v1.json`); empty when the build carries no pack.
+    static var searchAliases: [String: [String]] {
+        WorkoutPack.served?.aliases ?? [:]
+    }
 
-    /// The exercises a picker query finds. An alias only ever adds results after every exercise the
+    /// The exercises a picker query finds. An alias, or a name a screen used to draw, only ever adds results after every exercise the
     /// query finds by name, muscle or category, so a caller that takes `.first` (a Recent chip, a
     /// logged line read back) resolves exactly as it did before the aliases, a custom exercise
     /// named "Ab roller" included.
@@ -1910,7 +1921,8 @@ public nonisolated enum WorkoutExerciseCatalog {
         let found = Set(direct.map(\.name))
         let aliased = exercises.filter { exercise in
             !found.contains(exercise.name)
-                && (searchAliases[exercise.name] ?? []).contains { $0.contains(normalized) }
+                && ((searchAliases[exercise.name] ?? []) + otherNames(of: exercise.name))
+                    .contains { $0.contains(normalized) }
         }
         return direct + aliased
     }
@@ -1933,19 +1945,9 @@ public nonisolated enum WorkoutExerciseCatalog {
     }
 
     private static func loadBaseExercises() -> [ExerciseTarget] {
-        // An ABSENT resource is legitimate (test bundles and the extensions don't carry it), so it
-        // stays silent. A PRESENT-but-unreadable one is not: without this line a corrupt
-        // WorkoutExercises.json empties the whole catalog and every planning/safety consumer
-        // degrades with no trace (R7). The recovery in both cases is an empty catalog.
-        guard let url = Bundle.main.url(forResource: "WorkoutExercises", withExtension: "json") else {
-            return []
-        }
-        do {
-            return try JSONDecoder().decode([ExerciseTarget].self, from: Data(contentsOf: url))
-        } catch {
-            FernletAuditLog.log("workout.catalog.load.failed",
-                                context: ["error": error.localizedDescription])
-            return []
-        }
+        // The workout pack the app serves (a newer download, else the bundled copy), checked whole on its
+        // first read: an absent pack (test bundles, the extensions) is silent, a faulty one leaves one audit line
+        // (`workout.pack.load.failed`, R7). Either way the catalog is empty rather than partial.
+        WorkoutPack.served?.exercises ?? []
     }
 }

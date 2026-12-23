@@ -4,14 +4,15 @@ import SwiftUI
 
 /// Log meal's usuals, under the three helpers (owner, 2026-12-02): the meals logged at least twice in
 /// the chosen meal cell, as one or two rows of five framed slots. One tap logs a usual as it was last
-/// time; press and hold offers "Don't show here".
+/// time; press and hold offers "Don't show here", and "Hidden meals" under the row brings one back
+/// (owner, 2026-12-19).
 ///
 /// With no usuals for the cell it draws five dashed empty slots and says how a meal lands here. The
 /// rows come from ``MealUsualsBoard``, worked out when the sheet opens: this view ranks nothing.
 ///
 /// **Equatable, and Log meal applies `.equatable()`.** The sheet's body runs on every keystroke in "What
 /// did you eat?", and its closures are new each time; equality ignores them, so the usuals are not drawn
-/// again while the person types unless the chosen cell or its row really changed.
+/// again while the person types unless the chosen cell, its row or the hidden meals really changed.
 struct MealUsualsSection: View, Equatable {
     /// The chosen meal cell: it words the label and the empty line.
     let type: MealType
@@ -20,20 +21,24 @@ struct MealUsualsSection: View, Equatable {
     /// Where the row leans (a known place the person is at, or after a workout), or nil: it names the
     /// tag beside the label and marks the usuals logged there before, which the board already put first.
     var lean: MealUsualsContext?
+    /// The meals taken off every cell's row, with a name to show; none, and there is no line for them.
+    var hidden: [HiddenMealUsual] = []
     /// A usual was tapped: log it again.
     let onLog: (MealUsual) -> Void
     /// "Don't show here" was chosen for a usual.
     let onHide: (MealUsual) -> Void
+    /// "Show again" was chosen for a hidden usual.
+    let onShow: (HiddenMealUsual) -> Void
     @Environment(\.fernletFramedLook) private var look
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     /// Slots per row at the standard text sizes.
     static let columns = 5
 
-    /// The same section while the cell and its usuals are the same; the two actions are ignored (they
+    /// The same section while the cell, its usuals and the hidden ones are the same; the three actions are ignored (they
     /// only reach the sheet's own state, which a skipped body still reaches through them).
     static func == (lhs: Self, rhs: Self) -> Bool {
-        lhs.type == rhs.type && lhs.usuals == rhs.usuals && lhs.lean == rhs.lean
+        lhs.type == rhs.type && lhs.usuals == rhs.usuals && lhs.lean == rhs.lean && lhs.hidden == rhs.hidden
     }
 
     var body: some View {
@@ -46,6 +51,7 @@ struct MealUsualsSection: View, Equatable {
                 slots
                 caption(Text("Tap one to log it as it was last time."))
             }
+            if !hidden.isEmpty { MealUsualsHiddenMenu(hidden: hidden, onShow: onShow) }
         }
     }
 
@@ -98,6 +104,43 @@ struct MealUsualsSection: View, Equatable {
             .font(FernletFramedFont.note)
             .foregroundStyle(look?.dim ?? Color.slate)
             .fernletWrappingText()
+    }
+}
+
+/// "Hidden meals · 2" at the trailing end under the usuals: opens the hidden meals' names under "Show
+/// again", and a tap on one brings it back. Never drawn for none.
+private struct MealUsualsHiddenMenu: View {
+    /// The hidden usuals, by name.
+    let hidden: [HiddenMealUsual]
+    /// One was chosen.
+    let onShow: (HiddenMealUsual) -> Void
+    @Environment(\.fernletFramedLook) private var look
+
+    var body: some View {
+        FernletMenu {
+            FernletMenuSection(Text("Show again")) {
+                for usual in hidden {
+                    FernletMenuButton(Self.row(usual.meal.shownName), identifier: "meal.usuals.showAgain") { onShow(usual) }
+                }
+            }
+        } label: {
+            Text("Hidden meals \u{00B7} \(hidden.count)")
+                .font(FernletFramedFont.noteBold)
+                .foregroundStyle(look?.link ?? WorldPalette.mossInk)
+                .multilineTextAlignment(.trailing)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(minWidth: 44, minHeight: 44, alignment: .trailing)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(Text("Hidden meals, \(hidden.count)"))
+        .accessibilityIdentifier("meal.usuals.hidden")
+        .frame(maxWidth: .infinity, alignment: .trailing)
+    }
+
+    /// A row's name, which VoiceOver reads with what a tap does.
+    private static func row(_ name: String) -> Text {
+        Text(verbatim: name).accessibilityLabel(Text("\(name), Show again"))
     }
 }
 

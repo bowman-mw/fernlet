@@ -390,6 +390,7 @@ extension FernletStore {
     ///   - plan: the decoded plan.
     ///   - startDayKey: the day plan-day 1 would land on, needed for the collision check.
     func reviewCoachPlan(_ plan: CoachPlan, startingOn startDayKey: String) -> CoachPlanImportReview {
+        let plan = plan.namingStoredExercises()
         let catalog = WorkoutExerciseCatalog.allExercises
         let knownNames = Set(catalog.map(\.name))
         var issues = plan.validate(knownExerciseNames: knownNames)
@@ -1050,7 +1051,7 @@ extension FernletStore {
         [session.title, day.title].first { !$0.isEmpty } ?? fallback
     }
 
-    /// The ``WorkoutSplit`` label an activity is filed under: cardio, recovery for the gentle ones, else
+    /// The `WorkoutSplit` label an activity is filed under: cardio, recovery for the gentle ones, else
     /// the general one.
     static func importedSplit(activity: WorkoutActivityType) -> WorkoutSplit {
         switch activity {
@@ -1059,7 +1060,7 @@ extension FernletStore {
         }
     }
 
-    /// Picks the ``WorkoutSplit`` label for an imported session from its kind, then its muscle mix.
+    /// Picks the `WorkoutSplit` label for an imported session from its kind, then its muscle mix.
     static func importedSplit(kind: SessionKind, muscles: Set<MuscleGroup>) -> WorkoutSplit {
         switch kind {
         case .cardio: return .cardio

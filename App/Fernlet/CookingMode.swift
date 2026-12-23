@@ -71,7 +71,7 @@ enum RecipeIngredientLine {
     }
 
     /// The name an ingredient's compact row shows (World `.ingr` rows): `name`, the food's name as drawn
-    /// (``FoodNames``; the row's art is looked up by the English one), or the localized stand-in when
+    /// (`FoodNames`; the row's art is looked up by the English one), or the localized stand-in when
     /// the food can't be found.
     static func displayName(_ name: String?) -> String {
         name ?? String(localized: "recipe.ingredient.unresolvedName", defaultValue: "Ingredient",
@@ -182,16 +182,18 @@ nonisolated enum StepTimerMath {
 struct StepTimerControl: View {
     @Binding var durationSeconds: Int?
     @Binding var durationUpToSeconds: Int?
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     private var minutes: Int { max((durationSeconds ?? 0) / 60, 1) }
 
     /// World build (`b3-recipe-new`): the pixel clock, then "Add timer", or the time on the framed
     /// stepper with a pixel ✕ to take the timer off; under it the range's long end, or "Make it a range".
+    /// At accessibility text sizes a time stands over its stepper.
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
-            HStack(spacing: 10) {
-                WorldSpriteView(sprite: WorldSprites.clock, scale: 2)
-                if durationSeconds == nil {
+            if durationSeconds == nil {
+                HStack(spacing: 10) {
+                    WorldSpriteView(sprite: WorldSprites.clock, scale: 2)
                     Button("Add timer") { durationSeconds = 60 }
                         .font(FernletFramedFont.rowDetailBold)
                         .foregroundStyle(WorldPalette.mossInk)
@@ -199,31 +201,40 @@ struct StepTimerControl: View {
                         .frame(minHeight: 44)
                         .accessibilityIdentifier("recipeEditor.step.addTimer")
                     Spacer(minLength: 0)
-                } else {
-                    shortEnd
                 }
+            } else {
+                shortEnd
+                longEnd
             }
-            if durationSeconds != nil { longEnd }
         }
     }
 
     /// The timer's time, its stepper and its ✕ (which takes the range's long end off with it).
-    @ViewBuilder private var shortEnd: some View {
-        timeText(minutes * 60)
-        Spacer(minLength: 4)
-        FernletStepper("Timer", value: spokenTime(minutes * 60), canDecrement: minutes > 1,
-                       canIncrement: minutes < StepTimerMath.maxMinutes,
-                       onDecrement: { setShortEnd(StepTimerMath.down(from: minutes)) },
-                       onIncrement: { setShortEnd(StepTimerMath.up(from: minutes)) })
-        removeButton("Remove timer") {
-            durationSeconds = nil
-            durationUpToSeconds = nil
+    private var shortEnd: some View {
+        AdaptiveStack(spacing: 10, horizontalAlignment: .leading) {
+            HStack(spacing: 10) {
+                WorldSpriteView(sprite: WorldSprites.clock, scale: 2)
+                timeText(minutes * 60)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            HStack(spacing: 10) {
+                FernletStepper("Timer", value: steppedTime(minutes * 60), canDecrement: minutes > 1,
+                               canIncrement: minutes < StepTimerMath.maxMinutes,
+                               onDecrement: { setShortEnd(StepTimerMath.down(from: minutes)) },
+                               onIncrement: { setShortEnd(StepTimerMath.up(from: minutes)) })
+                    .accessibilityValue(spokenTime(minutes * 60))
+                removeButton("Remove timer") {
+                    durationSeconds = nil
+                    durationUpToSeconds = nil
+                }
+            }
+            .layoutPriority(1)
         }
     }
 
     /// "to 60 min" with its own stepper and ✕, or the button that adds it.
     @ViewBuilder private var longEnd: some View {
-        HStack(spacing: 10) {
+        AdaptiveStack(spacing: 10, horizontalAlignment: .leading) {
             if let upTo = durationUpToSeconds {
                 let upToMinutes = max(upTo / 60, 1)
                 Text("to \(RecipeStepTagText.durationText(upToMinutes * 60, width: .abbreviated, locale: .current))",
@@ -232,13 +243,17 @@ struct StepTimerControl: View {
                     .foregroundStyle(WorldPalette.bark)
                     .padding(.leading, 26)
                     .accessibilityHidden(true)
-                Spacer(minLength: 4)
-                FernletStepper("Longest time", value: spokenTime(upToMinutes * 60),
-                               canDecrement: StepTimerMath.down(from: upToMinutes) > minutes,
-                               canIncrement: upToMinutes < StepTimerMath.maxMinutes,
-                               onDecrement: { durationUpToSeconds = StepTimerMath.down(from: upToMinutes) * 60 },
-                               onIncrement: { durationUpToSeconds = StepTimerMath.up(from: upToMinutes) * 60 })
-                removeButton("Remove longest time") { durationUpToSeconds = nil }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                HStack(spacing: 10) {
+                    FernletStepper("Longest time", value: steppedTime(upToMinutes * 60),
+                                   canDecrement: StepTimerMath.down(from: upToMinutes) > minutes,
+                                   canIncrement: upToMinutes < StepTimerMath.maxMinutes,
+                                   onDecrement: { durationUpToSeconds = StepTimerMath.down(from: upToMinutes) * 60 },
+                                   onIncrement: { durationUpToSeconds = StepTimerMath.up(from: upToMinutes) * 60 })
+                        .accessibilityValue(spokenTime(upToMinutes * 60))
+                    removeButton("Remove longest time") { durationUpToSeconds = nil }
+                }
+                .layoutPriority(1)
             } else if minutes < StepTimerMath.maxMinutes {
                 Button { durationUpToSeconds = StepTimerMath.up(from: minutes) * 60 } label: {
                     Text("Make it a range", comment: "Recipe editor: adds a long end to a step's time, '50 min' becoming '50–60 min'.")
@@ -272,6 +287,13 @@ struct StepTimerControl: View {
     /// `seconds` in full words, the stepper's spoken value: "1 hour, 30 minutes".
     private func spokenTime(_ seconds: Int) -> Text {
         Text(verbatim: RecipeStepTagText.durationText(seconds, width: .wide, locale: .current))
+    }
+
+    /// `seconds` between the stepper's − and +: in full words, abbreviated at accessibility text sizes, where
+    /// "minutes" would break inside the word.
+    private func steppedTime(_ seconds: Int) -> Text {
+        Text(verbatim: RecipeStepTagText.durationText(seconds, width: dynamicTypeSize.isAccessibilitySize ? .abbreviated : .wide,
+                                                      locale: .current))
     }
 
     /// The pixel ✕ that takes a time off, 44 pt square.

@@ -148,7 +148,7 @@ struct HouseholdFridgeEatSheet: View {
 
     @ViewBuilder private var footer: some View {
         AdaptiveStack(spacing: 9, horizontalAlignment: .leading) {
-            WorldSpriteView(sprite: WorldSprites.lock, scale: 2).accessibilityHidden(true)
+            WorldPlaqueIcon(sprite: WorldSprites.lock, scale: 2).accessibilityHidden(true)
             Text(HouseholdFridgeCopy.onlyYou)
                 .font(FernletFramedFont.bodyBold)
                 .foregroundStyle(WorldPalette.bark)

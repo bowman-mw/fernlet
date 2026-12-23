@@ -135,7 +135,7 @@ extension ExerciseSetsDraft {
     /// A hand-written line's sets ("Squat 5x5 @225lb" → five rows of 5 at 225), or nil for a line
     /// that is not sets × a rep count (a hold, a rep range, a note).
     init?(line: String, defaultUnit: LoadUnit) {
-        guard let parsed = ExerciseLineParser.parse(line), let reps = parsed.repsCount, reps > 0,
+        guard let parsed = ExerciseLineParser.parse(PlannedWorkoutRun.wordedLine(line) ?? line), let reps = parsed.repsCount, reps > 0,
               let sets = parsed.sets, sets > 0,
               !WorkoutExerciseCatalog.normalizedName(parsed.name).isEmpty else { return nil }
         let weight = SetRowDraft.text(for: parsed.weight)
@@ -161,7 +161,9 @@ extension ExerciseSetsDraft {
 ///
 /// Editable: every structured result (a guided lift, or one entered set by set), and on a row the
 /// person logged by hand, every other line that parses into sets × reps. A guided row's other lines
-/// are its plan, not a record, so they stay as they are; an Apple Health import is never editable.
+/// are its plan, not a record, so they stay as they are, except one whose sets and reps are in words
+/// ("Back squat 6 reps"): the runner could not count it, so nothing else records it. An Apple Health
+/// import is never editable.
 enum WorkoutSetEditing {
 
     /// The editable lifts of `workout`, results first in their stored order, then hand-written lines.
@@ -169,14 +171,56 @@ enum WorkoutSetEditing {
         guard !workout.isHealthImported else { return [] }
         let results = workout.exerciseResults ?? []
         var drafts = results.enumerated().map { ExerciseSetsDraft(result: $1, index: $0, defaultUnit: defaultUnit) }
-        guard workout.loggedFromGuidedSession != true else { return drafts }
+        let isGuided = workout.loggedFromGuidedSession == true
         let covered = Set(results.map { WorkoutExerciseCatalog.normalizedName($0.name) })
         for line in workout.exerciseLines.prefix(Workout.maxExerciseResults) {
-            guard let draft = ExerciseSetsDraft(line: line, defaultUnit: defaultUnit),
-                  !covered.contains(WorkoutExerciseCatalog.normalizedName(draft.name)) else { continue }
+            // A record writes its line in figures, so a worded line is never a record's, even of the same lift.
+            let isWorded = PlannedWorkoutRun.wordedLine(line) != nil
+            guard isWorded || !isGuided, let draft = ExerciseSetsDraft(line: line, defaultUnit: defaultUnit),
+                  isWorded || !covered.contains(WorkoutExerciseCatalog.normalizedName(draft.name)) else { continue }
             drafts.append(draft)
         }
         return drafts
+    }
+
+    /// The log's lines the Edit sheet can only take out: no record's, and not one of the hand-written
+    /// `drafts` ("Back squat 3 sets", "Leg press - skipped"). A timed line is left out: its minutes are
+    /// recorded elsewhere on the workout. Bounded by the workout's lines and `drafts`.
+    static func plainLines(of workout: Workout, drafts: [ExerciseSetsDraft]) -> [String] {
+        guard canAddExercises(to: workout) else { return [] }
+        var lines = workout.exerciseLines
+        var shown = (workout.exerciseResults ?? []).map(\.loggedLine)
+        shown += drafts.compactMap { draft in
+            if case .line(let text) = draft.origin { return text }
+            return nil
+        }
+        for line in shown {
+            if let index = lines.firstIndex(of: line) { lines.remove(at: index) }
+        }
+        return lines.filter { WorkoutTimedSessions.classify($0) == nil }
+    }
+
+    /// The lines whose hand-written draft was taken off the sheet.
+    static func removedLines(_ drafts: [ExerciseSetsDraft], original: [ExerciseSetsDraft]) -> [String] {
+        let kept = Set(drafts.map(\.id))
+        return original.compactMap { draft in
+            if case .line(let text) = draft.origin, !kept.contains(draft.id) { return text }
+            return nil
+        }
+    }
+
+    /// `workout` without `lines`, one written line taken out for each; every other line stays as it was.
+    static func removing(lines: [String], from workout: Workout) -> Workout {
+        guard !workout.isHealthImported, !lines.isEmpty else { return workout }
+        var updated = workout
+        var written = workout.exercises.components(separatedBy: "\n")
+        for line in lines {
+            if let index = written.firstIndex(where: { $0.trimmingCharacters(in: .whitespacesAndNewlines) == line }) {
+                written.remove(at: index)
+            }
+        }
+        updated.exercises = written.joined(separator: "\n")
+        return updated
     }
 
     /// A lift with nothing prescribed behind it: logged by hand (set by set, or added in the Edit sheet as

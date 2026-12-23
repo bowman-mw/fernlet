@@ -110,6 +110,7 @@ public nonisolated struct RecipeTranslationPlan: Equatable, Sendable {
 
     /// The plan for `text`, or nil when its language can't be told or nothing needs translating.
     ///
+    /// - Parameter text: The recipe's text as it came.
     /// - Parameter localizations: The app's resolved localizations, best first. Nothing here names a
     ///   language Fernlet ships, so a new localization needs no change.
     public static func plan(for text: String, localizations: [String] = Bundle.main.preferredLocalizations) -> RecipeTranslationPlan? {

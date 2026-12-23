@@ -61,7 +61,7 @@ nonisolated enum SettingsRoute: Hashable, CaseIterable {
     case sharing
     case nearbyFriends
     /// Nearby check (2026-12-17): what the nearby radios are doing and why, in every build; a row at the foot
-    /// of Nearby friends. Never listed in a decoy session (``SettingsSearchRequirement/nearbyCheck``).
+    /// of Nearby friends. A decoy session lists it too, with its radios read as paused.
     case nearbyCheck
     /// Friends & Blocks (`b4-mem-settings-friends`): the friend list and the name you appear as, moved
     /// here from the Friends tab's header.
@@ -173,7 +173,7 @@ nonisolated struct SettingsSearchBreadcrumb: Sendable {
 
 /// Namespace holding the hand-written settings search catalog and its matching/normalization logic.
 ///
-/// ``SettingsSheet`` calls ``results(for:languages:)`` whenever the search field is non-empty and renders one
+/// ``SettingsSheet`` calls ``results(for:languages:met:)`` whenever the search field is non-empty and renders one
 /// navigation row per match. The catalog is leaf-granular — one ``SettingsSearchEntry`` per
 /// meaningful control, including the Privacy & Data sub-page's cards — and ordered to mirror the hub
 /// top-to-bottom so results read in the same order the settings appear. Matching mirrors

@@ -151,7 +151,7 @@ struct MeshSessionResumePresentationTests {
     /// ending, the bar and the mark can only come back off the sealed file (the verify's FIX: the
     /// first pin ran both launches on one manager, whose bar from launch 1 was never cleared).
     private static func relaunch(_ rig: MeshFoundingRig) -> MeshNetworkManager {
-        MeshNetworkManager(store: rig.nodes[0].store, transport: FakeMeshTransportSession(), identity: rig.identities[0])
+        MeshNetworkManager(store: rig.nodes[0].store, transport: FakeMeshTransportSession(), identity: rig.identities[0], envelopeClock: MeshTestClock.now)
     }
 
     /// What opening the Friends tab does BEFORE the card appears: the run policy's fresh-search

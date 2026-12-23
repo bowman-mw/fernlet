@@ -127,7 +127,7 @@ extension DiaryStore {
     /// - The hours band follows ``effectiveUserProfile``'s age: this device's Apple Health birth date
     ///   when it has one, else the typed age.
     /// - The food reading measures the day's meals against today's protein, fibre and energy targets
-    ///   (``foodScoringReading(for:)``); the energy part is off until the body profile is known.
+    ///   (`foodScoringReading(for:)`); the energy part is off until the body profile is known.
     /// - The exercise reading carries what the day called for, read as the day stood before its own
     ///   sessions (``exerciseDayCall(for:)``), the goal's family and the sessions.
     ///

@@ -60,7 +60,7 @@ struct ExerciseSetsEditor: View {
     private var plainContent: some View {
         VStack(alignment: .leading, spacing: 14) {
             if showsName {
-                Text(verbatim: draft.name)
+                Text(verbatim: ExerciseHowToCatalog.displayName(for: draft.name))
                     .font(.fernlet(.headerMedium))
                     .foregroundStyle(Color.bark)
                     .fernletWrappingText()
@@ -77,7 +77,7 @@ struct ExerciseSetsEditor: View {
     private var framedContent: some View {
         VStack(alignment: .leading, spacing: 12) {
             AdaptiveStack(spacing: 10, horizontalAlignment: .leading) {
-                Text(verbatim: draft.name)
+                Text(verbatim: ExerciseHowToCatalog.displayName(for: draft.name))
                     .font(MoveFont.rowTitle)
                     .foregroundStyle(look?.text ?? Color.bark)
                     .fernletWrappingText()
@@ -293,6 +293,38 @@ struct SetRowEditor: View {
                           comment: "Prompt in an empty per-set weight field (Edit workout, Log workout set by set).")
         }
         return SetRowDraft.text(for: inheritedWeight)
+    }
+}
+
+// MARK: - A line with no sets
+
+/// One of a logged workout's lines with no sets to correct ("Back squat 3 sets"), with a button that takes
+/// it out of the log; no button when it is the only exercise left.
+struct WorkoutPlainLineRow: View {
+    let line: String
+    let onRemove: (() -> Void)?
+    @Environment(\.fernletFramedLook) private var look
+
+    var body: some View {
+        HStack(spacing: 6) {
+            WorkoutExerciseRow(exercise: line)
+                .accessibilityIdentifier("workout.edit.plainLine")
+            if let onRemove {
+                Button(action: onRemove) {
+                    if look != nil {
+                        FernletIcon(.close, scale: 2).frame(width: 30, height: 44)
+                    } else {
+                        Image(systemName: "minus.circle")
+                            .font(.fernlet(.label))
+                            .foregroundStyle(Color.slate)
+                    }
+                }
+                .buttonStyle(.plain)
+                .fernletIconButton("Remove \(WorkoutMeasurementEntry.drawnLine(line))")
+                .accessibilityInputLabels([Text("Remove \(WorkoutMeasurementEntry.drawnLine(line))"), Text("Remove")])
+                .accessibilityIdentifier("workout.edit.plainLine.remove")
+            }
+        }
     }
 }
 

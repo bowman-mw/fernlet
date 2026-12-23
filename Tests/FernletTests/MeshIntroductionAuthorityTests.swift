@@ -210,7 +210,7 @@ struct MeshIntroductionAuthorityRosterTests {
         let (identity, service) = try makeIdentity()
         defer { KeychainItem.deleteAll(service: service) }
         let manager = MeshNetworkManager(
-            store: store, transport: FakeMeshTransportSession(), identity: identity
+            store: store, transport: FakeMeshTransportSession(), identity: identity, envelopeClock: MeshTestClock.now
         )
 
         #expect(manager.mayAdmitStrangerProvisionally,
@@ -253,7 +253,7 @@ struct MeshIntroductionAuthorityRosterTests {
         let (identity, service) = try makeIdentity()
         defer { KeychainItem.deleteAll(service: service) }
         let manager = MeshNetworkManager(
-            store: store, transport: FakeMeshTransportSession(), identity: identity
+            store: store, transport: FakeMeshTransportSession(), identity: identity, envelopeClock: MeshTestClock.now
         )
         manager.markProximityJoinForTesting()
         #expect(manager.currentMesh == nil, "test premise: no descriptor exists yet")
@@ -277,7 +277,7 @@ struct MeshIntroductionAuthorityRosterTests {
         let fixture = try MeshLedgerChainFixture()
         defer { fixture.tearDown() }
         let manager = MeshNetworkManager(
-            store: store, transport: FakeMeshTransportSession(), identity: fixture.founder
+            store: store, transport: FakeMeshTransportSession(), identity: fixture.founder, envelopeClock: MeshTestClock.now
         )
 
         // Legacy source: a gossiped descriptor, no ledger.

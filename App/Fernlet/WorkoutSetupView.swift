@@ -78,6 +78,7 @@ struct WorkoutSetupSheet: View {
     /// switches); the heart-rate switch needs it to turn on.
     private let healthSharingAllowed: Bool
     @Environment(\.fernletFramedLook) private var look
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
 
     init(store: FernletStore) {
@@ -182,7 +183,8 @@ struct WorkoutSetupSheet: View {
         .keyboardDoneToolbar()
         // The 2026-08-21 template chrome in one line: the pinned SheetHeader (Cancel + title),
         // blocked swipe-dismiss while dirty, and the discard prompt on Cancel.
-        .fernletDraftGuard(isDirty: isDirty, title: "Workout setup") { dismiss() }
+        .fernletDraftGuard(isDirty: isDirty, title: "Workout setup",
+                           titleWords: String(localized: "Workout setup")) { dismiss() }
         .sheet(isPresented: $showingLocations) {
             WorkoutLocationSetupView(store: store)
                 .fernletSheet()
@@ -201,10 +203,10 @@ struct WorkoutSetupSheet: View {
     private var splitSection: some View {
         SheetField("Your split") {
             VStack(alignment: .leading, spacing: 8) {
-                // Text, not String: these literals used to be `String` arguments, which never reach the
-                // catalog. Split names, summaries and tags are already localized by the domain.
+                // `String(localized:)`, not a bare String literal, which never reaches the catalog; the card
+                // measures the name's words. Split names, summaries and tags are already localized by the domain.
                 splitOption(
-                    title: Text("Auto — recommended"),
+                    title: String(localized: "Auto — recommended"),
                     subtitle: recommendedSplits.first.map { Text("Currently: \($0.displayName)") }
                         ?? Text("Picks the best split for you"),
                     tag: nil,
@@ -214,11 +216,11 @@ struct WorkoutSetupSheet: View {
 
                 ForEach(recommendedSplits) { split in
                     splitOption(
-                        title: Text(verbatim: split.displayName),
+                        title: split.displayName,
                         subtitle: Text(verbatim: split.summary(addressing: termOfAddress)),
                         tag: Text(verbatim: "\(split.specificity.label) · \(split.frequencySummary)"),
                         selected: selectedSplitID == split.id,
-                        badge: split.id == recommendedSplits.first?.id ? Text("Recommended") : nil
+                        badge: split.id == recommendedSplits.first?.id ? String(localized: "Recommended") : nil
                     ) { selectedSplitID = split.id }
                 }
 
@@ -246,11 +248,11 @@ struct WorkoutSetupSheet: View {
 
     @ViewBuilder
     private func splitOption(
-        title: Text,
+        title: String,
         subtitle: Text?,
         tag: Text?,
         selected: Bool,
-        badge: Text?,
+        badge: String?,
         action: @escaping () -> Void
     ) -> some View {
         if let look {
@@ -260,7 +262,7 @@ struct WorkoutSetupSheet: View {
             .buttonStyle(.plain)
             .accessibilityAddTraits(selected ? .isSelected : [])
         } else {
-            plainSplitOption(title: title, subtitle: subtitle, tag: tag, selected: selected, badge: badge, action: action)
+            plainSplitOption(title: Text(verbatim: title), subtitle: subtitle, tag: tag, selected: selected, badge: badge.map { Text(verbatim: $0) }, action: action)
         }
     }
 
@@ -364,11 +366,13 @@ struct WorkoutSetupSheet: View {
             if look != nil {
                 // `b3-workout-setup`: one framed row, the framed stepper holding "3 days a week".
                 FernletFramedSection {
-                    AdaptiveStack(spacing: 10, horizontalAlignment: .leading) {
+                    // The stepper goes under the words where one of them would break beside it (Spanish "semana").
+                    WholeWordsStack(spacing: 10, stackSpacing: 10, stacks: dynamicTypeSize.isAccessibilitySize) {
                         Text("Days per week")
                             .font(MoveFont.rowTitle)
                             .foregroundStyle(look?.text ?? Color.bark)
                             .frame(maxWidth: .infinity, alignment: .leading)
+                            .keepsWholeWords(String(localized: "Days per week"), font: MoveFont.rowTitle)
                         // One key with a plural rule ("1 day a week"), not an English "s" spliced in.
                         FernletStepper("Days per week", value: $profile.trainingDaysPerWeek, in: 1...6, step: 1,
                                        display: Text("\(profile.trainingDaysPerWeek) days a week"))
@@ -483,27 +487,36 @@ struct WorkoutSetupSheet: View {
 
 /// One split as a framed radio card (`b3-workout-setup` draft 2): the name (with a gold
 /// "Recommended" tag on the first recommendation), its summary, its breadth and days in the link ink,
-/// and a framed check box; the chosen card takes an accent frame and a filled box with a pixel tick.
+/// and a framed check box; the chosen card takes an accent frame and a filled box with a pixel tick. The box
+/// goes under the words where a word of the name would break beside it (large text).
 private struct SetupSplitCard: View {
-    let title: Text
+    let title: String
     let subtitle: Text?
     let tag: Text?
-    let badge: Text?
+    let badge: String?
     let selected: Bool
     let look: FernletFramedLook
 
     /// The tag's gold (`b2-recipe-book`'s "Rough estimate" gold), with dark ink in both modes.
     private static let gold = Color(.sRGB, red: 242 / 255, green: 210 / 255, blue: 122 / 255, opacity: 1)
 
+    /// What `FernletTag` takes beside its words.
+    private static let tagMargins: CGFloat = 14
+
+    /// The name and the gold tag: the tick box goes under them where one of their words would break beside it.
+    private var measuredWords: [(words: String, font: Font)] {
+        [(words: title, font: MoveFont.rowTitle)] + (badge.map { [(words: $0, font: FernletFramedFont.tag)] } ?? [])
+    }
+
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: FernletFramedLook.cardRadius, style: .continuous)
-        HStack(alignment: .top, spacing: 10) {
+        WholeWordsStack(alignment: .top, spacing: 10) {
             VStack(alignment: .leading, spacing: 4) {
                 FlowLayout(spacing: 6) {
-                    title
+                    Text(verbatim: title)
                         .font(MoveFont.rowTitle)
                         .foregroundStyle(look.text)
-                    if let badge { FernletTag(text: badge, fill: Self.gold) }
+                    if let badge { FernletTag(text: Text(verbatim: badge), fill: Self.gold) }
                 }
                 if let subtitle {
                     subtitle.font(FernletFramedFont.body).foregroundStyle(look.dim).fernletWrappingText()
@@ -513,6 +526,7 @@ private struct SetupSplitCard: View {
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
+            .keepsWholeWords(measuredWords, beside: badge == nil ? 0 : Self.tagMargins)
             checkBox
         }
         .padding(15)

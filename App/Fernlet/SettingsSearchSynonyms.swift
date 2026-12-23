@@ -18,7 +18,7 @@ import FernletDomainModel
 /// Per-language Settings search synonyms, keyed by a ``SettingsSearchEntry``'s frozen English `title`.
 ///
 /// Read once per entry at construction (``SettingsSearchEntry/synonymTokens``) and matched by
-/// ``SettingsSearchIndex/results(for:languages:)`` only while that language is an input language
+/// ``SettingsSearchIndex/results(for:languages:met:)`` only while that language is an input language
 /// (English plus the app's language, `InputLanguages.current`), alongside the English tokens, which
 /// always match. Values may carry accents: they fold through ``SettingsSearchIndex/tokens(in:)`` like
 /// the typed query does.

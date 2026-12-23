@@ -17,7 +17,7 @@ nonisolated enum WorkoutRecentChipRules {
     /// The frozen name of the catalog exercise a Recent chip adds: the first search result for the logged
     /// name, exactly what the sheet's tap picks. Nil when the catalog has no match.
     static func catalogTarget(forLoggedName name: String) -> String? {
-        WorkoutExerciseCatalog.search(name).first?.name
+        (WorkoutExerciseCatalog.exercise(named: name) ?? WorkoutExerciseCatalog.search(name).first)?.name
     }
 
     /// Each logged name's exercise, by logged name; a name the catalog does not know is left out.

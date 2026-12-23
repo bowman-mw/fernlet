@@ -28,7 +28,8 @@ struct WorkoutCatalogExpansionTests {
 
     /// A variation fills only a slot no staple can: with dumbbells only, an Upper day's triceps slot —
     /// dropped before the expansion — takes a dumbbell triceps variation, while a full gym's plans keep
-    /// every staple, so the plans people already follow (and their weight history) do not move.
+    /// every staple, so the plans people already follow (and their weight history) do not move. The hip machines
+    /// are the exception: leg days have slots of their own for them (the owner, 2026-12-22).
     @Test func aVariationFillsAGapButNeverDisplacesAStaple() {
         let profile = WorkoutProfile(trainingDaysPerWeek: 4, experience: .intermediate)
         let variations = Set(WorkoutExerciseCatalog.baseExercises.filter(\.variation).map(\.name))
@@ -42,7 +43,8 @@ struct WorkoutCatalogExpansionTests {
             let gym = WorkoutProgram.dayPlan(goal: .strength, intensity: .moderate, profile: profile, location: .fullGym,
                                              context: "", split: WorkoutSplitCatalog.upperLower4, rotationIndex: rotation)
             let picks = Set(gym.sessions.flatMap(\.exercises).map(\.name))
-            #expect(picks.isDisjoint(with: variations), "\(picks.intersection(variations))")
+            let displacing = picks.intersection(variations).subtracting(["Hip adduction machine", "Hip abduction machine"])
+            #expect(displacing.isEmpty, "\(displacing)")
         }
     }
 

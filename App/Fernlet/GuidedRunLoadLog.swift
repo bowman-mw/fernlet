@@ -160,7 +160,10 @@ enum GuidedRunLoadLog {
         var lines: [UUID: String] = [:]
         var results: [ExerciseResult] = []
         for exercise in kept {
-            if let result = result(for: exercise, unfueled: state.unfueled == true) {
+            if isUntouchedUnknownLift(exercise), let written = plannedLine(of: exercise) {
+                // Done as written: the line keeps its cue and its tempo, and there is nothing else to record.
+                lines[exercise.id] = written
+            } else if let result = result(for: exercise, unfueled: state.unfueled == true) {
                 results.append(result)
                 lines[exercise.id] = result.loggedLine
             } else if exercise.tracking?.skipped == true {
@@ -174,6 +177,14 @@ enum GuidedRunLoadLog {
         return (WorkoutSessionBlocks.planText(for: steps, loggedLines: lines), results)
     }
 
+    /// Whether the step is a lift the catalog does not know, done exactly as its line says: no weight, no
+    /// reps corrected, no answer to how it felt. Its record would say nothing its written line does not.
+    private static func isUntouchedUnknownLift(_ exercise: GuidedWorkoutRunState.Exercise) -> Bool {
+        guard let tracking = exercise.tracking, tracking.skipped != true else { return false }
+        return tracking.selected == nil && tracking.actualReps == nil && tracking.effortRaw == nil
+            && WorkoutExerciseCatalog.exercise(named: exercise.name) == nil
+    }
+
     /// The run's steps as plain text, the form a session's exercise list is kept in: what the log falls
     /// back to when nothing was tracked, rewritten when the person changes the workout during the run. A
     /// planned workout's written lines stay as written.
@@ -183,10 +194,11 @@ enum GuidedRunLoadLog {
         return WorkoutSessionBlocks.planText(for: state.exercises.map { prescribed($0) }, loggedLines: lines)
     }
 
-    /// A planned step's line with its tempo back in it, which the run keeps apart from the line. Nil when the step says it all.
+    /// A planned step's line with its tempo back in it, which the run keeps apart from the line: after what the line
+    /// says and before a superset or drop-set cue at its end. Nil when the step says it all.
     private static func plannedLine(of exercise: GuidedWorkoutRunState.Exercise) -> String? {
         guard let tempo = exercise.tempo else { return exercise.writtenLine }
-        return "\(exercise.writtenLine ?? prescribed(exercise).line) (tempo \(tempo.text))"
+        return LiftTempo.line(exercise.writtenLine ?? prescribed(exercise).line, withTempo: tempo.text)
     }
 
     /// Whether the step at `index` is a skipped max attempt straight after another skipped attempt of

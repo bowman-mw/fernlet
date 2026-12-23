@@ -414,7 +414,7 @@ struct ContentView: View {
         let inbox = messagesImportGateway
         if record.packet.sharedWorkout != nil {
             FriendWorkoutReviewSheet(
-                packet: record.packet, suggestedDayKey: record.suggestedStartDayKey, senderName: nil, store: store,
+                packet: record.packet, suggestedDayKey: record.suggestedStartDayKey, sender: nil, store: store,
                 onAdded: { inbox.consumeWorkout(id: record.id) }, onClosed: { messagesWorkoutPlanImport = nil }
             )
         } else {

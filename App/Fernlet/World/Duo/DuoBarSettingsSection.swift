@@ -13,6 +13,9 @@ struct DuoBarSettingsSection: View {
     /// What each choice does.
     static let explanation = LocalizedStringResource("duo.bar.explanation", defaultValue: "Split puts Food, Move and Log under your left thumb, and Album, Private and Settings under your right. Left or Right puts the whole bar on that side, with the blue button above it.",
                                                      comment: "Settings › Appearance on an iPhone Duo: what Split, Left and Right do. Food, Move, Log, Album, Private and Settings are the item bar's own names")
+    /// ``explanation`` cut short, before its More.
+    static let shortExplanation = LocalizedStringResource("duo.bar.explanation.short", defaultValue: "Split puts three items under each thumb. Left or Right puts the whole bar on that side.",
+                                                          comment: "Settings › Appearance on an iPhone Duo: the short line about Split, Left and Right; More shows the whole text")
     /// What the closed phone does, whatever the choice.
     static let closedNote = LocalizedStringResource("duo.bar.closed", defaultValue: "Closed, the bar is always a rail on the right.",
                                                     comment: "Settings › Appearance on an iPhone Duo: the item bar while the phone is folded shut")
@@ -29,10 +32,8 @@ struct DuoBarSettingsSection: View {
                     }
                     .accessibilityElement(children: .contain)
                     .accessibilityLabel(Text(Self.title))
-                    Text(Self.explanation)
-                        .font(FernletFramedFont.body)
-                        .foregroundStyle(WorldPalette.dim)
-                        .fernletWrappingText()
+                    SettingsMoreText(short: Text(Self.shortExplanation), full: Text(Self.explanation),
+                                     font: FernletFramedFont.body, ink: WorldPalette.dim)
                     Text(Self.closedNote)
                         .font(FernletFramedFont.body)
                         .foregroundStyle(WorldPalette.dim)

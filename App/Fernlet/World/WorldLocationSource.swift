@@ -132,7 +132,7 @@ nonisolated enum WorldTrace: Equatable, Sendable {
 ///   fence down (``removeLeavingFence()``).
 /// - **A locked launch (owner 2026-11-09):** when iOS relaunches a closed Fernlet with the phone locked, a source
 ///   starts before the store (`WorldLockedMapping`), answering "is background mapping on?" from the switch's marker
-///   (``init(backgroundMapping:)``); the store's own source is that one once the phone unlocks.
+///   (``init(manager:backgroundMapping:)``); the store's own source is that one once the phone unlocks.
 /// - **Never waiting on CoreLocation at start (the launch hang of 2026-12-02):** building the source asks CoreLocation
 ///   nothing. Reading the manager's permission before CoreLocation has answered is a synchronous call to iOS's
 ///   location service on the main thread, and launches of a build in the simulator were sampled waiting in it on
@@ -1238,7 +1238,7 @@ final class WorldLocationSource: NSObject {
 
     /// Waits for CoreLocation's first answer, at most `limit` seconds: at once when it has come. A drive hint on a cold
     /// background launch waits here before its action returns, since iOS may suspend Fernlet once it has and the listen
-    /// that waits for the answer (``startListening(for:because:)``) would start late or never. The main thread is never
+    /// that waits for the answer (`startListening(for:because:)`) would start late or never. The main thread is never
     /// held. Whether the answer came.
     @discardableResult
     func waitForAnswer(atMost limit: TimeInterval = WorldLocationSource.answerWait) async -> Bool {

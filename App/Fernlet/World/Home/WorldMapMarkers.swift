@@ -137,7 +137,7 @@ extension FernletStore {
 
     /// The cells drawn uncovered around the homes, the hotel and the kept places (round 6): about 1 km round a
     /// home and 500 m round the hotel, in soft lumps seeded by the place's id (owner's pick D1, 2026-12-01:
-    /// ``LumpyClearing``), and a 300 m circle round a place to eat or train. Drawn only, never written into the fog.
+    /// `LumpyClearing`), and a 300 m circle round a place to eat or train. Drawn only, never written into the fog.
     func worldUncoveredCells(markers: [WorldMapMarker]) -> Set<HexCell> {
         guard !duressSessionActive else { return [] }
         var cells = Set<HexCell>()

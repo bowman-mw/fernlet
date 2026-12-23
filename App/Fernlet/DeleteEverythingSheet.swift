@@ -337,7 +337,7 @@ struct DeleteEverythingSheet: View {
                 // pixel icon under the framed look (`b3-delete-everything`).
                 Group {
                     if look != nil {
-                        WorldSpriteView(sprite: Self.sprite(forGlyph: glyph), scale: 2)
+                        WorldPlaqueIcon(sprite: Self.sprite(forGlyph: glyph), scale: 2)
                     } else {
                         Image(systemName: glyph)
                             .font(.footnote.weight(.semibold))

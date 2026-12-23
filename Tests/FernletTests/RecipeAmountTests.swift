@@ -248,7 +248,7 @@ struct RecipeAmountTests {
         let grams = LoggedAmount(ChosenAmount(quantity: 60, unit: .measure(.gram)), of: product.amountSubject)
         let meal = store.logWebImportedFoodProduct(product, mealType: .snack, amount: grams)
         #expect(meal.componentSnapshots.isEmpty)
-        #expect(meal.macros == Macros(protein: 6, carbs: 36, fat: 14, alcohol: 2))
+        #expect(meal.macros == Macros(protein: 6, carbs: 36, fat: 14, alcohol: 2, fiber: 5))
         #expect(AmountText.text(for: meal) == "60 g")
         let one = store.logWebImportedFoodProduct(product, mealType: .snack)
         #expect(one.macros == product.macros)

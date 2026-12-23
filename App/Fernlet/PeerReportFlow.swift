@@ -18,7 +18,7 @@ import FernletSocial
 import FernletUI
 
 /// Who a report names and what prompted it: the subject of the app's one people-report flow
-/// (``SwiftUICore/View/peerReportFlow(_:onReport:)``).
+/// (``SwiftUICore/View/peerReportFlow(_:onReport:onLeaveHousehold:onUp:)``).
 ///
 /// Built only through its factories, which carry the one rule that must never bend — a report
 /// never names this device itself: ``message(_:)`` answers nil for an outgoing row, and

@@ -116,6 +116,25 @@ nonisolated extension LiftTempo {
         return holdsAnother ? nil : (rest, found.tempo)
     }
 
+    /// `line` with the tempo `text` ("3-1-1-0") written after what it says: "… (tempo 3-1-1-0)". A superset cue at the
+    /// line's end, and a drop-set cue before it, stay last: a superset is read only from the very end of a line
+    /// (``WorkoutSupersets/label(inLine:)``).
+    public static func line(_ line: String, withTempo text: String) -> String {
+        var body = line
+        var cues = ""
+        if WorkoutSupersets.label(inLine: body) != nil {
+            let without = WorkoutSupersets.removingCue(body)
+            cues = String(body.dropFirst(without.count))
+            body = without
+        }
+        let withoutDrop = WorkoutDropSet.removingCue(body)
+        if withoutDrop != body, body.hasPrefix(withoutDrop) {
+            cues = String(body.dropFirst(withoutDrop.count)) + cues
+            body = withoutDrop
+        }
+        return "\(body.trimmingCharacters(in: .whitespaces)) (tempo \(text))\(cues)"
+    }
+
     /// `text` without `range`, and without the comma or the empty brackets that leaves behind.
     static func removing(_ range: Range<String.Index>, from text: String) -> String {
         let before = text[..<range.lowerBound].replacing(/[\s,;]+$/, with: "")

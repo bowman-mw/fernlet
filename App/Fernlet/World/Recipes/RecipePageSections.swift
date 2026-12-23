@@ -231,7 +231,7 @@ struct RecipePageActions: View {
 
     private func label(_ title: Text, sprite: WorldSprite) -> some View {
         HStack(spacing: 7) {
-            RecipeDroppableIcon { WorldSpriteView(sprite: sprite, scale: 2) }
+            RecipeDroppableIcon { WorldPlaqueIcon(sprite: sprite, scale: 2) }
             title.fixedSize()
         }
         .frame(maxWidth: .infinity)
@@ -407,7 +407,7 @@ struct RecipeNotesCard: View {
     private var editButton: some View {
         Button { draft = notes } label: {
             HStack(spacing: 6) {
-                WorldSpriteView(sprite: WorldSprites.pen, scale: 2)
+                WorldPlaqueIcon(sprite: WorldSprites.pen, scale: 2)
                 if notes.isEmpty { Text("Add notes") } else { Text("Edit") }
             }
         }

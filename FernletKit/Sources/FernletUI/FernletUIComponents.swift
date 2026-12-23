@@ -833,9 +833,12 @@ public extension View {
     ///
     /// The title/subtitle literals are harvested into the calling target's string catalog — every
     /// sheet lives in the app target, so `Bundle.main` is the right lookup.
+    /// - Parameter titleWords: The title's text, for a title whose longest word is wider than the sheet at the
+    ///   largest text sizes: it draws smaller there rather than break.
     func fernletDraftGuard(
         isDirty: Bool,
         title: LocalizedStringKey,
+        titleWords: String? = nil,
         subtitle: LocalizedStringKey? = nil,
         onDone: (() -> Void)? = nil,
         onDismiss: @escaping () -> Void
@@ -843,6 +846,7 @@ public extension View {
         modifier(FernletDraftGuardModifier(
             isDirty: isDirty,
             title: Text(title),
+            titleWords: titleWords,
             subtitle: subtitle.map { Text($0) },
             onDone: onDone,
             onDismiss: onDismiss
@@ -930,6 +934,8 @@ public struct FernletDraftGuardModifier: ViewModifier {
     /// When set, the top inset renders the full ``SheetHeader`` (Cancel + title/subtitle) instead
     /// of the bare ``SheetCancelBar`` — the 2026-08-21 template's pinned header (artboard 2a).
     let title: Text?
+    /// The title's text, when a word of it may be wider than the sheet (``SheetHeader/keepingTitleWhole(_:)``).
+    let titleWords: String?
     let subtitle: Text?
     /// Optional trailing Done for a draft sheet's dismiss-only state; nil hides the slot.
     var onDone: (() -> Void)?
@@ -941,6 +947,7 @@ public struct FernletDraftGuardModifier: ViewModifier {
         self.showsCancelBar = showsCancelBar
         self.onDismiss = onDismiss
         self.title = nil
+        self.titleWords = nil
         self.subtitle = nil
         self.onDone = nil
     }
@@ -953,6 +960,7 @@ public struct FernletDraftGuardModifier: ViewModifier {
     public init(
         isDirty: Bool,
         title: Text,
+        titleWords: String? = nil,
         subtitle: Text? = nil,
         onDone: (() -> Void)? = nil,
         onDismiss: @escaping () -> Void
@@ -961,6 +969,7 @@ public struct FernletDraftGuardModifier: ViewModifier {
         self.showsCancelBar = true
         self.onDismiss = onDismiss
         self.title = title
+        self.titleWords = titleWords
         self.subtitle = subtitle
         self.onDone = onDone
     }
@@ -982,6 +991,7 @@ public struct FernletDraftGuardModifier: ViewModifier {
     private var topInset: some View {
         if let title {
             SheetHeader(title: title, subtitle: subtitle, onCancel: cancelTapped, onDone: onDone)
+                .keepingTitleWhole(titleWords)
         } else if showsCancelBar {
             SheetCancelBar(action: cancelTapped)
                 .background(look?.paper ?? Color.parchment)
@@ -1052,6 +1062,14 @@ public struct FlowLayout: Layout {
     /// to what it holds), not a row that does not fit.
     private static let slack: CGFloat = 0.5
 
+    /// What a child is offered: its ideal size, or the whole width where its ideal is wider than a row can be.
+    /// Its words then wrap instead of running off the edge (a split's name, or a long chip, at the largest
+    /// text sizes).
+    private func offer(to view: LayoutSubview, in width: CGFloat) -> ProposedViewSize {
+        guard view.sizeThatFits(.unspecified).width > width + Self.slack else { return .unspecified }
+        return ProposedViewSize(width: width, height: nil)
+    }
+
     /// Simulates the row-wrapping pass to report the total size needed at the proposed width.
     ///
     /// With no width proposed (`.fixedSize()`, an ideal-size pass, a FlowLayout inside another) every
@@ -1065,7 +1083,7 @@ public struct FlowLayout: Layout {
         var rowHeight: CGFloat = 0
         var widestRow: CGFloat = 0
         for view in subviews {
-            let size = view.sizeThatFits(.unspecified)
+            let size = view.sizeThatFits(offer(to: view, in: width))
             if x > 0 && x + size.width > width + Self.slack {
                 widestRow = max(widestRow, x - spacing)
                 y += rowHeight + spacing
@@ -1079,20 +1097,21 @@ public struct FlowLayout: Layout {
         return CGSize(width: width.isFinite ? width : widestRow, height: y + rowHeight)
     }
 
-    /// Places each subview at its ideal size, wrapping to a new row when the next item would
-    /// overflow `bounds`.
+    /// Places each subview at its ideal size (or the whole width, when it is wider than that), wrapping to a
+    /// new row when the next item would overflow `bounds`.
     public func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
         var x = bounds.minX
         var y = bounds.minY
         var rowHeight: CGFloat = 0
         for view in subviews {
-            let size = view.sizeThatFits(.unspecified)
+            let offered = offer(to: view, in: bounds.width)
+            let size = view.sizeThatFits(offered)
             if x > bounds.minX && x + size.width > bounds.maxX + Self.slack {
                 y += rowHeight + spacing
                 x = bounds.minX
                 rowHeight = 0
             }
-            view.place(at: CGPoint(x: x, y: y), proposal: .unspecified)
+            view.place(at: CGPoint(x: x, y: y), proposal: offered)
             x += size.width + spacing
             rowHeight = max(rowHeight, size.height)
         }
@@ -1457,7 +1476,7 @@ public enum FernletActionPillKind {
     /// a 10% terracotta fill with a 35% edge (artboard 2b), NOT solid terracotta. Solid terracotta
     /// is reserved for the confirm button inside a confirmation alert, the one place the keep-it
     /// button is guaranteed to render beside it. Always pair with a confirmation — see
-    /// ``SwiftUICore/View/confirmDestructive(_:isPresented:message:confirmLabel:cancelLabel:onConfirm:)``.
+    /// ``SwiftUICore/View/confirmDestructive(_:isPresented:message:confirmLabel:cancelLabel:tone:onConfirm:)``.
     case destructive
 }
 

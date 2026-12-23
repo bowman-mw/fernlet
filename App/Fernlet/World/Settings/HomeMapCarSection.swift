@@ -30,9 +30,9 @@ struct HomeMapCarSection: View {
                 .buttonStyle(FernletRowButtonStyle(showsChevron: true))
                 .accessibilityIdentifier("settings.homeMap.car.use")
             }
-            SettingsIconRowLabel(sprite: SettingsShortcutSprite.inkMoon, title: Text("Driving Focus"),
-                                 detail: Text("Add Fernlet's \"Map my drive\" filter to Driving in Settings › Focus, so the map starts when you drive."))
-                .accessibilityElement(children: .combine)
+            SettingsIconMoreRow(sprite: SettingsShortcutSprite.inkMoon, title: Text("Driving Focus"),
+                                short: "Starts the map when you drive.",
+                                full: "Add Fernlet's \"Map my drive\" filter to Driving in Settings › Focus, so the map starts when you drive.")
             SettingsIconRowLabel(sprite: SettingsTileArt.wand, title: Text("Shortcuts"),
                                  detail: Text("\"Start a drive\" and \"End a drive\" can run when your car connects."))
                 .accessibilityElement(children: .combine)

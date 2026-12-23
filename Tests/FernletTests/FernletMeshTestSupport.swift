@@ -21,6 +21,20 @@ import Testing
 @testable import FernletSocial
 @testable import ProximityKit
 
+/// The clock every rig's mesh envelopes are signed and judged by: one instant, for the whole process.
+///
+/// A mesh envelope lapses five minutes after it is signed. On a crowded machine a test can sign one, yield, and
+/// deliver it later than that by the real clock, so the rigs hand ProximityKit (0.4.1 on) a clock that stands
+/// still. It stands an hour BEHIND the real one on purpose: a pump or a coordinator that judges a rig's
+/// envelope by `Date()` then refuses it on every run, on a fast machine too, instead of on a slow night.
+nonisolated enum MeshTestClock {
+    /// An hour before this process first asked.
+    static let instant = Date().addingTimeInterval(-3_600)
+
+    /// ``instant``, in the shape `envelopeClock:` takes.
+    static func now() -> Date { instant }
+}
+
 /// Builds Fernlet's mesh composition for a rig node.
 @MainActor
 enum FernletMeshRig {
@@ -46,7 +60,9 @@ enum FernletMeshRig {
         heldPhotoKeys: (any PrivateMediaKeyProviding)? = nil
     ) -> FernletMeshFeatures {
         let features = FernletMeshFeatures(host: store, identity: identity, heldPhotoKeys: heldPhotoKeys) { id in
-            MeshNetworkManager(store: store, transport: transport, identity: id)
+            MeshNetworkManager(
+                store: store, transport: transport, identity: id, envelopeClock: MeshTestClock.now
+            )
         }
         expectEveryInstallationHeld(by: features)
         return features

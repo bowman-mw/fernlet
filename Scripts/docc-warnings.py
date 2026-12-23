@@ -13,7 +13,8 @@ runs this with `--max 0`: a new broken symbol link or undocumented parameter tur
 Run it locally the same way after a docbuild:
 
     xcodebuild docbuild -workspace Fernlet.xcworkspace -scheme Fernlet \
-        -destination 'generic/platform=iOS Simulator' -derivedDataPath <outside App/> 2>&1 | tee docc.log
+        -destination 'generic/platform=iOS Simulator' -derivedDataPath <outside App/> \
+        ARCHS=arm64 2>&1 | tee docc.log
     Scripts/docc-warnings.py docc.log --max 0 --list
 """
 
@@ -40,7 +41,9 @@ def main(argv):
         print(__doc__.strip(), file=sys.stderr)
         return 2
     log = args[0]
-    root = (args[1] if len(args) > 1 else os.getcwd()).rstrip("/") + "/"
+    # Links resolved on both sides: from a checkout under /private/tmp, xcodebuild prints the app's own
+    # files as /tmp/…, and a plain prefix test dropped every one of them (a false 0 on 2026-12-19).
+    root = os.path.realpath(args[1] if len(args) > 1 else os.getcwd()).rstrip("/") + "/"
     limit = None
     if "--max" in flags:
         limit = int(flags[flags.index("--max") + 1])
@@ -49,8 +52,11 @@ def main(argv):
     with open(log, encoding="utf-8", errors="replace") as handle:
         for raw in handle:
             match = PATTERN.match(raw.rstrip("\n"))
-            if match and match.group(1).startswith(root) and "/SourcePackages/" not in match.group(1):
-                seen.add(match.groups())
+            if not match:
+                continue
+            path = os.path.realpath(match.group(1))
+            if path.startswith(root) and "/SourcePackages/" not in path:
+                seen.add((path,) + match.groups()[1:])
     modules = collections.Counter(module_of(path[len(root):]) for path, _, _, _ in seen)
     print(f"- documentation warnings in Fernlet's sources: {len(seen)}")
     for name, count in modules.most_common(10):

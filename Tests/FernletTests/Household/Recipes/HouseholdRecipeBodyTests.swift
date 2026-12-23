@@ -314,7 +314,7 @@ import Testing
         #expect(HouseholdTextDigest(full: content).hex == Self.frozenFull)
         #expect(Set(HouseholdRecipeBody.Key.allCases.map(\.rawValue))
             == ["recipe", "foods", "blocks", "at", "photoAt", "sharedAt", "earlier", "times", "original", "basedOn", "kept", "bookID"])
-        #expect(HouseholdRecipeOlderBuilds.droppedFields.count == 17)
+        #expect(HouseholdRecipeOlderBuilds.droppedFields.count == 18)
     }
 
     static let frozenBody = #"""

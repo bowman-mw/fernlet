@@ -81,7 +81,7 @@ import WorldMapStore
 /// **A locked phone.** The store's key works only while the phone is unlocked, so readings that
 /// arrive while it is locked (a walk with the screen off, Always mode's visits) go into the
 /// locked-phone buffer and are merged on the next ``load()``. A drive buffers only its new tiles (those the history
-/// read before it locked doesn't hold), up to ``FogCellStore/maxPendingCells``, the drive widget's locked count too.
+/// read before it locked doesn't hold), up to `FogCellStore/maxPendingCells`, the drive widget's locked count too.
 @MainActor
 @Observable
 final class WorldFogKeeper {

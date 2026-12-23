@@ -28,6 +28,7 @@
 		A7C40000000000000000004E /* WatchReady in Frameworks */ = {isa = PBXBuildFile; productRef = A7C40000000000000000004F /* WatchReady */; };
 		A7C400000000000000000048 /* FernletWatchWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = A7C400000000000000000044 /* FernletWatchWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		A7C400000000000000000020 /* FernletWatch.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = A7C400000000000000000004 /* FernletWatch.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		B0A7000000000000000000A2 /* Workouts in Resources */ = {isa = PBXBuildFile; fileRef = B0A7000000000000000000A1 /* Workouts */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -161,6 +162,7 @@
 		A7C40000000000000000003A /* WebMercator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebMercator.swift; sourceTree = "<group>"; };
 		A7C400000000000000000004 /* FernletWatch.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = FernletWatch.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		A7C400000000000000000044 /* FernletWatchWidgets.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = FernletWatchWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		B0A7000000000000000000A1 /* Workouts */ = {isa = PBXFileReference; lastKnownFileType = folder; name = Workouts; path = ../WorkoutPack/Workouts; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -517,6 +519,7 @@
 				A7C400000000000000000038 /* WorldMapStore route codec and hex grid */,
 				6869C2E32FB8D39D0098A0F3 /* Products */,
 				6869C37B2FBBF3450098A0F3 /* ../Docs */,
+				B0A7000000000000000000A1 /* Workouts */,
 			);
 			sourceTree = "<group>";
 		};
@@ -876,6 +879,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				B0A7000000000000000000A2 /* Workouts in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -2206,7 +2210,7 @@
 			repositoryURL = "https://github.com/bowman-mw/proximitykit";
 			requirement = {
 				kind = exactVersion;
-				version = 0.4.0;
+				version = 0.4.1;
 			};
 		};
 /* End XCRemoteSwiftPackageReference section */

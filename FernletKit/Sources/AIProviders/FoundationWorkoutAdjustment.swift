@@ -130,8 +130,9 @@ public enum WorkoutAdjustmentCandidateBuilder {
         }
     }
 
-    /// The most exercises one adjusted session holds.
-    public nonisolated static let maximumPicks = 6
+    /// The most exercises one adjusted session holds: room for isolation work beyond the usual 6 to 8 (the
+    /// owner, 2026-12-22; a trained lifter's leg day alone plans eight lifts).
+    public nonisolated static let maximumPicks = 10
 
     /// Binds the model's picks to real exercises: unknown candidate numbers and duplicate names are
     /// dropped, sets clamped to 1–6, blank reps defaulted to "8-12", roles derived from movement
@@ -200,7 +201,7 @@ public nonisolated enum WorkoutAdjustmentReply: Equatable {
 /// de-identified `WorkoutAdjustmentPayload`, the ``WorkoutAdjustmentCandidateBuilder`` pool, and the
 /// rendered current-session lines. The model returns candidate numbers with sets/reps; code binds
 /// each number back to its real exercise, dedupes by name, clamps sets to 1–6, defaults blank reps,
-/// derives the `SlotRole` from the movement pattern, and caps the session at 6 exercises — the
+/// derives the `SlotRole` from the movement pattern, and caps the session at 10 exercises — the
 /// model never introduces an exercise, and the injury/equipment filter already ran in code before
 /// the prompt was built.
 ///
@@ -217,9 +218,12 @@ public enum FoundationWorkoutAdjustmentModel {
             """
             You adjust a strength workout to fit a person's request, e.g. "swap the squat", \
             "I only have 30 minutes", "no barbell today", "go easier on my knee".
-            Rebuild the session as 3–6 exercises chosen ONLY from the numbered candidate list, using \
+            Rebuild the session as 3–10 exercises, usually 6–8, chosen ONLY from the numbered candidate list, using \
             candidateNumber values. Keep what already works; change only what the request asks for. \
-            For a shorter session, return fewer exercises. Honour any equipment the person rules out.
+            For a shorter session, keep pairs of single-joint lifts for opposing muscles (such as leg \
+            extension and leg curl), because the app runs them as supersets to save time; drop other \
+            accessory exercises first. If the person asks for supersets, include such a pair. \
+            Honour any equipment the person rules out.
             Give realistic sets (2–6) and reps (e.g. "5", "8-12", or "30 sec").
             """,
             payload.promptLanguage.inputInstruction(keepingEnglish: "reps")
@@ -302,7 +306,7 @@ public enum FoundationWorkoutAdjustmentModel {
 /// list the caller applies.
 @Generable
 private struct FoundationWorkoutPlan {
-    @Guide(description: "The adjusted session: 3 to 6 exercises chosen from the candidate list")
+    @Guide(description: "The adjusted session: 3 to 10 exercises, usually 6 to 8, chosen from the candidate list")
     var exercises: [FoundationWorkoutItem]
 
     /// The picks as plain values, for the binding pass.

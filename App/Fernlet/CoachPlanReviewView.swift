@@ -25,7 +25,7 @@ import FernletUI
 /// changes, because the collision set and the plan itself depend on them.
 struct CoachPlanReviewView: View {
     var store: FernletStore
-    /// The plan as pasted; ``draft`` is what the review works from.
+    /// The plan as pasted; `draft` is what the review works from.
     let reading: CoachPlanReading
     /// Called with the applied result so the presenting screen can show a confirmation.
     var onImported: (CoachPlanImportResult) -> Void
@@ -35,7 +35,7 @@ struct CoachPlanReviewView: View {
     @State private var startDate: Date
     /// The pasted plan matched to the person's exercises, made on appear.
     @State private var draft: CoachPlanDraft?
-    /// What the person said about each name Fernlet couldn't place, by ``CoachPlanNameMatches/Question/id``.
+    /// What the person said about each name Fernlet couldn't place, by `CoachPlanNameMatches/Question/id`.
     @State private var answers: [String: CoachPlanNameAnswer] = [:]
     @State private var struckKeys: Set<String> = []
     @State private var collisionPolicy: CoachPlanCollisionPolicy = .keepBoth
@@ -350,7 +350,7 @@ struct CoachPlanReviewView: View {
                 .foregroundStyle(tint)
                 .strikethrough(struck)
             ForEach(Array(lines.enumerated()), id: \.offset) { _, line in
-                Text(line)
+                Text(verbatim: WorkoutMeasurementEntry.drawnLine(line))
                     .font(.fernlet(.bodySmall))
                     .foregroundStyle(tint.opacity(struck ? 0.7 : 1))
                     .strikethrough(struck)
@@ -436,7 +436,7 @@ struct CoachPlanReviewView: View {
                     }
                 )) {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(group.name)
+                        Text(verbatim: ExerciseHowToCatalog.displayName(for: group.name))
                             .font(.fernlet(.body))
                             .foregroundStyle(textInk)
                         Text(group.reason)
@@ -584,7 +584,8 @@ struct CoachPlanReviewView: View {
                 }
                 ForEach(Array(session.exercises.enumerated()), id: \.offset) { _, exercise in
                     let struck = struckKeys.contains(CoachPlan.normalizedName(exercise.name))
-                    Text(exercise.line)
+                    // The superset and drop-set cues in the app's language; the plan keeps the frozen ones.
+                    Text(verbatim: exercise.displayLine)
                         .font(.fernlet(.bodySmall))
                         .foregroundStyle(struck ? dimInk : textInk)
                         .strikethrough(struck)

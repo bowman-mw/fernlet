@@ -6,7 +6,7 @@
 // The muscle tags, movement patterns and spine rule in WorkoutInjury.swift cannot see how an exercise
 // is held: a push-up puts the body's weight on the wrists, a pull-up hangs from the shoulders, a
 // barbell row bends the lower back under a bar, and none of those is a muscle the row is tagged with.
-// So every row of `WorkoutExercises.json` carries an explicit `areaLoads` map, area token → load
+// So every row of the workout pack's `Exercises-v1.json` carries an explicit `areaLoads` map, area token → load
 // token, judged the way a careful strength coach would (when unsure, the load is recorded):
 // - `hard`: the area bears the load unsupported — body weight on the hands, a hang, a heavy bar, a
 //   jump. Left out for a mild area and for a severe one.
@@ -98,17 +98,16 @@ extension WorkoutExerciseCatalog {
     }
 
     private static func loadAreaLoads() -> [String: ExerciseAreaLoads] {
-        // Absent is legitimate and silent, unreadable is logged — the same contract as the
-        // catalogue's own load. Either way the planner falls back to the muscle and pattern rules.
-        guard let url = Bundle.main.url(forResource: "WorkoutExercises", withExtension: "json") else {
-            return [:]
-        }
+        // The workout pack's catalog rows, already checked whole by `WorkoutPack`, which logs a
+        // faulty pack once. No pack leaves the planner on the muscle and pattern rules.
+        guard let data = WorkoutPack.served?.exercisesData else { return [:] }
         do {
-            return try areaLoadTable(from: Data(contentsOf: url))
+            return try areaLoadTable(from: data)
         } catch {
             FernletAuditLog.log("workout.catalog.areaLoads.failed",
                                 context: ["error": error.localizedDescription])
             return [:]
         }
     }
+
 }

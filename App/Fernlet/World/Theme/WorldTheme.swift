@@ -102,10 +102,10 @@ extension WorldTheme {
                                  warn: WorldPalette.warn)
     }
 
-    /// Draws the framed primitives' icons as this theme's pixel sprites, through ``WorldSpriteView`` (the
-    /// one place World pixel icons are drawn, so one-colour icons take the ink token in dark mode).
+    /// Draws the framed primitives' icons as this theme's pixel sprites, through ``WorldPlaqueIcon`` (so
+    /// one-colour icons take the ink token in dark mode, and the lock keeps its outline on dark paper).
     static let iconRenderer = FernletIconRenderer { icon, scale, tint in
-        AnyView(WorldSpriteView(sprite: WorldSprites.sprite(for: icon), scale: scale, tint: tint))
+        AnyView(WorldPlaqueIcon(sprite: WorldSprites.sprite(for: icon), scale: scale, tint: tint))
     }
 }
 

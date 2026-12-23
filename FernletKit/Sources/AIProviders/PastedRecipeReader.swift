@@ -158,10 +158,10 @@ public enum PastedRecipeReader {
     /// nil only when neither reader finds a single ingredient line.
     ///
     /// `isPage` says the text is a web page's, with other lists and sentences around its recipe: the model is
-    /// then told so (``RecipeWebImporter/pageInstructions(for:)``) and its
-    /// answer is held against it as a page's is (``RecipeWebImporter/pageDraft(_:in:languages:)``), and so
-    /// is the line-by-line reading (``RecipePageRows/recipe(of:)``). `pageTitle` is the page's own title, which says which of
-    /// its first lines names the recipe when the model does not (``RecipePageRows/name(of:title:)``).
+    /// then told so (`RecipeWebImporter/pageInstructions(for:)`) and its
+    /// answer is held against it as a page's is (`RecipeWebImporter/pageDraft(_:in:languages:)`), and so
+    /// is the line-by-line reading (`RecipePageRows/recipe(of:)`). `pageTitle` is the page's own title, which says which of
+    /// its first lines names the recipe when the model does not (`RecipePageRows/name(of:title:)`).
     public static func read(
         _ text: String, aiEnabled: Bool, gate: FernletAIGate,
         promptLanguage: AIPromptLanguage = .english, languages: InputLanguages = .current, isPage: Bool = false, pageTitle: String? = nil

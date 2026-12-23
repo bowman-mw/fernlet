@@ -215,14 +215,17 @@ struct CoreMemoryResetSection: View {
     @Binding var pendingDestructiveAction: DestructiveConfirmation?
 
     var body: some View {
-        FernletFramedSection("Patterns",
-                             footer: "Patterns are what Fernlet works out from your days: gaps between your goals and your days, your routines, and how workouts and mood go together.") {
+        FernletFramedSection("Patterns") {
             Button { confirmForgetPatterns() } label: {
                 FernletRowLabel("Forget patterns", destructive: true)
             }
             .buttonStyle(FernletRowButtonStyle(showsChevron: false))
             .accessibilityIdentifier("settings.memory.forgetPatterns")
         }
+        .settingsMoreFooter(
+            short: "Patterns are what Fernlet works out from your days.",
+            full: "Patterns are what Fernlet works out from your days: gaps between your goals and your days, your routines, and how workouts and mood go together."
+        )
         FernletFramedSection {
             Button { confirmDeleteAll() } label: {
                 FernletRowLabel("Delete all memories", destructive: true)

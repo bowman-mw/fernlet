@@ -293,7 +293,7 @@ private struct CareNoteRing: View {
                 Circle()
                     .strokeBorder(WorldPalette.noteRing, style: StrokeStyle(lineWidth: 1.5, dash: [3, 3]))
                     .overlay {
-                        if let sprite { WorldSpriteView(sprite: sprite, scale: 2, tint: tint) }
+                        if let sprite { WorldPlaqueIcon(sprite: sprite, scale: 2, tint: tint) }
                     }
                     .transition(.identity)
             }

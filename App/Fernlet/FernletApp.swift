@@ -89,6 +89,9 @@ struct FernletApp: App {
         // tests are hosted in this app, and their audit captures see ProximityKit's lines only
         // through it.
         ProximityAudit.install(FernletAuditBridge())
+        // The exercise catalog is read once per process, so a downloaded workout pack is offered before
+        // anything can read it. Not under a test harness: the planner and safety tests run on the bundled copy.
+        if !UITestSupport.isTestHarnessActive { AppleHostedWorkoutPack().offerToCatalog() }
         // App Intents resolve this dependency before any scene exists. Registering it at process
         // startup gives background file exchange the same main-process store access as the UI.
         ExchangeIntentService.registerAppDependency()
@@ -381,6 +384,8 @@ struct FernletApp: App {
             // acquires its own store through `FernletStoreAccess` when it runs.
             CompanionRefreshCoordinator.shared.appDidEnterBackground()
         } else if newPhase == .active {
+            // iOS drops the exercise pack's background download when Background App Refresh is off, so ask here too.
+            if !UITestSupport.isTestHarnessActive { Task { await WorkoutPackRequest.shared.askIfNeeded() } }
             // A launch that could not read the keychain (background relaunch / pre-first-unlock
             // prewarm) failed CLOSED to `.locked`, which is right but sticky: on an
             // UNCONFIGURED device it paints "unlock Fernlet" over a lock that does not exist

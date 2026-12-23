@@ -86,7 +86,7 @@ struct PeriodSensitiveSettingsView: View {
                         set: { store.setPeriodAwareScoringEnabled($0) }
                     ))
                 }
-                settingsFootnote(Text(periodFooter))
+                periodFooter
             }
             .modifier(PeriodSettingsCardFrame())
         }
@@ -126,10 +126,18 @@ struct PeriodSensitiveSettingsView: View {
             .fernletWrappingText()
     }
 
-    private var periodFooter: LocalizedStringKey {
-        store.shownPeriodTracking
-            ? "When on, gentle cycle-phase trends can soften your daily score and surface a cycle chip and outlook on Home. Off by default, and only takes effect after a few cycles are logged.\n\nTurning off Period tracking hides every cycle surface and stops Fernlet reading your cycle data. Your entries are kept, not deleted."
-            : "Cycle surfaces are hidden and Fernlet isn't reading your cycle data. Your entries are kept — turn this back on any time to see them again. Entries in Apple Health stay there either way."
+    /// Under the Period switches. On: what period-aware care does, short with More, then what turning
+    /// tracking off does, always whole. Off: the Off notice, always whole.
+    @ViewBuilder
+    private var periodFooter: some View {
+        if store.shownPeriodTracking {
+            SettingsMoreText(short: "When on, gentle cycle-phase trends can soften your daily score.",
+                             full: "When on, gentle cycle-phase trends can soften your daily score and surface a cycle chip and outlook on Home. Off by default, and only takes effect after a few cycles are logged.",
+                             ink: WorldPalette.dim)
+            settingsFootnote(Text("Turning off Period tracking hides every cycle surface and stops Fernlet reading your cycle data. Your entries are kept, not deleted."))
+        } else {
+            settingsFootnote(Text("Cycle surfaces are hidden and Fernlet isn't reading your cycle data. Your entries are kept — turn this back on any time to see them again. Entries in Apple Health stay there either way."))
+        }
     }
 
     // MARK: - Intimacy

@@ -149,14 +149,14 @@ public nonisolated enum WorkoutRestGuidance {
         return restSeconds(demand: demand(role: role, movementPattern: pattern), goal: goal)
     }
 
-    /// Look up an exercise's movement pattern by name (case-insensitive exact match), or nil.
+    /// Look up an exercise's movement pattern by its exact name in any case, or a name a screen drew it by; or nil.
     public static func movementPattern(
         forExerciseNamed name: String,
         catalog: [ExerciseTarget] = WorkoutExerciseCatalog.allExercises
     ) -> MovementPattern? {
-        let needle = name.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        let needle = WorkoutExerciseCatalog.normalizedName(name)
         guard !needle.isEmpty else { return nil }
-        return catalog.first { $0.name.lowercased() == needle }?.movementPattern
+        return catalog.first { WorkoutExerciseCatalog.normalizedName($0.name) == needle }?.movementPattern
     }
 
     public static func clamp(_ seconds: Int) -> Int {

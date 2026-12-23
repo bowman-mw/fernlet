@@ -162,8 +162,10 @@ extension FernletStore {
         let name = meal.name.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !name.isEmpty else { return nil }
         let grams = 100.0
+        // The category of a dish fixed as one food, whose fibre counts as the meal counted it: a meal logged before fibre was
+        // 2 kcal a gram goes in with the calories it was logged with.
         let food = FoodItem(name: name, brandSource: "Custom ingredient", servingSize: grams, servingUnit: "g", macros: meal.macros,
-                            micronutrients: meal.micronutrientSnapshot, category: "custom ingredient", source: .manual, lastVerified: nil,
+                            micronutrients: meal.micronutrientSnapshot, category: RecipeFoodSync.frozenCategory, source: .manual, lastVerified: nil,
                             tags: ["recipe", "custom"])
         let recipe = RecipeDefinition(id: meal.id, name: name, servings: 1, ingredients: [RecipeIngredient(foodItemId: food.id, quantity: grams, unit: "g")],
                                       notes: "", source: "manual", createdAt: meal.loggedAt, updatedAt: meal.loggedAt, steps: nil)

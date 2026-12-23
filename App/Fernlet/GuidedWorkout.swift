@@ -991,7 +991,7 @@ struct GuidedWorkoutSheet: View {
     /// What the bar's primary says and does now: "Resume" while paused, the rest's way on, or the set's.
     private func barAction(
         _ run: GuidedWorkoutRunState
-    ) -> (label: LocalizedStringKey, identifier: String, move: @MainActor () -> Void, cue: GuidedRunCuePlan.Cause?) {
+    ) -> (label: LocalizedStringResource, identifier: String, move: @MainActor () -> Void, cue: GuidedRunCuePlan.Cause?) {
         if run.isPaused { return ("Resume", "workout.guided.resume", store.guidedResume, nil) }
         if run.isResting { return (restLabel(run), "workout.guided.skipRest", store.guidedSkipRest, .skip) }
         return (doneSetLabel(run), "workout.guided.doneSet", store.guidedMarkSetDone, .setDone)
@@ -1011,24 +1011,26 @@ struct GuidedWorkoutSheet: View {
     }
 
     /// The bar's 56pt filled primary — thumb reach, unmoved as the set count changes (MOVE-26). World
-    /// build: the framed primary, full width, on the dotted page.
+    /// build: the framed primary, full width, on the dotted page. It keeps the height its words need: the
+    /// scrolling page gives way, not the button.
     @ViewBuilder
-    private func barPrimary(_ label: LocalizedStringKey, identifier: String, action: @escaping () -> Void) -> some View {
+    private func barPrimary(_ label: LocalizedStringResource, identifier: String, action: @escaping () -> Void) -> some View {
         if look != nil {
             Button(action: action) {
-                Text(label).frame(maxWidth: .infinity, minHeight: 34)
+                GuidedPrimaryWords(label).frame(minHeight: 34)
             }
             .buttonStyle(ActionPillButtonStyle(.primary))
+            .fixedSize(horizontal: false, vertical: true)
             .accessibilityIdentifier(identifier)
         } else {
             Button(action: action) {
-                Text(label)
-                    .font(.fernlet(.label))
+                GuidedPrimaryWords(label)
                     .foregroundStyle(Color.onMoss)
-                    .frame(maxWidth: .infinity, minHeight: 56)
+                    .frame(minHeight: 56)
                     .background(Color.mossFill, in: RoundedRectangle(cornerRadius: 16))
             }
             .buttonStyle(.plain)
+            .fixedSize(horizontal: false, vertical: true)
             .accessibilityIdentifier(identifier)
         }
     }
@@ -1071,6 +1073,8 @@ struct GuidedWorkoutSheet: View {
             skip.label
                 .font(look == nil ? .fernlet(.label) : FernletFramedFont.sheetControl)
                 .foregroundStyle(quietInk)
+                // Beside a tall primary there may be one line for "Omitir enfriamiento": smaller, not cut.
+                .minimumScaleFactor(0.7)
         }
         .buttonStyle(.plain)
         .fernletTapTarget()
@@ -1183,11 +1187,11 @@ struct GuidedWorkoutSheet: View {
     // MARK: Pieces
 
     /// The resting primary: "Skip rest" while the timer runs, "Start next set" once it is over.
-    private func restLabel(_ run: GuidedWorkoutRunState) -> LocalizedStringKey {
+    private func restLabel(_ run: GuidedWorkoutRunState) -> LocalizedStringResource {
         run.isRestOver(finishedEnd: finishedRestEnd) ? "Start next set" : "Skip rest"
     }
 
-    private func doneSetLabel(_ run: GuidedWorkoutRunState) -> LocalizedStringKey {
+    private func doneSetLabel(_ run: GuidedWorkoutRunState) -> LocalizedStringResource {
         guard let exercise = run.currentExercise else { return "Done" }
         let isLastSet = run.currentSet >= max(1, exercise.sets)
         let isLastExercise = run.exerciseIndex >= run.totalExercises - 1
@@ -1628,7 +1632,7 @@ private struct GuidedReadyList: View {
         let warmUp = exercises.filter { $0.block == .warmUp }
         let coolDown = exercises.filter { $0.block == .coolDown }
         if !warmUp.isEmpty {
-            row(Text("Warm-up · \(warmUp.count) stretches · \(WorkoutSessionBlocks.minutes(of: warmUp)) min"), kind: .warmUp)
+            stretchRow(String(localized: "Warm-up · \(warmUp.count) stretches · \(WorkoutSessionBlocks.minutes(of: warmUp)) min"), kind: .warmUp)
         }
         // A lift's warm-up sets fold into one row ("Back squat · 3 warm-up sets"); a planned workout's
         // own written line comes first, else the step's line in the user's language.
@@ -1645,20 +1649,25 @@ private struct GuidedReadyList: View {
                 tempo: tempo.map { LiftTempoLine($0.tempo, style: $0.style) }, kind: stop.kind)
         }
         if !coolDown.isEmpty {
-            row(Text("Cool-down · \(coolDown.count) stretches · \(WorkoutSessionBlocks.minutes(of: coolDown)) min"), kind: .coolDown)
+            stretchRow(String(localized: "Cool-down · \(coolDown.count) stretches · \(WorkoutSessionBlocks.minutes(of: coolDown)) min"), kind: .coolDown)
         }
     }
 
     /// World build (the Move trail, `b1`): each step of the plan is a stop on the trail.
     @Environment(\.fernletFramedLook) private var look
 
+    /// The warm-up's or the cool-down's row; its long words ("Calentamiento") draw smaller rather than break.
+    private func stretchRow(_ words: String, kind: MoveTrailStopKind) -> some View {
+        row(Text(verbatim: words), words: words, kind: kind)
+    }
+
     /// One row: `text`, under `above` when the stop also holds its lift's warm-up sets (World build only).
-    @ViewBuilder private func row(_ text: Text, above: Text? = nil, gear: String? = nil, tempo: LiftTempoLine? = nil,
-                                  kind: MoveTrailStopKind) -> some View {
+    @ViewBuilder private func row(_ text: Text, words: String? = nil, above: Text? = nil, gear: String? = nil,
+                                  tempo: LiftTempoLine? = nil, kind: MoveTrailStopKind) -> some View {
         if look != nil {
             VStack(alignment: .leading, spacing: 0) {
                 if let above { GuidedTrailRowText(text: above) }
-                GuidedTrailRowText(text: text)
+                GuidedTrailRowText(text: text, words: words)
                 ExerciseGearLine(gear: gear)
                 tempo
             }

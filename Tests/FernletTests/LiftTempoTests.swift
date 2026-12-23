@@ -102,7 +102,7 @@ struct LiftTempoTests {
 
     /// A new lift cannot ship without saying which half it begins with and what its halves are called.
     @Test func everyBundledLiftIsMarked() throws {
-        let data = try Data(contentsOf: RepoRoot.url("App/Fernlet/WorkoutExercises.json"))
+        let data = try Data(contentsOf: RepoRoot.url("WorkoutPack/Workouts/Exercises-v1.json"))
         let targets = try JSONDecoder().decode([ExerciseTarget].self, from: data)
         let rows = try JSONDecoder().decode([Row].self, from: data)
         let table = try WorkoutExerciseCatalog.tempoStyleTable(from: data)
@@ -112,7 +112,7 @@ struct LiftTempoTests {
             #expect(isMarked == WorkoutExerciseCatalog.takesTempo(target), "\(row.name)")
             #expect((row.tempoStart != nil) == isMarked && (row.tempoWords != nil) == isMarked, "\(row.name)")
         }
-        #expect(table.count == 164)
+        #expect(table.count == 166)
     }
 
     @Test(arguments: [
@@ -205,6 +205,42 @@ struct LiftTempoTests {
         #expect(hold.tempo == nil)
         #expect(hold.writtenLine == "Plank - 3 x 30 s (tempo 3-1-1-0)")
         #expect(step("Tempo run - 30 min").tempo == nil)
+    }
+
+    /// A superset is read only from the very end of a line, so a tempo is written before the cues, and one that
+    /// was typed after them does not hide them.
+    @Test func aTempoLeavesTheSupersetAndDropSetCuesToBeRead() throws {
+        #expect(LiftTempo.line("Leg curl - 3 x 12 (drop set: 50%, to failure) (superset A)", withTempo: "3-1-1-0")
+                == "Leg curl - 3 x 12 (tempo 3-1-1-0) (drop set: 50%, to failure) (superset A)")
+        #expect(LiftTempo.line("Leg curl - 3 x 12 (RPE 7)", withTempo: "3-1-1-0") == "Leg curl - 3 x 12 (RPE 7) (tempo 3-1-1-0)")
+        // The plan sheet's row, written back into the plan's steps.
+        let row = try #require(WorkoutSheetRules.exerciseEntries(from: "Leg curl - 3 x 12 (tempo 3-1-1-0) (superset A)").first)
+        #expect(row.tempo?.text == "3-1-1-0")
+        #expect(WorkoutSupersets.label(inLine: row.summary) == "A")
+        #expect(WorkoutSheetRules.exerciseEntries(from: row.summary).first?.tempo == row.tempo)
+        for line in ["Leg curl - 3 x 12 (tempo 3-1-1-0) (drop set: 50%, to failure) (superset A)",
+                     "Leg curl - 3 x 12 (drop set: 50%, to failure) (superset A) (tempo 3-1-1-0)"] {
+            let step = WorkoutPlanRun.step(
+                for: line, parsed: PlannedWorkoutRun.parsedLine(line), location: .fullGym,
+                load: WorkoutLoadContext(exposures: [:], today: Date(timeIntervalSince1970: 1_800_000_000), defaultUnit: .lb),
+                catalog: WorkoutExerciseCatalog.baseExercises)
+            #expect(step.tempo?.text == "3-1-1-0", "\(line)")
+            #expect(step.exercise.superset == "A", "\(line)")
+            #expect(step.exercise.dropSet?.weightPercent == 50, "\(line)")
+        }
+    }
+
+    /// A coach's own lift done as written logs its line with the tempo the run kept apart from it.
+    @Test func aLiftDoneAsWrittenLogsItsTempo() throws {
+        let store = makeTestStore()
+        let planned = PlannedWorkout(name: "Coach day", split: .legs, source: .coach,
+                                     exercises: "Sandbag shouldering - 1 x 8 (tempo 2-0-1-0)",
+                                     muscleGroups: [.quads], notes: "", duration: 10)
+        store.planWorkout(planned, date: store.todayKey)
+        #expect(store.startGuidedRun(try #require(store.guidedSession(forPlanned: planned, date: store.todayKey))))
+        store.guidedMarkSetDone()
+        let logged = try #require(store.day.workouts.first { $0.name == "Coach day" })
+        #expect(logged.exercises.contains("Sandbag shouldering - 1 x 8 (tempo 2-0-1-0)"))
     }
 
     @Test func theRunCarriesTheTempoAndAnOlderRunStillReads() throws {

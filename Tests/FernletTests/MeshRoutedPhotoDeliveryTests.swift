@@ -347,7 +347,7 @@ extension MeshRoutedDrainRig {
         let coordinator = try #require(node.coordinators[nodes[sender].handle.endpoint],
                                        "the pair must be linked before a frame can be attributed")
         let plaintext = try envelope.verify(
-            identityService: node.manager.identityForTesting, replayCache: node.replayCache
+            identityService: node.manager.identityForTesting, replayCache: node.replayCache, now: MeshTestClock.instant
         )
         // Resolved in the body, not as a default argument: `MeshP3Acceptance.install` is
         // `@MainActor`, and a `@MainActor` value cannot be a default-argument expression.
@@ -1744,7 +1744,7 @@ struct MeshKeyAdvertisementDeliveryTests {
 
         let reborn = MeshNetworkManager(
             store: rig.nodes[0].store, transport: FakeMeshTransportSession(),
-            identity: rig.identities[0]
+            identity: rig.identities[0], envelopeClock: MeshTestClock.now
         )
         DeviceBindingID.$testOverride.withValue(.identifier(MeshP3Acceptance.install)) {
             _ = reborn.restoreSessionContextAtLaunch(now: MeshRoutedDrainRig.now)

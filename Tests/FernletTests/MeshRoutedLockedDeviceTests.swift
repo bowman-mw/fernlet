@@ -573,7 +573,7 @@ struct MeshRoutedLockedDeviceTests {
 
         let reborn = MeshNetworkManager(
             store: courier.store, transport: FakeMeshTransportSession(),
-            identity: rig.identities[1]
+            identity: rig.identities[1], envelopeClock: MeshTestClock.now
         )
         #expect(reborn.deferredCustodyCommitCountForTesting == 0,
                 "the memory-only queue must not survive a restart")

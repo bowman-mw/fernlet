@@ -1836,6 +1836,7 @@ struct RecipeSheet: View {
         ingredients[index].name = food.name
         ingredients[index].selectedFoodItemId = food.id
         ingredients[index].alcohol = 0
+        ingredients[index].fiber = 0
         ingredients[index].quantity = Double(max(recipe.servings, 1))
         ingredients[index].unit = RecipeUnit.serving.rawValue
         ingredients[index].portion = nil
@@ -2074,7 +2075,7 @@ struct RecipeSheet: View {
     private func pastedReadNoteView(_ note: PastedReadNote) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             FernletNotice(text: note.text) {
-                WorldSpriteView(sprite: WorldSprites.pen, scale: 2)
+                WorldPlaqueIcon(sprite: WorldSprites.pen, scale: 2)
             }
             .accessibilityIdentifier("recipeEditor.pastedNote")
             originalWordsRow
@@ -2484,8 +2485,10 @@ struct RecipeSheet: View {
         ingredient.protein = result.protein.map(Double.init) ?? ingredient.protein
         ingredient.carbs = result.carbs.map(Double.init) ?? ingredient.carbs
         ingredient.fat = result.fat.map(Double.init) ?? ingredient.fat
-        // The label's numbers replace the row's; a label states no alcohol, so none is carried over.
+        // The label's numbers replace the row's; a label states no alcohol, so none is carried over. Its
+        // fibre is in the scanned micronutrients.
         ingredient.alcohol = 0
+        ingredient.fiber = 0
         ingredient.scannedMicronutrients = result.micronutrients().hasAnyValue ? result.micronutrients() : ingredient.scannedMicronutrients
         ingredients[0] = ingredient
         expandedId = ingredient.id
@@ -3535,9 +3538,9 @@ struct MealSheet: View {
     /// composer closes once that sheet has, as after Recent.
     @State private var showingFridge = false
     @State private var didLogFromFridge = false
-    /// Every meal cell's usuals (``MealUsuals``), worked out once when the sheet opens and again after
-    /// "Don't show here". Never from the typed text: the row for the chosen cell is read from this, so
-    /// nothing is ranked or written on a keystroke (see ``MealFieldPick``).
+    /// Every meal cell's usuals (``MealUsuals``) and the hidden ones, worked out once when the sheet opens
+    /// and again after "Don't show here" and "Show again". Never from the typed text: the row for the chosen
+    /// cell is read from this, so nothing is ranked or written on a keystroke (see ``MealFieldPick``).
     @State private var usuals = MealUsualsBoard()
     /// Where the usuals lean (a known place the person is at, or after a workout), read once when the
     /// sheet opens for today; nil for another day's meal. Never read while typing.
@@ -4531,9 +4534,9 @@ struct MealSheet: View {
     /// while no cell is chosen, or once the meal has logged and the sheet only holds its notice.
     @ViewBuilder private var usualsSection: some View {
         if look != nil, !didLogMeal, let cell = chosenMealCell {
-            MealUsualsSection(type: cell, usuals: usuals.usuals(for: cell), lean: usualsLean,
-                              onLog: { logUsual($0, as: cell) }, onHide: hideUsual)
-                // Skipped while typing: equal on the cell and its row, whatever the closures.
+            MealUsualsSection(type: cell, usuals: usuals.usuals(for: cell), lean: usualsLean, hidden: usuals.hidden,
+                              onLog: { logUsual($0, as: cell) }, onHide: hideUsual, onShow: showUsual)
+                // Skipped while typing: equal on the cell, its row and the hidden ones, whatever the closures.
                 .equatable()
                 .disabled(isResolvingMeal)
         }
@@ -4553,6 +4556,13 @@ struct MealSheet: View {
     /// again. The meal stays in the log and in Recent.
     private func hideUsual(_ usual: MealUsual) {
         store.hideMealUsual(usual)
+        usuals = store.mealUsualsBoard(preferred: usualsLean?.preferredNames ?? [])
+    }
+
+    /// "Show again": a hidden usual is back in the rows at once.
+    private func showUsual(_ hidden: HiddenMealUsual) {
+        FernletFeedback.system.play(.tick)
+        store.showMealUsual(hidden)
         usuals = store.mealUsualsBoard(preferred: usualsLean?.preferredNames ?? [])
     }
 
@@ -5224,7 +5234,7 @@ private struct FoodProductPageImportView: View {
                     onLogAsTyped()
                 } label: {
                     HStack(spacing: 8) {
-                        WorldSpriteView(sprite: WorldSprites.pen, scale: 2)
+                        WorldPlaqueIcon(sprite: WorldSprites.pen, scale: 2)
                         Text("Log what you typed instead")
                     }
                     .frame(maxWidth: .infinity)
@@ -6119,7 +6129,8 @@ struct MealCorrectionSheet: View {
         } set: { typed in
             macro.wrappedValue = typed
             didTypeMacros = true
-            macroBase = (Macros(protein: protein, carbs: carbs, fat: fat), scale)
+            // With the alcohol and fibre the save keeps, so "How much?" shows the calories it will log.
+            macroBase = (handTypedMacros, scale)
         }
     }
 
@@ -6351,7 +6362,7 @@ private struct MealCorrectionItemsEditor: View {
 
 /// The debounced catalog typeahead field used by Adjust meal's Replace and "Add an item" paths —
 /// the recipe editor's search mechanics (``CatalogTypeahead``) and suggestion rows
-/// (``CatalogSuggestionRow``), reusable outside the ingredient editor's binding model.
+/// (`CatalogSuggestionRow`), reusable outside the ingredient editor's binding model.
 ///
 /// Picks hand back the raw `FoodItem` AND the text that was in the field when it was picked; the
 /// owner decides what to build from either. (The query rides along for research §26 fix 1.10's
@@ -6365,7 +6376,7 @@ struct MealItemSearchField: View {
     /// Seed text — the suspect match's name as drawn on the Replace path, empty for Add.
     var initialText: String
     /// The frozen English name behind `initialText`, which is searched and handed to `onPick` while the
-    /// field still reads the seed (``FoodNames``).
+    /// field still reads the seed (`FoodNames`).
     var storedText: String
     /// Persists the custom-food escape through the same upsert as recipe ingredients.
     var onCreate: (ManualRecipeIngredientInput) -> FoodItem?
@@ -7301,7 +7312,8 @@ struct RecipeDetailView: View {
                 protein: webImport.macros.protein * servings,
                 carbs: webImport.macros.carbs * servings,
                 fat: webImport.macros.fat * servings,
-                alcohol: webImport.macros.alcohol * servings
+                alcohol: webImport.macros.alcohol * servings,
+                fiber: webImport.macros.fiber * servings
             )
         }
         return store.macroTotals(for: recipe)
@@ -8279,7 +8291,6 @@ struct RecipeBookSheet: View {
     @AppStorage("recipeBook.sort") private var bookSort: RecipeBookSort = .byType
     /// The kinds whose groups are folded away, remembered on this iPhone (``RecipeBookFilter/foldedKinds(from:)``).
     @AppStorage("recipeBook.foldedGroups") private var foldedGroupsStored = ""
-    @State private var showingFilterPanel = false
     /// The tile whose hold card is up.
     @State private var heldTile: RecipeTileHold?
     /// The recipe a tile's tap (or the hold card's Open recipe) pushed.
@@ -8402,7 +8413,7 @@ struct RecipeBookSheet: View {
     private var searchRow: some View {
         HStack(spacing: 8) {
             searchField
-            RecipeBookFilterButton(isFiltered: bookFilter.isFiltered) { showingFilterPanel.toggle() }
+            RecipeBookFilterButton(isFiltered: bookFilter.isFiltered) { filterPanel }
         }
         .fixedSize(horizontal: false, vertical: true)
     }
@@ -8480,8 +8491,7 @@ struct RecipeBookSheet: View {
 
     private var bookPage: some View {
         contentsPage
-        // The filter panel drops from its button; the hold card dims the page under it.
-        .recipeBookFilterPanel(isPresented: $showingFilterPanel) { filterPanel }
+        // The hold card dims the page under it.
         .overlay {
             if let held = heldTile {
                 RecipeTileHoldLayer(hold: held, store: store) { chooseOnHoldCard($0, for: held) }
@@ -8731,7 +8741,6 @@ struct RecipeBookSheet: View {
 
     /// Raises the hold card over the dimmed page.
     private func showHoldCard(_ hold: RecipeTileHold) {
-        showingFilterPanel = false
         withAnimation(.easeOut(duration: 0.15)) { heldTile = hold }
     }
 
@@ -8878,8 +8887,8 @@ struct RecipeBookSheet: View {
         addedBy = filter.addedBy
     }
 
-    /// The panel under the filter button, its counts following the search.
-    private var filterPanel: some View {
+    /// The panel the filter button opens, its counts following the search.
+    private var filterPanel: RecipeBookFilterPanel {
         RecipeBookFilterPanel(filter: bookFilter,
                               counts: RecipeBookFilter.counts(of: bookCatalog.entries, query: searchQuery),
                               people: authors, inHousehold: board.isOn) { setBookFilter($0) }

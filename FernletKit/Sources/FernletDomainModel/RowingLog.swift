@@ -314,7 +314,8 @@ extension RowingLog {
     /// Whether a logged or planned line is a row on the rowing machine ("Rowing machine - 20 min",
     /// "Rowing machine").
     public static func namesRowingMachine(_ line: String) -> Bool {
-        line.trimmingCharacters(in: .whitespaces).lowercased().hasPrefix(machineName.lowercased())
+        let written = line.trimmingCharacters(in: .whitespaces).lowercased()
+        return ([machineName.lowercased()] + WorkoutExerciseCatalog.otherNames(of: machineName)).contains(where: written.hasPrefix)
     }
 }
 

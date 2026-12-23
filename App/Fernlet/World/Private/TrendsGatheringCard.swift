@@ -7,7 +7,7 @@ import SwiftUI
 /// waiting row says.
 ///
 /// "Ready" reads the FROZEN value token: a signal is ready when its value is anything but
-/// `"insufficient data"` (``DerivedSignalFactory``), the same literal the AI gate in
+/// `"insufficient data"` (`DerivedSignalFactory`), the same literal the AI gate in
 /// `LaunchPreparationService` compares, so the two never disagree about what is readable.
 enum TrendsGathering {
     /// The frozen token a signal carries while it has too few days to be read.

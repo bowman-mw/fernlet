@@ -100,6 +100,8 @@ public nonisolated enum WorkoutPlanFinisher {
         public var limits: InjuryLimits
         /// Whether any of ``limits`` is a saved one (the note then says limits were worked around).
         public var savedLimitsApply: Bool
+        /// The person's training experience: a hip pair an adjustment makes drops only past beginner.
+        public var experience: ExperienceLevel
         /// The space the plan is for.
         public var location: WorkoutLocation
         /// The lifts' logged sessions; nil leaves weights and ramps as they are.
@@ -118,8 +120,9 @@ public nonisolated enum WorkoutPlanFinisher {
             goal: GoalType, intensity: WorkoutIntensity?, sport: String = "", limits: InjuryLimits = .empty,
             savedLimitsApply: Bool = false, location: WorkoutLocation, load: WorkoutLoadContext? = nil,
             recentHard: Set<MuscleGroup> = [], budgetMinutes: Int? = nil, todaysLines: [String] = [],
-            catalog: [ExerciseTarget]? = nil
+            catalog: [ExerciseTarget]? = nil, experience: ExperienceLevel = .beginner
         ) {
+            self.experience = experience
             self.goal = goal
             self.intensity = intensity
             self.sport = sport
@@ -151,7 +154,7 @@ public nonisolated enum WorkoutPlanFinisher {
             goal: goal, intensity: intensity, sport: profile.sport, limits: today.limits,
             savedLimitsApply: !today.saved.isEmpty, location: location, load: load,
             recentHard: counted?.hardMuscles ?? [], budgetMinutes: today.options.length.minutes,
-            todaysLines: today.lines(matched: [])
+            todaysLines: today.lines(matched: []), experience: profile.experience
         )
     }
 
@@ -192,14 +195,20 @@ public nonisolated enum WorkoutPlanFinisher {
     /// The pass's two trims, in order: a set off every lifting step whose primary muscles worked hard
     /// inside the 48-hour window (``WorkoutRecoveryGuard``), then the time budget
     /// (``WorkoutSessionBudget``). The planner's tail and every edit run this, and nothing else trims.
+    ///
+    /// Last, a superset label that no longer makes a group — its partner dropped by the budget or by an
+    /// adjustment — is taken off (``WorkoutSupersets/normalized(_:)``). These trims never pair lifts: the
+    /// planner's sessions and an AI adjustment's are paired before they reach them
+    /// (``WorkoutSupersetPairing``), and a hand edit's never are.
     static func settle(_ draft: Draft, goal: GoalType, recentHard: Set<MuscleGroup>, budgetMinutes: Int?) -> Settled {
         let recovery = trimmedForRecovery(draft, recentHard: recentHard)
         var blocks = draft.blocks
-        blocks.lifting = recovery.lifting
+        blocks.lifting = WorkoutSupersets.normalized(recovery.lifting)
         guard let budgetMinutes else { return Settled(blocks: blocks, lightened: recovery.names, budget: nil) }
         var outcome = WorkoutSessionBudget.fit(blocks, budgetMinutes: budgetMinutes, goal: goal,
                                                shortWarmUp: draft.shortWarmUp)
         if draft.liftingIsFixed { outcome = keepingLifting(of: blocks, in: outcome, goal: goal) }
+        outcome.blocks.lifting = WorkoutSupersets.normalized(outcome.blocks.lifting)
         return Settled(blocks: outcome.blocks, lightened: recovery.names, budget: outcome)
     }
 
@@ -293,7 +302,8 @@ public nonisolated enum WorkoutPlanFinisher {
     ///
     /// `request` is enforced here, not left to the model: a pick on equipment the person ruled out
     /// ("no barbell") is replaced by the nearest lift from `pool` that does the same work, or left
-    /// out. `pool` is the filtered candidate list the model chose from. A reply that leaves fewer than
+    /// out. The request also says which lifts may be paired as supersets
+    /// (``WorkoutAdjustmentRequest/pairing``). `pool` is the filtered candidate list the model chose from. A reply that leaves fewer than
     /// ``WorkoutProgram/minimumLifts`` lifts in a session that had more is refused.
     public static func adjusted(
         _ session: WorkoutProgram.SessionSuggestion, picks: [PrescribedExercise], request: WorkoutAdjustmentRequest,
@@ -308,7 +318,8 @@ public nonisolated enum WorkoutPlanFinisher {
         let had = liftCount(session.exercises.filter { $0.block == .lifting })
         let has = liftCount(working.map(\.step))
         guard has > 0, had <= WorkoutProgram.minimumLifts || has >= WorkoutProgram.minimumLifts else { return .tooFewLifts }
-        let result = finished(working, edited: applied, previous: session, origin: .adjustment, context: context)
+        let result = finished(working, edited: applied, previous: session, origin: .adjustment, context: context,
+                              pairing: request.pairing)
         return result.exercises == session.exercises ? .unchanged : .changed(result)
     }
 

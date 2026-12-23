@@ -302,7 +302,7 @@ struct SoloPhotoPostView: View {
             // Round 6 (`ref-tag-photo`): a photo that kept no place says so and can be put on the map.
             SoloNoPlaceRow(album: album, photo: selectedPhoto)
             HStack(alignment: .center, spacing: 6) {
-                WorldSpriteView(sprite: WorldSprites.lock, scale: 2)
+                WorldPlaqueIcon(sprite: WorldSprites.lock, scale: 2)
                     .accessibilityHidden(true)
                 Text("Only you can see these. They're never shared.")
                     .font(FernletFramedFont.note)

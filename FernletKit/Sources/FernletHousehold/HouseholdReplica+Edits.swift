@@ -61,7 +61,7 @@ extension HouseholdReplica {
     }
 
     /// Drafts the removal of a row this person owns. It goes for everyone, and sharing the item again
-    /// later is a newer row. `decidedAt` is when the person did it, where that is not now (``HouseholdRemovalNote``).
+    /// later is a newer row. `decidedAt` is when the person did it, where that is not now (`HouseholdRemovalNote`).
     public mutating func draftRemoval(_ kind: HouseholdKnownKind, item: HouseholdItemID, now: Date,
                                       decidedAt: Date? = nil) throws(HouseholdEditError) -> HouseholdAuthoredDraft {
         guard ownRow(kind, item: item) != nil else { throw .notFound }

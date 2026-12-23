@@ -195,7 +195,7 @@ enum RecipeEditorInputs {
         return ManualRecipeIngredientInput(
             name: food.name, quantity: line.quantity, unit: line.unit, protein: scaled(grams.protein), carbs: scaled(grams.carbs),
             fat: scaled(grams.fat), scannedMicronutrients: factor == 1 && food.micronutrients.hasAnyValue ? food.micronutrients : nil,
-            alcohol: scaled(grams.alcohol))
+            alcohol: scaled(grams.alcohol), fiber: scaled(grams.fiber))
     }
 
     private static func bound(_ line: RecipeIngredient, _ food: FoodItem) -> ManualRecipeIngredientInput {

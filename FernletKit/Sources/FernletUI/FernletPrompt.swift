@@ -231,7 +231,13 @@ public extension View {
     /// Raises a framed prompt with a view of the caller's between its words and its buttons ("Add 1 thing you have that it
     /// doesn't", a tick box). Without the framed look it is the system alert, which can't hold it.
     ///
-    /// - Parameter accessory: What stands above the buttons; nil for none.
+    /// - Parameters:
+    ///   - title: The prompt's title.
+    ///   - isPresented: Whether the prompt is up; set to false as it closes.
+    ///   - tone: What kind of question it is, which the framed look draws.
+    ///   - accessory: What stands above the buttons; nil for none.
+    ///   - actions: The buttons, in order.
+    ///   - message: The words under the title; nil, the default, for none.
     func fernletPrompt(_ title: Text, isPresented: Binding<Bool>, tone: FernletPromptTone, accessory: AnyView?,
                        @FernletPromptButtons actions: @escaping () -> [FernletPromptButton],
                        message: @escaping () -> Text? = { nil }) -> some View {
@@ -242,8 +248,13 @@ public extension View {
     /// Raises a framed prompt with one text field above its buttons.
     ///
     /// - Parameters:
+    ///   - title: The prompt's title.
+    ///   - isPresented: Whether the prompt is up; set to false as it closes.
+    ///   - tone: What kind of question it is, which the framed look draws.
     ///   - text: What the person types.
     ///   - fieldPrompt: The field's placeholder.
+    ///   - actions: The buttons, in order.
+    ///   - message: The words under the title; nil, the default, for none.
     func fernletPrompt(_ title: Text, isPresented: Binding<Bool>, tone: FernletPromptTone, text: Binding<String>,
                        fieldPrompt: Text, @FernletPromptButtons actions: @escaping () -> [FernletPromptButton],
                        message: @escaping () -> Text? = { nil }) -> some View {

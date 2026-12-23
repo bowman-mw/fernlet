@@ -283,7 +283,7 @@ enum MeshDepartureRig {
             guard let coordinator = node.coordinators[frame.peer.endpoint] else { continue }
             let envelope = try JSONDecoder().decode(ProximityIdentityEnvelope.self, from: frame.data)
             let plaintext = try envelope.verify(
-                identityService: node.manager.identityForTesting, replayCache: node.replayCache
+                identityService: node.manager.identityForTesting, replayCache: node.replayCache, now: MeshTestClock.instant
             )
             DeviceBindingID.$testOverride.withValue(binding) {
                 node.manager.proximityCoordinator(

@@ -90,7 +90,8 @@ split is by concern, not alphabetical.
 | `Meal.calories` | Returns the current macro-derived calorie total. |
 | `Meal.copyForToday(mealType:)` | Copies a meal with a new ID and current logged timestamp for repeat logging, optionally re-slotting it. |
 | `Meal.init(from:)` | Decodes meals while preserving compatibility with older macro, source, confidence, component, and photo fields. |
-| `Macros.calories` | Computes calories from protein, carbs, and fat. |
+| `Macros.calories` | Computes calories from protein, carbs, and fat, plus alcohol at 7 kcal a gram, with the fibre inside the carbs at 2 instead of 4. |
+| `Macros.fiberInsideCarbs(stated:of:statedCalories:)` | Decides, from a label's own calories, whether its stated fibre is inside its carbohydrate (US) or beside it (European). |
 | `Micronutrients.totals(for:)` | Aggregates micronutrient snapshots across meals. |
 | `Micronutrients.populatedFieldCount` / `completeness` / `hasAnyValue` | Measure micronutrient data coverage. |
 | `Micronutrients.scaled(by:)` | Scales all populated micronutrient values by a recipe/portion multiplier. |

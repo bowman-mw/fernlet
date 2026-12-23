@@ -171,10 +171,10 @@ struct WholeDescriptionFoodProbeTests {
 
         #expect(sliceMeal.componentSnapshots.first?.quantity == 1.5)
         #expect(sliceMeal.componentSnapshots.first?.unit == "slices")
-        #expect(sliceMeal.macros == Macros(protein: 6, carbs: 30, fat: 9))
+        #expect(sliceMeal.macros == Macros(protein: 6, carbs: 30, fat: 9, fiber: 3))
         #expect(sliceMeal.micronutrientSnapshot.fiber == 3)
         #expect(sliceMeal.micronutrientSnapshot.sodium == 150)
-        #expect(sliceMeal.calories == 225)
+        #expect(sliceMeal.calories == 219, "225 before its 3 g of fibre counted 2 kcal a gram, not 4")
         #expect(pieceMeal.componentSnapshots.first?.quantity == 0.5)
         #expect(pieceMeal.componentSnapshots.first?.unit == "piece")
         #expect(pieceMeal.macros == Macros(protein: 10, carbs: 5, fat: 4))
@@ -275,12 +275,12 @@ struct WholeDescriptionFoodProbeTests {
         #expect(meal.quality == .ok)
         #expect(meal.confidence == MealConfidence.roughEstimate.token)
         // Fix round F2 (2026-11-30): one 119 g piece of the restaurant cheese pizza, 316 kcal (it was
-        // PIZZA HUT's 100 g pan slice, 285). The row's nutrients are per 100 g, so the meal's are scaled.
+        // PIZZA HUT's 100 g pan slice, 285). 312 since 2026-12-19: its 2 g of fibre count 2 kcal each, not 4. The row's nutrients are per 100 g, so the meal's are scaled.
         #expect(meal.note == "Matched locally from food selection: 1 piece Pizza, cheese, from restaurant or fast food, NS as to type of crust.")
-        #expect(meal.macros == Macros(protein: 13, carbs: 39, fat: 12))
+        #expect(meal.macros == Macros(protein: 13, carbs: 39, fat: 12, fiber: 2))
         #expect(meal.macroSnapshot == meal.macros)
-        #expect(meal.calorieSnapshot == 316)
-        #expect(meal.calories == 316)
+        #expect(meal.calorieSnapshot == 312)
+        #expect(meal.calories == 312)
         #expect(abs((meal.micronutrientSnapshot.fiber ?? 0) - (match.item.micronutrients.fiber ?? 0) * 1.19) < 0.01)
         try #require(meal.componentSnapshots.count == 1)
         let component = try #require(meal.componentSnapshots.first)

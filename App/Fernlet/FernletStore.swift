@@ -1613,7 +1613,7 @@ final class FernletStore {
     /// before it asks the Sealed backup v2 engine for the hub session's pass (design 2026-09-30, §4.5)
     /// — held, not fire-and-forget, so "delete everything" and the tab closing can cancel it before it
     /// asks. Every backup pass itself runs on the engine's own held worker, which the wipe quiesces
-    /// (``deleteAllData(includingHealthKitSamples:)``).
+    /// (``deleteAllData(includingHealthKitSamples:afterSilentWipe:)``).
     @ObservationIgnored var privateSectionBackupSettleTask: Task<Void, Never>?
 
     /// The Sealed backup work epoch (design 2026-09-30, §4.7): moved first thing in "Delete
@@ -2980,7 +2980,14 @@ final class FernletStore {
     var hangoutBlockNotice: HangoutBlockNotice?
 
     func blockProximityPeer(signingPublicKey: Data) {
-        proximityTrustVault.block(signingPublicKey: signingPublicKey)
+        blockProximityPeer(signingPublicKey: signingPublicKey, shownName: nil)
+    }
+
+    /// Blocks the person whose key this is, and drops any recipe or workout of theirs that waits for review.
+    /// `shownName` is kept for someone this phone has no name for.
+    func blockProximityPeer(signingPublicKey: Data, shownName: String?) {
+        proximityTrustVault.block(signingPublicKey: signingPublicKey, shownName: shownName)
+        recipeShareManager.dismissShares(fromFingerprint: IdentityService.fingerprint(of: signingPublicKey))
         forgetProximityFriendCaches(signingPublicKey: signingPublicKey)
         // Pairwise-DH tags mean a blocked friend's tag disappears from our broadcast (and their
         // ads stop matching) at the next roster rebuild — do that rebuild NOW.
@@ -5631,7 +5638,7 @@ final class FernletStore {
     ///
     /// The one switch the rest-day surfaces turn on: Home's ambient line, the Move root card's copy,
     /// the Suggest sheet's light-only chips and rest line, and the gentle rest plan
-    /// ``workoutDayPlan(intensity:context:sessionLength:)`` builds instead of the split's session. Read from the
+    /// ``workoutDayPlan(intensity:context:sessionLength:kind:)`` builds instead of the split's session. Read from the
     /// signal rather than from ``isSick(on:)`` so every surface agrees with the Trends row and the AI
     /// context about what today's readiness IS; ``setSick(_:on:)`` rebuilds the signal at once.
     var needsRestToday: Bool {
@@ -6011,7 +6018,7 @@ final class FernletStore {
     /// Live Activity can show them with no app state. One history rollup covers the whole run, the
     /// same data the runner's "Last time" pill reads, and none at all when no step shows them. A timed
     /// cardio or mobility line is walked as its countdown segments or stretches
-    /// (``WorkoutTimedSessions/expand(_:feasible:)``), the stretches drawn from what this space and
+    /// (`WorkoutTimedSessions.expand(_:feasible:)`), the stretches drawn from what this space and
     /// these limits allow, minus the ones the person hid.
     func guidedRunExercises(
         for session: WorkoutProgram.SessionSuggestion, at location: WorkoutLocation? = nil
@@ -6560,7 +6567,7 @@ final class FernletStore {
     }
 
     /// Mirrors a cooking-run transition to the app-group file, naming a failed write (R7) — the
-    /// cooking twin of ``mirrorGuidedRunState(_:)``, with the same next-event recovery.
+    /// cooking twin of `mirrorGuidedRunState(_:)`, with the same next-event recovery.
     func mirrorCookingRunState(_ state: CookingRunState) {
         if !cookingRunStateStore.write(state) {
             FernletAuditLog.log("widget.runstate.write.failed", context: ["file": "cooking"])
@@ -7481,7 +7488,9 @@ final class FernletStore {
                     fat: min(max(savedPayload.fat, 0), SharedRecipeLimits.maxMacroGrams),
                     // The serving's alcohol, when the sender's recipe has some (absent from older
                     // peers): clamped like the three grams, counted in calories, shown nowhere.
-                    alcohol: min(max(savedPayload.alcohol ?? 0, 0), SharedRecipeLimits.maxMacroGrams)
+                    alcohol: min(max(savedPayload.alcohol ?? 0, 0), SharedRecipeLimits.maxMacroGrams),
+                    // And the fibre its carbohydrate holds, by the same rule.
+                    fiber: min(max(savedPayload.fiber ?? 0, 0), SharedRecipeLimits.maxMacroGrams)
                 ),
                 micronutrients: savedPayload.micronutrients.sanitizedForImport(),
                 // A mesh-received recipe must never web-fetch: the wire carries no image URL
@@ -7590,12 +7599,13 @@ final class FernletStore {
                 brandSource: "Imported recipe",
                 servingSize: quantity,
                 servingUnit: unit,
-                // The line's alcohol rides with its three grams (absent from older senders and from
-                // every line without any), so the imported recipe counts the sender's calories.
+                // The line's alcohol and fibre ride with its three grams (absent from older senders and
+                // from every line without any), so the imported recipe counts the sender's calories.
                 macros: Macros(protein: max(ingredient.protein, 0),
                                carbs: max(ingredient.carbs, 0),
                                fat: max(ingredient.fat, 0),
-                               alcohol: max(ingredient.alcohol ?? 0, 0)),
+                               alcohol: max(ingredient.alcohol ?? 0, 0),
+                               fiber: max(ingredient.fiber ?? 0, 0)),
                 micronutrients: Micronutrients(),
                 category: "recipe ingredient",
                 source: .manual,

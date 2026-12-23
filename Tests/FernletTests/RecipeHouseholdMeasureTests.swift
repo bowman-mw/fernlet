@@ -386,7 +386,7 @@ struct RecipeHouseholdMeasureTests {
     }
 
     /// The share wire is unchanged: the line travels as plain grams with the sender's macros, under
-    /// the same six keys, and the receiving peer's import totals exactly what the sender's recipe does.
+    /// the same six keys and the fibre a banana states (an optional key an older build ignores), and the receiving peer's import totals exactly what the sender's recipe does.
     @MainActor
     @Test func aPeerTotalsASharedHouseholdLine() throws {
         let banana = Self.banana()
@@ -398,7 +398,7 @@ struct RecipeHouseholdMeasureTests {
         let payload = RecipeShareCodec.payload(for: recipe, foodItems: [banana, garlic])
         #expect(payload.ingredients.map(\.unit) == ["g", "g"] && payload.ingredients.map(\.quantity) == [354, 6])
         let wire = try JSONSerialization.jsonObject(with: JSONEncoder().encode(payload.ingredients[0]))
-        #expect(Set(try #require(wire as? [String: Any]).keys) == ["name", "quantity", "unit", "protein", "carbs", "fat"])
+        #expect(Set(try #require(wire as? [String: Any]).keys) == ["name", "quantity", "unit", "protein", "carbs", "fat", "fiber"])
         let store = makeTestStore()
         let imported = try store.importRecipe(from: LegacyRecipeShareTextFixture.text(for: payload))
         let sender = MealBuilder.macroTotals(for: recipe, foodItems: [banana, garlic])

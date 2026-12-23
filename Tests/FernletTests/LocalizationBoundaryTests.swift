@@ -5346,8 +5346,10 @@ struct LocalizationBoundaryTests {
         // their display text as `String`, so every literal behind them was drawn verbatim.
         ForkedMember(path: "App/Fernlet/NutritionTargetsEditor.swift", declaration: "let unit: LocalizedStringKey",
                      role: "the target row's unit ('cal', 'g')"),
-        ForkedMember(path: "App/Fernlet/NutritionTargetsEditor.swift", declaration: "private var footerText: LocalizedStringKey {",
-                     role: "the targets card's footnote, all four variants"),
+        ForkedMember(path: "App/Fernlet/NutritionTargetsEditor.swift", declaration: "private var totalsCaution: LocalizedStringKey? {",
+                     role: "the targets card's caution, both variants"),
+        ForkedMember(path: "App/Fernlet/NutritionTargetsEditor.swift", declaration: "private var derivationText: LocalizedStringKey {",
+                     role: "the targets card's whole footnote behind More, all four variants"),
         ForkedMember(path: "App/Fernlet/NutritionTargetsEditor.swift", declaration: "private var lowTargetNote: LocalizedStringKey? {",
                      role: "the low-target heads-up"),
         ForkedMember(path: "App/Fernlet/FoodView.swift", declaration: "var value: LocalizedStringKey",
@@ -9396,5 +9398,72 @@ struct LocalizationBoundaryTests {
             }
         }
         return (sites, filesScanned)
+    }
+}
+
+// MARK: - J. The workout pack's text: the one sanctioned lookup outside a string catalog (2026-12-21)
+
+/// Since build step 2 of the exercises-as-a-pack design, the how-to text (and so every exercise's drawn
+/// name) is the workout pack's `Text-v1/<language>.json`, not a `String(localized:)` key. That is display
+/// text resolved outside a string catalog, which every other part of this file forbids, so it gets
+/// exactly one sanctioned lookup: `WorkoutPack` reads the text in the language this module's own strings
+/// resolve in (else English, as the catalog fell back), and `ExerciseHowToCatalog.entries(from:)` is the
+/// only code that turns it into drawn text. Everything else draws through `ExerciseHowToCatalog`.
+extension LocalizationBoundaryTests {
+    /// The file that reads the pack's text files.
+    static let packTextReader = "FernletKit/Sources/FernletDomainModel/WorkoutPack.swift"
+    /// The file that turns the pack's text into drawn strings.
+    static let packTextLookup = "FernletKit/Sources/FernletDomainModel/ExerciseHowTo.swift"
+    /// Where the files that read the pack may live. Rows and aliases are tokens and matching inputs, never
+    /// display text; only `packTextLookup` may read text out of it.
+    static let packReaders: Set<String> = [
+        packTextReader, packTextLookup,
+        "FernletKit/Sources/FernletDomainModel/WorkoutPack+Check.swift",
+        // Chooses between the downloaded and the bundled copy (build step 4); reads no text of its own.
+        "FernletKit/Sources/FernletDomainModel/WorkoutPack+Download.swift",
+        "FernletKit/Sources/FernletDomainModel/WorkoutModels.swift",
+        "FernletKit/Sources/FernletDomainModel/WorkoutAreaLoads.swift",
+        // Each lift's tempo marks (which half a rep begins with, what its halves are called): tokens, never text.
+        "FernletKit/Sources/FernletDomainModel/LiftTempoStyle.swift",
+        "App/Fernlet/ExerciseAnimationCatalog.swift",
+        // The baked motions (numbers, read through `motionData`), never text: since build step 3.
+        "App/Fernlet/ExerciseAnimationRenderer.swift",
+    ]
+
+    /// Every shipping Swift file under the package sources and the app targets, repo-relative, with its text.
+    static func shippingSources() throws -> [(path: String, text: String)] {
+        var found: [(path: String, text: String)] = []
+        for root in [packageSourceRoot, "App"] {
+            let url = RepoRoot.url(root)
+            let enumerator = try #require(FileManager.default.enumerator(at: url, includingPropertiesForKeys: nil))
+            for case let file as URL in enumerator where file.pathExtension == "swift" {
+                let relative = root + "/" + file.path.dropFirst(url.path.count + 1)
+                found.append((relative, try String(contentsOf: file, encoding: .utf8)))
+            }
+        }
+        return found
+    }
+
+    @Test func thePackTextHasOneSanctionedLookup() throws {
+        let sources = try Self.shippingSources()
+        #expect(sources.count >= Self.minimumPackageFilesScanned)
+        let namesTextFiles = sources.filter { $0.text.contains("\"Text-v1\"") }.map(\.path)
+        #expect(namesTextFiles == [Self.packTextReader], "only WorkoutPack reads the pack's text files: \(namesTextFiles)")
+        let readsPack = Set(sources.filter { $0.text.contains("WorkoutPack.bundled") || $0.text.contains("WorkoutPack.served") || $0.text.contains("WorkoutPack.load(") }.map(\.path))
+        #expect(readsPack.isSubset(of: Self.packReaders), "new readers of the pack: \(readsPack.subtracting(Self.packReaders).sorted())")
+        let readsText = sources.filter { $0.text.contains("pack.text(") || $0.text.contains("ExerciseHowToCatalog.entries(from:") }
+            .map(\.path).filter { $0 != Self.packTextReader }
+        #expect(readsText == [Self.packTextLookup], "pack text is drawn only through ExerciseHowToCatalog: \(readsText)")
+        // The language is chosen as the module's own strings are.
+        let domain = try #require(Bundle.main.url(forResource: "FernletKit_FernletDomainModel", withExtension: "bundle"))
+        #expect(WorkoutPack.textLocalizations == Bundle(url: domain)?.preferredLocalizations)
+    }
+
+    /// No package code still asks its string catalog for a how-to key: those keys left it for the pack's
+    /// catalog (WorkoutPack/ExerciseText.xcstrings), so such a call would draw its English default forever.
+    @Test func noPackageCodeLooksUpAHowToKey() throws {
+        let howToKey = try Regex(#""exercise\.[A-Za-z0-9]+\.(name|cue[1-5]|mistake|easier)""#)
+        let offenders = try Self.shippingSources().filter { $0.text.contains(howToKey) }.map(\.path)
+        #expect(offenders.isEmpty, "how-to keys looked up outside the pack: \(offenders)")
     }
 }

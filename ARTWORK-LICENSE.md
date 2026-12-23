@@ -21,7 +21,7 @@ in code or data: pixel rows, shapes, palettes, coordinate tables and pose tables
 | Sprout: expressions, outfits, poses and animations | `App/Fernlet/CompanionVectorAssets.swift`, `App/Fernlet/CompanionEmotionArt.swift`, `App/Fernlet/World/Companion/`, `App/Fernlet/World/Customize/`, `Site/assets/companion/` |
 | Passport, country and achievement stamps | `App/Fernlet/World/Atlas/WorldCountryStamps.json`, `App/Fernlet/Artwork/PassportStampArt.swift`, `App/Fernlet/Artwork/PassportAirportStampArt.swift`, `App/Fernlet/Artwork/StampBookArt.swift`, `App/Fernlet/Artwork/WorldStampArt.swift`, `App/Fernlet/World/Passport/` |
 | Buildings, landmarks, terrain and map pictures | `App/Fernlet/Artwork/WorldPlaceBuildingArt.swift`, `App/Fernlet/Artwork/WorldPlaceSprites.swift`, `App/Fernlet/World/Map/`, `App/Fernlet/World/Atlas/WorldLandmarkArt.json` |
-| Exercise animations and stills | `App/Fernlet/ExerciseAnimations.bundle/`, `App/Fernlet/ExerciseAnimationStills.bundle/` |
+| Exercise animations and stills | `WorkoutPack/Engine/`, `WorkoutPack/Workouts/Motions-v1/`, `WorkoutPack/Workouts/Stills-v1/` |
 | Food and recipe pictures | `App/Fernlet/Artwork/FoodSprites.swift`, `App/Fernlet/Artwork/RecipeWorldArt.swift`, `App/Fernlet/World/Recipes/` |
 | Other pictures in the app, its widgets, its Messages extension and its Apple Watch widgets | `App/Fernlet/Artwork/`, `App/Fernlet/World/Household/`, `App/FernletWidgets/`, `App/FernletMessagesExtension/`, `App/FernletWatchWidgets/` |
 | App icon, logo, website pictures and screenshots | `App/Fernlet/AppIcon.icon/`, `App/Fernlet/Assets.xcassets/`, `App/FernletWatch/Assets.xcassets/`, `Site/assets/` |

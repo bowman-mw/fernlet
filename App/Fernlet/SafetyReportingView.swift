@@ -47,24 +47,31 @@ struct SafetyReportingView: View {
 
                 section(
                     "Report a shared item",
+                    short: "In a friend's shop, tap the ••• on any item and choose “Report item.”",
                     "In a friend's shop, tap the ••• on any item and choose “Report item.” The item is hidden from you right away and its sender is blocked on your device.",
+                    shortHousehold: "A household's name can be reported from the household page, and a recipe, product or food from its own page.",
                     household: "A household's name can be reported from the household page, and a recipe, product or food from its own page. It's hidden on your device and the report stays there. Reporting anything but the name also blocks the person who added it.")
 
                 section(
                     "Report or block a person",
+                    short: "In Friends & Blocks, swipe a person or open their card to Report or Block them.",
                     "In Friends & Blocks, swipe a person or open their card to Report or Block them. During a hangout, tap the ••• beside someone in the People list to block them there and then. Blocking hides their content from you and yours from them.",
+                    shortHousehold: "If you live together in a household, that holds there too: what they put in stops showing on your devices, and nothing new from you reaches them.",
                     household: "If you live together in a household, that holds there too: what they put in stops showing on your devices, and nothing new from you reaches them. You can also do it from their page in the household.")
 
                 section(
                     "Report a message or a photo",
+                    short: "During a hangout, touch and hold a message someone sent and choose “Report…”.",
                     "During a hangout, touch and hold a message someone sent and choose “Report…”. Do the same on a photo someone shared when you choose which photos to keep, or tap the flag in the photo viewer. The person is reported and blocked on your phone, their messages are hidden, and a reported photo is deleted from your phone.")
 
                 section(
                     "Photos, messages and activities",
+                    short: "A photo a friend shared is deleted from your phone with the trash button in the photo viewer, and the whole batch can be discarded at the end of a hangout.",
                     "A photo a friend shared is deleted from your phone with the trash button in the photo viewer, and the whole batch can be discarded at the end of a hangout. Hangout messages are never stored — they disappear for everyone when the hangout ends — and Fernlet won't send a message containing words from its short list of slurs. Recipes and activities you were sent are removed by deleting them where they appear. To stop someone sending you any of it, block or report them.")
 
                 section(
                     "What happens next",
+                    short: "Reports are handled on your device — there is no server that sees your data.",
                     "Reports are handled on your device — there is no server that sees your data. A report of a person, a message or a photo stays on your phone. Reports of shop items also travel to friends you meet in person, signed by your device, so several people reporting the same item can be counted together; the person you reported is one of the friends who may receive it. They are never uploaded anywhere. When the same item is reported enough, it can no longer be sold; a maker whose items are repeatedly reported loses their shop for a while.")
 
                 contactSection
@@ -113,13 +120,16 @@ struct SafetyReportingView: View {
         .settingsCard()
     }
 
-    /// One titled paragraph, and optionally a second one saying how it works in a household
-    /// (approved with the household switch-on, 2026-12-17). `LocalizedStringKey`, not `String`: a
+    /// One titled paragraph, and optionally a second one saying how it works in a household (approved
+    /// with the household switch-on, 2026-12-17). Each shows only its first sentence, with More, when it
+    /// is given one (`short`, `shortHousehold`; the owner's pick, 2026-12-19). `LocalizedStringKey`, not `String`: a
     /// `String` parameter would hand `Text` the verbatim overload and opt every paragraph out of the
     /// catalog.
     private func section(
         _ title: LocalizedStringKey,
+        short: LocalizedStringKey? = nil,
         _ body: LocalizedStringKey,
+        shortHousehold: LocalizedStringKey? = nil,
         household: LocalizedStringKey? = nil
     ) -> some View {
         // One framed card per titled paragraph (`b3-safety`).
@@ -128,18 +138,23 @@ struct SafetyReportingView: View {
                 .font(FernletFramedFont.rowTitleBold)
                 .foregroundStyle(Color.bark)
                 .accessibilityAddTraits(.isHeader)
-            Text(body)
+            paragraph(body, short: short)
+            if let household { paragraph(household, short: shortHousehold) }
+        }
+        .settingsCard()
+    }
+
+    /// One paragraph: whole, or its first sentence with the whole text behind More.
+    @ViewBuilder
+    private func paragraph(_ text: LocalizedStringKey, short: LocalizedStringKey?) -> some View {
+        if let short {
+            SettingsMoreText(short: short, full: text, font: FernletFramedFont.body, ink: .bark)
+        } else {
+            Text(text)
                 .font(FernletFramedFont.body)
                 .foregroundStyle(Color.bark)
                 .fixedSize(horizontal: false, vertical: true)
-            if let household {
-                Text(household)
-                    .font(FernletFramedFont.body)
-                    .foregroundStyle(Color.bark)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
         }
-        .settingsCard()
     }
 }
 

@@ -139,11 +139,24 @@ struct WorkoutExerciseSelectionTests {
                 for experience in ExperienceLevel.allCases {
                     let result = names(session, at: location, experience: experience)
                     var remaining = result.picked[...]
-                    let liftSlots = session.slots.prefix(experience.maxSlotsPerDay).filter { $0.role != .core }
-                    let ownPicks = liftSlots.filter { !result.dropped.contains($0.label) }.count
+                    let planned = WorkoutProgram.plannedSlots(session.slots, experience: experience, words: []) { slot in
+                        WorkoutExerciseCatalog.allExercises.contains {
+                            WorkoutSafetyFilter.hasEquipment(for: $0, at: location) && WorkoutProgram.isEligible($0, for: slot)
+                        }
+                    }
+                    let liftSlots = planned.filter { $0.role != .core }
+                    // An extra the space has nothing for is left out without a word (2026-12-21): it is
+                    // neither picked nor reported dropped, and the fill never stands in for it.
+                    let leftOut = liftSlots.filter { slot in
+                        slot.dropsQuietly && !result.picked.contains { name in
+                            catalogExercise(name).map { WorkoutProgram.isEligible($0, for: slot) } ?? false
+                        }
+                    }.map(\.label)
+                    let ownPicks = liftSlots.filter { !result.dropped.contains($0.label) && !leftOut.contains($0.label) }.count
                     var fills = max(0, result.picked.count - ownPicks)
                     // Core slots run in the activation block; the lifting picks follow the rest in order.
-                    for slot in liftSlots where remaining.first != nil || !result.dropped.contains(slot.label) {
+                    for slot in liftSlots where !leftOut.contains(slot.label)
+                        && (remaining.first != nil || !result.dropped.contains(slot.label)) {
                         let isFill = result.dropped.contains(slot.label)
                         if isFill && fills == 0 { continue }
                         guard let name = remaining.popFirst(), let exercise = catalogExercise(name) else {

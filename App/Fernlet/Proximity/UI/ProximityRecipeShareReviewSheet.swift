@@ -25,6 +25,9 @@ import FernletUI
 /// the sheet, since ContentView presents it off the pending queue — and VoiceOver hears the line once
 /// the close has settled (``ImportReviewLanding``). A failure plays `failed` and is spoken beside the
 /// inline notice. Decline plays nothing.
+///
+/// Someone who isn't a kept friend can be blocked from the ••• menu at the top (``ShareSenderBlock``), which
+/// drops everything of theirs that waits, this share with it.
 struct ProximityRecipeShareReviewSheet: View {
     var share: PendingProximityRecipeShare
     var store: FernletStore
@@ -70,11 +73,17 @@ struct ProximityRecipeShareReviewSheet: View {
             .background(WorldPalette.paper)
             .toolbar(.hidden, for: .navigationBar)
             .safeAreaInset(edge: .top, spacing: 0) { header }
+            .modifier(ShareSenderBlock(sender: sender, subject: .recipe, isHidden: landedLine != nil) { key in
+                store.blockProximityPeer(signingPublicKey: key, shownName: sender.name)
+            })
         }
         // A landed import whose sheet goes away early — swiped down, or covered by another root
         // sheet, which would re-queue it — is consumed here, so an imported share never comes back.
         .onDisappear { if landedLine != nil { manager.dismissRecipeShare(share) } }
     }
+
+    /// Who shared it, and whether they can be blocked from here.
+    private var sender: ReceivedShareSender { store.receivedShareSender(of: share) }
 
     /// The sheet's header: Decline in Cancel's place, the recipe's name and who shared it.
     private var header: some View {
@@ -84,7 +93,7 @@ struct ProximityRecipeShareReviewSheet: View {
             // lookup, which a peer-controlled value reaching either would make a format-string
             // hazard. Do not "simplify" this to `Text(recipe.title)`.
             title: Text(verbatim: share.payload.recipe.title),
-            subtitle: Text("Shared by \(share.senderDisplayName)")
+            subtitle: sender.name.map { Text("Shared by \($0)") } ?? Text("Shared by someone nearby")
         ) {
             Button("Decline") {
                 manager.dismissRecipeShare(share)
@@ -302,7 +311,7 @@ struct ProximityRecipeShareReviewSheet: View {
     /// A shared recipe's totals, every figure clamped: a local recipe's summed over its lines, a
     /// saved web recipe's as stated; nil when the payload has no recipe of its kind.
     ///
-    /// The total carries the share's alcohol with the three grams, so any calorie figure read from it
+    /// The total carries the share's alcohol and fibre with the three grams, so any calorie figure read from it
     /// (`MacroTotals.calories`, 7 kcal per gram through `Macros.kcalPerGramAlcohol`) is the one the
     /// imported recipe will show. Alcohol is never drawn as a number of its own: the tags show
     /// protein, carbs and fat only.
@@ -315,11 +324,13 @@ struct ProximityRecipeShareReviewSheet: View {
             return MacroTotals(protein: boundedMacroSum(ingredients, \.protein),
                                carbs: boundedMacroSum(ingredients, \.carbs),
                                fat: boundedMacroSum(ingredients, \.fat),
-                               alcohol: boundedMacroSum(ingredients, { cookedAlcohol(of: $0, steps: steps) }))
+                               alcohol: boundedMacroSum(ingredients, { cookedAlcohol(of: $0, steps: steps) }),
+                               fiber: boundedMacroSum(ingredients, { $0.fiber ?? 0 }))
         case .saved:
             guard let saved = recipe.saved else { return nil }
             return MacroTotals(protein: boundedMacro(saved.protein), carbs: boundedMacro(saved.carbs),
-                               fat: boundedMacro(saved.fat), alcohol: boundedMacro(saved.alcohol ?? 0))
+                               fat: boundedMacro(saved.fat), alcohol: boundedMacro(saved.alcohol ?? 0),
+                               fiber: boundedMacro(saved.fiber ?? 0))
         }
     }
 

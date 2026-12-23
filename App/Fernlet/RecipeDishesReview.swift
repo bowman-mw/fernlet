@@ -64,7 +64,7 @@ struct RecipeDishCheck: Identifiable {
     /// Whether the check is the recipe editor alone: the recipe is one part and no picture can be
     /// offered as its photo, so the parts screen would have nothing to ask. The same rule by which a
     /// share's pictures read as one recipe open the editor
-    /// (``SharedRecipeReader/readAsOneDish(lines:pictures:source:progress:)``).
+    /// (``SharedRecipeReader/readAsOneDish(lines:pictures:source:note:progress:)``).
     var opensEditorDirectly: Bool {
         parts.reading.parts.count == 1
             && !parts.reading.textlessPictures.contains { parts.pictures.indices.contains($0) }
@@ -164,6 +164,7 @@ struct RecipeDishesReviewModel {
     /// Opens on the list when the pictures themselves say the recipes are separate, and on the one
     /// question when they do not (owner pick 4).
     ///
+    /// - Parameter seed: The recipes read from the share, with its pictures and where it came from.
     /// - Parameter note: What an interrupted review of the same share noted as saved; the default is
     ///   nothing, as for every review opened the first time and for text pasted inside the app. The
     ///   recipes it names are marked saved or partly saved from the start

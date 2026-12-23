@@ -78,7 +78,8 @@ public nonisolated enum RecipeScaling {
             protein: Macros.clampedInt(Double(base.protein) * factor),
             carbs: Macros.clampedInt(Double(base.carbs) * factor),
             fat: Macros.clampedInt(Double(base.fat) * factor),
-            alcohol: Macros.clampedInt(Double(base.alcohol) * factor)
+            alcohol: Macros.clampedInt(Double(base.alcohol) * factor),
+            fiber: Macros.clampedInt(Double(base.fiber) * factor)
         )
     }
 

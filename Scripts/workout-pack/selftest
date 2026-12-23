@@ -1,0 +1,193 @@
+#!/usr/bin/env python3
+"""Self-test of the workout pack tools, without Xcode (the Swift half is WorkoutPackFormatTests).
+
+    Scripts/workout-pack/selftest
+
+1. The pack in the repo is current: a fresh `convert` into a scratch copy of the repo's pack folder
+   writes the same bytes (the row files are canonical, and the how-to text, the baked motions and the
+   manifest all match their sources today).
+2. The text round-trips the string catalog exactly: every key, every language, the same value.
+3. The validator passes the repo's pack and an assembled one, and refuses each kind of bad pack:
+   a dropped published name, an unknown muscle, area, load or tempo token, missing English text, a file
+   that differs from its manifest hash, a motion with a missing frame, a drawn name that is another
+   exercise's name or alias, two exercises with their ids swapped, a published drawn name forgotten.
+4. A drawn name can change when the one before it is listed as a former name.
+Exits 1 on the first failure.
+"""
+from __future__ import annotations
+
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.dont_write_bytecode = True  # no __pycache__ beside the scripts
+sys.path.insert(0, HERE)
+import workout_pack as wp  # noqa: E402
+
+
+def fail(message: str) -> None:
+    print(f"FAIL: {message}")
+    sys.exit(1)
+
+
+def validate(pack: str | None) -> tuple[int, str]:
+    args = [os.path.join(HERE, "validate")] + (["--pack", pack] if pack else [])
+    result = subprocess.run(args, capture_output=True, text=True, check=False)
+    return result.returncode, result.stdout + result.stderr
+
+
+def check_current() -> None:
+    """Re-runs convert into a temporary copy of WorkoutPack and compares every byte."""
+    with tempfile.TemporaryDirectory() as scratch:
+        saved = os.path.join(scratch, "saved")
+        shutil.copytree(wp.FILES_DIR, saved)
+        try:
+            result = subprocess.run([os.path.join(HERE, "convert")], capture_output=True, text=True, check=False)
+            if result.returncode != 0:
+                fail(f"convert failed: {result.stdout}{result.stderr}")
+            changed = subprocess.run(["diff", "-rq", saved, wp.FILES_DIR], capture_output=True, text=True, check=False)
+            if changed.returncode != 0:
+                fail(f"the pack in the repo is not what convert writes today:\n{changed.stdout[:2000]}")
+        finally:
+            shutil.rmtree(wp.FILES_DIR)
+            shutil.copytree(saved, wp.FILES_DIR)
+    print("ok  the pack in the repo is what convert writes from today's sources")
+
+
+def check_text() -> None:
+    strings = wp.read_json(wp.TEXT_CATALOG)["strings"]
+    entries = wp.read_json(os.path.join(wp.FILES_DIR, wp.HOWTO))
+    stems = {entry["keyStem"] for entry in entries}
+    languages = wp.read_json(os.path.join(wp.FILES_DIR, wp.MANIFEST))["languages"]
+    texts = {language: wp.read_json(os.path.join(wp.FILES_DIR, wp.TEXT_DIR, f"{language}.json")) for language in languages}
+    compared = 0
+    for key, record in strings.items():
+        parts = key.split(".")
+        if len(parts) != 3 or parts[0] != "exercise" or parts[1] not in stems:
+            continue
+        for language in languages:
+            unit = record.get("localizations", {}).get(language, {}).get("stringUnit")
+            expected = unit["value"] if unit else None
+            if texts[language].get(key) != expected:
+                fail(f"{language} {key}: pack {texts[language].get(key)!r}, catalog {expected!r}")
+            compared += 1
+    print(f"ok  how-to text equals the string catalog ({compared} key-language pairs)")
+
+
+def mutate(base: str, name: str, change) -> None:
+    """Copies the assembled pack at `base`, applies `change(files_dir)`, and expects the validator to
+    refuse it with a message containing `name`."""
+    with tempfile.TemporaryDirectory() as scratch:
+        pack = os.path.join(scratch, "pack")
+        shutil.copytree(base, pack)
+        change(os.path.join(pack, "Workouts"))
+        code, output = validate(pack)
+        if code == 0 or name not in output:
+            fail(f"the validator let through: {name}\n{output[:1500]}")
+    print(f"ok  refused: {name}")
+
+
+def edit_json(path: str, change) -> None:
+    value = wp.read_json(path)
+    change(value)
+    wp.write_json(path, value, compact=path.endswith(".json") and wp.MOTIONS_DIR in path)
+
+
+def rename_drawn(files: str, stem: str, text: str) -> None:
+    edit_json(os.path.join(files, wp.TEXT_DIR, "en.json"), lambda english: english.update({f"exercise.{stem}.name": text}))
+
+
+def check_name_rules(base: str) -> None:
+    """The drawn names and the name-id pairs. Each edit also breaks the edited file's hash, so a refusal is
+    matched by its own message, and the accepted rename by that being the only complaint left."""
+    aliases = wp.read_json(os.path.join(base, "Workouts", wp.ALIASES))
+    owner, alias = next((name, values[0]) for name, values in aliases.items() if name != "Push-up")
+
+    mutate(base, "drawn name 'Bench  PRESS' is also a name of 'Bench press'",
+           lambda files: rename_drawn(files, "pushUp", "Bench  PRESS"))
+    mutate(base, f"{owner}: alias {alias!r} is a name of 'Push-up'", lambda files: rename_drawn(files, "pushUp", alias))
+    mutate(base, "'Calf raise' was drawn as 'Calf raise (body weight)'",
+           lambda files: rename_drawn(files, "calfRaise", "Bodyweight calf raise"))
+
+    def swap_ids(files):
+        def swap(rows):
+            rows[0]["id"], rows[1]["id"] = rows[1]["id"], rows[0]["id"]
+        edit_json(os.path.join(files, wp.ANIMATIONS), swap)
+    mutate(base, "'Bench press' is locked to exercise-", swap_ids)
+
+    with tempfile.TemporaryDirectory() as scratch:
+        pack = os.path.join(scratch, "pack")
+        shutil.copytree(base, pack)
+        files = os.path.join(pack, "Workouts")
+        rename_drawn(files, "calfRaise", "Bodyweight calf raise")
+        wp.write_json(os.path.join(files, wp.FORMER_NAMES), {"Calf raise": ["Calf raise (body weight)"]})
+        output = validate(pack)[1]
+        left = [line for line in output.splitlines() if "manifest" not in line and not line.startswith("INVALID")]
+        if left:
+            fail(f"the validator refused a drawn name changed with its former name listed:\n{output[:1500]}")
+    print("ok  a drawn name can change when the old one is listed as a former name")
+
+
+def main() -> None:
+    check_current()
+    check_text()
+    code, output = validate(None)
+    if code != 0:
+        fail(f"the repo's pack is invalid:\n{output}")
+    print(f"ok  {output.strip()}")
+    with tempfile.TemporaryDirectory() as scratch:
+        base = os.path.join(scratch, "pack")
+        result = subprocess.run([os.path.join(HERE, "convert"), "--assemble", base], capture_output=True, text=True, check=False)
+        if result.returncode != 0:
+            fail(f"convert --assemble failed: {result.stderr}")
+        code, output = validate(base)
+        if code != 0:
+            fail(f"the assembled pack is invalid:\n{output}")
+        print("ok  the assembled pack (stills included) is valid")
+
+        def drop_name(files):
+            edit_json(os.path.join(files, wp.MANIFEST), lambda m: m["names"].remove("Bench press"))
+        mutate(base, "was published", drop_name)
+
+        def bad_muscle(files):
+            edit_json(os.path.join(files, wp.EXERCISES), lambda rows: rows[0]["primaryMuscles"].append("pecs"))
+        mutate(base, "unknown muscle 'pecs'", bad_muscle)
+
+        def bad_area(files):
+            edit_json(os.path.join(files, wp.EXERCISES), lambda rows: rows[0]["areaLoads"].update({"toe": "light"}))
+        mutate(base, "unknown area 'toe'", bad_area)
+
+        def bad_load(files):
+            edit_json(os.path.join(files, wp.EXERCISES), lambda rows: rows[0]["areaLoads"].update({"neck": "heavy"}))
+        mutate(base, "unknown load 'heavy'", bad_load)
+
+        def bad_tempo(files):
+            edit_json(os.path.join(files, wp.EXERCISES), lambda rows: rows[0].update({"tempoWords": "sideways"}))
+        mutate(base, "unknown tempoWords 'sideways'", bad_tempo)
+
+        def no_english(files):
+            edit_json(os.path.join(files, wp.TEXT_DIR, "en.json"), lambda text: text.pop("exercise.benchPress.cue1"))
+        mutate(base, "English text missing", no_english)
+
+        def renamed_clash(files):
+            edit_json(os.path.join(files, wp.MANIFEST), lambda m: m["names"].append("bench  PRESS"))
+        mutate(base, "clashes with", renamed_clash)
+
+        def lost_frame(files):
+            edit_json(os.path.join(files, wp.MOTIONS_DIR, "exercise-001.json"), lambda m: m.update({"frameCount": 48}))
+        mutate(base, "exercise-001: frameCount", lost_frame)
+
+        def tampered_still(files):
+            with open(os.path.join(files, wp.STILLS_PACK_DIR, "male", "exercise-001.png"), "ab") as handle:
+                handle.write(b"\0")
+        mutate(base, "differs from its manifest hash", tampered_still)
+        check_name_rules(base)
+    print("selftest passed")
+
+
+if __name__ == "__main__":
+    main()

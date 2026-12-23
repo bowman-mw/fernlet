@@ -35,7 +35,7 @@ struct HouseholdNoticeCard<Buttons: View>: View {
             HStack(alignment: .top, spacing: 10) {
                 Group {
                     switch icon {
-                    case .sprite(let sprite): WorldSpriteView(sprite: sprite, scale: 2)
+                    case .sprite(let sprite): WorldPlaqueIcon(sprite: sprite, scale: 2)
                     case .face(let look, let isMe): HouseholdFace(look: look, isMe: isMe, scale: 1.6)
                     }
                 }
@@ -150,7 +150,7 @@ struct HouseholdPageButton: View {
     var body: some View {
         Button(action: action) {
             HStack(spacing: 8) {
-                if let sprite { WorldSpriteView(sprite: sprite, scale: 2) }
+                if let sprite { WorldPlaqueIcon(sprite: sprite, scale: 2) }
                 title.fernletWrappingText().multilineTextAlignment(.center)
             }
             .frame(maxWidth: .infinity)

@@ -115,7 +115,7 @@ struct PrivateBookPillLabel: View {
 
     var body: some View {
         HStack(spacing: 6) {
-            WorldSpriteView(sprite: sprite, scale: 2, tint: onAccent ? (look?.onAccent ?? Color.onMoss) : nil)
+            WorldPlaqueIcon(sprite: sprite, scale: 2, tint: onAccent ? (look?.onAccent ?? Color.onMoss) : nil)
                 .accessibilityHidden(true)
             title
         }

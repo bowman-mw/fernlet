@@ -77,7 +77,7 @@ public nonisolated enum JournalMemorySummaryPolicy {
     /// Returns the summary a memory may store — trimmed, collapsed to one line, and unwrapped from
     /// any quotation marks — or `nil` when the candidate is empty, has no words, runs past
     /// ``maxCharacters``, uses diagnostic language (``DiagnosticLanguage``), opens like a refusal
-    /// (``readsAsRefusal(_:)``), or reproduces `entryText` (see ``reproduces(_:in:)``).
+    /// (`readsAsRefusal(_:)`), or reproduces `entryText` (see ``reproduces(_:in:)``).
     ///
     /// - Parameters:
     ///   - candidate: The model's raw reply.

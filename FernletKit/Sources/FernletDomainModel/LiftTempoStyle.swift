@@ -5,9 +5,10 @@
 // always written lowering first, but a deadlift begins by going up, on a lat pulldown the slow half is the one going up,
 // and on a cable row nothing goes up or down.
 //
-// Every lift of `WorkoutExercises.json` that is counted in reps carries both answers (`tempoStart`, `tempoWords`), since
-// its movement pattern doesn't say. A lift with no answer, a person's or a coach's own, begins with "Down".
-// `LiftTempoCatalogTests` fails on a bundled lift without one. The tokens are FROZEN catalogue vocabulary: never shown.
+// Every lift of the workout pack's `Exercises-v1.json` that is counted in reps carries both answers (`tempoStart`,
+// `tempoWords`), since its movement pattern doesn't say. A lift with no answer, a person's or a coach's own, begins with
+// "Down". `LiftTempoTests` fails on a bundled lift without one, and the pack's validator on a token it does not know
+// (`Scripts/workout-pack/tokens.json`). The tokens are FROZEN catalogue vocabulary: never shown.
 
 import Foundation
 import FernletFoundation
@@ -96,8 +97,8 @@ public nonisolated struct LiftTempoStyle: Hashable, Sendable {
 // MARK: - The catalogue's answers
 
 extension WorkoutExerciseCatalog {
-    /// The bundled lifts' styles, keyed by ``normalizedName(_:)``. Computed once; empty where the hosting bundle carries
-    /// no catalogue, as ``baseExercises`` is.
+    /// The served pack's lifts' styles, keyed by ``normalizedName(_:)``. Computed once; empty where the hosting bundle
+    /// carries no pack, as ``baseExercises`` is.
     private static let bundledTempoStyles: [String: LiftTempoStyle] = loadTempoStyles()
 
     /// How the lift `name` goes, or ``LiftTempoStyle/unknown``.
@@ -132,10 +133,11 @@ extension WorkoutExerciseCatalog {
     }
 
     private static func loadTempoStyles() -> [String: LiftTempoStyle] {
-        // Absent is legitimate and silent, unreadable is logged, as for the area loads.
-        guard let url = Bundle.main.url(forResource: "WorkoutExercises", withExtension: "json") else { return [:] }
+        // The workout pack's catalog rows, already checked whole by `WorkoutPack`, as for the area loads. No pack
+        // leaves every lift beginning with "Down".
+        guard let data = WorkoutPack.served?.exercisesData else { return [:] }
         do {
-            return try tempoStyleTable(from: Data(contentsOf: url))
+            return try tempoStyleTable(from: data)
         } catch {
             FernletAuditLog.log("workout.catalog.tempoStyles.failed", context: ["error": error.localizedDescription])
             return [:]

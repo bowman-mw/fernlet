@@ -35,7 +35,7 @@ public struct DerivedSignalsRebuilder {
     ///
     /// - Parameters: As ``rebuild(allDays:todayKey:windowDays:isSickToday:)``.
     /// - Returns: The factory's signal records (empty for an empty history) and the seven
-    ///   ``SignalDayProgress`` rows (``DerivedSignalFactory/dayProgress(from:)``, all at 0 for an
+    ///   `SignalDayProgress` rows (`DerivedSignalFactory/dayProgress(from:)`, all at 0 for an
     ///   empty history).
     public static func rebuildWithDayProgress(
         allDays: [String: FernletDay],

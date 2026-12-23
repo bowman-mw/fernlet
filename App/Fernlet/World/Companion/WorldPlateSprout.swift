@@ -271,7 +271,7 @@ struct WorldSheetSprout: View {
     /// When the person last typed.
     @State private var typed: Date?
 
-    /// Draws Sprout for FernletUI's ``SheetHeader``.
+    /// Draws Sprout for FernletUI's `SheetHeader`.
     static let renderer = FernletSheetCompanionRenderer { mode in AnyView(WorldSheetSprout(mode: mode)) }
 
     var body: some View {

@@ -70,7 +70,7 @@ struct SillyStatCard: View {
         FernletCard {
             VStack(alignment: .leading, spacing: 6) {
                 HStack(spacing: 6) {
-                    WorldSpriteView(sprite: StampBookArt.statIcon(for: kind), scale: 2)
+                    WorldPlaqueIcon(sprite: StampBookArt.statIcon(for: kind), scale: 2)
                     Text(verbatim: text.title)
                         .font(.fernlet(.bodySmall))
                         .foregroundStyle(WorldPalette.dim)

@@ -135,7 +135,7 @@ public final class DiaryStore {
     /// new one; none without a household. The app sets it.
     @ObservationIgnored public var foodsKeptApart: (UUID?) -> HouseholdSharedFoods = { _ in .none }
     /// The names of the recipes these ids mean in a household the person is in, for the lines of a recipe being saved
-    /// (``RecipeIngredient/householdRecipeName``); none without a household. The app sets it.
+    /// (`RecipeIngredient/householdRecipeName`); none without a household. The app sets it.
     @ObservationIgnored public var householdRecipeNames: (Set<UUID>) -> [UUID: String] = { _ in [:] }
 
     /// `lines` with the name of each household recipe they use, and no other.
@@ -422,7 +422,7 @@ public final class DiaryStore {
     }
 
     /// How many times `task` was done in `targetDay` (today when nil): the counter's taps
-    /// (``FernletDay/careTapCount(of:)``, one one-of-a-kind mark per tap), or 0 / 1 for a toggle.
+    /// (`FernletDay/careTapCount(of:)`, one one-of-a-kind mark per tap), or 0 / 1 for a toggle.
     public func personalCareCount(_ task: PersonalCareTask, in targetDay: FernletDay? = nil) -> Int {
         let activeDay = targetDay ?? day
         guard task.isCounter else { return isPersonalCareTaskCompleted(task, in: activeDay) ? 1 : 0 }
@@ -1256,7 +1256,7 @@ public final class DiaryStore {
     /// slot update never duplicates it and an un-updated device's planner keeps rendering the
     /// plan. `mealType: nil` records a slotless entry (logging then falls back to the by-time
     /// "Auto" classification). `householdRecipeName` is set only for a household recipe that is not the
-    /// person's own (``PlannedMealEntry/householdRecipeName``).
+    /// person's own (`PlannedMealEntry/householdRecipeName`).
     public func planRecipe(_ recipeID: UUID, mealType: MealType? = nil, date: String, householdRecipeName: String? = nil) {
         assert(!date.isEmpty, "planned recipe date required")
         let written = mutateDay(date: date) { day in
@@ -1350,10 +1350,10 @@ public final class DiaryStore {
         }
     }
 
-    /// Bumps the per-exercise progression counter once per distinct non-empty name — the
+    /// Bumps the per-exercise progression counter once per distinct non-empty stored name — the
     /// input to progression suggestions. ``decrementCompletedExercises(_:)`` is the exact reverse.
     public func recordCompletedExercises(_ names: [String]) {
-        let deduped = Array(Set(names)).filter { $0.isEmpty == false }
+        let deduped = Array(Set(names.map(WorkoutExerciseCatalog.storedName))).filter { $0.isEmpty == false }
         guard deduped.isEmpty == false else { return }
         batchSnapshotPersistence {
             for name in deduped {
@@ -1386,7 +1386,7 @@ public final class DiaryStore {
     /// the record path, so one call undoes exactly one `recordCompletedExercises` call. Used when a
     /// guided workout is removed and its exact catalog exercise names are still recoverable.
     public func decrementCompletedExercises(_ names: [String]) {
-        let deduped = Array(Set(names)).filter { $0.isEmpty == false }
+        let deduped = Array(Set(names.map(WorkoutExerciseCatalog.storedName))).filter { $0.isEmpty == false }
         guard deduped.isEmpty == false else { return }
         batchSnapshotPersistence {
             for name in deduped {
@@ -1476,6 +1476,8 @@ public final class DiaryStore {
     /// past the UI's disabled button sees why nothing appeared. The label is clamped by
     /// `normalized(_:)` to `PersonalCareTask.maxLabelLength`.
     ///
+    /// - Parameter label: The task's name as typed.
+    /// - Parameter group: The stored token of the care group it is listed under (`CareGroup.token`).
     /// - Parameter dailyTarget: Two or more makes it a counter ("meditate 5×"); nil is a plain toggle.
     public func addPersonalCareTask(label: String, group: String, dailyTarget: Int? = nil) {
         let trimmed = label.trimmingCharacters(in: .whitespacesAndNewlines)

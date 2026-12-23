@@ -112,6 +112,16 @@ enum CoachExportPromptBuilder {
         repeat a workout in `days` that you're also editing. Use `days` for genuinely new workouts \
         and `edits` for ones already on my calendar. An `edits`-only reply is fine if all I need is \
         my existing plan adjusted.
+        10. SUPERSETS AND DROP SETS, WHEN THEY SUIT. To pair lifts as a superset (one set of each in turn, \
+        then the rest), give the exercises next to each other the same `superset` letter, "A" for the \
+        session's first group, "B" for the next; a group holds 2 to \(WorkoutSupersets.maximumMembers) \
+        exercises. Good pairs are opposing isolation lifts, such as leg extension with leg curl, biceps curl \
+        with triceps pushdown, or hip adduction with hip abduction machine; don't superset main lifts. The \
+        first exercise's `restSeconds` is the rest after each round. For a drop set straight after each \
+        working set, with no rest, add `dropSet` with `weightPercent` (\(WorkoutDropSet.percentRange.lowerBound) \
+        to \(WorkoutDropSet.percentRange.upperBound), 50 is half the weight) and `reps`, or leave `reps` out \
+        for to failure. If you write the plan as text instead of JSON, mark a superset with A1 / A2 labels \
+        or a "Superset:" heading, and a drop set as "(drop set: 50%, to failure)".
         """
 
     /// The exact JSON shape to reply with, mirroring ``CoachPlan``'s coding keys.
@@ -154,7 +164,10 @@ enum CoachExportPromptBuilder {
                       "reps": "8-10",
                       "restSeconds": 120,
                       "guidance": "RPE 7, 2s lowering"
-                    }
+                    },
+                    { "name": "Lateral raise", "sets": 3, "reps": "12", "restSeconds": 60, "superset": "A",
+                      "dropSet": { "weightPercent": 50 } },
+                    { "name": "Triceps pushdown", "sets": 3, "reps": "10-12", "superset": "A" }
                   ]
                 }
               ]
@@ -210,7 +223,8 @@ enum CoachExportPromptBuilder {
     private static let schemaFieldNotes: String =
         """
         Notes on the fields: `reps` is text, so "8-10", "AMRAP", or "30s each side" are all fine. \
-        `restSeconds` is optional — leave it out and Fernlet uses its own rest guidance. A rest day \
+        `restSeconds` is optional — leave it out and Fernlet uses its own rest guidance. `superset` and \
+        `dropSet` are optional too: leave them out for straight sets. A rest day \
         has `isRestDay: true` and no sessions. `effort` is how hard an activity should feel, 1 to 10. Leave \
         out `newExercises` when you created none.
 

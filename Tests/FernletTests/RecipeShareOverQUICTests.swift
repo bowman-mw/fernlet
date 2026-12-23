@@ -91,6 +91,12 @@ final class FakeRecipeShareRadioSession: ProximityPairRadioSession, NetworkChann
         advertised.append(advertisement)
     }
 
+    /// The owner asked for a fresh posture with its record unchanged: a new session id, as the radio mints.
+    func rotatePosture() {
+        guard isStarted, !isDiscoveryPaused else { return }
+        advertisedSessionID = UUID().uuidString
+    }
+
     func stop() {
         stopCount += 1
         isStarted = false

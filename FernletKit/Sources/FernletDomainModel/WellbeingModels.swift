@@ -954,7 +954,7 @@ public nonisolated struct PersonalCareTask: Identifiable, Codable, Equatable {
     ///
     /// The `id` arm is the same recovery for rows written before `defaultHygieneRawValue` existed,
     /// which carry a nil hygiene link. ``defaultTasks`` mints built-ins with `id: item.rawValue`
-    /// and ``custom(label:group:)-(_,CareGroup)`` mints user tasks with a `"custom-<UUID>"` id, so an id that
+    /// and `custom(label:group:dailyTarget:)` mints user tasks with a `"custom-<UUID>"` id, so an id that
     /// parses as a ``HygieneItem`` identifies a built-in and cannot collide with a user's task.
     /// Deliberately confined to display: `defaultHygieneItem` keeps its stricter definition,
     /// because it also drives the day's legacy `hygiene` set and its completion mirroring.
@@ -995,7 +995,7 @@ public nonisolated struct PersonalCareTask: Identifiable, Codable, Equatable {
         )
     }
 
-    /// Typed convenience for ``custom(label:group:)`` — the form a picker built from
+    /// Typed convenience for the `custom(label:group:dailyTarget:)` that takes a string — the form a picker built from
     /// ``groupCases`` should call, since it cannot then hand over a string that isn't a group.
     public static func custom(label: String, group: CareGroup, dailyTarget: Int? = nil) -> PersonalCareTask {
         custom(label: label, group: group.token, dailyTarget: dailyTarget)

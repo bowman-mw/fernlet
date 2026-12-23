@@ -562,7 +562,7 @@ each coordinator audit in it, converted into a `TrainerAuditEvent`.
 | `isBlockedProximitySigningKey(_:)` | Checks whether a signing key is blocked. Answers `ProximityTrustStore` for presence's heart eligibility. |
 | `isBlockedFingerprint(_:)` | Checks blocked records by canonical or legacy fingerprint match. |
 | `trust(_:mode:)` | Adds or updates a trusted peer record and clears revocation. |
-| `block(signingPublicKey:)` | Blocks/revokes an existing key or creates a blocked placeholder record. |
+| `block(signingPublicKey:shownName:)` | Blocks/revokes an existing key or creates a blocked placeholder record. `shownName` (2026-12-19) names a record that has no name of its own. |
 | `unblock(signingPublicKey:)` | Clears blocked/revoked flags. |
 | `revoke(signingPublicKey:)` | Marks a trusted peer revoked and records audit. |
 | `recordTrainerAudit(_:)` | Adds audit event and triggers persistence callback. The session policies call it with each coordinator audit, converted (`TrainerAuditEvent.init(_:)`). |
@@ -814,6 +814,13 @@ screens that left ProximityKit's `UI/` folder; its copy is `FernletProximityUICo
 | `RecipeShareRadioHandBack.step(currentOutcomeID:listeningWanted:)` | After the delay: leave the radio alone if the manager has moved on to a newer share (or a delete-all), else stop, and listen again only when wanted. |
 | `RecipeShareRadioCustody.handOff(afterSendOf:)` / `sheetStopsRadioOnDisappear` | Custody of the radio moves from the sheet to the hand back once, on a successful send; from then on the sheet's disappearance leaves the radio alone. |
 | `RecipeShareConfirmationPanel.body` | The confirmation panel: decorative glyph, header-trait heading, detail, and Try again / Done pills, scrolling at AX5. |
+
+### `ShareSenderBlock.swift`
+
+| Function | What It Does |
+| --- | --- |
+| `ReceivedShareSender` / `receivedShareSender(of:)` | Who sent a share that waits for review: the name to show (nil for someone nearby who showed none) and the key Block files them under, nil for a kept friend, someone in the household, this phone, someone blocked already, a key that may not be shown again, and always in a decoy. |
+| `ShareSenderBlock` | The ••• menu at the top right of the recipe and workout reviews, with Block, and the question it asks first. |
 
 ### `ProximityRecipeShareReviewSheet.swift`
 
@@ -1468,12 +1475,14 @@ hangout send's state in place of the session's.
 | `start()` / `stop()` / `refreshDiscovery()` / `wipeIdentityForDeleteAll()` | The pair session's. Since ProximityKit 0.2.0 `start()` first applies this epoch's name disclosure (`refreshNameDisclosure(at:)`) and arms its rotation, and `stop()` cancels it. |
 | `applyNameDisclosure(toEveryone:friends:identity:at:)` | SEC-L29 (owner 2026-11-13, option c): derives one `recipeFriendTag` per kept friend (presence's eligibility rule, at most `maxAdvertisedFriendTags`, most recently seen first) for the session to advertise in place of the name, and the matching map, the epoch beside this one on either side, that names a browsed record; hands both and the switch to `ProximityPairSession.setNameDisclosure(toEveryone:friendTags:)`. |
 | `NameDisclosureInputs` / `nameDisclosureInputs` / `refreshNameDisclosure(at:)` | The host's source of the switch, the trust vault and the identity (`FernletStore.recipeNameDisclosureInputs()`), and the re-read the store calls when the switch or the roster changes. A 900 s rotation loop (`maxRotationStepSeconds` 30 s steps) calls it while the radio runs. |
+| `rotatePostureIfOwed()` / `postureRotationIsOwed` | An epoch that left the record unchanged (no friends kept) owes the radio a fresh name of its own: asks `ProximityPairSession.rotatePosture()`, which declines during a connection attempt, and the rotation loop asks again at its next step. |
 | `friendName(matching:)` / `advertisesNameToEveryone` | The session's `resolveFriendName`: the kept friend's name one of a record's tags names, or nil; and the session's account of the switch. |
 | `friend(matching:)` | The session's `resolveFriend` (2026-12-13): the kept friend, as the two keys this device holds for them, that one of a record's tags belongs to; only for a friend whose own tag this device advertises, and nil for a record matching two. |
 | `sendRecipeShare(_:to:)` | Hands the session `PayloadType.recipeShare`'s token, the summary `Recipe share` over the recipe's ingredient count (DO NOT LOCALIZE: signed into the canonical bytes and shown in the receiver's inspector), the recipe's title as the subject, and an encoder (a default `JSONEncoder`) the session runs when the pairing verifies. |
 | `dismissRecipeShare(_:)` / `dismissRecipeShare(id:)` | Removes a pending inbound share. |
+| `dismissShares(fromFingerprint:)` | 2026-12-19: drops every waiting recipe and workout from one sender, who was blocked. |
 | `proximityCoordinator(_:didReceive:plaintext:from:)` | The session's payload handler: accepts `recipeShare` envelopes under a 1 MiB size gate before decoding, the format and version check, the 512 KiB image drop and the review clamps, a 3 s per-sender rate limit (keyed by the raw fingerprint) and an eight-share queue, and records its own four diagnostic lines. |
-| `receive(_:senderName:plaintext:from:)` | 2026-12-17 (internal): one verified share, from the radio or from a hangout's link, to its lane's inbound rules (`receiveRecipe` or `receiveWorkout`) by the token the envelope was signed under. Any other payload is ignored, not read. |
+| `receive(_:senderName:plaintext:from:keyLasts:)` | 2026-12-17 (internal): one verified share, from the radio or from a hangout's link, to its lane's inbound rules (`receiveRecipe` or `receiveWorkout`) by the token the envelope was signed under. Any other payload is ignored, not read. Only with `keyLasts` (a hangout's link, or a radio connection the sender opened: `ProximityPairSession.peerKeyMayBeTemporary(on:)`) does the waiting share carry the sender's signing key. |
 | `admitSender(named:from:waiting:)` | The rate limit and queue check both lanes share, keyed by the verified fingerprint (the raw sender name when there is no peer). Was `admitSender(of:from:waiting:)` until 2026-12-17. |
 | `nearbyRecipients` | The picker's rows for a recipe: `nearbyRecipients(for: .recipe)`. |
 | `lastShareOutcome` / `engagedRecipientID` | The session's, or, for a share that went over a hangout's link, that send's: `sent` once the sealed envelope was handed to the link, `recipientUnavailable` when the person had left, `sendIncomplete` when the hand-over failed; the engaged row is the hangout row being sent to. |
