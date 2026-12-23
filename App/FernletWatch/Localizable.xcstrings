@@ -2842,6 +2842,29 @@
         }
       }
     },
+    "Stop tempo" : {
+      "comment" : "Apple Watch workout: stops the watch counting a lift's tempo, from now on.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quitar tempo"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quitar tempo"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quitar tempo"
+          }
+        }
+      }
+    },
     "Take a longer rest or a lighter weight if you like." : {
       "comment" : "Guided workout, the line under 'Your heart rate is staying high'. Both are optional.",
       "localizations" : {
@@ -3122,6 +3145,29 @@
         }
       },
       "comment" : "Guided workout, a button that picks a lighter weight for the sets still to do. The argument is the weight, e.g. '15 lb'."
+    },
+    "Use tempo" : {
+      "comment" : "Apple Watch workout: has the watch count a lift's tempo again, from now on.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usar tempo"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usar tempo"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usar tempo"
+          }
+        }
+      }
     },
     "Warm-up set %lld of %lld" : {
       "comment" : "Guided workout: the label on a lighter warm-up set before a lift's working sets, e.g. 'Warm-up set 1 of 3'.",

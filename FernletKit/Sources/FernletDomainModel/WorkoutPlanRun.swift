@@ -58,14 +58,18 @@ public nonisolated enum WorkoutPlanRun {
         /// side"), or simply another spelling. Nil when the step reproduces it, and for a step that is
         /// the line itself (one marked done, or a timed line).
         public var writtenLine: String?
+        /// The tempo the line gives a counted lift. ``writtenLine`` then leaves it out, since it has a line of its own.
+        public var tempo: LiftTempo?
         /// The line named its own weight: the runner preselects it as written, with no range around it.
         public var weightAsWritten: Bool
 
         /// Creates a step.
-        public init(exercise: PrescribedExercise, line: String, writtenLine: String? = nil, weightAsWritten: Bool = false) {
+        public init(exercise: PrescribedExercise, line: String, writtenLine: String? = nil, tempo: LiftTempo? = nil,
+                    weightAsWritten: Bool = false) {
             self.exercise = exercise
             self.line = line
             self.writtenLine = writtenLine
+            self.tempo = tempo
             self.weightAsWritten = weightAsWritten
         }
     }
@@ -89,7 +93,8 @@ public nonisolated enum WorkoutPlanRun {
         catalog: [ExerciseTarget]? = nil
     ) -> Step {
         let line = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard WorkoutTimedSessions.classify(line) == nil, let parsed, parsed.sets >= 1 else {
+        // Without its tempo: "tempo" is also a word for a kind of run.
+        guard WorkoutTimedSessions.classify(LiftTempo.split(line)?.line ?? line) == nil, let parsed, parsed.sets >= 1 else {
             return Step(exercise: markDone(line), line: line)
         }
         let rows = catalog ?? WorkoutExerciseCatalog.allExercises
@@ -128,7 +133,9 @@ public nonisolated enum WorkoutPlanRun {
                                                    load: load, inventory: location.weights)
             }
         }
-        return Step(exercise: exercise, line: line, writtenLine: writtenLine(line, parsed: parsed), weightAsWritten: asWritten)
+        let timed = hold == nil && WorkoutExerciseCatalog.takesTempo(target) ? LiftTempo.split(line) : nil
+        return Step(exercise: exercise, line: line, writtenLine: writtenLine(timed?.line ?? line, parsed: parsed),
+                    tempo: timed?.tempo, weightAsWritten: asWritten)
     }
 
     /// A plan line's role, which sets its rest (``WorkoutRestGuidance``): trunk work is core, a squat or

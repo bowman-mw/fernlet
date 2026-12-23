@@ -922,6 +922,11 @@ names none gets the load engine's suggestion, for the sets and reps as written �
 space owns and at the person's training age for the lift, as the planner's own sessions are (w6,
 2026-11-10: this path used to plan every lift as a beginner's, on no particular weights).
 
+An imported plan can give a lift a tempo (roadmap N15, 2026-12-22). It stays in the plan's line, which the import
+writes as "tempo 3-1-1-0"; ``LiftTempo/split(_:)`` reads it back out, so the line and the tempo are each shown once.
+``LiftTempoStyle`` says which half a lift begins with and what its halves are called, and ``LiftTempoClock`` counts a set
+for the Apple Watch. The count says where a rep at this tempo would be: it is never logged as the reps done.
+
 The planner's words are localized without touching what it stores (2026-10-20, idea 16). Every session-note sentence is a String Catalog key in ``WorkoutPlannerCopy``, composed in the device's language when the plan is built. The names the planner stores and matches stay frozen English — a session's name is what its guided log is saved under and what the rotation matches, a split's and a location's name are what the trainer export carries, the plan text is what the history parser reads — and screens draw them through ``WorkoutSessionNames``, ``WorkoutSplitDayNames``, `TrainingSplit.displayName`, ``WorkoutSlotNames``, ``WorkoutLocationNames`` (`WorkoutLocation.displayedName`, which a rename field saves back through `savedName(editing:)`) and ``WorkoutPlanLine``. FernletScoring's AI-free fallback workouts are saved under a frozen ``WorkoutFallbackName`` ("Suggested Light", "Mood Reset"), which `Workout.displayedName` draws localized (2026-10-20, Spanish round step 2).
 
 - ``WorkoutPlannerCopy``
@@ -986,6 +991,10 @@ The planner's words are localized without touching what it stores (2026-10-20, i
 - ``CardioPace``
 - ``HeartRateZones``
 - ``WorkoutPlanRun``
+- ``LiftTempo``
+- ``LiftTempoStyle``
+- ``LiftTempoWord``
+- ``LiftTempoClock``
 - ``WorkoutRestGuidance``
 
 ### Load-aware progression and plateaus

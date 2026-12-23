@@ -165,7 +165,7 @@ enum GuidedRunLoadLog {
                 lines[exercise.id] = result.loggedLine
             } else if exercise.tracking?.skipped == true {
                 lines[exercise.id] = "\(exercise.name) - skipped"
-            } else if let written = exercise.writtenLine {
+            } else if let written = plannedLine(of: exercise) {
                 // A planned workout's untracked line logs as its plan wrote it, cue and all.
                 lines[exercise.id] = written
             }
@@ -179,8 +179,14 @@ enum GuidedRunLoadLog {
     /// planned workout's written lines stay as written.
     static func planText(for state: GuidedWorkoutRunState) -> String {
         var lines: [UUID: String] = [:]
-        for exercise in state.exercises { lines[exercise.id] = exercise.writtenLine }
+        for exercise in state.exercises { lines[exercise.id] = plannedLine(of: exercise) }
         return WorkoutSessionBlocks.planText(for: state.exercises.map { prescribed($0) }, loggedLines: lines)
+    }
+
+    /// A planned step's line with its tempo back in it, which the run keeps apart from the line. Nil when the step says it all.
+    private static func plannedLine(of exercise: GuidedWorkoutRunState.Exercise) -> String? {
+        guard let tempo = exercise.tempo else { return exercise.writtenLine }
+        return "\(exercise.writtenLine ?? prescribed(exercise).line) (tempo \(tempo.text))"
     }
 
     /// Whether the step at `index` is a skipped max attempt straight after another skipped attempt of

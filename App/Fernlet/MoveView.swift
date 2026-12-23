@@ -2029,7 +2029,8 @@ enum WorkoutSheetRules {
             let weight = load?.value ?? ""
             let treadmill = exercise.inputKind == .treadmill ? treadmillFields(in: trimmed) : nil
             let timed = exercise.inputKind == .timed ? firstMatch(in: trimmed, pattern: #"-\s*(\d{1,3})\s*min\b"#) : nil
-            var details = trimmed.replacingOccurrences(of: exercise.name, with: "")
+            let tempo = PlannedWorkoutRun.tempoSplit(trimmed)
+            var details = (tempo?.line ?? trimmed).replacingOccurrences(of: exercise.name, with: "")
             let consumed = [setRep.fullMatch, load?.text, timed?.fullMatch] + (treadmill?.consumed ?? [])
             for match in consumed.compactMap({ $0 }) {
                 details = details.replacingOccurrences(of: match, with: "")
@@ -2047,7 +2048,8 @@ enum WorkoutSheetRules {
                 } ?? "",
                 incline: treadmill?.incline ?? "",
                 details: details,
-                minutes: timed?.groups.first ?? ""
+                minutes: timed?.groups.first ?? "",
+                tempo: tempo?.tempo
             )
         }
     }
@@ -4596,10 +4598,19 @@ struct WorkoutExerciseEntry: Identifiable, Equatable {
     var details: String
     /// Free-text minutes for a `.timed` cardio row ("20"), written as " - 20 min" after its name.
     var minutes = ""
+    /// The tempo an imported plan gave the lift. It can be taken off, never typed in.
+    var tempo: LiftTempo? = nil
     /// The structured record of a lift entered set by set in the Log sheet (idea 6); nil for every
     /// free-text row. When set, the row's line is the record's own `ExerciseResult/loggedLine`, so
     /// the readable log and the record cannot disagree.
     var result: ExerciseResult? = nil
+
+    /// ``detailSummary`` without the tempo, for a row that shows it on a line of its own.
+    var detailWithoutTempo: String {
+        var plain = self
+        plain.tempo = nil
+        return plain.detailSummary
+    }
 
     /// The row's line without its name, for the added-row card ("3 x 8 @ 100 lb (did 8, 8, 6)").
     var detailSummary: String {
@@ -4652,6 +4663,7 @@ struct WorkoutExerciseEntry: Identifiable, Equatable {
             break
         }
         if !cleanDetails.isEmpty { parts.append(cleanDetails) }
+        if let tempo { parts.append("(\(tempo.token))") }
         return parts.joined(separator: " ")
     }
 }
@@ -5290,6 +5302,12 @@ struct EditablePlannedExerciseRow: View {
                     .font(FernletFramedFont.body)
                     .foregroundStyle(entry.exercise.category.color)
                 fields
+                if let tempo = entry.tempo {
+                    LiftTempoRemoval(tempo: tempo, style: WorkoutExerciseCatalog.tempoStyle(for: entry.exercise.name)) {
+                        entry.tempo = nil
+                        onChange()
+                    }
+                }
                 Button(role: .destructive, action: onRemove) { Text("Remove").frame(maxWidth: .infinity) }
                     .buttonStyle(ActionPillButtonStyle(.destructive))
                     .accessibilityIdentifier("plan.removeExercise")
@@ -6232,10 +6250,14 @@ struct PlannedWorkoutRow: View {
         if !stepLines.isEmpty {
             VStack(alignment: .leading, spacing: 6) {
                 ForEach(Array(stepLines.prefix(4).enumerated()), id: \.offset) { index, line in
-                    stepText(WorkoutMeasurementEntry.drawnLine(line), weight: lineWeights[index])
-                        .font(look == nil ? .fernlet(.bodySmall) : FernletFramedFont.body)
-                        .foregroundStyle(look?.text ?? Color.bark.opacity(0.82))
-                        .lineLimit(2)
+                    let tempo = PlannedWorkoutRun.tempoSplit(line)
+                    VStack(alignment: .leading, spacing: 2) {
+                        stepText(WorkoutMeasurementEntry.drawnLine(tempo?.line ?? line), weight: lineWeights[index])
+                            .font(look == nil ? .fernlet(.bodySmall) : FernletFramedFont.body)
+                            .foregroundStyle(look?.text ?? Color.bark.opacity(0.82))
+                            .lineLimit(2)
+                        if let tempo { LiftTempoLine(tempo.tempo, style: tempo.style) }
+                    }
                 }
             }
         }
@@ -6676,7 +6698,8 @@ struct WorkoutPlanSheet: View {
     private func plannedLiftRow(_ entry: WorkoutExerciseEntry, at index: Int) -> some View {
         HStack(spacing: 4) {
             MoveLiftListRow(name: entry.exercise.displayName,
-                            detail: WorkoutMeasurementEntry.displayedSpeeds(in: entry.detailSummary),
+                            detail: WorkoutMeasurementEntry.displayedSpeeds(in: entry.detailWithoutTempo),
+                            tempo: entry.tempo.map { LiftTempoLine($0, style: WorkoutExerciseCatalog.tempoStyle(for: entry.exercise.name)) },
                             color: entry.exercise.category.color,
                             identifier: "plan.row",
                             onRemove: { removePlannedRow(entry.id) }) { liftPath = [.row(entry.id)] }

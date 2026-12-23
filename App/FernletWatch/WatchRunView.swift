@@ -129,6 +129,17 @@ struct WatchSetPage: View {
     @State private var editing: WatchNumberKind?
 
     var body: some View {
+        Group {
+            if let exercise = run.currentExercise, let count = keeper.tempoCount(for: run) {
+                WatchTempoPage(run: run, exercise: exercise, count: count, reach: reach, editing: $editing)
+            } else {
+                page
+            }
+        }
+        .sheet(item: $editing) { WatchNumberView(kind: $0, run: run) }
+    }
+
+    private var page: some View {
         // A cardio part's two heart-rate rows give way before anything else gets smaller.
         WatchPage(yielding: run.currentExercise?.segment == nil ? 0 : WatchHeartRateRows.count) {
             if let exercise = run.currentExercise {
@@ -154,17 +165,26 @@ struct WatchSetPage: View {
             if run.currentExercise?.segment != nil {
                 if let next = WatchWords.next(after: run) { WatchNextLine(next: next) }
             } else {
-                HStack(spacing: 6) {
-                    WatchPutOffButton(run: run)
-                    Button { keeper.tap { $0.markSetDone(now: Date()) } } label: { Text(WatchWords.doneSet(run)) }
-                        .buttonStyle(WatchButtonStyle(kind: .main, fills: true))
-                        .handGestureShortcut(.primaryAction)
-                        .accessibilityIdentifier("watch.run.doneSet")
-                }
-                .fixedSize(horizontal: false, vertical: true)
+                WatchSetButtons(run: run)
             }
         }
-        .sheet(item: $editing) { WatchNumberView(kind: $0, run: run) }
+    }
+}
+
+/// "Done set", with "Not now" beside it on a strength check.
+struct WatchSetButtons: View {
+    let run: GuidedWorkoutRunState
+    @Environment(WatchRunKeeper.self) private var keeper
+
+    var body: some View {
+        HStack(spacing: 6) {
+            WatchPutOffButton(run: run)
+            Button { keeper.tap { $0.markSetDone(now: Date()) } } label: { Text(WatchWords.doneSet(run)) }
+                .buttonStyle(WatchButtonStyle(kind: .main, fills: true))
+                .handGestureShortcut(.primaryAction)
+                .accessibilityIdentifier("watch.run.doneSet")
+        }
+        .fixedSize(horizontal: false, vertical: true)
     }
 }
 

@@ -133,6 +133,8 @@ struct GuidedWorkoutRunState: Codable, Hashable {
         /// The sets of the lift's session before this one, when it left a note about its last rep. Baked in when
         /// the run starts; nil otherwise, and in an older run.
         var previousSets: PreviousSets?
+        /// The tempo a planned workout gives this lift. Nil on every other step, and in an older run.
+        var tempo: Tempo?
 
         /// The middle one of ``restTaken``, so one long wait for the rack does not count as the person's
         /// rest. The log keeps it. Nil when no rest was taken.
@@ -195,6 +197,17 @@ struct GuidedWorkoutRunState: Codable, Hashable {
             guard let tracking, fromCatalog, holdSeconds == nil else { return false }
             return tracking.skipped != true && !isRampSet && tracking.calibrationRaw != CalibrationToken.attempt
         }
+    }
+
+    /// A lift's tempo (the domain `LiftTempo` and `LiftTempoStyle`), spelled as tokens because this shared file cannot
+    /// import the domain. All FROZEN.
+    struct Tempo: Codable, Hashable {
+        /// The four parts as a plan writes them, lowering first: "3-1-1-0", with "X" for as fast as possible.
+        var text: String
+        /// "lowering" | "lifting": the half a rep of this lift begins with.
+        var startRaw: String
+        /// "downUp" | "upDown" | "pull" | "push": what the two halves are called.
+        var wordsRaw: String
     }
 
     /// One timed cardio segment (the domain `CardioSegment`), spelled as tokens because this shared

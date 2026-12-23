@@ -91,6 +91,9 @@ final class WatchEveryday {
         changeKept { $0.chose(pattern, minutes: minutes) }
     }
 
+    /// Remembers whether a lift's tempo is counted, for the next workouts.
+    func useTempo(_ isOn: Bool) { changeKept { $0.useTempo(isOn) } }
+
     // MARK: From the watch app
 
     /// The app came on screen, or its widgets may have written: reads the file again, starts the day if it is a new one,

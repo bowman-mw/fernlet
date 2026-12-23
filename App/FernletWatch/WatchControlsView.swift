@@ -1,6 +1,7 @@
 import SwiftUI
 
-/// One swipe to the side: pause, skip, the exercises, and the end.
+/// One swipe to the side: pause, skip, the exercises, and the end. On a lift with a tempo, "Stop tempo" or "Use tempo"
+/// beside the pause (roadmap N15, pick F).
 struct WatchControlsPage: View {
     let run: GuidedWorkoutRunState
     /// Goes back to the step once a tap has changed it.
@@ -10,10 +11,13 @@ struct WatchControlsPage: View {
 
     var body: some View {
         WatchPage {
-            if run.isPaused {
-                Button("Resume") { change { $0.resume(now: Date()) } }
-            } else {
-                Button("Pause") { change { $0.pause(now: Date()) } }
+            HStack(spacing: 6) {
+                if run.isPaused {
+                    Button("Resume") { change { $0.resume(now: Date()) } }
+                } else {
+                    Button("Pause") { change { $0.pause(now: Date()) } }
+                }
+                if run.currentExercise?.countedTempo != nil { WatchTempoSwitch(back: back) }
             }
             if let skip = WatchRunSkip(run) {
                 Button {
@@ -42,6 +46,26 @@ struct WatchControlsPage: View {
     private func change(_ change: (inout GuidedWorkoutRunState) -> Void) {
         keeper.tap(change)
         back()
+    }
+}
+
+/// "Stop tempo", or "Use tempo" once stopped. The watch remembers it for the next workouts.
+struct WatchTempoSwitch: View {
+    let back: () -> Void
+    @Environment(WatchRunKeeper.self) private var keeper
+
+    var body: some View {
+        Button {
+            keeper.useTempo(!keeper.usesTempo)
+            back()
+        } label: {
+            if keeper.usesTempo {
+                Text("Stop tempo", comment: "Apple Watch workout: stops the watch counting a lift's tempo, from now on.")
+            } else {
+                Text("Use tempo", comment: "Apple Watch workout: has the watch count a lift's tempo again, from now on.")
+            }
+        }
+        .accessibilityIdentifier("watch.controls.tempo")
     }
 }
 

@@ -121,12 +121,13 @@ struct WatchBoundaryTests {
         // holds of it, the rules its page draws by and the way back along the line (step 10b).
         // And what the faces, cards and the Today page show and log, whose rules the iPhone's tests run (step 11).
         // So are the rules of the pages behind Today: which is open, and slow breathing's time and leading (step 11).
+        // And counting a lift's tempo (roadmap N15).
         #expect(files == ["GuidedOutdoorMeasure.swift", "GuidedRunHeartRate.swift", "WatchBreather.swift", "WatchBreathingClock.swift",
                           "WatchConnectivityLink.swift",
                           "WatchDoor.swift", "WatchEveryday.swift", "WatchHomeRoute.swift", "WatchKeptLog.swift", "WatchLink.swift", "WatchList.swift", "WatchLogged.swift",
                           "WatchMapHolder.swift", "WatchMapPiece.swift", "WatchMapRules.swift", "WatchNextWorkout.swift",
                           "WatchPieces.swift", "WatchRouteLine.swift", "WatchRunCarrier.swift", "WatchRunMoves.swift", "WatchSessionRules.swift",
-                          "WatchShared.swift", "WatchSproutLook.swift", "WatchWayBack.swift"])
+                          "WatchShared.swift", "WatchSproutLook.swift", "WatchTempoCounter.swift", "WatchWayBack.swift"])
         // The rules of who may move a run, of what a heart rate shows, of what a line adds up to and of when the map is
         // asked for take their time
         // from the caller.

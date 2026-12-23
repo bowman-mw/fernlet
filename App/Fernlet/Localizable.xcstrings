@@ -20199,6 +20199,29 @@
         }
       }
     },
+    "Remove tempo" : {
+      "comment" : "Move, an exercise in a planned workout: takes the tempo an imported plan gave this lift off it.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quitar tempo"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quitar tempo"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quitar tempo"
+          }
+        }
+      }
+    },
     "Rep %lld almost went up" : {
       "comment" : "Guided workout: the answer just given to 'How far did rep 7 get?'",
       "localizations" : {

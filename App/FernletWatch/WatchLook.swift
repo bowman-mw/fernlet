@@ -16,15 +16,18 @@ enum WatchLook {
     static let ending = Color(red: 0.941, green: 0.643, blue: 0.553)
     static let endingLine = Color(red: 0.545, green: 0.298, blue: 0.227)
 
-    static let title = Font.custom("Fraunces-72ptSemiBoldNonWonky", size: 19, relativeTo: .title3)
+    static func title(size: CGFloat) -> Font { Font.custom("Fraunces-72ptSemiBoldNonWonky", size: size, relativeTo: .title3) }
     static let name = Font.custom("DMSans-Bold", size: 15, relativeTo: .footnote)
     static let number = Font.custom("Fraunces-72ptSemiBoldNonWonky", size: 25, relativeTo: .title2)
     static let dial = Font.custom("Fraunces-72ptSemiBoldNonWonky", size: 40, relativeTo: .title)
     static let count = Font.custom("Fraunces-72ptSemiBoldNonWonky", size: 46, relativeTo: .largeTitle).monospacedDigit()
+    static let tempoWord = Font.custom("Fraunces-72ptSemiBoldNonWonky", size: 38, relativeTo: .largeTitle)
+    static let tempoSeconds = Font.custom("Fraunces-72ptSemiBoldNonWonky", size: 45, relativeTo: .largeTitle).monospacedDigit()
     static let breath = Font.custom("Fraunces-72ptSemiBoldNonWonky", size: 16, relativeTo: .footnote)
     static let button = Font.custom("DMSans-Bold", size: 16, relativeTo: .body)
     static let line = Font.custom("DMSans-14ptMedium", size: 14.5, relativeTo: .footnote)
     static let lineBold = Font.custom("DMSans-Bold", size: 14.5, relativeTo: .footnote)
+    static let lineBoldSmall = Font.custom("DMSans-Bold", size: 11.5, relativeTo: .footnote)
     static let tag = Font.custom("DMSans-Bold", size: 13, relativeTo: .caption2)
     static let small = Font.custom("DMSans-14ptMedium", size: 12, relativeTo: .caption2)
 }
@@ -187,8 +190,8 @@ struct WatchTitle: ViewModifier {
 extension Text {
     /// A screen's heading. It stops growing two sizes before the largest: past that "entrenamiento?" no longer
     /// fits the small watch in one piece.
-    func watchHeading() -> some View {
-        font(WatchLook.title).foregroundStyle(WatchLook.ink).minimumScaleFactor(0.7)
+    func watchHeading(size: CGFloat = 19) -> some View {
+        font(WatchLook.title(size: size)).foregroundStyle(WatchLook.ink).minimumScaleFactor(0.7)
             .dynamicTypeSize(...DynamicTypeSize.accessibility1)
             .accessibilityAddTraits(.isHeader)
     }

@@ -600,6 +600,7 @@ struct GuidedWorkoutSheet: View {
                     .foregroundStyle(Color.slate)
                     .fernletWrappingText()
             }
+            if let tempo = exercise.tempo { LiftTempoLine(tempo) }
             // An interval's round; its pace is the countdown's caption, in words.
             if let round = exercise.segment?.round, let rounds = exercise.segment?.rounds {
                 Text("Round \(round) of \(rounds)")
@@ -1635,12 +1636,13 @@ private struct GuidedReadyList: View {
         let planRows = GuidedPlanRow.rows(exercises.filter { $0.block != .warmUp && $0.block != .coolDown })
         ForEach(MoveTrailPlanStop.stops(planRows, folded: look != nil)) { stop in
             let item = stop.row
+            let tempo = item.warmUpCount > 0 ? nil : writtenLines[item.step.id].flatMap { PlannedWorkoutRun.tempoSplit($0) }
             row(item.warmUpCount > 0
                 ? GuidedWarmUpWords.summary(name: item.step.displayName, count: item.warmUpCount)
-                : Text(verbatim: writtenLines[item.step.id] ?? item.step.displayLine),
+                : Text(verbatim: tempo?.line ?? writtenLines[item.step.id] ?? item.step.displayLine),
                 above: stop.warmUps.map { GuidedWarmUpWords.summary(name: $0.step.displayName, count: $0.warmUpCount) },
                 gear: ExerciseGear.name(forExercise: item.step.name, weighedWith: item.step.guidance?.equipment),
-                kind: stop.kind)
+                tempo: tempo.map { LiftTempoLine($0.tempo, style: $0.style) }, kind: stop.kind)
         }
         if !coolDown.isEmpty {
             row(Text("Cool-down · \(coolDown.count) stretches · \(WorkoutSessionBlocks.minutes(of: coolDown)) min"), kind: .coolDown)
@@ -1651,12 +1653,14 @@ private struct GuidedReadyList: View {
     @Environment(\.fernletFramedLook) private var look
 
     /// One row: `text`, under `above` when the stop also holds its lift's warm-up sets (World build only).
-    @ViewBuilder private func row(_ text: Text, above: Text? = nil, gear: String? = nil, kind: MoveTrailStopKind) -> some View {
+    @ViewBuilder private func row(_ text: Text, above: Text? = nil, gear: String? = nil, tempo: LiftTempoLine? = nil,
+                                  kind: MoveTrailStopKind) -> some View {
         if look != nil {
             VStack(alignment: .leading, spacing: 0) {
                 if let above { GuidedTrailRowText(text: above) }
                 GuidedTrailRowText(text: text)
                 ExerciseGearLine(gear: gear)
+                tempo
             }
             .moveTrailStop(kind)
         } else {
@@ -1671,6 +1675,7 @@ private struct GuidedReadyList: View {
                         .font(.fernlet(.body))
                         .foregroundStyle(Color.bark)
                     ExerciseGearLine(gear: gear)
+                    tempo
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }

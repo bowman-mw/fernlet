@@ -95,6 +95,8 @@ final class WatchRunKeeper {
     @ObservationIgnored private var countdownEnd: Date?
     /// Whether the app is on screen. With the wrist down the keeper taps the wrist itself.
     @ObservationIgnored private var isInFront = true
+    /// Counts a lift's tempo while its set is done (roadmap N15).
+    private let tempo = WatchTempoCounter()
     private static let log = Logger(subsystem: "MBO.Fernlet", category: "watch-run")
 
     init(transport: any WatchTransport = WatchConnectivityLink(), directory: URL = .applicationSupportDirectory,
@@ -110,6 +112,7 @@ final class WatchRunKeeper {
         workout.onReading = { [weak self] in self?.heard($0) }
         location.onReading = { [weak self] in self?.located($0) }
         location.onHeading = { [weak self] in self?.heading = $0 }
+        tempo.onTap = { WKInterfaceDevice.current().play(Self.haptic(for: $0)) }
         location.onAccess = { [weak self] in self?.locationAccess = $0 }
         locationAccess = location.access
         WatchWater.count(through: { [weak self] in await self?.everyday.tapWaterAndHandOver($0) ?? false })
@@ -136,6 +139,8 @@ final class WatchRunKeeper {
         guard isActive else { return }
         // The widgets may have counted a bottle, and the day may be another one.
         everyday.refresh()
+        // The choice is read with the rest, after the watch's first unlock.
+        followTempo()
         if cameUp { map.opened() }
         askForMap()
     }
@@ -550,7 +555,34 @@ final class WatchRunKeeper {
         location.follow(recording: route != nil && WatchSessionRules.wantsLocation(for: carrier.run, isGoingBack: isGoingBack))
         follower.runChanged(to: carrier.run, zones: carrier.zones?.ranges, kept: carrier.heartRateShown, at: Date())
         armCountdown(now: Date())
+        followTempo()
     }
+
+    // MARK: Tempo
+
+    /// Whether the watch counts a lift's tempo: the person's last "Stop tempo" or "Use tempo".
+    var usesTempo: Bool { everyday.kept.usesTempo }
+
+    /// The tempo being counted on the set of `run` on screen, or nil for none.
+    func tempoCount(for run: GuidedWorkoutRunState) -> WatchTempoCounter.Count? {
+        guard let count = tempo.count, count.place == .init(step: run.currentExercise?.id ?? UUID(), set: run.currentSet) else { return nil }
+        return count
+    }
+
+    /// Stops or starts counting, now and in later workouts.
+    func useTempo(_ isOn: Bool) {
+        everyday.useTempo(isOn)
+        followTempo()
+        give(.selection)
+    }
+
+    /// The person needs longer: the five seconds again.
+    func restartTempo() {
+        tempo.restart()
+        give(.selection)
+    }
+
+    private func followTempo() { tempo.follow(carrier.run, isOn: usesTempo) }
 
     /// Counts down to the next hold or rest end, unless it already does. A rest already over was tapped for when it
     /// ended; a hold already over still moves on, at once.
@@ -595,6 +627,17 @@ final class WatchRunKeeper {
         if feedback == .start { return .start }
         if feedback == .success { return .success }
         return .click
+    }
+
+    /// The tempo's taps: one for the slow part, one for the fast, a light click for the seconds between, and a longer one
+    /// after the last planned rep. Played here with the screen on too, where a view would miss one on another page.
+    private static func haptic(for tap: LiftTempoClock.Tap) -> WKHapticType {
+        switch tap {
+        case .lowering: .directionDown
+        case .lifting: .directionUp
+        case .click: .click
+        case .plannedRepsDone: .stop
+        }
     }
 
     private func send(_ replies: [WatchRunCarrier.Reply]) {

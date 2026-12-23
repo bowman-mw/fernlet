@@ -50,7 +50,10 @@ enum PlannedWorkoutRun {
     /// The app's ``ExerciseLineParser`` reads sets × reps and the weight ("Bench press - 3 x 8 @ 135 lb");
     /// a hold reads as "30 s" there and keeps its seconds here ("Plank - 3 x 30 s"; a range such as
     /// "30-45 s" holds its lower end, the line itself still shown).
-    static func parsedLine(_ text: String) -> WorkoutPlanRun.ParsedLine? {
+    ///
+    /// A tempo ("tempo 3-1-1-0") is read out first, so its numbers are never taken for sets or reps.
+    static func parsedLine(_ written: String) -> WorkoutPlanRun.ParsedLine? {
+        let text = LiftTempo.split(written)?.line ?? written
         guard text.firstMatch(of: measuredReps) == nil else { return nil }
         if let parsed = ExerciseLineParser.parse(text), let sets = parsed.sets, sets >= 1, let reps = parsed.reps {
             let hold = reps.hasSuffix(" s") ? Int(reps.prefix(while: \.isNumber)) : nil
@@ -67,6 +70,14 @@ enum PlannedWorkoutRun {
         return WorkoutPlanRun.ParsedLine(
             name: name, sets: 1, reps: PrescribedExercise.holdText(seconds: seconds), holdSeconds: seconds
         )
+    }
+
+    /// A plan's line cut into what it says without its tempo, and the tempo. Nil unless it is a lift counted in reps
+    /// with a tempo that can be read: any other line stays in the plan's own words.
+    static func tempoSplit(_ line: String) -> (line: String, tempo: LiftTempo, style: LiftTempoStyle)? {
+        guard let split = LiftTempo.split(line), let parsed = parsedLine(line), parsed.holdSeconds == nil,
+              WorkoutExerciseCatalog.takesTempo(WorkoutExerciseCatalog.exercise(named: parsed.name)) else { return nil }
+        return (split.line, split.tempo, WorkoutExerciseCatalog.tempoStyle(for: parsed.name))
     }
 
     // MARK: The session
@@ -192,6 +203,8 @@ struct PlannedRunLink: Equatable {
     /// The lines that say more than their step shows (a cue, another spelling), by step id — shown
     /// under the exercise's name during the run.
     let writtenLines: [UUID: String]
+    /// The tempo a line gives its lift, by step id.
+    let tempos: [UUID: LiftTempo]
     /// Steps whose weight the line named: preselected as written, with no range around it.
     let writtenWeightIDs: Set<UUID>
     /// The activity the plan names (a planned run, ride or swim), which says whether it can be done outdoors
@@ -208,27 +221,33 @@ struct PlannedRunLink: Equatable {
         self.activity = activity
         var lines: [UUID: String] = [:]
         var written: [UUID: String] = [:]
+        var tempos: [UUID: LiftTempo] = [:]
         var weights: Set<UUID> = []
         for step in steps {
             lines[step.exercise.id] = step.line
             if let line = step.writtenLine { written[step.exercise.id] = line }
+            tempos[step.exercise.id] = step.tempo
             if step.weightAsWritten { weights.insert(step.exercise.id) }
         }
         self.lines = lines
         self.writtenLines = written
+        self.tempos = tempos
         self.writtenWeightIDs = weights
     }
 
     /// The intensity the run logs at — moderate, as "log it" logs a planned row.
     var intensity: WorkoutIntensity { .moderate }
 
-    /// Hangs each step's written line on the run's steps, and turns a written weight into a weight as
+    /// Hangs each step's written line and tempo on the run's steps, and turns a written weight into a weight as
     /// written: preselected (the guidance already suggests it), with no range — so leaving it is never
     /// read as an override of Fernlet's range, and the picker says it is the plan's.
     func annotate(_ exercises: inout [GuidedWorkoutRunState.Exercise]) {
         for index in exercises.indices {
             let id = exercises[index].id
             exercises[index].writtenLine = writtenLines[id]
+            exercises[index].tempo = tempos[id].map { tempo in
+                GuidedWorkoutRunState.Tempo(tempo, style: WorkoutExerciseCatalog.tempoStyle(for: exercises[index].name))
+            }
             guard writtenWeightIDs.contains(id), var tracking = exercises[index].tracking else { continue }
             tracking.rangeLow = nil
             tracking.rangeHigh = nil
