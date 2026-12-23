@@ -769,7 +769,7 @@ extension FernletStore {
                         continue
                     }
                     var entry = byExercise[key] ?? ExerciseAccumulator(
-                        name: parsed.name, firstLogged: day.date, lastLogged: day.date)
+                        name: WorkoutExerciseCatalog.storedName(for: parsed.name), firstLogged: day.date, lastLogged: day.date)
                     entry.fold(parsed, dayKey: day.date)
                     byExercise[key] = entry
                 }

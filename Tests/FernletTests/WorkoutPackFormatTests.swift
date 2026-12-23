@@ -54,12 +54,27 @@ struct WorkoutPackFormatTests {
     @Test func everyPublishedNameIsStillInThePack() throws {
         let names = Set(try #require(try Self.manifest()["names"] as? [String]))
         let folder = RepoRoot.url("WorkoutPack/Published")
-        let files = try FileManager.default.contentsOfDirectory(atPath: folder.path).filter { $0.hasSuffix(".json") }
+        let files = try FileManager.default.contentsOfDirectory(atPath: folder.path).filter { $0.hasPrefix("Manifest-") && $0.hasSuffix(".json") }
         #expect(!files.isEmpty)
         for file in files {
             let published = try JSONSerialization.jsonObject(with: Data(contentsOf: folder.appendingPathComponent(file)))
             for name in try #require((published as? [String: Any])?["names"] as? [String]) {
                 #expect(names.contains(name), "\(name) was published in \(file) and is gone")
+            }
+        }
+    }
+
+    /// Every published name keeps the animation id it went out with (`Scripts/workout-pack/lock-names`), and
+    /// every English name it was drawn by still finds it.
+    @Test func everyPublishedNameKeepsItsIDAndDrawnNames() throws {
+        let data = try Data(contentsOf: RepoRoot.url("WorkoutPack/Published/Names-v1.json"))
+        let locks = try #require(try JSONSerialization.jsonObject(with: data) as? [String: [String: Any]])
+        let ids = Dictionary(uniqueKeysWithValues: try #require(WorkoutPack.bundled).animations.map { ($0.name, $0.id) })
+        #expect(locks.count >= 219)
+        for (name, lock) in locks {
+            #expect(ids[name] == lock["id"] as? String, "\(name) changed its id")
+            for drawn in try #require(lock["drawn"] as? [String]) {
+                #expect(WorkoutExerciseCatalog.exercise(named: drawn)?.name == name, "\(drawn) no longer finds \(name)")
             }
         }
     }

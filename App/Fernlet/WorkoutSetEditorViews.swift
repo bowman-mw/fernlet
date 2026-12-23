@@ -60,7 +60,7 @@ struct ExerciseSetsEditor: View {
     private var plainContent: some View {
         VStack(alignment: .leading, spacing: 14) {
             if showsName {
-                Text(verbatim: draft.name)
+                Text(verbatim: ExerciseHowToCatalog.displayName(for: draft.name))
                     .font(.fernlet(.headerMedium))
                     .foregroundStyle(Color.bark)
                     .fernletWrappingText()
@@ -77,7 +77,7 @@ struct ExerciseSetsEditor: View {
     private var framedContent: some View {
         VStack(alignment: .leading, spacing: 12) {
             AdaptiveStack(spacing: 10, horizontalAlignment: .leading) {
-                Text(verbatim: draft.name)
+                Text(verbatim: ExerciseHowToCatalog.displayName(for: draft.name))
                     .font(MoveFont.rowTitle)
                     .foregroundStyle(look?.text ?? Color.bark)
                     .fernletWrappingText()

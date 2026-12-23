@@ -13,7 +13,7 @@ nonisolated enum WorkoutPackCheck {
         guard names.count == count, !names.isEmpty, names.count <= WorkoutPack.maxExercises else {
             throw WorkoutPackError.names("count \(names.count) of \(count)")
         }
-        let keys = Set(names.map(WorkoutExerciseCatalog.normalizedName))
+        let keys = Set(names.map(WorkoutExerciseCatalog.foldedName))
         guard keys.count == names.count, !keys.contains("") else { throw WorkoutPackError.names("repeated") }
     }
 
@@ -22,6 +22,43 @@ nonisolated enum WorkoutPackCheck {
     static func keepsNames(_ bundled: [String], in names: [String]) throws {
         let held = Set(names)
         if let gone = bundled.first(where: { !held.contains($0) }) { throw WorkoutPackError.nameGone(gone) }
+    }
+
+    /// A downloaded pack's name and id pairs: every bundled exercise keeps its animation id, and no bundled id
+    /// goes to another exercise. The stored name and the id both mean the one exercise for good.
+    static func keepsIDs(_ bundled: [WorkoutPackAnimation], in animations: [WorkoutPackAnimation]) throws {
+        let ids = Dictionary(animations.map { ($0.name, $0.id) }, uniquingKeysWith: { first, _ in first })
+        if let moved = bundled.first(where: { ids[$0.name] != $0.id }) { throw WorkoutPackError.idChanged(moved.name) }
+        var owners: [String: String] = [:]
+        for animation in animations {
+            if let owner = owners[animation.id] {
+                throw WorkoutPackError.idChanged("\(animation.id): \(owner), \(animation.name)")
+            }
+            owners[animation.id] = animation.name
+        }
+    }
+
+    /// The English drawn names and the former ones: each means one exercise. None is another exercise's stored,
+    /// drawn or former name once case and spacing are ignored, and former names are keyed by names the pack
+    /// holds, none empty, a bounded few per exercise.
+    static func drawnNames(_ entries: [WorkoutPackHowTo], english: [String: String],
+                           formerNames: [String: [String]], names: [String]) throws {
+        let known = Set(names)
+        if let stray = formerNames.first(where: { name, former in
+            !known.contains(name) || former.isEmpty || former.count > WorkoutPack.maxAliasesPerExercise
+                || former.contains { WorkoutExerciseCatalog.foldedName($0).isEmpty }
+        }) { throw WorkoutPackError.drawnName(stray.key) }
+        var owners = Dictionary(names.map { (WorkoutExerciseCatalog.foldedName($0), $0) }, uniquingKeysWith: { first, _ in first })
+        for entry in entries {
+            let drawn = english["exercise.\(entry.keyStem).name"] ?? entry.name
+            for spelling in [drawn] + (formerNames[entry.name] ?? []) {
+                let key = WorkoutExerciseCatalog.foldedName(spelling)
+                if let owner = owners[key], owner != entry.name {
+                    throw WorkoutPackError.drawnName("\(spelling): \(owner), \(entry.name)")
+                }
+                owners[key] = entry.name
+            }
+        }
     }
 
     /// The manifest lists a motion and a still per figure for every animation row.

@@ -64,6 +64,9 @@ public nonisolated struct WorkoutPackContents: Sendable {
     public let animations: [WorkoutPackAnimation]
     /// Other names people type, keyed by frozen name. Matching inputs, never display text.
     public let aliases: [String: [String]]
+    /// The English names a screen drew before today's, keyed by stored name: exact names of the exercise, not
+    /// search words. Empty when the pack has no `FormerNames-v1.json`.
+    public let formerNames: [String: [String]]
     /// The how-to entries, in the pack's order.
     public let howTo: [WorkoutPackHowTo]
     /// The language the text was read in (one of the manifest's `languages`).
@@ -121,6 +124,10 @@ public nonisolated enum WorkoutPackError: Error, Equatable, Sendable {
     case notNewer(Int)
     /// A downloaded pack lacks a name the bundled copy holds (names are frozen).
     case nameGone(String)
+    /// A drawn or former name is another exercise's name, or a former name is malformed.
+    case drawnName(String)
+    /// An animation id repeats, or a downloaded pack pairs a name or an id differently from the bundled copy.
+    case idChanged(String)
 
     /// A short line for the audit log.
     public var reason: String {
@@ -134,6 +141,8 @@ public nonisolated enum WorkoutPackError: Error, Equatable, Sendable {
         case .alias(let detail): "alias \(detail)"
         case .notNewer(let version): "version \(version) is not newer"
         case .nameGone(let name): "nameGone \(name)"
+        case .drawnName(let detail): "drawnName \(detail)"
+        case .idChanged(let detail): "idChanged \(detail)"
         }
     }
 }
@@ -155,13 +164,15 @@ public nonisolated enum WorkoutPack {
     public static let maxExercises = 2_000
     /// The most files a manifest may list.
     static let maxFiles = 4_000
-    /// The most aliases one exercise may carry.
+    /// The most aliases, or former names, one exercise may carry.
     static let maxAliasesPerExercise = 32
 
     static let manifestFile = "Manifest-v1.json"
     static let exercisesFile = "Exercises-v1.json"
     static let animationsFile = "Animations-v1.json"
     static let aliasesFile = "Aliases-v1.json"
+    /// Optional: a pack in which no drawn name ever changed has none.
+    static let formerNamesFile = "FormerNames-v1.json"
     static let howToFile = "HowTo-v1.json"
     static let textFolder = "Text-v1"
     /// The baked motions' folder.
@@ -216,10 +227,13 @@ public nonisolated enum WorkoutPack {
         let howTo = try read.decode([WorkoutPackHowTo].self, howToFile)
         let english = try read.decode([String: String].self, "\(textFolder)/en.json")
         try WorkoutPackCheck.howTo(howTo, names: manifest.names, english: english)
+        let hasFormerNames = manifest.files.contains { $0.path == formerNamesFile }
+        let formerNames = hasFormerNames ? try read.decode([String: [String]].self, formerNamesFile) : [:]
+        try WorkoutPackCheck.drawnNames(howTo, english: english, formerNames: formerNames, names: manifest.names)
         let text = language == "en" ? english : try read.decode([String: String].self, "\(textFolder)/\(language).json")
         return WorkoutPackContents(
             packVersion: manifest.packVersion, names: manifest.names, exercises: exercises,
-            exercisesData: exercisesData, animations: animations, aliases: aliases, howTo: howTo,
+            exercisesData: exercisesData, animations: animations, aliases: aliases, formerNames: formerNames, howTo: howTo,
             language: language, text: text, english: english, reader: read)
     }
 }

@@ -89,6 +89,33 @@ struct DownloadedWorkoutPackTests {
             }
         }
 
+        /// Adds a file the repo's pack has none of, listed in the manifest.
+        func add(_ data: Data, at path: String, list: String = "files") throws {
+            try editManifest { manifest in
+                let files = try #require(manifest[list] as? [[String: Any]])
+                manifest[list] = files + [["path": path, "bytes": 0, "sha256": ""]]
+            }
+            try write(data, at: path)
+        }
+
+        /// Draws exercises by other English names, as an edited pack would: text key's stem → name.
+        func draw(_ names: [String: String]) throws {
+            let url = downloaded.appendingPathComponent("Text-v1/en.json")
+            var text = try #require(JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: String])
+            for (stem, name) in names { text["exercise.\(stem).name"] = name }
+            try write(JSONSerialization.data(withJSONObject: text), at: "Text-v1/en.json")
+        }
+
+        /// Gives exercises other animation ids: stored name → id.
+        func giveIDs(_ ids: [String: String]) throws {
+            let url = downloaded.appendingPathComponent("Animations-v1.json")
+            var rows = try #require(JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [[String: Any]])
+            for index in rows.indices {
+                if let name = rows[index]["name"] as? String, let id = ids[name] { rows[index]["id"] = id }
+            }
+            try write(JSONSerialization.data(withJSONObject: rows), at: "Animations-v1.json")
+        }
+
         /// Renames an exercise in every file that names it, hashes and all: a pack only the frozen names refuse.
         func rename(_ name: String, to other: String) throws {
             for path in ["Exercises-v1.json", "Animations-v1.json", "Aliases-v1.json", "HowTo-v1.json"] {
@@ -147,8 +174,14 @@ struct DownloadedWorkoutPackTests {
             var rows = try #require(JSONSerialization.jsonObject(with: data) as? [[String: Any]])
             var added = try #require(rows.first)
             added["name"] = "Moon press"
+            if added["id"] != nil { added["id"] = "exercise-900" }
             rows.append(added)
             try scratch.write(JSONSerialization.data(withJSONObject: rows), at: path)
+        }
+        // An id of its own: an id means one exercise, so a new one cannot borrow the first row's.
+        for (path, list) in [("Motions-v1/%@.json", "files"), ("Stills-v1/female/%@.png", "stills"), ("Stills-v1/male/%@.png", "stills")] {
+            let source = scratch.downloaded.appendingPathComponent(String(format: path, "exercise-001"))
+            try scratch.add(Data(contentsOf: source), at: String(format: path, "exercise-900"), list: list)
         }
         try scratch.editManifest { manifest in
             let names = try #require(manifest["names"] as? [String])
@@ -188,6 +221,49 @@ struct DownloadedWorkoutPackTests {
         #expect(reasons == ["nameGone Bench press"])
     }
 
+    /// A stored name and its id mean one exercise for good: a pack that swaps two, or gives one to another, is refused.
+    @Test func aPackThatChangesANameAndIDPairIsNotUsed() throws {
+        let rows = try #require(WorkoutPack.bundled).animations
+        let (first, second) = (rows[0], rows[1])
+        let changes = [[first.name: second.id, second.name: first.id], [second.name: first.id]]
+        for (ids, refused) in zip(changes, [first.name, second.name]) {
+            let scratch = try Scratch(version: Self.newer)
+            try scratch.giveIDs(ids)
+            let (served, events, reasons) = try Self.choose(scratch.pack, copies: scratch.copies)
+            #expect(Self.isBundled(served))
+            #expect(events == Self.notUsed)
+            #expect(reasons == ["idChanged \(refused)"])
+        }
+    }
+
+    /// A drawn name can change: the stored names stay, and today's and the former name both find the exercise.
+    @Test func aPackMayDrawAnExerciseByAnotherName() throws {
+        let scratch = try Scratch(version: Self.newer)
+        try scratch.draw(["benchPress": "Barbell bench press"])
+        try scratch.add(Data(#"{"Bench press": ["Bench press", "Flat bench"]}"#.utf8), at: "FormerNames-v1.json")
+        let (served, events, _) = try Self.choose(scratch.pack, copies: scratch.copies)
+        #expect(events == ["workout.pack.download.serving"])
+        #expect(served.names == WorkoutPack.bundled?.names)
+        #expect(ExerciseHowToCatalog.entries(from: served).first { $0.name == "Bench press" }?.displayName == "Barbell bench press")
+        let index = ExerciseNameIndex(pack: served)
+        #expect(index.storedName(forFolded: "barbell bench press") == "Bench press")
+        #expect(index.storedName(forFolded: "flat bench") == "Bench press")
+        #expect(index.leadingName(in: "Barbell bench press - 3 x 8")?.stored == "Bench press")
+    }
+
+    /// A drawn or former name that is another exercise's would find the wrong history.
+    @Test func aPackWhoseNamesClashIsNotUsed() throws {
+        let drawn = try Scratch(version: Self.newer)
+        try drawn.draw(["benchPress": "push-UP"])
+        #expect(try Self.choose(drawn.pack, copies: drawn.copies).reasons == ["drawnName push-UP: Push-up, Bench press"])
+        let former = try Scratch(version: Self.newer)
+        try former.add(Data(#"{"Bench press": ["Push-up"]}"#.utf8), at: "FormerNames-v1.json")
+        #expect(try Self.choose(former.pack, copies: former.copies).reasons == ["drawnName Push-up: Push-up, Bench press"])
+        let stray = try Scratch(version: Self.newer)
+        try stray.add(Data(#"{"No such lift": ["Push-up"]}"#.utf8), at: "FormerNames-v1.json")
+        #expect(try Self.choose(stray.pack, copies: stray.copies).reasons == ["drawnName No such lift"])
+    }
+
     /// One bad file of any kind refuses the whole pack, stills and motions included, with one audit line.
     @Test(arguments: ["Aliases-v1.json", "Text-v1/fr.json", "Motions-v1/exercise-100.json", "Stills-v1/male/exercise-100.png"])
     func aChangedOrMissingFileIsNotUsed(path: String) throws {
@@ -211,7 +287,7 @@ struct DownloadedWorkoutPackTests {
     /// What iOS hands over when the app asks for the manifest and not its folder (a phone, 2026-12-22): a
     /// folder with the manifest alone. It is refused and leaves an empty copies folder.
     @Test func aManifestAloneIsNotUsed() throws {
-        let scratch = try Scratch(version: 2)
+        let scratch = try Scratch(version: Self.newer)
         let files = FileManager.default
         for item in try files.contentsOfDirectory(atPath: scratch.downloaded.path) where item != "Manifest-v1.json" {
             try files.removeItem(at: scratch.downloaded.appendingPathComponent(item))

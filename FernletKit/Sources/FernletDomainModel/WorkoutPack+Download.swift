@@ -128,13 +128,14 @@ nonisolated struct WorkoutPackCopy {
             andPath: downloaded.appendingPathComponent(WorkoutPack.manifestFile).path)
     }
 
-    /// Reads the pack in `pack` whole, every motion and still hashed, and holds it to the bundled names
-    /// and version.
+    /// Reads the pack in `pack` whole, every motion and still hashed, and holds it to the bundled names,
+    /// their ids and the version.
     private func check(_ pack: URL, over bundled: WorkoutPackContents,
                        localizations: [String]) throws -> WorkoutPackContents {
         let contents = try WorkoutPack.load(from: pack, localizations: localizations)
         guard contents.packVersion > bundled.packVersion else { throw WorkoutPackError.notNewer(contents.packVersion) }
         try WorkoutPackCheck.keepsNames(bundled.names, in: contents.names)
+        try WorkoutPackCheck.keepsIDs(bundled.animations, in: contents.animations)
         try WorkoutPackCheck.media(contents.animations, manifest: contents.reader.manifest)
         try contents.reader.checkEveryFile()
         return contents

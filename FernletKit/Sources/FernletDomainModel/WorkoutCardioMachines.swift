@@ -84,10 +84,11 @@ public nonisolated enum WorkoutCardioMachines {
         }
     }
 
-    /// The machine a plan line names ("Rowing machine - 20 min" → "Rowing machine"), or nil.
+    /// The machine a plan line names ("Rowing machine - 20 min" → "Rowing machine"), by its stored name even
+    /// when the line has a name a screen drew; or nil.
     public static func machine(in line: String) -> String? {
         guard let range = line.range(of: " - ") else { return nil }
-        let head = String(line[..<range.lowerBound])
+        let head = WorkoutExerciseCatalog.storedName(for: String(line[..<range.lowerBound]))
         return machineNames.contains(head) ? head : nil
     }
 
