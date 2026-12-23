@@ -387,9 +387,11 @@
      And 2026-12-22 ("How was the last rep?", asked after a lift in place of Easy, Good or Tough; the words approved by the
      owner that day): §2's workout details name the answer and how far a missed rep got, and keep Easy, Good or Tough for
      cardio. It is kept and synced as the answer it replaces was, and used on the device only, so no promise is weakened
-     under §13. The effective date is unchanged. -->
+     under §13. The effective date is unchanged.
+     And 2026-12-23: the effective date is December 23, 2026, the day the Apple Watch work goes in for v1 (the
+     owner's word that day: "Make it december 23"). No passage changed. -->
 
-**Effective date:** December 20, 2026
+**Effective date:** December 23, 2026
 **Developer:** Michael Bowman Olay
 **Contact:** fernletapp@gmail.com
 
