@@ -904,24 +904,26 @@ struct GuidedWorkoutSheet: View {
     }
 
     /// The bar's 56pt filled primary — thumb reach, unmoved as the set count changes (MOVE-26). World
-    /// build: the framed primary, full width, on the dotted page.
+    /// build: the framed primary, full width, on the dotted page. It keeps the height its words need: the
+    /// scrolling page gives way, not the button.
     @ViewBuilder
-    private func barPrimary(_ label: LocalizedStringKey, identifier: String, action: @escaping () -> Void) -> some View {
+    private func barPrimary(_ label: LocalizedStringResource, identifier: String, action: @escaping () -> Void) -> some View {
         if look != nil {
             Button(action: action) {
-                Text(label).frame(maxWidth: .infinity, minHeight: 34)
+                GuidedPrimaryWords(label).frame(minHeight: 34)
             }
             .buttonStyle(ActionPillButtonStyle(.primary))
+            .fixedSize(horizontal: false, vertical: true)
             .accessibilityIdentifier(identifier)
         } else {
             Button(action: action) {
-                Text(label)
-                    .font(.fernlet(.label))
+                GuidedPrimaryWords(label)
                     .foregroundStyle(Color.onMoss)
-                    .frame(maxWidth: .infinity, minHeight: 56)
+                    .frame(minHeight: 56)
                     .background(Color.mossFill, in: RoundedRectangle(cornerRadius: 16))
             }
             .buttonStyle(.plain)
+            .fixedSize(horizontal: false, vertical: true)
             .accessibilityIdentifier(identifier)
         }
     }
@@ -964,6 +966,8 @@ struct GuidedWorkoutSheet: View {
             skip.label
                 .font(look == nil ? .fernlet(.label) : FernletFramedFont.sheetControl)
                 .foregroundStyle(quietInk)
+                // Beside a tall primary there may be one line for "Omitir enfriamiento": smaller, not cut.
+                .minimumScaleFactor(0.7)
         }
         .buttonStyle(.plain)
         .fernletTapTarget()
@@ -1076,11 +1080,11 @@ struct GuidedWorkoutSheet: View {
     // MARK: Pieces
 
     /// The resting primary: "Skip rest" while the timer runs, "Start next set" once it is over.
-    private func restLabel(_ run: GuidedWorkoutRunState) -> LocalizedStringKey {
+    private func restLabel(_ run: GuidedWorkoutRunState) -> LocalizedStringResource {
         run.isRestOver(finishedEnd: finishedRestEnd) ? "Start next set" : "Skip rest"
     }
 
-    private func doneSetLabel(_ run: GuidedWorkoutRunState) -> LocalizedStringKey {
+    private func doneSetLabel(_ run: GuidedWorkoutRunState) -> LocalizedStringResource {
         guard let exercise = run.currentExercise else { return "Done" }
         let isLastSet = run.currentSet >= max(1, exercise.sets)
         let isLastExercise = run.exerciseIndex >= run.totalExercises - 1
