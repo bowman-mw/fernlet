@@ -59778,24 +59778,24 @@
         }
       }
     },
-    "One exercise per line, e.g. Squat 3x8 @60" : {
+    "One exercise per line, e.g. Back squat 3x8 @60" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Un ejercicio por línea, p. ej., Sentadilla 3x8 @60"
+            "value" : "Un ejercicio por línea, p. ej., Sentadilla trasera 3x8 @60"
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Un ejercicio por línea, p. ej., Sentadilla 3x8 @60"
+            "value" : "Un ejercicio por línea, p. ej., Sentadilla trasera 3x8 @60"
           }
         },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Un ejercicio por línea, p. ej., Sentadilla 3x8 @60"
+            "value" : "Un ejercicio por línea, p. ej., Sentadilla trasera 3x8 @60"
           }
         }
       }
@@ -64183,6 +64183,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Elige algo fácil para registrar, o simplemente abre la app y echa un vistazo."
+          }
+        }
+      }
+    },
+    "Pick one to get its how-to and a suggested weight, or leave it as written." : {
+      "comment" : "Plan sheet: under the menus that ask which exercise a typed name means.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige uno para ver cómo se hace y un peso sugerido, o déjalo como está."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige uno para ver cómo se hace y un peso sugerido, o déjalo como está."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige uno para ver cómo se hace y un peso sugerido, o déjalo como está."
           }
         }
       }
@@ -69314,6 +69337,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "¿Quitar de tus amigos?"
+          }
+        }
+      }
+    },
+    "Remove exercise" : {
+      "comment" : "Edit workout, an exercise's own page: takes a line written by hand out of the logged workout.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quitar ejercicio"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quitar ejercicio"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quitar ejercicio"
           }
         }
       }
@@ -95905,6 +95951,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "¿Qué ejercicio es este?"
+          }
+        }
+      }
+    },
+    "Which exercise is “%@”?" : {
+      "comment" : "Plan sheet: opens a menu of exercises, for a name typed in the plan steps that Fernlet doesn't know. %@ is the name as typed.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Qué ejercicio es «%@»?"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Qué ejercicio es «%@»?"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Qué ejercicio es «%@»?"
           }
         }
       }

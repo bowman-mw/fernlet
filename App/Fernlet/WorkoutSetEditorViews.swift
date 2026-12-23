@@ -294,6 +294,38 @@ struct SetRowEditor: View {
     }
 }
 
+// MARK: - A line with no sets
+
+/// One of a logged workout's lines with no sets to correct ("Back squat 3 sets"), with a button that takes
+/// it out of the log; no button when it is the only exercise left.
+struct WorkoutPlainLineRow: View {
+    let line: String
+    let onRemove: (() -> Void)?
+    @Environment(\.fernletFramedLook) private var look
+
+    var body: some View {
+        HStack(spacing: 6) {
+            WorkoutExerciseRow(exercise: line)
+                .accessibilityIdentifier("workout.edit.plainLine")
+            if let onRemove {
+                Button(action: onRemove) {
+                    if look != nil {
+                        FernletIcon(.close, scale: 2).frame(width: 30, height: 44)
+                    } else {
+                        Image(systemName: "minus.circle")
+                            .font(.fernlet(.label))
+                            .foregroundStyle(Color.slate)
+                    }
+                }
+                .buttonStyle(.plain)
+                .fernletIconButton("Remove \(WorkoutMeasurementEntry.drawnLine(line))")
+                .accessibilityInputLabels([Text("Remove \(WorkoutMeasurementEntry.drawnLine(line))"), Text("Remove")])
+                .accessibilityIdentifier("workout.edit.plainLine.remove")
+            }
+        }
+    }
+}
+
 // MARK: - Effort and reason
 
 /// "How did it feel?" — Easy · Good · Tough, optional, tap again to clear (the runner's chips, after

@@ -159,7 +159,10 @@ enum GuidedRunLoadLog {
         var lines: [UUID: String] = [:]
         var results: [ExerciseResult] = []
         for exercise in kept {
-            if let result = result(for: exercise, unfueled: state.unfueled == true) {
+            if let written = exercise.writtenLine, isUntouchedUnknownLift(exercise) {
+                // Done as written: the line keeps its cue, and there is nothing else to record.
+                lines[exercise.id] = written
+            } else if let result = result(for: exercise, unfueled: state.unfueled == true) {
                 results.append(result)
                 lines[exercise.id] = result.loggedLine
             } else if exercise.tracking?.skipped == true {
@@ -171,6 +174,14 @@ enum GuidedRunLoadLog {
         }
         let steps = kept.map { prescribed($0) }
         return (WorkoutSessionBlocks.planText(for: steps, loggedLines: lines), results)
+    }
+
+    /// Whether the step is a lift the catalog does not know, done exactly as its line says: no weight, no
+    /// reps corrected, no answer to how it felt. Its record would say nothing its written line does not.
+    private static func isUntouchedUnknownLift(_ exercise: GuidedWorkoutRunState.Exercise) -> Bool {
+        guard let tracking = exercise.tracking, tracking.skipped != true else { return false }
+        return tracking.selected == nil && tracking.actualReps == nil && tracking.effortRaw == nil
+            && WorkoutExerciseCatalog.exercise(named: exercise.name) == nil
     }
 
     /// The run's steps as plain text, the form a session's exercise list is kept in: what the log falls

@@ -44,13 +44,55 @@ enum PlannedWorkoutRun {
     /// A single timed hold with no sets: "Plank - 45 s", "Side plank: 30 sec".
     private static let singleHold = #/^(.+?)\s*(?:[-–—:]\s*|\s)(\d{1,3})\s*(?:s|sec|secs|seconds)\s*$/#.ignoresCase()
 
+    /// Sets and reps in words: "Back squat 1 set of 6", "Bench press: 3 sets, 8-12 reps". A bare number after
+    /// the sets has to be "of" or "x" that many, or say "reps", so "3 sets 90 s rest" is not read as a hold,
+    /// and a number with a weight's unit is never reps.
+    private static let wordedSets =
+        #/^(.+?)[\s,:–—-]+(\d{1,2})\s*sets?\s*(?:(?:of|[xX×])\s*(\d{1,3}(?:\s*[-–]\s*\d{1,3})?)(?!\d|[.,]\d|\s*[-–]\s*\d|\s*(?:lbs?|kgs?|kilos?|%))|,?\s*(\d{1,3}(?:\s*[-–]\s*\d{1,3})?)(?=\s*reps?\b))(.*)$/#
+            .ignoresCase()
+
+    /// Reps alone, which is one set of them: "Back squat 6 reps", as the plan sheet writes a lift whose Sets
+    /// field was left blank.
+    private static let wordedReps = #/^([^\d]+?)[\s,:–—-]+(\d{1,3}(?:\s*[-–]\s*\d{1,3})?)\s*reps?\b(.*)$/#.ignoresCase()
+
+    /// Words that make a line with reps alone more than one plain set of one lift ("AMRAP 10 min: 5 reps").
+    private static let severalSetsWords =
+        #/\b(?:sets?|rounds?|emom|amrap|circuit|ladder|tabata|every|total|times)\b/#.ignoresCase()
+
+    /// A weight after the reps, and a cue in parentheses: the only digits a line with reps alone may still hold.
+    private static let weightOrCue =
+        #/\([^)]*\)|@\s*\d{1,4}(?:[.,]\d{1,2})?|\b\d{1,4}(?:[.,]\d{1,2})?\s*(?:lbs?|kgs?|kilos?)\b/#.ignoresCase()
+
+    /// A line that says its sets and reps in words, as the "Back squat - 1 x 6" the line parser reads, with
+    /// what follows them kept; nil when it does not say them.
+    private static func inFigures(_ text: String) -> String? {
+        let line = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        if let match = line.firstMatch(of: wordedSets), let reps = match.output.3 ?? match.output.4 {
+            return "\(match.output.1) - \(match.output.2) x \(reps.replacing("–", with: "-"))\(match.output.5)"
+        }
+        guard line.firstMatch(of: severalSetsWords) == nil, let match = line.firstMatch(of: wordedReps),
+              !match.output.3.replacing(weightOrCue, with: " ").contains(where: \.isNumber) else { return nil }
+        return "\(match.output.1) - 1 x \(match.output.2.replacing("–", with: "-"))\(match.output.3)"
+    }
+
+    /// ``inFigures(_:)`` for a logged line that only words make sets and reps ("Back squat 6 reps"), so the Edit
+    /// sheet can correct it; nil for a line the shared parser reads, and for one that is no lift's reps.
+    static func wordedLine(_ line: String) -> String? {
+        guard ExerciseLineParser.parse(line) == nil, let figures = inFigures(line),
+              figures.firstMatch(of: measuredReps) == nil else { return nil }
+        return figures
+    }
+
     /// One line read into the pieces `WorkoutPlanRun` builds a step from, or nil for a line that is
     /// not sets × reps or a timed hold (it becomes a step marked done, showing the line).
     ///
     /// The app's ``ExerciseLineParser`` reads sets × reps and the weight ("Bench press - 3 x 8 @ 135 lb");
     /// a hold reads as "30 s" there and keeps its seconds here ("Plank - 3 x 30 s"; a range such as
-    /// "30-45 s" holds its lower end, the line itself still shown).
-    static func parsedLine(_ text: String) -> WorkoutPlanRun.ParsedLine? {
+    /// "30-45 s" holds its lower end, the line itself still shown). Sets and reps in words read the same way
+    /// ("Back squat 1 set of 6", "Back squat 6 reps"; owner's report 2026-12-22). Only here, not in the
+    /// shared parser, so what the log's history reads from old lines does not change.
+    static func parsedLine(_ written: String) -> WorkoutPlanRun.ParsedLine? {
+        let text = ExerciseLineParser.parse(written) == nil ? inFigures(written) ?? written : written
         guard text.firstMatch(of: measuredReps) == nil else { return nil }
         if let parsed = ExerciseLineParser.parse(text), let sets = parsed.sets, sets >= 1, let reps = parsed.reps {
             let hold = reps.hasSuffix(" s") ? Int(reps.prefix(while: \.isNumber)) : nil
