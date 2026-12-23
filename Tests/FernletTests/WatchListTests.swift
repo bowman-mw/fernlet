@@ -148,8 +148,14 @@ import Testing
         #expect(shared.taps.map(\.change) == [1, 1, -1] && shared.bottles(on: WatchListTests.day) == 4 && shared.isWaitingForPhone)
         // The keys are what the widgets may read: no feeling and no breathing session among them.
         #expect(Set(try WatchListTests.object(shared).keys) == ["list", "taps"])
+        #expect(try Self.isLeftOutOfBackup(directory.appendingPathComponent(WatchSharedFile.name)))
         #expect(app.clear() && widgets.read() == WatchShared())
         #expect(app.clear(), "clearing nothing is no failure")
+    }
+
+    /// Whether the file at `url` stays out of device backups. Reads it afresh: a `URL` keeps old answers.
+    static func isLeftOutOfBackup(_ url: URL) throws -> Bool {
+        try URL(fileURLWithPath: url.path).resourceValues(forKeys: [.isExcludedFromBackupKey]).isExcludedFromBackup == true
     }
 
     @Test func aTapThatChangesNothingIsRefused() throws {

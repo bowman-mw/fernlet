@@ -407,7 +407,8 @@ private struct SplitMix {
         defer { try? FileManager.default.removeItem(at: folder) }
         let file = WatchMapFile(directory: folder), piece = try F.piece()
         #expect(file.read(for: run.sessionID) == nil && file.remove())
-        #expect(file.write(piece, for: run.sessionID))
+        #expect(file.write(piece, for: run.sessionID) && file.write(piece, for: run.sessionID))
+        #expect(try WatchSharedFileTests.isLeftOutOfBackup(folder.appendingPathComponent(WatchMapFile.fileName)), "kept after a second write")
         #expect(WatchMapFile(directory: folder).read(for: run.sessionID) == piece, "a relaunch still has it")
         #expect(file.read(for: UUID()) == nil, "another workout's")
         var relaunched = WatchMapHolder()

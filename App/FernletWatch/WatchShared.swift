@@ -180,10 +180,30 @@ nonisolated struct WatchSharedFile: Sendable {
             let data = try JSONEncoder().encode(shared)
             try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
             try data.write(to: url, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
+            WatchBackup.leaveOut(url)
             return true
         } catch {
             log.error("the watch's shared file was not written")
             return false
+        }
+    }
+}
+
+/// Keeps the watch's own files out of its device backup: the run line, the map piece and what the faces show belong to
+/// the moment, and the privacy policy says map history is never backed up. `AppGroupRunStateStore` does the same itself.
+nonisolated enum WatchBackup {
+    private static let log = Logger(subsystem: "MBO.Fernlet", category: "watch-files")
+
+    /// Marks the file at `url`. Called after each write, because an atomic write makes a new file. A failure is logged;
+    /// the file itself is saved.
+    static func leaveOut(_ url: URL) {
+        var file = url
+        var values = URLResourceValues()
+        values.isExcludedFromBackup = true
+        do {
+            try file.setResourceValues(values)
+        } catch {
+            log.error("a watch file was not left out of backups")
         }
     }
 }
