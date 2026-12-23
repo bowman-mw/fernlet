@@ -36505,19 +36505,19 @@
       "localizations" : {
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Fernlet enviará solo el número de este código de barras a Open Food Facts, una base de datos de alimentos libre y abierta, y te mostrará lo que encuentre antes de guardar nada. A partir de entonces, buscará un código de barras que no reconozca en cuanto lo escanees. Si lo permites, se activa Búsqueda nutricional en la web, que también permite que un producto que buscas por nombre vaya a DuckDuckGo. No se envían cuentas, cookies ni datos de salud. Puedes desactivarlo en Ajustes cuando quieras, y cada búsqueda se anota solo en este dispositivo, en el registro de actividad de IA."
           }
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Fernlet enviará solo el número de este código de barras a Open Food Facts, una base de datos de alimentos libre y abierta, y te mostrará lo que encuentre antes de guardar nada. A partir de entonces, buscará un código de barras que no reconozca en cuanto lo escanees. Si lo permites, se activa Búsqueda nutricional en la web, que también permite que un producto que buscas por nombre vaya a DuckDuckGo. No se envían cuentas, cookies ni datos de salud. Puedes desactivarlo en Configuración cuando quieras, y cada búsqueda se anota solo en este dispositivo, en el registro de actividad de IA."
           }
         },
         "es-MX" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Fernlet enviará solo el número de este código de barras a Open Food Facts, una base de datos de alimentos libre y abierta, y te mostrará lo que encuentre antes de guardar nada. A partir de entonces, buscará un código de barras que no reconozca en cuanto lo escanees. Si lo permites, se activa Búsqueda nutricional en la web, que también permite que un producto que buscas por nombre vaya a DuckDuckGo. No se envían cuentas, cookies ni datos de salud. Puedes desactivarlo en Configuración cuando quieras, y cada búsqueda se anota solo en este dispositivo, en el registro de actividad de IA."
           }
         }
@@ -37387,19 +37387,19 @@
       "localizations" : {
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Encuadra toda la etiqueta. Fernlet hace la foto por su cuenta."
           }
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Encuadra toda la etiqueta. Fernlet toma la foto por su cuenta."
           }
         },
         "es-MX" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Encuadra toda la etiqueta. Fernlet toma la foto por su cuenta."
           }
         }
@@ -42912,19 +42912,19 @@
       "localizations" : {
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "No te muevas mientras Fernlet lee el código de barras."
           }
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "No te muevas mientras Fernlet lee el código de barras."
           }
         },
         "es-MX" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "No te muevas mientras Fernlet lee el código de barras."
           }
         }
@@ -47666,19 +47666,19 @@
       "localizations" : {
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Mantener el botón"
           }
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Mantener el botón"
           }
         },
         "es-MX" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Mantener el botón"
           }
         }
@@ -51987,19 +51987,19 @@
       "localizations" : {
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Buscarlos"
           }
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Buscarlos"
           }
         },
         "es-MX" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Buscarlos"
           }
         }
@@ -52009,19 +52009,19 @@
       "localizations" : {
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "¿Buscar los códigos de barras sin tocar nada?"
           }
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "¿Buscar los códigos de barras sin tocar nada?"
           }
         },
         "es-MX" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "¿Buscar los códigos de barras sin tocar nada?"
           }
         }
@@ -68410,19 +68410,19 @@
       "localizations" : {
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Leyendo la etiqueta…"
           }
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Leyendo la etiqueta…"
           }
         },
         "es-MX" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Leyendo la etiqueta…"
           }
         }
@@ -191587,19 +191587,19 @@
       "localizations" : {
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "La primera vez que lo uses, Fernlet te preguntará antes de enviar a DuckDuckGo el producto que hayas escrito. Una vez que lo permitas, también se podrá buscar en Open Food Facts un código de barras escaneado que Fernlet no reconozca; solo se envía el número del código de barras. Desactívalo aquí cuando quieras para retirar el permiso."
           }
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "La primera vez que lo uses, Fernlet te preguntará antes de enviar a DuckDuckGo el producto que escribiste. Una vez que lo permitas, también se podrá buscar en Open Food Facts un código de barras escaneado que Fernlet no reconozca; solo se envía el número del código de barras. Desactívalo aquí cuando quieras para retirar el permiso."
           }
         },
         "es-MX" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "La primera vez que lo uses, Fernlet te preguntará antes de enviar a DuckDuckGo el producto que escribiste. Una vez que lo permitas, también se podrá buscar en Open Food Facts un código de barras escaneado que Fernlet no reconozca; solo se envía el número del código de barras. Desactívalo aquí cuando quieras para retirar el permiso."
           }
         }
@@ -191609,19 +191609,19 @@
       "localizations" : {
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Cuando escaneas un código de barras que Fernlet no reconoce, puede buscarlo al momento en Open Food Facts, una base de datos de alimentos libre y abierta. Solo se envía el número del código de barras. Si desactivas Búsqueda nutricional en la web en Ajustes, deja de hacerlo."
           }
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Cuando escaneas un código de barras que Fernlet no reconoce, puede buscarlo de inmediato en Open Food Facts, una base de datos de alimentos libre y abierta. Solo se envía el número del código de barras. Si desactivas Búsqueda nutricional en la web en Configuración, deja de hacerlo."
           }
         },
         "es-MX" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Cuando escaneas un código de barras que Fernlet no reconoce, puede buscarlo de inmediato en Open Food Facts, una base de datos de alimentos libre y abierta. Solo se envía el número del código de barras. Si desactivas Búsqueda nutricional en la web en Configuración, deja de hacerlo."
           }
         }
