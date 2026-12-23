@@ -1607,7 +1607,7 @@ hazard §29 demonstrates.
 `Docs/design-refs/ux-review-2026-08-16/design-spec-2026-08-21.md`,
 [`Docs/PrivacyWipeCoverage.md`](PrivacyWipeCoverage.md),
 [`Docs/CloudKit-Schema-Deploy.md`](CloudKit-Schema-Deploy.md),
-[`Docs/App-Privacy-Nutrition-Labels.md`](App-Privacy-Nutrition-Labels.md),
+`App-Privacy-Nutrition-Labels.md` (kept on the owner's Mac),
 [`Docs/Privacy-Policy.md`](Privacy-Policy.md), [`Docs/Verifiability.md`](Verifiability.md).
 
 **3. SQLite.** FTS5 reference including `columnsize=0` / `xColumnSize` and bm25 —

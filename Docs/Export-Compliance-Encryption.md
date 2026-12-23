@@ -2,7 +2,7 @@
 
 **Status:** determination 2026-08-13, **materially revised 2026-08-19 and 2026-08-23**; inventory and transport
 facts **revised 2026-10-17 and 2026-12-18** (the determination is unchanged). Supersedes the one-paragraph
-"Encryption" section in [App-Privacy-Nutrition-Labels.md](App-Privacy-Nutrition-Labels.md) and the
+"Encryption" section in `App-Privacy-Nutrition-Labels.md` (kept on the owner's Mac) and the
 compliance bullet in `e6a3b48:Docs/RemainingWork-2026-07-19.md` §1.
 
 > **2026-08-19 revision.** The determination below — mass market, ECCN 5D992.c, self-classify, no
@@ -469,10 +469,10 @@ non-France distribution, but the separate BIS assessment remains the developer's
 - [x] **Code:** `INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO` in every configuration of the
       `Fernlet` target — set after the 2026-08-23 App Store Connect no-document determination. Do
       not add `ITSEncryptionExportComplianceCode`: Apple did not issue one.
-- [x] **Docs:** the "Encryption" section of [App-Privacy-Nutrition-Labels.md](App-Privacy-Nutrition-Labels.md)
+- [x] **Docs:** the "Encryption" section of `App-Privacy-Nutrition-Labels.md` (kept on the owner's Mac)
       now points here rather than asserting the old exemption — done in commit `4802416`.
-- [x] **Write the self-classification memo** — drafted at
-      [Export-Self-Classification-Memo.md](Export-Self-Classification-Memo.md). This memo *is* the
+- [x] **Write the self-classification memo** — drafted as
+      `Export-Self-Classification-Memo.md`, kept on the owner's Mac. This memo *is* the
       compliance artifact; nothing is filed to create it. **Still open for the owner:** confirm the
       legal name/entity as it appears on the App Store listing, then sign and date it. Retain **five
       years** past the last export (§762.6(a)).

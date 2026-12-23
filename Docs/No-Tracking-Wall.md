@@ -658,7 +658,6 @@ plist.
 - [`Docs/Verifiability.md`](Verifiability.md) — how anyone can verify this wall (and the rest of
   the privacy claims) themselves: the per-claim verification table, the standing traffic-audit
   invitation, the device-binding story, and the hardening items awaiting an owner decision.
-- [`Docs/App-Privacy-Nutrition-Labels.md`](App-Privacy-Nutrition-Labels.md) — the App Store declarations that must stay consistent with the manifests.
 - [`Docs/PrivacyWipeCoverage.md`](PrivacyWipeCoverage.md) — the same enforcement pattern applied to deletion.
 - [`Docs/Household-CloudKit-Transport.md`](Household-CloudKit-Transport.md) — how a household is carried over iCloud, and what only real accounts can show about it.
 - [`Site/_headers`](../Site/_headers) — the marketing site's matching stance: `default-src 'none'`, no third-party script (one first-party `app.js`, see §1), no cookies, no third-party requests.

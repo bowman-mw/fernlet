@@ -56,3 +56,9 @@ Docs/design-refs/*/shots/
 # 2026-09-22 (e6a3b48 is the last commit holding them). Two ledgers stay tracked on purpose, because
 # MeshP9AcceptanceTests reads them from disk — see the ledger row in Docs/FileIndex.md.
 /Docs/Handoff/
+
+# Internal App Store paperwork (the owner's rule, 2026-12-23): drafts and records for the owner, not for this
+# public repository. The working copies live in Docs/Handoff/Internal-Docs/ on the owner's Mac.
+/Docs/App-Privacy-Nutrition-Labels.md
+/Docs/App-Review-Demo-Mode.md
+/Docs/Export-Self-Classification-Memo.md

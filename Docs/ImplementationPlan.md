@@ -71,7 +71,7 @@ None of this was in the original phase list. PR numbers are the merges that land
 | **Silly stats** | ✅ | 19 stats, a page, a Home card and companion mentions (#14). |
 | **Widgets redesign** | ✅ | Step 1 (#63) and the one-colour, tinted and clear map/companion widgets that followed. |
 | **Spanish** | ✅ | Spanish engines (#64), switch-on (#65), then Spain's `es` + a complete `es-MX` copy with the Liquid Glass icon (#129). |
-| **App Review demo mode** | ✅ | A separate Demo build configuration behind `FERNLET_DEMO` (#85); see [App-Review-Demo-Mode.md](App-Review-Demo-Mode.md). |
+| **App Review demo mode** | ✅ | A separate Demo build configuration behind `FERNLET_DEMO` (#85). |
 
 *(Historical, 2026-05.)* This plan assumes the current app is a single-target SwiftUI prototype with local `UserDefaults` persistence. The next implementation step is a local data model and storage layer integrated into the SwiftUI work ported from the website. That storage layer replaces Notion as an implementation dependency/source of truth. The production v3 spec still moves toward module-enforced privacy boundaries, typed persistence, HealthKit, on-device AI, and proximity features.
 
