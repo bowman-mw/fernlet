@@ -387,7 +387,12 @@
      And 2026-12-22 ("How was the last rep?", asked after a lift in place of Easy, Good or Tough; the words approved by the
      owner that day): §2's workout details name the answer and how far a missed rep got, and keep Easy, Good or Tough for
      cardio. It is kept and synced as the answer it replaces was, and used on the device only, so no promise is weakened
-     under §13. The effective date is unchanged. -->
+     under §13. The effective date is unchanged.
+     And 2026-12-23 (a scanned barcode is looked up without a tap, the owner's request; the wording approved by the
+     owner that day): §7's "Looking up a barcode" no longer says one tap per lookup, never automatically. What is sent is
+     unchanged. Sending without a tap is less protective under §13, so it needs a fresh yes: someone who had already
+     allowed Web nutrition lookup is asked once (`BarcodeAutoLookupChoice`), and until they agree the button stays as
+     it was. The effective date is unchanged. -->
 
 **Effective date:** December 20, 2026
 **Developer:** Michael Bowman Olay
@@ -830,9 +835,10 @@ barcode number) and never attach your identity, health data, or any sensitive in
 
 When a recipe you import is in another language, Apple's translation on your iPhone can translate it. The recipe's text stays on your iPhone. Apple may collect which languages were used and that Fernlet asked, but not the text.
 
-**Looking up a barcode (off by default).** When a barcode you scan isn't one Fernlet recognizes, you
-can tap to look it up on **Open Food Facts**, a free, open food database run by a non-profit — one
-tap per lookup, never automatically. The first time, Fernlet asks for your permission. It is the same
+**Looking up a barcode (off by default).** When a barcode you scan isn't one Fernlet recognizes,
+Fernlet can look it up on **Open Food Facts**, a free, open food database run by a non-profit. The
+first time, Fernlet asks for your permission; once you allow it, it looks up each barcode it doesn't
+recognize as soon as you scan it. It is the same
 **Web nutrition lookup** permission that lets a typed product search go to DuckDuckGo (in Settings →
 AI & data sources; it works only while the on-device AI helper is on), so allowing one allows both,
 and turning Web nutrition lookup off stops both. Only the barcode's number is sent, along with the

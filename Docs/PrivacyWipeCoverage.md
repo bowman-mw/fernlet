@@ -191,6 +191,7 @@ general proof against arbitrarily renamed storage.
 | Friend fuzzy-state cache | Sidecar (excluded from iCloud device backups) | `friendStateCache.clearAll` |
 | Closeness ledger | Sidecar (excluded from iCloud device backups) | `closenessLedger.clearAll` |
 | Barcode serving memory | UserDefaults `fernlet.barcodeLastServings.v1` | `BarcodeServingMemory.clearAll` |
+| Barcode lookup without a tap (the answer) | UserDefaults `fernlet.barcodeLooksUpByItself.v1` | `BarcodeAutoLookupChoice.clearAll` |
 | Meal usuals taken off the row | UserDefaults `fernlet.mealUsuals.hidden` | `MealUsualsHiddenMemory.clearAll` |
 | Log-activity "Recent" chips — the last five workout types picked | UserDefaults `fernlet.recentActivityTypes` (`RecentActivityTypeMemory`, device-local, never synced) | `RecentActivityTypeMemory.clearAll` (plain UserDefaults removal — no failure signal) |
 | Workout "My max heart rate" — the maximum heart rate the person gave in Move › Workout setup, which guided cardio's heart-rate zones stand on in place of the age estimate (added 2026-10-20, round 2). A fact about their body, unlike the heart-rate switches beside it, which are kept | UserDefaults `fernlet.workoutCues.maxHeartRate` (`WorkoutZonePreferences`, device-local, never synced; only a whole number from 120 to 220 bpm is ever read back) | `WorkoutZonePreferences.clearMaxHeartRate` (plain UserDefaults removal — no failure signal), in `resetAll`, which `deleteAllData` reaches |
