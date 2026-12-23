@@ -4,7 +4,7 @@
 # tests, the wall scripts and hooks, the CI workflow that enforces them, the documents that
 # state them, the package manifest whose dependency DAG *is* the S3 wall, and the privacy
 # manifests the App Store shows users. With branch protection's "Require review from Code
-# Owners" enabled (Docs/Release-Process.md), no change to these files can merge without the
+# Owners" enabled, no change to these files can merge without the
 # owner's explicit approval — a wall cannot be weakened in a drive-by commit.
 #
 # Deliberately narrow: ordinary feature code is NOT listed, so this gate cannot rot into a
@@ -75,7 +75,6 @@
 /Docs/No-Tracking-Wall.md                     @bowman-mw
 /Docs/Verifiability.md                        @bowman-mw
 /Docs/Privacy-Policy.md                       @bowman-mw
-/Docs/Release-Process.md                      @bowman-mw
 /Site/privacy/                                @bowman-mw
 /App/Fernlet/PrivacyPolicyView.swift          @bowman-mw
 

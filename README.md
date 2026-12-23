@@ -9,7 +9,7 @@ yourself — not how optimized you have been. No streaks. No calorie targets. No
 No servers anyone operates.
 
 [fernlet.com](https://fernlet.com) · [Privacy policy](Docs/Privacy-Policy.md) ·
-[Verifiability](Docs/Verifiability.md) · [Specification](Docs/FernletSpecificationV3.md) ·
+[Verifiability](Docs/Verifiability.md) ·
 [Accessibility](ACCESSIBILITY.md)
 
 </div>
@@ -33,7 +33,7 @@ sealed peer-to-peer mesh. There is no friend server, no follow button and no dis
 **Free and open source, permanently.** Fernlet has no purchase price, no subscription, no in-app
 purchases and no ads, and its full source code, including every line of the cryptography, is published
 here under the Mozilla Public License 2.0. The artwork has its own terms. These are commitments rather than launch
-pricing, and the app's US export-control assessment relies on them. See [Docs/Export-Compliance-Encryption.md](Docs/Export-Compliance-Encryption.md) §6A.
+pricing, and the app's US export-control assessment relies on them.
 
 **The code is open; the name and the artwork are not.** Fernlet™ is a trademark of Michael Bowman Olay.
 Forks are welcome under the Mozilla Public License 2.0, but they ship under their own name, icon and artwork. See
@@ -83,12 +83,11 @@ at the app and check that the published egress list is the whole list.
 | [`App/FernletWidgets/`](App/FernletWidgets), [`App/FernletShareExtension/`](App/FernletShareExtension) | Widget and recipe-share extension targets. |
 | [`Tests/FernletTests/`](Tests/FernletTests), [`Tests/FernletUITests/`](Tests/FernletUITests) | Unit tests (including the grep-walls) and UI tests. |
 | [`Site/`](Site) | The whole public web presence — static files only. See [`Site/README.md`](Site/README.md). |
-| [`Docs/`](Docs) | Spec, privacy policy, the wall documents, and the file/function indexes. |
+| [`Docs/`](Docs) | The privacy policy, what backs it up, the list of every network destination, and the map data's format and licence. |
 | [`Scripts/`](Scripts) | Wall checks, git hooks, doc-coverage scan, release checksum. |
 
-Start with [`Docs/FernletSpecificationV3.md`](Docs/FernletSpecificationV3.md) for the product and
-architecture in one document and [`Docs/FileIndex.md`](Docs/FileIndex.md) for a map of every source
-file, then the DocC landing page for
+Start with the app's own landing page
+([`Fernlet.md`](App/Fernlet/Documentation.docc/Fernlet.md)), then the DocC landing page for
 whichever module you are touching (`FernletKit/Sources/<Module>/Documentation.docc/<Module>.md`) —
 every type in the codebase carries a `///` doc comment, and
 [`Scripts/doc-coverage-scan.py`](Scripts/doc-coverage-scan.py) keeps it that way.

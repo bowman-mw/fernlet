@@ -183,8 +183,7 @@ synced like the macro overrides) read through `weightManagementDeficitPercent(fo
 `normalizedWeightManagementDeficitPercent(_:)` enforcing the range at decode, at the setter, and in
 the math. The floors bind at every choice; a pinned `calorieTargetOverride` outranks it; there is no
 under-18 exception (owner, 2026-09-24). `GoalType.nutritionSummary(weightManagementDeficitPercent:)`
-states the value in effect on the goal card. Evidence and options:
-`Docs/Calorie-Deficit-Research-2026-09-23.md`.
+states the value in effect on the goal card.
 
 ``MicronutrientGapAnalyzer`` rates a nutrient over a 7- or 14-day window only when that window holds
 ``MicronutrientGapAnalyzer/minimumDataDayFraction`` of its days with micronutrient data, and measures
@@ -569,7 +568,7 @@ in ``ManualRecipeIngredientInput/pickedForSearch`` until the recipe is saved, an
 remembers them, so the next recipe search for the same words puts that food first. The field is
 in-memory form state only — never on a ``RecipeIngredient``, the synced blob or the wire.
 
-A saved recipe can be an ingredient of another (2026-11-15, Docs/Recipes-As-Building-Blocks-Design-2026-11-15.md).
+A saved recipe can be an ingredient of another (2026-11-15).
 Each recipe has a RECIPE FOOD (``RecipeFood``): a ``FoodItem`` whose `id` is the recipe's `id`, source
 ``FoodItemSource/recipe``, holding the whole batch counted in servings. A parent's line points at it like
 any food, always in servings (``RecipeFood/line(using:servings:id:)``), so nutrition, logging, scaling,

@@ -6,7 +6,7 @@ Fernlet's social features over ProximityKit's mechanisms: the mesh features the 
 
 ProximityKit is a drop-in package any app can use (its own repository's since plan step A1.3,
 which Fernlet pins at exactly 0.1.1), with nothing Fernlet-specific in its
-API (`Docs/Plan-FernletCoach-ProximityKit-2026-10-01.md` §3.2). Fernlet's rules on top of it, its
+API. Fernlet's rules on top of it, its
 namespace, trust vault and session policies, live in `FernletConnections`; Fernlet's features live
 here, every byte they put on the wire, in the keychain or on disk the one Fernlet shipped (pinned
 below). The edge runs `FernletSocial` → ProximityKit, never the reverse, so ProximityKit can never
@@ -124,7 +124,7 @@ engine through its public seams.
   the opt-in that gates its capability, the handler that hands a vault-trusted friend's state to the
   app, which records it in ``FriendStateCache``, and the commit-time send of this device's own.
 - ``RoadTripExchange`` (`RoadTrip/RoadTripExchange.swift`, with ``RoadTripPayload`` and its parts in
-  `Wire/RoadTripPayloads.swift`; road trip mode PR 2, `Docs/World-RoadTrip-Spec.md`): a road trip's
+  `Wire/RoadTripPayloads.swift`; road trip mode PR 2): a road trip's
   invite, join answer and catch-up swap between kept friends linked in a hangout, over the direct,
   captured-slot feature send under the one `.roadTrip` token, sealed, never a routed row. Its invariants:
   only a committed, vault-trusted, unblocked friend that advertises `roadTrip` is sent to or heard from;
@@ -374,8 +374,7 @@ the recovery hangs off: **only a positive withdrawal counts.** An absent row (a 
 reinstall, an evicted row, a blocked or removed reporter), a decayed row and every clock move leave
 the evidence where it was, and the self-ban ignores the banned device's own rows, so nothing the
 banned person does alone can lift it. A record written without evidence — before this change, or by
-the direct `applySelfBan` path — can only serve out. Policy note:
-`Docs/Moderation-SelfBan-Recovery-2026-09-23.md`.
+the direct `applySelfBan` path — can only serve out.
 
 **Every byte is the one Fernlet shipped, and pinned.** `FernletFeatureGoldenTests`, on the
 `crypto-goldens` CI line, holds to frozen literals presence's two labels, its pair secret from

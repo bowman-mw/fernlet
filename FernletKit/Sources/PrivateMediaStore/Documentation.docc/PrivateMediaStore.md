@@ -74,7 +74,7 @@ One piece carries the on-disk half of that split, in `OwnPhotoCorpusLayout.swift
   failing any build. ``OwnPhotoSealedLocations`` is the value it hands to whatever walks them.
 
 **There were three, and the other two were retired at the close of the crypto standardization
-round** (owner decision, 2026-08-29; `Docs/Plan-Crypto-Standardization-2026-08-27.md`).
+round** (owner decision, 2026-08-29).
 `OwnPhotoKeyMigrator` was the eager, idempotent, crash-safe re-seal pass that moved own files off
 the shared friend-wall key, and `OwnPhotoMigrationLatch` was its persisted proof — half of
 ``OwnPhotoKeyBinder``'s irreversible binding gate. Phase 3 deleted `MediaAtRestCrypto`'s unmarked
@@ -214,7 +214,7 @@ the friend area") keeps its photos in ``SoloCameraPhotoStore``, under
 
 ### The road trip corpus (World build)
 
-A road trip's photos (`Docs/World-RoadTrip-Spec.md` §2.7, owner-approved 2026-11-10) live in
+A road trip's photos (owner-approved 2026-11-10) live in
 ``RoadTripPhotoStore``, under `<proximitySupportDirectory>/RoadTripPhotos/` (`Photos/`, `Thumbnails/`,
 `RoadTripPhotoIndex.sealed` — frozen names): this iPhone's own shots on the trip's roll and the friends'
 trip photos a catch-up handed over, each with its trip, its author (the member's stable id), its id on the
@@ -372,7 +372,7 @@ Every store here fails **closed**, and changes must preserve that:
   emptied instead (an empty store's key protects nothing, and deleting the row would strand anything
   captured between the wipe and relaunch).
   The `invalidateEncryptionKeyCache()` seams drop provider-cached keys after a wipe so RAM
-  matches the keychain (see `Docs/PrivacyWipeCoverage.md`).
+  matches the keychain (see `Tests/FernletTests/PrivacyWipeCoverageTests.swift`).
 
 ### Concurrency
 

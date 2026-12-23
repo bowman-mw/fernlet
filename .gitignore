@@ -43,22 +43,12 @@ xcuserdata/
 # recreates ./Fernlet.xcodeproj holding only UI state. The real project is App/Fernlet.xcodeproj.
 /Fernlet.xcodeproj/
 
-# UX-review screenshot sweeps: development-time reference only, regenerable from the app, and large
-# (the 2026-08-16 sweep alone is ~92 MB of PNGs). They go stale the moment the UI changes, so they are
-# kept locally and never committed — and neither is a browsable review.html index over a sweep, which
-# renders broken images without it. The 2026-08-16 sweep, its index and its findings report live in
-# Docs/Handoff/ (below); the report is in history at e6a3b48:Docs/UI-UX-Review-2026-08-16.md.
-Docs/design-refs/*/shots/
-
-# Session handoff material: launcher and /loop prompts, loop ledgers, progress logs, work trackers and
-# agent scratch are written for the next working session on this machine, not for this public
-# repository. They live here and are never committed. The ones that had been committed left the tree on
-# 2026-09-22 (e6a3b48 is the last commit holding them). Two ledgers stay tracked on purpose, because
-# MeshP9AcceptanceTests reads them from disk — see the ledger row in Docs/FileIndex.md.
-/Docs/Handoff/
-
-# Internal App Store paperwork (the owner's rule, 2026-12-23): drafts and records for the owner, not for this
-# public repository. The working copies live in Docs/Handoff/Internal-Docs/ on the owner's Mac.
-/Docs/App-Privacy-Nutrition-Labels.md
-/Docs/App-Review-Demo-Mode.md
-/Docs/Export-Self-Classification-Memo.md
+# Docs/ is for the few pages Fernlet publishes on purpose. Everything else in it is the owner's working
+# paper (plans, ledgers, reviews, App Store paperwork, session handoff notes) and stays on their Mac, in
+# Docs/Handoff/ and Docs/Handoff/Internal-Docs/ (owner, 2026-12-23). So nothing new in Docs/ is committed
+# unless it is named here. No test reads a file that is not (Tests/TestData holds the tests' own data).
+/Docs/*
+!/Docs/Privacy-Policy.md
+!/Docs/Verifiability.md
+!/Docs/No-Tracking-Wall.md
+!/Docs/World-Shore-Pack.md

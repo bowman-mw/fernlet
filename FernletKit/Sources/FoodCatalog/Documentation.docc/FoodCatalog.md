@@ -94,7 +94,7 @@ raw-envelope decoding helpers, and the free functions ``sqliteBindText(_:_:_:)``
 row is read, not by regenerating the file (a regenerated catalog binary is never committed):
 ``SQLiteBundledFoodSource`` passes every hydrated row through the internal `BundledRowCorrection`,
 a pure per-row function that can change what a retrieved row says but never which rows a query
-retrieves (Docs/Ingredient-Search-Deep-Research-2026-09-29.md §8). Today it rebases the 59,227
+retrieves. Today it rebases the 59,227
 compact-source branded rows (ids `00000000-0000-5000-…`), whose USDA per-100 g nutrients had been
 read against the product's label serving, onto a 100 g (100 ml) serving with the macros unchanged,
 keeping a gram label serving as a count portion ("1 serving (28 g)", unit `each`) so a bare count
@@ -229,7 +229,7 @@ the app target because dish resolution goes through the `@MainActor`, AI-coupled
 `MealBuilder`.
 
 **Typed brand searches (2026-10-29).** Three targeted fixes, all on the TYPED surface only, all
-measured against `Docs/Food-Search-Phase0-Baseline-2026-10-29.md`:
+measured against the baseline of 2026-10-29:
 - **The brand field is searched when the full gate finds nothing.** Many branded rows keep the brand
   only in `brandSource`: 285 of 288 Quest rows never say "Quest". So a typed query with no presented
   rows first reads itself as brand + product and asks each source for

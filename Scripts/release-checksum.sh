@@ -1,7 +1,7 @@
 #!/bin/bash
 # release-checksum.sh — build a release archive, emit SHA-256 checksums, cut a signed tag.
 #
-# Part of the verifiability story (Docs/Verifiability.md §2, Docs/Release-Process.md): every
+# Part of the verifiability story (Docs/Verifiability.md §2): every
 # release gets (1) an annotated, cryptographically SIGNED git tag pinning the exact source, and
 # (2) published SHA-256 checksums of the archived products built from that tag, so anyone can
 # rebuild the same tag and compare their own build against the owner's baseline.
@@ -63,7 +63,7 @@ if [ "$SKIP_TAG" -eq 0 ]; then
   else
     git tag -s "$TAG" -m "Fernlet $VERSION
 
-Source-pinning release tag (Docs/Release-Process.md). Checksums of the archive
+Source-pinning release tag. Checksums of the archive
 built from this exact commit are published alongside the release.
 
 Commit: $HEAD_SHA"
@@ -115,7 +115,7 @@ if [ "$SKIP_ARCHIVE" -eq 0 ]; then
   } > "$CHECKSUM_FILE"
   echo "wrote $(grep -c '^[0-9a-f]' "$CHECKSUM_FILE") checksums → $CHECKSUM_FILE"
   echo
-  echo "Publish $CHECKSUM_FILE with the $TAG release (see Docs/Release-Process.md §4)."
+  echo "Publish $CHECKSUM_FILE with the $TAG release."
 fi
 
 echo "done."

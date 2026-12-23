@@ -4,7 +4,7 @@
 [`Docs/Privacy-Policy.md`](Privacy-Policy.md) (what we say to users) and the machinery in this
 repository (what a machine or an outside auditor can actually check). Its companion documents are
 [`Docs/No-Tracking-Wall.md`](No-Tracking-Wall.md) (the network-egress wall) and
-[`Docs/SPM-Module-Carveup-Plan.md`](SPM-Module-Carveup-Plan.md) (the S3 sealed-data wall).
+[`FernletKit/Package.swift`](../FernletKit/Package.swift) (the module graph that is the S3 sealed-data wall).
 
 The premise: **a privacy policy is a claim; this repo is the evidence.** Every guarantee below
 names the exact command, test, or file that backs it, so "trust us" can be replaced with
@@ -40,7 +40,7 @@ names the exact command, test, or file that backs it, so "trust us" can be repla
 5. **These promises bind future versions.** Privacy-Policy §13 makes the no-retroactive-use and
    no-collection commitments perpetual; this document plus the CI walls make a quiet violation
    *mechanically loud* (§4, §5); and the governance layer (CODEOWNERS on the wall files, signed
-   release tags, required status checks — [`Release-Process.md`](Release-Process.md)) makes a
+   release tags, required status checks) makes a
    deliberate violation *attributable*.
 
 ## 2. How to verify each guarantee
@@ -168,8 +168,7 @@ protected by keys that never leave the device:
   the writer fails closed rather than degrading to an unbound blob when no binding ID exists
   (`SealedColumnStrictSealError.bindingUnavailable`) — the sealed save can now FAIL where it used to
   succeed in the wrong format, which is the accepted cost of making a format-census zero a latch
-  rather than a moment. See [Crypto-Domain-Separation.md](Crypto-Domain-Separation.md) §5 for the
-  one resolution that was lost with the rungs.
+  rather than a moment.
 - **Hard-bound to the Secure Enclave (§6.1, done):** where a Secure Enclave is present, the lock
   content key is wrapped under a non-exportable enclave-resident key **and the scrypt-wrapped
   copy is deleted** — after, and only after, a freshly re-read enclave wrap is proven to unwrap
@@ -224,7 +223,7 @@ protected by keys that never leave the device:
   no surviving key anywhere. A throwaway empty lock is re-minted under the same PIN afterwards, so
   the device is a normal, empty install rather than an obvious one. This is the ONE seam that
   destroys `com.fernlet.lock` — "Delete everything" still keeps it (see
-  [`PrivacyWipeCoverage.md`](PrivacyWipeCoverage.md)) and cannot reach this path.
+  [`PrivacyWipeCoverageTests`](../Tests/FernletTests/PrivacyWipeCoverageTests.swift)) and cannot reach this path.
 
 - **The recovery blob's second dependency, and how it is policed (Phase 7 review fix):** the blob is
   sealed with THIS device's long-term X25519 key-agreement key mixed into the key derivation and the
@@ -363,8 +362,7 @@ Aligned with [`No-Tracking-Wall.md`](No-Tracking-Wall.md) §6; stated here witho
 - **Screen-capture friction exists and is only friction.** The Private-tab surfaces (the hub and
   the five sensitive sheets) draw an opaque cover while the screen is being recorded or mirrored
   and while the scene is inactive (app-switcher snapshots), and react to a screenshot with a brief
-  blur and a once-per-session nudge (`captureProtected(surface:)`,
-  `Docs/Design-Capture-Protection-2026-08-10.md`). None of that prevents a screenshot — the image
+  blur and a once-per-session nudge (`captureProtected(surface:)`). None of that prevents a screenshot — the image
   already exists in Photos when the reaction fires — or a photograph of the screen, and it is
   aimed at the user's own impulsive self-sharing, never at an attacker. It does not belong in
   §1's guarantee list and must never be cited as if it protected the sealed corpus.
@@ -411,8 +409,8 @@ shipped; the rest are still open.
    and intimacy logs are now first-class sealed-backup payload types (`journalNarratives`,
    `intimacyLogs`, launched directly on record format v2), each behind its own opt-in toggle, so
    they survive a device reset for any user who enables them. **This REVERSES the earlier
-   "intimacy is not part of any sealed backup" decision** — recorded here and in
-   `Docs/FernletSpecificationV3.md` § "Encrypted Sealed Backup" rather than left to drift.
+   "intimacy is not part of any sealed backup" decision** — recorded here
+   rather than left to drift.
    Two gaps remain, both deliberate and both narrowing what #1 may promise:
    the **Worry Box stays out by design** ("let it go" notes are device-only and are accepted to die
    on a device reset), and **no-lock installs were uncovered** — the backup paged the lock content
@@ -425,8 +423,8 @@ shipped; the rest are still open.
    design unit 5; journal and intimacy Sealed backup v2 design 2026-09-30, units B1–B3) — an
    id-keyed merge restore gated by a persisted "restore resolved" marker, and an export that
    replaces only the set this install last wrote or merged (a compare-and-swap on a writer tag
-   sealed inside the head), with every chunk decrypted and sealed before the first save
-   (`Docs/FernletSpecificationV3.md` § "Encrypted Sealed Backup"). §6.2 below is a separate
+   sealed inside the head), with every chunk decrypted and sealed before the first save.
+   §6.2 below is a separate
    decision that stands as it was.
    A third, narrower gap found in the P3 review — **journal rows sealed under the device journal
    key** (written while Private was closed, or before any key existed) that the export could not
@@ -631,7 +629,7 @@ shipped; the rest are still open.
 
 ## 7. What publishing unlocks
 
-Two steps remain, both owner actions (tracked in [`Release-Process.md`](Release-Process.md)):
+Two steps remain, both owner actions:
 
 1. **Flip the repository public.** Until then, "read the source" and "run the tests" work only
    for the owner. Public, they become the primary guarantee: removing a wall is a visible diff;
@@ -651,8 +649,6 @@ publication rather than waiting for it.
   perpetual §13 commitments this document backs.
 - [`Docs/No-Tracking-Wall.md`](No-Tracking-Wall.md) — the egress wall: guarantee, enforcement
   table, allowlist, full traffic inventory, honest limits.
-- [`Docs/Release-Process.md`](Release-Process.md) — signed tags, branch protection, checksum
-  publication, and the publish steps.
 - [`.github/CODEOWNERS`](../.github/CODEOWNERS) — review gate on every wall file.
 - `Tests/FernletTests/NoTrackingBoundaryTests.swift`, `Tests/FernletTests/S3BoundaryTests.swift`,
   `Tests/FernletTests/KeyCustodyBoundaryTests.swift`, `Tests/FernletTests/ColumnCryptoDeviceBindingTests.swift`,

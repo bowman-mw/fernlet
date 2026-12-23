@@ -401,8 +401,7 @@ line is a part's name only when something confirms it (`RecipeBareHeadings`, 202
 under the steps, capitals or no bullet unlike the lines around it, a paragraph of its own, or a word
 recipes head their parts with; a word that is also a food ("Salsa", "Slaw") needs more, and is an
 ingredient when no other part is named. Owner picks 2026-11-30:
-each part that a later line uses becomes its own saved recipe, and the dish uses it as an ingredient
-(`Docs/Recipes-As-Building-Blocks-Design-2026-11-15.md`). Everything in this group works
+each part that a later line uses becomes its own saved recipe, and the dish uses it as an ingredient. Everything in this group works
 with the model off, and all of it but the helper match in step 3 is pure, device-free code; the app
 owns Vision, the parts screen and saving.
 

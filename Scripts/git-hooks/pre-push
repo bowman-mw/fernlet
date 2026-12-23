@@ -56,7 +56,7 @@ else
   echo "[pre-push] Running Power-of-10 mechanical scan (Scripts/power-of-10-scan.py)…"
   if ! python3 "$REPO_ROOT/Scripts/power-of-10-scan.py"; then
     echo "[pre-push] Power-of-10 scan FAILED — push aborted."
-    echo "           Fix the listed violations (Docs/Power-of-10-Swift.md), or add a reviewed allowlist"
+    echo "           Fix the listed violations (the rules head Scripts/power-of-10-scan.py), or add a reviewed allowlist"
     echo "           entry with a stated invariant; bypass once with: SKIP_P10_SCAN=1 git push."
     exit 1
   fi
