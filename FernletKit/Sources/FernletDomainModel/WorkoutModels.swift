@@ -1707,20 +1707,54 @@ public nonisolated enum WorkoutExerciseCatalog {
     /// silently shadowing it would let a pasted plan redefine what "Bench press" targets.
     public static var allExercises: [ExerciseTarget] {
         let base = baseExercises
-        let baseNames = Set(base.map { normalizedName($0.name) })
-        return base + customExercises.filter { !baseNames.contains(normalizedName($0.name)) }
+        let baseNames = Set(base.map { foldedName($0.name) })
+        return base + customExercises.filter { !baseNames.contains(foldedName($0.name)) }
     }
 
-    /// Case- and whitespace-insensitive comparison key for exercise names, so "Bench Press" and
-    /// "bench  press" are one exercise rather than two.
-    public static func normalizedName(_ name: String) -> String {
+    /// The drawn and former English names of the bundled exercises, resolved once from the pack.
+    static let nameIndex = ExerciseNameIndex(pack: WorkoutPack.served)
+
+    /// `name` trimmed, lowercased, its spacing collapsed: the spelling two names are compared by. Reads no
+    /// catalog, so the pack's own checks can use it.
+    public static func foldedName(_ name: String) -> String {
         name.trimmingCharacters(in: .whitespacesAndNewlines)
             .lowercased()
             .split(whereSeparator: { $0.isWhitespace })
             .joined(separator: " ")
     }
 
-    /// Looks up an exercise by name across the bundled and custom catalogs.
+    /// The comparison key for exercise names, the one history, progression and preferences are matched by.
+    /// "Bench Press" and "bench  press" are one exercise rather than two, and so are a bundled exercise's
+    /// stored name, the English name a screen draws and the ones it drew before (``storedName(for:)``).
+    public static func normalizedName(_ name: String) -> String {
+        let folded = foldedName(name)
+        return bundledName(forFolded: folded).map(foldedName) ?? folded
+    }
+
+    /// The stored name of the bundled exercise `name` is a drawn or former English name of, else `name`
+    /// unchanged. A custom exercise of that name is the person's own, and keeps it.
+    public static func storedName(for name: String) -> String {
+        bundledName(forFolded: foldedName(name)) ?? name
+    }
+
+    /// The bundled exercise a drawn or former spelling means, unless a custom exercise has that name.
+    private static func bundledName(forFolded folded: String) -> String? {
+        guard let stored = nameIndex.storedName(forFolded: folded), !isCustomName(folded) else { return nil }
+        return stored
+    }
+
+    private static func isCustomName(_ folded: String) -> Bool {
+        customExercises.contains { foldedName($0.name) == folded }
+    }
+
+    /// The other English names a line can call the exercise stored as `name`, drawn today or before, folded.
+    /// Empty for a custom exercise, and without any that is a custom exercise's name.
+    public static func otherNames(of name: String) -> [String] {
+        nameIndex.spellings(of: name).filter { !isCustomName($0) }
+    }
+
+    /// Looks up an exercise by name across the bundled and custom catalogs. A drawn or former English name
+    /// finds its exercise too.
     public static func exercise(named name: String) -> ExerciseTarget? {
         let key = normalizedName(name)
         return allExercises.first { normalizedName($0.name) == key }
@@ -1799,7 +1833,7 @@ public nonisolated enum WorkoutExerciseCatalog {
         WorkoutPack.served?.aliases ?? [:]
     }
 
-    /// The exercises a picker query finds. An alias only ever adds results after every exercise the
+    /// The exercises a picker query finds. An alias, or a name a screen used to draw, only ever adds results after every exercise the
     /// query finds by name, muscle or category, so a caller that takes `.first` (a Recent chip, a
     /// logged line read back) resolves exactly as it did before the aliases, a custom exercise
     /// named "Ab roller" included.
@@ -1812,7 +1846,8 @@ public nonisolated enum WorkoutExerciseCatalog {
         let found = Set(direct.map(\.name))
         let aliased = exercises.filter { exercise in
             !found.contains(exercise.name)
-                && (searchAliases[exercise.name] ?? []).contains { $0.contains(normalized) }
+                && ((searchAliases[exercise.name] ?? []) + otherNames(of: exercise.name))
+                    .contains { $0.contains(normalized) }
         }
         return direct + aliased
     }

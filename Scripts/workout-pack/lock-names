@@ -1,0 +1,41 @@
+#!/usr/bin/env python3
+"""Locks each exercise's stored name to its exercise-NNN id, and records the English name it is drawn by.
+
+    Scripts/workout-pack/lock-names
+
+Run it when a pack goes out, with the manifest copied into WorkoutPack/Published (WorkoutPack/README.md,
+"Upload"). It adds what is new to Published/Names-v1.json: exercises, and drawn names not seen before. It
+never changes or drops an entry: an id that differs from its lock stops it.
+"""
+from __future__ import annotations
+
+import os
+import sys
+
+sys.dont_write_bytecode = True  # no __pycache__ beside the scripts
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import workout_pack as wp  # noqa: E402
+
+
+def main() -> None:
+    locks = wp.read_json(wp.NAME_LOCKS_PATH) if os.path.exists(wp.NAME_LOCKS_PATH) else {}
+    drawn = wp.drawn_names(wp.FILES_DIR)
+    added = 0
+    for row in wp.read_json(os.path.join(wp.FILES_DIR, wp.ANIMATIONS)):
+        name, identifier = row["name"], row["id"]
+        if name not in locks:
+            owner = next((other for other, lock in locks.items() if lock["id"] == identifier), None)
+            if owner is not None:
+                raise SystemExit(f"{identifier} is locked to {owner!r}; {name!r} needs an id of its own")
+            locks[name] = {"id": identifier, "drawn": []}
+        elif locks[name]["id"] != identifier:
+            raise SystemExit(f"{name!r} is locked to {locks[name]['id']} and has {identifier}")
+        if drawn[name] not in locks[name]["drawn"]:
+            locks[name]["drawn"].append(drawn[name])
+            added += 1
+    wp.write_json(wp.NAME_LOCKS_PATH, locks)
+    print(f"{len(locks)} names locked, {added} drawn names added")
+
+
+if __name__ == "__main__":
+    main()

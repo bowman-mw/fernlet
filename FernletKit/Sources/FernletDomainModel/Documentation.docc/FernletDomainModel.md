@@ -84,6 +84,10 @@ byte-identical to what already shipped and a separate reader-facing property add
   text is the workout pack's (`Text-v1/<language>.json`), the one display text this module resolves
   outside its string catalog: ``WorkoutPack`` picks the language this module's strings resolve in
   (``WorkoutPack/textLocalizations``), else English, as the catalog did (LocalizationBoundaryTests, part J).
+  The drawn name can change with a pack while the stored one stays: ``ExerciseNameIndex`` holds the English
+  names a bundled exercise is and was drawn by, and ``WorkoutExerciseCatalog/normalizedName(_:)``, the key of
+  history and preferences, reads each as the stored name (``WorkoutExerciseCatalog/storedName(for:)``). A custom exercise
+  of that name keeps it. ``WorkoutPlanLine`` draws a stored lift line with the drawn name.
 
 Two more strings read exactly like UI copy and are not: ProximityKit's `PayloadSummary` `title`, `subtitle`,
 and every `extraDetails` key and value are folded into the Ed25519 canonical signing bytes by
@@ -700,6 +704,7 @@ It changes no distance, score or coins.
 - ``WorkoutExerciseCatalog``
 - ``ExerciseHowTo``
 - ``ExerciseHowToCatalog``
+- ``ExerciseNameIndex``
 - ``WorkoutPack``
 - ``WorkoutPackContents``
 - ``WorkoutPackHowTo``
@@ -722,7 +727,8 @@ The exercise catalog is data, not code: ``WorkoutPack`` reads the app's bundled 
 and ``WorkoutExerciseCatalog`` (catalog rows, area loads, search aliases), ``ExerciseHowToCatalog`` (how-to
 entries and text) and the app's animation catalog serve what it read. It is read once, whole: every file
 it reads must match the manifest's size and SHA-256, every row must carry tokens this build knows, every
-how-to key must have English, and the rows must match the manifest's names in order. One fault refuses the
+how-to key must have English, the rows must match the manifest's names in order, and no drawn or former
+name may be another exercise's. One fault refuses the
 whole pack with one audit line (`workout.pack.load.failed`, ``WorkoutPackError/reason``), and the catalogs
 are then empty rather than partial. A build without the folder (the extensions) has no pack, silently.
 Since build step 3 the app plays the baked motions instead of a live engine: ``WorkoutPackContents/motionData(_:)``
@@ -733,7 +739,7 @@ finds a still the manifest lists (`Stills-v1/{female,male}/exercise-NNN.png`).
 Since build step 4 the same files can also arrive as a downloaded pack. The app offers its folder with
 ``WorkoutPack/offerDownloaded(_:)`` before anything reads the catalog, and ``WorkoutPack/served``, the copy
 every catalog reads, chooses once per process: the download when its version is above the bundled copy's,
-every file it lists (motions and stills too) matches its hash and no bundled name is gone; else
+every file it lists (motions and stills too) matches its hash, and no bundled name is gone or has another animation id; else
 ``WorkoutPack/bundled``, whole, with one audit line (`workout.pack.download.notUsed`). The download is read
 from the app's own clone in Caches, because iOS may replace the original while the app runs; an update is
 taken at the next launch. This module downloads nothing itself.

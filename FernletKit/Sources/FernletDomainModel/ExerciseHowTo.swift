@@ -48,7 +48,8 @@ public nonisolated struct ExerciseHowTo: Equatable, Sendable {
 ///
 /// Matching is EXACT on the frozen spelling, like `StoredWorkoutName`: a name the user typed
 /// differently ("bench press") is the user's own text and draws as typed, and a custom exercise
-/// draws its own name. The table resolves once per process, on first use; the process restarts when
+/// draws its own name. The one other match is a name Fernlet itself drew, today's English one or a
+/// former one (``WorkoutExerciseCatalog/storedName(for:)``), which draws as the exercise does now. The table resolves once per process, on first use; the process restarts when
 /// the device language changes, so it never holds a stale language.
 public nonisolated enum ExerciseHowToCatalog {
     /// The fewest cues an entry carries.
@@ -83,14 +84,14 @@ public nonisolated enum ExerciseHowToCatalog {
     /// exercise, a cardio descriptor line, a name typed another way).
     public static func entry(for name: String) -> ExerciseHowTo? {
         guard !name.isEmpty else { return nil }
-        return entriesByName[name]
+        return entriesByName[name] ?? entriesByName[WorkoutExerciseCatalog.storedName(for: name)]
     }
 
     /// The name a screen draws for an exercise stored as `name`: its localized display name when
-    /// `name` is a bundled catalog name, else `name` unchanged. Display only — never persist, export,
+    /// `name` is a bundled catalog name or one a screen drew, else `name` unchanged. Display only — never persist, export,
     /// prompt with or match against what this returns.
     public static func displayName(for name: String) -> String {
-        entriesByName[name]?.displayName ?? name
+        entry(for: name)?.displayName ?? name
     }
 }
 
@@ -98,6 +99,15 @@ extension ExerciseTarget {
     /// The name a screen draws for this exercise (``ExerciseHowToCatalog/displayName(for:)``). Display
     /// only: matching, storage and prompts keep ``name``.
     public var displayName: String { ExerciseHowToCatalog.displayName(for: name) }
+}
+
+extension CoachExercise {
+    /// ``line`` with the exercise's drawn name and its cues in the app's language, for a screen to draw. ``line``
+    /// is what a plan stores, and keeps the frozen name.
+    public var displayLine: String {
+        plainLine(naming: ExerciseHowToCatalog.displayName(for: name)) + (dropSet?.displayedCue ?? "")
+            + (superset.map(WorkoutSupersets.displayedCue) ?? "")
+    }
 }
 
 extension PrescribedExercise {

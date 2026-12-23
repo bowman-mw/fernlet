@@ -92,6 +92,17 @@ extension CoachPlan {
         return plan
     }
 
+    /// This plan with every bundled exercise under its stored name, where it had one a screen drew. The paste
+    /// review renames through its matcher; a plan that skips it (a friend's file, a card) comes through here.
+    public func namingStoredExercises() -> CoachPlan {
+        var names: [String: String] = [:]
+        for name in prescribedExerciseNames + newExercises.map(\.name) {
+            let stored = WorkoutExerciseCatalog.storedName(for: name)
+            if stored != name { names[Self.normalizedName(name)] = stored }
+        }
+        return renamingExercises(names)
+    }
+
     /// This plan without the exercises in `keys` (``normalizedName(_:)``). A session left with nothing to
     /// do is dropped, and so is a change whose every exercise went: an empty one would either block the
     /// plan or rewrite a workout to nothing.

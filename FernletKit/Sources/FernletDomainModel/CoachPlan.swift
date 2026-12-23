@@ -460,16 +460,11 @@ public nonisolated struct CoachExercise: Codable, Equatable, Sendable {
     /// coach-sourced and app-generated plans read identically in the UI: the guidance, then the FROZEN
     /// drop-set cue, then the FROZEN superset cue.
     public var line: String {
-        plainLine + (dropSet?.cue ?? "") + (superset.map(WorkoutSupersets.cue) ?? "")
+        plainLine(naming: name) + (dropSet?.cue ?? "") + (superset.map(WorkoutSupersets.cue) ?? "")
     }
 
-    /// ``line`` with its cues in the app's language, for a screen to draw.
-    public var displayLine: String {
-        plainLine + (dropSet?.displayedCue ?? "") + (superset.map(WorkoutSupersets.displayedCue) ?? "")
-    }
-
-    /// The line without its cues.
-    private var plainLine: String {
+    /// The line without its cues, naming the exercise `name`.
+    func plainLine(naming name: String) -> String {
         var text = "\(name) - \(sets) x \(reps)"
         if let guidance, !guidance.isEmpty { text += " (\(guidance))" }
         return text

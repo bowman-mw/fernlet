@@ -350,7 +350,7 @@ struct CoachPlanReviewView: View {
                 .foregroundStyle(tint)
                 .strikethrough(struck)
             ForEach(Array(lines.enumerated()), id: \.offset) { _, line in
-                Text(line)
+                Text(verbatim: WorkoutMeasurementEntry.drawnLine(line))
                     .font(.fernlet(.bodySmall))
                     .foregroundStyle(tint.opacity(struck ? 0.7 : 1))
                     .strikethrough(struck)
@@ -436,7 +436,7 @@ struct CoachPlanReviewView: View {
                     }
                 )) {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(group.name)
+                        Text(verbatim: ExerciseHowToCatalog.displayName(for: group.name))
                             .font(.fernlet(.body))
                             .foregroundStyle(textInk)
                         Text(group.reason)

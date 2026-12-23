@@ -1376,9 +1376,11 @@ struct WorkoutSheet: View {
         lastLogged = store.mostRecentLoggedWorkout(mode: logMode)
     }
 
-    /// Prefills the builder's draft from a Recent chip — a tap instead of a keyboard trip.
+    /// Prefills the builder's draft from a Recent chip — a tap instead of a keyboard trip. The exercise of
+    /// exactly that name first: a search for "Calf raise" finds the Standing calf raise before it.
     private func prefillDraft(from entry: TrainerExportBundle.ExerciseHistoryEntry) {
-        guard let target = WorkoutExerciseCatalog.search(entry.name).first else { return }
+        guard let target = WorkoutExerciseCatalog.exercise(named: entry.name)
+                ?? WorkoutExerciseCatalog.search(entry.name).first else { return }
         draft.clear()
         draft.exercise = target
         if let sets = entry.lastSets, sets > 0 { draft.sets = String(sets) }
@@ -1964,16 +1966,17 @@ enum WorkoutSheetRules {
     static func exerciseEntries(from text: String, imperial: Bool? = nil) -> [WorkoutExerciseEntry] {
         text.components(separatedBy: .newlines).compactMap { line in
             let trimmed = withoutLoggedOutcome(line).trimmingCharacters(in: .whitespacesAndNewlines)
-            guard !trimmed.isEmpty, let exercise = catalogExercise(namedBy: trimmed) else {
+            guard !trimmed.isEmpty, let named = catalogExercise(namedBy: trimmed) else {
                 return nil
             }
+            let exercise = named.exercise
 
             let setRep = firstMatch(in: trimmed, pattern: #"(\d+)\s*x\s*(\d+)"#)
             let load = loadSegment(in: trimmed)
             let weight = load?.value ?? ""
             let treadmill = exercise.inputKind == .treadmill ? treadmillFields(in: trimmed) : nil
             let timed = exercise.inputKind == .timed ? firstMatch(in: trimmed, pattern: #"-\s*(\d{1,3})\s*min\b"#) : nil
-            var details = trimmed.replacingOccurrences(of: exercise.name, with: "")
+            var details = trimmed.replacingOccurrences(of: named.text, with: "")
             let consumed = [setRep.fullMatch, load?.text, timed?.fullMatch] + (treadmill?.consumed ?? [])
             for match in consumed.compactMap({ $0 }) {
                 details = details.replacingOccurrences(of: match, with: "")
@@ -2026,19 +2029,29 @@ enum WorkoutSheetRules {
     /// (case-insensitive, ending at a word boundary), since ``WorkoutExerciseEntry/summary`` always
     /// writes the name first.
     ///
+    /// A bundled exercise is also found by an English name a screen drew it by; `text` is the name as it is
+    /// spelled in the stored line, for the caller to take out of the details.
+    ///
     /// The lookup used to be `WorkoutExerciseCatalog.search(line)`, which matches only when an
     /// exercise's NAME contains the whole line. Any line carrying its numbers ("Bench press 3x8 @95",
     /// "Treadmill walk 3.5 mph") therefore matched nothing and was dropped on reopen. That search is
     /// kept as the fallback, so a line that is just a name (or that only it matched before) still
     /// resolves as it did.
-    private static func catalogExercise(namedBy line: String) -> ExerciseTarget? {
+    private static func catalogExercise(namedBy line: String) -> (exercise: ExerciseTarget, text: String)? {
         let lower = line.lowercased()
-        let named = WorkoutExerciseCatalog.allExercises.filter { exercise in
-            let name = exercise.name.lowercased()
+        func starts(with name: String) -> Bool {
             guard !name.isEmpty, lower.hasPrefix(name) else { return false }
             return lower.dropFirst(name.count).first.map { !$0.isLetter } ?? true
         }
-        return named.max { $0.name.count < $1.name.count } ?? WorkoutExerciseCatalog.search(line).first
+        let named = WorkoutExerciseCatalog.allExercises.compactMap { exercise -> (exercise: ExerciseTarget, text: String)? in
+            let drawn = WorkoutExerciseCatalog.otherNames(of: exercise.name).filter(starts).max { $0.count < $1.count }
+            if let drawn, drawn.count > exercise.name.count || !starts(with: exercise.name.lowercased()) {
+                return (exercise, String(line.prefix(drawn.count)))
+            }
+            return starts(with: exercise.name.lowercased()) ? (exercise, exercise.name) : nil
+        }
+        return named.max { $0.text.count < $1.text.count }
+            ?? WorkoutExerciseCatalog.search(line).first.map { ($0, $0.name) }
     }
 
     /// The speed and incline a treadmill line's ``WorkoutExerciseEntry/summary`` wrote ("5.5 mph",
@@ -2148,12 +2161,19 @@ struct LogAgainCard: View {
             if let minutes { return Text("\(minutes) min") }
             return nil
         }
-        let names = workout.exerciseLines.compactMap { ExerciseLineParser.parse($0)?.name }
-        let shown = names.isEmpty ? workout.exerciseLines : names
+        let shown = Self.drawnExercises(of: workout)
         guard !shown.isEmpty else { return nil }
         let leading = shown.prefix(3).joined(separator: ", ")
         let more = shown.count - min(3, shown.count)
         return more > 0 ? Text("\(leading) · \(more) more") : Text(verbatim: leading)
+    }
+
+    /// The workout's exercises as the summary names them: each by its drawn name, or the lines themselves as
+    /// drawn when none reads as an exercise.
+    static func drawnExercises(of workout: Workout) -> [String] {
+        let names = workout.exerciseLines.compactMap { ExerciseLineParser.parse($0)?.name }
+        return names.isEmpty ? workout.exerciseLines.map { WorkoutMeasurementEntry.drawnLine($0) }
+            : names.map(WorkoutPlanLine.displayed)
     }
 }
 

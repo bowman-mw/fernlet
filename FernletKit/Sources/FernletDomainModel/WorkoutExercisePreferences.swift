@@ -14,7 +14,7 @@ import Foundation
 ///
 /// Both hold FROZEN exercise names (``ExerciseTarget/name``) — never a drawn display name — and match
 /// through ``WorkoutExerciseCatalog/normalizedName(_:)``, so "Bench Press" and "bench press" are one
-/// exercise. The planner (``WorkoutProgram/dayPlan(goal:intensity:profile:location:context:split:rotationIndex:progression:load:recent:options:preferences:catalog:cardioSeed:noteMayShorten:kind:)``)
+/// exercise, and so is a bundled exercise under a name a screen drew (saved under its stored name). The planner (``WorkoutProgram/dayPlan(goal:intensity:profile:location:context:split:rotationIndex:progression:load:recent:options:preferences:catalog:cardioSeed:noteMayShorten:kind:)``)
 /// leaves a hidden exercise out of every block and swaps in a saved alternate only when the
 /// alternate passes everything the original did; the AI adjuster never sees a hidden exercise.
 ///
@@ -78,7 +78,7 @@ public nonisolated struct WorkoutExercisePreferences: Equatable, Sendable {
     /// name, or when the list is full; hiding an exercise that is already hidden succeeds unchanged.
     @discardableResult
     public mutating func hide(_ name: String) -> Bool {
-        guard let stored = Self.storedName(name) else { return false }
+        guard let stored = Self.storedName(WorkoutExerciseCatalog.storedName(for: name)) else { return false }
         guard !isHidden(stored) else { return true }
         guard hidden.count < Self.maxHidden else { return false }
         hidden.append(stored)
@@ -97,7 +97,8 @@ public nonisolated struct WorkoutExercisePreferences: Equatable, Sendable {
     /// false — and changes nothing — for an empty or over-long name, or when the list is full.
     @discardableResult
     public mutating func setAlternate(_ alternate: String, for original: String) -> Bool {
-        guard let from = Self.storedName(original), let to = Self.storedName(alternate) else { return false }
+        guard let from = Self.storedName(WorkoutExerciseCatalog.storedName(for: original)),
+              let to = Self.storedName(WorkoutExerciseCatalog.storedName(for: alternate)) else { return false }
         guard WorkoutExerciseCatalog.normalizedName(from) != WorkoutExerciseCatalog.normalizedName(to) else {
             removeAlternate(for: from)
             return true
@@ -179,13 +180,14 @@ public nonisolated struct WorkoutExercisePreferences: Equatable, Sendable {
         return trimmed
     }
 
-    /// Names trimmed, deduped by comparison key (first spelling wins) and capped at ``maxHidden``.
+    /// Names trimmed, deduped by folded spelling (first wins) and capped at ``maxHidden``. Folded, not the
+    /// comparison key: settings decode here before the person's custom exercises are registered.
     static func sanitizedHidden(_ names: [String]) -> [String] {
         var seen: Set<String> = []
         var kept: [String] = []
         for raw in names.prefix(maxDecodedEntries) {
             guard kept.count < maxHidden else { break }
-            guard let name = storedName(raw), seen.insert(WorkoutExerciseCatalog.normalizedName(name)).inserted else {
+            guard let name = storedName(raw), seen.insert(WorkoutExerciseCatalog.foldedName(name)).inserted else {
                 continue
             }
             kept.append(name)
@@ -201,8 +203,8 @@ public nonisolated struct WorkoutExercisePreferences: Equatable, Sendable {
         for raw in pairs.keys.sorted().prefix(maxDecodedEntries) {
             guard kept.count < maxAlternates else { break }
             guard let from = storedName(raw), let to = storedName(pairs[raw] ?? "") else { continue }
-            let key = WorkoutExerciseCatalog.normalizedName(from)
-            guard key != WorkoutExerciseCatalog.normalizedName(to), seen.insert(key).inserted else { continue }
+            let key = WorkoutExerciseCatalog.foldedName(from)
+            guard key != WorkoutExerciseCatalog.foldedName(to), seen.insert(key).inserted else { continue }
             kept[from] = to
         }
         return kept

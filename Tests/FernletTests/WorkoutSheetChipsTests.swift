@@ -58,10 +58,11 @@ struct WorkoutSheetChipsTests {
     /// The rule and the sheet's tap pick the exercise the same way, so "added" means what a tap would add.
     @Test func theRuleResolvesAsTheSheetsTapDoes() throws {
         let move = try RepoRoot.source("App/Fernlet/MoveView.swift")
-        #expect(move.contains("guard let target = WorkoutExerciseCatalog.search(entry.name).first else { return }"),
+        #expect(move.contains("guard let target = WorkoutExerciseCatalog.exercise(named: entry.name)\n                ?? WorkoutExerciseCatalog.search(entry.name).first else { return }"),
                 "prefillDraft picks differently now: make WorkoutRecentChipRules.catalogTarget match it")
         let chips = try RepoRoot.source("App/Fernlet/World/Move/WorkoutSheetChips.swift")
-        #expect(chips.contains("WorkoutExerciseCatalog.search(name).first?.name"))
+        #expect(chips.contains("(WorkoutExerciseCatalog.exercise(named: name) ?? WorkoutExerciseCatalog.search(name).first)?.name")
+                && WorkoutRecentChipRules.catalogTarget(forLoggedName: "Calf raise") == "Calf raise")
     }
 
     // MARK: - Recent chips: the sheet's wiring

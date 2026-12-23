@@ -1348,10 +1348,10 @@ public final class DiaryStore {
         }
     }
 
-    /// Bumps the per-exercise progression counter once per distinct non-empty name — the
+    /// Bumps the per-exercise progression counter once per distinct non-empty stored name — the
     /// input to progression suggestions. ``decrementCompletedExercises(_:)`` is the exact reverse.
     public func recordCompletedExercises(_ names: [String]) {
-        let deduped = Array(Set(names)).filter { $0.isEmpty == false }
+        let deduped = Array(Set(names.map(WorkoutExerciseCatalog.storedName))).filter { $0.isEmpty == false }
         guard deduped.isEmpty == false else { return }
         batchSnapshotPersistence {
             for name in deduped {
@@ -1384,7 +1384,7 @@ public final class DiaryStore {
     /// the record path, so one call undoes exactly one `recordCompletedExercises` call. Used when a
     /// guided workout is removed and its exact catalog exercise names are still recoverable.
     public func decrementCompletedExercises(_ names: [String]) {
-        let deduped = Array(Set(names)).filter { $0.isEmpty == false }
+        let deduped = Array(Set(names.map(WorkoutExerciseCatalog.storedName))).filter { $0.isEmpty == false }
         guard deduped.isEmpty == false else { return }
         batchSnapshotPersistence {
             for name in deduped {
