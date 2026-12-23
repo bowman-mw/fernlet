@@ -59,6 +59,8 @@ cd "$REPO_ROOT/FernletKit" || exit 99
 # environment, and so would SwiftPM's own `git` calls in its package checkouts, which would then read this
 # repository and fail to resolve proximitykit from cold derived data. Nothing here needs them.
 unset $(git rev-parse --local-env-vars)
+# Apple's `git` also hands a hook the macOS SDK as SDKROOT, which makes link steps warn (see spm-wall-check.sh).
+unset SDKROOT CPATH LIBRARY_PATH
 
 echo "==> The Mac-ready set for native macOS 26 (MacReady: FernletFoundation, FernletCrypto, FernletDomainModel)"
 echo "    derived data: $DERIVED"

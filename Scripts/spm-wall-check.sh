@@ -83,6 +83,10 @@ cd "$REPO_ROOT" || exit 99
 # environment, and so would SwiftPM's own `git` calls in its package checkouts, which would then read this
 # repository and fail to resolve proximitykit from cold derived data. Nothing here needs them.
 unset $(git rev-parse --local-env-vars)
+# Apple's `git` also hands a hook the macOS SDK as SDKROOT (with CPATH and LIBRARY_PATH). The package products'
+# link steps then warn "using sysroot for 'macOS' but targeting ... ios-simulator", which fails the warnings
+# check below on a push and never on a run from the shell (seen 2026-12-23).
+unset SDKROOT CPATH LIBRARY_PATH
 
 echo "==> SPM S3 wall check (+ Power-of-10 rule 10: warnings are errors)"
 echo "    repo:        $REPO_ROOT"

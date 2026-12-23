@@ -42,6 +42,8 @@ APP_INTENTS_NOTICE='appintentsmetadataprocessor\[[0-9:]+\] warning: Metadata ext
 cd "$REPO_ROOT" || exit 99
 # A git hook's environment would send SwiftPM's own `git` calls to this repository (see macos-build-check.sh).
 unset $(git rev-parse --local-env-vars)
+# Apple's `git` also hands a hook the macOS SDK as SDKROOT, which makes link steps warn (see spm-wall-check.sh).
+unset SDKROOT CPATH LIBRARY_PATH
 
 echo "==> The Apple Watch app for watchOS 27 (FernletWatch, with WatchReady)"
 echo "    derived data: $DERIVED"
