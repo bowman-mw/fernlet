@@ -17657,35 +17657,6 @@
         }
       }
     },
-    "Apple Watch isn't supported yet; AirPods Pro 3, Powerbeats Pro 2 and Bluetooth chest straps are." : {
-      "comment" : "Workout setup, under the heart-rate switches: which sensors the live heart rate works with. Product names stay as Apple writes them; 'Bluetooth chest straps' = heart-rate chest straps paired over Bluetooth.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Apple Watch isn't supported yet; AirPods Pro 3, Powerbeats Pro 2 and Bluetooth chest straps are."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "El Apple Watch aún no es compatible; los AirPods Pro 3, los Powerbeats Pro 2 y las bandas de pecho Bluetooth sí."
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "El Apple Watch aún no es compatible; los AirPods Pro 3, los Powerbeats Pro 2 y las bandas de pecho Bluetooth sí."
-          }
-        },
-        "es-MX" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "El Apple Watch aún no es compatible; los AirPods Pro 3, los Powerbeats Pro 2 y las bandas de pecho Bluetooth sí."
-          }
-        }
-      }
-    },
     "Arctic" : {
       "comment" : "Passport: an ocean's name on its stamp",
       "localizations" : {
@@ -60551,6 +60522,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "En el Apple Watch"
+          }
+        }
+      }
+    },
+    "On Apple Watch: start the workout on the watch, and your heart rate shows there." : {
+      "comment" : "Workout setup, under the heart-rate switches: how heart rate works with an Apple Watch. The other sensors are named in the paragraph above.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En el Apple Watch: empieza el entrenamiento en el reloj y verás ahí tu frecuencia cardiaca."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En el Apple Watch: empieza el entrenamiento en el reloj y verás ahí tu frecuencia cardiaca."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En el Apple Watch: empieza el entrenamiento en el reloj y verás ahí tu frecuencia cardiaca."
           }
         }
       }

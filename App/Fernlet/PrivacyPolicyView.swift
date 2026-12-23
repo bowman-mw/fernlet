@@ -153,8 +153,10 @@
 //  Revised 2026-12-22 ("How was the last rep?" in place of a lift's Easy, Good or Tough; the words approved by the
 //  owner that day; effective date unchanged): the workout details name the answer; the account is the maintainer note in
 //  Docs/Privacy-Policy.md.
+//  2026-12-23: the effective date is December 23, 2026, the day the Apple Watch work goes in for v1 (the owner's word
+//  that day). No passage changed.
 //  Revised 2026-12-23 (a scanned barcode is looked up without a tap, the owner's request; wording approved by the
-//  owner that day; effective date unchanged): "Looking up a barcode" no longer says one tap per lookup, never automatically.
+//  owner that day; effective date December 23, 2026): "Looking up a barcode" no longer says one tap per lookup, never automatically.
 //
 
 import SwiftUI
@@ -171,7 +173,7 @@ struct PrivacyPolicyView: View {
     // MARK: - Publication facts (keep in lockstep with Docs/Privacy-Policy.md)
     private static let developerName = "Michael Bowman Olay"
     private static let supportEmail: String? = "fernletapp@gmail.com"
-    private static let effectiveDate = "December 20, 2026"
+    private static let effectiveDate = "December 23, 2026"
 
     private static var contactClause: String {
         if let supportEmail { return "contact \(supportEmail)" }

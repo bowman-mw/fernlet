@@ -388,13 +388,15 @@
      owner that day): §2's workout details name the answer and how far a missed rep got, and keep Easy, Good or Tough for
      cardio. It is kept and synced as the answer it replaces was, and used on the device only, so no promise is weakened
      under §13. The effective date is unchanged.
+     And 2026-12-23: the effective date is December 23, 2026, the day the Apple Watch work goes in for v1 (the
+     owner's word that day: "Make it december 23"). No passage changed.
      And 2026-12-23 (a scanned barcode is looked up without a tap, the owner's request; the wording approved by the
      owner that day): §7's "Looking up a barcode" no longer says one tap per lookup, never automatically. What is sent is
      unchanged. Sending without a tap is less protective under §13, so it needs a fresh yes: someone who had already
      allowed Web nutrition lookup is asked once (`BarcodeAutoLookupChoice`), and until they agree the button stays as
-     it was. The effective date is unchanged. -->
+     it was. The effective date stays December 23, 2026. -->
 
-**Effective date:** December 20, 2026
+**Effective date:** December 23, 2026
 **Developer:** Michael Bowman Olay
 **Contact:** fernletapp@gmail.com
 

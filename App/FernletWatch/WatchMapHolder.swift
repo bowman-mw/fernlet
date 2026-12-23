@@ -180,6 +180,7 @@ struct WatchMapFile {
             try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
             let data = try JSONEncoder().encode(Kept(sessionID: sessionID, piece: piece))
             try data.write(to: url, options: [.atomic, .completeFileProtectionUnlessOpen])
+            WatchBackup.leaveOut(url)
             return true
         } catch {
             return false
