@@ -24,6 +24,8 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 PACK_DIR = os.path.join(ROOT, "WorkoutPack")
 FILES_DIR = os.path.join(PACK_DIR, "Workouts")
 PUBLISHED_DIR = os.path.join(PACK_DIR, "Published")
+# {stored name: {"id": "exercise-NNN", "drawn": [every English drawn name that went out]}}, kept by lock-names.
+NAME_LOCKS_PATH = os.path.join(PUBLISHED_DIR, f"Names-v{SCHEMA}.json")
 TOKENS_PATH = os.path.join(os.path.dirname(__file__), "tokens.json")
 
 # The sources the pack is built from (build step 2 on): the pack's own row files (Exercises, Animations,
@@ -40,6 +42,8 @@ EXERCISES = f"Exercises-v{SCHEMA}.json"
 ANIMATIONS = f"Animations-v{SCHEMA}.json"
 ALIASES = f"Aliases-v{SCHEMA}.json"
 HOWTO = f"HowTo-v{SCHEMA}.json"
+# Optional: {stored name: [English names a screen drew before today's]}.
+FORMER_NAMES = f"FormerNames-v{SCHEMA}.json"
 TEXT_DIR = f"Text-v{SCHEMA}"
 MOTIONS_DIR = f"Motions-v{SCHEMA}"
 STILLS_PACK_DIR = f"Stills-v{SCHEMA}"
@@ -72,6 +76,30 @@ def write_json(path: str, value, compact: bool = False) -> None:
         text = json.dumps(value, ensure_ascii=False, indent=2)
     with open(path, "w", encoding="utf-8") as handle:
         handle.write(text + "\n")
+
+
+def normalized(name: str) -> str:
+    """WorkoutExerciseCatalog.foldedName: trimmed, lowercased, inner whitespace collapsed."""
+    return " ".join(name.lower().split())
+
+
+def published_manifests() -> list[str]:
+    """The manifests of the packs that went out (the folder also holds the name locks)."""
+    return [os.path.join(PUBLISHED_DIR, name) for name in sorted(os.listdir(PUBLISHED_DIR))
+            if name.startswith("Manifest-") and name.endswith(".json")]
+
+
+def drawn_names(files_dir: str) -> dict[str, str]:
+    """Stored name -> the English name a screen draws, for every how-to entry with English text."""
+    english = read_json(os.path.join(files_dir, TEXT_DIR, "en.json"))
+    entries = read_json(os.path.join(files_dir, HOWTO))
+    drawn = {entry["name"]: english.get(f"exercise.{entry['keyStem']}.name") for entry in entries}
+    return {name: text for name, text in drawn.items() if text}
+
+
+def former_names(files_dir: str) -> dict[str, list[str]]:
+    path = os.path.join(files_dir, FORMER_NAMES)
+    return read_json(path) if os.path.exists(path) else {}
 
 
 def quantize(value):

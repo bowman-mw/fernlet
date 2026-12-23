@@ -5,7 +5,7 @@
     Scripts/workout-pack/convert --assemble DIR   # also copy the whole pack (stills too) to DIR
 
 Since build step 2 the pack's row files are the source: Exercises-v1.json, Animations-v1.json,
-Aliases-v1.json and HowTo-v1.json are edited by hand, and this rewrites them in their canonical form.
+Aliases-v1.json, HowTo-v1.json and FormerNames-v1.json (when there is one) are edited by hand, and this rewrites them in their canonical form.
 It writes everything else from them: Text-v1/<language>.json from WorkoutPack/ExerciseText.xcstrings
 (the string catalog the translators work in, review states included), the motions baked by running the
 approved engine (WorkoutPack/Engine), unchanged, in macOS JavaScriptCore (`osascript -l JavaScript`;
@@ -140,6 +140,7 @@ def write_pack(pack_version: int) -> tuple[dict, list[dict]]:
     animations = wp.read_json(os.path.join(wp.FILES_DIR, wp.ANIMATIONS))
     aliases = wp.read_json(os.path.join(wp.FILES_DIR, wp.ALIASES))
     entries = wp.read_json(os.path.join(wp.FILES_DIR, wp.HOWTO))
+    former = wp.former_names(wp.FILES_DIR)
     names = [row["name"] for row in catalog]
     if [row["name"] for row in animations] != names:
         raise SystemExit(f"{wp.ANIMATIONS} does not list the catalog's names in order")
@@ -160,6 +161,8 @@ def write_pack(pack_version: int) -> tuple[dict, list[dict]]:
     wp.write_json(os.path.join(wp.FILES_DIR, wp.ANIMATIONS), animations)
     wp.write_json(os.path.join(wp.FILES_DIR, wp.ALIASES), aliases)
     wp.write_json(os.path.join(wp.FILES_DIR, wp.HOWTO), entries)
+    if former:
+        wp.write_json(os.path.join(wp.FILES_DIR, wp.FORMER_NAMES), former)
     for language, values in sorted(text.items()):
         wp.write_json(os.path.join(wp.FILES_DIR, wp.TEXT_DIR, f"{language}.json"), values)
     for row in raw:

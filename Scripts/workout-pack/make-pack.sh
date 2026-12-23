@@ -52,7 +52,7 @@ if trial:
         json.dump(manifest, file, ensure_ascii=False)
 else:
     versions = []
-    for name in glob.glob(os.path.join(published, "*.json")):
+    for name in glob.glob(os.path.join(published, "Manifest-*.json")):
         with open(name, encoding="utf-8") as file:
             versions.append(json.load(file)["packVersion"])
     # Version 1 is what the first app builds with a bundled pack carry, so no phone would take it.

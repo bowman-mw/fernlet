@@ -6,8 +6,10 @@
 
 Checks the schema of every file, the manifest's sizes and hashes, the frozen names against every
 manifest in WorkoutPack/Published (a name once published is never dropped or renamed, and no two names
-are one after case and spacing are folded), every muscle, gear, area and load token against
-tokens.json, English text for every how-to key, and that every motion expands to whole poses.
+are one after case and spacing are folded), that each name keeps the exercise-NNN id and the drawn names
+it went out with (Published/Names-v1.json), that a drawn or former name is no other exercise's name or
+alias, every muscle, gear, area and load token against tokens.json, English text for every how-to key,
+and that every motion expands to whole poses.
 Prints every problem and exits 1 when there is one; prints one summary line and exits 0 when none.
 """
 from __future__ import annotations
@@ -30,11 +32,6 @@ ANIMATION_KEYS = {"name", "equipment", "id", "duration", "hold", "stillProgress"
 # The 11 points every pose names; a motion may add its own (a ball, fingertips).
 JOINTS = {"le", "re", "lh", "rh", "lk", "rk", "la", "ra", "hip", "shoulder", "head"}
 FIGURES = ["female", "male"]
-
-
-def normalized(name: str) -> str:
-    """WorkoutExerciseCatalog.normalizedName: trimmed, lowercased, inner whitespace collapsed."""
-    return " ".join(name.lower().split())
 
 
 class Report:
@@ -60,8 +57,8 @@ def check_manifest(report: Report, files_dir: str) -> dict | None:
     folded: dict[str, str] = {}
     for name in names:
         report.check(isinstance(name, str) and name == name.strip() and name != "", f"bad name {name!r}")
-        report.check(normalized(name) not in folded, f"{name!r} clashes with {folded.get(normalized(name))!r}")
-        folded[normalized(name)] = name
+        report.check(wp.normalized(name) not in folded, f"{name!r} clashes with {folded.get(wp.normalized(name))!r}")
+        folded[wp.normalized(name)] = name
     listed = set()
     for entry in manifest.get("files", []):
         listed.add(entry["path"])
@@ -80,15 +77,49 @@ def check_manifest(report: Report, files_dir: str) -> dict | None:
 def check_published(report: Report, names: list[str]) -> int:
     """Every name any published manifest carried is still here, spelled the same."""
     present = set(names)
-    count = 0
-    for file_name in sorted(os.listdir(wp.PUBLISHED_DIR)):
-        if not file_name.endswith(".json"):
-            continue
-        count += 1
-        for name in wp.read_json(os.path.join(wp.PUBLISHED_DIR, file_name)).get("names", []):
-            report.check(name in present, f"{name!r} was published ({file_name}) and is gone or renamed")
-    report.check(count > 0, "WorkoutPack/Published holds no manifest to compare names with")
-    return count
+    locks = wp.read_json(wp.NAME_LOCKS_PATH)
+    manifests = wp.published_manifests()
+    for path in manifests:
+        for name in wp.read_json(path).get("names", []):
+            report.check(name in present, f"{name!r} was published ({os.path.basename(path)}) and is gone or renamed")
+            report.check(name in locks, f"{name!r} was published ({os.path.basename(path)}) and has no id lock: run lock-names")
+    report.check(bool(manifests), "WorkoutPack/Published holds no manifest to compare names with")
+    return len(manifests)
+
+
+def check_locks(report: Report, animations: list, drawn: dict, former: dict) -> None:
+    """Every locked name keeps its animation id, no locked id goes to another exercise, and a drawn name
+    that went out still means its exercise: drawn today, the stored name, or a former name."""
+    locks = wp.read_json(wp.NAME_LOCKS_PATH)
+    ids = {animation.get("name"): animation.get("id") for animation in animations}
+    owners: dict[str, str] = {}
+    for name, lock in locks.items():
+        report.check(lock["id"] not in owners, f"{lock['id']} is locked to {owners.get(lock['id'])!r} and {name!r}")
+        owners[lock["id"]] = name
+        report.check(ids.get(name) == lock["id"], f"{name!r} is locked to {lock['id']} and has {ids.get(name)}")
+        known = {wp.normalized(text) for text in [name, drawn.get(name, name), *former.get(name, [])]}
+        for text in lock["drawn"]:
+            report.check(wp.normalized(text) in known, f"{name!r} was drawn as {text!r}: list it in {wp.FORMER_NAMES}")
+    for name, identifier in ids.items():
+        owner = owners.get(identifier, name)
+        report.check(owner == name, f"{identifier} is locked to {owner!r} and is given to {name!r}")
+
+
+def check_drawn_names(report: Report, names: list[str], drawn: dict, former: dict, aliases: dict) -> None:
+    """A drawn or former English name is never another exercise's stored, drawn or former name, or alias."""
+    for name, texts in former.items():
+        report.check(name in names, f"former names for unknown exercise {name!r}")
+        report.check(0 < len(texts) <= 32 and all(isinstance(text, str) and text.strip() for text in texts),
+                     f"{name}: bad former names {texts!r}")
+    owners = {wp.normalized(name): name for name in names}
+    for name in names:
+        for text in [drawn.get(name, name), *former.get(name, [])]:
+            owner = owners.setdefault(wp.normalized(text), name)
+            report.check(owner == name, f"{name}: drawn name {text!r} is also a name of {owner!r}")
+    for name, values in aliases.items():
+        for alias in values:
+            owner = owners.get(wp.normalized(alias), name)
+            report.check(owner == name, f"{name}: alias {alias!r} is a name of {owner!r}")
 
 
 def check_rows(report: Report, rows: list, names: list[str], tokens: dict) -> None:
@@ -235,12 +266,15 @@ def main() -> int:
     check_animations(report, animations, rows, files_dir, stills)
     check_stills(report, manifest, stills)
     aliases = wp.read_json(os.path.join(files_dir, wp.ALIASES))
-    folded = {normalized(name) for name in names}
+    folded = {wp.normalized(name) for name in names}
+    drawn, former = wp.drawn_names(files_dir), wp.former_names(files_dir)
+    check_locks(report, animations, drawn, former)
+    check_drawn_names(report, names, drawn, former, aliases)
     for name, values in aliases.items():
         report.check(name in names, f"aliases for unknown exercise {name!r}")
         for alias in values:
             report.check(alias == alias.lower().strip() and alias != "", f"{name}: alias {alias!r} is not lowercase text")
-            report.check(normalized(alias) not in folded, f"{name}: alias {alias!r} is another exercise's name")
+            report.check(wp.normalized(alias) not in folded, f"{name}: alias {alias!r} is another exercise's name")
     check_text(report, files_dir, wp.read_json(os.path.join(files_dir, wp.HOWTO)), names, manifest["languages"])
     for animation in animations:
         path = os.path.join(files_dir, wp.MOTIONS_DIR, f"{animation['id']}.json")

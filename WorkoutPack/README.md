@@ -74,7 +74,7 @@ The choice:
 1. **Newer:** the pack's `packVersion` must be above the bundled copy's. After an app update the bundled
    copy is usually as new, and it is used.
 2. **Valid, all or nothing:** the app clones the pack into its own `Caches/WorkoutPack` and checks the clone:
-   every rule the bundled copy meets, every bundled name still there, a motion and two stills per exercise,
+   every rule the bundled copy meets, every bundled name still there with its id, a motion and two stills per exercise,
    and the size and SHA-256 of **every** file, motions and stills included. This runs at every launch.
 3. **Else the whole bundled copy**, never a mix, with one audit line, `workout.pack.download.notUsed`, and
    the reason. A pack that is simply not there leaves none. A pack in use leaves `workout.pack.download.serving`
@@ -101,6 +101,7 @@ does. All text is UTF-8 JSON.
 | `Exercises-v1.json` | One catalog row per exercise, in catalog order (`ExerciseTarget`'s fields, plus area loads) | itself (until 2026-12-21 `App/Fernlet/WorkoutExercises.json`) |
 | `Animations-v1.json` | One animation row per exercise (`id`, `duration`, `hold`, `stillProgress`) | itself (until 2026-12-21 `App/Fernlet/ExerciseAnimationCatalog.json`) |
 | `Aliases-v1.json` | Other names people type, keyed by the frozen name | itself (until 2026-12-21 `WorkoutExerciseCatalog.searchAliases`) |
+| `FormerNames-v1.json` | Optional, none today: English names an exercise was drawn by before, keyed by the stored name. Each still finds the exercise, exactly | itself, edited by hand (Rules, 1) |
 | `HowTo-v1.json` | Per exercise: `name`, `keyStem` and the number of cues (3 to 5) | itself (until 2026-12-21 `FernletDomainModel/ExerciseHowTo+*.swift`) |
 | `Text-v1/<language>.json` | Per language, string key → text, the keys unchanged (`exercise.<keyStem>.name`, `.cue1`…`.cueN`, `.mistake`, `.easier`) | `WorkoutPack/ExerciseText.xcstrings` (until 2026-12-21 in `FernletDomainModel/Localizable.xcstrings`) |
 | `Motions-v1/exercise-NNN.json` | One baked motion per exercise (below) | `WorkoutPack/Engine/{movements,motion-engine}.js`, run (until 2026-12-21 `App/Fernlet/ExerciseAnimations.bundle`) |
@@ -215,6 +216,17 @@ rounding to hundredths.
    starting with the 218 the App Store app already ships (`Manifest-v1-app-floor.json`). The validator
    refuses a pack missing any of them, or holding two names that are the same once case and spacing
    are ignored. When a pack is published, copy its manifest into `Published/`.
+
+   **The drawn name can change** (2026-12-22): it is text, `exercise.<keyStem>.name` in
+   `ExerciseText.xcstrings`, and the stored name stays the key. When an English drawn name that went out
+   changes, list the old one in `FormerNames-v1.json` (`{"Bench press": ["Flat bench press"]}`), so a
+   line, a plan or a search that has it still finds the exercise. A drawn or former name may not be another
+   exercise's stored, drawn or former name (the app refuses such a pack too) or one of its aliases.
+
+   **A stored name and its `exercise-NNN` id mean one exercise for good.** `Published/Names-v1.json` locks
+   each pair, with every English name the exercise went out drawn by. `Scripts/workout-pack/lock-names`
+   writes it and only ever adds. The validator refuses a pack that breaks a lock, and the app refuses a
+   downloaded pack whose pairs differ from its bundled copy's.
 2. **A file name's layout never changes.** An update replaces the contents under the same names (the
    manifest's hashes say which contents belong together). A new layout gets a new schema number in every
    file name, and the pack keeps the old files, and keeps them up to date, while app versions that read
@@ -256,8 +268,8 @@ release below, needs the owner's OK.
    Replace) › pick the version › Submit for Review. The app build must have been submitted first.
 6. **App Store:** General › Asset Packs › Select Asset Pack Version (or Replace) › Add for Review › Submit for
    Review. Once approved it replaces the live pack for every installed version of the app.
-7. Copy the manifest that went out into `Published/` (`Manifest-v1-pack-N.json`) in the next commit, so its
-   names are frozen too and `make-pack.sh` asks for a higher version next time.
+7. Copy the manifest that went out into `Published/` (`Manifest-v1-pack-N.json`) in the next commit and run
+   `Scripts/workout-pack/lock-names`, so its names, ids and drawn names are frozen too and `make-pack.sh` asks for a higher version next time.
 
 **A bad pack cannot be taken back.** Apple documents no roll-back. Publish the fix, or the old contents, under
 a higher `packVersion`. Archiving the pack in App Store Connect removes every version of it.

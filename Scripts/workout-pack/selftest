@@ -9,7 +9,9 @@
 2. The text round-trips the string catalog exactly: every key, every language, the same value.
 3. The validator passes the repo's pack and an assembled one, and refuses each kind of bad pack:
    a dropped published name, an unknown muscle, area or load token, missing English text, a file
-   that differs from its manifest hash, a motion with a missing frame.
+   that differs from its manifest hash, a motion with a missing frame, a drawn name that is another
+   exercise's name or alias, two exercises with their ids swapped, a published drawn name forgotten.
+4. A drawn name can change when the one before it is listed as a former name.
 Exits 1 on the first failure.
 """
 from __future__ import annotations
@@ -95,6 +97,41 @@ def edit_json(path: str, change) -> None:
     wp.write_json(path, value, compact=path.endswith(".json") and wp.MOTIONS_DIR in path)
 
 
+def rename_drawn(files: str, stem: str, text: str) -> None:
+    edit_json(os.path.join(files, wp.TEXT_DIR, "en.json"), lambda english: english.update({f"exercise.{stem}.name": text}))
+
+
+def check_name_rules(base: str) -> None:
+    """The drawn names and the name-id pairs. Each edit also breaks the edited file's hash, so a refusal is
+    matched by its own message, and the accepted rename by that being the only complaint left."""
+    aliases = wp.read_json(os.path.join(base, "Workouts", wp.ALIASES))
+    owner, alias = next((name, values[0]) for name, values in aliases.items() if name != "Push-up")
+
+    mutate(base, "drawn name 'Bench  PRESS' is also a name of 'Bench press'",
+           lambda files: rename_drawn(files, "pushUp", "Bench  PRESS"))
+    mutate(base, f"{owner}: alias {alias!r} is a name of 'Push-up'", lambda files: rename_drawn(files, "pushUp", alias))
+    mutate(base, "'Calf raise' was drawn as 'Calf raise (body weight)'",
+           lambda files: rename_drawn(files, "calfRaise", "Bodyweight calf raise"))
+
+    def swap_ids(files):
+        def swap(rows):
+            rows[0]["id"], rows[1]["id"] = rows[1]["id"], rows[0]["id"]
+        edit_json(os.path.join(files, wp.ANIMATIONS), swap)
+    mutate(base, "'Bench press' is locked to exercise-", swap_ids)
+
+    with tempfile.TemporaryDirectory() as scratch:
+        pack = os.path.join(scratch, "pack")
+        shutil.copytree(base, pack)
+        files = os.path.join(pack, "Workouts")
+        rename_drawn(files, "calfRaise", "Bodyweight calf raise")
+        wp.write_json(os.path.join(files, wp.FORMER_NAMES), {"Calf raise": ["Calf raise (body weight)"]})
+        output = validate(pack)[1]
+        left = [line for line in output.splitlines() if "manifest" not in line and not line.startswith("INVALID")]
+        if left:
+            fail(f"the validator refused a drawn name changed with its former name listed:\n{output[:1500]}")
+    print("ok  a drawn name can change when the old one is listed as a former name")
+
+
 def main() -> None:
     check_current()
     check_text()
@@ -144,6 +181,7 @@ def main() -> None:
             with open(os.path.join(files, wp.STILLS_PACK_DIR, "male", "exercise-001.png"), "ab") as handle:
                 handle.write(b"\0")
         mutate(base, "differs from its manifest hash", tampered_still)
+        check_name_rules(base)
     print("selftest passed")
 
 
