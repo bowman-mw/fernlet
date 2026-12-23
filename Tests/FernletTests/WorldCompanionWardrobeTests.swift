@@ -14,7 +14,7 @@ struct WorldCompanionWardrobeTests {
 
     // MARK: - Every pixel against the reference painter
 
-    /// The 60 reference cases (`Docs/World-Companion-Reference-Grids.txt`, drawn by the design
+    /// The 60 reference cases (`Tests/TestData/World-Companion-Reference-Grids.txt`, drawn by the design
     /// session's `kit-comp.js`) paint pixel for pixel the same here. A 20 × 22 case is the body and
     /// leaves the rest of the frame clear; a 24 × 24 case is the whole item frame.
     @Test func everyReferenceCasePaintsPixelForPixel() throws {
@@ -335,7 +335,7 @@ struct WorldCompanionWardrobeTests {
     }
 
     static func referenceGrids() throws -> [ReferenceGrid] {
-        let lines = try RepoRoot.source("Docs/World-Companion-Reference-Grids.txt").components(separatedBy: "\n")
+        let lines = try RepoRoot.source("Tests/TestData/World-Companion-Reference-Grids.txt").components(separatedBy: "\n")
         var grids: [ReferenceGrid] = []
         var index = 0
         while index < lines.count {

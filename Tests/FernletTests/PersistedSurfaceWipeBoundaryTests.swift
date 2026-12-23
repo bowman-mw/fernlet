@@ -4,13 +4,13 @@
 // The DISCOVERY half of the "delete everything" wall (round 2026-08-20, Part 4.4; hardened against
 // a four-way adversary round 2026-08-21).
 //
-// `PrivacyWipeCoverageTests` checks CORRESPONDENCE between three human-written artifacts — the calls
-// in the funnel, the rows in Docs/PrivacyWipeCoverage.md, and its own manifest. It is a strong check
+// `PrivacyWipeCoverageTests` checks CORRESPONDENCE between two human-written artifacts — the calls
+// in the funnel and its own manifest. It is a strong check
 // on the wipe not silently LOSING a call it already makes, and it has no discovery at all: a new
 // `UserDefaults`-backed store can ship, never be wiped, and never be documented, with that whole
 // suite green. That is not hypothetical — roughly twenty uncleared surfaces accumulated behind the
 // green suite and were found by a human walk of the sources on 2026-08-20 (they were fixed the same
-// day; read `git log -3` and the doc's audit trail).
+// day).
 //
 // This suite closes the hole from the other side. It walks the shipping sources, DISCOVERS every
 // `UserDefaults`-backed persisted surface, and requires each one to carry a disposition row saying
@@ -46,7 +46,10 @@
 //     SPM dependency that writes defaults of its own (`NoTrackingBoundaryTests`' dependency
 //     allowlist is the control for that, not this).
 //
-// The doc says all of this in the same words, under "The UserDefaults discovery wall".
+// Until 2026-12-23 every row was also held to a table row of Docs/PrivacyWipeCoverage.md. No test reads a
+// document any more: the decision and its reason live in ``dispositions``, beside the code that checks them.
+// What that gave up: nothing mechanical says a `.cleared` token is the RIGHT call for its key, only that the
+// call is really made and really enforced. That one is a review question.
 //
 // ## Three properties worth reading before editing
 //
@@ -156,22 +159,21 @@ struct PersistedSurfaceWipeBoundaryTests {
     /// What "delete everything" does to one discovered surface. Every surface must carry exactly one.
     enum Disposition {
         /// The funnel clears it. `token` must be CALLED in the DEBUG-stripped wipe path, be listed in
-        /// `PrivacyWipeCoverageTests.wipeManifest`, not be satisfiable by a registered declaration
-        /// line, and be paired with this key on one table row of Docs/PrivacyWipeCoverage.md.
+        /// `PrivacyWipeCoverageTests.wipeManifest`, and not be satisfiable by a registered declaration
+        /// line.
         case cleared(token: String)
-        /// It survives by design. The reason must be a real sentence and the key must appear,
-        /// backticked, on a table row under "Deliberate exceptions" in Docs/PrivacyWipeCoverage.md.
+        /// It survives by design. The reason must be a real sentence.
         case kept(reason: String)
         /// Not a distinct persisted surface the funnel could reach — a read-only seam, or a site whose
-        /// key already carries its own row. Same reason and documentation burden as `.kept`: it should
+        /// key already carries its own row. Same burden as `.kept`, a real sentence: it should
         /// never be cheaper to say "this is not a surface" than to say "this survives on purpose".
         case unreachableByDesign(reason: String)
         /// **Not** a deliberate exception: the wipe does not reach it and nobody decided it should
-        /// survive. The key must appear, backticked, on a table row under "Open gaps".
+        /// survive.
         ///
         /// A fourth case, deliberately added beyond the three the round document named. Without it the
         /// only way to give the three known open gaps a row would be to file them under "kept … BY
-        /// DESIGN", which is exactly the laundering Docs/PrivacyWipeCoverage.md refuses to do. An open
+        /// DESIGN", which is laundering. An open
         /// gap is a decision that has not been made; saying so in the table is the honest option, and
         /// it makes the gaps mechanically visible for the first time.
         case openGap(reason: String)
@@ -601,7 +603,7 @@ struct PersistedSurfaceWipeBoundaryTests {
         // Each is a real binding whose key constant lives in ANOTHER file, so rule (c) — resolve the
         // terminal identifier in the same file — finds nothing. The underlying keys all carry kept
         // rows above; these rows exist so the seams themselves cannot disappear unnoticed, and each is
-        // named in the doc's exceptions section with the key it really is. The token carries the WHOLE
+        // named here with the key it really is. The token carries the WHOLE
         // key expression, so a second, different seam in the same file cannot inherit this row.
         "unresolved:DuoBarPlacement.storageKey@App/Fernlet/World/Duo/DuoBarSettingsSection.swift": .kept(
             reason: "@AppStorage(DuoBarPlacement.storageKey) — which side of an open iPhone Duo the item bar stands on, `fernlet.duo.itemBarPlacement`, the picker in Settings > Appearance. Kept as app chrome, as the appearance mode is; the constant lives in DuoLayout.swift."
@@ -1704,8 +1706,8 @@ struct PersistedSurfaceWipeBoundaryTests {
     /// Family rows discovery does not mint, sorted.
     ///
     /// A family row must be a token the scan really produced. Invented ones are the cheapest possible
-    /// bypass of the whole wall: `"*"` has the empty prefix, so with one `.unreachableByDesign` line —
-    /// the only disposition that needs no doc row — every surface the app will ever have is covered,
+    /// bypass of the whole wall: `"*"` has the empty prefix, so with one `.unreachableByDesign` line
+    /// every surface the app will ever have is covered,
     /// no row goes stale, and all three checks stay green over a store nobody declared.
     static func inventedFamilyRows(_ discovered: Set<String>, table: [String: Disposition]) -> [String] {
         table.keys.filter { $0.hasSuffix("*") && !discovered.contains($0) }.sorted()
@@ -1749,65 +1751,6 @@ struct PersistedSurfaceWipeBoundaryTests {
     /// passing row, which is the clearest possible proof that a character count is not a decision.
     static let minimumKeptReasonWords = 8
 
-    /// The parts of Docs/PrivacyWipeCoverage.md a disposition can be checked against.
-    ///
-    /// Table rows and backticked spans, never free text. The old check was `section.contains(key)`
-    /// over 18 KB of prose, which any key that is a SUBSTRING of existing text satisfies —
-    /// `fernlet.breathing.preset` inside the documented `fernlet.breathing.presetID`,
-    /// `fernletAppearance` inside `fernletAppearanceMode`, and `*` in 134 places.
-    struct CoverageDocument {
-        /// One entry per table row of the whole document: the backticked spans on that row.
-        let rowSpans: [Set<String>]
-        /// Backticked spans on table rows under "## Deliberate exceptions".
-        let exceptionKeys: Set<String>
-        /// Backticked spans on table rows under "## Open gaps".
-        let openGapKeys: Set<String>
-
-        /// Whether ONE table row names both `key` and `token`.
-        ///
-        /// This is the only place the two halves of a `.cleared` row are tied together. `.cleared`
-        /// used to check the token twice and the key never, which made it the cheapest disposition to
-        /// declare AND the only one that certified nothing: one line naming any existing manifest
-        /// token marked any new surface wiped.
-        func pairs(_ key: String, with token: String) -> Bool {
-            rowSpans.contains { $0.contains(key) && $0.contains(token) }
-        }
-
-        /// Parses the evidence out of the document text.
-        static func parsing(_ document: String) -> CoverageDocument {
-            CoverageDocument(
-                rowSpans: tableRowSpans(in: document),
-                exceptionKeys: keys(in: section("## Deliberate exceptions", of: document)),
-                openGapKeys: keys(in: section("## Open gaps", of: document))
-            )
-        }
-
-        /// The backticked spans of every table row in `text`, one set per row.
-        static func tableRowSpans(in text: String) -> [Set<String>] {
-            text.components(separatedBy: "\n")
-                .filter { $0.contains("|") }
-                .map { Set(backtickedSpans(in: $0)) }
-        }
-
-        /// Every backticked span on any table row of `text`.
-        static func keys(in text: String) -> Set<String> {
-            tableRowSpans(in: text).reduce(into: Set<String>()) { $0.formUnion($1) }
-        }
-
-        /// The backticked spans of one line: the odd-indexed pieces of a split on the backtick.
-        static func backtickedSpans(in line: String) -> [String] {
-            let parts = line.components(separatedBy: "`")
-            return parts.indices.filter { $0 % 2 == 1 }.map { parts[$0] }
-        }
-
-        /// The text between a `## ` heading and the next one.
-        static func section(_ heading: String, of document: String) -> String {
-            guard let start = document.range(of: heading) else { return "" }
-            let tail = document[start.upperBound...]
-            return String(tail.range(of: "\n## ").map { tail[..<$0.lowerBound] } ?? tail)
-        }
-    }
-
     /// Every row that does not meet its own requirements.
     ///
     /// Pure over its inputs so the planted fixtures can drive it directly: a weak row must be caught
@@ -1816,8 +1759,7 @@ struct PersistedSurfaceWipeBoundaryTests {
         table: [String: Disposition],
         wipePath: String,
         manifest: [String],
-        declarationLines: [String],
-        document: CoverageDocument
+        declarationLines: [String]
     ) -> [DispositionFailure] {
         var failures: [DispositionFailure] = []
         for key in table.keys.sorted() {
@@ -1826,71 +1768,59 @@ struct PersistedSurfaceWipeBoundaryTests {
             case .cleared(let token):
                 failures += clearedFailures(
                     key: key, token: token, wipePath: wipePath,
-                    manifest: manifest, declarationLines: declarationLines, document: document
+                    manifest: manifest, declarationLines: declarationLines
                 )
             case .kept(let reason):
                 failures += survivorFailures(
-                    key: key, reason: reason, verb: "kept",
-                    documented: document.exceptionKeys, section: "Deliberate exceptions"
+                    key: key, reason: reason, verb: "kept"
                 )
             case .unreachableByDesign(let reason):
                 failures += survivorFailures(
-                    key: key, reason: reason, verb: "declared unreachable by design",
-                    documented: document.exceptionKeys, section: "Deliberate exceptions"
+                    key: key, reason: reason, verb: "declared unreachable by design"
                 )
             case .openGap(let reason):
                 failures += survivorFailures(
-                    key: key, reason: reason, verb: "declared an open gap",
-                    documented: document.openGapKeys, section: "Open gaps"
+                    key: key, reason: reason, verb: "declared an open gap"
                 )
             }
         }
         return failures
     }
 
-    /// The four obligations of a `.cleared` row.
+    /// The three obligations of a `.cleared` row.
     static func clearedFailures(
         key: String,
         token: String,
         wipePath: String,
         manifest: [String],
-        declarationLines: [String],
-        document: CoverageDocument
+        declarationLines: [String]
     ) -> [DispositionFailure] {
         var failures: [DispositionFailure] = []
         if !callIsPresent(token, in: wipePath) {
             failures.append(DispositionFailure(key: key, detail: "declared cleared by '\(token)', which the DEBUG-stripped wipe path does not CALL. Either the call was deleted, it only ever ran in DEBUG, it was renamed to something narrower that merely starts with this spelling, or the name survives only inside a string literal."))
         }
         if !manifest.contains(token) {
-            failures.append(DispositionFailure(key: key, detail: "declared cleared by '\(token)', which PrivacyWipeCoverageTests.wipeManifest does not enforce. Add the token there (with its doc row) so both walls judge the same funnel."))
+            failures.append(DispositionFailure(key: key, detail: "declared cleared by '\(token)', which PrivacyWipeCoverageTests.wipeManifest does not enforce. Add the token there so both walls judge the same funnel."))
         }
         if declarationLines.contains(where: { $0.contains(token) }) {
             failures.append(DispositionFailure(key: key, detail: "declared cleared by '\(token)', which is a substring of a registered wipe function's own DECLARATION line. The extractor includes that line, so the token can never fail — even with an empty body and no caller. Spell the token so only the call site carries it."))
         }
-        if !document.pairs(key, with: token) {
-            failures.append(DispositionFailure(key: key, detail: "declared cleared by '\(token)', but no table row of Docs/PrivacyWipeCoverage.md names BOTH `\(key)` and `\(token)`. Without that pairing the row proves only that some call exists somewhere — not that it has anything to do with this key."))
-        }
         return failures
     }
 
-    /// The three obligations of a row that says a surface survives — `.kept`, `.unreachableByDesign`
+    /// The two obligations of a row that says a surface survives — `.kept`, `.unreachableByDesign`
     /// or `.openGap`. They carry the same burden deliberately: it must never be cheaper to say "this
     /// is not really a surface" than to say "this survives on purpose".
     static func survivorFailures(
         key: String,
         reason: String,
-        verb: String,
-        documented: Set<String>,
-        section: String
+        verb: String
     ) -> [DispositionFailure] {
         var failures: [DispositionFailure] = []
         if reason.count < minimumKeptReasonLength {
             failures.append(DispositionFailure(key: key, detail: "\(verb) with a \(reason.count)-character reason. Say why, in a sentence."))
         } else if !reasonReadsAsADecision(reason) {
             failures.append(DispositionFailure(key: key, detail: "\(verb) with a reason that clears the length floor without saying anything (fewer than \(minimumKeptReasonWords) words, or padding). The floor filters one-word non-answers; the sentence is for the reviewer."))
-        }
-        if !documented.contains(key) {
-            failures.append(DispositionFailure(key: key, detail: "\(verb), but `\(key)` is not a backticked span on any table ROW of the '\(section)' section of Docs/PrivacyWipeCoverage.md. A surface nobody wrote down is indistinguishable from one nobody noticed — and a key that merely appears somewhere in the prose is not a row."))
         }
         return failures
     }
@@ -2073,11 +2003,6 @@ struct PersistedSurfaceWipeBoundaryTests {
         PrivacyWipeCoverageTests.strippingCommentsAndStringLiteralBodies(try debugStrippedWipePath())
     }
 
-    /// Docs/PrivacyWipeCoverage.md.
-    static func coverageDoc() throws -> String {
-        try RepoRoot.source("Docs/PrivacyWipeCoverage.md")
-    }
-
     // MARK: - Tests
 
     /// The wall itself: every persisted surface in the shipping sources carries a disposition.
@@ -2094,9 +2019,8 @@ struct PersistedSurfaceWipeBoundaryTests {
             \(undeclared.count) persisted surface(s) with no row in PersistedSurfaceWipeBoundaryTests.dispositions:
             \(detail.joined(separator: "\n"))
             Decide what 'delete everything' does to each — clear it (.cleared, with the token in the funnel, the \
-            manifest and paired with the key on one doc row), keep it (.kept, with its reason and a \
-            Deliberate-exceptions row), rule it out (.unreachableByDesign, same burden), or say honestly that \
-            nobody has decided (.openGap, listed under Open gaps).
+            manifest), keep it (.kept, with its reason), rule it out (.unreachableByDesign, same burden), or \
+            say honestly that nobody has decided (.openGap).
             """
         )
     }
@@ -2117,18 +2041,15 @@ struct PersistedSurfaceWipeBoundaryTests {
         )
     }
 
-    /// Every row keeps its own promise: a cleared surface names a call the funnel really makes, the
-    /// other wall really enforces, and the doc really ties to THIS key; a survivor carries a real
-    /// sentence and a documented table row.
+    /// Every row keeps its own promise: a cleared surface names a call the funnel really makes and the
+    /// other wall really enforces; a survivor carries a real sentence.
     @Test func everyDispositionIsMet() throws {
         let wipePath = try Self.wipePathForTokenMatching()
-        let document = Self.CoverageDocument.parsing(try Self.coverageDoc())
         let failures = Self.unmetDispositions(
             table: Self.dispositions,
             wipePath: wipePath,
             manifest: PrivacyWipeCoverageTests.wipeManifest,
-            declarationLines: Self.declarationLines(in: wipePath),
-            document: document
+            declarationLines: Self.declarationLines(in: wipePath)
         )
         #expect(
             failures.isEmpty,
@@ -2524,8 +2445,7 @@ struct PersistedSurfaceWipeBoundaryTests {
                 table: ["petting.state": .cleared(token: "pettingGovernor.clearPersistentState")],
                 wipePath: stripped,
                 manifest: ["pettingGovernor.clearPersistentState"],
-                declarationLines: [],
-                document: Self.CoverageDocument.parsing("| `petting.state` | `pettingGovernor.clearPersistentState` |")
+                declarationLines: []
             )
             #expect(failures.count == 1, "a DEBUG-only clear was accepted as a real one under '#if \(condition)': \(failures)")
         }
@@ -2575,31 +2495,13 @@ struct PersistedSurfaceWipeBoundaryTests {
     /// The table checker rejects weak rows. Without this the checks are only as strong as today's
     /// table happening to be well-written.
     @Test func theDispositionCheckerRejectsWeakRows() {
-        let document = Self.CoverageDocument.parsing("""
-        ## Cleared by Delete everything
-        | Surface | Where | Wiped by |
-        | --- | --- | --- |
-        | `g.ok.cleared` | UserDefaults | `reallyCalled` |
-        | `k.cleared.unpaired` | UserDefaults | `somethingElse` |
-        ## Deliberate exceptions
-        | Surface | Why | Exit |
-        | --- | --- | --- |
-        | `h.ok.kept` — the documented survivor | it says why | uninstall |
-        | `i.ok.unreachable` — a read-only seam | it says why | uninstall |
-        ## Open gaps
-        | Surface | What survives | Severity |
-        | --- | --- | --- |
-        | `j.ok.gap` | one date | Low |
-        """)
         let sentence = "It survives because the next launch reads this bit as evidence of prior use, and clearing it would misclassify the device."
         let table: [String: Disposition] = [
             "a.cleared.but.uncalled": .cleared(token: "nothingCallsThis"),
             "b.cleared.but.unenforced": .cleared(token: "alsoCalled"),
             "c.kept.but.terse": .kept(reason: "legacy"),
-            "d.kept.but.undocumented": .kept(reason: sentence),
             "e.unreachable.but.silent": .unreachableByDesign(reason: ""),
-            "f.gap.but.unlisted": .openGap(reason: "nobody has decided"),
-            "k.cleared.unpaired": .cleared(token: "reallyCalled"),
+            "f.gap.but.terse": .openGap(reason: "nobody has decided"),
             "l.kept.but.padded": .kept(reason: String(repeating: "y", count: Self.minimumKeptReasonLength)),
             "m.unreachable.but.terse": .unreachableByDesign(reason: "read-only seam")
         ]
@@ -2607,8 +2509,7 @@ struct PersistedSurfaceWipeBoundaryTests {
             table: table,
             wipePath: "reallyCalled()\nalsoCalled()",
             manifest: ["nothingCallsThis", "reallyCalled"],
-            declarationLines: [],
-            document: document
+            declarationLines: []
         )
         let flagged = Set(failures.map(\.key))
         #expect(flagged == Set(table.keys), "the checker missed: \(Set(table.keys).subtracting(flagged).sorted())")
@@ -2624,8 +2525,7 @@ struct PersistedSurfaceWipeBoundaryTests {
             table: met,
             wipePath: "reallyCalled()",
             manifest: ["reallyCalled"],
-            declarationLines: [],
-            document: document
+            declarationLines: []
         )
         #expect(clean.isEmpty, "the checker rejects rows that are met: \(clean)")
     }
@@ -2633,13 +2533,12 @@ struct PersistedSurfaceWipeBoundaryTests {
     /// The three ways a `.cleared` token used to pass while proving nothing about the key: a narrowing
     /// rename, a mention inside a string literal, and the token's own declaration line.
     @Test func aClearedTokenMustNameARealCall() {
-        let document = Self.CoverageDocument.parsing("| `k` | UserDefaults | `generationStore.reset` |")
         let table: [String: Disposition] = ["k": .cleared(token: "generationStore.reset")]
 
         func failures(_ wipePath: String, declarationLines: [String] = []) -> [DispositionFailure] {
             Self.unmetDispositions(
                 table: table, wipePath: wipePath, manifest: ["generationStore.reset"],
-                declarationLines: declarationLines, document: document
+                declarationLines: declarationLines
             )
         }
         #expect(failures("generationStore.reset()").isEmpty, "a real call is being rejected")

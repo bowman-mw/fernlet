@@ -18,13 +18,13 @@ typealias WorldCompanionMood = CompanionState
 // `WidgetPixelLook`, every other `WorldCompanion` spelled `WidgetCompanion` and no `nonisolated`
 // (the widget target has no default isolation). `WidgetWorldTests` holds the two copies equal, and
 // `WorldCompanionWardrobeTests` diffs this painter pixel for pixel against the design session's
-// reference painter (`Docs/World-Companion-Reference-Grids.txt`). Since Refinements group 17
+// reference painter (`Tests/TestData/World-Companion-Reference-Grids.txt`). Since Refinements group 17
 // (2026-10-26) each face and the highlight fit the body's shape (`WorldCompanionFaceLayout`, pinned by
 // `WorldCompanionBodyShapeTests`); the widget's feeling faces use the same layout. Each cell also records the
 // piece that painted it (`WorldCompanionPiece`), for the one-colour rule (phone test W-11,
 // `WorldCompanionGrid.takesOneColour`) and where a motif goes beside a worn piece (Refinements group 16,
 // `WorldCompanionMotifPlacement`), both pinned by `WorldCompanionOneColourTests` against
-// `Docs/World-Companion-OneColour-Grids.txt`.
+// `Tests/TestData/World-Companion-OneColour-Grids.txt`.
 
 // MARK: - Twin: begin
 

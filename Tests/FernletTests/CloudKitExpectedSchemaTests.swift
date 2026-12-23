@@ -3,7 +3,7 @@ import Foundation
 import Testing
 @testable import CloudKitSync
 
-/// Holds `Docs/CloudKit-Expected-Schema.json` to the code (release review 2026-11-18, finding F2).
+/// Holds `Tests/TestData/CloudKit-Expected-Schema.json` to the code (release review 2026-11-18, finding F2).
 ///
 /// CloudKit's Production environment creates no record type or field on the fly, so a build that
 /// writes one Production lacks is refused, and before this suite nothing tied the list the owner
@@ -42,10 +42,10 @@ struct CloudKitExpectedSchemaTests {
     }
 
     /// The households' container's expected schema.
-    private static let householdFile = "Docs/CloudKit-Expected-Schema-Household.json"
+    private static let householdFile = "Tests/TestData/CloudKit-Expected-Schema-Household.json"
 
     /// Fernlet's own container's file, or the households'.
-    private static func expected(_ file: String = "Docs/CloudKit-Expected-Schema.json") throws -> Expected {
+    private static func expected(_ file: String = "Tests/TestData/CloudKit-Expected-Schema.json") throws -> Expected {
         let data = try Data(contentsOf: RepoRoot.url(file))
         return try JSONDecoder().decode(Expected.self, from: data)
     }
@@ -82,7 +82,7 @@ struct CloudKitExpectedSchemaTests {
         let listed = expected.recordTypes.filter { $0.value.source == "mirror" }.mapValues { $0.fields.mapValues(\.type) }
         // 8 since two devices, Step 2 (`BookItemRecord`, 2026-12-04).
         #expect(derived.count == 8, "the model has \(derived.count) entities; a new one needs a deploy")
-        #expect(derived == listed, "Docs/CloudKit-Expected-Schema.json and the Core Data model disagree: \(Self.difference(derived, listed))")
+        #expect(derived == listed, "Tests/TestData/CloudKit-Expected-Schema.json and the Core Data model disagree: \(Self.difference(derived, listed))")
         for (name, type) in expected.recordTypes where type.source == "mirror" {
             #expect(type.entity.map { "CD_\($0)" } == name)
         }
@@ -103,7 +103,7 @@ struct CloudKitExpectedSchemaTests {
 
         let listed = expected.recordTypes.filter { $0.value.source == "handBuilt" }.mapValues { Set($0.fields.keys) }
         #expect(derived.count == 4, "found \(derived.keys.sorted()); a new hand-built type needs a deploy")
-        #expect(derived == listed, "Docs/CloudKit-Expected-Schema.json and the hand-built records disagree")
+        #expect(derived == listed, "Tests/TestData/CloudKit-Expected-Schema.json and the hand-built records disagree")
         // No other shipping file builds a record: one that did would escape the scan above.
         let builders = try Self.shippingFilesContaining("CKRecord(recordType")
             .union(Self.shippingFilesContaining("CKRecord(\n"))
@@ -132,6 +132,24 @@ struct CloudKitExpectedSchemaTests {
         #expect(keys == ["HouseholdCloudLimits.payloadField", "HouseholdCloudLimits.photoField"])
         #expect(!source.contains("encryptedValues"), "a field under encryptedValues would be a field this list does not have")
         #expect(!source.contains("setValue(") && !source.contains("setObject("))
+    }
+
+    /// `RecoveryEscrowRecord` is hand-rolled, so Production gets it only when the owner promotes it, and a
+    /// field the decoder requires but Production lacks makes every saved record unreadable: a lost code.
+    /// Every field the decoder reads is one the file lists, with the type it is read as, and the decoder
+    /// reads every field listed.
+    @Test func everyFieldTheRecoveryEscrowDecoderRequiresIsInTheExpectedSchema() throws {
+        let listed = try #require(Self.expected().recordTypes["RecoveryEscrowRecord"])
+        let source = try RepoRoot.source("FernletKit/Sources/CloudKitSync/CloudKitDataService.swift")
+        let decoder = try PrivacyWipeCoverageTests.functionBody(matching: "func decodeRecoveryEscrow(", in: source)
+        let cloudTypes = ["Data": "BYTES", "Date": "TIMESTAMP", "Int64": "INT64"]
+        var read: [String: String] = [:]
+        for match in decoder.matches(of: /record\["([A-Za-z]+)"\] as\? ([A-Za-z0-9]+)/) {
+            read[String(match.1)] = try #require(cloudTypes[String(match.2)], "no rule for a field read as \(match.2)")
+        }
+        #expect(read.count == 6, "the decoder reads \(read.keys.sorted()); a new field needs a deploy")
+        #expect(read == listed.fields.mapValues(\.type), "the escrow decoder and the expected schema disagree")
+        #expect(listed.recordNameQueryable, "delete-all lists the escrow records by name")
     }
 
     @Test func everySweptRecordTypeIsListedAndQueryableByName() throws {

@@ -1,11 +1,13 @@
 // PrivacyWipeCoverageTests.swift
 // FernletTests
 //
-// Mechanical enforcement of Docs/PrivacyWipeCoverage.md (bitchat adoptions Increment 1): the
+// Mechanical enforcement of "Delete everything" (bitchat adoptions Increment 1): the
 // "Delete everything" path must keep clearing every persistence surface in the manifest below.
 // Grep-style source scan in the S3BoundaryTests house pattern — removing a wipe call, or landing
-// a new store without wiring + documenting it, fails here. To add a store: add its wipe call in
-// `FernletStore.deleteAllData`, a row in the doc, and its token here — same commit.
+// a new keychain service without deciding what the wipe does to it, fails here. To add a store: add its
+// wipe call in `FernletStore.deleteAllData` and its token here — same commit. No test reads a document
+// (2026-12-23): every list and every reason a surface survives is in this file or in
+// `PersistedSurfaceWipeBoundaryTests.dispositions`.
 //
 // The scan is bounded to the BODIES of the funnel and its numbered legs, with comments stripped. It
 // used to scan the whole 4,000-line `FernletStore.swift`, which meant a row could be satisfied by
@@ -40,7 +42,7 @@ import CryptoKit
 @Suite
 struct PrivacyWipeCoverageTests {
 
-    /// One token per row of the doc's "Cleared by Delete everything" table. Tokens are call-site
+    /// One token per surface "Delete everything" clears. Tokens are call-site
     /// spellings inside the bodies of `FernletStore.deleteAllData` and `resetAll`.
     ///
     /// Internal, not private, because it is **shared with `PersistedSurfaceWipeBoundaryTests`** (Part
@@ -354,7 +356,7 @@ struct PrivacyWipeCoverageTests {
     /// the friend photo wall this funnel keeps BY DESIGN. Deleting it doesn't orphan a key, it
     /// shreds the wall: the next `mediaKey()` mints a fresh random key and every retained photo
     /// decrypts to garbage, permanently and with no failure signal. See the deliberate-exceptions
-    /// table in Docs/PrivacyWipeCoverage.md.
+    /// rows of ``keychainServices``.
     private static let bannedFromWipePath: [(token: String, why: String)] = [
         (
             "deleteKeychainRowForWipe",
@@ -533,7 +535,6 @@ struct PrivacyWipeCoverageTests {
     enum BoundingError: Error, CustomStringConvertible {
         case functionNotFound(String)
         case closingBraceNotFound(String)
-        case malformedCoverageDoc(String)
         case ambiguousSignature(String, count: Int)
 
         var description: String {
@@ -542,8 +543,6 @@ struct PrivacyWipeCoverageTests {
                 return "Could not find '\(signature)' in FernletStore.swift — renamed? The wipe-coverage scan is bounded to it."
             case .closingBraceNotFound(let signature):
                 return "Could not find the method-level closing brace after '\(signature)' — indentation changed?"
-            case .malformedCoverageDoc(let detail):
-                return "Docs/PrivacyWipeCoverage.md no longer parses as the reverse-direction check expects: \(detail)"
             case .ambiguousSignature(let signature, let count):
                 return "'\(signature)' matches \(count) function declarations — the extraction would bind to whichever came first. Make the registered signature unique."
             }
@@ -698,7 +697,7 @@ struct PrivacyWipeCoverageTests {
         // Literal bodies blanked: a token named in an audit-log string is not a call.
         let wipePath = Self.strippingCommentsAndStringLiteralBodies(try Self.wipePathSource())
         let missing = Self.wipeManifest.filter { !wipePath.contains($0) }
-        #expect(missing.isEmpty, "Wipe calls missing from the deleteAllData/resetAll bodies for: \(missing) — either restore the call or move the surface to the doc's deliberate-exceptions table AND remove its token here.")
+        #expect(missing.isEmpty, "Wipe calls missing from the deleteAllData/resetAll bodies for: \(missing) — either restore the call or decide that the surface survives, say why in the kept lists, AND remove its token here.")
     }
 
     /// The scan really is bounded, and really does ignore comments — otherwise the test above is the
@@ -1062,7 +1061,7 @@ struct PrivacyWipeCoverageTests {
     /// sealed under device fallback keys in a different keychain service whenever the lock is closed,
     /// so the single lock-service sweep was not enough. Behavioral coverage lives in
     /// `FernletLockServiceTests.resetDestroysEverySealedContentKeyNotJustTheLockService`; this pins
-    /// the shape so the sweep cannot be refactored out while the docs keep the claim.
+    /// the shape so the sweep cannot be refactored out while the claim stands.
     @Test func resetSweepsTheSealedContentKeyServicesItsDocsClaim() throws {
         let root = RepoRoot.url
         let source = try String(
@@ -1072,19 +1071,17 @@ struct PrivacyWipeCoverageTests {
         let body = try Self.functionBody(matching: "public func reset() throws", in: source)
         #expect(
             body.contains("for service in sealedContentKeyServices"),
-            "reset() stopped sweeping the journal/Worry Box device keys, but Docs/PrivacyWipeCoverage.md still calls it crypto-erased."
+            "reset() stopped sweeping the journal/Worry Box device keys, so sealed rows outlive the key erase that is meant to make them unreadable."
         )
         #expect(
             source.contains("public let sealedContentKeyServices: [String]"),
             "the sweep is no longer injectable — a test's reset() would destroy the simulator's real sealed-content keys."
         )
-        let doc = try String(contentsOf: root.appendingPathComponent("Docs/PrivacyWipeCoverage.md"), encoding: .utf8)
-        #expect(doc.contains("sealedContentKeyServices"), "the wipe-coverage doc no longer documents the sealed-content key sweep.")
     }
 
     /// The in-memory seam still has to exist: the emptied meal/progress/recipe stores drop their
-    /// cached key at the wipe. (The keychain ROW is a documented survivor — see
-    /// `wipePathMakesNoBannedCall` and the deliberate-exceptions table.)
+    /// cached key at the wipe. (The keychain ROW survives on purpose — see
+    /// `wipePathMakesNoBannedCall` and ``keychainServices``.)
     @Test func mediaKeyCacheWipeSeamExists() throws {
         let root = RepoRoot.url
         let keyStore = try String(
@@ -1094,120 +1091,45 @@ struct PrivacyWipeCoverageTests {
         #expect(keyStore.contains("func invalidateCachedKey"))
     }
 
-    @Test func coverageDocExistsWithExceptionsTable() throws {
-        let root = RepoRoot.url
-        let doc = try String(contentsOf: root.appendingPathComponent("Docs/PrivacyWipeCoverage.md"), encoding: .utf8)
-        #expect(doc.contains("Deliberate exceptions"), "The wipe-coverage doc lost its deliberate-exceptions section.")
-        // Every manifest token should be findable in the doc so the two stay in sync.
-        let undocumented = Self.wipeManifest.filter { !doc.contains($0) }
-        #expect(undocumented.isEmpty, "Tokens enforced here but not documented in PrivacyWipeCoverage.md: \(undocumented)")
+    /// The manifest is the only list of what the wipe clears, so it cannot quietly get shorter: a call
+    /// and its token deleted together leave every other check here green.
+    @Test func theManifestHoldsItsSize() {
+        #expect(Self.wipeManifest.count == Self.manifestCount, """
+            wipeManifest holds \(Self.wipeManifest.count) tokens, not \(Self.manifestCount). A new surface raises the \
+            count in the same commit; a lower count means "Delete everything" stopped clearing something, so \
+            say which surface and why
+            """)
+        #expect(Set(Self.wipeManifest).count == Self.wipeManifest.count, "a token is listed twice")
     }
 
-    /// The reverse direction of `coverageDocExistsWithExceptionsTable`, which checks manifest → doc
-    /// only. Without this half, a documented-but-unenforced row is invisible: a "Wiped by" entry
-    /// whose call was deleted — or whose spelling never worked as a token, like the two-line
-    /// `SealedBackupGenerationStore` call site the P1b audit found — leaves the doc promising a
-    /// wipe nothing checks. Every row of the cleared-by table must name a token this file's
-    /// manifest enforces; the deliberate-exceptions table is skipped by construction, because
-    /// parsing is bounded to the cleared-by section (it stops at the next `##` heading).
-    @Test func everyDocumentedWipeRowIsEnforcedByTheManifest() throws {
-        let root = RepoRoot.url
-        let doc = try String(contentsOf: root.appendingPathComponent("Docs/PrivacyWipeCoverage.md"), encoding: .utf8)
-        let tokens = try Self.clearedByTableTokens(in: doc)
-        // A parse that finds almost nothing is a broken parse, not a small table.
-        #expect(tokens.count >= 40, "only \(tokens.count) rows parsed from the cleared-by table — the doc's layout changed and this check is no longer reading it.")
-        let unenforced = tokens.filter { !Self.wipeManifest.contains($0) }
-        #expect(unenforced.isEmpty, "Documented in the cleared-by table but not enforced by wipeManifest: \(unenforced) — add each token to the manifest (with its call really in the funnel), or move the surface to the deliberate-exceptions table.")
-    }
+    /// How many surfaces ``wipeManifest`` names.
+    private static let manifestCount = 119
 
-    /// The first backticked span of each row's "Wiped by" column in the doc's "Cleared by Delete
-    /// everything" table — the token, by the table's own convention. First span only, because rows
-    /// decorate their token with prose that may itself carry code spans ("runs LAST in
-    /// `resetAll`…"). Bounded to that one section so the deliberate-exceptions and honesty-tier
-    /// tables are never parsed as wipe promises, and strict about shape: a row that stops splitting
-    /// into exactly three columns, or loses its backticked token, throws rather than being silently
-    /// skipped.
-    static func clearedByTableTokens(in doc: String) throws -> [String] {
-        guard let sectionStart = doc.range(of: "## Cleared by Delete everything") else {
-            throw BoundingError.malformedCoverageDoc("the '## Cleared by Delete everything' heading is gone")
-        }
-        let tail = doc[sectionStart.upperBound...]
-        let section = tail.range(of: "\n## ").map { tail[..<$0.lowerBound] } ?? tail
-
-        var tokens: [String] = []
-        for line in section.components(separatedBy: "\n") {
-            let trimmed = line.trimmingCharacters(in: .whitespaces)
-            // Prose is any line with no pipe at all. GFM makes the LEADING pipe optional, so a
-            // pipe-bearing line without one still renders as a table row — skipping it silently
-            // would hide that row from this check, so it throws instead.
-            guard trimmed.contains("|") else { continue }
-            guard trimmed.hasPrefix("|") else {
-                throw BoundingError.malformedCoverageDoc("a pipe-containing line in the cleared-by section lacks its leading pipe (GFM renders it as a row, this parser would skip it): \(trimmed)")
-            }
-            let columns = trimmed.components(separatedBy: "|")
-            // The header row and its `---` separator are structure, not rows — detected by SHAPE
-            // (exact header cell / dash-only cells), never by substring, so a data row whose prose
-            // happens to contain "---" or the header words can't be silently dropped.
-            if columns.count >= 2, columns[1].trimmingCharacters(in: .whitespaces) == "Surface" { continue }
-            let interior = columns.dropFirst().dropLast()
-            if !interior.isEmpty, interior.allSatisfy({ cell in
-                let content = cell.trimmingCharacters(in: .whitespaces)
-                return content.contains("-") && content.allSatisfy { $0 == "-" || $0 == ":" }
-            }) { continue }
-            // "| a | b | c |" splits into ["", " a ", " b ", " c ", ""] — the wiped-by cell is [3].
-            guard columns.count == 5 else {
-                throw BoundingError.malformedCoverageDoc("a cleared-by row does not have exactly three columns: \(trimmed)")
-            }
-            let wipedBy = columns[3]
-            guard let open = wipedBy.firstIndex(of: "`"),
-                  case let afterOpen = wipedBy.index(after: open),
-                  let close = wipedBy[afterOpen...].firstIndex(of: "`") else {
-                throw BoundingError.malformedCoverageDoc("a cleared-by row has no backticked token in its 'Wiped by' column: \(trimmed)")
-            }
-            tokens.append(String(wipedBy[afterOpen..<close]))
-        }
-        return tokens
-    }
-
-    /// The Phase-6 prior-use marker (`FernletPriorUseMarker`) survives "delete everything" BY
-    /// DESIGN — which puts it in exactly the class the funnel-bounded token scan can never see: a
-    /// KEPT key never appears in the wipe bodies, so removing its documentation fails nothing
-    /// mechanical. And unlike keychain services (below), UserDefaults keys have no
-    /// `…service`-shaped binding to anchor a discovery floor on, so this pin is per-key: the
-    /// marker's literal must stay in the deliberate-exceptions table — after the exceptions
-    /// heading, never in the cleared table (it is a survivor, not a promise).
+    /// The Phase-6 prior-use marker (`FernletPriorUseMarker`) survives "delete everything" BY DESIGN: with
+    /// it cleared, the next launch would take a wiped phone for a new one and adopt the excluded backup
+    /// default without asking. A KEPT key never appears in the wipe bodies, so this says it from both
+    /// sides: its row is `.kept`, and the wipe path names neither the key nor the marker.
     @MainActor
-    @Test func theWipeSurvivingPriorUseMarkerIsDocumentedAsADeliberateException() throws {
-        let root = RepoRoot.url
-        let doc = try String(contentsOf: root.appendingPathComponent("Docs/PrivacyWipeCoverage.md"), encoding: .utf8)
+    @Test func theWipeSurvivingPriorUseMarkerIsKeptAndNeverCleared() throws {
         let key = FernletPriorUseMarker.defaultsKey
-
-        guard let exceptionsStart = doc.range(of: "## Deliberate exceptions") else {
-            throw BoundingError.malformedCoverageDoc("the deliberate-exceptions heading is gone")
+        guard case .kept = PersistedSurfaceWipeBoundaryTests.dispositions[key] else {
+            Issue.record("the prior-use marker (\(key)) is no longer declared kept in PersistedSurfaceWipeBoundaryTests.dispositions")
+            return
         }
-        let tail = doc[exceptionsStart.upperBound...]
-        let exceptionsSection = tail.range(of: "\n## ").map { tail[..<$0.lowerBound] } ?? tail
-
-        #expect(
-            exceptionsSection.contains(key),
-            "the wipe-surviving prior-use marker (\(key)) lost its deliberate-exceptions row in Docs/PrivacyWipeCoverage.md — a kept key the funnel-bounded scan structurally cannot catch, so this pin is its only enforcement."
-        )
-        #expect(
-            !doc[..<exceptionsStart.lowerBound].contains(key),
-            "the prior-use marker (\(key)) appears before the deliberate-exceptions section — it survives the wipe by design and must never be listed as a cleared surface."
-        )
+        let wipePath = try Self.wipePathSource()
+        #expect(!wipePath.contains(key) && !wipePath.contains("FernletPriorUseMarker"), """
+            the wipe path names the prior-use marker. Cleared, the next launch classifies a wiped phone as \
+            new and silently leaves its data out of backups
+            """)
     }
 
-    /// Every `com.fernlet.*` keychain service the app uses must be named in one of the two tables —
-    /// that is the doc's stated contract, and two services (the HealthKit anchors and the
-    /// locked-note buffer key) used to be in neither.
-    @Test func everyKeychainServiceIsDocumented() throws {
-        let root = RepoRoot.url
-        let doc = try String(contentsOf: root.appendingPathComponent("Docs/PrivacyWipeCoverage.md"), encoding: .utf8)
-
+    /// Every `com.fernlet.*` keychain service the app uses has a row in ``keychainServices`` saying what
+    /// "delete everything" does to it, and every row holds: a cleared one names a call the wipe really
+    /// makes, a kept one says why. A new service fails here until somebody decides.
+    @Test func everyKeychainServiceHasADecision() throws {
         var services: Set<String> = []
         for sourceRoot in ["App/Fernlet", "FernletKit/Sources"] {
-            let rootURL = root.appendingPathComponent(sourceRoot)
+            let rootURL = RepoRoot.url.appendingPathComponent(sourceRoot)
             guard let enumerator = FileManager.default.enumerator(at: rootURL, includingPropertiesForKeys: nil) else { continue }
             for case let url as URL in enumerator where url.pathExtension == "swift" {
                 guard let source = try? String(contentsOf: url, encoding: .utf8) else { continue }
@@ -1216,22 +1138,60 @@ struct PrivacyWipeCoverageTests {
         }
 
         // Discovery is name-anchored, so a service declared without "service" in its binding would be
-        // missed silently. The floor makes that a loud failure instead (S3BoundaryTests house pattern).
-        let missingFromDiscovery = Self.knownKeychainServices.subtracting(services).sorted()
+        // missed silently. The rows are the floor that makes that a loud failure (S3BoundaryTests house pattern).
+        let missingFromDiscovery = Set(Self.keychainServices.keys).subtracting(services).sorted()
         #expect(missingFromDiscovery.isEmpty, "Keychain-service discovery lost: \(missingFromDiscovery) — renamed, moved, or bound to something that isn't spelled '…service'.")
 
-        let undocumented = services.filter { !doc.contains($0) }.sorted()
-        #expect(undocumented.isEmpty, "Keychain services in neither wipe-coverage table: \(undocumented) — add each to the cleared table (with its wipe call) or to the deliberate-exceptions table (with why it survives).")
+        let undecided = services.subtracting(Self.keychainServices.keys).sorted()
+        #expect(undecided.isEmpty, "Keychain services with no row in keychainServices: \(undecided) — decide what 'delete everything' does to each: clear it (with its call in the wipe) or keep it (with why it survives).")
+
+        let wipePath = try PersistedSurfaceWipeBoundaryTests.wipePathForTokenMatching()
+        for (service, decision) in Self.keychainServices.sorted(by: { $0.key < $1.key }) {
+            switch decision {
+            case .cleared(let token):
+                #expect(Self.wipeManifest.contains(token) && wipePath.contains(token),
+                        "\(service) is declared cleared by '\(token)', which the wipe no longer calls or wipeManifest no longer enforces")
+            case .kept(let reason):
+                #expect(PersistedSurfaceWipeBoundaryTests.reasonReadsAsADecision(reason),
+                        "\(service) is kept with no real reason. Say why, in a sentence.")
+            case .unreachableByDesign, .openGap:
+                Issue.record("\(service): a keychain service is cleared or kept, nothing in between")
+            }
+        }
     }
 
-    /// The services that exist today. A floor, not a whitelist: discovery still reports anything NEW,
-    /// and that new service must be documented before this suite goes green.
-    private static let knownKeychainServices: Set<String> = [
-        "com.fernlet.lock", "com.fernlet.storage-preferences", "com.fernlet.journal",
-        "com.fernlet.healthkit-anchors", "com.fernlet.private-media", "com.fernlet.narrative-buffer",
-        "com.fernlet.heartdrop", "com.fernlet.identity", "com.fernlet.moderation",
-        "com.fernlet.device-binding", "com.fernlet.mesh-session",
-        "com.fernlet.mesh-routed", "com.fernlet.world-map", "com.fernlet.household"
+    /// Every keychain service that exists today, and what "delete everything" does to it.
+    private static let keychainServices: [String: PersistedSurfaceWipeBoundaryTests.Disposition] = [
+        "com.fernlet.storage-preferences": .cleared(token: "storagePreferencesResetHook"),
+        // Its two device keys, the journal's and the Worry Box's, are deleted one by one.
+        "com.fernlet.journal": .cleared(token: "deviceJournalKey"),
+        "com.fernlet.heartdrop": .cleared(token: "heartDropService.wipeForDeleteAll"),
+        "com.fernlet.identity": .cleared(token: "wipeIdentityForDeleteAll"),
+        "com.fernlet.mesh-session": .cleared(token: "MeshSessionStore.wipeForDeleteAll"),
+        "com.fernlet.mesh-routed": .cleared(token: "MeshRoutedStore.wipeForDeleteAll"),
+        "com.fernlet.world-map": .cleared(token: "worldFog.clearAll"),
+        "com.fernlet.household": .cleared(token: "householdWipeHook"),
+        "com.fernlet.lock": .kept(
+            reason: "Losing data must not silently un-lock the app. It goes with Settings → Reset app lock, or the duress wipe."
+        ),
+        "com.fernlet.private-media": .kept(
+            reason: "The keys the photos are sealed under. The friend photo wall and the photos still waiting are kept on purpose, and deleting their key would turn every one of them into noise."
+        ),
+        // The PEER bans in the same service are cleared, by account (moderationBanStore.clearPeerBansForDeleteAll).
+        "com.fernlet.moderation": .kept(
+            reason: "This device's own ban must survive a wipe, or a wipe is a way around the ban (2026-07-17). Bans of other people in the same service are cleared by account."
+        ),
+        "com.fernlet.device-binding": .kept(
+            reason: "A random id of the install, never of the person, bound into every sealed row. Deleted mid-wipe, rows sealed right after it could not be opened again after a relaunch."
+        ),
+        // The record of which Health prompts were ever shown shares the service and is cleared
+        // (HealthCapabilityRequestLedger.clear).
+        "com.fernlet.healthkit-anchors": .kept(
+            reason: "Opaque cursors of how far Health was read, no health data. Reset, the next query would replay the whole Health history into the day store just emptied."
+        ),
+        "com.fernlet.narrative-buffer": .kept(
+            reason: "The key of the locked-note buffer, whose file the wipe purges, so it opens nothing; the next note written while locked uses it again."
+        )
     ]
 
     /// `com.fernlet.*` keychain SERVICE literals in `source`, found by anchoring on the binding that
