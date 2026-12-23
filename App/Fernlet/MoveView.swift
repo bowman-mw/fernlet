@@ -3822,6 +3822,10 @@ struct EditWorkoutSheet: View {
     /// Exercises added on this visit that carry no sets (a treadmill walk, a timed row): their
     /// readable lines, appended to the log on save. Added lifts join ``setDrafts`` instead.
     @State private var addedLines: [String] = []
+    /// The log's lines with no sets to correct (``WorkoutSetEditing/plainLines(of:drafts:)``), and what they
+    /// were when the sheet opened: one taken off here leaves the log on save.
+    @State private var plainLines: [String]
+    @State private var originalPlainLines: [String]
     /// The row's monitor numbers (``RowingLogEditor``) on a workout that has a row
     /// (``Workout/offersRowingLog``), and what they were when the sheet opened.
     @State private var rowingDraft: RowingLogDraft
@@ -3847,6 +3851,9 @@ struct EditWorkoutSheet: View {
             for: workout, defaultUnit: WorkoutLoadContextBuilder.defaultUnit(for: .current))
         _setDrafts = State(initialValue: drafts)
         _originalSetDrafts = State(initialValue: drafts)
+        let plain = WorkoutSetEditing.plainLines(of: workout, drafts: drafts)
+        _plainLines = State(initialValue: plain)
+        _originalPlainLines = State(initialValue: plain)
         let rowing = RowingLogDraft(log: workout.rowingLog)
         _rowingDraft = State(initialValue: rowing)
         originalRowingDraft = rowing
@@ -3867,6 +3874,7 @@ struct EditWorkoutSheet: View {
         // and a page re-renders only when state this view read changes.
         setDrafts != originalSetDrafts
             || !addedLines.isEmpty
+            || plainLines != originalPlainLines
             || name != workout.displayedName
             || intensity != workout.intensity
             || duration != (workout.duration.map(String.init) ?? "")
@@ -3978,7 +3986,7 @@ struct EditWorkoutSheet: View {
                     .fernletWrappingText()
                     .padding(.horizontal, 4)
             }
-            if !setDrafts.isEmpty || !addedLines.isEmpty {
+            if !setDrafts.isEmpty || !addedLines.isEmpty || !plainLines.isEmpty {
                 FernletFramedSection {
                     ForEach(setDrafts) { draft in
                         MoveLiftListRow(name: ExerciseHowToCatalog.displayName(for: draft.name),
@@ -3986,6 +3994,9 @@ struct EditWorkoutSheet: View {
                                         color: WorkoutExerciseCatalog.exercise(named: draft.name)?.category.color ?? Color.moss,
                                         identifier: "workout.edit.lift",
                                         onRemove: removeAction(for: draft)) { liftPath = [.lift(draft.id)] }
+                    }
+                    ForEach(Array(plainLines.enumerated()), id: \.offset) { index, line in
+                        WorkoutPlainLineRow(line: line, onRemove: canRemoveExercise ? { removePlainLine(at: index) } : nil)
                     }
                     ForEach(Array(addedLines.enumerated()), id: \.offset) { index, line in
                         WorkoutExerciseRow(exercise: line)
@@ -4007,11 +4018,24 @@ struct EditWorkoutSheet: View {
         }
     }
 
-    /// Remove, for a lift added on this visit only: a lift already in the log is corrected, not
-    /// dropped, here (Remove on the workout's own row drops the whole workout).
+    /// Remove, for a lift added on this visit and for a line written by hand, which can be a slip (owner's
+    /// report 2026-12-22). A lift with a record is corrected, not dropped, here (Remove on the workout's
+    /// own row drops the whole workout).
     private func removeAction(for draft: ExerciseSetsDraft) -> (() -> Void)? {
-        guard draft.origin == .new else { return nil }
-        return { setDrafts.removeAll { $0.id == draft.id } }
+        switch draft.origin {
+        case .new: return { setDrafts.removeAll { $0.id == draft.id } }
+        case .line: return canRemoveExercise ? { setDrafts.removeAll { $0.id == draft.id } } : nil
+        case .result: return nil
+        }
+    }
+
+    /// The log keeps at least one exercise: removing the last is removing the workout, on its own row.
+    private var canRemoveExercise: Bool { setDrafts.count + plainLines.count + addedLines.count > 1 }
+
+    /// Drops one of the log's plain lines.
+    private func removePlainLine(at index: Int) {
+        guard plainLines.indices.contains(index) else { return }
+        plainLines.remove(at: index)
     }
 
     /// Drops an exercise line added on this visit.
@@ -4057,6 +4081,18 @@ struct EditWorkoutSheet: View {
                                                       setDrafts[at] = updated
                                                   }),
                                    identifier: "workout.edit.sets.\(index)")
+                if case .line = current.origin, let remove = removeAction(for: current) {
+                    Button(role: .destructive) {
+                        liftPath = []
+                        remove()
+                    } label: {
+                        Text("Remove exercise",
+                             comment: "Edit workout, an exercise's own page: takes a line written by hand out of the logged workout.")
+                            .frame(maxWidth: .infinity)
+                    }
+                        .buttonStyle(ActionPillButtonStyle(.secondary))
+                        .accessibilityIdentifier("workout.edit.removeExercise")
+                }
             }
         }
     }
@@ -4083,6 +4119,13 @@ struct EditWorkoutSheet: View {
         guard !trimmedName.isEmpty, !rowingIncomplete else { return }
         // Corrected sets first: each changed lift's record and its line, rewritten together.
         var updated = WorkoutSetEditing.applying(setDrafts, original: originalSetDrafts, to: workout)
+        // Lines taken off the sheet leave the log.
+        var removed = WorkoutSetEditing.removedLines(setDrafts, original: originalSetDrafts)
+        var kept = plainLines
+        for line in originalPlainLines {
+            if let index = kept.firstIndex(of: line) { kept.remove(at: index) } else { removed.append(line) }
+        }
+        updated = WorkoutSetEditing.removing(lines: removed, from: updated)
         // Then exercises added without sets, after every lift, in the order they were added.
         updated = WorkoutSetEditing.appending(lines: addedLines, to: updated)
         updated.name = workout.savedName(editing: trimmedName)
@@ -6560,6 +6603,13 @@ struct WorkoutPlanSheet: View {
         foldRowsIntoPlanSteps()
     }
 
+    /// Puts the exercise picked for a name Fernlet doesn't know into its plan step. Rows already listed are
+    /// read again from the steps, so a row that guessed another exercise can't write its guess back.
+    private func namePlannedLift(_ question: PlannedLiftNameQuestion, as exercise: ExerciseTarget) {
+        plannedExerciseText = question.answered(with: exercise, in: plannedExerciseText)
+        if !exerciseRows.isEmpty { exerciseRows = WorkoutSheetRules.exerciseEntries(from: plannedExerciseText) }
+    }
+
     /// Writes the planned rows, in their order, back into the free-text plan steps.
     private func foldRowsIntoPlanSteps() {
         plannedExerciseText = exerciseRows.map(\.summary).joined(separator: "\n")
@@ -6742,10 +6792,11 @@ struct WorkoutPlanSheet: View {
         SheetField("Plan steps") {
             SheetTextEditor(
                 text: $plannedExerciseText,
-                placeholder: "One exercise per line, e.g. Squat 3x8 @60",
+                placeholder: "One exercise per line, e.g. Back squat 3x8 @60",
                 minHeight: 100
             )
         }
+        PlannedLiftNameQuestions(text: plannedExerciseText, onPick: namePlannedLift)
     }
 
     /// The activity fields, for a non-strength plan.
