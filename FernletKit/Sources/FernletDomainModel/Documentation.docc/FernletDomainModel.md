@@ -755,8 +755,9 @@ follow. The one exception is an *extra* slot (``WorkoutSlotSpec/isExtra``), wher
 compete on score alone.
 
 Leg days carry isolation slots as upper-body days do (the owner's call, 2026-12-21): Lower and Legs run
-Squat, Hinge, Lunge, then **Quads** and **Hamstrings** (Leg extension and Leg curl in a full gym), Calves
-and Core. Quads and Hamstrings are extras: where the space has nothing for them they are left out
+Squat, Hinge, Lunge, then **Quads** and **Hamstrings** (Leg extension and Leg curl in a full gym), Calves,
+the hip pair and Core. The hip pair, **Adductors** and **Abductors**, is for an intermediate or advanced
+lifter in a space with the hip machine, past the level's cap (`WorkoutSlotSpec.beyondCapFor`, `gear`). Quads and Hamstrings are extras: where the space has nothing for them they are left out
 without a word (a home gym has no quads isolation), and where only variations or harder staples fit,
 the best fit wins (a home Hamstrings slot takes the Hamstring slider curl, not the advanced Nordic
 curl). A **Glutes** slot is added last only when the person asks for it — a word of their interests,
@@ -766,7 +767,7 @@ cable or the machine, a Donkey kick elsewhere, rather than the Lateral band walk
 would force wherever there is a band. ``ExperienceLevel/maxSlotsPerDay`` counts lifting slots only,
 the core slot and an asked-for slot planned besides (``WorkoutProgram/plannedSlots(_:experience:words:)``),
 so a beginner's leg day keeps Quads and Hamstrings and leaves Calves out, and a time budget drops
-Glutes, then Calves, then Hamstrings and Quads before the Lunge (main lifts are never dropped). A variation stretch (the 90/90 hip switch) joins a cool-down only where no staple stretch is
+Glutes, then the hip pair, then Calves, then Hamstrings and Quads before the Lunge (main lifts are never dropped). A variation stretch (the 90/90 hip switch) joins a cool-down only where no staple stretch is
 feasible, for the same reason. The trap bar, the sled, the rotary torso machine and the six machines of 2026-12-13 (biceps curl,
 lateral raise, shrug, high row, glute kickback, triceps extension) are gear of their own (``GymEquipment``,
 ticked by the Full gym preset only), so only a space that has one gets Trap-bar deadlift, the sled
@@ -919,7 +920,11 @@ seconds (10 by default). ``WorkoutSessionTime`` times a group as one exercise, w
 weight down to 30–90 % (half by default) for a set number of reps or to failure, cued as
 " (drop set: 50%, to failure)". ``WorkoutSupersetPairing`` has the planner pair two opposing isolation
 accessories in its own sessions (Leg extension with Leg curl, a curl with a pushdown, hip adduction with
-abduction), always on, whatever the session length; an edited session is never paired again.
+abduction, Pec deck with Reverse pec deck, Front raise with Rear delt fly), always on, whatever the session
+length. After "Adjust with AI" it pairs a match with at least one lift new to the session, or any match when
+the request asks for a shorter workout or for supersets (`WorkoutAdjustmentRequest.Pairing`, English and
+Spanish frozen words); a session edited by hand is never paired again. The hip pair, for an intermediate or advanced lifter and
+only where both lifts are loaded and neither is eased for a sore area, also (never on a light day) drops to half the weight, to failure, after each working set.
 
 Exercise preferences (``WorkoutExercisePreferences``, synced at the top level of the settings blob as
 `workoutHiddenExercises` and `workoutExerciseAlternates`, frozen names decoded tolerantly and bounded)

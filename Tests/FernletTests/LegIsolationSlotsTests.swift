@@ -5,7 +5,8 @@ import FernletDomainModel
 
 /// Leg days carry isolation work as upper-body days do (the owner's call, 2026-12-21): Quads and
 /// Hamstrings for everyone, as extras a space may have nothing for, and Glutes only for a person who
-/// asks for it.
+/// asks for it. An intermediate or advanced lifter also gets the hip machine's two lifts, where there is
+/// one (the owner's call, 2026-12-22).
 ///
 /// Before, a Lower or Legs day was Squat, Hinge, Lunge, Calves and Core, so Leg extension, Leg curl
 /// and every glute isolation move were never planned.
@@ -20,7 +21,7 @@ struct LegIsolationSlotsTests {
     private static let kickbackMachine = WorkoutLocation(name: "Kickback", ownedEquipment: [.gluteKickbackMachine])
     private static let glutesMoves: Set<String> = [
         "Cable glute kickback", "Machine glute kickback", "Donkey kick", "Squish the bug", "Glute push-through",
-        "Hip abduction machine", "Lateral band walk",
+        "Lateral band walk",
     ]
 
     private func plan(
@@ -29,12 +30,13 @@ struct LegIsolationSlotsTests {
         experience: ExperienceLevel = .intermediate,
         interests: [String] = [],
         note: String = "",
-        options: WorkoutSessionOptions = WorkoutSessionOptions()
+        options: WorkoutSessionOptions = WorkoutSessionOptions(),
+        intensity: WorkoutIntensity = .moderate
     ) -> WorkoutProgram.DayPlan {
         let split = TrainingSplit(id: "probe", name: "Probe", specificity: .balanced, goalFit: [.strength],
                                   days: [WorkoutSplitDay(title: "Day", sessions: [session])])
         return WorkoutProgram.dayPlan(
-            goal: .strength, intensity: .moderate,
+            goal: .strength, intensity: intensity,
             profile: WorkoutProfile(interests: interests, trainingDaysPerWeek: 4, experience: experience),
             location: location, context: note, split: split, rotationIndex: 0, options: options
         )
@@ -55,12 +57,13 @@ struct LegIsolationSlotsTests {
 
     // MARK: - The templates
 
-    /// Lower and Legs run their compound lifts, then Quads, Hamstrings, Calves, Core and the asked-for
-    /// Glutes, in that order; the new slots are accessory isolation slots.
+    /// Lower and Legs run their compound lifts, then Quads, Hamstrings, Calves, the hip pair, Core and the
+    /// asked-for Glutes, in that order; the new slots are accessory isolation slots.
     @Test func lowerAndLegsCarryTheIsolationSlotsInOrder() throws {
         for session in [WorkoutSessions.lower, WorkoutSessions.legs] {
-            #expect(session.slots.map(\.label) == ["Squat", "Hinge", "Lunge", "Quads", "Hamstrings", "Calves", "Core", "Glutes"])
-            for label in ["Quads", "Hamstrings", "Glutes"] {
+            #expect(session.slots.map(\.label) == ["Squat", "Hinge", "Lunge", "Quads", "Hamstrings", "Calves",
+                                                       "Adductors", "Abductors", "Core", "Glutes"])
+            for label in ["Quads", "Hamstrings", "Adductors", "Abductors", "Glutes"] {
                 let spec = try #require(slot(label, in: session))
                 #expect(spec.role == .accessory && spec.movement == .isolation && spec.isExtra, "\(label)")
             }
@@ -87,14 +90,15 @@ struct LegIsolationSlotsTests {
     }
 
     /// The cap counts lifting slots: a beginner's leg day keeps Quads and Hamstrings and leaves Calves
-    /// out; an intermediate or advanced one plans all six lifting slots and the core.
+    /// out; an intermediate or advanced one plans all six lifting slots, the hip pair past the cap and the core.
     @Test func theCapKeepsTheCoreAndCountsLiftingSlots() {
         let slots = WorkoutSessions.lower.slots
         let beginner = WorkoutProgram.plannedSlots(slots, experience: .beginner, words: [])
         #expect(beginner.map(\.label) == ["Squat", "Hinge", "Lunge", "Quads", "Hamstrings", "Core"])
         for experience in [ExperienceLevel.intermediate, .advanced] {
             let planned = WorkoutProgram.plannedSlots(slots, experience: experience, words: [])
-            #expect(planned.map(\.label) == ["Squat", "Hinge", "Lunge", "Quads", "Hamstrings", "Calves", "Core"], "\(experience)")
+            #expect(planned.map(\.label) == ["Squat", "Hinge", "Lunge", "Quads", "Hamstrings", "Calves",
+                                                "Adductors", "Abductors", "Core"], "\(experience)")
         }
         let asked = WorkoutProgram.plannedSlots(slots, experience: .beginner, words: ["glute"])
         #expect(asked.last?.label == "Glutes", "an asked-for slot is planned past the cap")
@@ -110,7 +114,7 @@ struct LegIsolationSlotsTests {
                 let day = plan(session, experience: experience)
                 let picked = lifts(day)
                 let what = "\(session.title) [\(experience)]: \(picked)"
-                #expect(picked.count == (experience == .beginner ? 5 : 6), "\(what)")
+                #expect(picked.count == (experience == .beginner ? 5 : 8), "\(what)")
                 #expect(Array(picked.dropFirst(3).prefix(2)) == ["Leg extension", "Leg curl"], "\(what)")
                 #expect(day.droppedSlots.isEmpty, "\(what) dropped \(day.droppedSlots)")
                 #expect(picked.allSatisfy { !Self.glutesMoves.contains($0) }, "nobody asked for glutes: \(what)")
@@ -155,6 +159,56 @@ struct LegIsolationSlotsTests {
             #expect(!home.contains("Nordic curl"), "[\(experience)]: \(home)")
             let machine = lifts(plan(at: WorkoutLocation(name: "Curl", ownedEquipment: [.legCurl]), experience: experience))
             #expect(machine.contains("Leg curl"), "[\(experience)]: \(machine)")
+        }
+    }
+
+    // MARK: - The hip pair
+
+    private static let hips = ["Hip adduction machine", "Hip abduction machine"]
+
+    /// With the hip machine, an intermediate or advanced leg day takes both its lifts, last, as a superset
+    /// with drop sets, and the session is longer for it; a beginner's leg day has neither.
+    @Test func aTrainedLegDayTakesTheHipPairWithDropSets() throws {
+        let without = WorkoutLocation(name: "No hip machine",
+                                      ownedEquipment: Set(GymEquipment.allCases).subtracting([.hipAbductionAdduction]))
+        for session in [WorkoutSessions.lower, WorkoutSessions.legs] {
+            #expect(lifts(plan(session, experience: .beginner)).allSatisfy { !Self.hips.contains($0) })
+            for experience in [ExperienceLevel.intermediate, .advanced] {
+                let day = plan(session, experience: experience)
+                #expect(Array(lifts(day).suffix(2)) == Self.hips, "\(lifts(day))")
+                let steps = day.sessions.flatMap(\.exercises)
+                let pair = steps.filter { Self.hips.contains($0.name) }
+                #expect(pair.allSatisfy { $0.dropSet == WorkoutDropSet() && $0.superset != nil }, "\(pair.map(\.line))")
+                #expect(Set(pair.compactMap(\.superset)).count == 1)
+                let shorter = plan(session, at: without, experience: experience)
+                #expect(lifts(shorter) == Array(lifts(day).dropLast(2)), "nothing stands in for the pair")
+                #expect(shorter.droppedSlots.isEmpty)
+                let minutes = [shorter, day].map { WorkoutSessionTime.minutes(of: $0.sessions.flatMap(\.exercises), goal: .strength) }
+                #expect(minutes[0] < minutes[1], "\(minutes)")
+            }
+        }
+    }
+
+    /// A light day keeps the pair and leaves the drop sets, which go to failure, out.
+    @Test func aLightDayPlansTheHipPairWithoutDropSets() {
+        for experience in [ExperienceLevel.intermediate, .advanced] {
+            let day = plan(experience: experience, intensity: .light)
+            let pair = day.sessions.flatMap(\.exercises).filter { Self.hips.contains($0.name) }
+            #expect(pair.count == 2 && pair.allSatisfy { $0.superset != nil && $0.dropSet == nil }, "\(pair.map(\.line))")
+        }
+    }
+
+    /// A lift eased for a sore hip is never taken to failure: the pair, where it is still planned, has no drop.
+    @Test func aSoreHipGetsNoDropSet() {
+        let split = TrainingSplit(id: "probe", name: "Probe", specificity: .balanced, goalFit: [.strength],
+                                  days: [WorkoutSplitDay(title: "Day", sessions: [WorkoutSessions.lower])])
+        for area in [BodyArea.hip, .knee] {
+            let day = WorkoutProgram.dayPlan(
+                goal: .strength, intensity: .moderate,
+                profile: WorkoutProfile(trainingDaysPerWeek: 4, experience: .intermediate, injuryAreas: [area: .mild]),
+                location: .fullGym, context: "", split: split, rotationIndex: 0
+            )
+            #expect(day.sessions.flatMap(\.exercises).allSatisfy { $0.dropSet == nil }, "\(area)")
         }
     }
 
@@ -210,11 +264,11 @@ struct LegIsolationSlotsTests {
     // MARK: - The time budget
 
     /// A time budget drops accessory lifts from the last one up, so what survives is always the
-    /// untrimmed session's lifts in order with a tail cut off: Glutes first, then Calves, then the
+    /// untrimmed session's lifts in order with a tail cut off: Glutes first, then the hip pair, then Calves, then the
     /// isolation slots — and never a main lift.
     @Test func aTimeBudgetTrimsTheIsolationFromTheLastUp() {
         let full = lifts(plan(interests: ["glutes"]))
-        #expect(full.count == 7, "\(full)")
+        #expect(full.count == 9, "\(full)")
         for length in WorkoutSessionLength.allCases where length.minutes != nil {
             let trimmed = lifts(plan(interests: ["glutes"], options: WorkoutSessionOptions(length: length)))
             #expect(Array(full.prefix(trimmed.count)) == trimmed, "\(length): \(trimmed) from \(full)")
@@ -226,7 +280,7 @@ struct LegIsolationSlotsTests {
 
     /// The new slot labels are frozen tokens drawn through ``WorkoutSlotNames``, in English as is.
     @Test func theNewSlotLabelsHaveDisplayNames() {
-        for label in ["Quads", "Hamstrings", "Glutes"] {
+        for label in ["Quads", "Hamstrings", "Adductors", "Abductors", "Glutes"] {
             #expect(WorkoutSlotNames.drawn(label) == label)
         }
     }
