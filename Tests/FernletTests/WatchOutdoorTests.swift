@@ -249,6 +249,7 @@ enum WatchOutdoorFixture {
         for second in stride(from: 0, through: 60, by: 10) { _ = line.record(Fixture.fix(Double(second) * 2, TimeInterval(second)).reading, in: run) }
         #expect(line.isSaveDue(at: Fixture.at(60)))
         #expect(file.write(line))
+        #expect(try WatchSharedFileTests.isLeftOutOfBackup(directory.appending(path: WatchRouteFile.fileName)))
         #expect(file.read() == .found(line))
         line.savedAt = Fixture.at(60)
         #expect(!line.isSaveDue(at: Fixture.at(100)) && line.isSaveDue(at: Fixture.at(120)), "about once a minute")

@@ -180,6 +180,7 @@ struct WatchRouteFile {
         do {
             try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
             try JSONEncoder().encode(line).write(to: url, options: [.atomic, .completeFileProtectionUnlessOpen])
+            WatchBackup.leaveOut(url)
             return true
         } catch {
             return false
