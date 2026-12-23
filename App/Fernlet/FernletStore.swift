@@ -213,6 +213,7 @@ final class FernletStore {
     func revokeWebNutritionLookupConsent() {
         settings.webNutritionLookupEnabled = false
         settings.webNutritionLookupConsent = .revoked
+        BarcodeAutoLookupChoice.clearAll()
         scheduleSnapshotSave()
     }
 
@@ -8939,6 +8940,8 @@ final class FernletStore {
     /// 60-line rule (R4). Registered as a wipe leg in `PrivacyWipeCoverageTests`, so its body is
     /// scanned like `resetAll`'s own. Plain `UserDefaults` removals: no failure signal.
     private func clearSettingsAndRunMarkersForWipe() {
+        // Whether an unknown barcode is looked up with no tap: a consent answer, asked afresh after a wipe.
+        BarcodeAutoLookupChoice.clearAll()
         // The companion-feelings settings (owner 2026-11-13: Delete everything "really means
         // everything"): the appetite-cues switch and the sleep window go back to their defaults.
         CompanionEmotionPreferences.clearAll()

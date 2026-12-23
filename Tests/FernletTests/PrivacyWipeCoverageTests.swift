@@ -212,6 +212,7 @@ struct PrivacyWipeCoverageTests {
         "CyclePreferences.clearAll",
         "worryBoxResetHook",
         "BarcodeServingMemory.clearAll",
+        "BarcodeAutoLookupChoice.clearAll",
         "RecentActivityTypeMemory.clearAll",
         // The workout runner's picked weight steps (2026-12-13), which name the gear a person trains with.
         "GuidedWeightStep.clearAll",
@@ -1103,7 +1104,7 @@ struct PrivacyWipeCoverageTests {
     }
 
     /// How many surfaces ``wipeManifest`` names.
-    private static let manifestCount = 119
+    private static let manifestCount = 120
 
     /// The Phase-6 prior-use marker (`FernletPriorUseMarker`) survives "delete everything" BY DESIGN: with
     /// it cleared, the next launch would take a wiped phone for a new one and adopt the excluded backup

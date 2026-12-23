@@ -1388,7 +1388,7 @@ struct SettingsSheet: View {
                     .fernletWrappingText()
                     .accessibilityIdentifier("settings.ai.gettingReadyNote")
             }
-            hubToggle("Web nutrition lookup", detail: Text("When you first use this, Fernlet will ask before sending your typed product search to DuckDuckGo. Once allowed, you can also tap to look up an unknown scanned barcode on Open Food Facts — only the barcode's number is sent. Turn it off here at any time to revoke permission."), isOn: webNutritionLookupBinding)
+            hubToggle("Web nutrition lookup", detail: Text("When you first use this, Fernlet will ask before sending your typed product search to DuckDuckGo. Once allowed, a scanned barcode Fernlet doesn't know can also be looked up on Open Food Facts — only the barcode's number is sent. Turn it off here at any time to revoke permission."), isOn: webNutritionLookupBinding)
                 .disabled(store.settings.aiStatus == .off)
             hubToggle("Weather-aware recovery prompts", detail: Text("On heavy, gloomy days Fernlet can offer a gentle recovery nudge. Uses your approximate location for weather only, never stored or shared."), isOn: weatherPromptsBinding)
             // The Apple Weather credit WeatherKit's terms ask for, where the feature is chosen: its own

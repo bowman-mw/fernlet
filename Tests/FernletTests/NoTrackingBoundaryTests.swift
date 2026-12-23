@@ -232,7 +232,7 @@ struct NoTrackingBoundaryTests {
             Another host the app itself chooses to contact: Open Food Facts' read-only product API \
             (v3.4), for the optional online UPC lookup when a scanned barcode misses every local catalog. \
             Behind the SAME web-nutrition-lookup consent (webNutritionLookupEnabled + the recorded \
-            .accepted decision), and only on an explicit tap per lookup. It receives the barcode digits \
+            .accepted decision); without a tap only after the person's own yes to that (BarcodeAutoLookupChoice). It receives the barcode digits \
             in the path, a fixed field list, Accept, Accept-Language: en, and a User-Agent naming the \
             app, its version and the project site — no account, no email, no identifier, no health data; \
             plus the IP address and TLS metadata any HTTPS request carries. Fetched through \

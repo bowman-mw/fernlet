@@ -311,8 +311,7 @@ refuse (yield from 1 lb raw meat with refuse)" is a pound's cooked yield, 283 g 
 ("apricot half with liquid", "small box (1.5 oz)" of raisins) — frozen tokens beside the nouns.
 
 ``FoodItemSource`` gained its fourth frozen token, `openFoodFacts`, on 2026-09-24: a barcode product
-the user looked up on Open Food Facts (behind the web-nutrition-lookup consent, one explicit tap per
-lookup) and kept after reviewing it. It is a user food row — synced with the rest of `foodItems`,
+the user looked up on Open Food Facts (behind the web-nutrition-lookup consent) and kept after reviewing it. It is a user food row — synced with the rest of `foodItems`,
 never merged into the bundled catalog — whose values are Open Food Facts contributors', so it is
 not `.manual`. Two invariants ride on it: every surface that names such a row's source shows
 ``FoodItemSource/attributionLine`` (the ODbL notice), which ``FoodItem/dataSourceLabel`` does for

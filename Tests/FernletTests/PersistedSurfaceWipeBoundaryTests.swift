@@ -278,6 +278,8 @@ struct PersistedSurfaceWipeBoundaryTests {
         // World build (2026-10-24): Advanced period tracking's switch (`b3-period-settings`).
         "fernlet.cycle.advancedTracking": .cleared(token: "CyclePreferences.clearAll"),
         "fernlet.barcodeLastServings.v1": .cleared(token: "BarcodeServingMemory.clearAll"),
+        // Whether an unknown barcode is looked up with no tap (2026-12-23): a consent answer.
+        "fernlet.barcodeLooksUpByItself.v1": .cleared(token: "BarcodeAutoLookupChoice.clearAll"),
         // The companion petting state, all four keys. `clearPersistentState()` existed long before
         // anything on a shipping path called it — see the header.
         "fernlet.companionPets.count": .cleared(token: "PetInteractionGovernor.clearPersistentState"),

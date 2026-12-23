@@ -5,8 +5,8 @@ import FernletDomainModel
 import FernletFoundation
 
 // The consent gate, audit trail, persistence and UI of the optional online UPC lookup (tracker
-// §3.3). When a scanned barcode misses every local catalog, the not-found screen offers ONE explicit
-// tap to look it up on Open Food Facts. Nothing is fetched unless the web-nutrition-lookup consent
+// §3.3). When a scanned barcode misses every local catalog, the not-found screen looks it up on Open
+// Food Facts by itself, once (owner, 2026-12-23; before that, one tap per lookup). Nothing is fetched unless the web-nutrition-lookup consent
 // is granted; nothing is saved until the user reviews the values on the naming screen and taps
 // "Remember this food"; nothing is logged until they confirm the serving count.
 
@@ -15,9 +15,10 @@ import FernletFoundation
 /// What the lookup card may offer, derived from the web-nutrition-lookup consent — the SAME
 /// fail-closed predicates the typed-product web search reads, so the two paths can never disagree.
 nonisolated enum OpenFoodFactsLookupAccess: Equatable, Sendable {
-    /// Consent granted: each tap performs one lookup.
+    /// Consent granted: opening the screen performs one lookup where the person said it may go without a
+    /// tap (``BarcodeAutoLookupChoice``), and each tap one more.
     case permitted
-    /// No decision yet (or re-requested in Settings): a tap first asks, exactly as the typed
+    /// No decision yet (or re-requested in Settings): the screen first asks, exactly as the typed
     /// product search asks at its first eligible lookup. Nothing is sent unless the user allows.
     case askFirst
     /// AI features are off, which closes the whole web-nutrition lane.
@@ -30,6 +31,52 @@ nonisolated enum OpenFoodFactsLookupAccess: Equatable, Sendable {
         if settings.allowsWebNutritionLookup { return .permitted }
         if settings.shouldOfferWebNutritionLookupConsent { return .askFirst }
         return settings.aiStatus == .off ? .offBecauseAIOff : .off
+    }
+}
+
+// MARK: - Looking up without a tap
+
+/// Whether a scanned barcode Fernlet doesn't know is looked up with no tap: the person's own answer, kept
+/// on this iPhone. Web nutrition lookup can have been allowed by a question that never named barcodes (the
+/// typed product search's), or while each lookup took a tap, and sending without a tap is a weaker promise,
+/// so it needs its own yes (privacy policy §13). Cleared when the lookup is turned off in Settings and by
+/// "Delete everything"; the next question asks again.
+nonisolated enum BarcodeAutoLookupChoice {
+    static let defaultsKey = "fernlet.barcodeLooksUpByItself.v1"
+
+    /// The answer, or nil when nothing has been asked.
+    static func answer(defaults: UserDefaults = .standard) -> Bool? {
+        defaults.object(forKey: defaultsKey) as? Bool
+    }
+
+    static func set(_ allowed: Bool, defaults: UserDefaults = .standard) {
+        defaults.set(allowed, forKey: defaultsKey)
+    }
+
+    static func clearAll(defaults: UserDefaults = .standard) {
+        defaults.removeObject(forKey: defaultsKey)
+    }
+}
+
+/// What the lookup card does by itself when it opens after a scan.
+nonisolated enum OpenFoodFactsOpening: Equatable, Sendable {
+    /// Look the barcode up now.
+    case lookUp
+    /// Nothing decided: ask for the online lookup, which names barcodes and that they go without a tap.
+    case askForLookup
+    /// The lookup is allowed, but nobody has said it may go without a tap: ask that once.
+    case askForNoTap
+    /// Wait for the button, or explain that the lookup is off.
+    case wait
+
+    static func resolve(access: OpenFoodFactsLookupAccess, noTap: Bool?) -> OpenFoodFactsOpening {
+        switch access {
+        case .permitted:
+            guard let noTap else { return .askForNoTap }
+            return noTap ? .lookUp : .wait
+        case .askFirst: return .askForLookup
+        case .off, .offBecauseAIOff: return .wait
+        }
     }
 }
 
@@ -116,7 +163,7 @@ import FernletUI
 
 // MARK: - The card
 
-/// Where the lookup card is in its one-lookup-per-tap cycle.
+/// Where the lookup card is in its lookup cycle.
 enum OpenFoodFactsLookupPhase: Equatable {
     /// Nothing asked yet (or the last attempt was refused for lack of consent).
     case idle
@@ -132,8 +179,9 @@ enum OpenFoodFactsLookupPhase: Equatable {
 
 /// The "look it up online" card on the barcode not-found screen.
 ///
-/// Offers one explicit tap per lookup — never an automatic request — and only when the
-/// web-nutrition-lookup consent is granted or can be asked for. When the lane is off it explains why
+/// Starts one lookup by itself when the screen opens after a scan (owner, 2026-12-23), only behind the
+/// web-nutrition-lookup consent and the person's yes to going without a tap; while either is undecided it
+/// asks first (``OpenFoodFactsOpening``), and a no sends nothing. When the lane is off it explains why
 /// and where to turn it on, and has no button at all. A found product is handed to `onFound`, which
 /// prefills the naming screen so the screen's existing review gate runs over OFF's values; the card
 /// then carries the ODbL attribution. Retries are manual and capped per visit
@@ -146,7 +194,11 @@ struct OpenFoodFactsLookupCard: View {
 
     @State private var phase: OpenFoodFactsLookupPhase = .idle
     @State private var attempts = 0
+    /// Whether this visit's automatic start has happened, so coming back from the label scanner never
+    /// repeats it.
+    @State private var startedByItself = false
     @State private var showingConsent = false
+    @State private var askingForNoTap = false
     /// The single in-flight lookup; cancelled when a new one starts and when the card goes away.
     @State private var lookupTask: Task<Void, Never>?
     /// The user's term of address (the app root sets it from the body profile), which the two
@@ -171,13 +223,24 @@ struct OpenFoodFactsLookupCard: View {
             FernletPromptButton("Not now", role: .cancel) { store.declineWebNutritionLookupConsent() }
             FernletPromptButton("Allow online lookup") {
                 store.acceptWebNutritionLookupConsent()
+                BarcodeAutoLookupChoice.set(true)
                 startLookup()
             }
         } message: {
-            Text("Fernlet will send only this barcode's number to Open Food Facts, a free, open food database, and show you what it finds before anything is saved. Allowing this turns on Web nutrition lookup, which also lets a product you search for by name go to DuckDuckGo. No account, cookies or health data are sent. You can turn it off in Settings at any time, and each lookup is noted only on this device, in the AI activity log.")
+            Text("Fernlet will send only this barcode's number to Open Food Facts, a free, open food database, and show you what it finds before anything is saved. From then on, it looks up a barcode it doesn't know as soon as you scan it. Allowing this turns on Web nutrition lookup, which also lets a product you search for by name go to DuckDuckGo. No account, cookies or health data are sent. You can turn it off in Settings at any time, and each lookup is noted only on this device, in the AI activity log.")
+        }
+        .fernletPrompt("Look up barcodes without a tap?", isPresented: $askingForNoTap, tone: .serious) {
+            FernletPromptButton("Keep the button", role: .cancel) { BarcodeAutoLookupChoice.set(false) }
+            FernletPromptButton("Look them up") {
+                BarcodeAutoLookupChoice.set(true)
+                startLookup()
+            }
+        } message: {
+            Text("When you scan a barcode Fernlet doesn't know, it can look it up on Open Food Facts, a free, open food database, right away. Only the barcode's number is sent. Turning Web nutrition lookup off in Settings stops it.")
         }
         // No identifier on this container: a container's `.accessibilityIdentifier` propagates DOWN
         // and overrides the button's and the attribution's own ids, which UI tests key on.
+        .onAppear(perform: startByItself)
         .onDisappear(perform: stopLookup)
     }
 
@@ -296,6 +359,19 @@ struct OpenFoodFactsLookupCard: View {
         .accessibilityAddTraits(showsAbout ? .isSelected : [])
     }
 
+    /// What a scan starts with no tap, once per visit (``OpenFoodFactsOpening``).
+    private func startByItself() {
+        guard !startedByItself else { return }
+        startedByItself = true
+        let access = OpenFoodFactsLookupAccess.access(for: store.settings)
+        switch OpenFoodFactsOpening.resolve(access: access, noTap: BarcodeAutoLookupChoice.answer()) {
+        case .lookUp: startLookup()
+        case .askForLookup: showingConsent = true
+        case .askForNoTap: askingForNoTap = true
+        case .wait: break
+        }
+    }
+
     /// Routes a tap through the consent state: look up, ask first, or (defensively — the button is
     /// not shown then) stay put.
     private func lookUpTapped() {
@@ -337,7 +413,7 @@ struct OpenFoodFactsLookupCard: View {
         }
     }
 
-    /// What a finished lookup feels like (§7): the person tapped and waited, so a product found is
+    /// What a finished lookup feels like (§7): the person scanned and waited, so a product found is
     /// `done` and a lookup that couldn't reach Open Food Facts is `failed`. "Not found" is an answer,
     /// not an error, and plays nothing — nor does a lookup the consent never let start.
     static func feedbackEvent(for outcome: OpenFoodFactsLookupOutcome) -> FernletFeedbackEvent? {
