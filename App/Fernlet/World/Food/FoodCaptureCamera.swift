@@ -39,9 +39,10 @@ import VisionKit
 /// library and "Add by hand" at the bottom.
 ///
 /// - A barcode in view is read at once (VisionKit's live scanner) and handed back.
-/// - A nutrition label in view (``FoodLabelCue`` over the live text) is photographed and read by the
-///   app's label reader (`NutritionLabelScanner`); a confident reading (three or more fields, the
-///   capture router's floor) is handed back, a weak one keeps the camera open.
+/// - A nutrition label in view is photographed as soon as the live text holds all of it
+///   (``FoodLabelWatch``) and read by the app's label reader (`NutritionLabelScanner`). A whole reading
+///   is handed back; a partial one keeps the camera open for another look.
+/// - The icon and the scan window follow what is in view (``FoodCameraSubject``).
 /// - Otherwise the shutter takes the photo, which the meal sheet routes as today (barcode, label, a
 ///   meal photo, or the "Nothing to read here" fallback). A library pick attaches as the meal photo.
 ///
@@ -58,10 +59,19 @@ struct FoodCaptureCameraView: View {
     var onClose: () -> Void
     /// False draws the chrome over a dark stand-in (the DEBUG gallery; the simulator has no camera).
     var showsLiveCamera = true
+    /// What the camera says it sees before anything is recognised (the DEBUG gallery sets it).
+    var openingSubject: FoodCameraSubject = .food
 
     @State private var handle = FoodCaptureCameraHandle()
     @State private var handedOff = false
     @State private var isReadingLabel = false
+    /// The label's own photo is being taken: the shutter waits, since the scanner takes one at a time.
+    @State private var isPhotographingLabel = false
+    /// How many photos of the label in view have been read (``FoodLabelWatch/accepts(_:reads:)``).
+    @State private var labelReads = 0
+    /// What the live scanner sees now, and what the icon shows, which lags a little on the way back to food.
+    @State private var sighted: FoodCameraSubject?
+    @State private var subject: FoodCameraSubject?
     @State private var isCapturing = false
     @State private var captureFailed = false
     @State private var showingLibrary = false
@@ -77,23 +87,37 @@ struct FoodCaptureCameraView: View {
             WorldPalette.rgb(0x221C17).ignoresSafeArea()
             if showsLiveCamera {
                 FoodCaptureScannerView(handle: handle, paused: handedOff, onBarcode: deliverBarcode,
-                                       onLabelCue: readLabel, onUnavailable: onUnavailable)
+                                       onLabelCue: readLabel, onSight: { sighted = $0 },
+                                       onUnavailable: onUnavailable)
                     .ignoresSafeArea()
             }
-            FoodScanWindow(caption: "Point at a barcode or a nutrition label, or take a photo of your meal.")
+            FoodScanWindow(caption: shownSubject.caption(isReading: isReadingLabel), subject: shownSubject)
             VStack(spacing: 0) {
                 topBar
                 Spacer(minLength: 0)
                 bottomControls
             }
-            if isReadingLabel {
-                CaptureAnalyzingOverlay().transition(.opacity)
-            }
         }
-        .animation(FernletMotion.ui, value: isReadingLabel)
+        .task(id: sighted) { await follow(sighted) }
         .photosPicker(isPresented: $showingLibrary, selection: $libraryItem, matching: .images)
         .onChange(of: libraryItem) { _, item in loadLibraryPick(item) }
         .accessibilityAction(.escape, onClose)
+    }
+
+    private var shownSubject: FoodCameraSubject { subject ?? openingSubject }
+
+    /// Shows what the scanner sees: a barcode or a label at once, food only after a moment without either.
+    private func follow(_ sight: FoodCameraSubject?) async {
+        guard let sight else { return }
+        if sight == .food {
+            do {
+                try await Task.sleep(for: FoodCameraSubject.lingering)
+            } catch {
+                return  // Something came back into view: that sighting's own task shows it.
+            }
+            labelReads = 0
+        }
+        subject = sight
     }
 
     /// The framed Back, top left (the button rule: Back and Cancel top left).
@@ -120,7 +144,7 @@ struct FoodCaptureCameraView: View {
             HStack(alignment: .center) {
                 libraryButton
                 Spacer(minLength: 0)
-                FoodShutterButton(isBusy: isCapturing, action: takePhoto)
+                FoodShutterButton(isBusy: isCapturing || isPhotographingLabel, action: takePhoto)
                 Spacer(minLength: 0)
                 Color.clear.frame(width: 52, height: 52)
             }
@@ -152,6 +176,7 @@ struct FoodCaptureCameraView: View {
     private func deliverBarcode(_ payload: String) {
         guard !handedOff, !payload.isEmpty else { return }
         handedOff = true
+        subject = .barcode
         // A10: "got it — the camera's done, move your hand".
         FernletFeedback.system.play(.captured)
         onBarcode(payload)
@@ -163,17 +188,25 @@ struct FoodCaptureCameraView: View {
         onAddByHand()
     }
 
-    /// The live text looked like a label: photograph it and read it with the app's label reader. A
-    /// weak or failed reading keeps the camera open; the cue comes back when the label is steadier.
+    /// The label in view reads whole (or has stayed in view): photograph it and read it with the app's
+    /// label reader, with the camera still showing. A partial or failed reading keeps the camera open, and
+    /// the cue comes back.
     private func readLabel() {
         guard !handedOff, !isReadingLabel, !isCapturing else { return }
         isReadingLabel = true
+        isPhotographingLabel = true
+        labelReads += 1
+        let reads = labelReads
         Task {
-            defer { isReadingLabel = false }
+            defer {
+                isReadingLabel = false
+                isPhotographingLabel = false
+            }
             do {
                 let photo = try await handle.capturePhoto()
+                isPhotographingLabel = false
                 let reading = try await NutritionLabelScanner.scanAll(image: FoodCaptureRouter.downscaledForOCR(photo)).primary
-                guard !handedOff, reading.recognizedFieldCount >= FoodCaptureRouter.labelConfidenceFieldFloor else { return }
+                guard !handedOff, FoodLabelWatch.accepts(reading, reads: reads) else { return }
                 handedOff = true
                 FernletFeedback.system.play(.captured)
                 onLabel(reading)
@@ -188,7 +221,7 @@ struct FoodCaptureCameraView: View {
     /// The shutter: the photo goes back to the meal sheet, which reads it for a barcode or a label and
     /// otherwise keeps it as the meal photo.
     private func takePhoto() {
-        guard !handedOff, !isCapturing else { return }
+        guard !handedOff, !isCapturing, !isPhotographingLabel else { return }
         isCapturing = true
         captureFailed = false
         Task {
@@ -266,12 +299,14 @@ nonisolated enum FoodCaptureCameraError: Error {
 }
 
 /// VisionKit's live scanner reading barcodes and text at once: the first barcode is handed back, and
-/// text that looks like a nutrition label raises the label cue (at most every three seconds).
+/// a nutrition label raises the label cue when it is time to photograph it (``FoodLabelWatch``). What is
+/// in view goes to `onSight` whenever it changes.
 struct FoodCaptureScannerView: UIViewControllerRepresentable {
     let handle: FoodCaptureCameraHandle
     var paused: Bool
     var onBarcode: (String) -> Void
     var onLabelCue: () -> Void
+    var onSight: (FoodCameraSubject) -> Void
     var onUnavailable: () -> Void
 
     func makeUIViewController(context: Context) -> DataScannerViewController {
@@ -306,23 +341,27 @@ struct FoodCaptureScannerView: UIViewControllerRepresentable {
     }
 
     func makeCoordinator() -> Coordinator {
-        Coordinator(onBarcode: onBarcode, onLabelCue: onLabelCue, onUnavailable: onUnavailable)
+        Coordinator(onBarcode: onBarcode, onLabelCue: onLabelCue, onSight: onSight, onUnavailable: onUnavailable)
     }
 
-    /// The scanner's delegate: one barcode per opening, the label cue throttled, unavailability once.
+    /// The scanner's delegate: one barcode per opening, the label cue when it is due, each change of what
+    /// is in view, unavailability once.
     @MainActor
     final class Coordinator: NSObject, DataScannerViewControllerDelegate {
         let onBarcode: (String) -> Void
         let onLabelCue: () -> Void
+        let onSight: (FoodCameraSubject) -> Void
         let onUnavailable: () -> Void
         private var deliveredBarcode = false
         private var reportedUnavailable = false
-        private var lastCue = Date.distantPast
+        private var labelWatch = FoodLabelWatch()
+        private var lastSight: FoodCameraSubject?
 
         init(onBarcode: @escaping (String) -> Void, onLabelCue: @escaping () -> Void,
-             onUnavailable: @escaping () -> Void) {
+             onSight: @escaping (FoodCameraSubject) -> Void, onUnavailable: @escaping () -> Void) {
             self.onBarcode = onBarcode
             self.onLabelCue = onLabelCue
+            self.onSight = onSight
             self.onUnavailable = onUnavailable
         }
 
@@ -348,36 +387,58 @@ struct FoodCaptureScannerView: UIViewControllerRepresentable {
             consider(allItems)
         }
 
+        func dataScanner(_ dataScanner: DataScannerViewController, didRemove removedItems: [RecognizedItem],
+                         allItems: [RecognizedItem]) {
+            consider(allItems)
+        }
+
+        /// Reports what is in view when it changes.
+        private func see(_ sight: FoodCameraSubject) {
+            guard sight != lastSight else { return }
+            lastSight = sight
+            onSight(sight)
+        }
+
         /// A barcode wins; otherwise the text is checked for a label.
         private func consider(_ items: [RecognizedItem]) {
             guard !deliveredBarcode else { return }
-            var lines: [String] = []
+            var pieces: [FoodLiveText] = []
+            var seesBarcode = false
             for item in items.prefix(FoodLabelCue.maxLines) {
-                if case .barcode(let barcode) = item, let payload = barcode.payloadStringValue, !payload.isEmpty {
+                switch item {
+                case .barcode(let barcode):
+                    seesBarcode = true
+                    guard let payload = barcode.payloadStringValue, !payload.isEmpty else { continue }
                     deliveredBarcode = true
                     onBarcode(payload)
                     return
-                }
-                if case .text(let text) = item {
-                    lines.append(text.transcript)
+                case .text(let text):
+                    let bounds = text.bounds
+                    pieces.append(FoodLiveText(transcript: text.transcript, top: bounds.topLeft.y, left: bounds.topLeft.x,
+                                               height: bounds.bottomLeft.y - bounds.topLeft.y))
+                @unknown default:
+                    continue
                 }
             }
-            guard Date().timeIntervalSince(lastCue) > 3, FoodLabelCue.looksLikeNutritionLabel(lines) else { return }
-            lastCue = Date()
-            onLabelCue()
+            let lines = FoodLiveText.lines(from: pieces)
+            let seesLabel = FoodLabelCue.looksLikeNutritionLabel(lines)
+            see(seesBarcode ? .barcode : seesLabel ? .label : .food)
+            if labelWatch.shouldPhotograph(lines, now: Date()) { onLabelCue() }
         }
     }
 }
 
 /// The scan window over a camera (`b3-barcode-scan` draft 2): the surround dimmed, a clear window with
 /// cream pixel corner brackets, a moss scan line that sweeps (and holds still under Reduce Motion),
-/// and the caption on a dark plate below, never a text shadow. Decorative to touches; VoiceOver
-/// reads the caption.
+/// and the caption on a dark plate below, never a text shadow. With a `subject`, its icon sits over the
+/// window and the window takes its shape. Decorative to touches; VoiceOver reads the caption.
 struct FoodScanWindow: View {
     let caption: LocalizedStringKey
+    /// What the camera sees, for the food camera; nil draws the plain barcode window with no icon.
+    var subject: FoodCameraSubject?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    private let size = CGSize(width: 260, height: 170)
+    private var size: CGSize { (subject ?? .barcode).windowSize }
     private let sweepPeriod: Double = 5.2
 
     var body: some View {
@@ -393,6 +454,12 @@ struct FoodScanWindow: View {
                     .fill(WorldPalette.gameCream)
                     .frame(width: window.width, height: window.height)
                     .position(x: window.midX, y: window.midY)
+                if let subject {
+                    FernletIconTile(size: 52) { WorldSpriteView(sprite: subject.sprite, scale: 3) }
+                        .id(subject)
+                        .transition(.opacity)
+                        .position(x: window.midX, y: window.minY - 40)
+                }
                 Text(caption)
                     .font(FernletFramedFont.button)
                     .foregroundStyle(WorldPalette.gameCream)
@@ -405,6 +472,7 @@ struct FoodScanWindow: View {
                     .frame(maxWidth: max(0, geo.size.width - 48))
                     .position(x: geo.size.width / 2, y: window.maxY + 56)
             }
+            .animation(reduceMotion ? nil : FernletMotion.ui, value: subject)
         }
         // One coordinate space for the window, its cut-out and its brackets: the whole screen.
         .ignoresSafeArea()

@@ -210,6 +210,7 @@ struct PrivacyWipeCoverageTests {
         "CyclePreferences.clearAll",
         "worryBoxResetHook",
         "BarcodeServingMemory.clearAll",
+        "BarcodeAutoLookupChoice.clearAll",
         "RecentActivityTypeMemory.clearAll",
         // The workout runner's picked weight steps (2026-12-13), which name the gear a person trains with.
         "GuidedWeightStep.clearAll",
