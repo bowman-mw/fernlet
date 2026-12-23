@@ -30286,13 +30286,13 @@
             "value" : "Reps de la descendente"
           }
         },
-        "es-MX" : {
+        "es-419" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Reps de la descendente"
           }
         },
-        "es-419" : {
+        "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Reps de la descendente"
@@ -30331,13 +30331,13 @@
             "value" : "Serie descendente después de cada serie"
           }
         },
-        "es-MX" : {
+        "es-419" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Serie descendente después de cada serie"
           }
         },
-        "es-419" : {
+        "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Serie descendente después de cada serie"
@@ -30353,13 +30353,13 @@
             "value" : "Bajar a"
           }
         },
-        "es-MX" : {
+        "es-419" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bajar a"
           }
         },
-        "es-419" : {
+        "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bajar a"
@@ -36782,13 +36782,13 @@
             "value" : "Menos reps en la descendente"
           }
         },
-        "es-MX" : {
+        "es-419" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Menos reps en la descendente"
           }
         },
-        "es-419" : {
+        "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Menos reps en la descendente"
@@ -42509,13 +42509,13 @@
             "value" : "Descendente más pesada"
           }
         },
-        "es-MX" : {
+        "es-419" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Descendente más pesada"
           }
         },
-        "es-419" : {
+        "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Descendente más pesada"
@@ -49401,13 +49401,13 @@
             "value" : "Descendente más ligera"
           }
         },
-        "es-MX" : {
+        "es-419" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Descendente más ligera"
           }
         },
-        "es-419" : {
+        "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Descendente más ligera"
@@ -51773,13 +51773,13 @@
             "value" : "Más descanso tras cada ronda"
           }
         },
-        "es-MX" : {
+        "es-419" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Más descanso después de cada ronda"
           }
         },
-        "es-419" : {
+        "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Más descanso después de cada ronda"
@@ -51795,13 +51795,13 @@
             "value" : "Cambio más largo"
           }
         },
-        "es-MX" : {
+        "es-419" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cambio más largo"
           }
         },
-        "es-419" : {
+        "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cambio más largo"
@@ -54764,13 +54764,13 @@
             "value" : "Más reps en la descendente"
           }
         },
-        "es-MX" : {
+        "es-419" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Más reps en la descendente"
           }
         },
-        "es-419" : {
+        "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Más reps en la descendente"
@@ -72470,13 +72470,13 @@
             "value" : "Descanso tras cada ronda"
           }
         },
-        "es-MX" : {
+        "es-419" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Descanso después de cada ronda"
           }
         },
-        "es-419" : {
+        "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Descanso después de cada ronda"
@@ -73191,13 +73191,13 @@
             "value" : "Descansa con la ronda"
           }
         },
-        "es-MX" : {
+        "es-419" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Descansa con la ronda"
           }
         },
-        "es-419" : {
+        "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Descansa con la ronda"
@@ -78670,13 +78670,13 @@
             "value" : "Menos descanso tras cada ronda"
           }
         },
-        "es-MX" : {
+        "es-419" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Menos descanso después de cada ronda"
           }
         },
-        "es-419" : {
+        "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Menos descanso después de cada ronda"
@@ -78692,13 +78692,13 @@
             "value" : "Cambio más corto"
           }
         },
-        "es-MX" : {
+        "es-419" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cambio más corto"
           }
         },
-        "es-419" : {
+        "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cambio más corto"
@@ -83303,13 +83303,13 @@
             "value" : "Superserie"
           }
         },
-        "es-MX" : {
+        "es-419" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Superserie"
           }
         },
-        "es-419" : {
+        "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Superserie"
@@ -83326,13 +83326,13 @@
             "value" : "Superserie %@"
           }
         },
-        "es-MX" : {
+        "es-419" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Superserie %@"
           }
         },
-        "es-419" : {
+        "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Superserie %@"
@@ -83355,13 +83355,13 @@
             "value" : "Superserie de %1$@ con %2$@"
           }
         },
-        "es-MX" : {
+        "es-419" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Superserie de %1$@ con %2$@"
           }
         },
-        "es-419" : {
+        "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Superserie de %1$@ con %2$@"
@@ -83378,13 +83378,13 @@
             "value" : "Superserie con el siguiente"
           }
         },
-        "es-MX" : {
+        "es-419" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Superserie con el siguiente"
           }
         },
-        "es-419" : {
+        "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Superserie con el siguiente"
@@ -83601,13 +83601,13 @@
             "value" : "Cambio"
           }
         },
-        "es-MX" : {
+        "es-419" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cambio"
           }
         },
-        "es-419" : {
+        "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cambio"
@@ -91203,13 +91203,13 @@
             "value" : "Hasta el fallo"
           }
         },
-        "es-MX" : {
+        "es-419" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hasta el fallo"
           }
         },
-        "es-419" : {
+        "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hasta el fallo"
@@ -93743,13 +93743,13 @@
             "value" : "Desvincular"
           }
         },
-        "es-MX" : {
+        "es-419" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Desvincular"
           }
         },
-        "es-419" : {
+        "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Desvincular"
@@ -93772,13 +93772,13 @@
             "value" : "Desvincular %1$@ y %2$@"
           }
         },
-        "es-MX" : {
+        "es-419" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Desvincular %1$@ y %2$@"
           }
         },
-        "es-419" : {
+        "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Desvincular %1$@ y %2$@"
