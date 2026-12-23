@@ -414,8 +414,9 @@ import FernletFoundation
         let planned = Self.plan(["Bench press - 1 x 5 @ 135 lb", "Sandbag shouldering - 1 x 8 (slow down)", "Foam roll everything"])
         let store = Self.store(planning: planned)
         let run = try Self.startedRun(of: planned, in: store)
-        store.guidedMarkSetDone()   // bench, its only set → the squat
-        store.guidedMarkSetDone()   // the squat → the line marked done
+        store.guidedMarkSetDone()   // bench, its only set → the rest before the sandbag
+        store.guidedSkipRest()
+        store.guidedMarkSetDone()   // the sandbag → the line marked done
         store.guidedMarkSetDone()   // the last step → finish
         let finished = try #require(store.guidedRunState)
         #expect(finished.isFinishedNaturally)

@@ -73,6 +73,11 @@ public nonisolated enum WorkoutPlanLine {
                           bundle: .module,
                           comment: "A line of a workout plan: eight rounds of one hard minute and one easy minute on a cardio machine. The argument is the machine, e.g. Rowing machine.")
         }
+        if let shape = CardioLadder.intervalShapes.first(where: { $0.clause == clause }) {
+            return String(localized: "workoutPlanLine.machineIntervalRounds",
+                          defaultValue: "\(name) - \(shape.rounds) × \(shape.hard) min hard / \(shape.easy) min easy", bundle: .module,
+                          comment: "A line of a workout plan: rounds of a hard part and an easy part on a cardio machine. Arguments: the machine (e.g. Rowing machine), the number of rounds, the minutes of each hard part, the minutes of each easy part.")
+        }
         let easy = WorkoutCardioMachines.isEasy(clause: clause)
         let minutesText = easy ? String(clause.dropLast(WorkoutCardioMachines.easyMark.count + 1)) : clause
         guard minutesText.hasSuffix(" min"), let minutes = Int(minutesText.dropLast(4)), minutes > 0 else { return nil }
@@ -87,7 +92,7 @@ public nonisolated enum WorkoutPlanLine {
     /// The tail of the sport-prep conditioning line ("Basketball drills / conditioning - 15 min").
     static let sportSuffix = " drills / conditioning"
 
-    /// The descriptors that name no minutes.
+    /// The descriptors that name no length in minutes: the interval shapes and the old circuit.
     static func fixedLine(_ line: String) -> String? {
         switch line {
         case "Intervals - 8 × 1 min hard / 1 min easy":
@@ -96,8 +101,17 @@ public nonisolated enum WorkoutPlanLine {
         case "Full-body bodyweight circuit - 3 rounds":
             String(localized: "workoutPlanLine.bodyweightCircuit", defaultValue: "Full-body bodyweight circuit - 3 rounds", bundle: .module,
                    comment: "A line of a workout plan: a circuit of bodyweight exercises, three times through")
-        default: nil
+        default: intervalLine(line)
         }
+    }
+
+    /// The other interval steps (``CardioLadder``): "Intervals - 6 × 2 min hard / 2 min easy".
+    private static func intervalLine(_ line: String) -> String? {
+        let head = CardioLadder.head(of: .intervals)
+        guard let shape = CardioLadder.intervalShapes.first(where: { line == "\(head) - \($0.clause)" }) else { return nil }
+        return String(localized: "workoutPlanLine.intervalRounds",
+                      defaultValue: "Intervals - \(shape.rounds) × \(shape.hard) min hard / \(shape.easy) min easy", bundle: .module,
+                      comment: "A line of a workout plan: rounds of a hard part and an easy part. Arguments: the number of rounds, the minutes of each hard part, the minutes of each easy part.")
     }
 
     /// A descriptor that names its minutes, by its frozen head.

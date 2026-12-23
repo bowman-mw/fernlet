@@ -64,7 +64,7 @@ private final class SpeechRecorder {
     /// which `PowerOfTenBoundaryTests.everyShippingCodeWallScansEveryShippingRoot()` holds it to. The
     /// Messages extension was missing until 2026-09-23.
     static let announcementScanRoots = [
-        "App/Fernlet", "App/FernletWidgets", "App/FernletShareExtension", "App/FernletMessagesExtension", "App/FernletFoodDownloader",
+        "App/Fernlet", "App/FernletWidgets", "App/FernletShareExtension", "App/FernletMessagesExtension", "App/FernletFoodDownloader", "App/FernletWatch", "App/FernletWatchWidgets",
         "FernletKit/Sources"
     ]
 
@@ -445,7 +445,8 @@ private final class SpeechRecorder {
         // continuing SPM carve-up never trip it, but a root that stops resolving does.
         #expect(scanned >= 340,
                 "Scanned only \(scanned) shipping Swift files — a root moved and this wall is passing over nothing.")
-        #expect(posters == ["FernletKit/Sources/FernletUI/FernletAnnouncer.swift"],
+        // The watch app cannot link FernletUI, so it has its own one poster (watch plan step 9).
+        #expect(posters == ["FernletKit/Sources/FernletUI/FernletAnnouncer.swift", "App/FernletWatch/WatchAnnouncer.swift"],
                 """
                 VoiceOver announcements must be posted through FernletAnnouncer and nowhere else, so \
                 that what is (and is not) spoken stays assertable. Inline posters found: \

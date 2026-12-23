@@ -1,5 +1,7 @@
 import Foundation
+#if os(iOS)
 import WorldMapStore
+#endif
 
 /// What stands over several hexes (spec "Multi-hex pieces follow the approved trees"): the approved round
 /// tree and pine, and the terrain's palm, cactus and mountain peak. The seasons turn a temperate round tree

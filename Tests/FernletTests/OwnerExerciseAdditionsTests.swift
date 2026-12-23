@@ -13,20 +13,36 @@ import Testing
 
 /// What the additions suites compare between a day planned without and with the additions.
 enum AdditionsComparison {
-    /// The day's exercise names, leaving out the picks that fill one of its sessions' extra slots (the
-    /// leg days' Quads, Hamstrings and Glutes, 2026-12-21: ``WorkoutSlotSpec/isExtra``). There staples
-    /// and variations compete on score, so an addition may win one — the Hamstring slider curl over the
-    /// advanced Nordic curl at home — which displaces no staple from a slot of its own and is pinned by
-    /// `LegIsolationSlotsTests`. Every other pick is compared as before.
+    /// The exercise names of a day planned without (`old`) and with (`new`) the additions, leaving out the
+    /// picks that fill one of its sessions' extra slots (the leg days' Quads, Hamstrings, Glutes and hip
+    /// pair, 2026-12-21 and 22: ``WorkoutSlotSpec/isExtra``). There staples and variations compete on score,
+    /// so an addition may win one — the Hamstring slider curl over the advanced Nordic curl at home, the two
+    /// hip machine lifts at a full gym — which displaces no staple from a slot of its own and is pinned by
+    /// `LegIsolationSlotsTests`.
+    ///
+    /// The cool-down stretches the muscles the day's lifts work, so where the two days' extra picks work
+    /// different muscles it is left out too: the hip pair turns a leg day's last stretch from the Lying
+    /// hamstring stretch to the Wide-leg forward fold. Every other pick, and the cool-down of every other
+    /// day, is compared.
     @MainActor
-    static func namesOutsideExtras(_ plan: WorkoutProgram.DayPlan, split: TrainingSplit, rotation: Int) -> [String] {
+    static func namesOutsideExtras(
+        _ plans: [WorkoutProgram.DayPlan], split: TrainingSplit, rotation: Int
+    ) -> (old: [String], new: [String]) {
         let sessions = split.days.indices.contains(rotation) ? split.days[rotation].sessions : []
         let extras = sessions.flatMap(\.slots).filter(\.isExtra)
-        let rows = WorkoutExerciseCatalog.allExercises
-        return plan.sessions.flatMap(\.exercises).map(\.name).filter { name in
-            guard !extras.isEmpty, let row = rows.first(where: { $0.name == name }) else { return true }
-            return !extras.contains { WorkoutProgram.isEligible(row, for: $0) }
+        let rows = extras.isEmpty ? [] : WorkoutExerciseCatalog.allExercises.filter { row in
+            extras.contains { WorkoutProgram.isEligible(row, for: $0) }
         }
+        let muscles = Dictionary(rows.map { ($0.name, $0.primaryMuscles) }, uniquingKeysWith: { first, _ in first })
+        let days = plans.map { $0.sessions.flatMap(\.exercises) }
+        let worked = days.map { day in
+            day.compactMap { muscles[$0.name] }.reduce(into: Set<MuscleGroup>()) { $0.formUnion($1) }
+        }
+        let sameCoolDown = worked[0] == worked[1]
+        let names = days.map { day in
+            day.filter { muscles[$0.name] == nil && (sameCoolDown || $0.block != .coolDown) }.map(\.name)
+        }
+        return (names[0], names[1])
     }
 }
 
@@ -58,7 +74,9 @@ struct OwnerExerciseAdditionsTests {
     /// location templates and three narrow ones, each experience level and rotation, a plan made with
     /// them either matches the plan made without them or drops fewer slots and keeps every lift it had
     /// (measured 2026-10-27 over 215,460 cases: with no injury, only a Cable curl filling a cable-only
-    /// location's empty biceps slot). A full gym's plans never change.
+    /// location's empty biceps slot). A full gym's plans change in one way, the owner's call of 2026-12-22:
+    /// an intermediate or advanced leg day gains the hip abduction and adduction machines, and its
+    /// cool-down follows (``AdditionsComparison``). No lift leaves the day.
     @Test func withoutAnInjuryTheAdditionsOnlyFillDroppedSlots() {
         let all = WorkoutExerciseCatalog.allExercises
         let before = all.filter { !Self.added.contains($0.name) }
@@ -78,8 +96,7 @@ struct OwnerExerciseAdditionsTests {
                             WorkoutProgram.dayPlan(goal: .strength, intensity: .moderate, profile: profile, location: location,
                                                    context: "", split: split, rotationIndex: rotation, catalog: catalog)
                         }
-                        let old = AdditionsComparison.namesOutsideExtras(plans[0], split: split, rotation: rotation)
-                        let new = AdditionsComparison.namesOutsideExtras(plans[1], split: split, rotation: rotation)
+                        let (old, new) = AdditionsComparison.namesOutsideExtras(plans, split: split, rotation: rotation)
                         guard old != new else { continue }
                         changed += 1
                         let what = "\(split.name), \(location.name), \(experience), day \(rotation)"
@@ -215,8 +232,7 @@ struct CatalogAdditions20261113Tests {
                             WorkoutProgram.dayPlan(goal: .strength, intensity: .moderate, profile: profile, location: location,
                                                    context: "", split: split, rotationIndex: rotation, catalog: catalog)
                         }
-                        let old = AdditionsComparison.namesOutsideExtras(plans[0], split: split, rotation: rotation)
-                        let new = AdditionsComparison.namesOutsideExtras(plans[1], split: split, rotation: rotation)
+                        let (old, new) = AdditionsComparison.namesOutsideExtras(plans, split: split, rotation: rotation)
                         guard old != new else { continue }
                         let what = "\(split.name), \(location.name), \(experience), day \(rotation)"
                         #expect(location.name != "Full gym", "\(what): \(old) became \(new)")
@@ -295,8 +311,7 @@ struct CatalogAdditions20261129Tests {
                             WorkoutProgram.dayPlan(goal: .strength, intensity: .moderate, profile: profile, location: location,
                                                    context: "", split: split, rotationIndex: rotation, catalog: catalog)
                         }
-                        let old = AdditionsComparison.namesOutsideExtras(plans[0], split: split, rotation: rotation)
-                        let new = AdditionsComparison.namesOutsideExtras(plans[1], split: split, rotation: rotation)
+                        let (old, new) = AdditionsComparison.namesOutsideExtras(plans, split: split, rotation: rotation)
                         guard old != new else { continue }
                         let what = "\(split.name), \(location.name), \(experience), day \(rotation)"
                         #expect(location.name != "Full gym", "\(what): \(old) became \(new)")
@@ -388,8 +403,7 @@ struct CatalogAdditions20261213Tests {
                             WorkoutProgram.dayPlan(goal: .strength, intensity: .moderate, profile: profile, location: location,
                                                    context: "", split: split, rotationIndex: rotation, catalog: catalog)
                         }
-                        let old = AdditionsComparison.namesOutsideExtras(plans[0], split: split, rotation: rotation)
-                        let new = AdditionsComparison.namesOutsideExtras(plans[1], split: split, rotation: rotation)
+                        let (old, new) = AdditionsComparison.namesOutsideExtras(plans, split: split, rotation: rotation)
                         guard old != new else { continue }
                         let what = "\(split.name), \(location.name), \(experience), day \(rotation)"
                         #expect(location.name != "Full gym", "\(what): \(old) became \(new)")
@@ -467,8 +481,7 @@ struct CatalogAdditions20261221Tests {
                             WorkoutProgram.dayPlan(goal: .strength, intensity: .moderate, profile: profile, location: location,
                                                    context: "", split: split, rotationIndex: rotation, catalog: catalog)
                         }
-                        let old = AdditionsComparison.namesOutsideExtras(plans[0], split: split, rotation: rotation)
-                        let new = AdditionsComparison.namesOutsideExtras(plans[1], split: split, rotation: rotation)
+                        let (old, new) = AdditionsComparison.namesOutsideExtras(plans, split: split, rotation: rotation)
                         guard old != new else { continue }
                         let what = "\(split.name), \(location.name), \(experience), day \(rotation)"
                         #expect(location.name != "Full gym", "\(what): \(old) became \(new)")
@@ -555,8 +568,7 @@ struct WorkoutPackFirstAdditionTests {
                             WorkoutProgram.dayPlan(goal: .strength, intensity: .moderate, profile: profile, location: location,
                                                    context: "", split: split, rotationIndex: rotation, catalog: catalog)
                         }
-                        let old = AdditionsComparison.namesOutsideExtras(plans[0], split: split, rotation: rotation)
-                        let new = AdditionsComparison.namesOutsideExtras(plans[1], split: split, rotation: rotation)
+                        let (old, new) = AdditionsComparison.namesOutsideExtras(plans, split: split, rotation: rotation)
                         guard old != new else { continue }
                         let what = "\(split.name), \(location.name), \(experience), day \(rotation)"
                         #expect(location.name != "Full gym", "\(what): \(old) became \(new)")

@@ -264,6 +264,8 @@ struct PrivacyWipeCoverageTests {
         // observer to DELETE a still-existing app-authored Health sample on the next re-enable,
         // which would override an explicit "keep my Health samples" answer at the wipe.
         "workoutTombstones.clearAll",
+        // The workouts waiting for Apple Health (watch plan step 9, E): ids and day keys of logged workouts.
+        "workoutHealthRetries.clearAll",
         "guidedRunStateStore.clear",
         // Today's workout plan file (e7, 2026-11-10, `GuidedPlanFile`): the plan's sessions, "Anything
         // else?" as typed, and the limits it was built around. The next launch reads the file back,

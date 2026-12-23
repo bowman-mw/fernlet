@@ -28,7 +28,9 @@
       "elbow": "elbows straighten under the load",
       "wristHand": "heavy bar pressed through bent-back wrists",
       "lowerBack": "back arches on the bench under a heavy bar"
-    }
+    },
+    "tempoStart": "lowering",
+    "tempoWords": "downUp"
   },
   {
     "name": "Incline bench press",
@@ -57,7 +59,9 @@
       "shoulder": "heavy bar pressed on an incline",
       "elbow": "elbows straighten under the load",
       "wristHand": "heavy bar pressed through bent-back wrists"
-    }
+    },
+    "tempoStart": "lowering",
+    "tempoWords": "downUp"
   },
   {
     "name": "Overhead press",
@@ -94,7 +98,9 @@
       "upperBack": "upper back holds the bar overhead",
       "lowerBack": "standing under an overhead bar",
       "ankleFoot": "standing under a heavy load"
-    }
+    },
+    "tempoStart": "lifting",
+    "tempoWords": "downUp"
   },
   {
     "name": "Dumbbell bench press",
@@ -123,7 +129,9 @@
       "shoulder": "dumbbells pressed from the chest",
       "elbow": "elbows straighten under the load",
       "wristHand": "dumbbells held in the hands"
-    }
+    },
+    "tempoStart": "lowering",
+    "tempoWords": "downUp"
   },
   {
     "name": "Push-up",
@@ -155,7 +163,9 @@
       "lowerBack": "trunk braced to stop the lower back sagging",
       "hip": "hips held level",
       "ankleFoot": "toes bear the plank"
-    }
+    },
+    "tempoStart": "lowering",
+    "tempoWords": "downUp"
   },
   {
     "name": "Dip",
@@ -183,7 +193,9 @@
       "shoulder": "body weight on deeply bent shoulders",
       "elbow": "body weight pressed through the elbows",
       "wristHand": "body weight on the hands"
-    }
+    },
+    "tempoStart": "lowering",
+    "tempoWords": "downUp"
   },
   {
     "name": "Cable fly",
@@ -206,7 +218,9 @@
       "shoulder": "arms sweep in against the cable",
       "elbow": "elbows hold the load",
       "wristHand": "cable handle gripped"
-    }
+    },
+    "tempoStart": "lifting",
+    "tempoWords": "push"
   },
   {
     "name": "Lateral raise",
@@ -232,7 +246,9 @@
       "shoulder": "direct shoulder work with light dumbbells",
       "elbow": "elbows hold the load",
       "wristHand": "dumbbells held in the hands"
-    }
+    },
+    "tempoStart": "lifting",
+    "tempoWords": "downUp"
   },
   {
     "name": "Front raise",
@@ -254,7 +270,9 @@
       "shoulder": "direct shoulder work with light dumbbells",
       "elbow": "elbows hold the load",
       "wristHand": "dumbbells held in the hands"
-    }
+    },
+    "tempoStart": "lifting",
+    "tempoWords": "downUp"
   },
   {
     "name": "Triceps pushdown",
@@ -273,7 +291,9 @@
     "areaLoadNotes": {
       "elbow": "elbows straighten against the cable",
       "wristHand": "cable handle gripped"
-    }
+    },
+    "tempoStart": "lifting",
+    "tempoWords": "upDown"
   },
   {
     "name": "Skullcrusher",
@@ -298,7 +318,9 @@
       "shoulder": "arms held up under the bar",
       "elbow": "heavy bar lowered by the elbows alone",
       "wristHand": "bar held over bent wrists"
-    }
+    },
+    "tempoStart": "lowering",
+    "tempoWords": "downUp"
   },
   {
     "name": "Close-grip bench",
@@ -329,7 +351,9 @@
       "elbow": "heavy bar pressed mostly by the elbows",
       "wristHand": "narrow grip bends the wrists under a heavy bar",
       "lowerBack": "back arches on the bench under a heavy bar"
-    }
+    },
+    "tempoStart": "lowering",
+    "tempoWords": "downUp"
   },
   {
     "name": "Pull-up",
@@ -362,7 +386,9 @@
       "elbow": "body weight pulled through the elbows",
       "wristHand": "hanging by the grip",
       "upperBack": "body weight pulled by the upper back"
-    }
+    },
+    "tempoStart": "lifting",
+    "tempoWords": "downUp"
   },
   {
     "name": "Chin-up",
@@ -395,7 +421,9 @@
       "elbow": "body weight pulled through the elbows",
       "wristHand": "hanging by the grip",
       "upperBack": "body weight pulled by the upper back"
-    }
+    },
+    "tempoStart": "lifting",
+    "tempoWords": "downUp"
   },
   {
     "name": "Lat pulldown",
@@ -422,7 +450,9 @@
       "elbow": "elbows bend under the load",
       "wristHand": "bar gripped under load",
       "upperBack": "upper back pulls the load in"
-    }
+    },
+    "tempoStart": "lifting",
+    "tempoWords": "upDown"
   },
   {
     "name": "Barbell row",
@@ -461,7 +491,9 @@
       "lowerBack": "bent over, unsupported, under a heavy bar",
       "hip": "hips hold the bent-over position",
       "ankleFoot": "standing under a heavy load"
-    }
+    },
+    "tempoStart": "lifting",
+    "tempoWords": "downUp"
   },
   {
     "name": "Dumbbell row",
@@ -491,7 +523,9 @@
       "wristHand": "dumbbell gripped, other hand props on the bench",
       "upperBack": "upper back pulls the load in",
       "lowerBack": "bent over with a hand on the bench"
-    }
+    },
+    "tempoStart": "lifting",
+    "tempoWords": "downUp"
   },
   {
     "name": "Cable row",
@@ -521,7 +555,9 @@
       "wristHand": "cable handle gripped",
       "upperBack": "upper back pulls the load in",
       "lowerBack": "sits upright against the pull, no back rest"
-    }
+    },
+    "tempoStart": "lifting",
+    "tempoWords": "pull"
   },
   {
     "name": "Face pull",
@@ -550,7 +586,9 @@
       "elbow": "elbows bend under the load",
       "wristHand": "cable handle gripped",
       "upperBack": "upper back pulls the load in"
-    }
+    },
+    "tempoStart": "lifting",
+    "tempoWords": "pull"
   },
   {
     "name": "Biceps curl",
@@ -572,7 +610,9 @@
     "areaLoadNotes": {
       "elbow": "elbows curl the dumbbells",
       "wristHand": "dumbbells held in the hands"
-    }
+    },
+    "tempoStart": "lifting",
+    "tempoWords": "downUp"
   },
   {
     "name": "Hammer curl",
@@ -593,7 +633,9 @@
     "areaLoadNotes": {
       "elbow": "elbows curl the dumbbells",
       "wristHand": "forearms work to hold the dumbbells upright"
-    }
+    },
+    "tempoStart": "lifting",
+    "tempoWords": "downUp"
   },
   {
     "name": "Preacher curl",
@@ -617,7 +659,9 @@
     "areaLoadNotes": {
       "elbow": "elbows curl on the pad",
       "wristHand": "machine handles gripped"
-    }
+    },
+    "tempoStart": "lifting",
+    "tempoWords": "downUp"
   },
   {
     "name": "Rear delt fly",
@@ -647,7 +691,9 @@
       "upperBack": "upper back pulls the load in",
       "lowerBack": "bent over, unsupported, with light dumbbells",
       "hip": "hips hold the bent-over position"
-    }
+    },
+    "tempoStart": "lifting",
+    "tempoWords": "downUp"
   },
   {
     "name": "Shrug",
@@ -679,7 +725,9 @@
       "upperBack": "upper back holds the load",
       "lowerBack": "standing under a heavy held load",
       "ankleFoot": "standing under a heavy load"
-    }
+    },
+    "tempoStart": "lifting",
+    "tempoWords": "downUp"
   },
   {
     "name": "Back squat",
@@ -720,7 +768,9 @@
       "hip": "deep squat under a heavy bar",
       "knee": "deep squat under a heavy bar",
       "ankleFoot": "deep ankle bend under the bar"
-    }
+    },
+    "tempoStart": "lowering",
+    "tempoWords": "downUp"
   },
   {
     "name": "Front squat",
@@ -761,7 +811,9 @@
       "hip": "deep squat under a heavy bar",
       "knee": "deep squat under a heavy bar",
       "ankleFoot": "deep ankle bend under the bar"
-    }
+    },
+    "tempoStart": "lowering",
+    "tempoWords": "downUp"
   },
   {
     "name": "Goblet squat",
@@ -798,7 +850,9 @@
       "hip": "hips work through the move",
       "knee": "knees bend and straighten under the load",
       "ankleFoot": "feet and ankles bear the load"
-    }
+    },
+    "tempoStart": "lowering",
+    "tempoWords": "downUp"
   },
   {
     "name": "Leg press",
@@ -825,7 +879,9 @@
       "hip": "hips work through the move",
       "knee": "knees bend under the sled, back supported",
       "ankleFoot": "feet push the plate"
-    }
+    },
+    "tempoStart": "lowering",
+    "tempoWords": "downUp"
   },
   {
     "name": "Hack squat",
@@ -860,7 +916,9 @@
       "hip": "hips work through the move",
       "knee": "knees bend and straighten under the load",
       "ankleFoot": "feet push the platform"
-    }
+    },
+    "tempoStart": "lowering",
+    "tempoWords": "downUp"
   },
   {
     "name": "Bulgarian split squat",
@@ -894,7 +952,9 @@
       "hip": "hips work through the move",
       "knee": "knees bend and straighten under the load",
       "ankleFoot": "balance on one foot"
-    }
+    },
+    "tempoStart": "lowering",
+    "tempoWords": "downUp"
   },
   {
     "name": "Lunge",
@@ -928,7 +988,9 @@
       "hip": "hips work through the move",
       "knee": "knees bend and straighten under the load",
       "ankleFoot": "feet and ankles bear the load"
-    }
+    },
+    "tempoStart": "lowering",
+    "tempoWords": "downUp"
   },
   {
     "name": "Step-up",
@@ -953,7 +1015,9 @@
       "hip": "hips work through the move",
       "knee": "knees bend under body weight",
       "ankleFoot": "one foot lifts the body"
-    }
+    },
+    "tempoStart": "lifting",
+    "tempoWords": "downUp"
   },
   {
     "name": "Leg extension",
@@ -975,7 +1039,9 @@
     "areaLoadNotes": {
       "knee": "knee straightens against the pad",
       "ankleFoot": "pad presses just above the ankle"
-    }
+    },
+    "tempoStart": "lifting",
+    "tempoWords": "downUp"
   },
   {
     "name": "Deadlift",
@@ -1016,7 +1082,9 @@
       "hip": "heavy bar lifted by the hips",
       "knee": "heavy bar lifted through the legs",
       "ankleFoot": "feet and ankles bear the load"
-    }
+    },
+    "tempoStart": "lifting",
+    "tempoWords": "downUp"
   },
   {
     "name": "Romanian deadlift",
@@ -1056,7 +1124,9 @@
       "hip": "heavy bar lowered by the hips",
       "knee": "hamstrings loaded hard across the knee",
       "ankleFoot": "feet and ankles bear the load"
-    }
+    },
+    "tempoStart": "lowering",
+    "tempoWords": "downUp"
   },
   {
     "name": "Hip thrust",
@@ -1089,7 +1159,9 @@
       "hip": "heavy bar lifted by the hips",
       "knee": "hamstrings pull across the knee",
       "ankleFoot": "feet press into the floor"
-    }
+    },
+    "tempoStart": "lifting",
+    "tempoWords": "downUp"
   },
   {
     "name": "Glute bridge",
@@ -1115,7 +1187,9 @@
       "hip": "hips work through the move",
       "knee": "hamstrings pull across the knee",
       "ankleFoot": "feet press into the floor"
-    }
+    },
+    "tempoStart": "lifting",
+    "tempoWords": "downUp"
   },
   {
     "name": "Good morning",
@@ -1154,7 +1228,9 @@
       "hip": "bar lowered by the hips",
       "knee": "hamstrings loaded hard across the knee",
       "ankleFoot": "feet and ankles bear the load"
-    }
+    },
+    "tempoStart": "lowering",
+    "tempoWords": "downUp"
   },
   {
     "name": "Hyperextension",
@@ -1182,7 +1258,9 @@
       "hip": "hips work through the move",
       "knee": "hamstrings pull across the knee",
       "ankleFoot": "heels hooked under the pads"
-    }
+    },
+    "tempoStart": "lowering",
+    "tempoWords": "downUp"
   },
   {
     "name": "Leg curl",
@@ -1206,7 +1284,9 @@
     "areaLoadNotes": {
       "knee": "knees curl against the pad",
       "ankleFoot": "pad pulls just above the heels"
-    }
+    },
+    "tempoStart": "lifting",
+    "tempoWords": "downUp"
   },
   {
     "name": "Plank",
@@ -1301,7 +1381,9 @@
       "upperBack": "hanging from the shoulder blades",
       "lowerBack": "legs lever on the lower back",
       "hip": "hip flexors lift the legs"
-    }
+    },
+    "tempoStart": "lifting",
+    "tempoWords": "downUp"
   },
   {
     "name": "Ab wheel",
@@ -1336,7 +1418,9 @@
       "lowerBack": "long reach pulls the lower back into an arch",
       "hip": "hips work through the move",
       "knee": "kneeling on the knees"
-    }
+    },
+    "tempoStart": "lowering",
+    "tempoWords": "downUp"
   },
   {
     "name": "Cable crunch",
@@ -1365,7 +1449,9 @@
       "wristHand": "cable handle gripped",
       "lowerBack": "spine curls against the cable",
       "knee": "kneeling on the knees"
-    }
+    },
+    "tempoStart": "lifting",
+    "tempoWords": "upDown"
   },
   {
     "name": "Russian twist",
@@ -1388,7 +1474,9 @@
       "upperBack": "upper back twists",
       "lowerBack": "leaning back and twisting, unsupported",
       "hip": "hip flexors hold the lean"
-    }
+    },
+    "tempoStart": "lifting",
+    "tempoWords": "pull"
   },
   {
     "name": "Pallof press",
@@ -1414,7 +1502,9 @@
       "elbow": "elbows straighten under the load",
       "wristHand": "cable handle gripped",
       "lowerBack": "trunk resists a twist"
-    }
+    },
+    "tempoStart": "lifting",
+    "tempoWords": "push"
   },
   {
     "name": "Standing calf raise",
@@ -1444,7 +1534,9 @@
       "lowerBack": "load rides on the shoulders through the spine",
       "knee": "knees locked under the load",
       "ankleFoot": "loaded calf raise on a guided machine"
-    }
+    },
+    "tempoStart": "lifting",
+    "tempoWords": "downUp"
   },
   {
     "name": "Seated calf raise",
@@ -1466,7 +1558,9 @@
     "areaLoadNotes": {
       "knee": "pad rests just above the bent knees",
       "ankleFoot": "seated calf raise, load on the thighs"
-    }
+    },
+    "tempoStart": "lifting",
+    "tempoWords": "downUp"
   },
   {
     "name": "Treadmill walk",
@@ -1597,7 +1691,9 @@
       "hip": "explosive hip snap",
       "knee": "hamstrings pull across the knee",
       "ankleFoot": "feet and ankles bear the load"
-    }
+    },
+    "tempoStart": "lowering",
+    "tempoWords": "downUp"
   },
   {
     "name": "Clean",
@@ -1638,7 +1734,9 @@
       "hip": "explosive hip drive under a bar",
       "knee": "jump and catch in a squat",
       "ankleFoot": "jump and landing under a bar"
-    }
+    },
+    "tempoStart": "lifting",
+    "tempoWords": "downUp"
   },
   {
     "name": "Snatch",
@@ -1679,7 +1777,9 @@
       "hip": "explosive hip drive under a bar",
       "knee": "jump and catch in a squat",
       "ankleFoot": "jump and landing under a bar"
-    }
+    },
+    "tempoStart": "lifting",
+    "tempoWords": "downUp"
   },
   {
     "name": "Thruster",
@@ -1721,7 +1821,9 @@
       "hip": "deep squat under a heavy bar",
       "knee": "deep squat under a heavy bar",
       "ankleFoot": "deep ankle bend under the bar"
-    }
+    },
+    "tempoStart": "lowering",
+    "tempoWords": "downUp"
   },
   {
     "name": "Turkish get-up",
@@ -1758,7 +1860,9 @@
       "hip": "hips work through the move",
       "knee": "lunges up from the floor",
       "ankleFoot": "feet and ankles bear the load"
-    }
+    },
+    "tempoStart": "lifting",
+    "tempoWords": "downUp"
   },
   {
     "name": "Bodyweight squat",
@@ -1780,7 +1884,9 @@
       "hip": "hips work through the move",
       "knee": "knees bend under body weight",
       "ankleFoot": "ankles bend under body weight"
-    }
+    },
+    "tempoStart": "lowering",
+    "tempoWords": "downUp"
   },
   {
     "name": "Reverse lunge",
@@ -1804,7 +1910,9 @@
       "hip": "hips work through the move",
       "knee": "knees bend under body weight",
       "ankleFoot": "ankles bend under body weight"
-    }
+    },
+    "tempoStart": "lowering",
+    "tempoWords": "downUp"
   },
   {
     "name": "Pike push-up",
@@ -1835,7 +1943,9 @@
       "wristHand": "body weight on bent-back wrists",
       "hip": "hips fold deep in the pike",
       "ankleFoot": "toes bear the pike"
-    }
+    },
+    "tempoStart": "lowering",
+    "tempoWords": "downUp"
   },
   {
     "name": "Inverted row",
@@ -1869,7 +1979,9 @@
       "upperBack": "upper back pulls the load in",
       "lowerBack": "body held rigid under the bar",
       "hip": "hips held level"
-    }
+    },
+    "tempoStart": "lifting",
+    "tempoWords": "downUp"
   },
   {
     "name": "Calf raise",
@@ -1886,7 +1998,9 @@
     },
     "areaLoadNotes": {
       "ankleFoot": "calf raise at body weight"
-    }
+    },
+    "tempoStart": "lifting",
+    "tempoWords": "downUp"
   },
   {
     "name": "Hollow hold",
@@ -1939,7 +2053,9 @@
       "hip": "hips work through the move",
       "knee": "body weight lowered by the hamstrings at the knee",
       "ankleFoot": "ankles pinned under a pad"
-    }
+    },
+    "tempoStart": "lowering",
+    "tempoWords": "downUp"
   },
   {
     "name": "Single-leg glute bridge",
@@ -1964,7 +2080,9 @@
       "hip": "hips work through the move",
       "knee": "hamstrings pull across the knee",
       "ankleFoot": "feet press into the floor"
-    }
+    },
+    "tempoStart": "lifting",
+    "tempoWords": "downUp"
   },
   {
     "name": "Bird dog",
@@ -1994,7 +2112,9 @@
       "lowerBack": "gentle lower-back work on all fours",
       "hip": "hips work through the move",
       "knee": "kneeling on the knees"
-    }
+    },
+    "tempoStart": "lifting",
+    "tempoWords": "downUp"
   },
   {
     "name": "Superman",
@@ -2021,7 +2141,9 @@
       "upperBack": "upper back lifts the chest",
       "lowerBack": "direct lower-back work on the floor",
       "hip": "hips work through the move"
-    }
+    },
+    "tempoStart": "lifting",
+    "tempoWords": "downUp"
   },
   {
     "name": "Mountain climber",
@@ -2078,7 +2200,9 @@
       "shoulder": "pressed against a light band",
       "elbow": "elbows straighten under the load",
       "wristHand": "band held in the hands"
-    }
+    },
+    "tempoStart": "lifting",
+    "tempoWords": "push"
   },
   {
     "name": "Band overhead press",
@@ -2107,7 +2231,9 @@
       "elbow": "elbows straighten under the load",
       "wristHand": "band held in the hands",
       "lowerBack": "standing under an overhead push"
-    }
+    },
+    "tempoStart": "lifting",
+    "tempoWords": "downUp"
   },
   {
     "name": "Band row",
@@ -2136,7 +2262,9 @@
       "wristHand": "band held in the hands",
       "upperBack": "upper back pulls the load in",
       "lowerBack": "upright against the pull"
-    }
+    },
+    "tempoStart": "lifting",
+    "tempoWords": "pull"
   },
   {
     "name": "Band lat pulldown",
@@ -2162,7 +2290,9 @@
       "elbow": "elbows bend under the load",
       "wristHand": "band held in the hands",
       "upperBack": "upper back pulls the load in"
-    }
+    },
+    "tempoStart": "lifting",
+    "tempoWords": "upDown"
   },
   {
     "name": "Band pull-apart",
@@ -2187,7 +2317,9 @@
       "elbow": "straight arms pull against the band",
       "wristHand": "band held in the hands",
       "upperBack": "upper back pulls the load in"
-    }
+    },
+    "tempoStart": "lifting",
+    "tempoWords": "pull"
   },
   {
     "name": "Band biceps curl",
@@ -2206,7 +2338,9 @@
     "areaLoadNotes": {
       "elbow": "elbows curl against the band",
       "wristHand": "band held in the hands"
-    }
+    },
+    "tempoStart": "lifting",
+    "tempoWords": "downUp"
   },
   {
     "name": "Band triceps pushdown",
@@ -2225,7 +2359,9 @@
     "areaLoadNotes": {
       "elbow": "elbows straighten against the band",
       "wristHand": "band held in the hands"
-    }
+    },
+    "tempoStart": "lifting",
+    "tempoWords": "upDown"
   },
   {
     "name": "Band lateral raise",
@@ -2248,7 +2384,9 @@
       "shoulder": "direct shoulder work with a band",
       "elbow": "elbows hold the load",
       "wristHand": "band held in the hands"
-    }
+    },
+    "tempoStart": "lifting",
+    "tempoWords": "downUp"
   },
   {
     "name": "Band good morning",
@@ -2278,7 +2416,9 @@
       "hip": "hips work through the move",
       "knee": "hamstrings pull across the knee",
       "ankleFoot": "feet and ankles bear the load"
-    }
+    },
+    "tempoStart": "lowering",
+    "tempoWords": "downUp"
   },
   {
     "name": "Band squat",
@@ -2310,7 +2450,9 @@
       "hip": "hips work through the move",
       "knee": "knees bend and straighten under the load",
       "ankleFoot": "feet and ankles bear the load"
-    }
+    },
+    "tempoStart": "lowering",
+    "tempoWords": "downUp"
   },
   {
     "name": "Dumbbell shoulder press",
@@ -2342,7 +2484,9 @@
       "wristHand": "dumbbells held in the hands",
       "upperBack": "upper back steadies the weights overhead",
       "lowerBack": "overhead load through the spine"
-    }
+    },
+    "tempoStart": "lifting",
+    "tempoWords": "downUp"
   },
   {
     "name": "Arnold press",
@@ -2374,7 +2518,9 @@
       "wristHand": "dumbbells held in the hands",
       "upperBack": "upper back steadies the weights overhead",
       "lowerBack": "overhead load through the spine"
-    }
+    },
+    "tempoStart": "lifting",
+    "tempoWords": "downUp"
   },
   {
     "name": "Incline dumbbell press",
@@ -2403,7 +2549,9 @@
       "shoulder": "dumbbells pressed on an incline",
       "elbow": "elbows straighten under the load",
       "wristHand": "dumbbells held in the hands"
-    }
+    },
+    "tempoStart": "lowering",
+    "tempoWords": "downUp"
   },
   {
     "name": "Dumbbell Romanian deadlift",
@@ -2438,7 +2586,9 @@
       "hip": "hips work through the move",
       "knee": "hamstrings pull across the knee",
       "ankleFoot": "feet and ankles bear the load"
-    }
+    },
+    "tempoStart": "lowering",
+    "tempoWords": "downUp"
   },
   {
     "name": "Dumbbell pullover",
@@ -2466,7 +2616,9 @@
       "elbow": "elbows held bent under the weight",
       "wristHand": "dumbbell held in both hands",
       "upperBack": "lats and upper back stretch under the weight"
-    }
+    },
+    "tempoStart": "lowering",
+    "tempoWords": "downUp"
   },
   {
     "name": "Box jump",
@@ -2493,7 +2645,9 @@
       "hip": "explosive jump",
       "knee": "jump and landing",
       "ankleFoot": "jump and landing"
-    }
+    },
+    "tempoStart": "lowering",
+    "tempoWords": "downUp"
   },
   {
     "name": "Broad jump",
@@ -2520,7 +2674,9 @@
       "hip": "explosive jump",
       "knee": "jump and landing",
       "ankleFoot": "jump and landing"
-    }
+    },
+    "tempoStart": "lowering",
+    "tempoWords": "downUp"
   },
   {
     "name": "Lateral bound",
@@ -2547,7 +2703,9 @@
       "hip": "explosive sideways jump",
       "knee": "sideways jump and one-leg landing",
       "ankleFoot": "sideways jump and one-leg landing"
-    }
+    },
+    "tempoStart": "lowering",
+    "tempoWords": "downUp"
   },
   {
     "name": "Jump rope",
@@ -2667,7 +2825,9 @@
       "hip": "hips fold with the throw",
       "knee": "squat to pick the ball up",
       "ankleFoot": "rises onto the toes"
-    }
+    },
+    "tempoStart": "lowering",
+    "tempoWords": "upDown"
   },
   {
     "name": "Farmer's carry",
@@ -2769,7 +2929,9 @@
     },
     "areaLoadNotes": {
       "hip": "hips move the legs, unloaded"
-    }
+    },
+    "tempoStart": "lowering",
+    "tempoWords": "downUp"
   },
   {
     "name": "Dumbbell floor press",
@@ -2795,7 +2957,9 @@
       "shoulder": "dumbbells pressed from the floor, short range",
       "elbow": "elbows straighten under the load",
       "wristHand": "dumbbells held in the hands"
-    }
+    },
+    "tempoStart": "lowering",
+    "tempoWords": "downUp"
   },
   {
     "name": "Incline push-up",
@@ -2827,7 +2991,9 @@
       "lowerBack": "trunk braced to stop the lower back sagging",
       "hip": "hips held level",
       "ankleFoot": "toes bear the plank"
-    }
+    },
+    "tempoStart": "lowering",
+    "tempoWords": "downUp"
   },
   {
     "name": "Kettlebell deadlift",
@@ -2865,7 +3031,9 @@
       "hip": "hips work through the move",
       "knee": "hamstrings pull across the knee",
       "ankleFoot": "feet and ankles bear the load"
-    }
+    },
+    "tempoStart": "lifting",
+    "tempoWords": "downUp"
   },
   {
     "name": "Dumbbell fly",
@@ -2892,7 +3060,9 @@
       "shoulder": "arms open wide under free weights",
       "elbow": "elbows hold the load",
       "wristHand": "dumbbells held in the hands"
-    }
+    },
+    "tempoStart": "lowering",
+    "tempoWords": "downUp"
   },
   {
     "name": "Standing forward fold",
@@ -3405,7 +3575,9 @@
       "hip": "explosive jump",
       "knee": "jump and landing",
       "ankleFoot": "jump and landing"
-    }
+    },
+    "tempoStart": "lowering",
+    "tempoWords": "downUp"
   },
   {
     "name": "Lateral band walk",
@@ -3427,7 +3599,9 @@
       "hip": "hips push out against the band",
       "knee": "band pulls at the knees",
       "ankleFoot": "side steps against the band"
-    }
+    },
+    "tempoStart": "lifting",
+    "tempoWords": "push"
   },
   {
     "name": "Clamshell",
@@ -3447,7 +3621,9 @@
     },
     "areaLoadNotes": {
       "hip": "hip opens against gravity, lying down"
-    }
+    },
+    "tempoStart": "lifting",
+    "tempoWords": "downUp"
   },
   {
     "name": "Dumbbell overhead triceps extension",
@@ -3471,7 +3647,9 @@
       "elbow": "elbows straighten the weight overhead",
       "wristHand": "dumbbells held in the hands",
       "lowerBack": "overhead load arches the lower back"
-    }
+    },
+    "tempoStart": "lowering",
+    "tempoWords": "downUp"
   },
   {
     "name": "Dumbbell kickback",
@@ -3495,7 +3673,9 @@
       "elbow": "elbow straightens a light dumbbell",
       "wristHand": "dumbbells held in the hands",
       "lowerBack": "bent over with a hand on the bench"
-    }
+    },
+    "tempoStart": "lifting",
+    "tempoWords": "downUp"
   },
   {
     "name": "Cable overhead triceps extension",
@@ -3519,7 +3699,9 @@
       "elbow": "elbows straighten against the cable",
       "wristHand": "cable handle gripped",
       "lowerBack": "overhead load arches the lower back"
-    }
+    },
+    "tempoStart": "lifting",
+    "tempoWords": "downUp"
   },
   {
     "name": "Band overhead triceps extension",
@@ -3543,7 +3725,9 @@
       "elbow": "elbows straighten against the band",
       "wristHand": "band held in the hands",
       "lowerBack": "overhead load arches the lower back"
-    }
+    },
+    "tempoStart": "lifting",
+    "tempoWords": "downUp"
   },
   {
     "name": "Knee push-up",
@@ -3575,7 +3759,9 @@
       "lowerBack": "trunk braced to stop the lower back sagging",
       "hip": "hips held level",
       "knee": "kneeling on the knees"
-    }
+    },
+    "tempoStart": "lowering",
+    "tempoWords": "downUp"
   },
   {
     "name": "Wall push-up",
@@ -3600,7 +3786,9 @@
       "shoulder": "leaning weight pressed from a wall",
       "elbow": "elbows straighten under the load",
       "wristHand": "leaning weight on the hands"
-    }
+    },
+    "tempoStart": "lowering",
+    "tempoWords": "downUp"
   },
   {
     "name": "Close-grip push-up",
@@ -3632,7 +3820,9 @@
       "lowerBack": "trunk braced to stop the lower back sagging",
       "hip": "hips held level",
       "ankleFoot": "toes bear the plank"
-    }
+    },
+    "tempoStart": "lowering",
+    "tempoWords": "downUp"
   },
   {
     "name": "Decline push-up",
@@ -3665,7 +3855,9 @@
       "lowerBack": "trunk braced to stop the lower back sagging",
       "hip": "hips held level",
       "ankleFoot": "toes bear the plank"
-    }
+    },
+    "tempoStart": "lowering",
+    "tempoWords": "downUp"
   },
   {
     "name": "Chest press machine",
@@ -3693,7 +3885,9 @@
       "shoulder": "pressed on a guided machine",
       "elbow": "elbows straighten under the load",
       "wristHand": "machine handles gripped"
-    }
+    },
+    "tempoStart": "lifting",
+    "tempoWords": "push"
   },
   {
     "name": "Machine shoulder press",
@@ -3723,7 +3917,9 @@
       "shoulder": "pressed overhead on a guided machine",
       "elbow": "elbows straighten under the load",
       "wristHand": "machine handles gripped"
-    }
+    },
+    "tempoStart": "lifting",
+    "tempoWords": "downUp"
   },
   {
     "name": "Assisted dip",
@@ -3752,7 +3948,9 @@
       "shoulder": "dip with the machine taking part of the weight",
       "elbow": "elbows straighten under the load",
       "wristHand": "hands bear part of the body's weight"
-    }
+    },
+    "tempoStart": "lowering",
+    "tempoWords": "downUp"
   },
   {
     "name": "Pec deck",
@@ -3778,7 +3976,9 @@
       "shoulder": "arms sweep in on a guided machine",
       "elbow": "elbows hold the load",
       "wristHand": "machine handles gripped"
-    }
+    },
+    "tempoStart": "lifting",
+    "tempoWords": "push"
   },
   {
     "name": "Cable lateral raise",
@@ -3802,7 +4002,9 @@
       "shoulder": "direct shoulder work on a cable",
       "elbow": "elbows hold the load",
       "wristHand": "cable handle gripped"
-    }
+    },
+    "tempoStart": "lifting",
+    "tempoWords": "downUp"
   },
   {
     "name": "Chest-supported dumbbell row",
@@ -3835,7 +4037,9 @@
       "elbow": "elbows bend under the load",
       "wristHand": "dumbbells held in the hands",
       "upperBack": "upper back pulls the load in"
-    }
+    },
+    "tempoStart": "lifting",
+    "tempoWords": "downUp"
   },
   {
     "name": "Seated row machine",
@@ -3866,7 +4070,9 @@
       "elbow": "elbows bend under the load",
       "wristHand": "machine handles gripped",
       "upperBack": "upper back pulls the load in"
-    }
+    },
+    "tempoStart": "lifting",
+    "tempoWords": "pull"
   },
   {
     "name": "Assisted pull-up",
@@ -3899,7 +4105,9 @@
       "elbow": "elbows bend under the load",
       "wristHand": "hanging grip with part of the weight taken",
       "upperBack": "upper back pulls the load in"
-    }
+    },
+    "tempoStart": "lifting",
+    "tempoWords": "downUp"
   },
   {
     "name": "Band-assisted pull-up",
@@ -3932,7 +4140,9 @@
       "elbow": "elbows bend under the load",
       "wristHand": "hanging by the grip from a bar",
       "upperBack": "upper back pulls the load in"
-    }
+    },
+    "tempoStart": "lifting",
+    "tempoWords": "downUp"
   },
   {
     "name": "Band face pull",
@@ -3962,7 +4172,9 @@
       "elbow": "elbows bend under the load",
       "wristHand": "band held in the hands",
       "upperBack": "upper back pulls the load in"
-    }
+    },
+    "tempoStart": "lifting",
+    "tempoWords": "pull"
   },
   {
     "name": "Reverse pec deck",
@@ -3990,7 +4202,9 @@
       "elbow": "elbows hold the load",
       "wristHand": "machine handles gripped",
       "upperBack": "upper back pulls the load in"
-    }
+    },
+    "tempoStart": "lifting",
+    "tempoWords": "pull"
   },
   {
     "name": "Band external rotation",
@@ -4010,7 +4224,9 @@
     "areaLoadNotes": {
       "shoulder": "gentle rotation against a light band",
       "wristHand": "band held in the hands"
-    }
+    },
+    "tempoStart": "lifting",
+    "tempoWords": "pull"
   },
   {
     "name": "Barbell curl",
@@ -4037,7 +4253,9 @@
       "elbow": "heavy bar curled by the elbows",
       "wristHand": "straight bar curled through the wrists",
       "lowerBack": "standing with a heavy bar held in front"
-    }
+    },
+    "tempoStart": "lifting",
+    "tempoWords": "downUp"
   },
   {
     "name": "Box squat",
@@ -4060,7 +4278,9 @@
       "hip": "hips work through the move",
       "knee": "knees bend under body weight",
       "ankleFoot": "ankles bend under body weight"
-    }
+    },
+    "tempoStart": "lowering",
+    "tempoWords": "downUp"
   },
   {
     "name": "Wall sit",
@@ -4124,7 +4344,9 @@
       "hip": "hips work through the move",
       "knee": "knees bend and straighten under the load",
       "ankleFoot": "feet and ankles bear the load"
-    }
+    },
+    "tempoStart": "lowering",
+    "tempoWords": "downUp"
   },
   {
     "name": "Pistol squat to box",
@@ -4152,7 +4374,9 @@
       "hip": "one hip lowers the whole body",
       "knee": "one knee lowers the whole body",
       "ankleFoot": "one ankle bends under the whole body"
-    }
+    },
+    "tempoStart": "lowering",
+    "tempoWords": "downUp"
   },
   {
     "name": "Smith machine squat",
@@ -4191,7 +4415,9 @@
       "hip": "hips work through the move",
       "knee": "knees bend and straighten under the load",
       "ankleFoot": "feet and ankles bear the load"
-    }
+    },
+    "tempoStart": "lowering",
+    "tempoWords": "downUp"
   },
   {
     "name": "Split squat",
@@ -4216,7 +4442,9 @@
       "hip": "hips work through the move",
       "knee": "knees bend under body weight",
       "ankleFoot": "ankles bend under body weight"
-    }
+    },
+    "tempoStart": "lowering",
+    "tempoWords": "downUp"
   },
   {
     "name": "Side lunge",
@@ -4241,7 +4469,9 @@
       "hip": "hips work through the move",
       "knee": "knees bend under body weight",
       "ankleFoot": "ankles bend under body weight"
-    }
+    },
+    "tempoStart": "lowering",
+    "tempoWords": "downUp"
   },
   {
     "name": "Walking lunge",
@@ -4276,7 +4506,9 @@
       "hip": "hips work through the move",
       "knee": "knees bend and straighten under the load",
       "ankleFoot": "feet and ankles bear the load"
-    }
+    },
+    "tempoStart": "lowering",
+    "tempoWords": "downUp"
   },
   {
     "name": "Dumbbell single-leg Romanian deadlift",
@@ -4311,7 +4543,9 @@
       "hip": "hips work through the move",
       "knee": "hamstrings pull across the knee",
       "ankleFoot": "balance on one foot under load"
-    }
+    },
+    "tempoStart": "lowering",
+    "tempoWords": "downUp"
   },
   {
     "name": "Bodyweight single-leg deadlift",
@@ -4336,7 +4570,9 @@
       "hip": "hips work through the move",
       "knee": "hamstrings pull across the knee",
       "ankleFoot": "balance on one foot"
-    }
+    },
+    "tempoStart": "lowering",
+    "tempoWords": "downUp"
   },
   {
     "name": "Bodyweight good morning",
@@ -4361,7 +4597,9 @@
       "lowerBack": "folds at the hips",
       "hip": "hips work through the move",
       "knee": "hamstrings pull across the knee"
-    }
+    },
+    "tempoStart": "lowering",
+    "tempoWords": "downUp"
   },
   {
     "name": "Dumbbell glute bridge",
@@ -4387,7 +4625,9 @@
       "hip": "hips work through the move",
       "knee": "hamstrings pull across the knee",
       "ankleFoot": "feet press into the floor"
-    }
+    },
+    "tempoStart": "lifting",
+    "tempoWords": "downUp"
   },
   {
     "name": "Dumbbell hip thrust",
@@ -4419,7 +4659,9 @@
       "hip": "hips work through the move",
       "knee": "hamstrings pull across the knee",
       "ankleFoot": "feet press into the floor"
-    }
+    },
+    "tempoStart": "lifting",
+    "tempoWords": "downUp"
   },
   {
     "name": "Band pull-through",
@@ -4448,7 +4690,9 @@
       "hip": "hips work through the move",
       "knee": "hamstrings pull across the knee",
       "ankleFoot": "feet and ankles bear the load"
-    }
+    },
+    "tempoStart": "lowering",
+    "tempoWords": "downUp"
   },
   {
     "name": "Single-leg calf raise",
@@ -4468,7 +4712,9 @@
     "areaLoadNotes": {
       "knee": "one knee holds the body",
       "ankleFoot": "whole body weight on one forefoot"
-    }
+    },
+    "tempoStart": "lifting",
+    "tempoWords": "downUp"
   },
   {
     "name": "Dumbbell single-leg calf raise",
@@ -4494,7 +4740,9 @@
       "wristHand": "dumbbell held in one hand",
       "knee": "one knee holds the body",
       "ankleFoot": "body weight and a dumbbell on one forefoot"
-    }
+    },
+    "tempoStart": "lifting",
+    "tempoWords": "downUp"
   },
   {
     "name": "Crunch",
@@ -4514,7 +4762,9 @@
     "areaLoadNotes": {
       "neck": "head and neck curl up off the floor",
       "lowerBack": "spine curls off the floor"
-    }
+    },
+    "tempoStart": "lifting",
+    "tempoWords": "downUp"
   },
   {
     "name": "Curl-up",
@@ -4532,7 +4782,9 @@
     },
     "areaLoadNotes": {
       "neck": "head and neck curl up off the floor"
-    }
+    },
+    "tempoStart": "lifting",
+    "tempoWords": "downUp"
   },
   {
     "name": "Lying leg raise",
@@ -4552,7 +4804,9 @@
     "areaLoadNotes": {
       "lowerBack": "legs lever on the lower back",
       "hip": "hip flexors lift the legs"
-    }
+    },
+    "tempoStart": "lifting",
+    "tempoWords": "downUp"
   },
   {
     "name": "Hanging knee raise",
@@ -4586,7 +4840,9 @@
       "upperBack": "hanging from the shoulder blades",
       "lowerBack": "legs lever on the lower back",
       "hip": "hip flexors lift the legs"
-    }
+    },
+    "tempoStart": "lifting",
+    "tempoWords": "downUp"
   },
   {
     "name": "Knee plank",
@@ -5107,7 +5363,9 @@
       "neck": "head and neck curl up off the floor",
       "lowerBack": "legs lever on the lower back",
       "hip": "hip flexors lift the legs"
-    }
+    },
+    "tempoStart": "lifting",
+    "tempoWords": "downUp"
   },
   {
     "name": "Weighted V-up",
@@ -5133,7 +5391,9 @@
       "wristHand": "dumbbell held in both hands",
       "lowerBack": "legs and a dumbbell lever on the lower back",
       "hip": "hip flexors lift the legs"
-    }
+    },
+    "tempoStart": "lifting",
+    "tempoWords": "downUp"
   },
   {
     "name": "Alternating knee tuck",
@@ -5155,7 +5415,9 @@
       "wristHand": "leaning back on the hands",
       "lowerBack": "legs lever on the lower back",
       "hip": "hip flexors lift the legs"
-    }
+    },
+    "tempoStart": "lifting",
+    "tempoWords": "pull"
   },
   {
     "name": "Tucked toe tap",
@@ -5173,7 +5435,9 @@
     },
     "areaLoadNotes": {
       "hip": "hips lower the legs, knees bent"
-    }
+    },
+    "tempoStart": "lowering",
+    "tempoWords": "downUp"
   },
   {
     "name": "Reverse crunch",
@@ -5193,7 +5457,9 @@
     "areaLoadNotes": {
       "lowerBack": "lower back curls off the floor",
       "hip": "hip flexors lift the legs"
-    }
+    },
+    "tempoStart": "lifting",
+    "tempoWords": "downUp"
   },
   {
     "name": "Bicycle crunch",
@@ -5216,7 +5482,9 @@
       "neck": "head and neck curl up off the floor",
       "lowerBack": "spine curls and twists",
       "hip": "hip flexors lift the legs"
-    }
+    },
+    "tempoStart": "lifting",
+    "tempoWords": "downUp"
   },
   {
     "name": "Flutter kick",
@@ -5259,7 +5527,9 @@
     "areaLoadNotes": {
       "neck": "head and neck curl up off the floor",
       "lowerBack": "bends side to side with the shoulders lifted"
-    }
+    },
+    "tempoStart": "lifting",
+    "tempoWords": "pull"
   },
   {
     "name": "Hollow rock",
@@ -5281,7 +5551,9 @@
       "neck": "head held off the floor",
       "lowerBack": "legs lever on the lower back",
       "hip": "hip flexors lift the legs"
-    }
+    },
+    "tempoStart": "lowering",
+    "tempoWords": "downUp"
   },
   {
     "name": "Plank shoulder tap",
@@ -5312,7 +5584,9 @@
       "lowerBack": "trunk braced to stop the lower back sagging",
       "hip": "hips held level",
       "ankleFoot": "toes bear the plank"
-    }
+    },
+    "tempoStart": "lifting",
+    "tempoWords": "downUp"
   },
   {
     "name": "Cable woodchopper",
@@ -5346,7 +5620,9 @@
       "hip": "hips turn with the twist",
       "knee": "knees pivot with the twist",
       "ankleFoot": "feet pivot with the twist"
-    }
+    },
+    "tempoStart": "lifting",
+    "tempoWords": "upDown"
   },
   {
     "name": "Cable lat pullover",
@@ -5372,7 +5648,9 @@
       "elbow": "elbows held nearly straight under load",
       "wristHand": "cable handle gripped",
       "upperBack": "upper back pulls the load in"
-    }
+    },
+    "tempoStart": "lifting",
+    "tempoWords": "upDown"
   },
   {
     "name": "Single-arm cable row",
@@ -5403,7 +5681,9 @@
       "wristHand": "cable handle gripped",
       "upperBack": "upper back pulls the load in",
       "lowerBack": "upright against a one-sided pull"
-    }
+    },
+    "tempoStart": "lifting",
+    "tempoWords": "pull"
   },
   {
     "name": "Neutral-grip lat pulldown",
@@ -5431,7 +5711,9 @@
       "elbow": "elbows bend under the load",
       "wristHand": "cable handle gripped",
       "upperBack": "upper back pulls the load in"
-    }
+    },
+    "tempoStart": "lifting",
+    "tempoWords": "upDown"
   },
   {
     "name": "T-bar row",
@@ -5472,7 +5754,9 @@
       "lowerBack": "bent over under a heavy bar",
       "hip": "hips hold the bent-over position",
       "ankleFoot": "standing under a heavy load"
-    }
+    },
+    "tempoStart": "lifting",
+    "tempoWords": "downUp"
   },
   {
     "name": "Single-arm lat pulldown",
@@ -5500,7 +5784,9 @@
       "elbow": "elbows bend under the load",
       "wristHand": "cable handle gripped",
       "upperBack": "upper back pulls the load in"
-    }
+    },
+    "tempoStart": "lifting",
+    "tempoWords": "upDown"
   },
   {
     "name": "Cable curl",
@@ -5522,7 +5808,9 @@
     "areaLoadNotes": {
       "elbow": "elbows curl against the cable",
       "wristHand": "cable handle gripped"
-    }
+    },
+    "tempoStart": "lifting",
+    "tempoWords": "downUp"
   },
   {
     "name": "Cable glute kickback",
@@ -5548,7 +5836,9 @@
       "hip": "hips work through the move",
       "knee": "hamstrings pull across the knee",
       "ankleFoot": "cable strapped to the ankle"
-    }
+    },
+    "tempoStart": "lifting",
+    "tempoWords": "push"
   },
   {
     "name": "Hip abduction machine",
@@ -5572,7 +5862,9 @@
     "areaLoadNotes": {
       "hip": "hips push out on a guided machine",
       "knee": "pads press at the knees"
-    }
+    },
+    "tempoStart": "lifting",
+    "tempoWords": "push"
   },
   {
     "name": "Hip adduction machine",
@@ -5595,7 +5887,9 @@
     "areaLoadNotes": {
       "hip": "hips squeeze in on a guided machine",
       "knee": "pads press at the knees"
-    }
+    },
+    "tempoStart": "lifting",
+    "tempoWords": "push"
   },
   {
     "name": "Cable pull-through",
@@ -5624,7 +5918,9 @@
       "hip": "hips work through the move",
       "knee": "hamstrings pull across the knee",
       "ankleFoot": "feet and ankles bear the load"
-    }
+    },
+    "tempoStart": "lowering",
+    "tempoWords": "downUp"
   },
   {
     "name": "Donkey kick",
@@ -5654,7 +5950,9 @@
       "lowerBack": "lower back tends to arch as the leg lifts",
       "hip": "hips work through the move",
       "knee": "kneeling on the knees"
-    }
+    },
+    "tempoStart": "lifting",
+    "tempoWords": "downUp"
   },
   {
     "name": "Trap-bar deadlift",
@@ -5699,7 +5997,9 @@
       "hip": "heavy bar lifted by the hips",
       "knee": "heavy bar lifted through bent knees",
       "ankleFoot": "feet and ankles bear the load"
-    }
+    },
+    "tempoStart": "lifting",
+    "tempoWords": "downUp"
   },
   {
     "name": "Sumo deadlift",
@@ -5743,7 +6043,9 @@
       "hip": "heavy bar lifted by the hips from a wide stance",
       "knee": "heavy bar lifted through the legs, knees pushed out",
       "ankleFoot": "feet and ankles bear the load"
-    }
+    },
+    "tempoStart": "lifting",
+    "tempoWords": "downUp"
   },
   {
     "name": "Hamstring slider curl",
@@ -5770,7 +6072,9 @@
       "hip": "hips work through the move",
       "knee": "heels slide out and curl back in at the knee",
       "ankleFoot": "heels press into the sliders"
-    }
+    },
+    "tempoStart": "lowering",
+    "tempoWords": "pull"
   },
   {
     "name": "Landmine press",
@@ -5806,7 +6110,9 @@
       "wristHand": "bar end held in one hand",
       "lowerBack": "trunk braced against a one-sided press",
       "ankleFoot": "standing under a load"
-    }
+    },
+    "tempoStart": "lifting",
+    "tempoWords": "downUp"
   },
   {
     "name": "Single-leg hip thrust",
@@ -5839,7 +6145,9 @@
       "hip": "one hip lifts the body",
       "knee": "hamstrings pull across the knee",
       "ankleFoot": "one foot presses into the floor"
-    }
+    },
+    "tempoStart": "lifting",
+    "tempoWords": "downUp"
   },
   {
     "name": "Tibialis raise",
@@ -5857,7 +6165,9 @@
     },
     "areaLoadNotes": {
       "ankleFoot": "toes lift at the ankle against body weight"
-    }
+    },
+    "tempoStart": "lifting",
+    "tempoWords": "downUp"
   },
   {
     "name": "Sled push",
@@ -5996,7 +6306,9 @@
       "lowerBack": "loaded twist below a still chest",
       "hip": "hips turn the pad under load",
       "knee": "kneeling on the swivelling pad"
-    }
+    },
+    "tempoStart": "lifting",
+    "tempoWords": "pull"
   },
   {
     "name": "Squish the bug",
@@ -6027,7 +6339,9 @@
       "hip": "front hip hinges and turns under load",
       "knee": "front knee holds a soft bend",
       "ankleFoot": "back foot pivots on its ball"
-    }
+    },
+    "tempoStart": "lowering",
+    "tempoWords": "downUp"
   },
   {
     "name": "Machine biceps curl",
@@ -6052,7 +6366,9 @@
     "areaLoadNotes": {
       "elbow": "elbows curl on the pad",
       "wristHand": "machine handles gripped"
-    }
+    },
+    "tempoStart": "lifting",
+    "tempoWords": "downUp"
   },
   {
     "name": "Dumbbell preacher curl",
@@ -6078,7 +6394,9 @@
     "areaLoadNotes": {
       "elbow": "elbow curls a dumbbell on the pad",
       "wristHand": "dumbbell held in the hand"
-    }
+    },
+    "tempoStart": "lifting",
+    "tempoWords": "downUp"
   },
   {
     "name": "Machine lateral raise",
@@ -6107,7 +6425,9 @@
       "shoulder": "direct shoulder work on a guided machine",
       "elbow": "pads press on the bent arms",
       "wristHand": "machine handles held lightly"
-    }
+    },
+    "tempoStart": "lifting",
+    "tempoWords": "downUp"
   },
   {
     "name": "Machine shrug",
@@ -6142,7 +6462,9 @@
       "upperBack": "upper back holds the load",
       "lowerBack": "standing under a heavy held load",
       "ankleFoot": "standing under a heavy load"
-    }
+    },
+    "tempoStart": "lifting",
+    "tempoWords": "downUp"
   },
   {
     "name": "Machine high row",
@@ -6174,7 +6496,9 @@
       "elbow": "elbows bend under the load",
       "wristHand": "machine handles gripped",
       "upperBack": "upper back pulls the load in"
-    }
+    },
+    "tempoStart": "lifting",
+    "tempoWords": "pull"
   },
   {
     "name": "Machine glute kickback",
@@ -6204,7 +6528,9 @@
       "hip": "hips work through the move",
       "knee": "knee straightens as the foot presses back",
       "ankleFoot": "foot presses the plate"
-    }
+    },
+    "tempoStart": "lifting",
+    "tempoWords": "push"
   },
   {
     "name": "Machine triceps extension",
@@ -6227,7 +6553,9 @@
     "areaLoadNotes": {
       "elbow": "elbows straighten against the machine",
       "wristHand": "machine handles gripped"
-    }
+    },
+    "tempoStart": "lifting",
+    "tempoWords": "push"
   },
   {
     "name": "Glute push-through",
@@ -6254,7 +6582,9 @@
       "hip": "hip travels from knee at hip height to straight behind",
       "knee": "knee bends and straightens against the cable",
       "ankleFoot": "cable strapped round the working foot; the standing foot bears the load on a step"
-    }
+    },
+    "tempoStart": "lifting",
+    "tempoWords": "push"
   },
   {
     "name": "Reverse curl",
@@ -6281,6 +6611,8 @@
       "elbow": "bar curled by the elbows with the palms down",
       "wristHand": "overhand grip holds the wrists straight against the bar",
       "lowerBack": "standing with a bar held in front"
-    }
+    },
+    "tempoStart": "lifting",
+    "tempoWords": "downUp"
   }
 ]

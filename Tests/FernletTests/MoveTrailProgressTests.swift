@@ -168,12 +168,12 @@ struct MoveTrailProgressTests {
         steps[0].heldSeconds = 20
         steps[1].heldSeconds = 6
         var run = Self.run(steps, at: 1)
-        run.end()
+        run.end(now: Date(timeIntervalSince1970: 1_800_000_000))
         #expect(run.trailProgress.current == 5)
         #expect(run.trailProgress.skipped == [2, 3, 4])
 
         var strength = Self.run(Self.strengthSteps(), at: 8)
-        strength.end()
+        strength.end(now: Date())
         #expect(strength.trailProgress.skipped == [5, 6])
     }
 
@@ -260,7 +260,7 @@ struct MoveTrailProgressTests {
         var steps = Self.strengthSteps()
         steps[9].tracking?.skipped = true
         var run = Self.run(steps, at: 11)
-        run.end()
+        run.end(now: Date(timeIntervalSince1970: 1_800_000_000))
         #expect(run.isDone)
         let trail = run.trailProgress
         #expect(trail.count == 7)

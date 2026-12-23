@@ -27,7 +27,7 @@ import workout_pack as wp  # noqa: E402
 ROW_KEYS = {"name", "primaryMuscles", "secondaryMuscles", "equipment", "movementPattern", "inputKind",
             "difficulty", "areaLoads", "areaLoadNotes"}
 OPTIONAL_ROW_KEYS = {"plane", "modality", "measure", "alternativeEquipment", "requiredGear", "unilateral",
-                     "variation", "perHand"}
+                     "variation", "perHand", "tempoStart", "tempoWords"}
 ANIMATION_KEYS = {"name", "equipment", "id", "duration", "hold", "stillProgress"}
 # The 11 points every pose names; a motion may add its own (a ball, fingertips).
 JOINTS = {"le", "re", "lh", "rh", "lk", "rk", "la", "ra", "hip", "shoulder", "head"}
@@ -135,9 +135,12 @@ def check_rows(report: Report, rows: list, names: list[str], tokens: dict) -> No
                 report.check(token in tokens["muscle"], f"{label}: unknown muscle {token!r}")
         for field, kind in (("equipment", "equipment"), ("movementPattern", "movementPattern"),
                             ("inputKind", "inputKind"), ("plane", "plane"), ("modality", "modality"),
-                            ("difficulty", "difficulty"), ("measure", "measure")):
+                            ("difficulty", "difficulty"), ("measure", "measure"),
+                            ("tempoStart", "tempoStart"), ("tempoWords", "tempoWords")):
             if field in row:
                 report.check(row[field] in tokens[kind], f"{label}: unknown {field} {row[field]!r}")
+        # A lift's tempo marks (which half a rep begins with, what its halves are called) come as a pair.
+        report.check(("tempoStart" in row) == ("tempoWords" in row), f"{label}: tempoStart and tempoWords must come together")
         for token in row.get("alternativeEquipment", []):
             report.check(token in tokens["equipment"], f"{label}: unknown alternative equipment {token!r}")
         for token in row.get("requiredGear", []):

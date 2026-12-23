@@ -44,6 +44,10 @@ public protocol WorkoutSyncContext: AnyObject {
     func setImportedWorkoutLevel(
         _ measured: MeasuredHealthWorkoutLevel?, healthKitUUID: UUID, date: String, keepingEffortLevel: Bool
     ) -> Bool
+    /// Apple Health refused or lost the save of workout `workoutID` on `date` (watch plan step 9, E): the
+    /// host keeps it on its list of saves to try again. Every failed save comes here, a first save's and a
+    /// retry's alike.
+    func noteWorkoutHealthSaveFailed(workoutID: UUID, date: String)
 }
 
 public extension WorkoutSyncContext {
@@ -56,6 +60,19 @@ public extension WorkoutSyncContext {
     ) -> Bool {
         false
     }
+
+    /// Test-double compatibility: a context that keeps no list of saves to try again forgets the failure.
+    func noteWorkoutHealthSaveFailed(workoutID: UUID, date: String) {}
+}
+
+/// How one save of a workout to Apple Health went.
+public nonisolated enum WorkoutHealthSave: Sendable, Equatable {
+    /// Apple Health has it now: saved, or found there already.
+    case saved
+    /// Nothing was sent: Fernlet's workout sharing is off, or Apple's permission is not given.
+    case notShared
+    /// Apple Health refused it or could not be reached; the workout is on the host's list to try again.
+    case failed
 }
 
 /// The read-only surface of a Health workout sample that reconciliation needs.
@@ -116,6 +133,14 @@ public struct WorkoutHealthKitMetadata {
         self.effort = effort
         self.plannedWorkoutID = plannedWorkoutID
     }
+}
+
+/// What a re-sync did with the Apple Health workout an edited row had.
+public nonisolated enum WorkoutHealthResync: Sendable {
+    /// The old one is gone (or there was none) and a new one was sent.
+    case replaced
+    /// Nothing was deleted and nothing saved: sharing is off, not granted, or the delete failed.
+    case leftAsItWas
 }
 
 /// Two-way reconciler between Fernlet's local workout rows and Apple Health workout samples.
@@ -188,16 +213,47 @@ public final class WorkoutHealthKitSync {
     /// Checking the grant alone is how turning Fernlet's Health off kept writing workouts
     /// (DPA-118). The service's own write gate refuses regardless; this check keeps a refused
     /// write from being audited as a failure on every log.
-    public func saveIfAuthorized(_ workout: Workout, date: String) async {
-        guard service.isWriteSharingEnabled(for: .workoutLogging) else { return }
-        let snapshot = service.currentAuthorizationSnapshot()
-        guard Self.isWorkoutLoggingAuthorized(snapshot) else { return }
+    ///
+    /// A failed save goes to the host's list of saves to try again (watch plan step 9, E), for every
+    /// workout Fernlet saves: ``retrySave(_:date:)`` is the second try.
+    @discardableResult
+    public func saveIfAuthorized(_ workout: Workout, date: String) async -> WorkoutHealthSave {
+        guard sharesWorkouts else { return .notShared }
         do {
             let hkUUID = try await service.saveWorkout(workout)
             context?.setWorkoutHealthKitUUID(workoutID: workout.id, hkUUID: hkUUID, date: date)
+            return .saved
         } catch {
             FernletAuditLog.log("healthkit.workout.save.failed", context: ["error": error.localizedDescription])
+            context?.noteWorkoutHealthSaveFailed(workoutID: workout.id, date: date)
+            return .failed
         }
+    }
+
+    /// Both halves ``saveIfAuthorized(_:date:)`` asks: Fernlet's workout sharing switch and Apple's grant.
+    public var sharesWorkouts: Bool {
+        service.isWriteSharingEnabled(for: .workoutLogging)
+            && Self.isWorkoutLoggingAuthorized(service.currentAuthorizationSnapshot())
+    }
+
+    /// Tries again a save that failed (watch plan step 9, E). Apple Health is asked first whether it holds
+    /// Fernlet's own copy of the workout after all, under its `fernlet.workoutID`: then the row is stamped
+    /// with it and nothing is saved, so a save that landed late is never written twice. When Apple Health
+    /// cannot be asked, nothing is saved and the failure counts.
+    public func retrySave(_ workout: Workout, date: String) async -> WorkoutHealthSave {
+        guard sharesWorkouts else { return .notShared }
+        do {
+            if let copy = try await service.authoredWorkoutSampleUUID(fernletWorkoutID: workout.id) {
+                context?.setWorkoutHealthKitUUID(workoutID: workout.id, hkUUID: copy, date: date)
+                FernletAuditLog.log("healthkit.workout.retry.foundInHealth")
+                return .saved
+            }
+        } catch {
+            FernletAuditLog.log("healthkit.workout.retry.checkFailed", context: ["errorType": "\(type(of: error))"])
+            context?.noteWorkoutHealthSaveFailed(workoutID: workout.id, date: date)
+            return .failed
+        }
+        return await saveIfAuthorized(workout, date: date)
     }
 
     /// Starts (or restarts) the anchored workout observation, wiring added samples into
@@ -249,14 +305,17 @@ public final class WorkoutHealthKitSync {
     ///
     /// With Fernlet's workout sharing OFF this does nothing at all — neither half. The save would be
     /// refused, and running the delete alone would turn an edit into a removal of the workout from
-    /// Health. The old sample stays as it was; the row, left un-stamped, is re-stamped by the
-    /// observer (its `fernlet.workoutID` still matches) once sharing is back on.
-    public func resyncAuthoredWorkoutInHealth(_ workout: Workout, date: String) async {
+    /// Health. A delete that FAILS saves nothing either: the old sample is still there, and a second one
+    /// beside it would count the workout twice. The old sample stays as it was in both cases.
+    ///
+    /// - Returns: Whether the old sample went. ``WorkoutHealthResync/leftAsItWas`` tells the store to put
+    ///   its id back on the row, so the next edit tries again.
+    public func resyncAuthoredWorkoutInHealth(_ workout: Workout, date: String) async -> WorkoutHealthResync {
         guard service.isWriteSharingEnabled(for: .workoutLogging) else {
             FernletAuditLog.log("healthkit.workout.resync.skippedSharingOff", context: ["workoutID": workout.id.uuidString])
-            return
+            return .leftAsItWas
         }
-        guard Self.isWorkoutLoggingAuthorized(service.currentAuthorizationSnapshot()) else { return }
+        guard Self.isWorkoutLoggingAuthorized(service.currentAuthorizationSnapshot()) else { return .leftAsItWas }
         do {
             // R7: the Bool is "a prior sample was found and deleted". `false` is legitimate for a
             // row that was never stamped, but it is ALSO what a predicate mismatch on a real old
@@ -271,8 +330,10 @@ public final class WorkoutHealthKitSync {
             }
         } catch {
             FernletAuditLog.log("healthkit.workout.resyncDelete.failed", context: ["error": error.localizedDescription])
+            return .leftAsItWas
         }
         await saveIfAuthorized(workout, date: date)
+        return .replaced
     }
 
     /// One-time (per install, tracked in `UserDefaults`) import of the trailing 30 days of Health
@@ -437,8 +498,8 @@ public final class WorkoutHealthKitSync {
     static let maximumLevelPasses = 2
 
     /// Shows Apple Health's sheet when the "Workouts & activity" kind has gained types this
-    /// person was never asked about (the workout effort ratings, read only, added 2026-12-01; rowing
-    /// distance, read and written, added 2026-12-11). Only for someone
+    /// person was never asked about (the workout effort ratings, read, added 2026-12-01; rowing distance,
+    /// read and written, added 2026-12-11; writing their own effort rating, added 2026-12-19). Only for someone
     /// who already shares workouts with Fernlet, and only when HealthKit itself says a sheet would
     /// appear; the sheet then lists just the new rows. A conformer that cannot tell answers
     /// `.unknown`, which never asks.
@@ -449,7 +510,7 @@ public final class WorkoutHealthKitSync {
         guard await service.authorizationRequestStatus(for: .workoutLogging) == .shouldRequest else { return false }
         do {
             // Nothing is written here, and HealthKit never says whether a read was granted. A declined
-            // rowing distance is handled where a workout is saved.
+            // rowing distance or effort rating is handled where a workout is saved.
             _ = try await service.requestAuthorization(for: .workoutLogging)
             return true
         } catch {

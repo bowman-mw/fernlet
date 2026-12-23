@@ -20,6 +20,7 @@ import HealthKit
 import SwiftUI
 import Testing
 import FernletDomainModel
+import FernletPersistence
 import FernletUI
 import HealthKitGateway
 @testable import Fernlet
@@ -142,20 +143,23 @@ private final class ZoneCueRecorder {
         recorder: ZoneCueRecorder,
         switches: WorkoutZonePreferences? = nil,
         sharing: Bool = true,
-        foreground: TestForeground? = nil
+        sharingNow: (@MainActor () -> Bool)? = nil,
+        foreground: TestForeground? = nil,
+        recordEvidence: @escaping @MainActor (CardioHeartRateEvidence) -> Void = { _ in }
     ) -> GuidedZoneDirector {
-        let chosen = switches ?? WorkoutZonePreferences(liveHeartRate: true, zoneNudges: true)
+        let chosen = switches ?? WorkoutZonePreferences(liveHeartRate: true, zoneNudges: true, fullUseAgreed: true)
         let front = foreground ?? TestForeground()
         return GuidedZoneDirector(
             source: source,
             switches: { chosen },
-            sharingAllowed: { sharing },
+            sharingAllowed: sharingNow ?? { sharing },
             zones: { HeartRateZones(age: 40) },
             feedback: recorder.feedback,
             announcer: recorder.announcer,
             cuePreferences: { FernletFeedbackPreferences(hapticsEnabled: true, soundsEnabled: false) },
             isAppActive: { front.isActive },
             clock: { clock.now },
+            recordEvidence: recordEvidence,
             publish: { recorder.published += 1 }
         )
     }
@@ -321,28 +325,39 @@ private final class ZoneCueRecorder {
         let lifting = GuidedZonePlan.zone(for: Self.run([Self.lift()], kind: "strength"), zones: zones, reading: fresh, now: Self.t0)
         #expect(lifting == nil)
         var ended = run
-        ended.end()
+        ended.end(now: Date())
         #expect(GuidedZonePlan.zone(for: ended, zones: zones, reading: fresh, now: Self.t0) == nil)
     }
 
-    /// A session is wanted only on a live cardio part, with the switch, a source and workout sharing — and
+    /// A session is wanted only on a live cardio part or lift (a lift never in a decoy), with the switch, a source and workout sharing — and
     /// sharing (a keychain read) is asked last.
-    @Test func aSessionIsWantedOnlyOnCardioWithLeave() {
+    @Test func aSessionIsWantedOnlyOnCardioOrALiftWithLeave() {
         let cardio = Self.run([Self.segment("steady", seconds: 1200, round: nil, rounds: nil)])
         var asked = 0
-        let wanted = GuidedZonePlan.wantsSession(run: cardio, switchOn: true, sourceAvailable: true, sharingAllowed: { asked += 1; return true })
+        let wanted = GuidedZonePlan.wantsSession(run: cardio, switchOn: true, readsLifts: true, sourceAvailable: true, sharingAllowed: { asked += 1; return true })
         #expect(wanted)
         #expect(asked == 1)
-        let switchedOff = GuidedZonePlan.wantsSession(run: cardio, switchOn: false, sourceAvailable: true, sharingAllowed: { asked += 1; return true })
+        let switchedOff = GuidedZonePlan.wantsSession(run: cardio, switchOn: false, readsLifts: true, sourceAvailable: true, sharingAllowed: { asked += 1; return true })
         #expect(!switchedOff)
         #expect(asked == 1, "sharing is not asked when the switch is off")
-        let noSource = GuidedZonePlan.wantsSession(run: cardio, switchOn: true, sourceAvailable: false, sharingAllowed: { true })
+        let noSource = GuidedZonePlan.wantsSession(run: cardio, switchOn: true, readsLifts: true, sourceAvailable: false, sharingAllowed: { true })
         #expect(!noSource)
-        let noSharing = GuidedZonePlan.wantsSession(run: cardio, switchOn: true, sourceAvailable: true, sharingAllowed: { false })
+        let noSharing = GuidedZonePlan.wantsSession(run: cardio, switchOn: true, readsLifts: true, sourceAvailable: true, sharingAllowed: { false })
         #expect(!noSharing)
-        let lifting = GuidedZonePlan.wantsSession(run: Self.run([Self.lift()], kind: "strength"), switchOn: true, sourceAvailable: true, sharingAllowed: { true })
-        #expect(!lifting)
-        let noRun = GuidedZonePlan.wantsSession(run: nil, switchOn: true, sourceAvailable: true, sharingAllowed: { true })
+        let lifting = Self.run([Self.lift()], kind: "strength")
+        let lifts = GuidedZonePlan.wantsSession(run: lifting, switchOn: true, readsLifts: true, sourceAvailable: true, sharingAllowed: { true })
+        #expect(lifts)
+        let inDecoy = GuidedZonePlan.wantsSession(run: lifting, switchOn: true, readsLifts: true, sourceAvailable: true, isDecoy: true, sharingAllowed: { true })
+        #expect(!inDecoy)
+        let liftsUnread = GuidedZonePlan.wantsSession(run: lifting, switchOn: true, readsLifts: false, sourceAvailable: true, sharingAllowed: { true })
+        #expect(!liftsUnread)
+        let cardioAsBefore = GuidedZonePlan.wantsSession(run: cardio, switchOn: true, readsLifts: false, sourceAvailable: true, sharingAllowed: { true })
+        #expect(cardioAsBefore, "cardio as before")
+        var stretch = Self.lift()
+        stretch.blockRaw = GuidedWorkoutRunState.BlockToken.warmUp
+        let stretchOnly = GuidedZonePlan.wantsSession(run: Self.run([stretch]), switchOn: true, readsLifts: true, sourceAvailable: true, sharingAllowed: { true })
+        #expect(!stretchOnly)
+        let noRun = GuidedZonePlan.wantsSession(run: nil, switchOn: true, readsLifts: true, sourceAvailable: true, sharingAllowed: { true })
         #expect(!noRun)
     }
 
@@ -413,22 +428,115 @@ private final class ZoneCueRecorder {
         #expect(recorder.played.isEmpty, "no nudge in range")
     }
 
-    /// No session without the switch, without workout sharing, without a source, or off cardio.
-    @Test func noSessionWithoutLeaveOrOffCardio() async {
+    /// Delivers `bpm` once a second for `seconds`.
+    private static func hold(_ bpm: Int, seconds: Int, from source: FakeHeartRateSource, clock: TestClock) {
+        for _ in 0...seconds {
+            source.deliver(bpm)
+            clock.now += 1
+        }
+    }
+
+    /// A part that held a rate above the maximum (180 here) is reported once, as it ends; a part that did not,
+    /// and the time spent paused, report nothing.
+    @Test func aPartHeldAboveTheMaximumIsReportedWhenItEnds() async {
+        let source = FakeHeartRateSource()
+        let clock = TestClock(Self.t0)
+        var seen: [CardioHeartRateEvidence] = []
+        let director = Self.director(source, clock: clock, recorder: ZoneCueRecorder(), recordEvidence: { seen.append($0) })
+        var run = Self.run([Self.segment("hard"), Self.segment("easy"), Self.segment("hard")])
+        director.runChanged(to: run)
+        await director.sessionStartSettled()
+        Self.hold(186, seconds: 16, from: source, clock: clock)
+        #expect(seen.isEmpty, "not before the part ends")
+
+        run.exerciseIndex = 1
+        director.runChanged(to: run)
+        #expect(seen.map(\.highestSustainedBPM) == [186])
+        #expect(seen.first?.effectiveMaximum == 180 && seen.first?.sustainedSeconds == 15 && seen.first?.source == .phone)
+
+        Self.hold(170, seconds: 16, from: source, clock: clock)
+        run.exerciseIndex = 2
+        director.runChanged(to: run)
+        Self.hold(190, seconds: 10, from: source, clock: clock)
+        director.runChanged(to: nil)
+        #expect(seen.count == 1, "below the maximum, or too short, shows nothing")
+    }
+
+    /// Turning Health sharing off in the middle of a part keeps nothing of it: the opt-out has emptied the cache.
+    @Test func aPartThatEndsAfterSharingStopsShowsNothing() async {
+        let source = FakeHeartRateSource()
+        let clock = TestClock(Self.t0)
+        let sharing = TestForeground()
+        var seen: [CardioHeartRateEvidence] = []
+        let director = Self.director(source, clock: clock, recorder: ZoneCueRecorder(),
+                                     sharingNow: { sharing.isActive }) { seen.append($0) }
+        director.runChanged(to: Self.run([Self.segment("hard")]))
+        await director.sessionStartSettled()
+        Self.hold(190, seconds: 16, from: source, clock: clock)
+        sharing.isActive = false
+        director.runChanged(to: nil)
+        #expect(seen.isEmpty)
+    }
+
+    /// Delete everything during a hard part leaves nothing of it, though the run ends after the cache is emptied.
+    @Test func deleteEverythingDuringAPartKeepsNothingOfIt() async {
+        let store = makeTestStore(appGroupDirectory: uniqueAppGroupDirectory())
+        let source = FakeHeartRateSource()
+        let clock = TestClock(Date(timeIntervalSinceNow: -120))
+        let director = Self.director(source, clock: clock, recorder: ZoneCueRecorder(), recordEvidence: { [weak store] in
+            store?.keepHeartRateEvidence($0)
+        })
+        store.guidedZones = director
+        let hard = Self.run([Self.segment("hard")])
+        director.runChanged(to: hard)
+        await director.sessionStartSettled()
+        Self.hold(190, seconds: 16, from: source, clock: clock)
+        _ = store.resetAll()
+        director.runChanged(to: nil)
+        #expect(store.deviceHealthResidueStore.learnedMaxHeartRate.isEmpty)
+
+        // The same part without the wipe is kept, so the line above is about the wipe.
+        director.runChanged(to: hard)
+        await director.sessionStartSettled()
+        Self.hold(190, seconds: 16, from: source, clock: clock)
+        director.runChanged(to: nil)
+        #expect(store.deviceHealthResidueStore.learnedMaxHeartRate.evidence.map(\.highestSustainedBPM) == [190])
+    }
+
+    /// What a paused run reads is not the part's effort.
+    @Test func aPausedPartShowsNothing() async {
+        let source = FakeHeartRateSource()
+        let clock = TestClock(Self.t0)
+        var seen: [CardioHeartRateEvidence] = []
+        let director = Self.director(source, clock: clock, recorder: ZoneCueRecorder(), recordEvidence: { seen.append($0) })
+        var run = Self.run([Self.segment("hard")])
+        director.runChanged(to: run)
+        await director.sessionStartSettled()
+        run.pause(now: clock.now)
+        director.runChanged(to: run)
+        Self.hold(190, seconds: 20, from: source, clock: clock)
+        director.runChanged(to: nil)
+        #expect(seen.isEmpty)
+    }
+
+    /// No session without the switch, without workout sharing, without a source, or off cardio and lifts.
+    @Test func noSessionWithoutLeaveOrOffCardioAndLifts() async {
         let source = FakeHeartRateSource()
         let recorder = ZoneCueRecorder()
         let clock = TestClock(Self.t0)
         let cardio = Self.run([Self.segment("easy")])
         let off = Self.director(source, clock: clock, recorder: recorder,
-                                switches: WorkoutZonePreferences(liveHeartRate: false, zoneNudges: true))
+                                switches: WorkoutZonePreferences(liveHeartRate: false, zoneNudges: true, fullUseAgreed: true))
         off.runChanged(to: cardio)
         await off.sessionStartSettled()
         let unshared = Self.director(source, clock: clock, recorder: recorder, sharing: false)
         unshared.runChanged(to: cardio)
         await unshared.sessionStartSettled()
-        let lifting = Self.director(source, clock: clock, recorder: recorder)
-        lifting.runChanged(to: Self.run([Self.lift()], kind: "strength"))
-        await lifting.sessionStartSettled()
+        var stretch = Self.lift()
+        stretch.blockRaw = GuidedWorkoutRunState.BlockToken.warmUp
+        let stretching = Self.director(source, clock: clock, recorder: recorder)
+        stretching.runChanged(to: Self.run([stretch], kind: "strength"))
+        await stretching.sessionStartSettled()
         source.isAvailable = false
         let noHealth = Self.director(source, clock: clock, recorder: recorder)
         noHealth.runChanged(to: cardio)
@@ -437,8 +545,9 @@ private final class ZoneCueRecorder {
         #expect(off.zone(for: cardio) == Zone(target: 2), "the talk test still shows")
     }
 
-    /// Leaving cardio ends the session and drops the reading; a reading after that is ignored.
-    @Test func leavingCardioEndsTheSession() async {
+    /// Going from cardio to a lift drops the reading and keeps the session; leaving both ends it, and a reading
+    /// after that is ignored.
+    @Test func leavingCardioAndLiftsEndsTheSession() async {
         let source = FakeHeartRateSource()
         let recorder = ZoneCueRecorder()
         let director = Self.director(source, clock: TestClock(Self.t0), recorder: recorder)
@@ -449,9 +558,11 @@ private final class ZoneCueRecorder {
         var lifting = run
         lifting.markSetDone(now: Self.t0.addingTimeInterval(60))
         director.runChanged(to: lifting)
+        #expect(director.reading == nil)
+        #expect(director.isSessionRunning && source.stopCount == 0)
+        director.runChanged(to: nil)
         #expect(source.stopCount == 1)
         #expect(!director.isSessionRunning)
-        #expect(director.reading == nil)
         director.receive(bpm: 155)
         #expect(director.reading == nil, "no session, no reading")
     }
@@ -533,7 +644,7 @@ private final class ZoneCueRecorder {
         let clock = TestClock(Self.t0)
         let front = TestForeground()
         let off = Self.director(FakeHeartRateSource(), clock: clock, recorder: quiet,
-                                switches: WorkoutZonePreferences(liveHeartRate: true, zoneNudges: false))
+                                switches: WorkoutZonePreferences(liveHeartRate: true, zoneNudges: false, fullUseAgreed: true))
         let away = Self.director(FakeHeartRateSource(), clock: clock, recorder: quiet, foreground: front)
         for director in [off, away] {
             clock.now = Self.t0
@@ -667,15 +778,42 @@ private final class ZoneCueRecorder {
         #expect(WorkoutZonePreferences.current(in: defaults) == WorkoutZonePreferences.defaultSwitches)
         #expect(!WorkoutZonePreferences.defaultSwitches.liveHeartRate)
         #expect(!WorkoutZonePreferences.defaultSwitches.zoneNudges)
-        let on = WorkoutZonePreferences(liveHeartRate: true, zoneNudges: true)
+        let on = WorkoutZonePreferences(liveHeartRate: true, zoneNudges: true, fullUseAgreed: true)
         WorkoutZonePreferences.save(on, in: defaults)
         #expect(WorkoutZonePreferences.current(in: defaults) == on)
         #expect(WorkoutZonePreferences.liveHeartRateKey == "fernlet.workoutCues.liveHeartRate")
         #expect(WorkoutZonePreferences.zoneNudgesKey == "fernlet.workoutCues.zoneNudges")
+        #expect(WorkoutZonePreferences.fullUseAgreedKey == "fernlet.workoutCues.heartRateFullUse")
+    }
+
+    /// Turning the switch on agrees to what it does now; a switch already on agrees to nothing, however often
+    /// another setting is saved beside it.
+    @Test func turningHeartRateOnIsAgreeingAndAnOlderSwitchIsNot() throws {
+        let suite = "fernlet.tests.zones.agreed.\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        defaults.set(true, forKey: WorkoutZonePreferences.liveHeartRateKey)
+        var draft = WorkoutZonePreferences.current(in: defaults)
+        #expect(!draft.usesHeartRateFully)
+        draft.zoneNudges = true
+        draft.liveHeartRate = true
+        WorkoutZonePreferences.save(draft, in: defaults)
+        #expect(WorkoutZonePreferences.asksAboutFullUse(in: defaults), "saving a nudge answers nothing")
+
+        WorkoutZonePreferences.answerFullUse(false, in: defaults)
+        WorkoutZonePreferences.save(WorkoutZonePreferences.current(in: defaults), in: defaults)
+        #expect(!WorkoutZonePreferences.asksAboutFullUse(in: defaults) && !WorkoutZonePreferences.current(in: defaults).usesHeartRateFully)
+
+        var again = WorkoutZonePreferences.current(in: defaults)
+        again.liveHeartRate = false
+        again.liveHeartRate = true
+        #expect(again != WorkoutZonePreferences.current(in: defaults), "Workout setup sees something to save")
+        WorkoutZonePreferences.save(again, in: defaults)
+        #expect(WorkoutZonePreferences.current(in: defaults).usesHeartRateFully)
     }
 
     /// "My max heart rate" lives on this device under a frozen key, reads back only in range, and clears —
-    /// by an emptied field, an unusable one, or Delete everything's call — while the switches stay.
+    /// by an emptied field or Delete everything's call — while the switches stay.
     @Test func myMaxHeartRateIsStoredInRangeAndClears() throws {
         let suite = "fernlet.tests.zones.max.\(UUID().uuidString)"
         let defaults = try #require(UserDefaults(suiteName: suite))
@@ -690,18 +828,40 @@ private final class ZoneCueRecorder {
 
         WorkoutZonePreferences.saveMaxHeartRate(185, in: defaults)
         WorkoutZonePreferences.saveMaxHeartRate(250, in: defaults)
-        let afterUnusable = defaults.object(forKey: WorkoutZonePreferences.maxHeartRateKey)
-        #expect(afterUnusable == nil, "an out-of-range save clears rather than storing")
+        #expect(WorkoutZonePreferences.maxHeartRate(in: defaults) == 185, "a number that cannot be one keeps the saved one")
 
         defaults.set(90, forKey: WorkoutZonePreferences.maxHeartRateKey)
         #expect(WorkoutZonePreferences.maxHeartRate(in: defaults) == nil, "a stored value out of range is never trusted")
 
-        let on = WorkoutZonePreferences(liveHeartRate: true, zoneNudges: true)
+        let on = WorkoutZonePreferences(liveHeartRate: true, zoneNudges: true, fullUseAgreed: true)
         WorkoutZonePreferences.save(on, in: defaults)
         WorkoutZonePreferences.saveMaxHeartRate(185, in: defaults)
         WorkoutZonePreferences.clearMaxHeartRate(in: defaults)
         #expect(WorkoutZonePreferences.maxHeartRate(in: defaults) == nil)
         #expect(WorkoutZonePreferences.current(in: defaults) == on, "the switches beside it are kept")
+    }
+
+    /// Workout setup's Save writes the maximum only when the person changed it: a slip keeps the saved one, and
+    /// a field left alone never puts an old one back over what was saved since.
+    @Test func workoutSetupSavesOnlyAChangedMaximum() throws {
+        let suite = "fernlet.tests.zones.max.setup.\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        WorkoutZonePreferences.saveMaxHeartRate(185, in: defaults)
+
+        for slip in ["221", "1850", "max", "185.5"] {
+            WorkoutZonePreferences.saveMaxHeartRate(typed: slip, opened: "185", in: defaults)
+            #expect(WorkoutZonePreferences.maxHeartRate(in: defaults) == 185, "\(slip)")
+        }
+        WorkoutZonePreferences.saveMaxHeartRate(190, in: defaults)
+        WorkoutZonePreferences.saveMaxHeartRate(typed: "185", opened: "185", in: defaults)
+        WorkoutZonePreferences.saveMaxHeartRate(typed: "", opened: "", in: defaults)
+        #expect(WorkoutZonePreferences.maxHeartRate(in: defaults) == 190, "an untouched field writes nothing")
+
+        WorkoutZonePreferences.saveMaxHeartRate(typed: " 192 ", opened: "190", in: defaults)
+        #expect(WorkoutZonePreferences.maxHeartRate(in: defaults) == 192)
+        WorkoutZonePreferences.saveMaxHeartRate(typed: " ", opened: "192", in: defaults)
+        #expect(WorkoutZonePreferences.maxHeartRate(in: defaults) == nil, "an emptied field clears it")
     }
 
     /// What the field takes: a whole number of beats per minute from 120 to 220, nothing else.

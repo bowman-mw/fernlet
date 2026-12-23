@@ -12,12 +12,28 @@
 // the App Intents; the APP target reads/writes it (FernletStore) and maps it to/from the domain.
 // It is wired into the Fernlet target via the FernletWidgets folder's build-file exception set.
 //
-// S3 wall: plain Codable/Hashable value types + ActivityKit only — no Private* stores, no
+// S3 wall: plain Codable/Hashable value types on Foundation alone — no Private* stores, no
 // FernletDomainModel import. The APP target owns the domain⇄run-state mapping (it can import both);
-// this shared type stays byte-portable, storing roles/kinds/intensity as raw strings.
+// this shared type stays byte-portable, storing roles/kinds/intensity as raw strings. It imports no
+// ActivityKit either, because the Apple Watch app runs the same transitions and watchOS has none: the
+// Live Activity's side of the run is `GuidedWorkoutRunState+LiveActivity.swift`
+// (`GuidedRunStatePortabilityTests` holds both rules).
 
-import ActivityKit
 import Foundation
+
+/// What a guided run outdoors is, as the person chose it before starting (watch plan step 6, 2026-12-19).
+///
+/// The raw values are FROZEN tokens: a run in progress stores one. Foundation alone, so the watch reads
+/// the same choice; the iPhone's side of it (the activity it logs as, the fastest a reading may be) is
+/// `GuidedOutdoorRun.swift` in the app.
+nonisolated enum GuidedOutdoorActivity: String, Codable, Hashable, Sendable, CaseIterable {
+    /// A run.
+    case run
+    /// A walk or a hike.
+    case walk
+    /// A bike ride.
+    case ride
+}
 
 /// A guided workout in progress, captured as a flat value so it survives process death in the
 /// app-group container and can be advanced by an App Intent with no live app state.
@@ -103,6 +119,29 @@ struct GuidedWorkoutRunState: Codable, Hashable {
         /// A step left behind with this mark can be come back to; one waiting ahead starts again at
         /// its next set. Nil for a step the run never left, once the run is back on it, and in an older run.
         var leftAfterSets: Int?
+        /// When the run first came to this step, and when it last left it (a step come back to keeps its
+        /// first start). Both nil for a step never reached, the second while it is the current one, and
+        /// both in an older run.
+        var startedAt: Date?
+        var endedAt: Date?
+        /// Seconds of each rest taken after a set of this step, in order: the time until the next set was
+        /// started, at most the rest as set at that moment. Nil with none, and in an older run.
+        var restTaken: [Int]?
+        /// ``restSeconds`` is the rest the person usually takes, which Fernlet learned, so the rest screen says
+        /// so. Nil otherwise, and in an older run.
+        var restIsLearned: Bool?
+        /// The sets of the lift's session before this one, when it left a note about its last rep. Baked in when
+        /// the run starts; nil otherwise, and in an older run.
+        var previousSets: PreviousSets?
+        /// The tempo a planned workout gives this lift. Nil on every other step, and in an older run.
+        var tempo: Tempo?
+
+        /// The middle one of ``restTaken``, so one long wait for the rack does not count as the person's
+        /// rest. The log keeps it. Nil when no rest was taken.
+        var usualRestTaken: Int? {
+            guard let restTaken, !restTaken.isEmpty else { return nil }
+            return restTaken.sorted()[restTaken.count / 2]
+        }
 
         init(
             id: UUID = UUID(), name: String, sets: Int, reps: String, roleRaw: String, fromCatalog: Bool,
@@ -152,6 +191,23 @@ struct GuidedWorkoutRunState: Codable, Hashable {
         /// A ramp-up set: a warm-up set before a heavy lift, or a calibration's ramp — light, one set,
         /// never a working set. The runner calls both "Warm-up set"; the log tags both "(ramp-up)".
         var isRampSet: Bool { tracking?.calibrationRaw == CalibrationToken.ramp }
+
+        /// Whether "How was the last rep?" applies: a counted lift that was done, not a warm-up set or a max attempt.
+        var asksLastRep: Bool {
+            guard let tracking, fromCatalog, holdSeconds == nil else { return false }
+            return tracking.skipped != true && !isRampSet && tracking.calibrationRaw != CalibrationToken.attempt
+        }
+    }
+
+    /// A lift's tempo (the domain `LiftTempo` and `LiftTempoStyle`), spelled as tokens because this shared file cannot
+    /// import the domain. All FROZEN.
+    struct Tempo: Codable, Hashable {
+        /// The four parts as a plan writes them, lowering first: "3-1-1-0", with "X" for as fast as possible.
+        var text: String
+        /// "lowering" | "lifting": the half a rep of this lift begins with.
+        var startRaw: String
+        /// "downUp" | "upDown" | "pull" | "push": what the two halves are called.
+        var wordsRaw: String
     }
 
     /// One timed cardio segment (the domain `CardioSegment`), spelled as tokens because this shared
@@ -183,7 +239,7 @@ struct GuidedWorkoutRunState: Codable, Hashable {
     }
 
     /// One lift's load plan (fixed when the run starts) and what happened (set in the app as the
-    /// lifter picks a weight, edits reps, taps an effort, or says why they left the range).
+    /// lifter picks a weight, edits reps, says how the last rep went, or why they left the range).
     ///
     /// Tokens are the domain's raw values (`LoadUnit`, `Equipment`, `EstimateConfidence`,
     /// `CalibrationStep`, `ExerciseEffort`, `OverrideReason`), spelled as strings because this shared
@@ -210,6 +266,9 @@ struct GuidedWorkoutRunState: Codable, Hashable {
         /// Reps per set when they differed from the target; nil = completed as prescribed.
         var actualReps: [Int]?
         var effortRaw: String?
+        /// How the last rep went, a domain `LastRepNote` raw value, always with the ``effortRaw`` it counts as.
+        /// Nil until answered, and in an older run.
+        var lastRepRaw: String?
         var overrideReasonRaw: String?
         /// The runner skipped past this lift; it is logged as skipped and never read as a result.
         var skipped: Bool?
@@ -255,6 +314,8 @@ struct GuidedWorkoutRunState: Codable, Hashable {
             var suggested: Double?
             var confidenceRaw: String?
             var restSeconds: Int
+            /// ``restSeconds`` is the rest the person usually takes (``Exercise/restIsLearned``).
+            var restIsLearned: Bool?
         }
 
         /// Sets an edit may carry at most.
@@ -355,6 +416,18 @@ struct GuidedWorkoutRunState: Codable, Hashable {
         var unitRaw: String?
     }
 
+    /// One lift's sets the time before, with the note about the last rep: "Last time: 40 lb × 6, rep 7 got
+    /// halfway", and what this session's note is compared with. Only a session with a note is carried.
+    struct PreviousSets: Codable, Hashable {
+        var reps: [Int]
+        /// Lined up with ``reps``; nil for an unloaded lift.
+        var weights: [Double]?
+        /// "lb" | "kg", the domain `LoadUnit` raw value.
+        var unitRaw: String?
+        /// The domain `LastRepNote` raw value.
+        var noteRaw: String
+    }
+
     /// Calibration-step tokens, spelled here for the same reason as ``BlockToken``.
     enum CalibrationToken {
         static let ramp = "ramp"
@@ -379,7 +452,7 @@ struct GuidedWorkoutRunState: Codable, Hashable {
     /// time estimate can read it under the app target's default main-actor isolation.
     nonisolated static let holdLeadInSeconds = 5
 
-    /// The changeover before each exercise after the run's first — moving to the next station, loading a
+    /// The changeover before an exercise after the run's first, and the least rest between two lifts — moving to the next station, loading a
     /// bar. The domain's `WorkoutSessionTime.changeoverSeconds`, spelled here because this file cannot
     /// import the domain (a test pins the two equal), so a started run counts down from the plan card's
     /// estimate.
@@ -432,6 +505,12 @@ struct GuidedWorkoutRunState: Codable, Hashable {
     /// The person closed the runner with "Close for now" while the run went on, so a launch leaves it to
     /// the Resume card (`GuidedRunReopen`). Nil otherwise, and in a run persisted before it was kept.
     var closedForNow: Bool?
+    /// The step whose last set was the last one done, while nothing was done after it (``lastRepLift``). Nil
+    /// otherwise, and in an older run.
+    var justDoneLift: UUID?
+    /// The lift just finished, while the rest before the next lift goes on (``isBetweenLifts``): the cursor is on
+    /// the next lift already. Nil otherwise, and in an older run.
+    var restAfterLift: UUID?
 
     /// The person's term of address when the run started, as a FROZEN ``AddressToken``: the form the
     /// background rest-over alert is worded in when a Lock Screen tap cold-launches the app before its
@@ -475,6 +554,43 @@ struct GuidedWorkoutRunState: Codable, Hashable {
     /// tapped on the Lock Screen and logged at the app's next reconcile still ends at the tap. Nil
     /// until then, and after an abandon.
     var finishedAt: Date?
+    /// When the run was given up without logging (``end(now:)``). Nil for every other run.
+    var abandonedAt: Date?
+    /// When the run was paused; nil while it is going. Resuming moves the open set and rest on by the time
+    /// away, so neither runs out meanwhile.
+    var pausedAt: Date?
+    /// Seconds spent paused so far, left out of the logged length. Nil when the run was never paused.
+    var pausedSeconds: Int?
+    /// Each pause that ended, in order, for the workout's log and its Apple Health copy. At most
+    /// ``maxPauses``; a later one still counts in ``pausedSeconds``. Nil when the run was never paused.
+    var pauses: [Pause]?
+    /// The grant the run is carried under once a watch can carry it (`GuidedRunAuthority.swift`). Nil for
+    /// a run only this iPhone ever had.
+    var authority: Authority?
+    /// The lifts whose heart rate stayed high in this workout, and the one offer to ease off it makes
+    /// (`GuidedWorkoutRunState+Easing.swift`). Nil until a heart rate has, and in an older run.
+    var easing: Easing?
+    /// What the heart rate showed in a workout the Apple Watch carried, for the iPhone to learn a higher maximum from
+    /// (`GuidedWorkoutRunState+Easing.swift`, watch plan step 9). Stamped by the watch as the workout finishes, so it
+    /// leaves the watch with the finished workout. Nil on the iPhone's own runs, without heart rate, and in an older run.
+    var watchHeartRate: WatchHeartRate?
+    /// What the run is when the person said at its start that it is outdoors: a ``GuidedOutdoorActivity`` raw
+    /// value (watch plan step 6). Nil for a run indoors or never asked, and in an older run. Only the choice:
+    /// this file never holds a place, a distance or a climb, which the app keeps sealed on its own side.
+    var outdoorRaw: String?
+    /// What the person answered on the watch after the finish: how hard the workout was, 1 to 10, or how a cardio
+    /// workout felt (an `ExerciseEffort` raw value). On the iPhone the answer goes straight onto the logged row,
+    /// so these stay nil there, and in an older run.
+    var finishEffort: Int?
+    var finishFeelRaw: String?
+    /// The form of this file and the rules that moved the run, stamped when it starts, so a phone and a
+    /// watch on different builds know what the other wrote. Nil in a run started before they were kept.
+    var schemaVersion: Int?
+    var engineVersion: Int?
+    /// This build's ``schemaVersion`` and ``engineVersion``. The first goes up when an older build could no
+    /// longer read the file, the second when the same tap would move a run differently.
+    static let currentSchemaVersion = 1
+    static let currentEngineVersion = 2
     /// When this run was last written to the app group. Stamped on every persist. Reconcile uses its
     /// age to tell a live run (recently touched — e.g. a rest that crossed local midnight) from a run
     /// the process merely outlived (untouched for hours → abandoned), instead of keying off the day.
@@ -554,7 +670,8 @@ struct GuidedWorkoutRunState: Codable, Hashable {
     /// The fixed hold window of the current set, for a timed step that is being worked: from the end
     /// of its lead-in to the end of the hold. Fixed (not `Date()`-based), so a countdown over it never
     /// inverts however long the user takes; nil for a rep-counted set, while resting, or without a
-    /// set start.
+    /// set start. A pause leaves it where it was and a resume moves it on, so nothing may wait for its
+    /// end while ``isPaused``.
     var holdWindow: ClosedRange<Date>? {
         guard phase == .working, let exercise = currentExercise, let hold = exercise.holdSeconds, hold > 0,
               let setStartedAt else {
@@ -563,6 +680,10 @@ struct GuidedWorkoutRunState: Codable, Hashable {
         let start = setStartedAt.addingTimeInterval(TimeInterval(exercise.holdLeadIn))
         return start...start.addingTimeInterval(TimeInterval(hold))
     }
+
+    /// What the run is outdoors (``outdoorRaw``); nil indoors, when never asked, and for a token a newer
+    /// build wrote.
+    var outdoor: GuidedOutdoorActivity? { outdoorRaw.flatMap(GuidedOutdoorActivity.init(rawValue:)) }
 
     /// The current step's block, or lifting when there is none.
     var currentBlock: String { currentExercise?.block ?? BlockToken.lifting }
@@ -701,8 +822,8 @@ struct GuidedWorkoutRunState: Codable, Hashable {
     ///   run is built, so an interval line costs its rounds here and on the plan card alike;
     /// - the working phase counts the current set as still ahead; the resting phase counts the
     ///   upcoming set (the counter already advanced when the rest began);
-    /// - each exercise still ahead after the run's first adds a ``changeoverSeconds`` changeover
-    ///   (``changeoverSecondsAhead()``); the current step's own changeover is already behind it.
+    /// - each exercise still ahead after the run's first adds its changeover, the rest between two lifts or
+    ///   else ``changeoverSeconds`` (``changeoverSecondsAhead()``); the current step's own changeover is already behind it.
     ///
     /// At the start of a run this is the plan card's estimate to the second (the domain's
     /// `WorkoutSessionTime`, which a session-length budget fits by; pinned by a test), except for a plan
@@ -733,10 +854,10 @@ struct GuidedWorkoutRunState: Codable, Hashable {
         return total + changeoverSecondsAhead()
     }
 
-    /// The changeovers still ahead, in seconds: one ``changeoverSeconds`` before each step after the
-    /// current one that starts an exercise (``Exercise/changeoverKey``, a key other than the step
+    /// The changeovers still ahead, in seconds: one before each step after the current one, the rest between two
+    /// lifts (``restBeforeNextLift(after:)``) or else ``changeoverSeconds``, for each that starts an exercise (``Exercise/changeoverKey``, a key other than the step
     /// before it's), unless it starts the run's first exercise. The domain's
-    /// `WorkoutSessionTime.changeovers(in:)` counted from the current step, so a run starts at the plan
+    /// `WorkoutSessionTime.changeoverSeconds(in:restSeconds:)` counted from the current step, so a run starts at the plan
     /// card's total. Bounded: one pass over `exercises`.
     func changeoverSecondsAhead() -> Int {
         var previousKey: String?
@@ -747,10 +868,41 @@ struct GuidedWorkoutRunState: Codable, Hashable {
             let startsExercise = key != nil && key != previousKey
             previousKey = key
             guard startsExercise else { continue }
-            if started && index > exerciseIndex { ahead += 1 }
+            if started && index > exerciseIndex { ahead += restBeforeNextLift(after: index - 1) ?? Self.changeoverSeconds }
             started = true
         }
-        return ahead * Self.changeoverSeconds
+        return ahead
+    }
+
+    /// The rest between the step at `index` and the one after it, in seconds, when they are two lifts: the
+    /// finished lift's own rest, at least ``changeoverSeconds`` (owner, 2026-12-22). Nil when none is taken: into
+    /// or out of a warm-up, activation, cardio, stretch or cool-down step, and from one step of a lift to its next
+    /// (warm-up sets, a strength check). The domain's `WorkoutSessionTime.restBetweenLifts(_:_:restSeconds:)`.
+    ///
+    /// SUPERSETS: a superset has no rest between its lifts, so once this file knows them, two steps of one
+    /// superset must give nil here and in the domain's rule, and its last round rests before the next lift.
+    func restBeforeNextLift(after index: Int) -> Int? {
+        guard exercises.indices.contains(index), exercises.indices.contains(index + 1) else { return nil }
+        let done = exercises[index], next = exercises[index + 1]
+        guard done.block == BlockToken.lifting, next.block == BlockToken.lifting, done.sets >= 1, next.sets >= 1,
+              done.changeoverKey != next.changeoverKey else { return nil }
+        return max(done.restSeconds, Self.changeoverSeconds)
+    }
+
+    /// The rest going on, from start to end; nil off a rest.
+    var restWindow: ClosedRange<Date>? {
+        guard isResting, let start = restStartedAt, let end = restEndsAt, start <= end else { return nil }
+        return start...end
+    }
+
+    /// Whether the rest going on is the one between two lifts, not between two sets of one.
+    var isBetweenLifts: Bool { isResting && restAfterLift != nil }
+
+    /// The lift the rest going on follows: the finished one between two lifts, else the current one. Nil off a rest.
+    var restedLift: Exercise? {
+        guard isResting else { return nil }
+        guard let restAfterLift else { return currentExercise }
+        return exercises.first { $0.id == restAfterLift } ?? currentExercise
     }
 
     /// A descriptor step's seconds: the minutes its trailing clause names ("Steady cardio - 20 min"
@@ -778,19 +930,126 @@ struct GuidedWorkoutRunState: Codable, Hashable {
 
     // MARK: Transitions (pure — mirror the old WorkoutSessionRunner state machine)
 
-    /// Mark the current set done. More sets of this exercise → rest; last set of this exercise →
-    /// straight to the next exercise; last set of the last exercise → done. A loaded lift's set keeps
+    /// Starts the run at its first step.
+    mutating func begin(now: Date) {
+        schemaVersion = Self.currentSchemaVersion
+        engineVersion = Self.currentEngineVersion
+        startedAt = now
+        enter(exerciseIndex, atSet: currentSet, now: now)
+    }
+
+    /// Puts the cursor on the step at `index`, working on `set`, and notes the time the step before it was
+    /// left and this one was come to.
+    private mutating func enter(_ index: Int, atSet set: Int, now: Date) {
+        leaveCurrentStep(now: now)
+        exerciseIndex = index
+        currentSet = set
+        restStartedAt = nil
+        restEndsAt = nil
+        restAfterLift = nil
+        setStartedAt = now
+        phase = .working
+        guard exercises.indices.contains(index) else { return }
+        exercises[index].startedAt = exercises[index].startedAt ?? now
+        exercises[index].endedAt = nil
+    }
+
+    /// Notes the time the current step was left. Nothing for a step never started, or already left.
+    private mutating func leaveCurrentStep(now: Date) {
+        guard exercises.indices.contains(exerciseIndex), exercises[exerciseIndex].startedAt != nil,
+              exercises[exerciseIndex].endedAt == nil else { return }
+        exercises[exerciseIndex].endedAt = now
+    }
+
+    /// One pause that ended: when it began and the whole seconds it lasted.
+    struct Pause: Codable, Hashable, Sendable {
+        var startedAt: Date
+        var seconds: Int
+    }
+
+    /// Pauses a run keeps apart at most (R3). `Workout.maxPauses` is the same number.
+    static let maxPauses = 64
+
+    /// Whether the run is paused.
+    var isPaused: Bool { pausedAt != nil }
+
+    /// What was left, when the run was paused, of its rest or of the hold or cardio part being worked, in
+    /// whole seconds as the countdown drew them; nil for a run going on, or a set counted in reps.
+    ///
+    /// A pause in a hold's lead-in gives the whole hold, as its countdown does.
+    var pausedSecondsLeft: Int? {
+        guard let pausedAt else { return nil }
+        if isResting {
+            guard let start = restStartedAt, let end = restEndsAt, start <= end else { return nil }
+            return Self.secondsLeft(from: max(start, pausedAt), to: end)
+        }
+        guard let window = holdWindow else { return nil }
+        return Self.secondsLeft(from: max(window.lowerBound, pausedAt), to: window.upperBound)
+    }
+
+    /// The whole seconds from `now` to `end`, rounded up and never below zero.
+    private static func secondsLeft(from now: Date, to end: Date) -> Int {
+        Int(max(0, end.timeIntervalSince(now)).rounded(.up))
+    }
+
+    /// Pauses the run where it is, in a set or a rest, on the second its countdown shows.
+    ///
+    /// The moment kept is a whole number of seconds from the clock that was running. The file keeps whole
+    /// seconds, so any other moment could read back with the time left one second off.
+    mutating func pause(now: Date) {
+        guard !isPaused, isWorking || isResting else { return }
+        guard let clock = isResting ? restEndsAt : setStartedAt else {
+            pausedAt = now
+            return
+        }
+        pausedAt = clock.addingTimeInterval(now.timeIntervalSince(clock).rounded(.down))
+    }
+
+    /// Goes on from a pause: the open set and rest move on by the time away. Every other transition does
+    /// this first, so a tap on a paused run is never lost and never counts the pause.
+    mutating func resume(now: Date) {
+        guard let since = pausedAt else { return }
+        let away = max(0, now.timeIntervalSince(since).rounded())
+        pausedAt = nil
+        pausedSeconds = (pausedSeconds ?? 0) + Int(away)
+        if away >= 1, (pauses?.count ?? 0) < Self.maxPauses {
+            pauses = (pauses ?? []) + [Pause(startedAt: since, seconds: Int(away))]
+        }
+        setStartedAt = setStartedAt?.addingTimeInterval(away)
+        restStartedAt = restStartedAt?.addingTimeInterval(away)
+        restEndsAt = restEndsAt?.addingTimeInterval(away)
+    }
+
+    /// Keeps how long the rest being left was: until `now`, at most to its end as it stands. A rest between lifts
+    /// is not kept: ``Exercise/restTaken`` teaches the rest between a lift's own sets.
+    private mutating func recordRestTaken(now: Date) {
+        guard !isBetweenLifts, let start = restStartedAt, let end = restEndsAt, exercises.indices.contains(exerciseIndex) else { return }
+        let taken = Int(max(0, min(now, end).timeIntervalSince(start)).rounded())
+        let before = exercises[exerciseIndex].restTaken ?? []
+        guard before.count < Tracking.maxSets else { return }
+        exercises[exerciseIndex].restTaken = before + [taken]
+    }
+
+    /// Mark the current set done. More sets of this exercise → rest; last set of this exercise → the next
+    /// exercise, after a rest when both are lifts (``restBeforeNextLift(after:)``); last set of the last exercise → done. A loaded lift's set keeps
     /// the weight on the bar at this tap (``Tracking/doneWeights``, s4).
     mutating func markSetDone(now: Date) {
         guard phase == .working, let exercise = currentExercise else { return }
+        resume(now: now)
         recordHeld(now: now)
         recordDoneWeight()
         let total = max(1, exercise.sets)
+        justDoneLift = currentSet >= total && exercise.asksLastRep ? exercise.id : nil
         if currentSet < total {
             currentSet += 1
             beginRest(seconds: exercise.restSeconds, now: now)
         } else if exerciseIndex < exercises.count - 1 {
+            // Skipped, whatever was done of it: the person wants the next one now.
+            let rest = exercise.leftAfterSets == nil ? restBeforeNextLift(after: exerciseIndex) : nil
             arrive(at: exerciseIndex + 1, now: now)
+            guard let rest else { return }
+            restAfterLift = exercise.id
+            beginRest(seconds: rest, now: now)
         } else {
             finish(at: now)
         }
@@ -804,17 +1063,16 @@ struct GuidedWorkoutRunState: Codable, Hashable {
         let total = max(1, exercises[index].sets)
         let done = min(max(0, exercises[index].leftAfterSets ?? 0), total - 1)
         exercises[index].leftAfterSets = nil
-        exerciseIndex = index
-        currentSet = done + 1
-        restStartedAt = nil
-        restEndsAt = nil
-        setStartedAt = now
-        phase = .working
+        enter(index, atSet: done + 1, now: now)
     }
 
     /// End the rest early and resume the next set (counters were advanced when the rest began).
-    mutating func skipRest(now: Date = Date()) {
+    mutating func skipRest(now: Date) {
         guard phase == .resting else { return }
+        resume(now: now)
+        recordRestTaken(now: now)
+        if isBetweenLifts { justDoneLift = nil }
+        restAfterLift = nil
         restStartedAt = nil
         restEndsAt = nil
         if currentExercise == nil {
@@ -828,7 +1086,7 @@ struct GuidedWorkoutRunState: Codable, Hashable {
     /// Whether the current rest's timer has run out, when `finishedEnd` is the end of the last one seen to
     /// reach zero. "+15 s" moves the end, so a lengthened rest is running again.
     func isRestOver(finishedEnd: Date?) -> Bool {
-        guard phase == .resting, let restEndsAt, let finishedEnd else { return false }
+        guard phase == .resting, !isPaused, let restEndsAt, let finishedEnd else { return false }
         return restEndsAt == finishedEnd
     }
 
@@ -841,7 +1099,9 @@ struct GuidedWorkoutRunState: Codable, Hashable {
     /// and ordered (`restStartedAt <= restEndsAt`), so the countdowns never invert; `restDuration`
     /// and the time-left estimate follow it.
     mutating func adjustRest(by seconds: Int, now: Date) -> Bool {
-        guard phase == .resting, seconds != 0, let start = restStartedAt, let end = restEndsAt, start <= end else {
+        guard phase == .resting, seconds != 0 else { return false }
+        resume(now: now)
+        guard let start = restStartedAt, let end = restEndsAt, start <= end else {
             return false
         }
         let earliestEnd = max(start, now.addingTimeInterval(TimeInterval(Self.minimumRestLeftSeconds)))
@@ -865,29 +1125,16 @@ struct GuidedWorkoutRunState: Codable, Hashable {
     /// the time actually held). Any other block is left alone (`canSkipBlock` is false there).
     mutating func skipBlock(now: Date) {
         guard canSkipBlock else { return }
+        resume(now: now)
         recordHeld(now: now)
         let block = currentBlock
         let next = exercises.indices.first { $0 > exerciseIndex && exercises[$0].block != block }
         // A timed cardio block hands over to what follows it (the cool-down), as the warm-up does.
-        if block == BlockToken.cardio, let next {
-            exerciseIndex = next
-            currentSet = 1
-            restStartedAt = nil
-            restEndsAt = nil
-            setStartedAt = now
-            phase = .working
-            return
-        }
-        guard block == BlockToken.warmUp, let next else {
+        guard block == BlockToken.warmUp || block == BlockToken.cardio, let next else {
             finish(at: now)
             return
         }
-        exerciseIndex = next
-        currentSet = 1
-        restStartedAt = nil
-        restEndsAt = nil
-        setStartedAt = now
-        phase = .working
+        enter(next, atSet: 1, now: now)
     }
 
     /// Skip the last lift and finish the run — "Skip and finish", after the person confirms. The lift is
@@ -896,6 +1143,7 @@ struct GuidedWorkoutRunState: Codable, Hashable {
     /// done before is logged. Nothing moves unless ``canSkipAndFinish``.
     mutating func skipAndFinish(now: Date) {
         guard canSkipAndFinish else { return }
+        resume(now: now)
         markCurrentSkipped()
         finish(at: now)
     }
@@ -905,16 +1153,12 @@ struct GuidedWorkoutRunState: Codable, Hashable {
     /// done before stay logged as ramp-ups. Nothing else moves (`canSkipWarmUpSets` guards it).
     mutating func skipWarmUpSets(now: Date) {
         guard canSkipWarmUpSets else { return }
+        resume(now: now)
         let run = warmUpRun(around: exerciseIndex)
         for index in exerciseIndex...run.upperBound where exercises[index].tracking != nil {
             exercises[index].tracking?.skipped = true
         }
-        exerciseIndex = run.upperBound + 1
-        currentSet = 1
-        restStartedAt = nil
-        restEndsAt = nil
-        setStartedAt = now
-        phase = .working
+        enter(run.upperBound + 1, atSet: 1, now: now)
     }
 
     /// Put the current strength check off — the runner's "Not now" (w4): its remaining steps, the
@@ -926,6 +1170,7 @@ struct GuidedWorkoutRunState: Codable, Hashable {
     /// (`WorkoutCalibrationDeferral`); this only moves the run.
     mutating func putOffStrengthCheck(now: Date) {
         guard canPutOffStrengthCheck, let check = strengthCheckRun(around: exerciseIndex) else { return }
+        resume(now: now)
         let usual = usualSetsStep(behind: check)
         for index in exerciseIndex...check.upperBound where exercises[index].tracking != nil {
             exercises[index].tracking?.skipped = true
@@ -935,12 +1180,7 @@ struct GuidedWorkoutRunState: Codable, Hashable {
             finish(at: now)
             return
         }
-        exerciseIndex = check.upperBound + 1
-        currentSet = 1
-        restStartedAt = nil
-        restEndsAt = nil
-        setStartedAt = now
-        phase = .working
+        enter(check.upperBound + 1, atSet: 1, now: now)
     }
 
     /// The lift's usual working sets as a step of their own, built from what the strength check at
@@ -963,13 +1203,17 @@ struct GuidedWorkoutRunState: Codable, Hashable {
         tracking.actualDrops = nil
         tracking.doneWeights = nil
         tracking.effortRaw = nil
+        tracking.lastRepRaw = nil
         tracking.overrideReasonRaw = nil
         tracking.usual = nil
-        return Exercise(
+        var step = Exercise(
             name: source.name, sets: min(max(1, usual.sets), Tracking.maxSets), reps: String(max(1, usual.reps)),
             roleRaw: source.roleRaw, fromCatalog: source.fromCatalog, restSeconds: max(0, usual.restSeconds),
             blockRaw: source.blockRaw, tracking: tracking, displayName: source.displayName, lastTime: source.lastTime
         )
+        step.restIsLearned = usual.restIsLearned
+        step.previousSets = source.previousSets
+        return step
     }
 
     /// Adds the current timed set's held seconds to its step — from the end of its lead-in to `now`, no
@@ -999,10 +1243,15 @@ struct GuidedWorkoutRunState: Codable, Hashable {
         exercises[exerciseIndex].tracking = tracking
     }
 
-    /// Abandon the run: `.done` but `completedNaturally` stays false, so nothing is logged.
-    mutating func end() {
+    /// Abandon the run: `.done` but `completedNaturally` stays false, so nothing is logged. Nothing for a
+    /// run already over.
+    mutating func end(now: Date) {
+        guard !isDone else { return }
+        resume(now: now)
+        leaveCurrentStep(now: now)
         restStartedAt = nil
         restEndsAt = nil
+        abandonedAt = now
         phase = .done
     }
 
@@ -1012,12 +1261,39 @@ struct GuidedWorkoutRunState: Codable, Hashable {
         restStartedAt = now
         restEndsAt = now.addingTimeInterval(TimeInterval(s))
         phase = .resting
+        offerEasingInThisRest()
+    }
+
+    /// A rest between lifts as it stands, to carry on over another next lift.
+    private struct LiftRest {
+        let lift: UUID
+        let start: Date
+        let end: Date
+    }
+
+    /// The rest between lifts going on; nil in any other.
+    private var restBetweenLifts: LiftRest? {
+        guard isResting, let restAfterLift, let restStartedAt, let restEndsAt else { return nil }
+        return LiftRest(lift: restAfterLift, start: restStartedAt, end: restEndsAt)
+    }
+
+    /// Goes on with `rest` after the person put another lift next: they are still resting. Nothing for nil, or
+    /// when what is next is no lift.
+    private mutating func goOn(with rest: LiftRest?) {
+        guard let rest, currentBlock == BlockToken.lifting else { return }
+        restAfterLift = rest.lift
+        restStartedAt = rest.start
+        restEndsAt = rest.end
+        phase = .resting
+        offerEasingInThisRest()
     }
 
     /// The natural finish, stamped with the transition's own time (``finishedAt``).
     private mutating func finish(at now: Date) {
+        leaveCurrentStep(now: now)
         restStartedAt = nil
         restEndsAt = nil
+        restAfterLift = nil
         completedNaturally = true
         finishedAt = now
         phase = .done
@@ -1103,10 +1379,19 @@ struct GuidedWorkoutRunState: Codable, Hashable {
         setActualReps(Array(reps.prefix(count)), forExercise: id)
     }
 
-    /// How the lift felt; nil clears it.
-    mutating func setEffort(_ raw: String?, forExercise id: UUID) {
+    /// How the lift's last rep went, with the effort it counts as; nil clears both. By the step's id, so an
+    /// answer given during the next lift still lands on the one it is about.
+    mutating func setLastRep(_ raw: String?, effort effortRaw: String?, forExercise id: UUID) {
         guard let index = index(of: id), exercises[index].tracking != nil else { return }
-        exercises[index].tracking?.effortRaw = raw
+        exercises[index].tracking?.lastRepRaw = raw
+        exercises[index].tracking?.effortRaw = effortRaw
+    }
+
+    /// The lift to ask "How was the last rep?" about now: the one whose last set was the last thing done. Nil once
+    /// a set of the next step is done, once the next lift is skipped, and for a lift that is not asked about (``Exercise/asksLastRep``).
+    var lastRepLift: Exercise? {
+        guard let justDoneLift, let lift = exercises.first(where: { $0.id == justDoneLift }), lift.asksLastRep else { return nil }
+        return lift
     }
 
     /// Why the lifter left the range; nil clears it.
@@ -1119,9 +1404,22 @@ struct GuidedWorkoutRunState: Codable, Hashable {
     /// sets done so far are kept (``Exercise/leftAfterSets``), so the step can be come back to.
     mutating func markCurrentSkipped() {
         guard exercises.indices.contains(exerciseIndex) else { return }
+        justDoneLift = nil
         exercises[exerciseIndex].leftAfterSets = setsCompletedForCurrent
         guard exercises[exerciseIndex].tracking != nil else { return }
         exercises[exerciseIndex].tracking?.skipped = true
+    }
+
+    /// Moves past the rest of the current exercise to the next one, as the iPhone's "Skip to next exercise"
+    /// does: the lift is marked skipped, and what was done stays done. Nothing on the last exercise. The watch's
+    /// own skip and a skip the iPhone asks of the watch (``RequestToken/skipExercise``).
+    mutating func skipToNextExercise(now: Date) {
+        guard canSkipToNextExercise else { return }
+        markCurrentSkipped()
+        let from = exerciseIndex
+        for _ in 0...(2 * totalSetsForCurrent) where !isDone && exerciseIndex == from {
+            if isResting { skipRest(now: now) } else { markSetDone(now: now) }
+        }
     }
 
     /// Removes the remaining max attempts of the same lift after a miss: only steps after both
@@ -1136,95 +1434,30 @@ struct GuidedWorkoutRunState: Codable, Hashable {
         }
     }
 
-    // MARK: Live Activity mapping
-
-    /// Snapshot into the Live Activity content. The three-case run phase collapses to the activity's
-    /// two cases: only `.resting` shows the countdown; `.working`/`.done` render as `.working` (the
-    /// activity is ended the instant a run finishes, so `.done`'s rendered phase is moot).
-    var contentState: WorkoutActivityAttributes.ContentState {
-        WorkoutActivityAttributes.ContentState(
-            exerciseName: currentExercise?.displayedName ?? "",
-            setNumber: currentSet,
-            totalSets: totalSetsForCurrent,
-            reps: currentExercise?.reps ?? "",
-            phase: phase == .resting ? .resting : .working,
-            restStartedAt: restStartedAt,
-            restEndsAt: restEndsAt,
-            exerciseIndex: exerciseIndex,
-            totalExercises: totalExercises,
-            holdStartsAt: holdWindow?.lowerBound,
-            holdEndsAt: holdWindow?.upperBound,
-            blockRaw: currentExercise?.blockRaw,
-            sideRaw: currentExercise?.sideRaw,
-            load: currentLoad,
-            paceRaw: currentExercise?.segment?.paceRaw,
-            round: currentExercise?.segment?.round,
-            rounds: currentExercise?.segment?.rounds,
-            zone: currentZone,
-            warmUpSet: warmUpPosition?.index,
-            warmUpSets: warmUpPosition?.count
-        )
-    }
+    // MARK: What the current step shows
 
     /// The current segment's heart-rate cue as the run alone knows it: the zone its pace aims for, which
     /// the widget words as the talk test. Nil on every other step. The live reading is the app's to lay
     /// over it (`GuidedZoneDirector`) — the run never stores a heart rate.
-    var currentZone: WorkoutActivityAttributes.ContentState.Zone? {
+    var currentZone: WorkoutRunZone? {
         guard let segment = currentExercise?.segment else { return nil }
-        return WorkoutActivityAttributes.ContentState.Zone(target: Self.targetZone(paceRaw: segment.paceRaw))
+        return WorkoutRunZone(target: Self.targetZone(paceRaw: segment.paceRaw))
     }
 
     /// The current set's load line for the Live Activity — the weight the runner shows (the
     /// suggestion, preselected, or the lifter's own pick), the engine's range, and last time's
     /// numbers. Display only. Nil for a timed step and for a step with nothing to show.
-    var currentLoad: WorkoutActivityAttributes.ContentState.Load? {
+    var currentLoad: WorkoutRunLoad? {
         guard let exercise = currentExercise, exercise.holdSeconds == nil else { return nil }
         let tracking = exercise.tracking?.isLoadable == true ? exercise.tracking : nil
         let last = exercise.lastTime
-        let load = WorkoutActivityAttributes.ContentState.Load(
+        let load = WorkoutRunLoad(
             weight: tracking?.selected, suggested: tracking?.suggested,
             rangeLow: tracking?.rangeLow, rangeHigh: tracking?.rangeHigh, unitRaw: tracking?.unitRaw,
             lastSets: last?.sets, lastReps: last?.reps, lastWeight: last?.weight, lastUnitRaw: last?.unitRaw,
             perHand: exercise.perHand
         )
         return load.isEmpty ? nil : load
-    }
-
-    /// Named stale-date budgets (mirrors the old ContentState.Staleness).
-    ///
-    /// Generous enough that a real long rest or set never trips them — they exist only to retire an
-    /// orphaned activity. Owner, 2026-12-01 (state-map risk `guided-workout-run#1`): a step goes stale
-    /// only this long after its own expected time — a "45 min" walk line 75 minutes in, not 30 — and a
-    /// rest this long after its end (it was ten minutes, which a long over-rest reached).
-    enum Staleness {
-        static let restGrace: TimeInterval = 30 * 60
-        static let workingCap: TimeInterval = 30 * 60
-    }
-
-    /// When this snapshot should be treated as stale (paused/orphaned), given when it is posted: a
-    /// rest's end, a hold's end, or the working step's own expected time from the posting (a
-    /// descriptor line the minutes it names, a set ``workSecondsPerSet``), plus the grace.
-    func staleDate(postedAt now: Date) -> Date {
-        if phase == .resting, let end = restEndsAt {
-            return end.addingTimeInterval(Staleness.restGrace)
-        }
-        if let hold = holdWindow {
-            return hold.upperBound.addingTimeInterval(Staleness.restGrace)
-        }
-        return now.addingTimeInterval(TimeInterval(expectedStepSeconds) + Staleness.workingCap)
-    }
-
-    /// A rep-counted set's working time, as the time-left estimate counts it (the domain's
-    /// `WorkoutSessionTime.workSecondsPerSet`).
-    nonisolated static let workSecondsPerSet = 45
-
-    /// How long the current working step is expected to take: a descriptor line (`sets == 0`) the
-    /// minutes it names (``descriptorSeconds(named:fallback:)``, five without), any other step one
-    /// set's ``workSecondsPerSet``. Zero with no step.
-    var expectedStepSeconds: Int {
-        guard let exercise = currentExercise else { return 0 }
-        guard exercise.sets < 1 else { return Self.workSecondsPerSet }
-        return Self.descriptorSeconds(named: exercise.name, fallback: 300)
     }
 }
 
@@ -1286,18 +1519,19 @@ extension GuidedWorkoutRunState {
     mutating func swapCurrentExercise(_ id: UUID, for replacement: Exercise, now: Date) -> Bool {
         guard canChangeCurrentExercise, let current = currentExercise, current.id == id,
               current.name != replacement.name, let steps = exerciseSteps(around: exerciseIndex) else { return false }
+        resume(now: now)
         var next = replacement
         next.sets = setsLeftForCurrentExercise ?? min(max(1, replacement.sets), Tracking.maxSets)
         let done = setsCompletedForCurrent
         let firstReplaced = done > 0 ? exerciseIndex + 1 : exerciseIndex
-        if done > 0 { keepOnlyDoneSets(done, at: exerciseIndex) }
+        if done > 0 {
+            keepOnlyDoneSets(done, at: exerciseIndex)
+            leaveCurrentStep(now: now)
+        }
         exercises.replaceSubrange(firstReplaced..<(steps.upperBound + 1), with: [next])
-        exerciseIndex = firstReplaced
-        currentSet = 1
-        restStartedAt = nil
-        restEndsAt = nil
-        setStartedAt = now
-        phase = .working
+        let rest = restBetweenLifts
+        enter(firstReplaced, atSet: 1, now: now)
+        goOn(with: rest)
         return true
     }
 
@@ -1344,6 +1578,7 @@ extension GuidedWorkoutRunState {
     private mutating func keepOnlyDoneSets(_ done: Int, at index: Int) {
         guard exercises.indices.contains(index), done > 0 else { return }
         exercises[index].sets = done
+        exercises[index].restTaken = exercises[index].restTaken.map { Array($0.prefix(done)) }
         exercises[index].writtenLine = nil
         guard var tracking = exercises[index].tracking else { return }
         let rows = Self.editedRows(covering: done, drops: tracking.actualDrops)
@@ -1416,6 +1651,8 @@ extension GuidedWorkoutRunState {
     /// cool-down it goes in before the cool-down, which then starts again. Returns whether the run moved.
     mutating func doNow(stepAt index: Int, now: Date) -> Bool {
         guard let target = doNowStep(around: index) else { return false }
+        resume(now: now)
+        leaveCurrentStep(now: now)
         if target > exerciseIndex {
             guard let there = exerciseSteps(around: target) else { return false }
             let moved = Array(exercises[there])
@@ -1423,7 +1660,9 @@ extension GuidedWorkoutRunState {
             if done > 0 { exercises[exerciseIndex].leftAfterSets = done }
             exercises.removeSubrange(there)
             exercises.insert(contentsOf: moved, at: exerciseIndex)
+            let rest = restBetweenLifts
             arrive(at: exerciseIndex, now: now)
+            goOn(with: rest)
             return true
         }
         var back = exercises[target]
@@ -1437,7 +1676,9 @@ extension GuidedWorkoutRunState {
         }
         exercises.remove(at: target)
         exercises.insert(back, at: place - 1)
+        let rest = restBetweenLifts
         arrive(at: place - 1, now: now)
+        goOn(with: rest)
         return true
     }
 

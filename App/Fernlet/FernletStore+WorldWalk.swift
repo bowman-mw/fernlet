@@ -23,16 +23,19 @@ import WorldMapStore
 ///   ending at its last saved reading, with the note "Your walk was saved when Fernlet closed". Logging or dropping
 ///   a walk removes the file, and every wipe of the map's vault takes it too.
 ///
+/// **Never beside a guided run outdoors** (watch plan step 6, 2026-12-19): while one records, no map walk starts, so
+/// one outing is one workout.
+///
 /// A decoy session can walk, and the walk is logged as the decoy logs anything, but no line is kept and
 /// no line is read (``worldRoute(for:)``).
 extension FernletStore {
     /// Starts recording a walk (or, from a saved run route, a run) at `date`; a no-op while one is already
-    /// running. Walk or run together passes `decidesByPace`: the pace logs it as a walk or a run.
+    /// running, or while a guided run outdoors records. Walk or run together passes `decidesByPace`: the pace logs it as a walk or a run.
     /// `cameAlong` is who came along (household step 4b): the pets' names ticked on the card; `walkedWith` whose walk this one
     /// joins (household step 4c). Never any in a decoy, and no offer item there either.
     func startWorldWalk(at date: Date = Date(), kind: WorldWalkRecorder.Kind = .walk, decidesByPace: Bool = false,
                         cameAlong: [String] = [], walkedWith: [String] = []) {
-        guard !worldWalk.isRecording else { return }
+        guard !worldWalk.isRecording, !guidedOutdoorRecorder.isRecording else { return }
         // A walk an earlier launch saved is logged first, so the new walk's checkpoint never writes over it.
         restoreWorldWalkCheckpoint()
         let decoy = duressSessionActive
@@ -157,6 +160,7 @@ extension FernletStore {
         }
         do {
             try worldRoutes.save(walk.points, for: workout.id)
+            workoutRoutesChanged()
         } catch {
             // The workout is logged either way; a line that could not be sealed (the phone locked at the
             // wrong moment) is simply not kept.
@@ -165,11 +169,12 @@ extension FernletStore {
         return workout
     }
 
-    /// The saved line of workout `id`, or nil when it has none, it cannot be read now, or a decoy is open.
+    /// The saved line of workout `id`, or a guided run's that still waits to be saved; nil when it has none, it cannot be
+    /// read now, or a decoy is open.
     func worldRoute(for id: UUID) -> [RoutePoint]? {
         guard !duressSessionActive else { return nil }
         do {
-            return try worldRoutes.route(for: id)
+            return try worldRoutes.route(for: id) ?? waitingGuidedLine(for: id)?.points
         } catch {
             return nil
         }

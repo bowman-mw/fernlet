@@ -69,9 +69,15 @@ extension FernletStore {
     }
 
     /// Does the exercise holding step `id` now: the trail's "Do this now". A stop ahead comes forward and
-    /// the current lift waits right after it; a stop that was skipped comes back. Returns whether the run moved.
+    /// the current lift waits right after it; a stop that was skipped comes back. Returns whether the run moved,
+    /// or, for a run the watch carries, whether the watch was asked: it moves the run, and this iPhone shows it.
     func guidedDoNow(_ id: UUID) -> Bool {
         reconcileGuidedRunFromAppGroup()
+        if let run = guidedRunState, run.isCarriedByWatch {
+            // Asked only for what the watch would do now, as the trail showed it.
+            guard let index = run.exercises.firstIndex(where: { $0.id == id }), run.doNowStep(around: index) != nil else { return false }
+            return requestOfWatch(GuidedWorkoutRunState.RequestToken.doNow, stepID: id) == .sent
+        }
         return changeGuidedRun { state in
             guard let index = state.exercises.firstIndex(where: { $0.id == id }) else { return false }
             return state.doNow(stepAt: index, now: Date())

@@ -47,6 +47,29 @@
         }
       }
     },
+    "%@ left" : {
+      "comment" : "Live Activity: the time left of a timed hold or cardio part while the workout is paused, e.g. '0:20 left'.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quedan %@"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quedan %@"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quedan %@"
+          }
+        }
+      }
+    },
     "%lld bpm · aim %lld–%lld" : {
       "comment" : "Guided cardio, Live Activity and runner: the live heart rate in beats per minute and the target range to aim for, e.g. '118 bpm · aim 110–125'. Gentle: 'aim', never a limit.",
       "localizations" : {
@@ -1465,6 +1488,29 @@
         }
       }
     },
+    "No workout is running, so there's nothing to resume." : {
+      "comment" : "Shortcuts: spoken when 'Resume' ran with no workout running.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hay ningún entrenamiento en curso, así que no hay nada que reanudar."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hay ningún entrenamiento en curso, así que no hay nada que reanudar."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hay ningún entrenamiento en curso, así que no hay nada que reanudar."
+          }
+        }
+      }
+    },
     "Nothing's cooking right now, so there's no step to move to." : {
       "localizations" : {
         "es" : {
@@ -1812,6 +1858,28 @@
         }
       }
     },
+    "Resume" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reanudar"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reanudar"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reanudar"
+          }
+        }
+      }
+    },
     "Right side · hold %@" : {
       "localizations" : {
         "es" : {
@@ -1966,6 +2034,35 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Serie %1$lld de %2$lld · mantén %3$@"
+          }
+        }
+      }
+    },
+    "Set %lld of %lld · rest %@ left" : {
+      "comment" : "Live Activity: the set that comes next and the rest time left while the workout is paused, e.g. 'Set 2 of 3 · rest 1:24 left'.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Set %1$lld of %2$lld · rest %3$@ left"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Serie %1$lld de %2$lld · quedan %3$@ de descanso"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Serie %1$lld de %2$lld · quedan %3$@ de descanso"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Serie %1$lld de %2$lld · quedan %3$@ de descanso"
           }
         }
       }
@@ -3087,6 +3184,75 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tu entrenamiento ya terminó, así que no hay serie que terminar."
+          }
+        }
+      }
+    },
+    "Your workout is already finished, so there's nothing to resume." : {
+      "comment" : "Shortcuts: spoken when 'Resume' ran after the workout had already finished.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu entrenamiento ya ha terminado, así que no hay nada que reanudar."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu entrenamiento ya terminó, así que no hay nada que reanudar."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu entrenamiento ya terminó, así que no hay nada que reanudar."
+          }
+        }
+      }
+    },
+    "Your workout is going again." : {
+      "comment" : "Shortcuts: spoken when 'Resume' ran and the paused workout went on from the same second.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu entrenamiento continúa."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu entrenamiento continúa."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu entrenamiento continúa."
+          }
+        }
+      }
+    },
+    "Your workout isn't paused, so there's nothing to resume." : {
+      "comment" : "Shortcuts: spoken when 'Resume' ran on a workout that was not paused.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu entrenamiento no está en pausa, así que no hay nada que reanudar."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu entrenamiento no está en pausa, así que no hay nada que reanudar."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu entrenamiento no está en pausa, así que no hay nada que reanudar."
           }
         }
       }

@@ -56,7 +56,8 @@ Local complement: every clone runs `Scripts/install-git-hooks.sh` once, so the c
 `pre-push` hook runs `Scripts/spm-wall-check.sh` before wall-touching pushes, and
 `Scripts/macos-build-check.sh` before pushes that touch the Mac-ready set (FernletCrypto,
 FernletDomainModel, FernletFoundation), the package manifest or its resolved file, or the macOS
-scripts.
+scripts, and `Scripts/watchos-build-check.sh` before pushes that touch the Apple Watch app or what
+it compiles.
 
 ## 2. Per-release checklist
 

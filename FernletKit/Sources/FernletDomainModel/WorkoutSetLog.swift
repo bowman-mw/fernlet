@@ -111,7 +111,7 @@ extension ExerciseResult {
     /// Returns nil for a blank name or no sets.
     public static func handLogged(
         name: String, sets: [LoggedSet], unit: LoadUnit?, equipment: Equipment? = nil,
-        effort: ExerciseEffort? = nil
+        lastRep: LastRepNote? = nil
     ) -> ExerciseResult? {
         let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
         let capped = Array(sets.prefix(maxSets)).map(\.clamped)
@@ -125,7 +125,7 @@ extension ExerciseResult {
         let target = max(1, working.map { capped[$0].reps }.max() ?? 1)
         var result = ExerciseResult(
             name: trimmed, prescribedSets: capped.count, targetReps: target,
-            unit: most == nil ? nil : unit, equipment: equipment, effort: effort
+            unit: most == nil ? nil : unit, equipment: equipment, lastRep: lastRep
         )
         result.record(capped, unit: unit)
         return result

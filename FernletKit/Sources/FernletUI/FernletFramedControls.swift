@@ -604,18 +604,20 @@ public struct FernletBigTime: View {
 }
 
 /// The ring (`.ring3`): a 210-pt circle in a 3-pt ink frame with a solid 4-pt shadow, holding its content
-/// in the middle (a rest timer's ``FernletBigTime``). Paper inside by default. It grows with the text
-/// size, up to half again.
+/// in the middle (a rest timer's ``FernletBigTime``). Paper inside and an ink frame by default; `rim` draws
+/// the frame in another colour (a paused timer's grey). It grows with the text size, up to half again.
 public struct FernletRing<Content: View>: View {
     var diameter: CGFloat
     var fill: Color?
+    var rim: Color?
     let content: Content
     @Environment(\.fernletFramedLook) private var look
     @ScaledMetric(relativeTo: .title) private var growth: CGFloat = 1
 
-    public init(diameter: CGFloat = 210, fill: Color? = nil, @ViewBuilder content: () -> Content) {
+    public init(diameter: CGFloat = 210, fill: Color? = nil, rim: Color? = nil, @ViewBuilder content: () -> Content) {
         self.diameter = diameter
         self.fill = fill
+        self.rim = rim
         self.content = content()
     }
 
@@ -626,7 +628,7 @@ public struct FernletRing<Content: View>: View {
             content.padding(18)
         }
         .frame(width: size, height: size)
-        .overlay(Circle().strokeBorder(look?.ink ?? Color.bark.opacity(0.2), lineWidth: 3))
+        .overlay(Circle().strokeBorder(rim ?? look?.ink ?? Color.bark.opacity(0.2), lineWidth: 3))
         .background { Circle().fill(look?.shadow ?? Color.clear).offset(y: 4) }
         .frame(maxWidth: .infinity)
     }

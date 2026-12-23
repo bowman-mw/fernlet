@@ -20,6 +20,11 @@ import WorldMapStore
 /// in the map's vault about once a minute; a walk Fernlet closed on is logged from it at the next launch
 /// (``walk(from:)``), ending at its last saved reading.
 ///
+/// **A guided run outdoors too** (watch plan step 6, 2026-12-19): a second recorder on the store, fed the same readings,
+/// starts with its own ``speedCap`` (a bike ride is faster than a walk) and ``keepsHeight``, which a map walk never sets,
+/// so its points, its line and its checkpoint stay as they were. ``resume(from:)`` goes on from a checkpoint after a
+/// relaunch; a map walk is logged from its checkpoint instead.
+///
 /// It records, and it tells a walk from a run by the pace (`ref-run-first`, approved 2026-10-25: "Walk or run
 /// together" asks nothing up front). The moving pace comes from the GPS readings themselves: the time and
 /// distance between kept points where the person was moving (``minMovingSpeed`` or faster, no gap longer
@@ -40,12 +45,9 @@ final class WorldWalkRecorder {
         case run
     }
 
-    /// When a kept point joined the line, with the moving time and distance counted up to it.
-    nonisolated struct Kept: Codable, Equatable, Sendable {
-        let at: Date
-        let movingSeconds: Double
-        let movingMetres: Double
-    }
+    /// When a kept point joined the line, with the moving time and distance counted up to it: the one form both
+    /// devices keep (`GuidedOutdoorMeasure.swift`, watch plan step 10).
+    typealias Kept = RouteKept
 
     /// The walk so far, as the store seals it (``checkpoint()``): kept only while the walk records, and removed once
     /// it is logged or dropped.
@@ -64,6 +66,13 @@ final class WorldWalkRecorder {
         var walkedWith: [String]?
         /// The walk's offer item (household step 4c), 32 hex; `nil` in a checkpoint from before it.
         var walkItem: String?
+        /// Each point's height in metres, nil for a point without one; `nil` for a recording that keeps no heights (every
+        /// map walk) and in a checkpoint from before them.
+        var altitudes: [Double?]?
+        /// The recording's ``WorldWalkRecorder/speedCap``; `nil` for a walk's own (every map walk).
+        var speedCap: Double?
+        /// Whether the recording keeps heights; `nil` for one that doesn't (every map walk).
+        var keepsHeight: Bool?
     }
 
     /// A finished walk or run.
@@ -92,24 +101,26 @@ final class WorldWalkRecorder {
     /// 25 km/h, the owner's cap of 2026-11-30). A sprint stays under it.
     nonisolated static let maxSpeed = WorldRideWatch.carSpeed
     /// The shortest step a pace between kept points is judged over, in seconds (a second's GPS jitter is no speed).
-    nonisolated static let minPaceSeconds = 5.0
+    nonisolated static let minPaceSeconds = RouteLineRules.minPaceSeconds
     /// How long a walk may go without a new kept point before it ends by itself, in seconds (owner 2026-11-30: 30
     /// minutes standing still, or nothing on foot since).
     static let stillTime: TimeInterval = 30 * 60
     /// The worst accuracy a reading may have and still join the line, in metres.
-    static let maxAccuracy = 25.0
+    static let maxAccuracy = RouteLineRules.maxAccuracy
+    /// The worst vertical accuracy a reading's height may have and still be kept, in metres.
+    nonisolated static let maxVerticalAccuracy = RouteLineRules.maxVerticalAccuracy
     /// The least distance from the last kept point for a reading to be kept, in metres.
-    static let minStep = 3.0
+    static let minStep = RouteLineRules.minStep
     /// The most points one walk keeps.
     nonisolated static let maxPoints = WorldRouteCodec.maxPoints
     /// The moving pace at or above which Walk or run together logs a run, in metres a second (2.2 m/s is
     /// about 7.9 km/h: a 7:35 kilometre, a 12:12 mile; brisk walking stays under it, an easy jog over).
     nonisolated static let runningSpeed = 2.2
     /// The slowest step between two kept points that still counts as moving, in metres a second.
-    static let minMovingSpeed = 0.5
+    static let minMovingSpeed = RouteLineRules.minMovingSpeed
     /// The longest gap between two kept points that still counts as moving, in seconds (longer is a stop
     /// or lost signal).
-    static let maxGap = 30.0
+    static let maxGap = RouteLineRules.maxGap
     /// Below this much moving time or distance the pace says nothing, and the outing stays a walk.
     nonisolated static let minMovingSeconds = 60.0
     nonisolated static let minMovingMetres = 150.0
@@ -129,8 +140,13 @@ final class WorldWalkRecorder {
     private(set) var walkedWith: [String] = []
     /// The walk's offer item (household step 4c): 16 random bytes as 32 hex, made at the start; `nil` in a decoy.
     private(set) var walkItem: String?
+    /// The fastest a reading may be and still join the line, in metres a second: ``maxSpeed`` unless the recording
+    /// started with its own.
+    private(set) var speedCap = WorldWalkRecorder.maxSpeed
+    /// Whether kept points keep their height (a guided run's climb); never for a map walk.
+    private(set) var keepsHeight = false
     /// When each kept point joined the line, with the moving pace up to it; one entry per point.
-    private var kept: [Kept] = []
+    private(set) var kept: [Kept] = []
     /// When the walk was last sealed (``checkpoint()``), so the store seals it about once a minute.
     var checkpointedAt: Date?
     /// When the last point joined the line.
@@ -142,6 +158,9 @@ final class WorldWalkRecorder {
     /// Whether a walk is recording.
     var isRecording: Bool { started != nil }
 
+    /// Whether what is recording goes faster than anyone on foot: a guided bike ride outdoors.
+    var isRecordingRide: Bool { isRecording && speedCap > Self.maxSpeed }
+
     /// When the walk last moved: its last kept point, or its start before one; nil when none is recording.
     var lastMovedAt: Date? { lastKeptAt ?? started }
 
@@ -152,10 +171,15 @@ final class WorldWalkRecorder {
     }
 
     /// Starts a walk (or a run) at `date`; a no-op while one is already running. With `decidesByPace`
-    /// (Walk or run together) the pace picks walk or run when it ends.
+    /// (Walk or run together) the pace picks walk or run when it ends. `speedCap` is the fastest a reading may be, in
+    /// metres a second (a value that isn't a speed is the walk's own), and `keepsHeight` keeps each point's height when
+    /// the reading's is good (``height(of:)``).
     func start(at date: Date, kind: Kind = .walk, decidesByPace: Bool = false, cameAlong: [String] = [],
-               walkedWith: [String] = [], walkItem: String? = nil) {
+               walkedWith: [String] = [], walkItem: String? = nil, speedCap: Double = WorldWalkRecorder.maxSpeed,
+               keepsHeight: Bool = false) {
         guard started == nil else { return }
+        self.speedCap = Self.validCap(speedCap)
+        self.keepsHeight = keepsHeight
         self.walkedWith = Workout.walkedWithNames(walkedWith) ?? []
         self.walkItem = walkItem
         started = date
@@ -179,38 +203,45 @@ final class WorldWalkRecorder {
     }
 
     /// Adds a reading to the line when it is good enough, on foot and far enough from the last one, and counts
-    /// the step towards the moving pace when it was a moving one.
-    func record(_ fix: WorldFix) {
-        guard started != nil, fix.isPrecise, fix.accuracy <= Self.maxAccuracy, points.count < Self.maxPoints,
-              !Self.isTooFast(fix.speed) else { return }
-        if let last = points.last, let lastKeptAt {
-            let step = last.point.distance(to: fix.point)
-            if step < Self.minStep { return }
-            let seconds = fix.at.timeIntervalSince(lastKeptAt)
-            if Self.isTooFast(metres: step, seconds: seconds) { return }
-            countStep(metres: step, seconds: seconds)
-        }
-        points.append(RoutePoint(fix.point))
+    /// the step towards the moving pace when it was a moving one. With `afterBreak` (a guided run's pause lay between the
+    /// last kept point and this one) the step wasn't part of the outing: it is neither judged by its speed nor counted.
+    /// The rules are ``RouteLineRules``', which the Apple Watch keeps too.
+    func record(_ fix: WorldFix, afterBreak: Bool = false) {
+        let last = points.last.flatMap { point in lastKeptAt.map { (point: point.point, at: $0) } }
+        guard started != nil, let joined = RouteLineRules.joins(fix.reading, after: last, count: points.count, cap: speedCap,
+                                                                afterBreak: afterBreak) else { return }
+        if let step = joined.step { countStep(metres: step.metres, seconds: step.seconds) }
+        points.append(RoutePoint(fix.point, altitude: keepsHeight ? Self.height(of: fix) : nil))
         kept.append(Kept(at: fix.at, movingSeconds: movingSeconds, movingMetres: movingMetres))
         assert(kept.count == points.count, "one kept entry per point")
     }
 
-    /// Whether a reading's own speed is faster than a walk goes (an unknown or negative speed is not).
-    nonisolated static func isTooFast(_ speed: Double?) -> Bool {
-        guard let speed, speed.isFinite else { return false }
-        return speed > maxSpeed
+    /// A reading's height in metres; nil when it gave none, or its vertical accuracy is unknown or worse than
+    /// ``maxVerticalAccuracy``.
+    nonisolated static func height(of fix: WorldFix) -> Double? {
+        RouteLineRules.height(of: fix.reading)
     }
 
-    /// Whether a step of `metres` in `seconds` is faster than a walk goes: judged only over ``minPaceSeconds`` or
-    /// more, and a step back in time is too fast to trust.
-    nonisolated static func isTooFast(metres: Double, seconds: Double) -> Bool {
-        guard seconds >= minPaceSeconds else { return seconds < 0 }
-        return metres / seconds > maxSpeed
+    /// `cap` when it is a speed, else ``maxSpeed``.
+    nonisolated static func validCap(_ cap: Double?) -> Double {
+        guard let cap, cap.isFinite, cap > 0 else { return maxSpeed }
+        return cap
+    }
+
+    /// Whether a reading's own speed is faster than `cap`, a walk's by default (an unknown or negative speed is not).
+    nonisolated static func isTooFast(_ speed: Double?, cap: Double = maxSpeed) -> Bool {
+        RouteLineRules.isTooFast(speed, cap: cap)
+    }
+
+    /// Whether a step of `metres` in `seconds` is faster than `cap`, a walk's by default: judged only over
+    /// ``minPaceSeconds`` or more, and a step back in time is too fast to trust.
+    nonisolated static func isTooFast(metres: Double, seconds: Double, cap: Double = maxSpeed) -> Bool {
+        RouteLineRules.isTooFast(metres: metres, seconds: seconds, cap: cap)
     }
 
     /// Counts one step between kept points as moving when it was quick enough and had no long gap.
     private func countStep(metres: Double, seconds: Double) {
-        guard seconds > 0, seconds <= Self.maxGap, metres / seconds >= Self.minMovingSpeed else { return }
+        guard RouteLineRules.isMovingStep(metres: metres, seconds: seconds) else { return }
         movingSeconds += seconds
         movingMetres += metres
     }
@@ -255,16 +286,43 @@ final class WorldWalkRecorder {
         guard let started else { return nil }
         return Checkpoint(started: started, kind: kind.rawValue, decidesByPace: decidesByPace,
                           points: points.map(\.point), kept: kept, cameAlong: cameAlong.isEmpty ? nil : cameAlong,
-                          walkedWith: walkedWith.isEmpty ? nil : walkedWith, walkItem: walkItem)
+                          walkedWith: walkedWith.isEmpty ? nil : walkedWith, walkItem: walkItem,
+                          altitudes: keepsHeight ? points.map(\.altitude) : nil,
+                          speedCap: speedCap == Self.maxSpeed ? nil : speedCap, keepsHeight: keepsHeight ? true : nil)
+    }
+
+    /// The line a checkpoint saved, heights and all; nil when it holds fewer than two points, holds a point that isn't
+    /// valid or too many, or its points, entries and heights disagree.
+    nonisolated static func line(of checkpoint: Checkpoint) -> [RoutePoint]? {
+        guard checkpoint.points.count >= 2, checkpoint.points.count == checkpoint.kept.count,
+              checkpoint.points.count <= maxPoints, checkpoint.points.allSatisfy(\.isValid) else { return nil }
+        guard let altitudes = checkpoint.altitudes else { return checkpoint.points.map { RoutePoint($0) } }
+        guard altitudes.count == checkpoint.points.count else { return nil }
+        return zip(checkpoint.points, altitudes).map { point, altitude in
+            RoutePoint(point, altitude: altitude.flatMap { $0.isFinite ? $0 : nil })
+        }
+    }
+
+    /// Goes on recording from a checkpoint (a guided run Fernlet closed on), its start, points, pace and settings as
+    /// saved. Whether it did: not while anything records, nor from a checkpoint ``line(of:)`` refuses.
+    @discardableResult
+    func resume(from checkpoint: Checkpoint) -> Bool {
+        guard started == nil, let line = Self.line(of: checkpoint), let last = checkpoint.kept.last else { return false }
+        start(at: checkpoint.started, kind: Kind(rawValue: checkpoint.kind) ?? .walk,
+              decidesByPace: checkpoint.decidesByPace, cameAlong: checkpoint.cameAlong ?? [],
+              walkedWith: checkpoint.walkedWith ?? [], walkItem: checkpoint.walkItem,
+              speedCap: Self.validCap(checkpoint.speedCap), keepsHeight: checkpoint.keepsHeight ?? false)
+        points = line
+        kept = checkpoint.kept
+        movingSeconds = last.movingSeconds
+        movingMetres = last.movingMetres
+        return true
     }
 
     /// The walk a checkpoint saved, ending at its last saved point; nil when it holds fewer than two points (nothing
     /// walked to log), holds a point that isn't valid or too many, or its points and entries disagree.
     nonisolated static func walk(from checkpoint: Checkpoint) -> Walk? {
-        guard checkpoint.points.count >= 2, checkpoint.points.count == checkpoint.kept.count,
-              checkpoint.points.count <= maxPoints, checkpoint.points.allSatisfy(\.isValid),
-              let last = checkpoint.kept.last else { return nil }
-        let points = checkpoint.points.map { RoutePoint($0) }
+        guard let points = line(of: checkpoint), let last = checkpoint.kept.last else { return nil }
         let kind = Kind(rawValue: checkpoint.kind) ?? .walk
         let decided = checkpoint.decidesByPace ? paceKind(metres: last.movingMetres, seconds: last.movingSeconds) : kind
         return Walk(points: points, started: checkpoint.started, ended: max(last.at, checkpoint.started), kind: decided,
@@ -288,10 +346,20 @@ final class WorldWalkRecorder {
         cameAlong = []
         walkedWith = []
         walkItem = nil
+        speedCap = Self.maxSpeed
+        keepsHeight = false
         kept = []
         checkpointedAt = nil
         movingSeconds = 0
         movingMetres = 0
+    }
+}
+
+extension WorldFix {
+    /// The reading as a line takes it (``RouteLineRules``).
+    nonisolated var reading: RouteReading {
+        RouteReading(point: point, accuracy: accuracy, at: at, isPrecise: isPrecise, speed: speed, altitude: altitude,
+                     verticalAccuracy: verticalAccuracy)
     }
 }
 

@@ -28,7 +28,8 @@ public nonisolated enum LoadUnit: String, Codable, CaseIterable, Sendable {
     }
 }
 
-/// How a lift felt — the optional one-tap answer after its last set. No answer reads as `.good`.
+/// How a lift felt. No answer reads as `.good`. For a lift the person answers ``LastRepNote`` instead, which
+/// counts as one of these; cardio is still asked it as it is.
 /// FROZEN tokens (persisted on ``ExerciseResult``, carried by the run state).
 public nonisolated enum ExerciseEffort: String, Codable, CaseIterable, Sendable {
     case easy
@@ -122,6 +123,8 @@ public nonisolated struct ExerciseResult: Codable, Equatable, Sendable {
     /// The heaviest a logged set may be, in either unit. Above it a stored weight list is corrupt and
     /// reads as absent.
     public static let maxWeight = 5_000.0
+    /// The longest rest a result keeps, in seconds. A longer one is corrupt and reads as absent.
+    public static let maxRestSeconds = 3_600
 
     public var name: String
     public var prescribedSets: Int
@@ -153,6 +156,19 @@ public nonisolated struct ExerciseResult: Codable, Equatable, Sendable {
     /// held, not counted as a miss. Nil when the question wasn't asked or was answered "yes". Additive
     /// optional, encoded only when set; an older build parks the key and writes it back.
     public var unfueled: Bool?
+    /// The rest the person usually took between this lift's sets in a guided run, in seconds (the middle
+    /// one, `GuidedWorkoutRunState.Exercise.usualRestTaken`). Nil when none was taken or it was not a
+    /// guided run. Additive optional, encoded only when set.
+    public var restSeconds: Int?
+    /// True when the heart rate stayed high through this lift, which only ever eases what comes next.
+    /// Read from Apple Health, so it stays on this device: the storage strip takes it out of every synced
+    /// write (`FernletDay.strippingHealthKitValues()`) and this device's residue puts it back. Encoded
+    /// only when true.
+    public var hrHot: Bool?
+    /// How the last rep went, a ``LastRepNote`` token, written together with ``effortToken`` by
+    /// ``answerLastRep(_:)`` and read through ``lastRep``. Additive optional, encoded only when set; an older
+    /// build parks the key and still reads the effort.
+    public var lastRepToken: String?
     /// Keys a newer build wrote that this one does not know, kept verbatim and re-emitted on encode
     /// (the `FernletSettings.parkedUnknownKeys` pattern). Never read for meaning.
     public var parkedUnknownKeys: [String: JSONValue] = [:]
@@ -163,7 +179,8 @@ public nonisolated struct ExerciseResult: Codable, Equatable, Sendable {
         equipment: Equipment? = nil, actualReps: [Int]? = nil, effort: ExerciseEffort? = nil,
         overrideReason: OverrideReason? = nil, confidence: EstimateConfidence? = nil,
         calibration: CalibrationStep? = nil, easierSession: Bool? = nil, compoundsBefore: Int = 0,
-        setWeights: [Double]? = nil, unfueled: Bool? = nil
+        setWeights: [Double]? = nil, unfueled: Bool? = nil, restSeconds: Int? = nil, hrHot: Bool? = nil,
+        lastRep: LastRepNote? = nil
     ) {
         self.name = name
         self.prescribedSets = prescribedSets
@@ -175,7 +192,8 @@ public nonisolated struct ExerciseResult: Codable, Equatable, Sendable {
         self.unitToken = unit?.rawValue
         self.equipmentToken = equipment?.rawValue
         self.actualReps = actualReps
-        self.effortToken = effort?.rawValue
+        self.effortToken = (lastRep?.effort ?? effort)?.rawValue
+        self.lastRepToken = lastRep?.rawValue
         self.overrideReasonToken = overrideReason?.rawValue
         self.confidenceToken = confidence?.rawValue
         self.calibrationToken = calibration?.rawValue
@@ -183,6 +201,8 @@ public nonisolated struct ExerciseResult: Codable, Equatable, Sendable {
         self.compoundsBefore = compoundsBefore
         self.setWeights = Self.validWeights(setWeights)
         self.unfueled = unfueled == true ? true : nil
+        self.restSeconds = Self.validRest(restSeconds)
+        self.hrHot = hrHot == true ? true : nil
     }
 
     public init(from decoder: Decoder) throws {
@@ -206,6 +226,9 @@ public nonisolated struct ExerciseResult: Codable, Equatable, Sendable {
         compoundsBefore = max(0, try c.decodeIfPresent(Int.self, forKey: .compoundsBefore) ?? 0)
         setWeights = Self.validWeights(try c.decodeIfPresent([Double].self, forKey: .setWeights))
         unfueled = try c.decodeIfPresent(Bool.self, forKey: .unfueled) == true ? true : nil
+        restSeconds = Self.validRest(try c.decodeIfPresent(Int.self, forKey: .restSeconds))
+        hrHot = try c.decodeIfPresent(Bool.self, forKey: .hrHot) == true ? true : nil
+        lastRepToken = try c.decodeIfPresent(String.self, forKey: .lastRepToken)
         parkedUnknownKeys = try Self.parkedKeys(from: decoder)
     }
 
@@ -231,6 +254,9 @@ public nonisolated struct ExerciseResult: Codable, Equatable, Sendable {
         try c.encode(compoundsBefore, forKey: .compoundsBefore)
         try c.encodeIfPresent(setWeights, forKey: .setWeights)
         try c.encodeIfPresent(unfueled, forKey: .unfueled)
+        try c.encodeIfPresent(restSeconds, forKey: .restSeconds)
+        try c.encodeIfPresent(hrHot, forKey: .hrHot)
+        try c.encodeIfPresent(lastRepToken, forKey: .lastRepToken)
         // No second container when nothing is parked, so every result written so far keeps its shape.
         guard !parkedUnknownKeys.isEmpty else { return }
         let known = Set(CodingKeys.allCases.map(\.stringValue))
@@ -246,7 +272,8 @@ public nonisolated struct ExerciseResult: Codable, Equatable, Sendable {
     private enum CodingKeys: String, CodingKey, CaseIterable {
         case name, prescribedSets, targetReps, rangeLow, rangeHigh, suggestedWeight, selectedWeight
         case unitToken, equipmentToken, actualReps, effortToken, overrideReasonToken, confidenceToken
-        case calibrationToken, easierSession, compoundsBefore, setWeights, unfueled
+        case calibrationToken, easierSession, compoundsBefore, setWeights, unfueled, restSeconds, hrHot
+        case lastRepToken
     }
 
     /// Every top-level key this build does not know, with its raw value — at most ``maxParkedKeys``,
@@ -271,6 +298,11 @@ public nonisolated struct ExerciseResult: Codable, Equatable, Sendable {
         let capped = Array(weights.prefix(maxSets))
         guard capped.allSatisfy({ $0.isFinite && $0 >= 0 && $0 <= maxWeight }) else { return nil }
         return capped
+    }
+
+    /// A stored rest, or nil when it is negative or past ``maxRestSeconds``.
+    static func validRest(_ seconds: Int?) -> Int? {
+        seconds.flatMap { (0...maxRestSeconds).contains($0) ? $0 : nil }
     }
 
     public var unit: LoadUnit? { unitToken.flatMap(LoadUnit.init(rawValue:)) }
@@ -398,6 +430,12 @@ public nonisolated struct LiftExposure: Equatable, Sendable {
     /// (``WorkoutAssistedLifts``): less of it is stronger. Set where the session is read from its
     /// name — never persisted, and the one flag the engine, the trend and the plateau check read.
     public var assisted: Bool
+    /// The heart rate stayed high in this session (``ExerciseResult/hrHot``). It only ever holds the lift back:
+    /// no step up from it, and a miss in it does not count.
+    public var hrHot: Bool
+    /// How the last rep went (``ExerciseResult/lastRep``): a miss that got further than the one before it holds
+    /// the load (``WorkoutLoadEngine/gotFurther(_:than:)``).
+    public var lastRep: LastRepNote?
 
     public init(
         date: Date, weight: Double?, unit: LoadUnit?, targetReps: Int, repsPerSet: [Int],
@@ -405,7 +443,7 @@ public nonisolated struct LiftExposure: Equatable, Sendable {
         overrideReason: OverrideReason? = nil, calibration: CalibrationStep? = nil,
         easierSession: Bool = false, compoundsBefore: Int = 0, structured: Bool = false,
         setWeights: [Double]? = nil, flag: WorkoutSessionFlag? = nil, unfueled: Bool = false,
-        assisted: Bool = false
+        assisted: Bool = false, hrHot: Bool = false, lastRep: LastRepNote? = nil
     ) {
         self.date = date
         self.weight = weight
@@ -425,6 +463,8 @@ public nonisolated struct LiftExposure: Equatable, Sendable {
         self.flag = flag
         self.unfueled = unfueled
         self.assisted = assisted
+        self.hrHot = hrHot
+        self.lastRep = lastRep
     }
 
     /// A structured result, dated by the day it was logged. Its working weight (the weight most sets
@@ -436,7 +476,8 @@ public nonisolated struct LiftExposure: Equatable, Sendable {
             rangeHigh: result.rangeHigh, overrideReason: result.overrideReason, calibration: result.calibration,
             easierSession: result.easierSession == true, compoundsBefore: result.compoundsBefore,
             structured: true, setWeights: result.alignedSetWeights, flag: flag, unfueled: result.unfueled == true,
-            assisted: WorkoutAssistedLifts.contains(result.name)
+            assisted: WorkoutAssistedLifts.contains(result.name), hrHot: result.hrHot == true,
+            lastRep: result.lastRep
         )
     }
 

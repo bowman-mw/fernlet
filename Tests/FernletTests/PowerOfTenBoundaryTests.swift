@@ -49,7 +49,7 @@ struct PowerOfTenBoundaryTests {
 
     // MARK: - Scope, floors, and constants mirrored from the canonical scanner
 
-    /// The six shipping roots — exactly the scanner's `SHIPPING_ROOTS`. Test targets are excluded on
+    /// The eight shipping roots — exactly the scanner's `SHIPPING_ROOTS`. Test targets are excluded on
     /// purpose (tests trap on purpose); ``constantsMatchTheCanonicalScanner()`` pins the two lists equal.
     ///
     /// `App/FernletMessagesExtension` was added on 2026-08-27. It had been missing since `a814ac4`
@@ -58,7 +58,7 @@ struct PowerOfTenBoundaryTests {
     /// when it was finally scanned, which is the point: nobody knew that, because nothing checked.
     static let shippingRoots = [
         "FernletKit/Sources", "App/Fernlet", "App/FernletWidgets", "App/FernletShareExtension",
-        "App/FernletMessagesExtension", "App/FernletFoodDownloader",
+        "App/FernletMessagesExtension", "App/FernletFoodDownloader", "App/FernletWatch", "App/FernletWatchWidgets",
     ]
 
     /// Floor for the shipping scan (366 files at the time of writing). Set below the real count so
@@ -581,6 +581,61 @@ struct PowerOfTenBoundaryTests {
             """)
     }
 
+    /// `App/` targets that draw no words, so `Scripts/sync-string-catalogs.sh` has no catalog for them,
+    /// each with the reason. An entry that gained a catalog, or whose directory is gone, fails below.
+    private static let targetsWithoutCatalogs: [String: String] = [
+        "App/FernletFoodDownloader": "a background download extension with no screen"
+    ]
+
+    /// The lists about an `App/` target's own files — its plists, privacy manifest, string catalog, the S3
+    /// grep-wall and the doc-comment scan — each name every target on disk.
+    ///
+    /// ``everyShippingCodeWallScansEveryShippingRoot()`` covers the walls that read shipping Swift. These
+    /// four were outside it, so a new target (the Apple Watch app is the next) would have shipped with a
+    /// privacy manifest no test opened, and nothing would have failed (2026-12-19).
+    @Test func everyAppTargetIsInTheListsOfItsBundleFiles() throws {
+        let entries = try FileManager.default.contentsOfDirectory(at: RepoRoot.url("App"), includingPropertiesForKeys: nil)
+        let targets = Set(entries.filter { PersistedSurfaceWipeBoundaryTests.holdsSwiftSource($0) }
+            .map { "App/" + $0.lastPathComponent })
+        #expect(!targets.isEmpty, "Found no App/ directory holding Swift — the enumerator broke, not the tree.")
+
+        #expect(Set(NoTrackingBoundaryTests.bundleRoots) == targets, "NoTrackingBoundaryTests.bundleRoots")
+        #expect(Set(NoTrackingBoundaryTests.privacyManifestPaths) == Set(targets.map { $0 + "/PrivacyInfo.xcprivacy" }),
+                "NoTrackingBoundaryTests.privacyManifestPaths: every App/ target ships a privacy manifest")
+        let unscanned = targets.subtracting(S3BoundaryTests.scanRoots).sorted()
+        #expect(unscanned.isEmpty, "S3BoundaryTests.scanRoots omits \(unscanned)")
+
+        let docScanner = try RepoRoot.source("Scripts/doc-coverage-scan.py")
+        #expect(Self.pythonStringTuple("SHIPPING_ROOTS", in: docScanner) == Self.shippingRoots,
+                "SHIPPING_ROOTS in Scripts/doc-coverage-scan.py differs from shippingRoots here.")
+
+        let withCatalog = targets.filter { FileManager.default.fileExists(atPath: RepoRoot.url($0 + "/Localizable.xcstrings").path) }
+        #expect(targets.subtracting(withCatalog) == Set(Self.targetsWithoutCatalogs.keys),
+                "An App/ target has no Localizable.xcstrings: give it one, or name why it draws no words.")
+    }
+
+    /// Every `Localizable.xcstrings` in the shipping tree has a line in `Scripts/sync-string-catalogs.sh`,
+    /// and every line names a catalog that exists. A catalog the script skips keeps its English forever.
+    @Test func theSyncScriptNamesEveryCatalog() throws {
+        let script = try RepoRoot.source("Scripts/sync-string-catalogs.sh")
+        let listed = Set(Pattern(#"(?m)^\s*"[A-Za-z]+:([^"]+\.xcstrings)"$"#).findAll(script).compactMap { line in
+            line.split(separator: ":").last.map { String($0.dropLast()) }
+        })
+        var onDisk: Set<String> = []
+        for root in Self.shippingRoots {
+            let rootURL = RepoRoot.url(root)
+            let files = FileManager.default.enumerator(at: rootURL, includingPropertiesForKeys: nil)?.allObjects as? [URL] ?? []
+            for file in files where file.lastPathComponent == "Localizable.xcstrings" {
+                onDisk.insert(root + file.path.dropFirst(rootURL.path.count))
+            }
+        }
+        #expect(!onDisk.isEmpty, "Found no Localizable.xcstrings — the enumerator broke, not the tree.")
+        #expect(listed == onDisk, """
+            Scripts/sync-string-catalogs.sh TARGETS is missing \(onDisk.subtracting(listed).sorted()) and names \
+            \(listed.subtracting(onDisk).sorted()), which are not on disk.
+            """)
+    }
+
     /// Every ported regex appears VERBATIM (Python syntax, piece by piece) in the scanner source. Editing
     /// a regex in the scanner therefore fails here until the port is re-verified — the port cannot
     /// silently fall behind the canonical checker.
@@ -644,6 +699,45 @@ struct PowerOfTenBoundaryTests {
                 "\(path) no longer passes \(flag) on the xcodebuild command — the S3 wall build is also the rule-10 build; every warning, including hidden local-package warnings, must fail it (Docs/Power-of-10-Swift.md §R10)."
             )
         }
+    }
+
+    /// R10: the iOS strict build reads its own output and fails on any warning, since the compiler keeps some at a warning
+    /// whatever the flags say. It touches every file it warned about until a run passes: a second build prints no warning
+    /// for a file it does not compile again. Its self-test plants such a warning and requires the failure.
+    @Test func r10WallCheckScriptFailsOnAWarningTheFlagsLeave() throws {
+        typealias Reader = ProximityPlatformBoundaryTests
+        let path = "Scripts/spm-wall-check.sh"
+        let script = try RepoRoot.source(path)
+        let command = try #require(Reader.xcodebuildBuildCommands(in: script, action: "build-for-testing").first)
+        #expect(Reader.carries(#"2>&1 | tee "$LOG""#, in: command), "\(path) does not keep the build's output to read it")
+        let lines = Reader.runLines(of: script)
+        #expect(lines.contains("set -o pipefail"), "without pipefail, tee's exit hides a failed build")
+        // In this order: compile again what was warned about, build, read the output, fail on what is left, then forget.
+        let steps = [
+            #"while IFS= read -r file; do [ -f "$file" ] && touch "$file"; done < "$WARNED""#, "CODE=$?",
+            #"| grep -aEv "$APP_INTENTS_NOTICE" | grep -aEv "$SHORE_NOTICE" | grep -aEv '^ *\|.*- warning:' | sort -u)""#,
+            #"if [ -n "$WARNINGS" ]; then"#, #"printf '%s\n' "$WARNINGS""#, #"rm -f "$WARNED""#,
+        ]
+        let places = steps.map { lines.firstIndex(of: $0) }
+        let missing = zip(steps, places).filter { $0.1 == nil }.map(\.0)
+        #expect(missing.isEmpty, "\(path) no longer runs \(missing)")
+        #expect(places.compactMap(\.self) == places.compactMap(\.self).sorted(), "\(path)'s steps run out of order")
+        // The two lines left out, each named in full.
+        for notice in [
+            #"APP_INTENTS_NOTICE='appintentsmetadataprocessor\[[0-9:]+\] warning: Metadata extraction skipped, no AppIntents\.framework dependency found$'"#,
+            #"SHORE_NOTICE='^warning: App/Fernlet/World/Atlas/WorldShore\.pack is absent, so the map uses the atlas.s coarser land\.'"#,
+        ] {
+            #expect(lines.contains(notice), "\(path) leaves out other warnings than its two notices")
+        }
+
+        let selfTest = try RepoRoot.source("Scripts/spm-wall-selftest.sh")
+        for leg in ["App/FernletMessagesExtension/__S3WallSelfTestSlip.swift",
+                    "nonisolated func s3WallSelfTestSlip() -> Int { S3WallSelfTestHome.number() }",
+                    "__S3WallSelfTestSlip.swift:.* warning: call to main actor-isolated"] {
+            #expect(selfTest.contains(leg), "the wall's self-test lost \(leg)")
+        }
+        let captures = Reader.runLines(of: selfTest).count { $0 == #"OUT="$(Scripts/spm-wall-check.sh 2>&1)""# }
+        #expect(captures == 2, "the wall's self-test runs the check on \(captures) planted probes, not two")
     }
 
     /// R10: `Scripts/macos-build-check.sh`, the second strict build (the Mac-ready set for native

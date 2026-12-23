@@ -29,7 +29,7 @@ import WorldMapStore
 /// - **Places:** "Remember where my workout spaces are", "Remember places I stop at" (on by default; off,
 ///   Where you've been notes nothing new and what it holds stays until deleted; round 5), the kinds of
 ///   place Fernlet can name, how many spaces are pinned, and Forget workout-space locations.
-/// - **Delete map history:** the fog, the walk and run lines, Where you've been and the pins, after a
+/// - **Delete map history:** the fog, the walk, run and ride lines, Where you've been and the pins, after a
 ///   confirmation.
 ///
 /// A decoy shows the page with none of the history: no routes, no pins, and its deletes touch nothing real;
@@ -127,7 +127,7 @@ struct HomeMapSettingsView: View {
                 .accessibilityIdentifier("settings.homeMap.uncover")
             Toggle(isOn: $savesRoutes) {
                 SettingsIconRowLabel(sprite: WorldSprites.shoe, title: Text("Save new routes"),
-                                     detail: Text("Walk and run lines, on this iPhone.")).padding(.vertical, 7)
+                                     detail: Text("Walk, run and ride lines, on this iPhone.")).padding(.vertical, 7)
             }
             .onChange(of: savesRoutes) { _, on in WorldMapPreferences.setSaveNewRoutes(on) }
             .accessibilityIdentifier("settings.homeMap.saveRoutes")
@@ -191,7 +191,7 @@ struct HomeMapSettingsView: View {
 
     /// Delete map history, under its note.
     private var historySection: some View {
-        FernletFramedSection(footer: "Map history stays on this iPhone. A decoy session shows none of it.") {
+        FernletFramedSection(footer: "Map history stays on this iPhone, apart from the part near you that your Apple Watch shows. A decoy session shows none of it.") {
             Button { confirming = .history } label: {
                 FernletRowLabel("Delete map history", destructive: true)
             }
@@ -398,7 +398,7 @@ nonisolated enum HomeMapDeletion: String, Identifiable, Sendable {
         switch self {
         case .routes:
             LocalizedStringResource("homeMap.delete.routes.message",
-                                    defaultValue: "The walk and run lines on this iPhone go. Your walks and runs stay in Move.",
+                                    defaultValue: "The walk, run and ride lines on this iPhone go. Your workouts stay in Move.",
                                     comment: "Settings, Home map: what deleting all stored routes does")
         case .spaces:
             LocalizedStringResource("homeMap.delete.spaces.message",
@@ -407,7 +407,7 @@ nonisolated enum HomeMapDeletion: String, Identifiable, Sendable {
         case .history:
             // Round 6: homes and hotels and the places you eat out at live with the map history and go with it.
             LocalizedStringResource("homeMap.delete.history.message.homes",
-                                    defaultValue: "The fog, the walk and run lines, Where you've been, your homes and hotels, and the pins on this iPhone go. Your workouts stay in Move.",
+                                    defaultValue: "The fog, the walk, run and ride lines, Where you've been, your homes and hotels, and the pins on this iPhone go. Your workouts stay in Move.",
                                     comment: "Settings, Home map: what deleting the map history does")
         }
     }

@@ -58,9 +58,9 @@ struct WorkoutSessionBudgetTests {
 
     /// A session whose every cost is fixed by overrides, so the trims can be traced by hand:
     /// warm-up 10 × (30 + 5) = 350 s (short: 4 steps, 140 s); activation 110 + 50 + 135 = 295 s;
-    /// lifting 720 + 315 + 255 = 1,290 s; cool-down 4 × 50 = 200 s; and five 60 s changeovers (six
+    /// lifting 720 + 315 + 255 = 1,290 s; cool-down 4 × 50 = 200 s; and five changeovers (six
     /// exercises — Dead bug, the stance's two sides as one, Squat jump and the three lifts — less the
-    /// first) = 300 s — 2,435 s in all.
+    /// first): 60 s each up to Back squat, then its 180 s rest and Lunge's 90 s = 450 s — 2,585 s in all.
     func tracedBlocks() -> (blocks: WorkoutSessionBudget.Blocks, short: [PrescribedExercise]) {
         let warmUp = (1...10).map { timed("Stretch \($0)", hold: 30, block: .warmUp) }
         let activation = [
@@ -182,23 +182,23 @@ struct WorkoutSessionBudgetTests {
         #expect(outcome.note?.hasPrefix("Runs about 12 min") == true)
     }
 
-    /// Trimming stops as soon as the session fits: 33 minutes needs only the first three steps, 21
-    /// minutes the accessory lifts too, and 41 minutes nothing at all. Each dropped move gives back
+    /// Trimming stops as soon as the session fits: 35 minutes needs only the first three steps, 21
+    /// minutes the accessory lifts too, and 44 minutes nothing at all. Each dropped move gives back
     /// its changeover with its sets.
     @Test func trimmingStopsAsSoonAsItFits() {
         let traced = tracedBlocks()
-        let thirtyThree = WorkoutSessionBudget.fit(traced.blocks, budgetMinutes: 33, goal: .strength, shortWarmUp: traced.short)
-        #expect(thirtyThree.trims == [.shortWarmUp, .coolDownStretch("Cool D"), .coolDownStretch("Cool C"), .accessory("Squat jump")])
-        #expect(thirtyThree.fits && thirtyThree.estimatedSeconds == 1_930)
-        #expect(thirtyThree.note == "Fitted to 33 min: shorter warm-up; fewer cool-down stretches; left out Squat jump.")
+        let thirtyFive = WorkoutSessionBudget.fit(traced.blocks, budgetMinutes: 35, goal: .strength, shortWarmUp: traced.short)
+        #expect(thirtyFive.trims == [.shortWarmUp, .coolDownStretch("Cool D"), .coolDownStretch("Cool C"), .accessory("Squat jump")])
+        #expect(thirtyFive.fits && thirtyFive.estimatedSeconds == 2_080)
+        #expect(thirtyFive.note == "Fitted to 35 min: shorter warm-up; fewer cool-down stretches; left out Squat jump.")
         let twentyOne = WorkoutSessionBudget.fit(traced.blocks, budgetMinutes: 21, goal: .strength, shortWarmUp: traced.short)
         #expect(twentyOne.trims.map(\.stage) == [1, 2, 2, 3, 3, 3])
         #expect(twentyOne.estimatedSeconds == 1_240)
         #expect(twentyOne.blocks.lifting.map(\.name) == ["Back squat"])
         #expect(twentyOne.blocks.activation.contains { $0.name == "Single-leg stance" }, "balance outlasts the accessory lifts")
-        let roomy = WorkoutSessionBudget.fit(traced.blocks, budgetMinutes: 41, goal: .strength, shortWarmUp: traced.short)
+        let roomy = WorkoutSessionBudget.fit(traced.blocks, budgetMinutes: 44, goal: .strength, shortWarmUp: traced.short)
         #expect(roomy.trims.isEmpty && roomy.note == nil && roomy.blocks == traced.blocks)
-        #expect(roomy.estimatedSeconds == 2_435)
+        #expect(roomy.estimatedSeconds == 2_585)
     }
 
     /// With no main lift to fall back on, the last lift stays and its sets come down instead
@@ -235,7 +235,7 @@ struct WorkoutSessionBudgetTests {
         let pair = WorkoutSessionTime.seconds(of: [squat, press], goal: .strength)
         let each = WorkoutSessionTime.seconds(of: squat, goal: .strength) + WorkoutSessionTime.seconds(of: press, goal: .strength)
         #expect(alone == WorkoutSessionTime.seconds(of: squat, goal: .strength))
-        #expect(pair == each + WorkoutSessionTime.changeoverSeconds)
+        #expect(pair == each + 120, "the squat's own rest")
     }
 
     /// An interval line is one exercise however many parts the runner times it as, and a stretch
@@ -271,7 +271,7 @@ struct WorkoutSessionBudgetTests {
             sessionID: UUID(), committedDayKey: "2026-10-20", intensityRaw: "moderate", title: "Probe",
             suggestionExercisesText: "", suggestionNotes: "", sessionKindRaw: "strength", exercises: runSteps
         )
-        #expect(run.changeoverSecondsAhead() == 5 * WorkoutSessionTime.changeoverSeconds)
+        #expect(run.changeoverSecondsAhead() == 3 * WorkoutSessionTime.changeoverSeconds + 180 + 90)
         #expect(run.estimatedSecondsRemaining() == WorkoutSessionTime.seconds(of: traced.blocks.exercises, goal: .strength))
         // Mid-run, the current exercise's changeover is behind it: on Back squat (step 15), two lifts are left.
         let onSquat = GuidedWorkoutRunState(
@@ -279,7 +279,7 @@ struct WorkoutSessionBudgetTests {
             suggestionExercisesText: "", suggestionNotes: "", sessionKindRaw: "strength", exercises: runSteps,
             exerciseIndex: 14
         )
-        #expect(onSquat.changeoverSecondsAhead() == 2 * WorkoutSessionTime.changeoverSeconds)
+        #expect(onSquat.changeoverSecondsAhead() == 180 + 90)
     }
 
     /// A back squat at 135 lb behind its warm-up ramp (45, 80 and 110 lb; 45 s each), then a lunge:

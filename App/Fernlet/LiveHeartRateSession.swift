@@ -35,7 +35,7 @@
 //  for this one kind of run. HealthKit keeps the heart-rate samples the sensor delivered, as it would for
 //  any workout app; the data source collects heart rate alone, so the session adds no energy or distance.
 //
-//  PERMISSION: the session starts only after the person turned on "Heart rate during cardio" and while
+//  PERMISSION: the session starts only after the person turned on "Heart rate during workouts" and while
 //  Fernlet's workout sharing with Apple Health is on (checked by the director and again by the gateway);
 //  turning the switch on is what asks Health, once, to let Fernlet read heart rate. iOS shows its own
 //  one-time notice the first time a workout session starts (workout data stays readable while the phone

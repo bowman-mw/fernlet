@@ -465,8 +465,9 @@ public nonisolated struct CoachPlanTextReader {
         }
         let used = Set([columns.name, columns.sets, columns.reps, columns.day].compactMap { $0 })
         let others = cells.indices.filter { !used.contains($0) && !CoachPlanTextLine.isBlank(cells[$0]) }.map { position -> String in
-            let isRest = columns.headings.indices.contains(position) && columns.headings[position].contains("rest")
-            return isRest ? "rest \(cells[position])" : cells[position]
+            // A rest or a tempo is only numbers without its heading ("90", "3110").
+            let heading = columns.headings.indices.contains(position) ? columns.headings[position] : ""
+            return ["rest", "tempo"].first(where: heading.contains).map { "\($0) \(cells[position])" } ?? cells[position]
         }
         // One column for both ("Sets x Reps") already reads as "4 x 8".
         let amounts = columns.sets == columns.reps ? cell(columns.sets) : "\(cell(columns.sets)) x \(cell(columns.reps))"

@@ -21,7 +21,9 @@ The World build's Home is a live map ("A World for Fernlet", design page v9). Ap
 
 **"Can't read it now" never deletes** (release review F3, 2026-11-18). A file that exists but can't be read right now (the phone is locked and the file's protection shuts it, or the phone has not been unlocked since it restarted) throws ``WorldMapVault/VaultError/fileUnavailable``; a key that can't be read right now throws ``WorldMapVault/VaultError/keyUnavailable``. Both are ``WorldMapVault/VaultError/isTryAgainLater`` (``WorldMapVault/isTryAgainLater(_:)`` for any error), and every store passes them up untouched and leaves the file where it is, to be read again after unlock. Only bytes that are really bad (``WorldMapVault/VaultError/unopenable``, ``WorldMapVault/VaultError/tooLarge``, ``WorldMapVault/VaultError/keyMalformed``, or a decoder that refuses them) may lead to a file's removal. A locked-phone buffer is emptied only after what it was merged into is saved (``DrivenFogStore/pending()`` then ``DrivenFogStore/clearPending()``, the same in ``WornWayStore``), so a failed save loses nothing. Tests inject the read failure through the vault's ``WorldMapVault/FileReader``.
 
-**Walk lines** (``WorldRouteStore``, ``WorldRouteCodec``, ``RoutePoint``) are one sealed file per workout, bound to the workout's id, shaped like the watch build's planned `DeviceRouteStore` so a later move to it is a straight copy. A line is thinned (Ramer–Douglas–Peucker at 2.5 m), quantised (1e-5°, 0.5 m) and delta-coded as zigzag varints; at most 50,000 points, at most 2,000 lines. Only the workout's duration and distance reach the synced diary; the line stays here.
+**Walk lines** (``WorldRouteStore``, ``WorldRouteCodec``, ``RoutePoint``) are one sealed file per workout, bound to the workout's id, shaped like the watch build's planned `DeviceRouteStore` so a later move to it is a straight copy. A line is thinned (Ramer–Douglas–Peucker at 2.5 m), quantised (1e-5°, 0.5 m) and delta-coded as zigzag varints; at most 50,000 points, at most 2,000 lines. Only the workout's duration and distance (and a guided run's climb) reach the synced diary; the line stays here.
+
+**Reading a line** (watch plan step 6, 2026-12-19). A guided run outdoors saves its line as a walk does, with its points' heights when every one has one. Three pure helpers read any line, and none stores anything: ``RouteClimb`` measures the metres climbed and gone down (smoothed heights, 3 m before a rise or a drop counts, nil when fewer than half of the points have a height), ``RouteFrame`` gives the ``MapViewport`` that shows the whole line, and ``RouteShape`` says whether it was a loop or one way and which of the eight ``CompassPoint``s it set off towards. The line and its points stay on this side of the wall; the caller decides what is shown.
 
 **Workout-space pins** (``SpacePinStore``) are one small sealed file: a point per space, keyed by the space's `WorkoutLocation.id`, matched within 100 m on the phone. A space's name and setup stay in the synced settings; only its place on the map lives here. At most 200 pins.
 
@@ -146,6 +148,9 @@ This module holds location history (the lifted fog cells, saved walk and run lin
 - ``WorldRouteStore``
 - ``WorldRouteCodec``
 - ``RoutePoint``
+- ``RouteClimb``
+- ``RouteFrame``
+- ``RouteShape``
 - ``SpacePinStore``
 - ``PassportStore``
 - ``PassportBook``

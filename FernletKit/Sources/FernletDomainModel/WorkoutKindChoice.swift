@@ -132,7 +132,7 @@ public nonisolated enum WorkoutKindChoice: String, CaseIterable, Identifiable, S
     }
 
     /// The cardio session for today's energy: easy on a light day, intervals on a hard one, steady
-    /// otherwise. The session length on the sheet still caps the minutes it names.
+    /// otherwise. How long it is follows ``CardioLadder``, and the session length on the sheet still caps it.
     static func cardio(for intensity: WorkoutIntensity) -> WorkoutSessionTemplate {
         switch intensity {
         case .light: WorkoutSessions.easyCardio

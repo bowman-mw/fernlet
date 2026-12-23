@@ -1,6 +1,8 @@
 import CoreGraphics
 import Foundation
+#if os(iOS)
 import WorldMapStore
+#endif
 
 /// Lays out the nature fog over one area, from the mockup's `field()`: which hexes are edges or ground
 /// cover (no ponds: water only where the atlas has it, owner 2026-10-30), which trees stand, and where every piece goes (spec "What each hex is", "Trees and pines",

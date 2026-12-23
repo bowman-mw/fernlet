@@ -112,8 +112,9 @@ import Testing
     /// The package manifest, whose platforms and products W6 reads.
     static let manifestPath = "FernletKit/Package.swift"
 
-    /// The manifest's platforms, exactly: iOS 27 (26 until 2026-12-18) and, since plan step A0.6.5, native macOS 26.
-    static let manifestPlatforms: Set<String> = [".iOS(\"27.0\")", ".macOS(.v26)"]
+    /// The manifest's platforms, exactly: iOS 27 (26 until 2026-12-18) and, since plan step A0.6.5, native macOS 26; and,
+    /// since the watch app (2026-12-19), watchOS 27, whose one product `WatchBoundaryTests` pins.
+    static let manifestPlatforms: Set<String> = [".iOS(\"27.0\")", ".macOS(.v26)", ".watchOS(\"27.0\")"]
 
     /// The product the macOS check builds, its three modules named, so none of them leaves the Mac build
     /// unseen: FernletFoundation, FernletCrypto and FernletDomainModel, which a Mac host of Fernlet's

@@ -51,9 +51,10 @@ extension WorkoutTrend {
 
     /// A session that can say something about the lift's strength: a working session (not a ramp set
     /// or a deload), not one that hurt, not buried behind two other compound lifts, and lifted from
-    /// its prescribed range.
+    /// its prescribed range. Nor is a miss with a heart rate that stayed high (``LiftExposure/hrHot``).
     public static func isEvidence(_ exposure: LiftExposure) -> Bool {
         guard exposure.calibration != .ramp, !exposure.easierSession, exposure.overrideReason != .pain,
+              !(exposure.hrHot && !exposure.completed),
               exposure.compoundsBefore < fatiguingCompounds else { return false }
         guard let weight = exposure.weight, let low = exposure.rangeLow, let high = exposure.rangeHigh else {
             return true

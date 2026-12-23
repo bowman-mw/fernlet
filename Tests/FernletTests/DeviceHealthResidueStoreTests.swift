@@ -24,6 +24,28 @@ struct DeviceHealthResidueStoreTests {
         #expect(second.legacySyncedRowsScrubbed)
     }
 
+    /// What hard cardio showed sits in the same file: it survives a relaunch, leaves the days alone, and goes
+    /// with them.
+    @Test func theLearnedMaximumSurvivesANewInstanceAndClears() {
+        let directory = Self.uniqueDirectory()
+        let first = FileDeviceHealthResidueStore(directory: directory)
+        #expect(first.record(Self.residue(steps: 4_000), for: "2026-09-19"))
+        #expect(first.learnedMaxHeartRate.isEmpty)
+        // A whole second, as the file keeps it.
+        let now = Date(timeIntervalSince1970: 1_790_000_000)
+        var learned = LearnedMaxHeartRate()
+        learned.add(CardioHeartRateEvidence(date: now, highestSustainedBPM: 191, sustainedSeconds: 15,
+                                            effectiveMaximum: 180, source: .phone), now: now)
+        learned.raise(to: 191)
+        #expect(first.recordLearnedMaxHeartRate(learned))
+
+        let second = FileDeviceHealthResidueStore(directory: directory)
+        #expect(second.learnedMaxHeartRate == learned)
+        #expect(second.residue(for: "2026-09-19") == Self.residue(steps: 4_000))
+        #expect(second.clearAll())
+        #expect(FileDeviceHealthResidueStore(directory: directory).learnedMaxHeartRate.isEmpty)
+    }
+
     @Test func theCacheIsBoundedToMaxDays() throws {
         let directory = Self.uniqueDirectory()
         let store = FileDeviceHealthResidueStore(directory: directory)

@@ -1,6 +1,8 @@
 import CoreGraphics
 import SwiftUI
+#if os(iOS)
 import WorldMapStore
+#endif
 
 /// Draws a ``NatureFogLayout`` into a y-down `CGContext` whose top-left sits at `origin` (global points).
 /// Coordinates are made local before Core Graphics sees them, so the map's large global positions never

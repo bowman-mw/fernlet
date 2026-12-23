@@ -92,6 +92,8 @@ struct WorkoutPackFormatTests {
         #expect(list("gear") == GymEquipment.allCases.map(\.rawValue))
         #expect(list("bodyArea") == BodyArea.allCases.map(\.rawValue))
         #expect(list("areaLoad") == AreaLoad.allCases.map(\.rawValue))
+        #expect(list("tempoStart") == LiftTempoStyle.Start.allCases.map(\.rawValue))
+        #expect(list("tempoWords") == LiftTempoStyle.Words.allCases.map(\.rawValue))
         #expect(tokens["difficulty"] as? [Int] == ExerciseDifficulty.allCases.map(\.rawValue))
         #expect(list("inputKind").allSatisfy { ExerciseInputKind(rawValue: $0) != nil } && list("inputKind").count == 4)
         #expect(list("measure").allSatisfy { ExerciseMeasure(rawValue: $0) != nil } && list("measure").count == 2)

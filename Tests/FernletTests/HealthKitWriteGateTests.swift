@@ -380,6 +380,25 @@ struct HealthKitWriteGateTests {
         #expect(harness.controller.lastSavedWorkoutSampleTypes == (rowing == .sharingAuthorized ? [energy, distance] : [energy]))
     }
 
+    /// A workout's 1 to 10 rating goes to Apple Health only where the person granted it. Without that
+    /// (not asked yet, or turned down) the workout is still saved, with no rating.
+    @Test(arguments: [HKAuthorizationStatus.sharingAuthorized, .sharingDenied, .notDetermined])
+    func effortIsWrittenOnlyWhenHealthGrantsIt(_ granted: HKAuthorizationStatus) async throws {
+        guard HKHealthStore.isHealthDataAvailable() else { return }
+        let harness = WriteGateHarness(masterEnabled: true, enabledCapabilities: [.workoutLogging])
+        defer { harness.cleanup() }
+        harness.controller.grantAllShareTypes()
+        harness.controller.statuses[HKQuantityTypeIdentifier.workoutEffortScore.rawValue] = granted
+        var rated = WriteGateHarness.sampleWorkout
+        rated.effort = 7
+
+        _ = try await harness.service.saveWorkout(rated)
+
+        let record = try #require(harness.controller.lastSavedWorkout)
+        #expect(harness.controller.savedWorkoutCount == 1)
+        #expect(record.effort?.quantity.doubleValue(for: .appleEffortScore()) == (granted == .sharingAuthorized ? 7 : nil))
+    }
+
     /// An edit is delete-then-save. With workout sharing off the re-sync does NEITHER half: the save
     /// would be refused, and the delete alone would turn an edit into removing the workout from Health.
     @Test func editResyncWithSharingOffTouchesNothing() async {
@@ -397,7 +416,7 @@ struct HealthKitWriteGateTests {
         await Self.settle()
         let lookupsStarted = harness.controller.executedQueries.count
         resync.cancel()
-        await resync.value
+        #expect(await resync.value == .leftAsItWas)
 
         #expect(lookupsStarted == 0, "the delete's lookup must not even run")
         #expect(harness.controller.deleteCallCount == 0)
@@ -498,12 +517,68 @@ struct HealthKitWriteGateTests {
         #expect(workoutBody.contains("storeController.saveWorkout("))
         #expect(workoutBody.contains("requireWriteSharing(.workoutLogging)"))
 
-        let elsewhere = try Self.shippingSwiftFiles().filter { $0 != "FernletKit/Sources/HealthKitGateway/HealthKitService.swift" }
+        // The one `finishWorkout` is the gated store seam's: a live session's builder is always discarded,
+        // because the guided run's own log is the one workout Fernlet writes.
+        let serviceCode = Self.strippingLineComments(serviceSource)
+        #expect(Self.occurrences(of: "HKLiveWorkoutBuilder", in: serviceCode) > 0, "the scan no longer finds the live builder it guards")
+        #expect(Self.occurrences(of: "finishWorkout(", in: serviceCode) == 1)
+        // The Apple Watch app's session is the one named exception (`theWatchRunsOneSessionAndWritesNothing`).
+        let elsewhere = try Self.shippingSwiftFiles().filter {
+            $0 != "FernletKit/Sources/HealthKitGateway/HealthKitService.swift" && $0 != Self.watchSessionPath
+        }
         for path in elsewhere {
             let code = Self.strippingLineComments(try Self.source(path))
             #expect(!code.contains("HKHealthStore"), "\(path) reaches HealthKit past the gateway")
             #expect(!code.contains("HKWorkoutBuilder"), "\(path) builds a workout past the gateway")
+            // A live session's builder can save a workout too (`finishWorkout`), so it has one home as well.
+            #expect(!code.contains("HKLiveWorkoutBuilder"), "\(path) runs a live workout builder past the gateway")
+            #expect(!code.contains("HKWorkoutSession("), "\(path) starts a workout session past the gateway")
         }
+    }
+
+    /// The Apple Watch app's one file that speaks HealthKit.
+    private static let watchSessionPath = "App/FernletWatch/WatchWorkoutSession.swift"
+
+    /// The watch plan's rule, step 8: the watch runs one workout session at a time and writes nothing. The session keeps
+    /// the app running with the wrist down; the iPhone saves the one workout. So the watch's file makes one session,
+    /// ends it and discards its builder's workout on every end path (the one it ends and one an earlier launch left),
+    /// never finishes or saves anything, asks to share nothing but the workout type a session needs, and collects heart
+    /// rate alone. The iPhone's mirror of it only reads.
+    @Test func theWatchRunsOneSessionAndWritesNothing() throws {
+        let code = Self.strippingLineComments(try Self.source(Self.watchSessionPath))
+        #expect(Self.occurrences(of: "HKWorkoutSession(", in: code) == 1, "one session, made in one place")
+        #expect(Self.occurrences(of: "HKHealthStore()", in: code) == 1)
+        for forbidden in ["finishWorkout", "endCollection", ".save(", "saveWorkout", "HKWorkoutBuilder(", "HKQuantitySample(",
+                          "HKCategorySample(", ".add(", "addMetadata", "addWorkoutEvents", ".delete("] {
+            #expect(!code.contains(forbidden), "the watch's session must write nothing: found \(forbidden)")
+        }
+        // Every end discards: each `.end()` of a session is followed by its builder's discard.
+        let ends = Self.occurrences(of: ".end()", in: code)
+        #expect(ends == 2, "the session's end and the left-behind one's")
+        #expect(Self.occurrences(of: "discardWorkout()", in: code) == ends)
+        let endBody = try #require(Self.body(of: "func end()", in: code))
+        #expect(endBody.contains("session.end()") && endBody.contains("discardWorkout()"))
+        let retire = try #require(Self.body(of: "func retireRecoveredSession()", in: code))
+        #expect(retire.contains("recovered.end()") && retire.contains("discardWorkout()"))
+        // The one ask: share the workout type, read heart rate.
+        #expect(Self.occurrences(of: "requestAuthorization(", in: code) == 1)
+        #expect(code.contains("requestAuthorization(toShare: [workouts], read: read)"))
+        #expect(code.contains("let workouts = HKObjectType.workoutType()"))
+        #expect(code.contains("readingHeartRate ? [HKQuantityType(.heartRate)] : []"))
+        // The data source starts from nothing and adds heart rate alone.
+        let source = try #require(Self.body(of: "private static func dataSource(", in: code))
+        #expect(source.contains("disableCollection(for: type)"))
+        #expect(Self.occurrences(of: "enableCollection(", in: code) == 2, "heart rate, at start or when turned on")
+        #expect(Self.occurrences(of: "enableCollection(for: HKQuantityType(.heartRate)", in: code) == 1)
+        #expect(Self.occurrences(of: "enableCollection(for: heartRate", in: code) == 1)
+
+        // The iPhone's mirror never ends, discards or finishes the watch's session, and makes none of its own.
+        let service = Self.strippingLineComments(try Self.source("FernletKit/Sources/HealthKitGateway/HealthKitService.swift"))
+        let mirror = try #require(Self.body(of: "public final class MirroredLiveHeartRateSource", in: service))
+        for forbidden in [".end()", "discardWorkout", "finishWorkout", "HKWorkoutSession(", "stopActivity", "pause()", "resume()"] {
+            #expect(!mirror.contains(forbidden), "the iPhone's mirror must only read: found \(forbidden)")
+        }
+        #expect(mirror.contains("workoutSessionMirroringStartHandler"))
     }
 
     // MARK: - Helpers
@@ -740,19 +815,17 @@ final class WriteRecordingStoreController: HealthKitStoreControlling {
         savedBatches.append(samples)
     }
 
-    func saveWorkout(
-        configuration: HKWorkoutConfiguration,
-        start: Date,
-        end: Date,
-        samples: [HKSample],
-        metadata: [String: Any]
-    ) async throws -> UUID {
+    /// The whole of the last workout saved.
+    private(set) var lastSavedWorkout: HealthWorkoutRecord?
+
+    func saveWorkout(_ record: HealthWorkoutRecord) async throws -> UUID {
         savedWorkoutCount += 1
-        lastSavedWorkoutActivityType = configuration.activityType
-        lastSavedWorkoutStart = start
-        lastSavedWorkoutEnd = end
-        lastSavedWorkoutSampleCount = samples.count
-        lastSavedWorkoutSampleTypes = Set(samples.map(\.sampleType.identifier))
+        lastSavedWorkout = record
+        lastSavedWorkoutActivityType = record.configuration.activityType
+        lastSavedWorkoutStart = record.span.start
+        lastSavedWorkoutEnd = record.span.end
+        lastSavedWorkoutSampleCount = record.samples.count
+        lastSavedWorkoutSampleTypes = Set(record.samples.map(\.sampleType.identifier))
         let uuid = UUID()
         lastSavedWorkoutUUID = uuid
         return uuid

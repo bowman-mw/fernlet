@@ -25,16 +25,11 @@ import Foundation
 /// drops the "easy" mark.
 public nonisolated enum WorkoutCardioMachines {
 
-    /// What a generic cardio line asks of the machine.
-    enum Effort: Sendable {
-        case easy, steady, intervals
-    }
+    /// What a generic cardio line asks of the machine: its kind.
+    typealias Effort = CardioLadder.Kind
 
     /// The word an easy session's machine line ends with ("Stationary bike - 20 min easy").
     static let easyMark = "easy"
-
-    /// The generic interval line, which names no minutes.
-    static let intervalsLine = "Intervals - 8 × 1 min hard / 1 min easy"
 
     /// Every machine a line can name, by its frozen catalog name.
     public static let machineNames: Set<String> = [
@@ -60,11 +55,13 @@ public nonisolated enum WorkoutCardioMachines {
     /// The effort a generic line the planner writes asks for, or nil for every other line (a walk,
     /// sport drills, a typed line, a line already naming a machine).
     static func effort(of line: String) -> Effort? {
-        if line == intervalsLine { return .intervals }
         guard let range = line.range(of: " - ") else { return nil }
         switch line[..<range.lowerBound] {
-        case "Easy cardio": return .easy
-        case "Steady cardio": return .steady
+        case CardioLadder.head(of: .easy): return .easy
+        case CardioLadder.head(of: .steady): return .steady
+        // Any interval shape, so every step of ``CardioLadder`` gets the machine.
+        case CardioLadder.head(of: .intervals):
+            return WorkoutTimedSessions.intervals(in: String(line[range.upperBound...])) == nil ? nil : .intervals
         default: return nil
         }
     }

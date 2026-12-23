@@ -855,6 +855,8 @@ struct ContentView: View {
         // runs when the app is woken in the background.
         if scenePhase != .background {
             Task { await store.requestNewWorkoutReadsIfNeeded() }
+            // Workouts Apple Health did not take are tried again (watch plan step 9, E), with the app in front.
+            Task { await store.retryWorkoutHealthSaves() }
         }
     }
 
@@ -1989,6 +1991,7 @@ struct ContentView: View {
         // map's sealed location history and its keys go (design page answer 16; World build only).
         lockService.installRecoveryLockPurgeHook { [store] in
             if !store.worldFog.clearAll() { FernletAuditLog.log("worldMap.recoveryLockPurge.incomplete") }
+            if !store.forgetMapOnWatch() { FernletAuditLog.log("watch.map.recoveryLockPurge.incomplete") }
             if !store.deleteAllBodyTalliesForWipe() { FernletAuditLog.log("bodyTally.recoveryLockPurge.incomplete") }
         }
         // The other half of the duress-recovery custody story, and the one that is NOT a duress path

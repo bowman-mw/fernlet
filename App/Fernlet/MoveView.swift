@@ -120,12 +120,15 @@ struct MoveView: View {
     /// Fernlet's current weights beside the lines of today's workouts from a friend, by plan id. Held
     /// like the tag above: working them out reads the whole training history.
     @State private var friendWorkoutWeights: [UUID: [Int: String]] = [:]
+    /// The logged guided cardio today's card compares with, held for the same reason.
+    @State private var cardioEntries: [CardioLadder.Entry] = []
 
     /// The single seam for reloading `allDays` — keeps the derived coach-tag gate in step.
     private func refreshAllDays() {
         allDays = store.loadDays()
         showsCoachPlanSourceTag = Self.hasCoachSourcedPlans(in: allDays, today: store.day)
         friendWorkoutWeights = store.friendWorkoutWeights(in: store.day.plannedWorkouts)
+        cardioEntries = CardioLadderHistory.entries(days: allDays, todayKey: store.todayKey)
     }
 
     private func loadInitialSnapshotsIfNeeded() {
@@ -202,8 +205,16 @@ struct MoveView: View {
     /// `guidedRunState` alone, not the plan-based card. With no approved plan the empty state's one
     /// primary opens the Suggest flow directly from the root — one sheet, not three.
     @ViewBuilder private var guidedEntryCard: some View {
-        if let activeRun = store.guidedRunState, activeRun.isWorking || activeRun.isResting {
-            ResumeWorkoutCard(title: WorkoutSessionNames.drawn(activeRun.title), isResting: activeRun.isResting,
+        if let activeRun = store.guidedRunState, activeRun.isWorking || activeRun.isResting, activeRun.isCarriedByWatch {
+            // Watch plan step 9, F: the watch carries it, so the card says so and every tap asks the watch.
+            RunningOnWatchCard(run: activeRun, store: store) {
+                if let session = store.guidedSessionForResume() { guidedSession = session }
+            }
+        } else if let activeRun = store.guidedRunState, activeRun.isWorking || activeRun.isResting {
+            ResumeWorkoutCard(title: WorkoutSessionNames.drawn(activeRun.title),
+                              // A paused rest isn't running down, so the card says where to pick it up.
+                              isResting: activeRun.isResting && !activeRun.isPaused,
+                              isBetweenLifts: activeRun.isBetweenLifts,
                               trail: activeRun.trailProgress) {
                 if let session = store.guidedSessionForResume() { guidedSession = session }
             }
@@ -216,6 +227,8 @@ struct MoveView: View {
                 travelDay: cardTravelDay,
                 readyIsTravelReset: store.isTodaysPlanTravelDayReset,
                 readyStopCount: guidedReadyStopCount,
+                readyCardioChange: guidedReadyCardioChange,
+                watchPlan: guidedReadyWatchPlan,
                 onStart: startTodaysGuidedWorkout
             )
         } else {
@@ -283,6 +296,20 @@ struct MoveView: View {
         return store.trailStopCount(for: session)
     }
 
+    /// Whether the cardio session the card would start is longer or shorter than the last one of its kind,
+    /// for the card's one line.
+    private var guidedReadyCardioChange: CardioLadder.Change? {
+        guard case .ready(let id) = guidedCardState,
+              let session = store.currentGuidedWorkoutPlan?.sessions.first(where: { $0.id == id }) else { return nil }
+        return CardioLadderHistory.change(for: session, entries: cardioEntries)
+    }
+
+    /// What the watch has of the session the card would start (watch plan step 9, F); nil when it is not on offer there.
+    private var guidedReadyWatchPlan: WatchPlanState? {
+        guard case .ready(let id) = guidedCardState else { return nil }
+        return store.watchPlanState(for: id)
+    }
+
     /// The name of today's guided session that is already accounted for, so the done card can say
     /// WHICH session is logged instead of a nameless "That's logged for today".
     private var loggedGuidedSessionName: String? {
@@ -312,8 +339,9 @@ struct MoveView: View {
 
     /// Today's planned rows then today's logged rows, divided.
     private var todaysMovementSection: some View {
-        MoveCardList(header: Text("Today's movement")) {
-            if store.day.plannedWorkouts.isEmpty && store.day.workouts.isEmpty {
+        let onWatch = store.watchRunWaiting(on: store.todayKey)
+        return MoveCardList(header: Text("Today's movement")) {
+            if store.day.plannedWorkouts.isEmpty && store.day.workouts.isEmpty && onWatch == nil {
                 EmptyState(text: "No workouts today. No rush.")
             } else {
                 ForEach(store.day.plannedWorkouts) { plannedWorkout in
@@ -337,6 +365,8 @@ struct MoveView: View {
                         sharing: .init(store: store, dayKey: store.todayKey)
                     )
                 }
+                // Watch plan step 9, F: a workout still on the watch holds its place in the day.
+                if let onWatch { WatchWorkoutWaitingRow(run: onWatch) }
                 ForEach(store.day.workouts) { workout in
                     WorkoutRow(
                         store: store,
@@ -447,6 +477,10 @@ struct MoveView: View {
     private var scrollContent: some View {
         DuoColumns(alignment: .leading, spacing: look == nil ? 16 : 18, margin: 20) {
             headerRow
+            // Watch plan step 9, D: after a watch workout, the finish screen's card, once, at the top of Move.
+            if let notice = store.maxHeartRateCardOnMove {
+                GuidedMaxHeartRateCard(notice: notice, store: store)
+            }
             HouseholdTableAskSlot(household: store.household) { activeSheet = .householdTable(store.household.table.table.toAsk) }
 
             MoveContextStrip(
@@ -487,6 +521,7 @@ struct MoveView: View {
             #endif
         }
         .padding(20)
+        .modifier(MoveWatchMaxHeartRateCheck(store: store))
     }
 
     /// The guided runner for `session`, with the "other sessions remain" copy resolved. World build
@@ -794,10 +829,17 @@ enum GuidedWorkoutCardState: Equatable {
 struct ResumeWorkoutCard: View {
     var title: String
     var isResting: Bool
+    /// The rest is the one before the next lift.
+    var isBetweenLifts = false
     /// The run as a trail, for the strip; nil, or a run with no stops, draws no strip.
     var trail: MoveTrailProgress? = nil
     var onResume: () -> Void
     @Environment(\.fernletFramedLook) private var look
+
+    private var whereItStands: LocalizedStringKey {
+        guard isResting else { return "\(title) — pick up where you left off." }
+        return isBetweenLifts ? "\(title) — you're resting between lifts." : "\(title) — you're resting between sets."
+    }
 
     var body: some View {
         FernletCard {
@@ -820,7 +862,7 @@ struct ResumeWorkoutCard: View {
                             .font(look == nil ? .fernlet(.headerMedium) : FernletFramedFont.cardTitle)
                             .foregroundStyle(look?.text ?? Color.bark)
                             .accessibilityAddTraits(.isHeader)
-                        Text(isResting ? "\(title) — you're resting between sets." : "\(title) — pick up where you left off.")
+                        Text(whereItStands)
                             .font(look == nil ? .fernlet(.bubble) : FernletFramedFont.body)
                             .foregroundStyle(look?.dim ?? Color.slate)
                             .fernletWrappingText()
@@ -954,6 +996,10 @@ struct StartTodaysWorkoutCard: View {
     var readyIsTravelReset: Bool = false
     /// How many stops the `.ready` session's run will have, for the trail strip; 0 draws no strip.
     var readyStopCount: Int = 0
+    /// The `.ready` session is cardio a little longer or shorter than last time; nil draws no line.
+    var readyCardioChange: CardioLadder.Change? = nil
+    /// What the Apple Watch has of the `.ready` session (watch plan step 9, F); nil draws no tag.
+    var watchPlan: WatchPlanState? = nil
     /// Opens the runner (`.ready`) or the Suggest flow (`.noPlan`) — the parent decides.
     var onStart: () -> Void
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -988,8 +1034,25 @@ struct StartTodaysWorkoutCard: View {
                 if showsPrimary {
                     primaryButton
                 }
+                if isReady, let readyCardioChange {
+                    cardioChangeLine(readyCardioChange)
+                }
+                if isReady, let watchPlan {
+                    WatchPlanTag(state: watchPlan)
+                }
             }
         }
+    }
+
+    /// "A little more than last time", under the Start button: the only thing the screens say about cardio
+    /// building up.
+    private func cardioChangeLine(_ change: CardioLadder.Change) -> some View {
+        Text(change.line)
+            .font(.fernlet(.bodySmall))
+            .foregroundStyle(look?.dim ?? Color.slate)
+            .fernletWrappingText()
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityIdentifier("move.cardioChange")
     }
 
     /// The card's icon: World build, a pixel shoe (a tick when done, a leaf for a gentle day) in a framed
@@ -1976,7 +2039,8 @@ enum WorkoutSheetRules {
             let weight = load?.value ?? ""
             let treadmill = exercise.inputKind == .treadmill ? treadmillFields(in: trimmed) : nil
             let timed = exercise.inputKind == .timed ? firstMatch(in: trimmed, pattern: #"-\s*(\d{1,3})\s*min\b"#) : nil
-            var details = trimmed.replacingOccurrences(of: named.text, with: "")
+            let tempo = PlannedWorkoutRun.tempoSplit(trimmed)
+            var details = (tempo?.line ?? trimmed).replacingOccurrences(of: named.text, with: "")
             let consumed = [setRep.fullMatch, load?.text, timed?.fullMatch] + (treadmill?.consumed ?? [])
             for match in consumed.compactMap({ $0 }) {
                 details = details.replacingOccurrences(of: match, with: "")
@@ -1994,7 +2058,8 @@ enum WorkoutSheetRules {
                 } ?? "",
                 incline: treadmill?.incline ?? "",
                 details: details,
-                minutes: timed?.groups.first ?? ""
+                minutes: timed?.groups.first ?? "",
+                tempo: tempo?.tempo
             )
         }
     }
@@ -3540,6 +3605,7 @@ struct WorkoutRow: View {
     @State private var showEditSheet = false
     @State private var showShareSheet = false
     @State private var showHealthRefusalAlert = false
+    @State private var showRoute = false
     /// World build (`b2-move-day`): a Fraunces title, a framed RPE tag, framed exercise rows.
     @Environment(\.fernletFramedLook) private var look
 
@@ -3632,29 +3698,35 @@ struct WorkoutRow: View {
         }
     }
 
-    /// Category, duration, distance, and intensity, all in the row's full-strength `slate`. The category
-    /// used to be drawn in its accent hue, which as small text measured 3.95:1 for moss (bundle 6,
+    /// Category, duration, distance, climb, and intensity, in a line that wraps between them, all in the
+    /// row's full-strength `slate`. The category used to be drawn in its accent hue, which as small text measured 3.95:1 for moss (bundle 6,
     /// 2026-10-20) and less for goldenrod and dusty rose; the word itself carries the category. The
     /// distance is stored in miles and read in the device's units ("3.1 mi", "5 km").
     private var metaRow: some View {
-        HStack(spacing: look == nil ? 12 : 6) {
-            Text(verbatim: category.displayName)
-            if let duration = workout.duration { metaDot; Text("\(duration) min") }
+        PassportFlowLayout(spacing: look == nil ? 12 : 6, lineSpacing: 2) {
+            metaPiece(Text(verbatim: category.displayName))
+            if let duration = workout.duration { metaPiece(Text("\(duration) min")) }
             if workout.isWholeRow, let row = workout.rowingLog {
                 // A row reads in meters, as the monitor showed it, whatever the mi/km setting.
-                metaDot
-                RowingWords.meters(row.totalMeters)
+                metaPiece(RowingWords.meters(row.totalMeters))
             } else if let miles = workout.distanceMiles, miles > 0 {
-                metaDot
-                Text(verbatim: WorkoutMeasurementEntry.distanceText(miles: miles))
+                metaPiece(Text(verbatim: WorkoutMeasurementEntry.distanceText(miles: miles)))
             }
-            metaDot
+            if let climbed = OutdoorWords.climbed(workout.elevationGainMeters) { metaPiece(Text(verbatim: climbed)) }
             // Both halves of the fork are now localized: `WorkoutType.displayName` exists and this
             // site was still rendering the FROZEN `rawValue` beside the translated intensity word.
             Text(verbatim: workout.intensity.displayWord)
         }
         .font(look == nil ? .fernlet(.labelSmall) : FernletFramedFont.body)
         .foregroundStyle(look?.dim ?? Color.slate)
+    }
+
+    /// One meta word with the dot after it, kept together where the line wraps.
+    private func metaPiece(_ word: Text) -> some View {
+        HStack(spacing: 6) {
+            word
+            metaDot
+        }
     }
 
     /// The World look's middle dot between the meta words (`b2-move-day`); nothing without it, where
@@ -3687,8 +3759,21 @@ struct WorkoutRow: View {
         }
     }
 
-    /// Share / Edit / Remove, or the gentle "manage it in Health" note for a genuine import. Share is left
-    /// out for a workout with no exercises to send (a run, a swim). The three wrap at the large text sizes.
+    /// Opens the map of where the workout went; only on the iPhone that holds its line.
+    @ViewBuilder private var routeButton: some View {
+        if store.hasWorkoutRoute(workout.id) {
+            Button { showRoute = true } label: { Text(WorkoutRouteWords.route) }
+                .font(look == nil ? .fernlet(.label) : FernletFramedFont.sheetControl)
+                .foregroundStyle(look?.link ?? Color.moss)
+                // The tap target at the word's left edge: "Ruta" is narrower than 44 points and stood right of the card's text.
+                .frame(minWidth: 44, minHeight: 44, alignment: .leading)
+                .contentShape(Rectangle())
+                .accessibilityIdentifier("workout.log.route")
+        }
+    }
+
+    /// Route / Share / Edit / Remove, or the gentle "manage it in Health" note for a genuine import. Share is left
+    /// out for a workout with no exercises to send (a run, a swim). They wrap where they don't fit a line.
     @ViewBuilder private var footerActions: some View {
         if isHealthImported {
             HStack(spacing: 8) {
@@ -3703,6 +3788,7 @@ struct WorkoutRow: View {
             .padding(.top, 2)
         } else {
             PassportFlowLayout(spacing: look == nil ? 10 : 18, lineSpacing: 4) {
+                routeButton
                 if let share = FinishedWorkoutShare(workout) {
                     Button("Share") { showShareSheet = true }
                         .font(look == nil ? .fernlet(.label) : FernletFramedFont.sheetControl)
@@ -3745,6 +3831,8 @@ struct WorkoutRow: View {
         VStack(alignment: .leading, spacing: 8) {
             titleRow
             metaRow
+            // Watch plan step 9, E: Apple Health has not taken it yet, and Fernlet tries again.
+            if store.workoutHealthRetries.isWaiting(workout.id) { WorkoutHealthSavingLine() }
             // Who came along (household step 4b): "With Biscuit"; never in a decoy.
             if let names = workout.cameAlong, !store.duressSessionActive { HouseholdWalkWithCaption(names: names) }
             // Who walked together (household step 4c): "With Rae"; not editable, never in a decoy.
@@ -3774,6 +3862,8 @@ struct WorkoutRow: View {
             EditWorkoutSheet(store: store, workout: workout, date: date, onSaved: onChanged)
                 .fernletSheet()
         }
+        // On the row, not on its button: the button goes once the line does, and would take the route's page with it.
+        .fullScreenCover(isPresented: $showRoute) { WorkoutRouteSheet(workout: workout, store: store) }
     }
 }
 
@@ -4578,10 +4668,19 @@ struct WorkoutExerciseEntry: Identifiable, Equatable {
     var details: String
     /// Free-text minutes for a `.timed` cardio row ("20"), written as " - 20 min" after its name.
     var minutes = ""
+    /// The tempo an imported plan gave the lift. It can be taken off, never typed in.
+    var tempo: LiftTempo? = nil
     /// The structured record of a lift entered set by set in the Log sheet (idea 6); nil for every
     /// free-text row. When set, the row's line is the record's own `ExerciseResult/loggedLine`, so
     /// the readable log and the record cannot disagree.
     var result: ExerciseResult? = nil
+
+    /// ``detailSummary`` without the tempo, for a row that shows it on a line of its own.
+    var detailWithoutTempo: String {
+        var plain = self
+        plain.tempo = nil
+        return plain.detailSummary
+    }
 
     /// The row's line without its name, for the added-row card ("3 x 8 @ 100 lb (did 8, 8, 6)").
     var detailSummary: String {
@@ -4634,7 +4733,9 @@ struct WorkoutExerciseEntry: Identifiable, Equatable {
             break
         }
         if !cleanDetails.isEmpty { parts.append(cleanDetails) }
-        return parts.joined(separator: " ")
+        let line = parts.joined(separator: " ")
+        // Before a superset or drop-set cue the details end with, which must stay last to be read.
+        return tempo.map { LiftTempo.line(line, withTempo: $0.text) } ?? line
     }
 }
 
@@ -5272,6 +5373,12 @@ struct EditablePlannedExerciseRow: View {
                     .font(FernletFramedFont.body)
                     .foregroundStyle(entry.exercise.category.color)
                 fields
+                if let tempo = entry.tempo {
+                    LiftTempoRemoval(tempo: tempo, style: WorkoutExerciseCatalog.tempoStyle(for: entry.exercise.name)) {
+                        entry.tempo = nil
+                        onChange()
+                    }
+                }
                 Button(role: .destructive, action: onRemove) { Text("Remove").frame(maxWidth: .infinity) }
                     .buttonStyle(ActionPillButtonStyle(.destructive))
                     .accessibilityIdentifier("plan.removeExercise")
@@ -5963,10 +6070,13 @@ struct MoveDayDetailView: View {
     /// The day's logged workouts — hidden on future days (you can plan ahead, not log ahead).
     @ViewBuilder private var workoutsSection: some View {
         if !isFuture {
+            let onWatch = store.watchRunWaiting(on: dateKey)
             MoveCardList(header: Text("Workouts")) {
-                if day.workouts.isEmpty {
+                if day.workouts.isEmpty && onWatch == nil {
                     EmptyState(text: "No workouts logged")
                 } else {
+                    // Watch plan step 9, F: a workout still on the watch holds its place in its day.
+                    if let onWatch { WatchWorkoutWaitingRow(run: onWatch) }
                     ForEach(day.workouts) { workout in
                         WorkoutRow(
                             store: store,
@@ -6211,10 +6321,14 @@ struct PlannedWorkoutRow: View {
         if !stepLines.isEmpty {
             VStack(alignment: .leading, spacing: 6) {
                 ForEach(Array(stepLines.prefix(4).enumerated()), id: \.offset) { index, line in
-                    stepText(WorkoutMeasurementEntry.drawnLine(line), weight: lineWeights[index])
-                        .font(look == nil ? .fernlet(.bodySmall) : FernletFramedFont.body)
-                        .foregroundStyle(look?.text ?? Color.bark.opacity(0.82))
-                        .lineLimit(2)
+                    let tempo = PlannedWorkoutRun.tempoSplit(line)
+                    VStack(alignment: .leading, spacing: 2) {
+                        stepText(WorkoutMeasurementEntry.drawnLine(tempo?.line ?? line), weight: lineWeights[index])
+                            .font(look == nil ? .fernlet(.bodySmall) : FernletFramedFont.body)
+                            .foregroundStyle(look?.text ?? Color.bark.opacity(0.82))
+                            .lineLimit(2)
+                        if let tempo { LiftTempoLine(tempo.tempo, style: tempo.style) }
+                    }
                 }
             }
         }
@@ -6662,7 +6776,8 @@ struct WorkoutPlanSheet: View {
     private func plannedLiftRow(_ entry: WorkoutExerciseEntry, at index: Int) -> some View {
         HStack(spacing: 4) {
             MoveLiftListRow(name: entry.exercise.displayName,
-                            detail: WorkoutMeasurementEntry.displayedSpeeds(in: entry.detailSummary),
+                            detail: WorkoutMeasurementEntry.displayedSpeeds(in: entry.detailWithoutTempo),
+                            tempo: entry.tempo.map { LiftTempoLine($0, style: WorkoutExerciseCatalog.tempoStyle(for: entry.exercise.name)) },
                             color: entry.exercise.category.color,
                             identifier: "plan.row",
                             onRemove: { removePlannedRow(entry.id) }) { liftPath = [.row(entry.id)] }

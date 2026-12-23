@@ -132,7 +132,7 @@ private final class SpokenLog {
         var before = run()
         before.markSetDone(now: Date())
         var after = before
-        after.skipRest()
+        after.skipRest(now: Date())
 
         let sentence = words(GuidedRunAnnouncement.spoken(from: before, to: after))
         #expect(sentence?.contains("2") == true)
@@ -143,7 +143,7 @@ private final class SpokenLog {
     @Test func lastSetNamesTheNextExercise() {
         var before = run()
         before.markSetDone(now: Date())
-        before.skipRest()
+        before.skipRest(now: Date())
         var after = before
         after.markSetDone(now: Date())
 
@@ -159,7 +159,7 @@ private final class SpokenLog {
         var finished = before
         finished.markSetDone(now: Date())
         var abandoned = before
-        abandoned.end()
+        abandoned.end(now: Date())
 
         #expect(finished.isFinishedNaturally)
         #expect(GuidedRunAnnouncement.spoken(from: before, to: finished)?.kind == .success)
@@ -179,7 +179,7 @@ private final class SpokenLog {
         before.exercises[1] = GuidedWorkoutRunState.Exercise(
             name: "Easy walk", sets: 0, reps: "", roleRaw: "accessory", fromCatalog: false, restSeconds: 0)
         before.markSetDone(now: Date())
-        before.skipRest()
+        before.skipRest(now: Date())
         var after = before
         after.markSetDone(now: Date())
 

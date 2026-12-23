@@ -91,7 +91,7 @@ enum GuidedRunLoadLog {
     /// is the run's answer to the Ready screen's food question (G12).
     static func result(for exercise: GuidedWorkoutRunState.Exercise, unfueled: Bool = false) -> ExerciseResult? {
         guard let tracking = exercise.tracking, tracking.skipped != true, exercise.fromCatalog else { return nil }
-        let result = ExerciseResult(
+        var result = ExerciseResult(
             name: exercise.name, prescribedSets: max(1, exercise.sets), targetReps: tracking.targetReps,
             rangeLow: tracking.rangeLow, rangeHigh: tracking.rangeHigh,
             suggestedWeight: tracking.suggested, selectedWeight: tracking.selected,
@@ -104,8 +104,9 @@ enum GuidedRunLoadLog {
             calibration: tracking.calibrationRaw.flatMap(CalibrationStep.init(rawValue:)),
             easierSession: tracking.easierSession ? true : nil,
             compoundsBefore: tracking.compoundsBefore,
-            unfueled: unfueled
+            unfueled: unfueled, restSeconds: exercise.usualRestTaken
         )
+        result.lastRepToken = tracking.lastRepRaw
         return withDoneWeights(withEditedWeights(result, tracking: tracking), tracking: tracking)
     }
 
@@ -159,15 +160,15 @@ enum GuidedRunLoadLog {
         var lines: [UUID: String] = [:]
         var results: [ExerciseResult] = []
         for exercise in kept {
-            if let written = exercise.writtenLine, isUntouchedUnknownLift(exercise) {
-                // Done as written: the line keeps its cue, and there is nothing else to record.
+            if isUntouchedUnknownLift(exercise), let written = plannedLine(of: exercise) {
+                // Done as written: the line keeps its cue and its tempo, and there is nothing else to record.
                 lines[exercise.id] = written
             } else if let result = result(for: exercise, unfueled: state.unfueled == true) {
                 results.append(result)
                 lines[exercise.id] = result.loggedLine
             } else if exercise.tracking?.skipped == true {
                 lines[exercise.id] = "\(exercise.name) - skipped"
-            } else if let written = exercise.writtenLine {
+            } else if let written = plannedLine(of: exercise) {
                 // A planned workout's untracked line logs as its plan wrote it, cue and all.
                 lines[exercise.id] = written
             }
@@ -189,8 +190,15 @@ enum GuidedRunLoadLog {
     /// planned workout's written lines stay as written.
     static func planText(for state: GuidedWorkoutRunState) -> String {
         var lines: [UUID: String] = [:]
-        for exercise in state.exercises { lines[exercise.id] = exercise.writtenLine }
+        for exercise in state.exercises { lines[exercise.id] = plannedLine(of: exercise) }
         return WorkoutSessionBlocks.planText(for: state.exercises.map { prescribed($0) }, loggedLines: lines)
+    }
+
+    /// A planned step's line with its tempo back in it, which the run keeps apart from the line: after what the line
+    /// says and before a superset or drop-set cue at its end. Nil when the step says it all.
+    private static func plannedLine(of exercise: GuidedWorkoutRunState.Exercise) -> String? {
+        guard let tempo = exercise.tempo else { return exercise.writtenLine }
+        return LiftTempo.line(exercise.writtenLine ?? prescribed(exercise).line, withTempo: tempo.text)
     }
 
     /// Whether the step at `index` is a skipped max attempt straight after another skipped attempt of

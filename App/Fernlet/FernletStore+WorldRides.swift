@@ -1,6 +1,7 @@
 import FernletDomainModel
 import FernletFoundation
 import Foundation
+import HealthKitGateway
 import WorldMapStore
 
 /// Car and bike detection's side of the store (round 7; `b1-home-car`, `b1-home-bike`): the map's
@@ -21,6 +22,8 @@ import WorldMapStore
 ///   neither (it logs nothing).
 /// - **Undo** removes the workout, its line and its timeline stop (``undoWorldBikeRide(_:)``); with Private
 ///   locked, a stop it already folded leaves at its next fold.
+/// - **A guided ride outdoors is one workout, not two** (watch plan step 6, 2026-12-19): a detected ride that overlaps
+///   one is not logged (``overlapsGuidedOutdoorRide(_:)``); the checkpoint still moves past it.
 /// - **Car rides never log as exercise.**
 extension FernletStore {
     /// How far back a catch-up looks through the motion history (iOS keeps a week).
@@ -95,13 +98,18 @@ extension FernletStore {
     }
 
     /// Logs a finished bike ride as an outdoor cycling workout, puts it on Home's note and moves the
-    /// checkpoint to its end; nil when nothing was logged ("Log my bike rides" off, a decoy, or a ride that
-    /// ended before the checkpoint).
+    /// checkpoint to its end; nil when nothing was logged ("Log my bike rides" off, a decoy, a ride that
+    /// ended before the checkpoint, or one a guided ride outdoors already covers, which only moves the checkpoint).
     @discardableResult
     func logWorldBikeRide(_ ride: WorldBikeRide, defaults: UserDefaults = .standard) -> WorldLoggedRide? {
         guard WorldMapPreferences.logsBikeRides(in: defaults), !duressSessionActive else { return nil }
         let checked = WorldMapPreferences.bikeRidesCheckedThrough(in: defaults)
         guard checked.map({ ride.ended > $0 }) ?? true else { return nil }
+        guard !overlapsGuidedOutdoorRide(ride) else {
+            WorldMapPreferences.setBikeRidesCheckedThrough(ride.ended, in: defaults)
+            FernletAuditLog.log("worldMap.rides.bikeGuided")
+            return nil
+        }
         let workout = Self.bikeRideWorkout(ride)
         let dayKey = FernletDate.dayKey(for: ride.ended)
         addWorkout(workout, date: dayKey)
@@ -113,6 +121,35 @@ extension FernletStore {
         // The outcome's shape only (never a time, a place or a distance), for the device pass.
         FernletAuditLog.log("worldMap.rides.bikeLogged", context: ["distance": ride.metres == nil ? "unknown" : "known"])
         return logged
+    }
+
+    /// Whether `ride` overlaps a guided ride outdoors: one recording now, or a logged one
+    /// (``isGuidedOutdoorRide(_:)``) whose time, its pauses put back, meets the ride's.
+    func overlapsGuidedOutdoorRide(_ ride: WorldBikeRide) -> Bool {
+        if guidedOutdoorRecorder.isRecordingRide, let started = guidedOutdoorRecorder.started, ride.ended > started {
+            return true
+        }
+        let day: TimeInterval = 24 * 60 * 60
+        // Bounded: at most worldCyclingDays days. A workout is filed on its end's day, so one past the ride's is read.
+        for offset in 0..<Self.worldCyclingDays {
+            let date = ride.started.addingTimeInterval(Double(offset) * day)
+            guard date <= ride.ended.addingTimeInterval(day) else { break }
+            let met = loadDay(for: FernletDate.dayKey(for: date)).workouts.contains { workout in
+                guard Self.isGuidedOutdoorRide(workout) else { return false }
+                let span = HealthWorkoutSpan(end: workout.completedAt, seconds: Double(max(0, workout.duration ?? 0)) * 60,
+                                             pauses: workout.pauses ?? [])
+                return span.start < ride.ended && span.end > ride.started
+            }
+            if met { return true }
+        }
+        return false
+    }
+
+    /// Whether a logged workout is a guided ride with a distance: the guided flow's own cycling row. One with no distance
+    /// rode nowhere Fernlet knows of (a bike that stands still), so it stands for no detected ride.
+    static func isGuidedOutdoorRide(_ workout: Workout) -> Bool {
+        guard workout.activityType == .cycling, (workout.distanceMiles ?? 0) > 0 else { return false }
+        return workout.cardioPartResults != nil || workout.loggedFromGuidedSession == true
     }
 
     /// Turns "Log my bike rides" on (asking for Motion & Fitness) or off; whether it is on afterwards. On only
@@ -168,6 +205,7 @@ extension FernletStore {
         guard WorldMapPreferences.saveNewRoutes(in: defaults), !duressSessionActive, ride.points.count >= 2 else { return }
         do {
             try worldRoutes.save(ride.points, for: workoutID)
+            workoutRoutesChanged()
         } catch {
             FernletAuditLog.log("worldMap.route.saveFailed")
         }

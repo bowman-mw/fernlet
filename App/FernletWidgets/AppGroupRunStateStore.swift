@@ -85,6 +85,9 @@ struct AppGroupRunStateStore<State: AppGroupRunStatePersistable> {
         return decoder
     }
 
+    /// Whether there is a file at all, so a caller can tell "none" from "cannot be read yet".
+    var hasFile: Bool { fileManager.fileExists(atPath: fileURL.path) }
+
     /// The active run, or nil when there is none (missing/corrupt/protected file).
     func read() -> State? {
         var result: State?
@@ -122,6 +125,7 @@ struct AppGroupRunStateStore<State: AppGroupRunStatePersistable> {
                 try fileManager.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
                 try encoded.write(to: url, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
                 written = true
+                excludeFromBackup(url)
             } catch {
                 // Recovery: leave the previous file in place — a stale run is recoverable, a torn one is not.
                 Self.log.error("""
@@ -135,6 +139,20 @@ struct AppGroupRunStateStore<State: AppGroupRunStatePersistable> {
             return false
         }
         return written
+    }
+
+    /// Leaves the file out of device backups: a guided run can hold which lifts the heart rate stayed high in,
+    /// and nothing read from Apple Health leaves this device. Set after each write, because an atomic write
+    /// makes a new file. A failure is logged; the run itself is saved.
+    private func excludeFromBackup(_ url: URL) {
+        var file = url
+        var values = URLResourceValues()
+        values.isExcludedFromBackup = true
+        do {
+            try file.setResourceValues(values)
+        } catch {
+            Self.log.error("run-state backup exclusion failed for \(State.runStateFileName, privacy: .public)")
+        }
     }
 
     /// Clear the active run (finished, abandoned/discarded, or a new run replacing it).
@@ -175,14 +193,4 @@ struct AppGroupRunStateStore<State: AppGroupRunStatePersistable> {
             \(State.runStateFileName, privacy: .public): \(error.localizedDescription, privacy: .public)
             """)
     }
-}
-
-extension CookingRunState: AppGroupRunStatePersistable {
-    /// The cooking run's app-group JSON file, under the shared `FernletWidgets/` directory.
-    static let runStateFileName = "CookingRunState.json"
-}
-
-extension GuidedWorkoutRunState: AppGroupRunStatePersistable {
-    /// The guided run's app-group JSON file, under the shared `FernletWidgets/` directory.
-    static let runStateFileName = "GuidedWorkoutRunState.json"
 }

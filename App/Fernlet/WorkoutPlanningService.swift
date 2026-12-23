@@ -148,10 +148,11 @@ final class WorkoutPlanningService {
     /// sheet's "Anything else?", read for this plan only (`WorkoutDayNote`): a time phrase in it
     /// may shorten the session only when no `sessionLength` was chosen on the sheet. `kind` is the
     /// sheet's "What kind?" (`WorkoutKindChoice`): anything but `.plan` builds that kind of session
-    /// for today only, and the rotation waits for it.
+    /// for today only, and the rotation waits for it. A cardio session's length follows how the last
+    /// ones of its kind went (``CardioLadderHistory``).
     func workoutDayPlan(
         intensity: WorkoutIntensity, context: String, sessionLength: WorkoutSessionLength? = nil,
-        kind: WorkoutKindChoice = .plan
+        kind: WorkoutKindChoice = .plan, location: WorkoutLocation? = nil
     ) -> WorkoutProgram.DayPlan {
         let history = host.loadDays()
         var options = host.settings.workoutSessionOptions
@@ -168,7 +169,7 @@ final class WorkoutPlanningService {
             goal: host.settings.selectedGoal,
             intensity: intensity,
             profile: host.settings.workoutProfile,
-            location: host.trainingSettings.activeWorkoutLocation,
+            location: location ?? host.trainingSettings.activeWorkoutLocation,
             context: context,
             split: split,
             rotationIndex: rotation,
@@ -179,7 +180,8 @@ final class WorkoutPlanningService {
             preferences: host.settings.workoutExercisePreferences,
             cardioSeed: WorkoutProgram.cardioSessionsLogged(in: split, recentSessionNames: recentNames),
             noteMayShorten: sessionLength == nil,
-            kind: kind
+            kind: kind,
+            cardio: CardioLadderHistory.entries(days: history, todayKey: host.todayKey)
         )
     }
 

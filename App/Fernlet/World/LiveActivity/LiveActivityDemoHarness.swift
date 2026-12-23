@@ -15,10 +15,10 @@ import Foundation
 
 /// DEBUG-only: requests one canned Live Activity named by `FERNLET_UI_TEST_LIVE_ACTIVITY`.
 ///
-/// Scenes: `workout-set`, `workout-rest`, `workout-cardio`, `workout-hold`, `workout-warmup`,
+/// Scenes: `workout-set`, `workout-rest`, `workout-resume`, `workout-cardio`, `workout-hold`, `workout-warmup`,
 /// `workout-step`, `workout-paused`, `cook-step`, `cook-notimer`, `cook-last`, `cook-paused`, and `both`
 /// (a rest and a timed step at once, for the minimal island). A paused scene's snapshot goes stale and is
-/// re-posted, which is how an orphaned run looks. Every activity of both kinds is ended first,
+/// re-posted, which is how an orphaned run looks; `workout-resume` is a rest the person paused. Every activity of both kinds is ended first,
 /// so one launch shows exactly one scene.
 @MainActor
 enum LiveActivityDemoHarness {
@@ -112,6 +112,12 @@ enum LiveActivityDemoHarness {
             state.setNumber = 3
             state.restStartedAt = now
             state.restEndsAt = now.addingTimeInterval(90)
+        case "workout-resume":
+            state.phase = .resting
+            state.restStartedAt = now.addingTimeInterval(-6)
+            state.restEndsAt = now.addingTimeInterval(84)
+            state.isPaused = true
+            state.pausedSecondsLeft = 84
         case "workout-warmup":
             state.setNumber = 1
             state.warmUpSet = 1

@@ -55,8 +55,8 @@ struct WorkoutSupersetsTests {
     @Test func aPairTakesItsRoundsAndOneRestPerRound() {
         let straight = [lift("Leg extension"), lift("Leg curl")]
         let paired = [lift("Leg extension", superset: "A"), lift("Leg curl", superset: "A")]
-        // 315 + 60 changeover + 315, against 3 × (45 + 10 + 45) + 2 × 90.
-        #expect(WorkoutSessionTime.seconds(of: straight, goal: .strength) == 690)
+        // 315 + the 90 s rest between two lifts + 315, against 3 × (45 + 10 + 45) + 2 × 90.
+        #expect(WorkoutSessionTime.seconds(of: straight, goal: .strength) == 720)
         #expect(WorkoutSessionTime.seconds(of: paired, goal: .strength) == 480)
     }
 
@@ -78,6 +78,16 @@ struct WorkoutSupersetsTests {
         let steps = [lift("Back squat"), lift("Leg extension", superset: "A"), lift("Leg curl", superset: "A"),
                      lift("Calf raise")]
         #expect(WorkoutSessionTime.changeovers(in: steps) == 2)
+    }
+
+    /// The rest between two lifts (the finished lift's own, at least a changeover) counts a group as one lift:
+    /// nothing inside it, and after it the round's rest, its first member's.
+    @Test func aGroupRestsAsOneLiftBeforeTheNext() {
+        let steps = [lift("Back squat", rest: 120), lift("Leg extension", rest: 150, superset: "A"),
+                     lift("Leg curl", rest: 30, superset: "A"), lift("Calf raise")]
+        #expect(WorkoutSessionTime.changeoverSeconds(in: steps) { $0.restSecondsOverride ?? 0 } == 120 + 150)
+        let quick = [lift("Leg extension", rest: 30, superset: "A"), lift("Leg curl", rest: 150, superset: "A"), lift("Calf raise")]
+        #expect(WorkoutSessionTime.changeoverSeconds(in: quick) { $0.restSecondsOverride ?? 0 } == WorkoutSessionTime.changeoverSeconds)
     }
 
     // MARK: - Today's plan file

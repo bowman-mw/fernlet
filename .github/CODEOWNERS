@@ -51,6 +51,8 @@
 /Scripts/spm-wall-selftest.sh                 @bowman-mw
 /Scripts/macos-build-check.sh                 @bowman-mw
 /Scripts/macos-build-selftest.sh              @bowman-mw
+/Scripts/watchos-build-check.sh               @bowman-mw
+/Scripts/watchos-build-selftest.sh            @bowman-mw
 /Scripts/install-git-hooks.sh                 @bowman-mw
 /Scripts/git-hooks/                           @bowman-mw
 /Scripts/release-checksum.sh                  @bowman-mw
@@ -92,6 +94,8 @@
 /App/FernletShareExtension/PrivacyInfo.xcprivacy @bowman-mw
 /App/FernletMessagesExtension/PrivacyInfo.xcprivacy @bowman-mw
 /App/FernletFoodDownloader/PrivacyInfo.xcprivacy @bowman-mw
+/App/FernletWatch/PrivacyInfo.xcprivacy @bowman-mw
+/App/FernletWatchWidgets/PrivacyInfo.xcprivacy @bowman-mw
 
 # Key custody and at-rest formats (what the tripwire/format tests protect)
 /FernletKit/Sources/FernletCrypto/            @bowman-mw

@@ -8,7 +8,7 @@
    manifest all match their sources today).
 2. The text round-trips the string catalog exactly: every key, every language, the same value.
 3. The validator passes the repo's pack and an assembled one, and refuses each kind of bad pack:
-   a dropped published name, an unknown muscle, area or load token, missing English text, a file
+   a dropped published name, an unknown muscle, area, load or tempo token, missing English text, a file
    that differs from its manifest hash, a motion with a missing frame, a drawn name that is another
    exercise's name or alias, two exercises with their ids swapped, a published drawn name forgotten.
 4. A drawn name can change when the one before it is listed as a former name.
@@ -164,6 +164,10 @@ def main() -> None:
         def bad_load(files):
             edit_json(os.path.join(files, wp.EXERCISES), lambda rows: rows[0]["areaLoads"].update({"neck": "heavy"}))
         mutate(base, "unknown load 'heavy'", bad_load)
+
+        def bad_tempo(files):
+            edit_json(os.path.join(files, wp.EXERCISES), lambda rows: rows[0].update({"tempoWords": "sideways"}))
+        mutate(base, "unknown tempoWords 'sideways'", bad_tempo)
 
         def no_english(files):
             edit_json(os.path.join(files, wp.TEXT_DIR, "en.json"), lambda text: text.pop("exercise.benchPress.cue1"))

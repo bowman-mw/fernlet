@@ -5422,12 +5422,18 @@ struct LocalizationBoundaryTests {
         ForkedMember(path: "App/Fernlet/GroundingView.swift",
                      declaration: "let hint: LocalizedStringKey",
                      role: "each grounding sense's hint line"),
-        ForkedMember(path: "App/Fernlet/BreathingExerciseView.swift",
+        ForkedMember(path: "App/Fernlet/BreathingPattern.swift",
                      declaration: "let name: LocalizedStringResource",
                      role: "a breathing pattern tile's name (Box, Relax); `id` stays the stored token"),
-        ForkedMember(path: "App/Fernlet/BreathingExerciseView.swift",
+        ForkedMember(path: "App/Fernlet/BreathingPattern.swift",
                      declaration: "let caption: LocalizedStringResource",
                      role: "a breathing pattern tile's rhythm line"),
+        ForkedMember(path: "App/FernletWatch/WatchGroundingPage.swift",
+                     declaration: "let prompt: LocalizedStringKey",
+                     role: "each grounding sense's prompt on the watch"),
+        ForkedMember(path: "App/FernletWatch/WatchGroundingPage.swift",
+                     declaration: "let hint: LocalizedStringKey",
+                     role: "each grounding sense's hint line on the watch"),
         ForkedMember(path: "App/Fernlet/StressExplainerSheet.swift",
                      declaration: "private var currentReadingTitle: Text {",
                      role: "the body-signals explainer's reading title"),
@@ -8992,6 +8998,10 @@ struct LocalizationBoundaryTests {
             line: "token == GuidedWorkoutRunState.AddressToken.feminine ? .feminine : .masculine",
             reason: "Reading the term the run saved at Start back for a cold-launched rest-over alert, before any profile is loaded; a run saved before the token existed reads as an unanswered profile."),
         MasculineDefault(
+            path: "App/FernletWatch/WatchShared.swift",
+            line: "address = list?.address == WatchList.feminine ? .feminine : .masculine",
+            reason: "Reading the profile's own term back from the list the iPhone sent, on a watch, which holds no profile; before the first list it reads as an unanswered profile."),
+        MasculineDefault(
             path: "FernletKit/Sources/AIContext/AIPromptLanguage.swift",
             line: "if address == .masculine { return \"When a word describes the person, use its masculine form.\" }",
             reason: "A comparison, not a default: the prompt line spells out the term the caller passed, which every prose call site reads from effectiveUserProfile.sex."),
@@ -9249,6 +9259,9 @@ struct LocalizationBoundaryTests {
     /// Keys whose count is never 1 where the string is used, or whose wording is someone else's call, each with why.
     /// An entry ending in "*" covers every key that starts with what comes before it.
     static let countedNounExemptions: [String: String] = [
+        "You got rep %lld this time. That's progress.": "the rep's number, not a count of reps",
+        "Last time: %@, rep %lld barely moved": "the rep's number", "Rep %lld barely moved": "the rep's number",
+        "Rep %lld barely moved. Something to aim past next time.": "the rep's number",
         // One thing is drawn another way, so this only ever reads two or more.
         "%lld meals logged": "the toast names a single meal instead",
         "%lld pieces · %lld m · %@ rowing · %@ /\u{2060}500\u{00A0}m average": "RowingWords.summary says it only for intervals (two or more pieces)",
@@ -9268,6 +9281,8 @@ struct LocalizationBoundaryTests {
             "the steps are already past the share limit",
         "of %lld continents": "seven", "of %lld countries": "every country", "of %lld oceans": "five",
         "I'm %lld or older": "the age floor", "ageGate.*": "the age floor, 13 or 18 years",
+        "Three days of hard cardio point to %lld bpm, up from an estimate of %lld. Your zones use it from now on.":
+            "a maximum heart rate worked out from an age, always far above 1",
         "lock.setup.entry.pinRule": "the PIN length", "coachPlan.issue.tooLong.*": "a length already past its limit",
         "coachPlan.decode.tooMany*": "a count already past its limit",
         "Average cycle length: %lld days": "a cycle is weeks long", "worldCorner.spoken": "rounds to 10 m and more",
@@ -9408,6 +9423,8 @@ extension LocalizationBoundaryTests {
         "FernletKit/Sources/FernletDomainModel/WorkoutPack+Download.swift",
         "FernletKit/Sources/FernletDomainModel/WorkoutModels.swift",
         "FernletKit/Sources/FernletDomainModel/WorkoutAreaLoads.swift",
+        // Each lift's tempo marks (which half a rep begins with, what its halves are called): tokens, never text.
+        "FernletKit/Sources/FernletDomainModel/LiftTempoStyle.swift",
         "App/Fernlet/ExerciseAnimationCatalog.swift",
         // The baked motions (numbers, read through `motionData`), never text: since build step 3.
         "App/Fernlet/ExerciseAnimationRenderer.swift",

@@ -128,10 +128,14 @@ struct HealthKitCacheCleanerTests {
         let residue = DeviceHealthResidue(context: HealthDailyContext(activity: HealthActivitySummary(steps: 1)),
                                           importedWorkouts: [])
         #expect(cache.record(residue, for: "2026-05-01"))
+        var learned = LearnedMaxHeartRate()
+        learned.raise(to: 190)
+        #expect(cache.recordLearnedMaxHeartRate(learned))
 
         try Self.cleaner(PersistenceController(inMemory: true), cache: cache).clearHealthKitCachedValues()
 
         #expect(cache.allResidues().isEmpty)
+        #expect(cache.learnedMaxHeartRate.isEmpty)
     }
 
     /// Fail-closed: a device cache that will not clear fails the opt-out (retryable) instead of reporting
@@ -292,6 +296,8 @@ private final class StuckResidueStore: DeviceHealthResidueStoring {
     func record(_ residue: DeviceHealthResidue?, for dateKey: String) -> Bool { true }
     var importedBodyProfile: DeviceHealthBodyProfile? { nil }
     func recordImportedBodyProfile(_ profile: DeviceHealthBodyProfile?) -> Bool { true }
+    var learnedMaxHeartRate: LearnedMaxHeartRate { LearnedMaxHeartRate() }
+    func recordLearnedMaxHeartRate(_ learned: LearnedMaxHeartRate) -> Bool { true }
     func clearAll() -> Bool { false }
     var legacySyncedRowsScrubbed: Bool { false }
     func markLegacySyncedRowsScrubbed() -> Bool { true }

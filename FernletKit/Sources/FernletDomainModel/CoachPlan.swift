@@ -402,7 +402,7 @@ public nonisolated struct CoachExercise: Codable, Equatable, Sendable {
             reps = ""
         }
         restSeconds = try c.looseSeconds(forKey: .restSeconds)
-        let cue = try c.decodeIfPresent(String.self, forKey: .guidance)
+        let cue = try Self.cue(in: decoder, guidance: c.decodeIfPresent(String.self, forKey: .guidance))
         if let text = setCount?.text, CoachPlanLooseValues.isRange(text) {
             let asWritten = text.lowercased().contains("set") ? text : "\(text) sets"
             guidance = [asWritten, cue].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: ", ")
@@ -456,9 +456,22 @@ public nonisolated struct CoachExercise: Codable, Equatable, Sendable {
         return WorkoutDropSet(weightPercent: percent, reps: reps.flatMap { $0 > 0 ? $0 : nil })
     }
 
+    /// A model asked for tempo in the guidance sometimes gives it a key of its own ("tempo": "3-1-1-0", or 3110).
+    private enum TempoKey: String, CodingKey { case tempo }
+
+    /// The guidance, with a tempo written beside it put at its start.
+    private static func cue(in decoder: Decoder, guidance: String?) throws -> String? {
+        let c = try decoder.container(keyedBy: TempoKey.self)
+        let number = (try? c.decode(Int.self, forKey: .tempo)).map(String.init)
+        guard let tempo = (try? c.decode(String.self, forKey: .tempo)) ?? number, !tempo.isEmpty else { return guidance }
+        let said = [tempo.lowercased().contains("tempo") ? tempo : "tempo \(tempo)", guidance]
+        return said.compactMap(\.self).filter { !$0.isEmpty }.joined(separator: ", ")
+    }
+
     /// The logged/planned free-text line this becomes, matching `PrescribedExercise.line`'s shape so
     /// coach-sourced and app-generated plans read identically in the UI: the guidance, then the FROZEN
-    /// drop-set cue, then the FROZEN superset cue.
+    /// drop-set cue, then the FROZEN superset cue. A tempo in the guidance that can be read is written
+    /// "tempo 3-1-1-0", the form the workout reads it back from.
     public var line: String {
         plainLine(naming: name) + (dropSet?.cue ?? "") + (superset.map(WorkoutSupersets.cue) ?? "")
     }
@@ -466,8 +479,17 @@ public nonisolated struct CoachExercise: Codable, Equatable, Sendable {
     /// The line without its cues, naming the exercise `name`.
     func plainLine(naming name: String) -> String {
         var text = "\(name) - \(sets) x \(reps)"
-        if let guidance, !guidance.isEmpty { text += " (\(guidance))" }
+        if let guidance, !guidance.isEmpty { text += " (\(withTempoSettled(guidance)))" }
         return text
+    }
+}
+
+nonisolated extension CoachExercise {
+    /// The guidance with its tempo in the one form, on a lift counted in reps; as written on anything else.
+    private func withTempoSettled(_ guidance: String) -> String {
+        guard reps.firstMatch(of: /\d\s*(?:s|sec|secs|seconds?|m|min|mins|minutes?|km|mi|miles?|yds?|yards?)\b/.ignoresCase()) == nil,
+              WorkoutExerciseCatalog.takesTempo(WorkoutExerciseCatalog.exercise(named: name)) else { return guidance }
+        return LiftTempoReader.settled(guidance, style: WorkoutExerciseCatalog.tempoStyle(for: name))
     }
 }
 

@@ -155,7 +155,9 @@ struct GuidedWorkoutRunStoreTests {
         commitPlan(store, s)
         #expect(store.startGuidedRun(s) == true)
         let run = try #require(store.guidedRunState)
-        #expect(run.changeoverSecondsAhead() == changeovers * WorkoutSessionTime.changeoverSeconds)
+        let counted = WorkoutSessionTime.changeoverSeconds(in: walked) { WorkoutSessionTime.restSeconds(for: $0, goal: goal) }
+        #expect(run.changeoverSecondsAhead() == counted)
+        #expect(counted > changeovers * WorkoutSessionTime.changeoverSeconds, "a lift's rest is longer than a changeover")
         #expect(run.estimatedSecondsRemaining() == WorkoutSessionTime.seconds(of: walked, goal: goal))
         withKnownIssue("the runner walks a superset's lifts one after the other, so it counts more time than the card") {
             #expect(run.estimatedSecondsRemaining() == WorkoutSessionTime.seconds(of: s.exercises, goal: goal))
@@ -459,6 +461,7 @@ struct GuidedWorkoutRunStoreTests {
         commitPlan(testing, testedSession)
         #expect(testing.startGuidedRun(testedSession) == true)
         testing.guidedMarkSetDone()
+        testing.guidedSkipRest()
         testing.guidedMarkSetDone()
         #expect(testing.guidedRunState?.isFinishedNaturally == true)
         #expect(WorkoutCalibrationDeferral.askAgainFrom(in: testing.calibrationDeferralDefaults) == nil)

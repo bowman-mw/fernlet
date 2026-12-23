@@ -71,6 +71,16 @@ nonisolated enum WorldLocationPermission: Equatable, Sendable {
     case always
 }
 
+/// Who a recording in ``WorldLocationSource`` is for (watch plan step 6, 2026-12-19): each holds its own claim on the
+/// updates and the one background session, and gives back only its own. The raw values are frozen tokens.
+nonisolated enum WorldWalkHolder: String, CaseIterable, Sendable {
+    /// The map walk or run the person started (``WorldLocationSource/isWalking``).
+    case world
+    /// A guided run, walk or ride outdoors. It never ends by a detected drive or ride, or by standing still: the
+    /// guided run says when it is over.
+    case guided
+}
+
 /// What the World map's continuous background updates follow, with Always and background mapping on
 /// (round 7): a drive's road (`nf-car`), a bike ride's line (Refinements group 19, `ref-ride-line`), or a walk
 /// nobody started (owner 2026-11-21).
@@ -193,13 +203,18 @@ nonisolated enum WorldTrace: Equatable, Sendable {
 /// - **Asking:** ``requestWhileUsing()`` and ``requestAlways()`` are called only from the approved
 ///   permission screens (step 5c: the map intro's Turn on location, and Settings → Home map's background
 ///   mapping after its explainer); nothing here asks on its own.
-/// - **A walk or run** (``startWalk()`` / ``stopWalk()``, plan step 5b): updates keep running while a walk
+/// - **A walk or run** (``startWalk(for:)`` / ``stopWalk(for:)``, plan step 5b): updates keep running while a walk
 ///   or run the person started records, even when the map leaves the screen. With approximate location it
 ///   asks for precise location for this walk only (temporary full accuracy, purpose `WorldWalk`; asked once, at the
 ///   start: while ``isPrecise`` is false the walk bar says the walk isn't recording, owner 2026-12-01), and it
 ///   holds a background activity session (the `location` background mode) so a walk with the phone in a
 ///   pocket keeps its line. Both Info.plist halves ship with the approved strings (step 5c); a build
 ///   without one skips it, never crashes into it.
+/// - **A guided run outdoors** (watch plan step 6, 2026-12-19) records through the same claim: ``startWalk(for:)`` and
+///   ``stopWalk(for:)`` take a ``WorldWalkHolder``. Readings, pace and the one background session last while anyone
+///   holds a claim (``isRecordingWalk``), and no trace, follow or listen starts meanwhile; only the map's own walk
+///   (``isWalking``) ends by itself on a drive, a ride, a flight or standing still. Losing the permission ends both, and
+///   ``onGuidedLocationLost`` tells the guided side. A guided claim never asks for anything, precise location included.
 /// - **Background mapping on** (``WorldMapPreferences/alwaysLowPower(in:)``) arms the low-power mode as soon
 ///   as Always is allowed, including when iOS relaunches the app for a visit (the store builds this source at
 ///   launch when the switch is on, W-09 B1). Allowing Always later, in iOS's Settings, turns the switch on
@@ -243,6 +258,9 @@ final class WorldLocationSource: NSObject {
     /// Whether the walk the person started has stood still long enough to end at a time (the store's recorder,
     /// ``WorldWalkRecorder/isStill(at:)``); nil answers no.
     @ObservationIgnored var walkIsStill: ((Date) -> Bool)?
+    /// Called when a guided run's claim ended because location was turned off, or Fernlet's permission withdrawn, in
+    /// iOS's Settings: the claim is already given back, and the run goes on without new readings.
+    @ObservationIgnored var onGuidedLocationLost: (() -> Void)?
 
     /// Car and bike detection (round 7), fed every reading this source hands on.
     let rides = WorldRideKeeper()
@@ -261,8 +279,18 @@ final class WorldLocationSource: NSObject {
     /// How long the listen a hint starts runs: the drive usually starts within a few minutes of the Focus turning on.
     nonisolated static let hintListenTime: TimeInterval = 5 * 60
 
-    /// Whether a walk is recording (updates keep running off the map).
-    private(set) var isWalking = false
+    /// Who holds a claim on the updates now: they keep running off the map, and in the background, while anyone does.
+    private(set) var walkHolders: Set<WorldWalkHolder> = []
+
+    /// Whether the person's own map walk is recording (Home and the blue button read it; never a guided run).
+    var isWalking: Bool { walkHolders.contains(.world) }
+
+    /// Whether anything is recording, the map's walk or a guided run outdoors.
+    var isRecordingWalk: Bool { !walkHolders.isEmpty }
+
+    /// Whether a guided run asked for its claim before CoreLocation's first answer (a relaunch picking the run up
+    /// again): it is taken when the answer comes, unless ``stopWalk(for:)`` came first.
+    @ObservationIgnored private var wantsGuidedClaim = false
 
     /// What continuous background updates follow now, if anything: a drive or a bike ride (round 7).
     private(set) var trace: WorldTrace?
@@ -276,8 +304,8 @@ final class WorldLocationSource: NSObject {
     /// Whether a walk nobody started is being followed (owner 2026-11-21).
     var isFollowingWalk: Bool { trace == .walk }
 
-    /// Whether the readings now are the map's own: updates running for the map on screen, not for a walk.
-    var isFollowingMap: Bool { isUpdating && !isWalking }
+    /// Whether the readings now are the map's own: updates running for the map on screen, not for a walk or a guided run.
+    var isFollowingMap: Bool { isUpdating && !isRecordingWalk }
 
     @ObservationIgnored private let manager: CLLocationManager
     @ObservationIgnored private var isUpdating = false
@@ -545,7 +573,7 @@ final class WorldLocationSource: NSObject {
 
     /// The pace that applies now (``pace(mapOnScreen:recording:)``).
     private var currentPace: (accuracy: CLLocationAccuracy, distanceFilter: CLLocationDistance) {
-        let recording = isWalking || trace == .drive || trace == .ride || riding.driving || riding.cycling || listening != nil
+        let recording = isRecordingWalk || trace == .drive || trace == .ride || riding.driving || riding.cycling || listening != nil
         let inFront = Self.mapInFront(onScreen: mapOnScreen, appOpen: isUpdating, followingWalk: trace == .walk)
         return Self.pace(mapOnScreen: inFront, recording: recording)
     }
@@ -601,11 +629,11 @@ final class WorldLocationSource: NSObject {
     }
 
     /// Stops the map's updates (the app went to the background) and arms the leaving fence where the person is;
-    /// a walk keeps them running until it ends. `leavingFront` (the app's own edges) also starts a listen at once
+    /// a walk or a guided run keeps them running until it ends. `leavingFront` (the app's own edges) also starts a listen at once
     /// when the person is moving; ending a walk the person started, or losing the permission, never does.
     func stopForeground(leavingFront: Bool = true) {
         wantsForeground = false
-        guard isUpdating, !isWalking else { return }
+        guard isUpdating, !isRecordingWalk else { return }
         isUpdating = false
         defer { applyPace() }
         diary.flush()
@@ -633,23 +661,29 @@ final class WorldLocationSource: NSObject {
         return age >= 0 && age <= WorldMoveWatch.freshTime
     }
 
-    /// Keeps updates running for a walk the person started, asking for precise location for this walk
-    /// when only approximate is allowed, and holding a background session while the app declares one.
-    func startWalk() {
-        guard permission == .whileUsing || permission == .always, !isWalking else { return }
+    /// Keeps updates running for a walk the person started, or for a guided run outdoors (`holder`), holding one
+    /// background session between them while the app declares one. Only the map's walk asks for precise location when
+    /// approximate is allowed; a guided run asks for nothing. A no-op without permission or when `holder` already holds
+    /// its claim; a guided claim asked for before CoreLocation's first answer waits for it.
+    func startWalk(for holder: WorldWalkHolder = .world) {
+        guard hasAnswer || holder != .guided else {
+            wantsGuidedClaim = true
+            return
+        }
+        guard permission == .whileUsing || permission == .always, !walkHolders.contains(holder) else { return }
         // The walk's own mode, untouched by a drive or a ride: a trace or follow running ends first (a reading
         // in a car or on a bike picks it up again once the walk is over).
         stopTrace()
-        isWalking = true
-        if !isPrecise, Self.declares("NSLocationTemporaryUsageDescriptionDictionary") {
+        walkHolders.insert(holder)
+        if holder == .world, !isPrecise, Self.declares("NSLocationTemporaryUsageDescriptionDictionary") {
             manager.requestTemporaryFullAccuracyAuthorization(withPurposeKey: Self.walkAccuracyPurposeKey)
         }
-        if Self.declaresBackgroundLocation {
+        if walkSession == nil, Self.declaresBackgroundLocation {
             walkSession = CLBackgroundActivitySession()
         }
         applyPace()
         startForeground()
-        startWalkWatch()
+        if holder == .world { startWalkWatch() }
     }
 
     /// Starts the started walk's loop: every ``walkWatchInterval`` it asks whether the walk stood still.
@@ -689,7 +723,7 @@ final class WorldLocationSource: NSObject {
         guard isWalking else { return }
         FernletAuditLog.log("worldMap.location.walkEnded", context: ["why": end.rawValue])
         onWalkEnded?(end, notAfter)
-        stopWalk()
+        stopWalk(for: .world)
     }
 
     /// When the drive or ride under way started, for cutting a walk back to before it.
@@ -700,16 +734,28 @@ final class WorldLocationSource: NSObject {
         }
     }
 
-    /// Ends the walk's hold on updates: the background session goes, and updates stop unless the map
-    /// is still on screen (the map restarts them when it next comes to the front).
-    func stopWalk() {
-        guard isWalking else { return }
-        isWalking = false
-        walkWatcher?.cancel()
-        walkWatcher = nil
+    /// Ends `holder`'s hold on updates, and only its own. With the last one the background session goes, and updates
+    /// stop unless the map is still on screen (the map restarts them when it next comes to the front, or its owner
+    /// calls ``startForeground()``).
+    func stopWalk(for holder: WorldWalkHolder = .world) {
+        if holder == .guided { wantsGuidedClaim = false }
+        guard walkHolders.remove(holder) != nil else { return }
+        if holder == .world {
+            walkWatcher?.cancel()
+            walkWatcher = nil
+        }
+        guard !isRecordingWalk else { return }
         walkSession?.invalidate()
         walkSession = nil
         stopForeground(leavingFront: false)
+    }
+
+    /// The permission went while a guided run held its claim: the claim is given back first, then the guided side hears.
+    private func endGuidedClaim() {
+        guard walkHolders.contains(.guided) else { return }
+        FernletAuditLog.log("worldMap.location.guidedLost")
+        stopWalk(for: .guided)
+        onGuidedLocationLost?()
     }
 
     /// Whether background mapping holds a background activity session: under exactly the leaving fence's conditions
@@ -839,7 +885,7 @@ final class WorldLocationSource: NSObject {
         guard listening != nil else { return }
         endListening(because: .passengerDriving)
         applyPace()
-        guard trace == nil, !isUpdating, !isWalking else { return }
+        guard trace == nil, !isUpdating, !isRecordingWalk else { return }
         manager.stopUpdatingLocation()
         armFence()
     }
@@ -862,7 +908,7 @@ final class WorldLocationSource: NSObject {
             return
         }
         guard Self.tracesDrive(permission: permission, backgroundMapping: isMonitoringAlways && backgroundMapping(),
-                               declaresBackground: Self.declaresBackgroundLocation, walking: isWalking) else { return }
+                               declaresBackground: Self.declaresBackgroundLocation, walking: isRecordingWalk) else { return }
         endListening(because: .traceTookOver)
         quietListens = 0
         finishTrace()
@@ -913,7 +959,7 @@ final class WorldLocationSource: NSObject {
         guard let trace, kind.map({ $0 == trace }) ?? true else { return }
         finishTrace()
         applyPace()
-        guard !isUpdating, !isWalking else { return }
+        guard !isUpdating, !isRecordingWalk else { return }
         manager.stopUpdatingLocation()
         if thenFence { armFence(at: arriving) }
     }
@@ -980,7 +1026,7 @@ final class WorldLocationSource: NSObject {
         guard listening != nil else { return }
         endListening(because: .mappingOff)
         applyPace()
-        if trace == nil, !isUpdating, !isWalking { manager.stopUpdatingLocation() }
+        if trace == nil, !isUpdating, !isRecordingWalk { manager.stopUpdatingLocation() }
     }
 
     /// The person left the fence (or a car connected, or a hint came): continuous updates for `duration`
@@ -995,7 +1041,8 @@ final class WorldLocationSource: NSObject {
             if pendingListen.map({ $0.until < until }) ?? true { pendingListen = (until, reason) }
             return
         }
-        guard isMonitoringAlways, listening == nil, trace == nil, !isUpdating, !isWalking, Self.declaresBackgroundLocation,
+        guard isMonitoringAlways, listening == nil, trace == nil, !isUpdating, !isRecordingWalk,
+              Self.declaresBackgroundLocation,
               Self.listens(roadTripPassenger: isRoadTripPassenger, driving: rides.isDriving),
               Self.armsFence(permission: permission, backgroundMapping: backgroundMapping(),
                              monitoringAvailable: true) else { return }
@@ -1026,7 +1073,7 @@ final class WorldLocationSource: NSObject {
         walk.reset()
         quietListens = min(quietListens + 1, Self.maxQuietListens)
         applyPace()
-        guard trace == nil, !isUpdating, !isWalking else { return }
+        guard trace == nil, !isUpdating, !isRecordingWalk else { return }
         manager.stopUpdatingLocation()
         armFence()
     }
@@ -1099,7 +1146,7 @@ final class WorldLocationSource: NSObject {
             if walks { walk.follow(fix) } else { stopTrace(.walk) }
             return
         }
-        guard Self.watchesForWalk(listening: listening != nil, appOpen: isUpdating, walking: isWalking),
+        guard Self.watchesForWalk(listening: listening != nil, appOpen: isUpdating, walking: isRecordingWalk),
               trace == nil, walks else { return }
         let motion = rides.motionNow?.kind
         walk.see(fix, motion: motion)
@@ -1163,7 +1210,7 @@ final class WorldLocationSource: NSObject {
     }
 
     /// One answer from CoreLocation's delegate: the first is the answer at start (not a change, so it never turns
-    /// background mapping's switch on), and runs what was asked for before it (``startForeground()``, a listen);
+    /// background mapping's switch on), and runs what was asked for before it (``startForeground()``, a guided claim, a listen);
     /// any later one is a change. Internal so tests can give an answer as the delegate does.
     func answer(status: CLAuthorizationStatus, accuracy: CLAccuracyAuthorization) {
         let first = !hasAnswer
@@ -1172,6 +1219,10 @@ final class WorldLocationSource: NSObject {
         if wantsForeground {
             wantsForeground = false
             startForeground()
+        }
+        if wantsGuidedClaim {
+            wantsGuidedClaim = false
+            startWalk(for: .guided)
         }
         if let pending = pendingListen {
             pendingListen = nil
@@ -1227,7 +1278,8 @@ final class WorldLocationSource: NSObject {
         if permission == .denied || permission == .notAsked {
             // A walk the person started is logged as far as it went, not left recording with no updates (owner 2026-11-30).
             endWalkBySelf(.locationOff, notAfter: nil)
-            stopWalk()
+            stopWalk(for: .world)
+            endGuidedClaim()
             stopForeground(leavingFront: false)
         }
     }
@@ -1251,7 +1303,7 @@ final class WorldLocationSource: NSObject {
             }
             return
         }
-        let lowPower = !isUpdating && !isWalking && trace == nil && listening == nil
+        let lowPower = !isUpdating && !isRecordingWalk && trace == nil && listening == nil
         moves.observe(fix)
         // The route again from a reading: a suspended app hears no route change, and a car may have connected since.
         // At most every ``routeReadGap`` (option F, owner 2026-11-17); route changes while running still arrive at once.

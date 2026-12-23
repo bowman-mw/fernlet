@@ -45,10 +45,10 @@ struct LiveActivityWorldLookTests {
     @Test func everyControlStillRunsItsIntent() throws {
         let workout = try RepoRoot.source(Self.workout)
         for intent in ["GuidedWorkoutMarkSetDoneIntent()", "GuidedWorkoutSkipRestIntent()",
-                       "GuidedWorkoutAddRestIntent()", "GuidedWorkoutShortenRestIntent()"] {
+                       "GuidedWorkoutAddRestIntent()", "GuidedWorkoutShortenRestIntent()", "GuidedWorkoutResumeIntent()"] {
             #expect(workout.contains("Button(intent: \(intent))"), "lost \(intent)")
         }
-        #expect(workout.components(separatedBy: ".buttonStyle(.plain)").count - 1 == 4)
+        #expect(workout.components(separatedBy: ".buttonStyle(.plain)").count - 1 == 5)
         #expect(workout.contains(".accessibilityInputLabels([Text(\"Minus 15 seconds\")"))
         #expect(workout.contains(".accessibilityInputLabels([Text(\"Plus 15 seconds\")"))
         let cooking = try RepoRoot.source(Self.cooking)

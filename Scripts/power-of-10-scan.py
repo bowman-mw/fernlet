@@ -6,7 +6,7 @@ violation not covered by Scripts/power-of-10-allowlist.json. The enforced baseli
 every enforced check; the allowlist is the only escape hatch and every entry carries a reason.
 
 Usage:
-    Scripts/power-of-10-scan.py                 # scan the six shipping roots, human-readable
+    Scripts/power-of-10-scan.py                 # scan the eight shipping roots, human-readable
     Scripts/power-of-10-scan.py --json          # same, machine-readable (one JSON object)
     Scripts/power-of-10-scan.py --advisory      # ALSO print the review-only signals (all `while`
                                                 #   loops, `_ =` discards, @discardableResult,
@@ -53,7 +53,7 @@ import sys
 DENSITY_FLOOR = 0.68          # ratchet — see Docs/Power-of-10-Swift.md §R5; only ever raise it
 MAX_BODY_LINES = 60           # NASA rule 4: one printed page
 
-SHIPPING_ROOTS = ("FernletKit/Sources", "App/Fernlet", "App/FernletWidgets", "App/FernletShareExtension", "App/FernletMessagesExtension", "App/FernletFoodDownloader")  # noqa: E501 — one line: PowerOfTenBoundaryTests.pythonStringTuple parses a single-line tuple
+SHIPPING_ROOTS = ("FernletKit/Sources", "App/Fernlet", "App/FernletWidgets", "App/FernletShareExtension", "App/FernletMessagesExtension", "App/FernletFoodDownloader", "App/FernletWatch", "App/FernletWatchWidgets")  # noqa: E501 — one line: PowerOfTenBoundaryTests.pythonStringTuple parses a single-line tuple
 
 ALLOWED_IF_TOKENS = ("DEBUG", "FERNLET_DEMO", "canImport", "os", "targetEnvironment", "swift", "compiler", "arch")
 

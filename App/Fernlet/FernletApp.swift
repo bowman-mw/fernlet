@@ -423,6 +423,10 @@ struct FernletApp: App {
         // What the other device sent while this one was away (a meal, a web recipe) is loaded now.
         store.reloadIfStoreChangedOutside()
         store.reconcileGuidedRunFromAppGroup()
+        // Yesterday's workout is taken off the watch's first page when a new day starts.
+        store.offerTodaysPlanToWatch()
+        // Workouts Apple Health did not take are tried again (watch plan step 9, E). In front, so unlocked.
+        Task { await store.retryWorkoutHealthSaves() }
         // Same for a cooking Next/Finish made from the Live Activity / Siri while
         // backgrounded — reconcile even if the Food tab isn't the one on screen, so an
         // orphan cooking activity is retired and the walker/card stay in step.

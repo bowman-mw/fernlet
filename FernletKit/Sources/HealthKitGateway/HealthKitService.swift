@@ -76,6 +76,11 @@ public protocol HealthKitServicing {
     /// access, so it is the implementation's `sourceRevision` filter, not the metadata, that guarantees it.
     /// Like ``delete(_:)``, not gated on Fernlet's sharing switches.
     func deleteWorkout(fernletWorkoutID: UUID) async throws -> Bool
+    /// The Apple Health id of the workout Fernlet itself wrote for `fernletWorkoutID`, or nil when Apple
+    /// Health holds none. Read before a failed save is tried again, so a save that landed after all is
+    /// never written twice. Only our own samples count (the same source filter as
+    /// ``deleteWorkout(fernletWorkoutID:)``); throws when Apple Health cannot be asked.
+    func authoredWorkoutSampleUUID(fernletWorkoutID: UUID) async throws -> UUID?
     /// Interval-bucketed statistics for one quantity type from `anchor` to now.
     func statistics(for type: HKQuantityType, options: HKStatisticsOptions, interval: DateComponents, anchor: Date) async throws -> [HKStatistics]
     /// Prompts for body-profile read/write authorization, then loads the profile.
@@ -125,6 +130,12 @@ public extension HealthKitServicing {
     /// behind it never reads as "nobody rated anything".
     func recentWorkoutEffortRatings(referenceDate: Date) async -> [UUID: WorkoutEffortRatings]? {
         nil
+    }
+
+    /// Test-double compatibility: a conformer that cannot look throws, so a failed save is never
+    /// tried again on the strength of "nothing there" nobody checked (a second copy is the worse fault).
+    func authoredWorkoutSampleUUID(fernletWorkoutID: UUID) async throws -> UUID? {
+        throw HealthKitServiceError.healthDataUnavailable
     }
 }
 
@@ -395,8 +406,8 @@ public struct AuthorizationSnapshot {
 /// empty list since HealthKit exposes no read status to show.
 public struct HealthAuthorizationPresentation {
     /// The HealthKit type identifiers whose write status represents this capability in the UI.
-    /// Note the workout-logging list shows the energy/distance sample types, not the workout type
-    /// itself.
+    /// Note the workout-logging list shows the energy, distance and effort sample types, not the workout
+    /// type itself.
     public static func writeTypeIdentifiers(for capability: HealthCapability) -> [String] {
         switch capability {
         case .bodyProfile:
@@ -420,7 +431,8 @@ public struct HealthAuthorizationPresentation {
                 HKQuantityTypeIdentifier.distanceWalkingRunning.rawValue,
                 HKQuantityTypeIdentifier.distanceCycling.rawValue,
                 HKQuantityTypeIdentifier.distanceSwimming.rawValue,
-                HKQuantityTypeIdentifier.distanceRowing.rawValue
+                HKQuantityTypeIdentifier.distanceRowing.rawValue,
+                HKQuantityTypeIdentifier.workoutEffortScore.rawValue
             ]
         case .mindfulness:
             [HKCategoryTypeIdentifier.mindfulSession.rawValue]
@@ -515,20 +527,15 @@ public protocol HealthKitStoreControlling: AnyObject {
     func stop(_ query: HKQuery)
     /// Saves samples to the underlying store.
     func save(_ samples: [HKObject]) async throws
-    /// Builds and saves one workout with `HKWorkoutBuilder` — collection from `start` to `end`, the
-    /// energy/distance `samples` attached, then `metadata` — returning the saved workout's UUID.
+    /// Builds and saves one workout with `HKWorkoutBuilder` — collection over the record's span, its
+    /// energy/distance samples, its pauses, then its metadata — and links its effort rating, returning the
+    /// saved workout's UUID. A rating that cannot be linked never loses the workout.
     ///
     /// On the seam (2026-09-23) rather than built inline in the service, for two reasons: it is the
     /// ONLY write that did not pass through ``save(_:)``, so the service's write gate could not be
     /// shown to cover it, and a test could not observe it at all (the builder talked to the real
     /// store). Callers are gated; this is the raw write.
-    func saveWorkout(
-        configuration: HKWorkoutConfiguration,
-        start: Date,
-        end: Date,
-        samples: [HKSample],
-        metadata: [String: Any]
-    ) async throws -> UUID
+    func saveWorkout(_ record: HealthWorkoutRecord) async throws -> UUID
     /// Deletes specific fetched samples from the underlying store.
     func delete(_ samples: [HKSample]) async throws
     /// Bulk-deletes objects of one type matching a predicate. Needed for "delete everything": deleting
@@ -585,24 +592,33 @@ final class SystemHealthKitStoreController: HealthKitStoreControlling {
         try await healthStore.save(samples)
     }
 
-    func saveWorkout(
-        configuration: HKWorkoutConfiguration,
-        start: Date,
-        end: Date,
-        samples: [HKSample],
-        metadata: [String: Any]
-    ) async throws -> UUID {
-        let builder = HKWorkoutBuilder(healthStore: healthStore, configuration: configuration, device: .local())
-        try await Self.beginCollection(for: builder, at: start)
-        if !samples.isEmpty {
-            try await Self.add(samples, to: builder)
+    func saveWorkout(_ record: HealthWorkoutRecord) async throws -> UUID {
+        let builder = HKWorkoutBuilder(healthStore: healthStore, configuration: record.configuration, device: .local())
+        try await Self.beginCollection(for: builder, at: record.span.start)
+        if !record.samples.isEmpty {
+            try await Self.add(record.samples, to: builder)
         }
-        try await builder.addMetadata(metadata)
-        try await Self.endCollection(for: builder, at: end)
+        let events = record.span.events
+        if !events.isEmpty {
+            try await builder.addWorkoutEvents(events)
+        }
+        try await builder.addMetadata(record.metadata)
+        try await Self.endCollection(for: builder, at: record.span.end)
         guard let saved = try await builder.finishWorkout() else {
             throw HealthKitServiceError.healthDataUnavailable
         }
+        if let effort = record.effort { await relate(effort, to: saved) }
         return saved.uuid
+    }
+
+    /// Links an effort rating to the workout just saved. The workout is already in Apple Health, so a failure
+    /// is named (R7) and left: throwing would leave the row unstamped and save it a second time.
+    private func relate(_ effort: HKQuantitySample, to workout: HKWorkout) async {
+        do {
+            try await healthStore.relateWorkoutEffortSample(effort, with: workout, activity: nil)
+        } catch {
+            FernletAuditLog.log("healthkit.workout.effort.failed", context: ["error": String(describing: error)])
+        }
     }
 
     func delete(_ samples: [HKSample]) async throws {
@@ -1499,7 +1515,38 @@ public final class HealthKitService: HealthKitServicing {
             return false
         }
         try await storeController.delete(ownSamples)
+        await deleteEffort(matching: byWorkoutID)
         return true
+    }
+
+    /// Finds our own workout for `id` by the same two metadata keys ``deleteWorkout(fernletWorkoutID:)``
+    /// matches, kept only when this app wrote it. Not gated on the sharing switches: it reads, and only to
+    /// decide whether a write is still owed.
+    public func authoredWorkoutSampleUUID(fernletWorkoutID id: UUID) async throws -> UUID? {
+        guard isHealthDataAvailable() else { throw HealthKitServiceError.healthDataUnavailable }
+        let idString = id.uuidString
+        let predicate = NSCompoundPredicate(orPredicateWithSubpredicates: [
+            HKQuery.predicateForObjects(withMetadataKey: "fernlet.workoutID", allowedValues: [idString]),
+            HKQuery.predicateForObjects(withMetadataKey: HKMetadataKeySyncIdentifier, allowedValues: [idString])
+        ])
+        let samples = try await fetchWorkouts(matching: predicate)
+        return Self.ownAuthoredSamples(samples, ownBundleID: Bundle.main.bundleIdentifier ?? "").first?.uuid
+    }
+
+    /// Deletes the effort rating Fernlet linked to a workout just deleted: a sample of its own, which would
+    /// otherwise stay behind. Best effort, and named (R7): the workout itself is gone either way.
+    private func deleteEffort(matching byWorkoutID: NSPredicate) async {
+        guard canShareEffort else { return }
+        let own = NSCompoundPredicate(andPredicateWithSubpredicates: [
+            byWorkoutID, HKQuery.predicateForObjects(from: HKSource.default())
+        ])
+        do {
+            try await storeController.deleteObjects(of: HKQuantityType(.workoutEffortScore), predicate: own)
+        } catch let error as HKError where Self.isExpectedDeleteSkip(error) {
+            return
+        } catch {
+            FernletAuditLog.log("healthkit.workout.effort.deleteFailed", context: ["error": String(describing: error)])
+        }
     }
 
     /// One-shot unsorted workout fetch for a predicate (used by the authored-sample delete).
@@ -1657,7 +1704,8 @@ public final class HealthKitService: HealthKitServicing {
     }
 
     /// Writes a completed workout to Health via `HKWorkoutBuilder` (behind the store seam),
-    /// attaching energy/distance samples when present and the full `fernlet.*` provenance metadata.
+    /// attaching energy/distance samples when present, the pauses (``HealthWorkoutSpan``), the climb, the
+    /// effort rating where granted, and the full `fernlet.*` provenance metadata.
     ///
     /// - Returns: The saved `HKWorkout`'s UUID, which the caller stamps onto the local row.
     /// - Important: Write-gated on workout logging BEFORE anything is built (2026-09-23, DPA-118). It
@@ -1668,15 +1716,20 @@ public final class HealthKitService: HealthKitServicing {
     public func saveWorkout(_ workout: Workout) async throws -> UUID {
         try requireWriteSharing(.workoutLogging)
         let durationSeconds = TimeInterval((workout.duration ?? Self.defaultDuration(for: workout)) * 60)
-        let endDate = workout.completedAt
-        let startDate = endDate.addingTimeInterval(-durationSeconds)
-        return try await storeController.saveWorkout(
+        let span = HealthWorkoutSpan(end: workout.completedAt, seconds: durationSeconds, pauses: workout.pauses ?? [])
+        return try await storeController.saveWorkout(HealthWorkoutRecord(
             configuration: Self.makeConfiguration(for: workout),
-            start: startDate,
-            end: endDate,
-            samples: withoutUngrantedRowingDistance(Self.workoutSamples(for: workout, start: startDate, end: endDate)),
-            metadata: Self.makeMetadata(for: workout)
-        )
+            span: span,
+            samples: withoutUngrantedRowingDistance(Self.workoutSamples(for: workout, start: span.start, end: span.end)),
+            metadata: Self.makeMetadata(for: workout),
+            effort: canShareEffort ? Self.effortSample(for: workout, span: span) : nil
+        ))
+    }
+
+    /// Whether Apple Health lets Fernlet write effort ratings (owner's yes 2026-12-19). False until the
+    /// person has answered for it, and when they turned it down: the workout is then saved without one.
+    private var canShareEffort: Bool {
+        storeController.authorizationStatus(for: HKQuantityType(.workoutEffortScore)) == .sharingAuthorized
     }
 
     /// `samples` without a rowing distance Apple Health has not granted Fernlet (owner's yes 2026-12-11
@@ -2431,7 +2484,7 @@ public final class HealthKitService: HealthKitServicing {
 
     /// Builds the provenance metadata written onto every app-authored workout sample: the
     /// `fernlet.*` keys (id, name, mode, intensity, muscle groups, exercises, notes, effort,
-    /// planned-workout link, activity type) plus the HealthKit sync identifier/version. This is the
+    /// planned-workout link, activity type) plus the climb and the HealthKit sync identifier/version. This is the
     /// contract ``WorkoutHealthKitSync/parseFernletMetadata(_:)`` and the authored-sample delete
     /// predicates read back.
     public static func makeMetadata(for workout: Workout) -> [String: Any] {
@@ -2464,6 +2517,7 @@ public final class HealthKitService: HealthKitServicing {
                 metadata[HKMetadataKeyIndoorWorkout] = NSNumber(value: true)
             }
         }
+        metadata.merge(elevationMetadata(for: workout)) { current, _ in current }
         return metadata
     }
 
@@ -2577,6 +2631,8 @@ public final class HealthKitService: HealthKitServicing {
         return merged.reduce(0) { $0 + $1.duration }
     }
 
+    /// What a logged workout can write. The effort score is the person's own 1 to 10 rating (owner's yes
+    /// 2026-12-19); Apple Watch's estimate stays read only.
     nonisolated private static func workoutWriteTypes() -> Set<HKSampleType> {
         [
             HKObjectType.workoutType(),
@@ -2584,13 +2640,14 @@ public final class HealthKitService: HealthKitServicing {
             HKQuantityType(.distanceWalkingRunning),
             HKQuantityType(.distanceCycling),
             HKQuantityType(.distanceSwimming),
-            HKQuantityType(.distanceRowing)
+            HKQuantityType(.distanceRowing),
+            HKQuantityType(.workoutEffortScore)
         ]
     }
 
     /// The effort a workout was rated at, by the person or estimated by Apple Watch (owner's yes
-    /// 2026-12-01). Read only, to give a workout imported from Apple Health its level; the rating
-    /// itself is never stored and never shown.
+    /// 2026-12-01). Read to give a workout imported from Apple Health its level; that rating itself is
+    /// never stored and never shown.
     nonisolated private static func workoutEffortReadTypes() -> Set<HKObjectType> {
         [
             HKQuantityType(.workoutEffortScore),
@@ -3196,10 +3253,10 @@ extension HealthKitService: PeriodHealthKitServicing {
     }
 }
 
-// MARK: - Live heart rate for guided cardio (comparison report idea 9, roadmap step 4b, 2026-10-20)
+// MARK: - Live heart rate in guided workouts (comparison report idea 9, roadmap step 4b, 2026-10-20)
 
 /// An iPhone workout session (new in iOS 26) whose live builder reads heart rate for guided cardio's
-/// zone cue — the gateway's one door that runs a session, kept in this file beside the others because no
+/// zone cue and, since 2026-12-19, quietly while lifting — the gateway's one door that runs a session, kept in this file beside the others because no
 /// shipping file outside it may touch the Health store (`HealthKitWriteGateTests`).
 ///
 /// **Where a live reading comes from** (researched 2026-10-20; device checks owed): a Bluetooth LE strap
@@ -3219,7 +3276,7 @@ extension HealthKitService: PeriodHealthKitServicing {
 ///
 /// Concurrency: main-actor (this module's default); HealthKit calls the delegates on a background queue,
 /// so they are `nonisolated` and hop to the main actor before touching any state. The Health store is
-/// made on first use, so a process that never starts a cardio session never touches HealthKit.
+/// made on first use, so a process that never starts a session never touches HealthKit.
 public final class HealthKitLiveHeartRateSource: NSObject {
     /// The Health store the session, its builder and its data source share.
     private lazy var healthStore = HKHealthStore()
@@ -3241,7 +3298,7 @@ public final class HealthKitLiveHeartRateSource: NSObject {
     public var isAvailable: Bool { HKHealthStore.isHealthDataAvailable() }
 
     /// Asks Apple Health to let Fernlet read heart rate — the system sheet, shown only when the person has
-    /// not answered before. Called only from the person turning "Heart rate during cardio" on. Returns
+    /// not answered before. Called only from the person turning "Heart rate during workouts" on. Returns
     /// whether the request completed; HealthKit never reveals a read grant.
     public func requestReadAccess() async -> Bool {
         guard isAvailable else { return false }
@@ -3421,5 +3478,154 @@ extension HealthKitLiveHeartRateSource: HKLiveWorkoutBuilderDelegate {
 
     nonisolated public func workoutBuilderDidCollectEvent(_ workoutBuilder: HKLiveWorkoutBuilder) {
         // Events (pause, resume, laps) carry nothing the zone cue reads.
+    }
+}
+
+// MARK: - The Apple Watch's workout session, mirrored to this iPhone (watch plan step 8, 2026-12-20)
+
+/// One heart-rate reading from the Apple Watch's workout session, in memory only.
+public struct MirroredHeartRateReading: Equatable, Sendable {
+    /// How long a reading counts, as for the iPhone's own (`GuidedZonePlan.freshSeconds`).
+    public static let freshSeconds: TimeInterval = 20
+    /// Whole beats per minute.
+    public let bpm: Int
+    /// When it arrived on this iPhone.
+    public let at: Date
+
+    /// A reading of `bpm` that arrived at `at`.
+    public init(bpm: Int, at: Date) {
+        self.bpm = bpm
+        self.at = at
+    }
+
+    /// Whether it is recent enough to show at `now`.
+    public func isFresh(at now: Date) -> Bool {
+        let age = now.timeIntervalSince(at)
+        return age >= -1 && age <= Self.freshSeconds
+    }
+}
+
+/// The Apple Watch's workout session as this iPhone sees it: Apple Health mirrors a session the watch runs for a
+/// workout it carries, and this source holds it and its latest heart-rate reading.
+///
+/// **The mirroring handler is set at launch** (``listen()``), because Apple Health hands a mirrored session over only
+/// to a handler already in place, and may launch Fernlet in the background to do so.
+///
+/// **Only read, never ended.** The watch runs the session, ends it and discards its workout
+/// (`App/FernletWatch/WatchWorkoutSession.swift`); this iPhone never ends, discards or finishes it, so the guided
+/// run's log stays the one workout Fernlet writes (`HealthKitWriteGateTests`). It makes no session of its own.
+///
+/// **Only by the person's leave.** A reading is kept only while ``allowed`` says so (the same rule as the iPhone's own
+/// lifts and kept results, a run carried by the watch, and no decoy), in memory only, and dropped when the session
+/// ends or the rule says no. Nothing is worked out from it here: what is worked out from heart rate stays on the
+/// device that read it. No iPhone screen shows it yet; the "Running on Apple Watch" card (watch plan step 9) will.
+///
+/// Concurrency: main-actor (this module's default); HealthKit calls the handler and the delegates on its own queue,
+/// so they hop to the main actor before touching any state.
+@Observable
+public final class MirroredLiveHeartRateSource: NSObject {
+    /// The latest reading from the watch, or nil. In memory only.
+    public private(set) var reading: MirroredHeartRateReading?
+    /// Whether a reading may be kept right now. Read at every reading.
+    @ObservationIgnored private let allowed: @MainActor () -> Bool
+    /// The Health store the handler is set on, made at ``listen()``.
+    @ObservationIgnored private var healthStore: HKHealthStore?
+    /// The watch's session, while it runs.
+    @ObservationIgnored private var session: HKWorkoutSession?
+
+    /// Creates a source that keeps a reading only while `allowed` says so. Nothing touches HealthKit until ``listen()``.
+    public init(allowed: @escaping @MainActor () -> Bool) {
+        self.allowed = allowed
+        super.init()
+    }
+
+    /// Whether a session from the watch is being followed.
+    public var isFollowing: Bool { session != nil }
+
+    /// Sets the mirroring handler. Called once at launch; a device without Apple Health is left alone.
+    public func listen() {
+        guard healthStore == nil, HKHealthStore.isHealthDataAvailable() else { return }
+        let store = HKHealthStore()
+        healthStore = store
+        store.workoutSessionMirroringStartHandler = { [weak self] mirrored in
+            Task { @MainActor [weak self] in self?.follow(mirrored) }
+        }
+    }
+
+    /// The latest reading if it is fresh and still allowed, else nil.
+    public func freshReading(at now: Date) -> MirroredHeartRateReading? {
+        guard let reading, reading.isFresh(at: now), allowed() else { return nil }
+        return reading
+    }
+
+    /// A reading from the watch arrived (the builder's delegate calls this): kept only while allowed, dropped otherwise.
+    public func receive(bpm: Int, at now: Date) {
+        guard allowed(), HeartRateZones.plausibleBPM.contains(bpm) else {
+            reading = nil
+            return
+        }
+        reading = MirroredHeartRateReading(bpm: bpm, at: now)
+    }
+
+    /// The watch's session ended or the line to it broke: forget it and its reading.
+    public func sessionEnded() {
+        session = nil
+        reading = nil
+    }
+
+    /// Follows the session the watch mirrored here, in place of any before it.
+    private func follow(_ mirrored: HKWorkoutSession) {
+        session = mirrored
+        reading = nil
+        mirrored.delegate = self
+        mirrored.associatedWorkoutBuilder().delegate = self
+    }
+
+    /// Whether `workoutSession` is the one followed now.
+    private func isFollowing(_ workoutSession: HKWorkoutSession) -> Bool {
+        workoutSession === session
+    }
+}
+
+extension MirroredLiveHeartRateSource: HKWorkoutSessionDelegate {
+    nonisolated public func workoutSession(
+        _ workoutSession: HKWorkoutSession,
+        didChangeTo toState: HKWorkoutSessionState,
+        from fromState: HKWorkoutSessionState,
+        date: Date
+    ) {
+        guard toState == .ended || toState == .stopped else { return }
+        Task { @MainActor [weak self] in
+            guard let self, self.isFollowing(workoutSession) else { return }
+            self.sessionEnded()
+        }
+    }
+
+    nonisolated public func workoutSession(_ workoutSession: HKWorkoutSession, didFailWithError error: Error) {
+        Task { @MainActor [weak self] in
+            guard let self, self.isFollowing(workoutSession) else { return }
+            self.sessionEnded()
+        }
+    }
+
+    nonisolated public func workoutSession(_ workoutSession: HKWorkoutSession, didDisconnectFromRemoteDeviceWithError error: Error?) {
+        Task { @MainActor [weak self] in
+            guard let self, self.isFollowing(workoutSession) else { return }
+            self.sessionEnded()
+        }
+    }
+}
+
+extension MirroredLiveHeartRateSource: HKLiveWorkoutBuilderDelegate {
+    nonisolated public func workoutBuilder(_ workoutBuilder: HKLiveWorkoutBuilder, didCollectDataOf collectedTypes: Set<HKSampleType>) {
+        let heartRate = HKQuantityType(.heartRate)
+        guard collectedTypes.contains(heartRate),
+              let quantity = workoutBuilder.statistics(for: heartRate)?.mostRecentQuantity(),
+              let bpm = HealthKitLiveHeartRateSource.beatsPerMinute(quantity) else { return }
+        Task { @MainActor [weak self] in self?.receive(bpm: bpm, at: Date()) }
+    }
+
+    nonisolated public func workoutBuilderDidCollectEvent(_ workoutBuilder: HKLiveWorkoutBuilder) {
+        // Pauses and laps carry nothing read here.
     }
 }

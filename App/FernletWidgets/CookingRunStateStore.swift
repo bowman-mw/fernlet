@@ -17,3 +17,8 @@ import Foundation
 /// silent-failure reads, and the `updatedAt` re-stamp on write — lives in the shared
 /// ``AppGroupRunStateStore``.
 typealias CookingRunStateStore = AppGroupRunStateStore<CookingRunState>
+
+extension CookingRunState: AppGroupRunStatePersistable {
+    /// The cooking run's app-group JSON file, under the shared `FernletWidgets/` directory.
+    static let runStateFileName = "CookingRunState.json"
+}

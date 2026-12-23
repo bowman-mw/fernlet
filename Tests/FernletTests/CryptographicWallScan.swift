@@ -30,7 +30,7 @@ enum CryptographicWallScan {
         "App/Fernlet",
         "App/FernletWidgets",
         "App/FernletShareExtension",
-        "App/FernletMessagesExtension", "App/FernletFoodDownloader"
+        "App/FernletMessagesExtension", "App/FernletFoodDownloader", "App/FernletWatch", "App/FernletWatchWidgets"
     ]
 
     /// The raw CryptoKit call sites the purpose wall demands a domain at.

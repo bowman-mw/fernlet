@@ -58,7 +58,7 @@ import Testing
     /// 2026-09-23 with zero findings.
     static let shippingRoots = [
         "FernletKit/Sources", "App/Fernlet", "App/FernletWidgets", "App/FernletShareExtension",
-        "App/FernletMessagesExtension", "App/FernletFoodDownloader"
+        "App/FernletMessagesExtension", "App/FernletFoodDownloader", "App/FernletWatch", "App/FernletWatchWidgets"
     ]
 
     /// Floor on files scanned (385 at the time of writing). Set well below the real count so

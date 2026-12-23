@@ -359,9 +359,37 @@
      syncs between a household's devices ends with "and how your companion looks", and "Joining shares nothing by
      itself" became "Joining shares only your name and how your companion looks". Since #394 each member's
      companion look is a sealed household row (`member-look`), so the house can draw the real companions. Something
-     new is shared, so the effective date moves to December 18, 2026. -->
+     new is shared, so the effective date moves to December 18, 2026.
+     And 2026-12-20 (the Apple Watch work's iPhone half; the owner approved every passage, A to L on the plan
+     page, that day): §2 adds the rests, pauses, cardio parts and the two new answers a guided workout saves,
+     and the learned maximum heart rate. §3: "Heart rate during cardio" is now "Heart rate during workouts"
+     and is read while lifting too; what Fernlet keeps from the readings is named (a summary of a hard day, a
+     learned maximum, marks on a lift or cardio that ran high), on the device only and out of every backup;
+     the write list adds distance, climb, pauses, energy and effort, and says no route and no heart-rate value
+     is written. The draft of October that said heart rate is never used to make training harder was dropped:
+     a higher maximum raises the cardio zones. §6: guided runs, walks and rides outdoors are followed in the
+     background and their lines kept like a walk's; a route can be deleted from its workout; opening one shows
+     Apple Maps the area it covers. Reading while lifting and keeping results is a less protective use under
+     §13, so it needs a fresh yes: someone who had the switch on is asked once (`GuidedHeartRateQuestion`),
+     and until they agree it works as before. The effective date moves to December 20, 2026, and is reset to
+     the release day just before this merges.
+     And 2026-12-21 (the Apple Watch app's own location and map, watch plan steps 10 and 10b): §2 ends with "On Apple
+     Watch". The passages were approved by the owner that day: what goes between the iPhone and the watch (drafted
+     2026-12-19), then picks K and M on the two steps' pages, and the place. It says what the watch does with its location, that a route is deleted from the watch once the iPhone has it,
+     and that the iPhone sends the watch the map near you, kept only while Fernlet is open or the workout runs. §6's
+     "encrypted on this iPhone only", on the uncovered map and saved lines, now names that part as the exception (the
+     owner approved the sentence as written the same day). The effective date is unchanged: it is reset to the release day just before this merges.
+     And 2026-12-22 (the watch's faces, cards and Today page, watch plan step 11): "On Apple Watch" ends with three
+     sentences, approved by the owner word for word on 2026-12-21 (pick L): what the iPhone sends for them, that water,
+     a feeling and a breathing session logged there leave the watch once the iPhone has them, and what is never recorded
+     or sent. §3's "kept on this device and never synced", on the companion's settings, now names the bedtime and
+     wake-up time as the exception (owner, 2026-12-22). The effective date is unchanged.
+     And 2026-12-22 ("How was the last rep?", asked after a lift in place of Easy, Good or Tough; the words approved by the
+     owner that day): §2's workout details name the answer and how far a missed rep got, and keep Easy, Good or Tough for
+     cardio. It is kept and synced as the answer it replaces was, and used on the device only, so no promise is weakened
+     under §13. The effective date is unchanged. -->
 
-**Effective date:** December 18, 2026
+**Effective date:** December 20, 2026
 **Developer:** Michael Bowman Olay
 **Contact:** fernletapp@gmail.com
 
@@ -403,19 +431,25 @@ Almost everything, including:
 - **Health & activity you log:** meals and their nutrition, workouts, hydration, hygiene, sleep,
   and your daily wellbeing score.
 - **Workout details:** for each lift you log, the sets and reps, the weight of each set when they
-  were not all the same, any warm-up sets (marked as warm-ups), and the weight Fernlet suggested;
-  your optional Easy, Good or Tough answer about how a lift felt; and, if you chose a weight outside
-  the suggested range, the reason you picked, if you picked one — too heavy, too light, equipment,
-  pain, preference, or other. A "pain" answer keeps that lift's weight where it was next time instead
-  of raising it. Fernlet uses the rating and the reason only on your device, to set your next
-  suggestion; neither is in your data export or in a training summary you share (Section 7). Like
-  the rest of a logged workout, these details sync if you use iCloud sync (Section 4). Live heart
-  rate from guided cardio is never stored (Section 3).
-- **Workout settings:** your training experience, how long you have trained each lift (which
-  Fernlet works out on your device from your logged workouts), the weights you have at each place
-  you train, whether you want warm-up sets, any injuries and the muscles and movements you avoid, and
-  an optional maximum heart rate you enter for your heart-rate zones. That maximum heart rate is
-  kept on this device only: it is never synced, and **Delete Everything** removes it.
+  were not all the same, any warm-up sets (marked as warm-ups), the weight Fernlet suggested and
+  how long you rested; for cardio, the time, distance and climb of each part; when you paused; your
+  optional answer about how a lift's last rep went (easy, clean, slow or missed, and how far a missed
+  rep got), your optional Easy, Good or Tough answer about how your cardio felt, and your optional 1 to
+  10 rating of a whole workout; and, if you chose a weight outside the suggested range, the reason
+  you picked, if you picked one — too heavy, too light, equipment, pain, preference, or other. A
+  "pain" answer keeps that lift's weight where it was next time instead of raising it. Fernlet uses
+  your rests, those answers and the reason only on your device, to set your next
+  suggestion; none of them is in your data export or in a training summary you share (Section 7).
+  Your 1 to 10 rating is in both, and a workout's distance is in the training summary. Like the rest
+  of a logged workout, these details sync if you use iCloud sync (Section 4). Heart-rate readings
+  are never stored; the little Fernlet works out from them stays on this device (Section 3).
+- **Workout settings:** your training experience, how long you have trained each lift (which Fernlet
+  works out on your device from your logged workouts), the weights you have at each place you train,
+  whether you want warm-up sets, any injuries and the muscles and movements you avoid, and an
+  optional maximum heart rate you enter for your heart-rate zones. That maximum heart rate, and
+  a higher one Fernlet learns from your hard cardio (Section 3), are kept on this device only: they
+  are never synced, and **Delete Everything** removes them. Turning off **Share with Health** erases
+  the learned one too.
 - **Journal entries** and the gentle reflections derived from them.
 - **Memories** — short notes Fernlet keeps so it can respond to you thoughtfully over time. A
   memory drawn from a journal entry never holds your words: it keeps only that entry's mood (for
@@ -453,6 +487,8 @@ photo files (see Section 5). Some files are kept out of device backups whatever 
 them your sensitive memories (above) and the file of daily readings Fernlet takes from Apple Health
 (Section 3 names the one Health-derived file that is not).
 
+**On Apple Watch.** If you use Fernlet on Apple Watch, your iPhone sends it today's workout, and the watch sends back what you did. They talk directly to each other, not through us. A workout you finish without your iPhone stays on the watch until your iPhone has saved it, and is then removed from the watch. During a run, walk or ride outdoors that you start on the watch, it uses your location to measure the distance, climb and route, and to guide you back to the start if you ask. The route goes to your iPhone, which keeps it only if "Save new routes" is on, and is deleted from the watch once your iPhone has it. When you open Fernlet on the watch, or during a workout outdoors, your iPhone sends the watch the part of your map near you, with your worn paths there, so the watch can draw it. The watch keeps it only while Fernlet is open or the workout runs. Outside a workout, the watch uses your location only to show where you are on the map, to ask your iPhone for the part near you, and to notice when you leave a place, and keeps none of it. Your routes and places stay on your iPhone. For the watch face, the Smart Stack and the Today page, your iPhone also sends the watch your companion's name, look and how it's doing, today's water, whether today is a rest day, your bedtime and wake-up time, and how Fernlet addresses you; the watch keeps only the latest. Water, a feeling or a breathing session you log on the watch goes to your iPhone and is removed from the watch once your iPhone has it. Grounding is never recorded, and your cycle, intimacy log, journal text, calories and body weight are never sent to the watch.
+
 ## 3. HealthKit (Apple Health)
 
 With your permission, Fernlet **reads** the following from Apple Health to reflect your day. You
@@ -465,8 +501,9 @@ needs it — and Fernlet reads a kind only while it is shared:
 - **Body signals:** sleep analysis (including sleep stages), resting heart rate, and heart-rate
   variability — plus respiratory rate and sleeping wrist temperature if you turn on "Notice body
   tension".
-- **Heart rate during guided cardio:** only if you turn on "Heart rate during cardio" in Workout
-  setup, and only while a guided cardio part is running (see below).
+- **Heart rate during guided workouts:** only if you turn on "Heart rate during workouts" in Workout
+  setup, and only while you do cardio or lift in a guided workout, including the rests between sets
+  (see below).
 - **Mindfulness:** mindful minutes.
 - **Body measurements:** your age, sex, height, and weight, for your nutrition targets.
 - **Cycle tracking** and **intimate logging**, if you use them: your cycle observations and
@@ -480,7 +517,9 @@ about workouts at most once, the first time you log or start one, and never agai
 or turn Health off in Settings. If a later version adds a new kind of workout data, Apple Health asks
 you about that kind once. You can share workouts in Settings → Health at any time:
 
-- **Workouts** you log, so they count toward your Apple activity rings.
+- **Workouts** you log, so they count toward your Apple activity rings,
+  with their distance, climb, pauses and energy, and the 1 to 10 effort you gave, when there are any. Never your route, and
+  never a heart-rate value.
 - **Cycle data**, if you use cycle tracking: menstrual flow, basal body temperature,
   cervical mucus quality, ovulation test results, and spotting. These are the clinical samples of
   your cycle, and they go to Apple Health so your own Health app shows a complete Cycle Tracking
@@ -510,17 +549,28 @@ rate, breathing rate and wrist temperature it compares against is kept the same 
 only, never synced, and excluded from its device backup. Turning that setting off, or deleting
 everything, erases it.
 
-**Heart rate during guided cardio (off by default).** If you turn on "Heart rate during cardio", and
-Fernlet's workout sharing with Apple Health is on, each guided cardio part starts an Apple Health
-workout session that reads your heart rate live from a heart-rate sensor paired with your iPhone.
-Fernlet shows the latest reading against the part's target zone — on the workout screen, and on the
-Lock Screen and in the Dynamic Island while the run lasts — and, if you also turn on "Zone nudges",
-gives a light tap when it has stayed outside the zone for half a minute.
-Fernlet holds the reading in memory only: it is never saved to your records, never synced, and never
-included in an export, and Fernlet writes no heart-rate value to Apple Health. When the cardio ends,
-the session's own workout record is discarded, so the run appears in Apple Health once, as the
-workout you log; Apple Health keeps the heart-rate readings your sensor recorded, as it does for any
-workout app. Both switches are kept on this device and never synced.
+**Heart rate during guided workouts (off by default).** If you turn on "Heart rate during workouts",
+and Fernlet's workout sharing with Apple Health is on, Fernlet runs an Apple Health workout session
+while you do cardio or lift in a guided workout. It reads your heart rate live from a heart-rate
+sensor paired with your iPhone. During cardio, Fernlet shows the latest reading against the part's
+target zone — on the workout screen, and on the Lock Screen and in the Dynamic Island while the run
+lasts — and, if you also turn on "Zone nudges", gives a light tap when it has stayed outside the
+zone for half a minute. While you lift, it shows no number. If your heart rate stays very high twice
+in one workout, Fernlet suggests a longer rest or a lighter weight.
+
+Fernlet holds the readings in memory only: they are never saved to your records, never synced, and
+never included in an export, and Fernlet writes no heart-rate value to Apple Health. It keeps only
+what they showed: for a day when hard cardio took you above your maximum, the date, the highest rate
+you held, for how long, and the maximum in use; a higher maximum, if three such days agree; and
+a mark on a lift where your heart rate stayed high, or on cardio that ran above its target. These are
+kept on this device only: never synced, never in your phone's device backup, and never in an export
+or a training summary. Turning off **Share with Health**, or **Delete Everything**, erases them, and
+deleting a workout erases its marks. Turning off only "Heart rate during workouts" stops new ones.
+
+When the cardio or lifting ends, the session's own workout record is discarded, so the workout
+appears in Apple Health once, as the one you log; Apple Health keeps the heart-rate readings your
+sensor recorded, as it does for any workout app. Both switches are kept on this device and never
+synced.
 
 Health data accessed through HealthKit is used only on the device that read it, to compute your
 companion's state, your derived trends, your nutrition targets, and your workout suggestions. It is
@@ -536,7 +586,10 @@ readiness — whether today suits light, moderate or hard training — which sha
 suggests. When a lift stops progressing, your sleep over the last two weeks (from your own sleep log
 first, then Apple Health) is one of the things Fernlet checks before suggesting what to change. And
 your age and resting heart rate set the heart-rate zones guided cardio aims for, unless you enter
-your own maximum heart rate.
+your own maximum heart rate. If you use "Heart rate during workouts", hard cardio above your maximum
+on three different days can raise that estimate, and your zones with it; Fernlet tells you, and
+you can undo it. If you entered your own, Fernlet only suggests a higher one. A lift or cardio where
+your heart rate ran high doesn't get harder next time.
 
 **Your companion's feelings.** Your companion also shows how it feels right now — happy, sad, tired,
 sleepy, hungry, thirsty and a few more. Fernlet works each feeling out on your device, moment to
@@ -550,7 +603,8 @@ today's feelings in the file it shares with the widget on your device, which **D
 removes. Lock Screen widgets show only your companion's daily state, never a feeling, except
 asleep, which shows nothing about your day. You can turn
 the hunger and thirst cues off, and set your companion's bedtime, in Settings → Appearance →
-Companion feelings; those settings are kept on this device and never synced.
+Companion feelings; those settings are kept on this device and
+never synced, though your bedtime and wake-up time also go to your Apple Watch if you use Fernlet there.
 
 ## 4. iCloud sync and encrypted backup (optional, you choose)
 
@@ -698,15 +752,13 @@ until you open it in Fernlet, review it, and confirm.
 place your companion on the map and to uncover the map as you go, and, as before, for gentle
 weather-based prompts and, if you choose, to tag an in-person group activity. What Fernlet keeps is
 a coarse record of the parts of the map you have uncovered (cells about 35 m across) and, while
-"Save new routes" is on, the line of each walk you record yourself, plus where your workout spaces
-are if you ask it to remember them. The record also marks, more lightly, the ground you only drove or rode past, and Delete map history removes it with the rest of your map. While a walk you started is under way, Fernlet also keeps its line so far, so the walk isn't lost if Fernlet closes; it's deleted once the walk is logged.
-All of it is encrypted on this iPhone only: never synced, backed
+"Save new routes" is on, the line of each walk you record yourself and of each guided run, walk or ride you take outdoors, plus where your workout spaces
+are if you ask it to remember them. The record also marks, more lightly, the ground you only drove or rode past, and Delete map history removes it with the rest of your map. While a walk you started or a guided workout outdoors is under way, Fernlet also keeps its line so far, so it isn't lost if Fernlet closes; that copy is deleted once the walk or workout is logged, or, if your iPhone was locked then, when you next open Fernlet.
+All of it is encrypted on this iPhone only, apart from the part of your map near you that goes to your Apple Watch if you use Fernlet there ("On Apple Watch", above): never synced, backed
 up, exported, shared with friends (apart from a road trip's road, below), given to the AI or sent to us,
-and you can delete it at any time
-in Settings → Home map.
+and you can delete it at any time in Settings → Home map. You can also delete one route from its workout in Move. A guided workout's distance and climb are part of the workout you log, so they stay with it, sync if you use iCloud sync, and go to Apple Health if you share workouts. Its line never syncs and never goes to Apple Health.
 The one exception is your passport: its stamps, trips and flights go in the passport's own sealed backup if you use it.
-Fernlet uses location in the background only during a walk you started, or
-if you turn on the optional background mapping, which notes the places you stop at and, while
+Fernlet uses location in the background only during a walk you started or a guided run, walk or ride outdoors, or if you turn on the optional background mapping, which notes the places you stop at and, while
 you're driving or riding, the road you take; to notice a trip starting, it asks iOS to tell it when
 you leave a place, then checks for a couple of minutes. It checks the same way when you close Fernlet while you're on the move.
 If that check finds you walking, it keeps following your walk so the map uncovers along it, and stops a few minutes after you stop. If you turn on the tracker diary in Settings → Home map, Fernlet keeps for 48 hours a list of what background mapping did and when (that it woke, checked, or followed a walk or a drive, and how many location readings it got), with no places in it; it is encrypted on this iPhone with your map, never leaves it, and is deleted with your map history or when you turn the diary off.
@@ -722,7 +774,7 @@ and their phones share theirs with you. Each person gets only the stretch they w
 on each iPhone like the rest of your map and photos, and a friend's trip photos sit on your map where
 they were taken. Nothing goes through a server. The map itself is drawn by Apple Maps,
 which receives the area on your screen in order to send its map images, under Apple's privacy terms;
-it never receives your map history or your walks. Location is never attached to your identity for
+it never receives your map history or the lines of your walks and workouts. When you open a workout's route, that area is the one the route covers. Location is never attached to your identity for
 us.
 
 With Where you've been in Private, Fernlet also keeps a rolling 30-day timeline of the places you

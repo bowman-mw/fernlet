@@ -95,6 +95,8 @@ TARGETS=(
     "FernletFoundation:FernletKit/Sources/FernletFoundation/Localizable.xcstrings"
     "HealthKitGateway:FernletKit/Sources/HealthKitGateway/Localizable.xcstrings"
     "FernletScoring:FernletKit/Sources/FernletScoring/Localizable.xcstrings"
+    "FernletWatch:App/FernletWatch/Localizable.xcstrings"
+    "FernletWatchWidgets:App/FernletWatchWidgets/Localizable.xcstrings"
 )
 
 echo "==> Building (SWIFT_EMIT_LOC_STRINGS=YES) to emit .stringsdata"
@@ -153,6 +155,9 @@ if ! xcodebuild build \
     tail -40 "$BUILD_LOG" >&2
     exit 1
 fi
+
+# The Apple Watch app is built by the build above: the iPhone app embeds it (watch plan step 9), so the Fernlet
+# scheme builds it into the same DerivedData, and its .stringsdata is found below like any other target's.
 
 BUILD_DIR="$(xcodebuild "${XCODEBUILD_ARGS[@]}" \
     -showBuildSettings 2>/dev/null | awk -F' = ' '/[ ]BUILD_DIR = /{print $2; exit}')"

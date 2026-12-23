@@ -39,7 +39,7 @@ public nonisolated enum WorldRouteCodec {
 
     /// The bytes for `points` (invalid points dropped, then thinned and quantised).
     public static func encode(_ points: [RoutePoint]) -> Data {
-        let kept = thinned(Array(points.lazy.filter { $0.point.isValid }.prefix(maxPoints)))
+        let kept = keptIndices(of: points).map { points[$0] }
         let hasAltitude = !kept.isEmpty && kept.allSatisfy { $0.altitude?.isFinite == true }
         var data = Data([version, hasAltitude ? 1 : 0])
         var last = (lat: Int64(0), lon: Int64(0), alt: Int64(0))
@@ -80,9 +80,21 @@ public nonisolated enum WorldRouteCodec {
         Polyline(points.map(\.point)).length
     }
 
+    /// Which of `points` ``encode(_:)`` keeps, by their place in `points`, oldest first: the valid ones, at most
+    /// ``maxPoints``, thinned. The Apple Watch marks the points of a line it sends by these (watch plan step 10).
+    public static func keptIndices(of points: [RoutePoint]) -> [Int] {
+        let valid = Array(points.indices.lazy.filter { points[$0].point.isValid }.prefix(maxPoints))
+        return thinnedIndices(valid.map { points[$0] }).map { valid[$0] }
+    }
+
     /// Ramer–Douglas–Peucker with an explicit stack (bounded by the point count).
     static func thinned(_ points: [RoutePoint]) -> [RoutePoint] {
-        guard points.count > 2 else { return points }
+        thinnedIndices(points).map { points[$0] }
+    }
+
+    /// The places in `points` that ``thinned(_:)`` keeps.
+    static func thinnedIndices(_ points: [RoutePoint]) -> [Int] {
+        guard points.count > 2 else { return Array(points.indices) }
         var keep = Array(repeating: false, count: points.count)
         keep[0] = true
         keep[points.count - 1] = true
@@ -103,7 +115,7 @@ public nonisolated enum WorldRouteCodec {
             stack.append((start, farthest))
             stack.append((farthest, end))
         }
-        return points.indices.filter { keep[$0] }.map { points[$0] }
+        return points.indices.filter { keep[$0] }
     }
 
     /// How far `point` lies from the segment `a`–`b`, in metres (flat-earth, local).

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDisplayName</key>
+	<string>Fernlet</string>
+	<key>NSHealthShareUsageDescription</key>
+	<string>Fernlet shows your heart rate on your watch during a guided workout.</string>
+	<key>NSHealthUpdateUsageDescription</key>
+	<string>Apple Watch needs this so Fernlet can run a workout on your wrist. Your iPhone saves the finished workout.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Fernlet shows where you are on your map, and measures the distance and climb of a run, walk or ride outdoors that you start on this watch. Nothing stays on the watch once your iPhone has it.</string>
+	<key>UIAppFonts</key>
+	<array>
+		<string>DMSans-Bold.ttf</string>
+		<string>DMSans-Medium.ttf</string>
+		<string>Fraunces-SemiBold.ttf</string>
+	</array>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>location</string>
+	</array>
+	<key>WKBackgroundModes</key>
+	<array>
+		<string>workout-processing</string>
+		<string>mindfulness</string>
+	</array>
+	<key>WKApplication</key>
+	<true/>
+	<key>WKCompanionAppBundleIdentifier</key>
+	<string>MBO.Fernlet</string>
+</dict>
+</plist>

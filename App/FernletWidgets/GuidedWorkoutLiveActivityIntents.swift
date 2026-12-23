@@ -113,6 +113,22 @@ struct GuidedWorkoutShortenRestIntent: LiveActivityIntent {
     }
 }
 
+/// "Resume" — goes on from a pause, from the same second.
+///
+/// Rendered by the Lock Screen card and the Dynamic Island while the run is paused; the system runs
+/// `perform()` in the app's process via ``GuidedWorkoutIntentRunner``. A pause is only ever started in the
+/// app, so a pocket can't do it (owner, 2026-12-19). Speaks its outcome for the same reason as
+/// ``GuidedWorkoutMarkSetDoneIntent`` (a11y #15): Shortcuts can run it with nothing paused.
+struct GuidedWorkoutResumeIntent: LiveActivityIntent {
+    static let title: LocalizedStringResource = "Resume"
+    static let supportedModes: IntentModes = [.background]
+
+    func perform() async throws -> some IntentResult & ProvidesDialog {
+        let outcome = await GuidedWorkoutIntentRunner.resume()
+        return .result(dialog: GuidedWorkoutIntentRunner.resumeDialog(for: outcome))
+    }
+}
+
 /// Shared transition applier for the guided-workout intents.
 ///
 /// Reads → mutates → writes the app-group run state via ``GuidedWorkoutRunStateStore``, posts
@@ -177,7 +193,7 @@ enum GuidedWorkoutIntentRunner {
     ///   runner's seam).
     static func markSetDone(directory: URL? = nil) async -> Outcome {
         let store = GuidedWorkoutRunStateStore(directory: directory)
-        guard var state = store.read() else { return .noRunInProgress }
+        guard var state = store.read(), !state.isCarriedByWatch else { return .noRunInProgress }
         guard !state.isDone else { return .runFinished }
         guard state.phase == .working else { return .wrongPhase }
         state.markSetDone(now: Date())
@@ -190,10 +206,23 @@ enum GuidedWorkoutIntentRunner {
     /// - Parameter directory: Same test seam as ``markSetDone(directory:)``.
     static func skipRest(directory: URL? = nil) async -> Outcome {
         let store = GuidedWorkoutRunStateStore(directory: directory)
-        guard var state = store.read() else { return .noRunInProgress }
+        guard var state = store.read(), !state.isCarriedByWatch else { return .noRunInProgress }
         guard !state.isDone else { return .runFinished }
         guard state.phase == .resting else { return .wrongPhase }
-        state.skipRest()
+        state.skipRest(now: Date())
+        return await apply(state, store: store)
+    }
+
+    /// Go on from a pause, then reflect the result onto the activity. A run that is not paused reports
+    /// `.wrongPhase` and a finished one `.runFinished`, with the file left alone.
+    ///
+    /// - Parameter directory: Same test seam as ``markSetDone(directory:)``.
+    static func resume(directory: URL? = nil) async -> Outcome {
+        let store = GuidedWorkoutRunStateStore(directory: directory)
+        guard var state = store.read(), !state.isCarriedByWatch else { return .noRunInProgress }
+        guard !state.isDone else { return .runFinished }
+        guard state.isPaused else { return .wrongPhase }
+        state.resume(now: Date())
         return await apply(state, store: store)
     }
 
@@ -208,7 +237,7 @@ enum GuidedWorkoutIntentRunner {
     ///   - directory: Same test seam as ``markSetDone(directory:)``.
     static func adjustRest(bySeconds seconds: Int, directory: URL? = nil) async -> RestAdjustOutcome {
         let store = GuidedWorkoutRunStateStore(directory: directory)
-        guard var state = store.read() else { return .noRunInProgress }
+        guard var state = store.read(), !state.isCarriedByWatch else { return .noRunInProgress }
         guard !state.isDone else { return .runFinished }
         guard state.phase == .resting else { return .wrongPhase }
         guard state.adjustRest(by: seconds, now: Date()) else { return .atLimit }
@@ -272,6 +301,17 @@ enum GuidedWorkoutIntentRunner {
         case .noRunInProgress: return "No workout is running, so there's no rest to change."
         case .wrongPhase: return "You're not resting right now, so there's no rest to change."
         case .runFinished: return "Your workout is already finished, so there's no rest to change."
+        case .notSaved: return "Couldn't update your workout just now — please try again in a moment."
+        }
+    }
+
+    /// The spoken result of a "Resume". `nonisolated` for the reason on ``markSetDoneDialog(for:)``.
+    nonisolated static func resumeDialog(for outcome: Outcome) -> IntentDialog {
+        switch outcome {
+        case .applied: return "Your workout is going again."
+        case .noRunInProgress: return "No workout is running, so there's nothing to resume."
+        case .wrongPhase: return "Your workout isn't paused, so there's nothing to resume."
+        case .runFinished: return "Your workout is already finished, so there's nothing to resume."
         case .notSaved: return "Couldn't update your workout just now — please try again in a moment."
         }
     }

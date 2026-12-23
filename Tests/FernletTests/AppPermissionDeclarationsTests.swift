@@ -22,9 +22,12 @@ struct AppPermissionDeclarationsTests {
         "NSCameraUsageDescription": "Fernlet uses your camera to scan barcodes and nutrition labels, photograph meals, take progress photos, and take photos during hangouts with friends.",
         // The World map's location (owner, 2026-10-24; World build step 5c): `b1-loc-prompt`'s purpose
         // line, approved. The background-mapping text is the car round's (owner, 2026-10-26: a detected
-        // drive is traced in full, so "using little battery" went).
-        "NSLocationWhenInUseUsageDescription": "Your companion lives on a map of where you are. The map uncovers as you go, and the history stays on this iPhone.",
-        "NSLocationAlwaysAndWhenInUseUsageDescription": "With background mapping on, Fernlet uncovers the map from the places you visit and the roads you drive or ride. It stays on this iPhone.",
+        // drive is traced in full, so "using little battery" went). A guided workout outdoors joined the first one
+        // with the watch work (owner, 2026-12-20).
+        "NSLocationWhenInUseUsageDescription": "Your companion lives on a map of where you are. The map uncovers as you go, and Fernlet can measure a walk, run or ride outdoors. Your map and routes stay on this iPhone, except the part of the map your Apple Watch shows.",
+        "NSLocationAlwaysAndWhenInUseUsageDescription": "With background mapping on, Fernlet uncovers the map from the places you visit and the roads you drive or ride. It stays on this iPhone, except the part of the map your Apple Watch shows.",
+        // What a workout saved to Apple Health carries (owner, 2026-12-20: the climb and the effort are new).
+        "NSHealthUpdateUsageDescription": "Fernlet writes the workouts and health observations you explicitly log into Apple Health, including a workout's distance, climb and effort, so they appear in Apple Fitness and across your devices.",
         // Car and bike detection (owner, 2026-10-25: "Approve both"; round 7), reworded when background mapping
         // began reading Motion too (owner, 2026-11-09: "The motion permission looks good"): asked when "Log my
         // bike rides" or background mapping is turned on.
@@ -100,6 +103,32 @@ struct AppPermissionDeclarationsTests {
         }
     }
 
+    /// The other targets ask iOS for nothing: every permission is the app's, but for the Apple Watch app's two
+    /// Apple Health sentences (its workout session and heart rate, watch plan step 8) and its location sentence (a
+    /// guided run outdoors, step 10; the map there, step 10b).
+    @Test func noOtherTargetDeclaresAPermission() throws {
+        let plists = try NoTrackingBoundaryTests.bundleRoots.filter { $0 != "App/Fernlet" }.map { root in
+            let data = try Data(contentsOf: RepoRoot.url(root + "/Info.plist"))
+            return (root, try #require(try PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any]))
+        }
+        #expect(plists.count >= 4, "expected every extension's Info.plist, read \(plists.map(\.0))")
+        for (root, plist) in plists {
+            let asks = plist.keys.filter { $0.contains("UsageDescription") }
+            // The Apple Watch app's two Apple Health sentences, approved by the owner 2026-12-20, and its location
+            // sentence, approved 2026-12-21; their words are pinned by `WatchWorkoutSessionTests` and
+            // `WatchOutdoorOfferTests.theWatchAsksForLocationInTheApprovedWords`.
+            let allowed: Set<String> = root == "App/FernletWatch"
+                ? ["NSHealthShareUsageDescription", "NSHealthUpdateUsageDescription", "NSLocationWhenInUseUsageDescription"] : []
+            #expect(Set(asks) == allowed, "\(root)/Info.plist declares \(asks.sorted())")
+        }
+        let project = try RepoRoot.source("App/Fernlet.xcodeproj/project.pbxproj")
+        let others = project.components(separatedBy: "isa = XCBuildConfiguration;").filter {
+            $0.contains("INFOPLIST_FILE = ") && !$0.contains("INFOPLIST_FILE = Fernlet/Info.plist;")
+        }
+        #expect(others.count >= 12, "expected four extensions in three configurations, found \(others.count)")
+        #expect(others.allSatisfy { !$0.contains("UsageDescription") }, "an extension's build settings declare a permission")
+    }
+
     // MARK: - Photo library and location
 
     @Test func thePhotoLibraryReadKeyIsGoneAndNothingNeedsIt() throws {
@@ -146,14 +175,19 @@ struct AppPermissionDeclarationsTests {
     /// The `location` background mode is used only while a walk or run the person started records, or
     /// (round 7) while a drive is traced with background mapping on: the one `CLBackgroundActivitySession`
     /// and the one `allowsBackgroundLocationUpdates = true` live in the World location source, and nowhere
-    /// else in shipping code.
+    /// else in the iPhone's shipping code. The Apple Watch app has its own one (watch plan step 10): a guided run
+    /// outdoors recording, or going back to its start (`WatchSessionRules.wantsLocation`), with the workout session
+    /// running (`WatchBoundaryTests.locationIsReadInOneFile`), and never for the map on its screen (step 10b).
     @Test func backgroundLocationIsHeldOnlyForAWalk() throws {
         let modes = try Self.appInfoPlist()["UIBackgroundModes"] as? [String] ?? []
         #expect(modes.contains("location"))
         let holders = try Self.shippingCode().filter { _, text in
             text.contains("CLBackgroundActivitySession(") || text.contains("allowsBackgroundLocationUpdates = true")
         }
-        #expect(Set(holders.keys) == ["App/Fernlet/World/WorldLocationSource.swift"])
+        #expect(Set(holders.keys) == ["App/Fernlet/World/WorldLocationSource.swift", "App/FernletWatch/WatchLocation.swift"])
+        let watch = try #require(holders["App/FernletWatch/WatchLocation.swift"])
+        #expect(watch.components(separatedBy: "allowsBackgroundLocationUpdates = true").count == 2)
+        #expect(watch.contains("if isRecording && isAllowed {\n            manager.allowsBackgroundLocationUpdates = true"))
     }
 
     // MARK: - Entitlements and the settings link

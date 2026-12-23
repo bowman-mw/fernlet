@@ -597,7 +597,9 @@ public final class DiaryStore {
         var workouts = residue.importedWorkouts
         guard let index = workouts.firstIndex(where: { $0.healthKitUUID == healthKitUUID }),
               workouts[index].applyHealthLevel(measured, keepingEffortLevel: keepingEffortLevel) else { return false }
-        guard store.record(DeviceHealthResidue(context: residue.context, importedWorkouts: workouts), for: dateKey) else {
+        let updated = DeviceHealthResidue(context: residue.context, importedWorkouts: workouts, hotLifts: residue.hotLifts,
+                                          cardioAboveTarget: residue.cardioAboveTarget)
+        guard store.record(updated, for: dateKey) else {
             PersistenceFailureAudit.record("diary.healthKitResidue.recordFailed")
             return false
         }

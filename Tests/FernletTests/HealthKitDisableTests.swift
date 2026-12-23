@@ -340,7 +340,7 @@ private final class HealthKitDisableHarness {
     private let ledgerDefaults: UserDefaults
     private let ledgerDefaultsSuiteName: String
 
-    init(masterEnabled: Bool = true, cacheCleaner: HealthKitCacheClearing = MockHealthKitCacheCleaner()) {
+    init(masterEnabled: Bool = true, cacheCleaner: HealthKitCacheClearing? = nil) {
         preferenceServiceID = "com.fernlet.healthkit-disable.tests.\(UUID().uuidString)"
         ledgerDefaultsSuiteName = "com.fernlet.healthkit-disable.defaults.\(UUID().uuidString)"
         ledgerDefaults = UserDefaults(suiteName: ledgerDefaultsSuiteName) ?? .standard
@@ -350,7 +350,7 @@ private final class HealthKitDisableHarness {
         }
         service = HealthKitService(
             storeController: controller,
-            cacheCleaner: cacheCleaner,
+            cacheCleaner: cacheCleaner ?? MockHealthKitCacheCleaner(),
             preferencesStore: preferences,
             capabilityLedgerKeychainService: preferenceServiceID,
             capabilityLedgerDefaults: ledgerDefaults
@@ -402,7 +402,7 @@ private final class MockHealthKitStoreController: HealthKitStoreControlling {
 
     func save(_ samples: [HKObject]) async throws { }
 
-    func saveWorkout(configuration: HKWorkoutConfiguration, start: Date, end: Date, samples: [HKSample], metadata: [String: Any]) async throws -> UUID { UUID() }
+    func saveWorkout(_ record: HealthWorkoutRecord) async throws -> UUID { UUID() }
 
     func authorizationRequestStatus(toShare shareTypes: Set<HKSampleType>, read readTypes: Set<HKObjectType>) async -> HKAuthorizationRequestStatus { .unknown }
 

@@ -6,7 +6,8 @@ import Foundation
 ///
 /// **Maximum heart rate: the person's own, else Tanaka.** A maximum they know (Workout setup's "My max
 /// heart rate": from a lab test, or a hard effort they measured) wins when it lies in
-/// ``ownMaximumRange``; anything outside is ignored. Otherwise `208 − 0.7 × age` (Tanaka, Monahan &
+/// ``ownMaximumRange``; anything outside is ignored. Otherwise the higher of the age estimate and what
+/// hard cardio has shown (``LearnedMaxHeartRate``). The estimate is `208 − 0.7 × age` (Tanaka, Monahan &
 /// Seals, *J Am Coll Cardiol* 2001: a meta-analysis of 351 studies and 18,712 people, checked in a lab
 /// study of 514). It tracks measured maxima better than the older `220 − age`, which under-reads after
 /// about 40. Age is clamped to ``ageRange`` first; a formula is a population estimate — one person's
@@ -60,9 +61,10 @@ public nonisolated struct HeartRateZones: Equatable, Sendable {
     /// The zone an interval's hard part aims for.
     public static let hardZone = 4
 
-    /// The maximum heart rate, in beats per minute: the person's own when they gave one, else Tanaka's.
+    /// The maximum heart rate, in beats per minute: the person's own when they gave one, else the higher of
+    /// Tanaka's and the learned one.
     public let maximumHeartRate: Double
-    /// Whether ``maximumHeartRate`` is the person's own number rather than Tanaka's estimate.
+    /// Whether ``maximumHeartRate`` is the number the person gave rather than one Fernlet worked out.
     public let isOwnMaximum: Bool
     /// The resting heart rate the zones were built on, or nil when they are percent of maximum.
     public let restingHeartRate: Double?
@@ -78,9 +80,12 @@ public nonisolated struct HeartRateZones: Equatable, Sendable {
     ///   - restingHeartRate: Apple Health's latest resting heart rate in beats per minute, or nil.
     ///   - ownMaximum: The person's own maximum heart rate ("My max heart rate"), or nil. Used in place
     ///     of Tanaka's estimate when it lies in ``ownMaximumRange``; ignored otherwise.
-    public init(age: Int, restingHeartRate: Double? = nil, ownMaximum: Int? = nil) {
+    ///   - learnedMaximum: What hard cardio has shown (``LearnedMaxHeartRate/learned``), or nil. It only
+    ///     raises the estimate, and never touches `ownMaximum`.
+    public init(age: Int, restingHeartRate: Double? = nil, ownMaximum: Int? = nil, learnedMaximum: Int? = nil) {
         let own = ownMaximum.flatMap { Self.ownMaximumRange.contains($0) ? Double($0) : nil }
-        let maximum = own ?? Self.tanakaMaximum(age: age)
+        let learned = learnedMaximum.flatMap { Self.ownMaximumRange.contains($0) ? Double($0) : nil }
+        let maximum = own ?? max(Self.tanakaMaximum(age: age), learned ?? 0)
         maximumHeartRate = maximum
         isOwnMaximum = own != nil
         self.restingHeartRate = Self.trustedResting(restingHeartRate, maximum: maximum)

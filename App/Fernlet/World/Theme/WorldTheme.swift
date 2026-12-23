@@ -122,6 +122,7 @@ extension WorldSprites {
         case .search: search
         case .lock: lock
         case .pen: penInk
+        case .pause: pause
         }
     }
 }

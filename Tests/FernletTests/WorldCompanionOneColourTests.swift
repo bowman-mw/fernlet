@@ -210,7 +210,7 @@ struct WorldCompanionOneColourTests {
     /// The silhouette draws the twin's rule; the small card makes room for a left bubble and the medium
     /// card and the map don't; the motif draws the placement's rows, so behind masks by painted cells.
     @Test func theWidgetDrawsTheRuleAndThePlacement() throws {
-        let sprite = try RepoRoot.source("App/FernletWidgets/WidgetPixelCompanion.swift")
+        let sprite = try RepoRoot.source("App/FernletWidgets/WidgetCompanionSprite.swift")
         #expect(sprite.contains("case .silhouette(let hex): return grid.takesOneColour(frameX: x, y: y) ? hex : nil"))
         #expect(sprite.contains("WidgetCompanionMotifPlacement(rows: motif.sprite.rows, on: grid, movable: motif != .twinkle,"))
         #expect(sprite.contains("oneColour: ink != .color)"))

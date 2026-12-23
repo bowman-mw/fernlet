@@ -82,6 +82,7 @@ import FernletDomainModel
         #expect(run.currentSet == 3)
         #expect(run.setsCompletedForCurrent == 2)
         #expect(run.currentExercise?.leftAfterSets == nil)
+        run.skipRest(now: now)
         run.markSetDone(now: now)
         #expect(run.isFinishedNaturally)
 
@@ -175,7 +176,7 @@ import FernletDomainModel
         #expect(run.doNowStep(around: 1) == nil, "a finished lift was not left")
         let refused = run.doNow(stepAt: 1, now: now)
         #expect(!refused)
-        run.end()
+        run.end(now: Date(timeIntervalSince1970: 1_800_000_000))
         #expect(run.doNowStep(around: 1) == nil)
     }
 

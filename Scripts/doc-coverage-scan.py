@@ -2,9 +2,9 @@
 """Scan Swift sources for type declarations lacking an adjacent /// doc comment.
 
 Usage: Scripts/doc-coverage-scan.py [<root> ...]
-With no arguments, scans the six shipping roots: FernletKit/Sources, App/Fernlet,
-App/FernletWidgets, App/FernletShareExtension, App/FernletMessagesExtension,
-App/FernletFoodDownloader (relative to the repo root, which is resolved from this script's location).
+With no arguments, scans SHIPPING_ROOTS: the same tuple, in the same order, as
+Scripts/power-of-10-scan.py's (PowerOfTenBoundaryTests pins the two equal), relative to the repo
+root, which is resolved from this script's location.
 
 Prints one line per undocumented declaration (path:line:TypeName: decl) and a
 TOTAL to stderr; exits 1 if any are found. The enforced baseline is zero — every
@@ -20,6 +20,8 @@ type keyword so `class func` / `class var` don't match.
 import os
 import re
 import sys
+
+SHIPPING_ROOTS = ("FernletKit/Sources", "App/Fernlet", "App/FernletWidgets", "App/FernletShareExtension", "App/FernletMessagesExtension", "App/FernletFoodDownloader", "App/FernletWatch", "App/FernletWatchWidgets")  # noqa: E501 — one line: PowerOfTenBoundaryTests.pythonStringTuple parses a single-line tuple
 
 DECL_RE = re.compile(
     r"^\s*(?:@\w[\w.]*(?:\([^)]*\))?\s+)*"
@@ -87,11 +89,7 @@ def main():
     roots = sys.argv[1:]
     if not roots:
         repo = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-        roots = [
-            os.path.join(repo, d)
-            for d in ("FernletKit/Sources", "App/Fernlet", "App/FernletWidgets",
-                      "App/FernletShareExtension", "App/FernletMessagesExtension", "App/FernletFoodDownloader")
-        ]
+        roots = [os.path.join(repo, d) for d in SHIPPING_ROOTS]
     total = 0
     for root in roots:
         for dirpath, dirnames, filenames in os.walk(root):

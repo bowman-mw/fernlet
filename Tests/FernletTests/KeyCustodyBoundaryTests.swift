@@ -510,7 +510,7 @@ struct KeyCustodyBoundaryTests {
     /// fails when a shipping root is missing here.
     static let shippingRoots = [
         "App/Fernlet", "FernletKit/Sources", "App/FernletWidgets", "App/FernletShareExtension",
-        "App/FernletMessagesExtension", "App/FernletFoodDownloader"
+        "App/FernletMessagesExtension", "App/FernletFoodDownloader", "App/FernletWatch", "App/FernletWatchWidgets"
     ]
 
     /// Minimum shipping files the scan must see; catches a broken enumerator, not churn.
@@ -654,7 +654,7 @@ struct KeyCustodyBoundaryTests {
         Self.expectTheIdentityMatchersSeeTheirSamplesAndNoNeighbour()
         var homes: Set<String> = []
         var scanned = 0
-        // R2: bounded by the six shipping roots and each root's finite file list.
+        // R2: bounded by the eight shipping roots and each root's finite file list.
         for root in Self.shippingRoots {
             let rootURL = RepoRoot.url.appendingPathComponent(root)
             guard let enumerator = FileManager.default.enumerator(at: rootURL, includingPropertiesForKeys: nil) else {

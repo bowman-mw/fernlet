@@ -40,7 +40,7 @@ extension FernletStore {
             try worldPlaces.store.saveLog(result.log, hubKey: key)
             let removed = current.places.filter { result.removedPlaces.contains($0.id) }
             try worldPlaces.store.updateDeviceState { $0.forgettingPlaces(removed) }
-            for workout in result.workoutIDs { worldRoutes.delete(for: workout) }
+            removeWorkoutLines(result.workoutIDs)
             // Home's quiet-place summary (P1-A) forgets every place that lost a visit here.
             let kept = Set(result.log.stops.map(\.id))
             let lostVisit = current.stops.filter { $0.kind == .visit && !kept.contains($0.id) }.compactMap(\.placeID)

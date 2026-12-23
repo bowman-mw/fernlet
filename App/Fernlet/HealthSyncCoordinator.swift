@@ -49,6 +49,13 @@ final class HealthSyncCoordinator {
         self.providedHealthKitService = healthKitService
     }
 
+    /// Whether a workout logged now would be copied to Apple Health: Fernlet's own switch and Apple's permission,
+    /// the two ``WorkoutHealthKitSync/saveIfAuthorized(_:date:)`` asks. The watch words its last screen by it.
+    var copiesWorkouts: Bool {
+        guard let service = providedHealthKitService, service.isWriteSharingEnabled(for: .workoutLogging) else { return false }
+        return WorkoutHealthKitSync.isWorkoutLoggingAuthorized(service.currentAuthorizationSnapshot())
+    }
+
     /// Builds the workout sync over the injected gateway, or over one of its own.
     ///
     /// The body of ``workoutHealthKitSync``'s `lazy` initializer, spelled as a method only so it
@@ -161,13 +168,26 @@ final class HealthSyncCoordinator {
         await workoutHealthKitSync.saveIfAuthorized(workout, date: date)
     }
 
+    /// Whether workouts are copied to Apple Health (``copiesWorkouts``), or nil when this coordinator has no
+    /// gateway to ask, so nothing may be decided from it (watch plan step 9, E).
+    var sharesWorkoutsIfKnown: Bool? {
+        providedHealthKitService == nil ? nil : copiesWorkouts
+    }
+
+    /// Tries again a save Apple Health did not take, unless Apple Health holds Fernlet's copy already
+    /// (watch plan step 9, E).
+    func retryWorkoutSaveInHealth(_ workout: Workout, date: String) async -> WorkoutHealthSave {
+        await workoutHealthKitSync.retrySave(workout, date: date)
+    }
+
     /// Deletes the app-authored Health sample for a locally-removed workout (tombstone-guarded).
     func removeWorkoutFromHealth(fernletWorkoutID id: UUID) async {
         await workoutHealthKitSync.removeAuthoredWorkoutFromHealth(fernletWorkoutID: id)
     }
 
-    /// Re-syncs an edited authored workout's immutable Health sample (delete-old + save-new).
-    func resyncWorkoutInHealth(_ workout: Workout, date: String) async {
+    /// Re-syncs an edited authored workout's immutable Health sample (delete-old + save-new), and says whether
+    /// the old one went.
+    func resyncWorkoutInHealth(_ workout: Workout, date: String) async -> WorkoutHealthResync {
         await workoutHealthKitSync.resyncAuthoredWorkoutInHealth(workout, date: date)
     }
 

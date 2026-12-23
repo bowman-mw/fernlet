@@ -22,11 +22,6 @@ extension FernletStore {
         editGuidedRun { $0.setActualSets(reps: sets.reps, weights: sets.weights, drops: sets.drops, forExercise: exerciseID) }
     }
 
-    /// The optional effort tap; nil clears it.
-    func guidedSetEffort(_ effort: ExerciseEffort?, exerciseID: UUID) {
-        editGuidedRun { $0.setEffort(effort?.rawValue, forExercise: exerciseID) }
-    }
-
     /// Why the lifter left the range; nil clears it.
     func guidedSetOverrideReason(_ reason: OverrideReason?, exerciseID: UUID) {
         editGuidedRun { $0.setOverrideReason(reason?.rawValue, forExercise: exerciseID) }
@@ -35,7 +30,7 @@ extension FernletStore {
 
 // MARK: - Touch cues
 
-/// The runner's touch cues (report B7): a weight step, an effort chip, a rest chip. One detent per
+/// The runner's touch cues (report B7): a weight step, a last-rep answer, a rest chip. One detent per
 /// step under the thumb, played from the tap — never from the run changing, which a Live Activity
 /// button also does — under the person's Workout haptics switch and the app-wide level
 /// (``WorkoutCuePreferences/current(in:)``). They are `touch` events, so the "Fewer" level drops them.
@@ -84,17 +79,17 @@ enum GuidedLoadFormat {
         WorkoutActivityLoadText.range(low: tracking.rangeLow, high: tracking.rangeHigh, unit: unit(tracking), locale: .current)
     }
 
+    /// What to set up for a lift: "70 lb · Cable", or the weight alone; nil without a weight.
+    static func setUp(_ exercise: GuidedWorkoutRunState.Exercise) -> String? {
+        guard let tracking = exercise.tracking, tracking.isLoadable, let weight = tracking.selected, weight > 0 else { return nil }
+        let shown = WorkoutActivityLoadText.each(self.weight(weight, unit: unit(tracking)), perHand: exercise.perHand == true)
+        return [shown, exercise.gearName].compactMap { $0 }.joined(separator: " · ")
+    }
+
     /// Where the picker starts when there is no suggestion yet and the location's weights are not
     /// known: an empty bar, a light dumbbell, a light stack. With its weights known it starts at the
     /// lightest load the location owns (``GuidedWorkoutRunState/Tracking/steppedWeight(direction:start:)``, w1).
-    static func startWeight(_ tracking: GuidedWorkoutRunState.Tracking) -> Double {
-        let pounds = tracking.unitRaw != LoadUnit.kg.rawValue
-        switch tracking.equipmentRaw {
-        case Equipment.barbell.rawValue: return pounds ? 45 : 20
-        case Equipment.dumbbell.rawValue, Equipment.kettlebell.rawValue: return pounds ? 10 : 4
-        default: return pounds ? 20 : 10
-        }
-    }
+    static func startWeight(_ tracking: GuidedWorkoutRunState.Tracking) -> Double { tracking.firstWeight }
 }
 
 // MARK: - The load panel
@@ -102,12 +97,11 @@ enum GuidedLoadFormat {
 /// The panel under a tracked lift's card: the calibration cue — with "Not now" on a strength check
 /// (``GuidedStrengthCheckNotNow``, w4) — the weight picker (the suggestion preselected, so an untouched
 /// lift logs as done at that weight), the "Plates" disclosure on a barbell lift
-/// (``GuidedPlatesDisclosure``), the override question, the optional effort tap on the last set, and
+/// (``GuidedPlatesDisclosure``), the override question, and
 /// Edit reps — which a warm-up set does without: its reps are never read.
 struct GuidedLoadPanel: View {
     var store: FernletStore
     let exercise: GuidedWorkoutRunState.Exercise
-    let isLastSet: Bool
     /// Runs "Not now" on a strength check — the runner passes its announced transition, so the move
     /// past the check is spoken and cued like any skip; nil runs the store's transition as it is.
     var onPutOffStrengthCheck: (() -> Void)?
@@ -137,12 +131,6 @@ struct GuidedLoadPanel: View {
                         selected: tracking.overrideReasonRaw.flatMap(OverrideReason.init(rawValue:))
                     )
                 }
-                if isLastSet && GuidedCalibrationCue.asksEffort(tracking.calibrationRaw) {
-                    GuidedEffortPicker(
-                        store: store, exerciseID: exercise.id,
-                        selected: tracking.effortRaw.flatMap(ExerciseEffort.init(rawValue:))
-                    )
-                }
                 if !exercise.isRampSet {
                     GuidedEditRepsButton(store: store, exercise: exercise, label: Text("Edit reps"))
                 }
@@ -168,11 +156,6 @@ enum GuidedCalibrationCue {
         default:
             return nil
         }
-    }
-
-    /// Ramp sets and max singles don't ask how they felt.
-    static func asksEffort(_ raw: String?) -> Bool {
-        raw != GuidedWorkoutRunState.CalibrationToken.ramp && raw != GuidedWorkoutRunState.CalibrationToken.attempt
     }
 }
 
@@ -336,7 +319,7 @@ struct GuidedOverrideReasonPicker: View {
                 ForEach(OverrideReason.allCases, id: \.self) { reason in
                     Button {
                         store.guidedSetOverrideReason(selected == reason ? nil : reason, exerciseID: exerciseID)
-                        // B7, as the effort chips below: every tap picks or clears a reason, so every
+                        // B7, as the last-rep answers: every tap picks or clears a reason, so every
                         // tap is one detent, and it answers to the Workout haptics switch.
                         GuidedTouchCue.play(.tick)
                     } label: {
@@ -365,42 +348,6 @@ struct GuidedOverrideReasonPicker: View {
         case .pain: Text("Pain")
         case .preference: Text("Preference")
         case .other: Text("Other")
-        }
-    }
-}
-
-/// The optional effort tap on a lift's last set: Easy · Good · Tough. No tap reads as Good.
-struct GuidedEffortPicker: View {
-    var store: FernletStore
-    let exerciseID: UUID
-    let selected: ExerciseEffort?
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text("How's it feeling?")
-                .font(.fernlet(.labelSmall))
-                .foregroundStyle(Color.slate)
-            FlowLayout(spacing: 8) {
-                ForEach(ExerciseEffort.allCases, id: \.self) { effort in
-                    Button {
-                        store.guidedSetEffort(selected == effort ? nil : effort, exerciseID: exerciseID)
-                        // B7: every tap picks or clears a chip, so every tap is one detent.
-                        GuidedTouchCue.play(.tick)
-                    } label: {
-                        Self.label(effort)
-                    }
-                    .buttonStyle(ChipButtonStyle(selected: selected == effort))
-                    .accessibilityIdentifier("workout.guided.effort.\(effort.rawValue)")
-                }
-            }
-        }
-    }
-
-    static func label(_ effort: ExerciseEffort) -> Text {
-        switch effort {
-        case .easy: Text("Easy")
-        case .good: Text("Good")
-        case .tough: Text("Tough")
         }
     }
 }
@@ -449,7 +396,8 @@ struct GuidedPreviousLiftFix: View {
     /// The tracked lift just finished, while the step after it is on its first set — never a warm-up
     /// set, whose reps are never read.
     private var previous: GuidedWorkoutRunState.Exercise? {
-        guard run.isWorking, run.currentSet == 1, run.exerciseIndex > 0,
+        // `GuidedLastRepCard` has the link of the lift it asks about.
+        guard run.isCarriedByWatch || run.lastRepLift == nil, run.isWorking, run.currentSet == 1, run.exerciseIndex > 0,
               run.exercises.indices.contains(run.exerciseIndex - 1) else { return nil }
         let candidate = run.exercises[run.exerciseIndex - 1]
         guard candidate.tracking != nil, candidate.tracking?.skipped != true, !candidate.isRampSet else { return nil }

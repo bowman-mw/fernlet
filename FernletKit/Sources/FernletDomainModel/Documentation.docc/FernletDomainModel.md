@@ -688,6 +688,13 @@ It changes no distance, score or coins.
 - ``MeasuredHealthWorkoutLevel``
 - ``WorkoutActivityType``
 - ``RowingLog``
+- ``WorkoutPause``
+- ``WorkoutRestLearning``
+- ``MaxHeartRateLearning``
+- ``CardioHeartRateEvidence``
+- ``SustainedHeartRate``
+- ``LiftHeartRateEasing``
+- ``CardioTargetTally``
 - ``RowingPiece``
 - ``RowingPieceKind``
 - ``RowingClock``
@@ -907,7 +914,8 @@ minutes of it, a subset in its order chosen for the day's worked areas,
 ``WorkoutSessionBlocks/shortWarmUpSeconds``) or not at all; ``WorkoutCoolDownMode`` keeps or drops the
 cool-down; and ``WorkoutSessionLength`` sets a 20, 30, 45 or 60-minute budget. ``WorkoutSessionTime``
 times a session by the guided runner's own rule — the plan card's estimate and the run's countdown start
-equal, and both count about a minute of changeover before each exercise after the first
+equal, and both count a changeover before each exercise after the first: between two lifts the rest the
+runner gives there (the finished lift's own, at least a minute), else about a minute
 (``WorkoutSessionTime/changeoverSeconds``; the warm-up and cool-down flows take none); for a row
 logged with no minutes, ``WorkoutSessionTime/estimatedMinutes(ofLogged:goal:)`` adds up the row's own
 lines the same way, as a floor the exercise score reads and nothing stores or draws — and
@@ -945,6 +953,17 @@ and eligibility judge it the same way; ``CustomExerciseLibrary`` checks the name
 with a bundled or another custom name) and the shared 500-exercise cap, and deleting one never touches
 a logged workout.
 
+Cardio builds up (``CardioLadder``, watch plan step 5, 2026-12-19). Easy cardio, steady cardio and
+intervals each have a short list of steps ("Easy cardio - 15 min" to 40; eight one-minute intervals to four
+of four minutes), and the plan takes today's from how the last ones went: Easy is a step up, Good twice in a
+row is a step up, Tough or stopped early is the same again and twice in a row a step down, and three weeks
+off is a step down. It steps up at most once a week for each kind, never past the chosen session length, not
+with a sore ankle, knee or hip, and not after a workout whose heart rate was above the target; a light day is
+one step down and counts neither way. Nothing is stored: the step is replayed from the logged workouts each
+time, so deleting one undoes it. The step is never shown; ``CardioLadder/change(to:entries:)`` only says
+whether today is longer or shorter than last time. Built without the logged cardio (`cardio: nil`),
+``WorkoutProgram`` keeps the templates' own lengths.
+
 Cardio and mobility lines stay text in the plan — the text is the source of truth, and a session-length
 budget caps it — and become timed steps only when a guided run starts
 (``WorkoutTimedSessions/expand(_:feasible:)``, roadmap step 4a, 2026-10-20). ``WorkoutTimedSessions``
@@ -965,7 +984,7 @@ walking; with no machine the generic line stays. The Log sheet logs the same mac
 (``ExerciseInputKind/timed``). A guided sport session logs the sport
 named in Workout setup when Fernlet models it (``WorkoutSportActivity``: pickleball, tennis, volleyball,
 golf, hockey, boxing, skiing…, with bare "football" American football in the US and Canada and soccer
-elsewhere), else the generic type — as it does for a distance sport, whose gym session is not a run. Each segment's pace aims for a heart-rate zone (roadmap step 4b): ``HeartRateZones`` builds five zones from the person's own maximum heart rate when they gave one (120–220 bpm), else from age by Tanaka (208 − 0.7 × age), and, when a trusted resting heart rate is given, by Karvonen's heart-rate reserve (percent of maximum otherwise), and maps easy and steady to zone 2 and hard to zone 4. Pure; the live reading is the app's.
+elsewhere), else the generic type — as it does for a distance sport, whose gym session is not a run. Each segment's pace aims for a heart-rate zone (roadmap step 4b): ``HeartRateZones`` builds five zones from the person's own maximum heart rate when they gave one (120–220 bpm), else from age by Tanaka (208 − 0.7 × age) or, when higher, the maximum hard cardio has shown (``LearnedMaxHeartRate``, device-only), and, when a trusted resting heart rate is given, by Karvonen's heart-rate reserve (percent of maximum otherwise), and maps easy and steady to zone 2 and hard to zone 4. Pure; the live reading is the app's.
 
 A ``PlannedWorkout`` — planned ahead by the person or put on the calendar by a coach's plan — runs in the
 guided runner as written (comparison report idea 17, 2026-10-20). The app reads each line with its own
@@ -977,6 +996,11 @@ names is preselected as written (``WorkoutPlanRun/Step/weightAsWritten``); only 
 names none gets the load engine's suggestion, for the sets and reps as written — on the weights the
 space owns and at the person's training age for the lift, as the planner's own sessions are (w6,
 2026-11-10: this path used to plan every lift as a beginner's, on no particular weights).
+
+An imported plan can give a lift a tempo (roadmap N15, 2026-12-22). It stays in the plan's line, which the import
+writes as "tempo 3-1-1-0"; ``LiftTempo/split(_:)`` reads it back out, so the line and the tempo are each shown once.
+``LiftTempoStyle`` says which half a lift begins with and what its halves are called, and ``LiftTempoClock`` counts a set
+for the Apple Watch. The count says where a rep at this tempo would be: it is never logged as the reps done.
 
 The planner's words are localized without touching what it stores (2026-10-20, idea 16). Every session-note sentence is a String Catalog key in ``WorkoutPlannerCopy``, composed in the device's language when the plan is built. The names the planner stores and matches stay frozen English — a session's name is what its guided log is saved under and what the rotation matches, a split's and a location's name are what the trainer export carries, the plan text is what the history parser reads — and screens draw them through ``WorkoutSessionNames``, ``WorkoutSplitDayNames``, `TrainingSplit.displayName`, ``WorkoutSlotNames``, ``WorkoutLocationNames`` (`WorkoutLocation.displayedName`, which a rename field saves back through `savedName(editing:)`) and ``WorkoutPlanLine``. FernletScoring's AI-free fallback workouts are saved under a frozen ``WorkoutFallbackName`` ("Suggested Light", "Mood Reset"), which `Workout.displayedName` draws localized (2026-10-20, Spanish round step 2).
 
@@ -1038,12 +1062,17 @@ The planner's words are localized without touching what it stores (2026-10-20, i
 - ``WorkoutSessionBlocks``
 - ``WorkoutTimedSessions``
 - ``WorkoutCardioMachines``
+- ``CardioLadder``
 - ``WorkoutSportActivity``
 - ``TimedDescriptor``
 - ``CardioSegment``
 - ``CardioPace``
 - ``HeartRateZones``
 - ``WorkoutPlanRun``
+- ``LiftTempo``
+- ``LiftTempoStyle``
+- ``LiftTempoWord``
+- ``LiftTempoClock``
 - ``WorkoutRestGuidance``
 
 ### Load-aware progression and plateaus
@@ -1243,13 +1272,21 @@ same facts are in the logged text, `ExerciseResult.loggedLine`).
 
 The same record is written after the fact (idea 6): a correction re-records a lift's sets
 (`ExerciseResult.record(_:unit:)`), and a lift entered set by set in the Log sheet is recorded the
-way a run records it (`ExerciseResult.handLogged(name:sets:unit:equipment:effort:)`), each set a
+way a run records it (`ExerciseResult.handLogged(name:sets:unit:equipment:lastRep:)`), each set a
 ``LoggedSet``. When the sets were not all lifted at one weight the result keeps `setWeights` and its
 line spells them out ("(did 8 @ 100, 8 @ 100, 6 @ 95)"); the engine judges such a session at its
 heaviest set's weight, and a lighter set keeps it from counting as completed
 (`LiftExposure.workingSetReps`). `Workout.replaceExerciseLine(_:with:)` keeps the line in step
 with the record. A result parks the keys a newer build adds and writes them back, so a re-save here
 never drops them; an older build that drops `setWeights` still has them in the line.
+
+A lift is asked "How was the last rep?" instead of how it felt (2026-12-22): a ``LastRepNote``, easy, clean,
+slow, or a missed next rep and how far it got. `ExerciseResult.answerLastRep(_:)` writes it with the
+``ExerciseEffort`` it counts as, so the engine and an older build read the effort as before; an effort
+changed without the note wins over it (`ExerciseResult.lastRep`). ``LastRepComparison`` says whether the
+same sets went better than last time, and stays silent when they did not. The note never raises a weight:
+its one rule of its own is that a miss that got further than the miss before it holds the load and is not
+counted (`WorkoutLoadEngine.gotFurther(_:than:)`).
 
 - ``WorkoutLoadContext``
 - ``WorkoutLoadEngine``
@@ -1264,6 +1301,9 @@ never drops them; an older build that drops `setWeights` still has them in the l
 - ``LoggedSet``
 - ``LoadUnit``
 - ``ExerciseEffort``
+- ``LastRepNote``
+- ``LastRepSession``
+- ``LastRepComparison``
 - ``OverrideReason``
 - ``OverrideDirection``
 - ``EstimateConfidence``

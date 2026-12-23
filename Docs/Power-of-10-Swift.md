@@ -20,10 +20,9 @@ Two enforcement layers, mirroring the S3 and no-tracking walls:
   column of the table below; the audit that established this baseline is
   `e6a3b48:Docs/CODE_REVIEW_Power-of-10-2026-08-16.md` (retired from the tree 2026-09-22).
 
-Scope: the five shipping roots — `FernletKit/Sources`, `App/Fernlet`, `App/FernletWidgets`,
-`App/FernletShareExtension`, `App/FernletMessagesExtension`. (The scanner's `SHIPPING_ROOTS` has
-held all five since the Messages extension shipped; this sentence said "four" and omitted it, so it
-understated the wall's own coverage.) Test code is exempt from R4/R5/R7 (tests trap on purpose) but
+Scope: the scanner's `SHIPPING_ROOTS` — among them `FernletKit/Sources`, `App/Fernlet`,
+`App/FernletWidgets`, `App/FernletShareExtension`, `App/FernletMessagesExtension` and, since
+2026-12-19, the Apple Watch app `App/FernletWatch`, with its widgets `App/FernletWatchWidgets` since 2026-12-22. Test code is exempt from R4/R5/R7 (tests trap on purpose) but
 not from R10 (zero warnings everywhere).
 
 | # | NASA rule (C) | Fernlet rule (Swift) | Enforced by |
@@ -238,12 +237,14 @@ cannot statically follow — prefer an `enum` switch.
   that flag ("conflicting options -warnings-as-errors and -suppress-warnings" — verified, it breaks
   the Xcode build). So the strict builds pass `SUPPRESS_WARNINGS=NO
   SWIFT_TREAT_WARNINGS_AS_ERRORS=YES GCC_TREAT_WARNINGS_AS_ERRORS=YES` on the `xcodebuild`
-  command, which does reach the synthesized package targets. There are two, CI runs both on every
+  command, which does reach the synthesized package targets. There are three, CI runs them all on every
   push, and the pre-push hook runs each when a push touches what it builds:
   `Scripts/spm-wall-check.sh`, the app's iOS `build-for-testing` (via `spm-wall-selftest.sh` in CI),
   and, since ProximityKit plan step A0.6.5, `Scripts/macos-build-check.sh`, the Mac-ready set
   (FernletFoundation, FernletCrypto and FernletDomainModel since plan step A1.3) built for native
   macOS (via `macos-build-selftest.sh` in CI), so a warning only a macOS build reports fails too.
+  The third, since 2026-12-19, is `Scripts/watchos-build-check.sh`, the Apple Watch app on watchOS
+  (via `watchos-build-selftest.sh` in CI); `WatchBoundaryTests` pins its flags.
   ProximityKit, a pinned dependency from its own repository since A1.3, is compiled by the iOS
   strict build with the same overrides, and its own CI builds it with warnings as errors on macOS. Locally, the same three overrides on any `xcodebuild build-for-testing`
   reproduce the strict build. The SwiftPM command line does not: `swift build` inside `FernletKit/`

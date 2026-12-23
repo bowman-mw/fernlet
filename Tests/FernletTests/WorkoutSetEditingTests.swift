@@ -101,8 +101,8 @@ struct WorkoutSetEditingTests {
     }
 
     @Test func effortAndReasonAreEditableAndAnUnknownTokenSurvivesOtherEdits() throws {
-        let rated = try edited(guidedWorkout(guidedBench())) { $0.effort = .tough; $0.overrideReason = .pain }
-        #expect(rated.exerciseResults?.first?.effort == .tough)
+        let rated = try edited(guidedWorkout(guidedBench())) { $0.lastRep = .slow; $0.overrideReason = .pain }
+        #expect(rated.exerciseResults?.first?.effort == .tough && rated.exerciseResults?.first?.lastRep == .slow)
         #expect(rated.exerciseResults?.first?.overrideReason == .pain)
 
         var future = guidedBench()

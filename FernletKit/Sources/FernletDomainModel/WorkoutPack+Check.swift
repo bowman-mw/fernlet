@@ -136,6 +136,8 @@ nonisolated struct WorkoutPackTokenRow: Decodable, Sendable {
     let alternativeEquipment: [String]?
     let requiredGear: [String]?
     let areaLoads: [String: String]?
+    let tempoStart: String?
+    let tempoWords: String?
 
     /// The first token in the row this build does not know, or nil.
     var unknownToken: String? {
@@ -146,6 +148,8 @@ nonisolated struct WorkoutPackTokenRow: Decodable, Sendable {
             (plane, { MovementPlane(rawValue: $0) != nil }),
             (modality, { ExerciseModality(rawValue: $0) != nil }),
             (measure, { ExerciseMeasure(rawValue: $0) != nil }),
+            (tempoStart, { LiftTempoStyle.Start(rawValue: $0) != nil }),
+            (tempoWords, { LiftTempoStyle.Words(rawValue: $0) != nil }),
         ]
         if let bad = checks.first(where: { token, known in token.map { !known($0) } ?? false }) { return bad.0 }
         if let difficulty, ExerciseDifficulty(rawValue: difficulty) == nil { return String(difficulty) }

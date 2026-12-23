@@ -150,25 +150,25 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fernlet reads selected Health data only when you enable it — including workouts, body metrics, sleep, recovery, heart rate during guided cardio, and (optionally) cycle data — to give you a complete, on-device picture of your wellbeing."
+            "value" : "Fernlet reads selected Health data only when you enable it — including workouts, body metrics, sleep, recovery, heart rate during guided workouts, and (optionally) cycle data — to give you a complete, on-device picture of your wellbeing."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fernlet lee los datos de Salud que elijas solo cuando lo activas (entrenamientos, medidas del cuerpo, sueño, recuperación, frecuencia cardiaca durante el cardio guiado y, si quieres, datos del ciclo) para darte una imagen completa de tu bienestar, sin salir de tu dispositivo."
+            "value" : "Fernlet lee los datos de Salud que elijas solo cuando lo activas (entrenamientos, medidas del cuerpo, sueño, recuperación, frecuencia cardiaca durante los entrenamientos guiados y, si quieres, datos del ciclo) para darte una imagen completa de tu bienestar, sin salir de tu dispositivo."
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fernlet lee los datos de Salud que elijas solo cuando lo activas (entrenamientos, medidas del cuerpo, sueño, recuperación, frecuencia cardiaca durante el cardio guiado y, si quieres, datos del ciclo) para darte una imagen completa de tu bienestar, sin salir de tu dispositivo."
+            "value" : "Fernlet lee los datos de Salud que elijas solo cuando lo activas (entrenamientos, medidas del cuerpo, sueño, recuperación, frecuencia cardiaca durante los entrenamientos guiados y, si quieres, datos del ciclo) para darte una imagen completa de tu bienestar, sin salir de tu dispositivo."
           }
         },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fernlet lee los datos de Salud que elijas solo cuando lo activas (entrenamientos, medidas del cuerpo, sueño, recuperación, frecuencia cardiaca durante el cardio guiado y, si quieres, datos del ciclo) para darte una imagen completa de tu bienestar, sin salir de tu dispositivo."
+            "value" : "Fernlet lee los datos de Salud que elijas solo cuando lo activas (entrenamientos, medidas del cuerpo, sueño, recuperación, frecuencia cardiaca durante los entrenamientos guiados y, si quieres, datos del ciclo) para darte una imagen completa de tu bienestar, sin salir de tu dispositivo."
           }
         }
       }
@@ -179,25 +179,25 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fernlet writes the workouts and health observations you explicitly log into Apple Health, so they appear in Apple Fitness and across your devices."
+            "value" : "Fernlet writes the workouts and health observations you explicitly log into Apple Health, including a workout's distance, climb and effort, so they appear in Apple Fitness and across your devices."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fernlet guarda en Salud los entrenamientos y los datos de salud que registras tú, para que aparezcan en Fitness y en todos tus dispositivos."
+            "value" : "Fernlet guarda en Salud los entrenamientos y los datos de salud que registras tú, incluidos la distancia, la subida y el esfuerzo de un entrenamiento, para que aparezcan en Fitness y en todos tus dispositivos."
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fernlet guarda en Salud los entrenamientos y los datos de salud que registras tú, para que aparezcan en Fitness y en todos tus dispositivos."
+            "value" : "Fernlet guarda en Salud los entrenamientos y los datos de salud que registras tú, incluidos la distancia, la subida y el esfuerzo de un entrenamiento, para que aparezcan en Fitness y en todos tus dispositivos."
           }
         },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fernlet guarda en Salud los entrenamientos y los datos de salud que registras tú, para que aparezcan en Fitness y en todos tus dispositivos."
+            "value" : "Fernlet guarda en Salud los entrenamientos y los datos de salud que registras tú, incluidos la distancia, la subida y el esfuerzo de un entrenamiento, para que aparezcan en Fitness y en todos tus dispositivos."
           }
         }
       }
@@ -237,25 +237,25 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "With background mapping on, Fernlet uncovers the map from the places you visit and the roads you drive or ride. It stays on this iPhone."
+            "value" : "With background mapping on, Fernlet uncovers the map from the places you visit and the roads you drive or ride. It stays on this iPhone, except the part of the map your Apple Watch shows."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Con el mapeo en segundo plano activado, Fernlet descubre el mapa con los lugares que visitas y las carreteras por las que conduces o vas en bici. Todo se queda en este iPhone."
+            "value" : "Con el mapeo en segundo plano activado, Fernlet descubre el mapa con los lugares que visitas y las carreteras por las que conduces o vas en bici. Todo se queda en este iPhone, salvo la parte del mapa que muestra tu Apple Watch."
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Con el mapeo en segundo plano activado, Fernlet descubre el mapa con los lugares que visitas y las carreteras por las que manejas o vas en bici. Todo se queda en este iPhone."
+            "value" : "Con el mapeo en segundo plano activado, Fernlet descubre el mapa con los lugares que visitas y las carreteras por las que manejas o vas en bici. Todo se queda en este iPhone, salvo la parte del mapa que muestra tu Apple Watch."
           }
         },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Con el mapeo en segundo plano activado, Fernlet descubre el mapa con los lugares que visitas y las carreteras por las que manejas o vas en bici. Todo se queda en este iPhone."
+            "value" : "Con el mapeo en segundo plano activado, Fernlet descubre el mapa con los lugares que visitas y las carreteras por las que manejas o vas en bici. Todo se queda en este iPhone, salvo la parte del mapa que muestra tu Apple Watch."
           }
         }
       }
@@ -266,25 +266,25 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your companion lives on a map of where you are. The map uncovers as you go, and the history stays on this iPhone."
+            "value" : "Your companion lives on a map of where you are. The map uncovers as you go, and Fernlet can measure a walk, run or ride outdoors. Your map and routes stay on this iPhone, except the part of the map your Apple Watch shows."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tu compañero vive en un mapa de dónde estás. El mapa se descubre mientras vas, y el historial se queda en este iPhone."
+            "value" : "Tu compañero vive en un mapa de dónde estás. El mapa se descubre mientras vas, y Fernlet puede medir un paseo, una carrera o una salida en bici. Tu mapa y tus rutas se quedan en este iPhone, salvo la parte del mapa que muestra tu Apple Watch."
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tu compañero vive en un mapa de dónde estás. El mapa se descubre mientras vas, y el historial se queda en este iPhone."
+            "value" : "Tu compañero vive en un mapa de dónde estás. El mapa se descubre mientras vas, y Fernlet puede medir una caminata, una carrera o un paseo en bici. Tu mapa y tus rutas se quedan en este iPhone, salvo la parte del mapa que muestra tu Apple Watch."
           }
         },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tu compañero vive en un mapa de dónde estás. El mapa se descubre mientras vas, y el historial se queda en este iPhone."
+            "value" : "Tu compañero vive en un mapa de dónde estás. El mapa se descubre mientras vas, y Fernlet puede medir una caminata, una carrera o un paseo en bici. Tu mapa y tus rutas se quedan en este iPhone, salvo la parte del mapa que muestra tu Apple Watch."
           }
         }
       }

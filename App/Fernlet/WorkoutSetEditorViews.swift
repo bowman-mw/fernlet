@@ -111,10 +111,12 @@ struct ExerciseSetsEditor: View {
         }
     }
 
-    /// How it felt, and why the weight left the range, where they apply.
+    /// How the last rep went, and why the weight left the range, where they apply.
     @ViewBuilder private var questions: some View {
-        if draft.asksEffort {
-            SetEffortChips(selected: $draft.effort, identifier: "\(identifier).effort")
+        if draft.asksLastRep {
+            LastRepQuestion(selected: draft.lastRep, nextRep: (draft.rows.last?.reps ?? 0) + 1, identifier: "\(identifier).lastRep") { note in
+                FernletFeedback.system.select(note, in: &draft.lastRep)
+            }
         }
         if draft.hasRange {
             SetOverrideReasonChips(selected: $draft.overrideReason, identifier: "\(identifier).reason")
@@ -328,8 +330,8 @@ struct WorkoutPlainLineRow: View {
 
 // MARK: - Effort and reason
 
-/// "How did it feel?" — Easy · Good · Tough, optional, tap again to clear (the runner's chips, after
-/// the fact). World build: the question is a section label over framed chips.
+/// "How did it feel?" — Easy · Good · Tough, optional, tap again to clear: asked after a workout of cardio
+/// alone. A lift is asked ``LastRepQuestion`` instead. World build: the question is a section label over framed chips.
 struct SetEffortChips: View {
     @Binding var selected: ExerciseEffort?
     let identifier: String
@@ -348,12 +350,20 @@ struct SetEffortChips: View {
             FlowLayout(spacing: 8) {
                 ForEach(ExerciseEffort.allCases, id: \.self) { effort in
                     Button { FernletFeedback.system.select(selected == effort ? nil : effort, in: &selected) } label: {
-                        GuidedEffortPicker.label(effort)
+                        Self.label(effort)
                     }
                     .buttonStyle(ChipButtonStyle(selected: selected == effort))
                     .accessibilityIdentifier("\(identifier).\(effort.rawValue)")
                 }
             }
+        }
+    }
+
+    private static func label(_ effort: ExerciseEffort) -> Text {
+        switch effort {
+        case .easy: Text("Easy")
+        case .good: Text("Good")
+        case .tough: Text("Tough")
         }
     }
 }

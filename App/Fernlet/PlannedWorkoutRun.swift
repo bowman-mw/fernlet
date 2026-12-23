@@ -91,8 +91,11 @@ enum PlannedWorkoutRun {
     /// "30-45 s" holds its lower end, the line itself still shown). Sets and reps in words read the same way
     /// ("Back squat 1 set of 6", "Back squat 6 reps"; owner's report 2026-12-22). Only here, not in the
     /// shared parser, so what the log's history reads from old lines does not change.
+    ///
+    /// A tempo ("tempo 3-1-1-0") is read out first, so its numbers are never taken for sets or reps.
     static func parsedLine(_ written: String) -> WorkoutPlanRun.ParsedLine? {
-        let text = ExerciseLineParser.parse(written) == nil ? inFigures(written) ?? written : written
+        let untimed = LiftTempo.split(written)?.line ?? written
+        let text = ExerciseLineParser.parse(untimed) == nil ? inFigures(untimed) ?? untimed : untimed
         guard text.firstMatch(of: measuredReps) == nil else { return nil }
         if let parsed = ExerciseLineParser.parse(text), let sets = parsed.sets, sets >= 1, let reps = parsed.reps {
             let hold = reps.hasSuffix(" s") ? Int(reps.prefix(while: \.isNumber)) : nil
@@ -109,6 +112,14 @@ enum PlannedWorkoutRun {
         return WorkoutPlanRun.ParsedLine(
             name: name, sets: 1, reps: PrescribedExercise.holdText(seconds: seconds), holdSeconds: seconds
         )
+    }
+
+    /// A plan's line cut into what it says without its tempo, and the tempo. Nil unless it is a lift counted in reps
+    /// with a tempo that can be read: any other line stays in the plan's own words.
+    static func tempoSplit(_ line: String) -> (line: String, tempo: LiftTempo, style: LiftTempoStyle)? {
+        guard let split = LiftTempo.split(line), let parsed = parsedLine(line), parsed.holdSeconds == nil,
+              WorkoutExerciseCatalog.takesTempo(WorkoutExerciseCatalog.exercise(named: parsed.name)) else { return nil }
+        return (split.line, split.tempo, WorkoutExerciseCatalog.tempoStyle(for: parsed.name))
     }
 
     // MARK: The session
@@ -139,13 +150,15 @@ enum PlannedWorkoutRun {
 
     /// The session the runner walks for `planned`: its steps (wrapped in any ``addedBlocks(for:settings:)``)
     /// under the plan's displayed name, with the plan's text and notes as the session's own.
+    /// `id` is the session's: the one this plan's run keeps (``FernletStore/plannedRunSessionID(for:)``), a new one
+    /// when nothing names the run yet.
     static func session(
         for planned: PlannedWorkout, steps: [WorkoutPlanRun.Step],
-        blocks: (warmUp: [PrescribedExercise], coolDown: [PrescribedExercise]) = ([], [])
+        blocks: (warmUp: [PrescribedExercise], coolDown: [PrescribedExercise]) = ([], []), id: UUID = UUID()
     ) -> WorkoutProgram.SessionSuggestion {
         let name = planned.displayedName
         return WorkoutProgram.SessionSuggestion(
-            title: name, timeLabel: "", kind: sessionKind(for: planned),
+            id: id, title: name, timeLabel: "", kind: sessionKind(for: planned),
             exercises: blocks.warmUp + steps.map(\.exercise) + blocks.coolDown,
             suggestion: WorkoutSuggestion(name: name, exercises: planned.exercises, notes: planned.notes)
         )
@@ -190,10 +203,11 @@ enum PlannedWorkoutRun {
             // Nothing tracked, but the person swapped, added or removed an exercise: log the changed list.
             workout.exercises = state.suggestionExercisesText
         }
+        workout.cardioPartResults = GuidedRunTimedLog.cardioParts(of: state)
         if let held = GuidedRunTimedLog.heldMinutes(for: state) {
             workout.duration = held
         } else if workout.duration == nil,
-                  let timing = GuidedRunDuration.minutes(startedAt: state.startedAt, finishedAt: state.finishedAt),
+                  let timing = GuidedRunDuration.minutes(of: state),
                   !timing.capped {
             workout.duration = timing.minutes
         }
@@ -205,6 +219,8 @@ enum PlannedWorkoutRun {
            let noon = Calendar.current.date(bySettingHour: 12, minute: 0, second: 0, of: date) {
             workout.completedAt = noon
             workout.loggedAt = noon
+        } else {
+            workout.pauses = GuidedRunDuration.pauses(of: state)
         }
         return workout
     }
@@ -229,38 +245,51 @@ struct PlannedRunLink: Equatable {
     /// The lines that say more than their step shows (a cue, another spelling), by step id — shown
     /// under the exercise's name during the run.
     let writtenLines: [UUID: String]
+    /// The tempo a line gives its lift, by step id.
+    let tempos: [UUID: LiftTempo]
     /// Steps whose weight the line named: preselected as written, with no range around it.
     let writtenWeightIDs: Set<UUID>
+    /// The activity the plan names (a planned run, ride or swim), which says whether it can be done outdoors
+    /// (`GuidedOutdoorChoice`); nil for a lifting plan.
+    let activity: WorkoutActivityType?
 
     /// The link for a session built from `steps`.
-    init(sessionID: UUID, plannedWorkoutID: UUID, dayKey: String, steps: [WorkoutPlanRun.Step]) {
+    init(sessionID: UUID, plannedWorkoutID: UUID, dayKey: String, steps: [WorkoutPlanRun.Step],
+         activity: WorkoutActivityType? = nil) {
         assert(!dayKey.isEmpty, "a planned run files under its plan's day")
         self.sessionID = sessionID
         self.plannedWorkoutID = plannedWorkoutID
         self.dayKey = dayKey
+        self.activity = activity
         var lines: [UUID: String] = [:]
         var written: [UUID: String] = [:]
+        var tempos: [UUID: LiftTempo] = [:]
         var weights: Set<UUID> = []
         for step in steps {
             lines[step.exercise.id] = step.line
             if let line = step.writtenLine { written[step.exercise.id] = line }
+            tempos[step.exercise.id] = step.tempo
             if step.weightAsWritten { weights.insert(step.exercise.id) }
         }
         self.lines = lines
         self.writtenLines = written
+        self.tempos = tempos
         self.writtenWeightIDs = weights
     }
 
     /// The intensity the run logs at — moderate, as "log it" logs a planned row.
     var intensity: WorkoutIntensity { .moderate }
 
-    /// Hangs each step's written line on the run's steps, and turns a written weight into a weight as
+    /// Hangs each step's written line and tempo on the run's steps, and turns a written weight into a weight as
     /// written: preselected (the guidance already suggests it), with no range — so leaving it is never
     /// read as an override of Fernlet's range, and the picker says it is the plan's.
     func annotate(_ exercises: inout [GuidedWorkoutRunState.Exercise]) {
         for index in exercises.indices {
             let id = exercises[index].id
             exercises[index].writtenLine = writtenLines[id]
+            exercises[index].tempo = tempos[id].map { tempo in
+                GuidedWorkoutRunState.Tempo(tempo, style: WorkoutExerciseCatalog.tempoStyle(for: exercises[index].name))
+            }
             guard writtenWeightIDs.contains(id), var tracking = exercises[index].tracking else { continue }
             tracking.rangeLow = nil
             tracking.rangeHigh = nil
@@ -285,15 +314,42 @@ extension FernletStore {
         if let run = guidedRunState, !run.isDone, run.plannedWorkoutID == planned.id {
             return guidedSessionForResume()
         }
+        guard let built = plannedSession(for: planned, date: date) else { return nil }
+        pendingPlannedRun = built.link
+        return built.session
+    }
+
+    /// `planned`'s session and its ``PlannedRunLink``, built from its lines under the session id its run keeps.
+    /// Keeps nothing: the Apple Watch's offer is made from it too, and must not replace what the runner's Ready
+    /// screen holds. Nil when the plan is not today's or cannot be guided.
+    func plannedSession(
+        for planned: PlannedWorkout, date: String
+    ) -> (session: WorkoutProgram.SessionSuggestion, link: PlannedRunLink)? {
+        guard date == todayKey, PlannedWorkoutRun.canGuide(planned) else { return nil }
         let load = WorkoutLoadContextBuilder.build(days: loadDays(), today: day, todayKey: todayKey, settings: settings,
                                                    body: effectiveUserProfile, travelDays: workoutTravelDayKeys)
         let steps = PlannedWorkoutRun.steps(for: planned, location: trainingSettings.activeWorkoutLocation, load: load)
         guard !steps.isEmpty else { return nil }
         let session = PlannedWorkoutRun.session(
-            for: planned, steps: steps, blocks: PlannedWorkoutRun.addedBlocks(for: planned, settings: settings)
+            for: planned, steps: steps, blocks: PlannedWorkoutRun.addedBlocks(for: planned, settings: settings),
+            id: plannedRunSessionID(for: planned)
         )
-        pendingPlannedRun = PlannedRunLink(sessionID: session.id, plannedWorkoutID: planned.id, dayKey: date, steps: steps)
-        return session
+        let link = PlannedRunLink(sessionID: session.id, plannedWorkoutID: planned.id, dayKey: date, steps: steps,
+                                  activity: planned.mode == .activity ? planned.activityType : nil)
+        return (session, link)
+    }
+
+    /// The session id a run of `planned` goes under (watch plan step 8): the one the runner's Ready screen or the
+    /// Apple Watch already has for it, else a new one. Opening the plan again must not make another, or the iPhone
+    /// and the watch would lose track of which run is which, and a Start here would not take the watch's copy back.
+    /// An id whose run was logged is never used again: a plan put back by removing its logged row is a new run.
+    func plannedRunSessionID(for planned: PlannedWorkout) -> UUID {
+        let ready = pendingPlannedRun.flatMap { $0.plannedWorkoutID == planned.id ? $0.sessionID : nil }
+        let offered = watchLink.desk?.offered.flatMap { $0.plannedWorkoutID == planned.id ? $0.sessionID : nil }
+        let saved = watchLink.desk?.saved ?? []
+        return [ready, offered].compactMap(\.self).first {
+            !guidedCompletedSessionIDs.contains($0) && !saved.contains($0)
+        } ?? UUID()
     }
 
     /// The planned workout `session` was built for, until its run starts; nil for every other session.
@@ -320,10 +376,13 @@ extension FernletStore {
     /// relaunch empties that set, and a run-state file that failed to clear brings the finish back. That
     /// row is found here, so the finish seen again logs nothing more.
     ///
+    /// Outdoors, the distance measured takes the place of the target the plan carried
+    /// (`FernletStore+GuidedOutdoor.swift`).
+    ///
     /// The lifts are not counted toward the generated plan's rep ladder (`recordCompletedExercises`),
     /// just as "log it" does not count them, so removing the row undoes everything it did; the load
     /// engine still reads their structured results.
-    func logPlannedRun(_ state: GuidedWorkoutRunState) -> Bool {
+    func logPlannedRun(_ state: GuidedWorkoutRunState, watchSummary: GuidedOutdoorSummary? = nil) -> Bool {
         guard let plannedID = state.plannedWorkoutID else { return false }
         let dayKey = state.committedDayKey
         let record = loadDay(for: dayKey)
@@ -339,7 +398,12 @@ extension FernletStore {
             FernletAuditLog.log("workout.plannedRun.planGone", context: ["date": dayKey])
             return false
         }
-        addWorkout(PlannedWorkoutRun.loggedWorkout(for: planned, run: state, todayKey: todayKey), date: dayKey)
+        let logged = PlannedWorkoutRun.loggedWorkout(for: planned, run: state, todayKey: todayKey)
+        let outdoors = takeGuidedOutdoor(for: state, watchSummary: watchSummary)
+        let workout = markingHeartRate(measuringOutdoors(logged, from: state, outdoors: outdoors), from: state)
+        addWorkout(workout, date: dayKey)
+        keepHeartRateMarks(of: workout, date: dayKey)
+        keepGuidedOutdoor(outdoors, of: workout, from: state)
         diary.removePlannedWorkout(planned, date: dayKey)
         markGuidedSessionCompleted(state.sessionID)
         if pendingPlannedRun?.sessionID == state.sessionID { pendingPlannedRun = nil }

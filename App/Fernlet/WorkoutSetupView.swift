@@ -13,7 +13,7 @@ import FernletUI
 /// the way into the user's own exercises, hidden exercises and saved swaps
 /// (``WorkoutExercisePreferencesEntry``), which save as they change rather than with this draft —
 /// plus the guided runner's cue switches (Workout haptics, Workout sounds and
-/// Spoken cues, ``WorkoutCueSettingsSection``) and guided cardio's heart-rate switches and "My max heart
+/// Spoken cues, ``WorkoutCueSettingsSection``) and its heart-rate switches and "My max heart
 /// rate", which are device-local rather than part of the synced profile and are stored on Save like the rest. Changing the split is a plain edit — a neutral note beside the options
 /// says training has been consistent, where a confirmation dialog used to interrupt the save; the sheet
 /// guards its draft like the other entry sheets instead.
@@ -50,11 +50,14 @@ struct WorkoutSetupSheet: View {
     private let initialDeloadThisWeek: Bool
     /// The heart-rate switches' draft (device-local, like the cue switches).
     @State private var zonePreferences: WorkoutZonePreferences
-    /// "My max heart rate" as typed (device-local, stored on Save; empty or unusable clears it).
+    /// "My max heart rate" as typed (device-local, stored on Save when changed; emptied clears it).
     @State private var maxHeartRateText: String
     private let initialMaxHeartRateText: String
     /// The age estimate of the maximum heart rate (Tanaka), in whole bpm, for the field's footnote.
     private let estimatedMaxHeartRate: Int
+    /// The higher maximum hard cardio showed, while it is in use; "Back to 180" clears the draft, and Save does it.
+    @State private var learnedMaxHeartRate: Int?
+    private let initialLearnedMaxHeartRate: Int?
     private let recommendedSplits: [TrainingSplit]
     private let originalSelectedSplitID: String?
     private let currentSplitName: String
@@ -122,6 +125,8 @@ struct WorkoutSetupSheet: View {
         _maxHeartRateText = State(initialValue: maxText)
         self.initialMaxHeartRateText = maxText
         self.estimatedMaxHeartRate = Int(HeartRateZones.tanakaMaximum(age: store.effectiveUserProfile.age).rounded())
+        _learnedMaxHeartRate = State(initialValue: store.learnedMaxHeartRateInUse)
+        self.initialLearnedMaxHeartRate = store.learnedMaxHeartRateInUse
         self.healthSharingAllowed = store.isWorkoutHealthSharingEnabled
     }
 
@@ -142,6 +147,7 @@ struct WorkoutSetupSheet: View {
             || deloadThisWeek != initialDeloadThisWeek
             || zonePreferences != initialZonePreferences
             || maxHeartRateText != initialMaxHeartRateText
+            || learnedMaxHeartRate != initialLearnedMaxHeartRate
     }
 
     var body: some View {
@@ -160,6 +166,8 @@ struct WorkoutSetupSheet: View {
                         zones: $zonePreferences, maxHeartRate: $maxHeartRateText,
                         healthSharingAllowed: healthSharingAllowed, estimatedMaximum: estimatedMaxHeartRate
                     )
+                    // Right under "My max heart rate", the section's last field.
+                    LearnedMaxHeartRateLine(learned: $learnedMaxHeartRate, typed: maxHeartRateText, estimate: estimatedMaxHeartRate)
                 }
                 .padding(20)
                 .padding(.bottom, 10)
@@ -181,7 +189,7 @@ struct WorkoutSetupSheet: View {
             WorkoutLocationSetupView(store: store)
                 .fernletSheet()
         }
-        // Turning "Heart rate during cardio" on is the one place Fernlet asks Apple Health to let it
+        // Turning "Heart rate during workouts" on is the one place Fernlet asks Apple Health to let it
         // read heart rate — at the person's own tap, never silently. Health shows its sheet only if
         // they have not answered before.
         .onChange(of: zonePreferences.liveHeartRate) { _, isOn in
@@ -469,7 +477,10 @@ struct WorkoutSetupSheet: View {
         store.setWorkoutFoodAware(foodAware)
         if deloadThisWeek != initialDeloadThisWeek { store.markDeloadWeek(start: store.todayKey, isDeload: deloadThisWeek) }
         WorkoutZonePreferences.save(zonePreferences)
-        WorkoutZonePreferences.saveMaxHeartRate(WorkoutZonePreferences.maxHeartRate(typed: maxHeartRateText))
+        WorkoutZonePreferences.saveMaxHeartRate(typed: maxHeartRateText, opened: initialMaxHeartRateText)
+        if learnedMaxHeartRate != initialLearnedMaxHeartRate { store.useEstimatedMaxHeartRate() }
+        // The watch hears at once whether it may read heart rate.
+        store.offerTodaysPlanToWatch()
         dismiss()
     }
 }

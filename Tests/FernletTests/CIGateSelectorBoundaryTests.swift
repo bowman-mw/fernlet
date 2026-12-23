@@ -437,8 +437,11 @@ import Testing
     ///
     /// MEASURED 2026-12-19: two lines from the iOS 27 job, which this workflow took over: `ai-errors` 3 and
     /// `ai-deadline` 1, a suite that runs alone. Pinned by name in ``wallLines`` too. Counted off the lines.
+    ///
+    /// RE-MEASURED 2026-12-19 (watch plan step 8): `s3-grep` 12 → 13, for `WatchBoundaryTests`, what the Apple Watch
+    /// app may link, import and ask for. Pinned by name in ``wallLines`` too. Counted off the line.
     private static let measuredSuiteNameCounts: [String: Int] = [
-        "s3-grep": 12,
+        "s3-grep": 13,
         "no-tracking": 2,
         "power-of-10": 1,
         "localization": 1,
@@ -476,7 +479,8 @@ import Testing
     /// own CI.
     private static let wallLines: [String: [String]] = [
         "s3-grep": ["S3BoundaryTests", "CompanionEmotionPrivacyTests", "ProximityAuditBridgeTests",
-                    "SwiftSourceLexerTests", "ProximityPlatformBoundaryTests", "TestHookBoundaryTests"],
+                    "SwiftSourceLexerTests", "ProximityPlatformBoundaryTests", "TestHookBoundaryTests",
+                    "WatchBoundaryTests"],
         "no-tracking": ["NoTrackingBoundaryTests", "OpenFoodFactsLookupTests"],
         "power-of-10": ["PowerOfTenBoundaryTests"],
         "localization": ["LocalizationBoundaryTests"],
@@ -1412,7 +1416,8 @@ import Testing
     /// 635 → 842 on 2026-12-17 for the 207 suites the new `household` line names (the switch-on).
     /// 842 → 843 on 2026-12-18 for `CoachPlanPasteTests` (on no line).
     /// 843 → 847 on 2026-12-19 for the four AI suites that came with the iOS 27 job's lines.
-    static let measuredInventoryRows = 847
+    /// 847 → 848 the same day for `WatchBoundaryTests`, which joined `s3-grep`.
+    static let measuredInventoryRows = 848
 
     /// Reads the inventory's text into its rows and its format problems by line (rule I1): `#` lines
     /// are comments; the first other line is exactly ``inventoryHeader``; every data line has three

@@ -98,7 +98,7 @@ does. All text is UTF-8 JSON.
 | File | What | Source |
 |---|---|---|
 | `Manifest-v1.json` | The pack: schema, version, the names, the languages, and the size and SHA-256 of every file | (written by `convert`) |
-| `Exercises-v1.json` | One catalog row per exercise, in catalog order (`ExerciseTarget`'s fields, plus area loads) | itself (until 2026-12-21 `App/Fernlet/WorkoutExercises.json`) |
+| `Exercises-v1.json` | One catalog row per exercise, in catalog order (`ExerciseTarget`'s fields, plus area loads and, on a lift counted in reps, its tempo marks `tempoStart` and `tempoWords`, `LiftTempoStyle`) | itself (until 2026-12-21 `App/Fernlet/WorkoutExercises.json`) |
 | `Animations-v1.json` | One animation row per exercise (`id`, `duration`, `hold`, `stillProgress`) | itself (until 2026-12-21 `App/Fernlet/ExerciseAnimationCatalog.json`) |
 | `Aliases-v1.json` | Other names people type, keyed by the frozen name | itself (until 2026-12-21 `WorkoutExerciseCatalog.searchAliases`) |
 | `FormerNames-v1.json` | Optional, none today: English names an exercise was drawn by before, keyed by the stored name. Each still finds the exercise, exactly | itself, edited by hand (Rules, 1) |

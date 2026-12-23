@@ -82,7 +82,7 @@ struct WorkoutStrengthCheckNotNowTests {
         #expect(!later.canPutOffStrengthCheck)
         // Done, a run offers nothing.
         var ended = run([step(calibration: "test")])
-        ended.end()
+        ended.end(now: Date())
         #expect(!ended.canPutOffStrengthCheck)
     }
 
@@ -139,7 +139,7 @@ struct WorkoutStrengthCheckNotNowTests {
         let defaults = try defaults()
         var abandoned = run([step(calibration: "test"), step(calibration: nil, sets: 1)])
         abandoned.markCurrentSkipped()
-        abandoned.end()
+        abandoned.end(now: Date())
         #expect(!WorkoutCalibrationDeferral.noteFinished(abandoned, at: Self.t0, in: defaults), "an abandoned run logs nothing")
         var tested = run([step(calibration: "test")])
         tested.markSetDone(now: Self.t0)
