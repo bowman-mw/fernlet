@@ -1401,7 +1401,9 @@ jobs:
         # LOWERED 43 -> 42 (2026-12-23, owner: tests stop reading files in Docs). Two cells that only compared
         # the manifest with Docs/PrivacyWipeCoverage.md's tables left, one that holds the manifest's size came,
         # and the prior-use marker's and the keychain services' cells kept their place with their lists in the
-        # test code. Every check on the wipe's own source stays. @@PW@@
+        # test code. Every check on the wipe's own source stays. Measured 2026-12-23
+        # on an iPhone 17 Simulator: 42 ran in 4 suites, 0 failed, 0 skipped; every new or changed cell shown red
+        # once with its row or its source broken.
         run: |
           set -euo pipefail
           Scripts/run-gated-suites.sh privacy-wipe 42 \
@@ -2775,7 +2777,8 @@ jobs:
         # LOWERED 1362 -> 1357 (2026-12-23, owner: tests stop reading files in Docs): five cells that only looked
         # for phrases in planning notes left, three of P9's battery and two of P10's. Every cell on source,
         # Info.plist or this workflow stays; P8's and P9's mixed cells keep their source half. No suite joined or
-        # left. @@MB@@
+        # left. Measured 2026-12-23 on an iPhone 17 Simulator: 1368 ran
+        # in 154 suites, so the floor keeps the slack it already had; every changed cell shown red once.
         run: |
           set -euo pipefail
           Scripts/run-gated-suites.sh mesh-batteries 1357 \
