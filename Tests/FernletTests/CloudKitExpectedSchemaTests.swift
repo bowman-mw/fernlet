@@ -145,7 +145,8 @@ struct CloudKitExpectedSchemaTests {
         let cloudTypes = ["Data": "BYTES", "Date": "TIMESTAMP", "Int64": "INT64"]
         var read: [String: String] = [:]
         for match in decoder.matches(of: /record\["([A-Za-z]+)"\] as\? ([A-Za-z0-9]+)/) {
-            read[String(match.1)] = try #require(cloudTypes[String(match.2)], "no rule for a field read as \(match.2)")
+            let type: String = try #require(cloudTypes[String(match.2)], "no rule for a field read as \(match.2)")
+            read[String(match.1)] = type
         }
         #expect(read.count == 6, "the decoder reads \(read.keys.sorted()); a new field needs a deploy")
         #expect(read == listed.fields.mapValues(\.type), "the escrow decoder and the expected schema disagree")
