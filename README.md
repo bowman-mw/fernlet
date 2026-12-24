@@ -138,10 +138,15 @@ Scripts/install-git-hooks.sh
 
 [`Site/`](Site) is the entire public web presence — landing page, privacy policy, support page —
 as static HTML/CSS/JS with no build step, no cookies, no analytics and no external requests. It
-deploys to GitHub Pages from `main` via [`.github/workflows/pages.yml`](.github/workflows/pages.yml)
-(Settings → Pages → Source: **GitHub Actions**); [`Site/README.md`](Site/README.md) covers the
-one-time setup, the custom-domain step, and the Cloudflare Pages alternative that can also serve
-the security headers GitHub Pages cannot.
+deploys from `main` via [`.github/workflows/pages.yml`](.github/workflows/pages.yml), to GitHub
+Pages or, once the repository variable `FERNLET_SITE_HOST` is `cloudflare`, to Cloudflare Pages,
+which also serves the security headers GitHub Pages cannot. [`Site/README.md`](Site/README.md)
+covers the setup and the move.
+
+[`CoachSite/`](CoachSite) is the site for Fernlet Coach, the app for coaches that is still being
+built. It is published to `coach.fernlet.com` by
+[`.github/workflows/coach-site.yml`](.github/workflows/coach-site.yml) under the same rules, with
+no script at all; see [`CoachSite/README.md`](CoachSite/README.md).
 
 `Site/privacy/index.html` is a generated copy of [`Docs/Privacy-Policy.md`](Docs/Privacy-Policy.md).
 That document is the source of truth, and the same text is pinned in three places — the document,
