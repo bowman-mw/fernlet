@@ -1,0 +1,60 @@
+/* The two pages a Fernlet link opens in a browser: plan/ and recipe/. */
+.link-page{max-width:1180px;margin:0 auto;padding:clamp(22px,4vw,48px) var(--pad) clamp(48px,6vw,90px);
+  display:flex;flex-direction:column;gap:16px;overflow-wrap:anywhere}
+/* The script hides parts with the hidden attribute, which a display rule would otherwise beat. */
+.link-page [hidden]{display:none}
+.link-head .eyebrow{color:var(--color-slate)}
+.link-head h1{font-family:var(--font-display);font-weight:600;font-size:clamp(32px,5vw,52px);line-height:1.08;
+  letter-spacing:-.02em;margin:0 0 10px}
+.link-head .lede{margin:0 0 18px}
+.link-summary{font-family:var(--font-ui);font-size:15px;line-height:1.45;margin:0 0 8px}
+.link-from{font-family:var(--font-ui);font-size:14px;line-height:1.45;color:var(--color-slate);margin:0}
+.link-get{display:flex;flex-direction:column;margin-top:18px}
+.link-get .btn{justify-content:center;padding-top:15px;padding-bottom:15px}
+.link-promise{font-family:var(--font-ui);font-size:14px;line-height:1.45;color:var(--color-slate);text-align:center;margin:10px 0 0}
+.link-wide{display:none}
+.link-cards{display:flex;flex-direction:column;gap:16px;min-width:0}
+.link-card{background:var(--color-cream);border-radius:var(--radius-lg);padding:8px 18px;box-shadow:var(--shadow-card)}
+.link-card h2{font-family:var(--font-display);font-weight:600;font-size:21px;line-height:1.2;margin:0;padding:10px 0}
+.link-about{padding:18px 20px}
+.link-about h2{padding:0 0 8px}
+.link-about p{font-family:var(--font-body);font-size:17px;line-height:1.5;margin:0 0 12px}
+.link-about p:last-child{margin:0;font-family:var(--font-ui);font-size:15px;font-weight:500}
+.link-note{font-family:var(--font-ui);font-size:12px;line-height:1.5;color:var(--color-slate);margin:0}
+
+.link-day+.link-day{border-top:1px solid var(--hair)}
+.link-row{display:flex;align-items:center;gap:12px;padding:14px 0;font-family:var(--font-ui);font-size:14px}
+summary.link-row{cursor:pointer;list-style:none}
+summary.link-row::-webkit-details-marker{display:none}
+.link-when{flex:0 0 auto;min-width:54px;color:var(--color-slate)}
+.link-name{flex:1 1 auto;min-width:0;font-size:16px;font-weight:500}
+.link-count{flex:0 0 auto;color:var(--color-slate)}
+.link-row::after{content:"";flex:0 0 auto;width:8px;height:8px}
+summary.link-row::after{border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:translateY(-2px) rotate(45deg)}
+details[open]>summary.link-row::after{transform:translateY(2px) rotate(225deg)}
+
+.link-list{list-style:none;margin:0;padding:0}
+.link-list li{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-top:1px solid var(--hair);
+  font-family:var(--font-ui);font-size:15px;line-height:1.4}
+.link-day .link-list{padding-bottom:8px}
+.link-day .link-list li>span:first-child{font-weight:500}
+.link-dose{text-align:right;flex:0 0 auto;max-width:60%}
+.link-rest{display:block;font-size:13px;color:var(--color-slate)}
+.link-more{font-family:var(--font-ui);font-size:14px;line-height:1.5;color:var(--color-slate);margin:0;padding:10px 0;
+  border-top:1px solid var(--hair);white-space:pre-line}
+.link-amount{color:var(--color-slate);text-align:right;flex:0 0 auto;max-width:50%}
+.link-list.steps li{justify-content:flex-start}
+.link-step{color:var(--color-slate);flex:0 0 16px}
+
+@media (min-width:961px){
+  .link-page.has-content{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,8fr);grid-template-rows:auto 1fr;
+    column-gap:clamp(32px,6vw,76px);align-items:start}
+  .link-page.has-content .link-head{grid-column:1;grid-row:1}
+  .link-page.has-content .link-cards{grid-column:2;grid-row:1 / span 2}
+  .link-page.has-content .link-note{grid-column:1;grid-row:2}
+  .link-page.has-content .link-wide{display:block}
+  .link-page.has-content .link-narrow{display:none}
+  .link-page.has-content .link-get{align-items:flex-start}
+  .link-page.has-content .link-promise{text-align:left}
+  .link-page:not(.has-content){max-width:760px}
+}
