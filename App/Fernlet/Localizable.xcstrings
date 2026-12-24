@@ -1549,6 +1549,7 @@
       }
     },
     "%@ · %@" : {
+      "comment" : "Guided workout: the lift 'How was the last rep?' is about and its last set, e.g. 'Dumbbell press · 40 lb × 6'. Both arrive translated.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -30528,6 +30529,7 @@
       }
     },
     "Drop to" : {
+      "comment" : "Guided workout: the label over the lighter weight of a drop set, with − and + beside it, e.g. 'Drop to' over '45 lb'.",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -70803,28 +70805,6 @@
         }
       }
     },
-    "Remove friend?" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "¿Quitar de tus amigos?"
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "¿Quitar de tus amigos?"
-          }
-        },
-        "es-MX" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "¿Quitar de tus amigos?"
-          }
-        }
-      }
-    },
     "Remove exercise" : {
       "comment" : "Edit workout, an exercise's own page: takes a line written by hand out of the logged workout.",
       "localizations" : {
@@ -70844,6 +70824,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Quitar ejercicio"
+          }
+        }
+      }
+    },
+    "Remove friend?" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Quitar de tus amigos?"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Quitar de tus amigos?"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Quitar de tus amigos?"
           }
         }
       }
@@ -84371,29 +84373,6 @@
         }
       }
     },
-    "Then %@" : {
-      "comment" : "Guided workout, on the rest's Next up card: the superset's exercise that follows the next set with no rest, e.g. 'Then Leg curl'.",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Luego %@"
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Luego %@"
-          }
-        },
-        "es-MX" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Luego %@"
-          }
-        }
-      }
-    },
     "TRANSIT" : {
       "comment" : "Sprout's passport: printed on a layover's airport stamp where the city goes (capitals; Spanish TRÁNSITO)",
       "localizations" : {
@@ -88245,6 +88224,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tema, fondos, compañero, panel Hoy"
+          }
+        }
+      }
+    },
+    "Then %@" : {
+      "comment" : "Guided workout, on the rest's Next up card: the superset's exercise that follows the next set with no rest, e.g. 'Then Leg curl'.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Luego %@"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Luego %@"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Luego %@"
           }
         }
       }
@@ -94756,6 +94758,7 @@
       }
     },
     "Use %@" : {
+      "comment" : "Guided workout, a button that picks a lighter weight for the sets still to do. The argument is the weight, e.g. '15 lb'.",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -98031,6 +98034,28 @@
         }
       }
     },
+    "When you first use this, Fernlet will ask before sending your typed product search to DuckDuckGo. Once allowed, a scanned barcode Fernlet doesn't know can also be looked up on Open Food Facts — only the barcode's number is sent. Turn it off here at any time to revoke permission." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La primera vez que lo uses, Fernlet te preguntará antes de enviar a DuckDuckGo el producto que hayas escrito. Una vez que lo permitas, también se podrá buscar en Open Food Facts un código de barras escaneado que Fernlet no reconozca; solo se envía el número del código de barras. Desactívalo aquí cuando quieras para retirar el permiso."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La primera vez que lo uses, Fernlet te preguntará antes de enviar a DuckDuckGo el producto que escribiste. Una vez que lo permitas, también se podrá buscar en Open Food Facts un código de barras escaneado que Fernlet no reconozca; solo se envía el número del código de barras. Desactívalo aquí cuando quieras para retirar el permiso."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La primera vez que lo uses, Fernlet te preguntará antes de enviar a DuckDuckGo el producto que escribiste. Una vez que lo permitas, también se podrá buscar en Open Food Facts un código de barras escaneado que Fernlet no reconozca; solo se envía el número del código de barras. Desactívalo aquí cuando quieras para retirar el permiso."
+          }
+        }
+      }
+    },
     "When you reach a new country, continent, ocean or sea, its stamp lands here with the date, in the order you visit. Your own country is usually the first." : {
       "comment" : "Sprout's passport: a fresh passport, where stamps come from",
       "localizations" : {
@@ -98050,6 +98075,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cuando llegues a un país, continente, océano o mar nuevo, su sello aparecerá aquí con la fecha, en el orden en que los visites. Tu propio país suele ser el primero."
+          }
+        }
+      }
+    },
+    "When you scan a barcode Fernlet doesn't know, it can look it up on Open Food Facts, a free, open food database, right away. Only the barcode's number is sent. Turning Web nutrition lookup off in Settings stops it." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuando escaneas un código de barras que Fernlet no reconoce, puede buscarlo al momento en Open Food Facts, una base de datos de alimentos libre y abierta. Solo se envía el número del código de barras. Si desactivas Búsqueda nutricional en la web en Ajustes, deja de hacerlo."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuando escaneas un código de barras que Fernlet no reconoce, puede buscarlo de inmediato en Open Food Facts, una base de datos de alimentos libre y abierta. Solo se envía el número del código de barras. Si desactivas Búsqueda nutricional en la web en Configuración, deja de hacerlo."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuando escaneas un código de barras que Fernlet no reconoce, puede buscarlo de inmediato en Open Food Facts, una base de datos de alimentos libre y abierta. Solo se envía el número del código de barras. Si desactivas Búsqueda nutricional en la web en Configuración, deja de hacerlo."
           }
         }
       }
@@ -165469,6 +165516,7 @@
     },
     "move.cardio.lessThanLastTime" : {
       "comment" : "Move tab, under today's workout: today's cardio is a little shorter than the last one",
+      "extractionState" : "extracted_with_value",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -165498,6 +165546,7 @@
     },
     "move.cardio.moreThanLastTime" : {
       "comment" : "Move tab, under today's workout: today's cardio is a little longer than the last one",
+      "extractionState" : "extracted_with_value",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -166255,7 +166304,7 @@
       }
     },
     "move.watchRun.startedAtOne" : {
-      "comment" : "Move, a day's workouts: a workout still on the Apple Watch, started when the clock shows 1 (1:15). Spanish says \"a la\", not \"a las\". The argument is the time it started.",
+      "comment" : "Move, a day's workouts: a workout still on the Apple Watch, started when the clock shows 1 (1:15). The argument is the time it started.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
         "en" : {
@@ -192090,50 +192139,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "qué hacer en este paso"
-          }
-        }
-      }
-    },
-    "When you first use this, Fernlet will ask before sending your typed product search to DuckDuckGo. Once allowed, a scanned barcode Fernlet doesn't know can also be looked up on Open Food Facts — only the barcode's number is sent. Turn it off here at any time to revoke permission." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La primera vez que lo uses, Fernlet te preguntará antes de enviar a DuckDuckGo el producto que hayas escrito. Una vez que lo permitas, también se podrá buscar en Open Food Facts un código de barras escaneado que Fernlet no reconozca; solo se envía el número del código de barras. Desactívalo aquí cuando quieras para retirar el permiso."
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La primera vez que lo uses, Fernlet te preguntará antes de enviar a DuckDuckGo el producto que escribiste. Una vez que lo permitas, también se podrá buscar en Open Food Facts un código de barras escaneado que Fernlet no reconozca; solo se envía el número del código de barras. Desactívalo aquí cuando quieras para retirar el permiso."
-          }
-        },
-        "es-MX" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La primera vez que lo uses, Fernlet te preguntará antes de enviar a DuckDuckGo el producto que escribiste. Una vez que lo permitas, también se podrá buscar en Open Food Facts un código de barras escaneado que Fernlet no reconozca; solo se envía el número del código de barras. Desactívalo aquí cuando quieras para retirar el permiso."
-          }
-        }
-      }
-    },
-    "When you scan a barcode Fernlet doesn't know, it can look it up on Open Food Facts, a free, open food database, right away. Only the barcode's number is sent. Turning Web nutrition lookup off in Settings stops it." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cuando escaneas un código de barras que Fernlet no reconoce, puede buscarlo al momento en Open Food Facts, una base de datos de alimentos libre y abierta. Solo se envía el número del código de barras. Si desactivas Búsqueda nutricional en la web en Ajustes, deja de hacerlo."
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cuando escaneas un código de barras que Fernlet no reconoce, puede buscarlo de inmediato en Open Food Facts, una base de datos de alimentos libre y abierta. Solo se envía el número del código de barras. Si desactivas Búsqueda nutricional en la web en Configuración, deja de hacerlo."
-          }
-        },
-        "es-MX" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cuando escaneas un código de barras que Fernlet no reconoce, puede buscarlo de inmediato en Open Food Facts, una base de datos de alimentos libre y abierta. Solo se envía el número del código de barras. Si desactivas Búsqueda nutricional en la web en Configuración, deja de hacerlo."
           }
         }
       }
