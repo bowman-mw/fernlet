@@ -25,7 +25,7 @@ in code or data: pixel rows, shapes, palettes, coordinate tables and pose tables
 | Food and recipe pictures | `App/Fernlet/Artwork/FoodSprites.swift`, `App/Fernlet/Artwork/RecipeWorldArt.swift`, `App/Fernlet/World/Recipes/` |
 | Other pictures in the app, its widgets, its Messages extension and its Apple Watch widgets | `App/Fernlet/Artwork/`, `App/Fernlet/World/Household/`, `App/FernletWidgets/`, `App/FernletMessagesExtension/`, `App/FernletWatchWidgets/` |
 | App icon, logo, website pictures and screenshots | `App/Fernlet/AppIcon.icon/`, `App/Fernlet/Assets.xcassets/`, `App/FernletWatch/Assets.xcassets/`, `Site/assets/` |
-| Sound effects | `App/Fernlet/*.wav` |
+| Sound effects | `App/Fernlet/*.wav`, `FernletKit/Sources/FernletUI/Resources/Sounds/` |
 
 Many of these places hold code as well. The code, including the code that draws, animates and lays
 out the artwork, is under the [Mozilla Public License 2.0](LICENSE). Only the drawing itself is reserved.

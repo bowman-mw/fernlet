@@ -33,10 +33,10 @@ see TRADEMARKS.md for what a fork may and may not call itself.
 
 Bundled fonts
 
-The fonts in App/Fernlet/Fonts are not covered by the License.
+The fonts in FernletKit/Sources/FernletUI/Resources/Fonts are not covered by the License.
 Each family is licensed under the SIL Open Font License, Version 1.1.
 Its copyright notice and the license text are in
-App/Fernlet/Fonts/LICENSES, and the app bundle carries the same files.
+FernletKit/Sources/FernletUI/Resources/Fonts/LICENSES, and the app bundle carries the same files.
 
 Fraunces
   Copyright 2018 The Fraunces Project Authors

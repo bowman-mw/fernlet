@@ -164,11 +164,19 @@ let package = Package(
         // FernletPrimitives), and the domain-enum color extensions (ModelColors —
         // the §5a strip re-added package-side). Depends only on DomainModel;
         // deliberately NO app-navigation types (FernletTab/FernletSheet stay in the
-        // app). MainActor: SwiftUI surface. Fonts resolve by PostScript name — the
-        // font FILES stay registered by the app's Info.plist UIAppFonts.
+        // app). MainActor: SwiftUI surface. Fonts resolve by
+        // PostScript name: the files are resources here, registered by the host app's
+        // `FernletFonts.register()` at launch. The UI sounds are resources here too; the
+        // `fernlet-cue-*` files stay in the app, where the system looks up a notification's sound.
         .target(
             name: "FernletUI",
             dependencies: ["FernletDomainModel"],
+            resources: [
+                // The seven faces and their SIL Open Font License texts (FernletFonts).
+                .process("Resources/Fonts"),
+                // The seven game sounds (FernletSound).
+                .process("Resources/Sounds"),
+            ],
             swiftSettings: [
                 .defaultIsolation(MainActor.self),
             ]

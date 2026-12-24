@@ -9,6 +9,7 @@
 //  sentence too, and the Pages workflow checks that half without Xcode.
 //
 
+import FernletUI
 import Foundation
 import CryptoKit
 import Testing
@@ -95,10 +96,10 @@ struct AcknowledgmentsTests {
 
     // MARK: - Fonts
 
-    /// The screen lists exactly the OFL files the app bundle carries, each with a copyright paragraph
+    /// The screen lists exactly the OFL files FernletUI's bundle carries, each with a copyright paragraph
     /// of its own, and there are four of them, as the screen's copy says.
     @Test func everyBundledFontLicenseIsListedWithItsCopyright() throws {
-        let bundledOFL = Set((Bundle.main.urls(forResourcesWithExtension: "txt", subdirectory: nil) ?? [])
+        let bundledOFL = Set((FernletFonts.bundle.urls(forResourcesWithExtension: "txt", subdirectory: nil) ?? [])
             .map { $0.deletingPathExtension().lastPathComponent }
             .filter { $0.hasSuffix("-OFL") })
         let listed = AcknowledgmentNotices.fontFamilies.map(\.licenseResource)
@@ -106,7 +107,7 @@ struct AcknowledgmentsTests {
         #expect(listed.count == 4, "the screen's copy says four font families; it lists \(listed.count) — reword it")
         // R2: bounded by the family table.
         for family in AcknowledgmentNotices.fontFamilies {
-            let license = try #require(AcknowledgmentNotices.bundledText(family.licenseResource, in: .main))
+            let license = try #require(AcknowledgmentNotices.bundledText(family.licenseResource, in: FernletFonts.bundle))
             let notice = AcknowledgmentNotices.copyrightNotice(in: license)
             #expect(notice.hasPrefix("Copyright"), "\(family.licenseResource)'s notice does not open with its copyright")
             #expect(!notice.contains("SIL Open Font License"), "\(family.licenseResource)'s copyright paragraph ran into the license")
@@ -119,7 +120,7 @@ struct AcknowledgmentsTests {
     @Test func laidOutLicensesKeepEveryWordInOrder() throws {
         // R2: bounded by the family table.
         for family in AcknowledgmentNotices.fontFamilies {
-            let license = try #require(AcknowledgmentNotices.bundledText(family.licenseResource, in: .main))
+            let license = try #require(AcknowledgmentNotices.bundledText(family.licenseResource, in: FernletFonts.bundle))
             let blocks = AcknowledgmentNotices.readableBlocks(of: license)
             let drawn = blocks.compactMap { block -> String? in
                 if case .paragraph(let text) = block { return text }

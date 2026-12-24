@@ -4,16 +4,16 @@ import SwiftUI
 @testable import Fernlet
 import FernletUI
 
-/// Verifies every bundled design-system font is registered (Info.plist `UIAppFonts`) and resolvable
+/// Verifies every bundled design-system font is registered (`FernletFonts.register()`) and resolvable
 /// by the exact PostScript name used in `FernletFontName`. Because `Font.custom` silently falls back
 /// to the system font on a name miss, this is the only guard that a wrong filename or PostScript name
-/// would otherwise slip through unnoticed. Unit tests are hosted in the app, so its `UIAppFonts` are
-/// registered here. It also pins that every registered font file ships its family's SIL Open Font
-/// License text inside the app bundle.
+/// would otherwise slip through unnoticed. Unit tests are hosted in the app, whose
+/// `init()` has registered them. It also pins that every font file ships its family's SIL Open Font
+/// License text beside it in FernletUI's bundle, and that the app registers the faces one way only.
 @Suite @MainActor
 struct FernletFontRegistrationTests {
 
-    /// Each `UIAppFonts` file → its family's bundled license (`<resource>.txt`, from `Fonts/LICENSES/`)
+    /// Each font file → its family's bundled license (`<resource>.txt`, from `Resources/Fonts/LICENSES/`)
     /// and a fragment of the copyright notice that license must carry. Kept by hand on purpose: this
     /// table is where adding a font is forced to remember its license.
     private static let licenseByFontFile: [String: (resource: String, copyright: String)] = [
@@ -27,20 +27,36 @@ struct FernletFontRegistrationTests {
     ]
 
     /// OFL 1.1 condition 2 lets the fonts ship inside the app only if each copy carries the copyright
-    /// notice and the license. The synchronized `Fernlet` folder copies `Fonts/LICENSES/*.txt` into the
-    /// bundle root beside the fonts; a new `UIAppFonts` entry without a row above, a stale row, or a
-    /// license file that stops reaching the bundle fails here.
+    /// notice and the license. FernletUI's resources put `LICENSES/*.txt` in its bundle beside the
+    /// fonts; a new font file without a row above, a stale row, or a license file that stops reaching
+    /// the bundle fails here.
     @Test func everyBundledFontShipsItsLicense() throws {
-        let registered = Bundle.main.object(forInfoDictionaryKey: "UIAppFonts") as? [String] ?? []
-        #expect(Set(registered) == Set(Self.licenseByFontFile.keys),
-                "UIAppFonts \(registered.sorted()) and licenseByFontFile disagree")
+        let shipped = (FernletFonts.bundle.urls(forResourcesWithExtension: FernletFonts.fileExtension, subdirectory: nil) ?? [])
+            .map(\.lastPathComponent)
+        #expect(Set(shipped) == Set(Self.licenseByFontFile.keys),
+                "FernletUI's fonts \(shipped.sorted()) and licenseByFontFile disagree")
+        #expect(Set(FernletFonts.fileNames.map { "\($0).\(FernletFonts.fileExtension)" }) == Set(shipped),
+                "FernletFonts.fileNames and the files in the bundle disagree")
         for (fontFile, license) in Self.licenseByFontFile {
-            let url = try #require(Bundle.main.url(forResource: license.resource, withExtension: "txt"),
-                                   "\(license.resource).txt (the license for \(fontFile)) is not in the app bundle")
+            let url = try #require(FernletFonts.bundle.url(forResource: license.resource, withExtension: "txt"),
+                                   "\(license.resource).txt (the license for \(fontFile)) is not in FernletUI's bundle")
             let text = try String(contentsOf: url, encoding: .utf8)
             #expect(text.contains("SIL OPEN FONT LICENSE Version 1.1"), "\(license.resource).txt is not the OFL text")
             #expect(text.contains(license.copyright), "\(license.resource).txt lacks \"\(license.copyright)\"")
         }
+    }
+
+    /// One registration each: `FernletFonts.register()` at launch, and neither an Info.plist list nor a
+    /// second copy of the files in the app's own bundle.
+    @Test func theAppRegistersTheFontsOnceFromFernletUI() throws {
+        #expect(FernletFonts.register().isEmpty, "not registered: \(FernletFonts.register())")
+        #expect(Bundle.main.object(forInfoDictionaryKey: "UIAppFonts") == nil, "the app lists fonts in its Info.plist again")
+        #expect((Bundle.main.urls(forResourcesWithExtension: FernletFonts.fileExtension, subdirectory: nil) ?? []).isEmpty,
+                "the app bundle carries its own copy of a font")
+        let app = try RepoRoot.source("App/Fernlet/FernletApp.swift")
+        let call = try #require(app.range(of: "FernletFonts.register()"), "the app no longer registers the fonts")
+        let bar = try #require(app.range(of: "Self.configureNavigationBarAppearance()"))
+        #expect(call.lowerBound < bar.lowerBound, "the navigation bar's fonts are looked up before they are registered")
     }
 
     @Test func allBundledFontsResolveByPostScriptName() {

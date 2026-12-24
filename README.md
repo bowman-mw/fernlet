@@ -166,9 +166,9 @@ to use with VoiceOver, Voice Control, a larger text size or any other accessibil
 Everything here is licensed under the [Mozilla Public License 2.0](LICENSE), except:
 
 - **Fernlet's own artwork and sounds**, which have their own [artwork terms](ARTWORK-LICENSE.md).
-- **The bundled fonts** in [`App/Fernlet/Fonts/`](App/Fernlet/Fonts), which are under the SIL Open Font
+- **The bundled fonts** in [`FernletKit/Sources/FernletUI/Resources/Fonts/`](FernletKit/Sources/FernletUI/Resources/Fonts), which are under the SIL Open Font
   License 1.1. Each family's copyright notice and license are in
-  [`App/Fernlet/Fonts/LICENSES/`](App/Fernlet/Fonts/LICENSES).
+  [`FernletKit/Sources/FernletUI/Resources/Fonts/LICENSES/`](FernletKit/Sources/FernletUI/Resources/Fonts/LICENSES).
 - **The third-party material** listed in [`NOTICE`](NOTICE).
 
 If you ship an app with Fernlet files you changed, you publish those changed files under the same

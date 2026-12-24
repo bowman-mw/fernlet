@@ -89,6 +89,9 @@ struct FernletApp: App {
         // tests are hosted in this app, and their audit captures see ProximityKit's lines only
         // through it.
         ProximityAudit.install(FernletAuditBridge())
+        // The design system's faces ship in FernletUI and this is their one registration (Info.plist has no
+        // `UIAppFonts`). Before any view, and before the navigation bar's fonts are looked up below.
+        FernletFonts.register()
         // The exercise catalog is read once per process, so a downloaded workout pack is offered before
         // anything can read it. Not under a test harness: the planner and safety tests run on the bundled copy.
         if !UITestSupport.isTestHarnessActive { AppleHostedWorkoutPack().offerToCatalog() }
