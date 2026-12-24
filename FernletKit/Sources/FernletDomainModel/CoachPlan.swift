@@ -934,9 +934,9 @@ public nonisolated enum CoachPlanLimits {
     /// into a plan's line and carried to the guided run all go by it. 0 is a real answer, "no rest": a
     /// back-to-back pair needs it.
     ///
-    /// OPEN DECISION (2026-12-24): the owner has not settled the allowed range, so this stays the wire's
-    /// original 0 to 900. It is wider than the runner's own editor (``WorkoutRestGuidance/editableRange``,
-    /// 20 to 300), which is unchanged: a coach's rest is honoured as sent until the person edits it.
+    /// Settled by the owner on 2026-12-24: 0 to 900, as the wire has always had it. It is wider than the
+    /// runner's own editor (``WorkoutRestGuidance/editableRange``, 20 to 300), which is unchanged: a coach's
+    /// rest is honoured as sent until the person edits it.
     public static let restRange: ClosedRange<Int> = 0...900
     public static let maxNameCharacters = 80
     /// One free-text field: the plan's notes, a session's notes or description, an exercise's guidance.
